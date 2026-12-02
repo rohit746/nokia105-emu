@@ -8,6 +8,7 @@ import contextlib
 import datetime
 import hashlib
 import io
+import json
 import lzma
 import struct
 import sys
@@ -17,9 +18,10 @@ import wave
 from array import array
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
@@ -30,6 +32,7 @@ import lcd  # noqa: E402
 import lzma_engine  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
+import progress  # noqa: E402
 import savedphone  # noqa: E402
 import sfc  # noqa: E402
 
@@ -726,6 +729,66 @@ class Machines(MachineCase):
     def test_out_is_created(self):
         self.machine(LOOP_WFI, "--out", str(self.dir / "a" / "b"))
         self.assertTrue((self.dir / "a" / "b" / "errors.log").exists())
+
+
+class Progress(MachineCase):
+    KEYPAD_CLEAR, ADI_READ, ADI_DATA = 0x87000010, 0x82000008, 0x8200000c
+    STORAGE, STUB, RESULT = 0x8c000000, 0x2070002c, 0x40000100
+
+    def measure(self, *programs):
+        program = [word for p in programs for word in p] + LOOP_WFI
+        return progress.measure(self.args(program, "--max-blocks", str(5 * MS)))
+
+    def merged(self, *programs):
+        with mock.patch.object(progress, "source_digest", lambda: "x"):
+            return progress.merge([self.measure(p) for p in programs])
+
+    def test_states(self):
+        run = self.measure(poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), peek(self.STUB, self.RESULT),
+                           poke(0x30000100, 1))
+        data = progress.merge([run])
+        states = progress.states(data, run["handled"])
+        self.assertEqual(states, {self.KEYPAD_CLEAR: (progress.MODELLED, 1), self.STORAGE: (progress.STORAGE, 1),
+                                  self.STUB: (progress.STUBBED, 1)})
+        self.assertEqual(data["summary"], dict(registers=3, modelled=1, stubbed=1, accesses=3, modelled_accesses=1,
+                                               interrupts=0, driven=0))
+
+    def test_analog_registers(self):
+        """The ADI passing on plain storage doesn't make it modelled."""
+        run = self.measure(poke(self.ADI_READ, 0x7f0), peek(self.ADI_DATA, self.RESULT),
+                           poke(self.ADI_READ, 0x35c), peek(self.ADI_DATA, self.RESULT))
+        states = progress.states(progress.merge([run]), run["handled"])
+        self.assertEqual(states[0x820017f0], (progress.STORAGE, 1))
+        self.assertEqual(states[adi.ADC_DONE], (progress.MODELLED, 1))
+
+    def test_interrupts(self):
+        data = self.merged(poke(0x80000008, 1 << 12 | 1 << 17))
+        self.assertEqual(data["interrupts"]["enabled"], [12, 17])
+
+    def test_runs_add_up(self):
+        data = self.merged(poke(self.STORAGE, 5), poke(self.STORAGE, 6) + poke(self.STORAGE, 7))
+        self.assertEqual(data["registers"][f"{self.STORAGE:08x}"], [3, ""])
+        self.assertEqual(json.loads(progress.dump_json(data)), data)
+
+    def test_watching_changes_nothing(self):
+        before = irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data
+        self.measure(poke(self.STORAGE, 5))
+        self.assertEqual((irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data), before)
+
+    def test_a_new_handler_counts_without_measuring(self):
+        data = self.merged(poke(self.STORAGE, 5))
+        self.assertEqual(progress.summary(data, {})["modelled"], 0)
+        self.assertEqual(progress.summary(data, {self.STORAGE: progress.MODELLED})["modelled"], 1)
+
+    def test_page(self):
+        """The page renders from the committed numbers."""
+        with contextlib.redirect_stdout(io.StringIO()):
+            progress.render(self.dir / "site")
+        page = (self.dir / "site" / "index.html").read_text()
+        self.assertEqual(page.count('title="0x'), json.loads(progress.DATA.read_text())["summary"]["registers"])
+        self.assertIn("<li>Keypad input</li>", page)
+        self.assertIn("<li>No vibration</li>", page)
+        ElementTree.parse(self.dir / "site" / "progress.svg")
 
 
 if __name__ == "__main__":

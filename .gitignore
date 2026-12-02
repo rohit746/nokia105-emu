@@ -5,6 +5,7 @@ dump/
 out/
 out_*/
 state/
+site/
 # the regression reference, recorded from your firmware
 tests/reference/
 # build products and environments

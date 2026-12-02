@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Progress page: how much of the hardware the firmware uses is emulated.
+
+usage: .venv/bin/python -I tools/progress.py            (make progress)
+           measure with your dump, write docs/progress.json
+       .venv/bin/python -I tools/progress.py render DIR
+           write the page to DIR; needs no dump, GitHub does it on every push
+
+Measuring runs the scenarios of tests/regress.py and notes every peripheral
+register the firmware touches, the ones a device model works with, and the
+interrupt lines. A register is
+  modelled  when a device model handles its reads or writes, sets its value
+            or reads what the firmware wrote to it;
+  stubbed   when only stubs.py does: it just looks ready;
+  storage   otherwise: it reads back what was written.
+docs/progress.json holds addresses and counts, nothing of the firmware
+itself. Rendering adds the registers that the source as it is now handles,
+so a new device model shows up even before the next measurement.
+"""
+import argparse
+import bisect
+import collections
+import concurrent.futures
+import contextlib
+import hashlib
+import html
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+import adi  # noqa: E402
+import emu  # noqa: E402
+import irq  # noqa: E402
+import options  # noqa: E402
+import regress  # noqa: E402
+import stubs  # noqa: E402
+
+DATA = ROOT / "docs" / "progress.json"
+REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
+MODELLED, STUBBED, STORAGE = "modelled", "stubbed", "storage"
+# shared RAM rather than registers
+DSP_RAM = range(0x30000000, 0x30010000)
+
+# The blocks the registers belong to. Anything else is an
+# unidentified block, listed per 4 KB.
+BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
+          (0x20200000, 0x12000, "JPEG decoder"),
+          (0x20500000, 0x3000, "AHB global registers"),
+          (0x20a00000, 0x1000, "SPI flash controller"),
+          (0x20d00000, 0x1000, "LCD controller"),
+          (0x20e00000, 0x1000, "LZMA decompressor"),
+          (0x69000000, 0x1000, "SPI1 (LCD panel)"),
+          (0x80000000, 0x2000, "Interrupt controller"),
+          (0x81000000, 0x3000, "Timers"),
+          (0x81003000, 0x1000, "System counter"),
+          (0x82000000, 0x1000, "ADI bus"),
+          (0x82001000, 0x1000, "PMIC"),
+          (0x82002000, 0x1000, "eFuse"),
+          (0x82003000, 0x1000, "Voice-band codec"),
+          (0x87000000, 0x1000, "Keypad"),
+          (0x8a000000, 0x1000, "GPIO"),
+          (0x8a001000, 0x1000, "Digital EIC"),
+          (0x8a002000, 0x1000, "Audio analogue"),
+          (0x8b000000, 0x1000, "APB global registers"),
+          (0x90000000, 0x100000, "USB")]
+BLOCK_STARTS = [start for start, _, _ in BLOCKS]
+
+# The firmware's names for the interrupt lines (flash 0x2a1b0)
+IRQ_NAMES = dict(enumerate(
+    "SPECIAL SOFT COMMRX COMMTX TIMER0 TIMER1 TIMER2 TIMER3 TIMER4 TIMER5 GPIO EIC KPD I2C0 I2C1 - "
+    "AUD SIM0 UART0 UART1 - DSP LCDC GEA SYST SPI0 SPI1 BM0 CM42ARM2 CM42ARM1 CM42ARM0 DMA - - VBC "
+    "ADI ANA USB DCAM IIS SDIO ARM7 ARM7_TMR - FM ZIP0 RF_MASTER SFC ARM7_WDG MIDI".split()))
+
+
+def block_of(addr):
+    """(name, whether it is identified) of the block a register is in."""
+    i = bisect.bisect(BLOCK_STARTS, addr) - 1
+    if i >= 0:
+        start, size, name = BLOCKS[i]
+        if addr < start + size:
+            return name, True
+    return f"Unidentified {addr & ~0xfff:#010x}", False
+
+
+# measuring
+
+class Watched(dict):
+    """Machine.regs, noting which registers the device models use: who maps
+    the address to MODELLED or STUBBED."""
+    # the machine's own storage behind every register
+    STORAGE = {"_mmio_read", "_mmio_write"}
+
+    def __init__(self, regs):
+        super().__init__(regs)
+        self.who = {}
+        self.passed_on = None   # analog register the ADI only passes on
+        for addr in regs:       # values given at power-on
+            self.note(addr, MODELLED)
+
+    def note(self, addr, how):
+        if how == MODELLED or addr not in self.who:
+            self.who[addr] = how
+
+    def used(self, addr, frame):
+        code = frame.f_code
+        if code.co_name in self.STORAGE or addr == self.passed_on:
+            return
+        self.note(addr, STUBBED if Path(code.co_filename).name == "stubs.py" else MODELLED)
+
+    def get(self, addr, default=None):
+        self.used(addr, sys._getframe(1))
+        return super().get(addr, default)
+
+    def __getitem__(self, addr):
+        self.used(addr, sys._getframe(1))
+        return super().__getitem__(addr)
+
+    def __setitem__(self, addr, value):
+        self.used(addr, sys._getframe(1))
+        super().__setitem__(addr, value)
+
+
+def handled(machine):
+    """Registers with a handler: address -> MODELLED or STUBBED."""
+    stubbed = {addr for table in stubs.Stubs(machine).registers() for addr in table}
+    return {addr: STUBBED if addr in stubbed else MODELLED
+            for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+
+
+@contextlib.contextmanager
+def watching():
+    """Patch the interrupt controller and the ADI bus to note what is used;
+    gives (lines enabled, lines a model drives, analog registers read)."""
+    enabled, driven, analog = set(), set(), collections.Counter()
+    write, set_line, read_data = irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data
+
+    def watch_write(self, bank, off, value):
+        write(self, bank, off, value)
+        enabled.update(32 * bank + bit for bit in range(32) if self.en[bank] >> bit & 1)
+
+    def watch_set_line(self, n, level):
+        driven.add(n)
+        set_line(self, n, level)
+
+    def watch_read_data(self):
+        regs = self.m.regs
+        addr = adi.ANA_BASE + (dict.get(regs, adi.RD_CMD, 0) & 0xfff)
+        analog[addr] += 1
+        if isinstance(regs, Watched) and addr not in self.readers:
+            regs.passed_on = addr
+        try:
+            return read_data(self)
+        finally:
+            if isinstance(regs, Watched):
+                regs.passed_on = None
+
+    irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data = watch_write, watch_set_line, watch_read_data
+    try:
+        yield enabled, driven, analog
+    finally:
+        irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data = write, set_line, read_data
+
+
+def measure(args):
+    """Run the machine; what it used, and why it stopped."""
+    args.trace_limit = 1        # the flash controller in Python, where it can be watched
+    with watching() as (enabled, driven, analog), contextlib.redirect_stdout(io.StringIO()):
+        machine = emu.Machine(args)
+        regs = machine.regs = Watched(machine.regs)
+        machine.report = lambda: None   # its memory dumps would count as accesses
+        machine.run()
+    accesses = collections.Counter(analog)
+    for addr, (reads, writes, *_) in machine.stats.items():
+        if addr not in DSP_RAM:
+            accesses[addr & ~3] += reads + writes
+    return dict(stop=machine.stop_reason, failed=machine.failed, accesses=dict(accesses),
+                used={addr: how for addr, how in regs.who.items() if addr in accesses},
+                handled=handled(machine), enabled=sorted(enabled), driven=sorted(driven))
+
+
+def measure_scenario(name):
+    sc = regress.SCENARIOS[name]
+    with tempfile.TemporaryDirectory() as out:
+        run = measure(options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
+                                          "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS),
+                                          *sc.get("args", [])]))
+    if run["failed"] or not run["stop"].startswith(sc.get("stop", "block budget")):
+        raise SystemExit(f"{name}: the emulator stopped early: {run['stop']}")
+    return run
+
+
+def merge(runs):
+    """One measurement out of several runs."""
+    accesses, used, now = collections.Counter(), {}, {}
+    enabled, driven = set(), set()
+    for run in runs:
+        accesses.update(run["accesses"])
+        for addr, how in run["used"].items():
+            if how == MODELLED or addr not in used:
+                used[addr] = how
+        now.update(run["handled"])
+        enabled.update(run["enabled"])
+        driven.update(run["driven"])
+    data = dict(source=source_digest(), scenarios={n: sc["about"] for n, sc in regress.SCENARIOS.items()},
+                interrupts=dict(enabled=sorted(enabled), driven=sorted(driven & enabled)),
+                registers={f"{a:08x}": [accesses[a], used.get(a, "")] for a in sorted(accesses)})
+    return dict(summary=summary(data, now), **data)
+
+
+def source_digest():
+    """Hash of what decides the numbers: the modules a headless run loads,
+    the native helpers and the scenarios."""
+    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    files = {f for f in files if f.parent == ROOT and f.suffix == ".py"}
+    files |= {*ROOT.glob("*.c"), *(ROOT / "third_party").glob("*.h"), ROOT / "tests" / "regress.py"}
+    digest = hashlib.sha256()
+    for f in sorted(files, key=lambda f: f.name):
+        digest.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return digest.hexdigest()[:16]
+
+
+def dump_json(data):
+    """JSON with one register per line, for readable diffs."""
+    registers = ",\n".join(f"    {json.dumps(a)}: {json.dumps(v)}" for a, v in data["registers"].items())
+    head = json.dumps({k: v for k, v in data.items() if k != "registers"}, indent=2)
+    return f'{head[:-2]},\n  "registers": {{\n{registers}\n  }}\n}}\n'
+
+
+# counting
+
+def states(data, now):
+    """Registers touched: address -> (state, accesses)."""
+    out = {}
+    for text, (accesses, used) in data["registers"].items():
+        addr = int(text, 16)
+        both = {used, now.get(addr, "")}
+        out[addr] = (next((s for s in (MODELLED, STUBBED) if s in both), STORAGE), accesses)
+    return out
+
+
+def summary(data, now):
+    regs = states(data, now).values()
+    return dict(registers=len(regs), modelled=sum(s == MODELLED for s, _ in regs),
+                stubbed=sum(s == STUBBED for s, _ in regs),
+                accesses=sum(n for _, n in regs), modelled_accesses=sum(n for s, n in regs if s == MODELLED),
+                interrupts=len(data["interrupts"]["enabled"]), driven=len(data["interrupts"]["driven"]))
+
+
+def handled_now():
+    """handled() of the source as it is, on a machine with an empty dump."""
+    with tempfile.TemporaryDirectory() as tmp:
+        dump = Path(tmp)
+        (dump / "bootrom.bin").write_bytes(bytes(4))
+        (dump / "flash.bin").write_bytes(b"\xff" * 0x400000)
+        args = options.parse_args(["--dump", tmp, "--out", str(dump / "out"), "--trace-limit", "1"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            machine = emu.Machine(args)
+        for log in (machine.trace, machine.errors, machine.unmodelled_log, machine.flash_log,
+                    machine.lcd_log, machine.g2d_log, machine.exc_log):
+            log.close()
+        return handled(machine)
+
+
+def history():
+    """Summaries of the measurements committed so far, newest first:
+    [(date, commit, summary)], without those that changed no number."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+
+    rows = []
+    path = DATA.relative_to(ROOT).as_posix()
+    try:
+        for line in git("log", "--first-parent", "--reverse", "--format=%H %cs", "--", path).splitlines():
+            commit, date = line.split()
+            with contextlib.suppress(subprocess.CalledProcessError, ValueError, KeyError):
+                row = json.loads(git("show", f"{commit}:{path}"))["summary"]
+                if not rows or rows[-1][2] != row:
+                    rows.append((date, commit, row))
+    except (OSError, subprocess.CalledProcessError):
+        pass                    # not a git checkout
+    return rows[::-1]
+
+
+def features():
+    """What works and what doesn't, from the README's Status lists."""
+    status = re.search(r"^## Status\n(.*?)^## ", (ROOT / "README.md").read_text(), re.M | re.S).group(1)
+    works, _, missing = status.partition("Doesn't work (yet):")
+    return [[re.split(r": |\. | \(", " ".join(item.split()))[0].replace("`", "").rstrip(".")
+             for item in re.findall(r"^- (.*(?:\n  .*)*)", part, re.M)] for part in (works, missing)]
+
+
+# rendering
+
+def percent(part, whole):
+    return 100 * part / whole if whole else 0
+
+
+def bars(s):
+    """(label, part, whole) of the headline numbers."""
+    return [("Registers modelled", s["modelled"], s["registers"]),
+            ("Register accesses that reach a model", s["modelled_accesses"], s["accesses"]),
+            ("Enabled interrupts with a model", s["driven"], s["interrupts"])]
+
+
+def svg(s):
+    """The headline numbers as a picture for the README."""
+    rows = []
+    for i, (label, part, whole) in enumerate(bars(s)):
+        y = 22 + 42 * i
+        rows.append(f'<text x="0" y="{y}">{label}</text>'
+                    f'<text x="640" y="{y}" text-anchor="end">{part:,} / {whole:,} ({percent(part, whole):.0f}%)</text>'
+                    f'<rect class="rest" x="0" y="{y + 7}" width="640" height="8" rx="4"/>'
+                    f'<rect class="part" x="0" y="{y + 7}" width="{6.4 * percent(part, whole):.1f}" height="8" rx="4"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 130" width="640" height="130" role="img" '
+            'aria-label="Emulation progress"><style>text{font:14px system-ui,sans-serif;fill:#1f2328}'
+            '.rest{fill:#d8dee4}.part{fill:#1a7f37}@media(prefers-color-scheme:dark){text{fill:#e6edf3}'
+            '.rest{fill:#30363d}.part{fill:#2ea043}}</style>' + "".join(rows) + '</svg>\n')
+
+
+CSS = """
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d8dee4;--modelled:#1a7f37;--stubbed:#bf8700;--storage:#d0d7de}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#30363d;--modelled:#2ea043;--stubbed:#d29922;--storage:#3d444d}}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px 16px 48px}
+a{color:inherit}h1{margin:8px 0 0}h2{margin:36px 0 8px;font-size:18px}p,small{color:var(--dim)}p{margin:6px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:16px 40px;margin:20px 0}.tiles b{display:block;font-size:28px}.tiles span{color:var(--dim);font-size:14px}
+.warn{border-left:3px solid var(--stubbed);padding-left:10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0}.key i{display:inline-block;margin-right:6px}
+.row{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.row>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cells{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;padding-top:5px}
+i{width:10px;height:10px;border-radius:2px;background:var(--storage)}i.modelled{background:var(--modelled)}i.stubbed{background:var(--stubbed)}
+.cells i:hover{outline:2px solid var(--fg)}
+.lines span{display:inline-block;margin:0 6px 6px 0;padding:1px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--dim)}
+.lines .on{border-color:var(--modelled);color:var(--fg)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}ul{margin:4px 0;padding-left:0;list-style:none}
+li{padding-left:22px;position:relative}li::before{position:absolute;left:0}.yes li::before{content:"\\2713";color:var(--modelled)}.no li::before{content:"\\2013";color:var(--dim)}
+table{border-collapse:collapse;font-size:14px}td,th{padding:4px 18px 4px 0;text-align:left;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.runs li{padding-left:0}.scroll{overflow-x:auto}
+@media(max-width:560px){.row{grid-template-columns:1fr 60px}.cells{grid-column:1/-1;grid-row:2}}
+"""
+
+
+def page(data, now, past, stale):
+    esc = html.escape
+    s = summary(data, now)
+    repo = f"https://github.com/{REPO}"
+    tiles = "".join(f"<div><b>{percent(part, whole):.0f}%</b><span>{label}<br>{part:,} of {whole:,}</span></div>"
+                    for label, part, whole in bars(s))
+    blocks = collections.defaultdict(list)
+    for addr, (state, accesses) in states(data, now).items():
+        blocks[block_of(addr)].append((addr, state, accesses))
+    rows = []
+    for (name, known), regs in sorted(blocks.items(), key=lambda b: (not b[0][1], -len(b[1]), b[0][0])):
+        cells = "".join(f'<i class="{state}" title="{addr:#010x}: {state}, {n:,} accesses"></i>' for addr, state, n in regs)
+        done = sum(state == MODELLED for _, state, _ in regs)
+        rows.append(f'<div class="row"><div>{esc(name)}</div><div class="cells">{cells}</div><div>{done}/{len(regs)}</div></div>')
+    lines = "".join(f'<span class="{"on" if n in data["interrupts"]["driven"] else ""}">'
+                    f'{"✓" if n in data["interrupts"]["driven"] else "–"} {n} {esc(IRQ_NAMES.get(n, "?"))}</span>'
+                    for n in data["interrupts"]["enabled"])
+    works, missing = ("".join(f"<li>{esc(item)}</li>" for item in items) for items in features())
+    table = "".join(f'<tr><td>{date}</td><td><a href="{repo}/commit/{commit}">{commit[:7]}</a></td>' + "".join(
+        f"<td>{part:,}/{whole:,} ({percent(part, whole):.1f}%)</td>" for _, part, whole in bars(row)) + "</tr>"
+        for date, commit, row in past)
+    note = ('<p class="warn">The emulator has changed since this was measured: registers it has gained handlers '
+            'for are counted, other changes show after the next <code>make test</code>.</p>') if stale else ""
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nokia105-emu progress</title><style>{CSS}</style></head><body>
+<h1>nokia105-emu progress</h1>
+<p>How much of the hardware that the Nokia 105's firmware uses is emulated. <a href="{repo}">Source</a> ·
+<a href="progress.json">raw numbers</a> · <a href="{repo}/blob/main/tools/progress.py">how it is counted</a></p>
+{note}<div class="tiles">{tiles}</div>
+<h2>Features</h2><div class="lists"><ul class="yes">{works}</ul><ul class="no">{missing}</ul></div>
+<h2>Registers the firmware touches</h2>
+<div class="key"><span><i class="modelled"></i>modelled ({s["modelled"]:,})</span>
+<span><i class="stubbed"></i>stubbed, only looks ready ({s["stubbed"]:,})</span>
+<span><i class="storage"></i>storage, reads back what was written ({s["registers"] - s["modelled"] - s["stubbed"]:,})</span></div>
+{"".join(rows)}
+<p>Storage is often all a register needs, and modelled does not mean exact. Shared memory with the DSP (0x30000000) is not counted.</p>
+<h2>Interrupt lines the firmware enables</h2><div class="lines">{lines}</div>
+<h2>What was run</h2><ul class="runs">{"".join(f"<li><b>{esc(n)}</b>: {esc(about)}</li>" for n, about in data["scenarios"].items())}</ul>
+<p>Only what these sessions use is counted, so a new session can lower the percentages by using more of the hardware.</p>
+<h2>History</h2><div class="scroll"><table><tr><th>Date</th><th>Commit</th><th>Registers</th><th>Accesses</th><th>Interrupts</th></tr>{table}</table></div>
+</body></html>
+"""
+
+
+def render(folder):
+    data = json.loads(DATA.read_text())
+    now = handled_now()
+    stale = data["source"] != source_digest()
+    if stale:
+        print(f"{'::warning::' if os.environ.get('GITHUB_ACTIONS') else ''}"
+              "docs/progress.json was measured with a different source: run make test and commit it")
+    data["summary"] = summary(data, now)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(page(data, now, history(), stale), encoding="utf-8")
+    (folder / "progress.svg").write_text(svg(data["summary"]), encoding="utf-8")
+    (folder / "progress.json").write_text(dump_json(data))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="command")
+    sub.add_parser("measure", help="run the scenarios and write docs/progress.json (default)")
+    sub.add_parser("render", help="write the page; needs no dump").add_argument("dir", type=Path)
+    args = p.parse_args()
+    if args.command == "render":
+        render(args.dir)
+        return 0
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        data = merge(pool.map(measure_scenario, regress.SCENARIOS))
+    text = dump_json(data)
+    changed = not DATA.exists() or DATA.read_text() != text
+    if changed:
+        DATA.write_text(text)
+    print("progress: " + ", ".join(f"{label.lower()} {percent(part, whole):.1f}%" for label, part, whole in bars(data["summary"]))
+          + (f"; {DATA.relative_to(ROOT)} updated, commit it" if changed else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
