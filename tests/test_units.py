@@ -32,6 +32,7 @@ import keypad  # noqa: E402
 import lcd  # noqa: E402
 import ledger  # noqa: E402
 import lzma_engine  # noqa: E402
+import mkelf  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
 import progress  # noqa: E402
@@ -867,6 +868,114 @@ class Progress(MachineCase):
         self.assertIn("<li>Keypad input</li>", page)
         self.assertIn("<li>No vibration</li>", page)
         ElementTree.parse(self.dir / "site" / "progress.svg")
+
+
+class Elf(TempDir):
+    """mkelf.py, with made-up segments."""
+    PS = mkelf.Segment("ps", 0, mkelf.PF_R | mkelf.PF_X, bytes(range(256)))
+    CODE = mkelf.Segment("code", 0x1000, mkelf.PF_R | mkelf.PF_X, b"code" * 16)
+    DATA = mkelf.Segment("data", 0x1100, mkelf.PF_R | mkelf.PF_W, b"data" * 16)
+    IRAM = mkelf.Segment("iram", 0x40000000, mkelf.PF_R | mkelf.PF_X, b"iram" * 16)
+    SEGMENTS = [PS, CODE, DATA, IRAM]
+    ROWS = [ledger.Row("0x00000010", "arm", "vector", "boot", "L1", ""),
+            ledger.Row("0x00001000", "arm", "start", "boot", "L1", ""),
+            ledger.Row("0x00001012", "thumb", "send", "uart", "L1", ""),
+            ledger.Row("0x00001020", "thumb", "", "uart", "L0", ""),
+            ledger.Row("0x00001030", "label", "", "uart", "L0", ""),
+            ledger.Row("0x00001104", "label", "buffer", "uart", "L1", ""),
+            ledger.Row("0x20a00000", "label", "sfc_cmd", "sfc", "L1", "")]
+
+    def build(self, segments=SEGMENTS, rows=ROWS):
+        self.path = self.dir / "out.elf"
+        mkelf.write(self.path, mkelf.build(segments, rows))
+        return self.parse()
+
+    def at(self, offset, size):
+        with self.path.open("rb") as f:
+            f.seek(offset)
+            return f.read(size)
+
+    def table(self, layout, offset, count):
+        size = struct.calcsize(layout)
+        return list(struct.iter_unpack(layout, self.at(offset, size * count)))
+
+    def parse(self):
+        """(program headers, {section name: header}, symbols as (name, value,
+        info, section name))"""
+        header = struct.unpack(mkelf.EHDR, self.at(0, struct.calcsize(mkelf.EHDR)))
+        self.assertEqual(header[0][:7], b"\x7fELF\1\1\1")
+        programs = self.table(mkelf.PHDR, header[5], header[10])
+        sections = self.table(mkelf.SHDR, header[6], header[12])
+
+        def string(section, offset):
+            return self.at(section[4], section[5])[offset:].split(b"\0")[0].decode()
+
+        names = [string(sections[header[13]], s[0]) for s in sections]
+        symtab = sections[names.index(".symtab")]
+        symbols = [(string(sections[symtab[6]], s[0]), s[1], s[3], names[s[5]] if s[5] < len(names) else s[5])
+                   for s in self.table(mkelf.SYM, symtab[4], symtab[5] // symtab[9])]
+        return programs, dict(zip(names, sections)), symbols
+
+    def test_offsets_are_addresses(self):
+        programs, _, _ = self.build()
+        loaded = {address + i: byte for _, offset, address, _, size, *_ in programs
+                  for i, byte in enumerate(self.at(offset, size))}
+        self.assertEqual(loaded, {s.address + i: byte for s in self.SEGMENTS for i, byte in enumerate(s.data)})
+        moved = [(address, size) for _, offset, address, _, size, *_ in programs if offset != address]
+        self.assertEqual(moved, [(0, 0x40), (self.IRAM.address, len(self.IRAM.data))])
+        # and what is there instead is no address of the phone's
+        self.assertTrue(all(offset >= mkelf.SPARE for _, offset, address, *_ in programs if offset != address))
+        self.assertEqual(self.path.stat().st_size, max(offset + len(data) for offset, data in
+                                                       mkelf.build(self.SEGMENTS, self.ROWS)))
+
+    def test_flags(self):
+        programs, sections, _ = self.build()
+        self.assertEqual([p[6] for p in programs], [5, 5, 5, 6, 5])
+        self.assertEqual({n: sections[n][2] for n in ("ps_vectors", "ps", "code", "data", "iram")},
+                         {"ps_vectors": 6, "ps": 6, "code": 6, "data": 3, "iram": 6})
+        self.assertEqual({name: flags for name, _, flags, _ in mkelf.SEGMENTS},
+                         {"ps": 5, "kern": 5, "kern_data": 5, "kern_data2": 6, "user": 5, "rsrc": 4, "iram0": 5, "iram2": 5})
+
+    def test_symbols(self):
+        _, sections, symbols = self.build()
+        local, function = mkelf.STT_NOTYPE, mkelf.STB_GLOBAL << 4 | mkelf.STT_FUNC
+        self.assertEqual(symbols, [
+            ("", 0, 0, ""),
+            ("$a", 0x10, local, "ps_vectors"), ("$a", 0x1000, local, "code"), ("$t", 0x1012, local, "code"),
+            ("$t", 0x1020, local, "code"), ("buffer", 0x1104, local, "data"),
+            ("sfc_cmd", 0x20a00000, local, mkelf.SHN_ABS),
+            ("vector", 0x10, function, "ps_vectors"), ("start", 0x1000, function, "code"),
+            ("send", 0x1013, function, "code"), ("fn_00001020", 0x1021, function, "code")])
+        self.assertEqual(sections[".symtab"][7], 7)     # the first global symbol
+
+    def test_overlap(self):
+        with self.assertRaisesRegex(SystemExit, "0x103c"):
+            mkelf.build([self.CODE, self.DATA._replace(address=0x103c)])
+
+    def run_tool(self, *argv):
+        out = io.StringIO()
+        with mock.patch("sys.argv", ["mkelf.py", str(self.dir / "out.elf"), "--dump", str(self.dir),
+                                     "--symbols", str(self.dir), *argv]), contextlib.redirect_stdout(out):
+            mkelf.main()
+        return out.getvalue()
+
+    def test_command(self):
+        unpacked = self.dir / "unpacked"
+        unpacked.mkdir()
+        rows = [ledger.Row("0x04000008", "thumb", "send", "uart", "L1", ""),
+                ledger.Row("bootrom:0x00000000", "arm", "boot_reset", "bootrom", "L1", "")]
+        ledger.save(rows, self.dir)
+        for name, _, _, file in mkelf.SEGMENTS[1:]:
+            (unpacked / file).write_bytes(name.encode().ljust(64, b"."))
+        with self.assertRaisesRegex(SystemExit, "lacks ps.bin: docs/DUMPING.md"):
+            self.run_tool()
+        (unpacked / "ps.bin").write_bytes(bytes(128))
+        self.assertIn("8 segments, 1 rows", self.run_tool())
+        self.path = self.dir / "out.elf"
+        programs, _, symbols = self.parse()
+        self.assertEqual({p[2] for p in programs}, {0x40, *(address for _, address, *_ in mkelf.SEGMENTS)})
+        self.assertEqual([(name, value) for name, value, *_ in symbols[1:]], [("$t", 0x04000008), ("send", 0x04000009)])
+        self.assertEqual(self.at(0x040c0800, 9), b"kern_data")
 
 
 class Ledger(unittest.TestCase):

@@ -25,6 +25,23 @@ vectors to the guest's handlers nor sets DFAR/DFSR on this core.
 `0x205000e0`: bit 0 = boot ROM at address 0 (cleared by the boot ROM's
 last act), bit 1 must be set for a normal boot (else download mode).
 
+Firmware segments, as `mkelf.py` loads them. The table at flash
+`0x2d748` (source, destination, size, handler) loads kern_data, kern_data2,
+iram0 and iram2, and clears `0x04309190`-`0x0439cc94`. Handler `0x109ec`
+copies, `0x10990` decompresses and `0x10a14` clears. Observed means in the
+scenarios of `tests/regress.py`.
+
+| Segment | Address | Flags | Evidence |
+|---|---|---|---|
+| ps | `0x00000000` | r-x | executed; mapped read-only (observed) |
+| kern | `0x04000000` | r-x | executed, never written once decompressed (observed) |
+| kern_data | `0x040c0800` | r-x | code and constants: copied, then executed and never written (observed) |
+| kern_data2 | `0x042f8b08` | rw- | decompressed, then written and never executed (observed) |
+| iram0 | `0x40000000` | r-x | copied, then executed and never written (observed) |
+| iram2 | `0x40002000` | r-x | copied, then neither written nor executed (observed); the code at `0x4000201c` writes `0x205000e0`, the remap register, and jumps to 0 (inferred: not seen running) |
+| user | `0x08000000` | r-x | executed; pages mapped read-only (observed) |
+| rsrc | `0x08500000` | r-- | pages mapped read-only, never executed (observed) |
+
 Demand paging: 0x08000000 is mapped lazily. Each 4 KB chunk of the MMI
 image is a separate stream in Spreadtrum's LZMA variant, and the abort
 handler has the hardware LZMA engine decode the 1 KB slice holding the
