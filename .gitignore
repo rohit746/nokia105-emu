@@ -12,6 +12,8 @@ liblzma_sprd.dylib
 liblzma_sprd.so
 libblockclock.dylib
 libblockclock.so
+libsfcregs.dylib
+libsfcregs.so
 .venv/
 __pycache__/
 *.pyc

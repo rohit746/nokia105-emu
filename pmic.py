@@ -36,6 +36,7 @@ at 0x10e0a. 0x82001418 is written nowhere else, so that write is taken as
 the chip cutting its own power.
 """
 import datetime
+from functools import partial
 
 RTC_COUNT = (0x82001180, 0x82001184, 0x82001188, 0x8200118c)
 RTC_SET = (0x82001190, 0x82001194, 0x82001198, 0x8200119c)
@@ -70,6 +71,27 @@ class Pmic:
         self.alarm = [0] * 4            # seconds, minutes, hours, days
         self.alarm_generation = 0
         self.schedule_minute()
+
+    def registers(self):
+        return {}, {
+            RTC_INT_CLR: self.on_rtc_clr,
+            EIC_BASE + EIC_IEV: lambda v: self.update(),
+            EIC_BASE + EIC_IE: lambda v: self.update(),
+            **{a: partial(self.on_rtc_set, i) for i, a in enumerate(RTC_SET)},
+            **{a: partial(self.on_alarm_set, i) for i, a in enumerate(RTC_ALARM)},
+            POWER_DOWN: lambda v: self.m.power_off(),
+        }
+
+    def analog_reads(self):
+        return {
+            RTC_INT_STS: lambda: self.rtc_status,
+            **{a: partial(self.rtc_read, i) for i, a in enumerate(RTC_COUNT)},
+            ANA_INT_STS: self.read_ana_int,
+            EIC_BASE + EIC_RIS: self.eic_raw,
+            EIC_BASE + EIC_MIS: self.eic_masked,
+            # EIC debounce data: one bit per analog input line
+            EIC_BASE + EIC_DATA: self.m.eic_inputs,
+        }
 
     def seconds_per_block(self):
         return 1 / (1000 * self.m.blocks_per_ms)
