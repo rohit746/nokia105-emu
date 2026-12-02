@@ -1,0 +1,3 @@
+address,kind,name,module,level,evidence
+0x04015728,thumb,adc_calibration_build,adc,L1,"observed: passes the record it fills to 0x0001bdca; docs/HARDWARE.md, Battery and charger"
+0x042fbf44,label,adc_calibration,adc,L1,observed: 0x0001bdca copies 32 bytes here for 0x04015728

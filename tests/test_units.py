@@ -30,6 +30,7 @@ import emu  # noqa: E402
 import irq  # noqa: E402
 import keypad  # noqa: E402
 import lcd  # noqa: E402
+import ledger  # noqa: E402
 import lzma_engine  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
@@ -866,6 +867,230 @@ class Progress(MachineCase):
         self.assertIn("<li>Keypad input</li>", page)
         self.assertIn("<li>No vibration</li>", page)
         ElementTree.parse(self.dir / "site" / "progress.svg")
+
+
+class Ledger(unittest.TestCase):
+    """The symbol ledger, with a stand-in for Ghidra."""
+    HEADER = "address,kind,name,module,level,evidence\n"
+    INIT = ledger.Row("0x04001000", "arm", "uart_init", "uart", "L1", "")
+    SEND = ledger.Row("0x04001010", "thumb", "uart_send", "uart", "L2", "calls 0x04001000")
+    BUFFER = ledger.Row("0x04300000", "label", "lcd_buffer", "lcd", "L1", "")
+    BLANK = ledger.Row("0x04001020", "thumb", "", "uart", "L0", "")
+    LOOSE = ledger.Row("0x04001030", "thumb", "maybe", "unsorted", "L0", "")
+    BOOT = ledger.Row("bootrom:0x00000000", "arm", "boot_reset", "bootrom", "L1", "")
+    ROWS = [INIT, SEND, BUFFER, BLANK, LOOSE]
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        # what Ghidra holds: address -> kind, and "module<tab>name" now and as applied
+        self.kinds = {r.address: r.kind for r in self.ROWS}
+        self.now, self.base = {}, {}
+
+    def files(self):
+        return {p.name: p.read_text() for p in self.dir.iterdir()}
+
+    def ghidra(self, args, lines, write=False):
+        """tools/ghidra/Ledger.java"""
+        asked = [line.split("\t") for line in lines.splitlines()]
+        for address, *symbol in asked:
+            if write:
+                self.now.pop(address, None)
+                self.base.pop(address, None)
+                if symbol[1]:
+                    self.base[address] = "\t".join(symbol)
+                    self.now[address] = self.base[address].replace("unsorted\t", "\t")
+        return ledger.from_ghidra("".join(
+            "\t".join([a, self.kinds.get(a, "label"), self.now.get(a, "\t"), self.base.get(a, "\t")]) + "\n"
+            for a in sorted({*self.now, *self.base, *(a for a, *_ in asked)})), args.program)
+
+    def run_tool(self, command, *options):
+        argv = ["ledger.py", command, "--symbols", str(self.dir), *options]
+        out = io.StringIO()
+        with mock.patch.object(ledger, "ghidra", self.ghidra), mock.patch("sys.argv", argv), \
+                contextlib.redirect_stdout(out):
+            ledger.main()
+        return out.getvalue()
+
+    def applied(self):
+        ledger.save(self.ROWS, self.dir)
+        self.run_tool("apply")
+
+    def test_committed_ledger(self):
+        self.assertTrue(ledger.load())
+
+    def test_files(self):
+        ledger.save(reversed(self.ROWS), self.dir)
+        self.assertEqual(self.files()["uart.csv"], self.HEADER
+                         + "0x04001000,arm,uart_init,uart,L1,\n"
+                         + "0x04001010,thumb,uart_send,uart,L2,calls 0x04001000\n"
+                         + "0x04001020,thumb,,uart,L0,\n")
+        self.assertEqual(set(ledger.load(self.dir)), set(self.ROWS))
+        ledger.save([self.BUFFER], self.dir)
+        self.assertEqual(list(self.files()), ["lcd.csv"])
+
+    def test_load_checks(self):
+        good = self.INIT
+        for other, message in [
+                (self.SEND._replace(address=good.address, kind="arm"), "address 0x04001000 is already in"),
+                (self.BUFFER._replace(address=good.address), "address 0x04001000 is already in"),
+                (self.SEND._replace(name=good.name), "name uart_init is already in"),
+                (self.BUFFER._replace(name=good.name), "name uart_init is already in"),
+                (self.SEND._replace(address="0x4001010"), "address"),
+                (self.SEND._replace(address="0x04001011"), "can't start"),
+                (self.SEND._replace(kind="code"), "kind"),
+                (self.SEND._replace(name="a b"), "identifier"),
+                (self.SEND._replace(name="FUN_04001010"), "Ghidra makes up"),
+                (self.SEND._replace(name=""), "L2 needs a name"),
+                (self.SEND._replace(level="L4"), "level"),
+                (self.SEND._replace(evidence=""), "L2 needs evidence"),
+                (self.LOOSE._replace(level="L1"), "L1 needs a module"),
+                (self.BUFFER._replace(module="LCD"), "module")]:
+            with self.subTest(other), self.assertRaisesRegex(SystemExit, message):
+                texts = {good.module: self.HEADER + ",".join(good) + "\n"}
+                texts[other.module] = texts.get(other.module, self.HEADER) + ",".join(other) + "\n"
+                for path in self.dir.iterdir():
+                    path.unlink()
+                for module, text in texts.items():
+                    (self.dir / f"{module}.csv").write_text(text)
+                ledger.load(self.dir)
+
+    def test_row_in_the_wrong_file(self):
+        (self.dir / "lcd.csv").write_text(self.HEADER + ",".join(self.INIT) + "\n")
+        with self.assertRaisesRegex(SystemExit, "belongs in uart.csv"):
+            ledger.load(self.dir)
+
+    def test_saving_checks_too(self):
+        with self.assertRaisesRegex(SystemExit, "already in"):
+            ledger.save([self.INIT, self.INIT._replace(name="other")], self.dir)
+        self.assertEqual(self.files(), {})
+
+    def test_same_address_in_another_program(self):
+        ledger.save([self.BOOT, self.BOOT._replace(address="0x00000000", name="reset")], self.dir)
+        self.assertEqual({r.program for r in ledger.load(self.dir)}, {"bootrom", ledger.MAIN})
+
+    def test_branches_merge(self):
+        """Both add a row in the same place, and the same new file."""
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.dir), "-c", "user.name=x", "-c", "user.email=x@example.com",
+                            "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+        symbols = self.dir / "symbols"
+        symbols.mkdir()
+        (self.dir / ".gitattributes").write_bytes((ROOT / ".gitattributes").read_bytes())
+        git("init", "-b", "main")
+        first, last = self.INIT, self.INIT._replace(address="0x04009000", name="last")
+        for branch, rows in [("main", [first, last]), ("a", [first, self.SEND, self.BUFFER, last]),
+                             ("b", [first, self.BLANK, self.BUFFER._replace(address="0x04200000", name="x"), last])]:
+            if branch != "main":
+                git("checkout", "-b", branch, "main")
+            ledger.save(rows, symbols)
+            git("add", ".")
+            git("commit", "-m", branch)
+        git("merge", "a")
+        ledger.fmt(symbols)
+        self.assertEqual(len(ledger.load(symbols)), 6)
+
+    def test_branches_that_disagree(self):
+        (self.dir / "uart.csv").write_text(self.HEADER + "0x04001000,arm,a,uart,L1,\n0x04001000,arm,b,uart,L1,\n")
+        before = self.files()
+        with self.assertRaisesRegex(SystemExit, "already in"):
+            ledger.fmt(self.dir)
+        self.assertEqual(self.files(), before)
+
+    def test_fmt(self):
+        row = "0x04001000,arm,uart_init,uart,L1,\n"
+        (self.dir / "uart.csv").write_bytes((self.HEADER + "0x04001020,thumb,,uart,L0,\r\n" + row + self.HEADER
+                                             + row).encode())
+        with self.assertRaises(SystemExit):
+            ledger.load(self.dir)
+        ledger.fmt(self.dir)
+        self.assertEqual(self.files(), {"uart.csv": self.HEADER + row + "0x04001020,thumb,,uart,L0,\n"})
+
+    def test_round_trip(self):
+        ledger.save([*self.ROWS, self.BOOT], self.dir)
+        before = self.files()
+        self.assertIn("4 names", self.run_tool("apply"))
+        self.assertEqual(self.now, {"0x04001000": "uart\tuart_init", "0x04001010": "uart\tuart_send",
+                                    "0x04300000": "lcd\tlcd_buffer", "0x04001030": "\tmaybe"})
+        self.assertIn("0 rows", self.run_tool("export"))
+        self.assertIn("0 names", self.run_tool("apply"))
+        self.assertEqual(self.files(), before)
+
+    def test_export(self):
+        ledger.save([*self.ROWS, self.BOOT], self.dir)
+        self.run_tool("apply")
+        self.now |= {"0x04001000": "uart\tuart_setup",     # renamed
+                     "0x04001030": "lcd\tmaybe",           # moved to a module
+                     "0x04001020": "\tuart_stop",           # L0 until now
+                     "0x04001040": "lcd\tlcd_new", "0x04300040": "\tthing"}
+        self.kinds["0x04001040"] = "thumb"
+        self.run_tool("export")
+        after = {self.INIT._replace(name="uart_setup"), self.SEND, self.BUFFER, self.BOOT,
+                 self.BLANK._replace(name="uart_stop"), self.LOOSE._replace(module="lcd"),
+                 ledger.Row("0x04001040", "thumb", "lcd_new", "lcd", "L1", ""),
+                 ledger.Row("0x04300040", "label", "thing", "unsorted", "L0", "")}
+        self.assertEqual(set(ledger.load(self.dir)), after)
+        self.run_tool("apply")
+        self.assertIn("0 rows", self.run_tool("export"))
+        self.assertIn("0 names", self.run_tool("apply"))
+        self.assertEqual(set(ledger.load(self.dir)), after)
+
+    def test_export_keeps_names_the_project_has_not_seen(self):
+        """A pull renamed one row and removed another."""
+        self.applied()
+        rows = [self.INIT._replace(name="uart_setup"), self.SEND]
+        ledger.save(rows, self.dir)
+        self.assertIn("0 rows", self.run_tool("export"))
+        self.assertEqual(ledger.load(self.dir), rows)
+        self.run_tool("apply")
+        self.assertEqual(self.now, {"0x04001000": "uart\tuart_setup", "0x04001010": "uart\tuart_send"})
+
+    def test_apply_keeps_names_that_were_not_exported(self):
+        self.applied()
+        self.now |= {"0x04001000": "uart\tmine", "0x04001040": "\tnew"}
+        before = dict(self.now)
+        with self.assertRaisesRegex(SystemExit, "uart::mine in Ghidra was never exported"):
+            self.run_tool("apply")
+        self.assertEqual(self.now, before)
+        self.run_tool("apply", "--force")
+        self.assertEqual(self.now, before | {"0x04001000": "uart\tuart_init"})
+
+    def test_changed_on_both_sides(self):
+        self.applied()
+        self.now["0x04001000"] = "uart\tmine"
+        ledger.save([self.INIT._replace(name="theirs"), *self.ROWS[1:]], self.dir)
+        before = self.files()
+        for command in "export", "apply":
+            with self.assertRaisesRegex(SystemExit, "uart::mine .* uart::theirs"):
+                self.run_tool(command)
+        self.assertEqual(self.files(), before)
+
+    def test_name_taken_away_in_ghidra(self):
+        self.applied()
+        del self.now["0x04001000"]
+        with self.assertRaisesRegex(SystemExit, "delete its row"):
+            self.run_tool("export")
+        ledger.save(self.ROWS[1:], self.dir)
+        self.run_tool("apply")
+        self.assertNotIn("0x04001000", self.now | self.base)
+
+    def test_another_program(self):
+        self.kinds = {"0x00000000": "thumb"}
+        ledger.save([self.INIT, self.BOOT], self.dir)
+        self.assertIn("bootrom:0x00000000 boot_reset is arm in the ledger, thumb in Ghidra",
+                      self.run_tool("apply", "--program", "bootrom"))
+        self.now["0x00000000"] = "bootrom\tboot_start"
+        self.run_tool("export", "--program", "bootrom")
+        self.assertEqual(ledger.load(self.dir), [self.BOOT._replace(name="boot_start"), self.INIT])
+
+    def test_other_ghidra_versions_are_refused(self):
+        (self.dir / "Ghidra").mkdir()
+        (self.dir / "Ghidra" / "application.properties").write_text("application.version=12.2\n")
+        with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}), \
+                self.assertRaisesRegex(SystemExit, ledger.GHIDRA_VERSION):
+            ledger.ghidra(None, "")
 
 
 if __name__ == "__main__":

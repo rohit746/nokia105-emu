@@ -267,6 +267,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
+| `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |
 | `AGENTS.md` | rules for coding agents |
 | `third_party/lzmadec.h` | LZMA decoder from spreadtrum_flash (public domain) |
 

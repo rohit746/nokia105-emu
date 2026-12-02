@@ -1,0 +1,51 @@
+# Symbol ledger
+
+Our names for the firmware's functions and data. These files are the source of
+truth; Ghidra and REA are views of them. They hold names, addresses and notes,
+nothing of the firmware itself.
+
+One CSV per module, `<module>.csv`, one line per address:
+
+| Column | |
+|---|---|
+| `address` | `0x` and eight lower-case digits: where the thing starts, without the Thumb bit. Flash code is at `0x00000000`, as in the Ghidra program. Another program, for code that shares addresses with that one, has its Ghidra program name in front: `bootrom:0x00000000`. |
+| `kind` | `arm` or `thumb`: a function, and how to decode it. `label`: anything else (data, a register, a place inside a function). |
+| `name` | a C identifier, unique in the whole ledger. Empty only at L0. |
+| `module` | the file's name; lower case. `unsorted` (L0 only) is for what has no module yet. |
+| `level` | `L0` boundary confirmed, `L1` module and provisional name, `L2` purpose and signature written down, `L3` confirmed by execution |
+| `evidence` | one line; required from L2 on. The firmware addresses, or the trace, behind the row, and whether it is observed or inferred. |
+
+A file starts with the header line, is sorted by program and address and quotes
+a field only when it has to. `make unit` checks all of this, and that no address
+or name appears twice.
+
+## Merging
+
+`.gitattributes` makes git keep both sides' lines, so branches that add rows
+merge without conflicts. Run `python3 tools/ledger.py fmt` after a merge or
+rebase: it sorts the files and drops lines that came out twice. When two
+branches changed the same row, both versions are left and it stops: delete one.
+A row deleted on one branch can come back if the other changed the line beside
+it.
+
+## Ghidra
+
+With `GHIDRA_HOME` set to Ghidra 12.1.4 and the project closed:
+
+    python3 tools/ledger.py apply     # ledger -> Ghidra
+    python3 tools/ledger.py export    # names given in Ghidra -> ledger
+
+The project is `analysis/ghidra/nokia.gpr` unless `--project` says otherwise.
+`--program bootrom` is for the rows with that prefix.
+
+- A module is a top-level namespace in Ghidra; `unsorted` is the global one.
+- Only names and modules go to Ghidra. Kind, level and evidence are edited here.
+- Only names you gave count: not Ghidra's own, nor labels local to a function.
+- `export` adds a new name at L1, or at L0 in `unsorted` without a namespace.
+  An existing row keeps its level.
+- `apply` takes away a name whose row is gone, and leaves names the ledger
+  doesn't know alone. It creates no functions; both commands note where the
+  kind differs from Ghidra's.
+- `apply` records in the program what it applied. A name changed on one side
+  only is carried over; changed on both, or taken away in Ghidra, the command
+  stops and changes nothing. `apply --force` takes the ledger's side.
