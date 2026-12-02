@@ -23,6 +23,11 @@ enough of the DSP mailbox to get past start-up.
 
 ## Status
 
+[![Emulation progress](https://rohit746.github.io/nokia105-emu/progress.svg)](https://rohit746.github.io/nokia105-emu/)
+
+The [progress page](https://rohit746.github.io/nokia105-emu/) shows which of the
+phone's registers and interrupts are emulated.
+
 Works:
 - Cold boot from the boot ROM: NOKIA logo, then the home screen in about
   7.5 s of emulated time.
@@ -194,6 +199,17 @@ record it with `make test-update` on a version you trust (a release, say)
 before changing anything, and again after a change that is meant to alter
 what the phone does.
 
+### Progress page
+
+After the regression runs pass, `make test` measures how much of the
+hardware they use is emulated (`make progress` for just that, a few
+seconds) and updates `docs/progress.json`, which holds register addresses
+and counts but nothing of the firmware. Commit it with your change. Every
+push to `main` rebuilds the [page](https://rohit746.github.io/nokia105-emu/)
+from that file, the source (registers that have gained a handler count right
+away), this README's Status lists and the git log; `tools/progress.py` says
+how things are counted.
+
 ## How it works
 
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
@@ -249,6 +265,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; wrap a raw image as an ELF for Ghidra |
 | `tests/test_units.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
+| `tools/progress.py` | `make progress`: the progress page |
 | `third_party/lzmadec.h` | LZMA decoder from spreadtrum_flash (public domain) |
 
 ## Credits
