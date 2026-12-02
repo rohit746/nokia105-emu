@@ -11,6 +11,7 @@ import io
 import json
 import lzma
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,7 @@ import options  # noqa: E402
 import pmic  # noqa: E402
 import progress  # noqa: E402
 import savedphone  # noqa: E402
+import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
@@ -469,6 +471,81 @@ class Regress(TempDir):
                                 "(out / 'frames').mkdir(); (out / 'frames/a.png').write_bytes(b'x')\n"
                                 "time.sleep(60)", timeout=1)
         self.assertIn("still running", run.failure)
+
+    def test_no_update_in_a_worktree(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        self.addCleanup(sys.path.remove, str(ROOT / "tests"))
+        import regress
+        (self.dir / ".git").write_text("gitdir: elsewhere")
+        with (mock.patch.object(regress, "ROOT", self.dir), mock.patch.object(regress, "run_scenario") as run,
+              mock.patch.object(sys, "argv", ["regress.py", "--update"]),
+              contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit)):
+            regress.main()
+        run.assert_not_called()
+        self.assertIn("main checkout", err.getvalue())
+
+
+class Worktree(TempDir):
+    """tools/setup_worktree.py"""
+
+    def setUp(self):
+        super().setUp()
+        self.main, self.tree = self.dir / "main", self.dir / "elsewhere" / "tree"
+        self.git("init", "-q", str(self.main))
+        (self.main / ".gitignore").write_text((ROOT / ".gitignore").read_text())
+        self.git("-C", str(self.main), "add", ".gitignore")
+        self.git("-C", str(self.main), "-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false",
+                 "commit", "-qm", "test")
+        self.git("-C", str(self.main), "worktree", "add", "-q", str(self.tree))
+        self.dump = self.dir / "dump"
+        self.dump.mkdir()
+        for name in ("flash.bin", "bootrom.bin"):
+            (self.dump / name).write_bytes(b"")
+        (self.main / "tests" / "reference").mkdir(parents=True)
+        (self.main / "tests" / "reference" / "run.json").write_text("recorded")
+        patch = mock.patch.dict("os.environ", {"NOKIA_DUMP": ""})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+
+    def test_finds_the_main_checkout(self):
+        for root in (self.main, self.tree):
+            self.assertEqual(setup_worktree.main_checkout(root).resolve(), self.main.resolve())
+
+    def test_dump_and_reference(self):
+        """Both arrive, again after changes, and git ignores them."""
+        reference = self.tree / "tests" / "reference" / "run.json"
+        for _ in range(2):
+            setup_worktree.link_dump(self.tree, setup_worktree.find_dump(self.main))
+            setup_worktree.copy_reference(self.tree, self.main)
+            self.assertEqual((self.tree / "dump").resolve(), self.dump.resolve())
+            self.assertEqual(reference.read_text(), "recorded")
+            self.assertEqual(self.git("-C", str(self.tree), "status", "--short"), "")
+            reference.write_text("tampered with")
+
+    def test_a_real_dump_is_left_alone(self):
+        (self.tree / "dump").mkdir()
+        with self.assertRaises(SystemExit):
+            setup_worktree.link_dump(self.tree, self.dump)
+
+    def test_no_dump(self):
+        (self.dump / "flash.bin").unlink()
+        with self.assertRaises(SystemExit):
+            setup_worktree.find_dump(self.main)
+
+    def test_analysis(self):
+        (self.dir / "analysis").mkdir()
+        lock = self.dir / "analysis" / "nokia.lock"
+        lock.write_text("")
+        with self.assertRaises(SystemExit):     # open in Ghidra
+            setup_worktree.copy_analysis(self.tree, self.main)
+        lock.unlink()
+        (self.dir / "analysis" / "nokia.gpr").write_text("project")
+        setup_worktree.copy_analysis(self.tree, self.main)
+        self.assertEqual((self.tree / "analysis" / "nokia.gpr").read_text(), "project")
+        self.assertEqual(self.git("-C", str(self.tree), "status", "--short"), "")
 
 
 class Analog(unittest.TestCase):
