@@ -21,7 +21,10 @@ edge (up twice on the home screen toggles it).
 Holding the red key switches the phone off (Switch off!); holding it again
 switches it back on, booting from the saved phone with its clock carried
 on. Plugging the charger into a phone that is off starts it charging, as
-on the phone (hold the red key then to switch it on).
+on the phone (hold the red key then to switch it on). If the emulator itself
+stops, on an error say, holding the red key restarts the phone the same way. Each
+time the phone is switched on again its output goes to out/boot2, out/boot3
+and so on.
 
 Screenshots (the screen at 3x, and the whole phone) and recordings (an
 animated GIF of the screen) go to out/shots/.
@@ -147,7 +150,7 @@ class Window:
         for sig in (signal.SIGINT, signal.SIGTERM):                # Ctrl+C, kill
             signal.signal(sig, lambda *_: self.root.after(0, self.close))
         self.closing = False
-        self.off_since = None   # wall time the phone switched itself off
+        self.off_since = None   # wall time the phone switched itself off or the emulator stopped
         self.thread = threading.Thread(target=machine.run, daemon=True)
 
     def on_press(self, event):
@@ -196,7 +199,7 @@ class Window:
     def press(self, name):
         if name not in self.held:
             self.held.add(name)
-            if self.m.stop_reason == emu.POWERED_OFF and name == emu.keypad.POWER_KEY:
+            if self.m.stop_reason is not None and name == emu.keypad.POWER_KEY:
                 self.power_on()
             else:
                 self.m.inject("press", name)
@@ -209,16 +212,8 @@ class Window:
         soon and the firmware switches off again, as on the phone. Without
         the key but with the charger plugged in, it starts charging."""
         self.thread.join()          # the old machine saves the phone as it ends
-        old = self.m
         off_for = time.monotonic() - (self.off_since or time.monotonic())
-        old.args.rtc_time = old.pmic.clock() + datetime.timedelta(seconds=off_for)
-        old.args.power_key_ms = 0
-        old.args.battery_mv = old.battery.mv
-        old.args.charger = old.battery.plugged if charger is None else charger
-        machine = emu.Machine(old.args)
-        machine.realtime = True
-        machine.fast_boot = old.args.fast_boot
-        machine.vbc.live = old.vbc.live
+        machine = self.m.successor(off_for, charger)
         if key:
             machine.keypad.press(emu.keypad.POWER_KEY)
         self.m, self.off_since = machine, None
@@ -243,7 +238,7 @@ class Window:
             self.canvas.itemconfigure(self.torch, state="normal" if torch else "hidden")
         self.lights = keypad, torch
         off = self.m.stop_reason == emu.POWERED_OFF
-        if off and self.off_since is None:
+        if self.m.stop_reason is not None and self.off_since is None:
             self.off_since = time.monotonic()
         if off and self.m.battery.plugged and not self.closing:
             # switched off on the charger: the charger keeps it charging
@@ -272,8 +267,10 @@ class Window:
         ms = self.m.nblocks // emu.BLOCKS_PER_MS
         if off:
             state = "switched off: hold the red key (Esc) to switch on, or plug the charger in (p)"
+        elif self.m.stop_reason is not None:
+            state = f"stopped ({self.m.stop_reason}): hold the red key (Esc) to restart"
         else:
-            state = self.m.stop_reason or ("booting" if self.m.lcdc.refreshes < 3 else "running")
+            state = "booting" if self.m.lcdc.refreshes < 3 else "running"
         power = self.m.battery
         notes = [f"battery {power.mv / 1000:.2f} V" + (" charging" if power.charging else
                                                        " full" if power.full else
@@ -294,7 +291,7 @@ class Window:
             self.root.after(40, self.refresh)
 
     def shot_path(self, suffix):
-        folder = self.m.args.out / "shots"
+        folder = self.m.base_out / "shots"
         folder.mkdir(parents=True, exist_ok=True)
         stem = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         path, n = folder / (stem + suffix), 2
@@ -371,10 +368,8 @@ def main():
                    help="boot at the phone's own pace (about 7.5 s) instead of skipping its waits")
     p.add_argument("--fresh", action="store_true",
                    help="start from the dump, ignoring the saved phone state (it is replaced on exit)")
-    args = emu.parse_args(parser=p)
-    # a live session has no block budget
-    if "--max-blocks" not in sys.argv:
-        args.max_blocks = 1 << 62
+    # a live session has no block budget unless it is given one
+    args = emu.parse_args(parser=p, max_blocks=1 << 62)
     # the live phone keeps its flash between sessions
     if args.state is None:
         args.state = emu.ROOT / "state" / "flash.bin"

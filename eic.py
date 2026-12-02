@@ -32,6 +32,11 @@ class DigitalEic:
     def reg(self, off):
         return self.m.regs.get(EIC_BASE + off, 0)
 
+    def registers(self):
+        return ({EIC_BASE + DATA: self.level, EIC_BASE + RIS: self.raw, EIC_BASE + MIS: self.masked},
+                {EIC_BASE + IEV: lambda v: self.update(), EIC_BASE + IE: lambda v: self.update(),
+                 EIC_BASE + IC: self.on_clr})
+
     def level(self):
         return 0 if self.headset else HEADSET
 

@@ -151,7 +151,10 @@ SEL_DONE = 1 << 2
 INT_STS, INT_EN, INT_CLR = 0x20200020, 0x20200024, 0x20200028
 INT_DONE = 1 << 4
 IRQ_LINE = 38
-CTRL = 0x20200000
+BASE = CTRL = 0x20200000
+CTRL_DONE = 1 << 7
+BLOCK_DONE = 0x20210418
+MAX_LOGGED_OPS = 200
 CTRL_CONVERT = 1 << 1
 OUT_FMT, OUT_SIZE = 0x20200008, 0x20200010
 SRC_XY, SRC_SIZE = 0x20200134, 0x20200138
@@ -162,7 +165,8 @@ FMT_RGB565 = 6
 class JpegDecoder:
     def __init__(self, machine, log):
         self.m = machine
-        self.log = log
+        self.log_op = log
+        self.ops = 0
         self.image = None       # (Y, Cb, Cr, width, height, (h, v))
         self.pos = 0            # MCUs decoded so far
         self.done = False
@@ -170,8 +174,40 @@ class JpegDecoder:
         self.int_raw = 0
         self.converts = 0
 
+    def registers(self):
+        return {
+            # the MMI (user 0x82817a2) writes 0x19 to CTRL and waits for done
+            CTRL: lambda: self.reg(CTRL) | CTRL_DONE,
+            BAND_SEL: self.read_sel,
+            INT_STS: lambda: self.int_raw,
+            # after starting the 0x20210000 block (the MMI loads tone-curve
+            # tables at +0x884..) through +0x400/+0x404 (bit 31) the MMI
+            # polls bit 31 of +0x418 for completion (user 0x8110b20)
+            BLOCK_DONE: lambda: self.reg(BLOCK_DONE) | 1 << 31,
+        }, {
+            CTRL: self.on_ctrl,
+            START: self.on_start,
+            BAND_START: self.on_band_start,
+            INT_CLR: self.on_int_clr,
+            INT_EN: lambda v: self.update_line(),
+            CONV_START: self.on_conv_start,
+        }
+
+    def log(self, line):
+        self.log_op(f"jpeg {line}")
+
     def reg(self, a):
         return self.m.regs.get(a, 0)
+
+    def on_ctrl(self, value):
+        """Log an operation's registers; the work is done by the starts below."""
+        if not value & 1:
+            return
+        self.ops += 1
+        if self.ops <= MAX_LOGGED_OPS:
+            regs = " ".join(f"{o:02x}={self.reg(BASE + o):08x}"
+                            for o in range(0, 0x80, 4) if self.reg(BASE + o))
+            self.log_op(f"op {self.ops} pc {self.m._pc():08x}: {regs}")
 
     def on_start(self, value):
         if not value & 0x80000000:

@@ -63,7 +63,8 @@ Works:
   flash in `state/flash.bin` and boots from it next time. It saves a couple
   of seconds after each change and again when the window closes, whether by
   the close button, Cmd+Q or Ctrl+C in the terminal, so even a crash loses
-  at most the last change.
+  at most the last change. Booting a different dump doesn't overwrite the
+  saved phone: the first save moves it to `state/flash.bin.from-XXXXXXXX`.
 - A live window that runs at the phone's real speed, menus open
   instantly. It shows the screen in a drawing of the phone whose keys you
   can click.
@@ -90,16 +91,17 @@ Doesn't work (yet):
 
 Requirements: Python 3 with Tk for the live window (Homebrew:
 `brew install python-tk`), a C compiler, and `ffplay` from ffmpeg for sound
-(`brew install ffmpeg`; without it sound only goes to `out/audio.wav`). Developed and tested on macOS
-with Python 3.14; Linux should work, since the Makefile builds a `.so`
-there, but hasn't been tested.
+(`brew install ffmpeg`; without it sound only goes to `out/audio.wav`).
+Developed on macOS with Python 3.14. On Linux the headless emulator passes
+`make test` with the same screens and sound, sample for sample; the live
+window hasn't been tried there.
 
 ```sh
 git clone https://github.com/rohit746/nokia105-emu
 cd nokia105-emu
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-make                          # builds the two native helper libraries
+make                          # builds the native helper libraries
 mkdir dump                    # put flash.bin and bootrom.bin here
 ./run.sh                      # opens the live window
 ```
@@ -163,12 +165,22 @@ Example, headless: boot, open the menu and save the screens:
 
 At the end of a run `out/report.txt` lists the final registers, interrupt
 counts and every peripheral register touched; `out/psram.bin` and
-`out/iram.bin` are RAM dumps.
+`out/iram.bin` are RAM dumps, and `out/unmodelled.log` lists hardware the
+firmware used that isn't emulated (DMA to anything but the DAC). Silences
+longer than five minutes are shortened in `out/audio.wav`. If the emulator
+stops on an error of its own, the traceback is in `out/errors.log`, the
+phone is saved as usual, and holding the red key in the live window
+restarts it. Each time the phone is switched on again in the live window,
+its output goes to its own directory, `out/boot2` and so on.
 
 ## Testing
 
-`make test` runs scripted sessions headless and checks them against a
-reference recorded earlier from your dump: the boot and a menu tour; an
+`make unit` needs no dump: it tests the device models on their own, and
+the machine running small programs as its boot ROM. It also runs on GitHub
+for every push, on Linux and macOS.
+
+`make test` runs those and then scripted sessions headless and checks them against a
+reference recorded earlier from your dump (`make regress` for just these): the boot and a menu tour; an
 alarm set, rung and stopped, with the backlight timing out and the torch;
 switching off; charging to full; and a flat battery switching the phone
 off. Emulation is deterministic, so every log line, screen
@@ -199,7 +211,11 @@ what the phone does.
   guest's page tables for faulting addresses.
 - **Demand paging**: the MMI code is paged in from flash on aborts, with
   the hardware LZMA engine decompressing through `lzma_sprd.c` (Spreadtrum's
-  LZMA variant).
+  LZMA variant). That keeps the flash controller busy with over half of all
+  register accesses, so its registers are handled in C (`sfcregs.c`).
+- **Registers**: each device model lists the registers it handles in its
+  `registers()` (and `analog_reads()` on the PMIC die); all others are plain
+  storage.
 - **Display**: the MMI draws into a framebuffer; the LCD controller model
   composes its layers and streams them to the panel model over SPI1.
 - **JPEG**: the firmware programs the decoder's tables and scan data; the
@@ -213,22 +229,26 @@ map, every modelled peripheral, and the firmware addresses behind them.
 
 | File | |
 |---|---|
-| `emu.py` | machine: memory map, register file, scheduler, CLI |
+| `emu.py` | machine: memory map, register file, scheduler, report |
+| `options.py` | command-line options |
+| `savedphone.py` | the phone's flash, kept between runs |
 | `blockclock.c` | native block hook: the emulated clock |
 | `live.py`, `run.sh` | live window |
 | `skin.py` | the phone drawn around the screen, and where its keys are |
 | `arm_exc.py` | exception entry and page-table walks |
 | `irq.py` | interrupt controller and timers |
-| `sfc.py`, `lzma_engine.py`, `lzma_sprd.c` | SPI flash, LZMA engine |
+| `sfc.py`, `sfcregs.c`, `lzma_engine.py`, `lzma_sprd.c` | SPI flash, LZMA engine |
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |
-| `keypad.py`, `eic.py`, `pmic.py` | keypad, digital EIC, PMIC (RTC, EIC) |
+| `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
 | `audio.py` | DMA controller and voice-band codec: sound output |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dsp.py` | DSP mailbox stub |
+| `stubs.py` | unidentified blocks that only have to look ready |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; wrap a raw image as an ELF for Ghidra |
-| `tests/regress.py` | `make test`: scripted runs checked against a recorded reference |
+| `tests/test_units.py` | `make unit`: tests that need no dump |
+| `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `third_party/lzmadec.h` | LZMA decoder from spreadtrum_flash (public domain) |
 
 ## Credits

@@ -47,8 +47,8 @@ Each FIFO is modelled as a timeline: samples queue up behind the ones
 already waiting and play at the sample rate. A DMA block completes when
 its last sample would enter the 160-sample FIFO, which paces the guest's
 mixer at the real sample rate. Output is written up to the current
-emulated time to out/audio.wav and, in the live window, to ffplay through
-LivePlayer.
+emulated time to out/audio.wav (silences over MAX_SILENCE_S shortened) and,
+in the live window, to ffplay through LivePlayer.
 """
 import shutil
 import subprocess
@@ -56,6 +56,7 @@ import threading
 import time
 import wave
 from array import array
+from functools import partial
 
 DMA_BASE = 0x20100000
 DMA_INT_STS = DMA_BASE + 0x10
@@ -79,6 +80,11 @@ VBC_BASE = 0x82003000
 VBC_DA = (VBC_BASE + 0x00, VBC_BASE + 0x04)
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
+# a longer silence between sounds is shortened to this in the WAV file (a
+# night of it would be 4 GB), which also has a limit: past it sound only
+# plays
+MAX_SILENCE_S = 300
+MAX_WAV_BYTES = 2 << 30
 
 
 class Vbc:
@@ -98,7 +104,11 @@ class Vbc:
         self.loud_until = 0         # where the last non-silent samples end
         self.samples = 0            # samples received, both DACs
         self.wav = None
+        self.wav_bytes = 0
         self.player = None
+
+    def registers(self):
+        return {}, {a: partial(self.on_fifo_write, ch) for ch, a in enumerate(VBC_DA)}
 
     def now(self):
         return self.m.nblocks * OUT_RATE // (1000 * self.m.blocks_per_ms)
@@ -135,26 +145,33 @@ class Vbc:
         n = upto - self.written
         if n <= 0:
             return
-        # frames up to here hold queued samples; the rest is silence after them
-        sounding = min(max(self.end), upto) - self.written
-        frames = self.pending[:2 * n]
-        del self.pending[:2 * n]
-        if len(frames) < 2 * n:
-            frames.extend(array("h", bytes(2 * (2 * n - len(frames)))))
+        # the queued frames up to here; the rest is silence after them
+        queued = min(len(self.pending) // 2, n)
+        data = self.pending[:2 * queued].tobytes()
+        del self.pending[:2 * queued]
         self.written = upto
         if not self.samples:
             return                  # nothing has played yet
-        data = frames.tobytes()
+        self.record(data)
+        silence = min(n - queued, MAX_SILENCE_S * OUT_RATE)
+        for at in range(0, silence, OUT_RATE):
+            self.record(bytes(4 * min(OUT_RATE, silence - at)))
+        # the speaker only gets the queued part: the silence between sounds
+        # arrives all at once with the next sound and would delay it
+        if self.live and data:
+            self.play(data)
+
+    def record(self, data):
+        """Append to the WAV file, up to the size its 32-bit header allows."""
+        if not data or self.wav_bytes + len(data) > MAX_WAV_BYTES:
+            return
         if self.wav is None:
             self.wav = wave.open(str(self.wav_path), "wb")
             self.wav.setnchannels(2)
             self.wav.setsampwidth(2)
             self.wav.setframerate(OUT_RATE)
         self.wav.writeframes(data)
-        # the speaker only gets the queued part: the silence between sounds
-        # arrives all at once with the next sound and would delay it
-        if self.live and sounding > 0:
-            self.play(data[:4 * sounding])
+        self.wav_bytes += len(data)
 
     def player_command(self):
         """ffplay reading raw stereo PCM from stdin, or None."""
@@ -253,6 +270,16 @@ class Dma:
     def reg(self, ch, off):
         return self.m.regs.get(CH_BASE + CH_STRIDE * ch + off, 0)
 
+    def registers(self):
+        reads, writes = {DMA_INT_STS: self.read_status}, {}
+        for ch in range(CHANNELS):
+            base = CH_BASE + CH_STRIDE * ch
+            reads[base + PAUSE] = partial(self.read_pause, ch)
+            reads[base + INTC] = partial(self.read_intc, ch)
+            writes[base + CFG] = partial(self.on_cfg, ch)
+            writes[base + INTC] = partial(self.on_intc, ch)
+        return reads, writes
+
     def read_pause(self, ch):
         v = self.reg(ch, PAUSE)
         return v | PAUSE_DONE if v & PAUSE_REQ else v & ~PAUSE_DONE
@@ -287,7 +314,9 @@ class Dma:
             return                      # already running
         dst = self.reg(ch, DST)
         if dst not in VBC_DA:
-            return          # only audio transfers are modelled
+            # only audio transfers are modelled
+            self.m.unmodelled(f"DMA channel {ch} from {self.reg(ch, SRC):08x} to {dst:08x}")
+            return
         length = self.reg(ch, BLK) & 0x1ffff or self.reg(ch, FRAG) & 0x1ffff
         data = bytes(self.m.uc.mem_read(self.reg(ch, SRC), length))
         due = self.vbc.push(VBC_DA.index(dst), array("h", data))
@@ -312,6 +341,9 @@ class AudCtl:
         self.m = machine
         self.flags = 0          # bit 0 -> status bit 4, bit 1 -> status bit 5
         self.ramps = 0
+
+    def registers(self):
+        return {AUD_STS: self.read_status}, {AUD_CLR: self.on_clear, AUD_EN: self.on_enable}
 
     def read_status(self):
         return self.m.regs.get(AUD_STS, 0) & 3 | self.flags << 4
