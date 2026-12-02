@@ -3,7 +3,7 @@
 phone did with a reference recorded earlier from the same dump.
 
 usage: .venv/bin/python -I tests/regress.py [--update] [NAME ...]
-       (make test, make test-update)
+       (make regress, make test-update)
 
 Each scenario boots the dump (never the saved phone in state/), presses
 keys at fixed emulated times and records the log (key presses, new
@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "tests" / "reference"
 OUT = ROOT / "out" / "test"
 BLOCKS_PER_MS = 4000
+TIMEOUT_S = 300             # of wall time for one run, which takes seconds
 PEAK_MS = 100               # sound is compared as peaks over windows this long
 LOUD, QUIET = 2000, 200     # peak levels for the sound checks
 
@@ -246,7 +247,11 @@ def run_scenario(name):
            *sc.get("args", [])]
     start = time.monotonic()
     with open(folder / "run.log", "w") as log:
-        subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            log.seek(0, 2)      # after what the emulator wrote
+            log.write(f"killed: still running after {TIMEOUT_S} s\n")
     return Run.from_output(folder, sc["ms"], sc.get("stop", "block budget")), time.monotonic() - start
 
 

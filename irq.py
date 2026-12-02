@@ -17,6 +17,8 @@ Timers, from fpdoom's lcd_setup_timer (lcd_mono.h):
   +0x0c int: bit 0 enable, bit 1 raw, bit 2 masked, write bit 3 to clear
   IRQ line: i + 4 for timers 0-2 (fpdoom); unknown for 3-5.
 """
+from functools import partial
+
 INTC_BANKS = (0x80000000, 0x80001000)
 IRQ_STS, IRQ_RAW, IRQ_EN, IRQ_DIS = 0x00, 0x04, 0x08, 0x0c
 
@@ -34,6 +36,15 @@ class Intc:
         self.raw = [0, 0]
         self.en = [0, 0]
         self.delivered = {}
+
+    def registers(self):
+        reads, writes = {}, {}
+        for bank, base in enumerate(INTC_BANKS):
+            for off in (IRQ_STS, IRQ_RAW, IRQ_EN):
+                reads[base + off] = partial(self.read, bank, off)
+            for off in (IRQ_EN, IRQ_DIS):
+                writes[base + off] = partial(self.write, bank, off)
+        return reads, writes
 
     def pending(self):
         return bool(self.raw[0] & self.en[0] or self.raw[1] & self.en[1])
@@ -82,6 +93,10 @@ class Timer:
 
     def reg(self, off):
         return self.m.regs.get(self.base + off, 0)
+
+    def registers(self):
+        return ({self.base + VALUE: self.value, self.base + INT: self.read_int},
+                {self.base + CTL: lambda v: self.m.timer_ctl(self.i, v), self.base + INT: self.on_int})
 
     def ticks_since(self, block):
         return (self.m.nblocks - block) * self.hz // (1000 * self.m.blocks_per_ms)

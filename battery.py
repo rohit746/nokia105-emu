@@ -49,10 +49,6 @@ EMPTY_MV, FULL_MV = 3400, 4200
 MIN_MV, MAX_MV = 3000, FULL_MV
 
 
-def efuse_read(m):
-    return EFUSE.get(m.regs.get(EFUSE_BLOCK, 0) & 0xffff, 0)
-
-
 def vbat_raw(mv):
     return max(0, min(0xfff, round((mv - 690) / 1.25)))
 
@@ -73,6 +69,15 @@ class Battery:
         self.charging = False   # as last logged
         self.since = None       # block charging was last accounted from
         self.mv_per_ms = (FULL_MV - EMPTY_MV) / (charge_minutes * 60_000)
+
+    def registers(self):
+        return {EFUSE_DATA: self.efuse_read}, {CHG_CTRL: lambda v: self.on_ctrl()}
+
+    def analog_reads(self):
+        return {CHG_STATUS: self.status}
+
+    def efuse_read(self):
+        return EFUSE.get(self.m.regs.get(EFUSE_BLOCK, 0) & 0xffff, 0)
 
     def charging_now(self):
         return self.plugged and not self.m.regs.get(CHG_CTRL, 0) & CHG_OFF

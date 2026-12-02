@@ -1,0 +1,637 @@
+#!/usr/bin/env python3
+"""Tests that need no firmware dump: the device models on their own, and
+the whole machine running small hand-assembled programs as its boot ROM.
+
+usage: .venv/bin/python -I tests/test_units.py   (make unit)
+"""
+import contextlib
+import datetime
+import hashlib
+import io
+import lzma
+import struct
+import sys
+import tempfile
+import unittest
+import wave
+from array import array
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import adi  # noqa: E402
+import arm_exc  # noqa: E402
+import audio  # noqa: E402
+import emu  # noqa: E402
+import irq  # noqa: E402
+import keypad  # noqa: E402
+import lcd  # noqa: E402
+import lzma_engine  # noqa: E402
+import options  # noqa: E402
+import pmic  # noqa: E402
+import savedphone  # noqa: E402
+import sfc  # noqa: E402
+
+MS = options.BLOCKS_PER_MS
+# ARM instructions the programs below are made of
+WFI = 0xee070f90                    # mcr p15, 0, r0, c7, c0, 4
+LOOP_WFI = [WFI, 0xeafffffd]        # ...; b back to it
+SPIN = [0xe2800001, 0xeafffffd]     # add r0, r0, #1; b back to it
+
+
+def poke(addr, value):
+    """Instructions that store value at addr, both loaded from literals."""
+    return [0xe59f0004,             # ldr r0, [pc, #4]   (value)
+            0xe59f1004,             # ldr r1, [pc, #4]   (addr)
+            0xea000001,             # b over the literals
+            value, addr,
+            0xe5810000]             # str r0, [r1]
+
+
+def peek(addr, to):
+    """Instructions that copy the word at addr to the word at `to`."""
+    return [0xe59f0004,             # ldr r0, [pc, #4]   (addr)
+            0xe59f1004,             # ldr r1, [pc, #4]   (to)
+            0xea000001,
+            addr, to,
+            0xe5902000,             # ldr r2, [r0]
+            0xe5812000]             # str r2, [r1]
+
+
+class FakeMachine:
+    """Enough of a machine for one device model."""
+
+    def __init__(self):
+        self.regs = {}
+        self.nblocks = 0
+        self.blocks_per_ms = MS
+        self.events = []
+        self.lines = {}
+        self.notes = []
+        self.intc = self
+        self.eic_inputs = lambda: 0
+        self.pmic = self
+
+    def schedule(self, delay, callback):
+        self.events.append((self.nblocks + delay, callback))
+
+    def set_line(self, line, level):
+        self.lines[line] = bool(level)
+
+    def update(self):
+        pass
+
+    def unmodelled(self, what):
+        self.notes.append(what)
+
+
+class TempDir(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+
+class MachineCase(TempDir):
+    """Runs a program as the boot ROM, with an empty flash."""
+
+    def args(self, program, *argv):
+        dump = self.dir / "dump"
+        dump.mkdir(exist_ok=True)
+        (dump / "bootrom.bin").write_bytes(struct.pack(f"<{len(program)}I", *program))
+        if not (dump / "flash.bin").exists():
+            (dump / "flash.bin").write_bytes(b"\xff" * 0x400000)
+        return options.parse_args(["--dump", str(dump), "--out", str(self.dir / "out"),
+                                   "--rtc-time", "2026-01-01T00:00:00", *argv])
+
+    def machine(self, program, *argv):
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = emu.Machine(self.args(program, *argv))
+        return self.closing(m)
+
+    def closing(self, m):
+        """Close the logs of a machine that a test may not have run."""
+        for log in (m.trace, m.errors, m.unmodelled_log, m.flash_log, m.lcd_log, m.g2d_log, m.exc_log):
+            self.addCleanup(log.close)
+        return m
+
+    def run_machine(self, m):
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.run()
+        return m
+
+    def word(self, m, addr):
+        return struct.unpack("<I", m.uc.mem_read(addr, 4))[0]
+
+
+class Options(TempDir):
+    def parse(self, *argv, **defaults):
+        for name in ("flash.bin", "bootrom.bin"):
+            (self.dir / name).touch()
+        return options.parse_args(["--dump", str(self.dir), *argv], **defaults)
+
+    def test_values(self):
+        args = self.parse("--keys", "10:up,20:end:4000", "--break", "0x10,32", "--adc", "0x62=0x800",
+                          "--trace-addrs", "0x10:0x20")
+        self.assertEqual(args.keys, [(10, "up", 150), (20, "end", 4000)])
+        self.assertEqual(args.breaks, {16, 32})
+        self.assertEqual(args.adc, {0x60: 0x400, 0x62: 0x800})
+        self.assertEqual(args.trace_addrs, (16, 32))
+        self.assertEqual(args.trace_limit, 200_000)
+        self.assertEqual(self.parse().trace_limit, 0)
+
+    def test_bad_values_are_usage_errors(self):
+        for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
+                     ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
+                     ["--charge-minutes", "0"]):
+            with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as stop:
+                    self.parse(*argv)
+                self.assertEqual(stop.exception.code, 2)
+                self.assertIn("usage:", err.getvalue())
+
+    def test_defaults_can_be_replaced(self):
+        self.assertEqual(self.parse(max_blocks=7).max_blocks, 7)
+        self.assertEqual(self.parse("--max-blocks=5", max_blocks=7).max_blocks, 5)
+
+
+class SavedPhone(TempDir):
+    def setUp(self):
+        super().setUp()
+        self.dump = self.dir / "flash.bin"
+        self.dump.write_bytes(b"dump")
+        self.state = self.dir / "state" / "flash.bin"
+
+    def phone(self):
+        return savedphone.SavedPhone(self.state, self.dump, log=lambda line: None)
+
+    def test_round_trip(self):
+        phone = self.phone()
+        self.assertEqual(phone.load(), b"dump")
+        phone.save(b"dump")
+        self.assertFalse(self.state.exists(), "nothing changed, nothing to save")
+        phone.save(b"changed")
+        self.assertEqual(self.phone().load(), b"changed")
+
+    def test_another_dumps_phone_is_kept(self):
+        for tag, name in (("otherdump", "flash.bin.from-otherdum"), (None, "flash.bin.from-unknown")):
+            with self.subTest(tag):
+                self.state.parent.mkdir(exist_ok=True)
+                self.state.write_bytes(b"precious")
+                source = self.state.with_name("flash.bin.source")
+                source.unlink(missing_ok=True)
+                if tag:
+                    source.write_text(tag + "\n")
+                phone = self.phone()
+                self.assertEqual(phone.load(), b"dump")
+                self.assertEqual(self.state.read_bytes(), b"precious", "only a save moves it")
+                phone.save(b"changed")
+                aside = self.state.with_name(name)
+                self.assertEqual(aside.read_bytes(), b"precious")
+                self.assertEqual(self.phone().load(), b"changed")
+                if tag:
+                    self.assertEqual(aside.with_name(name + ".source").read_text(), tag + "\n")
+
+    def test_kept_phones_are_not_overwritten(self):
+        for data in (b"first", b"second"):
+            self.state.parent.mkdir(exist_ok=True)
+            self.state.write_bytes(data)
+            self.state.with_name("flash.bin.source").unlink(missing_ok=True)
+            phone = self.phone()
+            phone.load()
+            phone.save(b"changed")
+        self.assertEqual(self.state.with_name("flash.bin.from-unknown").read_bytes(), b"first")
+        self.assertEqual(self.state.with_name("flash.bin.from-unknown-2").read_bytes(), b"second")
+
+    def test_interrupted_first_save(self):
+        """The tag is written first, so a flash never lacks one."""
+        phone = self.phone()
+        phone.load()
+        phone.beside(".tmp").mkdir(parents=True)      # makes writing the flash fail
+        with self.assertRaises(OSError):
+            phone.save(b"changed")
+        self.assertEqual(phone.tag(), hashlib.sha256(b"dump").hexdigest())
+        phone.beside(".tmp").rmdir()
+        phone.save(b"changed")      # not taken for saved already
+        self.assertEqual(self.phone().load(), b"changed")
+
+    def test_battery(self):
+        phone = self.phone()
+        self.assertIsNone(phone.battery())
+        phone.save_battery(3777.4)
+        self.assertEqual(phone.battery(), 3777)
+
+    def test_no_state(self):
+        phone = savedphone.SavedPhone(None, self.dump)
+        phone.load()
+        phone.save(b"changed")
+        phone.save_battery(1)
+        self.assertIsNone(phone.battery())
+
+
+class Sound(TempDir):
+    def vbc(self):
+        m = FakeMachine()
+        return m, audio.Vbc(m, self.dir / "audio.wav")
+
+    def frames(self):
+        with wave.open(str(self.dir / "audio.wav")) as w:
+            return array("h", w.readframes(w.getnframes()))[0::2]
+
+    def test_samples_and_gap(self):
+        m, vbc = self.vbc()
+        vbc.push(0, [1000] * 160)
+        m.nblocks = 1000 * MS
+        vbc.push(0, [2000] * 160)
+        m.nblocks = 1010 * MS
+        vbc.close()
+        frames = self.frames()
+        self.assertEqual(len(frames), 32000 + 320)
+        self.assertEqual(list(frames[:161]), [1000] * 160 + [0])
+        self.assertEqual(list(frames[31999:32161]), [0] + [2000] * 160 + [0])
+
+    def test_long_silence_is_shortened_without_building_it(self):
+        m, vbc = self.vbc()
+        vbc.push(0, [1000] * 160)
+        biggest = 0
+        record = vbc.record
+
+        def watch(data):
+            nonlocal biggest
+            biggest = max(biggest, len(data))
+            record(data)
+        vbc.record = watch
+        m.nblocks = 12 * 3600 * 1000 * MS
+        vbc.push(0, [2000] * 160)
+        m.nblocks += 10 * MS
+        vbc.close()
+        self.assertEqual(len(self.frames()), 160 + audio.MAX_SILENCE_S * audio.OUT_RATE + 320)
+        self.assertLessEqual(biggest, 4 * audio.OUT_RATE)
+        self.assertEqual(self.frames()[-320], 2000)
+
+    def test_file_size_limit(self):
+        m, vbc = self.vbc()
+        vbc.record(bytes(400))
+        vbc.wav_bytes = audio.MAX_WAV_BYTES - 100
+        vbc.record(bytes(400))
+        vbc.push(0, [1] * 160)      # carries on
+        vbc.close()
+        self.assertEqual(len(self.frames()), 100)
+
+    def test_silence_before_any_sound_is_not_written(self):
+        m, vbc = self.vbc()
+        m.nblocks = 12 * 3600 * 1000 * MS
+        vbc.flush()
+        vbc.close()
+        self.assertFalse((self.dir / "audio.wav").exists())
+
+    def test_other_dma_is_noted(self):
+        m, vbc = self.vbc()
+        dma = audio.Dma(m, vbc)
+        m.regs[audio.CH_BASE + audio.DST] = 0x89000000
+        dma.on_cfg(0, audio.CFG_EN)
+        self.assertEqual(m.notes, ["DMA channel 0 from 00000000 to 89000000"])
+
+
+class Flash(unittest.TestCase):
+    def setUp(self):
+        self.buf = bytearray(b"\xff" * 0x20000)
+        self.changes = 0
+        self.flash = sfc.SpiFlash(memoryview(self.buf), len(self.buf), on_change=self.changed)
+
+    def changed(self):
+        self.changes += 1
+
+    def test_program_needs_write_enable(self):
+        self.flash.transaction(bytes.fromhex("02000010aabb"), 0)
+        self.assertEqual(self.buf[0x10:0x12], b"\xff\xff")
+        self.flash.transaction(b"\x06", 0)
+        self.flash.transaction(bytes.fromhex("02000010aabb"), 0)
+        self.assertEqual(self.buf[0x10:0x12], b"\xaa\xbb")
+        self.assertEqual(self.changes, 1)
+        self.assertEqual(self.flash.transaction(bytes.fromhex("03000010"), 2), b"\xaa\xbb")
+
+    def test_program_wraps_in_its_page_and_only_clears_bits(self):
+        self.buf[0x100] = 0x0f
+        self.flash.transaction(b"\x06", 0)
+        self.flash.transaction(bytes.fromhex("020001ff1234"), 0)
+        self.assertEqual((self.buf[0x1ff], self.buf[0x100], self.buf[0x200]), (0x12, 0x04, 0xff))
+
+    def test_erase(self):
+        self.buf[0x1000:0x3000] = bytes(0x2000)
+        self.flash.transaction(b"\x06", 0)
+        self.flash.transaction(bytes.fromhex("20001234"), 0)
+        self.assertEqual(self.buf[0x1000:0x2000], b"\xff" * 0x1000)
+        self.assertEqual(self.buf[0x2000], 0)
+
+    def test_id(self):
+        self.assertEqual(self.flash.transaction(b"\x9f", 3), b"\xef\x40\x16")
+
+
+class Screen(TempDir):
+    def test_png_colours(self):
+        from PIL import Image
+        panel = lcd.Panel(0x123456, log=lambda line: None)
+        panel.command(lcd.RAMWR)
+        panel.stream(array("H", [0xf800, 0x07e0, 0x001f, 0xffff, 0x8410]))
+        panel.save_png(self.dir / "s.png")
+        with Image.open(self.dir / "s.png") as img:
+            self.assertEqual(img.size, (lcd.WIDTH, lcd.HEIGHT))
+            self.assertEqual([img.getpixel((x, 0)) for x in range(6)],
+                             [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 255), (132, 130, 132), (0, 0, 0)])
+
+    def test_window(self):
+        panel = lcd.Panel(0x123456, log=lambda line: None)
+        for cmd, lo, hi in ((lcd.CASET, 10, 11), (lcd.RASET, 20, 21)):
+            panel.command(cmd)
+            for b in (0, lo, 0, hi):
+                panel.data(b, 8)
+        panel.command(lcd.RAMWR)
+        for v in (1, 2, 3, 4):
+            panel.data(v, 16)
+        at = 20 * lcd.WIDTH + 10
+        self.assertEqual(list(panel.fb[at:at + 2]) + list(panel.fb[at + lcd.WIDTH:at + lcd.WIDTH + 2]),
+                         [1, 2, 3, 4])
+
+
+class Clocks(unittest.TestCase):
+    def test_rtc(self):
+        m = FakeMachine()
+        p = pmic.Pmic(m, datetime.datetime(2026, 1, 1, 10, 59, 50))
+        m.nblocks = 15_000 * MS
+        self.assertEqual([p.rtc_read(i) for i in range(3)], [5, 0, 11])
+        p.on_rtc_set(2, 23)
+        self.assertEqual(p.clock(), datetime.datetime(2026, 1, 1, 23, 0, 5))
+        p.shift(-5)
+        self.assertEqual(p.clock(), datetime.datetime(2026, 1, 1, 23, 0, 0))
+
+    def test_alarm(self):
+        m = FakeMachine()
+        p = pmic.Pmic(m, datetime.datetime(2026, 1, 1, 9, 0, 0))
+        days = (datetime.datetime(2026, 1, 1) - pmic.RTC_EPOCH).days
+        for i, v in enumerate((0, 1, 9, days)):
+            p.on_alarm_set(i, v)
+        m.nblocks = 60_000 * MS
+        with contextlib.redirect_stdout(io.StringIO()):
+            for at, callback in list(m.events):
+                if at == m.nblocks:
+                    callback()
+        self.assertTrue(p.rtc_status & pmic.RTC_INT_ALARM)
+
+    def test_timer(self):
+        m = FakeMachine()
+        t = irq.Timer(m, 0)
+        m.regs[t.base + irq.LOAD] = 32767
+        m.regs[t.base + irq.INT] = irq.INT_EN
+        t.on_ctl(irq.CTL_RUN)
+        self.assertEqual(t.expiry_block(), 1000 * MS)
+        m.nblocks = 500 * MS
+        self.assertEqual(t.value(), 32767 - 16384)
+        t.tick()
+        self.assertTrue(m.lines[4])
+        t.on_int(irq.INT_CLR)
+        self.assertFalse(m.lines[4])
+
+
+class Keys(unittest.TestCase):
+    def test_press_release(self):
+        m = FakeMachine()
+        k = keypad.Keypad(m, Path("no such file"), log=lambda line: None)
+        m.regs[keypad.KPD_BASE + keypad.INT_EN] = 0xff
+        k.press("2")
+        self.assertEqual(k.raw, 1)
+        index = k.index["2"]
+        self.assertEqual(k.status & 0xff, (index % 5) << 4 | index // 5)
+        self.assertTrue(m.lines[keypad.IRQ_LINE])
+        k.on_clr(0xff)
+        self.assertFalse(m.lines[keypad.IRQ_LINE])
+        k.release("2")
+        self.assertEqual(k.raw, 1 << 4)
+
+
+class Analog(unittest.TestCase):
+    def test_read_protocol_and_adc(self):
+        m = FakeMachine()
+        a = adi.Adi(m, {0x60: 0x400})
+        m.regs[adi.RD_CMD] = adi.ANA_BASE + 0x404 & 0xfff
+        self.assertEqual(a.read_data(), 0x404 << 16 | 0x1161)
+        m.regs[adi.ADC_CHANNEL] = 0x60
+        self.assertEqual(a.adc_result(), 0x400)
+
+    def test_codec(self):
+        self.assertEqual(adi.codec_status(0x6006), 0x6006)
+        self.assertEqual(adi.codec_status(0xe006) & 0x1400, 0x1400)
+        self.assertEqual(adi.codec_status(0x1a0) & 0x18, 0x18)
+
+
+class Lzma(unittest.TestCase):
+    def test_literals(self):
+        """Spreadtrum's variant only differs in literals after a match, and
+        bytes that never repeat have none."""
+        data = bytes(range(64))
+        stream = lzma.compress(data, format=lzma.FORMAT_ALONE)
+        rc, _, out = lzma_engine.decode(stream, len(data))
+        self.assertEqual(out, data)
+
+    def test_bad_stream_is_an_error(self):
+        rc, _, out = lzma_engine.decode(bytes(32), 64)
+        self.assertFalse(rc == 0 and len(out) == 64 and any(out))
+
+
+class FakeMemory:
+    """Physical memory and CP15 for arm_exc's page-table walks."""
+
+    def __init__(self, sctlr, ttbr, dacr):
+        self.cp = {1: sctlr, 2: ttbr, 3: dacr}
+        self.mem = {}
+
+    def reg_read(self, _, t):
+        return self.cp[t[3]]
+
+    def mem_read(self, pa, n):
+        return bytes(self.mem.get(pa + i, 0) for i in range(n))
+
+    def write(self, pa, data):
+        self.mem.update((pa + i, b) for i, b in enumerate(data))
+
+
+class PageTables(unittest.TestCase):
+    def setUp(self):
+        self.uc = FakeMemory(sctlr=1, ttbr=0x4000, dacr=1)
+        # a fine table for the first megabyte, with two 1 KB pages that are
+        # not next to each other in memory, and the third one unmapped
+        self.uc.write(0x4000, struct.pack("<I", 0x8000 | 3))
+        self.uc.write(0x8000, struct.pack("<II", 0x10000 | 0x33, 0x20000 | 0x33))
+        self.uc.write(0x10000 + 0x3fe, b"ab")
+        self.uc.write(0x20000, b"cd")
+
+    def test_reads_across_1k_pages(self):
+        self.assertEqual(arm_exc.read_virt(self.uc, 0x3fe, 4), b"abcd")
+
+    def test_unmapped(self):
+        with self.assertRaises(arm_exc.UcError):
+            arm_exc.read_virt(self.uc, 0x7fe, 4)
+        self.assertEqual(len(arm_exc.read_mapped(self.uc, 0x7fe, 4)), 2)
+        self.assertEqual(arm_exc.walk(self.uc, 0x800), (None, arm_exc.FSR_TRANS_PAGE))
+
+
+class Machines(MachineCase):
+    def test_sleep_ends_at_the_budget(self):
+        # something is always scheduled: the RTC's minute tick, at 60 s
+        m = self.run_machine(self.machine(LOOP_WFI, "--max-blocks", str(5000 * MS)))
+        self.assertEqual(m.stop_reason, f"block budget ({5000 * MS}) used up")
+        self.assertLessEqual(m.nblocks, 5000 * MS + 4)
+
+    def test_error_in_an_event_still_saves_and_reports(self):
+        state = self.dir / "state" / "flash.bin"
+        m = self.machine(LOOP_WFI, "--state", str(state))
+
+        def boom():
+            m.flash[0x1000] = b"\x12"
+            raise ValueError("device model bug")
+        m.schedule(100 * MS, boom)
+        self.run_machine(m)
+        self.assertTrue(m.failed)
+        self.assertIn("python error in run", m.stop_reason)
+        self.assertIn("device model bug", (m.args.out / "errors.log").read_text())
+        self.assertEqual(state.read_bytes()[0x1000], 0x12)
+        self.assertTrue((m.args.out / "report.txt").exists())
+
+    def test_error_in_a_register_handler(self):
+        m = self.machine(poke(0x80000008, 1) + LOOP_WFI)
+
+        def boom(value):
+            raise ValueError("handler bug")
+        m.write_handlers[0x80000008] = boom
+        self.run_machine(m)
+        self.assertTrue(m.failed)
+        self.assertIn("handler bug", (m.args.out / "errors.log").read_text())
+
+    def test_failing_to_finish_one_thing_does_not_lose_the_rest(self):
+        state = self.dir / "state" / "flash.bin"
+        m = self.machine(LOOP_WFI, "--state", str(state), "--max-blocks", str(100 * MS))
+        m.flash[0x1000] = b"\x12"
+        m.vbc.close = lambda: 1 / 0
+        self.run_machine(m)
+        self.assertEqual(state.read_bytes()[0x1000], 0x12)
+        self.assertTrue((m.args.out / "report.txt").exists())
+        self.assertIn("ZeroDivisionError", (m.args.out / "errors.log").read_text())
+
+    def test_autosave_survives_a_full_disk(self):
+        m = self.machine(LOOP_WFI, "--state", str(self.dir / "state" / "flash.bin"))
+        m.on_flash_change()
+        m.nblocks = (emu.AUTOSAVE_MS + 1) * MS
+
+        def full(data):
+            raise OSError("disk full")
+        m.saved.save = full
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.autosave()
+        self.assertEqual(m.flash_changed_at, m.nblocks, "tried again later")
+
+    def polls(self, addr):
+        """Read 0x20100010 over and over, writing to addr each time."""
+        loop = peek(0x20100010, emu.IRAM_BASE) + poke(addr, 1)
+        loop.append(0xea000000 | (-(len(loop) + 2) & 0xffffff))
+        return self.run_machine(self.machine(loop, "--poll-limit", "100", "--max-blocks", "5000"))
+
+    def test_polling_stops_unless_something_is_written(self):
+        self.assertIn("polling loop", self.polls(emu.IRAM_BASE).stop_reason)
+        for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
+            self.assertIn("block budget", self.polls(addr).stop_reason)
+
+    def test_stuck_loop_stops(self):
+        m = self.run_machine(self.machine([0xeafffffe], "--poll-limit", "1000"))     # b .
+        self.assertIn("spinning", m.stop_reason)
+
+    def test_deterministic(self):
+        runs = [self.run_machine(self.machine(SPIN, "--max-blocks", "100000", "--poll-limit", "1000000"))
+                for _ in range(2)]
+        regs = [m.uc.reg_read(emu.arm.UC_ARM_REG_R0) for m in runs]
+        self.assertEqual(regs[0], regs[1])
+
+    def test_known_registers_and_remap(self):
+        m = self.run_machine(self.machine(
+            peek(0x8b000360, emu.IRAM_BASE) + peek(emu.REMAP_REG, emu.IRAM_BASE + 4) + LOOP_WFI,
+            "--max-blocks", "1000"))
+        self.assertEqual(self.word(m, emu.IRAM_BASE), 0x53433635)
+        self.assertEqual(self.word(m, emu.IRAM_BASE + 4), 3)
+
+    def flash_id(self, *argv):
+        """Read the flash ID through the controller: one command byte out,
+        three bytes in."""
+        base = sfc.SFC_BASE
+        program = (poke(base + sfc.TBUF_CLR, 1)
+                   + poke(base + sfc.CMD, 0x9f) + poke(base + sfc.CMD + 4, 0)
+                   + poke(base + sfc.TYPE_INFO, 0x01 | (0x01 | 2 << 3 | sfc.OP_READ << 5) << 8)
+                   + poke(base + sfc.SOFT_REQ, 1)
+                   + peek(base + sfc.CMD + 4, emu.IRAM_BASE) + peek(base + sfc.STATUS, emu.IRAM_BASE + 4)
+                   + poke(base + sfc.INT_CLR, 1) + peek(base + sfc.STATUS, emu.IRAM_BASE + 8)
+                   + peek(base + sfc.SOFT_REQ, emu.IRAM_BASE + 12) + poke(base + sfc.TBUF_CLR, 1)
+                   + peek(base + sfc.TYPE_INFO, emu.IRAM_BASE + 16) + peek(base + sfc.CMD, emu.IRAM_BASE + 20)
+                   + LOOP_WFI)
+        m = self.run_machine(self.machine(program, "--max-blocks", "1000", *argv))
+        table = [line for line in (m.args.out / "report.txt").read_text().splitlines()
+                 if line.startswith("  20a000")]
+        return m, [self.word(m, emu.IRAM_BASE + 4 * i) for i in range(6)], table
+
+    def test_flash_controller(self):
+        native, words, table = self.flash_id()
+        self.assertIsNotNone(native.sfc.page)
+        self.assertEqual(words, [0xef401600, 3, 2, 0, 0, 0])
+        python, words2, table2 = self.flash_id("--trace-after", "0", "--trace-addrs", "0x20a00000:0x20a00fff")
+        self.assertIsNone(python.sfc.page)
+        self.assertEqual(words2, words)
+        self.assertEqual(table2, table, "both count register accesses alike")
+        self.assertTrue(table)
+        self.assertIn("20a00004", (python.args.out / "mmio_trace.log").read_text())
+
+    def test_error_in_a_flash_command(self):
+        sfc_transaction, sfc.SpiFlash.transaction = sfc.SpiFlash.transaction, lambda *a: 1 / 0
+        self.addCleanup(setattr, sfc.SpiFlash, "transaction", sfc_transaction)
+        m, _, _ = self.flash_id()
+        self.assertTrue(m.failed)
+        self.assertIn("ZeroDivisionError", (m.args.out / "errors.log").read_text())
+
+    def test_interrupt(self):
+        """A keypress wakes the sleeping CPU into the IRQ vector."""
+        handler = poke(emu.IRAM_BASE, 0x1234) + [0xeafffffe]
+        start = 0x80 // 4
+        rom = [0xea000000 | (start - 2)] + [0xeafffffe] * 5 + [0xea000000]     # reset; ...; IRQ: b 0x20
+        rom += [0xeafffffe] + handler
+        rom += [0xeafffffe] * (start - len(rom))
+        rom += poke(0x80000008, 1 << keypad.IRQ_LINE) + poke(keypad.KPD_BASE + keypad.INT_EN, 0xff)
+        rom += [0xe3a00053, 0xe121f000]      # mov r0, #0x53; msr cpsr_c, r0 (IRQs on)
+        rom += LOOP_WFI
+        m = self.run_machine(self.machine(rom, "--keys", "50:2", "--max-blocks", str(100 * MS),
+                                          "--poll-limit", str(1 << 30)))
+        self.assertEqual(self.word(m, emu.IRAM_BASE), 0x1234, m.stop_reason)
+        self.assertEqual(m.intc.delivered, {keypad.IRQ_LINE: 1})
+
+    def test_switched_on_again(self):
+        m = self.machine(LOOP_WFI, "--keys", "5000:end:4000", "--max-blocks", str(1000 * MS),
+                         "--state", str(self.dir / "state" / "flash.bin"))
+        m.eic.set_headset(True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.battery.set_mv(3700)
+            m.battery.plug(True)
+        self.run_machine(m)
+        with contextlib.redirect_stdout(io.StringIO()):
+            again = self.closing(m.successor(off_for=60))
+            third = self.closing(again.successor(charger=False))
+        self.assertTrue(again.eic.headset)
+        self.assertTrue(again.battery.plugged)
+        self.assertFalse(third.battery.plugged)
+        self.assertAlmostEqual(again.battery.mv, m.battery.mv, delta=1)
+        self.assertEqual(again.args.keys, [])
+        self.assertEqual(again.pmic.clock(), datetime.datetime(2026, 1, 1, 0, 1, 1))
+        self.assertEqual([x.args.out for x in (m, again, third)],
+                         [self.dir / "out", self.dir / "out" / "boot2", self.dir / "out" / "boot3"])
+
+    def test_out_is_created(self):
+        self.machine(LOOP_WFI, "--out", str(self.dir / "a" / "b"))
+        self.assertTrue((self.dir / "a" / "b" / "errors.log").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

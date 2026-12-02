@@ -28,6 +28,9 @@ class Lights:
         self.log = log
         self.state = self.read()
 
+    def registers(self):
+        return {}, {a: lambda v: self.on_write() for a in REGISTERS}
+
     def backlight(self):
         """Screen backlight level, or None while it is off (also before the
         firmware first sets it)."""
