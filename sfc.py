@@ -121,9 +121,11 @@ class Page(ctypes.Structure):
                 ("reads", ctypes.c_uint32 * SIZE), ("writes", ctypes.c_uint32 * SIZE),
                 ("first_pc", ctypes.c_uint32 * SIZE),
                 ("last_read", ctypes.c_uint32 * SIZE), ("last_write", ctypes.c_uint32 * SIZE),
-                ("total_writes", ctypes.c_uint64),
+                ("poll_epoch", ctypes.c_uint64 * SIZE), ("poll_count", ctypes.c_uint32 * SIZE),
+                ("epoch", ctypes.c_uint64),
                 ("reg_read", ctypes.c_void_p), ("execute", ctypes.c_void_p),
-                ("pc_id", ctypes.c_int32)]
+                ("polled", ctypes.c_void_p),
+                ("pc_id", ctypes.c_int32), ("poll_limit", ctypes.c_uint32)]
 
 
 class Sfc:
@@ -138,7 +140,7 @@ class Sfc:
 
     def use_native(self, uc, guard):
         """Map the register page with sfcregs.c's handlers. guard wraps the
-        Python callback that runs a command."""
+        Python callbacks: to run a command, and on a polling loop."""
         if not LIB.exists():
             raise SystemExit(f"{LIB.name} not found: run `make` in {LIB.parent} first")
         self._lib = ctypes.CDLL(str(LIB))
@@ -148,6 +150,10 @@ class Sfc:
         page.pc_id = arm.UC_ARM_REG_PC
         self._execute = ctypes.CFUNCTYPE(None)(guard(self.execute))
         page.execute = ctypes.cast(self._execute, ctypes.c_void_p).value
+        self._polled = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_uint32)(
+            guard(lambda off, value: self.m.stop_polling(SFC_BASE + off, value)))
+        page.polled = ctypes.cast(self._polled, ctypes.c_void_p).value
+        page.poll_limit = self.m.args.poll_limit
         self.page = page
         self._regs = page.regs      # ctypes makes a new array object per access
         user = ctypes.c_void_p(ctypes.addressof(page))

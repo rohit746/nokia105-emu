@@ -119,6 +119,8 @@ def parse_args(argv=None, parser=None, **defaults):
     for name in ("flash.bin", "bootrom.bin"):
         if not (args.dump / name).is_file():
             p.error(f"{args.dump / name} not found: dump your phone first (docs/DUMPING.md) or pass --dump DIR")
+    if args.max_blocks < 1:
+        p.error("--max-blocks must be at least 1")
     if args.charge_minutes <= 0:
         p.error("--charge-minutes must be more than 0")
     args.adc = {adi.ADC_BATTERY_TEMP: adi.BATTERY_TEMP_RAW, **dict(args.adc)}

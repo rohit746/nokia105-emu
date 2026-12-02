@@ -58,7 +58,8 @@ class SavedPhone:
             self.keep_aside()
         # the tag goes first: a flash without its tag would look like one
         # from a different dump
-        self.beside(".source").write_text(self.dump_hash + "\n")
+        if self.tag() != self.dump_hash:
+            self.beside(".source").write_text(self.dump_hash + "\n")
         tmp = self.beside(".tmp")
         tmp.write_bytes(data)
         tmp.replace(self.path)
@@ -71,9 +72,10 @@ class SavedPhone:
         aside, n = self.beside(name), 2
         while aside.exists():
             aside, n = self.beside(f"{name}-{n}"), n + 1
-        self.path.rename(aside)
+        # last, so that a save that fails here can be tried again
         if tag:
             aside.with_name(aside.name + ".source").write_text(tag + "\n")
+        self.path.rename(aside)
         self.foreign = False
         self.log(f"flash: kept the other dump's saved state as {aside}")
 

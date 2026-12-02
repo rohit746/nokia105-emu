@@ -102,8 +102,11 @@ class Run:
         self.stop = None        # the emulator's "stop: ..." line
 
     @classmethod
-    def from_output(cls, folder, ms, stop):
+    def from_output(cls, folder, ms, stop, failure):
         run = cls(folder, ms)
+        if failure:             # what it wrote may be cut off
+            run.failure = f"the emulator {failure} (see {(folder / 'run.log').relative_to(ROOT)})"
+            return run
         lines = (folder / "run.log").read_text(errors="replace").splitlines()
         for line in lines:
             m = re.match(r"\[block (\d+)\] (.*)", line)
@@ -248,11 +251,12 @@ def run_scenario(name):
     start = time.monotonic()
     with open(folder / "run.log", "w") as log:
         try:
-            subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT_S)
+            status = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                    timeout=TIMEOUT_S).returncode
+            failure = f"ended with exit status {status}" if status else None
         except subprocess.TimeoutExpired:
-            log.seek(0, 2)      # after what the emulator wrote
-            log.write(f"killed: still running after {TIMEOUT_S} s\n")
-    return Run.from_output(folder, sc["ms"], sc.get("stop", "block budget")), time.monotonic() - start
+            failure = f"was still running after {TIMEOUT_S} s"
+    return Run.from_output(folder, sc["ms"], sc.get("stop", "block budget"), failure), time.monotonic() - start
 
 
 def main():
