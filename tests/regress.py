@@ -264,6 +264,9 @@ def main():
     p.add_argument("names", nargs="*", metavar="NAME", help=f"scenarios to run (default: all of {', '.join(SCENARIOS)})")
     p.add_argument("--update", action="store_true", help="record the runs as the new reference")
     args = p.parse_args()
+    if args.update and (ROOT / ".git").is_file():
+        p.error("this is a worktree: record the reference in the main checkout, "
+                "where tools/setup_worktree.py copies it from")
     names = args.names or list(SCENARIOS)
     for name in names:
         if name not in SCENARIOS:
