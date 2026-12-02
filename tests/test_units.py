@@ -16,6 +16,7 @@ import unittest
 import wave
 from array import array
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -143,7 +144,7 @@ class Options(TempDir):
     def test_bad_values_are_usage_errors(self):
         for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
                      ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
-                     ["--charge-minutes", "0"]):
+                     ["--charge-minutes", "0"], ["--max-blocks", "-1"]):
             with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     self.parse(*argv)
@@ -213,6 +214,22 @@ class SavedPhone(TempDir):
         self.assertEqual(phone.tag(), hashlib.sha256(b"dump").hexdigest())
         phone.beside(".tmp").rmdir()
         phone.save(b"changed")      # not taken for saved already
+        self.assertEqual(self.phone().load(), b"changed")
+
+    def test_keeping_a_phone_aside_can_be_retried(self):
+        self.state.parent.mkdir()
+        self.state.write_bytes(b"precious")
+        self.state.with_name("flash.bin.source").write_text("otherdump\n")
+        phone = self.phone()
+        phone.load()
+        blocked = self.state.with_name("flash.bin.from-otherdum.source")
+        blocked.mkdir()         # makes writing the kept phone's tag fail
+        with self.assertRaises(OSError):
+            phone.save(b"changed")
+        blocked.rmdir()
+        phone.save(b"changed")
+        self.assertEqual(self.state.with_name("flash.bin.from-otherdum").read_bytes(), b"precious")
+        self.assertEqual(blocked.read_text(), "otherdump\n")
         self.assertEqual(self.phone().load(), b"changed")
 
     def test_battery(self):
@@ -409,6 +426,30 @@ class Keys(unittest.TestCase):
         self.assertEqual(k.raw, 1 << 4)
 
 
+class Regress(TempDir):
+    """tests/regress.py on runs that went wrong."""
+
+    def run_scenario(self, program, timeout=60):
+        sys.path.insert(0, str(ROOT / "tests"))
+        self.addCleanup(sys.path.remove, str(ROOT / "tests"))
+        import regress
+        (self.dir / "emu.py").write_text(program)
+        with (mock.patch.object(regress, "ROOT", self.dir), mock.patch.object(regress, "OUT", self.dir / "out"),
+              mock.patch.object(regress, "TIMEOUT_S", timeout)):
+            return regress.run_scenario("tour")[0]
+
+    def test_nonzero_exit(self):
+        run = self.run_scenario("print('stop: block budget (1) used up', flush=True); raise SystemExit(1)")
+        self.assertIn("exit status 1", run.failure)
+
+    def test_timeout_with_partial_output(self):
+        run = self.run_scenario("import sys, time; from pathlib import Path\n"
+                                "out = Path(sys.argv[-1]); (out / 'audio.wav').write_bytes(b'RIFF')\n"
+                                "(out / 'frames').mkdir(); (out / 'frames/a.png').write_bytes(b'x')\n"
+                                "time.sleep(60)", timeout=1)
+        self.assertIn("still running", run.failure)
+
+
 class Analog(unittest.TestCase):
     def test_read_protocol_and_adc(self):
         m = FakeMachine()
@@ -480,7 +521,7 @@ class Machines(MachineCase):
         # something is always scheduled: the RTC's minute tick, at 60 s
         m = self.run_machine(self.machine(LOOP_WFI, "--max-blocks", str(5000 * MS)))
         self.assertEqual(m.stop_reason, f"block budget ({5000 * MS}) used up")
-        self.assertLessEqual(m.nblocks, 5000 * MS + 4)
+        self.assertEqual(m.nblocks, 5000 * MS)
 
     def test_error_in_an_event_still_saves_and_reports(self):
         state = self.dir / "state" / "flash.bin"
@@ -494,6 +535,28 @@ class Machines(MachineCase):
         self.assertTrue(m.failed)
         self.assertIn("python error in run", m.stop_reason)
         self.assertIn("device model bug", (m.args.out / "errors.log").read_text())
+        self.assertEqual(state.read_bytes()[0x1000], 0x12)
+        self.assertTrue((m.args.out / "report.txt").exists())
+
+    def test_error_that_cannot_be_logged(self):
+        state = self.dir / "state" / "flash.bin"
+        m = self.machine(LOOP_WFI, "--state", str(state))
+
+        class FullDisk:
+            def write(self, text):
+                raise OSError("disk full")
+            flush = close = lambda self: self.write("")
+        m.errors.close()
+        m.errors = FullDisk()
+
+        def boom():
+            m.flash[0x1000] = b"\x12"
+            raise ValueError("device model bug")
+        m.schedule(100 * MS, boom)
+        m.vbc.close = lambda: 1 / 0
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.run_machine(m)
+        self.assertIn("python error in run", m.stop_reason)
         self.assertEqual(state.read_bytes()[0x1000], 0x12)
         self.assertTrue((m.args.out / "report.txt").exists())
 
@@ -529,16 +592,28 @@ class Machines(MachineCase):
             m.autosave()
         self.assertEqual(m.flash_changed_at, m.nblocks, "tried again later")
 
-    def polls(self, addr):
-        """Read 0x20100010 over and over, writing to addr each time."""
-        loop = peek(0x20100010, emu.IRAM_BASE) + poke(addr, 1)
+    def polls(self, addr, *argv, reading=0x20100010):
+        """Read a register over and over, writing to addr each time."""
+        loop = peek(reading, emu.IRAM_BASE) + poke(addr, 1)
         loop.append(0xea000000 | (-(len(loop) + 2) & 0xffffff))
-        return self.run_machine(self.machine(loop, "--poll-limit", "100", "--max-blocks", "5000"))
+        return self.run_machine(self.machine(loop, "--poll-limit", "100", "--max-blocks", "5000", *argv))
 
     def test_polling_stops_unless_something_is_written(self):
         self.assertIn("polling loop", self.polls(emu.IRAM_BASE).stop_reason)
         for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
             self.assertIn("block budget", self.polls(addr).stop_reason)
+
+    def test_polling_the_flash_controller(self):
+        status = sfc.SFC_BASE + sfc.STATUS
+        native = self.polls(emu.IRAM_BASE, reading=status)
+        python = self.polls(emu.IRAM_BASE, "--slow", reading=status)
+        self.assertIsNotNone(native.sfc.page)
+        self.assertIsNone(python.sfc.page)
+        self.assertIn("polling loop", native.stop_reason)
+        self.assertEqual((native.stop_reason, native.sfc.stats()[status][0]),
+                         (python.stop_reason, python.stats[status][0]))
+        for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
+            self.assertIn("block budget", self.polls(addr, reading=status).stop_reason)
 
     def test_stuck_loop_stops(self):
         m = self.run_machine(self.machine([0xeafffffe], "--poll-limit", "1000"))     # b .

@@ -10,6 +10,7 @@ polling loop, a CPU exception, an error in the emulator itself, or when
 the block budget runs out.
 """
 import collections
+import contextlib
 import copy
 import ctypes
 import datetime
@@ -200,7 +201,7 @@ class Machine:
         self.input_ready = threading.Event()
         # pace emulated time to the wall clock while the guest sleeps
         self.realtime = False
-        self.polls_seen_writes = 0      # native flash controller writes when polls was last checked
+        self.polls_epoch = 0            # the native flash controller page's, when polls was last checked
         self.wall_start = None
         # real-time mode: run the boot unpaced while it is silent
         self.fast_boot = False
@@ -306,9 +307,16 @@ class Machine:
     def python_error(self, where):
         """Log the exception being handled and end the run."""
         self.failed = True
-        self.errors.write(f"block {self.nblocks} pc {self._pc():08x}\n{traceback.format_exc()}\n")
-        self.errors.flush()
         self.stop(f"python error in {where}, see errors.log")
+        self.log_error(f"block {self.nblocks} pc {self._pc():08x}\n{traceback.format_exc()}\n")
+
+    def log_error(self, text):
+        """Write to errors.log, unless that fails too (a full disk, say)."""
+        try:
+            self.errors.write(text)
+            self.errors.flush()
+        except (OSError, ValueError):
+            print(text, file=sys.stderr)
 
     def unmodelled(self, what):
         """Note hardware the firmware uses that isn't emulated, once each."""
@@ -560,20 +568,25 @@ class Machine:
         # a poll only counts while the value stays the same (timers move) and
         # nothing is written, also not to the native flash controller page
         page = self.sfc.page
-        if page and page.total_writes != self.polls_seen_writes:
-            self.polls_seen_writes = page.total_writes
+        if page and page.epoch != self.polls_epoch:
+            self.polls_epoch = page.epoch
             self.polls.clear()
         count, last = self.polls.get(addr, (0, None))
         count = count + 1 if value == last else 1
         self.polls[addr] = (count, value)
         if count == self.args.poll_limit:
-            self.stop(f"polling loop: pc {self._pc():08x} read {addr:08x} "
-                      f"{self.args.poll_limit} times (value {value:#x})")
+            self.stop_polling(addr, value)
         return value
+
+    def stop_polling(self, addr, value):
+        self.stop(f"polling loop: pc {self._pc():08x} read {addr:08x} "
+                  f"{self.args.poll_limit} times (value {value:#x})")
 
     def _mmio_write(self, uc, offset, size, value, base):
         addr = base + offset
         self.polls.clear()  # a poll only counts reads with no writes between
+        if self.sfc.page:
+            self.sfc.page.epoch += 1
         word = addr & ~3
         shift = 8 * (addr & 3)
         mask = ((1 << (8 * size)) - 1) << shift
@@ -768,7 +781,9 @@ class Machine:
                 break
             if not self.wake_from_wfi():
                 self.stop_reason = f"wait for interrupt at {pc & ~1:08x} with nothing scheduled to wake it"
+            if self.stop_reason is not None:
                 break
+
     def finish(self):
         """Save the phone and close everything; one step failing doesn't keep
         the others from being done."""
@@ -780,9 +795,10 @@ class Machine:
                 step()
             except Exception as e:
                 self.failed = True
-                self.errors.write(f"while finishing:\n{traceback.format_exc()}\n")
+                self.log_error(f"while finishing:\n{traceback.format_exc()}\n")
                 print(f"error while finishing: {e}")
-        self.errors.close()
+        with contextlib.suppress(OSError):
+            self.errors.close()
 
     def successor(self, off_for=0.0, charger=None):
         """The machine that boots when the phone is switched on again after
@@ -830,6 +846,9 @@ class Machine:
         self.wfi_count += 1
         self.wfi_blocks += max(0, until - self.nblocks)
         self.nblocks = max(self.nblocks, until)
+        if self.nblocks >= self.args.max_blocks:
+            self.stop(f"block budget ({self.args.max_blocks}) used up")
+            return True
         self.take_inputs()
         if self.next_timer is not None and self.nblocks >= self.next_timer:
             self.run_timers()

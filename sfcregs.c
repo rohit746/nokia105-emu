@@ -24,16 +24,21 @@ enum {
 
 typedef int (*reg_read_fn)(void *uc, int regid, void *value);
 typedef void (*execute_fn)(void);
+typedef void (*polled_fn)(uint32_t offset, uint32_t value);
 
 struct sfc_page {
 	uint32_t regs[PAGE / 4];
 	uint32_t reads[PAGE], writes[PAGE];      /* per byte address */
 	uint32_t first_pc[PAGE];
 	uint32_t last_read[PAGE], last_write[PAGE];
-	uint64_t total_writes;
+	uint64_t poll_epoch[PAGE];   /* epoch of the latest read */
+	uint32_t poll_count[PAGE];   /* reads alike since something was written */
+	uint64_t epoch;              /* register writes, here and in Python */
 	reg_read_fn reg_read;
 	execute_fn execute;                      /* run the staged command */
+	polled_fn polled;                        /* a read reached poll_limit */
 	int32_t pc_id;
+	uint32_t poll_limit;
 };
 
 static void note_first(struct sfc_page *p, void *uc, uint32_t off) {
@@ -51,7 +56,12 @@ uint64_t sfc_read(void *uc, uint64_t offset, unsigned size, void *user) {
 	uint32_t value = p->regs[off / 4] >> 8 * (off & 3) & size_mask(size);
 	note_first(p, uc, off);
 	p->reads[off]++;
+	if (p->poll_epoch[off] != p->epoch || p->last_read[off] != value)
+		p->poll_count[off] = 0;
+	p->poll_epoch[off] = p->epoch;
 	p->last_read[off] = value;
+	if (++p->poll_count[off] == p->poll_limit)
+		p->polled(off, value);
 	return value;
 }
 
@@ -64,7 +74,7 @@ void sfc_write(void *uc, uint64_t offset, unsigned size, uint64_t value, void *u
 
 	note_first(p, uc, off);
 	p->writes[off]++;
-	p->total_writes++;
+	p->epoch++;
 	p->last_write[off] = (uint32_t)value & size_mask(size);
 	*reg = (*reg & ~mask) | ((uint32_t)value << shift & mask);
 	switch (off & ~3u) {
