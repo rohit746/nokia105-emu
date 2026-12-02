@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 
 import adi
+import keypad
 
 ROOT = Path(__file__).resolve().parent
 BLOCKS_PER_MS = 4000  # ~20 MIPS at ~5 instructions per block; the chip runs ~208 MHz
 DEFAULT_BATTERY_MV = 3900
+SWITCHES = ("charger", "headset")   # --keys names that plug something in
 ALL_ADDRS, NO_BLOCKS = (0, 0xffffffff), (0, -1)
 
 
@@ -54,6 +56,8 @@ def parse_keys(spec):
         parts = item.split(":")
         if not 2 <= len(parts) <= 3 or not parts[1]:
             raise argparse.ArgumentTypeError(f"expected MS:KEY[:HOLD], got {item!r}")
+        if parts[1] not in {*keypad.KEY_NAMES.values(), keypad.POWER_KEY, *SWITCHES}:
+            raise argparse.ArgumentTypeError(f"unknown key {parts[1]!r}")
         keys.append((number(parts[0]), parts[1], number(parts[2]) if len(parts) > 2 else 150))
     return keys
 
