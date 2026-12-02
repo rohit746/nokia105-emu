@@ -57,7 +57,14 @@ project so that 12.1.4 can't open it. Run one Ghidra analysis at a time.
 - Branch from `origin/main`. PRs merge one at a time: rebase, then run `make
   test` again. Resolve `docs/progress.json` conflicts by measuring, never by hand.
 - Write "Closes #N" only when every "Done when" line holds.
-- `main` is protected, and the owner's account could bypass it. Agents don't.
+- "Full send" merges its own PR, without waiting for the owner, once `make test`
+  passed on the head commit, the four CI jobs are green on it, the branch is up to
+  date and no review finding is open. "Full stop" leaves that PR open instead.
+- Merge with a merge commit (`gh pr merge --merge`): GitHub signs it, while its
+  rebase merge would drop the signatures.
+- A check that hasn't run is not green. When CI doesn't start, look at
+  githubstatus.com and wait. `main` is protected, and the owner's account could
+  bypass it. Agents don't.
 - Commits are GPG-signed. If signing fails, stop and ask for it.
 - Commits, PRs and issues carry no model or tool attribution. This overrides
   skills that add one.
