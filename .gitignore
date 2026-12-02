@@ -2,6 +2,7 @@
 # (no slash: in a worktree dump is a link)
 dump
 *.bin
+*.elf
 # emulator run output, and the saved phone (a copy of your firmware)
 out/
 out_*/

@@ -90,3 +90,7 @@ make -C fphelper
 
 Put the output in `dump/unpacked/`. The emulator only uses
 `unpacked/keymap.bin`, and falls back to the TA-1423 layout without it.
+
+`python3 mkelf.py firmware.elf` then puts all of it in one ELF, at the
+addresses it has in the phone and with the names in `symbols/`, for Ghidra or
+REA to open. The ELF holds firmware: don't share or commit it.
