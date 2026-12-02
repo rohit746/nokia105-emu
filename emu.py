@@ -48,7 +48,7 @@ import pmic  # noqa: E402
 import savedphone  # noqa: E402
 import sfc  # noqa: E402
 import stubs  # noqa: E402
-from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, parse_args  # noqa: E402
+from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
 
@@ -109,7 +109,6 @@ KNOWN_REGS = {
 EIC_POWER_KEY = 1 << 1
 EIC_BATTERY = 1 << 8  # inferred, see Machine.eic_inputs
 POWERED_OFF = "powered off"     # stop reason when the phone switches itself off
-SWITCHES = ("charger", "headset")   # --keys names that plug something in
 
 ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
                   4: "data abort", 5: "IRQ", 6: "FIQ", 7: "BKPT"}
@@ -316,7 +315,8 @@ class Machine:
             self.errors.write(text)
             self.errors.flush()
         except (OSError, ValueError):
-            print(text, file=sys.stderr)
+            with contextlib.suppress(OSError, ValueError):
+                print(text, file=sys.stderr)
 
     def unmodelled(self, what):
         """Note hardware the firmware uses that isn't emulated, once each."""
@@ -796,7 +796,8 @@ class Machine:
             except Exception as e:
                 self.failed = True
                 self.log_error(f"while finishing:\n{traceback.format_exc()}\n")
-                print(f"error while finishing: {e}")
+                with contextlib.suppress(OSError, ValueError):
+                    print(f"error while finishing: {e}")
         with contextlib.suppress(OSError):
             self.errors.close()
 

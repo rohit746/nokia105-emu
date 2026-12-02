@@ -59,7 +59,9 @@ class SavedPhone:
         # the tag goes first: a flash without its tag would look like one
         # from a different dump
         if self.tag() != self.dump_hash:
-            self.beside(".source").write_text(self.dump_hash + "\n")
+            tmp = self.beside(".source.tmp")
+            tmp.write_text(self.dump_hash + "\n")
+            tmp.replace(self.beside(".source"))
         tmp = self.beside(".tmp")
         tmp.write_bytes(data)
         tmp.replace(self.path)

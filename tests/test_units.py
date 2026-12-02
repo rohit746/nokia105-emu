@@ -144,7 +144,8 @@ class Options(TempDir):
     def test_bad_values_are_usage_errors(self):
         for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
                      ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
-                     ["--charge-minutes", "0"], ["--max-blocks", "-1"]):
+                     ["--charge-minutes", "0"], ["--max-blocks", "-1"],
+                     ["--keys", "10:unknown"]):
             with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     self.parse(*argv)
@@ -230,6 +231,23 @@ class SavedPhone(TempDir):
         phone.save(b"changed")
         self.assertEqual(self.state.with_name("flash.bin.from-otherdum").read_bytes(), b"precious")
         self.assertEqual(blocked.read_text(), "otherdump\n")
+        self.assertEqual(self.phone().load(), b"changed")
+
+    def test_failing_to_write_the_tag_leaves_the_old_one(self):
+        self.state.parent.mkdir()
+        tag = self.state.with_name("flash.bin.source")
+        tag.write_text("otherdump\n")
+        phone = self.phone()
+        phone.load()
+        write_text = Path.write_text
+
+        def cut_off(path, text):
+            write_text(path, text[:3])
+            raise OSError("disk full")
+        with mock.patch.object(Path, "write_text", cut_off), self.assertRaises(OSError):
+            phone.save(b"changed")
+        self.assertEqual(tag.read_text(), "otherdump\n")
+        phone.save(b"changed")
         self.assertEqual(self.phone().load(), b"changed")
 
     def test_battery(self):
@@ -554,8 +572,10 @@ class Machines(MachineCase):
             raise ValueError("device model bug")
         m.schedule(100 * MS, boom)
         m.vbc.close = lambda: 1 / 0
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.run_machine(m)
+        # nor printed: the log's disk is stdout's too
+        with mock.patch("builtins.print", side_effect=OSError("disk full")):
+            m.run()
+        self.assertEqual(m.saved.battery(), round(m.battery.mv))
         self.assertIn("python error in run", m.stop_reason)
         self.assertEqual(state.read_bytes()[0x1000], 0x12)
         self.assertTrue((m.args.out / "report.txt").exists())
