@@ -19,7 +19,9 @@ libsfcregs.$(EXT): sfcregs.c
 
 PYTHON ?= .venv/bin/python
 
+# then measures the progress page's numbers again, so commit docs/progress.json
 test: unit regress
+	$(PYTHON) -I tools/progress.py
 
 # device models and small test programs; needs no dump
 unit: all
@@ -30,6 +32,9 @@ unit: all
 regress: all
 	$(PYTHON) -I tests/regress.py
 
+progress: all
+	$(PYTHON) -I tools/progress.py
+
 test-update: all
 	$(PYTHON) -I tests/regress.py --update
 
@@ -37,4 +42,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so
 
-.PHONY: all clean test unit regress test-update
+.PHONY: all clean test unit regress progress test-update
