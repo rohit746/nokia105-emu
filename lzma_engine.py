@@ -68,6 +68,10 @@ class LzmaEngine:
     def reg(self, off):
         return self.m.regs.get(LZMA_BASE + off, 0)
 
+    def registers(self):
+        return ({LZMA_BASE + INT: self.read_int, LZMA_BASE + CTRL_RB: self.read_ctrl},
+                {LZMA_BASE + START: self.on_start, LZMA_BASE + INT: self.on_int_write})
+
     def read_ctrl(self):
         return self.reg(START) & ~CTRL_START
 

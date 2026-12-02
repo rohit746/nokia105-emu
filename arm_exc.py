@@ -16,7 +16,7 @@ import struct
 
 import capstone
 from capstone import arm as carm
-from unicorn import UcError
+from unicorn import UC_ERR_READ_UNMAPPED, UcError
 import unicorn.arm_const as arm
 
 EXC_SWI, EXC_PABT, EXC_DABT, EXC_IRQ, EXC_FIQ, EXC_BKPT = 2, 3, 4, 5, 6, 7
@@ -101,13 +101,26 @@ def _ap_allows(ap, sctlr, write, privileged):
 
 
 def read_virt(uc, va, size):
+    """Read size bytes at va; UcError if any of them are unmapped."""
+    out = read_mapped(uc, va, size)
+    if len(out) < size:
+        raise UcError(UC_ERR_READ_UNMAPPED)
+    return out
+
+
+def read_mapped(uc, va, size):
+    """Like read_virt, but up to the first unmapped byte. Translated per
+    1 KB, the smallest page (the firmware pages in 1 KB pieces)."""
     out = b""
     while size:
-        n = min(size, 0x1000 - (va & 0xfff))
+        n = min(size, 0x400 - (va & 0x3ff))
         pa, _ = walk(uc, va)
         if pa is None:
-            raise UcError(0)
-        out += bytes(uc.mem_read(pa, n))
+            break
+        try:
+            out += bytes(uc.mem_read(pa, n))
+        except UcError:
+            break
         va, size = va + n, size - n
     return out
 
@@ -181,9 +194,9 @@ class ExceptionEntry:
         """Work out (far, fsr, is_write) for the data abort raised at pc."""
         md = self.md_thumb if thumb else self.md_arm
         try:
-            code = read_virt(self.uc, pc, 4)
-            insn = next(md.disasm(code, pc))
-        except (UcError, StopIteration):
+            # a 16-bit instruction can end its page, so take what is mapped
+            insn = next(md.disasm(read_mapped(self.uc, pc, 4), pc))
+        except StopIteration:
             self.log(f"data abort: cannot decode instruction at {pc:08x}")
             return pc, FSR_ALIGN, False
         lo, size, write = self.access_range(insn, pc, thumb)

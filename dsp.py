@@ -27,6 +27,10 @@ class Dsp:
         self.m = machine
         self.interrupts = 0
 
+    def registers(self):
+        return ({SHARED_CMD: self.read_shared_cmd},
+                {SHARED_CMD: self.on_shared_cmd, INT_CLR: self.on_int_clr})
+
     def read_shared_cmd(self):
         return self.m.regs.get(SHARED_CMD, 0) | ACK_ALL << 16
 

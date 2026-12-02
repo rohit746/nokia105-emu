@@ -58,6 +58,11 @@ class Keypad:
     def reg(self, off):
         return self.m.regs.get(KPD_BASE + off, 0)
 
+    def registers(self):
+        return ({KPD_BASE + INT_RAW: lambda: self.raw, KPD_BASE + INT_MASK: self.read_masked,
+                 KPD_BASE + KEY_STATUS: lambda: self.status},
+                {KPD_BASE + INT_CLR: self.on_clr, KPD_BASE + INT_EN: lambda v: self.update_line()})
+
     def read_masked(self):
         return self.raw & self.reg(INT_EN)
 

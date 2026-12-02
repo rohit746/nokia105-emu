@@ -16,6 +16,7 @@ with block alpha; colour key not yet) and streams it to cap.base_addr,
 here SPI1's txd, when ctrl bit 3 is set.
 """
 from array import array
+import functools
 import struct
 import zlib
 
@@ -34,6 +35,13 @@ WIDTH, HEIGHT = 128, 160
 CASET, RASET, RAMWR, MADCTL, COLMOD = 0x2a, 0x2b, 0x2c, 0x36, 0x3a
 TEOFF, TEON = 0x34, 0x35
 READ_ID = {0xda: 0, 0xdb: 1, 0xdc: 2}
+
+
+@functools.cache
+def rgb888_table():
+    """RGB565 value -> its three RGB888 bytes."""
+    return [bytes((v >> 8 & 0xf8 | v >> 13, v >> 3 & 0xfc | v >> 9 & 3, v << 3 & 0xf8 | v >> 2 & 7))
+            for v in range(1 << 16)]
 
 
 class Panel:
@@ -108,19 +116,17 @@ class Panel:
         self.dirty = True
 
     def save_png(self, path):
+        table = rgb888_table()
         rows = bytearray()
-        for y in range(HEIGHT):
-            rows.append(0)
-            for x in range(WIDTH):
-                v = self.fb[y * WIDTH + x]
-                r, g, b = v >> 11, (v >> 5) & 0x3f, v & 0x1f
-                rows += bytes(((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)))
+        for at in range(0, WIDTH * HEIGHT, WIDTH):
+            rows.append(0)      # PNG row filter: none
+            rows += b"".join([table[v] for v in self.fb[at:at + WIDTH]])
 
         def chunk(kind, body):
             c = kind + body
             return struct.pack(">I", len(body)) + c + struct.pack(">I", zlib.crc32(c))
         png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0))
-        png += chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b"")
+        png += chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
         path.write_bytes(png)
         self.dirty = False
 
@@ -133,6 +139,12 @@ class Spi1:
 
     def reg(self, off):
         return self.m.regs.get(SPI1_BASE + off, 0)
+
+    def registers(self):
+        return ({SPI1_BASE + TXD: self.read_txd,
+                 SPI1_BASE + INT_RAW: lambda: self.reg(INT_RAW) | INT_TX_END,
+                 SPI1_BASE + STS2: lambda: STS2_TXF_EMPTY},
+                {SPI1_BASE + TXD: self.on_txd})
 
     def read_txd(self):
         return self.rx
@@ -208,6 +220,11 @@ class Lcdc:
 
     def reg(self, off):
         return self.m.regs.get(LCDC_BASE + off, 0)
+
+    def registers(self):
+        return ({LCDC_BASE + IRQ_RAW: self.read_raw, LCDC_BASE + IRQ_STATUS: self.read_status},
+                {LCDC_BASE + LCDC_CTRL: self.on_ctrl, LCDC_BASE + IRQ_CLR: self.on_clr,
+                 LCDC_BASE + IRQ_EN: lambda v: self.update_line()})
 
     def read_raw(self):
         return self.raw | IRQ_TE

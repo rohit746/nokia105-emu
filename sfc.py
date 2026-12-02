@@ -14,10 +14,20 @@ driver only read-modify-writes type_info, so stale phases would otherwise
 be sent). Setting soft_req bit 0 runs the command and sets status bit 0 (done,
 cleared through int_clr). Status bit 1 reads as idle: the main firmware's
 driver waits on it after every step, started or not, and commands here
-complete instantly.
+complete instantly. The registers are handled in C (sfcregs.c) unless
+per-access Python work, such as the MMIO trace, is asked for.
 """
+import ctypes
+import sys
+from pathlib import Path
+
+import unicorn.arm_const as arm
+from unicorn.unicorn_py3.unicorn import uclib
+
+LIB = Path(__file__).resolve().parent / ("libsfcregs.dylib" if sys.platform == "darwin" else "libsfcregs.so")
 
 SFC_BASE = 0x20a00000
+SIZE = 0x1000               # of the register page
 SOFT_REQ = 0x04
 TBUF_CLR = 0x08
 INT_CLR = 0x0c
@@ -104,28 +114,97 @@ class SpiFlash:
         return out.ljust(nread, b"\0")[:nread]
 
 
+class Page(ctypes.Structure):
+    """struct sfc_page in sfcregs.c: the controller's registers, with access
+    counts per byte address."""
+    _fields_ = [("regs", ctypes.c_uint32 * (SIZE // 4)),
+                ("reads", ctypes.c_uint32 * SIZE), ("writes", ctypes.c_uint32 * SIZE),
+                ("first_pc", ctypes.c_uint32 * SIZE),
+                ("last_read", ctypes.c_uint32 * SIZE), ("last_write", ctypes.c_uint32 * SIZE),
+                ("poll_epoch", ctypes.c_uint64 * SIZE), ("poll_count", ctypes.c_uint32 * SIZE),
+                ("epoch", ctypes.c_uint64),
+                ("reg_read", ctypes.c_void_p), ("execute", ctypes.c_void_p),
+                ("polled", ctypes.c_void_p),
+                ("pc_id", ctypes.c_int32), ("poll_limit", ctypes.c_uint32)]
+
+
 class Sfc:
+    """The controller. Its registers live in machine.regs, or after
+    use_native() in a Page that sfcregs.c keeps."""
+
     def __init__(self, machine, flash):
         self.m = machine
         self.flash = flash
-        self.m.regs[SFC_BASE + STATUS] = STATUS_IDLE
+        self.page = None
+        self.set_reg(STATUS, STATUS_IDLE)
+
+    def use_native(self, uc, guard):
+        """Map the register page with sfcregs.c's handlers. guard wraps the
+        Python callbacks: to run a command, and on a polling loop."""
+        if not LIB.exists():
+            raise SystemExit(f"{LIB.name} not found: run `make` in {LIB.parent} first")
+        self._lib = ctypes.CDLL(str(LIB))
+        page = Page()
+        page.regs[STATUS // 4] = STATUS_IDLE
+        page.reg_read = ctypes.cast(uclib.uc_reg_read, ctypes.c_void_p).value
+        page.pc_id = arm.UC_ARM_REG_PC
+        self._execute = ctypes.CFUNCTYPE(None)(guard(self.execute))
+        page.execute = ctypes.cast(self._execute, ctypes.c_void_p).value
+        self._polled = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_uint32)(
+            guard(lambda off, value: self.m.stop_polling(SFC_BASE + off, value)))
+        page.polled = ctypes.cast(self._polled, ctypes.c_void_p).value
+        page.poll_limit = self.m.args.poll_limit
+        self.page = page
+        self._regs = page.regs      # ctypes makes a new array object per access
+        user = ctypes.c_void_p(ctypes.addressof(page))
+        err = uclib.uc_mmio_map(uc._uch, SFC_BASE, SIZE,
+                                ctypes.cast(self._lib.sfc_read, ctypes.c_void_p), user,
+                                ctypes.cast(self._lib.sfc_write, ctypes.c_void_p), user)
+        if err:
+            raise SystemExit(f"uc_mmio_map failed: error {err}")
+
+    def registers(self):
+        if self.page:
+            return {}, {}
+        return {}, {SFC_BASE + SOFT_REQ: self.on_soft_req, SFC_BASE + TBUF_CLR: self.on_tbuf_clr,
+                    SFC_BASE + INT_CLR: self.on_int_clr}
+
+    def stats(self):
+        """Access counts of the native page, as Machine.stats has them:
+        address -> [reads, writes, first pc, last write, last read]."""
+        p = self.page
+        if not p:
+            return {}
+        reads, writes = list(p.reads), list(p.writes)
+        return {SFC_BASE + off: [reads[off], writes[off], p.first_pc[off],
+                                 p.last_write[off] if writes[off] else None,
+                                 p.last_read[off] if reads[off] else None]
+                for off in range(SIZE) if reads[off] or writes[off]}
 
     def reg(self, off):
-        return self.m.regs.get(SFC_BASE + off, 0)
+        return self._regs[off >> 2] if self.page else self.m.regs.get(SFC_BASE + off, 0)
+
+    def set_reg(self, off, value):
+        if self.page:
+            self._regs[off >> 2] = value
+        else:
+            self.m.regs[SFC_BASE + off] = value
+
+    # register writes without the native page
 
     def on_soft_req(self, value):
         if value & 1:
             self.execute()
-            self.m.regs[SFC_BASE + SOFT_REQ] = value & ~1
-            self.m.regs[SFC_BASE + STATUS] = self.reg(STATUS) | 1
+            self.set_reg(SOFT_REQ, value & ~1)
+            self.set_reg(STATUS, self.reg(STATUS) | 1)
 
     def on_tbuf_clr(self, value):
         if value & 1:
             for off in list(range(CMD, CMD + 48, 4)) + list(range(TYPE_INFO, TYPE_INFO + 12, 4)):
-                self.m.regs[SFC_BASE + off] = 0
+                self.set_reg(off, 0)
 
     def on_int_clr(self, value):
-        self.m.regs[SFC_BASE + STATUS] = self.reg(STATUS) & ~1
+        self.set_reg(STATUS, self.reg(STATUS) & ~1)
 
     def execute(self):
         phases = []
@@ -155,4 +234,4 @@ class Sfc:
             for k in range(num):
                 word |= data[pos + k] << (24 - 8 * k)
             pos += num
-            self.m.regs[SFC_BASE + CMD + 4 * i] = word
+            self.set_reg(CMD + 4 * i, word)

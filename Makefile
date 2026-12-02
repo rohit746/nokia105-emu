@@ -6,7 +6,7 @@ EXT = so
 endif
 CC ?= cc
 
-all: liblzma_sprd.$(EXT) libblockclock.$(EXT)
+all: liblzma_sprd.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT)
 
 liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 	$(CC) -O2 -shared -fPIC -Ithird_party -o $@ lzma_sprd.c
@@ -14,15 +14,27 @@ liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 libblockclock.$(EXT): blockclock.c
 	$(CC) -O2 -shared -fPIC -o $@ blockclock.c
 
+libsfcregs.$(EXT): sfcregs.c
+	$(CC) -O2 -shared -fPIC -o $@ sfcregs.c
+
+PYTHON ?= .venv/bin/python
+
+test: unit regress
+
+# device models and small test programs; needs no dump
+unit: all
+	$(PYTHON) -I tests/test_units.py
+
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
-test: all
-	.venv/bin/python -I tests/regress.py
+regress: all
+	$(PYTHON) -I tests/regress.py
 
 test-update: all
-	.venv/bin/python -I tests/regress.py --update
+	$(PYTHON) -I tests/regress.py --update
 
 clean:
-	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so
+	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
+		libsfcregs.dylib libsfcregs.so
 
-.PHONY: all clean test test-update
+.PHONY: all clean test unit regress test-update

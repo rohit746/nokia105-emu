@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Stage 1 emulator for the Nokia 105 TA-1423 (UNISOC SC6531E).
+"""Emulator for the Nokia 105 TA-1423 (UNISOC SC6531E).
 
 Runs the boot ROM (or the flash image directly) on an ARM926 core in
-Unicorn. Peripherals are a plain register file: reads return the last
-value written (or a known value), and every access is logged. The run
-stops with a report on an unmapped access, a register polling loop, a
-CPU exception, or when the instruction budget runs out.
+Unicorn. The device models (one module each) bring their own registers;
+any other peripheral register is plain storage that reads back the last
+value written, or a known value. Every register touched is listed in
+report.txt. The run stops with a report on an unmapped access, a register
+polling loop, a CPU exception, an error in the emulator itself, or when
+the block budget runs out.
 """
-import argparse
 import collections
+import contextlib
+import copy
 import ctypes
 import datetime
-import hashlib
-import os
 import signal
 import struct
 import sys
@@ -24,13 +25,14 @@ from pathlib import Path
 import capstone
 from unicorn import (UC_ARCH_ARM, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_INTR,
                      UC_HOOK_MEM_UNMAPPED, UC_MEM_FETCH_UNMAPPED,
-                     UC_MEM_WRITE_UNMAPPED, UC_MODE_ARM, UC_PROT_ALL,
+                     UC_MEM_WRITE_UNMAPPED, UC_MODE_ARM,
                      UC_PROT_READ, UC_PROT_WRITE, UC_PROT_EXEC, Uc, UcError)
 from unicorn.arm_const import UC_CPU_ARM_926
 import unicorn.arm_const as arm
 from unicorn.unicorn_py3.unicorn import uc_hook_h, uclib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
@@ -43,16 +45,10 @@ import lcd  # noqa: E402
 import lights  # noqa: E402
 import lzma_engine  # noqa: E402
 import pmic  # noqa: E402
+import savedphone  # noqa: E402
 import sfc  # noqa: E402
-
-ROOT = Path(__file__).resolve().parent
-
-
-def default_dump():
-    """$NOKIA_DUMP, else ./dump next to this file, else ../dump."""
-    if os.environ.get("NOKIA_DUMP"):
-        return Path(os.environ["NOKIA_DUMP"])
-    return ROOT / "dump" if (ROOT / "dump").is_dir() else ROOT.parent / "dump"
+import stubs  # noqa: E402
+from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
 
@@ -110,256 +106,32 @@ KNOWN_REGS = {
     REMAP_REG: 0x00000002,   # bit 0 is filled in by set_remap()
 }
 
-# Emulated time advances with executed blocks so runs are reproducible.
-BLOCKS_PER_MS = 4000  # ~20 MIPS at ~5 instructions per block; the chip runs ~208 MHz
-
-# Registers whose reads are computed rather than stored.
-# 0x8100300c is the millisecond counter fpdoom's sys_timer_ms() reads;
-# 0x81003004 is polled by the boot ROM's delay loop, rate guessed at 32 kHz.
-#
-# ADI is the bus to the analog/PMIC die (protocol from fpdoom's syscode.c):
-# writes go straight to 0x82001xxx and wait on FIFO_STS; reads write the
-# offset to RD_CMD and poll RD_DATA until bit 31 clears, getting the
-# offset back in the high half and the register value in the low half.
-ADI_FIFO_STS = 0x82000004
-ADI_RD_CMD = 0x82000008
-ADI_RD_DATA = 0x8200000c
-ADI_ANA_BASE = 0x82001000
-ADI_FIFO_EMPTY = 1 << 21
-
-
-def adi_read_data(m):
-    offset = m.regs.get(ADI_RD_CMD, 0) & 0xfff
-    addr = ADI_ANA_BASE + offset
-    handler = ANA_READ_HANDLERS.get(addr)
-    value = handler(m) if handler else m.regs.get(addr, 0)
-    return offset << 16 | (value & 0xffff)
-
-
-# Analog (PMIC) registers, read through the ADI.
-ANA_KNOWN_REGS = {
-    0x82001400: 0xa000,   # ANA_CHIP_ID_LOW  (fpdoom; SC1161 on a TA-1575)
-    0x82001404: 0x1161,   # ANA_CHIP_ID_HIGH
-    # RTC spare register: high byte 0xbb marks the RTC as having kept time
-    # (flash 0x1727c); otherwise boot resets the clock to 2023-01-01 (kern
-    # 0x4004d6a). Nothing in a boot writes it, so it is taken to be kept
-    # in the battery-backed domain from an earlier run.
-    0x820011d0: 0xbb00,
-}
-
-# 0x82001080..0x820010a8 calibrates the 32.768 kHz clock (inferred from
-# 0x17e0a): 0x17bf6 programs N into 0x82001088:0x82001084 and starts it,
-# 0x17c4c waits for bit 0 of 0x820010a8 and reads 0x82001090:0x8200108c,
-# and 0x17c90 divides 6.5 MHz-scaled constants by that result. Reading it
-# as 6.5 MHz ticks over N + 1 slow cycles, a perfect crystal gives
-# (N + 1) * 6500000 / 32768.
-def clk32k_cal_ticks(m):
-    n = (m.regs.get(0x82001088, 0) & 0xff) << 16 | (m.regs.get(0x82001084, 0) & 0xffff)
-    return (n + 1) * 6_500_000 // 32768
-
-
-def codec_status(value):
-    if value & 1 << 15:
-        value |= 1 << 12 | 1 << 10
-    if value & 0x1a0 == 0x1a0:
-        value |= 1 << 4 | 1 << 3
-    return value
-
-
-ANA_READ_HANDLERS = {
-    0x820010a8: lambda m: m.regs.get(0x820010a8, 0) | 1,
-    0x8200108c: lambda m: clk32k_cal_ticks(m) & 0xffff,
-    0x82001090: lambda m: clk32k_cal_ticks(m) >> 16,
-    # 0x17d56 writes 1 and waits for bit 0 to self-clear (busy)
-    0x82001094: lambda m: m.regs.get(0x82001094, 0) & ~1,
-    # audio codec (0x82001380..): the power-on sequence (kern 0x402b476)
-    # writes 0x6006 then 0xe006 to +0x54 and sleeps 10 ms at a time until
-    # bits 12 and 10 are set (taken as calibration done); started by bit 15.
-    # A second sequence (kern 0x402b538, first used by the alarm) sets bits
-    # 8, 5 and 7 and polls, with no timeout, for bits 4 and 3.
-    0x820013d4: lambda m: codec_status(m.regs.get(0x820013d4, 0)),
-    # ADC on the PMIC (flash 0x17a64 adc_read): channel in 0x82001304 bits 0-4
-    # (scale in bits 5-6), done flag 0x8200135c bit 0, 12-bit result in
-    # 0x8200134c. Conversions finish instantly; see adc_result.
-    0x8200135c: lambda m: m.regs.get(0x8200135c, 0) | 1,
-    0x8200134c: lambda m: adc_result(m),
-    battery.CHG_STATUS: lambda m: m.battery.status(),
-    pmic.RTC_INT_STS: lambda m: m.pmic.rtc_status,
-    **{a: (lambda m, i=i: m.pmic.rtc_read(i)) for i, a in enumerate(pmic.RTC_COUNT)},
-    pmic.ANA_INT_STS: lambda m: m.pmic.read_ana_int(),
-    pmic.EIC_BASE + pmic.EIC_RIS: lambda m: m.pmic.eic_raw(),
-    pmic.EIC_BASE + pmic.EIC_MIS: lambda m: m.pmic.eic_masked(),
-    # EIC debounce data: one bit per analog input line.
-    0x82001200: lambda m: m.eic_inputs(),
-    # power-control write protect: 0x10dd0 writes the 0x6e7f key and waits
-    # for exactly 0x8000 (bit 15 = unlocked), as on other Spreadtrum PMICs
-    0x82001588: lambda m: 0x8000 if m.regs.get(0x82001588) == 0x6e7f else 0,
-}
-
-
-G2D_BASE = 0x20200000
-G2D_CTRL = G2D_BASE
-G2D_DONE = 1 << 7
-
-READ_HANDLERS = {
-    battery.EFUSE_DATA: lambda m: battery.efuse_read(m),
-    0x81003004: lambda m: m.nblocks * 32768 // (1000 * BLOCKS_PER_MS),
-    0x8100300c: lambda m: m.nblocks // BLOCKS_PER_MS,
-    lzma_engine.LZMA_BASE + lzma_engine.INT: lambda m: m.lzma.read_int(),
-    lzma_engine.LZMA_BASE + lzma_engine.CTRL_RB: lambda m: m.lzma.read_ctrl(),
-    # a hardware state machine (flash 0x1f720): setting bit 25 of 0x8b000274
-    # must bring bits 10-14 of 0x8b000278 to 7, clearing it brings them to 0;
-    # timeouts raise errors 0xeaea0002/0xeaea0001. Purpose unknown.
-    0x8b000278: lambda m: (m.regs.get(0x8b000278, 0) & ~(0x1f << 10)) | (
-        7 << 10 if m.regs.get(0x8b000274, 0) & (1 << 25) else 0),
-    # unidentified block at 0x88002000, perhaps the radio baseband ADC used
-    # for power-up calibration: started through
-    # 0x88002134, it signals done in 0x880020e0 (bit 28 for the 0x30 mode,
-    # kern 0x40184ae, result byte in 0x880020d0; bit 24 for the 0x100 mode,
-    # kern 0x40188dc, 12-bit result in bits 0-11). Results are left at 0.
-    0x880020e0: lambda m: m.regs.get(0x880020e0, 0) | 1 << 28 | 1 << 24,
-    # same block, kern 0x40191fc: waits for bit 0 of 0x88002038 after a start
-    0x88002038: lambda m: m.regs.get(0x88002038, 0) | 1,
-    # same block, kern 0x401925c: waits for bit 16 of 0x880020cc, then reads
-    # signed 16-bit pairs (I/Q offsets?) from 0x880020d8/0x880020dc (left 0)
-    0x880020cc: lambda m: m.regs.get(0x880020cc, 0) | 1 << 16,
-    dsp.SHARED_CMD: lambda m: m.dsp.read_shared_cmd(),  # see dsp.py
-    # control register of the JPEG decoder (jpeg_hw.py): the MMI (user
-    # 0x82817a2) writes 0x19 to 0x20200000 and waits for bit 7 = done;
-    # writes are logged to g2d.log (Machine.on_g2d_start)
-    G2D_CTRL: lambda m: m.regs.get(G2D_CTRL, 0) | G2D_DONE,
-    jpeg_hw.BAND_SEL: lambda m: m.jpeg.read_sel(),
-    jpeg_hw.INT_STS: lambda m: m.jpeg.int_raw,
-    # image/display-processing block at 0x20210000 (the MMI loads tone-curve
-    # tables at +0x884..): after starting it through +0x400/+0x404 (bit 31)
-    # the MMI polls bit 31 of +0x418 for completion (user 0x8110b20)
-    0x20210418: lambda m: m.regs.get(0x20210418, 0) | 1 << 31,
-    # unidentified block at 0x20700000: kern 0x40803e4..0x408043c set command
-    # bits 24-26 of +0x2c and wait for the hardware to clear them; kern
-    # 0x4080242 sets bit 0 (enable) and waits for bit 1 (ready)
-    0x2070002c: lambda m: (m.regs.get(0x2070002c, 0) & ~0x07000002) | (
-        (m.regs.get(0x2070002c, 0) & 1) << 1),
-    lcd.SPI1_BASE + lcd.TXD: lambda m: m.spi1.read_txd(),
-    lcd.SPI1_BASE + lcd.INT_RAW: lambda m: m.regs.get(lcd.SPI1_BASE + lcd.INT_RAW, 0) | lcd.INT_TX_END,
-    lcd.SPI1_BASE + lcd.STS2: lambda m: lcd.STS2_TXF_EMPTY,
-    lcd.LCDC_BASE + lcd.IRQ_RAW: lambda m: m.lcdc.read_raw(),
-    lcd.LCDC_BASE + lcd.IRQ_STATUS: lambda m: m.lcdc.read_status(),
-    ADI_FIFO_STS: lambda m: ADI_FIFO_EMPTY,
-    ADI_RD_DATA: adi_read_data,
-    keypad.KPD_BASE + keypad.INT_RAW: lambda m: m.keypad.raw,
-    keypad.KPD_BASE + keypad.INT_MASK: lambda m: m.keypad.read_masked(),
-    keypad.KPD_BASE + keypad.KEY_STATUS: lambda m: m.keypad.status,
-    eic.EIC_BASE + eic.DATA: lambda m: m.eic.level(),
-    eic.EIC_BASE + eic.RIS: lambda m: m.eic.raw(),
-    eic.EIC_BASE + eic.MIS: lambda m: m.eic.masked(),
-    audio.DMA_INT_STS: lambda m: m.dma.read_status(),
-    audio.AUD_STS: lambda m: m.aud.read_status(),
-}
-
 EIC_POWER_KEY = 1 << 1
-POWERED_OFF = "powered off"     # stop reason when the phone switches itself off
-SWITCHES = ("charger", "headset")   # --keys names that plug something in
 EIC_BATTERY = 1 << 8  # inferred, see Machine.eic_inputs
-
-# ADC results are keyed by the channel register's low 7 bits (channel in
-# bits 0-4, bit 5 set by adc_read's scale argument 0, bit 6 always set as
-# observed), falling back to the channel number alone.
-# 0x62 (channel 2): battery voltage read 7 times by the boot check at flash
-#   0x1bf1a; with this emulator's (default) calibration the firmware computes
-#   mV = 690 + 1.25 * raw, measured at raw 0x400/0x800/0xc00. Channels 2 and
-#   3 (the charger voltage) come from battery.Battery unless --adc sets them.
-# 0x60 (channel 0): read 12 times by the charge manager's periodic check
-#   (flash 0x1b18e/0x1bece) and converted to a value that falls as raw rises
-#   (0x20 -> 1166, 0x100 -> 1070, 0x400 -> 1023, 0x800 -> 1001; raw 0 is
-#   special and gives 723). The check at flash 0x1b636 accepts 985..1058;
-#   at either end it shows one of two messages (0x400003f0 high,
-#   0x400003f1 low) and powers off 3 s later. The two-sided limit suggests
-#   battery temperature (NTC) rather than voltage; that reading is inferred.
-#   Values measured by running the firmware's conversion.
-ADC_BATTERY_TEMP = 0x60
-BATTERY_TEMP_RAW = 0x400
-DEFAULT_BATTERY_MV = 3900
-
-
-def adc_result(m):
-    reg = m.regs.get(0x82001304, 0) & 0x7f
-    channel = reg & 0x1f
-    if reg in m.args.adc or channel in m.args.adc:
-        raw = m.args.adc.get(reg, m.args.adc.get(channel))
-    elif channel in (battery.ADC_VBAT, battery.ADC_VCHG):
-        raw = m.battery.adc(channel)
-    else:
-        raw = 0
-    return raw & 0xfff
-
-# Registers whose writes trigger device behaviour (called with the full word).
-WRITE_HANDLERS = {
-    sfc.SFC_BASE + sfc.SOFT_REQ: lambda m, v: m.sfc.on_soft_req(v),
-    lzma_engine.LZMA_BASE + lzma_engine.START: lambda m, v: m.lzma.on_start(v),
-    lcd.SPI1_BASE + lcd.TXD: lambda m, v: m.spi1.on_txd(v),
-    dsp.SHARED_CMD: lambda m, v: m.dsp.on_shared_cmd(v),
-    G2D_CTRL: lambda m, v: m.on_g2d_start(v),
-    jpeg_hw.START: lambda m, v: m.jpeg.on_start(v),
-    jpeg_hw.BAND_START: lambda m, v: m.jpeg.on_band_start(v),
-    jpeg_hw.INT_CLR: lambda m, v: m.jpeg.on_int_clr(v),
-    jpeg_hw.INT_EN: lambda m, v: m.jpeg.update_line(),
-    jpeg_hw.CONV_START: lambda m, v: m.jpeg.on_conv_start(v),
-    dsp.INT_CLR: lambda m, v: m.dsp.on_int_clr(v),
-    pmic.RTC_INT_CLR: lambda m, v: m.pmic.on_rtc_clr(v),
-    pmic.EIC_BASE + pmic.EIC_IEV: lambda m, v: m.pmic.update(),
-    pmic.EIC_BASE + pmic.EIC_IE: lambda m, v: m.pmic.update(),
-    **{a: (lambda m, v, i=i: m.pmic.on_rtc_set(i, v)) for i, a in enumerate(pmic.RTC_SET)},
-    **{a: (lambda m, v, i=i: m.pmic.on_alarm_set(i, v)) for i, a in enumerate(pmic.RTC_ALARM)},
-    **{a: (lambda m, v: m.lights.on_write()) for a in lights.REGISTERS},
-    pmic.POWER_DOWN: lambda m, v: m.power_off(),
-    battery.CHG_CTRL: lambda m, v: m.battery.on_ctrl(),
-    lcd.LCDC_BASE + lcd.LCDC_CTRL: lambda m, v: m.lcdc.on_ctrl(v),
-    lcd.LCDC_BASE + lcd.IRQ_CLR: lambda m, v: m.lcdc.on_clr(v),
-    lcd.LCDC_BASE + lcd.IRQ_EN: lambda m, v: m.lcdc.update_line(),
-    lzma_engine.LZMA_BASE + lzma_engine.INT: lambda m, v: m.lzma.on_int_write(v),
-    sfc.SFC_BASE + sfc.TBUF_CLR: lambda m, v: m.sfc.on_tbuf_clr(v),
-    sfc.SFC_BASE + sfc.INT_CLR: lambda m, v: m.sfc.on_int_clr(v),
-    keypad.KPD_BASE + keypad.INT_CLR: lambda m, v: m.keypad.on_clr(v),
-    keypad.KPD_BASE + keypad.INT_EN: lambda m, v: m.keypad.update_line(),
-    eic.EIC_BASE + eic.IEV: lambda m, v: m.eic.update(),
-    eic.EIC_BASE + eic.IE: lambda m, v: m.eic.update(),
-    eic.EIC_BASE + eic.IC: lambda m, v: m.eic.on_clr(v),
-    **{a: (lambda m, v, ch=ch: m.vbc.on_fifo_write(ch, v)) for ch, a in enumerate(audio.VBC_DA)},
-    audio.AUD_CLR: lambda m, v: m.aud.on_clear(v),
-    audio.AUD_EN: lambda m, v: m.aud.on_enable(v),
-}
+POWERED_OFF = "powered off"     # stop reason when the phone switches itself off
 
 ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
                   4: "data abort", 5: "IRQ", 6: "FIQ", 7: "BKPT"}
 
 
-for _bank, _base in enumerate(irq.INTC_BANKS):
-    for _off in (irq.IRQ_STS, irq.IRQ_RAW, irq.IRQ_EN):
-        READ_HANDLERS[_base + _off] = lambda m, b=_bank, o=_off: m.intc.read(b, o)
-    for _off in (irq.IRQ_EN, irq.IRQ_DIS):
-        WRITE_HANDLERS[_base + _off] = lambda m, v, b=_bank, o=_off: m.intc.write(b, o, v)
-for _ch in range(audio.CHANNELS):
-    _base = audio.CH_BASE + audio.CH_STRIDE * _ch
-    READ_HANDLERS[_base + audio.PAUSE] = lambda m, ch=_ch: m.dma.read_pause(ch)
-    READ_HANDLERS[_base + audio.INTC] = lambda m, ch=_ch: m.dma.read_intc(ch)
-    WRITE_HANDLERS[_base + audio.CFG] = lambda m, v, ch=_ch: m.dma.on_cfg(ch, v)
-    WRITE_HANDLERS[_base + audio.INTC] = lambda m, v, ch=_ch: m.dma.on_intc(ch, v)
-for _i, _base in enumerate(irq.TIMER_BASES):
-    READ_HANDLERS[_base + irq.VALUE] = lambda m, i=_i: m.timers[i].value()
-    READ_HANDLERS[_base + irq.INT] = lambda m, i=_i: m.timers[i].read_int()
-    WRITE_HANDLERS[_base + irq.CTL] = lambda m, v, i=_i: m.timer_ctl(i, v)
-    WRITE_HANDLERS[_base + irq.INT] = lambda m, v, i=_i: m.timers[i].on_int(v)
-
-
 class Machine:
-    def __init__(self, args):
+    def __init__(self, args, boot=1, base_out=None):
+        """boot counts the times the phone was switched on in this session;
+        see successor()."""
+        self.boot = boot
+        self.base_out = base_out or args.out
+        if boot > 1:
+            args.out = self.base_out / f"boot{boot}"
         self.args = args
         self.uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
         self.uc.ctl_set_cpu_model(UC_CPU_ARM_926)
         self.md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM)
 
         self.regs = dict(KNOWN_REGS)
-        self.regs.update(ANA_KNOWN_REGS)
+        # address -> handler for the registers that are more than storage:
+        # () -> word, and (word as written) -> None
+        self.read_handlers = {}
+        self.write_handlers = {}
         self.stats = collections.defaultdict(lambda: [0, 0, None, None, None])
         self.polls = {}
         self.blocks = collections.deque(maxlen=48)
@@ -368,22 +140,28 @@ class Machine:
         self.clock = Clock()      # nblocks lives here, see the property
         # the native block hook (blockclock.c) unless per-block Python work
         # is asked for (--slow, -v, --trace-blocks)
-        self.fast = not (args.slow or args.verbose or args.trace_blocks != (0, -1))
+        self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS)
         self.spin = 0
         self.next_progress = PROGRESS_BLOCKS
         self.next_pace = None
         self.stop_reason = None
+        self.failed = False     # the run ended on a Python error
+        args.out.mkdir(parents=True, exist_ok=True)
         self.trace = open(args.out / "mmio_trace.log", "w")
         self.trace_lines = 0
         self.errors = open(args.out / "errors.log", "w")
-        self._buffers = []
-
+        self.unmodelled_log = open(args.out / "unmodelled.log", "w")
+        self.unmodelled_seen = set()
+        self.saved = savedphone.SavedPhone(args.state, args.dump / "flash.bin")
         self._map_memory()
         self.flash_log = open(args.out / "flash.log", "w")
         self.sfc = sfc.Sfc(self, sfc.SpiFlash(
             memoryview(self.flash).cast("B"), self.flash_size,
             log=lambda line: self.flash_log.write(f"{self.nblocks:10d} {line}\n"),
             on_change=self.on_flash_change))
+        # the MMIO trace and --slow see every access in Python instead
+        if self.fast and not args.trace_limit:
+            self.sfc.use_native(self.uc, self._guard)
         self.lzma = lzma_engine.LzmaEngine(self)
         self.blocks_per_ms = BLOCKS_PER_MS
         self.intc = irq.Intc(self)
@@ -403,7 +181,7 @@ class Machine:
         self.keypad = keypad.Keypad(self, args.dump / "unpacked" / "keymap.bin",
                                     log=lambda line: print(f"[block {self.nblocks}] {line}"))
         self.lights = lights.Lights(self, log=lambda line: print(f"[block {self.nblocks}] {line}"))
-        mv = args.battery_mv or self.saved_battery() or DEFAULT_BATTERY_MV
+        mv = args.battery_mv or self.saved.battery() or DEFAULT_BATTERY_MV
         self.battery = battery.Battery(self, mv, args.charger, args.charge_minutes,
                                        log=lambda line: print(f"[block {self.nblocks}] {line}"))
         for at_ms, name, hold_ms in args.keys:
@@ -422,6 +200,7 @@ class Machine:
         self.input_ready = threading.Event()
         # pace emulated time to the wall clock while the guest sleeps
         self.realtime = False
+        self.polls_epoch = 0            # the native flash controller page's, when polls was last checked
         self.wall_start = None
         # real-time mode: run the boot unpaced while it is silent
         self.fast_boot = False
@@ -430,13 +209,18 @@ class Machine:
         self.run_start = None   # wall time the run started
         self.lcd_log = open(args.out / "lcd.log", "w")
         self.g2d_log = open(args.out / "g2d.log", "w")
-        self.g2d_ops = 0
         self.jpeg = jpeg_hw.JpegDecoder(self, log=lambda line: self.g2d_log.write(
-            f"{self.nblocks:10d} jpeg {line}\n"))
+            f"{self.nblocks:10d} {line}\n"))
         self.panel = lcd.Panel(args.lcd_id, log=lambda line: self.lcd_log.write(
             f"{self.nblocks:10d} {line}\n"))
         self.spi1 = lcd.Spi1(self, self.panel)
         self.lcdc = lcd.Lcdc(self, self.spi1, args.out / "frames")
+        self.adi = adi.Adi(self, args.adc)
+        for device in (self.pmic, self.battery):
+            self.adi.readers.update(device.analog_reads())
+        self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
+                      self.vbc, self.dma, self.aud, self.keypad, self.lights, self.battery, self.jpeg,
+                      self.spi1, self.lcdc, self.adi, stubs.Stubs(self))
         self.exc_log = open(args.out / "exceptions.log", "w")
         self.exc = arm_exc.ExceptionEntry(self.uc, log=print)
         # the latest exception and how many times in a row it has repeated
@@ -450,6 +234,22 @@ class Machine:
         self.update_deadline()
         self.uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._guard(self._on_unmapped, False))
         self.uc.hook_add(UC_HOOK_INTR, self._guard(self._on_intr))
+
+    def _connect(self, *devices):
+        """Collect the registers each device handles."""
+        self.read_handlers.update({
+            # 0x8100300c is the millisecond counter fpdoom's sys_timer_ms()
+            # reads; 0x81003004 is polled by the boot ROM's delay loop, rate
+            # guessed at 32 kHz (see COUNTER_PAGE for fast mode)
+            COUNTER_PAGE + 0x04: lambda: self.nblocks * 32768 // (1000 * BLOCKS_PER_MS),
+            COUNTER_PAGE + 0x0c: lambda: self.nblocks // BLOCKS_PER_MS,
+        })
+        self.write_handlers[REMAP_REG] = self.on_remap
+        for device in devices:
+            for table, new in zip((self.read_handlers, self.write_handlers), device.registers()):
+                clash = table.keys() & new.keys()
+                assert not clash, f"{type(device).__name__}: {[hex(a) for a in clash]} handled twice"
+                table.update(new)
 
     @property
     def nblocks(self):
@@ -499,35 +299,32 @@ class Machine:
                 return fn(*args)
             except Exception:
                 if self.stop_reason is None:
-                    self.errors.write(f"block {self.nblocks} pc {self._pc():08x}\n"
-                                      f"{traceback.format_exc()}\n")
-                    self.stop(f"python error in {fn.__name__}, see errors.log")
+                    self.python_error(fn.__name__)
                 return default
         return wrapper
 
+    def python_error(self, where):
+        """Log the exception being handled and end the run."""
+        self.failed = True
+        self.stop(f"python error in {where}, see errors.log")
+        self.log_error(f"block {self.nblocks} pc {self._pc():08x}\n{traceback.format_exc()}\n")
+
+    def log_error(self, text):
+        """Write to errors.log, unless that fails too (a full disk, say)."""
+        try:
+            self.errors.write(text)
+            self.errors.flush()
+        except (OSError, ValueError):
+            with contextlib.suppress(OSError, ValueError):
+                print(text, file=sys.stderr)
+
+    def unmodelled(self, what):
+        """Note hardware the firmware uses that isn't emulated, once each."""
+        if what not in self.unmodelled_seen:
+            self.unmodelled_seen.add(what)
+            self.unmodelled_log.write(f"{self.nblocks:10d} pc {self._pc():08x} {what}\n")
+
     # memory
-
-    def _map_file(self, base, path, size=None, perms=UC_PROT_ALL):
-        data = path.read_bytes()
-        size = size or (len(data) + 0xfff) & ~0xfff
-        buf = ctypes.create_string_buffer(data, size)
-        self._buffers.append(buf)
-        self.uc.mem_map_ptr(base, size, perms, ctypes.addressof(buf))
-        return buf, size
-
-    def _flash_source(self):
-        """The flash image to boot: the saved state (--state) when it was made
-        from this dump, else the dump itself."""
-        dump = self.args.dump / "flash.bin"
-        self.dump_hash = hashlib.sha256(dump.read_bytes()).hexdigest()
-        state = self.args.state
-        if state and state.exists():
-            tag = state.with_name(state.name + ".source")
-            if tag.exists() and tag.read_text().strip() == self.dump_hash:
-                print(f"flash: saved state {state}")
-                return state
-            print(f"flash: {state} was saved from a different dump, starting from the dump")
-        return dump
 
     def on_flash_change(self):
         self.flash_changed_at = self.nblocks
@@ -539,28 +336,21 @@ class Machine:
         if (self.args.state and self.flash_changed_at is not None
                 and self.nblocks - self.flash_changed_at >= AUTOSAVE_MS * BLOCKS_PER_MS):
             self.flash_changed_at = None
-            self.save_state()
+            try:
+                self.save_state()
+            except OSError as e:        # the disk is full, say: try again later
+                print(f"flash: saving failed: {e}")
+                self.flash_changed_at = self.nblocks
 
     def save_state(self):
-        """Write the flash back to --state if the firmware changed it since
-        the last save (its settings, contacts and messages live in flash)."""
-        state = self.args.state
-        data = bytes(self.flash)[:self.flash_size]
-        digest = hashlib.sha256(data).digest()
-        if not state or digest == self.saved_hash:
-            return
-        self.saved_hash = digest
-        state.parent.mkdir(parents=True, exist_ok=True)
-        tmp = state.with_name(state.name + ".tmp")
-        tmp.write_bytes(data)
-        tmp.replace(state)
-        state.with_name(state.name + ".source").write_text(self.dump_hash + "\n")
-        print(f"flash: saved state to {state}")
+        self.saved.save(bytes(self.flash)[:self.flash_size])
 
     def _map_memory(self):
-        self.flash, self.flash_size = self._map_file(
-            FLASH_BASE, self._flash_source(), perms=UC_PROT_READ | UC_PROT_EXEC)
-        self.saved_hash = hashlib.sha256(bytes(self.flash)[:self.flash_size]).digest()
+        data = self.saved.load()
+        self.flash_size = (len(data) + 0xfff) & ~0xfff
+        self.flash = ctypes.create_string_buffer(data, self.flash_size)
+        self.uc.mem_map_ptr(FLASH_BASE, self.flash_size, UC_PROT_READ | UC_PROT_EXEC,
+                            ctypes.addressof(self.flash))
         self.flash_changed_at = None    # block count of the latest unsaved flash write
         self.bootrom = ctypes.create_string_buffer(
             (self.args.dump / "bootrom.bin").read_bytes(), BOOTROM_SIZE)
@@ -568,18 +358,22 @@ class Machine:
         self.set_remap(self.args.start == "bootrom")
         self.uc.mem_map(PSRAM_BASE, PSRAM_SIZE)
         self.uc.mem_map(IRAM_BASE, IRAM_SIZE)
-        regions = list(MMIO_REGIONS)
+        holes = []          # pages inside the MMIO regions mapped separately
         if self.fast:
             self.counter_page = ctypes.create_string_buffer(0x1000)
             self.uc.mem_map_ptr(COUNTER_PAGE, 0x1000, UC_PROT_READ | UC_PROT_WRITE,
                                 ctypes.addressof(self.counter_page))
-            regions = []
-            for base, size in MMIO_REGIONS:
-                if base <= COUNTER_PAGE < base + size:
-                    regions += [(base, COUNTER_PAGE - base),
-                                (COUNTER_PAGE + 0x1000, base + size - COUNTER_PAGE - 0x1000)]
-                else:
-                    regions.append((base, size))
+            holes.append((COUNTER_PAGE, 0x1000))
+            if not self.args.trace_limit:
+                holes.append((sfc.SFC_BASE, sfc.SIZE))
+        regions = []
+        for base, size in MMIO_REGIONS:
+            end = base + size
+            for hole, length in sorted(holes):
+                if base <= hole < end:
+                    regions.append((base, hole - base))
+                    base = hole + length
+            regions.append((base, end - base))
         for base, size in regions:
             self.uc.mmio_map(base, size, self._guard(self._mmio_read, 0), base,
                              self._guard(self._mmio_write), base)
@@ -600,6 +394,11 @@ class Machine:
                                 ctypes.addressof(self.flash))
         self.rom_at_zero = rom_at_zero
         self.regs[REMAP_REG] = (self.regs.get(REMAP_REG, 0) & ~1) | int(rom_at_zero)
+
+    def on_remap(self, value):
+        """Only the remap bit is writable; the boot straps are read-only."""
+        self.regs[REMAP_REG] = KNOWN_REGS[REMAP_REG] & ~1 | value & 1
+        self.set_remap(bool(value & 1))
 
     def schedule(self, delay_blocks, callback):
         self.events.append((self.nblocks + delay_blocks, callback))
@@ -629,15 +428,6 @@ class Machine:
                 t.tick()
         self.reschedule_timers()
 
-    def on_g2d_start(self, value):
-        if not value & 1:
-            return
-        self.g2d_ops += 1
-        if self.g2d_ops <= 200:
-            regs = " ".join(f"{o:02x}={self.regs.get(G2D_BASE + o, 0):08x}"
-                            for o in range(0, 0x80, 4) if self.regs.get(G2D_BASE + o))
-            self.g2d_log.write(f"{self.nblocks:10d} op {self.g2d_ops} pc {self._pc():08x}: {regs}\n")
-
     def inject(self, action, arg):
         """Queue a key press/release, a headset or charger plug change or a
         battery voltage; safe to call from another thread."""
@@ -664,25 +454,6 @@ class Machine:
         else:
             self.eic.set_headset(plugged)
             print(f"[block {self.nblocks}] headset {'plugged in' if plugged else 'unplugged'}")
-
-    def battery_path(self):
-        return self.args.state.with_name(self.args.state.name + ".battery") if self.args.state else None
-
-    def saved_battery(self):
-        """The battery voltage when the saved phone last ran, if any."""
-        path = self.battery_path()
-        if path is None:
-            return None
-        try:
-            return float(path.read_text())
-        except (OSError, ValueError):
-            return None
-
-    def save_battery(self):
-        path = self.battery_path()
-        if path:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"{self.battery.mv:.0f}\n")
 
     def wall_blocks(self):
         """Wall-clock time since the run started, in blocks."""
@@ -783,8 +554,8 @@ class Machine:
 
     def _mmio_read(self, uc, offset, size, base):
         addr = base + offset
-        handler = READ_HANDLERS.get(addr & ~3)
-        word = handler(self) & 0xffffffff if handler else self.regs.get(addr & ~3, 0)
+        handler = self.read_handlers.get(addr & ~3)
+        word = handler() & 0xffffffff if handler else self.regs.get(addr & ~3, 0)
         value = word >> (8 * (addr & 3))
         value &= (1 << (8 * size)) - 1
         st = self.stats[addr]
@@ -794,30 +565,36 @@ class Machine:
         st[4] = value
         if self._tracing(addr):
             self._log(f"{self.nblocks:10d} {self._pc():08x} R{size} {addr:08x} -> {value:08x}")
-        # a poll only counts while the value stays the same (timers move)
+        # a poll only counts while the value stays the same (timers move) and
+        # nothing is written, also not to the native flash controller page
+        page = self.sfc.page
+        if page and page.epoch != self.polls_epoch:
+            self.polls_epoch = page.epoch
+            self.polls.clear()
         count, last = self.polls.get(addr, (0, None))
         count = count + 1 if value == last else 1
         self.polls[addr] = (count, value)
         if count == self.args.poll_limit:
-            self.stop(f"polling loop: pc {self._pc():08x} read {addr:08x} "
-                      f"{self.args.poll_limit} times (value {value:#x})")
+            self.stop_polling(addr, value)
         return value
+
+    def stop_polling(self, addr, value):
+        self.stop(f"polling loop: pc {self._pc():08x} read {addr:08x} "
+                  f"{self.args.poll_limit} times (value {value:#x})")
 
     def _mmio_write(self, uc, offset, size, value, base):
         addr = base + offset
         self.polls.clear()  # a poll only counts reads with no writes between
+        if self.sfc.page:
+            self.sfc.page.epoch += 1
         word = addr & ~3
         shift = 8 * (addr & 3)
         mask = ((1 << (8 * size)) - 1) << shift
         old = self.regs.get(word, 0)
         self.regs[word] = (old & ~mask) | ((value << shift) & mask)
-        if word == REMAP_REG:
-            # only the remap bit is writable; the boot straps are read-only
-            self.regs[word] = (old & ~1) | (self.regs[word] & 1)
-            self.set_remap(bool(self.regs[word] & 1))
-        handler = WRITE_HANDLERS.get(word)
+        handler = self.write_handlers.get(word)
         if handler:
-            handler(self, self.regs[word])
+            handler(self.regs[word])
         st = self.stats[addr]
         st[1] += 1
         if st[2] is None:
@@ -966,6 +743,15 @@ class Machine:
     # run and report
 
     def run(self):
+        """Run until something stops the machine, then save and report."""
+        try:
+            self.loop()
+        except Exception:       # in a device event, say: not under _guard
+            self.python_error("run")
+        finally:
+            self.finish()
+
+    def loop(self):
         # Unicorn returns from emu_start when the guest executes the ARM926
         # wait-for-interrupt (mcr p15, 0, rX, c7, c0, 4). Time here only moves
         # with executed blocks, so skip ahead to the next device event (which
@@ -995,18 +781,44 @@ class Machine:
                 break
             if not self.wake_from_wfi():
                 self.stop_reason = f"wait for interrupt at {pc & ~1:08x} with nothing scheduled to wake it"
+            if self.stop_reason is not None:
                 break
-        self.trace.close()
-        self.flash_log.close()
-        self.save_state()
-        self.save_battery()
-        self.exc_log.close()
-        self.errors.close()
-        self.lcd_log.close()
-        self.g2d_log.close()
-        self.vbc.close()
-        self.panel.save_png(self.args.out / "screen.png")
-        self.report()
+
+    def finish(self):
+        """Save the phone and close everything; one step failing doesn't keep
+        the others from being done."""
+        for step in (self.save_state, lambda: self.saved.save_battery(self.battery.mv),
+                     self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
+                     self.g2d_log.close, self.vbc.close, self.unmodelled_log.close,
+                     lambda: self.panel.save_png(self.args.out / "screen.png"), self.report):
+            try:
+                step()
+            except Exception as e:
+                self.failed = True
+                self.log_error(f"while finishing:\n{traceback.format_exc()}\n")
+                with contextlib.suppress(OSError, ValueError):
+                    print(f"error while finishing: {e}")
+        with contextlib.suppress(OSError):
+            self.errors.close()
+
+    def successor(self, off_for=0.0, charger=None):
+        """The machine that boots when the phone is switched on again after
+        off_for seconds: from the saved phone, with the clock, the battery
+        and what is plugged in carried on (charger overrides that for the
+        charger). Scripted keys are not played again, and the output goes
+        to its own directory, out/boot2 and so on."""
+        args = copy.copy(self.args)
+        args.rtc_time = self.pmic.clock() + datetime.timedelta(seconds=off_for)
+        args.power_key_ms = 0
+        args.battery_mv = self.battery.mv
+        args.charger = self.battery.plugged if charger is None else charger
+        args.headset = self.eic.headset
+        args.keys = []
+        machine = Machine(args, boot=self.boot + 1, base_out=self.base_out)
+        machine.realtime = self.realtime
+        machine.fast_boot = getattr(args, "fast_boot", False)
+        machine.vbc.live = self.vbc.live
+        return machine
 
     def after_wfi(self, pc):
         try:
@@ -1029,11 +841,15 @@ class Machine:
         if not due and not self.realtime:
             return False
         until = min(due) if due else self.nblocks + 3_600_000 * BLOCKS_PER_MS
+        until = min(until, self.args.max_blocks)
         if self.pacing():
             until = self.sleep_until(until)
         self.wfi_count += 1
         self.wfi_blocks += max(0, until - self.nblocks)
         self.nblocks = max(self.nblocks, until)
+        if self.nblocks >= self.args.max_blocks:
+            self.stop(f"block budget ({self.args.max_blocks}) used up")
+            return True
         self.take_inputs()
         if self.next_timer is not None and self.nblocks >= self.next_timer:
             self.run_timers()
@@ -1047,9 +863,8 @@ class Machine:
     def disasm_at(self, addr, n=6):
         thumb = self.uc.reg_read(arm.UC_ARM_REG_CPSR) & 0x20
         self.md.mode = capstone.CS_MODE_THUMB if thumb else capstone.CS_MODE_ARM
-        try:
-            code = arm_exc.read_virt(self.uc, addr, n * 4)
-        except UcError:
+        code = arm_exc.read_mapped(self.uc, addr, n * 4)
+        if not code:
             return ["  <unreadable>"]
         return [f"  {i.address:08x}: {i.mnemonic} {i.op_str}"
                 for i in self.md.disasm(code, addr)][:n]
@@ -1084,95 +899,19 @@ class Machine:
         last = self.blocks if not self.fast else [self.clock.last_addr]
         out.append("last blocks: " + " ".join(f"{a:08x}" for a in last))
         out.append("")
-        out.append(f"peripheral registers touched: {len(self.stats)}")
+        stats = {**self.stats, **self.sfc.stats()}
+        out.append(f"peripheral registers touched: {len(stats)}")
         out.append("    addr      reads  writes  first_pc  last_write  last_read")
-        for addr in sorted(self.stats):
-            r, w, pc, lw, lr = self.stats[addr]
+        for addr in sorted(stats):
+            r, w, pc, lw, lr = stats[addr]
             fmt = lambda v: f"{v:08x}" if v is not None else "-"
             out.append(f"  {addr:08x} {r:8d} {w:7d}  {pc:08x}  {fmt(lw):>10}  {fmt(lr):>9}")
         text = "\n".join(out)
         (self.args.out / "report.txt").write_text(text + "\n")
         (self.args.out / "psram.bin").write_bytes(bytes(uc.mem_read(PSRAM_BASE, PSRAM_SIZE)))
         (self.args.out / "iram.bin").write_bytes(bytes(uc.mem_read(IRAM_BASE, IRAM_SIZE)))
-        print(text if len(self.stats) < 80 else "\n".join(out[:12] + [
+        print(text if len(stats) < 80 else "\n".join(out[:12] + [
             f"... full register table in {self.args.out / 'report.txt'}"]))
-
-
-def parse_keys(spec):
-    """--keys MS:KEY[:HOLD_MS],... -> [(ms, key, hold_ms)]"""
-    keys = []
-    for item in filter(None, spec.split(",")):
-        parts = item.split(":")
-        keys.append((int(parts[0]), parts[1], int(parts[2]) if len(parts) > 2 else 150))
-    return keys
-
-
-def parse_args(argv=None, parser=None):
-    p = parser or argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("-v", "--verbose", action="store_true",
-                   help="print every move between memory regions")
-    p.add_argument("--start", choices=["bootrom", "flash"], default="bootrom",
-                   help="reset into the boot ROM (default) or straight into flash")
-    p.add_argument("--max-blocks", type=int, default=400_000_000,
-                   help="stop after this many executed blocks (emulated time = blocks / %d per ms)" % BLOCKS_PER_MS)
-    p.add_argument("--poll-limit", type=int, default=200_000,
-                   help="stop when one pc reads one register this many times")
-    p.add_argument("--trace-limit", type=int, default=None,
-                   help="maximum lines in mmio_trace.log (default: 200000 with --trace-after or "
-                        "--trace-addrs, else no trace)")
-    p.add_argument("--trace-after", type=int, default=0, metavar="BLOCK",
-                   help="start mmio_trace.log at this block count")
-    p.add_argument("--trace-addrs", default="0:0xffffffff", metavar="LO:HI",
-                   help="only log peripheral addresses in this range")
-    p.add_argument("--power-key-ms", type=int, default=3000,
-                   help="hold the power key for this long after reset (emulated ms)")
-    p.add_argument("--no-battery", action="store_true",
-                   help="report no battery on the battery-detect input (EIC 8)")
-    p.add_argument("--lcd-id", type=lambda v: int(v, 0), default=0x83760f,
-                   help="ID the LCD panel reports (default: first entry of the firmware's table)")
-    p.add_argument("--battery-mv", type=int, default=None,
-                   help=f"battery voltage at power-on (default: as the saved phone left it, "
-                        f"else {DEFAULT_BATTERY_MV})")
-    p.add_argument("--charger", action="store_true", help="start with the charger plugged in")
-    p.add_argument("--charge-minutes", type=float, default=10,
-                   help="time to charge the battery from empty to full (default 10)")
-    p.add_argument("--adc", action="append", default=[], metavar="CH=RAW",
-                   help="raw 12-bit ADC result: KEY is a channel (0-31) or a channel register value with scale bits (0x20-0x7f)")
-    p.add_argument("--automap", action="store_true",
-                   help="map unmapped data accesses as RAM instead of stopping")
-    p.add_argument("--trace-blocks", default="0:-1", metavar="FIRST:LAST",
-                   help="print every block in this block-count range")
-    p.add_argument("--break", dest="breaks", default="", metavar="ADDR,...",
-                   help="stop when a block starts at one of these addresses")
-    p.add_argument("--break-after", type=int, default=0, metavar="BLOCK",
-                   help="only honour --break once this many blocks have run")
-    p.add_argument("--rtc-time", type=datetime.datetime.fromisoformat, default=datetime.datetime.now(),
-                   metavar="YYYY-MM-DDTHH:MM:SS", help="RTC time at power-on (default: host local time)")
-    p.add_argument("--headset", action="store_true", help="start with a headset plugged in")
-    p.add_argument("--slow", action="store_true",
-                   help="per-block Python hook (tracks unique blocks; implied by -v and --trace-blocks)")
-    p.add_argument("--keys", type=parse_keys, default=[], metavar="MS:KEY[:HOLD],...",
-                   help="press KEY at emulated time MS for HOLD ms (default 150); keys: "
-                        "0-9 * # up down left right select lsoft rsoft call end")
-    p.add_argument("--state", type=Path, default=None, metavar="FILE",
-                   help="keep the phone's flash (settings, contacts, messages) in FILE: "
-                        "boot from it if it exists, save changes to it at the end")
-    p.add_argument("--dump", type=Path, default=default_dump(), metavar="DIR",
-                   help="directory with flash.bin and bootrom.bin (default: $NOKIA_DUMP, ./dump or ../dump)")
-    p.add_argument("--out", type=Path, default=ROOT / "out")
-    args = p.parse_args(argv)
-    for name in ("flash.bin", "bootrom.bin"):
-        if not (args.dump / name).is_file():
-            p.error(f"{args.dump / name} not found: dump your phone first (docs/DUMPING.md) or pass --dump DIR")
-    args.breaks = {int(a, 0) for a in args.breaks.split(",") if a}
-    args.adc = {ADC_BATTERY_TEMP: BATTERY_TEMP_RAW,
-                **{int(k, 0): int(v, 0) for k, v in (a.split("=") for a in args.adc)}}
-    if args.trace_limit is None:   # the MMIO trace is on when a filter asks for it
-        args.trace_limit = 200_000 if args.trace_after or args.trace_addrs != "0:0xffffffff" else 0
-    args.trace_addrs = tuple(int(x, 0) for x in args.trace_addrs.split(":"))
-    args.trace_blocks = tuple(int(x, 0) for x in args.trace_blocks.split(":"))
-    args.out.mkdir(exist_ok=True)
-    return args
 
 
 def main():
@@ -1181,6 +920,7 @@ def main():
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda signum, _: machine.stop(f"signal {signum}"))
     machine.run()
+    return 1 if machine.failed else 0
 
 
 if __name__ == "__main__":
