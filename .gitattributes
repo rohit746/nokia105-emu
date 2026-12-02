@@ -1,0 +1,3 @@
+# branches that add rows in the same place merge cleanly: tools/ledger.py fmt
+# then sorts them, and refuses what they disagree about
+symbols/*.csv text eol=lf merge=union
