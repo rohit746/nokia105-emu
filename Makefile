@@ -35,6 +35,10 @@ regress: all
 progress: all
 	$(PYTHON) -I tools/progress.py
 
+# every track of issue #5; needs Ghidra (tools/tracks.py), so make test leaves it out
+tracks: all
+	$(PYTHON) -I tools/tracks.py
+
 test-update: all
 	$(PYTHON) -I tests/regress.py --update
 
@@ -42,4 +46,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so
 
-.PHONY: all clean test unit regress progress test-update
+.PHONY: all clean test unit regress progress tracks test-update

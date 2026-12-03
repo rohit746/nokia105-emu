@@ -16,6 +16,9 @@ interrupt lines. A register is
 docs/progress.json holds addresses and counts, nothing of the firmware
 itself. Rendering adds the registers that the source as it is now handles,
 so a new device model shows up even before the next measurement.
+
+The page also shows every track of issue #5, from docs/tracks.json, which
+tools/tracks.py measures.
 """
 import argparse
 import bisect
@@ -32,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
@@ -43,6 +47,7 @@ import regress  # noqa: E402
 import stubs  # noqa: E402
 
 DATA = ROOT / "docs" / "progress.json"
+TRACKS = ROOT / "docs" / "tracks.json"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
 MODELLED, STUBBED, STORAGE = "modelled", "stubbed", "storage"
 # shared RAM rather than registers
@@ -214,13 +219,30 @@ def merge(runs):
     return dict(summary=summary(data, now), **data)
 
 
+def measure_all():
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        return merge(pool.map(measure_scenario, regress.SCENARIOS))
+
+
 def source_digest():
     """Hash of what decides the numbers: the modules a headless run loads,
     the native helpers and the scenarios."""
     files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
     files = {f for f in files if f.parent == ROOT and f.suffix == ".py"}
     files |= {*ROOT.glob("*.c"), *(ROOT / "third_party").glob("*.h"), ROOT / "tests" / "regress.py"}
-    digest = hashlib.sha256()
+    return hash_files(files)
+
+
+def tracks_digest():
+    """The same for docs/tracks.json: also how it is measured, and the ledger."""
+    tools = ROOT / "tools"
+    files = {tools / name for name in ("coverage.py", "dsp_extract.py", "segments.py", "tracks.py")}
+    files |= {tools / "ghidra" / "Build.java", tools / "ghidra" / "Stats.java", *(ROOT / "symbols").glob("*.csv")}
+    return hash_files(files, source_digest())
+
+
+def hash_files(files, start=""):
+    digest = hashlib.sha256(start.encode())
     for f in sorted(files, key=lambda f: f.name):
         digest.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
     return digest.hexdigest()[:16]
@@ -251,6 +273,50 @@ def summary(data, now):
                 stubbed=sum(s == STUBBED for s, _ in regs),
                 accesses=sum(n for _, n in regs), modelled_accesses=sum(n for s, n in regs if s == MODELLED),
                 interrupts=len(data["interrupts"]["enabled"]), driven=len(data["interrupts"]["driven"]))
+
+
+def by_block(data, now):
+    """block -> [(register, state, accesses)], identified blocks first."""
+    blocks = collections.defaultdict(list)
+    for addr, (state, accesses) in states(data, now).items():
+        blocks[block_of(addr)].append((addr, state, accesses))
+    return {name: regs for (name, _), regs in
+            sorted(blocks.items(), key=lambda b: (not b[0][1], -len(b[1]), b[0][0]))}
+
+
+class Track(NamedTuple):
+    """One track of issue #5. Without a part it has no number yet."""
+    track: str
+    counts: str
+    part: int | None = None
+    whole: int | None = None
+    note: str = ""
+
+
+def track_rows(found, s):
+    """The tracks, from docs/tracks.json and the summary of the registers."""
+    works, missing = features()
+    return [
+        Track("Bytes", "bytes of the flash in a named range", whole=found["flash"], note=f"there is no map of the {found['flash']:,} bytes yet (#25)"),
+        Track("Code discovery", "bytes of ps, kern and user that Ghidra has defined as code or data",
+              found["defined"], found["size"]),
+        Track("Understanding", "functions with a name, a module and evidence level L1 or above in the ledger",
+              sum(n for level, n in found["levels"].items() if level != "L0"), found["functions"]),
+        Track("Execution", "functions with a block that ran in the scenarios", found["executed"], found["functions"]),
+        Track("Registers", "registers touched in the scenarios that are modelled", s["modelled"], s["registers"]),
+        Track("Interrupts", "enabled interrupt lines with a model", s["driven"], s["interrupts"]),
+        Track("DSP", "words disassembled", note=f"{found['dsp_words']:,} words of the program extracted, none disassembled "
+              "(#50); the mask ROM is not in a dump (#48)"),
+        Track("Data formats", "formats with a round-trip tested parser", note="only the flash container is understood; no list of the formats yet (#10)"),
+        Track("Features", "menu items, dial codes and services that work",
+              note=f"no list of them yet; the README names {len(works)} things that work and {len(missing)} that don't"),
+        Track("Fidelity", "screens, sound and timing like the phone's", note="not compared yet (#14)")]
+
+
+def track_number(row):
+    if row.part is None:
+        return "not measured"
+    return f"{percent(row.part, row.whole):.1f}% ({row.part:,} / {row.whole:,})"
 
 
 def handled_now():
@@ -347,17 +413,31 @@ table{border-collapse:collapse;font-size:14px}td,th{padding:4px 18px 4px 0;text-
 """
 
 
-def page(data, now, past, stale):
+def tracks_section(found, s):
+    esc = html.escape
+    rows = "".join(f"<tr><td>{esc(row.track)}</td><td>{track_number(row)}</td><td>{esc(row.note or row.counts)}</td></tr>"
+                   for row in track_rows(found, s))
+    ledger = ", ".join(f"{level} {n:,}" for level, n in found["levels"].items())
+    note = ('<p class="warn">Measured with another version of the emulator, the tools or the ledger: registers and '
+            'interrupts are current, the other numbers are not.</p>') if found["source"] != tracks_digest() else ""
+    return f"""<h2>Reverse engineering</h2>
+<p>The tracks of <a href="https://github.com/{REPO}/issues/5">the roadmap</a>, each with its own number and its own 100%.</p>
+{note}<div class="scroll"><table><tr><th>Track</th><th>Number</th><th></th></tr>{rows}</table></div>
+<p>Defined does not mean understood: it is where Ghidra's analysis sees code or data. The functions are Ghidra's too,
+so their number moves as false ones are removed and missing ones found; code it has not found is not among them, and
+{found["blocks_outside"]:,} of the {found["blocks"]:,} blocks that ran are in none of them. A function counts as run
+when a part of it did. The boot ROM and the internal SRAM are not counted as run yet (#18). Functions in the ledger by evidence level: {ledger}.</p>
+"""
+
+
+def page(data, now, past, stale, found):
     esc = html.escape
     s = summary(data, now)
     repo = f"https://github.com/{REPO}"
     tiles = "".join(f"<div><b>{percent(part, whole):.0f}%</b><span>{label}<br>{part:,} of {whole:,}</span></div>"
                     for label, part, whole in bars(s))
-    blocks = collections.defaultdict(list)
-    for addr, (state, accesses) in states(data, now).items():
-        blocks[block_of(addr)].append((addr, state, accesses))
     rows = []
-    for (name, known), regs in sorted(blocks.items(), key=lambda b: (not b[0][1], -len(b[1]), b[0][0])):
+    for name, regs in by_block(data, now).items():
         cells = "".join(f'<i class="{state}" title="{addr:#010x}: {state}, {n:,} accesses"></i>' for addr, state, n in regs)
         done = sum(state == MODELLED for _, state, _ in regs)
         rows.append(f'<div class="row"><div>{esc(name)}</div><div class="cells">{cells}</div><div>{done}/{len(regs)}</div></div>')
@@ -378,7 +458,7 @@ def page(data, now, past, stale):
 <a href="progress.json">raw numbers</a> · <a href="{repo}/blob/main/tools/progress.py">how it is counted</a></p>
 {note}<div class="tiles">{tiles}</div>
 <h2>Features</h2><div class="lists"><ul class="yes">{works}</ul><ul class="no">{missing}</ul></div>
-<h2>Registers the firmware touches</h2>
+{tracks_section(found, s)}<h2>Registers the firmware touches</h2>
 <div class="key"><span><i class="modelled"></i>modelled ({s["modelled"]:,})</span>
 <span><i class="stubbed"></i>stubbed, only looks ready ({s["stubbed"]:,})</span>
 <span><i class="storage"></i>storage, reads back what was written ({s["registers"] - s["modelled"] - s["stubbed"]:,})</span></div>
@@ -401,7 +481,7 @@ def render(folder):
               "docs/progress.json was measured with a different source: run make test and commit it")
     data["summary"] = summary(data, now)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "index.html").write_text(page(data, now, history(), stale), encoding="utf-8")
+    (folder / "index.html").write_text(page(data, now, history(), stale, json.loads(TRACKS.read_text())), encoding="utf-8")
     (folder / "progress.svg").write_text(svg(data["summary"]), encoding="utf-8")
     (folder / "progress.json").write_text(dump_json(data))
 
@@ -415,8 +495,7 @@ def main():
     if args.command == "render":
         render(args.dir)
         return 0
-    with concurrent.futures.ProcessPoolExecutor() as pool:
-        data = merge(pool.map(measure_scenario, regress.SCENARIOS))
+    data = measure_all()
     text = dump_json(data)
     changed = not DATA.exists() or DATA.read_text() != text
     if changed:

@@ -26,7 +26,10 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import coverage  # noqa: E402
+import dsp_extract  # noqa: E402
 import emu  # noqa: E402
+import headless  # noqa: E402
 import irq  # noqa: E402
 import keypad  # noqa: E402
 import lcd  # noqa: E402
@@ -37,8 +40,10 @@ import options  # noqa: E402
 import pmic  # noqa: E402
 import progress  # noqa: E402
 import savedphone  # noqa: E402
+import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
+import tracks  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
 # ARM instructions the programs below are made of
@@ -870,6 +875,178 @@ class Progress(MachineCase):
         ElementTree.parse(self.dir / "site" / "progress.svg")
 
 
+class Tracks(MachineCase):
+    """tools/tracks.py and what it runs, with a stand-in for Ghidra."""
+    PS = segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x40))
+    KERN = segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x100))
+    KERN_DATA = segments.Segment("kern_data", 0x040c0800, segments.PF_R | segments.PF_X, bytes(0x10))
+    USER = segments.Segment("user", 0x08000000, segments.PF_R | segments.PF_X, bytes(0x80))
+    STATS = """\
+segment\tps\t00000000\t64\t16\t4\t1
+segment\tkern\t04000000\t256\t60\t20\t2
+segment\tkern_data\t040c0800\t16\t8\t0\t0
+segment\tuser\t08000000\t128\t0\t0\t0
+body\t00000010\t00000010\t0000001f
+body\t04000000\t04000000\t0400000f
+body\t04000000\t04000040\t0400004f
+body\t04000020\t04000020\t0400002f
+body\t04300000\t04300000\t0430000f
+io\t20a00000\t04000000
+io\t20a00002\t04000020
+io\t20a00010\t04000000
+io\t2b000000\t04000000
+io\t30000004\t04000000
+count\tindirect_calls\t7
+count\terrors\t0
+count\tdecompiler_sample\t2
+count\tdecompiled\t2
+count\tdecompiled_bad_data\t0
+count\tdecompiled_warnings\t1
+"""
+    # in ps, in the second part of a function, past the end of one, in no segment
+    BLOCKS = [(0x10, 0, 4), (0x0400004e, 1, 2), (0x04000050, 1, 2), (0x04200000, 0, 4)]
+    ROWS = [ledger.Row("0x00000010", "arm", "vector", "boot", "L3", "observed: here"),
+            ledger.Row("0x04000000", "thumb", "", "unsorted", "L0", ""),
+            ledger.Row("0x04000004", "thumb", "stray", "uart", "L1", ""),
+            ledger.Row("0x04000020", "label", "place", "uart", "L1", ""),
+            ledger.Row("bootrom:0x04000020", "arm", "boot", "bootrom", "L1", "")]
+
+    def count(self):
+        return tracks.count(tracks.parse_stats(self.STATS), self.BLOCKS, self.ROWS, 100, 0x400000)
+
+    def registers(self):
+        data = dict(source="x", scenarios={}, interrupts=dict(enabled=[4, 9], driven=[4]),
+                    registers={"20a00000": [3, ""], "20a00010": [1, progress.MODELLED], "87000000": [1, ""]})
+        return data, {0x87000000: progress.STUBBED}
+
+    def test_count(self):
+        found = self.count()
+        self.assertEqual((found["defined"], found["size"]), (100, 448))     # without kern_data
+        self.assertEqual((found["functions"], found["executed"]), (4, 2))
+        self.assertEqual((found["blocks"], found["blocks_outside"]), (4, 2))
+        self.assertEqual({n: p["executed"] for n, p in found["segments"].items()},
+                         {"ps": 1, "kern": 1, "kern_data": 0, "user": 0})
+        self.assertEqual(found["levels"], {"L0": 1, "L1": 0, "L2": 0, "L3": 1})
+        self.assertEqual(found["strays"], ["0x04000004"])
+        # by word as the touched ones are, and without the DSP's memory
+        self.assertEqual(found["registers_in_code"], {"SPI flash controller": [2, 2], "Unidentified 0x2b000000": [1, 1]})
+        self.assertEqual((found["dsp_words"], found["flash"], found["indirect_calls"]), (100, 0x400000, 7))
+
+    def test_rows(self):
+        data, now = self.registers()
+        rows = {r.track: r for r in progress.track_rows(self.count(), progress.summary(data, now))}
+        self.assertEqual(len(rows), 10)
+        self.assertEqual({name: (r.part, r.whole) for name, r in rows.items() if r.part is not None},
+                         {"Code discovery": (100, 448), "Understanding": (1, 4), "Execution": (2, 4),
+                          "Registers": (1, 3), "Interrupts": (1, 2)})
+        self.assertEqual(progress.track_number(rows["Execution"]), "50.0% (2 / 4)")
+        self.assertEqual(progress.track_number(rows["Bytes"]), "not measured")
+
+    def test_report(self):
+        """The registers by block are those of the page, which the source as it
+        is now decides."""
+        data, now = self.registers()
+        lines = [line.split() for line in tracks.report(self.count(), data, now).splitlines()]
+        self.assertIn("SPI flash controller 2 1 0 1 2 2".split(), lines)
+        self.assertIn("Keypad 1 0 1 0 0 0".split(), lines)
+        self.assertIn("Unidentified 0x2b000000 0 0 0 0 1 1".split(), lines)
+        self.assertIn("kern 256 60 20 31.2% 2 1".split(), lines)
+        self.assertIn("functions in none of these: 1".split(), lines)
+        self.assertIn("Interrupts enabled without a model: 9 TIMER5".split(), lines)
+
+    def test_plan(self):
+        lines = [line.split("\t") for line in
+                 tracks.plan([self.PS, self.KERN, self.KERN_DATA, self.USER], self.BLOCKS, Path("in")).splitlines()]
+        self.assertEqual(lines[:4], [["first", "ps"], ["bytes", "kern", "0x4000000", "rx", "in/kern"],
+                                     ["bytes", "kern_data", "0x40c0800", "rw", "in/kern_data"],
+                                     ["bytes", "user", "0x8000000", "rx", "in/user"]])
+        self.assertIn(["blank", "io_30000000", "0x30000000", "rwv", "0x10000"], lines)
+        self.assertEqual([line for line in lines if line[0] == "run"],      # not those in no segment
+                         [["run", "0x10", "0", "4"], ["run", "0x400004e", "1", "2"], ["run", "0x4000050", "1", "2"]])
+
+    def test_builds_have_to_agree(self):
+        good, odd, other = (tracks.parse_stats(self.STATS.replace("0400004f", last)) for last in
+                            ("0400004f", "04000047", "04000043"))
+        builds = iter([odd, good, other, good, odd])
+        self.assertEqual(tracks.agreed(builds), good)
+        self.assertEqual(list(builds), [odd])       # no more than needed
+        with self.assertRaisesRegex(SystemExit, "no two of 3 builds agree"):
+            tracks.agreed([odd, good, other])
+
+    def test_build_replaces_no_project(self):
+        (self.dir / "nokia.gpr").write_text("project")
+        with mock.patch.object(headless, "run") as run, self.assertRaisesRegex(SystemExit, "already there"):
+            tracks.build(self.dir / "nokia.gpr", [self.PS], [])
+        run.assert_not_called()
+
+    def test_executed_blocks(self):
+        """Not the boot ROM and not the internal SRAM."""
+        program = [*poke(0x04000000, 0x47704770),       # bx lr, twice
+                   *poke(0x40000000, 0xe12fff1e),       # bx lr
+                   0xe3a00404, 0xe3800001,              # r0 = 0x04000001
+                   0xe1a0e00f, 0xe12fff10,              # call it
+                   0xe3a00101, 0xe1a0e00f, 0xe12fff10,  # call 0x40000000
+                   *LOOP_WFI]
+        blocks, _ = coverage.record(self.args(program, "--max-blocks", str(MS)))
+        self.assertEqual(blocks, {(0x04000000, 1, 2)})
+        self.assertEqual(coverage.longest({(8, 1, 2), (8, 1, 6), (8, 0, 4), (4, 0, 4)}), [(4, 0, 4), (8, 0, 4), (8, 1, 6)])
+
+    def test_dsp_program(self):
+        upload, program = dsp_extract.UPLOAD, 0x04300000
+        boot = [*poke(program, 0x56781234), *poke(program + 4, 0x9abc), *poke(upload & ~3, 0xe7fee7fe),
+                0xe59f0008, 0xe3a01003,                 # r0 = the program, r1 = its words
+                0xe59f2004, 0xe12fff12,                 # jump to the upload
+                program, upload | 1]
+        args = self.args(boot)
+        self.assertEqual(dsp_extract.extract("--dump", str(args.dump)), struct.pack("<3H", 0x1234, 0x5678, 0x9abc))
+        self.args(LOOP_WFI)
+        with self.assertRaisesRegex(SystemExit, "not reached"):
+            dsp_extract.extract("--dump", str(args.dump))
+
+    def test_ghidra_failing(self):
+        """Ghidra ends well when a script failed, or when it couldn't save."""
+        (self.dir / "Ghidra").mkdir()
+        (self.dir / "Ghidra" / "application.properties").write_text(f"application.version={headless.GHIDRA_VERSION}\n")
+        script, answer = self.dir / "support" / "analyzeHeadless", self.dir / "answer"
+        script.parent.mkdir()
+
+        def run(commands, **options):
+            script.write_text(f"#!/bin/sh\n{commands}\n")
+            script.chmod(0o755)
+            answer.unlink(missing_ok=True)
+            with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}):
+                headless.run(self.dir / "nokia.gpr", answer=answer, **options)
+
+        run(f"touch {answer}")
+        run(f"touch {answer}; echo REPORT: Save succeeded for it", write=True)
+        for commands, options in (("echo why", {}), (f"echo why; touch {answer}", dict(write=True)),
+                                  (f"echo why; touch {answer}; exit 1", {})):
+            with self.subTest(commands), self.assertRaisesRegex(SystemExit, "why\n"):
+                run(commands, **options)
+
+    def test_committed_numbers(self):
+        """docs/tracks.json holds counts and addresses."""
+        def values(node):
+            return [v for child in node.values() for v in values(child)] if isinstance(node, dict) else \
+                [v for child in node for v in values(child)] if isinstance(node, list) else [node]
+
+        found = json.loads(progress.TRACKS.read_text())
+        for value in values({k: v for k, v in found.items() if k != "source"}):
+            self.assertTrue(isinstance(value, int) or ledger.ADDRESS.fullmatch(value), value)
+        for part, whole in ("defined", "size"), ("executed", "functions"), ("blocks_outside", "blocks"):
+            self.assertTrue(0 <= found[part] <= found[whole])
+
+    def test_page(self):
+        found = self.count()
+        data, now = self.registers()
+        page = progress.page(data, now, [], False, found)
+        self.assertNotIn("Measured with another version", page)
+        self.assertIn("Measured with another version", progress.page(data, now, [], False, dict(found, source="other")))
+        self.assertIn("<td>Execution</td><td>50.0% (2 / 4)</td>", page)
+        self.assertIn("<td>Registers</td><td>33.3% (1 / 3)</td>", page)
+        self.assertIn("2 of the 4 blocks that ran", page)
+
+
 class Elf(TempDir):
     """mkelf.py, with made-up segments."""
     PS = mkelf.Segment("ps", 0, mkelf.PF_R | mkelf.PF_X, bytes(range(256)))
@@ -1198,8 +1375,8 @@ class Ledger(unittest.TestCase):
         (self.dir / "Ghidra").mkdir()
         (self.dir / "Ghidra" / "application.properties").write_text("application.version=12.2\n")
         with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}), \
-                self.assertRaisesRegex(SystemExit, ledger.GHIDRA_VERSION):
-            ledger.ghidra(None, "")
+                self.assertRaisesRegex(SystemExit, headless.GHIDRA_VERSION):
+            headless.ghidra_home()
 
 
 if __name__ == "__main__":

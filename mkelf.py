@@ -21,15 +21,14 @@ import argparse
 import struct
 import sys
 from pathlib import Path
-from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 import ledger  # noqa: E402
 import options  # noqa: E402
+from segments import PF_R, PF_W, PF_X, SEGMENTS, Segment, load  # noqa: E402
 
 EM_ARM = 40
 ET_EXEC, PT_LOAD = 2, 1
-PF_X, PF_W, PF_R = 1, 2, 4
 SHT_PROGBITS, SHT_SYMTAB, SHT_STRTAB = 1, 2, 3
 SHF_WRITE, SHF_ALLOC, SHF_EXECINSTR = 1, 2, 4
 SHN_ABS = 0xfff1
@@ -41,32 +40,6 @@ PHDR_SIZE, SHDR_SIZE, SYM_SIZE = map(struct.calcsize, (PHDR, SHDR, SYM))
 VECTORS_END = 0x40          # past the ELF header, and the vectors with the image header behind them
 SPARE = 0x00400000          # past the flash at 0, before the PSRAM
 AT_ADDRESS = 0x10000000     # addresses below this are file offsets
-
-
-class Segment(NamedTuple):
-    name: str
-    address: int
-    flags: int
-    data: bytes
-
-
-# name, address, flags, file; the evidence is in docs/HARDWARE.md, "Firmware segments"
-SEGMENTS = [("ps", 0x00000000, PF_R | PF_X, "ps.bin"),
-            ("kern", 0x04000000, PF_R | PF_X, "kern.bin"),
-            ("kern_data", 0x040c0800, PF_R | PF_X, "init1_040c0800.bin"),
-            ("kern_data2", 0x042f8b08, PF_R | PF_W, "init1_042f8b08.bin"),
-            ("user", 0x08000000, PF_R | PF_X, "user.bin"),
-            ("rsrc", 0x08500000, PF_R, "rsrc.bin"),
-            ("iram0", 0x40000000, PF_R | PF_X, "init1_40000000.bin"),
-            ("iram2", 0x40002000, PF_R | PF_X, "init1_40002000.bin")]
-
-
-def load(dump):
-    folder = dump / "unpacked"
-    missing = [file for *_, file in SEGMENTS if not (folder / file).is_file()]
-    if missing:
-        raise SystemExit(f"{folder} lacks {', '.join(missing)}: docs/DUMPING.md says how to unpack the firmware")
-    return [Segment(name, address, flags, (folder / file).read_bytes()) for name, address, flags, file in SEGMENTS]
 
 
 class Strings(bytearray):

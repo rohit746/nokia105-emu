@@ -57,7 +57,8 @@ project so that 12.1.4 can't open it. Run one Ghidra analysis at a time.
 ## Pull requests
 
 - Branch from `origin/main`. PRs merge one at a time: rebase, then run `make
-  test` again. Resolve `docs/progress.json` conflicts by measuring, never by hand.
+  test` again. Resolve `docs/progress.json` and `docs/tracks.json` conflicts by
+  measuring (`make tracks` for the second), never by hand.
 - Write "Closes #N" only when every "Done when" line holds.
 - "Full send" merges its own PR, without waiting for the owner, once `make test`
   passed on the head commit, the four CI jobs are green on it, the branch is up to

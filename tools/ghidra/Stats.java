@@ -1,0 +1,88 @@
+// Run by tools/tracks.py, which counts. Argument: the file to write, lines of
+//   segment   name address size, bytes of code, bytes of data, functions
+//   body      function, first and last address of a range of it
+//   io        register, function that reads or writes it
+//   count     what number
+// Addresses and counts only: no names, nothing of the firmware.
+import ghidra.app.decompiler.*;
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.*;
+import ghidra.program.model.listing.*;
+import ghidra.program.model.mem.MemoryBlock;
+import ghidra.program.model.symbol.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class Stats extends GhidraScript {
+    // the decompiler is tried on about one function in this many
+    static final int SAMPLE = 20;
+    static final int SECONDS = 600;     // a slow machine must not change the counts
+
+    StringBuilder out = new StringBuilder();
+
+    void segments() {
+        Listing listing = currentProgram.getListing();
+        for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
+            if (!b.isInitialized()) continue;
+            AddressSet set = new AddressSet(b.getStart(), b.getEnd());
+            long code = 0, data = 0, functions = 0;
+            for (Instruction i : listing.getInstructions(set, true)) code += i.getLength();
+            for (Data d : listing.getDefinedData(set, true)) data += d.getLength();
+            for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) functions++;
+            out.append(String.format("segment\t%s\t%s\t%d\t%d\t%d\t%d\n", b.getName(), b.getStart(), b.getSize(),
+                code, data, functions));
+        }
+    }
+
+    void functions() throws Exception {
+        DecompInterface decompiler = new DecompInterface();
+        decompiler.openProgram(currentProgram);
+        Random random = new Random(1);
+        int sample = 0, decompiled = 0, bad = 0, warnings = 0;
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
+            for (AddressRange r : f.getBody())
+                out.append(String.format("body\t%s\t%s\t%s\n", f.getEntryPoint(), r.getMinAddress(), r.getMaxAddress()));
+            if (f.isThunk() || random.nextInt(SAMPLE) != 0) continue;
+            sample++;
+            DecompileResults r = decompiler.decompileFunction(f, SECONDS, monitor);
+            if (!r.decompileCompleted() || r.getDecompiledFunction() == null) continue;
+            decompiled++;
+            if (r.getDecompiledFunction().getC().contains("halt_baddata")) bad++;
+            if (r.getDecompiledFunction().getC().contains("WARNING")) warnings++;
+        }
+        decompiler.dispose();
+        count("decompiler_sample", sample);
+        count("decompiled", decompiled);
+        count("decompiled_bad_data", bad);
+        count("decompiled_warnings", warnings);
+    }
+
+    void registers() {
+        TreeSet<String> found = new TreeSet<>();
+        for (Reference r : currentProgram.getReferenceManager().getReferenceIterator(currentProgram.getMinAddress())) {
+            MemoryBlock b = currentProgram.getMemory().getBlock(r.getToAddress());
+            if (b == null || !b.getName().startsWith("io_")) continue;
+            Function f = getFunctionContaining(r.getFromAddress());
+            if (f == null || !(r.getReferenceType().isRead() || r.getReferenceType().isWrite())) continue;
+            found.add(String.format("io\t%s\t%s\n", r.getToAddress(), f.getEntryPoint()));
+        }
+        found.forEach(out::append);
+    }
+
+    void count(String what, int number) {
+        out.append("count\t" + what + "\t" + number + "\n");
+    }
+
+    @Override
+    public void run() throws Exception {
+        segments();
+        functions();
+        registers();
+        int indirect = 0;
+        for (Instruction i : currentProgram.getListing().getInstructions(true))
+            if (i.getFlowType().isComputed() && i.getFlowType().isCall()) indirect++;
+        count("indirect_calls", indirect);
+        count("errors", currentProgram.getBookmarkManager().getBookmarkCount("Error"));
+        Files.writeString(Path.of(getScriptArgs()[0]), out);
+    }
+}
