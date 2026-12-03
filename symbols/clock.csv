@@ -1,0 +1,7 @@
+address,kind,name,module,level,evidence
+0x00017bf6,thumb,clock_cal_start,clock,L1,"observed: writes its argument to 0x82001088 and 0x82001084, then 3 to 0x820010a4 and 1 to 0x82001080"
+0x00017c4c,thumb,clock_cal_wait,clock,L1,"observed: waits for bit 0 of 0x820010a8, returns 0x82001090:0x8200108c"
+0x00017c90,thumb,clock_cal_divide,clock,L1,"observed: divides a shifted constant by its first argument, then up to 16 more bits of quotient"
+0x00017ce0,thumb,clock_cal_apply,clock,L1,"observed: writes two fields to 0x8200109c and 0x82001098, then 1 to 0x82001094, and waits for its bit 0"
+0x00017d56,label,,clock,L0,"observed: in 0x00017ce0, the write of 1 to 0x82001094"
+0x00017e0a,thumb,clock_calibrate,clock,L1,"observed: calls 0x00017bf6, 0x00017c4c, 0x00017c90 and 0x00017ce0; inferred: calibrates the 32 kHz clock"

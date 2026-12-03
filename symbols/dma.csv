@@ -1,0 +1,11 @@
+address,kind,name,module,level,evidence
+0x0001d4c8,thumb,dma_channel_ack,dma,L1,observed: reads a channel's status at +0x0c and sets its clear bits 24-27
+0x0001d55c,thumb,dma_isr,dma,L1,"observed: ends at 0 when +0x10 of the controller is 0, else runs a switch that calls 0x0001d4c8"
+0x0001d75e,thumb,,dma,L0,"observed: rewrites +0x08 of a DMA channel, clearing bits 12-13"
+0x0001d770,label,,dma,L0,"observed: in 0x0001d75e, the read of +0x08"
+0x0001d794,label,,dma,L0,"observed: in 0x0001d75e, the write of +0x08"
+0x0001d7ac,thumb,dma_channel_pause,dma,L1,"observed: for 0 sets bit 0 of +0x00, waits for bit 16, clears the enable; else sets the enable"
+0x0001d814,thumb,dma_channel_enable,dma,L1,"observed: clears the channel's interrupts, then sets or clears bit 0 of +0x08"
+0x0001d884,label,,dma,L0,"observed: in 0x0001d814, sets bit 0 for the write of +0x08 that follows"
+0x0001d98a,thumb,dma_channel_setup,dma,L1,"observed: writes source, destination, lengths and steps of a channel from a structure"
+0x0001da9a,label,,dma,L0,observed: in 0x0001d98a

@@ -1,0 +1,25 @@
+address,kind,name,module,level,evidence
+0x0001f6fe,thumb,,unsorted,L0,"observed: sets or clears bit 25 of 0x8b000274, waits for bits 10-14 of 0x8b000278"
+0x0001f720,label,,unsorted,L0,observed: in 0x0001f6fe
+0x04000000,thumb,,unsorted,L0,"observed: where kern starts; a function in Ghidra, called from kern"
+0x04018476,thumb,,unsorted,L0,"observed: waits for bit 28 of 0x880020e0, returns the low byte of 0x880020d0"
+0x040184ae,label,,unsorted,L0,"observed: in 0x04018476, starts the block through 0x88002130"
+0x04018894,thumb,,unsorted,L0,"observed: waits for bit 24 of 0x880020e0, takes its low 12 bits"
+0x040188dc,label,,unsorted,L0,"observed: in 0x04018894, loads the address of the block"
+0x040191d6,thumb,,unsorted,L0,"observed: waits for bit 0 of 0x88002038 and bit 16 of 0x880020cc, reads 0x880020d8 and 0x880020dc"
+0x040191fc,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x88002038"
+0x0401925c,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x880020cc"
+0x0408021e,thumb,,unsorted,L0,"observed: sets bit 0 of +0x2c of a block and waits for bit 1, or clears it"
+0x04080242,label,,unsorted,L0,"observed: in 0x0408021e, the write and the wait"
+0x040803e4,label,,unsorted,L0,observed: code that sets bit 26 of +0x2c of a block and waits until it is clear; in no function in Ghidra
+0x0408043c,label,,unsorted,L0,observed: code that waits until bit 24 of +0x2c of a block is clear; in no function in Ghidra
+0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
+0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
+0x04309190,label,,unsorted,L0,"observed: where bss starts, cleared by the table at 0x0002d748"
+0x0439cc94,label,,unsorted,L0,"observed: where bss ends, 0x93b04 bytes after 0x04309190"
+0x08000000,label,,unsorted,L0,"observed: where user starts; inferred: a Thumb function, as it begins with a push; no reference to it found"
+0x08500000,label,,unsorted,L0,observed: where rsrc starts
+0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; called in a run, as Thumb code that jumps to ARM; not a function in Ghidra"
+0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"
+0x4000201c,label,,unsorted,L0,observed: ARM code that writes 0x205000e0 and jumps to 0; not seen running
+bootrom:0x00000000,arm,,unsorted,L0,"observed: where every run starts, as ARM code"

@@ -26,6 +26,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
 import emu  # noqa: E402
@@ -1377,6 +1378,77 @@ class Ledger(unittest.TestCase):
         with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}), \
                 self.assertRaisesRegex(SystemExit, headless.GHIDRA_VERSION):
             headless.ghidra_home()
+
+
+class Citations(TempDir):
+    """Which numbers are cited firmware addresses, and that the ledger has them."""
+
+    def cited(self, text, file="docs/X.md"):
+        # @ for 0x: the check reads this file too
+        return [(c.address, c.line, c.full) for c in citations.in_text(text.replace("@", "0x"), file)]
+
+    def addresses(self, text, file="docs/X.md"):
+        return [address for address, _, _ in self.cited(text, file)]
+
+    def test_every_cited_address_is_in_the_ledger(self):
+        self.assertEqual(citations.problems(citations.in_repository(), ledger.load()), [])
+
+    def test_a_missing_row_is_found(self):
+        cited, rows = list(citations.in_repository()), ledger.load()
+        addresses = {c.address for c in cited}
+        self.assertGreater(len(addresses), 100)
+        for row in rows:
+            if row.address in addresses:
+                found = citations.problems(cited, [r for r in rows if r != row])
+                self.assertEqual(len(found), 1, row)
+                self.assertTrue(found[0].startswith(f"{row.address} has no row in the ledger: "), found)
+
+    def test_new_files_are_read(self):
+        subprocess.run(["git", "init", "-q", str(self.dir)], check=True)
+        (self.dir / ".gitignore").write_text("ignored\n")
+        (self.dir / "new.md").write_text("one\n" + "kern @4001234".replace("@", "0x"))
+        (self.dir / "ignored").write_text("0x4005678")
+        (self.dir / "image.png").write_bytes(b"\0 0x4005678")
+        self.assertEqual(list(citations.in_repository(self.dir)),
+                         [citations.Citation("0x04001234", "new.md", 2)])
+
+    def test_addresses_in_every_memory(self):
+        self.assertEqual(self.addresses("@0001b494, `@1b494` @4001234 @0x @430a060u (@80034b8..@82cb126) @40002000"),
+                         ["0x0001b494", "0x0001b494", "0x04001234", "0x0430a060", "0x080034b8", "0x082cb126",
+                          "0x40002000"])
+        self.assertEqual(self.addresses("X = @04_001234"), ["0x04001234"])
+
+    def test_the_flash_window_is_the_flash(self):
+        self.assertEqual(self.addresses("@1001b494"), ["0x0001b494"])
+
+    def test_registers_sizes_and_masks_are_not_addresses(self):
+        self.assertEqual(self.addresses("@20d00054 @82001200 @8b000140 @8000000c @1ffff @93b04 @f000 @ffffffff "
+                                        "@400000 @4400000 @400003f0 @abc1b494 a@1b494 @1b494z"), [])
+
+    def test_a_memory_before_the_number_makes_it_an_address(self):
+        self.assertEqual(self.addresses("flash @1000 kernel\n`@04012000` IRAM @40004000 flash @12000 flash @f1f0"),
+                         ["0x00001000", "0x04012000", "0x40004000", "0x00012000", "0x0000f1f0"])
+        self.assertEqual(self.cited("a\nkern\n# @4001234"), [("0x04001234", 3, True)])
+
+    def test_small_numbers_need_eight_digits(self):
+        self.assertEqual(self.addresses("@00001234 @1234 @001234"), ["0x00001234"])
+
+    def test_another_program(self):
+        self.assertEqual(self.addresses("bootrom:@00000000 x:@20"), ["bootrom:0x00000000"])
+
+    def test_an_address_with_digits_left_out(self):
+        cited = list(citations.in_text("kern @4059xxx, @4059xxx".replace("@", "0x"), "a.py"))
+        self.assertEqual(citations.problems(cited, []), ["0x4059xxx is not written in full: a.py:1"])
+
+    def test_made_up_addresses(self):
+        self.assertEqual(self.addresses("@4001234 kern @4001238", citations.MADE_UP), ["0x04001238"])
+
+    def test_every_exception_is_needed(self):
+        numbers = {int(m["digits"].replace("_", ""), 16) for name in subprocess.run(
+            ["git", "-C", str(citations.ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.split()
+            if not name.startswith("tools/citations") and (citations.ROOT / name).is_file()
+            for m in citations.CITATION.finditer((citations.ROOT / name).read_bytes().decode(errors="replace"))}
+        self.assertEqual(set(citations.NUMBERS) - numbers, set())
 
 
 if __name__ == "__main__":

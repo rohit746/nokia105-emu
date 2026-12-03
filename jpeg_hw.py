@@ -1,7 +1,7 @@
 """SC6531E hardware JPEG decoder (0x20200000 and 0x20210000 blocks).
 
 The firmware parses the JPEG headers itself and hands the hardware only
-tables and the entropy-coded scan (user 0x80fe800.., 0x8105ac0..):
+tables and the entropy-coded scan (user 0x80fe908, 0x8105ac0):
   0x2020000c  image size: width bits 0-11, height bits 16-27
   0x20200040  output Y plane          0x20200044  output chroma
   0x20200048  second output Y         0x2020004c  second output chroma
@@ -23,7 +23,7 @@ The decode itself is done by rebuilding a baseline JPEG file from that
 state and handing it to Pillow.
 
 The same block also converts YCbCr to RGB565 and scales (the "convert"
-mode, set up by kern 0x4059xxx after the decode's band loop):
+mode, set up by kern 0x4059800 after the decode's band loop):
   0x20200000  ctrl: bit 1 set (0x82) selects this mode
   0x20200040  input Y           0x20200044  input interleaved CbCr
   0x2020000c  input size        0x20200134/138  source offset / size

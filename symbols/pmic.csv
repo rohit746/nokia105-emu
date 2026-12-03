@@ -1,0 +1,2 @@
+address,kind,name,module,level,evidence
+0x0001f0c6,thumb,power_key_pressed,pmic,L1,"observed: reads EIC line 0x11 twice, 2 ticks apart; inferred: the power key"

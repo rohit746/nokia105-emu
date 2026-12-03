@@ -19,6 +19,37 @@ A file starts with the header line, is sorted by program and address and quotes
 a field only when it has to. `make unit` checks all of this, and that no address
 or name appears twice.
 
+## Cited addresses
+
+Every firmware address cited in this repository, in documentation, comments,
+code and the ledger's own evidence, has a row. `python3 tools/citations.py`
+lists those that have none, `--all` lists every one, and `make unit` fails on
+them. A row for a cited address needs no more than `unsorted` at L0. A citation
+is no evidence: say what was seen at the address.
+
+A hexadecimal number is a firmware address when it lies in a memory that holds
+the firmware's code or data. Everything else is a register or a constant.
+
+| Memory | Addresses | Called |
+|---|---|---|
+| flash | 4 MB at `0x00000000`, and the same at `0x10000000` | `flash` |
+| PSRAM | 4 MB at `0x04000000` | `kern`, `kernel`, `ram` |
+| paged in | 16 MB at `0x08000000` | `user` |
+| internal SRAM | 64 KB at `0x40000000` | `iram` |
+
+Two kinds of numbers in there are no addresses, unless the memory's name is
+right before them (flash `0x988`):
+
+- below `0x10000`, those not written with eight digits: sizes, offsets and
+  register values look the same. Write such an address with eight digits or
+  after the memory's name.
+- the few in `NUMBERS` in `tools/citations.py`, each with what it is.
+
+`bootrom:0x00000000` is an address in another program. Write an address in full:
+one with digits left out after a memory's name is an error. An address made from
+a base and an offset isn't seen, so cite the sum. In `tests/test_units.py`, where
+addresses are made up, only a number after a memory's name counts.
+
 ## Merging
 
 `.gitattributes` makes git keep both sides' lines, so branches that add rows

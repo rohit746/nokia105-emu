@@ -1,0 +1,4 @@
+address,kind,name,module,level,evidence
+0x04021fe8,arm,lcdc_isr,lcd,L1,"observed: runs, writes bit 22 to 0x8000000c and reads 0x20d00118"
+0x040220ec,arm,lcdc_wait_raw,lcd,L1,"observed: polls a bit of 0x20d0011c every 10 ms, up to a count"
+0x0415fb00,label,framebuffer,lcd,L1,"observed: 0x20d00054, the address of OSD layer 1, holds a quarter of it in a run"

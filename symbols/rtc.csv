@@ -1,0 +1,11 @@
+address,kind,name,module,level,evidence
+0x00016c54,thumb,rtc_event_put,rtc,L1,observed: stores its argument in a ring kept at 0x042f9c5c; 0x00016cbe passes 0x72 to 0x74
+0x00016cbe,thumb,rtc_isr,rtc,L1,"observed: reads 0x820011b4 and 0x820011b0, writes the bits back to 0x820011b8"
+0x00016e12,thumb,rtc_wait_set,rtc,L1,"observed: waits for bits 8-11 or 12-15 of the word at 0x042f9c5c to clear, and calls the assertion after 100 tries"
+0x00016e74,thumb,rtc_set_time,rtc,L1,observed: writes four checked fields to 0x82001190..9c
+0x00016ee2,label,,rtc,L0,"observed: in 0x00016e74, starts the first of its four writes, to 0x82001190"
+0x00017028,thumb,rtc_set_alarm,rtc,L1,observed: writes four checked fields to 0x820011a0..ac
+0x00017146,thumb,,rtc,L0,observed: starts with a push and is called once in a run through a veneer; waits through 0x00016e12 and clears bit 4 of 0x820011b0; not a function in Ghidra
+0x0001727c,thumb,rtc_kept_time,rtc,L1,"observed: 0 if the chip id is 0x1161a000 and the high byte of 0x820011d0 is not 0xbb, else 1"
+0x04004d6a,thumb,rtc_boot_check,rtc,L1,"observed: calls 0x0001727c through a veneer, and takes another path when that returns 0; inferred: there the clock is reset"
+0x042f9c5c,label,rtc_state,rtc,L1,"observed: the literal 0x00016c54, 0x00016cbe and 0x00016e12 work on"

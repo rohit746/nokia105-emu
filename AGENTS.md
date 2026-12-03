@@ -46,8 +46,9 @@ The progress numbers exist to be true, not high.
 
 Names live in this repository under `symbols/`, one CSV per module;
 `symbols/README.md` has the format, and how `tools/ledger.py` moves names to and
-from Ghidra. Run `tools/ledger.py fmt` after a merge or rebase. Ghidra and REA
-are views of it. REA forgets names when a session
+from Ghidra. A firmware address you cite needs a row there (`tools/citations.py`
+checks). Run `tools/ledger.py fmt` after a merge or rebase. Ghidra and REA are
+views of it. REA forgets names when a session
 closes, and reads an address that does not start a function as a file offset:
 check that `selection.procedure_address` is the function you asked for.
 

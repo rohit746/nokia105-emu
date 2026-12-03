@@ -1,0 +1,2 @@
+address,kind,name,module,level,evidence
+0x040263cc,thumb,usb_wait,usb,L1,observed: a loop that can end after 0x3a98 ms; inferred: waits for a PC on USB
