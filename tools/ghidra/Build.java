@@ -35,6 +35,8 @@ public class Build extends GhidraScript {
         new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
         Function f = getFunctionAt(a);
         if (f == null) throw new Exception("no function at " + a);
+        BigInteger mode = getInstructionAt(a).getValue(currentProgram.getRegister("TMode"), false);
+        if (thumb != BigInteger.ONE.equals(mode)) throw new Exception("not " + (thumb ? "Thumb" : "ARM") + " at " + a);
         return f;
     }
 
@@ -100,6 +102,7 @@ public class Build extends GhidraScript {
         disassemble(arm, false);
         for (String[] f : more) {
             Address a = toAddr(Long.decode(f[1]));
+            if (f[0].equals("jump")) for (Address to : getInstructionAt(a).getFlows()) disassemble(new AddressSet(to, to), true);
             if (f[0].equals("call")) {
                 getInstructionAt(a).setFlowOverride(FlowOverride.CALL);
                 getInstructionAt(a).setFallThrough(toAddr(Long.decode(f[2])));

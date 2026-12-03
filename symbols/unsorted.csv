@@ -30,7 +30,7 @@ address,kind,name,module,level,evidence
 0x04000000,thumb,,unsorted,L0,"observed: where kern starts; a function in Ghidra, called from kern"
 0x04007af4,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x04009008; only returns"
 0x04009008,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
-0x0400c038,arm,,unsorted,L0,observed: returned from all 98 of its calls through 0x0810ef08 that ran
+0x0400c038,thumb,,unsorted,L0,observed: returned from all 98 of its calls through 0x0810ef08 that ran
 0x04013472,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x08255698; the code before ends in a jump"
 0x04015f0c,label,,unsorted,L0,"observed: data, two words that code before it loads, up to the function at 0x04015f14"
 0x04015f14,thumb,,unsorted,L0,observed: called in a run; starts with a push
@@ -68,7 +68,7 @@ address,kind,name,module,level,evidence
 0x0439cc94,label,,unsorted,L0,"observed: where bss ends, 0x93b04 bytes after 0x04309190"
 0x08000000,thumb,,unsorted,L0,"observed: where user starts; begins with a push, called from user"
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
-0x08048432,label,,unsorted,L0,"observed: in 0x08048218, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
+0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
 0x08055094,thumb,,unsorted,L0,"observed: runs; starts with a push, and 0x08055210 and 0x08055216, which are called, branch to it"
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
 0x08055216,thumb,,unsorted,L0,observed: called in a run; a branch to 0x08055094 and nothing else
