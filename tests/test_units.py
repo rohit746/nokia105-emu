@@ -1027,6 +1027,13 @@ count\terrors\t0
             tracks.build(self.dir / "p" / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
         self.assertEqual(seen, [("-import", "boot1", bytes(0x40), ["iram0", "plan"]), ("-import", "bootrom", bytes(0x40), ["plan"])])
 
+    def test_a_kept_project_gets_the_names_of_every_program(self):
+        alone, done = self.BOOT._replace(name="alone"), []
+        with (mock.patch.object(headless, "run", lambda *args, **_: done.append("built")),
+              mock.patch.object(ledger, "apply", lambda args: done.append((args.project, args.program, args.symbols, args.force)))):
+            tracks.keep(self.dir / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
+        self.assertEqual(done, ["built", "built", *((self.dir / "nokia.gpr", name, ledger.SYMBOLS, False) for name in ("boot1", "alone"))])
+
     def test_statistics_have_to_come(self):
         """Ghidra ends well when Stats.java failed, for one program or all."""
         def run(project, *args, answer):

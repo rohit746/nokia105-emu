@@ -71,7 +71,8 @@ With `GHIDRA_HOME` set to Ghidra 12.1.4 and the project closed:
 
 The project is `analysis/ghidra/nokia.gpr` unless `--project` says otherwise.
 `--program bootrom` is for the rows with that prefix; `boot1` and `iram` are
-the others. `tools/tracks.py build` makes a project that has all four programs.
+the others. `tools/tracks.py build` makes a project that has all four programs
+and their names.
 
 - A module is a top-level namespace in Ghidra; `unsorted` is the global one.
 - Only names and modules go to Ghidra. Kind, level and evidence are edited here.

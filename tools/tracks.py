@@ -7,7 +7,8 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
        .venv/bin/python -I tools/tracks.py --project P.gpr
            measure the programs of this project instead; prints only
        .venv/bin/python -I tools/tracks.py build P.gpr
-           build the project once and keep it; P.gpr must not exist yet
+           build the project once, give it the ledger's names and keep it;
+           P.gpr must not exist yet
        .venv/bin/python -I tools/tracks.py functions P.gpr
            list the functions of the project, as the ledger writes addresses
 
@@ -98,6 +99,13 @@ def build(project, programs, blocks):
             headless.run(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                          "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                          answer=folder / "built", write=True)
+
+
+def keep(project, programs, blocks):
+    """A project to work in: what is measured, with the ledger's names."""
+    build(project, programs, blocks)
+    for program in programs:
+        ledger.apply(argparse.Namespace(project=project, program=program.name, symbols=ledger.SYMBOLS, force=False))
 
 
 class Stats(NamedTuple):
@@ -315,7 +323,7 @@ def main():
     dump = options.default_dump()
     programs = every_program(dump)
     if args.command == "build":
-        build(args.out.resolve(), programs, coverage.scenarios())
+        keep(args.out.resolve(), programs, coverage.scenarios())
         return
     data, now, blocks = progress.measure_all(), progress.handled_now(), coverage.scenarios()
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()

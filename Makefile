@@ -39,6 +39,14 @@ progress: all
 tracks: all
 	$(PYTHON) -I tools/tracks.py
 
+# the Ghidra project with the ledger's names, the ELF and the numbers, from your
+# dump and the ledger; a project that is already in OUT is not overwritten
+OUT ?= out/firmware
+rebuild: all
+	$(PYTHON) -I tools/tracks.py build $(OUT)/nokia.gpr
+	$(PYTHON) mkelf.py $(OUT)/firmware.elf
+	$(PYTHON) -I tools/tracks.py
+
 test-update: all
 	$(PYTHON) -I tests/regress.py --update
 
@@ -46,4 +54,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so
 
-.PHONY: all clean test unit regress progress tracks test-update
+.PHONY: all clean test unit regress progress tracks rebuild test-update
