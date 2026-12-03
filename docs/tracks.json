@@ -1,80 +1,68 @@
 {
-  "source": "47799be79bf62b18",
+  "source": "aa49417618768853",
   "flash": 4194304,
-  "defined": 2307090,
+  "defined": 2967708,
   "size": 3893228,
-  "functions": 18769,
-  "executed": 6239,
+  "functions": 22124,
+  "executed": 6714,
   "blocks": 42515,
-  "blocks_outside": 5693,
+  "blocks_outside": 0,
   "levels": {
-    "L0": 13,
-    "L1": 87,
+    "L0": 78,
+    "L1": 97,
     "L2": 0,
     "L3": 0
   },
-  "strays": [
-    "0x04066e66",
-    "0x04066ffc",
-    "0x00010990",
-    "0x000109ec",
-    "0x00010a14",
-    "0x04000996",
-    "0x0403e4b0",
-    "0x0001ef54",
-    "0x00013818",
-    "0x00017146",
-    "0x40000000"
-  ],
+  "strays": [],
   "dsp_words": 26334,
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 125186,
-      "data": 16729,
-      "functions": 1670,
-      "executed": 923
+      "code": 129840,
+      "data": 17357,
+      "functions": 1757,
+      "executed": 1031
     },
     "kern": {
       "size": 771604,
-      "code": 470928,
-      "data": 31809,
-      "functions": 4898,
-      "executed": 2227
+      "code": 549050,
+      "data": 34950,
+      "functions": 5533,
+      "executed": 2378
     },
     "kern_data": {
       "size": 23304,
-      "code": 14024,
-      "data": 723,
-      "functions": 128,
-      "executed": 106
+      "code": 14582,
+      "data": 769,
+      "functions": 145,
+      "executed": 122
     },
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 15688,
+      "data": 18398,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 1506636,
-      "data": 155802,
-      "functions": 12055,
-      "executed": 2983
+      "code": 2057968,
+      "data": 178543,
+      "functions": 14669,
+      "executed": 3183
     },
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 328491,
+      "data": 326407,
       "functions": 0,
       "executed": 0
     },
     "iram0": {
       "size": 752,
-      "code": 484,
-      "data": 96,
-      "functions": 17,
+      "code": 634,
+      "data": 108,
+      "functions": 19,
       "executed": 0
     },
     "iram2": {
@@ -92,19 +80,19 @@
     ],
     "AHB global registers": [
       17,
-      32
+      51
     ],
     "APB global registers": [
-      40,
-      62
+      43,
+      67
     ],
     "Audio analogue": [
       7,
       8
     ],
     "DMA controller": [
-      9,
-      6
+      15,
+      9
     ],
     "GPIO": [
       2,
@@ -120,7 +108,7 @@
     ],
     "Keypad": [
       8,
-      6
+      8
     ],
     "LCD controller": [
       49,
@@ -135,8 +123,8 @@
       1
     ],
     "SPI flash controller": [
-      21,
-      12
+      24,
+      15
     ],
     "SPI1 (LCD panel)": [
       13,
@@ -175,16 +163,16 @@
       3
     ],
     "Unidentified 0x88002000": [
-      33,
-      17
+      37,
+      23
     ],
     "Unidentified 0x8b001000": [
       2,
-      17
+      37
     ],
     "Unidentified 0x8b002000": [
       2,
-      19
+      22
     ],
     "Unidentified 0x8c000000": [
       15,
@@ -192,31 +180,31 @@
     ],
     "Unidentified 0x8d000000": [
       1,
-      3
+      4
     ],
     "Unidentified 0x8d200000": [
-      14,
-      18
+      18,
+      25
     ],
     "Unidentified 0x8f000000": [
       6,
       5
     ],
     "Voice-band codec": [
-      30,
-      17
+      73,
+      20
     ],
     "eFuse": [
       8,
       12
     ]
   },
-  "decompiler_sample": 782,
-  "decompiled": 782,
+  "decompiler_sample": 936,
+  "decompiled": 936,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 118,
-  "indirect_calls": 1658,
-  "errors": 33,
+  "decompiled_warnings": 44,
+  "indirect_calls": 1761,
+  "errors": 24,
   "programs": {
     "bootrom": {
       "defined": 32744,
@@ -252,8 +240,8 @@
     "boot1": {
       "defined": 31898,
       "size": 34236,
-      "functions": 162,
-      "executed": 50,
+      "functions": 163,
+      "executed": 51,
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
@@ -296,8 +284,8 @@
           "size": 24576,
           "code": 21540,
           "data": 1545,
-          "functions": 105,
-          "executed": 39
+          "functions": 106,
+          "executed": 40
         },
         "iram9": {
           "size": 1012,
@@ -311,26 +299,24 @@
     "iram": {
       "defined": 758,
       "size": 796,
-      "functions": 18,
-      "executed": 9,
+      "functions": 20,
+      "executed": 11,
       "blocks": 32,
-      "blocks_outside": 9,
+      "blocks_outside": 0,
       "levels": {
-        "L0": 0,
+        "L0": 1,
         "L1": 1,
         "L2": 0,
         "L3": 0
       },
-      "strays": [
-        "iram:0x40000000"
-      ],
+      "strays": [],
       "segments": {
         "iram0": {
           "size": 752,
           "code": 634,
           "data": 108,
-          "functions": 18,
-          "executed": 9
+          "functions": 20,
+          "executed": 11
         },
         "iram2": {
           "size": 44,

@@ -906,7 +906,7 @@ count\tdecompiled_bad_data\t0
 count\tdecompiled_warnings\t1
 """
     # in ps, in the second part of a function, past the end of one, in no segment
-    BLOCKS = [(0x10, 0, 4), (0x0400004e, 1, 2), (0x04000050, 1, 2), (0x04200000, 0, 4)]
+    BLOCKS = [(0x10, 0, 4, 1), (0x0400004e, 1, 2, 0), (0x04000050, 1, 2, 0), (0x04200000, 0, 4, 1)]
     ROWS = [ledger.Row("0x00000010", "arm", "vector", "boot", "L3", "observed: here"),
             ledger.Row("0x04000000", "thumb", "", "unsorted", "L0", ""),
             ledger.Row("0x04000004", "thumb", "stray", "uart", "L1", ""),
@@ -926,7 +926,7 @@ body\t40000000\t40000000\t4000000f
 body\t40000010\t40000010\t40000013
 count\terrors\t0
 """
-    BOOT_BLOCKS = [(0x40000000, 0, 4), (0x40000008, 0, 4), (0x40000020, 1, 2)]
+    BOOT_BLOCKS = [(0x40000000, 0, 4, 1), (0x40000008, 0, 4, 0), (0x40000020, 1, 2, 0)]
     BOOT_ROWS = [ledger.Row("boot1:0x40000000", "arm", "start", "boot", "L1", ""),
                  ledger.Row("boot1:0x40000010", "arm", "", "unsorted", "L0", ""),
                  ledger.Row("boot1:0x40000020", "thumb", "stray", "boot", "L1", ""),
@@ -1006,13 +1006,163 @@ count\terrors\t0
 
     def test_plan_of_another_program(self):
         """Its own segments get its blocks, the shared ones the main program's."""
-        blocks = {ledger.MAIN: [(0x10, 0, 4), (0x40000004, 0, 4), (0x50, 0, 4)], "boot1": self.BOOT_BLOCKS,
-                  "bootrom": [(0x20, 0, 4)]}
-        lines = [line.split("\t") for line in tracks.plan(self.BOOT, blocks, Path("in")).splitlines()]
+        blocks = {ledger.MAIN: [(0x10, 0, 4, 1), (0x40000004, 0, 4, 1), (0x50, 0, 4, 1)], "boot1": self.BOOT_BLOCKS,
+                  "bootrom": [(0x20, 0, 4, 1)]}
+        rows = [*self.ROWS, *self.BOOT_ROWS, ledger.Row("0x40000018", "arm", "", "unsorted", "L0", "")]
+        lines = [line.split("\t") for line in tracks.plan(self.BOOT, blocks, Path("in"), rows).splitlines()]
         self.assertEqual(lines[:3], [["first", "ps"], ["bytes", "iram0", "0x40000000", "rx", "in/iram0"],
                                      ["blank", "iram0_bss", "0x40000030", "rw", "0x10"]])
         self.assertEqual([line[1:] for line in lines if line[0] == "run"],
                          [["0x40000000", "0", "4"], ["0x40000008", "0", "4"], ["0x40000020", "1", "2"], ["0x10", "0", "4"]])
+        self.assertEqual([line[1:] for line in lines if line[0] == "entry"],
+                         [["0x10", "0"], ["0x40000000", "0"], ["0x40000010", "0"], ["0x40000020", "1"]])
+        self.assertEqual([line for line in lines if line[0] in ("data", "call", "fixup")], [["data", "0x20", "56"]])
+        alone = self.BOOT._replace(shared=[])       # 0x20 is something else then
+        self.assertNotIn("data", tracks.plan(alone, blocks, Path("in"), rows))
+
+    # code with a switch in it, a veneer, and a far jump; all made up
+    CODE = 0x04010000
+
+    @staticmethod
+    def bl(at, target, exchange=False):
+        """A Thumb call."""
+        offset = (target - ((at + 4) & ~3 if exchange else at + 4))
+        return struct.pack("<2H", 0xf000 | offset >> 12 & 0x7ff, (0xe800 if exchange else 0xf800) | offset >> 1 & 0x7ff)
+
+    def code(self, parts):
+        data = bytearray(0x100)
+        for at, put in parts.items():
+            data[at:at + len(put)] = put
+        return segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data))
+
+    def planned(self, segment, blocks=(), rows=()):
+        helper = segments.Segment("kern_data", tracks.SWITCH8, segments.PF_R | segments.PF_X, bytes(0x10))
+        program = segments.Program(ledger.MAIN, [segment, helper], [], [])
+        lines = tracks.plan(program, {ledger.MAIN: blocks}, Path("in"), rows).splitlines()
+        found = collections.defaultdict(list)
+        for kind, *line in (line.split("\t") for line in lines):
+            found[kind].append(line)
+        return found
+
+    def test_switches(self):
+        """The helper's calls, right through it or a veneer, with a table."""
+        at, veneer = self.CODE, struct.pack("<2I", tracks.VENEER, tracks.SWITCH8)
+        found = self.planned(self.code({
+            0x10: veneer,
+            0x22: self.bl(at + 0x22, at + 0x10, True) + bytes([3, 4, 8, 8, 0x10, 0]),   # not on a word
+            0x40: self.bl(at + 0x40, tracks.SWITCH8, True) + bytes([1, 2, 3, 0]),
+            0x60: self.bl(at + 0x60, at + 0x10, True) + bytes([1, 2, 0xff, 0]),         # out of the segment
+            0x70: self.bl(at + 0x70, at + 0x10, True) + bytes([2, 1, 2, 3]),            # into the table
+            0x80: self.bl(at + 0x80, at + 0x10) + bytes([1, 2, 3, 0]),                  # a bl stays Thumb
+            0x90: self.bl(at + 0x90, at + 0x14, True) + bytes([1, 2, 3, 0])}))          # something else
+        self.assertEqual(found["fixup"], [[hex(tracks.SWITCH8), tracks.FIXUP], [hex(at + 0x10), tracks.FIXUP]])
+        self.assertEqual(found["switch"], [
+            [hex(at + 0x22), hex(at + 0x26), "5", hex(at + 0x2e), hex(at + 0x36), hex(at + 0x46)],
+            [hex(at + 0x40), hex(at + 0x44), "3", hex(at + 0x48), hex(at + 0x4a)]])
+        for table in [3, 4, 8], []:     # it doesn't fit, or isn't there
+            end = self.code({0x10: veneer, 0x80: self.bl(at + 0x80, at + 0x10, True) + bytes(table)})
+            self.assertEqual(self.planned(end._replace(data=end.data[:0x84 + len(table)]))["switch"], [])
+
+    def test_far_jumps(self):
+        """A bl to a label is one, whichever way it goes; one to a function or
+        through a veneer is not."""
+        at = self.CODE
+        segment = self.code({0x10: self.bl(at + 0x10, at + 0x80), 0x20: self.bl(at + 0x20, at + 0x90),
+                             0x30: self.bl(at + 0x30, at + 0xa0), 0xc0: self.bl(at + 0xc0, at + 0x80),
+                             0xd0: self.bl(at + 0xd0, at + 0x80, True)})
+        rows = [ledger.Row(f"0x{at + 0x80:08x}", "label", "", "unsorted", "L0", ""),
+                ledger.Row(f"0x{at + 0x90:08x}", "thumb", "", "unsorted", "L0", "")]
+        self.assertEqual(self.planned(segment, rows=rows)["jump"], [[hex(at + 0x10)], [hex(at + 0xc0)]])
+        self.assertEqual(self.planned(segment._replace(flags=segments.PF_R), rows=rows)["jump"], [])    # no code
+
+    def test_entries(self):
+        """What was called, a veneer that ran, what the ledger has: not a label,
+        a block that was only run, or a veneer that wasn't."""
+        at, veneer = self.CODE, struct.pack("<2I", tracks.VENEER, 0x08000000)
+        segment = self.code({0x10: veneer, 0x20: veneer, 0x30: veneer})
+        blocks = [(at, 1, 4, 1), (at + 4, 1, 4, 0), (at + 0x10, 0, 4, 0), (at + 0x20, 1, 4, 0), (at + 0x40, 1, 2, 1)]
+        rows = [ledger.Row(f"0x{at + 0x40:08x}", "label", "", "unsorted", "L0", ""),
+                ledger.Row(f"0x{at + 0x50:08x}", "arm", "", "unsorted", "L0", ""),
+                ledger.Row(f"0x{at + 0x60:08x}", "thumb", "", "unsorted", "L0", ""),
+                ledger.Row(f"iram:0x{at + 0x70:08x}", "thumb", "", "unsorted", "L0", "")]
+        self.assertEqual(self.planned(segment, blocks, rows)["entry"],
+                         [[hex(at), "1"], [hex(at + 0x10), "0"], [hex(at + 0x50), "0"], [hex(at + 0x60), "1"]])
+
+    def test_tail_calls(self):
+        """An unconditional branch to a push of lr, forwards and backwards, when both ran."""
+        at, push, branch = self.CODE, struct.pack("<H", 0xb510), lambda a, b: struct.pack("<H", 0xe000 | (b - a - 4) >> 1 & 0x7ff)
+        arm = lambda a, b, condition=0xe: struct.pack("<I", condition << 28 | 0xa000000 | (b - a - 8) >> 2 & 0xffffff)
+        segment = self.code({
+            0x10: push, 0x22: branch(0x22, 0x10), 0x24: branch(0x24, 0x30), 0x30: push,
+            0x40: branch(0x40, 0x50), 0x50: struct.pack("<H", 0xb410),                  # pushes no lr
+            0x52: branch(0x52, 0x58), 0x58: push,                                       # didn't run
+            0x60: struct.pack("<H", 0xd002), 0x68: push,                                # a condition
+            0x80: arm(0x80, 0xa0), 0xa0: struct.pack("<I", 0xe92d4010),
+            0x84: arm(0x84, 0xa4, 0), 0xa4: struct.pack("<I", 0xe92d4010)})
+        blocks = [(at + a, 1, 2, 0) for a in (0x10, 0x22, 0x24, 0x30, 0x40, 0x50, 0x52, 0x60, 0x68)]
+        blocks += [(at + a, 0, 4, 0) for a in (0x80, 0x84, 0xa0, 0xa4)]
+        self.assertEqual(self.planned(segment, blocks)["entry"], [[hex(at + 0x10), "1"], [hex(at + 0x30), "1"], [hex(at + 0xa0), "0"]])
+
+    def test_calls_made_with_a_jump(self):
+        (call, end), = tracks.CALLS.items()
+        segment = segments.Segment("kern", call & ~0xff, segments.PF_R | segments.PF_X, bytes(0x100))
+        self.assertEqual(self.planned(segment)["call"], [[hex(call), hex(end)]])
+        self.assertEqual(self.planned(self.code({}))["call"], [])
+
+    def test_called(self):
+        """(address, Thumb, size, lr, mode, called) of blocks one after another."""
+        a, b, c, near, sys_, abort = 0x04000000, 0x04001000, 0x08000000, 0x04001100, 0x1f, 0x17
+        for what, blocks in {
+                "a call, and its return": [(a, 1, 8, 0, sys_, 0), (b, 1, 4, a + 8 | 1, sys_, 1),
+                                           (a + 8, 1, 2, a + 8 | 1, sys_, 0)],
+                "an ARM call": [(a, 0, 8, 0, sys_, 0), (b, 0, 4, a + 8, sys_, 1)],
+                "a jump": [(a, 1, 8, 0, sys_, 0), (b, 1, 4, 0x1235, sys_, 0)],
+                "lr from before": [(a, 1, 8, 0, sys_, 0), (b, 1, 8, a + 8 | 1, sys_, 1), (b + 0x20, 1, 4, a + 8 | 1, sys_, 0)],
+                "a veneer": [(a, 1, 8, 0, sys_, 0), (b, 0, 4, a + 8 | 1, sys_, 1), (c, 1, 4, a + 8 | 1, sys_, 1)],
+                "a near one": [(a, 1, 8, 0, sys_, 0), (b, 1, 2, a + 8 | 1, sys_, 1), (near, 1, 4, a + 8 | 1, sys_, 1)],
+                "a veneer that changes lr": [(a, 1, 8, 0, sys_, 0), (b, 0, 4, a + 8 | 1, sys_, 1), (c, 1, 4, 0x55, sys_, 0)],
+                "a veneer to ARM right behind": [(a, 1, 8, 0, sys_, 0), (b, 1, 2, a + 8 | 1, sys_, 1),
+                                                 (b + 4, 0, 4, a + 8 | 1, sys_, 1)],
+                "a function that starts with a branch": [(a, 1, 8, 0, sys_, 0), (b, 1, 2, a + 8 | 1, sys_, 1),
+                                                          (b + 0x40, 1, 4, a + 8 | 1, sys_, 0)],
+                "a lone jump nobody called": [(a, 1, 8, 0, sys_, 0), (b, 0, 4, 0x55, sys_, 0), (c, 1, 4, 0x55, sys_, 0)],
+                "a call to the next instruction": [(a, 1, 8, 0, sys_, 0), (a + 8, 1, 4, a + 8 | 1, sys_, 0)],
+                "a page fault at the entry": [(a, 1, 8, 0, sys_, 0), (b, 0, 8, a + 8 | 1, abort, 0),
+                                              (c, 1, 4, a + 8 | 1, sys_, 1)],
+                "one in the middle": [(a, 1, 8, 0x04000009, sys_, 0), (b, 0, 8, a + 4, abort, 0),
+                                      (a + 4, 1, 4, 0x04000009, sys_, 0)],
+                "a block cut at a page's end": [(a, 1, 4, 0, sys_, 0), (a + 4, 1, 4, a + 4 | 1, sys_, 0)]}.items():
+            machine = coverage.Recorder.__new__(coverage.Recorder)
+            machine.last = {}
+            with self.subTest(what):
+                self.assertEqual([int(machine.called(mode, addr, thumb, size, lr, lambda: [near | 1]))
+                                  for addr, thumb, size, lr, mode, _ in blocks],
+                                 [called for *_, called in blocks])
+
+    def test_called_around_an_interrupt(self):
+        """One that comes before a block is run: the block isn't what's before
+        the next one of its mode, perhaps of another thread."""
+        machine = coverage.Recorder.__new__(coverage.Recorder)
+        machine.last, machine.executed, machine.running = {}, set(), lambda addr: "x"
+        cpu, interrupt = {}, []
+        uc = mock.Mock(reg_read=cpu.get)
+        a, b = 0x04000000, 0x04001000
+
+        def run(addr, size, mode, lr):
+            cpu.update({coverage.UC_ARM_REG_CPSR: mode | coverage.THUMB, coverage.UC_ARM_REG_LR: lr})
+            machine._on_block(uc, addr, size, None)
+
+        with mock.patch.object(emu.Machine, "_on_block", lambda *_: interrupt and cpu.update(
+                {coverage.UC_ARM_REG_CPSR: interrupt.pop()})):
+            run(a, 4, 0x1f, 0)
+            interrupt.append(0x12)
+            run(b, 4, 0x1f, a + 4 | 1)          # called, but not run yet
+            run(0x18, 4, 0x12, b + 4 | 1)
+            run(b + 0x100, 4, 0x1f, b + 4 | 1)
+            run(b, 4, 0x1f, a + 4 | 1)
+            run(b + 0x200, 4, 0x1f, b + 4 | 1)
+        self.assertEqual(sorted((addr, called) for _, addr, _, _, called in machine.executed),
+                         [(0x18, 0), (a, 0), (b, 0), (b, 1), (b + 0x100, 0), (b + 0x200, 1)])
 
     def test_build_of_every_program(self):
         """One import each, named like the program."""
@@ -1084,7 +1234,7 @@ count\terrors\t0
     def test_plan(self):
         program = segments.Program(ledger.MAIN, [self.PS, self.KERN, self.KERN_DATA, self.USER], [], [("bss", *tracks.BSS)])
         lines = [line.split("\t") for line in
-                 tracks.plan(program, {ledger.MAIN: self.BLOCKS, "boot1": [(0x14, 0, 4)]}, Path("in")).splitlines()]
+                 tracks.plan(program, {ledger.MAIN: self.BLOCKS, "boot1": [(0x14, 0, 4, 0)]}, Path("in")).splitlines()]
         self.assertIn(["blank", "bss", "0x4309190", "rw", "0x93b04"], lines)
         self.assertEqual(lines[:4], [["first", "ps"], ["bytes", "kern", "0x4000000", "rx", "in/kern"],
                                      ["bytes", "kern_data", "0x40c0800", "rw", "in/kern_data"],
@@ -1126,7 +1276,7 @@ count\terrors\t0
         args = self.args(rom, "--max-blocks", str(MS))
         (args.dump / "flash.bin").write_bytes(flash)
         blocks, _ = coverage.record(args)
-        found = {program: {a for p, a, _, _ in blocks if p == program} for program in ("bootrom", "boot1", "iram", ledger.MAIN)}
+        found = {program: {a for p, a, *_ in blocks if p == program} for program in ("bootrom", "boot1", "iram", ledger.MAIN)}
         self.assertEqual(sum(map(len, found.values())), len({b[:2] for b in blocks}))
         self.assertEqual({a for a in found["bootrom"] if a >= 0x1000}, {0x04000000, 0x40000000, 0x40000020})
         self.assertEqual(found["boot1"], {0x04000000, 0x40000000})
@@ -1134,9 +1284,12 @@ count\terrors\t0
         self.assertEqual({a for a in found[ledger.MAIN] if a >= emu.PSRAM_BASE}, {0x04000000})
         self.assertIn(0, found[ledger.MAIN])                    # flash is the main program's in every stage
         self.assertIn(coverage.FIRST_STAGE_END, found[ledger.MAIN])
-        self.assertIn(("boot1", 0x04000000, 1, 2), blocks)
-        self.assertEqual(coverage.longest({("a", 8, 1, 2), ("a", 8, 1, 6), ("a", 8, 0, 4), ("a", 4, 0, 4), ("b", 8, 1, 4)}),
-                         {"a": [(4, 0, 4), (8, 0, 4), (8, 1, 6)], "b": [(8, 1, 4)]})
+        self.assertIn(("boot1", 0x04000000, 1, 2, 1), blocks)
+        self.assertEqual({(p, a) for p, a, *_, called in blocks if called},
+                         {("bootrom", 0x04000000), ("bootrom", 0x40000000), ("boot1", 0x04000000), ("boot1", 0x40000000),
+                          (ledger.MAIN, 0x04000000), ("iram", 0x40000000)})
+        self.assertEqual(coverage.longest({("a", 8, 1, 2, 1), ("a", 8, 1, 6, 0), ("a", 8, 0, 4, 0), ("a", 4, 0, 4, 1), ("b", 8, 1, 4, 0)}),
+                         {"a": [(4, 0, 4, 1), (8, 0, 4, 0), (8, 1, 6, 1)], "b": [(8, 1, 4, 0)]})
 
     def test_dsp_program(self):
         upload, program = dsp_extract.UPLOAD, 0x04300000

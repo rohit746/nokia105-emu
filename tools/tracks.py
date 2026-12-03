@@ -15,8 +15,9 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
 Needs GHIDRA_HOME, the directory of Ghidra 12.1.4, dump/unpacked
 (docs/DUMPING.md) and about ten minutes. Run one at a time.
 
-The project is all that Ghidra's analysis makes of the firmware and the
-blocks that run in the scenarios of tests/regress.py; work done by hand in
+The project is all that Ghidra's analysis makes of the firmware, the blocks
+that run in the scenarios of tests/regress.py and the functions in the ledger,
+with what docs/HARDWARE.md, "Where functions start", says; work done by hand in
 another project doesn't count, since nobody could measure it again. Each
 program in it is built until two builds agree: Ghidra's analysis is not always
 the same. What a track counts is said in progress.track_rows(): the main
@@ -28,6 +29,7 @@ import argparse
 import bisect
 import collections
 import json
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -50,6 +52,14 @@ FLAGS = {"kern_data": "rw"}
 BSS = 0x04309190, 0x93b04   # cleared at startup: flash 0x2d748
 IO = [(0x20000000, 0x1000000), (0x30000000, 0x10000), (0x69000000, 0x1000), (0x80000000, 0x8000000),
       (0x88000000, 0x8000000), (0x90000000, 0x100000)]
+# What Ghidra doesn't see by itself; the evidence is in docs/HARDWARE.md, "Where
+# functions start". A function that jumps by the table behind the Thumb call of
+# it, as one of Ghidra's call fixups says, a jump that is a call, with where that
+# returns to, and data that something takes for code.
+SWITCH8, FIXUP = 0x040c3310, "switch8_r3"
+CALLS = {0x04081144: 0x0408114c}
+DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x0819234c: 0x1c}
+VENEER = 0xe51ff004         # ldr pc, [pc, #-4]: jumps to the address behind it
 BUILDS = 5                  # at most
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 
@@ -64,13 +74,104 @@ def every_program(dump):
     return [main_program(dump), *segments.programs(dump)]
 
 
-def plan(program, blocks, folder):
+def inside(parts, address):
+    return any(s.address <= address < s.address + len(s.data) for s in parts)
+
+
+def veneers(parts, target=None):
+    """The veneers in some segments, or those that jump to an address."""
+    code = struct.pack("<I", VENEER) + (b"" if target is None else struct.pack("<I", target))
+    return [s.address + at for s in parts for at in range(0, len(s.data), 4) if s.data.startswith(code, at)]
+
+
+def thumb_calls(parts):
+    """(segment, address, target, 1 when it stays Thumb) of everything that is a
+    Thumb call in some segments, or looks like one."""
+    for s in parts:
+        if not s.flags & segments.PF_X:
+            continue
+        halves = struct.unpack_from(f"<{len(s.data) // 2}H", s.data)
+        for i, (high, low) in enumerate(zip(halves, halves[1:])):
+            if high >> 11 == 0b11110 and low >> 11 in (0b11101, 0b11111):
+                address, thumb = s.address + 2 * i, low >> 12 & 1
+                target = address + 4 + ((high & 0x7ff) << 12 | (low & 0x7ff) << 1) - ((high & 0x400) << 13)
+                yield s, address, target if thumb else target & ~3, thumb
+
+
+def switches(parts):
+    """(call, table, its size, where it jumps to) of the switches in some
+    segments: a byte with the number of cases, for each the halfwords from the
+    table to its code, and those of all other cases."""
+    helpers = {SWITCH8, *veneers(parts, SWITCH8)}
+    for s, call, target, thumb in thumb_calls(parts):
+        if thumb or target not in helpers:
+            continue
+        table = call + 4
+        data = s.data[table - s.address:]
+        if not data or len(data) < data[0] + 2:
+            continue
+        size = data[0] + 2
+        targets = {table + 2 * offset for offset in data[1:size]}
+        if table + size <= min(targets) and max(targets) < table + len(data):   # else it is no call but data
+            yield call, table, size, sorted(targets)
+
+
+def of_main(program):
+    """The segments of a program that are the main program's."""
+    return [s for s in program.parts if program.name == ledger.MAIN or s.name in program.shared]
+
+
+def here(program, name, address):
+    """Whether an address of the program of that name is one of this program's."""
+    return inside(program.parts if name == program.name else of_main(program) if name == ledger.MAIN else [], address)
+
+
+def code_at(parts, address, size):
+    """The instruction of that size there."""
+    return next(int.from_bytes(s.data[address - s.address:][:size], "little") for s in parts if inside([s], address))
+
+
+def tail_calls(parts, seeds):
+    """address -> 1 for Thumb, of the blocks that start with a push of lr and that
+    an unconditional branch leads to. A function can start with a condition and
+    push after it, but it doesn't branch to its own push."""
+    ran, found = {(address, thumb) for address, thumb, _, _ in seeds}, {}
+    for address, thumb, size, _ in seeds:
+        width, end = (2, address + size) if thumb else (4, address + size)
+        code = code_at(parts, end - width, width)
+        if code >> (11 if thumb else 24) != (0b11100 if thumb else 0xea):
+            continue
+        bits = 11 if thumb else 24
+        offset = code & (1 << bits) - 1
+        target = end + width + width * (offset - ((offset >> bits - 1) << bits))
+        if (target, thumb) in ran:
+            push = code_at(parts, target, width)
+            if push >> 8 == 0xb5 if thumb else push & 0xffff4000 == 0xe92d4000:
+                found[target] = thumb
+    return found
+
+
+def entries(program, seeds, rows):
+    """address -> 1 for Thumb, of the functions: what was called in a run or
+    branched to at another's end, the veneers that ran, and what the ledger has.
+    A label in the ledger is none."""
+    found = {address: thumb for address, thumb, _, called in seeds if called}
+    found.update(tail_calls(program.parts, seeds))
+    ran = {(address, thumb) for address, thumb, _, _ in seeds}
+    found.update((address, 0) for address in veneers(program.parts) if (address, 0) in ran)
+    found.update((row.key[1], int(row.kind == "thumb")) for row in rows if row.kind != "label")
+    labels = {row.key[1] for row in rows if row.kind == "label"}
+    return {address: thumb for address, thumb in sorted(found.items()) if address not in labels}
+
+
+def plan(program, blocks, folder, rows=()):
     """The lines tools/ghidra/Build.java reads. What is the main program's is
     seeded with the main program's blocks."""
-    parts, shared = program.parts, [s for s in program.parts if s.name in program.shared]
-    seeds = [(block, parts) for block in blocks[program.name]]
-    if shared:
-        seeds += [(block, shared) for block in blocks[ledger.MAIN]]
+    parts, main = program.parts, of_main(program)
+    seeds = [block for name in dict.fromkeys((program.name, ledger.MAIN)) for block in blocks[name]
+             if here(program, name, block[0])]
+    rows = [row for row in rows if here(program, row.program, row.key[1])]
+    labels = {row.key[1] for row in rows if row.kind == "label"}
     letters = [(segments.PF_R, "r"), (segments.PF_W, "w"), (segments.PF_X, "x")]
     lines = [("first", parts[0].name)]
     for s in parts[1:]:
@@ -78,8 +179,14 @@ def plan(program, blocks, folder):
         lines.append(("bytes", s.name, hex(s.address), flags, folder / s.name))
     lines += [("blank", name, hex(address), "rw", hex(size)) for name, address, size in program.blank]
     lines += [("blank", f"io_{address:08x}", hex(address), "rwv", hex(size)) for address, size in IO]
-    lines += [("run", hex(address), thumb, size) for (address, thumb, size), where in seeds
-              if any(s.address <= address < s.address + len(s.data) for s in where)]
+    lines += [("run", hex(address), thumb, size) for address, thumb, size, _ in seeds]
+    lines += [("data", hex(address), size) for address, size in DATA.items() if inside(main, address)]
+    lines += [("jump", hex(call)) for _, call, target, thumb in thumb_calls(parts) if thumb and target in labels]
+    if inside(main, SWITCH8):
+        lines += [("fixup", hex(address), FIXUP) for address in (SWITCH8, *veneers(parts, SWITCH8))]
+        lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
+    lines += [("call", hex(call), hex(end)) for call, end in CALLS.items() if inside(main, call)]
+    lines += [("entry", hex(address), thumb) for address, thumb in entries(program, seeds, rows).items()]
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
 
@@ -95,7 +202,7 @@ def build(project, programs, blocks):
                 (folder / s.name).write_bytes(s.data)
             named = Path(tmp) / program.name        # the file names the program
             named.write_bytes(program.parts[0].data)
-            (folder / "plan").write_text(plan(program, blocks, folder))
+            (folder / "plan").write_text(plan(program, blocks, folder, ledger.load()))
             headless.run(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                          "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                          answer=folder / "built", write=True)
