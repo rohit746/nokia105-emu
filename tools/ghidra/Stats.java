@@ -1,4 +1,5 @@
-// Run by tools/tracks.py, which counts. Argument: the file to write, lines of
+// Run by tools/tracks.py, which counts. Argument: the directory to write a file
+// in, named like the program, lines of
 //   segment   name address size, bytes of code, bytes of data, functions
 //   body      function, first and last address of a range of it
 //   io        register, function that reads or writes it
@@ -83,6 +84,6 @@ public class Stats extends GhidraScript {
             if (i.getFlowType().isComputed() && i.getFlowType().isCall()) indirect++;
         count("indirect_calls", indirect);
         count("errors", currentProgram.getBookmarkManager().getBookmarkCount("Error"));
-        Files.writeString(Path.of(getScriptArgs()[0]), out);
+        Files.writeString(Path.of(getScriptArgs()[0], currentProgram.getName()), out);
     }
 }

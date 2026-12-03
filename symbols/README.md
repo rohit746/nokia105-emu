@@ -45,7 +45,10 @@ right before them (flash `0x988`):
   after the memory's name.
 - the few in `NUMBERS` in `tools/citations.py`, each with what it is.
 
-`bootrom:0x00000000` is an address in another program. Write an address in full:
+`bootrom:0x00000000` is an address in another program: `bootrom`, `boot1` (the
+first boot stage) or `iram` (the firmware's internal SRAM). `docs/HARDWARE.md`,
+"Boot stages", says what is in them; the flash they share with the main program
+has no prefix. Write an address in full:
 one with digits left out after a memory's name is an error. An address made from
 a base and an offset isn't seen, so cite the sum. In `tests/test_units.py`, where
 addresses are made up, only a number after a memory's name counts.
@@ -67,7 +70,8 @@ With `GHIDRA_HOME` set to Ghidra 12.1.4 and the project closed:
     python3 tools/ledger.py export    # names given in Ghidra -> ledger
 
 The project is `analysis/ghidra/nokia.gpr` unless `--project` says otherwise.
-`--program bootrom` is for the rows with that prefix.
+`--program bootrom` is for the rows with that prefix; `boot1` and `iram` are
+the others. `tools/tracks.py build` makes a project that has all four programs.
 
 - A module is a top-level namespace in Ghidra; `unsorted` is the global one.
 - Only names and modules go to Ghidra. Kind, level and evidence are edited here.

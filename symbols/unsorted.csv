@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x00004ccc,label,,unsorted,L0,"observed: 9 entries of source, destination, size and handler, with the addresses the first boot stage runs at"
+0x00010400,label,,unsorted,L0,"observed: runs as ARM code that loads pc, the first block after the first boot stage; boot1:0x40008c84 jumps to it"
 0x0001f6fe,thumb,,unsorted,L0,"observed: sets or clears bit 25 of 0x8b000274, waits for bits 10-14 of 0x8b000278"
 0x0001f720,label,,unsorted,L0,observed: in 0x0001f6fe
 0x04000000,thumb,,unsorted,L0,"observed: where kern starts; a function in Ghidra, called from kern"
@@ -22,4 +24,21 @@ address,kind,name,module,level,evidence
 0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; called in a run, as Thumb code that jumps to ARM; not a function in Ghidra"
 0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"
 0x4000201c,label,,unsorted,L0,observed: ARM code that writes 0x205000e0 and jumps to 0; not seen running
+boot1:0x04230450,arm,,unsorted,L0,"observed: where psram starts, in the table at 0x00004ccc; a function in Ghidra"
+boot1:0x04231864,label,,unsorted,L0,"observed: where psram_data starts, in the table at 0x00004ccc"
+boot1:0x0423189c,label,,unsorted,L0,"observed: where psram_bss starts, in the table at 0x00004ccc, to be cleared"
+boot1:0x40000000,arm,,unsorted,L0,"observed: where iram0 starts, in the table at 0x00004ccc; a function in Ghidra"
+boot1:0x40000d68,label,,unsorted,L0,"observed: where iram0_data starts, in the table at 0x00004ccc"
+boot1:0x40000d7c,label,,unsorted,L0,"observed: where iram0_bss starts, in the table at 0x00004ccc, to be cleared"
+boot1:0x40003000,arm,,unsorted,L0,"observed: where iram3 starts, in the table at 0x00004ccc; a function in Ghidra"
+boot1:0x40009000,label,,unsorted,L0,"observed: where iram9 starts, in the table at 0x00004ccc, decompressed there"
+boot1:0x400093f4,label,,unsorted,L0,"observed: where iram9_bss starts, in the table at 0x00004ccc, to be cleared"
 bootrom:0x00000000,arm,,unsorted,L0,"observed: where every run starts, as ARM code"
+bootrom:0x00002bd4,label,,unsorted,L0,"observed: 3 entries of source, destination and size, up to bootrom:0x00002bf8; one has a size, the 0x20 bytes of bootrom:0x00002c10 to bootrom:0x40000004"
+bootrom:0x00002bf8,label,,unsorted,L0,"observed: 3 entries of address and size, up to bootrom:0x00002c10, among them bootrom:0x40000024 with 0x1d88"
+bootrom:0x00002c10,label,,unsorted,L0,observed: the source of bootrom:0x40000004 in the table at bootrom:0x00002bd4
+bootrom:0x40000004,thumb,,unsorted,L0,"observed: where the copy from bootrom:0x00002c10 starts; a function in Ghidra, not seen running"
+bootrom:0x40000024,label,,unsorted,L0,observed: where the memory cleared by the table at bootrom:0x00002bf8 starts
+iram:0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; runs, as Thumb code that jumps to ARM; not a function in Ghidra"
+iram:0x400002f0,label,,unsorted,L0,"observed: where iram0_bss starts, in the table at 0x0002d748, to be cleared"
+iram:0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"

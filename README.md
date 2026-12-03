@@ -218,8 +218,11 @@ blocks that ran, counts, and throws the project away. Ghidra's analysis is not
 always the same, so it builds until two projects agree. It needs
 `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set to
 Ghidra 12.1.4, and about ten minutes. It writes the counts to
-`docs/tracks.json`, from which the progress page shows them.
-`.venv/bin/python -I tools/tracks.py build P.gpr` keeps the project instead.
+`docs/tracks.json`, from which the progress page shows them. The boot ROM, the
+first boot stage and the code in internal SRAM share addresses with other code,
+so they are programs of their own, with numbers of their own beside the tracks.
+`.venv/bin/python -I tools/tracks.py build P.gpr` keeps a project with all four
+programs instead, and `functions P.gpr` lists the functions in it.
 
 ## How it works
 
@@ -279,7 +282,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tools/progress.py` | `make progress`: the progress page |
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
-| `tools/segments.py` | the unpacked firmware's segments |
+| `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |
 | `tools/citations.py` | the firmware addresses the repository cites, which must all be in `symbols/` |

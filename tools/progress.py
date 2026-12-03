@@ -418,6 +418,10 @@ def tracks_section(found, s):
     rows = "".join(f"<tr><td>{esc(row.track)}</td><td>{track_number(row)}</td><td>{esc(row.note or row.counts)}</td></tr>"
                    for row in track_rows(found, s))
     ledger = ", ".join(f"{level} {n:,}" for level, n in found["levels"].items())
+    programs = "".join(
+        f"<tr><td>{esc(name)}</td><td>{percent(p['defined'], p['size']):.1f}% ({p['defined']:,} / {p['size']:,} bytes)</td>"
+        f"<td>{p['functions']:,}</td><td>{percent(p['executed'], p['functions']):.1f}% ({p['executed']:,})</td>"
+        f"<td>{p['blocks_outside']:,} of {p['blocks']:,}</td></tr>" for name, p in found["programs"].items())
     note = ('<p class="warn">Measured with another version of the emulator, the tools or the ledger: registers and '
             'interrupts are current, the other numbers are not.</p>') if found["source"] != tracks_digest() else ""
     return f"""<h2>Reverse engineering</h2>
@@ -426,7 +430,10 @@ def tracks_section(found, s):
 <p>Defined does not mean understood: it is where Ghidra's analysis sees code or data. The functions are Ghidra's too,
 so their number moves as false ones are removed and missing ones found; code it has not found is not among them, and
 {found["blocks_outside"]:,} of the {found["blocks"]:,} blocks that ran are in none of them. A function counts as run
-when a part of it did. The boot ROM and the internal SRAM are not counted as run yet (#18). Functions in the ledger by evidence level: {ledger}.</p>
+when a part of it did. Functions in the ledger by evidence level: {ledger}.</p>
+<p>The boot ROM, the first boot stage and the firmware's internal SRAM are programs of their own, counted in the
+same way. Their numbers are not added to those above.</p>
+<div class="scroll"><table><tr><th>Program</th><th>Defined</th><th>Functions</th><th>Run</th><th>Blocks in none of them</th></tr>{programs}</table></div>
 """
 
 

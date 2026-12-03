@@ -42,6 +42,52 @@ scenarios of `tests/regress.py`.
 | user | `0x08000000` | r-x | executed; pages mapped read-only (observed) |
 | rsrc | `0x08500000` | r-- | pages mapped read-only, never executed (observed) |
 
+### Boot stages
+
+Three stages run one after another, and reuse each other's addresses.
+Observed, with every block of the scenarios of `tests/regress.py` looked at:
+where each one starts and ends, which code runs, and that every block executed
+of the segments below holds the bytes of the image. The flags are from every
+write to them in the `tour` scenario: after it is loaded, only rw- is written.
+
+1. The **boot ROM** starts at `bootrom:0x00000000`. The only code it puts in
+   internal SRAM is its own: the table at `bootrom:0x00002bd4` has 0x20 bytes
+   of `bootrom:0x00002c10` copied to `bootrom:0x40000004`, and the one at
+   `bootrom:0x00002bf8` has memory cleared. Its last block is
+   `bootrom:0x40000014`, 10 bytes of that copy: it writes the remap register and
+   calls address 0, now the flash.
+2. The **first boot stage** is flash code: the start of ps, from address 0. The
+   table at flash `0x00004ccc` (entries as in the one above) copies and
+   decompresses the rest to PSRAM and internal SRAM. It ends at
+   `boot1:0x40008c84`, which jumps to flash `0x00010400`.
+3. The **firmware**, from there. Its table, at flash `0x2d748`, puts iram0 and
+   iram2 over the first stage's internal SRAM.
+
+So three programs stand beside the main one (`tools/segments.py`), with their
+name in front of their addresses in the ledger:
+
+| Program | Segment | Address | Size | Flags | Executed bytes |
+|---|---|---|---|---|---|
+| `bootrom` | rom | `bootrom:0x00000000` | 0x16000 | r-x | 1,818 |
+| | iram | `bootrom:0x40000004` | 0x20 | r-x | 10 |
+| `boot1` | psram | `boot1:0x04230450` | 0x1414 | r-x | 140 |
+| | psram_data | `boot1:0x04231864` | 0x38 | rw- | |
+| | iram0 | `boot1:0x40000000` | 0xd68 | r-x | 304 |
+| | iram0_data | `boot1:0x40000d68` | 0x14 | rw- | |
+| | iram3 | `boot1:0x40003000` | 0x6000 | r-x | 5,000 |
+| | iram9 | `boot1:0x40009000` | 0x3f4 | rw- | |
+| `iram` | iram0 | `iram:0x40000000` | 0x2f0 | r-x | 320 |
+| | iram2 | `iram:0x40002000` | 0x2c | r-x | |
+
+All of it is in the dump: the boot ROM in `bootrom.bin`, the rest in the flash.
+What a computer loads over USB in download mode is not, and neither is the
+DSP's mask ROM, so neither is in a program. The flash that the first stage
+runs (4,644 bytes) is the main program's, at the same address; `boot1` and
+`iram` hold it, or ps, only to see who calls them. The `iram` program holds
+the bytes of the main program's iram0 and iram2 again: the main program is
+analysed without the blocks that run in internal SRAM, and that would change
+its numbers.
+
 Demand paging: 0x08000000 is mapped lazily. Each 4 KB chunk of the MMI
 image is a separate stream in Spreadtrum's LZMA variant, and the abort
 handler has the hardware LZMA engine decode the 1 KB slice holding the
