@@ -26,7 +26,7 @@ enough of the DSP mailbox to get past start-up.
 [![Emulation progress](https://rohit746.github.io/nokia105-emu/progress.svg)](https://rohit746.github.io/nokia105-emu/)
 
 The [progress page](https://rohit746.github.io/nokia105-emu/) shows which of the
-phone's registers and interrupts are emulated.
+phone's registers and interrupts are emulated, and how far the reverse engineering is.
 
 Works:
 - Cold boot from the boot ROM: NOKIA logo, then the home screen in about
@@ -210,6 +210,17 @@ from that file, the source (registers that have gained a handler count right
 away), this README's Status lists and the git log; `tools/progress.py` says
 how things are counted.
 
+### All tracks
+
+`make tracks` prints every number of the [roadmap](https://github.com/rohit746/nokia105-emu/issues/5):
+it runs the scenarios again, builds a Ghidra project from your dump and the
+blocks that ran, counts, and throws the project away. Ghidra's analysis is not
+always the same, so it builds until two projects agree. It needs
+`dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set to
+Ghidra 12.1.4, and about ten minutes. It writes the counts to
+`docs/tracks.json`, from which the progress page shows them.
+`.venv/bin/python -I tools/tracks.py build P.gpr` keeps the project instead.
+
 ## How it works
 
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
@@ -266,6 +277,9 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tests/test_units.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
+| `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
+| `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
+| `tools/segments.py` | the unpacked firmware's segments |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |
 | `AGENTS.md` | rules for coding agents |

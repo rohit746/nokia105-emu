@@ -25,7 +25,7 @@ vectors to the guest's handlers nor sets DFAR/DFSR on this core.
 `0x205000e0`: bit 0 = boot ROM at address 0 (cleared by the boot ROM's
 last act), bit 1 must be set for a normal boot (else download mode).
 
-Firmware segments, as `mkelf.py` loads them. The table at flash
+Firmware segments, as `mkelf.py` loads them (`tools/segments.py`). The table at flash
 `0x2d748` (source, destination, size, handler) loads kern_data, kern_data2,
 iram0 and iram2, and clears `0x04309190`-`0x0439cc94`. Handler `0x109ec`
 copies, `0x10990` decompresses and `0x10a14` clears. Observed means in the

@@ -1,0 +1,208 @@
+{
+  "source": "9036ed914ce052c7",
+  "flash": 4194304,
+  "defined": 2307090,
+  "size": 3893228,
+  "functions": 18769,
+  "executed": 6239,
+  "blocks": 42528,
+  "blocks_outside": 5706,
+  "levels": {
+    "L0": 0,
+    "L1": 1,
+    "L2": 0,
+    "L3": 0
+  },
+  "strays": [],
+  "dsp_words": 26334,
+  "segments": {
+    "ps": {
+      "size": 186596,
+      "code": 125186,
+      "data": 16729,
+      "functions": 1670,
+      "executed": 923
+    },
+    "kern": {
+      "size": 771604,
+      "code": 470928,
+      "data": 31809,
+      "functions": 4898,
+      "executed": 2227
+    },
+    "kern_data": {
+      "size": 23304,
+      "code": 14024,
+      "data": 723,
+      "functions": 128,
+      "executed": 106
+    },
+    "kern_data2": {
+      "size": 67208,
+      "code": 0,
+      "data": 15688,
+      "functions": 0,
+      "executed": 0
+    },
+    "user": {
+      "size": 2935028,
+      "code": 1506636,
+      "data": 155802,
+      "functions": 12055,
+      "executed": 2983
+    },
+    "rsrc": {
+      "size": 2355816,
+      "code": 0,
+      "data": 328491,
+      "functions": 0,
+      "executed": 0
+    },
+    "iram0": {
+      "size": 752,
+      "code": 484,
+      "data": 96,
+      "functions": 17,
+      "executed": 0
+    },
+    "iram2": {
+      "size": 44,
+      "code": 0,
+      "data": 16,
+      "functions": 0,
+      "executed": 0
+    }
+  },
+  "registers_in_code": {
+    "ADI bus": [
+      5,
+      10
+    ],
+    "AHB global registers": [
+      17,
+      32
+    ],
+    "APB global registers": [
+      40,
+      62
+    ],
+    "Audio analogue": [
+      7,
+      8
+    ],
+    "DMA controller": [
+      9,
+      6
+    ],
+    "GPIO": [
+      2,
+      1
+    ],
+    "Interrupt controller": [
+      15,
+      24
+    ],
+    "JPEG decoder": [
+      49,
+      31
+    ],
+    "Keypad": [
+      8,
+      6
+    ],
+    "LCD controller": [
+      49,
+      47
+    ],
+    "LZMA decompressor": [
+      11,
+      13
+    ],
+    "PMIC": [
+      1,
+      1
+    ],
+    "SPI flash controller": [
+      21,
+      12
+    ],
+    "SPI1 (LCD panel)": [
+      13,
+      13
+    ],
+    "System counter": [
+      4,
+      8
+    ],
+    "Timers": [
+      7,
+      13
+    ],
+    "USB": [
+      37,
+      43
+    ],
+    "Unidentified 0x20000000": [
+      19,
+      1
+    ],
+    "Unidentified 0x20400000": [
+      1,
+      1
+    ],
+    "Unidentified 0x20700000": [
+      1,
+      1
+    ],
+    "Unidentified 0x20800000": [
+      5,
+      1
+    ],
+    "Unidentified 0x83000000": [
+      9,
+      3
+    ],
+    "Unidentified 0x88002000": [
+      33,
+      17
+    ],
+    "Unidentified 0x8b001000": [
+      2,
+      17
+    ],
+    "Unidentified 0x8b002000": [
+      2,
+      19
+    ],
+    "Unidentified 0x8c000000": [
+      15,
+      9
+    ],
+    "Unidentified 0x8d000000": [
+      1,
+      3
+    ],
+    "Unidentified 0x8d200000": [
+      14,
+      18
+    ],
+    "Unidentified 0x8f000000": [
+      6,
+      5
+    ],
+    "Voice-band codec": [
+      30,
+      17
+    ],
+    "eFuse": [
+      8,
+      12
+    ]
+  },
+  "decompiler_sample": 782,
+  "decompiled": 782,
+  "decompiled_bad_data": 0,
+  "decompiled_warnings": 118,
+  "indirect_calls": 1658,
+  "errors": 33
+}

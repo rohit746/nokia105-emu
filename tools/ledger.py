@@ -15,18 +15,19 @@ the ledger, and stop without changing anything when the two disagree.
 import argparse
 import csv
 import io
-import os
 import re
-import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import NamedTuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import headless  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SYMBOLS = ROOT / "symbols"
 PROJECT = ROOT / "analysis" / "ghidra" / "nokia.gpr"
 MAIN = "ps.bin"             # the Ghidra program of the addresses without a prefix
-GHIDRA_VERSION = "12.1.4"
 UNSORTED = "unsorted"       # names without a module yet: no namespace in Ghidra
 
 ADDRESS = re.compile(r"(?:([a-z][a-z0-9_]*):)?0x([0-9a-f]{8})")
@@ -248,23 +249,12 @@ def from_ghidra(text, program):
 def ghidra(args, lines, write=False):
     """Run Ledger.java; it looks the addresses up, and with write changes
     them first."""
-    home = Path(os.environ.get("GHIDRA_HOME", ""))
-    properties = home / "Ghidra" / "application.properties"
-    if not properties.is_file() or f"application.version={GHIDRA_VERSION}\n" not in properties.read_text():
-        raise SystemExit(f"set GHIDRA_HOME to the directory of Ghidra {GHIDRA_VERSION}:"
-                         " another version may convert the project")
     with tempfile.TemporaryDirectory() as tmp:
-        asked, answer, project = (Path(tmp) / name for name in ("asked", "answer", "project"))
+        asked, answer = Path(tmp) / "asked", Path(tmp) / "answer"
         asked.write_text(lines)
-        # Ghidra refuses a path through a hidden directory, as T3's worktrees have
-        project.symlink_to(args.project.parent)
-        run = subprocess.run([home / "support" / "analyzeHeadless", project, args.project.stem,
-                              "-process", args.program, "-noanalysis", *([] if write else ["-readOnly"]),
-                              "-scriptPath", ROOT / "tools" / "ghidra",
-                              "-postScript", "Ledger.java", asked, answer, "write" if write else "read"],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        if run.returncode or not answer.exists() or (write and "REPORT: Save succeeded" not in run.stdout):
-            raise SystemExit(run.stdout[-2000:] + "\nGhidra failed")
+        headless.run(args.project, "-process", args.program, "-noanalysis",
+                     "-postScript", "Ledger.java", asked, answer, "write" if write else "read",
+                     answer=answer, write=write)
         return from_ghidra(answer.read_text(), args.program)
 
 
