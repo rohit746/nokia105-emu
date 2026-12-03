@@ -3,8 +3,9 @@
 The battery is measured on ADC channel 2 (register value 0x62): with the
 calibration below, mV = 690 + 1.25 * raw. The charge manager (thread
 CHGMNG_SRV, message switch at flash 0x1baa6) reads it, turns it into a
-level through a 12-point table (flash 0x1b494) and warns and powers off
-when it runs low.
+level through one of three 12-point tables (the code at flash 0x1b3da picks
+one, and copies one of them at 0x1b494) and warns and powers off when it
+runs low.
 
 Plugging the charger in raises PMIC EIC input 0 (kernel input 7, callback
 kern 0x40008e8). Its handler (flash 0x1bdfe) ignores the level and reads

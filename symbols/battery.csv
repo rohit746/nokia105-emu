@@ -1,0 +1,22 @@
+address,kind,name,module,level,evidence
+0x0001b18e,thumb,adc0_measure,battery,L1,"observed: reads channel 0 twelve times through 0x00017a64, drops the extremes and converts in floating point"
+0x0001b3da,thumb,battery_level,battery,L1,observed: interpolates in one of three tables of 12 pairs of 16-bit numbers; inferred: voltage to level
+0x0001b494,label,,battery,L0,"observed: in 0x0001b3da, copies the table it takes for a second argument of 2 or 3 unless another function gives 2 or 3"
+0x0001b58a,thumb,charger_mv,battery,L1,"observed: converts a reading, multiplies by 1000 and divides by 74"
+0x0001b59e,thumb,battery_read_raw,battery,L1,observed: reads channel 2 seven times through 0x00017a64 and returns the median
+0x0001b61a,thumb,battery_check,battery,L1,"observed: calls 0x0001bece, compares with 984 and an upper limit, and calls 0x080034b8 outside them"
+0x0001b636,label,,battery,L0,"observed: in 0x0001b61a, loads the upper limit"
+0x0001b760,thumb,charge_check,battery,L1,"observed: compares 0x0001bf0a with a limit, asks 0x000212ac, 0x000212b6, 0x000212c0 and 0x000212a2"
+0x0001ba56,thumb,charge_thread,battery,L1,"observed: calls 0x000212ac, then reaches a message switch at 0x0001baa6; inferred: the charge manager's thread"
+0x0001baa6,label,,battery,L0,"observed: in 0x0001ba56, the call of the switch helper"
+0x0001bdfe,thumb,charger_changed,battery,L1,"observed: passes message 4 on when 0x000212ac returns 0, else 3 or 6"
+0x0001bece,thumb,adc0_value,battery,L1,observed: calls 0x0001b18e and converts the result
+0x0001bf0a,thumb,charger_read_mv,battery,L1,observed: reads channel 3 through 0x00017a64 and passes the result to 0x0001b58a
+0x0001bf1a,thumb,battery_read_mv,battery,L1,observed: calls 0x0001b59e and a conversion; inferred: in mV
+0x000210da,thumb,charger_off,battery,L1,observed: sets bit 0 of 0x82001550
+0x000212a2,thumb,charger_done,battery,L1,"observed: reads bit 4 of 0x8200155c; inferred: charge done, as 0x0001b760 counts ten of it"
+0x000212ac,thumb,charger_present,battery,L1,"observed: reads bit 2 of 0x8200155c; inferred: charger present, as 0x0001bdfe reports it gone for 0"
+0x000212b6,thumb,charger_fault_1,battery,L1,"observed: reads bit 1 of 0x8200155c; inferred: a fault, as 0x0001b760 stops charging"
+0x000212c0,thumb,charger_fault_0,battery,L1,"observed: reads bit 0 of 0x8200155c; inferred: a fault, as 0x0001b760 stops charging"
+0x040008e8,thumb,charger_input,battery,L1,observed: calls 0x0001bdfe through a veneer; 0x04016a68 gives it as callback of input 7
+0x080034b8,thumb,adc0_warning,battery,L1,"observed: uses message 0x400003f0 or the next, and a 3000 ms timer"

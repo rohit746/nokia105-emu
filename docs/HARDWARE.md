@@ -188,8 +188,10 @@ mutes ringtones (Silent). Keypad tones take the same path.
 
 ### Flash and saved state
 
-The firmware keeps its settings, contacts and messages in the NV area of
-the flash (around `0x398000`-`0x3c0000`), written through the SPI flash
+The firmware keeps its settings, contacts and messages in the running NV area
+of the flash, flash `0x398000` to its end (observed: the range the code at
+flash `0x13818` takes from the record at flash `0x107c4`, and a run changes
+sectors from its first on). It writes them through the SPI flash
 controller, as soon as a setting changes (a burst of programs and erases
 within a few milliseconds). The flash model applies those writes to its
 in-memory image; `--state FILE` saves that image 2 s after the firmware
@@ -200,7 +202,8 @@ with `FILE.source` holding the SHA-256 of the dump it came from.
 
 The battery is ADC channel 2 (`0x62`, 690 mV + 1.25 mV per step with the
 calibration below). The charge manager (thread `CHGMNG_SRV`, message switch
-at flash `0x1baa6`) turns it into a level through a 12-point table (flash
+at flash `0x1baa6`) turns it into a level through one of three 12-point
+tables (the code at flash `0x1b3da` picks one, and copies one of them at
 `0x1b494`); about 3.6 V gives Battery low, 3.5 V Low battery, and 3.4 V
 Battery empty and a power-off.
 

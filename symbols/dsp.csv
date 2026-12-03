@@ -1,0 +1,6 @@
+address,kind,name,module,level,evidence
+0x00016868,thumb,,dsp,L0,observed: writes 16-bit 0 to 0x30000fda; runs once
+0x0001dc24,thumb,dsp_irq_clear,dsp,L1,observed: writes bit 2 or 3 to 0x8b000160
+0x04009644,thumb,dsp_send_block,dsp,L1,"observed: copies a block to +8 of its state's pointer, waits for acknowledge bits at +2 and for bit 2 of 0x8b000140; 0x0400975e calls it"
+0x0400973c,label,,dsp,L0,"observed: in 0x04009644, loads 0x8b000140 for the wait on its bit 2"
+0x0400975e,thumb,dsp_upload,dsp,L1,observed: sends r1 16-bit words from r0 in blocks of 1024 through 0x04009644

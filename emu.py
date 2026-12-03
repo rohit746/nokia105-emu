@@ -85,7 +85,7 @@ IRAM_SIZE = 0x00010000
 
 # Bit 0 is the remap: the boot ROM's last act is writing 0 here, which puts
 # flash at address 0. Bit 1 must be set for a normal boot: with it clear
-# both the boot ROM and the flash bootloader (0x988) skip the boot-key
+# both the boot ROM and the bootloader (flash 0x988) skip the boot-key
 # check and go to download mode. Bit 2 is an unknown strap.
 REMAP_REG = 0x205000e0
 
@@ -507,9 +507,9 @@ class Machine:
     def eic_inputs(self):
         """EIC debounce data (0x82001200). Bit 1 is the power key (fpdoom
         keypad_read_pb; the power-on reason check at flash 0x1f0c6 reads it).
-        Bit 8 is kernel input 0x18: a normal boot powers off if it reads 0
-        (kern 0x4000b5a), so it is taken to be battery detect. Bit 0 is the
-        charger (battery.py)."""
+        Bit 8 is kernel input 8, on line 0x18 (table at kern 0x4098b48): a
+        normal boot powers off if it reads 0 (kern 0x4000b5a), so it is taken
+        to be battery detect. Bit 0 is the charger (battery.py)."""
         bits = 0
         if self.power_key_held() or self.keypad.power_held:
             bits |= EIC_POWER_KEY

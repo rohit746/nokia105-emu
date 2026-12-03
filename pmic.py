@@ -1,6 +1,6 @@
 """Power-chip (SC1161-style) interrupt sources: the RTC and the EIC.
 
-The firmware's RTC driver (flash 0x16c54..0x17160, state at 0x42f9c5c):
+The firmware's RTC driver (flash 0x16c54..0x17146, state at 0x42f9c5c):
   0x82001180/84/88/8c  current seconds / minutes / hours / days (read via ADI)
   0x82001190/94/98/9c  set seconds / minutes / hours / days (0x16ee2..)
   0x820011a0/a4/a8/ac  alarm seconds / minutes / hours / days

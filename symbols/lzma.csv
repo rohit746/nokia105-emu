@@ -1,0 +1,7 @@
+address,kind,name,module,level,evidence
+0x0002262c,arm,lzma_windowed,lzma,L1,observed: sets or clears bit 2 of 0x20e00000 from the value at +0x04
+0x00022630,label,,lzma,L0,"observed: in 0x0002262c, the read of +0x04"
+0x00022648,arm,,lzma,L0,observed: sets or clears bit 3 of 0x20e00000 from the value at +0x04
+0x00022764,arm,lzma_produced,lzma,L1,observed: returns 0x20e00030
+0x00022768,label,,lzma,L0,"observed: in 0x00022764, the read of 0x20e00030"
+0x00022a38,thumb,lzma_unpack,lzma,L1,"observed: checks that the source starts with 0x5a, returns 0 if the driver's size fits, else 1"

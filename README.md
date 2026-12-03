@@ -282,6 +282,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tools/segments.py` | the unpacked firmware's segments |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |
+| `tools/citations.py` | the firmware addresses the repository cites, which must all be in `symbols/` |
 | `AGENTS.md` | rules for coding agents |
 | `third_party/lzmadec.h` | LZMA decoder from spreadtrum_flash (public domain) |
 

@@ -1,3 +1,8 @@
 address,kind,name,module,level,evidence
+0x00017a64,thumb,adc_read,adc,L1,"observed: sets channel and scale, waits for bit 0 of 0x8200135c, returns 12 bits of 0x8200134c"
+0x0001bdca,thumb,adc_calibration_set,adc,L1,observed: copies 32 bytes of its argument to 0x042fbf44
+0x0001df08,thumb,adc_calibration_battery,adc,L1,observed: takes bits 28-21 and 20-13 of one eFuse word; 0x04015728 calls it
+0x0001df66,thumb,adc_calibration_small,adc,L1,"observed: takes bits 12-5 and 29-22 of two eFuse words, the first at least 46; 0x04015728 calls it"
+0x00021692,thumb,efuse_select,adc,L1,"observed: writes its argument to both halves of 0x82002008, keeping the other bits"
 0x04015728,thumb,adc_calibration_build,adc,L1,"observed: passes the record it fills to 0x0001bdca; docs/HARDWARE.md, Battery and charger"
 0x042fbf44,label,adc_calibration,adc,L1,observed: 0x0001bdca copies 32 bytes here for 0x04015728

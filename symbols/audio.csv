@@ -1,0 +1,19 @@
+address,kind,name,module,level,evidence
+0x000224c8,thumb,,audio,L0,observed: writes the low 4 bits of +0x0c of the block that 0x04302ca0 points to
+0x000224d0,label,,audio,L0,"observed: in 0x000224c8, loads the pointer"
+0x000225c2,thumb,,audio,L0,observed: sets or clears the bits of a mask in a register
+0x000225d2,label,,audio,L0,"observed: in 0x000225c2, its return"
+0x0402b476,thumb,codec_power_on,audio,L1,"observed: writes 0x6006 and 0xe006 to 0x820013d4, waits for bits 12 and 10"
+0x0402b538,thumb,codec_power_on_2,audio,L1,"observed: sets bits 8, 5 and 7 of 0x820013d4, waits for bits 4 and 3"
+0x04066e66,thumb,audio_power_step_13,audio,L1,"observed: runs, entry 13 of the table at 0x040a59d8; not a function in Ghidra"
+0x04066ffc,thumb,audio_analog_deferred,audio,L1,observed: runs; 0x0406739e registers it for line 16; not a function in Ghidra
+0x040670fa,label,,audio,L0,"observed: runs, a loop that calls through the table at 0x040a59d8 until a handler returns 0; in no function in Ghidra"
+0x0406739e,thumb,audio_power_init,audio,L1,observed: registers 0x04066ffc as the deferred handler of line 16
+0x0407999c,thumb,audio_dma_source,audio,L1,observed: chooses between a caller's buffer and 0x04390d00 by bit 12 of the word at 0x04390f80 + 0x0c
+0x0407f452,thumb,vbc_fifo_sizes,audio,L1,"observed: writes size - 1, at most 160, to bits 8-15 and 0-7 of 0x82003010"
+0x0407f492,thumb,vbc_fifo_silence,audio,L1,observed: writes 0 to 0x82003000 and 0x82003004 as often as asked
+0x040a59d8,label,audio_power_steps,audio,L1,"observed: 14 pointers to Thumb code, called from the loop at 0x040670fa"
+0x04302ca0,label,audio_analog_base,audio,L1,observed: holds 0x8a002000 in a run; 0x000224c8 reads it
+0x04390d00,label,audio_silence,audio,L1,observed: the source 0x0407999c sets when bit 12 of 0x04390f80 + 0x0c is clear
+0x04390f80,label,audio_hal,audio,L1,observed: starts with the text AUDIO_HAL in a run
+0x0822bf20,thumb,audio_mix,audio,L1,observed: adds 16-bit samples of a list of sources and clamps the sum

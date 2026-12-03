@@ -1,0 +1,8 @@
+address,kind,name,module,level,evidence
+0x00000000,arm,reset_vector,boot,L1,"observed: runs, and jumps through a literal; inferred: the reset vector, as the first word of the segment at 0"
+0x00000988,arm,boot_key_check,boot,L1,"observed: returns 1 when bit 1 of 0x205000e0 is clear, else depends on 0x87000008 and 0x8700002c; inferred: 1 leads to download mode"
+0x00010954,arm,segments_load,boot,L1,observed: reads the table at 0x0002d748 and jumps to the handler of each entry
+0x00010990,arm,segment_decompress,boot,L1,"observed: runs, handler of kern_data2 in the table at 0x0002d748; inferred: decompresses, as that source is shorter than its destination; not a function in Ghidra"
+0x000109ec,arm,segment_copy,boot,L1,"observed: runs, copies r2 bytes from r0 to r1; a handler in the table at 0x0002d748; not a function in Ghidra"
+0x00010a14,arm,segment_clear,boot,L1,"observed: runs, clears r2 bytes at r1; a handler in the table at 0x0002d748; not a function in Ghidra"
+0x0002d748,label,segments_table,boot,L1,"observed: 0x00010954 reads it; entries of source, destination, size and handler"
