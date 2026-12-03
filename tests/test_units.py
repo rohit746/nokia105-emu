@@ -1054,13 +1054,14 @@ count\terrors\t0
             0x60: self.bl(at + 0x60, at + 0x10, True) + bytes([1, 2, 0xff, 0]),         # out of the segment
             0x70: self.bl(at + 0x70, at + 0x10, True) + bytes([2, 1, 2, 3]),            # into the table
             0x80: self.bl(at + 0x80, at + 0x10) + bytes([1, 2, 3, 0]),                  # a bl stays Thumb
-            0x90: self.bl(at + 0x90, at + 0x14, True) + bytes([1, 2, 3, 0]),            # something else
-            0xf8: self.bl(at + 0xf8, at + 0x10, True) + bytes([3, 4, 8]),               # it doesn't fit
-            0xfc: self.bl(at + 0xfc, at + 0x10, True)}))                                # no table
+            0x90: self.bl(at + 0x90, at + 0x14, True) + bytes([1, 2, 3, 0])}))          # something else
         self.assertEqual(found["fixup"], [[hex(tracks.SWITCH8), tracks.FIXUP], [hex(at + 0x10), tracks.FIXUP]])
         self.assertEqual(found["switch"], [
             [hex(at + 0x22), hex(at + 0x26), "5", hex(at + 0x2e), hex(at + 0x36), hex(at + 0x46)],
             [hex(at + 0x40), hex(at + 0x44), "3", hex(at + 0x48), hex(at + 0x4a)]])
+        for table in [3, 4, 8], []:     # it doesn't fit, or isn't there
+            end = self.code({0x10: veneer, 0x80: self.bl(at + 0x80, at + 0x10, True) + bytes(table)})
+            self.assertEqual(self.planned(end._replace(data=end.data[:0x84 + len(table)]))["switch"], [])
 
     def test_far_jumps(self):
         """A bl to a label is one, whichever way it goes; one to a function or
