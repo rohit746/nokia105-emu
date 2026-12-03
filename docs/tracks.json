@@ -1,12 +1,12 @@
 {
-  "source": "a91ab00ef9a6322d",
+  "source": "d36e748b2811dc62",
   "flash": 4194304,
   "defined": 2307090,
   "size": 3893228,
   "functions": 18769,
   "executed": 6239,
-  "blocks": 42528,
-  "blocks_outside": 5706,
+  "blocks": 42515,
+  "blocks_outside": 5693,
   "levels": {
     "L0": 13,
     "L1": 87,
@@ -216,5 +216,130 @@
   "decompiled_bad_data": 0,
   "decompiled_warnings": 118,
   "indirect_calls": 1658,
-  "errors": 33
+  "errors": 33,
+  "programs": {
+    "bootrom": {
+      "defined": 32744,
+      "size": 90144,
+      "functions": 175,
+      "executed": 60,
+      "blocks": 190,
+      "blocks_outside": 0,
+      "levels": {
+        "L0": 2,
+        "L1": 1,
+        "L2": 0,
+        "L3": 0
+      },
+      "strays": [],
+      "segments": {
+        "rom": {
+          "size": 90112,
+          "code": 31472,
+          "data": 1242,
+          "functions": 173,
+          "executed": 59
+        },
+        "iram": {
+          "size": 32,
+          "code": 22,
+          "data": 8,
+          "functions": 2,
+          "executed": 1
+        }
+      }
+    },
+    "boot1": {
+      "defined": 31898,
+      "size": 34236,
+      "functions": 162,
+      "executed": 50,
+      "blocks": 320,
+      "blocks_outside": 0,
+      "levels": {
+        "L0": 3,
+        "L1": 1,
+        "L2": 0,
+        "L3": 0
+      },
+      "strays": [],
+      "segments": {
+        "psram": {
+          "size": 5140,
+          "code": 5016,
+          "data": 112,
+          "functions": 21,
+          "executed": 5
+        },
+        "psram_data": {
+          "size": 56,
+          "code": 0,
+          "data": 52,
+          "functions": 0,
+          "executed": 0
+        },
+        "iram0": {
+          "size": 3432,
+          "code": 3188,
+          "data": 176,
+          "functions": 36,
+          "executed": 6
+        },
+        "iram0_data": {
+          "size": 20,
+          "code": 0,
+          "data": 20,
+          "functions": 0,
+          "executed": 0
+        },
+        "iram3": {
+          "size": 24576,
+          "code": 21540,
+          "data": 1545,
+          "functions": 105,
+          "executed": 39
+        },
+        "iram9": {
+          "size": 1012,
+          "code": 0,
+          "data": 249,
+          "functions": 0,
+          "executed": 0
+        }
+      }
+    },
+    "iram": {
+      "defined": 758,
+      "size": 796,
+      "functions": 18,
+      "executed": 9,
+      "blocks": 32,
+      "blocks_outside": 9,
+      "levels": {
+        "L0": 0,
+        "L1": 1,
+        "L2": 0,
+        "L3": 0
+      },
+      "strays": [
+        "iram:0x40000000"
+      ],
+      "segments": {
+        "iram0": {
+          "size": 752,
+          "code": 634,
+          "data": 108,
+          "functions": 18,
+          "executed": 9
+        },
+        "iram2": {
+          "size": 44,
+          "code": 0,
+          "data": 16,
+          "functions": 0,
+          "executed": 0
+        }
+      }
+    }
+  }
 }

@@ -4,6 +4,7 @@ the whole machine running small hand-assembled programs as its boot ROM.
 
 usage: .venv/bin/python -I tests/test_units.py   (make unit)
 """
+import collections
 import contextlib
 import datetime
 import hashlib
@@ -912,8 +913,30 @@ count\tdecompiled_warnings\t1
             ledger.Row("0x04000020", "label", "place", "uart", "L1", ""),
             ledger.Row("bootrom:0x04000020", "arm", "boot", "bootrom", "L1", "")]
 
+    # a program that shares its flash with the main one: a function and a block
+    # in the flash, which the main program counts, and two functions of its own,
+    # one of which runs, in two blocks; a third block is in no function
+    BOOT = segments.Program("boot1", [PS, segments.Segment("iram0", 0x40000000, segments.PF_R | segments.PF_X, bytes(0x30))],
+                            ["ps"], [("iram0_bss", 0x40000030, 0x10)])
+    BOOT_STATS = """\
+segment\tps\t00000000\t64\t16\t4\t1
+segment\tiram0\t40000000\t48\t20\t4\t2
+body\t00000010\t00000010\t0000001f
+body\t40000000\t40000000\t4000000f
+body\t40000010\t40000010\t40000013
+count\terrors\t0
+"""
+    BOOT_BLOCKS = [(0x40000000, 0, 4), (0x40000008, 0, 4), (0x40000020, 1, 2)]
+    BOOT_ROWS = [ledger.Row("boot1:0x40000000", "arm", "start", "boot", "L1", ""),
+                 ledger.Row("boot1:0x40000010", "arm", "", "unsorted", "L0", ""),
+                 ledger.Row("boot1:0x40000020", "thumb", "stray", "boot", "L1", ""),
+                 ledger.Row("iram:0x40000010", "arm", "other", "boot", "L1", "")]
+
     def count(self):
-        return tracks.count(tracks.parse_stats(self.STATS), self.BLOCKS, self.ROWS, 100, 0x400000)
+        found = tracks.count(tracks.parse_stats(self.STATS), self.BLOCKS, self.ROWS, 100, 0x400000)
+        found["programs"] = {"boot1": tracks.count_program(self.BOOT, tracks.parse_stats(self.BOOT_STATS), self.BOOT_BLOCKS,
+                                                           [*self.ROWS, *self.BOOT_ROWS])}
+        return found
 
     def registers(self):
         data = dict(source="x", scenarios={}, interrupts=dict(enabled=[4, 9], driven=[4]),
@@ -955,9 +978,107 @@ count\tdecompiled_warnings\t1
         self.assertIn("functions in none of these: 1".split(), lines)
         self.assertIn("Interrupts enabled without a model: 9 TIMER5".split(), lines)
 
+    def test_other_programs_are_counted_alone(self):
+        """The main program's numbers don't depend on them, and what is the
+        main program's is not counted again."""
+        alone = tracks.count(tracks.parse_stats(self.STATS), self.BLOCKS, [*self.ROWS, *self.BOOT_ROWS], 100, 0x400000)
+        found = self.count()
+        self.assertEqual({k: v for k, v in found.items() if k != "programs"}, alone)
+        self.assertEqual(found["programs"]["boot1"], dict(
+            defined=24, size=48, functions=2, executed=1, blocks=3, blocks_outside=1,
+            levels={"L0": 1, "L1": 1, "L2": 0, "L3": 0}, strays=["boot1:0x40000020"],
+            segments={"iram0": dict(size=48, code=20, data=4, functions=2, executed=1)}))
+
+    def test_other_programs_are_printed(self):
+        lines = [" ".join(line.split()) for line in tracks.report(self.count(), *self.registers()).splitlines()]
+        at = lines.index("boot1: defined 50.0% (24 / 48), executed 50.0% (1 / 2)")
+        self.assertEqual(lines[at + 1:], ["bytes code data defined functions executed", "iram0 48 20 4 50.0% 2 1",
+                                          "functions in none of these: 0", "executed blocks: 3, of them in no function: 1",
+                                          "in the ledger: L0 1, L1 1, L2 0, L3 0; rows that match no function: boot1:0x40000020"])
+        self.assertIn("ps 64 16 4 31.2% 1 1", lines[:at])     # the main program's, once
+        self.assertFalse([line for line in lines[at:] if line.startswith("ps ")])
+
+    def test_function_list(self):
+        stats = {"boot1": tracks.parse_stats(self.BOOT_STATS.replace("\tps\t", "\tflash\t")), ledger.MAIN: tracks.parse_stats(self.STATS)}
+        self.assertEqual(tracks.function_list(stats),
+                         ["0x00000010", "0x04000000", "0x04000020", "0x04300000",
+                          "boot1:0x40000000", "boot1:0x40000010"])
+
+    def test_plan_of_another_program(self):
+        """Its own segments get its blocks, the shared ones the main program's."""
+        blocks = {ledger.MAIN: [(0x10, 0, 4), (0x40000004, 0, 4), (0x50, 0, 4)], "boot1": self.BOOT_BLOCKS,
+                  "bootrom": [(0x20, 0, 4)]}
+        lines = [line.split("\t") for line in tracks.plan(self.BOOT, blocks, Path("in")).splitlines()]
+        self.assertEqual(lines[:3], [["first", "ps"], ["bytes", "iram0", "0x40000000", "rx", "in/iram0"],
+                                     ["blank", "iram0_bss", "0x40000030", "rw", "0x10"]])
+        self.assertEqual([line[1:] for line in lines if line[0] == "run"],
+                         [["0x40000000", "0", "4"], ["0x40000008", "0", "4"], ["0x40000020", "1", "2"], ["0x10", "0", "4"]])
+
+    def test_build_of_every_program(self):
+        """One import each, named like the program."""
+        self.assertFalse([p for p, ((_, address, *_), *_) in segments.PROGRAMS.items() if segments.split(address)[1]])   # at 0
+        alone = segments.Program("bootrom", [self.PS], [], [])
+        seen = []
+
+        def run(project, flag, file, *args, answer, write):
+            seen.append((flag, file.name, file.read_bytes(), sorted(p.name for p in answer.parent.iterdir())))
+
+        with mock.patch.object(headless, "run", run):
+            tracks.build(self.dir / "p" / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
+        self.assertEqual(seen, [("-import", "boot1", bytes(0x40), ["iram0", "plan"]), ("-import", "bootrom", bytes(0x40), ["plan"])])
+
+    def test_statistics_have_to_come(self):
+        """Ghidra ends well when Stats.java failed, for one program or all."""
+        def run(project, *args, answer):
+            (answer.parent / "boot1").write_text(self.BOOT_STATS)
+            if not answer.exists():
+                raise SystemExit(f"no {answer.name}")
+
+        with mock.patch.object(headless, "run", run):
+            self.assertEqual(tracks.ask(self.dir / "nokia.gpr", "boot1"), {"boot1": tracks.parse_stats(self.BOOT_STATS)})
+            with self.assertRaisesRegex(SystemExit, f"no {ledger.MAIN}"):
+                tracks.ask(self.dir / "nokia.gpr")
+
+    def test_boot_programs(self):
+        """tools/segments.py cuts the programs out of the dump's files."""
+        files = {}
+        for rows in segments.PROGRAMS.values():
+            for *_, file, at, size in rows:
+                files[file] = max(files.get(file, 0), at + (size or 0x40))
+        for file, size in files.items():
+            path = self.dir / file
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(bytes(i * 7 % 251 for i in range(size)))
+        found = {p.name: p for p in segments.programs(self.dir)}
+        self.assertEqual({name: p.shared for name, p in found.items()}, {"bootrom": [], "boot1": ["flash"], "iram": ["ps"]})
+        self.assertEqual(found["bootrom"].parts[1].data, (self.dir / "bootrom.bin").read_bytes()[0x2c10:0x2c30])
+        data, rest = (next(s for s in found["boot1"].parts if s.name == name).data for name in ("iram3", "iram9"))
+        self.assertEqual(data + rest, (self.dir / "unpacked" / "init_40003000.bin").read_bytes())
+        self.assertEqual(found["iram"].parts[0].data, (self.dir / "unpacked" / "ps.bin").read_bytes())
+        for p in found.values():        # what is cleared follows what is loaded, and nothing overlaps
+            self.assertLessEqual({a for _, a, _ in p.blank}, {s.address + len(s.data) for s in p.parts})
+            spans = sorted([(s.address, s.address + len(s.data)) for s in p.parts] + [(a, a + size) for _, a, size in p.blank])
+            self.assertTrue(all(end <= start for (_, end), (start, _) in zip(spans, spans[1:])), spans)
+        (self.dir / "unpacked" / "init_40003000.bin").write_bytes(b"short")
+        with self.assertRaisesRegex(SystemExit, "init_40003000.bin ends before 0x6000"):
+            segments.programs(self.dir)
+        (self.dir / "bootrom.bin").unlink()
+        with self.assertRaisesRegex(SystemExit, "lacks bootrom.bin"):
+            segments.programs(self.dir)
+
+    def test_other_programs_keep_out_of_shared_flash(self):
+        """A name in the flash a program shares is the main program's."""
+        for row in ledger.load():
+            for name, start, _, _, _, size in segments.PROGRAMS.get(row.program, ()):
+                program, address = segments.split(start)
+                self.assertFalse(not program and address <= row.key[1] < address + (size or 0x400000), row.address)
+                self.assertIn(program, ("", row.program), name)
+
     def test_plan(self):
+        program = segments.Program(ledger.MAIN, [self.PS, self.KERN, self.KERN_DATA, self.USER], [], [("bss", *tracks.BSS)])
         lines = [line.split("\t") for line in
-                 tracks.plan([self.PS, self.KERN, self.KERN_DATA, self.USER], self.BLOCKS, Path("in")).splitlines()]
+                 tracks.plan(program, {ledger.MAIN: self.BLOCKS, "boot1": [(0x14, 0, 4)]}, Path("in")).splitlines()]
+        self.assertIn(["blank", "bss", "0x4309190", "rw", "0x93b04"], lines)
         self.assertEqual(lines[:4], [["first", "ps"], ["bytes", "kern", "0x4000000", "rx", "in/kern"],
                                      ["bytes", "kern_data", "0x40c0800", "rw", "in/kern_data"],
                                      ["bytes", "user", "0x8000000", "rx", "in/user"]])
@@ -977,20 +1098,38 @@ count\tdecompiled_warnings\t1
     def test_build_replaces_no_project(self):
         (self.dir / "nokia.gpr").write_text("project")
         with mock.patch.object(headless, "run") as run, self.assertRaisesRegex(SystemExit, "already there"):
-            tracks.build(self.dir / "nokia.gpr", [self.PS], [])
+            tracks.build(self.dir / "nokia.gpr", [self.BOOT], {})
         run.assert_not_called()
 
     def test_executed_blocks(self):
-        """Not the boot ROM and not the internal SRAM."""
-        program = [*poke(0x04000000, 0x47704770),       # bx lr, twice
-                   *poke(0x40000000, 0xe12fff1e),       # bx lr
-                   0xe3a00404, 0xe3800001,              # r0 = 0x04000001
-                   0xe1a0e00f, 0xe12fff10,              # call it
-                   0xe3a00101, 0xe1a0e00f, 0xe12fff10,  # call 0x40000000
-                   *LOOP_WFI]
-        blocks, _ = coverage.record(self.args(program, "--max-blocks", str(MS)))
-        self.assertEqual(blocks, {(0x04000000, 1, 2)})
-        self.assertEqual(coverage.longest({(8, 1, 2), (8, 1, 6), (8, 0, 4), (4, 0, 4)}), [(4, 0, 4), (8, 0, 4), (8, 1, 6)])
+        """By boot stage: the same address is another program's in each."""
+        call_both = [0xe3a00404, 0xe3800001,                # r0 = 0x04000001
+                     0xe1a0e00f, 0xe12fff10,                # call it
+                     0xe3a00101, 0xe1a0e00f, 0xe12fff10]    # call 0x40000000
+        rom = [*poke(0x04000000, 0x47704770),               # bx lr, twice
+               *poke(0x40000000, 0xe12fff1e),               # bx lr
+               *poke(0x40000020, 0xe5810000),               # str r0, [r1]
+               *poke(0x40000024, 0xe3a0f000),               # mov pc, #0
+               *call_both,
+               0xe3a00000, 0xe59f1004, 0xe59f2004, 0xe12fff12, emu.REMAP_REG, 0x40000020]    # turn the ROM off from there
+        first = [*call_both, 0xe59ff000, 0, coverage.FIRST_STAGE_END]   # ldr pc, the literal behind the next word
+        flash = bytearray(b"\xff" * 0x400000)
+        for at, code in (0, first), (coverage.FIRST_STAGE_END, [*call_both, *LOOP_WFI]):
+            flash[at:at + 4 * len(code)] = struct.pack(f"<{len(code)}I", *code)
+        args = self.args(rom, "--max-blocks", str(MS))
+        (args.dump / "flash.bin").write_bytes(flash)
+        blocks, _ = coverage.record(args)
+        found = {program: {a for p, a, _, _ in blocks if p == program} for program in ("bootrom", "boot1", "iram", ledger.MAIN)}
+        self.assertEqual(sum(map(len, found.values())), len({b[:2] for b in blocks}))
+        self.assertEqual({a for a in found["bootrom"] if a >= 0x1000}, {0x04000000, 0x40000000, 0x40000020})
+        self.assertEqual(found["boot1"], {0x04000000, 0x40000000})
+        self.assertEqual(found["iram"], {0x40000000})
+        self.assertEqual({a for a in found[ledger.MAIN] if a >= emu.PSRAM_BASE}, {0x04000000})
+        self.assertIn(0, found[ledger.MAIN])                    # flash is the main program's in every stage
+        self.assertIn(coverage.FIRST_STAGE_END, found[ledger.MAIN])
+        self.assertIn(("boot1", 0x04000000, 1, 2), blocks)
+        self.assertEqual(coverage.longest({("a", 8, 1, 2), ("a", 8, 1, 6), ("a", 8, 0, 4), ("a", 4, 0, 4), ("b", 8, 1, 4)}),
+                         {"a": [(4, 0, 4), (8, 0, 4), (8, 1, 6)], "b": [(8, 1, 4)]})
 
     def test_dsp_program(self):
         upload, program = dsp_extract.UPLOAD, 0x04300000
@@ -1036,6 +1175,9 @@ count\tdecompiled_warnings\t1
             self.assertTrue(isinstance(value, int) or ledger.ADDRESS.fullmatch(value), value)
         for part, whole in ("defined", "size"), ("executed", "functions"), ("blocks_outside", "blocks"):
             self.assertTrue(0 <= found[part] <= found[whole])
+        self.assertEqual(found["programs"].keys(), segments.PROGRAMS.keys())
+        for p in found["programs"].values():
+            self.assertTrue(0 < p["executed"] <= p["functions"] and 0 <= p["blocks_outside"] < p["blocks"])
 
     def test_page(self):
         found = self.count()
@@ -1046,6 +1188,7 @@ count\tdecompiled_warnings\t1
         self.assertIn("<td>Execution</td><td>50.0% (2 / 4)</td>", page)
         self.assertIn("<td>Registers</td><td>33.3% (1 / 3)</td>", page)
         self.assertIn("2 of the 4 blocks that ran", page)
+        self.assertIn("<td>boot1</td><td>50.0% (24 / 48 bytes)</td><td>2</td><td>50.0% (1)</td><td>1 of 3</td>", page)
 
 
 class Elf(TempDir):

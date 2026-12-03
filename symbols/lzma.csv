@@ -5,3 +5,4 @@ address,kind,name,module,level,evidence
 0x00022764,arm,lzma_produced,lzma,L1,observed: returns 0x20e00030
 0x00022768,label,,lzma,L0,"observed: in 0x00022764, the read of 0x20e00030"
 0x00022a38,thumb,lzma_unpack,lzma,L1,"observed: checks that the source starts with 0x5a, returns 0 if the driver's size fits, else 1"
+iram:0x400002d0,arm,iram_to_lzma_unpack,lzma,L1,"observed: runs, jumps to 0x00022a38"

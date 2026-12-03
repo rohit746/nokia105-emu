@@ -6,3 +6,5 @@ address,kind,name,module,level,evidence
 0x000109ec,arm,segment_copy,boot,L1,"observed: runs, copies r2 bytes from r0 to r1; a handler in the table at 0x0002d748; not a function in Ghidra"
 0x00010a14,arm,segment_clear,boot,L1,"observed: runs, clears r2 bytes at r1; a handler in the table at 0x0002d748; not a function in Ghidra"
 0x0002d748,label,segments_table,boot,L1,"observed: 0x00010954 reads it; entries of source, destination, size and handler"
+boot1:0x40008c84,arm,boot1_jump,boot,L1,"observed: runs, jumps to r0, which is 0x00010400 in a run"
+bootrom:0x40000014,thumb,bootrom_leave,boot,L1,"observed: runs, the boot ROM's last block; writes 0 to 0x205000e0 and calls address 0"

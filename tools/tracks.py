@@ -5,19 +5,23 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
            build a new Ghidra project from your dump, measure it, print the
            tracks and write docs/tracks.json, which the progress page shows
        .venv/bin/python -I tools/tracks.py --project P.gpr
-           measure this project instead; prints only
+           measure the programs of this project instead; prints only
        .venv/bin/python -I tools/tracks.py build P.gpr
            build the project once and keep it; P.gpr must not exist yet
+       .venv/bin/python -I tools/tracks.py functions P.gpr
+           list the functions of the project, as the ledger writes addresses
 
 Needs GHIDRA_HOME, the directory of Ghidra 12.1.4, dump/unpacked
 (docs/DUMPING.md) and about ten minutes. Run one at a time.
 
 The project is all that Ghidra's analysis makes of the firmware and the
 blocks that run in the scenarios of tests/regress.py; work done by hand in
-another project doesn't count, since nobody could measure it again. It is
-built until two builds agree: Ghidra's analysis is not always the same. What a
-track counts is said in progress.track_rows(). docs/tracks.json holds counts
-and addresses, nothing of the firmware itself.
+another project doesn't count, since nobody could measure it again. Each
+program in it is built until two builds agree: Ghidra's analysis is not always
+the same. What a track counts is said in progress.track_rows(): the main
+program. The others (tools/segments.py) are counted in the same way and printed
+beside it, not added to it. docs/tracks.json holds counts and addresses,
+nothing of the firmware itself.
 """
 import argparse
 import bisect
@@ -40,7 +44,7 @@ import segments  # noqa: E402
 PROCESSOR = "ARM:LE:32:v5t"
 # Not the phone's flags (docs/HARDWARE.md), but those of the baseline: what
 # Ghidra finds depends on them, so changing them changes the numbers. The first
-# segment, ps, keeps the rwx of Ghidra's raw import for the same reason.
+# segment of a program keeps the rwx of Ghidra's raw import for the same reason.
 FLAGS = {"kern_data": "rw"}
 BSS = 0x04309190, 0x93b04   # cleared at startup: flash 0x2d748
 IO = [(0x20000000, 0x1000000), (0x30000000, 0x10000), (0x69000000, 0x1000), (0x80000000, 0x8000000),
@@ -51,33 +55,49 @@ CODE = "ps", "kern", "user"     # the segments Code discovery counts
 
 # the project
 
-def plan(parts, blocks, folder):
-    """The lines tools/ghidra/Build.java reads."""
+def main_program(dump):
+    return segments.Program(ledger.MAIN, segments.load(dump), [], [("bss", *BSS)])
+
+
+def every_program(dump):
+    return [main_program(dump), *segments.programs(dump)]
+
+
+def plan(program, blocks, folder):
+    """The lines tools/ghidra/Build.java reads. What is the main program's is
+    seeded with the main program's blocks."""
+    parts, shared = program.parts, [s for s in program.parts if s.name in program.shared]
+    seeds = [(block, parts) for block in blocks[program.name]]
+    if shared:
+        seeds += [(block, shared) for block in blocks[ledger.MAIN]]
     letters = [(segments.PF_R, "r"), (segments.PF_W, "w"), (segments.PF_X, "x")]
     lines = [("first", parts[0].name)]
     for s in parts[1:]:
         flags = FLAGS.get(s.name) or "".join(letter for bit, letter in letters if s.flags & bit)
         lines.append(("bytes", s.name, hex(s.address), flags, folder / s.name))
-    lines.append(("blank", "bss", hex(BSS[0]), "rw", hex(BSS[1])))
+    lines += [("blank", name, hex(address), "rw", hex(size)) for name, address, size in program.blank]
     lines += [("blank", f"io_{address:08x}", hex(address), "rwv", hex(size)) for address, size in IO]
-    lines += [("run", hex(address), thumb, size) for address, thumb, size in blocks
-              if any(s.address <= address < s.address + len(s.data) for s in parts)]
+    lines += [("run", hex(address), thumb, size) for (address, thumb, size), where in seeds
+              if any(s.address <= address < s.address + len(s.data) for s in where)]
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
 
-def build(project, parts, blocks):
+def build(project, programs, blocks):
     if project.exists() or project.with_suffix(".rep").exists():
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        folder = Path(tmp)
-        for s in parts[1:]:
-            (folder / s.name).write_bytes(s.data)
-        (folder / ledger.MAIN).write_bytes(parts[0].data)   # the file names the program
-        (folder / "plan").write_text(plan(parts, blocks, folder))
-        headless.run(project, "-import", folder / ledger.MAIN, "-loader", "BinaryLoader", "-processor", PROCESSOR,
-                     "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
-                     answer=folder / "built", write=True)
+    for program in programs:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "parts"
+            folder.mkdir()
+            for s in program.parts[1:]:
+                (folder / s.name).write_bytes(s.data)
+            named = Path(tmp) / program.name        # the file names the program
+            named.write_bytes(program.parts[0].data)
+            (folder / "plan").write_text(plan(program, blocks, folder))
+            headless.run(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
+                         "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
+                         answer=folder / "built", write=True)
 
 
 class Stats(NamedTuple):
@@ -116,11 +136,12 @@ def agreed(builds):
     raise SystemExit(f"no two of {len(seen)} builds agree")
 
 
-def ask(project):
+def ask(project, needed=ledger.MAIN):
+    """program -> Stats, of the programs in the project"""
     with tempfile.TemporaryDirectory() as tmp:
-        answer = Path(tmp) / "stats"
-        headless.run(project, "-process", ledger.MAIN, "-noanalysis", "-postScript", "Stats.java", answer, answer=answer)
-        return parse_stats(answer.read_text())
+        folder = Path(tmp)
+        headless.run(project, "-process", "-noanalysis", "-postScript", "Stats.java", folder, answer=folder / needed)
+        return {path.name: parse_stats(path.read_text()) for path in folder.iterdir()}
 
 
 # counting
@@ -139,12 +160,12 @@ def executed(bodies, blocks):
     return ran, outside
 
 
-def understood(bodies, rows):
+def understood(bodies, rows, program=ledger.MAIN):
     """(level -> functions with a row of that level, rows that match no
-    function), of the ledger's functions in the main program."""
+    function), of the ledger's functions in a program."""
     levels, strays = dict.fromkeys(ledger.LEVELS, 0), []
     for row in rows:
-        if row.program != ledger.MAIN or row.kind == "label":
+        if row.program != program or row.kind == "label":
             continue
         if row.key[1] in bodies:
             levels[row.level] += 1
@@ -164,14 +185,35 @@ def registers_in_code(registers):
     return {name: [len(regs), len(users)] for name, (regs, users) in sorted(blocks.items())}
 
 
+def by_segment(stats, ran, shared=()):
+    return {name: dict(size=size, code=code, data=data, functions=functions,
+                       executed=sum(address <= entry < address + size for entry in ran))
+            for name, (address, size, code, data, functions) in stats.segments.items() if name not in shared}
+
+
+def own_functions(stats, shared):
+    """The functions of a program that are in none of the shared segments."""
+    ranges = [range(address, address + size) for name, (address, size, *_) in stats.segments.items() if name in shared]
+    return {entry: body for entry, body in stats.bodies.items() if not any(entry in r for r in ranges)}
+
+
+def count_program(program, stats, blocks, rows):
+    """The numbers of a program beside the main one, without the segments that
+    are the main program's: those are in its numbers."""
+    bodies = own_functions(stats, program.shared)
+    ran, outside = executed(bodies, blocks)
+    levels, strays = understood(bodies, rows, program.name)
+    parts = by_segment(stats, ran, program.shared)
+    return dict(defined=sum(p["code"] + p["data"] for p in parts.values()), size=sum(p["size"] for p in parts.values()),
+                functions=len(bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
+                levels=levels, strays=strays, segments=parts)
+
+
 def count(stats, blocks, rows, dsp_words, flash_size):
-    """What docs/tracks.json holds."""
+    """What docs/tracks.json holds of the main program."""
     ran, outside = executed(stats.bodies, blocks)
     levels, strays = understood(stats.bodies, rows)
-    parts = {}
-    for name, (address, size, code, data, functions) in stats.segments.items():
-        parts[name] = dict(size=size, code=code, data=data, functions=functions,
-                           executed=sum(address <= entry < address + size for entry in ran))
+    parts = by_segment(stats, ran)
     return dict(source=progress.tracks_digest(), flash=flash_size,
                 defined=sum(parts[n]["code"] + parts[n]["data"] for n in CODE), size=sum(parts[n]["size"] for n in CODE),
                 functions=len(stats.bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
@@ -194,13 +236,11 @@ def report(found, data, now):
     for row in progress.track_rows(found, s):
         lines.append(f"{row.track:15} {progress.track_number(row):>33}  {row.note or row.counts}")
     lines += ["", "Code discovery and execution, by segment"]
-    lines += table(["", "bytes", "code", "data", "defined", "functions", "executed"],
-                   [[name, p["size"], p["code"], p["data"], f"{progress.percent(p['code'] + p['data'], p['size']):.1f}%",
-                     p["functions"], p["executed"]] for name, p in found["segments"].items()])
+    lines += segment_table(found["segments"])
     elsewhere = found["functions"] - sum(p["functions"] for p in found["segments"].values())
     lines += [f"  functions in none of these: {elsewhere:,}",
               f"  executed blocks: {found['blocks']:,}, of them in no function: {found['blocks_outside']:,}",
-              "  not counted as executed: the boot ROM and the internal SRAM (iram0, iram2), whose code depends on the stage (#18)",
+              "  not counted as executed: the internal SRAM (iram0, iram2), which is the program iram below",
               f"  indirect calls: {found['indirect_calls']:,}; errors noted by Ghidra: {found['errors']:,}",
               f"  decompiler: {found['decompiled']:,} of a sample of {found['decompiler_sample']:,} functions came out, "
               f"{found['decompiled_warnings']:,} with warnings, {found['decompiled_bad_data']:,} with bad data",
@@ -218,14 +258,39 @@ def report(found, data, now):
     enabled, driven = (data["interrupts"][k] for k in ("enabled", "driven"))
     lines += ["", "Interrupts enabled without a model: " + ", ".join(
         f"{n} {progress.IRQ_NAMES.get(n, '?')}" for n in enabled if n not in driven)]
+    lines += ["", "Programs beside the main one, not added to the numbers above (iram: the main program's iram0 and iram2, with what ran)"]
+    for name, p in found["programs"].items():
+        lines += ["", f"{name}: defined {part_of(p['defined'], p['size'])}, executed {part_of(p['executed'], p['functions'])}"]
+        lines += segment_table(p["segments"])
+        elsewhere = p["functions"] - sum(s["functions"] for s in p["segments"].values())
+        lines += [f"  functions in none of these: {elsewhere:,}",
+                  f"  executed blocks: {p['blocks']:,}, of them in no function: {p['blocks_outside']:,}",
+                  "  in the ledger: " + ", ".join(f"{level} {n:,}" for level, n in p["levels"].items()) +
+                  f"; rows that match no function: {', '.join(p['strays']) or 'none'}"]
     return "\n".join(lines)
 
 
-def build_and_ask(parts, blocks):
+def part_of(part, whole):
+    return f"{progress.percent(part, whole):.1f}% ({part:,} / {whole:,})"
+
+
+def segment_table(parts):
+    return table(["", "bytes", "code", "data", "defined", "functions", "executed"],
+                 [[name, p["size"], p["code"], p["data"], f"{progress.percent(p['code'] + p['data'], p['size']):.1f}%",
+                   p["functions"], p["executed"]] for name, p in parts.items()])
+
+
+def build_and_ask(program, blocks):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "nokia.gpr"
-        build(project, parts, blocks)
-        return ask(project)
+        build(project, [program], blocks)
+        return ask(project, program.name)[program.name]
+
+
+def function_list(stats):
+    """The functions of every program, as the ledger writes addresses."""
+    return [f"{ledger.prefix(name)}0x{entry:08x}" for name in sorted(stats, key=lambda n: (n != ledger.MAIN, n))
+            for entry in sorted(own_functions(stats[name], segments.shared(name)))]
 
 
 def main():
@@ -233,22 +298,35 @@ def main():
     p.add_argument("--project", type=Path, metavar="P.gpr", help="measure this project instead of a new one")
     sub = p.add_subparsers(dest="command")
     sub.add_parser("build", help="build the project to keep it").add_argument("out", type=Path, metavar="P.gpr")
+    sub.add_parser("functions", help="list the functions").add_argument("out", type=Path, metavar="P.gpr")
     args = p.parse_args()
     if args.command and args.project:
         p.error("--project is for measuring")
-    if args.project and not args.project.exists():
-        p.error(f"{args.project} not found")
+    asked = args.out if args.command == "functions" else args.project
+    if asked and not asked.exists():
+        p.error(f"{asked} not found")
     headless.ghidra_home()
+    if args.command == "functions":
+        stats = ask(args.out.resolve())
+        print("\n".join(function_list(stats)))
+        for name in segments.PROGRAMS.keys() - stats:
+            print(f"{name} is not in this project", file=sys.stderr)
+        return
     dump = options.default_dump()
-    parts = segments.load(dump)
+    programs = every_program(dump)
     if args.command == "build":
-        build(args.out.resolve(), parts, coverage.scenarios())
+        build(args.out.resolve(), programs, coverage.scenarios())
         return
     data, now, blocks = progress.measure_all(), progress.handled_now(), coverage.scenarios()
-    program = dsp_extract.extract("--dump", str(dump))
-    stats = ask(args.project.resolve()) if args.project else agreed(build_and_ask(parts, blocks) for _ in range(BUILDS))
-    found = count(stats, blocks, ledger.load(), len(program) // 2, (dump / "flash.bin").stat().st_size)
+    words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
+    stats = ask(args.project.resolve()) if args.project else {
+        program.name: agreed(build_and_ask(program, blocks) for _ in range(BUILDS)) for program in programs}
+    found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size)
+    found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
+                         for program in programs[1:] if program.name in stats}
     print(report(found, data, now))
+    for name in [p.name for p in programs if p.name not in stats]:
+        print(f"{name} is not in this project")
     if not args.project:
         progress.TRACKS.write_text(json.dumps(found, indent=2) + "\n")
 
