@@ -126,10 +126,37 @@ def here(program, name, address):
     return inside(program.parts if name == program.name else of_main(program) if name == ledger.MAIN else [], address)
 
 
+def code_at(parts, address, size):
+    """The instruction of that size there."""
+    return next(int.from_bytes(s.data[address - s.address:][:size], "little") for s in parts if inside([s], address))
+
+
+def tail_calls(parts, seeds):
+    """address -> 1 for Thumb, of the blocks that start with a push of lr and that
+    an unconditional branch leads to. A function can start with a condition and
+    push after it, but it doesn't branch to its own push."""
+    ran, found = {(address, thumb) for address, thumb, _, _ in seeds}, {}
+    for address, thumb, size, _ in seeds:
+        width, end = (2, address + size) if thumb else (4, address + size)
+        code = code_at(parts, end - width, width)
+        if code >> (11 if thumb else 24) != (0b11100 if thumb else 0xea):
+            continue
+        bits = 11 if thumb else 24
+        offset = code & (1 << bits) - 1
+        target = end + width + width * (offset - ((offset >> bits - 1) << bits))
+        if (target, thumb) in ran:
+            push = code_at(parts, target, width)
+            if push >> 8 == 0xb5 if thumb else push & 0xffff4000 == 0xe92d4000:
+                found[target] = thumb
+    return found
+
+
 def entries(program, seeds, rows):
-    """address -> 1 for Thumb, of the functions: what was called in a run, the
-    veneers that ran, and what the ledger has. A label in the ledger is none."""
+    """address -> 1 for Thumb, of the functions: what was called in a run or
+    branched to at another's end, the veneers that ran, and what the ledger has.
+    A label in the ledger is none."""
     found = {address: thumb for address, thumb, _, called in seeds if called}
+    found.update(tail_calls(program.parts, seeds))
     ran = {(address, thumb) for address, thumb, _, _ in seeds}
     found.update((address, 0) for address in veneers(program.parts) if (address, 0) in ran)
     found.update((row.key[1], int(row.kind == "thumb")) for row in rows if row.kind != "label")

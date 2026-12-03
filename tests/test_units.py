@@ -1088,6 +1088,21 @@ count\terrors\t0
         self.assertEqual(self.planned(segment, blocks, rows)["entry"],
                          [[hex(at), "1"], [hex(at + 0x10), "0"], [hex(at + 0x50), "0"], [hex(at + 0x60), "1"]])
 
+    def test_tail_calls(self):
+        """An unconditional branch to a push of lr, forwards and backwards, when both ran."""
+        at, push, branch = self.CODE, struct.pack("<H", 0xb510), lambda a, b: struct.pack("<H", 0xe000 | (b - a - 4) >> 1 & 0x7ff)
+        arm = lambda a, b, condition=0xe: struct.pack("<I", condition << 28 | 0xa000000 | (b - a - 8) >> 2 & 0xffffff)
+        segment = self.code({
+            0x10: push, 0x22: branch(0x22, 0x10), 0x24: branch(0x24, 0x30), 0x30: push,
+            0x40: branch(0x40, 0x50), 0x50: struct.pack("<H", 0xb410),                  # pushes no lr
+            0x52: branch(0x52, 0x58), 0x58: push,                                       # didn't run
+            0x60: struct.pack("<H", 0xd002), 0x68: push,                                # a condition
+            0x80: arm(0x80, 0xa0), 0xa0: struct.pack("<I", 0xe92d4010),
+            0x84: arm(0x84, 0xa4, 0), 0xa4: struct.pack("<I", 0xe92d4010)})
+        blocks = [(at + a, 1, 2, 0) for a in (0x10, 0x22, 0x24, 0x30, 0x40, 0x50, 0x52, 0x60, 0x68)]
+        blocks += [(at + a, 0, 4, 0) for a in (0x80, 0x84, 0xa0, 0xa4)]
+        self.assertEqual(self.planned(segment, blocks)["entry"], [[hex(at + 0x10), "1"], [hex(at + 0x30), "1"], [hex(at + 0xa0), "0"]])
+
     def test_calls_made_with_a_jump(self):
         (call, end), = tracks.CALLS.items()
         segment = segments.Segment("kern", call & ~0xff, segments.PF_R | segments.PF_X, bytes(0x100))

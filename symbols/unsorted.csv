@@ -22,6 +22,8 @@ address,kind,name,module,level,evidence
 0x0001f720,label,,unsorted,L0,observed: in 0x0001f6fe
 0x0002035a,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x00017768; returns 0"
 0x00021dec,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0001f17c; only returns"
+0x000249ec,thumb,,unsorted,L0,"observed: runs; a push is its second instruction; 0x00024a14 branches to it, and the veneers at 0x04087ba4 and 0x0810fb38 lead to it"
+0x00024a14,thumb,,unsorted,L0,observed: called in a run; loads r0 and branches to 0x000249ec
 0x00026ed8,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0408108c; calls 0x00011464, then goes to 0x04080fa0"
 0x00027d10,arm,,unsorted,L0,observed: a veneer to 0x040c3310
 0x00028400,arm,,unsorted,L0,"observed: runs, a veneer to 0x0408108c"
@@ -55,7 +57,11 @@ address,kind,name,module,level,evidence
 0x04081118,arm,,unsorted,L0,"observed: runs; calls through r3 with lr loaded from the code, and pushes and pops lr around that"
 0x04081144,label,,unsorted,L0,"observed: in 0x04081118, the jump through r3 that returns to 0x0408114c"
 0x0408114c,label,,unsorted,L0,"observed: in 0x04081118, where the jump at 0x04081144 returns to"
+0x04081168,thumb,,unsorted,L0,observed: called in a run; goes on in ARM at 0x0408116c
+0x0408116c,arm,,unsorted,L0,"observed: runs; 0x04080fa4 and 0x040812e0 branch to it, and 0x04081168 goes on with it"
+0x040812e0,arm,,unsorted,L0,observed: runs; branches to 0x0408116c
 0x04081344,arm,,unsorted,L0,"observed: runs, reached through the veneer at 0x0829788c; jumps through a register when that is not 0"
+0x04087ba4,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
 0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
 0x04309190,label,,unsorted,L0,"observed: where bss starts, cleared by the table at 0x0002d748"
@@ -69,8 +75,12 @@ address,kind,name,module,level,evidence
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
 0x0810ef08,arm,,unsorted,L0,"observed: runs, a veneer to 0x0400c038"
 0x0810efc0,arm,,unsorted,L0,"observed: runs, a veneer to 0x040c3310"
+0x0810fb38,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x0819234c,label,,unsorted,L0,"observed: data, words that code before it loads (5 of these loads ran), up to the function at 0x08192368"
 0x08192368,thumb,,unsorted,L0,observed: called in a run; starts with a push
+0x081b8b8a,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
+0x081b8d12,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x081b8b8a; starts with a push"
+0x081b8f6e,thumb,,unsorted,L0,"observed: in the table at 0x0829d5b4, which 0x081b8b8a jumps through; starts with a push"
 0x08226316,thumb,,unsorted,L0,observed: starts with a push
 0x0822657e,label,,unsorted,L0,"observed: in 0x08226316, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x0822aecc,thumb,,unsorted,L0,observed: called in a run; loads an address from a table at index r0 and jumps to it through a register
@@ -97,6 +107,7 @@ address,kind,name,module,level,evidence
 0x0828b2ac,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x04081344; starts with a push"
 0x0828c010,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x080e4f54; the code before ends in a return"
 0x0829788c,arm,,unsorted,L0,"observed: runs, a veneer to 0x04081344"
+0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
 0x08500000,label,,unsorted,L0,observed: where rsrc starts
 0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; called in a run, as Thumb code that jumps to ARM"
 0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"

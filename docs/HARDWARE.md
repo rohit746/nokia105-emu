@@ -120,8 +120,9 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   behind it is another function. Such a target is in the middle: branches or the
   code before it lead there too, and it uses the stack frame of the function.
   The ledger has these as labels, and the build makes a `bl` to a label a jump.
-- **Jumps** to a function at the end of another, through a register or, for
-  `0x08055094`, with a branch. Those that ran and nothing called are in the ledger.
+- **Jumps** to a function at the end of another. One that ran and starts with a
+  push of lr is a function when an unconditional branch that ran leads to it. What
+  was reached only through a register, or starts with something else, is in the ledger.
 - `0x04081144` is a call made with a jump: lr is loaded first, with `0x0408114c`.
 - **Data taken for code** (observed): the image header at `0x00000020`, which
   calls with a null base would lead to (it holds MAGH and TAIL), 0x96 bytes at
