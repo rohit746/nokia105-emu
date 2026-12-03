@@ -1,4 +1,4 @@
 address,kind,name,module,level,evidence
 0x000107c4,label,flash_layout,nv,L1,observed: 0x00013818 takes the running NV's start and end from +0x14 and +0x18: 0x00398000 and 0x400000
-0x00013818,thumb,nv_print_running,nv,L1,observed: prints the range in 0x000107c4 as the running NV; a table of commands points to it; not a function in Ghidra
+0x00013818,thumb,nv_print_running,nv,L1,observed: prints the range in 0x000107c4 as the running NV; a table of commands points to it
 0x00398000,label,nv_running,nv,L1,observed: the start of the running NV in 0x000107c4; the first sector the firmware changes in a run

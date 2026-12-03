@@ -93,6 +93,42 @@ image is a separate stream in Spreadtrum's LZMA variant, and the abort
 handler has the hardware LZMA engine decode the 1 KB slice holding the
 faulting address (the engine's windowed mode).
 
+### Where functions start
+
+What the analysis can't see by itself, and where `tools/tracks.py` gets it.
+
+- **Calls that ran** (observed). A block is called when lr is the end of the
+  block before it in the same CPU mode: `tools/coverage.py`. A lone jump passes
+  that on, as a veneer, when it goes where a register says, changes to or from
+  Thumb or goes further than a Thumb branch can. What resumes after a page fault
+  or an interrupt is no call.
+- **Veneers**: an ARM `ldr pc, [pc, #-4]` (0xe51ff004) and the address it goes to.
+  Those that ran are functions, however they were reached.
+- **Switches** (observed at every table that ran; inferred for the others, whose
+  code is the same). A Thumb `blx` to `0x040c3310`, mostly through the veneers
+  `0x00027d10` and `0x0810efc0`, has a table behind it: a byte n, n offsets for
+  the cases and one for everything else, in halfwords from the start of the table.
+  r3 selects the case; the code is Thumb and the helper doesn't come back. There
+  are 798, and all their offsets lead into their own segment, past the table.
+- **Functions that return.** `0x0400c038`, called through the veneer `0x0810ef08`,
+  came back from all 98 of its calls that ran (observed). Ghidra's analyzer for
+  functions that don't return takes it for one, and clears the code after its
+  calls. Besides the switch helper it finds nothing else, so it is off.
+- **Far jumps** (observed in the code, one of them in a run). Within a large
+  function the compiler uses a Thumb `bl` as a jump that a branch can't reach:
+  `0x04042702` does, back to the start of the loop at `0x040416fa`, and the code
+  behind it is another function. Such a target is in the middle: branches or the
+  code before it lead there too, and it uses the stack frame of the function.
+  The ledger has these as labels, and the build makes a `bl` to a label a jump.
+- **Jumps** to a function at the end of another, through a register or, for
+  `0x08055094`, with a branch. Those that ran and nothing called are in the ledger.
+- `0x04081144` is a call made with a jump: lr is loaded first, with `0x0408114c`.
+- **Data taken for code** (observed): the image header at `0x00000020`, which
+  calls with a null base would lead to (it holds MAGH and TAIL), 0x96 bytes at
+  `0x00010836`, most of them 0xff, and the literals at `0x04015f0c` and
+  `0x0819234c`, which begin like a push. As code they made functions, which
+  called more.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

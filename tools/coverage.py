@@ -4,14 +4,16 @@ execute, as seeds for the analysis and to count the functions that ran.
 
 usage: .venv/bin/python -I tools/coverage.py OUT.txt
 
-One line per block: address, 1 for Thumb, size in bytes. A block of another
-program than the main one (tools/segments.py) has its name and a colon in
-front. What the first boot stage runs of the flash is the main program's.
+One line per block: address, 1 for Thumb, size in bytes, 1 if it was called: a
+function starts there. A block of another program than the main one
+(tools/segments.py) has its name and a colon in front. What the first boot stage
+runs of the flash is the main program's.
 """
 import argparse
 import collections
 import concurrent.futures
 import contextlib
+import dataclasses
 import io
 import sys
 import tempfile
@@ -23,16 +25,30 @@ import emu  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
-from unicorn.arm_const import UC_ARM_REG_CPSR  # noqa: E402
+from unicorn import arm_const  # noqa: E402
+from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_LR  # noqa: E402
 
-THUMB = 1 << 5              # in the CPSR
+THUMB, MODE = 1 << 5, 0x1f  # in the CPSR
+BRANCH = 0x800              # how far a Thumb branch goes
+REGISTERS = [getattr(arm_const, f"UC_ARM_REG_R{n}") for n in range(13)]
 FIRST_STAGE_END = 0x00010400    # flash the first boot stage ends by jumping to (observed)
+
+
+@dataclasses.dataclass
+class Block:
+    addr: int
+    end: int
+    thumb: int
+    lone: bool          # one instruction
+    lr: int
+    called: bool = False
 
 
 class Recorder(emu.Machine):
     def __init__(self, args):
         self.executed = set()
         self.first_stage = True
+        self.last = {}          # CPU mode -> the Block before
         args.slow = True        # a call for every block
         super().__init__(args)
 
@@ -46,10 +62,30 @@ class Recorder(emu.Machine):
             return ledger.MAIN if addr < self.flash_size else "boot1"
         return ledger.MAIN if addr < emu.IRAM_BASE else "iram"
 
+    def called(self, mode, addr, thumb, size, lr, registers=list):
+        """A call sets lr to the end of its block. A lone jump where it arrives,
+        a veneer, passes it on when it goes where a register says or where a
+        plain branch can't: else it is a function that starts with one, to its
+        loop's condition. By mode, since an exception can come in between: a
+        page that isn't there yet, for one. After a data abort a block goes on
+        in the middle, which is no call."""
+        last = self.last.get(mode)
+        self.last[mode] = now = Block(addr, addr + size, thumb, size == (2 if thumb else 4), lr)
+        if not last or last.addr <= addr <= last.end or addr == lr & ~1:
+            return False
+        now.called = lr == last.end | last.thumb or (last.called and last.lone and lr == last.lr and (
+            thumb != last.thumb or abs(addr - last.addr) > BRANCH or addr | thumb in registers()))
+        return now.called
+
     def _on_block(self, uc, addr, size, _):
-        thumb = int(bool(uc.reg_read(UC_ARM_REG_CPSR) & THUMB))
-        self.executed.add((self.running(addr), addr, thumb, size))
+        cpsr = uc.reg_read(UC_ARM_REG_CPSR)
+        mode, thumb = cpsr & MODE, int(bool(cpsr & THUMB))
+        called = self.called(mode, addr, thumb, size, uc.reg_read(UC_ARM_REG_LR),
+                             lambda: map(uc.reg_read, REGISTERS))
+        self.executed.add((self.running(addr), addr, thumb, size, int(called)))
         super()._on_block(uc, addr, size, _)
+        if uc.reg_read(UC_ARM_REG_CPSR) & MODE != mode:     # an interrupt came first
+            del self.last[mode]
 
 
 def record(args):
@@ -81,12 +117,13 @@ def scenarios():
 
 
 def longest(blocks):
-    sizes = {}
-    for program, address, thumb, size in blocks:
-        sizes[program, address, thumb] = max(size, sizes.get((program, address, thumb), 0))
+    seen = {}
+    for program, address, thumb, size, called in blocks:
+        size_before, called_before = seen.get((program, address, thumb), (0, 0))
+        seen[program, address, thumb] = max(size, size_before), max(called, called_before)
     found = collections.defaultdict(list)
-    for (program, address, thumb), size in sorted(sizes.items()):
-        found[program].append((address, thumb, size))
+    for (program, address, thumb), (size, called) in sorted(seen.items()):
+        found[program].append((address, thumb, size, called))
     return found
 
 
@@ -95,8 +132,8 @@ def main():
     p.add_argument("out", type=Path)
     args = p.parse_args()
     blocks = scenarios()
-    args.out.write_text("".join(f"{ledger.prefix(program)}{address:x} {thumb} {size}\n"
-                                for program, found in blocks.items() for address, thumb, size in found))
+    args.out.write_text("".join(f"{ledger.prefix(program)}{address:x} {thumb} {size} {called}\n"
+                                for program, found in blocks.items() for address, thumb, size, called in found))
     print(f"{args.out}: " + ", ".join(f"{len(found)} blocks in {program}" for program, found in blocks.items()))
 
 

@@ -1,0 +1,2 @@
+address,kind,name,module,level,evidence
+0x040c3310,arm,switch8,runtime,L1,"observed: runs; reads the table behind the Thumb call and jumps to the case r3 selects, never back to lr"

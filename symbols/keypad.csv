@@ -1,5 +1,5 @@
 address,kind,name,module,level,evidence
 0x0001ee32,thumb,keypad_slot_index,keypad,L1,"observed: takes one byte of 0x8700002c, returns bits 0-2 times 5 plus bits 4-6"
-0x0001ef54,thumb,keypad_isr,keypad,L1,"observed: runs, reads and clears 0x87000008; 0x0001efd8 registers it for line 12; not a function in Ghidra"
+0x0001ef54,thumb,keypad_isr,keypad,L1,"observed: runs, reads and clears 0x87000008; 0x0001efd8 registers it for line 12"
 0x0001efd8,thumb,keypad_init,keypad,L1,"observed: writes 0x87000000..28 from the keymap, registers 0x0001ef54 for line 12"
 0x0001f140,thumb,,keypad,L0,observed: returns bit 3 of 0x8700002c

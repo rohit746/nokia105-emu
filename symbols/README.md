@@ -15,6 +15,11 @@ One CSV per module, `<module>.csv`, one line per address:
 | `level` | `L0` boundary confirmed, `L1` module and provisional name, `L2` purpose and signature written down, `L3` confirmed by execution |
 | `evidence` | one line; required from L2 on. The firmware addresses, or the trace, behind the row, and whether it is observed or inferred. |
 
+`tools/tracks.py` builds its projects with a function at every `arm` and `thumb`
+row, so a row needs a reason that code starts there: it is called, or jumped
+to from another function. A `label` is never made a function, and a Thumb
+`bl` to one is taken for a jump (`docs/HARDWARE.md`, "Where functions start").
+
 A file starts with the header line, is sorted by program and address and quotes
 a field only when it has to. `make unit` checks all of this, and that no address
 or name appears twice.
