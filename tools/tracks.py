@@ -88,6 +88,8 @@ def thumb_calls(parts):
     """(segment, address, target, 1 when it stays Thumb) of everything that is a
     Thumb call in some segments, or looks like one."""
     for s in parts:
+        if not s.flags & segments.PF_X:
+            continue
         halves = struct.unpack_from(f"<{len(s.data) // 2}H", s.data)
         for i, (high, low) in enumerate(zip(halves, halves[1:])):
             if high >> 11 == 0b11110 and low >> 11 in (0b11101, 0b11111):
@@ -102,12 +104,15 @@ def switches(parts):
     table to its code, and those of all other cases."""
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
     for s, call, target, thumb in thumb_calls(parts):
-        table, at = call + 4, call + 4 - s.address
-        if thumb or target not in helpers or at == len(s.data):
+        if thumb or target not in helpers:
             continue
-        size = s.data[at] + 2
-        targets = {table + 2 * offset for offset in s.data[at + 1:at + size]}
-        if table + size <= min(targets) and max(targets) < s.address + len(s.data):     # else it is no call but data
+        table = call + 4
+        data = s.data[table - s.address:]
+        if not data or len(data) < data[0] + 2:
+            continue
+        size = data[0] + 2
+        targets = {table + 2 * offset for offset in data[1:size]}
+        if table + size <= min(targets) and max(targets) < table + len(data):   # else it is no call but data
             yield call, table, size, sorted(targets)
 
 

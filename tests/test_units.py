@@ -1055,6 +1055,7 @@ count\terrors\t0
             0x70: self.bl(at + 0x70, at + 0x10, True) + bytes([2, 1, 2, 3]),            # into the table
             0x80: self.bl(at + 0x80, at + 0x10) + bytes([1, 2, 3, 0]),                  # a bl stays Thumb
             0x90: self.bl(at + 0x90, at + 0x14, True) + bytes([1, 2, 3, 0]),            # something else
+            0xf8: self.bl(at + 0xf8, at + 0x10, True) + bytes([3, 4, 8]),               # it doesn't fit
             0xfc: self.bl(at + 0xfc, at + 0x10, True)}))                                # no table
         self.assertEqual(found["fixup"], [[hex(tracks.SWITCH8), tracks.FIXUP], [hex(at + 0x10), tracks.FIXUP]])
         self.assertEqual(found["switch"], [
@@ -1071,6 +1072,7 @@ count\terrors\t0
         rows = [ledger.Row(f"0x{at + 0x80:08x}", "label", "", "unsorted", "L0", ""),
                 ledger.Row(f"0x{at + 0x90:08x}", "thumb", "", "unsorted", "L0", "")]
         self.assertEqual(self.planned(segment, rows=rows)["jump"], [[hex(at + 0x10)], [hex(at + 0xc0)]])
+        self.assertEqual(self.planned(segment._replace(flags=segments.PF_R), rows=rows)["jump"], [])    # no code
 
     def test_entries(self):
         """What was called, a veneer that ran, what the ledger has: not a label,
