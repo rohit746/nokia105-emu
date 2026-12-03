@@ -1,14 +1,14 @@
 {
-  "source": "423c0d20c3fa9fb5",
+  "source": "92446fbf640e4e39",
   "flash": 4194304,
-  "defined": 2967699,
+  "defined": 2967700,
   "size": 3893228,
-  "functions": 22102,
-  "executed": 6693,
+  "functions": 22124,
+  "executed": 6714,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 68,
+    "L0": 78,
     "L1": 97,
     "L2": 0,
     "L3": 0
@@ -20,15 +20,15 @@
       "size": 186596,
       "code": 129840,
       "data": 17357,
-      "functions": 1752,
-      "executed": 1026
+      "functions": 1757,
+      "executed": 1031
     },
     "kern": {
       "size": 771604,
       "code": 549050,
-      "data": 34949,
-      "functions": 5522,
-      "executed": 2367
+      "data": 34950,
+      "functions": 5533,
+      "executed": 2378
     },
     "kern_data": {
       "size": 23304,
@@ -48,8 +48,8 @@
       "size": 2935028,
       "code": 2057966,
       "data": 178537,
-      "functions": 14663,
-      "executed": 3178
+      "functions": 14669,
+      "executed": 3183
     },
     "rsrc": {
       "size": 2355816,
@@ -199,10 +199,10 @@
       12
     ]
   },
-  "decompiler_sample": 934,
-  "decompiled": 934,
+  "decompiler_sample": 936,
+  "decompiled": 936,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 60,
+  "decompiled_warnings": 44,
   "indirect_calls": 1761,
   "errors": 24,
   "programs": {
@@ -240,8 +240,8 @@
     "boot1": {
       "defined": 31898,
       "size": 34236,
-      "functions": 162,
-      "executed": 50,
+      "functions": 163,
+      "executed": 51,
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
@@ -284,8 +284,8 @@
           "size": 24576,
           "code": 21540,
           "data": 1545,
-          "functions": 105,
-          "executed": 39
+          "functions": 106,
+          "executed": 40
         },
         "iram9": {
           "size": 1012,
