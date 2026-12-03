@@ -221,8 +221,11 @@ Ghidra 12.1.4, and about ten minutes. It writes the counts to
 `docs/tracks.json`, from which the progress page shows them. The boot ROM, the
 first boot stage and the code in internal SRAM share addresses with other code,
 so they are programs of their own, with numbers of their own beside the tracks.
-`.venv/bin/python -I tools/tracks.py build P.gpr` keeps a project with all four
-programs instead, and `functions P.gpr` lists the functions in it.
+`make rebuild` makes all of it from your dump and the ledger: a Ghidra project
+with the four programs and the ledger's names, the ELF (both in `out/firmware`,
+or `OUT=DIR`), then the numbers. It doesn't overwrite a project.
+`.venv/bin/python -I tools/tracks.py build P.gpr` makes only the project, and
+`functions P.gpr` lists the functions in it.
 
 ## How it works
 
