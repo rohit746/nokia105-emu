@@ -36,6 +36,7 @@ import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
+import calls  # noqa: E402
 import dsp  # noqa: E402
 import eic  # noqa: E402
 import irq  # noqa: E402
@@ -82,6 +83,9 @@ PSRAM_BASE = 0x04000000   # 4 MB (fphelper: RAM size = 4MB)
 PSRAM_SIZE = 0x00400000
 IRAM_BASE = 0x40000000    # internal SRAM (FDL bss/text/stack live here)
 IRAM_SIZE = 0x00010000
+FIRST_STAGE_END = 0x00010400    # flash the first boot stage ends by jumping to (observed)
+CPSR_MODE = 0x1f
+MAIN_PROGRAM = "ps.bin"         # the main program's name, as tools/ledger.py has it
 
 # Bit 0 is the remap: the boot ROM's last act is writing 0 here, which puts
 # flash at address 0. Bit 1 must be set for a normal boot: with it clear
@@ -139,8 +143,12 @@ class Machine:
         self.region = None
         self.clock = Clock()      # nblocks lives here, see the property
         # the native block hook (blockclock.c) unless per-block Python work
-        # is asked for (--slow, -v, --trace-blocks)
-        self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS)
+        # is asked for (--slow, -v, --trace-blocks, --calls)
+        self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS or getattr(args, "calls", None))
+        # where computed branches go, with --calls
+        self.calls = calls.CallLog(lambda address, size: arm_exc.read_mapped(self.uc, address, size)) \
+            if getattr(args, "calls", None) else None
+        self.first_stage = True     # the flash's first boot stage runs, until it jumps to FIRST_STAGE_END
         self.spin = 0
         self.next_progress = PROGRESS_BLOCKS
         self.next_pace = None
@@ -603,7 +611,25 @@ class Machine:
         if self._tracing(addr):
             self._log(f"{self.nblocks:10d} {self._pc():08x} W{size} {addr:08x} <- {value:08x}")
 
+    def running(self, addr):
+        """The program a block that starts now belongs to (docs/HARDWARE.md,
+        "Boot stages")."""
+        if addr == FIRST_STAGE_END and not self.rom_at_zero:
+            self.first_stage = False
+        return self.program_of(addr)
+
+    def program_of(self, addr):
+        if self.rom_at_zero:
+            return "bootrom"
+        if self.first_stage:
+            return MAIN_PROGRAM if addr < self.flash_size else "boot1"
+        return MAIN_PROGRAM if addr < IRAM_BASE else "iram"
+
     def _on_block(self, uc, addr, size, _):
+        if self.calls is not None:
+            cpsr = uc.reg_read(arm.UC_ARM_REG_CPSR)
+            self.calls.block(cpsr & CPSR_MODE, self.running(addr), addr, int(bool(cpsr & arm_exc.CPSR_T)), size,
+                             uc.reg_read(arm.UC_ARM_REG_LR))
         self.nblocks += 1
         if self.nblocks >= self.args.max_blocks:
             self.stop(f"block budget ({self.args.max_blocks}) used up")
@@ -615,7 +641,10 @@ class Machine:
             self.take_inputs()
         if self.intc.pending() and not uc.reg_read(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
             self.intc.note_delivery()
+            mode = uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
             self.exc.deliver(arm_exc.EXC_IRQ, pc=addr)
+            if self.calls is not None:
+                self.calls.interrupted(mode)
             return
         lo, hi = self.args.trace_blocks
         if lo <= self.nblocks <= hi:
@@ -787,7 +816,7 @@ class Machine:
     def finish(self):
         """Save the phone and close everything; one step failing doesn't keep
         the others from being done."""
-        for step in (self.save_state, lambda: self.saved.save_battery(self.battery.mv),
+        for step in (self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv),
                      self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
                      self.g2d_log.close, self.vbc.close, self.unmodelled_log.close,
                      lambda: self.panel.save_png(self.args.out / "screen.png"), self.report):
@@ -800,6 +829,11 @@ class Machine:
                     print(f"error while finishing: {e}")
         with contextlib.suppress(OSError):
             self.errors.close()
+
+    def save_calls(self):
+        if self.calls is not None:
+            self.args.calls.write_text("".join(self.calls.lines(
+                lambda program: "" if program == MAIN_PROGRAM else f"{program}:")))
 
     def successor(self, off_for=0.0, charger=None):
         """The machine that boots when the phone is switched on again after
