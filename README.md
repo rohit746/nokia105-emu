@@ -217,7 +217,7 @@ it runs the scenarios again, builds a Ghidra project from your dump, the blocks
 that ran and the ledger's functions, counts, and throws the project away.
 Ghidra's analysis is not always the same, so it builds until two projects agree.
 It needs `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set
-to Ghidra 12.1.4, and about ten minutes. It writes the counts to
+to Ghidra 12.1.4, and about a quarter of an hour. It writes the counts to
 `docs/tracks.json`, from which the progress page shows them. The boot ROM, the
 first boot stage and the code in internal SRAM share addresses with other code,
 so they are programs of their own, with numbers of their own beside the tracks.

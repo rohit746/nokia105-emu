@@ -13,11 +13,12 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
            list the functions of the project, as the ledger writes addresses
 
 Needs GHIDRA_HOME, the directory of Ghidra 12.1.4, dump/unpacked
-(docs/DUMPING.md) and about ten minutes. Run one at a time.
+(docs/DUMPING.md) and about a quarter of an hour. Run one at a time.
 
 The project is all that Ghidra's analysis makes of the firmware, the blocks
 that run in the scenarios of tests/regress.py and the functions in the ledger,
-with what docs/HARDWARE.md, "Where functions start", says; work done by hand in
+with what docs/HARDWARE.md, "Where functions start", says, and the functions
+tools/gaps.py then finds in what is left ("Code in the gaps"); work done by hand in
 another project doesn't count, since nobody could measure it again. Each
 program in it is built until two builds agree: Ghidra's analysis is not always
 the same. What a track counts is said in progress.track_rows(): the main
@@ -38,6 +39,7 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
+import gaps  # noqa: E402
 import headless  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
@@ -61,6 +63,10 @@ CALLS = {0x04081144: 0x0408114c}
 DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x0819234c: 0x1c}
 VENEER = 0xe51ff004         # ldr pc, [pc, #-4]: jumps to the address behind it
 BUILDS = 5                  # at most
+ROUNDS = 30                 # of looking for code in the gaps, at most
+# the first boot stage's table (docs/HARDWARE.md, "Boot stages"): source,
+# destination, size and handler, of which 0x00000888 copies
+BOOT_TABLE, ENTRIES, COPY = 0x00004ccc, 9, 0x00000888
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 
 
@@ -190,7 +196,8 @@ def plan(program, blocks, folder, rows=()):
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
 
-def build(project, programs, blocks):
+def build(project, programs, blocks, reads=()):
+    """reads: what the runs read, as coverage.runs() has it."""
     if project.exists() or project.with_suffix(".rep").exists():
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
@@ -206,11 +213,44 @@ def build(project, programs, blocks):
             headless.run(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                          "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                          answer=folder / "built", write=True)
+            if program.name == ledger.MAIN:
+                ran = [(address, size) for address, _, size, _ in blocks[program.name]]
+                grow(project, program, folder, gaps.read_as_data(reads, blocks[program.name]), ran)
 
 
-def keep(project, programs, blocks):
+def grow(project, program, folder, read=frozenset(), ran=()):
+    """Give the program the functions tools/gaps.py finds in its gaps, until it
+    finds no more. read: its bytes the runs read as data; ran: (address, size)
+    of its blocks that ran."""
+    parts = program.parts
+    helpers = {SWITCH8, *veneers(parts, SWITCH8)}
+    cases = {call: (table, size, targets) for call, table, size, targets in switches(parts)}
+    sources = [s.name for s in parts if s.name != "rsrc"]
+    found, tried = {}, set()
+    for n in range(ROUNDS + 1):
+        (folder / "grow").write_text(gaps.plan(found))
+        listing = folder / f"listing{n}"
+        headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
+                     folder / "grow", listing, answer=listing, write=True)
+        found = gaps.Finder(parts, gaps.parse(listing.read_text()), helpers, images(parts), sources, read, cases, ran).functions()
+        found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
+        tried |= found.keys()
+        if not found:
+            return
+    raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
+
+
+def images(parts):
+    """(start, end) of what the first boot stage copies of the main program
+    to run elsewhere: there, it is no code of the main program."""
+    flash = next((s.data for s in parts if s.address == 0), b"")[BOOT_TABLE:BOOT_TABLE + 16 * ENTRIES]
+    rows = struct.iter_unpack("<4I", flash) if len(flash) == 16 * ENTRIES else ()
+    return sorted((source, source + size) for source, _, size, handler in rows if handler == COPY)
+
+
+def keep(project, programs, blocks, reads=()):
     """A project to work in: what is measured, with the ledger's names."""
-    build(project, programs, blocks)
+    build(project, programs, blocks, reads)
     for program in programs:
         ledger.apply(argparse.Namespace(project=project, program=program.name, symbols=ledger.SYMBOLS, force=False))
 
@@ -395,10 +435,10 @@ def segment_table(parts):
                    p["functions"], p["executed"]] for name, p in parts.items()])
 
 
-def build_and_ask(program, blocks):
+def build_and_ask(program, blocks, reads):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "nokia.gpr"
-        build(project, [program], blocks)
+        build(project, [program], blocks, reads)
         return ask(project, program.name)[program.name]
 
 
@@ -430,12 +470,12 @@ def main():
     dump = options.default_dump()
     programs = every_program(dump)
     if args.command == "build":
-        keep(args.out.resolve(), programs, coverage.scenarios())
+        keep(args.out.resolve(), programs, *coverage.runs())
         return
-    data, now, blocks = progress.measure_all(), progress.handled_now(), coverage.scenarios()
+    data, now, (blocks, reads) = progress.measure_all(), progress.handled_now(), coverage.runs()
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
-        program.name: agreed(build_and_ask(program, blocks) for _ in range(BUILDS)) for program in programs}
+        program.name: agreed(build_and_ask(program, blocks, reads) for _ in range(BUILDS)) for program in programs}
     found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size)
     found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
                          for program in programs[1:] if program.name in stats}

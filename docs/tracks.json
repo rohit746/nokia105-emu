@@ -1,9 +1,9 @@
 {
-  "source": "aa49417618768853",
+  "source": "1219bc826134894c",
   "flash": 4194304,
-  "defined": 2967708,
+  "defined": 3238995,
   "size": 3893228,
-  "functions": 22124,
+  "functions": 24074,
   "executed": 6714,
   "blocks": 42515,
   "blocks_outside": 0,
@@ -18,37 +18,37 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 129840,
-      "data": 17357,
-      "functions": 1757,
+      "code": 134260,
+      "data": 17574,
+      "functions": 1845,
       "executed": 1031
     },
     "kern": {
       "size": 771604,
-      "code": 549050,
-      "data": 34950,
-      "functions": 5533,
+      "code": 580316,
+      "data": 36022,
+      "functions": 5931,
       "executed": 2378
     },
     "kern_data": {
       "size": 23304,
-      "code": 14582,
-      "data": 769,
-      "functions": 145,
+      "code": 19266,
+      "data": 820,
+      "functions": 188,
       "executed": 122
     },
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18398,
+      "data": 18833,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 2057968,
-      "data": 178543,
-      "functions": 14669,
+      "code": 2280856,
+      "data": 189967,
+      "functions": 16090,
       "executed": 3183
     },
     "rsrc": {
@@ -80,11 +80,11 @@
     ],
     "AHB global registers": [
       17,
-      51
+      66
     ],
     "APB global registers": [
-      43,
-      67
+      45,
+      69
     ],
     "Audio analogue": [
       7,
@@ -119,8 +119,8 @@
       13
     ],
     "PMIC": [
-      1,
-      1
+      2,
+      2
     ],
     "SPI flash controller": [
       24,
@@ -164,19 +164,19 @@
     ],
     "Unidentified 0x88002000": [
       37,
-      23
+      24
     ],
     "Unidentified 0x8b001000": [
       2,
-      37
+      43
     ],
     "Unidentified 0x8b002000": [
       2,
-      22
+      36
     ],
     "Unidentified 0x8c000000": [
-      15,
-      9
+      16,
+      10
     ],
     "Unidentified 0x8d000000": [
       1,
@@ -199,11 +199,11 @@
       12
     ]
   },
-  "decompiler_sample": 936,
-  "decompiled": 936,
+  "decompiler_sample": 1026,
+  "decompiled": 1026,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 44,
-  "indirect_calls": 1761,
+  "decompiled_warnings": 62,
+  "indirect_calls": 1828,
   "errors": 24,
   "programs": {
     "bootrom": {
