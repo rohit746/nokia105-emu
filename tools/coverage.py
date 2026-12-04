@@ -3,11 +3,18 @@
 execute, as seeds for the analysis and to count the functions that ran.
 
 usage: .venv/bin/python -I tools/coverage.py OUT.txt
+       .venv/bin/python -I tools/coverage.py --reads OUT.txt
 
 One line per block: address, 1 for Thumb, size in bytes, 1 if it was called: a
 function starts there. A block of another program than the main one
 (tools/segments.py) has its name and a colon in front. What the first boot stage
 runs of the flash is the main program's.
+
+--reads lists what the firmware reads of the main program's segments instead,
+one line per instruction, address read and size: the instruction's address
+(with its program in front, as above), the address and the size in bytes.
+Addresses only, nothing that was read. Reading is watched only here: a run of
+the emulator doesn't.
 """
 import argparse
 import collections
@@ -15,23 +22,28 @@ import concurrent.futures
 import contextlib
 import dataclasses
 import io
+import struct
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
+import arm_exc  # noqa: E402
 import emu  # noqa: E402
 import ledger  # noqa: E402
+import lzma_engine  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
-from unicorn import arm_const  # noqa: E402
-from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_LR  # noqa: E402
+import segments  # noqa: E402
+from unicorn import UC_HOOK_MEM_READ, arm_const  # noqa: E402
+from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC  # noqa: E402
 
 THUMB, MODE = 1 << 5, 0x1f  # in the CPSR
 BRANCH = 0x800              # how far a Thumb branch goes
 REGISTERS = [getattr(arm_const, f"UC_ARM_REG_R{n}") for n in range(13)]
 FIRST_STAGE_END = 0x00010400    # flash the first boot stage ends by jumping to (observed)
+SMALL_PAGE, LARGE_PAGE, TINY_PAGE = 2, 1, 3     # the kinds of an ARMv5 second level descriptor
 
 
 @dataclasses.dataclass
@@ -45,19 +57,94 @@ class Block:
 
 
 class Recorder(emu.Machine):
-    def __init__(self, args):
+    def __init__(self, args, parts=None):
+        """parts: the main program's segments, to note what is read of them."""
         self.executed = set()
         self.first_stage = True
         self.last = {}          # CPU mode -> the Block before
         args.slow = True        # a call for every block
         super().__init__(args)
+        self.reads = None
+        if parts:
+            self.watch_reads(parts)
+
+    def watch_reads(self, parts):
+        """Note what is read of the main program's segments: in the flash, in
+        PSRAM, and in the pages of user and rsrc, which the abort handler has
+        the LZMA engine decode into frames of PSRAM (docs/HARDWARE.md)."""
+        self.reads = set()
+        self.direct = [(s.address, s.address + len(s.data)) for s in parts if s.address < emu.IRAM_BASE
+                       and not s.address >> 27]
+        paged = [(s.address, s.address + len(s.data)) for s in parts if s.address >> 27]
+        self.paged = (min(a for a, _ in paged), max(b for _, b in paged)) if paged else (0, 0)
+        self.frames = {}        # 1 KB frame -> the virtual address it holds, or None
+        for base, size in ((0, self.flash_size), (emu.FLASH_BASE, self.flash_size), (emu.PSRAM_BASE, emu.PSRAM_SIZE)):
+            self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
+        start = self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START]
+
+        def decode(value):
+            if value & lzma_engine.CTRL_START and value & lzma_engine.CTRL_WINDOWED:
+                lz = self.lzma
+                first = lz.reg(lzma_engine.DST)
+                for frame in range(first & ~0x3ff, first + lz.reg(lzma_engine.DST_LEN), 0x400):
+                    self.frames[frame] = None
+            start(value)
+        self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START] = decode
+
+    def _on_read(self, uc, access, address, size, value, _):
+        if address >= emu.FLASH_BASE:
+            address -= emu.FLASH_BASE
+        elif address < emu.PSRAM_BASE and self.rom_at_zero:
+            return
+        if not any(a <= address < b for a, b in self.direct):
+            frame = address & ~0x3ff
+            if frame not in self.frames:
+                return
+            if self.frames[frame] is None:
+                self.map_frames()
+            if self.frames[frame] is None:
+                return
+            address = self.frames[frame] | address & 0x3ff
+        pc = uc.reg_read(UC_ARM_REG_PC)
+        self.reads.add((self.program_of(pc), pc, address, size))
+
+    def map_frames(self):
+        """Which pages of user and rsrc the frames hold, from the page tables."""
+        for frame in self.frames:
+            self.frames[frame] = None
+        table = arm_exc.cp15(self.uc, 2) & 0xffffc000
+        first, end = self.paged
+        for mb in range(first >> 20, end + 0xfffff >> 20):
+            entry = struct.unpack("<I", self.uc.mem_read(table + 4 * mb, 4))[0]
+            if entry & 3 == 1:              # a coarse table of 256 entries
+                pages = struct.unpack("<256I", self.uc.mem_read(entry & 0xfffffc00, 0x400))
+                for i, page in enumerate(pages):
+                    for k in range(4):
+                        if page & 3 == SMALL_PAGE:
+                            self.map_frame((page & 0xfffff000) + 0x400 * k, mb << 20 | i << 12 | k << 10)
+                        elif page & 3 == LARGE_PAGE:
+                            self.map_frame((page & 0xffff0000) + (i << 12 & 0xffff) + 0x400 * k, mb << 20 | i << 12 | k << 10)
+            elif entry & 3 == 3:            # a fine table of 1024
+                pages = struct.unpack("<1024I", self.uc.mem_read(entry & 0xfffff000, 0x1000))
+                for i, page in enumerate(pages):
+                    if page & 3 == TINY_PAGE:
+                        self.map_frame(page & 0xfffffc00, mb << 20 | i << 10)
+                    elif page & 3 == SMALL_PAGE:
+                        self.map_frame((page & 0xfffff000) + (i & 3) * 0x400, mb << 20 | i << 10)
+
+    def map_frame(self, frame, virtual):
+        if frame in self.frames:
+            self.frames[frame] = virtual
 
     def running(self, addr):
         """The program a block that starts now belongs to."""
+        if addr == FIRST_STAGE_END and not self.rom_at_zero:
+            self.first_stage = False
+        return self.program_of(addr)
+
+    def program_of(self, addr):
         if self.rom_at_zero:
             return "bootrom"
-        if addr == FIRST_STAGE_END:
-            self.first_stage = False
         if self.first_stage:
             return ledger.MAIN if addr < self.flash_size else "boot1"
         return ledger.MAIN if addr < emu.IRAM_BASE else "iram"
@@ -88,32 +175,43 @@ class Recorder(emu.Machine):
             del self.last[mode]
 
 
-def record(args):
-    """The blocks a run of the machine executes, and how it ended."""
+def record(args, parts=None):
+    """The blocks a run of the machine executes, what it read of the main
+    program's segments if given them (else None), and how it ended."""
     with contextlib.redirect_stdout(io.StringIO()):
-        machine = Recorder(args)
+        machine = Recorder(args, parts)
         machine.run()
     if machine.failed:
         raise SystemExit(f"the emulator failed: {machine.stop_reason}")
-    return machine.executed, machine.stop_reason
+    return machine.executed, machine.reads, machine.stop_reason
 
 
-def run_scenario(name):
+def run_scenario(name, reads=False):
+    """The blocks a scenario executes, and what it reads if asked."""
     sc = regress.SCENARIOS[name]
     with tempfile.TemporaryDirectory() as out:
-        blocks, stop = record(options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
-                                                  "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS),
-                                                  *sc.get("args", [])]))
+        args = options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
+                                   "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS), *sc.get("args", [])])
+        blocks, found, stop = record(args, segments.load(args.dump) if reads else None)
     if not stop.startswith(sc.get("stop", "block budget")):
         raise SystemExit(f"{name}: the emulator stopped early: {stop}")
-    return blocks
+    return blocks, found or set()
 
 
 def scenarios():
     """program -> the blocks all scenarios execute in it, sorted. A block seen
     in two sizes is listed once, at its longest."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        return longest(set().union(*pool.map(run_scenario, regress.SCENARIOS)))
+        return longest(set().union(*(blocks for blocks, _ in pool.map(run_scenario, regress.SCENARIOS))))
+
+
+def runs():
+    """The blocks, as scenarios() has them, and (program, instruction,
+    address, size) of every read of the main program's segments in all
+    scenarios, sorted: both from the same runs."""
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        found = list(pool.map(run_scenario, regress.SCENARIOS, [True] * len(regress.SCENARIOS)))
+    return longest(set().union(*(b for b, _ in found))), sorted(set().union(*(r for _, r in found)))
 
 
 def longest(blocks):
@@ -130,7 +228,14 @@ def longest(blocks):
 def main():
     p = argparse.ArgumentParser(description=__doc__.partition("\n\n")[0])
     p.add_argument("out", type=Path)
+    p.add_argument("--reads", action="store_true", help="list what is read instead")
     args = p.parse_args()
+    if args.reads:
+        _, found = runs()
+        args.out.write_text("".join(f"{ledger.prefix(program)}{pc:x} {address:x} {size}\n"
+                                    for program, pc, address, size in found))
+        print(f"{args.out}: {len(found)} reads")
+        return
     blocks = scenarios()
     args.out.write_text("".join(f"{ledger.prefix(program)}{address:x} {thumb} {size} {called}\n"
                                 for program, found in blocks.items() for address, thumb, size, called in found))

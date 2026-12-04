@@ -30,6 +30,7 @@ import audio  # noqa: E402
 import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
+import gaps  # noqa: E402
 import emu  # noqa: E402
 import headless  # noqa: E402
 import irq  # noqa: E402
@@ -1275,7 +1276,8 @@ count\terrors\t0
             flash[at:at + 4 * len(code)] = struct.pack(f"<{len(code)}I", *code)
         args = self.args(rom, "--max-blocks", str(MS))
         (args.dump / "flash.bin").write_bytes(flash)
-        blocks, _ = coverage.record(args)
+        blocks, reads, _ = coverage.record(args)
+        self.assertIsNone(reads)
         found = {program: {a for p, a, *_ in blocks if p == program} for program in ("bootrom", "boot1", "iram", ledger.MAIN)}
         self.assertEqual(sum(map(len, found.values())), len({b[:2] for b in blocks}))
         self.assertEqual({a for a in found["bootrom"] if a >= 0x1000}, {0x04000000, 0x40000000, 0x40000020})
@@ -1290,6 +1292,28 @@ count\terrors\t0
                           (ledger.MAIN, 0x04000000), ("iram", 0x40000000)})
         self.assertEqual(coverage.longest({("a", 8, 1, 2, 1), ("a", 8, 1, 6, 0), ("a", 8, 0, 4, 0), ("a", 4, 0, 4, 1), ("b", 8, 1, 4, 0)}),
                          {"a": [(4, 0, 4, 1), (8, 0, 4, 0), (8, 1, 6, 1)], "b": [(8, 1, 4, 0)]})
+
+    def test_reads(self):
+        """tools/coverage.py --reads: the main program's bytes that are read, in
+        the flash, through its window and in PSRAM, by whom and how many."""
+        rom = [*peek(emu.FLASH_BASE + 0x100, 0x04300000), *peek(0x04000010, 0x04300004), *LOOP_WFI]
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x200)),
+                 segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x100))]
+        blocks, found, _ = coverage.record(self.args(rom, "--max-blocks", str(MS)), parts)
+        self.assertEqual(found, {("bootrom", 0x14, 0x100, 4), ("bootrom", 0x30, 0x04000010, 4)})
+        self.assertEqual(blocks, coverage.record(self.args(rom, "--max-blocks", str(MS)))[0])
+
+    def test_reads_in_pages(self):
+        """What a frame of PSRAM holds of user, from the page tables."""
+        machine = coverage.Recorder.__new__(coverage.Recorder)
+        machine.uc = FakeMemory(sctlr=1, ttbr=0x4000, dacr=1)
+        machine.uc.write(0x4000 + 4 * 0x80, struct.pack("<I", 0x8000 | 3))         # a fine table at 0x08000000
+        machine.uc.write(0x8000 + 4, struct.pack("<I", 0x04300400 | 3))            # its second 1 KB page
+        machine.uc.write(0x8000 + 8, struct.pack("<I", 0x04302000 | 2))            # a 4 KB page, its third KB
+        machine.paged = (0x08000000, 0x08001000)
+        machine.frames = {0x04300400: None, 0x04302800: 1, 0x04303000: None}
+        machine.map_frames()
+        self.assertEqual(machine.frames, {0x04300400: 0x08000400, 0x04302800: 0x08000800, 0x04303000: None})
 
     def test_dsp_program(self):
         upload, program = dsp_extract.UPLOAD, 0x04300000
@@ -1752,6 +1776,248 @@ class Citations(TempDir):
             if not name.startswith("tools/citations") and (citations.ROOT / name).is_file()
             for m in citations.CITATION.finditer((citations.ROOT / name).read_bytes().decode(errors="replace"))}
         self.assertEqual(set(citations.NUMBERS) - numbers, set())
+
+
+class Gaps(unittest.TestCase):
+    """tools/gaps.py: the functions in what Ghidra left undefined."""
+    CODE, DATA = 0x04000000, 0x04300000
+    KNOWN = 0x04000000         # a function Ghidra has: push {r4, lr}; pop {r4, pc}
+    PUSH, POP, BX_LR, MOVS = 0xb510, 0xbd10, 0x4770, 0x2001
+
+    @staticmethod
+    def bl(at, target):
+        offset = target - at - 4
+        return [0xf000 | offset >> 12 & 0x7ff, 0xf800 | offset >> 1 & 0x7ff]
+
+    def image(self, code, words=()):
+        """Segments with Thumb code (address -> halfwords) and data words."""
+        data = bytearray(0x200)
+        for at, halves in code.items():
+            data[at - self.CODE:at - self.CODE + 2 * len(halves)] = struct.pack(f"<{len(halves)}H", *halves)
+        table = bytearray(0x40)
+        for at, word in words:
+            table[at - self.DATA:at - self.DATA + 4] = struct.pack("<I", word)
+        return [segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data)),
+                segments.Segment("kern_data2", self.DATA, segments.PF_R | segments.PF_W, bytes(table))]
+
+    def listing(self, data=()):
+        return gaps.Listing({self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1)}, dict(data), {self.KNOWN})
+
+    def found(self, code, words=(), data=(), avoid=()):
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], **code}, words)
+        return gaps.Finder(parts, self.listing(data), avoid=avoid).functions()
+
+    def test_parse(self):
+        listing = gaps.parse("code\t04000000\t2\t1\t1\ncode\t04000002\t2\t1\t0\ndata\t04000010\t4\nfunction\t04000000\n")
+        self.assertEqual(listing, gaps.Listing({self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1)}, {0x04000010: 4}, {self.KNOWN},
+                                               {self.KNOWN + 2}))
+
+    def test_gaps(self):
+        parts = self.image({})
+        listing = gaps.Listing({self.CODE + 4: (4, 0)}, {self.CODE + 8: 8}, set())
+        self.assertEqual(gaps.gaps(parts, listing),
+                         [(self.CODE, self.CODE + 4), (self.CODE + 0x10, self.CODE + 0x200)])    # not in kern_data2
+
+    def test_prologue(self):
+        """It pushes lr and calls known functions only."""
+        a, b, c = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x60
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP],
+                            b: [self.PUSH, *self.bl(b + 2, self.CODE + 0x100), self.POP],    # an unknown one
+                            c: [self.PUSH, self.MOVS, self.POP]})                             # none
+        self.assertEqual(found, {a: (1, "prologue")})
+
+    def test_code_in_no_function(self):
+        """Code that is in no function is no end of a flow: it is checked as
+        the function's own. What a load relative to pc reads is data: not an
+        instruction of the function, nor of another."""
+        a, loose = self.CODE + 0x20, self.CODE + 0x28
+        ldr = 0x4800            # ldr r0, [pc, #0]: the word at the next multiple of 4 after pc + 4
+        body = {a: [self.PUSH, *self.bl(a + 2, self.KNOWN), 0xe000 | (loose - a - 10) >> 1 & 0x7ff], loose: [ldr, self.POP, 0, 0]}
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], **body})
+        known = {**self.listing().code, loose: (2, 1), loose + 2: (2, 1)}
+        self.assertEqual(gaps.Finder(parts, gaps.Listing(known, {}, {self.KNOWN})).functions(), {a: (1, "prologue")})
+        self.assertEqual(gaps.Finder(parts, gaps.Listing(known, {}, {self.KNOWN}, {loose, loose + 2})).functions(),
+                         {a: (1, "prologue")})
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], **body, loose + 4: [self.POP, self.POP]})
+        known = {**known, loose + 4: (2, 1), loose + 6: (2, 1)}
+        self.assertEqual(gaps.Finder(parts, gaps.Listing(known, {}, {self.KNOWN}, {loose, loose + 2, loose + 4, loose + 6})).functions(),
+                         {})                                # it loads an instruction
+        self.assertEqual(gaps.Finder(parts, gaps.Listing(known, {}, {self.KNOWN})).functions(), {a: (1, "prologue")})
+
+    def test_what_runs_into_a_prologue(self):
+        """An instruction right before the push that goes on into it: where
+        the function starts is open. A return before it is fine, and so is
+        a pointer to it."""
+        a = self.CODE + 0x20
+        body = [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]
+        self.assertEqual(self.found({a - 2: [self.MOVS, *body]}), {})
+        self.assertEqual(self.found({a - 4: [*self.bl(a - 4, self.KNOWN), *body]}), {})
+        self.assertEqual(self.found({a - 2: [self.BX_LR, *body]}), {a: (1, "prologue")})
+        self.assertEqual(self.found({a - 2: [self.MOVS, *body]}, [(self.DATA + 0x30, a | 1)]), {a: (1, "pointer")})
+
+    def test_a_call_of_one_found(self):
+        a, b = self.CODE + 0x20, self.CODE + 0x40
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, b), self.POP], b: [self.PUSH, *self.bl(b + 2, self.KNOWN), self.POP]})
+        self.assertEqual(found, {a: (1, "prologue"), b: (1, "prologue")})
+
+    def test_what_one_found_calls(self):
+        """A function in a gap that a function found calls is one, also when it
+        pushes nothing; a call has to stay in the mode of the function."""
+        a, leaf, b = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x60
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), *self.bl(a + 6, leaf), self.POP],
+                            leaf: [self.MOVS, self.BX_LR]})
+        self.assertEqual(found, {a: (1, "prologue"), leaf: (1, "call")})
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], b: [self.PUSH, *self.bl(b + 2, self.KNOWN), self.POP]})
+        arm = gaps.Listing({self.KNOWN: (4, 0)}, {}, {self.KNOWN})
+        self.assertEqual(gaps.Finder(parts, arm).functions(), {})
+
+    def test_table(self):
+        """A pointer next to one to a known function, at the same stride."""
+        leaf, lone = self.CODE + 0x20, self.CODE + 0x30
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 8, leaf | 1), (self.DATA + 0x30, lone | 1)]
+        found = self.found({leaf: [self.MOVS, self.BX_LR], lone: [self.MOVS, self.BX_LR]}, words)
+        self.assertEqual(found, {leaf: (1, "table")})
+        text = list(struct.unpack("<3H", b"abcd\0\0"))      # it decodes, but it is a string
+        self.assertEqual(self.found({leaf: text}, words), {})
+        self.assertEqual(self.found({leaf: [0x4700, *struct.unpack("<3H", b"bcd\0\0\0")]}, words), {})  # at the odd address
+
+    def test_pointer(self):
+        """A lone pointer is enough for a function that pushes lr."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.found({a: [self.PUSH, self.MOVS, self.POP]}, [(self.DATA + 0x30, a | 1)]), {a: (1, "pointer")})
+        self.assertEqual(self.found({a: [self.PUSH, self.MOVS, self.POP]}, [(self.DATA + 0x30, a)]), {})   # not Thumb
+
+    def test_veneer(self):
+        at, target = self.CODE + 0x20, self.CODE + 0x40
+        veneer = list(struct.unpack("<4H", struct.pack("<2I", gaps.VENEER, target | 1)))
+        self.assertEqual(self.found({at: veneer, target: [self.MOVS, self.BX_LR]}),
+                         {at: (0, "veneer"), target: (1, "veneer")})
+
+    def test_flow_has_to_be_sound(self):
+        a, b, c = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x60
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), 0xe7fe + 0, self.POP],
+                            b: [self.PUSH, *self.bl(b + 2, self.KNOWN), 0xe000 | 6, self.POP],     # b into data
+                            c: [self.PUSH, *self.bl(c + 2, self.KNOWN), 0xde00]},                  # undefined
+                           data={b + 0x14: 4})
+        self.assertEqual(found, {a: (1, "prologue")})
+
+    def test_running_into_a_function(self):
+        """Code that runs into the start of a known function: which of the two
+        starts is right is left open."""
+        a = self.CODE + 0x20
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: [self.MOVS, self.PUSH, self.POP]},
+                           [(self.DATA, self.KNOWN | 1), (self.DATA + 4, a | 1)])
+        listing = gaps.Listing({**self.listing().code, a + 2: (2, 1), a + 4: (2, 1)}, {}, {self.KNOWN, a + 2})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {})
+        listing.functions.remove(a + 2)
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {a: (1, "table")})
+
+    def test_one_inside_another(self):
+        """A table points into the middle of a function: that is no start."""
+        a = self.CODE + 0x20
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 4, (a + 6) | 1)]
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.POP]}, words)
+        self.assertEqual(found, {a: (1, "prologue")})
+
+    def test_avoid(self):
+        a = self.CODE + 0x20
+        self.assertEqual(self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]}, avoid=[(a, a + 8)]), {})
+
+    def test_read_as_data(self):
+        """Bytes a run reads are no code, unless what reads them reads code
+        that ran as well: a copy or a checksum."""
+        a = self.CODE + 0x20
+        blocks = [(self.KNOWN, 1, 4, 1)]
+        reads = [("ps.bin", 0x100, a + 2, 2),                                       # reads data only
+                 ("ps.bin", 0x200, self.KNOWN, 4), ("ps.bin", 0x200, a + 4, 4),     # a copy
+                 ("boot1", 0x300, a + 0x10, 1)]
+        self.assertEqual(gaps.read_as_data(reads, blocks), {a + 2, a + 3, a + 0x10})
+        self.assertEqual(gaps.merged([(4, 8), (0, 2), (2, 3), (6, 10)]), [(0, 3), (4, 10)])
+        code = {a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]}
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], **code})
+        self.assertEqual(gaps.Finder(parts, self.listing(), read={a + 3}).functions(), {})
+        self.assertEqual(gaps.Finder(parts, self.listing(), read={a + 8}).functions(), {a: (1, "prologue")})
+        veneer = list(struct.unpack("<4H", struct.pack("<2I", gaps.VENEER, self.KNOWN | 1)))
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: veneer})
+        self.assertEqual(gaps.Finder(parts, self.listing()).functions(), {a: (0, "veneer")})
+        self.assertEqual(gaps.Finder(parts, self.listing(), read={a + 4}).functions(), {})
+
+    def test_running_into_code_that_ran(self):
+        """What ran is the flow of a function that ran: one found doesn't run
+        into it, though it may jump to it, as to an epilogue shared."""
+        a, b = self.CODE + 0x20, self.CODE + 0x40
+        tail = a + 6                # pop {r4, pc} of a function known, which ran
+        jump = 0xe000 | (tail - (b + 10)) >> 1 & 0x7ff
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP],
+                            b: [self.PUSH, *self.bl(b + 2, self.KNOWN), jump]})
+        listing = gaps.Listing({**self.listing().code, tail: (2, 1)}, {}, {self.KNOWN})
+        both = {a: (1, "prologue"), b: (1, "prologue")}
+        self.assertEqual(gaps.Finder(parts, listing).functions(), both)
+        self.assertEqual(gaps.Finder(parts, listing, ran=[(self.KNOWN, 4)]).functions(), both)
+        self.assertEqual(gaps.Finder(parts, listing, ran=[(tail - 4, 8), (tail, 2)]).functions(), {b: (1, "prologue")})
+
+    def test_images(self):
+        """What the first boot stage's table copies, by the handler that copies."""
+        flash = bytearray(tracks.BOOT_TABLE + 16 * tracks.ENTRIES)
+        rows = [(0x5000, 0x04230000, 0x100, tracks.COPY), (0x6000, 0x40000000, 0x20, tracks.COPY + 4),
+                (0x5100, 0x40000100, 8, tracks.COPY)]
+        for i, row in enumerate(rows):
+            struct.pack_into("<4I", flash, tracks.BOOT_TABLE + 16 * i, *row)
+        self.assertEqual(tracks.images([segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(flash))]),
+                         [(0x5000, 0x5100), (0x5100, 0x5108)])
+        self.assertEqual(tracks.images(self.image({})), [])
+
+    def test_switch(self):
+        """A call of the switch helper goes on at its cases, when its table is
+        known."""
+        a, helper = self.CODE + 0x20, self.CODE + 0x100
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: [self.PUSH, *self.bl(a + 2, helper), 0x0201, self.POP]})
+        listing = gaps.Listing({**self.listing().code, helper: (4, 0)}, {}, {self.KNOWN, helper})
+        self.assertEqual(gaps.Finder(parts, listing, {helper}).functions(), {})
+        code = [self.PUSH, *self.bl(a + 2, self.KNOWN), *self.bl(a + 6, helper), 0x0201, self.POP]
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: code})
+        self.assertEqual(gaps.Finder(parts, listing, {helper}).functions(), {})              # a table nobody found
+        cases = {a + 6: (a + 10, 2, [a + 12])}
+        self.assertEqual(gaps.Finder(parts, listing, {helper}, switches=cases).functions(), {a: (1, "prologue")})
+        cases = {a + 6: (a + 10, 2, [a + 10])}                                              # a case in the table
+        self.assertEqual(gaps.Finder(parts, listing, {helper}, switches=cases).functions(), {})
+        self.assertEqual(gaps.plan({a: (1, "prologue"), self.CODE: (0, "veneer")}),
+                         f"entry\t{self.CODE:#x}\t0\nentry\t{a:#x}\t1\n")
+
+    def test_grow(self):
+        """tools/tracks.py gives the main program what it finds, round by round,
+        until there is no more."""
+        a = self.CODE + 0x20
+        program = segments.Program(ledger.MAIN, self.image({self.KNOWN: [self.PUSH, self.POP],
+                                                            a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]}), [], [])
+        listings = [self.listing(), gaps.Listing({**self.listing().code, a: (2, 1), a + 2: (4, 1), a + 6: (2, 1)}, {},
+                                                 {self.KNOWN, a})]
+        plans = []
+
+        def run(project, *args, answer, write):
+            plans.append(Path(args[5]).read_text())
+            listing = listings[min(len(plans), len(listings)) - 1]
+            answer.write_text("".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in listing.code.items()) +
+                              "".join(f"function\t{at:08x}\n" for at in listing.functions))
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n"])
+            more = iter(range(a, a + 0x100, 2))
+            with (mock.patch.object(gaps.Finder, "functions", lambda _: {next(more): (1, "table")}),
+                  mock.patch.object(tracks, "ROUNDS", 2), self.assertRaisesRegex(SystemExit, "after 2 rounds")):
+                tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+            plans.clear()
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), {a + 4})      # read as data
+            self.assertEqual(plans, [""])
+            listings.pop()          # it never takes the function: it is asked once
+            plans.clear()
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n"])
+            more = iter(range(a, a + 0x100, 2))
+            with (mock.patch.object(gaps.Finder, "functions", lambda _: {next(more): (1, "table")}),
+                  mock.patch.object(tracks, "ROUNDS", 2), self.assertRaisesRegex(SystemExit, "after 2 rounds")):
+                tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
 
 
 if __name__ == "__main__":
