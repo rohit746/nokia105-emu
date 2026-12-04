@@ -211,24 +211,27 @@ class Slicer:
         self.seen = 0
         self.known, self.busy = {}, set()
 
-    def origins(self, at, reg, depth=0):
-        """The values reg can have right before the instruction at at."""
-        key = at, reg
+    def origins(self, at, reg, depth=0, cc=None):
+        """The values reg can have right before the instruction at at. cc:
+        the condition the instruction at at runs on, if any: an instruction
+        before it on the same condition, with the flags unchanged between
+        them, runs too."""
+        key = at, reg, cc
         if key in self.known:
             return self.known[key]
         if key in self.busy:
             return {Value("cycle")}
         self.busy.add(key)
-        found, todo, visited = set(), list(self.f.before.get(at, ())), set()
+        found, todo, visited = set(), [(q, cc) for q in self.f.before.get(at, ())], set()
         if at == self.entry:
             found.add(self.at_entry(reg))
         elif not todo:
             found.add(Value("unknown", "no way in"))
         while todo:
-            q = todo.pop()
-            if q in visited:
+            q, now = todo.pop()
+            if (q, now) in visited:
                 continue
-            visited.add(q)
+            visited.add((q, now))
             self.seen += 1
             if self.seen > LIMIT:
                 found.add(Value("unknown", "too far"))
@@ -237,8 +240,11 @@ class Slicer:
             if ins is None:
                 found.add(Value("unknown", "no instruction"))
                 continue
-            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)       # else the old value may stay
-            if (ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls) and reg in CLOBBERED:
+            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
+            call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
+            if call or ins.update_flags:
+                now = None
+            if call and reg in CLOBBERED:
                 found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
                 if always:
                     continue
@@ -250,7 +256,7 @@ class Slicer:
                 found.add(self.at_entry(reg))
             elif not self.f.before.get(q):
                 found.add(Value("unknown", "no way in"))
-            todo += self.f.before.get(q, ())
+            todo += [(p, now) for p in self.f.before.get(q, ())]
         self.busy.discard(key)
         if not any(looped(v) for v in found):      # else it holds only inside the loop
             self.known[key] = found
@@ -294,16 +300,18 @@ class Slicer:
             if mem.base == A.ARM_REG_SP:
                 return Value("stack")
             base = const(pc_value(at, thumb)) if mem.base == A.ARM_REG_PC else self.one(at, mem.base, depth)
-            address = plus(base, const(mem.disp))
             if mem.index and ops[1].subtracted:
                 return Value("unknown", "a negative index")
-            if mem.index:
-                index = self.one(at, mem.index, depth)
-                lsl = ops[1].shift.value if ops[1].shift.type == A.ARM_SFT_LSL else mem.lshift
-                if ops[1].shift.type not in (A.ARM_SFT_INVALID, A.ARM_SFT_LSL):
-                    return Value("unknown", "a shift")
-                address = plus(address, shifted(index, lsl) if lsl else index)
-            return load(address, LOADS[name])
+            if not mem.index:
+                return load(plus(base, const(mem.disp)), LOADS[name])
+            if ops[1].shift.type not in (A.ARM_SFT_INVALID, A.ARM_SFT_LSL):
+                return Value("unknown", "a shift")
+            lsl = ops[1].shift.value if ops[1].shift.type == A.ARM_SFT_LSL else mem.lshift
+            index = self.one(at, mem.index, depth)
+            index = shifted(index, lsl) if lsl else index
+            bases = base.a if base.what == "several" else (base,)        # each base with the index
+            loads = {Value("load", plus(plus(b, const(mem.disp)), index), LOADS[name]) for b in bases}
+            return loads.pop() if len(loads) == 1 else Value("several", frozenset(loads))
         if name == A.ARM_INS_POP or (name == A.ARM_INS_LDM and ops[0].reg == A.ARM_REG_SP):
             return Value("stack")
         if name == A.ARM_INS_LDM and reg == ops[0].reg and reg not in [op.reg for op in ops[1:]]:   # written back
@@ -354,7 +362,7 @@ def values(image, code, bodies, address, function, jumps=None, calls=()):
     slicer = Slicer(image, Function(image, code, bodies[function], jumps, calls), function)
     reg, load = target_of(ins)
     if reg is not None:
-        return slicer.origins(address, reg)
+        return slicer.origins(address, reg, cc=None if ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) else ins.cc)
     if load is not None:
         return {slicer.value(address, load, A.ARM_REG_PC, 0)}
     return {Value("unknown", ins.mnemonic)}

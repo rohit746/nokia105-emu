@@ -1481,6 +1481,20 @@ class ComputedCalls(unittest.TestCase):
                            self.BLX_R3, self.POP], [(a, self.RAM + 0x10), (b, self.RAM + 0x20)])
         self.assertEqual(found[:2], ("global", ("global", None)))
 
+    def test_one_of_two_tables(self):
+        """r3 = r0 ? =a : =b; ldr r3, [r3, r1, lsl #2]; blx r3: a table either way, in ARM code."""
+        a, b = self.CODE + 0x40, self.CODE + 0x44
+        found = self.site([0xe3500000, 0xe59f3034, 0x1a000000, 0xe59f3030, 0xe7933101, 0xe12fff33],
+                          [(a, self.CODE + 0x80), (b, self.CODE + 0x90)], blx=(0xe12fff33,), arm=True)
+        self.assertEqual(found[:2], ("table", ("table", None)))
+
+    def test_on_the_same_condition(self):
+        """cmp r0, #0; movne r4, r1; blxne r4: only r1, unless the flags change between."""
+        self.assertEqual(self.site([0xe3500000, 0x11a04001, 0x112fff34], blx=(0x112fff34,), arm=True)[:3],
+                         ("parameter", ("parameter", None), "r1 as the callers pass it"))
+        self.assertEqual(self.site([0xe3500000, 0x11a04001, 0xe3510000, 0x112fff34], blx=(0x112fff34,), arm=True)[0],
+                         "mixed")
+
     def test_a_loop_that_leaves_it(self):
         """adds r4, r0, #0; loop: adds r4, #0; blx r4; cmp r4, r5; bne loop."""
         self.assertEqual(self.site([self.PUSH, 0x1c04, 0x3400, 0x47a0, 0x42ac, 0xd1fb, self.POP], blx=(0x47a0,))[:2],
