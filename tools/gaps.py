@@ -553,9 +553,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
     flows = sorted(listing.flows)       # a gap a function's flow goes into may be code: none of it is data
     avoid = merged(avoid)
     cuts = [a for a, _ in avoid]
-    pieces = [piece for gap in gaps(parts, listing)
-              for piece in without(gap, avoid[max(bisect.bisect(cuts, gap[0]) - 1, 0):bisect.bisect_left(cuts, gap[1])])
-              if bisect.bisect_left(flows, piece[0]) == bisect.bisect_left(flows, piece[1])]
+    pieces = [piece for gap in gaps(parts, listing) if bisect.bisect_left(flows, gap[0]) == bisect.bisect_left(flows, gap[1])
+              for piece in without(gap, avoid[max(bisect.bisect(cuts, gap[0]) - 1, 0):bisect.bisect_left(cuts, gap[1])])]
     starts = [a for a, _ in pieces]
 
     def gap_of(address):
@@ -570,7 +569,10 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
             found.append((address, size, kind))
     read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b)}
     for address, end in merged((b, b + 1) for b in read):         # what the runs read, in the gaps
-        take(address, end - address, "read")
+        while address < end:                                        # each gap's part on its own
+            stop = min(end, gap_of(address)[1])
+            take(address, stop - address, "read")
+            address = stop
     for address in sorted(listing.refs):
         refs = [(at, reads) for at, reads in listing.refs[address] if any(a <= at < b for a, b in counted)]
         if not refs or address < NUMBERS and not any(reads for _, reads in refs):

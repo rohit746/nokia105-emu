@@ -2076,6 +2076,13 @@ class Gaps(unittest.TestCase):
         # zeros at the end of the segment are no padding: nothing is defined after them
         flowing = gaps.data(parts, listing._replace(flows={0x130}), reads, [(C + 0xe0, C + 0xe8)], ["ps", "kern"])
         self.assertEqual(flowing, [x for x in found if x[0] != 0x120])      # a function's flow goes into that gap
+        ran = gaps.data(parts, listing._replace(flows={C + 0xe2}), reads, [(C + 0xe0, C + 0xe8)], ["ps", "kern"])
+        self.assertEqual(ran, [x for x in found if x[0] not in (C + 0x90, C + 0xc0)])  # into code that ran, in the gap
+        # a read across two segments that touch is data in each
+        touching = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x10)),
+                    segments.Segment("kern", 0x10, segments.PF_R | segments.PF_X, bytes(0x10))]
+        self.assertEqual(gaps.data(touching, gaps.Listing({}, {}, set(), set(), {}), [(0xe, 4)]),
+                         [(0xe, 2, "read"), (0x10, 2, "read")])
         self.assertEqual(gaps.plan({}, found[:1]), "data\t0x120\t3\tstring\n")
         everything = gaps.data(parts, listing)          # every reference counts, nothing is left out
         self.assertIn((C + 0xd0, 3, "string"), everything)
