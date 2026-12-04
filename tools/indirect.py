@@ -242,7 +242,7 @@ class Slicer:
                 continue
             always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
             call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
-            if call or ins.update_flags:
+            if call or ins.update_flags or ins.id == A.ARM_INS_MSR:      # the flags may change
                 now = None
             if call and reg in CLOBBERED:
                 found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
@@ -310,7 +310,7 @@ class Slicer:
             index = self.one(at, mem.index, depth)
             index = shifted(index, lsl) if lsl else index
             bases = base.a if base.what == "several" else (base,)        # each base with the index
-            loads = {Value("load", plus(plus(b, const(mem.disp)), index), LOADS[name]) for b in bases}
+            loads = {load(plus(plus(b, const(mem.disp)), index), LOADS[name]) for b in bases}
             return loads.pop() if len(loads) == 1 else Value("several", frozenset(loads))
         if name == A.ARM_INS_POP or (name == A.ARM_INS_LDM and ops[0].reg == A.ARM_REG_SP):
             return Value("stack")

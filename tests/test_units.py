@@ -1488,12 +1488,20 @@ class ComputedCalls(unittest.TestCase):
                           [(a, self.CODE + 0x80), (b, self.CODE + 0x90)], blx=(0xe12fff33,), arm=True)
         self.assertEqual(found[:2], ("table", ("table", None)))
 
+    def test_one_of_two_indexes(self):
+        """ldr r3, =a; mov r1, #0; movne r1, #4; ldr r3, [r3, r1]; blx r3: two globals, in ARM code."""
+        a = self.CODE + 0x40
+        found = self.site([0xe59f3038, 0xe3500000, 0xe3a01000, 0x13a01004, 0xe7933001, 0xe12fff33],
+                          [(a, self.RAM + 0x10)], blx=(0xe12fff33,), arm=True)
+        self.assertEqual(found[:2], ("global", ("global", None)))
+
     def test_on_the_same_condition(self):
         """cmp r0, #0; movne r4, r1; blxne r4: only r1, unless the flags change between."""
         self.assertEqual(self.site([0xe3500000, 0x11a04001, 0x112fff34], blx=(0x112fff34,), arm=True)[:3],
                          ("parameter", ("parameter", None), "r1 as the callers pass it"))
-        self.assertEqual(self.site([0xe3500000, 0x11a04001, 0xe3510000, 0x112fff34], blx=(0x112fff34,), arm=True)[0],
-                         "mixed")
+        for between in (0xe3510000, 0xe128f002):      # cmp r1, #0; msr cpsr_f, r2
+            self.assertEqual(self.site([0xe3500000, 0x11a04001, between, 0x112fff34], blx=(0x112fff34,), arm=True)[0],
+                             "mixed")
 
     def test_a_loop_that_leaves_it(self):
         """adds r4, r0, #0; loop: adds r4, #0; blx r4; cmp r4, r5; bne loop."""
