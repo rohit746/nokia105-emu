@@ -1904,7 +1904,7 @@ class Gaps(unittest.TestCase):
         veneer = list(struct.unpack("<4H", struct.pack("<2I", gaps.VENEER, self.KNOWN | 1)))
         words = [(self.DATA, self.KNOWN | 1), (self.DATA + 8, v)]
         self.assertEqual(self.found({v: veneer}, words), {v: (0, "veneer")})
-        self.assertEqual(self.found({v: veneer}, words, data={v + 4: 4}), {v: (0, "table")})       # its word is data
+        self.assertEqual(self.found({v: veneer}, data={v + 4: 4}), {v: (0, "veneer")})     # its word is data already
         self.assertEqual(self.found({v: veneer}, words, data={v: 4}), {})              # reached by a table
         self.assertEqual(self.found({v: veneer}, words, avoid=[(v + 4, v + 8)]), {})
         words = [(self.DATA, self.KNOWN | 1), (self.DATA + 8, (v + 4) | 1)]           # the word, run as Thumb

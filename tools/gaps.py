@@ -397,8 +397,8 @@ class Finder:
             for at in range(start + (-start & 3), end - 3, 4):
                 if pushes_lr(self.image, at, 0):
                     found[at, 0] = "prologue"
-                if self.image.word(at) == VENEER and at + 8 <= end:
-                    found[at, 0] = "veneer"     # where it goes is called by it
+                if self.image.word(at) == VENEER and at + 4 <= end:
+                    found[at, 0] = "veneer"     # where it goes is called by it; flow() checks the word
         return found
 
     def pointed_to(self, address, thumb):
