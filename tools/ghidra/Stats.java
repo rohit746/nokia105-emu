@@ -3,14 +3,22 @@
 //   segment   name address size, bytes of code, bytes of data, functions
 //   body      function, first and last address of a range of it
 //   io        register, function that reads or writes it
+//   call      a computed call: address, 1 for Thumb, its function or -
+//   target    a computed call, where a reference from it calls, 1 if a
+//             function starts there, 1 for Thumb (-1: no instruction)
+//   code      an instruction of a function with a computed call: address,
+//             size, 1 for Thumb
+//   jump      in such a function, a computed jump and where it goes
 //   count     what number
 // Addresses and counts only: no names, nothing of the firmware.
 import ghidra.app.decompiler.*;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.*;
+import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.*;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.symbol.*;
+import java.math.BigInteger;
 import java.nio.file.*;
 import java.util.*;
 
@@ -70,6 +78,41 @@ public class Stats extends GhidraScript {
         found.forEach(out::append);
     }
 
+    int calls() {
+        Listing listing = currentProgram.getListing();
+        Register mode = currentProgram.getRegister("TMode");
+        Set<Function> with = new TreeSet<>(Comparator.comparing(Function::getEntryPoint));
+        int indirect = 0;
+        for (Instruction i : listing.getInstructions(true)) {
+            if (!(i.getFlowType().isComputed() && i.getFlowType().isCall())) continue;
+            indirect++;
+            Function f = getFunctionContaining(i.getAddress());
+            if (f != null) with.add(f);
+            out.append(String.format("call\t%s\t%d\t%s\n", i.getAddress(), thumb(i, mode),
+                f == null ? "-" : f.getEntryPoint().toString()));
+            for (Reference r : i.getReferencesFrom()) {
+                if (!r.getReferenceType().isCall()) continue;
+                Address to = r.getToAddress();
+                Instruction there = listing.getInstructionAt(to);
+                out.append(String.format("target\t%s\t%s\t%d\t%d\n", i.getAddress(), to,
+                    getFunctionAt(to) != null ? 1 : 0, there == null ? -1 : thumb(there, mode)));
+            }
+        }
+        for (Function f : with)
+            for (Instruction i : listing.getInstructions(f.getBody(), true)) {
+                out.append(String.format("code\t%s\t%d\t%d\n", i.getAddress(), i.getLength(), thumb(i, mode)));
+                if (!i.getFlowType().isComputed() || i.getFlowType().isCall()) continue;
+                for (Reference r : i.getReferencesFrom())
+                    if (r.getReferenceType().isJump())
+                        out.append(String.format("jump\t%s\t%s\n", i.getAddress(), r.getToAddress()));
+            }
+        return indirect;
+    }
+
+    static int thumb(Instruction i, Register mode) {
+        return BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0;
+    }
+
     void count(String what, int number) {
         out.append("count\t" + what + "\t" + number + "\n");
     }
@@ -79,10 +122,7 @@ public class Stats extends GhidraScript {
         segments();
         functions();
         registers();
-        int indirect = 0;
-        for (Instruction i : currentProgram.getListing().getInstructions(true))
-            if (i.getFlowType().isComputed() && i.getFlowType().isCall()) indirect++;
-        count("indirect_calls", indirect);
+        count("indirect_calls", calls());
         count("errors", currentProgram.getBookmarkManager().getBookmarkCount("Error"));
         Files.writeString(Path.of(getScriptArgs()[0], currentProgram.getName()), out);
     }
