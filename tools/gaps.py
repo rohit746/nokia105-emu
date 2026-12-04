@@ -40,18 +40,20 @@ FLOW_LIMIT = 0x4000             # instructions of one function at most
 
 class Listing(NamedTuple):
     """What Ghidra has: instruction -> (size, 1 for Thumb), data -> size, the
-    functions, the instructions in none, and undefined address -> where
-    something refers to it from, and whether that reads it."""
+    functions, the instructions in none, undefined address -> where
+    something refers to it from, and whether that reads it, and the undefined
+    addresses a function's flow goes to."""
     code: dict
     data: dict
     functions: set
     loose: set = frozenset()
     refs: dict = {}
+    flows: set = frozenset()
 
 
 def parse(text):
     """The listing tools/ghidra/Grow.java writes."""
-    listing = Listing({}, {}, set(), set(), collections.defaultdict(list))
+    listing = Listing({}, {}, set(), set(), collections.defaultdict(list), set())
     for line in text.splitlines():
         what, *f = line.split("\t")
         if what == "code":
@@ -64,6 +66,8 @@ def parse(text):
             listing.functions.add(int(f[0], 16))
         elif what == "ref":
             listing.refs[int(f[0], 16)].append((int(f[1], 16), f[2] == "1"))
+        elif what == "flow":
+            listing.flows.add(int(f[0], 16))
     return listing
 
 
@@ -544,8 +548,14 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
     size) that the runs read as data (data_reads()). sources: the segments
     whose references count (all but resources)."""
     image = Image(parts)
+    code, defined = Units(listing.code), Units(listing.data)
     counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
-    pieces = [piece for gap in gaps(parts, listing) for piece in without(gap, avoid)]
+    flows = sorted(listing.flows)       # a gap a function's flow goes into may be code: none of it is data
+    avoid = merged(avoid)
+    cuts = [a for a, _ in avoid]
+    pieces = [piece for gap in gaps(parts, listing)
+              for piece in without(gap, avoid[max(bisect.bisect(cuts, gap[0]) - 1, 0):bisect.bisect_left(cuts, gap[1])])
+              if bisect.bisect_left(flows, piece[0]) == bisect.bisect_left(flows, piece[1])]
     starts = [a for a, _ in pieces]
 
     def gap_of(address):
@@ -558,7 +568,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
         if size > 0 and gap and address + size <= gap[1] and not taken.intersection(range(address, address + size)):
             taken.update(range(address, address + size))
             found.append((address, size, kind))
-    for address, end in merged((a, a + n) for a, n in accesses if gap_of(a)):   # what the runs read
+    read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b)}
+    for address, end in merged((b, b + 1) for b in read):         # what the runs read, in the gaps
         take(address, end - address, "read")
     for address in sorted(listing.refs):
         refs = [(at, reads) for at, reads in listing.refs[address] if any(a <= at < b for a, b in counted)]
@@ -588,7 +599,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
             take(address, n, "pointers")
     for start, end in pieces:
         text = image.read(start, end - start)
-        if end - start < 4 and not end & 3 and not any(text):
+        between = all(code.at(b) is not None or defined.at(b) is not None for b in (start - 1, end))
+        if end - start < 4 and not end & 3 and not any(text) and between:
             take(start, end - start, "padding")         # up to the next unit, on a word
         at = 0
         while (at := text.find(b"\xff" * FILL, at)) >= 0:

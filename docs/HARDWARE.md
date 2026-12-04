@@ -179,11 +179,14 @@ there.
 
 When no more functions turn up, `tools/gaps.py` marks as data what something
 in what is left shows to be data (inferred, each range, in the same places and
-not in the copied images either). The kinds, in this order; bytes one kind takes
+not in the copied images, nor in code that ran). A gap that a function's flow
+goes into (a jump, or an instruction that does not end it) may hold code and
+gets no data at all. The kinds, in this order; bytes one kind takes
 no other takes:
 
 - **read**: the scenarios read it as data, as above: an instruction that reads
-  no byte of code that ran read those bytes (a byte, halfword or word each);
+  no byte of code that ran read those bytes (a byte, halfword or word each;
+  only the bytes of a read that lie in the gap);
 - **unicode**: an instruction of a function or a word of defined data takes
   its address (refers to it without reading it), in the main program but not
   in its resources, and from there it is two or more UTF-16 letters of plain
@@ -193,8 +196,8 @@ no other takes:
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
-- **padding**: fewer than four bytes of zeros, alone between what is defined,
-  up to a word's address;
+- **padding**: fewer than four bytes of zeros, alone between code or data that
+  is defined on both sides, up to a word's address;
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes

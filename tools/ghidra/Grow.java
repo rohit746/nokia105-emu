@@ -10,6 +10,9 @@
 //   ref       address from reads          a reference to an undefined address
 //                                         from a function or defined data,
 //                                         1 if what refers to it reads it
+//   flow      address                     an undefined address a function's
+//                                         flow goes to: a jump, call or the
+//                                         next instruction
 // Addresses and sizes only: nothing of the firmware.
 import ghidra.app.cmd.disassemble.ArmDisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
@@ -66,10 +69,15 @@ public class Grow extends GhidraScript {
             for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
                 if (!b.isInitialized()) continue;
                 AddressSet set = new AddressSet(b.getStart(), b.getEnd());
-                for (Instruction i : listing.getInstructions(set, true))
+                for (Instruction i : listing.getInstructions(set, true)) {
+                    boolean owned = listing.getFunctionContaining(i.getAddress()) != null;
                     out.printf("code\t%s\t%d\t%d\t%d\n", i.getAddress(), i.getLength(),
-                        BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0,
-                        listing.getFunctionContaining(i.getAddress()) == null ? 0 : 1);
+                        BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0, owned ? 1 : 0);
+                    Address next = i.getFallThrough();
+                    if (owned && next != null && listing.getInstructionContaining(next) == null &&
+                            listing.getDefinedDataContaining(next) == null)
+                        out.printf("flow\t%s\n", next);
+                }
                 for (Data d : listing.getDefinedData(set, true))
                     out.printf("data\t%s\t%d\n", d.getAddress(), d.getLength());
                 for (Function f : currentProgram.getFunctionManager().getFunctions(set, true))
@@ -79,6 +87,10 @@ public class Grow extends GhidraScript {
                     for (Reference r : refs.getReferencesTo(to)) {
                         Address from = r.getFromAddress();     // code in no function is Ghidra's guess
                         if (listing.getFunctionContaining(from) == null && listing.getDefinedDataContaining(from) == null) continue;
+                        if (r.getReferenceType().isFlow()) {    // where code goes is no data
+                            if (listing.getFunctionContaining(from) != null) out.printf("flow\t%s\n", to);
+                            continue;
+                        }
                         out.printf("ref\t%s\t%s\t%d\n", to, r.getFromAddress(), r.getReferenceType().isRead() ? 1 : 0);
                     }
                 }

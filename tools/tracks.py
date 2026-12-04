@@ -239,7 +239,8 @@ def grow(project, program, folder, accesses=(), ran=()):
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
         if not found:
-            (folder / "grow").write_text(gaps.plan({}, gaps.data(parts, known, accesses, images(parts), sources)))
+            avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
+            (folder / "grow").write_text(gaps.plan({}, gaps.data(parts, known, accesses, avoid, sources)))
             headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
                          folder / "grow", folder / "data", answer=folder / "data", write=True)
             return
