@@ -1897,6 +1897,19 @@ class Gaps(unittest.TestCase):
         parts = self.image({self.KNOWN: [self.PUSH, self.POP], at: veneer, target: [self.MOVS, self.BX_LR]})
         self.assertEqual(gaps.Finder(parts, self.listing(), read={at + 4}).functions(), {})     # no veneer: no call
 
+    def test_veneer_in_bounds(self):
+        """A veneer is held to what any instruction is: it lies in the gap, and
+        the word behind it is data that nothing found runs."""
+        v = self.CODE + 0x20
+        veneer = list(struct.unpack("<4H", struct.pack("<2I", gaps.VENEER, self.KNOWN | 1)))
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 8, v)]
+        self.assertEqual(self.found({v: veneer}, words), {v: (0, "veneer")})
+        self.assertEqual(self.found({v: veneer}, words, data={v + 4: 4}), {v: (0, "table")})       # its word is data
+        self.assertEqual(self.found({v: veneer}, words, data={v: 4}), {})              # reached by a table
+        self.assertEqual(self.found({v: veneer}, words, avoid=[(v + 4, v + 8)]), {})
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 8, (v + 4) | 1)]           # the word, run as Thumb
+        self.assertEqual(self.found({v: [*veneer, self.BX_LR]}, words), {})
+
     def test_overlap(self):
         """An instruction that begins in a gap ends in it too, and outside
         what is copied elsewhere."""
@@ -1947,6 +1960,15 @@ class Gaps(unittest.TestCase):
         words = [(self.DATA, self.KNOWN | 1), (self.DATA + 4, (a + 6) | 1)]
         found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.POP]}, words)
         self.assertEqual(found, {a: (1, "prologue")})
+
+    def test_reason_again(self):
+        """What is left keeps its reason if it still holds, or gets the one it
+        still has."""
+        a, b = self.CODE + 0x20, self.CODE + 0x60
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 0x20, (a + 6) | 1), (self.DATA + 0x24, b | 1)]
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.POP],
+                            b: [self.PUSH, self.MOVS, self.POP]}, words)
+        self.assertEqual(found, {a: (1, "prologue"), b: (1, "pointer")})      # not next to a function any more
 
     def test_avoid(self):
         a = self.CODE + 0x20

@@ -209,7 +209,10 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         target = image.word(entry + 4)
         if read.intersection(range(entry, entry + 8)):
             return Flow(False, {}, set(), f"read as data at {entry:#010x}")
-        return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "")
+        if any(code.at(b) is not None or b < entry + 4 and data.at(b) is not None or avoid is not None and
+               avoid.at(b) is not None for b in range(entry, entry + 8)):      # the word behind it is data
+            return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
+        return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "", [(entry + 4, 4)])
     seen, calls, todo, literals = {}, set(), [(entry, False)], []
     while todo:
         address, falls = todo.pop()
@@ -461,37 +464,36 @@ class Finder:
                 address, thumb = c
                 if address in accepted:
                     continue
-                reason = self.reason(c, candidates[c], flows, known, accepted)
-                if reason:
-                    accepted[address] = thumb, reason
+                reasons = self.reasons(c, candidates[c], flows, known, accepted)
+                if reasons:
+                    accepted[address] = thumb, reasons[0]
                     changed = True
         while True:                 # what still holds without those dropped
             accepted = self.alone(accepted, flows)
             pairs = known | {(a, t) for a, (t, _) in accepted.items()}
-            held = {a: (t, r) for a, (t, r) in accepted.items()
-                    if all(call in pairs for call in flows[a, t].calls) and
-                    self.reason((a, t), candidates[a, t], flows, known, {x: v for x, v in accepted.items() if x != a})}
+            held = {}
+            for a, (t, was) in accepted.items():
+                reasons = self.reasons((a, t), candidates[a, t], flows, known, {x: v for x, v in accepted.items() if x != a})
+                if reasons and all(call in pairs for call in flows[a, t].calls):
+                    held[a] = t, was if was in reasons else reasons[0]
             if held == accepted:
                 return accepted
             accepted = held
 
-    def reason(self, c, evidence, flows, known, accepted):
-        """Why c is a function, with these known and accepted, or None."""
+    def reasons(self, c, evidence, flows, known, accepted):
+        """Why c is a function, with these known and accepted, the first
+        first; none if it is none."""
         address, thumb = c
         text = starts_text(self.image, address | thumb) or self.data.at(address | thumb) is not None
         places = [] if text else self.pointed_to(address, thumb)
         pairs = known | {(a, t) for a, (t, _) in accepted.items()}
-        if evidence == "veneer":
-            return "veneer"
-        if places and self.in_table(places, pairs):
-            return "table"
-        if any(c in flows[a, t].calls for a, (t, _) in accepted.items()):
-            return "call"
-        if evidence == "prologue" and places:
-            return "pointer"
-        if evidence == "prologue" and not self.after_code(address, thumb) and any(call in pairs for call in flows[c].calls):
-            return "prologue"
-        return None
+        holds = {"veneer": evidence == "veneer",
+                 "table": bool(places) and self.in_table(places, pairs),
+                 "call": any(c in flows[a, t].calls for a, (t, _) in accepted.items()),
+                 "pointer": evidence == "prologue" and bool(places),
+                 "prologue": evidence == "prologue" and not self.after_code(address, thumb) and
+                 any(call in pairs for call in flows[c].calls)}
+        return [reason for reason, holding in holds.items() if holding]
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one
