@@ -1808,9 +1808,11 @@ class Gaps(unittest.TestCase):
         return gaps.Finder(parts, self.listing(data), avoid=avoid).functions()
 
     def test_parse(self):
-        listing = gaps.parse("code\t04000000\t2\t1\t1\ncode\t04000002\t2\t1\t0\ndata\t04000010\t4\nfunction\t04000000\n")
+        listing = gaps.parse("code\t04000000\t2\t1\t1\ncode\t04000002\t2\t1\t0\ndata\t04000010\t4\nfunction\t04000000\n"
+                             "ref\t04000020\t04000000\t1\nref\t04000020\t04000002\t0\nflow\t04000030\n")
         self.assertEqual(listing, gaps.Listing({self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1)}, {0x04000010: 4}, {self.KNOWN},
-                                               {self.KNOWN + 2}))
+                                               {self.KNOWN + 2}, {0x04000020: [(self.KNOWN, True), (self.KNOWN + 2, False)]},
+                                               {0x04000030}))
 
     def test_gaps(self):
         parts = self.image({})
@@ -2037,6 +2039,55 @@ class Gaps(unittest.TestCase):
         self.assertEqual(gaps.plan({a: (1, "prologue"), self.CODE: (0, "veneer")}),
                          f"entry\t{self.CODE:#x}\t0\nentry\t{a:#x}\t1\n")
 
+    def test_data(self):
+        """Data in the gaps: what the runs read, what is referred to and is
+        text or pointers, padding up to a word and fill."""
+        C, D = self.CODE, self.DATA
+        kern = bytearray(0x200)
+        kern[0:4] = struct.pack("<2H", self.PUSH, self.POP)
+        text = {0x20: b"ab\0", 0x30: "ab".encode("utf-16-le") + b"\0\0", 0x50: b"\x01\x02\0", 0xd0: b"cd\0", 0xe0: b"ef\0",
+                0x70: b"k\0", 0x74: b"m\0", 0x78: b"no\0"}
+        for at, value in text.items():
+            kern[at:at + len(value)] = value
+        struct.pack_into("<3I", kern, 0x40, C + 0x100, D + 5, 5)        # two pointers, then a number
+        struct.pack_into("<I", kern, 0x60, C + 0x100)                    # one, that only a word points to
+        kern[0x90:0x90 + 20] = b"\xff" * 20
+        kern[0xb0:0xb0 + 8] = b"\xff" * 8                                 # too little to be fill
+        ps = bytearray(0x200)
+        ps[0x100:0x103] = ps[0x120:0x123] = b"gh\0"
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(ps)),
+                 segments.Segment("kern", C, segments.PF_R | segments.PF_X, bytes(kern)),
+                 segments.Segment("kern_data2", D, segments.PF_R | segments.PF_W, bytes(0x40))]
+        refs = {C + at: [(C, False)] for at in (0x20, 0x30, 0x40, 0x50, 0xe0)}
+        refs |= {C + 0xd0: [(D + 8, False)],            # from what isn't counted
+                 0x100: [(C, False)],                   # a number as likely
+                 0x120: [(C + 2, False), (C, True)],
+                 C + 0x70: [(0x40, False)],             # one letter, and no code takes it
+                 C + 0x74: [(C, False)],
+                 C + 0x78: [(C, True)],                 # read: a value, not text
+                 C + 0x60: [(0x40, False)]}
+        listing = gaps.Listing({self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1), C + 0x80: (2, 1), C + 0x84: (2, 1),
+                                C + 0x1fc: (2, 1)}, {}, {self.KNOWN, C + 0x80}, set(), refs)
+        reads = [(C + 0xc0, 4), (C + 0xc2, 4), (self.KNOWN, 2), (C + 0x7e, 4)]     # the last one ends in code
+        found = gaps.data(parts, listing, reads, [(C + 0xe0, C + 0xe8)], ["ps", "kern"])
+        self.assertEqual(found, [(0x120, 3, "string"), (C + 0x20, 3, "string"), (C + 0x30, 6, "unicode"),
+                                 (C + 0x40, 8, "pointers"), (C + 0x74, 2, "string"), (C + 0x7e, 2, "read"),
+                                 (C + 0x82, 2, "padding"), (C + 0x90, 20, "fill"), (C + 0xc0, 6, "read")])
+        # zeros at the end of the segment are no padding: nothing is defined after them
+        flowing = gaps.data(parts, listing._replace(flows={0x130}), reads, [(C + 0xe0, C + 0xe8)], ["ps", "kern"])
+        self.assertEqual(flowing, [x for x in found if x[0] != 0x120])      # a function's flow goes into that gap
+        ran = gaps.data(parts, listing._replace(flows={C + 0xe2}), reads, [(C + 0xe0, C + 0xe8)], ["ps", "kern"])
+        self.assertEqual(ran, [x for x in found if x[0] not in (C + 0x90, C + 0xc0)])  # into code that ran, in the gap
+        # a read across two segments that touch is data in each
+        touching = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x10)),
+                    segments.Segment("kern", 0x10, segments.PF_R | segments.PF_X, bytes(0x10))]
+        self.assertEqual(gaps.data(touching, gaps.Listing({}, {}, set(), set(), {}), [(0xe, 4)]),
+                         [(0xe, 2, "read"), (0x10, 2, "read")])
+        self.assertEqual(gaps.plan({}, found[:1]), "data\t0x120\t3\tstring\n")
+        everything = gaps.data(parts, listing)          # every reference counts, nothing is left out
+        self.assertIn((C + 0xd0, 3, "string"), everything)
+        self.assertIn((C + 0xe0, 3, "string"), everything)
+
     def test_grow(self):
         """tools/tracks.py gives the main program what it finds, round by round,
         until there is no more."""
@@ -2055,18 +2106,21 @@ class Gaps(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
             tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
-            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n"])
+            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n", ""])     # then the data: none here
             more = iter(range(a, a + 0x100, 2))
             with (mock.patch.object(gaps.Finder, "functions", lambda _: {next(more): (1, "table")}),
                   mock.patch.object(tracks, "ROUNDS", 2), self.assertRaisesRegex(SystemExit, "after 2 rounds")):
                 tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
             plans.clear()
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), {a + 4})      # read as data
-            self.assertEqual(plans, [""])
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), [(a + 4, 1)])      # read as data
+            self.assertEqual(plans, ["", f"data\t{a + 4:#x}\t1\tread\n"])
+            plans.clear()
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), [(a + 4, 1)], [(a + 4, 2)])      # and it ran
+            self.assertEqual(plans, ["", ""])
             listings.pop()          # it never takes the function: it is asked once
             plans.clear()
             tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
-            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n"])
+            self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n", ""])
 
 
 if __name__ == "__main__":

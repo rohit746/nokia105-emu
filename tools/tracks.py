@@ -215,14 +215,16 @@ def build(project, programs, blocks, reads=()):
                          answer=folder / "built", write=True)
             if program.name == ledger.MAIN:
                 ran = [(address, size) for address, _, size, _ in blocks[program.name]]
-                grow(project, program, folder, gaps.read_as_data(reads, blocks[program.name]), ran)
+                grow(project, program, folder, gaps.data_reads(reads, blocks[program.name]), ran)
 
 
-def grow(project, program, folder, read=frozenset(), ran=()):
+def grow(project, program, folder, accesses=(), ran=()):
     """Give the program the functions tools/gaps.py finds in its gaps, until it
-    finds no more. read: its bytes the runs read as data; ran: (address, size)
-    of its blocks that ran."""
+    finds no more, then the data it finds in what is left. accesses: (address,
+    size) of what the runs read of it as data; ran: (address, size) of its
+    blocks that ran."""
     parts = program.parts
+    read = {byte for address, size in accesses for byte in range(address, address + size)}
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
     cases = {call: (table, size, targets) for call, table, size, targets in switches(parts)}
     sources = [s.name for s in parts if s.name != "rsrc"]
@@ -232,10 +234,15 @@ def grow(project, program, folder, read=frozenset(), ran=()):
         listing = folder / f"listing{n}"
         headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
                      folder / "grow", listing, answer=listing, write=True)
-        found = gaps.Finder(parts, gaps.parse(listing.read_text()), helpers, images(parts), sources, read, cases, ran).functions()
+        known = gaps.parse(listing.read_text())
+        found = gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran).functions()
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
         if not found:
+            avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
+            (folder / "grow").write_text(gaps.plan({}, gaps.data(parts, known, accesses, avoid, sources)))
+            headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
+                         folder / "grow", folder / "data", answer=folder / "data", write=True)
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
 
