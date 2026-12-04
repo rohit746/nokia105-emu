@@ -1494,6 +1494,9 @@ class ComputedCalls(unittest.TestCase):
         found = self.site([0xe59f3038, 0xe3500000, 0xe3a01000, 0x13a01004, 0xe7933001, 0xe12fff33],
                           [(a, self.RAM + 0x10)], blx=(0xe12fff33,), arm=True)
         self.assertEqual(found[:2], ("global", ("global", None)))
+        found = self.site([0xe59f3038, 0xe3500000, 0xe3a01000, 0x13a01001, 0xe7933101, 0xe12fff33],
+                          [(a, self.RAM + 0x10)], blx=(0xe12fff33,), arm=True)      # 0 or 1, lsl #2
+        self.assertEqual(found[:2], ("global", ("global", None)))
 
     def test_on_the_same_condition(self):
         """cmp r0, #0; movne r4, r1; blxne r4: only r1, unless the flags change between."""

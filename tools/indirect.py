@@ -73,6 +73,8 @@ def plus(x, y):
 
 
 def shifted(v, n):
+    if v.what == "several" and all(x.what == "const" for x in v.a):      # one of several numbers
+        return Value("several", frozenset(const(x.a << n) for x in v.a))
     return const(v.a << n) if v.what == "const" else Value("shift", v, n)
 
 
