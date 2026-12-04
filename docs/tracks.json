@@ -1,9 +1,9 @@
 {
   "source": "1219bc826134894c",
   "flash": 4194304,
-  "defined": 3239613,
+  "defined": 3238995,
   "size": 3893228,
-  "functions": 24089,
+  "functions": 24074,
   "executed": 6714,
   "blocks": 42515,
   "blocks_outside": 0,
@@ -18,16 +18,16 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 134284,
+      "code": 134260,
       "data": 17574,
-      "functions": 1849,
+      "functions": 1845,
       "executed": 1031
     },
     "kern": {
       "size": 771604,
-      "code": 580318,
+      "code": 580316,
       "data": 36022,
-      "functions": 5932,
+      "functions": 5931,
       "executed": 2378
     },
     "kern_data": {
@@ -46,9 +46,9 @@
     },
     "user": {
       "size": 2935028,
-      "code": 2281412,
-      "data": 190003,
-      "functions": 16100,
+      "code": 2280856,
+      "data": 189967,
+      "functions": 16090,
       "executed": 3183
     },
     "rsrc": {
@@ -199,10 +199,10 @@
       12
     ]
   },
-  "decompiler_sample": 1027,
-  "decompiled": 1027,
+  "decompiler_sample": 1026,
+  "decompiled": 1026,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 60,
+  "decompiled_warnings": 62,
   "indirect_calls": 1828,
   "errors": 24,
   "programs": {
