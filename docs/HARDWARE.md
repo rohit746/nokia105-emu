@@ -175,6 +175,34 @@ What the first boot stage's table at `0x00004ccc` copies with `0x00000888` is
 the code and data of `boot1`, not of the main program, so nothing is looked for
 there.
 
+### Data in the gaps
+
+When no more functions turn up, `tools/gaps.py` marks as data what something
+in what is left shows to be data (inferred, each range, in the same places and
+not in the copied images either). The kinds, in this order; bytes one kind takes
+no other takes:
+
+- **read**: the scenarios read it as data, as above: an instruction that reads
+  no byte of code that ran read those bytes (a byte, halfword or word each);
+- **unicode**: an instruction of a function or a word of defined data takes
+  its address (refers to it without reading it), in the main program but not
+  in its resources, and from there it is two or more UTF-16 letters of plain
+  ASCII and a zero halfword (at an even address);
+- **string**: such a reference, and printable ASCII (tabs and line ends too)
+  and a zero; a single letter only if code takes it;
+- **pointers**: an instruction takes it, at a word's address, and words that
+  point into the program, as many as follow. A word of data that Ghidra took
+  for a pointer is no evidence here: a table of halfwords can look like one;
+- **padding**: fewer than four bytes of zeros, alone between what is defined,
+  up to a word's address;
+- **fill**: 16 bytes or more of `0xff`, as erased flash is.
+
+What resources refer to counts for nothing (they are no code, and Ghidra makes
+of their bytes what it guesses), and nor does code in no function. An
+instruction that reads a place reads a value there, not text. A reference to
+an address below 0x10000 counts only if an instruction also reads there; else
+it is as likely a number. What is left is undefined: nothing shows what it is.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

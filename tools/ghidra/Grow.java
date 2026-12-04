@@ -1,26 +1,48 @@
 // Run by tools/tracks.py on a program it built, after the analysis. Arguments:
 // the plan and the file to write the listing to. Lines of the plan:
-//   entry   address thumb     a function starts there (tools/gaps.py says why)
-// The analysis then follows what the new functions lead to. Lines of the listing:
+//   entry   address thumb       a function starts there (tools/gaps.py says why)
+//   data    address size kind   data: read, string, unicode, pointers, padding, fill
+// The analysis then follows what the new functions lead to; data leads to
+// nothing. Lines of the listing:
 //   code      address size thumb owned    an instruction, 1 if in a function
-//   data      address size          defined data
-//   function  address               where a function starts
+//   data      address size                defined data
+//   function  address                     where a function starts
+//   ref       address from reads          a reference to an undefined address
+//                                         from a function or defined data,
+//                                         1 if what refers to it reads it
 // Addresses and sizes only: nothing of the firmware.
 import ghidra.app.cmd.disassemble.ArmDisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.*;
+import ghidra.program.model.data.*;
 import ghidra.program.model.listing.*;
 import ghidra.program.model.mem.MemoryBlock;
+import ghidra.program.model.symbol.*;
+import ghidra.program.model.util.CodeUnitInsertionException;
 import java.io.*;
 import java.math.BigInteger;
 import java.nio.file.*;
 
 public class Grow extends GhidraScript {
+    DataType type(String kind, int size) {
+        switch (kind) {
+            case "string": return new TerminatedStringDataType();
+            case "unicode": return new TerminatedUnicodeDataType();
+            case "pointers": return size == 4 ? PointerDataType.dataType : new ArrayDataType(PointerDataType.dataType, size / 4, 4);
+            default:
+                if (size == 1) return ByteDataType.dataType;
+                if (size == 2 && !kind.equals("padding")) return WordDataType.dataType;
+                if (size == 4 && kind.equals("read")) return DWordDataType.dataType;
+                return new ArrayDataType(ByteDataType.dataType, size, 1);
+        }
+    }
+
     @Override
     public void run() throws Exception {
         String[] args = getScriptArgs();
         boolean changed = false;
+        Listing listing = currentProgram.getListing();
         for (String line : Files.readAllLines(Path.of(args[0]))) {
             String[] f = line.split("\t");
             Address a = toAddr(Long.decode(f[1]));
@@ -30,11 +52,16 @@ public class Grow extends GhidraScript {
                 new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
                 if (getFunctionAt(a) == null) throw new Exception("no function at " + a);
                 changed = true;
+            } else if (f[0].equals("data")) {
+                int size = Integer.parseInt(f[2]);
+                Data d = DataUtilities.createData(currentProgram, a, type(f[3], size), size,
+                    DataUtilities.ClearDataMode.CHECK_FOR_SPACE);
+                if (d.getLength() != size) throw new Exception(f[3] + " at " + a + " is " + d.getLength() + " bytes");
             }
         }
         if (changed) analyzeChanges(currentProgram);
-        Listing listing = currentProgram.getListing();
         var mode = currentProgram.getRegister("TMode");
+        ReferenceManager refs = currentProgram.getReferenceManager();
         try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(args[1] + ".part")))) {
             for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
                 if (!b.isInitialized()) continue;
@@ -47,6 +74,14 @@ public class Grow extends GhidraScript {
                     out.printf("data\t%s\t%d\n", d.getAddress(), d.getLength());
                 for (Function f : currentProgram.getFunctionManager().getFunctions(set, true))
                     out.printf("function\t%s\n", f.getEntryPoint());
+                for (Address to : refs.getReferenceDestinationIterator(set, true)) {
+                    if (listing.getInstructionContaining(to) != null || listing.getDefinedDataContaining(to) != null) continue;
+                    for (Reference r : refs.getReferencesTo(to)) {
+                        Address from = r.getFromAddress();     // code in no function is Ghidra's guess
+                        if (listing.getFunctionContaining(from) == null && listing.getDefinedDataContaining(from) == null) continue;
+                        out.printf("ref\t%s\t%s\t%d\n", to, r.getFromAddress(), r.getReferenceType().isRead() ? 1 : 0);
+                    }
+                }
             }
         }
         Files.move(Path.of(args[1] + ".part"), Path.of(args[1]));

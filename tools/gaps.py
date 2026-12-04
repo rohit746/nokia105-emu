@@ -40,16 +40,18 @@ FLOW_LIMIT = 0x4000             # instructions of one function at most
 
 class Listing(NamedTuple):
     """What Ghidra has: instruction -> (size, 1 for Thumb), data -> size, the
-    functions, and the instructions in none."""
+    functions, the instructions in none, and undefined address -> where
+    something refers to it from, and whether that reads it."""
     code: dict
     data: dict
     functions: set
     loose: set = frozenset()
+    refs: dict = {}
 
 
 def parse(text):
     """The listing tools/ghidra/Grow.java writes."""
-    listing = Listing({}, {}, set(), set())
+    listing = Listing({}, {}, set(), set(), collections.defaultdict(list))
     for line in text.splitlines():
         what, *f = line.split("\t")
         if what == "code":
@@ -60,6 +62,8 @@ def parse(text):
             listing.data[int(f[0], 16)] = int(f[1])
         elif what == "function":
             listing.functions.add(int(f[0], 16))
+        elif what == "ref":
+            listing.refs[int(f[0], 16)].append((int(f[1], 16), f[2] == "1"))
     return listing
 
 
@@ -312,6 +316,11 @@ def read_as_data(reads, blocks):
     nothing of it that ran: one that copies or checks code is no evidence.
     reads: (program, instruction, address, size); blocks: the program's
     (address, thumb, size, called)."""
+    return {byte for address, size in data_reads(reads, blocks) for byte in range(address, address + size)}
+
+
+def data_reads(reads, blocks):
+    """(address, size) of what read_as_data() has, as it is read."""
     ran = merged((address, address + size) for address, _, size, _ in blocks)
     starts = [a for a, _ in ran]
 
@@ -324,7 +333,7 @@ def read_as_data(reads, blocks):
     found = set()
     for places in readers.values():
         if not any(executed(byte) for address, size in places for byte in range(address, address + size)):
-            found.update(byte for address, size in places for byte in range(address, address + size))
+            found.update(places)
     return found
 
 
@@ -519,6 +528,73 @@ class Finder:
         return {address: v for address, v in accepted.items() if address not in dropped}
 
 
-def plan(found):
-    """The lines tools/ghidra/Grow.java reads."""
-    return "".join(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items()))
+def plan(found, data=()):
+    """The lines tools/ghidra/Grow.java reads: the functions found, and
+    (address, size, kind) of data."""
+    return "".join([*(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
+                    *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data))])
+
+
+FILL = 16                       # bytes of 0xff in a row at least, to be fill
+
+
+def data(parts, listing, accesses=(), avoid=(), sources=None):
+    """(address, size, kind) of the data in the gaps that something shows to
+    be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
+    size) that the runs read as data (data_reads()). sources: the segments
+    whose references count (all but resources)."""
+    image = Image(parts)
+    counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
+    pieces = [piece for gap in gaps(parts, listing) for piece in without(gap, avoid)]
+    starts = [a for a, _ in pieces]
+
+    def gap_of(address):
+        i = bisect.bisect(starts, address) - 1
+        return pieces[i] if i >= 0 and address < pieces[i][1] else None
+    taken, found = set(), []
+
+    def take(address, size, kind):
+        gap = gap_of(address)
+        if size > 0 and gap and address + size <= gap[1] and not taken.intersection(range(address, address + size)):
+            taken.update(range(address, address + size))
+            found.append((address, size, kind))
+    for address, end in merged((a, a + n) for a, n in accesses if gap_of(a)):   # what the runs read
+        take(address, end - address, "read")
+    for address in sorted(listing.refs):
+        refs = [(at, reads) for at, reads in listing.refs[address] if any(a <= at < b for a, b in counted)]
+        if not refs or address < NUMBERS and not any(reads for _, reads in refs):
+            continue                # none, or a number more likely
+        gap = gap_of(address)
+        if gap is None:
+            continue
+        taking = [at for at, reads in refs if not reads]  # what takes its address; a read is no text
+        if not taking:
+            continue
+        text = image.read(address, gap[1] - address)
+        units = [text[i:i + 2] for i in range(0, len(text) - 1, 2)]
+        end = units.index(b"\0\0") if b"\0\0" in units else 0
+        if not address & 1 and end > 1 and all(u[1] == 0 and 32 <= u[0] < 127 for u in units[:end]):
+            take(address, 2 * end + 2, "unicode")       # before text: its first letter ends in 0
+            continue
+        end = text.find(0)
+        if end > 0 and all(32 <= c < 127 or c in (9, 10, 13) for c in text[:end]) and \
+                (end > 1 or any(at in listing.code for at in taking)):     # one letter: code has to take it
+            take(address, end + 1, "string")
+            continue
+        if not address & 3 and any(at in listing.code for at in taking):   # code takes it, not a guess of Ghidra's
+            n = 0
+            while n + 4 <= len(text) and (word := struct.unpack_from("<I", text, n)[0]) >= NUMBERS and image.segment(word & ~1):
+                n += 4
+            take(address, n, "pointers")
+    for start, end in pieces:
+        text = image.read(start, end - start)
+        if end - start < 4 and not end & 3 and not any(text):
+            take(start, end - start, "padding")         # up to the next unit, on a word
+        at = 0
+        while (at := text.find(b"\xff" * FILL, at)) >= 0:
+            n = len(text[at:]) - len(text[at:].lstrip(b"\xff"))
+            for a, b in without((start + at, start + at + n), merged((t, t + 1) for t in taken if start + at <= t < start + at + n)):
+                if b - a >= FILL:
+                    take(a, b - a, "fill")
+            at += n
+    return sorted(found)
