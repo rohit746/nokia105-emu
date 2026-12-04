@@ -2,17 +2,21 @@
 in it that something shows to be code. tools/tracks.py builds with them.
 
 A function in a gap needs a reason (docs/HARDWARE.md, "Code in the gaps"):
-  veneer    an ARM `ldr pc, [pc, #-4]` that nobody called, and where it jumps to
-  table     a pointer to it next to another pointer to code, at the same stride
+  veneer    an ARM `ldr pc, [pc, #-4]` that nobody called (where it jumps to is
+            then a call of it)
+  table     a pointer to it next to another pointer to code in its mode, at the
+            same stride
   prologue  it pushes lr, calls known functions only, and no instruction
             right before it goes on into it
   pointer   it pushes lr, and a word somewhere points to it
-For each, every instruction it reaches decodes in its mode, ends in a return or
-in a function known, lands on no data and on no instruction of another mode or
-in the middle of one, on no byte that the runs of tests/regress.py read as
-data, runs into no code that ran (but may jump to it), loads no instruction
-relative to pc, and every call goes to a known function. A word below 0x10000 is no pointer. A function that another one's
-flow reaches is part of that one and not a function.
+For each, every instruction it reaches decodes in its mode, lies all in the
+gap and outside the copied images, ends in a return or in a function known,
+lands on no data and on no instruction of another mode or in the middle of
+one, on no byte that the runs of tests/regress.py read as data, runs into no
+code that ran (but may jump to it), loads no instruction relative to pc (nor
+one of another found with it), and every direct call goes to a known function.
+A word below 0x10000 is no pointer. A function that another one's flow reaches
+is part of that one and not a function; what is left has to hold again.
 """
 import bisect
 import collections
@@ -182,6 +186,7 @@ class Flow(NamedTuple):
     instructions: dict      # address -> size
     calls: set              # (target, 1 for Thumb)
     why: str
+    literals: list = []     # (address, size) of what it loads relative to pc
 
 
 def writes_pc(ins):
@@ -190,13 +195,13 @@ def writes_pc(ins):
 
 
 def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None, read=frozenset(), switches=None,
-         ran=None):
+         ran=None, avoid=None):
     """Every instruction a function that starts there reaches, and what it
     calls. A call of one of the helpers jumps by the table behind it and
     doesn't come back: switches has call -> (table, its size, the cases), as
     tools/tracks.py finds them, and a call of a helper elsewhere ends the
     search. read: the bytes that are read as data; ran: Units of the code
-    that ran."""
+    that ran; avoid: Units of where no code is looked for."""
     switches = switches or {}
     code = code or Units(listing.code)
     data = data or Units(listing.data)
@@ -208,6 +213,8 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
     seen, calls, todo, literals = {}, set(), [(entry, False)], []
     while todo:
         address, falls = todo.pop()
+        if falls and ran is not None and ran.at(address) is not None:
+            return Flow(False, seen, calls, f"runs into code that ran at {address:#010x}")
         if address in seen:
             continue
         held = code.at(address)
@@ -216,8 +223,6 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                 return Flow(False, seen, calls, f"runs into the function at {address:#010x}")
             if held != address or listing.code[held][1] != thumb:
                 return Flow(False, seen, calls, f"lands in an instruction at {address:#010x}")
-            if falls and ran is not None and ran.at(address) is not None:
-                return Flow(False, seen, calls, f"runs into code that ran at {address:#010x}")
             if address not in listing.loose:
                 continue            # it joins a function known; code in none is its own
         elif data.at(address) is not None:
@@ -227,6 +232,9 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
             return Flow(False, seen, calls, f"no instruction at {address:#010x}")
         if read.intersection(range(address, address + ins.size)):
             return Flow(False, seen, calls, f"read as data at {address:#010x}")
+        if any(code.at(b) not in (None, held) or data.at(b) is not None or avoid is not None and avoid.at(b) is not None
+               for b in range(address, address + ins.size)):
+            return Flow(False, seen, calls, f"overlaps what is defined, or a copied image, at {address:#010x}")
         seen[address] = ins.size
         literal = loads_literal(ins, thumb)
         if literal:
@@ -265,7 +273,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         if image.segment(at) is None or any(mine.at(b) is not None or code.at(b) is not None
                                             for b in range(at, at + size)):
             return Flow(False, seen, calls, f"loads code as data at {address:#010x}")
-    return Flow(True, seen, calls, "")
+    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals])
 
 
 SIZES = {"ldr": 4, "ldrh": 2, "ldrsh": 2, "ldrb": 1, "ldrsb": 1, "ldrd": 8}
@@ -355,6 +363,7 @@ class Finder:
         them. ran: (address, size) of the blocks that ran."""
         self.image = Image(parts)
         self.ran = Units({a: b - a for a, b in merged((a, a + n) for a, n in ran)})
+        self.avoid = Units({a: b - a for a, b in merged(avoid)})
         self.switches = switches or {}
         self.read = frozenset(read)
         self.listing = listing
@@ -386,10 +395,7 @@ class Finder:
                 if pushes_lr(self.image, at, 0):
                     found[at, 0] = "prologue"
                 if self.image.word(at) == VENEER and at + 8 <= end:
-                    found[at, 0] = "veneer"
-                    target = self.image.word(at + 4)
-                    if self.in_gap(target & ~1):
-                        found[target & ~1, target & 1] = "veneer"
+                    found[at, 0] = "veneer"     # where it goes is called by it
         return found
 
     def pointed_to(self, address, thumb):
@@ -397,12 +403,12 @@ class Finder:
 
     def in_table(self, places, known):
         """Whether one of the places of a pointer has another pointer to a known
-        function at the same stride before or after it."""
+        function (address, 1 for Thumb) at the same stride before or after it."""
         for at in places:
             for stride in STRIDES:
                 for other in (at - stride, at + stride):
                     word = self.image.word(other)
-                    if word is not None and word >= NUMBERS and (word & ~1) in known and (word & 1 or not word & 3) and \
+                    if word is not None and word >= NUMBERS and (word & ~1, word & 1) in known and \
                             self.code.at(other) is None:
                         return True
         return False
@@ -435,7 +441,7 @@ class Finder:
         while todo:                         # and what they call in the gaps
             c = todo.pop()
             flows[c] = f = flow(self.image, self.listing, *c, self.helpers, self.code, self.data, self.read, self.switches,
-                                 self.ran)
+                                 self.ran, self.avoid)
             for call in sorted(f.calls) if f.ok else ():
                 if call not in known and call not in candidates and self.in_gap(call[0]):
                     candidates[call] = "call"
@@ -455,26 +461,37 @@ class Finder:
                 address, thumb = c
                 if address in accepted:
                     continue
-                f, evidence = flows[c], candidates[c]
-                text = starts_text(self.image, address | thumb) or self.data.at(address | thumb) is not None
-                places = [] if text else self.pointed_to(address, thumb)
-                callers = [a for a, (t, _) in accepted.items() if c in flows[a, t].calls]
-                if evidence == "veneer":
-                    reason = "veneer"
-                elif places and self.in_table(places, {a for a, _ in known} | set(accepted)):
-                    reason = "table"
-                elif callers:
-                    reason = "call"
-                elif evidence == "prologue" and places:
-                    reason = "pointer"
-                elif evidence == "prologue" and not self.after_code(address, thumb) and \
-                        any(call in known or accepted.get(call[0], (None,))[0] == call[1] for call in f.calls):
-                    reason = "prologue"
-                else:
-                    continue
-                accepted[address] = thumb, reason
-                changed = True
-        return self.alone(accepted, flows)
+                reason = self.reason(c, candidates[c], flows, known, accepted)
+                if reason:
+                    accepted[address] = thumb, reason
+                    changed = True
+        while True:                 # what still holds without those dropped
+            accepted = self.alone(accepted, flows)
+            pairs = known | {(a, t) for a, (t, _) in accepted.items()}
+            held = {a: (t, r) for a, (t, r) in accepted.items()
+                    if all(call in pairs for call in flows[a, t].calls) and
+                    self.reason((a, t), candidates[a, t], flows, known, {x: v for x, v in accepted.items() if x != a})}
+            if held == accepted:
+                return accepted
+            accepted = held
+
+    def reason(self, c, evidence, flows, known, accepted):
+        """Why c is a function, with these known and accepted, or None."""
+        address, thumb = c
+        text = starts_text(self.image, address | thumb) or self.data.at(address | thumb) is not None
+        places = [] if text else self.pointed_to(address, thumb)
+        pairs = known | {(a, t) for a, (t, _) in accepted.items()}
+        if evidence == "veneer":
+            return "veneer"
+        if places and self.in_table(places, pairs):
+            return "table"
+        if any(c in flows[a, t].calls for a, (t, _) in accepted.items()):
+            return "call"
+        if evidence == "prologue" and places:
+            return "pointer"
+        if evidence == "prologue" and not self.after_code(address, thumb) and any(call in pairs for call in flows[c].calls):
+            return "prologue"
+        return None
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one
@@ -485,6 +502,11 @@ class Finder:
                 for byte in range(at, at + size):
                     owner.setdefault(byte, set()).add((address, at))
         dropped = set()
+        for address, (thumb, _) in accepted.items():     # loads as data what another one runs
+            for at, size in flows[address, thumb].literals:
+                for byte in range(at, at + size):
+                    if byte in owner:
+                        dropped |= {address} | {start for start, _ in owner[byte]}
         for address in accepted:
             starts = {start for start, at in owner.get(address, ()) if start != address}
             if starts:

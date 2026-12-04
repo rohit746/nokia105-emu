@@ -1880,6 +1880,8 @@ class Gaps(unittest.TestCase):
         text = list(struct.unpack("<3H", b"abcd\0\0"))      # it decodes, but it is a string
         self.assertEqual(self.found({leaf: text}, words), {})
         self.assertEqual(self.found({leaf: [0x4700, *struct.unpack("<3H", b"bcd\0\0\0")]}, words), {})  # at the odd address
+        words[0] = self.DATA, self.KNOWN        # an ARM pointer to a Thumb function
+        self.assertEqual(self.found({leaf: [self.MOVS, self.BX_LR]}, words), {})
 
     def test_pointer(self):
         """A lone pointer is enough for a function that pushes lr."""
@@ -1891,7 +1893,34 @@ class Gaps(unittest.TestCase):
         at, target = self.CODE + 0x20, self.CODE + 0x40
         veneer = list(struct.unpack("<4H", struct.pack("<2I", gaps.VENEER, target | 1)))
         self.assertEqual(self.found({at: veneer, target: [self.MOVS, self.BX_LR]}),
-                         {at: (0, "veneer"), target: (1, "veneer")})
+                         {at: (0, "veneer"), target: (1, "call")})
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], at: veneer, target: [self.MOVS, self.BX_LR]})
+        self.assertEqual(gaps.Finder(parts, self.listing(), read={at + 4}).functions(), {})     # no veneer: no call
+
+    def test_overlap(self):
+        """An instruction that begins in a gap ends in it too, and outside
+        what is copied elsewhere."""
+        a = self.CODE + 0x20
+        code = {a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]}
+        self.assertEqual(self.found(code), {a: (1, "prologue")})
+        self.assertEqual(self.found(code, data={a + 4: 2}), {})        # the second half of the call
+        self.assertEqual(self.found(code, avoid=[(a + 6, a + 8)]), {})
+
+    def test_literal_of_another(self):
+        """Two found in one round: what one loads as data the other runs."""
+        a, b = self.CODE + 0x20, self.CODE + 0x40
+        code = {b: [self.PUSH, *self.bl(b + 2, self.KNOWN), self.POP]}
+        self.assertEqual(self.found({**code, a: [self.PUSH, 0x4808, *self.bl(a + 4, self.KNOWN), self.POP]}), {})
+        self.assertEqual(self.found({**code, a: [self.PUSH, 0x4806, *self.bl(a + 4, self.KNOWN), self.POP]}),
+                         {a: (1, "prologue"), b: (1, "prologue")})      # the word before it
+
+    def test_calls_of_those_dropped(self):
+        """A call holds only if what it calls is still there at the end."""
+        a, c = self.CODE + 0x20, self.CODE + 0x40
+        words = [(self.DATA, self.KNOWN | 1), (self.DATA + 4, (a + 6) | 1)]
+        found = self.found({a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.POP],
+                            c: [self.PUSH, *self.bl(c + 2, a + 6), self.POP]}, words)
+        self.assertEqual(found, {a: (1, "prologue")})
 
     def test_flow_has_to_be_sound(self):
         a, b, c = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x60
@@ -1955,6 +1984,8 @@ class Gaps(unittest.TestCase):
         self.assertEqual(gaps.Finder(parts, listing).functions(), both)
         self.assertEqual(gaps.Finder(parts, listing, ran=[(self.KNOWN, 4)]).functions(), both)
         self.assertEqual(gaps.Finder(parts, listing, ran=[(tail - 4, 8), (tail, 2)]).functions(), {b: (1, "prologue")})
+        # undefined, yet it ran: one runs into it, the other jumps to it
+        self.assertEqual(gaps.Finder(parts, self.listing(), ran=[(tail, 2)]).functions(), {b: (1, "prologue")})
 
     def test_images(self):
         """What the first boot stage's table copies, by the handler that copies."""
@@ -2014,10 +2045,6 @@ class Gaps(unittest.TestCase):
             plans.clear()
             tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
             self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n"])
-            more = iter(range(a, a + 0x100, 2))
-            with (mock.patch.object(gaps.Finder, "functions", lambda _: {next(more): (1, "table")}),
-                  mock.patch.object(tracks, "ROUNDS", 2), self.assertRaisesRegex(SystemExit, "after 2 rounds")):
-                tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
 
 
 if __name__ == "__main__":

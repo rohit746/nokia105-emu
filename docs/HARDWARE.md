@@ -138,10 +138,10 @@ kern, kern_data and user for functions that something shows to be code, and
 until it finds no more (inferred, each of them; none of them ran). A function
 needs one of these reasons:
 
-- **veneer**: an ARM `ldr pc, [pc, #-4]` nobody called, and where it goes;
+- **veneer**: an ARM `ldr pc, [pc, #-4]` nobody called (where it goes is then a call of it);
 - **table**: a word points to it, and a word at the same distance (4 to 32
-  bytes) before or after that one points to a function already known, as in a
-  table of handlers. A word that points to four printable characters and a zero,
+  bytes) before or after that one points to a function already known, in its
+  mode, as in a table of handlers. A word that points to four printable characters and a zero,
   or to data, points to a string or to data, and one below 0x10000 is as likely
   a number: neither is evidence;
 - **call**: a function found calls it;
@@ -151,22 +151,25 @@ needs one of these reasons:
   can set flags or registers before its push, and then where it starts is open.
 
 Then everything it reaches from its start has to hold: each instruction decodes
-as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function;
+as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,
+and lies all in the gap, outside the copied images below;
 it ends in a return, a jump where a register says, or a function already known,
 at the start of an instruction of the same mode (code that the analysis made
 but no function has is checked as the function's own); it lands on no data, in
 no instruction and runs into the start of no function, nor into code that ran:
 that is the flow of a function that ran, though a jump to it is fine, as to an
 epilogue that two functions share; what it loads relative
-to pc is no instruction, its own or another's; a call of the switch helper goes
+to pc is no instruction, its own, another's or one of another found with it; a call of the switch helper goes
 on at the cases of its table, as the switches above have them, and the table is
-data; every call goes to a function known or found; and none of its bytes is
+data; every direct call goes to a function known or found (a call through a
+register is no evidence either way); and none of its bytes is
 one the scenarios of `tests/regress.py` read as data:
 `tools/coverage.py --reads` notes every read of the main program's segments,
 in the flash, in PSRAM and in the pages of user that the LZMA engine decodes,
 and an instruction that reads no byte of code that ran reads data. What copies
 or checks code reads code that ran too, and is no evidence. A function that
-another one's flow reaches is part of that one.
+another one's flow reaches is part of that one. Then what is left has to hold
+again, its reason and its calls, without those dropped.
 
 What the first boot stage's table at `0x00004ccc` copies with `0x00000888` is
 the code and data of `boot1`, not of the main program, so nothing is looked for
