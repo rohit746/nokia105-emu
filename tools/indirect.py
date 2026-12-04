@@ -92,9 +92,14 @@ def one_of(values):
     if len(start) < len(values):
         if not start:           # the loop's start is further out
             return Value("cycle")
-        if all(v.what == "sum" and {v.a.what, v.b.what} == {"cycle", "const"} for v in values if looped(v)):
+        loop = [v for v in values if looped(v)]
+        if all(v == Value("cycle") for v in loop):          # the loop leaves it as it is
+            return one_of(start)
+        if all(v.what == "sum" and {v.a.what, v.b.what} == {"cycle", "const"} for v in loop):
             return plus(one_of(start), Value("step"))
-        return Value("walk", one_of(start))
+        if all(v.what == "load" for v in loop):
+            return Value("walk", one_of(start))
+        return Value("unknown", "a loop")
     walks = {v.a.a if v.what == "load" and v.a.what == "walk" else
              terms(v.a)[0][0].a if v.what == "load" and len(terms(v.a)[0]) == 1 and terms(v.a)[0][0].what == "walk"
              else None for v in start}
@@ -115,6 +120,20 @@ def one_of(values):
     return next(iter(start)) if len(start) == 1 else Value("several", start)
 
 
+def load(address, size):
+    """The word at address. At one of several addresses that are no index,
+    it is one of several words, each classified on its own."""
+    parts, offset = terms(address)
+    several = [t for t in parts if t.what == "several"]
+    if len(several) != 1 or (index_like(several[0]) and len(parts) > 1):
+        return Value("load", address, size)
+    rest = const(offset)
+    for t in parts:
+        if t is not several[0]:
+            rest = plus(rest, t)
+    return Value("several", frozenset(load(plus(rest, x), size) for x in several[0].a))
+
+
 def terms(v):
     """(the parts of a sum that are not constants, the constants added up)."""
     found, offset, todo = [], 0, [v]
@@ -132,12 +151,13 @@ def terms(v):
 class Function:
     """The instructions of a function and what comes before each."""
 
-    def __init__(self, image, code, body, jumps=None):
+    def __init__(self, image, code, body, jumps=None, calls=()):
         """code: address -> (size, 1 for Thumb) of instructions, at least of
         this function; body: its [(first, last address)]; jumps: instruction
         -> where else it goes (the cases of a switch, a computed jump), which
-        for a call is instead of what follows it."""
-        self.image = image
+        for a call is instead of what follows it; calls: the computed calls,
+        which go on after themselves too."""
+        self.image, self.calls = image, set(calls)
         self.code = {at: code[at] for first, last in body for at in range(first, last + 1) if at in code}
         self.decoded = {}
         self.before = collections.defaultdict(set)
@@ -147,7 +167,7 @@ class Function:
             if ins is None:
                 continue
             after = jumps[at] if at in jumps and ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) else \
-                successors(ins, at + size) + list(jumps.get(at, ()))
+                [at + size] if at in self.calls else successors(ins, at + size) + list(jumps.get(at, ()))
             for to in after:
                 if to in self.code:
                     self.before[to].add(at)
@@ -217,12 +237,15 @@ class Slicer:
             if ins is None:
                 found.add(Value("unknown", "no instruction"))
                 continue
-            if ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) and reg in CLOBBERED:
+            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)       # else the old value may stay
+            if (ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls) and reg in CLOBBERED:
                 found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
-                continue
-            if writes(ins, reg):
+                if always:
+                    continue
+            elif writes(ins, reg):
                 found.add(self.value(q, ins, reg, depth))
-                continue
+                if always:
+                    continue
             if q == self.entry:
                 found.add(self.at_entry(reg))
             elif not self.f.before.get(q):
@@ -270,20 +293,24 @@ class Slicer:
                 return const(word) if word is not None else Value("unknown", "a literal")
             if mem.base == A.ARM_REG_SP:
                 return Value("stack")
-            address = plus(self.one(at, mem.base, depth), const(mem.disp))
+            base = const(pc_value(at, thumb)) if mem.base == A.ARM_REG_PC else self.one(at, mem.base, depth)
+            address = plus(base, const(mem.disp))
             if mem.index and ops[1].subtracted:
                 return Value("unknown", "a negative index")
             if mem.index:
                 index = self.one(at, mem.index, depth)
-                address = plus(address, shifted(index, mem.lshift) if mem.lshift else index)
-            return Value("load", address, LOADS[name])
+                lsl = ops[1].shift.value if ops[1].shift.type == A.ARM_SFT_LSL else mem.lshift
+                if ops[1].shift.type not in (A.ARM_SFT_INVALID, A.ARM_SFT_LSL):
+                    return Value("unknown", "a shift")
+                address = plus(address, shifted(index, lsl) if lsl else index)
+            return load(address, LOADS[name])
         if name == A.ARM_INS_POP or (name == A.ARM_INS_LDM and ops[0].reg == A.ARM_REG_SP):
             return Value("stack")
         if name == A.ARM_INS_LDM and reg == ops[0].reg and reg not in [op.reg for op in ops[1:]]:   # written back
             return plus(self.one(at, reg, depth), const(4 * (len(ops) - 1)))
         if name == A.ARM_INS_LDM and reg in [op.reg for op in ops[1:]]:
             index = [op.reg for op in ops[1:]].index(reg)
-            return Value("load", plus(self.one(at, ops[0].reg, depth), const(4 * index)), 4)
+            return load(plus(self.one(at, ops[0].reg, depth), const(4 * index)), 4)
         if name in (A.ARM_INS_MOV, A.ARM_INS_MOVS) and len(ops) == 2:
             return self.operand(at, ops[1], depth)
         if name in (A.ARM_INS_MVN,) and len(ops) == 2 and ops[1].type == A.ARM_OP_IMM:
@@ -315,16 +342,16 @@ def target_of(ins):
     return None, None
 
 
-def values(image, code, bodies, address, function, jumps=None):
-    """What the target of the computed call at address can be. jumps: as
-    Function has them."""
+def values(image, code, bodies, address, function, jumps=None, calls=()):
+    """What the target of the computed call at address can be. jumps, calls:
+    as Function has them."""
     size, thumb = code.get(address, (0, 0))
     ins = image.decode(address, thumb) if size else None
     if function is None:
         return {Value("unknown", "in no function")}
     if ins is None:
         return {Value("unknown", "no instruction")}
-    slicer = Slicer(image, Function(image, code, bodies[function], jumps), function)
+    slicer = Slicer(image, Function(image, code, bodies[function], jumps, calls), function)
     reg, load = target_of(ins)
     if reg is not None:
         return slicer.origins(address, reg)
@@ -406,8 +433,9 @@ def root(v, image):
         return root(base, image)
     if v.what == "several":
         roots = {root(x, image)[0] for x in v.a}
-        if None in roots:
-            return None, None
+        other = roots - ROOTS.keys()            # a way that is still open
+        if other:
+            return (other.pop() if len(other) == 1 else None), None
         return (roots.pop() if len(roots) == 1 else "several"), None
     return None, None
 
@@ -426,7 +454,7 @@ def describe(v):
         return "its stack"
     if v.what == "load":
         base, index, offset = parts_of(v.a)
-        where = f"+{offset:#x} of " if offset and base is not None else ""
+        where = "an offset from " if offset and base is not None else ""
         of = "memory at a fixed address" if base is None else describe(base)
         return f"the word at {where}{of}" + (f", indexed by {describe(index)}" if index is not None else "")
     if v.what == "shift":
@@ -457,25 +485,30 @@ class Call(NamedTuple):
     at: object              # the fixed address it is loaded from, or None
 
 
-def measure(image, calls, targets, code, bodies, ran=(), jumps=None):
+def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
     """Each computed call, as a Call. calls: address -> (1 for Thumb,
     function or None); targets: address -> [(target, 1 if a function, 1 for
     Thumb)]; code, bodies: as Function has them; ran: (address, size) of the
-    blocks that ran; jumps: as Function has them."""
+    blocks that ran; jumps: as Function has them; memory: (address, size) of
+    memory that is not in image. A fixed address is in the record only when
+    it lies in one of the two."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
+    memory = gaps.Units(dict(memory))
     found = []
     for address, (thumb, function) in sorted(calls.items()):
         segment = image.segment(address)
-        made = values(image, code, bodies, address, function, jumps)
+        made = values(image, code, bodies, address, function, jumps, calls)
         what = kind(made)
         known = [t for t in targets.get(address, ()) if t[1]]
         if known:
             found.append(Call(address, segment.name if segment else "", what, len(known), "targets", "", "", None))
             continue
         if ran.at(address) is not None:
-            found.append(Call(address, segment.name, what, 0, "open", "ran", "its targets are known from the runs only", None))
+            found.append(Call(address, segment.name, what, 0, "open", "ran", "it ran, and the project has no target of it", None))
             continue
         where, at = (root(one_of(made), image) if what != "loose" else ("loose", None))
+        if at is not None and image.segment(at) is None and memory.at(at) is None:
+            at = None
         detail = describe(one_of(made)) if what != "loose" else ""
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))

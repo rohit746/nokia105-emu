@@ -386,11 +386,13 @@ def count_program(program, stats, blocks, rows):
                 levels=levels, strays=strays, segments=parts)
 
 
-def computed_calls(stats, parts, blocks):
+def computed_calls(stats, program, blocks):
     """indirect.Call of each computed call of the main program."""
+    parts = program.parts
     jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(parts)}}
+    memory = [(address, size) for _, address, size in program.blank] + IO
     return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies,
-                            [(address, size) for address, _, size, _ in blocks], jumps)
+                            [(address, size) for address, _, size, _ in blocks], jumps, memory)
 
 
 def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
@@ -515,7 +517,7 @@ def main():
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
         program.name: agreed(build_and_ask(program, blocks, reads) for _ in range(BUILDS)) for program in programs}
-    calls = computed_calls(stats[ledger.MAIN], programs[0].parts, blocks[ledger.MAIN])
+    calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN])
     found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
     found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
                          for program in programs[1:] if program.name in stats}

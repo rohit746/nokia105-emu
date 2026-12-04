@@ -1386,31 +1386,32 @@ class ComputedCalls(unittest.TestCase):
         """ldr r3, [pc, #...]: the word at to."""
         return 0x4b00 | (to - ((at + 4) & ~3)) // 4
 
-    def program(self, halves, words=()):
-        """A Thumb function at CODE, and (image, code, bodies)."""
+    def program(self, halves, words=(), arm=False):
+        """A Thumb function at CODE, or an ARM one of words, and (image,
+        code, bodies)."""
         data = bytearray(0x100)
-        data[:2 * len(halves)] = struct.pack(f"<{len(halves)}H", *halves)
+        data[:(4 if arm else 2) * len(halves)] = struct.pack(f"<{len(halves)}{'I' if arm else 'H'}", *halves)
         for at, word in words:
             data[at - self.CODE:at - self.CODE + 4] = struct.pack("<I", word)
         parts = [segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data)),
                  segments.Segment("kern_data2", self.RAM, segments.PF_R | segments.PF_W, bytes(0x40))]
         image, code, at = gaps.Image(parts), {}, self.CODE
-        while at < self.CODE + 2 * len(halves):
-            code[at] = image.decode(at, 1).size, 1
+        while at < self.CODE + (4 if arm else 2) * len(halves):
+            code[at] = image.decode(at, int(not arm)).size, int(not arm)
             at += code[at][0]
         return image, code, {self.CODE: [(self.CODE, at - 1)]}
 
-    def site(self, halves, words=(), jumps=None):
+    def site(self, halves, words=(), jumps=None, blx=(BLX_R3, BLX_R0), arm=False, calls=()):
         """The call at the blx, its values, kind and reason."""
-        image, code, bodies = self.program(halves, words)
-        site = next(at for at in code if halves[(at - self.CODE) // 2] in (self.BLX_R3, self.BLX_R0))
-        found = indirect.values(image, code, bodies, site, self.CODE, jumps)
+        image, code, bodies = self.program(halves, words, arm)
+        site = next(at for at in code if halves[(at - self.CODE) // (4 if arm else 2)] in blx)
+        found = indirect.values(image, code, bodies, site, self.CODE, jumps, calls)
         one = indirect.one_of(found)
         return indirect.kind(found), indirect.root(one, image), indirect.describe(one)
 
     def test_field_of_a_parameter(self):
         self.assertEqual(self.site([self.PUSH, 0x6883, self.BLX_R3, self.POP]),     # ldr r3, [r0, #8]
-                         ("field", ("parameter", None), "the word at +0x8 of r0 as the callers pass it"))
+                         ("field", ("parameter", None), "the word at an offset from r0 as the callers pass it"))
 
     def test_parameter(self):
         self.assertEqual(self.site([self.PUSH, 0x1c0b, self.BLX_R3, self.POP])[:2], ("parameter", ("parameter", None)))   # adds r3, r1, #0
@@ -1444,7 +1445,52 @@ class ComputedCalls(unittest.TestCase):
         """loop: ldr r3, [r4, #4]; blx r3; ldr r4, [r4]; cmp r4, #0; bne loop, from r0"""
         kind, root, words = self.site([self.PUSH, 0x1c04, 0x6863, self.BLX_R3, 0x6824, 0x2c00, 0xd1fa, self.POP])
         self.assertEqual((kind, root), ("field", ("parameter", None)))
-        self.assertEqual(words, "the word at +0x4 of what a loop reaches from r0 as the callers pass it")
+        self.assertEqual(words, "the word at an offset from what a loop reaches from r0 as the callers pass it")
+
+    def test_no_firmware_words(self):
+        """A number the firmware holds is in no description, nor an address
+        outside memory in the record: ldr r3, =word; ldr r3, [r0, r3]; blx r3."""
+        a, word = self.CODE + 0x20, 0x41424344
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x58c3, self.BLX_R3, self.POP], [(a, word)])[2],
+                         "the word at an offset from r0 as the callers pass it")
+        image, code, bodies = self.program([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, self.BLX_R3, self.POP], [(a, word)])
+        calls = {self.CODE + 6: (1, self.CODE)}
+        self.assertIsNone(indirect.measure(image, calls, {}, code, bodies)[0].at)
+        self.assertEqual(indirect.measure(image, calls, {}, code, bodies, memory=[(word - 4, 8)])[0].at, word)
+
+    def test_after_a_computed_call(self):
+        """mov lr, pc; bx r3 goes on after itself, and leaves r0 returned: blx r0."""
+        self.assertEqual(self.site([self.PUSH, 0x46fe, 0x4718, self.BLX_R0, self.POP], calls={self.CODE + 4})[:2],
+                         ("returned", ("returned", None)))
+
+    def test_conditional(self):
+        """mov r3, r0; movne r3, r1; blx r3: either, in ARM code."""
+        self.assertEqual(self.site([0xe1a03000, 0x11a03001, 0xe12fff33], blx=(0xe12fff33,), arm=True)[:3],
+                         ("parameter", ("parameter", None), "one of: r0 as the callers pass it; r1 as the callers pass it"))
+
+    def test_scaled_index(self):
+        """ldr r3, [r0, r1, lsl #2] and ldr r3, [pc, r1, lsl #2]; blx r3."""
+        kind, _, words = self.site([0xe7903101, 0xe12fff33], blx=(0xe12fff33,), arm=True)
+        self.assertEqual((kind, words), ("table", "the word at r0 as the callers pass it, indexed by r1 as the callers pass it times 4"))
+        self.assertEqual(self.site([0xe79f3101, 0xe12fff33], blx=(0xe12fff33,), arm=True)[:2], ("table", ("table", self.CODE + 8)))
+
+    def test_one_of_two_globals(self):
+        """r3 = r0 ? =a : =b; ldr r3, [r3]; blx r3: a global either way."""
+        a, b = self.CODE + 0x20, self.CODE + 0x24
+        found = self.site([self.PUSH, 0x2800, self.literal(self.CODE + 4, a), 0xd000, self.literal(self.CODE + 8, b), 0x681b,
+                           self.BLX_R3, self.POP], [(a, self.RAM + 0x10), (b, self.RAM + 0x20)])
+        self.assertEqual(found[:2], ("global", ("global", None)))
+
+    def test_a_loop_that_leaves_it(self):
+        """adds r4, r0, #0; loop: adds r4, #0; blx r4; cmp r4, r5; bne loop."""
+        self.assertEqual(self.site([self.PUSH, 0x1c04, 0x3400, 0x47a0, 0x42ac, 0xd1fb, self.POP], blx=(0x47a0,))[:2],
+                         ("parameter", ("parameter", None)))
+
+    def test_partly_constant(self):
+        """adds r3, r0, #0; cmp r1, #0; beq; ldr r3, =function; blx r3: the constant way is open."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, 0x1c03, 0x2900, 0xd000, self.literal(self.CODE + 8, a), self.BLX_R3, self.POP],
+                                   [(a, self.CODE | 1)])[:2], ("mixed", ("constant", None)))
 
     def test_cases_of_a_switch(self):
         """Code that only a jump reaches is reached through it."""
