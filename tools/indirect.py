@@ -319,7 +319,8 @@ class Slicer:
             if (len(ops) == 3 and ops[2].type != A.ARM_OP_IMM) or (len(ops) == 2 and ops[1].mem.index):
                 return Value("unknown", "a step by a register")
             step = ops[2].imm if len(ops) == 3 else ops[1].mem.disp
-            return plus(self.one(at, reg, depth), const(-step if ops[1].subtracted else step))      # written back
+            negative = ops[2].subtracted if len(ops) == 3 else ops[1].subtracted
+            return plus(self.one(at, reg, depth), const(-step if negative else step))      # written back
         if name in LOADS and len(ops) >= 2 and ops[1].type == A.ARM_OP_MEM and ops[0].reg == reg:
             mem = ops[1].mem
             if mem.base == A.ARM_REG_PC and not mem.index:
@@ -467,17 +468,17 @@ MOST = 1024                             # entries of a table, at most
 
 
 def tables(found, image):
-    """(index, scale, address of entry 0) of each table of words in code
-    nothing writes that the values load from: the index without what it is
-    multiplied by, nor a constant added to it."""
+    """(index, scale, address of entry 0) of each table of words at a fixed
+    address that the values load from: the index without what it is
+    multiplied by, nor a constant added to it. entries() checks that the
+    entries the bound lets it take lie in code nothing writes."""
     out = set()
     for v in found:
         if v.what == "several":
             out |= tables(v.a, image)
         elif v.what == "load" and v.b == 4:
             base, index, offset = parts_of(v.a)
-            s = image.segment(offset) if base is None and index is not None else None
-            if s is not None and s.name in FIXED and not s.flags & segments.PF_W:
+            if base is None and index is not None:
                 scale = 1
                 while index.what in ("shift", "product"):
                     if index.what == "shift":

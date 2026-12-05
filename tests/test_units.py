@@ -1606,6 +1606,29 @@ class ComputedCalls(unittest.TestCase):
                   self.BLX_R3, self.POP]                # the table read before cmp r0, #2; bhs to the second blx r3
         self.assertEqual(targets(before, 14), [])
 
+    def test_a_step_back(self):
+        """ldr r1, [r0], #-4 leaves r0 4 lower."""
+        image, code, bodies = self.program([0xe4101004, 0xe5903000, 0xe12fff33], arm=True)
+        self.assertEqual(indirect.values(image, code, bodies, self.CODE + 8, self.CODE),
+                         {indirect.Value("load", indirect.plus(indirect.Value("param", 0), indirect.const(-4)), 4)})
+
+    def test_a_table_at_the_start_of_its_segment(self):
+        """subs r1, r0, #1; cmp r1, #2; bhs; ldr r3, =table - 4; ldr r3, [r3,
+        r0 lsl 2]: entries 1 and 2 of table - 4, though entry 0 lies outside."""
+        user, f, g = 0x08000000, self.CODE + 0x40, self.CODE + 0x44
+        halves = [self.PUSH, 0x1e41, 0x2902, 0xd203, 0x0082, self.literal(self.CODE + 10, self.CODE + 0x20), 0x589b,
+                  self.BLX_R3, self.POP]
+        data = bytearray(0x100)
+        data[:2 * len(halves)] = struct.pack(f"<{len(halves)}H", *halves)
+        for at, word in [(self.CODE + 0x20, user - 4), (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16)]:
+            data[at - self.CODE:at - self.CODE + 4] = struct.pack("<I", word)
+        image = gaps.Image([segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data)),
+                            segments.Segment("user", user, segments.PF_R | segments.PF_X, struct.pack("<2I", f | 1, g | 1))])
+        code = {self.CODE + 2 * i: (2, 1) for i in range(len(halves))}
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 14: (1, self.CODE)}, {}, code,
+                                                {self.CODE: [(self.CODE, self.CODE + 17)]}),
+                         [(self.CODE + 14, 1, f, 1), (self.CODE + 14, 1, g, 1)])
+
     def test_a_step_by_a_register(self):
         """ldr r3, [r0], r1 moves r0 on by r1, which is not known."""
         self.assertIn("a step by a register", self.site([0xe6903001, 0xe5903000, 0xe12fff33], blx=(0xe12fff33,), arm=True)[2])
