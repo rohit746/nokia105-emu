@@ -969,6 +969,9 @@ count\terrors\t0
                           "Registers": (1, 3), "Interrupts": (1, 2)})
         self.assertEqual(progress.track_number(rows["Execution"]), "50.0% (2 / 4)")
         self.assertEqual(progress.track_number(rows["Bytes"]), "not measured")
+        found = dict(self.count(), named=0x300000)
+        bytes_row = progress.track_rows(found, progress.summary(data, now))[0]
+        self.assertEqual(progress.track_number(bytes_row), "75.0% (3,145,728 / 4,194,304)")
 
     def test_report(self):
         """The registers by block are those of the page, which the source as it
