@@ -183,7 +183,7 @@ def record(args, parts=None):
 
 def run_scenario(name, reads=False, calls=False):
     """The blocks a scenario executes, what it reads if asked, and if asked
-    where its computed calls went (calls.CallLog.found)."""
+    where its computed calls went (calls.CallLog.found, else None)."""
     sc = regress.SCENARIOS[name]
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
@@ -192,14 +192,14 @@ def run_scenario(name, reads=False, calls=False):
         blocks, found, stop, branches = record(args, segments.load(args.dump) if reads else None)
     if not stop.startswith(sc.get("stop", "block budget")):
         raise SystemExit(f"{name}: the emulator stopped early: {stop}")
-    return (blocks, found or set(), branches) if calls else (blocks, found or set())
+    return blocks, found or set(), branches
 
 
 def scenarios():
     """program -> the blocks all scenarios execute in it, sorted. A block seen
     in two sizes is listed once, at its longest."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        return longest(set().union(*(blocks for blocks, _ in pool.map(run_scenario, regress.SCENARIOS))))
+        return longest(set().union(*(blocks for blocks, *_ in pool.map(run_scenario, regress.SCENARIOS))))
 
 
 def runs(extra=True):

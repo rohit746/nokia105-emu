@@ -5,6 +5,7 @@ the whole machine running small hand-assembled programs as its boot ROM.
 usage: .venv/bin/python -I tests/test_units.py   (make unit)
 """
 import collections
+import concurrent.futures
 import contextlib
 import datetime
 import hashlib
@@ -1565,7 +1566,8 @@ class ComputedCalls(unittest.TestCase):
     # where computed calls of the runs went: (program, site, Thumb, program, target, Thumb)
     RAN = [("boot1", 0x40000004, 0, "boot1", 0x40000010, 0), ("boot1", 0x40000008, 0, "boot1", 0x40000014, 1),
            ("boot1", 0x40000004, 0, ledger.MAIN, 0x04000000, 1), (ledger.MAIN, 0x10, 0, ledger.MAIN, 0x40000020, 1),
-           ("boot1", 0x40000004, 0, "iram", 0x40000018, 0)]     # where boot1 has something else
+           ("boot1", 0x40000004, 0, "iram", 0x40000018, 0),     # where boot1 has something else
+           ("boot1", 0x40000004, 0, "iram", 0x40000010, 0)]     # as a call within boot1 there, but not it
 
     def test_targets_of_the_runs_are_built(self):
         """Build.java gets each call of the runs that went from the program to it."""
@@ -1575,6 +1577,18 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual([line[1:] for line in lines if line[0] == "target"],
                          [["0x40000004", "0", "0x40000010", "0"], ["0x40000008", "0", "0x40000014", "1"]])
         self.assertNotIn("target", tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in")))
+
+    def test_runs_without_calls(self):
+        """--reads: the scenarios alone, without calls."""
+        block = (ledger.MAIN, 0x10, 0, 4, 0)
+        with (mock.patch.object(coverage, "record", return_value=({block}, {(ledger.MAIN, 0x10, 0x20, 4)}, "block budget", None)) as run,
+              mock.patch.object(coverage.segments, "load"),
+              mock.patch.object(coverage.regress, "SCENARIOS", {"a": dict(rtc="2026-10-29T09:00:05", keys="", ms=1)}),
+              mock.patch.object(coverage.concurrent.futures, "ProcessPoolExecutor", concurrent.futures.ThreadPoolExecutor)):
+            self.assertEqual(coverage.runs(extra=False), ({ledger.MAIN: [(0x10, 0, 4, 0)]}, [(ledger.MAIN, 0x10, 0x20, 4)],
+                                                          collections.Counter()))
+        self.assertEqual(run.call_count, 1)
+        self.assertIsNone(run.call_args[0][0].calls)
 
     def test_extra_runs(self):
         """Each opens its app from the home screen, then presses keys from a
@@ -1590,7 +1604,7 @@ class ComputedCalls(unittest.TestCase):
         """A call of the runs is made when the project has a function start
         there, of that mode, with a reference from the site."""
         stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000014\t1\t0\n")}
-        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 2, "made": 1, "missing": 1})
+        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 3, "made": 1, "missing": 1})
         self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
 
     def test_the_record_is_no_citation(self):

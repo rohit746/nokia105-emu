@@ -217,11 +217,12 @@ def logged(programs, stats, calls):
         if program.name not in stats:
             continue
         mine = {key for key in calls if key[0] == program.name}
-        made = set(ran_calls(program, mine))
-        found["elsewhere"] += len({(site, thumb, target, to_thumb) for _, site, thumb, _, target, to_thumb in mine} - made)
-        targets = stats[program.name].targets
-        for site, _, target, to_thumb in made:
-            found["made" if (target, 1, to_thumb) in targets.get(site, ()) else "missing"] += 1
+        built, targets = set(ran_calls(program, mine)), stats[program.name].targets
+        for name, site, thumb, to, target, to_thumb in mine:
+            if to != name or (site, thumb, target, to_thumb) not in built:
+                found["elsewhere"] += 1
+            else:
+                found["made" if (target, 1, to_thumb) in targets.get(site, ()) else "missing"] += 1
     return dict(sorted(found.items()))
 
 
