@@ -234,11 +234,25 @@ is made of:
 A call has its **targets** when the project has a call reference from it to
 the start of a function. One that ran without them is open. Else its reason is
 where its target begins, which only a run decides: a parameter the callers
-pass, what a call returns, the stack of its function, memory at a fixed
-address that is written at run time (not ps, kern, kern_data, user or iram0,
-which nothing writes once loaded), one of several of these, or loose code.
-A target in a constant, a table or a word at a fixed address in code that
-nothing writes is no reason: it can be read, and stays open until it is.
+pass, a register its function never sets (as its callers leave it), what a
+call returns (r0, or r1 to r3 as it leaves them), the stack of its function,
+memory at a fixed address that is written at run time (not ps, kern,
+kern_data, user or iram0, which nothing writes once loaded; an address that
+words of such code make is fixed too), a table in such code with an index
+from one of these that no `cmp` of the function bounds without sign, one of
+several of these by the path taken, several of them at once (one part of a
+sum or an address from outside the function is enough), or loose code. A
+target in a constant, a word at a fixed address in code that nothing writes,
+or a table whose index a `cmp` bounds without sign (**bounded**) is no
+reason: it can be read, and stays open until it is.
+`tools/indirect.py check` says whether every call in `docs/computed-calls.csv`
+has targets or a reason.
+
+The slice keeps to the ways the call runs on: past a conditional branch, the
+condition of the side it took holds, and past a conditional return the
+opposite of its condition; an instruction that can't run under that is no
+writer, and a conditional one that sets the flags ran when, had it not, the
+flags would say no.
 `make tracks` writes each call, its kind, targets and reason (or why it is
 open) to `docs/computed-calls.csv`: addresses, kinds and words only.
 

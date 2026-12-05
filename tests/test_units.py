@@ -1726,6 +1726,65 @@ class ComputedCalls(unittest.TestCase):
         image, code, bodies = self.program([self.BLX_R3])
         self.assertEqual(indirect.kind(indirect.values(image, code, bodies, self.CODE, None)), "loose")
 
+    def reason(self, halves, words=(), arm=False, blx=(BLX_R3,)):
+        """(kind, status, reason) of the call at the blx."""
+        image, code, bodies = self.program(halves, words, arm)
+        site = next(at for at in code if halves[(at - self.CODE) // (4 if arm else 2)] in blx)
+        call, = indirect.measure(image, {site: (int(not arm), self.CODE)}, {}, code, bodies)
+        return call.kind, call.status, call.reason
+
+    def test_a_register_its_callers_leave(self):
+        self.assertEqual(self.reason([self.PUSH, 0x47a0, self.POP], blx=(0x47a0,))[1:], ("reason", "caller"))   # blx r4
+
+    def test_what_a_call_leaves(self):
+        self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x4788, self.POP], blx=(0x4788,))[1:],
+                         ("reason", "returned"))     # bl; blx r1
+
+    def test_a_value_of_several_parts(self):
+        """One part from outside the function makes the value so."""
+        self.assertEqual(self.reason([self.PUSH, 0x1a43, self.BLX_R3, self.POP])[1:], ("reason", "parameter"))   # subs r3, r0, r1
+        self.assertEqual(self.reason([self.PUSH, 0x9a00, 0x5883, self.BLX_R3, self.POP])[1:],
+                         ("reason", "combined"))     # ldr r2, [sp]; ldr r3, [r0, r2]
+
+    def test_a_table_bounded_or_not(self):
+        """A table in code indexed by a parameter is a reason, unless a cmp
+        bounds the index without sign: then it stays open."""
+        words = [(self.CODE + 0x20, self.CODE + 0x30)]
+        read = [0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP]
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b, self.BLX_R3,
+                                      self.POP], words), ("table", "reason", "table"))
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xda03, *read], words), ("table", "reason", "table"))   # bge
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd203, *read], words), ("table", "open", "bounded"))  # bhs
+
+    def test_a_table_of_two_indexes(self):
+        """lsls r2, r0, #3; lsls r1, r1, #2; adds r2, r2, r1; ldr r3, =table; ldr r3, [r3, r2]"""
+        self.assertEqual(self.reason([self.PUSH, 0x00c2, 0x0089, 0x1852, self.literal(self.CODE + 8, self.CODE + 0x20), 0x589b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("reason", "table"))
+
+    def test_a_branch_says_which_way(self):
+        """ldr r3, [r0]; cmp r1, #0; movne r3, #0x20; bxne lr; blx r3: only
+        the field. mov r3, #0x40; tst r1, r2; ldrne r3, [r0, #4]; cmpne r3,
+        #0; beq past; blx r3: the cmpne ran, so the ldrne did."""
+        self.assertEqual(self.reason([0xe5903000, 0xe3510000, 0x13a03020, 0x112fff1e, 0xe12fff33], arm=True,
+                                     blx=(0xe12fff33,))[0], "field")
+        self.assertEqual(self.reason([0xe3a03040, 0xe1110002, 0x15903004, 0x13530000, 0x0a000000, 0xe12fff33, 0xe12fff1e],
+                                     arm=True, blx=(0xe12fff33,))[0], "field")
+
+    def test_an_address_the_code_makes(self):
+        """The word at a word of code plus 8, outside the image: memory that
+        is written at run time."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x689b, self.BLX_R3, self.POP],
+                                   [(a, a + 4), (a + 4, 0x30000000)])[1], ("global", 0x30000008))
+
+    def test_check(self):
+        """A call is done with targets, or with a reason of ROOTS."""
+        rows = [indirect.Call(1, "kern", "field", 2, "targets", "", "", None),
+                indirect.Call(2, "kern", "field", 0, "reason", "parameter", "", None),
+                indirect.Call(3, "kern", "table", 0, "open", "bounded", "", None)]
+        self.assertEqual([r["address"] for r in indirect.check(indirect.render(rows))], ["0x00000003"])
+        self.assertEqual(indirect.check(indirect.render(rows[:2])), [])
+
     def test_measure(self):
         """With targets in the project, open when it ran without them, else
         the reason; and the record of them."""

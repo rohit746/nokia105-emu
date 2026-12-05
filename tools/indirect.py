@@ -22,6 +22,7 @@ kind() sorts the calls by that, and root() by where it begins, which is the
 reason a target is not known before it runs (docs/HARDWARE.md, "Computed
 calls").
 """
+import argparse
 import collections
 import csv
 import io
@@ -47,7 +48,10 @@ ROOTS = {"parameter": "from a parameter the callers pass",
          "returned": "from what a call returns",
          "stack": "from the stack of its function",
          "global": "from memory at a fixed address that is written at run time",
+         "caller": "from a register its function never sets, as its callers leave it",
+         "table": "from a table in code nothing writes, by an index from outside its function that it never bounds without sign",
          "several": "from one of several of these, by the path taken",
+         "combined": "from several of these at once",
          "loose": "in code that no function has: the analysis's guess, which never ran"}
 
 
@@ -214,6 +218,11 @@ HOLDS = {A.ARM_CC_EQ: lambda n, z, c, v: z, A.ARM_CC_NE: lambda n, z, c, v: not 
          A.ARM_CC_GT: lambda n, z, c, v: not z and n == v, A.ARM_CC_LE: lambda n, z, c, v: z or n != v}
 
 
+NOT = {a: b for x, y in [(A.ARM_CC_EQ, A.ARM_CC_NE), (A.ARM_CC_HS, A.ARM_CC_LO), (A.ARM_CC_MI, A.ARM_CC_PL),
+                         (A.ARM_CC_VS, A.ARM_CC_VC), (A.ARM_CC_HI, A.ARM_CC_LS), (A.ARM_CC_GE, A.ARM_CC_LT),
+                         (A.ARM_CC_GT, A.ARM_CC_LE)] for a, b in ((x, y), (y, x))}
+
+
 def together(a, b):
     """Whether two conditions can hold at once, on the same flags."""
     if a not in HOLDS or b not in HOLDS:
@@ -244,7 +253,7 @@ class Slicer:
         if key in self.busy:
             return {Value("cycle")}
         self.busy.add(key)
-        found, todo, visited = set(), [(q, cc) for q in self.f.before.get(at, ())], set()
+        found, todo, visited = set(), [w for q in self.f.before.get(at, ()) for w in self.way(q, at, cc)], set()
         if at == self.entry:
             found.add(self.at_entry(reg))
         elif not todo:
@@ -265,12 +274,13 @@ class Slicer:
             call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
             flags = call or ins.update_flags or ins.id == A.ARM_INS_MSR       # it may change the flags
             if now is not None and not flags and not together(ins.cc, now):     # it doesn't run when the call does
-                todo += [(p, now) for p in self.f.before.get(q, ())]
+                todo += [w for p in self.f.before.get(q, ()) for w in self.way(p, q, now)]
                 continue
-            # on the call's condition it runs whenever the call does: had it not, the flags would say no
-            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
+            # it runs whenever the call does when, had it not, the flags would say no
+            conditional = ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+            always = not conditional or (now is not None and not together(now, NOT.get(ins.cc)))   # else the old value may stay
             if flags:
-                now = None
+                now = ins.cc if conditional and always and not call else None     # it ran: its condition held
             if call and reg in CLOBBERED:
                 found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
                 if always:
@@ -283,11 +293,27 @@ class Slicer:
                 found.add(self.at_entry(reg))
             elif not self.f.before.get(q):
                 found.add(Value("unknown", "no way in"))
-            todo += [(p, now) for p in self.f.before.get(q, ())]
+            todo += [w for p in self.f.before.get(q, ()) for w in self.way(p, q, now)]
         self.busy.discard(key)
         if not any(looped(v) for v in found):      # else it holds only inside the loop
             self.known[key] = found
         return found
+
+    def way(self, p, q, now):
+        """[(p, the condition that holds on the flags after p)] when p goes
+        on to q, which holds now: what the branch at p says, if it says one
+        that can hold with now; [] if it can't."""
+        ins = self.f.decode(p)
+        edge = None
+        if ins is not None and ins.cc in NOT and p not in self.f.calls:
+            fall = p + ins.size
+            if ins.id == A.ARM_INS_B and ins.operands[0].imm != fall:
+                edge = ins.cc if q == ins.operands[0].imm else NOT[ins.cc]
+            elif (gaps.writes_pc(ins) or ins.id == A.ARM_INS_BX) and q == fall:
+                edge = NOT[ins.cc]
+        if edge is None or now is None:
+            return [(p, now if edge is None else edge)]
+        return [(p, now)] if together(now, edge) else []
 
     def at_entry(self, reg):
         return Value("param", ARGS[reg]) if reg in ARGS else Value("unknown", "a register at the entry")
@@ -691,6 +717,33 @@ def kind(found):
     return kinds.pop() if len(kinds) == 1 else "mixed"
 
 
+def number(v, image):
+    """The number v is when it is made of constants and of words of code
+    nothing writes, else None."""
+    if v.what == "const":
+        return v.a
+    if v.what == "sum":
+        x, y = number(v.a, image), number(v.b, image)
+        return None if x is None or y is None else (x + y) & 0xffffffff
+    if v.what == "load" and v.b == 4:
+        at = number(v.a, image)
+        s = image.segment(at) if at is not None else None
+        if s is not None and s.name in FIXED and not s.flags & segments.PF_W:
+            return image.word(at)
+    return None
+
+
+def made_of(parts, image):
+    """Where a value that its parts make together begins: a part from
+    outside its function (a key of ROOTS) makes it so; else as one of
+    them."""
+    roots = {root(x, image)[0] for x in parts}
+    outside = roots & ROOTS.keys()
+    if outside:
+        return outside.pop() if len(outside) == 1 else "combined"
+    return root(Value("several", frozenset(parts)), image)[0]
+
+
 def root(v, image):
     """(where a value begins: a key of ROOTS, constant, rom or None if it is
     not known; the fixed address it is loaded from, or None)."""
@@ -698,17 +751,35 @@ def root(v, image):
         return "constant", None
     if v.what in ("param", "returned", "stack", "sp"):
         return {"param": "parameter", "sp": "stack"}.get(v.what, v.what), None
+    if v == Value("unknown", "clobbered by a call"):       # r1 to r3 as the call leaves them
+        return "returned", None
+    if v == Value("unknown", "a register at the entry"):
+        return "caller", None
     if v.what in ("shift", "walk"):
         return root(v.a, image)
+    if v.what == "load" and parts_of(v.a)[0] == Value("unknown", "an address of many parts"):
+        parts, offset = terms(v.a)
+        s = image.segment(offset)
+        if s is not None and s.name in FIXED and all(index_like(x) for x in parts):    # a table of more than one index
+            return "table", offset
+        return made_of(parts, image), None
+    if v.what == "sum":
+        return made_of(terms(v)[0], image), None
+    if v.what == "product":
+        parts = [x for x in (v.a, v.b) if x.what != "const"]
+        return (made_of(parts, image) if parts else "constant"), None
     if v.what == "load":
         base, index, offset = parts_of(v.a)
+        address = number(v.a, image)
+        if address is not None:             # an address that code nothing writes makes
+            base, index, offset = None, None, address
         if base is None:
             s = image.segment(offset)
             fixed = s is not None and s.name in FIXED
             if index is None:
                 return ("rom" if fixed else "global"), offset
             return ("table" if fixed else "global"), offset
-        return root(base, image)
+        return root(base, image) if index is None else (made_of([base, index], image), None)
     if v.what == "several":
         roots = {root(x, image)[0] for x in v.a}
         other = roots - ROOTS.keys()            # a way that is still open
@@ -716,6 +787,61 @@ def root(v, image):
             return (other.pop() if len(other) == 1 else None), None
         return (roots.pop() if len(roots) == 1 else "several"), None
     return None, None
+
+
+def compared(f, slicer, index):
+    """Whether a cmp in f of index plus a constant with a number has a
+    branch without sign (BELOW) right after it."""
+    for at in sorted(f.code):
+        ins = f.decode(at)
+        if (ins is not None and ins.id == A.ARM_INS_CMP and len(ins.operands) == 2
+                and ins.operands[0].type == A.ARM_OP_REG and ins.operands[1].type == A.ARM_OP_IMM):
+            branch = f.decode(at + ins.size)
+            if (branch is not None and branch.id == A.ARM_INS_B and branch.cc in BELOW
+                    and terms(slicer.one(at, ins.operands[0].reg, 0))[0] == [index]):
+                return True
+    return False
+
+
+def unbounded(image, code, bodies, address, function, found, jumps=None, calls=()):
+    """Whether each table in code nothing writes that the call's target is
+    loaded from has an index from outside its function (a key of ROOTS)
+    that no cmp of the function bounds without sign (compared())."""
+    found = indexes(found, image)
+    if not found:
+        return False
+    f = Function(image, code, bodies[function], jumps, calls)
+    slicer = Slicer(image, f, function)
+    return all(any(root(x, image)[0] in ROOTS and not compared(f, slicer, x) for x in parts) for parts in found)
+
+
+def indexes(found, image):
+    """The indexes of each table in code nothing writes that the values
+    load from, each without what it is multiplied by or a constant added."""
+    out = []
+    for v in found:
+        if v.what == "several":
+            out += indexes(v.a, image)
+        elif v.what == "load":
+            parts, offset = terms(v.a)
+            s = image.segment(offset)
+            if s is not None and s.name in FIXED and parts and all(index_like(x) for x in parts):
+                out.append([unscaled(x) for x in parts])
+    return out
+
+
+def unscaled(v):
+    """An index without what it is multiplied by, or a constant added."""
+    while v.what in ("shift", "product", "sum"):
+        if v.what == "shift" or (v.what == "product" and v.b.what == "const"):
+            v = v.a
+        elif v.what == "product" and v.a.what == "const":
+            v = v.b
+        elif v.what == "sum" and len(terms(v)[0]) == 1:
+            v = terms(v)[0][0]
+        else:
+            break
+    return v
 
 
 def describe(v):
@@ -789,6 +915,8 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
         if at is not None and image.segment(at) is None and memory.at(at) is None:
             at = None
         detail = describe(one_of(made)) if what != "loose" else ""
+        if where == "table" and not unbounded(image, code, bodies, address, function, made, jumps, calls):
+            where = "bounded"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))
         else:
@@ -820,3 +948,27 @@ def render(found):
         writer.writerow([f"0x{c.address:08x}", c.segment, c.kind, c.status, c.targets, c.reason, c.detail,
                          "" if c.at is None else f"0x{c.at:08x}"])
     return out.getvalue()
+
+
+def check(text):
+    """The rows of docs/computed-calls.csv with neither targets nor a reason."""
+    return [row for row in csv.DictReader(io.StringIO(text))
+            if not (row["status"] == "targets" and int(row["targets"]) > 0)
+            and not (row["status"] == "reason" and row["reason"] in ROOTS)]
+
+
+def main():
+    p = argparse.ArgumentParser(description="Check that every computed call has targets or a reason.")
+    p.add_argument("command", choices=["check"])
+    p.add_argument("file", nargs="?", type=Path, default=Path(__file__).resolve().parent.parent / "docs" / "computed-calls.csv")
+    args = p.parse_args()
+    text = args.file.read_text()
+    left = check(text)
+    for row in left:
+        print(row["address"], row["segment"], row["kind"], row["status"], row["reason"])
+    print(f"{len(text.splitlines()) - 1} computed calls, {len(left)} with neither targets nor a reason")
+    sys.exit(1 if left else 0)
+
+
+if __name__ == "__main__":
+    main()
