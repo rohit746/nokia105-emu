@@ -52,7 +52,8 @@ def computed(code, thumb):
 
 
 class CallLog:
-    """(program, site, 1 for Thumb, target, 1 for Thumb) -> how many times."""
+    """(program, site, 1 for Thumb, program, target, 1 for Thumb) -> how
+    many times: the program of the site, and of the target."""
 
     def __init__(self, read):
         """read(address, size): the bytes there now, or fewer."""
@@ -77,7 +78,7 @@ class CallLog:
             code = self.read(site, width)
             self.known[key] = len(code) == width and computed(int.from_bytes(code, "little"), was_thumb)
         if self.known[key]:
-            self.found[was, site, was_thumb, addr, thumb] += 1
+            self.found[was, site, was_thumb, program, addr, thumb] += 1
 
     def interrupted(self, mode):
         """An exception came before the block of that mode ran."""
@@ -85,6 +86,6 @@ class CallLog:
 
     def lines(self, prefix=lambda program: ""):
         """Sorted, one line for each site and target: site, 1 for Thumb, target,
-        1 for Thumb, how many times."""
-        return [f"{prefix(program)}{site:08x} {thumb} {target:08x} {to_thumb} {n}\n"
-                for (program, site, thumb, target, to_thumb), n in sorted(self.found.items())]
+        1 for Thumb, how many times; each address with its program's prefix."""
+        return [f"{prefix(program)}{site:08x} {thumb} {prefix(to)}{target:08x} {to_thumb} {n}\n"
+                for (program, site, thumb, to, target, to_thumb), n in sorted(self.found.items())]

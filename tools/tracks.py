@@ -203,8 +203,8 @@ def plan(program, blocks, folder, rows=(), calls=()):
 def ran_calls(program, calls):
     """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls of the
     runs (coverage.runs()) that went from the program to the program."""
-    return sorted({(site, thumb, target, to_thumb) for name, site, thumb, target, to_thumb in calls
-                   if here(program, name, site) and here(program, name, target)})
+    return sorted({(site, thumb, target, to_thumb) for name, site, thumb, to, target, to_thumb in calls
+                   if name == to and here(program, name, site) and here(program, name, target)})
 
 
 def logged(programs, stats, calls):
@@ -218,7 +218,7 @@ def logged(programs, stats, calls):
             continue
         mine = {key for key in calls if key[0] == program.name}
         made = set(ran_calls(program, mine))
-        found["elsewhere"] += len({key[1:] for key in mine} - made)
+        found["elsewhere"] += len({(site, thumb, target, to_thumb) for _, site, thumb, _, target, to_thumb in mine} - made)
         targets = stats[program.name].targets
         for site, _, target, to_thumb in made:
             found["made" if (target, 1, to_thumb) in targets.get(site, ()) else "missing"] += 1

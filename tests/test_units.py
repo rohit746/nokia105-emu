@@ -1562,9 +1562,10 @@ class ComputedCalls(unittest.TestCase):
                                                  "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran",
                                                  "where they went in the runs: 2 made, 1 missing", ""])
 
-    # where computed calls of the runs went: (program, site, Thumb, target, Thumb)
-    RAN = [("boot1", 0x40000004, 0, 0x40000010, 0), ("boot1", 0x40000008, 0, 0x40000010, 1),
-           ("boot1", 0x40000004, 0, 0x04000000, 1), (ledger.MAIN, 0x10, 0, 0x40000020, 1)]
+    # where computed calls of the runs went: (program, site, Thumb, program, target, Thumb)
+    RAN = [("boot1", 0x40000004, 0, "boot1", 0x40000010, 0), ("boot1", 0x40000008, 0, "boot1", 0x40000014, 1),
+           ("boot1", 0x40000004, 0, ledger.MAIN, 0x04000000, 1), (ledger.MAIN, 0x10, 0, ledger.MAIN, 0x40000020, 1),
+           ("boot1", 0x40000004, 0, "iram", 0x40000018, 0)]     # where boot1 has something else
 
     def test_targets_of_the_runs_are_built(self):
         """Build.java gets each call of the runs that went from the program to it."""
@@ -1572,7 +1573,7 @@ class ComputedCalls(unittest.TestCase):
         lines = [line.split("\t") for line in tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in"), (),
                                                            collections.Counter(self.RAN)).splitlines()]
         self.assertEqual([line[1:] for line in lines if line[0] == "target"],
-                         [["0x40000004", "0", "0x40000010", "0"], ["0x40000008", "0", "0x40000010", "1"]])
+                         [["0x40000004", "0", "0x40000010", "0"], ["0x40000008", "0", "0x40000014", "1"]])
         self.assertNotIn("target", tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in")))
 
     def test_extra_runs(self):
@@ -1588,8 +1589,8 @@ class ComputedCalls(unittest.TestCase):
     def test_where_they_went(self):
         """A call of the runs is made when the project has a function start
         there, of that mode, with a reference from the site."""
-        stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000010\t1\t0\n")}
-        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 1, "made": 1, "missing": 1})
+        stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000014\t1\t0\n")}
+        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 2, "made": 1, "missing": 1})
         self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
 
     def test_the_record_is_no_citation(self):
@@ -1648,9 +1649,9 @@ class ComputedBranches(MachineCase):
         log.block(svc, "p", 0xf0, 1, 0x12, 0)
         log.interrupted(svc)                                                        # before it ran
         log.block(svc, "p", 0x4000, 1, 4, 0x103)
-        self.assertEqual(log.found, {("p", 0x100, 1, 0x1000, 1): 2, ("p", 0x200, 0, 0x2000, 0): 1})
+        self.assertEqual(log.found, {("p", 0x100, 1, "p", 0x1000, 1): 2, ("p", 0x200, 0, "q", 0x2000, 0): 1})
         self.assertEqual(log.lines(lambda p: "" if p == "p" else f"{p}:"),
-                         ["00000100 1 00001000 1 2\n", "00000200 0 00002000 0 1\n"])
+                         ["00000100 1 00001000 1 2\n", "00000200 0 q:00002000 0 1\n"])
 
     def test_off_by_default(self):
         """Without --calls the machine runs as before: the native block hook,
@@ -1672,8 +1673,8 @@ class ComputedBranches(MachineCase):
         out = self.dir / "calls.txt"
         m = self.run_machine(self.machine(rom, "--calls", str(out), "--max-blocks", str(MS)))
         self.assertFalse(m.fast)
-        self.assertEqual(out.read_text(), "bootrom:00000024 0 04000000 1 1\nbootrom:00000028 0 04000000 1 1\n"
-                                          "bootrom:0000002c 0 04000000 1 1\n")
+        self.assertEqual(out.read_text(), "bootrom:00000024 0 bootrom:04000000 1 1\nbootrom:00000028 0 bootrom:04000000 1 1\n"
+                                          "bootrom:0000002c 0 bootrom:04000000 1 1\n")
 
 
 class Elf(TempDir):

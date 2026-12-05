@@ -202,17 +202,19 @@ def scenarios():
         return longest(set().union(*(blocks for blocks, _ in pool.map(run_scenario, regress.SCENARIOS))))
 
 
-def runs():
+def runs(extra=True):
     """The blocks, as scenarios() has them, (program, instruction, address,
     size) of every read of the main program's segments in all scenarios,
     sorted, and where the computed calls of those and of the extra runs went
-    (calls.CallLog.found, added up): all from the same runs."""
+    (calls.CallLog.found, added up): all from the same runs. Without extra,
+    no calls and no extra runs."""
+    n = len(regress.SCENARIOS)
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        found = pool.map(run_scenario, regress.SCENARIOS, [True] * len(regress.SCENARIOS), [True] * len(regress.SCENARIOS))
-        more = pool.map(run_extra, EXTRA)       # both run at once
+        found = pool.map(run_scenario, regress.SCENARIOS, [True] * n, [extra] * n)
+        more = pool.map(run_extra, EXTRA if extra else ())      # both run at once
         found, more = list(found), list(more)
     return (longest(set().union(*(b for b, _, _ in found))), sorted(set().union(*(r for _, r, _ in found))),
-            sum((c for *_, c in found), sum(more, collections.Counter())))
+            sum((c for *_, c in found if c), sum(more, collections.Counter())))
 
 
 # Runs beside the scenarios, only to see where computed calls go: each opens an
@@ -290,7 +292,7 @@ def main():
         print(f"{args.out}: {len(log.found)} sites and targets, {len({k[:3] for k in log.found})} sites")
         return
     if args.reads:
-        _, found, _ = runs()
+        _, found, _ = runs(extra=False)
         args.out.write_text("".join(f"{ledger.prefix(program)}{pc:x} {address:x} {size}\n"
                                     for program, pc, address, size in found))
         print(f"{args.out}: {len(found)} reads")
