@@ -266,7 +266,15 @@ not where code of the other mode is. After the rounds that find functions in
 the gaps, `tools/tracks.py` lists the computed calls (`Stats.java` with
 `calls`), gives `tools/ghidra/Grow.java` a `target` line for each such call,
 and looks again until it finds no more, before it marks data. A table's
-entries are no such target until the code shows the bounds of its index.
+entries are no such target until the code shows the bounds of its index:
+then every entry is (`indirect.entries()`), when each one that is not 0 is a
+target. The bound is a `cmp` of the index, plus a constant, with a number,
+and a branch on it without sign (`blo`, `bls`, `bhs`, `bhi`), in one line of
+code after the index is set, that every way from there to an instruction
+that reads the table, or that makes what such a read takes of the index,
+passes on its side below the number. The index must name where it is set: a
+parameter, a word loaded from the stack or what a call returned; a signed
+compare is no bound.
 
 ## Peripherals
 
