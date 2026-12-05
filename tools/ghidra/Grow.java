@@ -2,6 +2,8 @@
 // the plan and the file to write the listing to. Lines of the plan:
 //   entry   address thumb       a function starts there (tools/gaps.py says why)
 //   data    address size kind   data: read, string, unicode, pointers, padding, fill
+//   target  address thumb address thumb   a computed call there goes to a
+//                               function there (tools/indirect.py says why)
 // The analysis then follows what the new functions lead to; data leads to
 // nothing. Lines of the listing:
 //   code      address size thumb owned    an instruction, 1 if in a function
@@ -54,6 +56,16 @@ public class Grow extends GhidraScript {
                 new ArmDisassembleCommand(new AddressSet(a, a), null, thumb).applyTo(currentProgram, monitor);
                 new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
                 if (getFunctionAt(a) == null) throw new Exception("no function at " + a);
+                changed = true;
+            } else if (f[0].equals("target")) {
+                Address to = toAddr(Long.decode(f[3]));
+                boolean thumb = f[4].equals("1");
+                new ArmDisassembleCommand(new AddressSet(to, to), null, thumb).applyTo(currentProgram, monitor);
+                new CreateFunctionCmd(to).applyTo(currentProgram, monitor);
+                if (getFunctionAt(to) == null) throw new Exception("no function at " + to);
+                if (thumb != BigInteger.ONE.equals(listing.getInstructionAt(to).getValue(currentProgram.getRegister("TMode"), false)))
+                    throw new Exception("not " + (thumb ? "Thumb" : "ARM") + " at " + to);
+                listing.getInstructionAt(a).addMnemonicReference(to, RefType.COMPUTED_CALL, SourceType.ANALYSIS);
                 changed = true;
             } else if (f[0].equals("data")) {
                 int size = Integer.parseInt(f[2]);

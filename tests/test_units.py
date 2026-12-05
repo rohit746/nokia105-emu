@@ -1519,6 +1519,51 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.site([self.PUSH, 0x1c03, 0x2900, 0xd000, self.literal(self.CODE + 8, a), self.BLX_R3, self.POP],
                                    [(a, self.CODE | 1)])[:2], ("mixed", ("constant", None)))
 
+    def test_targets_from_the_code(self):
+        """A constant, or a word in code nothing writes, is where the call
+        goes on that way: blx takes Thumb from its low bit."""
+        a, b, f = self.CODE + 0x20, self.CODE + 0x24, self.CODE + 0x40
+        constant = [self.PUSH, self.literal(self.CODE + 2, a), self.BLX_R3, self.POP]
+        word = [self.PUSH, self.literal(self.CODE + 2, b), 0x681b, self.BLX_R3, self.POP]       # ldr r3, [r3]
+        for halves, words, site, expected in [
+                (constant, [(a, f | 1)], self.CODE + 4, [(self.CODE + 4, 1, f, 1)]),
+                (word, [(b, a), (a, f | 1)], self.CODE + 6, [(self.CODE + 6, 1, f, 1)]),
+                (word, [(b, self.RAM)], self.CODE + 6, []),                  # memory that is written
+                (constant, [(a, f + 2)], self.CODE + 4, [])]:                 # ARM, but not at a word
+            image, code, bodies = self.program([*halves, *[0] * 28, self.PUSH, self.POP], words)
+            calls = {site: (1, self.CODE)}
+            self.assertEqual(indirect.from_the_code(image, calls, {}, code, bodies), expected)
+        image, code, bodies = self.program([*constant, *[0] * 28, self.PUSH, self.POP], [(a, f | 1)])
+        calls = {self.CODE + 4: (1, self.CODE)}
+        self.assertEqual(indirect.from_the_code(image, calls, {}, code, bodies, fits=lambda *_: False), [])
+        self.assertEqual(indirect.from_the_code(image, calls, {self.CODE + 4: [(f, 1, 1)]}, code, bodies), [])
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 4: (1, None)}, {}, code, bodies), [])
+
+    def test_grow_with_targets_from_the_code(self):
+        """tools/tracks.py gives the main program the targets its code holds,
+        once, and asks again until there are no more."""
+        a, f = self.CODE + 0x20, self.CODE + 0x40
+        image, code, _ = self.program([self.PUSH, self.literal(self.CODE + 2, a), self.BLX_R3, self.POP, *[0] * 28,
+                                       self.PUSH, self.POP], [(a, f | 1)])
+        program = segments.Program(ledger.MAIN, image.parts, [], [])
+        listing = "".join(f"code\t{at:08x}\t{size}\t{thumb}\t1\n" for at, (size, thumb) in code.items() if at < a)
+        listing += f"function\t{self.CODE:08x}\n"
+        plans = []
+
+        def run(project, *args, answer, write=False):
+            if "Stats.java" in args:
+                answer.write_text(f"body\t{self.CODE:08x}\t{self.CODE:08x}\t{self.CODE + 7:08x}\n"
+                                  f"call\t{self.CODE + 4:08x}\t1\t{self.CODE:08x}\n" +
+                                  "".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in code.items() if at < a))
+                return
+            plans.append(Path(args[5]).read_text())
+            answer.write_text(listing)
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
+            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+        self.assertEqual([plan for plan in plans if "target" in plan], [f"target\t{self.CODE + 4:#x}\t1\t{f:#x}\t1\n"])
+        self.assertEqual(plans[-1], "")         # the data: none here
+
     def test_cases_of_a_switch(self):
         """Code that only a jump reaches is reached through it."""
         halves = [self.PUSH, 0xe001, 0x6883, self.BLX_R3, self.POP]     # b over the case: ldr r3, [r0, #8]; blx r3
@@ -2419,7 +2464,10 @@ class Gaps(unittest.TestCase):
                                                  {self.KNOWN, a})]
         plans = []
 
-        def run(project, *args, answer, write):
+        def run(project, *args, answer, write=False):
+            if "Stats.java" in args:            # the computed calls: none here
+                answer.write_text("")
+                return
             plans.append(Path(args[5]).read_text())
             listing = listings[min(len(plans), len(listings)) - 1]
             answer.write_text("".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in listing.code.items()) +

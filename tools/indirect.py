@@ -32,6 +32,7 @@ from capstone import arm as A
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gaps  # noqa: E402
+import segments  # noqa: E402
 
 DEPTH = 8               # values made of values, at most
 LIMIT = 20000           # instructions looked at for one call, at most
@@ -368,6 +369,49 @@ def values(image, code, bodies, address, function, jumps=None, calls=()):
     if load is not None:
         return {slicer.value(address, load, A.ARM_REG_PC, 0)}
     return {Value("unknown", ins.mnemonic)}
+
+
+# targets the code holds
+
+def numbers(found, image):
+    """The numbers among the values a target can be: a constant, or the word
+    at a fixed address in code that nothing writes."""
+    out = set()
+    for v in found:
+        if v.what == "several":
+            out |= numbers(v.a, image)
+        elif v.what == "const":
+            out.add(v.a)
+        elif v.what == "load" and v.b == 4:
+            base, index, offset = parts_of(v.a)
+            s = image.segment(offset) if base is None and index is None else None
+            word = image.word(offset) if s is not None and s.name in FIXED and not s.flags & segments.PF_W else None
+            if word is not None:
+                out.add(word)
+    return out
+
+
+def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb: True):
+    """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls with no
+    target in the project, to each number their target can be (numbers()):
+    such a call goes there when the code takes that way. blx, bx and ldr pc
+    take Thumb from the number's low bit, mov and add stay in the site's mode.
+    A target must be code of FIXED that decodes, and fits(address, thumb)."""
+    found = set()
+    for address, (thumb, function) in sorted(calls.items()):
+        if function is None or any(t[1] for t in targets.get(address, ())):
+            continue
+        ins = image.decode(address, thumb)
+        if ins is None:
+            continue
+        interworks = ins.id in (A.ARM_INS_BLX, A.ARM_INS_BX, A.ARM_INS_LDR)
+        for word in numbers(values(image, code, bodies, address, function, jumps, calls), image):
+            to, to_thumb = (word & ~1, word & 1) if interworks else (word, thumb)
+            s = image.segment(to)
+            if (s is not None and s.name in FIXED and s.flags & segments.PF_X and not s.flags & segments.PF_W
+                    and (to_thumb or not to & 3) and image.decode(to, to_thumb) is not None and fits(to, to_thumb)):
+                found.add((address, thumb, to, to_thumb))
+    return sorted(found)
 
 
 # kinds and reasons
