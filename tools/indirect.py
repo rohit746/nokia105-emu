@@ -763,12 +763,10 @@ def root(v, image):
         return "caller", None
     if v.what in ("shift", "walk"):
         return root(v.a, image)
+    if v.what == "load" and table_at(v.a, image) is not None:      # a table in fixed code, by one index or more
+        return "table", table_at(v.a, image)
     if v.what == "load" and parts_of(v.a)[0] == Value("unknown", "an address of many parts"):
-        parts, offset = terms(v.a)
-        s = image.segment(offset)
-        if s is not None and s.name in FIXED and all(index_like(x) for x in parts):    # a table of more than one index
-            return "table", offset
-        return made_of(parts, image), None
+        return made_of(terms(v.a)[0], image), None
     if v.what == "sum":
         return made_of(terms(v)[0], image), None
     if v.what == "product":
@@ -804,36 +802,85 @@ def compared(f, slicer, index):
                 and ins.operands[0].type == A.ARM_OP_REG and ins.operands[1].type == A.ARM_OP_IMM):
             branch = f.decode(at + ins.size)
             if (branch is not None and branch.id == A.ARM_INS_B and branch.cc in BELOW
-                    and unscaled(slicer.one(at, ins.operands[0].reg, 0)) == index):
+                    and same(unscaled(slicer.one(at, ins.operands[0].reg, 0)), unscaled(index))):
                 return True
     return False
 
 
 def unbounded(image, code, bodies, address, function, found, jumps=None, calls=()):
     """Whether each table in code nothing writes that the call's target is
-    loaded from has an index from outside its function (a key of ROOTS)
-    that no cmp of the function bounds without sign (compared())."""
+    made of (indexes()) has an index from outside its function (a key of
+    ROOTS) that no cmp of the function bounds without sign (compared()),
+    nor the whole of its index."""
     found = indexes(found, image)
     if not found:
         return False
     f = Function(image, code, bodies[function], jumps, calls)
     slicer = Slicer(image, f, function)
-    return all(any(root(x, image)[0] in ROOTS and not compared(f, slicer, x) for x in parts) for parts in found)
+    return all(not compared(f, slicer, whole) and any(root(x, image)[0] in ROOTS and not compared(f, slicer, x)
+                                                      for x in parts) for whole, parts in found)
 
 
 def indexes(found, image):
-    """The indexes of each table in code nothing writes that the values
-    load from, each without what it is multiplied by or a constant added."""
+    """(the whole index, its parts each without what it is multiplied by or
+    a constant added) of each table in code nothing writes that the values
+    load from, at any depth, but not below a word read from memory that is
+    written."""
     out = []
-    for v in found:
+
+    def walk(v):
         if v.what == "several":
-            out += indexes(v.a, image)
-        elif v.what == "load":
-            parts, offset = terms(v.a)
+            for x in v.a:
+                walk(x)
+            return
+        if v.what == "load":
+            parts, offset = folded(v.a, image)
+            if table_at(v.a, image) is not None:
+                whole = parts[0]
+                for x in parts[1:]:
+                    whole = plus(whole, x)
+                out.append((whole, [unscaled(x) for x in parts]))
             s = image.segment(offset)
-            if s is not None and s.name in FIXED and parts and all(index_like(x) for x in parts):
-                out.append([unscaled(x) for x in parts])
+            if offset and (s is None or s.name not in FIXED):
+                return              # a word of memory that is written: what it is made of no longer counts
+            for x in parts:
+                walk(x)
+            return
+        for x in (v.a, v.b):
+            if isinstance(x, Value):
+                walk(x)
+    for v in found:
+        walk(v)
     return out
+
+
+def folded(address, image):
+    """(the parts of an address that are no number, all the rest added up):
+    terms() with the numbers that code nothing writes makes (number())."""
+    parts, offset = terms(address)
+    rest = []
+    for x in parts:
+        n = number(x, image)
+        if n is None:
+            rest.append(x)
+        else:
+            offset += n
+    return rest, offset & 0xffffffff
+
+
+def table_at(address, image):
+    """Where a table in fixed code starts that address indexes, or None."""
+    parts, offset = folded(address, image)
+    s = image.segment(offset)
+    if parts and all(index_like(x) for x in parts) and s is not None and s.name in FIXED:
+        return offset
+    return None
+
+
+def same(a, b):
+    """Whether two values are the same sum, in any order."""
+    return a == b or (a.what == b.what == "sum" and sorted(map(repr, terms(a)[0])) == sorted(map(repr, terms(b)[0]))
+                      and terms(a)[1] == terms(b)[1])
 
 
 def unscaled(v):

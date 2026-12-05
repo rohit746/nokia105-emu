@@ -1805,6 +1805,30 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x47e0, self.POP], blx=(0x47e0,))[1:],
                          ("open", "unknown"))        # blx ip
 
+    def test_bounds_of_whole_and_nested_tables(self):
+        """A cmp of the whole index of two parts bounds it; so does one of a
+        table whose entry gives the address of the word called."""
+        words = [(self.CODE + 0x20, self.CODE + 0x30)]
+        self.assertEqual(self.reason([self.PUSH, 0x0081, 0x0092, 0x1889, 0x2908, 0xd202,
+                                      self.literal(self.CODE + 12, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
+                                     words)[1:], ("open", "bounded"))      # r1 = r0 * 4 + r2 * 4; cmp r1, #8; bhs
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd204, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b,
+                                      0x681b, self.BLX_R3, self.POP], words)[1:], ("open", "bounded"))   # then ldr r3, [r3]
+
+    def test_a_bounded_table_that_indexes_memory(self):
+        """A bounded table in code that gives the index into memory that is
+        written: the word there is what counts."""
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd206, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x24), 0x585a,
+                                      0x0092, self.literal(self.CODE + 14, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:], ("reason", "global"))
+
+    def test_a_table_whose_start_is_a_word_of_code(self):
+        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table."""
+        a = self.CODE + 0x24
+        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.CODE + 0x30)]),
+                         ("table", "reason", "table"))
+
     def test_check(self):
         """A call is done with targets, or with a reason of ROOTS."""
         rows = [indirect.Call(1, "kern", "field", 2, "targets", "", "", None),
