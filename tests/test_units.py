@@ -1746,20 +1746,19 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.reason([self.PUSH, 0x9a00, 0x5883, self.BLX_R3, self.POP])[1:],
                          ("reason", "combined"))     # ldr r2, [sp]; ldr r3, [r0, r2]
 
-    def test_a_table_bounded_or_not(self):
-        """A table in code indexed by a parameter is a reason, unless a cmp
-        bounds the index without sign: then it stays open."""
+    def test_a_table_in_code(self):
+        """A table in code is no reason, bounded or not: its entries can be
+        read."""
         words = [(self.CODE + 0x20, self.CODE + 0x30)]
         read = [0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP]
         self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b, self.BLX_R3,
-                                      self.POP], words), ("table", "reason", "table"))
-        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xda03, *read], words), ("table", "reason", "table"))   # bge
-        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd203, *read], words), ("table", "open", "bounded"))  # bhs
+                                      self.POP], words), ("table", "open", "table"))
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd203, *read], words), ("table", "open", "table"))  # bhs
 
     def test_a_table_of_two_indexes(self):
         """lsls r2, r0, #3; lsls r1, r1, #2; adds r2, r2, r1; ldr r3, =table; ldr r3, [r3, r2]"""
         self.assertEqual(self.reason([self.PUSH, 0x00c2, 0x0089, 0x1852, self.literal(self.CODE + 8, self.CODE + 0x20), 0x589b,
-                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("reason", "table"))
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
 
     def test_a_branch_says_which_way(self):
         """ldr r3, [r0]; cmp r1, #0; movne r3, #0x20; bxne lr; blx r3: only
@@ -1777,17 +1776,12 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x689b, self.BLX_R3, self.POP],
                                    [(a, a + 4), (a + 4, 0x30000000)])[1], ("global", 0x30000008))
 
-    def test_a_bound_on_the_scaled_index(self):
-        """lsls r1, r0, #2; cmp r1, #8; bhs: bounded."""
-        self.assertEqual(self.reason([self.PUSH, 0x0081, 0x2908, 0xd202, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b,
-                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)]), ("table", "open", "bounded"))
-
-    def test_a_bounded_table_on_one_way(self):
-        """r3 as the callers pass it, or from a table that cmp r0, #2; bhs
-        bounds: open, as the table may be read."""
+    def test_a_table_on_one_way(self):
+        """r3 as the callers pass it, or from a table: open, as the table may
+        be read."""
         self.assertEqual(self.reason([self.PUSH, 0x2a00, 0xd004, 0x2802, 0xd203, 0x0081,
                                       self.literal(self.CODE + 12, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
-                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "bounded"))
+                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
 
     def test_a_jump_to_what_follows(self):
         """bxne r2 that a switch takes to the next instruction says nothing
@@ -1805,35 +1799,36 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x47e0, self.POP], blx=(0x47e0,))[1:],
                          ("open", "unknown"))        # blx ip
 
-    def test_bounds_of_whole_and_nested_tables(self):
-        """A cmp of the whole index of two parts bounds it; so does one of a
-        table whose entry gives the address of the word called."""
+    def test_nested_tables(self):
+        """A table whose entry gives the address of the word called, also at
+        an offset, or the index into memory that is written: open."""
         words = [(self.CODE + 0x20, self.CODE + 0x30)]
-        self.assertEqual(self.reason([self.PUSH, 0x0081, 0x0092, 0x1889, 0x2908, 0xd202,
-                                      self.literal(self.CODE + 12, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
-                                     words)[1:], ("open", "bounded"))      # r1 = r0 * 4 + r2 * 4; cmp r1, #8; bhs
-        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd204, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b,
-                                      0x681b, self.BLX_R3, self.POP], words)[1:], ("open", "bounded"))   # then ldr r3, [r3]
+        for ldr in (0x681b, 0x685b):        # ldr r3, [r3]; ldr r3, [r3, #4]
+            self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b,
+                                          ldr, self.BLX_R3, self.POP], words)[1:], ("open", "table"))
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x24), 0x585a,
+                                      0x0092, self.literal(self.CODE + 10, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:], ("open", "table"))
 
-    def test_a_bounded_table_that_indexes_memory(self):
-        """A bounded table in code that gives the index into memory that is
-        written: the word there is what counts."""
-        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd206, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x24), 0x585a,
-                                      0x0092, self.literal(self.CODE + 14, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
-                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:], ("reason", "global"))
+    def test_memory_whose_start_is_a_word_of_code(self):
+        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2], with memory that
+        is written at a: as from a literal start."""
+        a = self.CODE + 0x24
+        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))
 
     def test_a_table_whose_start_is_a_word_of_code(self):
-        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table."""
+        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table, open."""
         a = self.CODE + 0x24
         self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
                                       self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.CODE + 0x30)]),
-                         ("table", "reason", "table"))
+                         ("table", "open", "table"))
 
     def test_check(self):
         """A call is done with targets, or with a reason of ROOTS."""
         rows = [indirect.Call(1, "kern", "field", 2, "targets", "", "", None),
                 indirect.Call(2, "kern", "field", 0, "reason", "parameter", "", None),
-                indirect.Call(3, "kern", "table", 0, "open", "bounded", "", None)]
+                indirect.Call(3, "kern", "table", 0, "open", "table", "", None)]
         self.assertEqual([r["address"] for r in indirect.check(indirect.render(rows))], ["0x00000003"])
         self.assertEqual(indirect.check(indirect.render(rows[:2])), [])
 

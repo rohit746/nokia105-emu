@@ -49,7 +49,6 @@ ROOTS = {"parameter": "from a parameter the callers pass",
          "stack": "from the stack of its function",
          "global": "from memory at a fixed address that is written at run time",
          "caller": "from a register its function never sets, as its callers leave it",
-         "table": "from a table in code nothing writes, by an index from outside its function that it never bounds without sign",
          "several": "from one of several of these, by the path taken",
          "combined": "from several of these at once",
          "loose": "in code that no function has: the analysis's guess, which never ran"}
@@ -777,6 +776,8 @@ def root(v, image):
         address = number(v.a, image)
         if address is not None:             # an address that code nothing writes makes
             base, index, offset = None, None, address
+        elif base is not None and index is not None and number(base, image) is not None:
+            base, offset = None, (number(base, image) + offset) & 0xffffffff
         if base is None:
             s = image.segment(offset)
             fixed = s is not None and s.name in FIXED
@@ -793,65 +794,18 @@ def root(v, image):
     return None, None
 
 
-def compared(f, slicer, index):
-    """Whether a cmp in f of index plus a constant with a number has a
-    branch without sign (BELOW) right after it."""
-    for at in sorted(f.code):
-        ins = f.decode(at)
-        if (ins is not None and ins.id == A.ARM_INS_CMP and len(ins.operands) == 2
-                and ins.operands[0].type == A.ARM_OP_REG and ins.operands[1].type == A.ARM_OP_IMM):
-            branch = f.decode(at + ins.size)
-            if (branch is not None and branch.id == A.ARM_INS_B and branch.cc in BELOW
-                    and same(unscaled(slicer.one(at, ins.operands[0].reg, 0)), unscaled(index))):
-                return True
-    return False
-
-
-def unbounded(image, code, bodies, address, function, found, jumps=None, calls=()):
-    """Whether each table in code nothing writes that the call's target is
-    made of (indexes()) has an index from outside its function (a key of
-    ROOTS) that no cmp of the function bounds without sign (compared()),
-    nor the whole of its index."""
-    found = indexes(found, image)
-    if not found:
-        return False
-    f = Function(image, code, bodies[function], jumps, calls)
-    slicer = Slicer(image, f, function)
-    return all(not compared(f, slicer, whole) and any(root(x, image)[0] in ROOTS and not compared(f, slicer, x)
-                                                      for x in parts) for whole, parts in found)
-
-
-def indexes(found, image):
-    """(the whole index, its parts each without what it is multiplied by or
-    a constant added) of each table in code nothing writes that the values
-    load from, at any depth, but not below a word read from memory that is
-    written."""
-    out = []
-
+def tabled(found, image):
+    """Whether one of the values is made of a word of a table in code
+    nothing writes, at any depth."""
     def walk(v):
+        if not isinstance(v, Value):
+            return False
         if v.what == "several":
-            for x in v.a:
-                walk(x)
-            return
-        if v.what == "load":
-            parts, offset = folded(v.a, image)
-            if table_at(v.a, image) is not None:
-                whole = parts[0]
-                for x in parts[1:]:
-                    whole = plus(whole, x)
-                out.append((whole, [unscaled(x) for x in parts]))
-            s = image.segment(offset)
-            if offset and (s is None or s.name not in FIXED):
-                return              # a word of memory that is written: what it is made of no longer counts
-            for x in parts:
-                walk(x)
-            return
-        for x in (v.a, v.b):
-            if isinstance(x, Value):
-                walk(x)
-    for v in found:
-        walk(v)
-    return out
+            return any(walk(x) for x in v.a)
+        if v.what == "load" and table_at(v.a, image) is not None:
+            return True
+        return walk(v.a) or walk(v.b)
+    return any(walk(v) for v in found)
 
 
 def folded(address, image):
@@ -875,26 +829,6 @@ def table_at(address, image):
     if parts and all(index_like(x) for x in parts) and s is not None and s.name in FIXED:
         return offset
     return None
-
-
-def same(a, b):
-    """Whether two values are the same sum, in any order."""
-    return a == b or (a.what == b.what == "sum" and sorted(map(repr, terms(a)[0])) == sorted(map(repr, terms(b)[0]))
-                      and terms(a)[1] == terms(b)[1])
-
-
-def unscaled(v):
-    """An index without what it is multiplied by, or a constant added."""
-    while v.what in ("shift", "product", "sum"):
-        if v.what == "shift" or (v.what == "product" and v.b.what == "const"):
-            v = v.a
-        elif v.what == "product" and v.a.what == "const":
-            v = v.b
-        elif v.what == "sum" and len(terms(v)[0]) == 1:
-            v = terms(v)[0][0]
-        else:
-            break
-    return v
 
 
 def describe(v):
@@ -968,9 +902,8 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
         if at is not None and image.segment(at) is None and memory.at(at) is None:
             at = None
         detail = describe(one_of(made)) if what != "loose" else ""
-        if (where in ROOTS and where != "loose" and indexes(made, image)
-                and not unbounded(image, code, bodies, address, function, made, jumps, calls)):     # a table on some way may be read
-            where = "bounded"
+        if where in ROOTS and where != "loose" and tabled(made, image):    # its entries can be read
+            where = "table"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))
         else:
