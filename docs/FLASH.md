@@ -1,7 +1,7 @@
 # The flash, byte by byte
 
 The 4 MB NOR flash (4,194,304 bytes) of the Nokia 105 TA-1423, as the firmware
-`MOCOR_20C_6531E_W23.19.4` lays it out. [flash-map.csv](flash-map.csv) has
+the [README](../README.md) names lays it out. [flash-map.csv](flash-map.csv) has
 every byte in a named range: where it starts and ends, its kind, a name and
 the evidence. `tools/flashmap.py` checks that the ranges cover the flash with
 no gap and no overlap, and, given a dump, that the dump agrees: it follows the
