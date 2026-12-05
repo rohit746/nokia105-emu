@@ -290,17 +290,17 @@ address,segment,kind,status,targets,reason,detail,at
 0x0402a314,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by the word at the word at memory at a fixed address times a constant",0x0432daa8
 0x0402bfe0,kern,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x0402c054,kern,field,reason,0,global,the word at an offset from what a loop reaches from the word at memory at a fixed address,0x042fc340
-0x0402c220,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
-0x0402c23c,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
-0x0402c2da,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
-0x0402c2f6,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
-0x0402c3c0,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
-0x0402c3de,kern,mixed,open,0,constant,one of: a constant; the word at an offset from what a call returned,
+0x0402c220,kern,mixed,targets,1,,,
+0x0402c23c,kern,mixed,targets,1,,,
+0x0402c2da,kern,mixed,targets,1,,,
+0x0402c2f6,kern,mixed,targets,1,,,
+0x0402c3c0,kern,mixed,targets,1,,,
+0x0402c3de,kern,mixed,targets,1,,,
 0x0402ceaa,kern,other,open,0,unknown,the word at an offset from unknown (an address of many parts),
 0x0402d756,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by a step a loop advances it by times 4",0x04330058
 0x0402d8b8,kern,global,reason,0,global,the word at memory at a fixed address,0x042fc3c8
 0x04030c2c,kern,mixed,targets,1,,,
-0x04030cc8,kern,mixed,open,0,unknown,"one of: a constant; a constant; a constant; a constant; a constant; a constant; a constant; a constant; a constant; one of: the word at an offset from a word from its stack, indexed by unknown (a loop) times 4; the word at an offset from unknown (an address of many parts); the word at an offset from what a call returned",
+0x04030cc8,kern,mixed,targets,3,,,
 0x040313fa,kern,field,targets,2,,,
 0x0403170c,kern,field,targets,1,,,
 0x04032172,kern,global,reason,0,global,the word at memory at a fixed address,0x042f8c8c
@@ -882,7 +882,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x080fb184,user,global,targets,1,,,
 0x080fb26c,user,mixed,reason,0,several,one of: one of: the word at an offset from a word from its stack; the word at an offset from r1 as the callers pass it; r2 as the callers pass it,
 0x080fb38c,user,mixed,reason,0,parameter,one of: r2 as the callers pass it; the word at an offset from r1 as the callers pass it,
-0x080fb760,user,mixed,open,0,rom,one of: the word at an offset from a word from its stack; the word at memory at a fixed address,
+0x080fb760,user,mixed,targets,1,,,
 0x080fb7dc,user,mixed,targets,1,,,
 0x080fb824,user,global,targets,1,,,
 0x080fb868,user,global,targets,1,,,

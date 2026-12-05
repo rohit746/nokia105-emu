@@ -1,5 +1,7 @@
-// Run by tools/tracks.py, which counts. Argument: the directory to write a file
-// in, named like the program, lines of
+// Run by tools/tracks.py, which counts. Arguments: the directory to write a file
+// in, named like the program, and "calls" for the body, call, target, code and
+// jump lines alone (tools/indirect.py reads them while the project is built).
+// Lines of
 //   segment   name address size, bytes of code, bytes of data, functions
 //   body      function, first and last address of a range of it
 //   io        register, function that reads or writes it
@@ -44,14 +46,19 @@ public class Stats extends GhidraScript {
         }
     }
 
+    void bodies() {
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true))
+            for (AddressRange r : f.getBody())
+                out.append(String.format("body\t%s\t%s\t%s\n", f.getEntryPoint(), r.getMinAddress(), r.getMaxAddress()));
+    }
+
     void functions() throws Exception {
+        bodies();
         DecompInterface decompiler = new DecompInterface();
         decompiler.openProgram(currentProgram);
         Random random = new Random(1);
         int sample = 0, decompiled = 0, bad = 0, warnings = 0;
         for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
-            for (AddressRange r : f.getBody())
-                out.append(String.format("body\t%s\t%s\t%s\n", f.getEntryPoint(), r.getMinAddress(), r.getMaxAddress()));
             if (f.isThunk() || random.nextInt(SAMPLE) != 0) continue;
             sample++;
             DecompileResults r = decompiler.decompileFunction(f, SECONDS, monitor);
@@ -122,6 +129,12 @@ public class Stats extends GhidraScript {
 
     @Override
     public void run() throws Exception {
+        if (getScriptArgs().length > 1 && getScriptArgs()[1].equals("calls")) {
+            bodies();
+            calls();
+            Files.writeString(Path.of(getScriptArgs()[0], currentProgram.getName()), out);
+            return;
+        }
         segments();
         functions();
         registers();

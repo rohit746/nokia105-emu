@@ -24,6 +24,7 @@ calls").
 import collections
 import csv
 import io
+import itertools
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -32,6 +33,7 @@ from capstone import arm as A
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gaps  # noqa: E402
+import segments  # noqa: E402
 
 DEPTH = 8               # values made of values, at most
 LIMIT = 20000           # instructions looked at for one call, at most
@@ -201,6 +203,23 @@ def writes(ins, reg):
         return any(op.type == A.ARM_OP_REG and op.reg == reg and op.access & 2 for op in ins.operands)
 
 
+# whether a condition holds, by the flags N, Z, C and V
+HOLDS = {A.ARM_CC_EQ: lambda n, z, c, v: z, A.ARM_CC_NE: lambda n, z, c, v: not z,
+         A.ARM_CC_HS: lambda n, z, c, v: c, A.ARM_CC_LO: lambda n, z, c, v: not c,
+         A.ARM_CC_MI: lambda n, z, c, v: n, A.ARM_CC_PL: lambda n, z, c, v: not n,
+         A.ARM_CC_VS: lambda n, z, c, v: v, A.ARM_CC_VC: lambda n, z, c, v: not v,
+         A.ARM_CC_HI: lambda n, z, c, v: c and not z, A.ARM_CC_LS: lambda n, z, c, v: not c or z,
+         A.ARM_CC_GE: lambda n, z, c, v: n == v, A.ARM_CC_LT: lambda n, z, c, v: n != v,
+         A.ARM_CC_GT: lambda n, z, c, v: not z and n == v, A.ARM_CC_LE: lambda n, z, c, v: z or n != v}
+
+
+def together(a, b):
+    """Whether two conditions can hold at once, on the same flags."""
+    if a not in HOLDS or b not in HOLDS:
+        return True
+    return any(HOLDS[a](*f) and HOLDS[b](*f) for f in itertools.product((False, True), repeat=4))
+
+
 def pc_value(at, thumb):
     return (at + 4) & ~3 if thumb else at + 8
 
@@ -242,9 +261,14 @@ class Slicer:
             if ins is None:
                 found.add(Value("unknown", "no instruction"))
                 continue
-            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
             call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
-            if call or ins.update_flags or ins.id == A.ARM_INS_MSR:      # the flags may change
+            flags = call or ins.update_flags or ins.id == A.ARM_INS_MSR       # it may change the flags
+            if now is not None and not flags and not together(ins.cc, now):     # it doesn't run when the call does
+                todo += [(p, now) for p in self.f.before.get(q, ())]
+                continue
+            # on the call's condition it runs whenever the call does: had it not, the flags would say no
+            always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
+            if flags:
                 now = None
             if call and reg in CLOBBERED:
                 found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
@@ -297,8 +321,13 @@ class Slicer:
             mem = ops[1].mem
             if mem.base == A.ARM_REG_PC and not mem.index:
                 literal = gaps.loads_literal(ins, thumb)
-                word = self.image.word(literal[0]) if literal and name == A.ARM_INS_LDR else None
-                return const(word) if word is not None else Value("unknown", "a literal")
+                if not literal or name != A.ARM_INS_LDR:
+                    return Value("unknown", "a literal")
+                s = self.image.segment(literal[0])
+                word = self.image.word(literal[0])
+                if s is not None and s.name in FIXED and not s.flags & segments.PF_W and word is not None:
+                    return const(word)
+                return Value("load", const(literal[0]), 4)          # memory that may be written
             if mem.base == A.ARM_REG_SP:
                 return Value("stack")
             base = const(pc_value(at, thumb)) if mem.base == A.ARM_REG_PC else self.one(at, mem.base, depth)
@@ -368,6 +397,50 @@ def values(image, code, bodies, address, function, jumps=None, calls=()):
     if load is not None:
         return {slicer.value(address, load, A.ARM_REG_PC, 0)}
     return {Value("unknown", ins.mnemonic)}
+
+
+# targets the code holds
+
+def numbers(found, image):
+    """The numbers among the values a target can be: a constant, or the word
+    at a fixed address in code that nothing writes."""
+    out = set()
+    for v in found:
+        if v.what == "several":
+            out |= numbers(v.a, image)
+        elif v.what == "const":
+            out.add(v.a)
+        elif v.what == "load" and v.b == 4:
+            base, index, offset = parts_of(v.a)
+            s = image.segment(offset) if base is None and index is None else None
+            word = image.word(offset) if s is not None and s.name in FIXED and not s.flags & segments.PF_W else None
+            if word is not None:
+                out.add(word)
+    return out
+
+
+def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True):
+    """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls with no
+    target in the project, to each number their target can be (numbers()):
+    such a call goes there when the code takes that way. blx, bx and ldr pc
+    take Thumb from the number's low bit, mov stays in the site's mode.
+    A target must be code of FIXED that decodes, and fits(address, thumb,
+    size of its instruction)."""
+    found = set()
+    for address, (thumb, function) in sorted(calls.items()):
+        if function is None or any(t[1] for t in targets.get(address, ())):
+            continue
+        ins = image.decode(address, thumb)
+        if ins is None:
+            continue
+        interworks = ins.id in (A.ARM_INS_BLX, A.ARM_INS_BX, A.ARM_INS_LDR)
+        for word in numbers(values(image, code, bodies, address, function, jumps, calls), image):
+            to, to_thumb = (word & ~1, word & 1) if interworks else (word & ~1 if thumb else word, thumb)
+            s, there = image.segment(to), image.decode(to, to_thumb)
+            if (s is not None and s.name in FIXED and s.flags & segments.PF_X and not s.flags & segments.PF_W
+                    and (to_thumb or not to & 3) and there is not None and fits(to, to_thumb, there.size)):
+                found.add((address, thumb, to, to_thumb))
+    return sorted(found)
 
 
 # kinds and reasons

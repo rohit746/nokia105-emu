@@ -1,5 +1,5 @@
 {
-  "source": "6a19e65924a8fd99",
+  "source": "0cfbe86693e91d09",
   "flash": 4194304,
   "defined": 3283050,
   "size": 3893228,
@@ -259,7 +259,7 @@
         "user": 7
       }
     },
-    "targets": 439,
+    "targets": 447,
     "reasons": {
       "global": 301,
       "loose": 119,
@@ -269,11 +269,10 @@
       "stack": 142
     },
     "open": {
-      "constant": 6,
       "ran": 3,
-      "rom": 3,
+      "rom": 2,
       "table": 18,
-      "unknown": 12
+      "unknown": 11
     },
     "runs": {
       "elsewhere": 4,

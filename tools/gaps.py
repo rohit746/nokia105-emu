@@ -532,11 +532,13 @@ class Finder:
         return {address: v for address, v in accepted.items() if address not in dropped}
 
 
-def plan(found, data=()):
-    """The lines tools/ghidra/Grow.java reads: the functions found, and
-    (address, size, kind) of data."""
+def plan(found, data=(), targets=()):
+    """The lines tools/ghidra/Grow.java reads: the functions found,
+    (address, size, kind) of data, and (site, 1 for Thumb, target, 1 for
+    Thumb) of computed calls (tools/indirect.py, from_the_code())."""
     return "".join([*(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
-                    *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data))])
+                    *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data)),
+                    *(f"target\t{site:#x}\t{thumb}\t{to:#x}\t{to_thumb}\n" for site, thumb, to, to_thumb in sorted(targets))])
 
 
 FILL = 16                       # bytes of 0xff in a row at least, to be fill

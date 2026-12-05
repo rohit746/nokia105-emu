@@ -236,8 +236,8 @@ def source_digest():
 def tracks_digest():
     """The same for docs/tracks.json: also how it is measured, and the ledger."""
     tools = ROOT / "tools"
-    files = {tools / name for name in ("coverage.py", "dsp_extract.py", "indirect.py", "segments.py", "tracks.py")}
-    files |= {tools / "ghidra" / "Build.java", tools / "ghidra" / "Stats.java", *(ROOT / "symbols").glob("*.csv")}
+    files = {tools / name for name in ("coverage.py", "dsp_extract.py", "gaps.py", "indirect.py", "segments.py", "tracks.py")}
+    files |= {tools / "ghidra" / name for name in ("Build.java", "Grow.java", "Stats.java")} | {*(ROOT / "symbols").glob("*.csv")}
     return hash_files(files, source_digest())
 
 

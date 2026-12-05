@@ -254,6 +254,20 @@ the extra runs execute is not counted as executed. `make tracks` says how
 many of the calls that ran have their reference, and how many went to
 another program, where no reference can go.
 
+Where the code itself holds the target, the build makes it too (**inferred**,
+from the code): when a value the slice reaches on some path is a constant, or
+the word at a fixed address in ps, kern, kern_data, user or iram0, which
+nothing writes, that path calls there (`indirect.from_the_code()`). `blx`, `bx`
+and `ldr` into pc take Thumb from the low bit, as ARMv5 does; `mov` into pc
+stays in the site's mode. A write on a condition that can't hold when the
+call's does is not on its way. The target must decode, and lie where a
+function may start: not inside another function, an instruction or data, and
+not where code of the other mode is. After the rounds that find functions in
+the gaps, `tools/tracks.py` lists the computed calls (`Stats.java` with
+`calls`), gives `tools/ghidra/Grow.java` a `target` line for each such call,
+and looks again until it finds no more, before it marks data. A table's
+entries are no such target until the code shows the bounds of its index.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

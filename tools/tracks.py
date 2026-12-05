@@ -259,9 +259,9 @@ def grow(project, program, folder, accesses=(), ran=()):
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
     cases = {call: (table, size, targets) for call, table, size, targets in switches(parts)}
     sources = [s.name for s in parts if s.name != "rsrc"]
-    found, tried = {}, set()
+    found, tried, targets, made = {}, set(), [], set()
     for n in range(ROUNDS + 1):
-        (folder / "grow").write_text(gaps.plan(found))
+        (folder / "grow").write_text(gaps.plan(found, targets=targets))
         listing = folder / f"listing{n}"
         headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
                      folder / "grow", listing, answer=listing, write=True)
@@ -269,13 +269,41 @@ def grow(project, program, folder, accesses=(), ran=()):
         found = gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran).functions()
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
-        if not found:
+        targets = [] if found or program.name != ledger.MAIN else [
+            t for t in code_targets(project, program, folder / f"calls{n}", known) if t not in made]
+        made.update(targets)
+        if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
             (folder / "grow").write_text(gaps.plan({}, gaps.data(parts, known, accesses, avoid, sources)))
             headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Grow.java",
                          folder / "grow", folder / "data", answer=folder / "data", write=True)
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
+
+
+def code_targets(project, program, folder, listing):
+    """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls of the
+    program whose targets its code holds (indirect.from_the_code()), each
+    where a function may start: not inside another function, data or an
+    instruction, nor where code of the other mode is."""
+    folder.mkdir(exist_ok=True)
+    (folder / program.name).unlink(missing_ok=True)         # no answer from before
+    headless.run(project, "-process", program.name, "-noanalysis", "-postScript", "Stats.java", folder, "calls",
+                 answer=folder / program.name)
+    stats = parse_stats((folder / program.name).read_text())
+    jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(program.parts)}}
+    code, data = gaps.Units(listing.code), gaps.Units(listing.data)
+
+    def fits(address, thumb, size):
+        if address in listing.code:
+            return listing.code[address] == (size, thumb) and (address in listing.functions or address in listing.loose)
+        return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
+    found = indirect.from_the_code(gaps.Image(program.parts), stats.calls, stats.targets, stats.code, stats.bodies,
+                                   jumps, fits)
+    image = gaps.Image(program.parts)
+    spans = {(to, thumb): to + image.decode(to, thumb).size for _, _, to, thumb in found}
+    clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
+    return [t for t in found if t[2:] not in clash]         # no two instructions over each other
 
 
 def images(parts):
