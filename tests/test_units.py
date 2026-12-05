@@ -1546,6 +1546,10 @@ class ComputedCalls(unittest.TestCase):
         image, code, bodies = self.program([0xe59f3038, 0xe3500000, 0x059f3034, 0x112fff33], [(a, f | 1), (b, g | 1)], arm=True)
         self.assertEqual(indirect.from_the_code(image, {self.CODE + 12: (0, self.CODE)}, {}, code, bodies),
                          [(self.CODE + 12, 0, f, 1)])
+        image, code, bodies = self.program([0xe59f3038, 0xe59f4038, 0xe1500000, 0x01b03004, 0x112fff33],
+                                           [(a, f | 1), (b, g | 1)], arm=True)      # ldr r4, =g; cmp r0, r0; movseq r3, r4
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 16: (0, self.CODE)}, {}, code, bodies),
+                         [(self.CODE + 16, 0, f, 1), (self.CODE + 16, 0, g, 1)])
         c = self.CODE + 0x20
         image, code, bodies = self.program([self.PUSH, self.literal(self.CODE + 2, c), 0x46fe, 0x469f, self.POP,
                                             *[0] * 59, self.PUSH, self.POP], [(c, f | 1)])
@@ -1588,6 +1592,7 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(targets([(a, g | 1), (b, g)], [self.CODE + 4, self.CODE + 8], empty), [])          # Thumb and ARM there
         self.assertEqual(targets([(a, g | 1), (b, g | 1)], [self.CODE + 4, self.CODE + 8], empty),
                          [(self.CODE + 4, 1, g, 1), (self.CODE + 8, 1, g, 1)])
+        self.assertEqual(targets([(a, g + 2 | 1), (b, g)], [self.CODE + 4, self.CODE + 8], empty), [])     # over each other
 
     def test_grow_with_targets_from_the_code(self):
         """tools/tracks.py gives the main program the targets its code holds,

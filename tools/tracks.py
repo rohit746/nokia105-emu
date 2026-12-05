@@ -300,10 +300,10 @@ def code_targets(project, program, folder, listing):
         return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
     found = indirect.from_the_code(gaps.Image(program.parts), stats.calls, stats.targets, stats.code, stats.bodies,
                                    jumps, fits)
-    modes = collections.defaultdict(set)
-    for _, _, to, thumb in found:
-        modes[to].add(thumb)
-    return [t for t in found if len(modes[t[2]]) == 1]       # code of one mode there, or of none
+    image = gaps.Image(program.parts)
+    spans = {(to, thumb): to + image.decode(to, thumb).size for _, _, to, thumb in found}
+    clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
+    return [t for t in found if t[2:] not in clash]         # no two instructions over each other
 
 
 def images(parts):

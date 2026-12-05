@@ -261,12 +261,14 @@ class Slicer:
             if ins is None:
                 found.add(Value("unknown", "no instruction"))
                 continue
-            if now is not None and not together(ins.cc, now):         # it doesn't run when the call does
+            call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
+            flags = call or ins.update_flags or ins.id == A.ARM_INS_MSR       # it may change the flags
+            if now is not None and not flags and not together(ins.cc, now):     # it doesn't run when the call does
                 todo += [(p, now) for p in self.f.before.get(q, ())]
                 continue
+            # on the call's condition it runs whenever the call does: had it not, the flags would say no
             always = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID, now)       # else the old value may stay
-            call = ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in self.f.calls
-            if call or ins.update_flags or ins.id == A.ARM_INS_MSR:      # the flags may change
+            if flags:
                 now = None
             if call and reg in CLOBBERED:
                 found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
