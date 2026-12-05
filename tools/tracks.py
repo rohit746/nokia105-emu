@@ -41,6 +41,7 @@ import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
 import gaps  # noqa: E402
 import headless  # noqa: E402
+import indirect  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
 import progress  # noqa: E402
@@ -68,6 +69,7 @@ ROUNDS = 30                 # of looking for code in the gaps, at most
 # destination, size and handler, of which 0x00000888 copies
 BOOT_TABLE, ENTRIES, COPY = 0x00004ccc, 9, 0x00000888
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
+COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 
 
 # the project
@@ -267,11 +269,16 @@ class Stats(NamedTuple):
     bodies: dict        # function -> [(first, last address)]
     registers: dict     # register -> the functions that read or write it
     counts: dict
+    calls: dict = {}    # computed call -> (1 for Thumb, its function or None)
+    targets: dict = {}  # computed call -> [(target, 1 if a function starts there, 1 for Thumb)]
+    code: dict = {}     # instruction of a function with a computed call -> (size, 1 for Thumb)
+    jumps: dict = {}    # computed jump in such a function -> where it goes
 
 
 def parse_stats(text):
     """What tools/ghidra/Stats.java wrote."""
-    stats = Stats({}, collections.defaultdict(list), collections.defaultdict(set), {})
+    stats = Stats({}, collections.defaultdict(list), collections.defaultdict(set), {}, {}, collections.defaultdict(list), {},
+                  collections.defaultdict(list))
     for line in text.splitlines():
         what, *f = line.split("\t")
         if what == "segment":
@@ -281,6 +288,14 @@ def parse_stats(text):
             stats.bodies[entry].append((first, last))
         elif what == "io":
             stats.registers[int(f[0], 16)].add(int(f[1], 16))
+        elif what == "call":
+            stats.calls[int(f[0], 16)] = int(f[1]), None if f[2] == "-" else int(f[2], 16)
+        elif what == "target":
+            stats.targets[int(f[0], 16)].append((int(f[1], 16), int(f[2]), int(f[3])))
+        elif what == "code":
+            stats.code[int(f[0], 16)] = int(f[1]), int(f[2])
+        elif what == "jump":
+            stats.jumps[int(f[0], 16)].append(int(f[1], 16))
         else:
             stats.counts[f[0]] = int(f[1])
     return stats
@@ -371,8 +386,18 @@ def count_program(program, stats, blocks, rows):
                 levels=levels, strays=strays, segments=parts)
 
 
-def count(stats, blocks, rows, dsp_words, flash_size):
-    """What docs/tracks.json holds of the main program."""
+def computed_calls(stats, program, blocks):
+    """indirect.Call of each computed call of the main program."""
+    parts = program.parts
+    jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(parts)}}
+    memory = [(address, size) for _, address, size in program.blank] + IO
+    return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies,
+                            [(address, size) for address, _, size, _ in blocks], jumps, memory)
+
+
+def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
+    """What docs/tracks.json holds of the main program; calls: its computed
+    calls (computed_calls())."""
     ran, outside = executed(stats.bodies, blocks)
     levels, strays = understood(stats.bodies, rows)
     parts = by_segment(stats, ran)
@@ -380,7 +405,8 @@ def count(stats, blocks, rows, dsp_words, flash_size):
                 defined=sum(parts[n]["code"] + parts[n]["data"] for n in CODE), size=sum(parts[n]["size"] for n in CODE),
                 functions=len(stats.bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
                 levels=levels, strays=strays, dsp_words=dsp_words, segments=parts,
-                registers_in_code=registers_in_code(stats.registers), **stats.counts)
+                registers_in_code=registers_in_code(stats.registers), **stats.counts,
+                computed_calls=indirect.summary(calls))
 
 
 # printing
@@ -406,6 +432,14 @@ def report(found, data, now):
               f"  indirect calls: {found['indirect_calls']:,}; errors noted by Ghidra: {found['errors']:,}",
               f"  decompiler: {found['decompiled']:,} of a sample of {found['decompiler_sample']:,} functions came out, "
               f"{found['decompiled_warnings']:,} with warnings, {found['decompiled_bad_data']:,} with bad data",
+              "", "Computed calls (the indirect calls), by kind and segment (tools/indirect.py)"]
+    calls = found["computed_calls"]
+    names = sorted({name for by in calls["kinds"].values() for name in by}, key=list(found["segments"]).index)
+    lines += table(["", *names, "all"], [[k, *(by.get(n, 0) for n in names), sum(by.values())] for k, by in calls["kinds"].items()])
+    lines += [f"  with targets in the project: {calls['targets']:,}",
+              f"  with a reason: {sum(calls['reasons'].values()):,}" + "".join(
+                  f"\n    {n:,} {indirect.ROOTS[why]}" for why, n in calls["reasons"].items()),
+              f"  open: {sum(calls['open'].values()):,}" + "".join(f"\n    {n:,} {why}" for why, n in calls["open"].items()),
               "", "Understanding, by level"]
     lines += [f"  {level}: {n:,}" for level, n in found["levels"].items()]
     lines += [f"  rows of the ledger that match no function: {', '.join(found['strays']) or 'none'}", "",
@@ -483,7 +517,8 @@ def main():
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
         program.name: agreed(build_and_ask(program, blocks, reads) for _ in range(BUILDS)) for program in programs}
-    found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size)
+    calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN])
+    found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
     found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
                          for program in programs[1:] if program.name in stats}
     print(report(found, data, now))
@@ -491,6 +526,7 @@ def main():
         print(f"{name} is not in this project")
     if not args.project:
         progress.TRACKS.write_text(json.dumps(found, indent=2) + "\n")
+        COMPUTED.write_text(indirect.render(calls))
 
 
 if __name__ == "__main__":

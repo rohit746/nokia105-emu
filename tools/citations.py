@@ -46,6 +46,8 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x40004000: "where DUMPING.md loads the dumping tool's program"}
 # its addresses are made up, so only one after a memory's name counts
 MADE_UP = "tests/test_units.py"
+# what tools/tracks.py measures and writes: the computed calls it found, not citations
+MEASURED = {"docs/computed-calls.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end
@@ -90,7 +92,7 @@ def in_repository(root=ROOT):
     """The same for every text file that git has or would add."""
     names = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                            check=True, capture_output=True, text=True).stdout.split("\0")
-    for name in sorted(filter(None, set(names))):
+    for name in sorted(set(filter(None, names)) - MEASURED):
         path = root / name
         data = path.read_bytes() if path.is_file() else b""
         if b"\0" not in data:

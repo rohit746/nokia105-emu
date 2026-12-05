@@ -50,6 +50,9 @@ right before them (flash `0x988`):
   after the memory's name.
 - the few in `NUMBERS` in `tools/citations.py`, each with what it is.
 
+`docs/computed-calls.csv` is measured, not written: `make tracks` lists every
+computed call there, and none of its addresses is a citation.
+
 `bootrom:0x00000000` is an address in another program: `bootrom`, `boot1` (the
 first boot stage) or `iram` (the firmware's internal SRAM). `docs/HARDWARE.md`,
 "Boot stages", says what is in them; the flash they share with the main program

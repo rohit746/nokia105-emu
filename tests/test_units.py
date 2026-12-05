@@ -33,6 +33,7 @@ import dsp_extract  # noqa: E402
 import gaps  # noqa: E402
 import emu  # noqa: E402
 import headless  # noqa: E402
+import indirect  # noqa: E402
 import irq  # noqa: E402
 import keypad  # noqa: E402
 import lcd  # noqa: E402
@@ -1373,6 +1374,208 @@ count\terrors\t0
         self.assertIn("<td>Registers</td><td>33.3% (1 / 3)</td>", page)
         self.assertIn("2 of the 4 blocks that ran", page)
         self.assertIn("<td>boot1</td><td>50.0% (24 / 48 bytes)</td><td>2</td><td>50.0% (1)</td><td>1 of 3</td>", page)
+
+
+class ComputedCalls(unittest.TestCase):
+    """tools/indirect.py: what the target of a computed call is made of."""
+    CODE, RAM = 0x04000000, 0x04300000
+    BLX_R3, BLX_R0, PUSH, POP = 0x4798, 0x4780, 0xb510, 0xbd10
+
+    @staticmethod
+    def literal(at, to):
+        """ldr r3, [pc, #...]: the word at to."""
+        return 0x4b00 | (to - ((at + 4) & ~3)) // 4
+
+    def program(self, halves, words=(), arm=False):
+        """A Thumb function at CODE, or an ARM one of words, and (image,
+        code, bodies)."""
+        data = bytearray(0x100)
+        data[:(4 if arm else 2) * len(halves)] = struct.pack(f"<{len(halves)}{'I' if arm else 'H'}", *halves)
+        for at, word in words:
+            data[at - self.CODE:at - self.CODE + 4] = struct.pack("<I", word)
+        parts = [segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data)),
+                 segments.Segment("kern_data2", self.RAM, segments.PF_R | segments.PF_W, bytes(0x40))]
+        image, code, at = gaps.Image(parts), {}, self.CODE
+        while at < self.CODE + (4 if arm else 2) * len(halves):
+            code[at] = image.decode(at, int(not arm)).size, int(not arm)
+            at += code[at][0]
+        return image, code, {self.CODE: [(self.CODE, at - 1)]}
+
+    def site(self, halves, words=(), jumps=None, blx=(BLX_R3, BLX_R0), arm=False, calls=()):
+        """The call at the blx, its values, kind and reason."""
+        image, code, bodies = self.program(halves, words, arm)
+        site = next(at for at in code if halves[(at - self.CODE) // (4 if arm else 2)] in blx)
+        found = indirect.values(image, code, bodies, site, self.CODE, jumps, calls)
+        one = indirect.one_of(found)
+        return indirect.kind(found), indirect.root(one, image), indirect.describe(one)
+
+    def test_field_of_a_parameter(self):
+        self.assertEqual(self.site([self.PUSH, 0x6883, self.BLX_R3, self.POP]),     # ldr r3, [r0, #8]
+                         ("field", ("parameter", None), "the word at an offset from r0 as the callers pass it"))
+
+    def test_parameter(self):
+        self.assertEqual(self.site([self.PUSH, 0x1c0b, self.BLX_R3, self.POP])[:2], ("parameter", ("parameter", None)))   # adds r3, r1, #0
+
+    def test_global(self):
+        """A pointer in RAM at a fixed address."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, self.BLX_R3, self.POP],
+                                   [(a, self.RAM + 0x10)]),
+                         ("global", ("global", self.RAM + 0x10), "the word at memory at a fixed address"))
+
+    def test_constant(self):
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), self.BLX_R3, self.POP], [(a, self.CODE | 1)])[:2],
+                         ("constant", ("constant", None)))
+
+    def test_returned(self):
+        """bl, then blx r0."""
+        self.assertEqual(self.site([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), self.BLX_R0, self.POP])[:2],
+                         ("returned", ("returned", None)))
+
+    def test_table_in_a_loop(self):
+        """ldr r4, =table; loop: ldr r3, [r4]; adds r4, #4; blx r3; cmp r4, r5; bne loop"""
+        a = self.CODE + 0x20
+        kind, root, words = self.site([self.PUSH, 0x4c00 | (a - ((self.CODE + 2 + 4) & ~3)) // 4, 0x6823, 0x3404,
+                                       self.BLX_R3, 0x42ac, 0xd1fa, self.POP], [(a, self.CODE + 0x40)])
+        self.assertEqual((kind, root), ("table", ("table", self.CODE + 0x40)))
+        self.assertIn("a step a loop advances it by", words)
+
+    def test_a_list(self):
+        """loop: ldr r3, [r4, #4]; blx r3; ldr r4, [r4]; cmp r4, #0; bne loop, from r0"""
+        kind, root, words = self.site([self.PUSH, 0x1c04, 0x6863, self.BLX_R3, 0x6824, 0x2c00, 0xd1fa, self.POP])
+        self.assertEqual((kind, root), ("field", ("parameter", None)))
+        self.assertEqual(words, "the word at an offset from what a loop reaches from r0 as the callers pass it")
+
+    def test_no_firmware_words(self):
+        """A number the firmware holds is in no description, nor an address
+        outside memory in the record: ldr r3, =word; ldr r3, [r0, r3]; blx r3."""
+        a, word = self.CODE + 0x20, 0x41424344
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x58c3, self.BLX_R3, self.POP], [(a, word)])[2],
+                         "the word at an offset from r0 as the callers pass it")
+        image, code, bodies = self.program([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, self.BLX_R3, self.POP], [(a, word)])
+        calls = {self.CODE + 6: (1, self.CODE)}
+        self.assertIsNone(indirect.measure(image, calls, {}, code, bodies)[0].at)
+        self.assertEqual(indirect.measure(image, calls, {}, code, bodies, memory=[(word - 4, 8)])[0].at, word)
+
+    def test_after_a_computed_call(self):
+        """mov lr, pc; bx r3 goes on after itself, and leaves r0 returned: blx r0."""
+        self.assertEqual(self.site([self.PUSH, 0x46fe, 0x4718, self.BLX_R0, self.POP], calls={self.CODE + 4})[:2],
+                         ("returned", ("returned", None)))
+
+    def test_conditional(self):
+        """mov r3, r0; movne r3, r1; blx r3: either, in ARM code."""
+        self.assertEqual(self.site([0xe1a03000, 0x11a03001, 0xe12fff33], blx=(0xe12fff33,), arm=True)[:3],
+                         ("parameter", ("parameter", None), "one of: r0 as the callers pass it; r1 as the callers pass it"))
+
+    def test_scaled_index(self):
+        """ldr r3, [r0, r1, lsl #2] and ldr r3, [pc, r1, lsl #2]; blx r3."""
+        kind, _, words = self.site([0xe7903101, 0xe12fff33], blx=(0xe12fff33,), arm=True)
+        self.assertEqual((kind, words), ("table", "the word at r0 as the callers pass it, indexed by r1 as the callers pass it times 4"))
+        self.assertEqual(self.site([0xe79f3101, 0xe12fff33], blx=(0xe12fff33,), arm=True)[:2], ("table", ("table", self.CODE + 8)))
+
+    def test_one_of_two_globals(self):
+        """r3 = r0 ? =a : =b; ldr r3, [r3]; blx r3: a global either way."""
+        a, b = self.CODE + 0x20, self.CODE + 0x24
+        found = self.site([self.PUSH, 0x2800, self.literal(self.CODE + 4, a), 0xd000, self.literal(self.CODE + 8, b), 0x681b,
+                           self.BLX_R3, self.POP], [(a, self.RAM + 0x10), (b, self.RAM + 0x20)])
+        self.assertEqual(found[:2], ("global", ("global", None)))
+
+    def test_one_of_two_tables(self):
+        """r3 = r0 ? =a : =b; ldr r3, [r3, r1, lsl #2]; blx r3: a table either way, in ARM code."""
+        a, b = self.CODE + 0x40, self.CODE + 0x44
+        found = self.site([0xe3500000, 0xe59f3034, 0x1a000000, 0xe59f3030, 0xe7933101, 0xe12fff33],
+                          [(a, self.CODE + 0x80), (b, self.CODE + 0x90)], blx=(0xe12fff33,), arm=True)
+        self.assertEqual(found[:2], ("table", ("table", None)))
+
+    def test_one_of_two_indexes(self):
+        """ldr r3, =a; mov r1, #0; movne r1, #4; ldr r3, [r3, r1]; blx r3: two globals, in ARM code."""
+        a = self.CODE + 0x40
+        found = self.site([0xe59f3038, 0xe3500000, 0xe3a01000, 0x13a01004, 0xe7933001, 0xe12fff33],
+                          [(a, self.RAM + 0x10)], blx=(0xe12fff33,), arm=True)
+        self.assertEqual(found[:2], ("global", ("global", None)))
+        found = self.site([0xe59f3038, 0xe3500000, 0xe3a01000, 0x13a01001, 0xe7933101, 0xe12fff33],
+                          [(a, self.RAM + 0x10)], blx=(0xe12fff33,), arm=True)      # 0 or 1, lsl #2
+        self.assertEqual(found[:2], ("global", ("global", None)))
+
+    def test_on_the_same_condition(self):
+        """cmp r0, #0; movne r4, r1; blxne r4: only r1, unless the flags change between."""
+        self.assertEqual(self.site([0xe3500000, 0x11a04001, 0x112fff34], blx=(0x112fff34,), arm=True)[:3],
+                         ("parameter", ("parameter", None), "r1 as the callers pass it"))
+        for between in (0xe3510000, 0xe128f002):      # cmp r1, #0; msr cpsr_f, r2
+            self.assertEqual(self.site([0xe3500000, 0x11a04001, between, 0x112fff34], blx=(0x112fff34,), arm=True)[0],
+                             "mixed")
+
+    def test_a_loop_that_leaves_it(self):
+        """adds r4, r0, #0; loop: adds r4, #0; blx r4; cmp r4, r5; bne loop."""
+        self.assertEqual(self.site([self.PUSH, 0x1c04, 0x3400, 0x47a0, 0x42ac, 0xd1fb, self.POP], blx=(0x47a0,))[:2],
+                         ("parameter", ("parameter", None)))
+
+    def test_partly_constant(self):
+        """adds r3, r0, #0; cmp r1, #0; beq; ldr r3, =function; blx r3: the constant way is open."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, 0x1c03, 0x2900, 0xd000, self.literal(self.CODE + 8, a), self.BLX_R3, self.POP],
+                                   [(a, self.CODE | 1)])[:2], ("mixed", ("constant", None)))
+
+    def test_cases_of_a_switch(self):
+        """Code that only a jump reaches is reached through it."""
+        halves = [self.PUSH, 0xe001, 0x6883, self.BLX_R3, self.POP]     # b over the case: ldr r3, [r0, #8]; blx r3
+        self.assertEqual(self.site(halves)[1], (None, None))
+        self.assertEqual(self.site(halves, jumps={self.CODE + 2: [self.CODE + 4]})[:2], ("field", ("parameter", None)))
+
+    def test_in_no_function(self):
+        image, code, bodies = self.program([self.BLX_R3])
+        self.assertEqual(indirect.kind(indirect.values(image, code, bodies, self.CODE, None)), "loose")
+
+    def test_measure(self):
+        """With targets in the project, open when it ran without them, else
+        the reason; and the record of them."""
+        image, code, bodies = self.program([self.PUSH, 0x6883, self.BLX_R3, self.POP, self.PUSH, 0x681b, self.BLX_R3, self.POP])
+        calls = {self.CODE + 4: (1, self.CODE), self.CODE + 0xc: (1, None)}
+        found = indirect.measure(image, calls, {}, code, bodies)
+        self.assertEqual([(c.status, c.reason) for c in found], [("reason", "parameter"), ("reason", "loose")])
+        found = indirect.measure(image, calls, {}, code, bodies, ran=[(self.CODE, 8)])
+        self.assertEqual([(c.status, c.reason) for c in found], [("open", "ran"), ("reason", "loose")])
+        found = indirect.measure(image, calls, {self.CODE + 4: [(self.CODE + 0x40, 1, 1), (self.CODE + 0x50, 0, 1)]}, code, bodies)
+        self.assertEqual([(c.status, c.targets) for c in found], [("targets", 1), ("reason", 0)])
+        self.assertEqual(indirect.summary(found), dict(kinds={"field": {"kern": 1}, "loose": {"kern": 1}}, targets=1,
+                                                       reasons={"loose": 1}, open={}))
+        self.assertEqual(indirect.render(found).splitlines(), [
+            "address,segment,kind,status,targets,reason,detail,at",
+            "0x04000004,kern,field,targets,1,,,", "0x0400000c,kern,loose,reason,0,loose,,"])
+
+    def test_counted_and_printed(self):
+        """docs/tracks.json has them by kind, segment and reason; make tracks prints them."""
+        calls = [indirect.Call(0x04000004, "kern", "field", 0, "reason", "parameter", "", None),
+                 indirect.Call(0x08000004, "user", "field", 2, "targets", "", "", None),
+                 indirect.Call(0x08000008, "user", "table", 0, "open", "ran", "", None)]
+        t = Tracks()
+        found = tracks.count(tracks.parse_stats(t.STATS), t.BLOCKS, t.ROWS, 100, 0x400000, calls)
+        self.assertEqual(found["computed_calls"], dict(kinds={"field": {"kern": 1, "user": 1}, "table": {"user": 1}},
+                                                       targets=1, reasons={"parameter": 1}, open={"ran": 1}))
+        found["programs"] = {}
+        lines = [" ".join(line.split()) for line in tracks.report(found, *t.registers()).splitlines()]
+        at = lines.index("Computed calls (the indirect calls), by kind and segment (tools/indirect.py)")
+        self.assertEqual(lines[at + 1:at + 10], ["kern user all", "field 1 1 2", "table 0 1 1", "with targets in the project: 1",
+                                                 "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran", ""])
+
+    def test_the_record_is_no_citation(self):
+        """docs/computed-calls.csv is measured: its addresses need no rows."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "docs").mkdir()
+            (root / tracks.COMPUTED.relative_to(progress.ROOT)).write_text("kern @4001234".replace("@", "0x"))
+            (root / "docs" / "other.csv").write_text("kern @4005678".replace("@", "0x"))
+            self.assertEqual([c.address for c in citations.in_repository(root)], ["0x04005678"])
+
+    def test_statistics(self):
+        """What tools/ghidra/Stats.java says of them."""
+        stats = tracks.parse_stats("call\t04000004\t1\t04000000\ncall\t0400000c\t0\t-\n"
+                                   "target\t04000004\t04000040\t1\t1\ncode\t04000000\t2\t1\njump\t04000002\t04000008\n")
+        self.assertEqual((stats.calls, dict(stats.targets), stats.code, dict(stats.jumps)),
+                         ({0x04000004: (1, 0x04000000), 0x0400000c: (0, None)}, {0x04000004: [(0x04000040, 1, 1)]},
+                          {0x04000000: (2, 1)}, {0x04000002: [0x04000008]}))
 
 
 class Elf(TempDir):

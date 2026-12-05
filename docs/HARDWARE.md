@@ -206,6 +206,42 @@ instruction that reads a place reads a value there, not text. A reference to
 an address below 0x10000 counts only if an instruction also reads there; else
 it is as likely a number. What is left is undefined: nothing shows what it is.
 
+### Computed calls
+
+A computed call goes where a register says, or memory, only when it runs:
+Ghidra gives an instruction that flow when it is a `blx` to a register, or a
+`bx`, `mov` or `ldr` into pc right after `mov lr, pc`, and
+`tools/ghidra/Stats.java` counts them. A `bl` to a function that is only a
+`bx` to a register is a direct call in Ghidra's eyes and isn't counted.
+
+`tools/indirect.py` follows the register back through the code of the call's
+function, along every path (the cases of switches too), to the instructions
+that set it (inferred, from the code alone). Its **kind** is what the target
+is made of:
+
+- **field**: the word at an offset in a structure that something else
+  points to: a callback or a function in an object;
+- **table**: an entry of a table, with an index or a step that a loop adds;
+- **global**: the word at a fixed address;
+- **parameter**, **returned**, **stack**: the register as the callers pass
+  it, what a call before returned, a word from the stack;
+- **constant**: an address in the code;
+- **mixed**: several of these, by the path taken;
+- **loose**: in code that no function has, which the analysis guessed and
+  which never ran;
+- **other**: anything else.
+
+A call has its **targets** when the project has a call reference from it to
+the start of a function. One that ran without them is open. Else its reason is
+where its target begins, which only a run decides: a parameter the callers
+pass, what a call returns, the stack of its function, memory at a fixed
+address that is written at run time (not ps, kern, kern_data, user or iram0,
+which nothing writes once loaded), one of several of these, or loose code.
+A target in a constant, a table or a word at a fixed address in code that
+nothing writes is no reason: it can be read, and stays open until it is.
+`make tracks` writes each call, its kind, targets and reason (or why it is
+open) to `docs/computed-calls.csv`: addresses, kinds and words only.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

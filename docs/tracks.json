@@ -1,5 +1,5 @@
 {
-  "source": "6831051d543f2172",
+  "source": "808eb28abb6f474c",
   "flash": 4194304,
   "defined": 3276418,
   "size": 3893228,
@@ -205,6 +205,77 @@
   "decompiled_warnings": 62,
   "indirect_calls": 1828,
   "errors": 24,
+  "computed_calls": {
+    "kinds": {
+      "field": {
+        "kern": 158,
+        "kern_data": 52,
+        "ps": 127,
+        "user": 898
+      },
+      "table": {
+        "kern": 45,
+        "ps": 22,
+        "user": 59
+      },
+      "global": {
+        "kern": 42,
+        "ps": 4,
+        "user": 126
+      },
+      "parameter": {
+        "kern": 7,
+        "ps": 3,
+        "user": 23
+      },
+      "returned": {
+        "kern": 1,
+        "ps": 3,
+        "user": 2
+      },
+      "stack": {
+        "kern": 4,
+        "ps": 7,
+        "user": 45
+      },
+      "constant": {
+        "kern": 1,
+        "ps": 2,
+        "user": 11
+      },
+      "mixed": {
+        "kern": 16,
+        "ps": 1,
+        "user": 31
+      },
+      "loose": {
+        "kern": 7,
+        "ps": 5,
+        "user": 115
+      },
+      "other": {
+        "kern": 3,
+        "ps": 2,
+        "user": 6
+      }
+    },
+    "targets": 84,
+    "reasons": {
+      "global": 307,
+      "loose": 127,
+      "parameter": 626,
+      "returned": 141,
+      "several": 58,
+      "stack": 144
+    },
+    "open": {
+      "constant": 6,
+      "ran": 300,
+      "rom": 3,
+      "table": 19,
+      "unknown": 13
+    }
+  },
   "programs": {
     "bootrom": {
       "defined": 32744,
