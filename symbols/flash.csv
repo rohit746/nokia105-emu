@@ -1,0 +1,83 @@
+address,kind,name,module,level,evidence
+0x00000058,label,after_boot_header,flash,L1,observed: not erased; 0x00003288 to 0x000032c8 read it only through a null base
+0x00000078,label,boot_key_fill,flash,L1,"inferred: erased, up to the key at 0x000002dc"
+0x000002dc,label,boot_key,flash,L1,inferred: 0x000013f0 passes its address to the check at 0x00004834; an exponent and a 2048-bit modulus
+0x000003e0,label,boot1_vector_targets,flash,L1,observed: the vectors at 0x00000000 load pc from these words
+0x00000400,label,boot1_chip_table,flash,L1,"observed: boot1:0x40008c88 looks the flash chip up in it; 27 entries of 0x20 bytes, as at 0x00010464"
+0x00000760,label,boot1_flash_layout,flash,L1,"observed: boot1:0x4000670c and boot1:0x40008b0c read it; two layouts of 0x44 bytes, as at 0x000107c4"
+0x000007e8,label,boot1_code,flash,L1,observed: runs; the first stage's code after its layouts
+0x00000824,label,boot1_scatter_offsets,flash,L1,observed: 0x000007f0 reads the offsets of the table at 0x00004ccc from here
+0x000013d0,label,,flash,L0,observed: copies the 0x200 bytes at 0x00010200
+0x000013f0,label,,flash,L0,inferred: passes 0x000002dc and 0x00010400 to 0x00004834
+0x00003288,label,,flash,L0,observed: the first read of 0x00000058 through a null base
+0x000032c8,label,,flash,L0,observed: the last read of 0x00000058 through a null base
+0x00004834,label,,flash,L0,inferred: a check that 0x000013f0 gives the key at 0x000002dc and the image; no run calls it
+0x00004d5c,label,boot1_constants,flash,L1,inferred: the C library's character classes; the first stage's table copies from its end on
+0x00004e6c,label,boot1_psram,flash,L1,observed: 0x00000888 copies it to boot1:0x04230450
+0x00006280,label,boot1_psram_data,flash,L1,observed: 0x00000888 copies it to boot1:0x04231864
+0x000062b8,label,boot1_iram0,flash,L1,observed: 0x00000888 copies it to boot1:0x40000000
+0x00007020,label,boot1_iram0_data,flash,L1,observed: 0x00000888 copies it to boot1:0x40000d68
+0x00007034,label,boot1_iram3,flash,L1,observed: 0x00000888 copies it to boot1:0x40003000
+0x0000d034,label,boot1_iram9,flash,L1,"observed: 0x0000082c decodes it to boot1:0x40009000, in the linker's compression"
+0x0000d0bc,label,boot1_fill,flash,L1,"inferred: erased, up to the secure header at 0x00010000"
+0x00010200,label,image_signature,flash,L1,observed: 0x000013d0 copies these 0x200 bytes; they hold the size of the image at 0x00010400
+0x00010420,label,vector_targets,flash,L1,observed: the vectors at 0x00010400 load pc from these words
+0x00010464,label,chip_table,flash,L1,observed: 0x040c486c looks the flash chip up in it; 0x040c489c holds its address
+0x0001084c,label,image_header,flash,L1,observed: 0x000228d6 and 0x040c4200 read the offsets of the containers in it; 0x00014804 holds its address
+0x00010988,label,segments_offsets,flash,L1,observed: 0x00010954 reads the offsets of the table at 0x0002d748 from here
+0x00014804,label,,flash,L0,"observed: holds 0x0001084c, the image header's address"
+0x000182a4,label,,flash,L0,observed: copies the MMI container's header at 0x00038380
+0x000182dc,label,,flash,L0,observed: copies each of the descriptors at 0x0030e0d0
+0x000183bc,label,,flash,L0,"observed: reads where a page starts in a table of pages, 4 bytes a page"
+0x0001883c,label,,flash,L0,observed: copies the header of a part in pages and its table of pages
+0x0002269c,arm,,flash,L0,"observed: called to decode kern, user's and rsrc's pages and the stream at 0x0409b0d4, LZMA in Spreadtrum's variant"
+0x000228d6,label,,flash,L0,observed: reads the kernel's container's offset in the image header at 0x0001084c
+0x0002297a,label,,flash,L0,observed: reads the kernel's container's header at 0x0030e0f8
+0x0002298c,label,,flash,L0,observed: reads the kernel's container's size
+0x00022992,label,,flash,L0,observed: the first read of the kernel's descriptor at 0x00379c6c
+0x000229bc,label,,flash,L0,observed: the last read of the kernel's descriptor at 0x00379c6c
+0x0002d7b8,label,ps_constants,flash,L1,inferred: the C library's locale data; the firmware's table copies from its end on
+0x0002d8e4,label,kern_data,flash,L1,observed: 0x000109ec copies it to 0x040c0800
+0x000333ec,label,kern_data2,flash,L1,"observed: 0x00010990 decodes it to 0x042f8b08, in the linker's compression"
+0x00038064,label,iram0,flash,L1,observed: 0x000109ec copies it to 0x40000000
+0x00038354,label,iram2,flash,L1,observed: 0x000109ec copies it to 0x40002000
+0x00038380,label,mmi_container,flash,L1,observed: 0x000182a4 copies its header; at the image's start plus the offset at +0x0c of 0x0001084c
+0x00038390,label,user_pages_header,flash,L1,observed: 0x0001883c copies it: the size of user's pages and their number
+0x000383a0,label,user_pages,flash,L1,"observed: 0x0002269c decodes user's pages from here, a stream a page"
+0x001fae50,label,user_page_table,flash,L1,observed: 0x0001883c copies it; 0x000183bc reads where a page starts
+0x001fb984,label,rsrc_pages_header,flash,L1,observed: 0x0001883c copies it: the size of rsrc's pages and their number
+0x001fb994,label,rsrc_pages,flash,L1,"observed: 0x0002269c decodes rsrc's pages from here, a stream a page"
+0x0030d7d0,label,rsrc_page_table,flash,L1,observed: 0x0001883c copies it; 0x000183bc reads where a page starts
+0x0030e0d0,label,mmi_descriptors,flash,L1,"observed: 0x000182dc copies both: where user and rsrc are in the container, their sizes and the page size"
+0x0030e0f8,label,kern_container,flash,L1,observed: 0x0002297a and 0x0002298c read its header
+0x0030e108,label,kern_stream,flash,L1,observed: 0x0002269c decodes it to 0x04000000
+0x00379c6c,label,kern_descriptor,flash,L1,"observed: 0x00022992 to 0x000229bc read where the stream starts, its size and the size it decodes to"
+0x00379c94,label,flash_free,flash,L1,"observed: erased from here to 0x00388000, and no run reads it"
+0x00388000,label,param_sector,flash,L1,observed: 0x040c40b6 returns its address; 0x080f96bc reads it through 0x040c3834
+0x00390000,label,fixed_nv,flash,L1,observed: at +0x1c of the layout at 0x000107c4; 0x0400d88e walks its items
+0x00397c00,label,product_info,flash,L1,"observed: at +0x20 of the layout at 0x000107c4, which 0x040c41b2 reads; 0x0405ef4c reads it with the sector at 0x00390000"
+0x0400d88e,label,,flash,L0,observed: walks the items of the fixed NV at 0x00390000
+0x0405ef4c,label,,flash,L0,"observed: reads the sector at 0x00390000 whole, 0x00397c00 among it, through 0x040c3834"
+0x0409b0d4,label,kern_lzma_stream,flash,L1,"observed: 0x0002269c decodes 25,275 bytes from here to 0x04242300"
+0x040c3654,label,,flash,L0,observed: scans the sectors of the running NV at 0x00398000
+0x040c3834,thumb,,flash,L0,observed: reads the flash; 0x080f96bc and 0x0405ef4c read the parameter sector and the product information through it
+0x040c39e6,label,,flash,L0,observed: scans the sectors of the running NV at 0x00398000
+0x040c3b4e,thumb,,flash,L0,"observed: runs; inferred: writes the flash, the parameter sector among it"
+0x040c3fd2,thumb,,flash,L0,"observed: runs; inferred: writes the flash, the parameter sector among it"
+0x040c40b6,thumb,,flash,L0,"observed: returns 0x00388000, from +0x34 of the layout at 0x000107c4"
+0x040c418a,label,,flash,L0,observed: reads the layout at 0x000107c4 that the chip table names
+0x040c41b2,label,,flash,L0,"observed: reads +0x20 of the layout at 0x000107c4, 0x00397c00"
+0x040c4200,label,,flash,L0,observed: reads the MMI container's offset at +0x0c of 0x0001084c
+0x040c486c,thumb,,flash,L0,observed: looks the flash chip up in the table at 0x00010464
+0x040c489c,label,,flash,L0,observed: holds 0x00010464; 0x040c486c reads it
+0x040c5016,thumb,,flash,L0,observed: writes a halfword of the running NV at 0x00398000 and reads it back
+0x04242300,label,,flash,L0,"observed: 0x0002269c decodes 105,376 bytes here from 0x0409b0d4"
+0x043b0000,label,,flash,L0,observed: 0x0002269c decodes rsrc's pages to frames from here on
+0x080c9958,label,,flash,L0,"observed: copies the first 64 KB of the flash, 0x00000058 among it"
+0x080f96bc,thumb,,flash,L0,observed: reads fields of the record at 0x00388000 through 0x040c3834
+0x080f9788,label,,flash,L0,"inferred: the size of the record at 0x00388000, 0x1a18"
+boot1:0x4000670c,label,,flash,L0,observed: reads the layout at 0x00000760
+boot1:0x40008b0c,label,,flash,L0,observed: reads the layout at 0x00000760
+boot1:0x40008c88,arm,,flash,L0,"observed: looks the flash chip up in the table at 0x00000400, whose address boot1:0x40008cd8 holds"
+boot1:0x40008cd8,label,,flash,L0,observed: holds 0x00000400
+bootrom:0x000020b8,label,,flash,L0,observed: compares the first word of the header at 0x00000020 with a constant
