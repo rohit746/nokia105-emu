@@ -1581,7 +1581,12 @@ class ComputedCalls(unittest.TestCase):
     def test_runs_without_calls(self):
         """--reads: the scenarios alone, without calls."""
         block = (ledger.MAIN, 0x10, 0, 4, 0)
+        dump, parse = tempfile.TemporaryDirectory(), options.parse_args
+        self.addCleanup(dump.cleanup)
+        for name in ("flash.bin", "bootrom.bin"):
+            (Path(dump.name) / name).touch()
         with (mock.patch.object(coverage, "record", return_value=({block}, {(ledger.MAIN, 0x10, 0x20, 4)}, "block budget", None)) as run,
+              mock.patch.object(coverage.options, "parse_args", lambda argv: parse(["--dump", dump.name, *argv])),
               mock.patch.object(coverage.segments, "load"),
               mock.patch.object(coverage.regress, "SCENARIOS", {"a": dict(rtc="2026-10-29T09:00:05", keys="", ms=1)}),
               mock.patch.object(coverage.concurrent.futures, "ProcessPoolExecutor", concurrent.futures.ThreadPoolExecutor)):
