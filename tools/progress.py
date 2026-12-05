@@ -236,8 +236,10 @@ def source_digest():
 def tracks_digest():
     """The same for docs/tracks.json: also how it is measured, and the ledger."""
     tools = ROOT / "tools"
-    files = {tools / name for name in ("coverage.py", "dsp_extract.py", "gaps.py", "indirect.py", "segments.py", "tracks.py")}
+    files = {tools / name for name in ("coverage.py", "dsp_extract.py", "flashmap.py", "gaps.py", "indirect.py", "segments.py",
+                                       "tracks.py")}
     files |= {tools / "ghidra" / name for name in ("Build.java", "Grow.java", "Stats.java")} | {*(ROOT / "symbols").glob("*.csv")}
+    files.add(ROOT / "docs" / "flash-map.csv")
     return hash_files(files, source_digest())
 
 
@@ -297,7 +299,7 @@ def track_rows(found, s):
     """The tracks, from docs/tracks.json and the summary of the registers."""
     works, missing = features()
     return [
-        Track("Bytes", "bytes of the flash in a named range", whole=found["flash"], note=f"there is no map of the {found['flash']:,} bytes yet (#25)"),
+        Track("Bytes", "bytes of the flash in a named range of a known kind", found.get("named"), found["flash"]),
         Track("Code discovery", "bytes of ps, kern and user that Ghidra has defined as code or data",
               found["defined"], found["size"]),
         Track("Understanding", "functions with a name, a module and evidence level L1 or above in the ledger",
