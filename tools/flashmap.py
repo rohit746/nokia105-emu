@@ -14,7 +14,6 @@ same bounds. Its messages hold addresses and sizes, nothing of the dump.
 """
 import argparse
 import csv
-import io
 import re
 import struct
 import sys
@@ -39,6 +38,21 @@ KINDS = {"boot": "the first boot stage, run from the flash",
          "padding": "erased, up to an object at a fixed or aligned address",
          "unknown": "nothing shows yet what it is"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
+# the kind of each range, by its name: derive() finds all but two of them
+KIND = {**dict.fromkeys(["boot1_vectors", "boot1_vector_targets", "boot1_code", "boot1_constants"], "boot"),
+        **dict.fromkeys(["vectors", "ps", "ps_constants"], "code"),
+        **dict.fromkeys(["boot1_psram", "boot1_psram_data", "boot1_iram0", "boot1_iram0_data", "boot1_iram3",
+                         "kern_data", "iram0", "iram2"], "image"),
+        **dict.fromkeys(["boot1_iram9", "kern_data2", "user_pages", "rsrc_pages", "kern"], "compressed"),
+        **dict.fromkeys(["boot_header", "boot_key", "secure_header", "image_signature", "image_header", "mmi_container",
+                         "user_pages_header", "rsrc_pages_header", "mmi_descriptors", "kern_container",
+                         "kern_descriptor"], "header"),
+        **dict.fromkeys(["boot1_chip_table", "boot1_flash_layout", "boot1_scatter_table", "chip_table", "flash_layout",
+                         "segments_table", "user_page_table", "rsrc_page_table"], "table"),
+        **dict.fromkeys(["param_sector", "fixed_nv", "product_info", "running_nv"], "storage"),
+        "free": "free",
+        **dict.fromkeys(["boot_key_fill", "boot1_fill"], "padding"),
+        "after_boot_header": "unknown"}
 ERASED = 0xff
 
 # Where derive() starts; docs/FLASH.md says what each is.
@@ -85,15 +99,6 @@ def load(path=MAP):
     if rows[0] != FIELDS:
         raise SystemExit(f"{path}: the first line must be {','.join(FIELDS)}")
     return [Range(int(start, 16), int(end, 16), kind, name, evidence) for start, end, kind, name, evidence in rows[1:]]
-
-
-def render(ranges):
-    out = io.StringIO()
-    w = csv.writer(out, lineterminator="\n")
-    w.writerow(FIELDS)
-    for r in ranges:
-        w.writerow([f"0x{r.start:08x}", f"0x{r.end:08x}", r.kind, r.name, r.evidence])
-    return out.getvalue()
 
 
 def problems(ranges, size=SIZE):
@@ -186,6 +191,8 @@ def unpack(data, at, size):
                 out += bytes(length)
     except IndexError:
         raise Wrong(f"the stream runs past the end, at {at:#x}") from None
+    if len(out) != size:
+        raise Wrong(f"the stream that ends at {at:#x} decodes to {len(out)} bytes, not {size}")
     return bytes(out), at
 
 
@@ -236,14 +243,14 @@ def scatter(flash, load, handlers, names, found, prefix=""):
             continue
         name = names.get(destination)
         if name is None:
-            raise Wrong(f"the entry at {at:#x} loads {destination:#x}, which tools/segments.py doesn't name")
+            raise Wrong(f"the entry at {at:#x} loads to where tools/segments.py names nothing")
         if handler == copy:
             end = source + size
         elif handler == decode:
             out, end = unpack(flash.data, source, size)
             end = word_aligned(flash, end)
         else:
-            raise Wrong(f"the entry at {at:#x} has the handler {handler:#x}")
+            raise Wrong(f"the entry at {at:#x} has another handler")
         found[prefix + name] = (source, end)
         sources.append(source)
     found[f"{prefix}scatter_table" if prefix else "segments_table"] = (first, last)
@@ -275,7 +282,7 @@ def chip_table(flash, at):
 def layout_entries(layouts, start):
     """How many layout entries of 0x44 bytes from start the chip table names."""
     if not layouts or min(layouts) != start or any((a - start) % LAYOUT_ENTRY for a in layouts):
-        raise Wrong(f"the chip table names layouts {sorted(map(hex, layouts))}, not entries from {start:#x}")
+        raise Wrong(f"the chip table names layouts that are no entries from {start:#x}")
     return (max(layouts) - start) // LAYOUT_ENTRY + 1
 
 
@@ -371,6 +378,9 @@ def derive(data):
     # the containers: the kernel's, and the MMI's with user and rsrc in pages
     kern, mmi = (image + offset for offset in flash.words(header + 8, 2))
     found["kern_container"] = (kern, kern + CONTAINER)
+    for container, number in ((kern, 1), (mmi, 2)):
+        if flash.word(container + 12) != number:
+            raise Wrong(f"the container at {container:#x} doesn't have {number} descriptors")
     descriptor = kern + flash.word(kern + 8)
     offset, packed, unpacked = flash.words(descriptor + 8, 3)
     stream = kern + offset
@@ -432,7 +442,9 @@ def verify(ranges, data):
         elif (r.start, r.end) != (start, end):
             wrong.append(f"{name}: the map has {r.start:#x}-{r.end:#x}, the dump {start:#x}-{end:#x}")
     for r in ranges:
-        if r.kind in ("free", "padding") and not flash.erased(r.start, r.end):
+        if KIND.get(r.name) != r.kind:
+            wrong.append(f"{r.name}: the kind is {r.kind}, not {KIND.get(r.name, 'a known one')}")
+        if KIND.get(r.name) in ("free", "padding") and not flash.erased(r.start, r.end):
             wrong.append(f"{r.name}: {r.start:#x}-{r.end:#x} is not all erased")
         if r.name == "fixed_nv" and not nv_items(flash, r.start, r.end):
             wrong.append(f"{r.name}: no chain of items ends in {r.start:#x}-{r.end:#x}")

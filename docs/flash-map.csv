@@ -18,7 +18,7 @@ start,end,kind,name,evidence
 0x0000d034,0x0000d0bc,compressed,boot1_iram9,"observed: 0x0000082c decodes it to boot1:0x40009000, 0x3f4 bytes, in the linker's compression; then 2 zero bytes to a word, where the table's next source is"
 0x0000d0bc,0x00010000,padding,boot1_fill,"inferred: erased, up to the secure header at a 64 KB boundary, 0x400 bytes before the image at 0x00010400"
 0x00010000,0x00010200,header,secure_header,inferred: its fields name the signature block that follows; not read in the runs
-0x00010200,0x00010400,header,image_signature,"observed: 0x000013d0 copies these 0x200 bytes before it checks the image at 0x00010400; they hold the image's size, to the end of 0x00379c6c"
+0x00010200,0x00010400,header,image_signature,"observed: 0x000013d0 copies these 0x200 bytes before it checks the image at 0x00010400; they hold the image's size, which ends it at 0x00379c94"
 0x00010400,0x00010464,code,vectors,observed: the first block after the first stage is 0x00010400; its vectors load pc from 0x00010420 on
 0x00010464,0x000107c4,table,chip_table,"observed: kern_data 0x040c486c looks up the flash chip in it; kern_data 0x040c489c holds its address. 27 entries of 0x20 bytes, the last all zero"
 0x000107c4,0x0001084c,table,flash_layout,observed: kern_data 0x040c418a reads the layout the chip table names; two of 0x44 bytes

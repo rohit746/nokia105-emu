@@ -84,8 +84,10 @@ offsets from the image's start: the kernel's container at +0x08 (observed: read
 at `0x000228d6`) and the MMI container at +0x0c (kern_data `0x040c4200`). It
 ends with the same tag as the boot header at `0x00000020`.
 
-A **container** starts with a 16-byte header: a tag, 0, its size and a number
-(observed: `0x0002297a` reads the kernel's, `0x000182a4` copies the MMI's).
+A **container** starts with a 16-byte header: a tag, 0, its size and the
+number of descriptors, 1 and 2 here (observed: `0x0002297a` reads the
+kernel's, `0x000182a4` copies the MMI's; the number is inferred from the
+descriptors that follow).
 Descriptors follow it at the size:
 
 - the kernel's (0x28 bytes at `0x00379c6c`, observed: `0x00022992` to

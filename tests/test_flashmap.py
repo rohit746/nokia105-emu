@@ -211,14 +211,14 @@ def made_up():
 
 
 def map_of(found):
-    """The map of a made-up flash: its ranges, with what is between them."""
-    kinds = {"free": "free", "boot1_fill": "padding", "param_sector": "storage", "fixed_nv": "storage",
-             "product_info": "storage", "running_nv": "storage"}
+    """The map of a made-up flash: its ranges, and the two after the boot
+    header that derive() doesn't find."""
     ranges, at = [], 0
     for name, (start, end) in sorted(found.items(), key=lambda item: item[1]):
         if start > at:
-            ranges.append(R(at, start, "unknown", f"gap_{at:x}", "nothing shows"))
-        ranges.append(R(start, end, kinds.get(name, "header"), name, "made up"))
+            ranges += [R(at, at + 0x20, "unknown", "after_boot_header", "made up"),
+                       R(at + 0x20, start, "padding", "boot_key_fill", "made up")]
+        ranges.append(R(start, end, flashmap.KIND[name], name, "made up"))
         at = end
     return ranges
 
@@ -251,12 +251,12 @@ class Coverage(unittest.TestCase):
         self.assertEqual(flashmap.by_kind(self.ranges())["free"], 0x200)
         self.assertEqual(list(flashmap.by_kind(self.ranges())), list(flashmap.KINDS))
 
-    def test_render_and_load(self):
+    def test_load(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "map.csv"
-            path.write_text(flashmap.render(self.ranges()))
-            self.assertEqual(flashmap.load(path), self.ranges())
+            path.write_text('start,end,kind,name,evidence\n0x0,0x100,boot,a,x\n0x100,0x300,free,b,"x, y"\n')
+            self.assertEqual(flashmap.load(path), [R(0, 0x100, "boot", "a", "x"), R(0x100, 0x300, "free", "b", "x, y")])
             path.write_text("start,end\n")
             with self.assertRaisesRegex(SystemExit, "the first line"):
                 flashmap.load(path)
@@ -273,6 +273,11 @@ class Unpack(unittest.TestCase):
         out, end = flashmap.unpack(stream, 0, 5 + 5 + 255)
         self.assertEqual(out, bytes([7, 8, 0, 0, 0, 9, 0, 9, 0, 9]) + bytes(255))
         self.assertEqual(end, len(stream))
+
+    def test_exact_size(self):
+        """A stream must decode to the size its table gives, not past it."""
+        with self.assertRaisesRegex(flashmap.Wrong, "decodes to 10 bytes, not 9"):
+            flashmap.unpack(bytes([0x33, 7, 8, 0x2a, 9, 2]), 0, 9)
 
     def test_back_too_far(self):
         with self.assertRaisesRegex(flashmap.Wrong, "before the start"):
@@ -310,6 +315,17 @@ class Derive(unittest.TestCase):
         data[end - 1] = 0
         self.assertEqual(flashmap.verify(ranges, bytes(data)), [f"free: {start:#x}-{end:#x} is not all erased"])
 
+    def test_kinds(self):
+        """A range's kind is checked, and erased by what it is, not by its kind in the map."""
+        ranges = [r._replace(kind="unknown") if r.name == "free" else r for r in map_of(self.flash.ranges)]
+        ranges.append(R(flashmap.SIZE, flashmap.SIZE, "unknown", "more", "x"))
+        data = bytearray(self.flash.data)
+        start, end = self.flash.ranges["free"]
+        data[start] = 0
+        self.assertEqual(flashmap.verify(ranges, bytes(data)),
+                         ["free: the kind is unknown, not free", f"free: {start:#x}-{end:#x} is not all erased",
+                          "more: the kind is unknown, not a known one"])
+
     def test_fixed_nv(self):
         ranges = map_of(flashmap.derive(bytes(self.flash.data)))
         data = bytearray(self.flash.data)
@@ -340,6 +356,11 @@ class Derive(unittest.TestCase):
         [found] = self.wrong(lambda data: data.__setitem__(start + 4, 12))
         self.assertEqual(found, f"the dump: the first stage's layout at {start:#x} differs from the firmware's")
 
+    def test_descriptors(self):
+        mmi = self.flash.ranges["mmi_container"][0]
+        [found] = self.wrong(lambda data: struct.pack_into("<I", data, mmi + 12, 1))
+        self.assertEqual(found, f"the dump: the container at {mmi:#x} doesn't have 2 descriptors")
+
     def test_tags(self):
         header = self.flash.ranges["image_header"][0]
         [found] = self.wrong(lambda data: struct.pack_into("<I", data, header + flashmap.IMAGE_TAIL, 0))
@@ -351,6 +372,9 @@ class Derive(unittest.TestCase):
         found = self.wrong(lambda data: data.__setitem__(slice(start, start + 4), b"\x9a\x9b\x9c\x9d"))
         self.assertTrue(found)
         self.assertFalse(any("9a" in f or "9b9c" in f for f in found))
+        table = self.flash.ranges["boot1_scatter_table"][0]
+        [found] = self.wrong(lambda data: struct.pack_into("<I", data, table + 12, 0x9a9b9c9d))      # a handler
+        self.assertEqual(found, f"the dump: the entry at {table:#x} has another handler")
 
 
 class Dump(unittest.TestCase):
