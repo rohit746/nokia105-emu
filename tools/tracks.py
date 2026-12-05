@@ -39,6 +39,7 @@ from typing import NamedTuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
+import flashmap  # noqa: E402
 import gaps  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
@@ -571,6 +572,7 @@ def main():
     if args.command == "build":
         keep(args.out.resolve(), programs, *coverage.runs())
         return
+    named = flashmap.measure(dump)      # before Ghidra, which takes long
     data, now, (blocks, reads, ran) = progress.measure_all(), progress.handled_now(), coverage.runs()
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
@@ -578,6 +580,7 @@ def main():
     calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN])
     found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
     found["computed_calls"]["runs"] = logged(programs, stats, ran)
+    found["named"] = named
     found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
                          for program in programs[1:] if program.name in stats}
     print(report(found, data, now))
