@@ -232,7 +232,9 @@ is made of:
 - **other**: anything else.
 
 A call has its **targets** when the project has a call reference from it to
-the start of a function. One that ran without them is open. Else its reason is
+the start of a function. One that ran without them is open, unless the runs
+took it only into another program (**elsewhere**), where no reference can
+go. Else its reason is
 where its target begins, which only a run decides: a parameter the callers
 pass, a register its function never sets (as its callers leave it), what a
 call returns (r0, or r1 to r3 as it leaves them), the stack of its function,

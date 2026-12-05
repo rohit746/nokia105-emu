@@ -1841,6 +1841,8 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual([(c.status, c.reason) for c in found], [("reason", "parameter"), ("reason", "loose")])
         found = indirect.measure(image, calls, {}, code, bodies, ran=[(self.CODE, 8)])
         self.assertEqual([(c.status, c.reason) for c in found], [("open", "ran"), ("reason", "loose")])
+        found = indirect.measure(image, calls, {}, code, bodies, ran=[(self.CODE, 8)], away={self.CODE + 4})
+        self.assertEqual([(c.status, c.reason) for c in found], [("reason", "elsewhere"), ("reason", "loose")])
         found = indirect.measure(image, calls, {self.CODE + 4: [(self.CODE + 0x40, 1, 1), (self.CODE + 0x50, 0, 1)]}, code, bodies)
         self.assertEqual([(c.status, c.targets) for c in found], [("targets", 1), ("reason", 0)])
         self.assertEqual(indirect.summary(found), dict(kinds={"field": {"kern": 1}, "loose": {"kern": 1}}, targets=1,
@@ -1914,6 +1916,11 @@ class ComputedCalls(unittest.TestCase):
         stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000014\t1\t0\n")}
         self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 3, "made": 1, "missing": 1})
         self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
+
+    def test_calls_that_went_away(self):
+        """A site whose calls of the runs all went to another program."""
+        ran = [*self.RAN, ("boot1", 0x4000000c, 0, "iram", 0x40000010, 0)]
+        self.assertEqual(tracks.away(Tracks.BOOT, ran), {0x4000000c})
 
     def test_the_record_is_no_citation(self):
         """docs/computed-calls.csv is measured: its addresses need no rows."""

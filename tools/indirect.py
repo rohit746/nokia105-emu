@@ -51,7 +51,8 @@ ROOTS = {"parameter": "from a parameter the callers pass",
          "caller": "from a register its function never sets, as its callers leave it",
          "several": "from one of several of these, by the path taken",
          "combined": "from several of these at once",
-         "loose": "in code that no function has: the analysis's guess, which never ran"}
+         "loose": "in code that no function has: the analysis's guess, which never ran",
+         "elsewhere": "it ran, only into another program, where no reference can go"}
 
 
 class Value(NamedTuple):
@@ -877,13 +878,14 @@ class Call(NamedTuple):
     at: object              # the fixed address it is loaded from, or None
 
 
-def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
+def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), away=()):
     """Each computed call, as a Call. calls: address -> (1 for Thumb,
     function or None); targets: address -> [(target, 1 if a function, 1 for
     Thumb)]; code, bodies: as Function has them; ran: (address, size) of the
     blocks that ran; jumps: as Function has them; memory: (address, size) of
-    memory that is not in image. A fixed address is in the record only when
-    it lies in one of the two."""
+    memory that is not in image; away: the calls that ran only into another
+    program. A fixed address is in the record only when it lies in one of
+    the two."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
     memory = gaps.Units(dict(memory))
     found = []
@@ -894,6 +896,9 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
         known = [t for t in targets.get(address, ()) if t[1]]
         if known:
             found.append(Call(address, segment.name if segment else "", what, len(known), "targets", "", "", None))
+            continue
+        if address in away:
+            found.append(Call(address, segment.name, what, 0, "reason", "elsewhere", "", None))
             continue
         if ran.at(address) is not None:
             found.append(Call(address, segment.name, what, 0, "open", "ran", "it ran, and the project has no target of it", None))
