@@ -1,9 +1,9 @@
 {
-  "source": "0cfbe86693e91d09",
+  "source": "42a71f6c784972ec",
   "flash": 4194304,
   "defined": 3283050,
   "size": 3893228,
-  "functions": 24178,
+  "functions": 24179,
   "executed": 6719,
   "blocks": 42515,
   "blocks_outside": 0,
@@ -48,7 +48,7 @@
       "size": 2935028,
       "code": 2287012,
       "data": 204278,
-      "functions": 16184,
+      "functions": 16185,
       "executed": 3188
     },
     "rsrc": {
@@ -259,7 +259,7 @@
         "user": 7
       }
     },
-    "targets": 447,
+    "targets": 453,
     "reasons": {
       "global": 301,
       "loose": 119,
@@ -271,7 +271,7 @@
     "open": {
       "ran": 3,
       "rom": 2,
-      "table": 18,
+      "table": 12,
       "unknown": 11
     },
     "runs": {
