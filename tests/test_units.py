@@ -1539,6 +1539,56 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(indirect.from_the_code(image, calls, {self.CODE + 4: [(f, 1, 1)]}, code, bodies), [])
         self.assertEqual(indirect.from_the_code(image, {self.CODE + 4: (1, None)}, {}, code, bodies), [])
 
+    def test_targets_on_the_call_s_condition(self):
+        """ldr r3, =a; cmp r0, #0; ldreq r3, =b; blxne r3: only a, in ARM code;
+        mov pc, r3 in Thumb goes to the even address."""
+        a, b, f, g = self.CODE + 0x40, self.CODE + 0x44, self.CODE + 0x80, self.CODE + 0x90
+        image, code, bodies = self.program([0xe59f3038, 0xe3500000, 0x059f3034, 0x112fff33], [(a, f | 1), (b, g | 1)], arm=True)
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 12: (0, self.CODE)}, {}, code, bodies),
+                         [(self.CODE + 12, 0, f, 1)])
+        c = self.CODE + 0x20
+        image, code, bodies = self.program([self.PUSH, self.literal(self.CODE + 2, c), 0x46fe, 0x469f, self.POP,
+                                            *[0] * 59, self.PUSH, self.POP], [(c, f | 1)])
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 6: (1, self.CODE)}, {}, code, bodies),
+                         [(self.CODE + 6, 1, f, 1)])
+
+    def test_a_literal_that_may_be_written(self):
+        """A literal in memory that is written is a load, and no target."""
+        parts = [segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X,
+                                  struct.pack("<4H", self.PUSH, 0x4b01, self.BLX_R3, self.POP)),     # the word at +8
+                 segments.Segment("kern_data2", self.CODE + 8, segments.PF_R | segments.PF_W, struct.pack("<I", self.CODE | 0x41))]
+        image = gaps.Image(parts)
+        code = {self.CODE + at: (2, 1) for at in range(0, 8, 2)}
+        bodies = {self.CODE: [(self.CODE, self.CODE + 7)]}
+        found = indirect.values(image, code, bodies, self.CODE + 4, self.CODE)
+        self.assertEqual(indirect.root(indirect.one_of(found), image), ("global", self.CODE + 8))
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 4: (1, self.CODE)}, {}, code, bodies), [])
+
+    def test_where_a_target_fits(self):
+        """Not over data with any byte of its instruction, nor where two
+        calls want code of both modes."""
+        a, b, f, g = self.CODE + 0x20, self.CODE + 0x24, self.CODE + 0x40, self.CODE + 0x48
+        halves = [self.PUSH, self.literal(self.CODE + 2, a), self.BLX_R3, self.literal(self.CODE + 6, b), self.BLX_R3,
+                  self.POP, *[0] * 26, *Gaps.bl(f, f), self.POP, 0, self.PUSH, self.POP]
+        answers = []
+
+        def run(project, *args, answer, write=False):
+            answer.write_text(answers[-1])
+
+        def targets(words, sites, listing):
+            image, code, _ = self.program(halves, words)
+            answers.append(f"body\t{self.CODE:08x}\t{self.CODE:08x}\t{self.CODE + 11:08x}\n" +
+                           "".join(f"call\t{site:08x}\t1\t{self.CODE:08x}\n" for site in sites) +
+                           "".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in code.items() if at < a))
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
+                return tracks.code_targets(Path(tmp), segments.Program(ledger.MAIN, image.parts, [], []), Path(tmp) / "c", listing)
+        empty = gaps.Listing({}, {}, set())
+        self.assertEqual(targets([(a, f | 1), (b, g)], [self.CODE + 4], empty), [(self.CODE + 4, 1, f, 1)])
+        self.assertEqual(targets([(a, f | 1), (b, g)], [self.CODE + 4], gaps.Listing({}, {f + 2: 4}, set())), [])   # data in the bl
+        self.assertEqual(targets([(a, g | 1), (b, g)], [self.CODE + 4, self.CODE + 8], empty), [])          # Thumb and ARM there
+        self.assertEqual(targets([(a, g | 1), (b, g | 1)], [self.CODE + 4, self.CODE + 8], empty),
+                         [(self.CODE + 4, 1, g, 1), (self.CODE + 8, 1, g, 1)])
+
     def test_grow_with_targets_from_the_code(self):
         """tools/tracks.py gives the main program the targets its code holds,
         once, and asks again until there are no more."""

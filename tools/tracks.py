@@ -294,12 +294,16 @@ def code_targets(project, program, folder, listing):
     jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(program.parts)}}
     code, data = gaps.Units(listing.code), gaps.Units(listing.data)
 
-    def fits(address, thumb):
+    def fits(address, thumb, size):
         if address in listing.code:
-            return listing.code[address][1] == thumb and (address in listing.functions or address in listing.loose)
-        return code.at(address) is None and data.at(address) is None
-    return indirect.from_the_code(gaps.Image(program.parts), stats.calls, stats.targets, stats.code, stats.bodies,
-                                  jumps, fits)
+            return listing.code[address] == (size, thumb) and (address in listing.functions or address in listing.loose)
+        return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
+    found = indirect.from_the_code(gaps.Image(program.parts), stats.calls, stats.targets, stats.code, stats.bodies,
+                                   jumps, fits)
+    modes = collections.defaultdict(set)
+    for _, _, to, thumb in found:
+        modes[to].add(thumb)
+    return [t for t in found if len(modes[t[2]]) == 1]       # code of one mode there, or of none
 
 
 def images(parts):
