@@ -11,8 +11,9 @@ function, along every path, to the instructions that set it, and says what
 it is made of (Value):
   const     a number
   param     a register the function was called with (r0 to r3)
-  returned  what a call before it returned (r0)
-  stack     a word loaded from the stack; sp: the stack pointer itself
+  returned  what a call before it returned (r0), by the call
+  stack     a word loaded from the stack, by the instruction that loads it
+            and the register; sp: the stack pointer itself
   load      the word at an address made of other values
   sum, shift, product   of other values
   several   one of several values, by the path taken
@@ -271,7 +272,7 @@ class Slicer:
             if flags:
                 now = None
             if call and reg in CLOBBERED:
-                found.add(Value("returned") if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
+                found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
                 if always:
                     continue
             elif writes(ins, reg):
@@ -315,8 +316,11 @@ class Slicer:
         """What an instruction that writes reg puts there."""
         ops, name, thumb = ins.operands, ins.id, self.f.code[at][1]
         if name in LOADS and len(ops) >= 2 and ops[1].type == A.ARM_OP_MEM and ops[1].mem.base == reg != ops[0].reg:
-            step = ops[2].imm if len(ops) == 3 and ops[2].type == A.ARM_OP_IMM else ops[1].mem.disp
-            return plus(self.one(at, reg, depth), const(-step if ops[1].subtracted else step))      # written back
+            if (len(ops) == 3 and ops[2].type != A.ARM_OP_IMM) or (len(ops) == 2 and ops[1].mem.index):
+                return Value("unknown", "a step by a register")
+            step = ops[2].imm if len(ops) == 3 else ops[1].mem.disp
+            negative = ops[2].subtracted if len(ops) == 3 else ops[1].subtracted
+            return plus(self.one(at, reg, depth), const(-step if negative else step))      # written back
         if name in LOADS and len(ops) >= 2 and ops[1].type == A.ARM_OP_MEM and ops[0].reg == reg:
             mem = ops[1].mem
             if mem.base == A.ARM_REG_PC and not mem.index:
@@ -329,7 +333,7 @@ class Slicer:
                     return const(word)
                 return Value("load", const(literal[0]), 4)          # memory that may be written
             if mem.base == A.ARM_REG_SP:
-                return Value("stack")
+                return Value("stack", at, reg)
             base = const(pc_value(at, thumb)) if mem.base == A.ARM_REG_PC else self.one(at, mem.base, depth)
             if mem.index and ops[1].subtracted:
                 return Value("unknown", "a negative index")
@@ -344,7 +348,7 @@ class Slicer:
             loads = {load(plus(plus(b, const(mem.disp)), index), LOADS[name]) for b in bases}
             return loads.pop() if len(loads) == 1 else Value("several", frozenset(loads))
         if name == A.ARM_INS_POP or (name == A.ARM_INS_LDM and ops[0].reg == A.ARM_REG_SP):
-            return Value("stack")
+            return Value("stack", at, reg)
         if name == A.ARM_INS_LDM and reg == ops[0].reg and reg not in [op.reg for op in ops[1:]]:   # written back
             return plus(self.one(at, reg, depth), const(4 * (len(ops) - 1)))
         if name == A.ARM_INS_LDM and reg in [op.reg for op in ops[1:]]:
@@ -419,28 +423,219 @@ def numbers(found, image):
     return out
 
 
+def goes(image, word, thumb, interworks, fits):
+    """(target, 1 for Thumb) of a call in the mode thumb to word, or None if
+    no function may start there: blx, bx and ldr pc (interworks) take Thumb
+    from the word's low bit, mov stays in the mode it is in. A target is code
+    of FIXED that decodes, and fits(address, thumb, size of its instruction)."""
+    to, to_thumb = (word & ~1, word & 1) if interworks else (word & ~1 if thumb else word, thumb)
+    s, there = image.segment(to), image.decode(to, to_thumb)
+    if (s is not None and s.name in FIXED and s.flags & segments.PF_X and not s.flags & segments.PF_W
+            and (to_thumb or not to & 3) and there is not None and fits(to, to_thumb, there.size)):
+        return to, to_thumb
+    return None
+
+
 def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True):
-    """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls with no
-    target in the project, to each number their target can be (numbers()):
-    such a call goes there when the code takes that way. blx, bx and ldr pc
-    take Thumb from the number's low bit, mov stays in the site's mode.
-    A target must be code of FIXED that decodes, and fits(address, thumb,
-    size of its instruction)."""
+    """(site, 1 for Thumb, target, 1 for Thumb) of where the computed calls go
+    by their code (goes()): of a call with no target in the project, each
+    number its target can be (numbers()); of any call, each entry of a table
+    it loads its target from whose bounds its code proves (entries()), when
+    every entry that is not 0 is a target."""
     found = set()
     for address, (thumb, function) in sorted(calls.items()):
-        if function is None or any(t[1] for t in targets.get(address, ())):
+        if function is None:
             continue
         ins = image.decode(address, thumb)
         if ins is None:
             continue
         interworks = ins.id in (A.ARM_INS_BLX, A.ARM_INS_BX, A.ARM_INS_LDR)
-        for word in numbers(values(image, code, bodies, address, function, jumps, calls), image):
-            to, to_thumb = (word & ~1, word & 1) if interworks else (word & ~1 if thumb else word, thumb)
-            s, there = image.segment(to), image.decode(to, to_thumb)
-            if (s is not None and s.name in FIXED and s.flags & segments.PF_X and not s.flags & segments.PF_W
-                    and (to_thumb or not to & 3) and there is not None and fits(to, to_thumb, there.size)):
-                found.add((address, thumb, to, to_thumb))
+        made = values(image, code, bodies, address, function, jumps, calls)
+        words = set() if any(t[1] for t in targets.get(address, ())) else numbers(made, image)
+        found |= {(address, thumb, *t) for t in (goes(image, w, thumb, interworks, fits) for w in words) if t}
+        for words in entries(image, code, bodies, function, made, jumps, calls):
+            to = [goes(image, w, thumb, interworks, fits) for w in words if w]
+            if to and all(to):
+                found |= {(address, thumb, *t) for t in to}
     return sorted(found)
+
+
+# a branch on the flags of cmp x, #n without sign, by its condition: (whether
+# x is below n where it is taken, 1 if x may be n there)
+BELOW = {A.ARM_CC_LO: (True, 0), A.ARM_CC_LS: (True, 1), A.ARM_CC_HS: (False, 0), A.ARM_CC_HI: (False, 1)}
+SET = "param", "stack", "returned"      # values that name where they are set
+MOST = 1024                             # entries of a table, at most
+
+
+def tables(found, image):
+    """(index, scale, address of entry 0) of each table of words at a fixed
+    address that the values load from: the index without what it is
+    multiplied by, nor a constant added to it. entries() checks that the
+    entries the bound lets it take lie in code nothing writes."""
+    out = set()
+    for v in found:
+        if v.what == "several":
+            out |= tables(v.a, image)
+        elif v.what == "load" and v.b == 4:
+            base, index, offset = parts_of(v.a)
+            if base is None and index is not None:
+                scale = 1
+                while index.what in ("shift", "product"):
+                    if index.what == "shift":
+                        scale, index = scale << index.b, index.a
+                    elif index.b.what == "const":
+                        scale, index = scale * index.b.a, index.a
+                    elif index.a.what == "const":
+                        scale, index = scale * index.a.a, index.b
+                    else:
+                        break
+                parts, k = terms(index)             # index + k: where index is entry 0
+                if len(parts) == 1:
+                    index, offset = parts[0], (offset + scale * k) & 0xffffffff
+                out.add((index, scale, offset))
+    return out
+
+
+def bound(f, slicer, entry, index, reads):
+    """(n, k) if index + k is below n wherever the instructions at reads read
+    the table; the smallest n of several such, or None. The bound is a cmp of
+    index + k with n and a branch on it without sign (BELOW), each on the
+    only way from the one before them back to where index is set (the entry,
+    for a parameter), so that it judges the index just set. Every way from
+    there to a read, or to an instruction that makes what it reads of index
+    (fed()) other than an unconditional one of that line, passes the branch
+    on the side where index + k is below n."""
+    if index.what not in SET or not reads:
+        return None
+    at_set = entry if index.what == "param" else index.a
+    if index.what == "param" and f.before.get(entry):
+        return None                             # the entry is no place the index is set once
+    after = collections.defaultdict(set)
+    for to, froms in f.before.items():
+        for q in froms:
+            after[q].add(to)
+    made = set()
+    for at in reads:
+        more = fed(f, slicer, at, index, at_set)
+        if more is None:
+            return None
+        made |= more
+    found = []
+    for at in sorted(f.code):
+        ins = f.decode(at)
+        if (ins is None or ins.id != A.ARM_INS_CMP or ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+                or len(ins.operands) != 2 or ins.operands[0].type != A.ARM_OP_REG or ins.operands[1].type != A.ARM_OP_IMM):
+            continue
+        branch, next_ = f.decode(at + ins.size), at + ins.size
+        if (branch is None or branch.id != A.ARM_INS_B or branch.cc not in BELOW or f.before.get(next_) != {at}
+                or straight(f, at_set, at) is None):
+            continue        # the branch takes its flags from the cmp, on the index just set
+        parts, k = terms(slicer.one(at, ins.operands[0].reg, 0))
+        taken, equal = BELOW[branch.cc]
+        below = branch.operands[0].imm if taken else next_ + branch.size
+        if parts != [index] or below == (next_ + branch.size if taken else branch.operands[0].imm):
+            continue
+        todo, seen = sorted(after[at_set]) if at_set != entry else [entry], set()      # the ways that do not pass below
+        while todo:
+            q = todo.pop()
+            if q not in seen:
+                seen.add(q)
+                todo += [t for t in after[q] if (q, t) != (next_, below)]
+        line = {x for x in straight(f, at_set, at) if f.decode(x).cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)}
+        if not seen & (set(reads) | (made - line)):         # what the line always makes is of the index just set
+            found.append(((ins.operands[1].imm & 0xffffffff) + equal, k))
+    return min(found) if found else None
+
+
+def straight(f, first, last):
+    """The instructions from first to last if they run in one line: each
+    after first, up to last, has only the one before it before it; else
+    None."""
+    at, line = first, {first}
+    while at != last:
+        size = f.code.get(at, (0, 0))[0]
+        if not size or at > last or f.before.get(at + size) != {at}:
+            return None
+        at += size
+        line.add(at)
+    return line
+
+
+def holds(v, x):
+    """Whether the value v is made of x."""
+    return v == x or (v.what == "several" and any(holds(y, x) for y in v.a)) or any(
+        isinstance(y, Value) and holds(y, x) for y in (v.a, v.b))
+
+
+def fed(f, slicer, at, index, at_set):
+    """The instructions that put a value made of index into a register that
+    the instruction at at reads, and those that feed them, as far back as
+    at_set; None if it can't be told."""
+    out, todo = set(), [at]
+    while todo:
+        x = todo.pop()
+        ins = f.decode(x)
+        try:
+            regs = ins.regs_access()[0]
+        except Exception:
+            return None
+        for reg in regs:
+            if reg in (A.ARM_REG_PC, A.ARM_REG_SP) or not holds(slicer.one(x, reg, 0), index):
+                continue
+            back, seen = list(f.before.get(x, ())), set()
+            while back:
+                q = back.pop()
+                if q in seen:
+                    continue
+                seen.add(q)
+                i = f.decode(q)
+                if i is None:
+                    return None
+                if ((i.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in f.calls) and reg in CLOBBERED) or writes(i, reg):
+                    if q != at_set and q not in out:
+                        out.add(q)
+                        todo.append(q)
+                    if i.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+                        continue
+                back += f.before.get(q, ())
+    return out
+
+
+def reads(f, slicer, table, image):
+    """The instructions of f that load a word of table (tables()) into a
+    register."""
+    out = []
+    for at in sorted(f.code):
+        ins = f.decode(at)
+        if ins is None or ins.id not in (A.ARM_INS_LDR, A.ARM_INS_LDM, A.ARM_INS_POP):
+            continue
+        try:
+            written = ins.regs_access()[1]
+        except Exception:
+            written = [op.reg for op in ins.operands if op.type == A.ARM_OP_REG]
+        if any(table in tables({slicer.value(at, ins, reg, 0)}, image) for reg in written if reg != A.ARM_REG_SP):
+            out.append(at)
+    return out
+
+
+def entries(image, code, bodies, function, found, jumps=None, calls=()):
+    """The words of each table the values found load from (tables()) whose
+    bounds bound() proves, in code nothing writes, at most MOST of each."""
+    found = sorted(tables(found, image))
+    f = Function(image, code, bodies[function], jumps, calls) if found else None
+    slicer = Slicer(image, f, function) if found else None
+    out = []
+    for index, scale, first in found:
+        n_k = bound(f, slicer, function, index, reads(f, slicer, (index, scale, first), image))
+        if n_k is None or not 0 < n_k[0] <= MOST:
+            continue
+        n, k = n_k
+        at = [(first + scale * ((x - k) & 0xffffffff)) & 0xffffffff for x in range(n)]
+        s = [image.segment(a) for a in at]
+        if all(x is not None and x.name in FIXED and not x.flags & segments.PF_W and not a & 3
+               and image.word(a) is not None for x, a in zip(s, at)):
+            out.append([image.word(a) for a in at])
+    return out
 
 
 # kinds and reasons
@@ -547,7 +742,8 @@ def describe(v):
     if v.what == "sum":
         return f"{describe(v.a)} plus {describe(v.b)}"
     if v.what == "several":
-        return "one of: " + "; ".join(sorted(describe(x) for x in v.a))
+        words = sorted({describe(x) for x in v.a})
+        return words[0] if len(words) == 1 else "one of: " + "; ".join(words)
     if v.what == "step":
         return "a step a loop advances it by"
     if v.what == "walk":

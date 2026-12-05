@@ -1539,6 +1539,100 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(indirect.from_the_code(image, calls, {self.CODE + 4: [(f, 1, 1)]}, code, bodies), [])
         self.assertEqual(indirect.from_the_code(image, {self.CODE + 4: (1, None)}, {}, code, bodies), [])
 
+    def test_targets_of_a_table(self):
+        """cmp r0, #2; bhs out; lsls r1, r0, #2; ldr r3, =table; ldr r3, [r3,
+        r1]; blx r3: both entries, and none on a signed bound, on a way that
+        passes no bound, or with an entry that is no code."""
+        t, f, g, h = self.CODE + 0x30, self.CODE + 0x40, self.CODE + 0x44, self.CODE + 0x48
+        functions = [(x, self.PUSH | self.POP << 16) for x in (f, g, h)]
+
+        def targets(halves, table, blx, at=t):
+            image, code, bodies = self.program([*halves, *[0] * 4], [(self.CODE + 0x20, at), *functions,
+                                                                     *((at + 4 * i, w) for i, w in enumerate(table))])
+            return indirect.from_the_code(image, {self.CODE + blx: (1, self.CODE)}, {}, code, bodies)
+        guarded = [self.PUSH, 0x2802, 0xd203, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b,
+                   self.BLX_R3, self.POP]
+        both = [(self.CODE + 12, 1, f, 1), (self.CODE + 12, 1, g, 1)]
+        self.assertEqual(targets(guarded, [f | 1, g | 1], 12), both)
+        self.assertEqual(targets(guarded, [f | 1, 0], 12), both[:1])              # 0 is no target
+        self.assertEqual(targets(guarded, [f | 1, self.RAM], 12), [])             # nor what may be written
+        self.assertEqual(targets([*guarded[:2], 0xda03, *guarded[3:]], [f | 1, g | 1], 12), [])    # bge
+        self.assertEqual(targets([self.PUSH, 0x2801, 0xd803, *guarded[3:]], [f | 1, g | 1], 12), both)   # cmp r0, #1; bhi
+        minus_one = [self.PUSH, 0x1e42, 0x2a02, 0xd203, 0x0081, self.literal(self.CODE + 10, self.CODE + 0x20), 0x585b,
+                     self.BLX_R3, self.POP]                     # subs r2, r0, #1; cmp r2, #2: entries 1 and 2
+        self.assertEqual(targets(minus_one, [h | 1, f | 1, g | 1], 14), [(self.CODE + 14, 1, f, 1), (self.CODE + 14, 1, g, 1)])
+        around = [self.PUSH, 0x2900, 0xd001, 0x2802, 0xd203, 0x0081, self.literal(self.CODE + 12, self.CODE + 0x20),
+                  0x585b, self.BLX_R3, self.POP]               # cmp r1, #0; beq past the bound
+        self.assertEqual(targets(around, [f | 1, g | 1], 16), [])
+        into = [self.PUSH, 0x2900, 0xd000, 0x2802, 0xd203, *around[5:]]      # beq to the bhs: other flags
+        self.assertEqual(targets(into, [f | 1, g | 1], 16), [])
+        lit = self.literal(self.CODE + 12, self.CODE + 0x20)
+        for again, expected in [(0x9801, []), (0x0000, [(self.CODE + 16, 1, f, 1), (self.CODE + 16, 1, g, 1)])]:
+            stack = [self.PUSH, 0x9800, 0x2802, 0xd204, again, 0x0081, lit, 0x585b, self.BLX_R3, self.POP]
+            self.assertEqual(targets(stack, [f | 1, g | 1], 16), expected)      # ldr r0, [sp]; then [sp, #4], or movs r0, r0
+        both_minus_one = [self.PUSH, 0x1e42, 0x2a02, 0xd203, 0x0091, self.literal(self.CODE + 10, self.CODE + 0x20), 0x585b,
+                          self.BLX_R3, self.POP]                # subs r2, r0, #1; cmp r2, #2; lsls r1, r2, #2
+        self.assertEqual(targets(both_minus_one, [f | 1, g | 1, h | 1], 14), [(self.CODE + 14, 1, f, 1), (self.CODE + 14, 1, g, 1)])
+        self.assertEqual(targets(guarded, [f | 1, g | 1], 12, at=t + 1), [])          # entries not at words
+        loop = [self.PUSH, 0x9800, 0x2900, 0xd003, 0x0082, self.literal(self.CODE + 10, self.CODE + 0x20), 0x589b,
+                0xe7f8, 0x2802, 0xd200, self.BLX_R3, self.POP]
+        self.assertEqual(targets(loop, [f | 1, g | 1], 20), [])     # the table read, then ldr r0, [sp] again
+        two = [self.PUSH, 0x2803, 0xd205, 0x2802, 0xd203, 0x0081, lit, 0x585b, self.BLX_R3, self.POP]
+        self.assertEqual(targets(two, [f | 1, g | 1, self.RAM], 16), [(self.CODE + 16, 1, f, 1), (self.CODE + 16, 1, g, 1)])
+
+    def test_a_table_read_apart_from_its_bound(self):
+        """A table read with an offset made before the bound, or by a load
+        the bound does not guard, gives no target; a bound of 0x80000000 is
+        a number without sign."""
+        t, f, g = self.CODE + 0x60, self.CODE + 0x80, self.CODE + 0x84
+        words = [(self.CODE + 0x50, t), (t, f | 1), (t + 4, g | 1), (t + 8, self.RAM),
+                 (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16)]
+
+        def targets(halves, site, arm=False):
+            image, code, bodies = self.program(halves, words, arm)
+            return indirect.from_the_code(image, {self.CODE + site: (int(not arm), self.CODE)}, {}, code, bodies)
+        saved = [self.PUSH, 0x9800, 0x2802, 0xd302, 0x0081, 0xe7fa, self.POP, self.literal(self.CODE + 14, self.CODE + 0x50),
+                 0x585b, self.BLX_R3, self.POP]         # ldr r0, [sp]; cmp r0, #2; blo read; lsls r1, r0, #2; b back
+        self.assertEqual(targets(saved, 18), [])
+        post = [0xe3510000, 0x0a000006, 0xe3500002, 0x2a000003, 0xe59f2038, 0xe0822100, 0xe5923000, 0xe12fff33,
+                0xe12fff1e, 0xe59f2024, 0xe0822100, 0xe4923004, 0xeafffff9]     # beq to ldr r3, [r2], #4 past the bound
+        self.assertEqual(targets(post, 0x1c, arm=True), [])
+        wide = [0xe3500102, 0x2a000004, 0xe3500002, 0x2a000002, 0xe59f3038, 0xe7933100, 0xe12fff33, 0xe12fff1e]
+        self.assertEqual(targets(wide, 0x18, arm=True), [(self.CODE + 0x18, 0, f, 1), (self.CODE + 0x18, 0, g, 1)])
+        again = [0xe59f3048, 0xe1510001, 0xe59d0000, 0x20832100, 0xe3500002, 0x2a000003, 0xe5924000, 0xe12fff34,
+                 0xe12fff1e, 0xe1a00000, 0xe3a05000, 0xe3550001, 0xeafffff4]   # addhs r2, r3, r0, lsl #2 before the bound
+        self.assertEqual(targets(again, 0x1c, arm=True), [])
+        before = [self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x50), 0x585b, 0x2802, 0xd200, self.BLX_R3,
+                  self.BLX_R3, self.POP]                # the table read before cmp r0, #2; bhs to the second blx r3
+        self.assertEqual(targets(before, 14), [])
+
+    def test_a_step_back(self):
+        """ldr r1, [r0], #-4 leaves r0 4 lower."""
+        image, code, bodies = self.program([0xe4101004, 0xe5903000, 0xe12fff33], arm=True)
+        self.assertEqual(indirect.values(image, code, bodies, self.CODE + 8, self.CODE),
+                         {indirect.Value("load", indirect.plus(indirect.Value("param", 0), indirect.const(-4)), 4)})
+
+    def test_a_table_at_the_start_of_its_segment(self):
+        """subs r1, r0, #1; cmp r1, #2; bhs; ldr r3, =table - 4; ldr r3, [r3,
+        r0 lsl 2]: entries 1 and 2 of table - 4, though entry 0 lies outside."""
+        user, f, g = 0x08000000, self.CODE + 0x40, self.CODE + 0x44
+        halves = [self.PUSH, 0x1e41, 0x2902, 0xd203, 0x0082, self.literal(self.CODE + 10, self.CODE + 0x20), 0x589b,
+                  self.BLX_R3, self.POP]
+        data = bytearray(0x100)
+        data[:2 * len(halves)] = struct.pack(f"<{len(halves)}H", *halves)
+        for at, word in [(self.CODE + 0x20, user - 4), (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16)]:
+            data[at - self.CODE:at - self.CODE + 4] = struct.pack("<I", word)
+        image = gaps.Image([segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(data)),
+                            segments.Segment("user", user, segments.PF_R | segments.PF_X, struct.pack("<2I", f | 1, g | 1))])
+        code = {self.CODE + 2 * i: (2, 1) for i in range(len(halves))}
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 14: (1, self.CODE)}, {}, code,
+                                                {self.CODE: [(self.CODE, self.CODE + 17)]}),
+                         [(self.CODE + 14, 1, f, 1), (self.CODE + 14, 1, g, 1)])
+
+    def test_a_step_by_a_register(self):
+        """ldr r3, [r0], r1 moves r0 on by r1, which is not known."""
+        self.assertIn("a step by a register", self.site([0xe6903001, 0xe5903000, 0xe12fff33], blx=(0xe12fff33,), arm=True)[2])
+
     def test_targets_on_the_call_s_condition(self):
         """ldr r3, =a; cmp r0, #0; ldreq r3, =b; blxne r3: only a, in ARM code;
         mov pc, r3 in Thumb goes to the even address."""
