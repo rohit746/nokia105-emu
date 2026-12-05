@@ -383,6 +383,8 @@ mutes ringtones (Silent). Keypad tones take the same path.
 
 ### Flash and saved state
 
+[FLASH.md](FLASH.md) maps every byte of the flash, and the areas below.
+
 The firmware keeps its settings, contacts and messages in the running NV area
 of the flash, flash `0x398000` to its end (observed: the range the code at
 flash `0x13818` takes from the record at flash `0x107c4`, and a run changes

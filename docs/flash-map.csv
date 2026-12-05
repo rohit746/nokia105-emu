@@ -1,0 +1,48 @@
+start,end,kind,name,evidence
+0x00000000,0x00000020,boot,boot1_vectors,"observed: the first stage starts here, at reset_vector 0x00000000; the vectors load pc from the words at 0x000003e0"
+0x00000020,0x00000058,header,boot_header,"observed: the boot ROM compares the first word with a constant before it boots from the flash (bootrom:0x000020b8); the header ends with the tag at 0x00000054, as the one at 0x0001084c"
+0x00000058,0x00000078,unknown,after_boot_header,"32 bytes, not erased, between the header and erased bytes; read only through a null base, by 0x00003288 to 0x000032c8, as the header is, and with the whole first 64 KB by user 0x080c9958. Settled by the code that reads them, maybe the secure boot of the boot ROM or the first stage, which doesn't run here"
+0x00000078,0x000002dc,padding,boot_key_fill,"inferred: erased, up to the key, whose address the first stage has as a constant (0x000013f0)"
+0x000002dc,0x000003e0,header,boot_key,"inferred: an RSA public key, the exponent and a 2048-bit modulus; 0x000013f0 passes its address with the image at 0x00010400 to the check at 0x00004834. Not read in the runs"
+0x000003e0,0x00000400,boot,boot1_vector_targets,observed: the vectors at 0x00000000 load pc from these words
+0x00000400,0x00000760,table,boot1_chip_table,"observed: flash chips, 27 entries of 0x20 bytes, the last all zero, as at 0x00010464; each names an entry of the layout at 0x00000760. boot1:0x40008c88 looks the chip up in it, from the address at boot1:0x40008cd8"
+0x00000760,0x000007e8,table,boot1_flash_layout,"observed: two layouts of 0x44 bytes, the same as at 0x000107c4; boot1:0x4000670c and boot1:0x40008b0c read the first"
+0x000007e8,0x00004ccc,boot,boot1_code,"observed: the first stage runs here, from its scatter-load at 0x000007f0 on"
+0x00004ccc,0x00004d5c,table,boot1_scatter_table,"observed: 0x000007f0 reads its 9 entries, from the offsets at 0x00000824"
+0x00004d5c,0x00004e6c,boot,boot1_constants,"inferred: the C library's character classes, the end of the first stage's read-only part, which its table's first source follows. Not read in the runs"
+0x00004e6c,0x00006280,image,boot1_psram,observed: 0x00000888 copies it to boot1:0x04230450 (the table at 0x00004ccc)
+0x00006280,0x000062b8,image,boot1_psram_data,observed: 0x00000888 copies it to boot1:0x04231864
+0x000062b8,0x00007020,image,boot1_iram0,observed: 0x00000888 copies it to boot1:0x40000000
+0x00007020,0x00007034,image,boot1_iram0_data,observed: 0x00000888 copies it to boot1:0x40000d68
+0x00007034,0x0000d034,image,boot1_iram3,observed: 0x00000888 copies it to boot1:0x40003000
+0x0000d034,0x0000d0bc,compressed,boot1_iram9,"observed: 0x0000082c decodes it to boot1:0x40009000, 0x3f4 bytes, in the linker's compression; then 2 zero bytes to a word, where the table's next source is"
+0x0000d0bc,0x00010000,padding,boot1_fill,"inferred: erased, up to the secure header at a 64 KB boundary, 0x400 bytes before the image at 0x00010400"
+0x00010000,0x00010200,header,secure_header,inferred: its fields name the signature block that follows; not read in the runs
+0x00010200,0x00010400,header,image_signature,"observed: 0x000013d0 copies these 0x200 bytes before it checks the image at 0x00010400; they hold the image's size, which ends it at 0x00379c94"
+0x00010400,0x00010464,code,vectors,observed: the first block after the first stage is 0x00010400; its vectors load pc from 0x00010420 on
+0x00010464,0x000107c4,table,chip_table,"observed: kern_data 0x040c486c looks up the flash chip in it; kern_data 0x040c489c holds its address. 27 entries of 0x20 bytes, the last all zero"
+0x000107c4,0x0001084c,table,flash_layout,observed: kern_data 0x040c418a reads the layout the chip table names; two of 0x44 bytes
+0x0001084c,0x000108cc,header,image_header,"observed: 0x000228d6 reads the kernel's offset from 0x00010400 in it, and kern_data 0x040c4200 the MMI container's; 0x00014804 holds its address"
+0x000108cc,0x0002d748,code,ps,"observed: the firmware runs here, from 0x000108cc on"
+0x0002d748,0x0002d7b8,table,segments_table,"observed: 0x00010954 reads its 7 entries, from the offsets at 0x00010988"
+0x0002d7b8,0x0002d8e4,code,ps_constants,"inferred: the C library's locale data, the end of the firmware's read-only part, which its table's first source follows. Not read in the runs"
+0x0002d8e4,0x000333ec,image,kern_data,observed: 0x000109ec copies it to 0x040c0800 (the table at 0x0002d748)
+0x000333ec,0x00038064,compressed,kern_data2,"observed: 0x00010990 decodes it to 0x042f8b08, 67,208 bytes, in the linker's compression"
+0x00038064,0x00038354,image,iram0,observed: 0x000109ec copies it to 0x40000000
+0x00038354,0x00038380,image,iram2,observed: 0x000109ec copies it to 0x40002000
+0x00038380,0x00038390,header,mmi_container,observed: 0x000182a4 copies its 16 bytes; at 0x00010400 plus the offset in the image header; its size ends it at the descriptors
+0x00038390,0x000383a0,header,user_pages_header,"observed: 0x0001883c copies it: the size of user's pages and their number, 717"
+0x000383a0,0x001fae50,compressed,user_pages,"observed: user, 717 LZMA streams in Spreadtrum's variant, one for each 4 KB page; the abort handler has 0x0002269c decode the page that faults, in the engine's windowed mode"
+0x001fae50,0x001fb984,table,user_page_table,"observed: 0x0001883c copies it, 4 bytes a page (0x000183bc): where each page starts, from its header"
+0x001fb984,0x001fb994,header,rsrc_pages_header,"observed: 0x0001883c copies it: the size of rsrc's pages and their number, 576"
+0x001fb994,0x0030d7d0,compressed,rsrc_pages,"observed: rsrc, the resources, 576 LZMA streams of a 4 KB page each; 0x0002269c decodes a page whole to a frame from 0x043b0000 on"
+0x0030d7d0,0x0030e0d0,table,rsrc_page_table,"observed: 0x0001883c copies it, 4 bytes a page (0x000183bc): where each page starts, from its header"
+0x0030e0d0,0x0030e0f8,header,mmi_descriptors,"observed: 0x000182dc copies each of the two, 0x14 bytes: for user and rsrc, where in the container they are, their size and the page size"
+0x0030e0f8,0x0030e108,header,kern_container,observed: 0x0002297a and 0x0002298c read it; at 0x00010400 plus the offset in the image header
+0x0030e108,0x00379c6c,compressed,kern,"observed: 0x0002269c decodes it to 0x04000000, 771,604 bytes, LZMA in Spreadtrum's variant; then 3 erased bytes to a word"
+0x00379c6c,0x00379c94,header,kern_descriptor,"observed: 0x00022992 to 0x000229bc read where the stream starts, its size and the kernel's; the end of the image the signature covers"
+0x00379c94,0x00388000,free,free,"observed: erased, and the runs read none of it; after the image, before the parameter sector"
+0x00388000,0x00390000,storage,param_sector,"observed: one sector at the address kern_data 0x040c40b6 returns, the layout's +0x34; user 0x080f96bc reads fields of a record of 0x1a18 bytes from it through kern_data 0x040c3834. Inferred: kern_data 0x040c3fd2 and 0x040c3b4e write it again; no run does"
+0x00390000,0x00397c00,storage,fixed_nv,"observed: the fixed NV, at the layout's +0x1c; kern 0x0400d88e walks its items: a 16-bit id, a 16-bit length and the data, to a word, up to the id 0xffff"
+0x00397c00,0x00398000,storage,product_info,"observed: an area of its own, at the layout's +0x20 (kern_data 0x040c41b2 reads it), up to the running NV; kern 0x0405ef4c reads it with the fixed NV, the sector from 0x00390000 whole, through kern_data 0x040c3834. The name is ours"
+0x00398000,0x00400000,storage,running_nv,"observed: the running NV, 13 sectors of 0x8000 at the layout's +0x14 to +0x18; kern_data 0x040c3654 and 0x040c39e6 scan them, 0x040c5016 writes a halfword at a time and reads it back, and the runs erase it 32 KB at a time"

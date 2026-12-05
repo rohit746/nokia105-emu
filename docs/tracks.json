@@ -1,5 +1,5 @@
 {
-  "source": "808eb28abb6f474c",
+  "source": "0b828ced5ad9d75b",
   "flash": 4194304,
   "defined": 3276418,
   "size": 3893228,
@@ -8,7 +8,7 @@
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 78,
+    "L0": 86,
     "L1": 97,
     "L2": 0,
     "L3": 0
@@ -316,7 +316,7 @@
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
-        "L0": 3,
+        "L0": 4,
         "L1": 1,
         "L2": 0,
         "L3": 0

@@ -26,6 +26,7 @@ test: unit regress
 # device models and small test programs; needs no dump
 unit: all
 	$(PYTHON) -I tests/test_units.py
+	$(PYTHON) -I tests/test_flashmap.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
