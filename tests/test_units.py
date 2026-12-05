@@ -1599,6 +1599,16 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(targets(post, 0x1c, arm=True), [])
         wide = [0xe3500102, 0x2a000004, 0xe3500002, 0x2a000002, 0xe59f3038, 0xe7933100, 0xe12fff33, 0xe12fff1e]
         self.assertEqual(targets(wide, 0x18, arm=True), [(self.CODE + 0x18, 0, f, 1), (self.CODE + 0x18, 0, g, 1)])
+        again = [0xe59f3048, 0xe1510001, 0xe59d0000, 0x20832100, 0xe3500002, 0x2a000003, 0xe5924000, 0xe12fff34,
+                 0xe12fff1e, 0xe1a00000, 0xe3a05000, 0xe3550001, 0xeafffff4]   # addhs r2, r3, r0, lsl #2 before the bound
+        self.assertEqual(targets(again, 0x1c, arm=True), [])
+        before = [self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x50), 0x585b, 0x2802, 0xd200, self.BLX_R3,
+                  self.BLX_R3, self.POP]                # the table read before cmp r0, #2; bhs to the second blx r3
+        self.assertEqual(targets(before, 14), [])
+
+    def test_a_step_by_a_register(self):
+        """ldr r3, [r0], r1 moves r0 on by r1, which is not known."""
+        self.assertIn("a step by a register", self.site([0xe6903001, 0xe5903000, 0xe12fff33], blx=(0xe12fff33,), arm=True)[2])
 
     def test_targets_on_the_call_s_condition(self):
         """ldr r3, =a; cmp r0, #0; ldreq r3, =b; blxne r3: only a, in ARM code;

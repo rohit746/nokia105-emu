@@ -316,7 +316,9 @@ class Slicer:
         """What an instruction that writes reg puts there."""
         ops, name, thumb = ins.operands, ins.id, self.f.code[at][1]
         if name in LOADS and len(ops) >= 2 and ops[1].type == A.ARM_OP_MEM and ops[1].mem.base == reg != ops[0].reg:
-            step = ops[2].imm if len(ops) == 3 and ops[2].type == A.ARM_OP_IMM else ops[1].mem.disp
+            if (len(ops) == 3 and ops[2].type != A.ARM_OP_IMM) or (len(ops) == 2 and ops[1].mem.index):
+                return Value("unknown", "a step by a register")
+            step = ops[2].imm if len(ops) == 3 else ops[1].mem.disp
             return plus(self.one(at, reg, depth), const(-step if ops[1].subtracted else step))      # written back
         if name in LOADS and len(ops) >= 2 and ops[1].type == A.ARM_OP_MEM and ops[0].reg == reg:
             mem = ops[1].mem
@@ -450,7 +452,7 @@ def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda a
         made = values(image, code, bodies, address, function, jumps, calls)
         words = set() if any(t[1] for t in targets.get(address, ())) else numbers(made, image)
         found |= {(address, thumb, *t) for t in (goes(image, w, thumb, interworks, fits) for w in words) if t}
-        for words in entries(image, code, bodies, address, function, made, jumps, calls):
+        for words in entries(image, code, bodies, function, made, jumps, calls):
             to = [goes(image, w, thumb, interworks, fits) for w in words if w]
             if to and all(to):
                 found |= {(address, thumb, *t) for t in to}
@@ -500,8 +502,8 @@ def bound(f, slicer, entry, index, reads):
     only way from the one before them back to where index is set (the entry,
     for a parameter), so that it judges the index just set. Every way from
     there to a read, or to an instruction that makes what it reads of index
-    (fed()) other than one of that line, passes the branch on the side where
-    index + k is below n."""
+    (fed()) other than an unconditional one of that line, passes the branch
+    on the side where index + k is below n."""
     if index.what not in SET or not reads:
         return None
     at_set = entry if index.what == "param" else index.a
@@ -511,7 +513,7 @@ def bound(f, slicer, entry, index, reads):
     for to, froms in f.before.items():
         for q in froms:
             after[q].add(to)
-    made = set(reads)
+    made = set()
     for at in reads:
         more = fed(f, slicer, at, index, at_set)
         if more is None:
@@ -538,7 +540,8 @@ def bound(f, slicer, entry, index, reads):
             if q not in seen:
                 seen.add(q)
                 todo += [t for t in after[q] if (q, t) != (next_, below)]
-        if not seen & (made - straight(f, at_set, at)):         # what the line makes is of the index just set
+        line = {x for x in straight(f, at_set, at) if f.decode(x).cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)}
+        if not seen & (set(reads) | (made - line)):         # what the line always makes is of the index just set
             found.append(((ins.operands[1].imm & 0xffffffff) + equal, k))
     return min(found) if found else None
 
@@ -614,7 +617,7 @@ def reads(f, slicer, table, image):
     return out
 
 
-def entries(image, code, bodies, address, function, found, jumps=None, calls=()):
+def entries(image, code, bodies, function, found, jumps=None, calls=()):
     """The words of each table the values found load from (tables()) whose
     bounds bound() proves, in code nothing writes, at most MOST of each."""
     found = sorted(tables(found, image))

@@ -274,7 +274,9 @@ code after the index is set, that every way from there to an instruction
 that reads the table, or that makes what such a read takes of the index,
 passes on its side below the number. The index must name where it is set: a
 parameter, a word loaded from the stack or what a call returned; a signed
-compare is no bound.
+compare is no bound. Each entry the bound lets the reads take counts as a
+target of the call (**inferred**): a test after the read that keeps the call
+from some of them is not followed.
 
 ## Peripherals
 
