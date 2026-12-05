@@ -377,6 +377,23 @@ class Derive(unittest.TestCase):
         self.assertEqual(found, f"the dump: the entry at {table:#x} has another handler")
 
 
+class Measure(unittest.TestCase):
+    def test_measure(self):
+        """The Bytes track counts only a map that the dump bears out."""
+        import tempfile
+        flash = made_up()
+        ranges = map_of(flashmap.derive(bytes(flash.data)))
+        with tempfile.TemporaryDirectory() as tmp:
+            dump, path = Path(tmp), Path(tmp) / "map.csv"
+            (dump / "flash.bin").write_bytes(bytes(flash.data))
+            lines = ["start,end,kind,name,evidence"] + [f"{r.start:#x},{r.end:#x},{r.kind},{r.name},x" for r in ranges]
+            path.write_text("\n".join(lines) + "\n")
+            self.assertEqual(flashmap.measure(dump, path), flashmap.SIZE - 0x20)
+            path.write_text("\n".join(lines[:-1]) + "\n")
+            with self.assertRaisesRegex(SystemExit, "doesn't hold"):
+                flashmap.measure(dump, path)
+
+
 class Dump(unittest.TestCase):
     @unittest.skipUnless((options.default_dump() / "flash.bin").is_file(), "no dump")
     def test_evidence(self):
