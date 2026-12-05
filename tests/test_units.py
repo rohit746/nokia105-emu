@@ -5,6 +5,7 @@ the whole machine running small hand-assembled programs as its boot ROM.
 usage: .venv/bin/python -I tests/test_units.py   (make unit)
 """
 import collections
+import concurrent.futures
 import contextlib
 import datetime
 import hashlib
@@ -27,6 +28,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import calls  # noqa: E402
 import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
@@ -1271,13 +1273,13 @@ count\terrors\t0
                *poke(0x40000024, 0xe3a0f000),               # mov pc, #0
                *call_both,
                0xe3a00000, 0xe59f1004, 0xe59f2004, 0xe12fff12, emu.REMAP_REG, 0x40000020]    # turn the ROM off from there
-        first = [*call_both, 0xe59ff000, 0, coverage.FIRST_STAGE_END]   # ldr pc, the literal behind the next word
+        first = [*call_both, 0xe59ff000, 0, emu.FIRST_STAGE_END]   # ldr pc, the literal behind the next word
         flash = bytearray(b"\xff" * 0x400000)
-        for at, code in (0, first), (coverage.FIRST_STAGE_END, [*call_both, *LOOP_WFI]):
+        for at, code in (0, first), (emu.FIRST_STAGE_END, [*call_both, *LOOP_WFI]):
             flash[at:at + 4 * len(code)] = struct.pack(f"<{len(code)}I", *code)
         args = self.args(rom, "--max-blocks", str(MS))
         (args.dump / "flash.bin").write_bytes(flash)
-        blocks, reads, _ = coverage.record(args)
+        blocks, reads, *_ = coverage.record(args)
         self.assertIsNone(reads)
         found = {program: {a for p, a, *_ in blocks if p == program} for program in ("bootrom", "boot1", "iram", ledger.MAIN)}
         self.assertEqual(sum(map(len, found.values())), len({b[:2] for b in blocks}))
@@ -1286,7 +1288,7 @@ count\terrors\t0
         self.assertEqual(found["iram"], {0x40000000})
         self.assertEqual({a for a in found[ledger.MAIN] if a >= emu.PSRAM_BASE}, {0x04000000})
         self.assertIn(0, found[ledger.MAIN])                    # flash is the main program's in every stage
-        self.assertIn(coverage.FIRST_STAGE_END, found[ledger.MAIN])
+        self.assertIn(emu.FIRST_STAGE_END, found[ledger.MAIN])
         self.assertIn(("boot1", 0x04000000, 1, 2, 1), blocks)
         self.assertEqual({(p, a) for p, a, *_, called in blocks if called},
                          {("bootrom", 0x04000000), ("bootrom", 0x40000000), ("boot1", 0x04000000), ("boot1", 0x40000000),
@@ -1300,7 +1302,7 @@ count\terrors\t0
         rom = [*peek(emu.FLASH_BASE + 0x100, 0x04300000), *peek(0x04000010, 0x04300004), *LOOP_WFI]
         parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x200)),
                  segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x100))]
-        blocks, found, _ = coverage.record(self.args(rom, "--max-blocks", str(MS)), parts)
+        blocks, found, *_ = coverage.record(self.args(rom, "--max-blocks", str(MS)), parts)
         self.assertEqual(found, {("bootrom", 0x14, 0x100, 4), ("bootrom", 0x30, 0x04000010, 4)})
         self.assertEqual(blocks, coverage.record(self.args(rom, "--max-blocks", str(MS)))[0])
 
@@ -1554,10 +1556,61 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(found["computed_calls"], dict(kinds={"field": {"kern": 1, "user": 1}, "table": {"user": 1}},
                                                        targets=1, reasons={"parameter": 1}, open={"ran": 1}))
         found["programs"] = {}
+        found["computed_calls"]["runs"] = {"made": 2, "missing": 1}
         lines = [" ".join(line.split()) for line in tracks.report(found, *t.registers()).splitlines()]
         at = lines.index("Computed calls (the indirect calls), by kind and segment (tools/indirect.py)")
-        self.assertEqual(lines[at + 1:at + 10], ["kern user all", "field 1 1 2", "table 0 1 1", "with targets in the project: 1",
-                                                 "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran", ""])
+        self.assertEqual(lines[at + 1:at + 11], ["kern user all", "field 1 1 2", "table 0 1 1", "with targets in the project: 1",
+                                                 "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran",
+                                                 "where they went in the runs: 2 made, 1 missing", ""])
+
+    # where computed calls of the runs went: (program, site, Thumb, program, target, Thumb)
+    RAN = [("boot1", 0x40000004, 0, "boot1", 0x40000010, 0), ("boot1", 0x40000008, 0, "boot1", 0x40000014, 1),
+           ("boot1", 0x40000004, 0, ledger.MAIN, 0x04000000, 1), (ledger.MAIN, 0x10, 0, ledger.MAIN, 0x40000020, 1),
+           ("boot1", 0x40000004, 0, "iram", 0x40000018, 0),     # where boot1 has something else
+           ("boot1", 0x40000004, 0, "iram", 0x40000010, 0)]     # as a call within boot1 there, but not it
+
+    def test_targets_of_the_runs_are_built(self):
+        """Build.java gets each call of the runs that went from the program to it."""
+        t = Tracks()
+        lines = [line.split("\t") for line in tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in"), (),
+                                                           collections.Counter(self.RAN)).splitlines()]
+        self.assertEqual([line[1:] for line in lines if line[0] == "target"],
+                         [["0x40000004", "0", "0x40000010", "0"], ["0x40000008", "0", "0x40000014", "1"]])
+        self.assertNotIn("target", tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in")))
+
+    def test_runs_without_calls(self):
+        """--reads: the scenarios alone, without calls."""
+        block = (ledger.MAIN, 0x10, 0, 4, 0)
+        dump, parse = tempfile.TemporaryDirectory(), options.parse_args
+        self.addCleanup(dump.cleanup)
+        for name in ("flash.bin", "bootrom.bin"):
+            (Path(dump.name) / name).touch()
+        with (mock.patch.object(coverage, "record", return_value=({block}, {(ledger.MAIN, 0x10, 0x20, 4)}, "block budget", None)) as run,
+              mock.patch.object(coverage.options, "parse_args", lambda argv: parse(["--dump", dump.name, *argv])),
+              mock.patch.object(coverage.segments, "load"),
+              mock.patch.object(coverage.regress, "SCENARIOS", {"a": dict(rtc="2026-10-29T09:00:05", keys="", ms=1)}),
+              mock.patch.object(coverage.concurrent.futures, "ProcessPoolExecutor", concurrent.futures.ThreadPoolExecutor)):
+            self.assertEqual(coverage.runs(extra=False), ({ledger.MAIN: [(0x10, 0, 4, 0)]}, [(ledger.MAIN, 0x10, 0x20, 4)],
+                                                          collections.Counter()))
+        self.assertEqual(run.call_count, 1)
+        self.assertIsNone(run.call_args[0][0].calls)
+
+    def test_extra_runs(self):
+        """Each opens its app from the home screen, then presses keys from a
+        fixed seed: the same keys every time."""
+        keys = coverage.app_keys("snake").split(",")
+        self.assertEqual(keys[:4], ["10000:select", "11000:down", "11500:right", "12000:select"])
+        self.assertEqual(coverage.app_keys("snake"), ",".join(keys))
+        self.assertNotEqual(coverage.app_keys("snake", seed=2), ",".join(keys))
+        self.assertLess(int(keys[-1].split(":")[0]), coverage.EXTRA_MS)
+        self.assertEqual(coverage.app_keys("messages").split(",")[:2], ["10000:select", "11000:select"])
+
+    def test_where_they_went(self):
+        """A call of the runs is made when the project has a function start
+        there, of that mode, with a reference from the site."""
+        stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000014\t1\t0\n")}
+        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 3, "made": 1, "missing": 1})
+        self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
 
     def test_the_record_is_no_citation(self):
         """docs/computed-calls.csv is measured: its addresses need no rows."""
@@ -1576,6 +1629,71 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual((stats.calls, dict(stats.targets), stats.code, dict(stats.jumps)),
                          ({0x04000004: (1, 0x04000000), 0x0400000c: (0, None)}, {0x04000004: [(0x04000040, 1, 1)]},
                           {0x04000000: (2, 1)}, {0x04000002: [0x04000008]}))
+
+
+class ComputedBranches(MachineCase):
+    """calls.py: where computed branches go, noted only when asked for."""
+    THUMB = {"blx r3": (0x4798, True), "bx r3": (0x4718, True), "bx lr": (0x4770, False),
+             "mov pc, r3": (0x469f, True), "mov pc, lr": (0x46f7, False), "add pc, r3": (0x449f, True),
+             "pop {r4, pc}": (0xbd10, False), "b": (0xe7fe, False), "mov r0, r3": (0x4618, False)}
+    ARM = {"blx r3": (0xe12fff33, True), "bxne r12": (0x112fff1c, True), "bx lr": (0xe12fff1e, False),
+           "mov pc, lr": (0xe1a0f00e, False), "mov pc, r3": (0xe1a0f003, True),
+           "add pc, pc, r0, lsl #2": (0xe08ff100, True), "subs pc, lr, #4": (0xe25ef004, False),
+           "ldr pc, [r3, #4]": (0xe593f004, True), "ldr pc, [sp], #4": (0xe49df004, False),
+           "ldmia r3, {r0, pc}": (0xe8938001, True), "ldmfd sp!, {r4, pc}": (0xe8bd8010, False),
+           "ldmfd sp!, {pc}^": (0xe8fd8000, False), "blx to an address": (0xfa000000, False),
+           "bl": (0xeb000000, False), "mrs r0, cpsr": (0xe10f0000, False), "cmp r3, #1": (0xe3530001, False)}
+
+    def test_computed(self):
+        for thumb, table in (1, self.THUMB), (0, self.ARM):
+            for what, (code, expected) in table.items():
+                with self.subTest(what, thumb=thumb):
+                    self.assertEqual(calls.computed(code, thumb), expected)
+
+    def test_log(self):
+        """The next block of the same mode is where the call went."""
+        code = {0x100: 0x4798, 0x200: 0xe12fff33, 0x300: 0x4618, 0x400: 0x4718}   # blx r3 (Thumb, ARM), mov r0, r3, bx r3
+        log = calls.CallLog(lambda address, size: code.get(address, 0).to_bytes(size, "little"))
+        svc, irq_ = 0x13, 0x12
+        for mode, program, addr, thumb, size, lr in [
+                (svc, "p", 0xf0, 1, 0x12, 0), (svc, "p", 0x1000, 1, 4, 0x103),     # a call
+                (svc, "p", 0x1004, 1, 4, 0x103),                                    # what follows it
+                (svc, "p", 0xf0, 1, 0x12, 0), (irq_, "p", 0x18, 0, 4, 0),           # an interrupt in between
+                (svc, "p", 0x1000, 1, 4, 0x103),
+                (svc, "p", 0x1f0, 0, 0x14, 0), (svc, "q", 0x2000, 0, 8, 0x204),    # ARM, to another program
+                (svc, "p", 0x2f0, 1, 0x12, 0), (svc, "p", 0x3000, 1, 4, 0x303),    # no branch
+                (svc, "p", 0x3f0, 1, 0x12, 0), (svc, "p", 0x5000, 1, 4, 0x1235),   # a jump: lr is not behind it
+                (svc, "p", 0xf0, 1, 0x12, 0), (svc, "p", 0xf8, 1, 4, 0x103)]:      # going on in the middle
+            log.block(mode, program, addr, thumb, size, lr)
+        log.block(svc, "p", 0xf0, 1, 0x12, 0)
+        log.interrupted(svc)                                                        # before it ran
+        log.block(svc, "p", 0x4000, 1, 4, 0x103)
+        self.assertEqual(log.found, {("p", 0x100, 1, "p", 0x1000, 1): 2, ("p", 0x200, 0, "q", 0x2000, 0): 1})
+        self.assertEqual(log.lines(lambda p: "" if p == "p" else f"{p}:"),
+                         ["00000100 1 00001000 1 2\n", "00000200 0 q:00002000 0 1\n"])
+
+    def test_off_by_default(self):
+        """Without --calls the machine runs as before: the native block hook,
+        and nothing written."""
+        m = self.machine(LOOP_WFI)
+        self.assertIsNone(m.calls)
+        self.assertTrue(m.fast)
+        self.run_machine(m)
+        self.assertEqual(sorted(p.name for p in (self.dir / "out").iterdir() if "call" in p.name), [])
+
+    def test_a_run(self):
+        """emu.py --calls: each site and target, in the program that ran it."""
+        rom = [*poke(0x04000000, 0x47704770),               # bx lr, twice (Thumb)
+               0xe3a00404, 0xe3800001,                      # r0 = 0x04000001
+               0xe1a0e00f, 0xe12fff10,                      # mov lr, pc; bx r0
+               0xe12fff30,                                  # blx r0
+               0xe12fff30,                                  # again
+               *LOOP_WFI]
+        out = self.dir / "calls.txt"
+        m = self.run_machine(self.machine(rom, "--calls", str(out), "--max-blocks", str(MS)))
+        self.assertFalse(m.fast)
+        self.assertEqual(out.read_text(), "bootrom:00000024 0 bootrom:04000000 1 1\nbootrom:00000028 0 bootrom:04000000 1 1\n"
+                                          "bootrom:0000002c 0 bootrom:04000000 1 1\n")
 
 
 class Elf(TempDir):

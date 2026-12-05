@@ -172,9 +172,10 @@ def entries(program, seeds, rows):
     return {address: thumb for address, thumb in sorted(found.items()) if address not in labels}
 
 
-def plan(program, blocks, folder, rows=()):
+def plan(program, blocks, folder, rows=(), calls=()):
     """The lines tools/ghidra/Build.java reads. What is the main program's is
-    seeded with the main program's blocks."""
+    seeded with the main program's blocks. calls: where computed calls went
+    in the runs, as coverage.runs() has them."""
     parts, main = program.parts, of_main(program)
     seeds = [block for name in dict.fromkeys((program.name, ledger.MAIN)) for block in blocks[name]
              if here(program, name, block[0])]
@@ -195,11 +196,39 @@ def plan(program, blocks, folder, rows=()):
         lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
     lines += [("call", hex(call), hex(end)) for call, end in CALLS.items() if inside(main, call)]
     lines += [("entry", hex(address), thumb) for address, thumb in entries(program, seeds, rows).items()]
+    lines += [("target", hex(site), thumb, hex(target), to_thumb) for site, thumb, target, to_thumb in ran_calls(program, calls)]
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
 
-def build(project, programs, blocks, reads=()):
-    """reads: what the runs read, as coverage.runs() has it."""
+def ran_calls(program, calls):
+    """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls of the
+    runs (coverage.runs()) that went from the program to the program."""
+    return sorted({(site, thumb, target, to_thumb) for name, site, thumb, to, target, to_thumb in calls
+                   if name == to and here(program, name, site) and here(program, name, target)})
+
+
+def logged(programs, stats, calls):
+    """How many computed calls of the runs (coverage.runs()) went where:
+    to a function start of the program that the project has a reference to
+    from the site, with the Thumb bit the run had (made), or not (missing),
+    and to another program (elsewhere, which no reference can name)."""
+    found = collections.Counter()
+    for program in programs:
+        if program.name not in stats:
+            continue
+        mine = {key for key in calls if key[0] == program.name}
+        built, targets = set(ran_calls(program, mine)), stats[program.name].targets
+        for name, site, thumb, to, target, to_thumb in mine:
+            if to != name or (site, thumb, target, to_thumb) not in built:
+                found["elsewhere"] += 1
+            else:
+                found["made" if (target, 1, to_thumb) in targets.get(site, ()) else "missing"] += 1
+    return dict(sorted(found.items()))
+
+
+def build(project, programs, blocks, reads=(), calls=()):
+    """reads: what the runs read, calls: where their computed calls went,
+    both as coverage.runs() has them."""
     if project.exists() or project.with_suffix(".rep").exists():
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
@@ -211,7 +240,7 @@ def build(project, programs, blocks, reads=()):
                 (folder / s.name).write_bytes(s.data)
             named = Path(tmp) / program.name        # the file names the program
             named.write_bytes(program.parts[0].data)
-            (folder / "plan").write_text(plan(program, blocks, folder, ledger.load()))
+            (folder / "plan").write_text(plan(program, blocks, folder, ledger.load(), calls))
             headless.run(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                          "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                          answer=folder / "built", write=True)
@@ -257,9 +286,9 @@ def images(parts):
     return sorted((source, source + size) for source, _, size, handler in rows if handler == COPY)
 
 
-def keep(project, programs, blocks, reads=()):
+def keep(project, programs, blocks, reads=(), calls=()):
     """A project to work in: what is measured, with the ledger's names."""
-    build(project, programs, blocks, reads)
+    build(project, programs, blocks, reads, calls)
     for program in programs:
         ledger.apply(argparse.Namespace(project=project, program=program.name, symbols=ledger.SYMBOLS, force=False))
 
@@ -440,6 +469,7 @@ def report(found, data, now):
               f"  with a reason: {sum(calls['reasons'].values()):,}" + "".join(
                   f"\n    {n:,} {indirect.ROOTS[why]}" for why, n in calls["reasons"].items()),
               f"  open: {sum(calls['open'].values()):,}" + "".join(f"\n    {n:,} {why}" for why, n in calls["open"].items()),
+              "  where they went in the runs: " + (", ".join(f"{n:,} {how}" for how, n in calls.get("runs", {}).items()) or "nowhere"),
               "", "Understanding, by level"]
     lines += [f"  {level}: {n:,}" for level, n in found["levels"].items()]
     lines += [f"  rows of the ledger that match no function: {', '.join(found['strays']) or 'none'}", "",
@@ -476,10 +506,10 @@ def segment_table(parts):
                    p["functions"], p["executed"]] for name, p in parts.items()])
 
 
-def build_and_ask(program, blocks, reads):
+def build_and_ask(program, blocks, reads, calls):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "nokia.gpr"
-        build(project, [program], blocks, reads)
+        build(project, [program], blocks, reads, calls)
         return ask(project, program.name)[program.name]
 
 
@@ -513,12 +543,13 @@ def main():
     if args.command == "build":
         keep(args.out.resolve(), programs, *coverage.runs())
         return
-    data, now, (blocks, reads) = progress.measure_all(), progress.handled_now(), coverage.runs()
+    data, now, (blocks, reads, ran) = progress.measure_all(), progress.handled_now(), coverage.runs()
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
-        program.name: agreed(build_and_ask(program, blocks, reads) for _ in range(BUILDS)) for program in programs}
+        program.name: agreed(build_and_ask(program, blocks, reads, ran) for _ in range(BUILDS)) for program in programs}
     calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN])
     found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
+    found["computed_calls"]["runs"] = logged(programs, stats, ran)
     found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
                          for program in programs[1:] if program.name in stats}
     print(report(found, data, now))

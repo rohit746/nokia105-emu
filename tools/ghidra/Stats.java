@@ -4,7 +4,8 @@
 //   body      function, first and last address of a range of it
 //   io        register, function that reads or writes it
 //   call      a computed call: address, 1 for Thumb, its function or -
-//   target    a computed call, where a reference from it calls, 1 if a
+//   target    a computed call, or any instruction a run saw call (a computed
+//             call reference), where a reference from it calls, 1 if a
 //             function starts there, 1 for Thumb (-1: no instruction)
 //   code      an instruction of a function with a computed call: address,
 //             size, 1 for Thumb
@@ -84,14 +85,16 @@ public class Stats extends GhidraScript {
         Set<Function> with = new TreeSet<>(Comparator.comparing(Function::getEntryPoint));
         int indirect = 0;
         for (Instruction i : listing.getInstructions(true)) {
-            if (!(i.getFlowType().isComputed() && i.getFlowType().isCall())) continue;
-            indirect++;
-            Function f = getFunctionContaining(i.getAddress());
-            if (f != null) with.add(f);
-            out.append(String.format("call\t%s\t%d\t%s\n", i.getAddress(), thumb(i, mode),
-                f == null ? "-" : f.getEntryPoint().toString()));
-            for (Reference r : i.getReferencesFrom()) {
-                if (!r.getReferenceType().isCall()) continue;
+            boolean counted = i.getFlowType().isComputed() && i.getFlowType().isCall();
+            if (counted) {
+                indirect++;
+                Function f = getFunctionContaining(i.getAddress());
+                if (f != null) with.add(f);
+                out.append(String.format("call\t%s\t%d\t%s\n", i.getAddress(), thumb(i, mode),
+                    f == null ? "-" : f.getEntryPoint().toString()));
+            }
+            for (Reference r : i.getReferencesFrom()) {     // and where a run saw a call go from anywhere
+                if (counted ? !r.getReferenceType().isCall() : r.getReferenceType() != RefType.COMPUTED_CALL) continue;
                 Address to = r.getToAddress();
                 Instruction there = listing.getInstructionAt(to);
                 out.append(String.format("target\t%s\t%s\t%d\t%d\n", i.getAddress(), to,

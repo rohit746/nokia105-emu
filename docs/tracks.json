@@ -1,10 +1,10 @@
 {
-  "source": "0b828ced5ad9d75b",
+  "source": "6a19e65924a8fd99",
   "flash": 4194304,
-  "defined": 3276418,
+  "defined": 3283050,
   "size": 3893228,
-  "functions": 24074,
-  "executed": 6714,
+  "functions": 24178,
+  "executed": 6719,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
@@ -19,15 +19,15 @@
     "ps": {
       "size": 186596,
       "code": 134260,
-      "data": 35018,
-      "functions": 1845,
+      "data": 34962,
+      "functions": 1848,
       "executed": 1031
     },
     "kern": {
       "size": 771604,
-      "code": 580316,
-      "data": 41904,
-      "functions": 5931,
+      "code": 580630,
+      "data": 41908,
+      "functions": 5938,
       "executed": 2378
     },
     "kern_data": {
@@ -40,21 +40,21 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18833,
+      "data": 18842,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 2280856,
-      "data": 204064,
-      "functions": 16090,
-      "executed": 3183
+      "code": 2287012,
+      "data": 204278,
+      "functions": 16184,
+      "executed": 3188
     },
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 326407,
+      "data": 326451,
       "functions": 0,
       "executed": 0
     },
@@ -80,11 +80,11 @@
     ],
     "AHB global registers": [
       17,
-      66
+      67
     ],
     "APB global registers": [
-      45,
-      69
+      46,
+      70
     ],
     "Audio analogue": [
       7,
@@ -199,10 +199,10 @@
       12
     ]
   },
-  "decompiler_sample": 1026,
-  "decompiled": 1026,
+  "decompiler_sample": 1034,
+  "decompiled": 1034,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 62,
+  "decompiled_warnings": 64,
   "indirect_calls": 1828,
   "errors": 24,
   "computed_calls": {
@@ -211,7 +211,7 @@
         "kern": 158,
         "kern_data": 52,
         "ps": 127,
-        "user": 898
+        "user": 903
       },
       "table": {
         "kern": 45,
@@ -221,7 +221,7 @@
       "global": {
         "kern": 42,
         "ps": 4,
-        "user": 126
+        "user": 128
       },
       "parameter": {
         "kern": 7,
@@ -251,29 +251,33 @@
       "loose": {
         "kern": 7,
         "ps": 5,
-        "user": 115
+        "user": 107
       },
       "other": {
         "kern": 3,
         "ps": 2,
-        "user": 6
+        "user": 7
       }
     },
-    "targets": 84,
+    "targets": 439,
     "reasons": {
-      "global": 307,
-      "loose": 127,
-      "parameter": 626,
-      "returned": 141,
+      "global": 301,
+      "loose": 119,
+      "parameter": 602,
+      "returned": 125,
       "several": 58,
-      "stack": 144
+      "stack": 142
     },
     "open": {
       "constant": 6,
-      "ran": 300,
+      "ran": 3,
       "rom": 3,
-      "table": 19,
-      "unknown": 13
+      "table": 18,
+      "unknown": 12
+    },
+    "runs": {
+      "elsewhere": 4,
+      "made": 864
     }
   },
   "programs": {

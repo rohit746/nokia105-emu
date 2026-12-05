@@ -109,6 +109,9 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--headset", action="store_true", help="start with a headset plugged in")
     p.add_argument("--slow", action="store_true",
                    help="per-block Python hook (tracks unique blocks; implied by -v and --trace-blocks)")
+    p.add_argument("--calls", type=Path, default=None, metavar="FILE",
+                   help="list where computed branches went in FILE: site, target, their modes and how often "
+                        "(calls.py; implies --slow)")
     p.add_argument("--keys", type=parse_keys, default=[], metavar="MS:KEY[:HOLD],...",
                    help="press KEY at emulated time MS for HOLD ms (default 150); keys: "
                         "0-9 * # up down left right select lsoft rsoft call end")

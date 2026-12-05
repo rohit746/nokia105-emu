@@ -4,11 +4,17 @@ execute, as seeds for the analysis and to count the functions that ran.
 
 usage: .venv/bin/python -I tools/coverage.py OUT.txt
        .venv/bin/python -I tools/coverage.py --reads OUT.txt
+       .venv/bin/python -I tools/coverage.py --calls OUT.txt
 
 One line per block: address, 1 for Thumb, size in bytes, 1 if it was called: a
 function starts there. A block of another program than the main one
 (tools/segments.py) has its name and a colon in front. What the first boot stage
 runs of the flash is the main program's.
+
+--calls lists where the computed calls went instead (calls.py), one line for
+each site and target: the site (with its program in front), 1 for Thumb, the
+target, 1 for Thumb, and how many times, in all scenarios and the extra runs
+(EXTRA).
 
 --reads lists what the firmware reads of the main program's segments instead,
 one line per instruction, address read and size: the instruction's address
@@ -22,6 +28,7 @@ import concurrent.futures
 import contextlib
 import dataclasses
 import io
+import random
 import struct
 import sys
 import tempfile
@@ -30,6 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import arm_exc  # noqa: E402
+import calls  # noqa: E402
 import emu  # noqa: E402
 import ledger  # noqa: E402
 import lzma_engine  # noqa: E402
@@ -42,7 +50,6 @@ from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC  # n
 THUMB, MODE = 1 << 5, 0x1f  # in the CPSR
 BRANCH = 0x800              # how far a Thumb branch goes
 REGISTERS = [getattr(arm_const, f"UC_ARM_REG_R{n}") for n in range(13)]
-FIRST_STAGE_END = 0x00010400    # flash the first boot stage ends by jumping to (observed)
 SMALL_PAGE, LARGE_PAGE, TINY_PAGE = 2, 1, 3     # the kinds of an ARMv5 second level descriptor
 
 
@@ -60,7 +67,6 @@ class Recorder(emu.Machine):
     def __init__(self, args, parts=None):
         """parts: the main program's segments, to note what is read of them."""
         self.executed = set()
-        self.first_stage = True
         self.last = {}          # CPU mode -> the Block before
         args.slow = True        # a call for every block
         super().__init__(args)
@@ -136,19 +142,6 @@ class Recorder(emu.Machine):
         if frame in self.frames:
             self.frames[frame] = virtual
 
-    def running(self, addr):
-        """The program a block that starts now belongs to."""
-        if addr == FIRST_STAGE_END and not self.rom_at_zero:
-            self.first_stage = False
-        return self.program_of(addr)
-
-    def program_of(self, addr):
-        if self.rom_at_zero:
-            return "bootrom"
-        if self.first_stage:
-            return ledger.MAIN if addr < self.flash_size else "boot1"
-        return ledger.MAIN if addr < emu.IRAM_BASE else "iram"
-
     def called(self, mode, addr, thumb, size, lr, registers=list):
         """A call sets lr to the end of its block. A lone jump where it arrives,
         a veneer, passes it on when it goes where a register says or where a
@@ -177,41 +170,101 @@ class Recorder(emu.Machine):
 
 def record(args, parts=None):
     """The blocks a run of the machine executes, what it read of the main
-    program's segments if given them (else None), and how it ended."""
+    program's segments if given them (else None), how it ended, and with
+    args.calls where its computed branches went (calls.CallLog.found, else
+    None)."""
     with contextlib.redirect_stdout(io.StringIO()):
         machine = Recorder(args, parts)
         machine.run()
     if machine.failed:
         raise SystemExit(f"the emulator failed: {machine.stop_reason}")
-    return machine.executed, machine.reads, machine.stop_reason
+    return machine.executed, machine.reads, machine.stop_reason, machine.calls and machine.calls.found
 
 
-def run_scenario(name, reads=False):
-    """The blocks a scenario executes, and what it reads if asked."""
+def run_scenario(name, reads=False, calls=False):
+    """The blocks a scenario executes, what it reads if asked, and if asked
+    where its computed calls went (calls.CallLog.found, else None)."""
     sc = regress.SCENARIOS[name]
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
-                                   "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS), *sc.get("args", [])])
-        blocks, found, stop = record(args, segments.load(args.dump) if reads else None)
+                                   "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS), *sc.get("args", []),
+                                   *(["--calls", str(Path(out) / "calls.txt")] if calls else [])])
+        blocks, found, stop, branches = record(args, segments.load(args.dump) if reads else None)
     if not stop.startswith(sc.get("stop", "block budget")):
         raise SystemExit(f"{name}: the emulator stopped early: {stop}")
-    return blocks, found or set()
+    return blocks, found or set(), branches
 
 
 def scenarios():
     """program -> the blocks all scenarios execute in it, sorted. A block seen
     in two sizes is listed once, at its longest."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        return longest(set().union(*(blocks for blocks, _ in pool.map(run_scenario, regress.SCENARIOS))))
+        return longest(set().union(*(blocks for blocks, *_ in pool.map(run_scenario, regress.SCENARIOS))))
 
 
-def runs():
-    """The blocks, as scenarios() has them, and (program, instruction,
-    address, size) of every read of the main program's segments in all
-    scenarios, sorted: both from the same runs."""
+def runs(extra=True):
+    """The blocks, as scenarios() has them, (program, instruction, address,
+    size) of every read of the main program's segments in all scenarios,
+    sorted, and where the computed calls of those and of the extra runs went
+    (calls.CallLog.found, added up): all from the same runs. Without extra,
+    no calls and no extra runs."""
+    n = len(regress.SCENARIOS)
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        found = list(pool.map(run_scenario, regress.SCENARIOS, [True] * len(regress.SCENARIOS)))
-    return longest(set().union(*(b for b, _ in found))), sorted(set().union(*(r for _, r in found)))
+        found = pool.map(run_scenario, regress.SCENARIOS, [True] * n, [extra] * n)
+        more = pool.map(run_extra, EXTRA if extra else ())      # both run at once
+        found, more = list(found), list(more)
+    return (longest(set().union(*(b for b, _, _ in found))), sorted(set().union(*(r for _, r, _ in found))),
+            sum((c for *_, c in found if c), sum(more, collections.Counter())))
+
+
+# Runs beside the scenarios, only to see where computed calls go: each opens an
+# app of the main menu from the home screen (the menu opens on Messages, in a
+# grid of three columns) and presses keys in it at random, from a fixed seed.
+# They have no reference, and what they run is not counted as executed.
+APPS = {"calls": "up,left", "contacts": "up", "clock": "up,right", "radio": "left", "messages": "", "torch": "right",
+        "calculator": "down,left", "calendar": "down", "snake": "down,right", "settings": "down,down,left",
+        "pay": "down,down", "tetris": "down,down,right", "racing": "down,down,down,left", "doodle": "down,down,down",
+        "crossy": "down,down,down,right"}
+RANDOM_KEYS = ["up", "down", "left", "right", "select", "select", "select", "lsoft", "lsoft", "rsoft",
+               *"0123456789", "*", "#"]
+EXTRA_MS, EXTRA_RTC = 90000, "2026-10-29T09:00:05"
+
+
+def app_keys(app, seed=1, ms=EXTRA_MS):
+    """--keys of an extra run."""
+    rnd = random.Random(f"{app} {seed}")
+    keys, t = ["10000:select"], 11000
+    for key in filter(None, APPS[app].split(",")):
+        keys.append(f"{t}:{key}")
+        t += 500
+    keys.append(f"{t}:select")
+    t += 2000
+    while t < ms - 1000:
+        keys.append(f"{t}:{rnd.choice(RANDOM_KEYS)}")
+        t += rnd.choice((400, 700, 1000, 1500))
+    return ",".join(keys)
+
+
+EXTRA = {f"app {app}": app_keys(app) for app in APPS}
+
+
+def run_extra(name):
+    """Where the computed calls of an extra run went. It may end as it ends."""
+    with tempfile.TemporaryDirectory() as out:
+        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", out,
+                                   "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS), "--calls", str(Path(out) / "calls")])
+        *_, found = record(args)
+    return found
+
+
+def computed_branches():
+    """Where the computed calls of all scenarios and extra runs went:
+    calls.CallLog.found, added up."""
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        found = pool.map(run_scenario, regress.SCENARIOS, [False] * len(regress.SCENARIOS), [True] * len(regress.SCENARIOS))
+        more = pool.map(run_extra, EXTRA)
+        found, more = list(found), list(more)
+    return sum((counted for *_, counted in found), sum(more, collections.Counter()))
 
 
 def longest(blocks):
@@ -228,10 +281,18 @@ def longest(blocks):
 def main():
     p = argparse.ArgumentParser(description=__doc__.partition("\n\n")[0])
     p.add_argument("out", type=Path)
-    p.add_argument("--reads", action="store_true", help="list what is read instead")
+    what = p.add_mutually_exclusive_group()
+    what.add_argument("--reads", action="store_true", help="list what is read instead")
+    what.add_argument("--calls", action="store_true", help="list where computed calls went instead")
     args = p.parse_args()
+    if args.calls:
+        log = calls.CallLog(None)
+        log.found = computed_branches()
+        args.out.write_text("".join(log.lines(ledger.prefix)))
+        print(f"{args.out}: {len(log.found)} sites and targets, {len({k[:3] for k in log.found})} sites")
+        return
     if args.reads:
-        _, found = runs()
+        _, found, _ = runs(extra=False)
         args.out.write_text("".join(f"{ledger.prefix(program)}{pc:x} {address:x} {size}\n"
                                     for program, pc, address, size in found))
         print(f"{args.out}: {len(found)} reads")
