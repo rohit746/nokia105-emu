@@ -1777,6 +1777,34 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x689b, self.BLX_R3, self.POP],
                                    [(a, a + 4), (a + 4, 0x30000000)])[1], ("global", 0x30000008))
 
+    def test_a_bound_on_the_scaled_index(self):
+        """lsls r1, r0, #2; cmp r1, #8; bhs: bounded."""
+        self.assertEqual(self.reason([self.PUSH, 0x0081, 0x2908, 0xd202, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)]), ("table", "open", "bounded"))
+
+    def test_a_bounded_table_on_one_way(self):
+        """r3 as the callers pass it, or from a table that cmp r0, #2; bhs
+        bounds: open, as the table may be read."""
+        self.assertEqual(self.reason([self.PUSH, 0x2a00, 0xd004, 0x2802, 0xd203, 0x0081,
+                                      self.literal(self.CODE + 12, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "bounded"))
+
+    def test_a_jump_to_what_follows(self):
+        """bxne r2 that a switch takes to the next instruction says nothing
+        of the flags there: movne r3, #0x20 may reach the call."""
+        self.assertEqual(self.site([0xe5903000, 0xe3510000, 0x13a03020, 0x112fff12, 0xe12fff33], arm=True, blx=(0xe12fff33,),
+                                   jumps={self.CODE + 0xc: [self.CODE + 0x10]})[0], "mixed")
+
+    def test_numbers_of_the_code(self):
+        """A word of code shifted is an address in code; a parameter times 0
+        is no parameter; r12 after a call is nobody's."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x009b, 0x681b, self.BLX_R3, self.POP],
+                                   [(a, a + 4), (a + 4, (self.CODE + 0x28) >> 2)])[1], ("rom", self.CODE + 0x28))
+        self.assertEqual(self.site([self.PUSH, 0x2300, 0x4343, self.BLX_R3, self.POP])[1][0], "constant")    # movs r3, #0; muls r3, r0
+        self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x47e0, self.POP], blx=(0x47e0,))[1:],
+                         ("open", "unknown"))        # blx ip
+
     def test_check(self):
         """A call is done with targets, or with a reason of ROOTS."""
         rows = [indirect.Call(1, "kern", "field", 2, "targets", "", "", None),

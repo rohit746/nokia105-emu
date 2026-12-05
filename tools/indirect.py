@@ -166,7 +166,7 @@ class Function:
         -> where else it goes (the cases of a switch, a computed jump), which
         for a call is instead of what follows it; calls: the computed calls,
         which go on after themselves too."""
-        self.image, self.calls = image, set(calls)
+        self.image, self.calls, self.jumps = image, set(calls), jumps or {}
         self.code = {at: code[at] for first, last in body for at in range(first, last + 1) if at in code}
         self.decoded = {}
         self.before = collections.defaultdict(set)
@@ -282,7 +282,8 @@ class Slicer:
             if flags:
                 now = ins.cc if conditional and always and not call else None     # it ran: its condition held
             if call and reg in CLOBBERED:
-                found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call"))
+                found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call")
+                          if reg in ARGS else Value("unknown", "a scratch register after a call"))
                 if always:
                     continue
             elif writes(ins, reg):
@@ -309,7 +310,7 @@ class Slicer:
             fall = p + ins.size
             if ins.id == A.ARM_INS_B and ins.operands[0].imm != fall:
                 edge = ins.cc if q == ins.operands[0].imm else NOT[ins.cc]
-            elif (gaps.writes_pc(ins) or ins.id == A.ARM_INS_BX) and q == fall:
+            elif (gaps.writes_pc(ins) or ins.id == A.ARM_INS_BX) and q == fall and fall not in self.f.jumps.get(p, ()):
                 edge = NOT[ins.cc]
         if edge is None or now is None:
             return [(p, now if edge is None else edge)]
@@ -722,9 +723,14 @@ def number(v, image):
     nothing writes, else None."""
     if v.what == "const":
         return v.a
-    if v.what == "sum":
+    if v.what == "sum" or v.what == "product":
         x, y = number(v.a, image), number(v.b, image)
-        return None if x is None or y is None else (x + y) & 0xffffffff
+        if v.what == "product" and 0 in (x, y):
+            return 0
+        return None if x is None or y is None else (x + y if v.what == "sum" else x * y) & 0xffffffff
+    if v.what == "shift":
+        x = number(v.a, image)
+        return None if x is None else (x << v.b) & 0xffffffff
     if v.what == "load" and v.b == 4:
         at = number(v.a, image)
         s = image.segment(at) if at is not None else None
@@ -767,7 +773,7 @@ def root(v, image):
         return made_of(terms(v)[0], image), None
     if v.what == "product":
         parts = [x for x in (v.a, v.b) if x.what != "const"]
-        return (made_of(parts, image) if parts else "constant"), None
+        return (made_of(parts, image) if parts and number(v, image) != 0 else "constant"), None
     if v.what == "load":
         base, index, offset = parts_of(v.a)
         address = number(v.a, image)
@@ -798,7 +804,7 @@ def compared(f, slicer, index):
                 and ins.operands[0].type == A.ARM_OP_REG and ins.operands[1].type == A.ARM_OP_IMM):
             branch = f.decode(at + ins.size)
             if (branch is not None and branch.id == A.ARM_INS_B and branch.cc in BELOW
-                    and terms(slicer.one(at, ins.operands[0].reg, 0))[0] == [index]):
+                    and unscaled(slicer.one(at, ins.operands[0].reg, 0)) == index):
                 return True
     return False
 
@@ -915,7 +921,8 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=()):
         if at is not None and image.segment(at) is None and memory.at(at) is None:
             at = None
         detail = describe(one_of(made)) if what != "loose" else ""
-        if where == "table" and not unbounded(image, code, bodies, address, function, made, jumps, calls):
+        if (where in ROOTS and where != "loose" and indexes(made, image)
+                and not unbounded(image, code, bodies, address, function, made, jumps, calls)):     # a table on some way may be read
             where = "bounded"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))
