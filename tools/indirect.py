@@ -775,6 +775,8 @@ def root(v, image):
     if v.what == "load":
         base, index, offset = parts_of(v.a)
         address = number(v.a, image)
+        if base is not None and index is not None and number(base, image) is None and number(index, image) is not None:
+            base, index = index, base       # of two registers, the number that code nothing writes is the base
         if address is not None:             # an address that code nothing writes makes
             base, index, offset = None, None, address
         elif base is not None and index is not None and number(base, image) is not None:
@@ -907,7 +909,7 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
         if at is not None and image.segment(at) is None and memory.at(at) is None:
             at = None
         detail = describe(one_of(made)) if what != "loose" else ""
-        if where in ROOTS and where != "loose" and tabled(made, image):    # its entries can be read
+        if where != "loose" and tabled(made, image):      # its entries can be read
             where = "table"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))

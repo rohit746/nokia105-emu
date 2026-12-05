@@ -450,7 +450,7 @@ def away(program, calls):
     home = collections.defaultdict(bool)
     for name, site, thumb, to, target, to_thumb in calls:
         if name == program.name:
-            home[site] |= to == name and here(program, name, target)
+            home[site] |= to == name
     return {site for site, there in home.items() if not there}
 
 

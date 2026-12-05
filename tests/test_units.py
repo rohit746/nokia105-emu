@@ -1816,6 +1816,8 @@ class ComputedCalls(unittest.TestCase):
         a = self.CODE + 0x24
         self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
                                       self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))
+        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x581b, self.BLX_R3,
+                                      self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))   # [r3, r0]
 
     def test_a_table_whose_start_is_a_word_of_code(self):
         """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table, open."""
@@ -1823,6 +1825,12 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
                                       self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.CODE + 0x30)]),
                          ("table", "open", "table"))
+
+    def test_a_table_or_a_constant(self):
+        """movs r3, #0x20, or a table on the other way: open as the table."""
+        self.assertEqual(self.reason([self.PUSH, 0x2320, 0x2a00, 0xd004, 0x2802, 0xd203, 0x0081,
+                                      self.literal(self.CODE + 14, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
 
     def test_check(self):
         """A call is done with targets, or with a reason of ROOTS."""
@@ -1919,7 +1927,8 @@ class ComputedCalls(unittest.TestCase):
 
     def test_calls_that_went_away(self):
         """A site whose calls of the runs all went to another program."""
-        ran = [*self.RAN, ("boot1", 0x4000000c, 0, "iram", 0x40000010, 0)]
+        ran = [*self.RAN, ("boot1", 0x4000000c, 0, "iram", 0x40000010, 0),
+               ("boot1", 0x40000024, 0, "boot1", 0x40000040, 0)]      # within boot1, outside what it has
         self.assertEqual(tracks.away(Tracks.BOOT, ran), {0x4000000c})
 
     def test_the_record_is_no_citation(self):
