@@ -11,9 +11,10 @@ function starts there. A block of another program than the main one
 (tools/segments.py) has its name and a colon in front. What the first boot stage
 runs of the flash is the main program's.
 
---calls lists where the computed branches went instead (calls.py), one line
-for each site and target: the site (with its program in front), 1 for Thumb,
-the target, 1 for Thumb, and how many times, in all scenarios.
+--calls lists where the computed calls went instead (calls.py), one line for
+each site and target: the site (with its program in front), 1 for Thumb, the
+target, 1 for Thumb, and how many times, in all scenarios and the extra runs
+(EXTRA).
 
 --reads lists what the firmware reads of the main program's segments instead,
 one line per instruction, address read and size: the instruction's address
@@ -27,6 +28,7 @@ import concurrent.futures
 import contextlib
 import dataclasses
 import io
+import random
 import struct
 import sys
 import tempfile
@@ -181,7 +183,7 @@ def record(args, parts=None):
 
 def run_scenario(name, reads=False, calls=False):
     """The blocks a scenario executes, what it reads if asked, and if asked
-    where its computed branches went (calls.CallLog.found)."""
+    where its computed calls went (calls.CallLog.found)."""
     sc = regress.SCENARIOS[name]
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", out,
@@ -201,21 +203,66 @@ def scenarios():
 
 
 def runs():
-    """The blocks, as scenarios() has them, and (program, instruction,
-    address, size) of every read of the main program's segments in all
-    scenarios, sorted: both from the same runs."""
+    """The blocks, as scenarios() has them, (program, instruction, address,
+    size) of every read of the main program's segments in all scenarios,
+    sorted, and where the computed calls of those and of the extra runs went
+    (calls.CallLog.found, added up): all from the same runs."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        found = list(pool.map(run_scenario, regress.SCENARIOS, [True] * len(regress.SCENARIOS)))
-    return longest(set().union(*(b for b, _ in found))), sorted(set().union(*(r for _, r in found)))
+        found = pool.map(run_scenario, regress.SCENARIOS, [True] * len(regress.SCENARIOS), [True] * len(regress.SCENARIOS))
+        more = pool.map(run_extra, EXTRA)       # both run at once
+        found, more = list(found), list(more)
+    return (longest(set().union(*(b for b, _, _ in found))), sorted(set().union(*(r for _, r, _ in found))),
+            sum((c for *_, c in found), sum(more, collections.Counter())))
+
+
+# Runs beside the scenarios, only to see where computed calls go: each opens an
+# app of the main menu from the home screen (the menu opens on Messages, in a
+# grid of three columns) and presses keys in it at random, from a fixed seed.
+# They have no reference, and what they run is not counted as executed.
+APPS = {"calls": "up,left", "contacts": "up", "clock": "up,right", "radio": "left", "messages": "", "torch": "right",
+        "calculator": "down,left", "calendar": "down", "snake": "down,right", "settings": "down,down,left",
+        "pay": "down,down", "tetris": "down,down,right", "racing": "down,down,down,left", "doodle": "down,down,down",
+        "crossy": "down,down,down,right"}
+RANDOM_KEYS = ["up", "down", "left", "right", "select", "select", "select", "lsoft", "lsoft", "rsoft",
+               *"0123456789", "*", "#"]
+EXTRA_MS, EXTRA_RTC = 90000, "2026-10-29T09:00:05"
+
+
+def app_keys(app, seed=1, ms=EXTRA_MS):
+    """--keys of an extra run."""
+    rnd = random.Random(f"{app} {seed}")
+    keys, t = ["10000:select"], 11000
+    for key in filter(None, APPS[app].split(",")):
+        keys.append(f"{t}:{key}")
+        t += 500
+    keys.append(f"{t}:select")
+    t += 2000
+    while t < ms - 1000:
+        keys.append(f"{t}:{rnd.choice(RANDOM_KEYS)}")
+        t += rnd.choice((400, 700, 1000, 1500))
+    return ",".join(keys)
+
+
+EXTRA = {f"app {app}": app_keys(app) for app in APPS}
+
+
+def run_extra(name):
+    """Where the computed calls of an extra run went. It may end as it ends."""
+    with tempfile.TemporaryDirectory() as out:
+        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", out,
+                                   "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS), "--calls", str(Path(out) / "calls")])
+        *_, found = record(args)
+    return found
 
 
 def computed_branches():
-    """Where the computed branches of all scenarios went:
+    """Where the computed calls of all scenarios and extra runs went:
     calls.CallLog.found, added up."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
-        found = list(pool.map(run_scenario, regress.SCENARIOS, [False] * len(regress.SCENARIOS),
-                              [True] * len(regress.SCENARIOS)))
-    return sum((counted for *_, counted in found), collections.Counter())
+        found = pool.map(run_scenario, regress.SCENARIOS, [False] * len(regress.SCENARIOS), [True] * len(regress.SCENARIOS))
+        more = pool.map(run_extra, EXTRA)
+        found, more = list(found), list(more)
+    return sum((counted for *_, counted in found), sum(more, collections.Counter()))
 
 
 def longest(blocks):
@@ -234,7 +281,7 @@ def main():
     p.add_argument("out", type=Path)
     what = p.add_mutually_exclusive_group()
     what.add_argument("--reads", action="store_true", help="list what is read instead")
-    what.add_argument("--calls", action="store_true", help="list where computed branches went instead")
+    what.add_argument("--calls", action="store_true", help="list where computed calls went instead")
     args = p.parse_args()
     if args.calls:
         log = calls.CallLog(None)
@@ -243,7 +290,7 @@ def main():
         print(f"{args.out}: {len(log.found)} sites and targets, {len({k[:3] for k in log.found})} sites")
         return
     if args.reads:
-        _, found = runs()
+        _, found, _ = runs()
         args.out.write_text("".join(f"{ledger.prefix(program)}{pc:x} {address:x} {size}\n"
                                     for program, pc, address, size in found))
         print(f"{args.out}: {len(found)} reads")

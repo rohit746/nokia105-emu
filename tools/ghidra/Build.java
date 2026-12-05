@@ -11,6 +11,7 @@
 //   fixup   address name                an ARM function that Ghidra's call fixup of that name describes
 //   switch  address table size target...    a Thumb call that jumps by the table behind it
 //   entry   address thumb               where a function starts
+//   target  address thumb address thumb a computed call there went to a function there (a run)
 import ghidra.app.cmd.disassemble.ArmDisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
 import ghidra.app.script.GhidraScript;
@@ -110,6 +111,13 @@ public class Build extends GhidraScript {
         }
         for (String[] f : more)
             if (f[0].equals("entry")) function(toAddr(Long.decode(f[1])), f[2].equals("1"));
+        for (String[] f : more) {
+            if (!f[0].equals("target")) continue;
+            Address site = toAddr(Long.decode(f[1])), to = toAddr(Long.decode(f[3]));
+            if (getInstructionAt(site) == null) disassemble(new AddressSet(site, site), f[2].equals("1"));
+            function(to, f[4].equals("1"));
+            getInstructionAt(site).addMnemonicReference(to, RefType.COMPUTED_CALL, SourceType.ANALYSIS);
+        }
         Files.writeString(Path.of(args[1]), "built\n");
     }
 }

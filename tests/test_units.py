@@ -1555,10 +1555,42 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(found["computed_calls"], dict(kinds={"field": {"kern": 1, "user": 1}, "table": {"user": 1}},
                                                        targets=1, reasons={"parameter": 1}, open={"ran": 1}))
         found["programs"] = {}
+        found["computed_calls"]["runs"] = {"made": 2, "missing": 1}
         lines = [" ".join(line.split()) for line in tracks.report(found, *t.registers()).splitlines()]
         at = lines.index("Computed calls (the indirect calls), by kind and segment (tools/indirect.py)")
-        self.assertEqual(lines[at + 1:at + 10], ["kern user all", "field 1 1 2", "table 0 1 1", "with targets in the project: 1",
-                                                 "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran", ""])
+        self.assertEqual(lines[at + 1:at + 11], ["kern user all", "field 1 1 2", "table 0 1 1", "with targets in the project: 1",
+                                                 "with a reason: 1", "1 from a parameter the callers pass", "open: 1", "1 ran",
+                                                 "where they went in the runs: 2 made, 1 missing", ""])
+
+    # where computed calls of the runs went: (program, site, Thumb, target, Thumb)
+    RAN = [("boot1", 0x40000004, 0, 0x40000010, 0), ("boot1", 0x40000008, 0, 0x40000010, 1),
+           ("boot1", 0x40000004, 0, 0x04000000, 1), (ledger.MAIN, 0x10, 0, 0x40000020, 1)]
+
+    def test_targets_of_the_runs_are_built(self):
+        """Build.java gets each call of the runs that went from the program to it."""
+        t = Tracks()
+        lines = [line.split("\t") for line in tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in"), (),
+                                                           collections.Counter(self.RAN)).splitlines()]
+        self.assertEqual([line[1:] for line in lines if line[0] == "target"],
+                         [["0x40000004", "0", "0x40000010", "0"], ["0x40000008", "0", "0x40000010", "1"]])
+        self.assertNotIn("target", tracks.plan(t.BOOT, {ledger.MAIN: [], "boot1": []}, Path("in")))
+
+    def test_extra_runs(self):
+        """Each opens its app from the home screen, then presses keys from a
+        fixed seed: the same keys every time."""
+        keys = coverage.app_keys("snake").split(",")
+        self.assertEqual(keys[:4], ["10000:select", "11000:down", "11500:right", "12000:select"])
+        self.assertEqual(coverage.app_keys("snake"), ",".join(keys))
+        self.assertNotEqual(coverage.app_keys("snake", seed=2), ",".join(keys))
+        self.assertLess(int(keys[-1].split(":")[0]), coverage.EXTRA_MS)
+        self.assertEqual(coverage.app_keys("messages").split(",")[:2], ["10000:select", "11000:select"])
+
+    def test_where_they_went(self):
+        """A call of the runs is made when the project has a function start
+        there, of that mode, with a reference from the site."""
+        stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000010\t1\t0\n")}
+        self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 1, "made": 1, "missing": 1})
+        self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
 
     def test_the_record_is_no_citation(self):
         """docs/computed-calls.csv is measured: its addresses need no rows."""

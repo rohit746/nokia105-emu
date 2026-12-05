@@ -242,6 +242,18 @@ nothing writes is no reason: it can be read, and stays open until it is.
 `make tracks` writes each call, its kind, targets and reason (or why it is
 open) to `docs/computed-calls.csv`: addresses, kinds and words only.
 
+Where a computed call went when it ran is **observed**: `emu.py --calls FILE`
+notes each site and target, and the mode of each, when a block ends in a
+computed branch (`calls.py` decodes it) and the next block of that CPU mode
+starts with lr pointing right after it; a return, which sets no lr, is none.
+`tools/coverage.py` gathers them from the scenarios and from extra runs that
+open each app of the main menu and press keys from a fixed seed (`EXTRA`),
+and the build makes each target a function start of that mode, with a
+reference from its site (`target` lines of `tools/ghidra/Build.java`). What
+the extra runs execute is not counted as executed. `make tracks` says how
+many of the calls that ran have their reference, and how many went to
+another program, where no reference can go.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |
