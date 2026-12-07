@@ -232,7 +232,8 @@ is made of:
 - **other**: anything else.
 
 A call has its **targets** when the project has a call reference from it to
-the start of a function. One that ran without them is open, unless the runs
+the start of a function. One that ran without them (in a block of the runs, or
+as a call the runs logged within its program) is open, unless the runs
 took it only into another program (**elsewhere**), where no reference can
 go. Else its reason is
 where its target begins, which only a run decides: a parameter the callers
@@ -245,7 +246,9 @@ taken, several of them at once (one part of a sum or an address from outside
 the function is enough), or loose code. A target in a constant, a word at a
 fixed address in code that nothing writes, or one made of a word of a table
 in such code at any depth (**table**), is no reason: it can be read, and
-stays open until it is.
+stays open until it is. So does a word loaded from two registers when one
+holds a number such code makes and the other is not scaled: the number may
+be where memory starts, or an offset into what the other points at.
 `tools/indirect.py check` says whether every call in `docs/computed-calls.csv`
 has targets or a reason.
 
