@@ -701,7 +701,7 @@ class GhidraLock(TempDir):
         out = self.dir / "out"
         code = f"import sys; sys.path.insert(0, {str(ROOT / 'tools')!r}); import headless, pathlib, subprocess\n" \
                f"found = subprocess.run([sys.executable, '-I', '-c', {HELD!r}, {str(self.path)!r}], capture_output=True, text=True)\n" \
-               f"pathlib.Path({str(out)!r}).write_text(f'{{headless.inherited(pathlib.Path({str(self.path)!r}))}} {{found.stdout}}')"
+               f"pathlib.Path({str(out)!r}).write_text(str(headless.inherited(pathlib.Path({str(self.path)!r}))) + ' ' + found.stdout)"
         with mock.patch.object(headless, "lock_path", lambda root=None: self.path), \
                 mock.patch.object(sys, "argv", ["headless.py", "locked", sys.executable, "-I", "-c", code]), \
                 self.assertRaises(SystemExit) as end:
