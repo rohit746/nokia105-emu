@@ -49,9 +49,9 @@ def lock_path(root=ROOT):
     """The file all worktrees of the repository lock: in git's common
     directory, or in the checkout if it is none."""
     done = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                          capture_output=True, text=True)
-    common = Path(done.stdout.strip()) if not done.returncode and done.stdout.strip() else root
-    return common / "ghidra.lock"
+                          capture_output=True)
+    found = done.stdout.removesuffix(b"\n")
+    return (Path(os.fsdecode(found)) if not done.returncode and found else root) / "ghidra.lock"
 
 
 def holder(path):
@@ -143,10 +143,11 @@ def lock(path=None, say=sys.stderr):
 
 def repository():
     """Every checkout of the repository, and git's own directory."""
-    done = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain", "-z"], capture_output=True, text=True)
+    done = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain", "-z"], capture_output=True)
     if done.returncode:
-        raise SystemExit("GHIDRA_LOG: can't list the worktrees, to keep the log out of them: " + done.stderr.strip())
-    trees = [Path(field[9:]) for field in done.stdout.split("\0") if field.startswith("worktree ")]
+        raise SystemExit("GHIDRA_LOG: can't list the worktrees, to keep the log out of them: " +
+                         done.stderr.decode(errors="replace").strip())
+    trees = [Path(os.fsdecode(field[9:])) for field in done.stdout.split(b"\0") if field.startswith(b"worktree ")]
     return {p.resolve() for p in [ROOT, *trees, lock_path(ROOT).parent]}
 
 

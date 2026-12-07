@@ -737,12 +737,13 @@ class GhidraLock(TempDir):
 
 class GhidraLog(TempDir):
     def test_outside_the_repository(self):
-        main, tree = self.dir / "main", self.dir / "tree"
+        main, tree = self.dir / "ma\rin", self.dir / "tr\ree"      # git's output is not text
         git = ["git", "-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false"]
         subprocess.run([*git, "init", "-q", str(main)], check=True)
         subprocess.run([*git, "-C", str(main), "commit", "-q", "--allow-empty", "-m", "test"], check=True)
-        subprocess.run([*git, "-C", str(main), "worktree", "add", "-q", str(tree)], check=True)
-        with mock.patch.object(headless, "ROOT", tree.resolve()):
+        subprocess.run([*git, "-C", str(main), "worktree", "add", "-q", "--detach", str(tree)], check=True)
+        self.assertEqual(headless.lock_path(main), main.resolve() / ".git" / "ghidra.lock")
+        with mock.patch.object(headless, "ROOT", main.resolve()):
             for inside in (tree / "out" / "ghidra.log", tree, main / "ghidra.log", main / ".git" / "ghidra.log"):
                 with self.subTest(inside), mock.patch.dict("os.environ", {"GHIDRA_LOG": str(inside)}), \
                         self.assertRaisesRegex(SystemExit, "outside"):
