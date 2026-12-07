@@ -451,6 +451,16 @@ def verify(ranges, data):
     return wrong
 
 
+def measure(dump, path=MAP):
+    """The bytes in a range of a known kind, the Bytes track: only when the map
+    covers the flash and the dump bears it out."""
+    ranges, flash = load(path), (dump / "flash.bin").read_bytes()
+    found = problems(ranges, len(flash)) + verify(ranges, flash)
+    if found:
+        raise SystemExit("\n".join([f"{path} doesn't hold:", *found]))
+    return named(ranges)
+
+
 def report(ranges):
     lines = [f"{len(ranges)} ranges, {named(ranges):,} of {SIZE:,} bytes named ({100 * named(ranges) / SIZE:.2f}%)"]
     for kind, size in by_kind(ranges).items():
