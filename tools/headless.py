@@ -143,8 +143,10 @@ def lock(path=None, say=sys.stderr):
 
 def repository():
     """Every checkout of the repository, and git's own directory."""
-    done = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain"], capture_output=True, text=True)
-    trees = [Path(line[9:]) for line in done.stdout.splitlines() if line.startswith("worktree ")]
+    done = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain", "-z"], capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit("GHIDRA_LOG: can't list the worktrees, to keep the log out of them: " + done.stderr.strip())
+    trees = [Path(field[9:]) for field in done.stdout.split("\0") if field.startswith("worktree ")]
     return {p.resolve() for p in [ROOT, *trees, lock_path(ROOT).parent]}
 
 
@@ -204,14 +206,23 @@ def run(project, *args, answer, write=False):
                 lines.append(line)
                 seconds.append(time.monotonic() - start)
         output = "".join(lines)
-        if path:
-            with path.open("a") as f:
-                f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra {shlex.join(map(str, args))}\n")
-                f.writelines(f"{t:8.2f} {line}" for t, line in zip(seconds, lines))
-                f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra took {time.monotonic() - start:.1f} s,"
-                        f" ended {ghidra.returncode}\n")
+        unlogged = path and write_log(path, shlex.join(map(str, args)), lines, seconds, start, ghidra.returncode)
     if ghidra.returncode or not answer.exists() or (write and "REPORT: Save succeeded" not in output):
-        raise SystemExit(output[-2000:] + "\nGhidra failed")
+        raise SystemExit(output[-2000:] + "\nGhidra failed" + (f" ({unlogged})" if unlogged else ""))
+    if unlogged:
+        raise SystemExit(unlogged)
+
+
+def write_log(path, title, lines, seconds, start, code):
+    """Add Ghidra's output to the log; what went wrong, if it couldn't."""
+    try:
+        with path.open("a") as f:
+            f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra {title}\n")
+            f.writelines(f"{t:8.2f} {line}" for t, line in zip(seconds, lines))
+            f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra took {time.monotonic() - start:.1f} s, ended {code}\n")
+    except OSError as e:
+        return f"GHIDRA_LOG: {e}"
+    return None
 
 
 def main():

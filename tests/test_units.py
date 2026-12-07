@@ -754,6 +754,29 @@ class GhidraLog(TempDir):
             headless.check_log()
             headless.note("nowhere")
 
+    def test_ghidras_error_comes_first(self):
+        """A log that can't be written doesn't hide why Ghidra failed."""
+        (self.dir / "Ghidra").mkdir()
+        (self.dir / "Ghidra" / "application.properties").write_text(f"application.version={headless.GHIDRA_VERSION}\n")
+        (self.dir / "support").mkdir()
+        fake = self.dir / "support" / "analyzeHeadless"
+        lock = tempfile.TemporaryDirectory()
+        self.addCleanup(lock.cleanup)
+        for script, why in (("echo no function at 0x10; exit 1", "no function at 0x10\n\nGhidra failed \\(GHIDRA_LOG: "),
+                            (f"touch {self.dir / 'answer'}", "^GHIDRA_LOG: ")):
+            fake.write_text(f"#!/bin/sh\n{script}\n")
+            fake.chmod(0o755)
+            with self.subTest(script), mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir),
+                                                                      "GHIDRA_LOG": str(self.dir / "none" / "log")}), \
+                    mock.patch.object(headless, "lock_path", lambda root=None: Path(lock.name) / "ghidra.lock"), \
+                    self.assertRaisesRegex(SystemExit, why):
+                headless.run(self.dir / "nokia.gpr", answer=self.dir / "answer")
+
+    def test_the_worktrees_must_be_known(self):
+        with mock.patch.object(headless, "ROOT", self.dir), mock.patch.dict("os.environ", {"GHIDRA_LOG": "/x/log"}), \
+                self.assertRaisesRegex(SystemExit, "can't list the worktrees"):
+            headless.log_file()
+
     def test_checked_before_the_work(self):
         with mock.patch.dict("os.environ", {"GHIDRA_LOG": str(self.dir / "none" / "ghidra.log")}):
             with self.assertRaisesRegex(SystemExit, "GHIDRA_LOG: .*No such file"):
