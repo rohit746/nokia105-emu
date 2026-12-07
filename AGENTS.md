@@ -53,7 +53,10 @@ closes, and reads an address that does not start a function as a file offset:
 check that `selection.procedure_address` is the function you asked for.
 
 Use Ghidra 12.1.4, the version REA is set to. Another version may convert the
-project so that 12.1.4 can't open it. Run one Ghidra analysis at a time.
+project so that 12.1.4 can't open it. One Ghidra run at a time, across all
+worktrees: `make tracks`, `make rebuild` and `tools/ledger.py` take a lock that
+every worktree shares (`tools/headless.py`) and wait while another run holds it.
+REA and Ghidra's window don't take it: don't analyse with them while it is held.
 
 ## Pull requests
 

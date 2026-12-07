@@ -549,7 +549,7 @@ def segment_table(parts):
 
 
 def build_and_ask(program, blocks, reads, calls):
-    with tempfile.TemporaryDirectory() as tmp:
+    with headless.step(f"a build of {program.name}"), tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "nokia.gpr"
         build(project, [program], blocks, reads, calls)
         return ask(project, program.name)[program.name]
@@ -574,6 +574,11 @@ def main():
     if asked and not asked.exists():
         p.error(f"{asked} not found")
     headless.ghidra_home()
+    with headless.lock():
+        work(args)
+
+
+def work(args):
     if args.command == "functions":
         stats = ask(args.out.resolve())
         print("\n".join(function_list(stats)))
@@ -583,19 +588,25 @@ def main():
     dump = options.default_dump()
     programs = every_program(dump)
     if args.command == "build":
-        keep(args.out.resolve(), programs, *coverage.runs())
+        with headless.step("scenarios"):
+            runs = coverage.runs()
+        with headless.step("build"):
+            keep(args.out.resolve(), programs, *runs)
         return
-    named = flashmap.measure(dump)      # before Ghidra, which takes long
-    data, now, (blocks, reads, ran) = progress.measure_all(), progress.handled_now(), coverage.runs()
-    words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
-    stats = ask(args.project.resolve()) if args.project else {
-        program.name: agreed(build_and_ask(program, blocks, reads, ran) for _ in range(BUILDS)) for program in programs}
-    calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
-    found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
-    found["computed_calls"]["runs"] = logged(programs, stats, ran)
-    found["named"] = named
-    found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
-                         for program in programs[1:] if program.name in stats}
+    with headless.step("flash map, registers and scenarios"):
+        named = flashmap.measure(dump)      # before Ghidra, which takes long
+        data, now, (blocks, reads, ran) = progress.measure_all(), progress.handled_now(), coverage.runs()
+        words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
+    with headless.step("builds"):
+        stats = ask(args.project.resolve()) if args.project else {
+            program.name: agreed(build_and_ask(program, blocks, reads, ran) for _ in range(BUILDS)) for program in programs}
+    with headless.step("counting"):
+        calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
+        found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
+        found["computed_calls"]["runs"] = logged(programs, stats, ran)
+        found["named"] = named
+        found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
+                             for program in programs[1:] if program.name in stats}
     print(report(found, data, now))
     for name in [p.name for p in programs if p.name not in stats]:
         print(f"{name} is not in this project")

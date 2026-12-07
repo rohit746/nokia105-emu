@@ -229,6 +229,11 @@ or `OUT=DIR`), then the numbers. It doesn't overwrite a project.
 `.venv/bin/python -I tools/tracks.py build P.gpr` makes only the project, and
 `functions P.gpr` lists the functions in it.
 
+Ghidra runs one at a time for all worktrees of the repository: these commands and
+`tools/ledger.py` take a lock in git's common directory and wait, saying who
+holds it, while another run does. `GHIDRA_LOG=FILE`, outside the repository,
+keeps Ghidra's output with the time of each line, and how long each step took.
+
 ## How it works
 
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
