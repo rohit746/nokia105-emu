@@ -1816,8 +1816,9 @@ class ComputedCalls(unittest.TestCase):
         a = self.CODE + 0x24
         self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
                                       self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))
-        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x581b, self.BLX_R3,
-                                      self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))   # [r3, r0]
+        for word in (self.RAM, 0x88):       # ldr r3, [r3, r0]: a start, or an offset from r0: open
+            self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x581b, self.BLX_R3,
+                                          self.POP], [(self.CODE + 0x20, a), (a, word)])[1:], ("open", "unknown"))
 
     def test_a_table_whose_start_is_a_word_of_code(self):
         """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table, open."""
@@ -1930,6 +1931,13 @@ class ComputedCalls(unittest.TestCase):
         ran = [*self.RAN, ("boot1", 0x4000000c, 0, "iram", 0x40000010, 0),
                ("boot1", 0x40000024, 0, "boot1", 0x40000040, 0)]      # within boot1, outside what it has
         self.assertEqual(tracks.away(Tracks.BOOT, ran), {0x4000000c})
+
+    def test_a_logged_call_ran(self):
+        """A call of the runs within its program ran, though no block of the
+        scenarios has it: without a target it is open."""
+        with mock.patch.object(tracks.indirect, "measure") as measure:
+            tracks.computed_calls(tracks.parse_stats(""), Tracks.BOOT, [], self.RAN)
+        self.assertEqual(sorted(measure.call_args[0][5]), [(0x40000004, 1), (0x40000008, 1)])
 
     def test_the_record_is_no_citation(self):
         """docs/computed-calls.csv is measured: its addresses need no rows."""

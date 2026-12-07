@@ -460,8 +460,10 @@ def computed_calls(stats, program, blocks, calls=()):
     parts = program.parts
     jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(parts)}}
     memory = [(address, size) for _, address, size in program.blank] + IO
-    return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies,
-                            [(address, size) for address, _, size, _ in blocks], jumps, memory, away(program, calls))
+    ran = [(address, size) for address, _, size, _ in blocks]
+    ran += [(site, 1) for name, site, _, to, _, _ in calls if name == to == program.name]    # a call the extra runs made ran
+    return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies, ran, jumps, memory,
+                            away(program, calls))
 
 
 def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
