@@ -13,7 +13,9 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
            list the functions of the project, as the ledger writes addresses
 
 Needs GHIDRA_HOME, the directory of Ghidra 12.1.4, dump/unpacked
-(docs/DUMPING.md) and about a quarter of an hour. Run one at a time.
+(docs/DUMPING.md) and about three quarters of an hour (46 minutes on an Apple M4,
+#93), most of it for the scenarios. It waits while another worktree runs Ghidra
+(tools/headless.py).
 
 The project is all that Ghidra's analysis makes of the firmware, the blocks
 that run in the scenarios of tests/regress.py and the functions in the ledger,
