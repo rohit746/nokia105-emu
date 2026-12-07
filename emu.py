@@ -65,6 +65,23 @@ class Clock(ctypes.Structure):
                 ("next_ms", ctypes.c_uint64), ("next_tick", ctypes.c_uint64)]
 
 
+class Register:
+    """Reads a plain register through Unicorn's C API: what uc.reg_read(reg)
+    gives, without the binding's work on each call, which costs more than
+    the read. The hooks of a run that sees every block read registers for
+    each, millions of times (#93)."""
+
+    def __init__(self, uc):
+        self.value = ctypes.c_uint32()
+        self.ref, self.handle = ctypes.byref(self.value), uc._uch
+
+    def __call__(self, reg):
+        err = uclib.uc_reg_read(self.handle, reg, self.ref)
+        if err:
+            raise UcError(err)
+        return self.value.value
+
+
 STOP_DEADLINE, STOP_IRQ, STOP_SPIN = 1, 2, 4
 # System counter page: +0x04 32 kHz ticks, +0x0c milliseconds (both read-only
 # counts of emulated time); +0x00/+0x08 are plain storage. In fast mode it is
@@ -128,6 +145,7 @@ class Machine:
             args.out = self.base_out / f"boot{boot}"
         self.args = args
         self.uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        self.reg = Register(self.uc)
         self.uc.ctl_set_cpu_model(UC_CPU_ARM_926)
         self.md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM)
 
@@ -627,9 +645,9 @@ class Machine:
 
     def _on_block(self, uc, addr, size, _):
         if self.calls is not None:
-            cpsr = uc.reg_read(arm.UC_ARM_REG_CPSR)
+            cpsr = self.reg(arm.UC_ARM_REG_CPSR)
             self.calls.block(cpsr & CPSR_MODE, self.running(addr), addr, int(bool(cpsr & arm_exc.CPSR_T)), size,
-                             uc.reg_read(arm.UC_ARM_REG_LR))
+                             self.reg(arm.UC_ARM_REG_LR))
         self.nblocks += 1
         if self.nblocks >= self.args.max_blocks:
             self.stop(f"block budget ({self.args.max_blocks}) used up")
@@ -639,9 +657,9 @@ class Machine:
             self.run_events()
         if self.inputs:
             self.take_inputs()
-        if self.intc.pending() and not uc.reg_read(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
+        if self.intc.pending() and not self.reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
             self.intc.note_delivery()
-            mode = uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
+            mode = self.reg(arm.UC_ARM_REG_CPSR) & CPSR_MODE
             self.exc.deliver(arm_exc.EXC_IRQ, pc=addr)
             if self.calls is not None:
                 self.calls.interrupted(mode)
