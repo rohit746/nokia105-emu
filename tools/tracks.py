@@ -576,6 +576,7 @@ def main():
     if asked and not asked.exists():
         p.error(f"{asked} not found")
     headless.ghidra_home()
+    headless.check_log()
     with headless.lock():
         work(args)
 

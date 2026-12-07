@@ -13,6 +13,7 @@ import io
 import json
 import lzma
 import os
+import shlex
 import struct
 import subprocess
 import sys
@@ -566,17 +567,25 @@ class Worktree(TempDir):
 
 
 HOLD = """
-import os, sys, time
+import os, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import headless
 with headless.lock(Path(sys.argv[2])):
+    if sys.argv[5] == "hand down":      # to a Ghidra, which goes on when this crashes
+        subprocess.Popen([sys.executable, "-c", f"import os, time\\nwhile not os.path.exists({sys.argv[4]!r}): time.sleep(0.01)"],
+                         pass_fds=headless.handed_down())
+        Path(sys.argv[3]).write_text("held")
+        os._exit(3)
     Path(sys.argv[3]).write_text("held")
     while not Path(sys.argv[4]).exists():
         time.sleep(0.01)
     if sys.argv[5] == "crash":
         os._exit(3)
 """
+
+HELD = "import fcntl, os, sys\nfd = os.open(sys.argv[1], os.O_RDWR)\ntry:\n    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n" \
+       "    print('free')\nexcept BlockingIOError:\n    print('held')\n"
 
 
 class GhidraLock(TempDir):
@@ -597,7 +606,7 @@ class GhidraLock(TempDir):
         self.addCleanup(other.wait)
         self.addCleanup(other.kill)
         while not held.exists():
-            self.assertIsNone(other.poll())
+            self.assertIn(other.poll(), (None, 3))
             time.sleep(0.01)
         return other
 
@@ -612,6 +621,11 @@ class GhidraLock(TempDir):
         thread = threading.Thread(target=take)
         thread.start()
         return thread, said, got
+
+    def held(self, **options):
+        """What another process finds: whether the lock is held."""
+        return subprocess.run([sys.executable, "-I", "-c", HELD, self.path], capture_output=True, text=True,
+                              timeout=20, **options).stdout
 
     def test_waits_for_another_run(self):
         other = self.holder()
@@ -635,6 +649,15 @@ class GhidraLock(TempDir):
             self.assertEqual(self.path.read_text().split("\t")[0], str(os.getpid()))
         self.assertEqual(said.getvalue(), "")
 
+    def test_a_ghidra_keeps_it_when_its_run_crashed(self):
+        self.assertEqual(self.holder("hand down").wait(), 3)
+        thread, said, got = self.take()
+        self.assertFalse(got.wait(0.5))
+        self.assertIn("waiting for the Ghidra lock", said.getvalue())
+        self.go.write_text("")      # the Ghidra ends
+        self.assertTrue(got.wait(10))
+        thread.join()
+
     def test_freed_on_failure(self):
         with self.assertRaisesRegex(ValueError, "failed"), headless.lock(self.path):
             raise ValueError("failed")
@@ -642,42 +665,64 @@ class GhidraLock(TempDir):
         self.assertTrue(got.wait(10))
         thread.join()
         self.assertEqual(said.getvalue(), "")
+        self.assertEqual(self.held(), "free\n")
 
-    def test_held_again_inside_and_by_what_it_starts(self):
+    def test_held_again_inside_and_by_what_it_is_handed_down_to(self):
+        code = f"import sys; sys.path.insert(0, {str(ROOT / 'tools')!r}); import headless, pathlib\n" \
+               f"with headless.lock(pathlib.Path({str(self.path)!r})): print('inside', headless.handed_down())"
         with headless.lock(self.path), headless.lock(self.path):
-            code = f"import sys; sys.path.insert(0, {str(ROOT / 'tools')!r}); import headless, pathlib\n" \
-                   f"with headless.lock(pathlib.Path({str(self.path)!r})): print('inside')"
+            fd = headless.handed_down()[0]
+            self.assertEqual(os.environ[headless.HOLDER], str(fd))
             self.assertEqual(subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True,
-                                            timeout=20).stdout, "inside\n")
-            thread, said, got = self.take()     # but not another thread of the same process's
+                                            timeout=20, pass_fds=(fd,)).stdout, f"inside ({fd},)\n")
+            thread, said, got = self.take()     # nor another thread of the same process
             self.assertTrue(got.wait(10))
+            self.assertEqual(self.held(), "held\n")
+            with self.assertRaises(subprocess.TimeoutExpired):      # not handed down: it waits
+                subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, timeout=1)
         thread.join()
+        self.assertEqual(headless.handed_down(), ())
+        self.assertEqual(self.held(), "free\n")
 
-    def test_a_named_holder_that_holds_nothing_is_none(self):
-        """A process that inherited the name of a holder that ended waits like any other."""
-        self.go.write_text("")
-        self.holder("crash").wait()
-        pid = self.path.read_text().split("\t")[0]
-        with mock.patch.dict("os.environ", {headless.HOLDER: pid}):
-            self.assertFalse(headless.held_by_parent(self.path))
-        self.go.unlink()
-        other = self.holder()
-        with mock.patch.dict("os.environ", {headless.HOLDER: str(other.pid)}):
-            self.assertTrue(headless.held_by_parent(self.path))
-        with mock.patch.dict("os.environ", {headless.HOLDER: str(os.getpid())}):
-            self.assertFalse(headless.held_by_parent(self.path))      # not the one that holds it
+    def test_a_name_in_the_environment_alone_is_nothing(self):
+        other = self.dir / "other"
+        other.write_text("")
+        self.path.write_text("")
+        with open(other) as f, open(self.path) as lock:
+            for value in ("", "x", "999", str(f.fileno())):
+                with self.subTest(value), mock.patch.dict("os.environ", {headless.HOLDER: value}):
+                    self.assertIsNone(headless.inherited(self.path))
+            with mock.patch.dict("os.environ", {headless.HOLDER: str(lock.fileno())}):
+                self.assertEqual(headless.inherited(self.path), lock.fileno())     # open as the lock: it is held
+                self.assertEqual(self.held(), "held\n")
 
     def test_locked_command(self):
-        """make rebuild runs its three steps as one."""
+        """make rebuild runs its three steps as one: what it runs holds the lock."""
         out = self.dir / "out"
-        code = f"import os; open({str(out)!r}, 'w').write(open({str(self.path)!r}).read().split()[0] + ' ' + os.environ[{headless.HOLDER!r}])"
-        with mock.patch.object(headless, "lock_path", lambda: self.path), \
-                mock.patch.object(sys, "argv", ["headless.py", "locked", sys.executable, "-c", code]), \
+        code = f"import sys; sys.path.insert(0, {str(ROOT / 'tools')!r}); import headless, pathlib, subprocess\n" \
+               f"found = subprocess.run([sys.executable, '-I', '-c', {HELD!r}, {str(self.path)!r}], capture_output=True, text=True)\n" \
+               f"pathlib.Path({str(out)!r}).write_text(f'{{headless.inherited(pathlib.Path({str(self.path)!r}))}} {{found.stdout}}')"
+        with mock.patch.object(headless, "lock_path", lambda root=None: self.path), \
+                mock.patch.object(sys, "argv", ["headless.py", "locked", sys.executable, "-I", "-c", code]), \
                 self.assertRaises(SystemExit) as end:
             headless.main()
-        self.assertEqual((end.exception.code, out.read_text()), (0, f"{os.getpid()} {os.getpid()}"))
+        self.assertEqual(end.exception.code, 0)
+        self.assertRegex(out.read_text(), r"^\d+ held\n$")
         self.assertEqual(self.path.read_text(), "")
         self.assertEqual(os.environ[headless.HOLDER], "")
+        self.assertEqual(self.held(), "free\n")
+
+    def test_ghidra_holds_it(self):
+        (self.dir / "Ghidra").mkdir()
+        (self.dir / "Ghidra" / "application.properties").write_text(f"application.version={headless.GHIDRA_VERSION}\n")
+        (self.dir / "support").mkdir()
+        fake = self.dir / "support" / "analyzeHeadless"
+        fake.write_text(f"#!/bin/sh\n{sys.executable} -I -c {shlex.quote(HELD)} {self.path} > {self.dir / 'answer'}\n")
+        fake.chmod(0o755)
+        with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}), \
+                mock.patch.object(headless, "lock_path", lambda root=None: self.path):
+            headless.run(self.dir / "nokia.gpr", answer=self.dir / "answer")
+        self.assertEqual((self.dir / "answer").read_text(), "held\n")
 
     def test_every_worktree_shares_it(self):
         main, tree = self.dir / "main", self.dir / "tree"
@@ -692,22 +737,40 @@ class GhidraLock(TempDir):
 
 class GhidraLog(TempDir):
     def test_outside_the_repository(self):
-        for inside in (ROOT / "out" / "ghidra.log", ROOT):
-            with mock.patch.dict("os.environ", {"GHIDRA_LOG": str(inside)}), self.assertRaisesRegex(SystemExit, "outside"):
-                headless.log_file()
+        main, tree = self.dir / "main", self.dir / "tree"
+        git = ["git", "-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false"]
+        subprocess.run([*git, "init", "-q", str(main)], check=True)
+        subprocess.run([*git, "-C", str(main), "commit", "-q", "--allow-empty", "-m", "test"], check=True)
+        subprocess.run([*git, "-C", str(main), "worktree", "add", "-q", str(tree)], check=True)
+        with mock.patch.object(headless, "ROOT", tree.resolve()):
+            for inside in (tree / "out" / "ghidra.log", tree, main / "ghidra.log", main / ".git" / "ghidra.log"):
+                with self.subTest(inside), mock.patch.dict("os.environ", {"GHIDRA_LOG": str(inside)}), \
+                        self.assertRaisesRegex(SystemExit, "outside"):
+                    headless.log_file()
+            with mock.patch.dict("os.environ", {"GHIDRA_LOG": str(self.dir / "ghidra.log")}):
+                self.assertEqual(headless.log_file(), (self.dir / "ghidra.log").resolve())
         with mock.patch.dict("os.environ", {"GHIDRA_LOG": ""}):
             self.assertIsNone(headless.log_file())
+            headless.check_log()
             headless.note("nowhere")
 
+    def test_checked_before_the_work(self):
+        with mock.patch.dict("os.environ", {"GHIDRA_LOG": str(self.dir / "none" / "ghidra.log")}):
+            with self.assertRaisesRegex(SystemExit, "GHIDRA_LOG: .*No such file"):
+                headless.check_log()
+            with self.assertRaisesRegex(ValueError, "the step's own"), headless.step("scenarios"):
+                raise ValueError("the step's own")      # not hidden by the log's
+
     def test_steps_and_ghidra_output(self):
-        log = self.dir / "ghidra.log"
+        log, tmp = self.dir / "ghidra.log", tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
         (self.dir / "Ghidra").mkdir()
         (self.dir / "Ghidra" / "application.properties").write_text(f"application.version={headless.GHIDRA_VERSION}\n")
         (self.dir / "support").mkdir()
         (self.dir / "support" / "analyzeHeadless").write_text(f"#!/bin/sh\necho started\ntouch {self.dir / 'answer'}\n")
         (self.dir / "support" / "analyzeHeadless").chmod(0o755)
         with mock.patch.dict("os.environ", {"GHIDRA_LOG": str(log), "GHIDRA_HOME": str(self.dir)}), \
-                mock.patch.object(headless, "lock_path", lambda: self.dir / "ghidra.lock"):
+                mock.patch.object(headless, "lock_path", lambda root=None: Path(tmp.name) / "ghidra.lock"):
             with headless.step("scenarios"):
                 pass
             headless.run(self.dir / "nokia.gpr", "-process", "ps.bin", answer=self.dir / "answer")
@@ -1502,7 +1565,7 @@ count\terrors\t0
             script.chmod(0o755)
             answer.unlink(missing_ok=True)
             with mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir)}), \
-                    mock.patch.object(headless, "lock_path", lambda: self.dir / "ghidra.lock"):
+                    mock.patch.object(headless, "lock_path", lambda root=None: self.dir / "ghidra.lock"):
                 headless.run(self.dir / "nokia.gpr", answer=answer, **options)
 
         run(f"touch {answer}")
@@ -2332,7 +2395,7 @@ class Ledger(unittest.TestCase):
         argv = ["ledger.py", command, "--symbols", str(self.dir), *options]
         out = io.StringIO()
         with mock.patch.object(ledger, "ghidra", self.ghidra), mock.patch("sys.argv", argv), \
-                mock.patch.object(headless, "lock_path", lambda: self.lock), contextlib.redirect_stdout(out):
+                mock.patch.object(headless, "lock_path", lambda root=None: self.lock), contextlib.redirect_stdout(out):
             ledger.main()
         return out.getvalue()
 
