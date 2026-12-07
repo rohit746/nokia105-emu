@@ -1,5 +1,5 @@
 {
-  "source": "42a71f6c784972ec",
+  "source": "197110d5d193a9a9",
   "flash": 4194304,
   "defined": 3283050,
   "size": 3893228,
@@ -279,6 +279,7 @@
       "made": 864
     }
   },
+  "named": 4194272,
   "programs": {
     "bootrom": {
       "defined": 32744,
