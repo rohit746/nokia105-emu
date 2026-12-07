@@ -66,10 +66,11 @@ class Clock(ctypes.Structure):
 
 
 class Register:
-    """Reads a plain register through Unicorn's C API: what uc.reg_read(reg)
-    gives, without the binding's work on each call, which costs more than
-    the read. The hooks of a run that sees every block read registers for
-    each, millions of times (#93)."""
+    """Reads a 32-bit ARM register through Unicorn's C API: what
+    uc.reg_read(reg) gives, without the binding's work on each call, which
+    costs more than the read; only for registers of 32 bits. The hooks of a
+    run that sees every block read registers for each, millions of times
+    (#93)."""
 
     def __init__(self, uc):
         self.value = ctypes.c_uint32()

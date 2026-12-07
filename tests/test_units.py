@@ -2279,6 +2279,9 @@ class ComputedBranches(MachineCase):
         with mock.patch.object(coverage, "Recorder", side_effect=AssertionError("no Recorder")):
             self.assertEqual(coverage.calls_of(self.args(self.ROM, *argv)), recorded)
         self.assertEqual(len(recorded), 3)
+        with mock.patch.object(coverage, "calls_of", lambda args: ("calls of", args.calls is not None)), \
+                mock.patch.dict("os.environ", {"NOKIA_DUMP": str(self.dir / "dump")}):
+            self.assertEqual(coverage.run_extra("app calls"), ("calls of", True))
         with mock.patch.object(emu.Machine, "run", lambda m: setattr(m, "failed", True) or setattr(m, "stop_reason", "why")), \
                 self.assertRaisesRegex(SystemExit, "the emulator failed: why"):
             coverage.calls_of(self.args(self.ROM, *argv))
