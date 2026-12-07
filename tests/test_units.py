@@ -1726,6 +1726,121 @@ class ComputedCalls(unittest.TestCase):
         image, code, bodies = self.program([self.BLX_R3])
         self.assertEqual(indirect.kind(indirect.values(image, code, bodies, self.CODE, None)), "loose")
 
+    def reason(self, halves, words=(), arm=False, blx=(BLX_R3,)):
+        """(kind, status, reason) of the call at the blx."""
+        image, code, bodies = self.program(halves, words, arm)
+        site = next(at for at in code if halves[(at - self.CODE) // (4 if arm else 2)] in blx)
+        call, = indirect.measure(image, {site: (int(not arm), self.CODE)}, {}, code, bodies)
+        return call.kind, call.status, call.reason
+
+    def test_a_register_its_callers_leave(self):
+        self.assertEqual(self.reason([self.PUSH, 0x47a0, self.POP], blx=(0x47a0,))[1:], ("reason", "caller"))   # blx r4
+
+    def test_what_a_call_leaves(self):
+        self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x4788, self.POP], blx=(0x4788,))[1:],
+                         ("reason", "returned"))     # bl; blx r1
+
+    def test_a_value_of_several_parts(self):
+        """One part from outside the function makes the value so."""
+        self.assertEqual(self.reason([self.PUSH, 0x1a43, self.BLX_R3, self.POP])[1:], ("reason", "parameter"))   # subs r3, r0, r1
+        self.assertEqual(self.reason([self.PUSH, 0x9a00, 0x5883, self.BLX_R3, self.POP])[1:],
+                         ("reason", "combined"))     # ldr r2, [sp]; ldr r3, [r0, r2]
+
+    def test_a_table_in_code(self):
+        """A table in code is no reason, bounded or not: its entries can be
+        read."""
+        words = [(self.CODE + 0x20, self.CODE + 0x30)]
+        read = [0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP]
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b, self.BLX_R3,
+                                      self.POP], words), ("table", "open", "table"))
+        self.assertEqual(self.reason([self.PUSH, 0x2802, 0xd203, *read], words), ("table", "open", "table"))  # bhs
+
+    def test_a_table_of_two_indexes(self):
+        """lsls r2, r0, #3; lsls r1, r1, #2; adds r2, r2, r1; ldr r3, =table; ldr r3, [r3, r2]"""
+        self.assertEqual(self.reason([self.PUSH, 0x00c2, 0x0089, 0x1852, self.literal(self.CODE + 8, self.CODE + 0x20), 0x589b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
+
+    def test_a_branch_says_which_way(self):
+        """ldr r3, [r0]; cmp r1, #0; movne r3, #0x20; bxne lr; blx r3: only
+        the field. mov r3, #0x40; tst r1, r2; ldrne r3, [r0, #4]; cmpne r3,
+        #0; beq past; blx r3: the cmpne ran, so the ldrne did."""
+        self.assertEqual(self.reason([0xe5903000, 0xe3510000, 0x13a03020, 0x112fff1e, 0xe12fff33], arm=True,
+                                     blx=(0xe12fff33,))[0], "field")
+        self.assertEqual(self.reason([0xe3a03040, 0xe1110002, 0x15903004, 0x13530000, 0x0a000000, 0xe12fff33, 0xe12fff1e],
+                                     arm=True, blx=(0xe12fff33,))[0], "field")
+
+    def test_an_address_the_code_makes(self):
+        """The word at a word of code plus 8, outside the image: memory that
+        is written at run time."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x689b, self.BLX_R3, self.POP],
+                                   [(a, a + 4), (a + 4, 0x30000000)])[1], ("global", 0x30000008))
+
+    def test_a_table_on_one_way(self):
+        """r3 as the callers pass it, or from a table: open, as the table may
+        be read."""
+        self.assertEqual(self.reason([self.PUSH, 0x2a00, 0xd004, 0x2802, 0xd203, 0x0081,
+                                      self.literal(self.CODE + 12, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
+
+    def test_a_jump_to_what_follows(self):
+        """bxne r2 that a switch takes to the next instruction says nothing
+        of the flags there: movne r3, #0x20 may reach the call."""
+        self.assertEqual(self.site([0xe5903000, 0xe3510000, 0x13a03020, 0x112fff12, 0xe12fff33], arm=True, blx=(0xe12fff33,),
+                                   jumps={self.CODE + 0xc: [self.CODE + 0x10]})[0], "mixed")
+
+    def test_numbers_of_the_code(self):
+        """A word of code shifted is an address in code; a parameter times 0
+        is no parameter; r12 after a call is nobody's."""
+        a = self.CODE + 0x20
+        self.assertEqual(self.site([self.PUSH, self.literal(self.CODE + 2, a), 0x681b, 0x009b, 0x681b, self.BLX_R3, self.POP],
+                                   [(a, a + 4), (a + 4, (self.CODE + 0x28) >> 2)])[1], ("rom", self.CODE + 0x28))
+        self.assertEqual(self.site([self.PUSH, 0x2300, 0x4343, self.BLX_R3, self.POP])[1][0], "constant")    # movs r3, #0; muls r3, r0
+        self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x47e0, self.POP], blx=(0x47e0,))[1:],
+                         ("open", "unknown"))        # blx ip
+
+    def test_nested_tables(self):
+        """A table whose entry gives the address of the word called, also at
+        an offset, or the index into memory that is written: open."""
+        words = [(self.CODE + 0x20, self.CODE + 0x30)]
+        for ldr in (0x681b, 0x685b):        # ldr r3, [r3]; ldr r3, [r3, #4]
+            self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b,
+                                          ldr, self.BLX_R3, self.POP], words)[1:], ("open", "table"))
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x24), 0x585a,
+                                      0x0092, self.literal(self.CODE + 10, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:], ("open", "table"))
+
+    def test_memory_whose_start_is_a_word_of_code(self):
+        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2], with memory that
+        is written at a: as from a literal start."""
+        a = self.CODE + 0x24
+        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.RAM)])[1:], ("reason", "global"))
+        for word in (self.RAM, 0x88):       # ldr r3, [r3, r0]: a start, or an offset from r0: open
+            self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x581b, self.BLX_R3,
+                                          self.POP], [(self.CODE + 0x20, a), (a, word)])[1:], ("open", "unknown"))
+
+    def test_a_table_whose_start_is_a_word_of_code(self):
+        """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table, open."""
+        a = self.CODE + 0x24
+        self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x0081, 0x585b,
+                                      self.BLX_R3, self.POP], [(self.CODE + 0x20, a), (a, self.CODE + 0x30)]),
+                         ("table", "open", "table"))
+
+    def test_a_table_or_a_constant(self):
+        """movs r3, #0x20, or a table on the other way: open as the table."""
+        self.assertEqual(self.reason([self.PUSH, 0x2320, 0x2a00, 0xd004, 0x2802, 0xd203, 0x0081,
+                                      self.literal(self.CODE + 14, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("open", "table"))
+
+    def test_check(self):
+        """A call is done with targets, or with a reason of ROOTS."""
+        rows = [indirect.Call(1, "kern", "field", 2, "targets", "", "", None),
+                indirect.Call(2, "kern", "field", 0, "reason", "parameter", "", None),
+                indirect.Call(3, "kern", "table", 0, "open", "table", "", None)]
+        self.assertEqual([r["address"] for r in indirect.check(indirect.render(rows))], ["0x00000003"])
+        self.assertEqual(indirect.check(indirect.render(rows[:2])), [])
+
     def test_measure(self):
         """With targets in the project, open when it ran without them, else
         the reason; and the record of them."""
@@ -1735,6 +1850,8 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual([(c.status, c.reason) for c in found], [("reason", "parameter"), ("reason", "loose")])
         found = indirect.measure(image, calls, {}, code, bodies, ran=[(self.CODE, 8)])
         self.assertEqual([(c.status, c.reason) for c in found], [("open", "ran"), ("reason", "loose")])
+        found = indirect.measure(image, calls, {}, code, bodies, ran=[(self.CODE, 8)], away={self.CODE + 4})
+        self.assertEqual([(c.status, c.reason) for c in found], [("reason", "elsewhere"), ("reason", "loose")])
         found = indirect.measure(image, calls, {self.CODE + 4: [(self.CODE + 0x40, 1, 1), (self.CODE + 0x50, 0, 1)]}, code, bodies)
         self.assertEqual([(c.status, c.targets) for c in found], [("targets", 1), ("reason", 0)])
         self.assertEqual(indirect.summary(found), dict(kinds={"field": {"kern": 1}, "loose": {"kern": 1}}, targets=1,
@@ -1808,6 +1925,19 @@ class ComputedCalls(unittest.TestCase):
         stats = {"boot1": tracks.parse_stats("target\t40000004\t40000010\t1\t0\ntarget\t40000008\t40000014\t1\t0\n")}
         self.assertEqual(tracks.logged([Tracks.BOOT], stats, self.RAN), {"elsewhere": 3, "made": 1, "missing": 1})
         self.assertEqual(tracks.logged([Tracks.BOOT], {}, self.RAN), {})
+
+    def test_calls_that_went_away(self):
+        """A site whose calls of the runs all went to another program."""
+        ran = [*self.RAN, ("boot1", 0x4000000c, 0, "iram", 0x40000010, 0),
+               ("boot1", 0x40000024, 0, "boot1", 0x40000040, 0)]      # within boot1, outside what it has
+        self.assertEqual(tracks.away(Tracks.BOOT, ran), {0x4000000c})
+
+    def test_a_logged_call_ran(self):
+        """A call of the runs within its program ran, though no block of the
+        scenarios has it: without a target it is open."""
+        with mock.patch.object(tracks.indirect, "measure") as measure:
+            tracks.computed_calls(tracks.parse_stats(""), Tracks.BOOT, [], self.RAN)
+        self.assertEqual(sorted(measure.call_args[0][5]), [(0x40000004, 1), (0x40000008, 1)])
 
     def test_the_record_is_no_citation(self):
         """docs/computed-calls.csv is measured: its addresses need no rows."""

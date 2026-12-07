@@ -444,13 +444,26 @@ def count_program(program, stats, blocks, rows):
                 levels=levels, strays=strays, segments=parts)
 
 
-def computed_calls(stats, program, blocks):
-    """indirect.Call of each computed call of the main program."""
+def away(program, calls):
+    """The sites of the program whose computed calls of the runs
+    (coverage.runs()) all went to another program."""
+    home = collections.defaultdict(bool)
+    for name, site, thumb, to, target, to_thumb in calls:
+        if name == program.name:
+            home[site] |= to == name
+    return {site for site, there in home.items() if not there}
+
+
+def computed_calls(stats, program, blocks, calls=()):
+    """indirect.Call of each computed call of the main program; calls: where
+    the computed calls of the runs went (coverage.runs())."""
     parts = program.parts
     jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(parts)}}
     memory = [(address, size) for _, address, size in program.blank] + IO
-    return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies,
-                            [(address, size) for address, _, size, _ in blocks], jumps, memory)
+    ran = [(address, size) for address, _, size, _ in blocks]
+    ran += [(site, 1) for name, site, _, to, _, _ in calls if name == to == program.name]    # a call the extra runs made ran
+    return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies, ran, jumps, memory,
+                            away(program, calls))
 
 
 def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
@@ -577,7 +590,7 @@ def main():
     words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     stats = ask(args.project.resolve()) if args.project else {
         program.name: agreed(build_and_ask(program, blocks, reads, ran) for _ in range(BUILDS)) for program in programs}
-    calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN])
+    calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
     found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
     found["computed_calls"]["runs"] = logged(programs, stats, ran)
     found["named"] = named

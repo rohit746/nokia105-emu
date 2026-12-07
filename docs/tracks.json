@@ -1,5 +1,5 @@
 {
-  "source": "197110d5d193a9a9",
+  "source": "03e9ae1b41718196",
   "flash": 4194304,
   "defined": 3283050,
   "size": 3893228,
@@ -210,18 +210,18 @@
       "field": {
         "kern": 158,
         "kern_data": 52,
-        "ps": 127,
-        "user": 903
+        "ps": 128,
+        "user": 910
       },
       "table": {
-        "kern": 45,
+        "kern": 48,
         "ps": 22,
         "user": 59
       },
       "global": {
-        "kern": 42,
+        "kern": 43,
         "ps": 4,
-        "user": 128
+        "user": 130
       },
       "parameter": {
         "kern": 7,
@@ -241,12 +241,11 @@
       "constant": {
         "kern": 1,
         "ps": 2,
-        "user": 11
+        "user": 12
       },
       "mixed": {
-        "kern": 16,
-        "ps": 1,
-        "user": 31
+        "kern": 12,
+        "user": 21
       },
       "loose": {
         "kern": 7,
@@ -261,18 +260,17 @@
     },
     "targets": 453,
     "reasons": {
-      "global": 301,
+      "combined": 4,
+      "elsewhere": 3,
+      "global": 304,
       "loose": 119,
-      "parameter": 602,
+      "parameter": 650,
       "returned": 125,
-      "several": 58,
-      "stack": 142
+      "several": 6,
+      "stack": 141
     },
     "open": {
-      "ran": 3,
-      "rom": 2,
-      "table": 12,
-      "unknown": 11
+      "table": 23
     },
     "runs": {
       "elsewhere": 4,
