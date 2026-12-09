@@ -645,45 +645,55 @@ class Machine:
         return MAIN_PROGRAM if addr < IRAM_BASE else "iram"
 
     def _on_block(self, uc, addr, size, _):
-        if self.calls is not None:
-            cpsr = self.reg(arm.UC_ARM_REG_CPSR)
-            self.calls.block(cpsr & CPSR_MODE, self.running(addr), addr, int(bool(cpsr & arm_exc.CPSR_T)), size,
-                             self.reg(arm.UC_ARM_REG_LR))
-        self.nblocks += 1
-        if self.nblocks >= self.args.max_blocks:
-            self.stop(f"block budget ({self.args.max_blocks}) used up")
-        if self.next_timer is not None and self.nblocks >= self.next_timer:
+        # runs for every block: what it reads more than once it keeps in a
+        # local, and reads the clock again after a call that may move it (#93)
+        reg, calls, clock, args = self.reg, self.calls, self.clock, self.args
+        if calls is not None:
+            cpsr = reg(arm.UC_ARM_REG_CPSR)
+            calls.block(cpsr & CPSR_MODE, self.running(addr), addr, int(bool(cpsr & arm_exc.CPSR_T)), size,
+                        reg(arm.UC_ARM_REG_LR))
+        clock.nblocks += 1
+        n = clock.nblocks
+        if n >= args.max_blocks:
+            self.stop(f"block budget ({args.max_blocks}) used up")
+            n = clock.nblocks
+        if self.next_timer is not None and n >= self.next_timer:
             self.run_timers()
-        if self.events and self.nblocks >= self.events[0][0]:
+            n = clock.nblocks
+        if self.events and n >= self.events[0][0]:
             self.run_events()
+            n = clock.nblocks
         if self.inputs:
             self.take_inputs()
-        if self.intc.pending() and not self.reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
+            n = clock.nblocks
+        if self.intc.pending() and not reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
             self.intc.note_delivery()
-            mode = self.reg(arm.UC_ARM_REG_CPSR) & CPSR_MODE
+            mode = reg(arm.UC_ARM_REG_CPSR) & CPSR_MODE
             self.exc.deliver(arm_exc.EXC_IRQ, pc=addr)
-            if self.calls is not None:
-                self.calls.interrupted(mode)
+            if calls is not None:
+                calls.interrupted(mode)
             return
-        lo, hi = self.args.trace_blocks
-        if lo <= self.nblocks <= hi:
+        lo, hi = args.trace_blocks
+        if lo <= n <= hi:
             r = [uc.reg_read(getattr(arm, f"UC_ARM_REG_R{i}")) for i in range(4)]
             cpsr = uc.reg_read(arm.UC_ARM_REG_CPSR)
-            print(f"  blk {self.nblocks} {addr:08x}{' T' if cpsr & 0x20 else ' A'} "
+            print(f"  blk {n} {addr:08x}{' T' if cpsr & 0x20 else ' A'} "
                   f"lr={uc.reg_read(arm.UC_ARM_REG_LR):08x} "
                   f"r0-r3={' '.join(f'{v:08x}' for v in r)}")
-        if self.blocks and self.blocks[-1] == addr:
+        blocks = self.blocks
+        if blocks and blocks[-1] == addr:
             self.spin += 1
-            if self.spin == self.args.poll_limit:
+            if self.spin == args.poll_limit:
                 self.stop(f"spinning: block {addr:08x} re-entered itself "
                           f"{self.spin} times")
             return
         self.spin = 0
-        self.blocks.append(addr)
+        blocks.append(addr)
         self.coverage.add(addr)
-        if addr in self.args.breaks and self.nblocks >= self.args.break_after:
+        if addr in args.breaks and n >= args.break_after:
             self.stop(f"breakpoint at {addr:08x} (lr {uc.reg_read(arm.UC_ARM_REG_LR):08x})")
-        if self.nblocks >= self.next_progress:
+            n = clock.nblocks
+        if n >= self.next_progress:
             self.progress(addr)
         region = self.region_of(addr) if self.args.verbose else self.region
         if region != self.region:

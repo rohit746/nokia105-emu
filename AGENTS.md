@@ -56,6 +56,8 @@ Use Ghidra 12.1.4, the version REA is set to. Another version may convert the
 project so that 12.1.4 can't open it. One Ghidra run at a time, across all
 worktrees: `make tracks`, `make rebuild` and `tools/ledger.py` take a lock that
 every worktree shares (`tools/headless.py`) and wait while another run holds it.
+Under it a run may start several Ghidras of its own: `make tracks` builds side by
+side, as many as the machine holds (`TRACKS_JOBS=1` for one at a time).
 REA and Ghidra's window don't take it: don't analyse with them while it is held.
 
 ## Pull requests

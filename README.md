@@ -217,7 +217,8 @@ it runs the scenarios again, builds a Ghidra project from your dump, the blocks
 that ran and the ledger's functions, counts, and throws the project away.
 Ghidra's analysis is not always the same, so it builds until two projects agree.
 It needs `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set
-to Ghidra 12.1.4, and about three quarters of an hour. It writes the counts to
+to Ghidra 12.1.4, and about twenty minutes, or a quarter of an hour when the
+builds can be taken from an earlier run (below). It writes the counts to
 `docs/tracks.json`, from which the progress page shows them, and every computed
 call, its kind and its targets or why they aren't known, to
 `docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"). The boot ROM, the
@@ -233,6 +234,16 @@ Ghidra runs one at a time for all worktrees of the repository: these commands an
 `tools/ledger.py` take a lock in git's common directory and wait, saying who
 holds it, while another run does. `GHIDRA_LOG=FILE`, outside the repository,
 keeps Ghidra's output with the time of each line, and how long each step took.
+
+Each build is one Ghidra that stays open for all its steps
+(`tools/ghidra/Session.java`), and the builds run side by side, each in a project
+of its own: as many as half the cores, and as three quarters of the memory
+holds with Ghidra's heap (`GHIDRA_HEADLESS_MAXMEM`, 2 GB) and 1 GB beside it for
+each. `TRACKS_JOBS=N` runs fewer. What two agreeing builds said is kept in git's
+common directory under a digest of all they read (`tools/buildcache.py`): the
+dump, the ledger, the tools and Ghidra scripts, the scenarios' blocks, reads
+and calls, Ghidra, Java and Python. A run whose inputs are all the same takes
+the builds from there; `TRACKS_CACHE=0` builds anyway.
 
 ## How it works
 
