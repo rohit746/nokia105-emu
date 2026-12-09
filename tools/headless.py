@@ -17,7 +17,9 @@ import contextlib
 import datetime
 import fcntl
 import os
+import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +43,16 @@ def ghidra_home():
         raise SystemExit(f"set GHIDRA_HOME to the directory of Ghidra {GHIDRA_VERSION}:"
                          " another version may convert the project")
     return home
+
+
+def heap():
+    """The most memory a Ghidra's Java takes for its heap: analyzeHeadless's
+    GHIDRA_HEADLESS_MAXMEM or GHIDRA_MAXMEM, else its 2 GB."""
+    text = os.environ.get("GHIDRA_HEADLESS_MAXMEM") or os.environ.get("GHIDRA_MAXMEM") or "2G"
+    m = re.fullmatch(r"(\d+)([kKmMgGtT]?)", text.strip())
+    if not m:
+        raise SystemExit(f"can't read the heap {text!r}: say it as Java does, as in 2G")
+    return int(m[1]) << {"": 0, "k": 10, "m": 20, "g": 30, "t": 40}[m[2].lower()]
 
 
 # the lock
@@ -224,6 +236,132 @@ def write_log(path, title, lines, seconds, start, code):
     except OSError as e:
         return f"GHIDRA_LOG: {e}"
     return None
+
+
+class Session:
+    """One Ghidra for a program and the steps that follow its analysis:
+    tools/ghidra/Session.java runs the scripts asked of it there. args are
+    those of analyzeHeadless to import the program; answer is the file a
+    script of the import writes. Use it in a with block: it ends Ghidra when
+    the block ends, and stops it if the block failed."""
+    POLL = 0.01
+    live = set()            # the sessions that run, which stop_all() ends
+    stopping = False        # and then no more start
+    starting = threading.Lock()
+
+    def __init__(self, project, *args, answer, write=False):
+        home = ghidra_home()
+        self.answer, self.write, self.n, self.args = answer, write, 0, args
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(lock())
+            with Session.starting:
+                if Session.stopping:
+                    raise SystemExit("Ghidra was stopped")
+                self.begin(stack, home, project)
+                Session.live.add(self)
+            self.stack = stack.pop_all()
+
+    @classmethod
+    def stop_all(cls):
+        """End every session, and start none until stopping is False again:
+        for sessions in threads, when one failed."""
+        with cls.starting:
+            cls.stopping = True
+            live = list(cls.live)
+        for session in live:
+            session.stop()
+
+    def begin(self, stack, home, project):
+        args, write = self.args, self.write
+        tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        folder, self.requests = tmp / "project", tmp / "requests"
+        folder.symlink_to(project.parent.resolve())     # Ghidra refuses a path through a hidden directory
+        self.requests.mkdir()
+        self.lines, self.seconds, self.start, self.adding = [], [], time.monotonic(), threading.Lock()
+        # a process group of its own, which stop() ends with the Java that analyzeHeadless starts
+        self.ghidra = subprocess.Popen([home / "support" / "analyzeHeadless", folder, project.stem, *args,
+                                        *([] if write else ["-readOnly"]), "-scriptPath", SCRIPTS,
+                                        "-postScript", "Session.java", self.requests, str(os.getpid())],
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+                                       pass_fds=handed_down())
+        self.reader = threading.Thread(target=self.read, daemon=True)
+        self.reader.start()
+
+    def read(self):
+        for line in self.ghidra.stdout:
+            self.add(line)
+
+    def add(self, line):
+        with self.adding:
+            self.lines.append(line)
+            self.seconds.append(time.monotonic() - self.start)
+
+    def ask(self, *lines):
+        part = self.requests / f"{self.n}.part"
+        part.write_text("".join(f"{line}\n" for line in lines))
+        part.rename(self.requests / f"{self.n}.request")
+        self.n += 1
+        return self.requests / f"{self.n - 1}.done"
+
+    def run(self, script, *args, answer):
+        """Run one of tools/ghidra/ on the program; it has to write answer."""
+        done, start = self.ask(script, *args), time.monotonic()
+        while not done.exists():
+            if self.ghidra.poll() is not None:
+                self.fail(f"Ghidra ended before {script} did")
+            time.sleep(self.POLL)
+        self.add(f"[{script} {' '.join(map(str, args))}: {time.monotonic() - start:.1f} s]\n")
+        if not self.answer.exists():
+            self.fail("the import's script failed")
+        if done.read_text() != "ok\n" or not answer.exists():
+            self.fail(done.read_text())
+
+    def output(self):
+        self.reader.join(5)
+        return "".join(line for line in self.lines if not line.startswith("["))
+
+    def fail(self, why):
+        self.stop()
+        raise SystemExit(self.output()[-2000:] + "\n" + why + "\nGhidra failed")
+
+    def stop(self):
+        if self.ghidra.poll() is None:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(self.ghidra.pid, signal.SIGTERM)
+        self.ghidra.wait()
+
+    def close(self):
+        try:
+            self.ask("end")
+            code = self.ghidra.wait()
+        except BaseException:
+            self.stop()
+            raise
+        output = self.output()
+        if code or not self.answer.exists() or (self.write and "REPORT: Save succeeded" not in output):
+            raise SystemExit(output[-2000:] + "\nGhidra failed")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, *_):
+        try:
+            if kind:
+                self.stop()
+            else:
+                self.close()
+        finally:
+            try:
+                self.reader.join(5)
+                self.ghidra.stdout.close()
+                path = log_file()
+                unlogged = path and write_log(path, shlex.join(map(str, self.args)), self.lines, self.seconds,
+                                              self.start, self.ghidra.returncode)
+            finally:
+                Session.live.discard(self)
+                self.stack.close()
+        if unlogged:        # after the session's own error, if any
+            raise SystemExit(unlogged)
 
 
 def main():

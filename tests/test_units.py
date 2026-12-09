@@ -8,12 +8,14 @@ import collections
 import concurrent.futures
 import contextlib
 import datetime
+import functools
 import hashlib
 import io
 import json
 import lzma
 import os
 import shlex
+import signal
 import struct
 import subprocess
 import sys
@@ -32,6 +34,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import buildcache  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
 import coverage  # noqa: E402
@@ -106,6 +109,13 @@ class FakeMachine:
 
     def unmodelled(self, what):
         self.notes.append(what)
+
+
+class Steps:
+    """Stands for the headless.Session of a program: run(script, *args,
+    answer) calls a function instead of Ghidra."""
+    def __init__(self, run):
+        self.run = run
 
 
 class TempDir(unittest.TestCase):
@@ -733,6 +743,404 @@ class GhidraLock(TempDir):
         self.assertEqual(headless.lock_path(tree).resolve(), (main / ".git" / "ghidra.lock").resolve())
         self.assertEqual(headless.lock_path(main).resolve(), (main / ".git" / "ghidra.lock").resolve())
         self.assertEqual(headless.lock_path(self.dir / "none"), self.dir / "none" / "ghidra.lock")
+
+
+
+FAKE_GHIDRA = """
+import os, sys, time
+from pathlib import Path
+args = sys.argv[1:]
+requests, asker = Path(args[args.index("Session.java") + 1]), int(args[args.index("Session.java") + 2])
+mode = os.environ.get("FAKE_GHIDRA", "")
+print("started", " ".join(args[2:args.index("-scriptPath")]), flush=True)
+if mode != "import fails":
+    Path(args[args.index("-preScript") + 3]).write_text("built")
+n = 0
+while True:
+    request = requests / f"{n}.request"
+    while not request.exists():
+        time.sleep(0.01)
+    script, *rest = request.read_text().splitlines()
+    if script == "end":
+        break
+    if mode == "dies":
+        sys.exit(1)
+    if mode == "hangs":
+        time.sleep(1000)
+    answer = "failed\\nno function at 0x10\\n" if script == "Fail.java" else "ok\\n"
+    if answer == "ok\\n":
+        Path(rest[-1]).write_text(f"{script} {n}")
+    (requests / f"{n}.part").write_text(answer)
+    os.rename(requests / f"{n}.part", requests / f"{n}.done")
+    n += 1
+if "-readOnly" not in args:
+    print("REPORT: Save succeeded", flush=True)
+"""
+
+
+class GhidraSession(TempDir):
+    """tools/headless.py runs the steps of a build in one Ghidra, which
+    tools/ghidra/Session.java keeps open; here a fake with its protocol."""
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "Ghidra").mkdir()
+        (self.dir / "Ghidra" / "application.properties").write_text(f"application.version={headless.GHIDRA_VERSION}\n")
+        (self.dir / "support").mkdir()
+        fake = self.dir / "support" / "analyzeHeadless"
+        fake.write_text(f"#!{sys.executable}\n{FAKE_GHIDRA}")
+        fake.chmod(0o755)
+        self.log = self.dir / "ghidra.log"
+        for patch in (mock.patch.dict("os.environ", {"GHIDRA_HOME": str(self.dir), "GHIDRA_LOG": str(self.log),
+                                                     "FAKE_GHIDRA": "", headless.HOLDER: ""}),
+                      mock.patch.object(headless, "lock_path", lambda root=None: self.lock)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    @property
+    def lock(self):
+        if not hasattr(self, "_lock"):
+            tmp = tempfile.TemporaryDirectory()
+            self.addCleanup(tmp.cleanup)
+            self._lock = Path(tmp.name) / "ghidra.lock"
+        return self._lock
+
+    def session(self, write=False):
+        (self.dir / "built").unlink(missing_ok=True)
+        return headless.Session(self.dir / "p" / "nokia.gpr", "-import", "ps.bin", "-preScript", "Build.java", "plan",
+                                self.dir / "built", answer=self.dir / "built", write=write)
+
+    def test_steps_in_one_ghidra(self):
+        for write in (False, True):
+            with self.subTest(write=write), self.session(write) as ghidra:
+                self.assertTrue(self.lock.read_text().startswith(f"{os.getpid()}\t"))   # held
+                ghidra.run("Grow.java", "grow", self.dir / "listing0", answer=self.dir / "listing0")
+                ghidra.run("Stats.java", self.dir, "calls", self.dir / "ps.bin", answer=self.dir / "ps.bin")
+            self.assertEqual(((self.dir / "listing0").read_text(), (self.dir / "ps.bin").read_text()),
+                             ("Grow.java 0", "Stats.java 1"))
+            self.assertEqual(ghidra.ghidra.returncode, 0)
+            self.assertEqual(self.lock.read_text(), "")      # and freed
+        log = self.log.read_text()
+        self.assertIn("started -import ps.bin -preScript Build.java plan", log)
+        self.assertRegex(log, r"\[Grow\.java grow \S+listing0: \d+\.\d s\]")
+        self.assertRegex(log, r"ghidra took \d+\.\d s, ended 0\n")
+
+    def test_a_step_that_fails(self):
+        with self.assertRaisesRegex(SystemExit, "no function at 0x10\n\nGhidra failed"), self.session() as ghidra:
+            ghidra.run("Fail.java", answer=self.dir / "nothing")
+        self.assertIsNotNone(ghidra.ghidra.poll())
+        with self.assertRaisesRegex(SystemExit, "started"), self.session() as ghidra:     # no answer
+            ghidra.run("Grow.java", "grow", self.dir / "listing", answer=self.dir / "elsewhere")
+
+    def test_ghidra_ends_early(self):
+        for mode, why in ("dies", "Ghidra ended before Grow.java did"), ("import fails", "the import's script failed"):
+            with self.subTest(mode), mock.patch.dict("os.environ", {"FAKE_GHIDRA": mode}), \
+                    self.assertRaisesRegex(SystemExit, why), self.session() as ghidra:
+                ghidra.run("Grow.java", "grow", self.dir / "listing", answer=self.dir / "listing")
+
+    def test_stopped_when_the_block_fails(self):
+        with mock.patch.dict("os.environ", {"FAKE_GHIDRA": "hangs"}), self.assertRaises(KeyboardInterrupt), \
+                self.session() as ghidra:
+            done = ghidra.ask("Grow.java", "grow", "listing")
+            time.sleep(0.2)
+            raise KeyboardInterrupt
+        self.assertFalse(done.exists())
+        self.assertEqual(ghidra.ghidra.poll(), -signal.SIGTERM)
+        self.assertEqual(self.lock.read_text(), "")
+
+    def test_stop_all(self):
+        """When one build fails, the others side by side stop, and no more start."""
+        started, failed = threading.Barrier(3), []
+
+        def build():
+            try:
+                with self.session() as ghidra:
+                    started.wait()
+                    ghidra.run("Grow.java", "grow", self.dir / "x", answer=self.dir / "x")
+            except SystemExit as e:
+                failed.append(str(e))
+        with mock.patch.dict("os.environ", {"FAKE_GHIDRA": "hangs"}), headless.lock():
+            threads = [threading.Thread(target=build) for _ in range(2)]
+            for thread in threads:
+                thread.start()
+            started.wait()
+            time.sleep(0.2)
+            headless.Session.stop_all()
+            for thread in threads:
+                thread.join(20)
+            with self.assertRaisesRegex(SystemExit, "stopped"):
+                self.session()
+            headless.Session.stopping = False
+        self.assertEqual(len(failed), 2)
+        self.assertTrue(all("Ghidra ended before Grow.java did" in why for why in failed))
+        self.assertEqual(headless.Session.live, set())
+
+    def test_stopped_when_it_cant_be_ended(self):
+        with mock.patch.dict("os.environ", {"FAKE_GHIDRA": "hangs"}), self.assertRaises(OSError), \
+                self.session() as ghidra:
+            ghidra.requests.rmdir()     # "end" can't be asked
+        self.assertEqual(ghidra.ghidra.poll(), -signal.SIGTERM)
+        self.assertEqual(self.lock.read_text(), "")
+
+    def test_the_script_has_the_same_protocol(self):
+        java = (ROOT / "tools" / "ghidra" / "Session.java").read_text()
+        for text in ('n + ".request"', 'n + ".part"', 'n + ".done"', '"end"', '"ok\\n"', '"failed\\n"',
+                     "HeadlessContinuationOption.ABORT)", "HeadlessContinuationOption.ABORT_AND_DELETE)", "end(true);"):
+            self.assertIn(text, java)
+
+
+class BuildCache(TempDir):
+    """tools/buildcache.py: a build is reused only when nothing it reads changed."""
+
+    def setUp(self):
+        super().setUp()
+        self.dump, self.symbols, self.home, self.root = (self.dir / n for n in ("dump", "symbols", "ghidra", "repo"))
+        (self.dump / "unpacked").mkdir(parents=True)
+        (self.dump / "flash.bin").write_bytes(b"flash")
+        (self.dump / "unpacked" / "ps.bin").write_bytes(b"ps")
+        self.symbols.mkdir()
+        (self.symbols / "uart.csv").write_text("address,kind,name,module,level,evidence\n")
+        (self.home / "Ghidra").mkdir(parents=True)
+        (self.home / "Ghidra" / "application.properties").write_text("application.version=12.1.4\n")
+        (self.root / "tools" / "ghidra").mkdir(parents=True)
+        (self.root / "tools" / "tracks.py").write_text("BUILDS = 5\n")
+        (self.root / "tools" / "ghidra" / "Grow.java").write_text("class Grow {}\n")
+        self.programs = [segments.Program("ps.bin", [segments.Segment("ps", 0, 5, b"code")], [], [("bss", 0x100, 4)])]
+        self.blocks = {"ps.bin": [(0x10, 1, 4, 1)]}
+        self.reads = [("ps.bin", 0x10, 0x20, 4)]
+        self.calls = collections.Counter({("ps.bin", 0x10, 1, "ps.bin", 0x40, 1): 2})
+        self.where = self.dir / "cache"
+        self.jdk = "/jdk\nJAVA_VERSION=\"21.0.2\"\n"
+        for patch in (mock.patch.dict("os.environ", {"TRACKS_CACHE": "", "HOME": str(self.dir / "home"),
+                                                     "XDG_CONFIG_HOME": ""}),
+                      mock.patch.object(buildcache, "java", lambda home: self.jdk)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def key(self):
+        return buildcache.key(self.programs, self.blocks, self.reads, self.calls, self.dump, self.symbols, self.home,
+                              self.root)
+
+    def test_every_input_changes_the_key(self):
+        changes = {
+            "the dump": lambda: (self.dump / "unpacked" / "ps.bin").write_bytes(b"pS"),
+            "another file of the dump": lambda: (self.dump / "nvram.bin").write_bytes(b""),
+            "a program": lambda: setattr(self, "programs", [self.programs[0]._replace(blank=[("bss", 0x100, 8)])]),
+            "a segment's bytes": lambda: setattr(self, "programs", [self.programs[0]._replace(
+                parts=[segments.Segment("ps", 0, 5, b"cOde")])]),
+            "the ledger": lambda: (self.symbols / "uart.csv").write_text("address,kind,name,module,level,evidence\n\n"),
+            "a module of the ledger": lambda: (self.symbols / "lcd.csv").write_text(""),
+            "a tool": lambda: (self.root / "tools" / "tracks.py").write_text("BUILDS = 4\n"),
+            "a new tool": lambda: (self.root / "tools" / "more.py").write_text(""),
+            "a Ghidra script": lambda: (self.root / "tools" / "ghidra" / "Grow.java").write_text("class Grow { }\n"),
+            "the blocks": lambda: self.blocks["ps.bin"].append((0x20, 0, 4, 0)),
+            "a block's program": lambda: self.blocks.update({"boot1": self.blocks.pop("ps.bin")}),
+            "the reads": lambda: self.reads.append(("ps.bin", 0x12, 0x24, 2)),
+            "the calls": lambda: self.calls.update([("ps.bin", 0x10, 1, "ps.bin", 0x48, 1)]),
+            "Ghidra": lambda: (self.home / "Ghidra" / "application.properties").write_text("application.version=12.1.5\n"),
+            "Ghidra's extensions": lambda: self.write(self.home / "Ghidra" / "Extensions" / "more" / "lib.jar", "1"),
+            "an extension replaced": lambda: self.write(self.home / "Ghidra" / "Extensions" / "more" / "lib.jar", "22"),
+            "a file of Ghidra changed": lambda: self.patch(self.home / "Ghidra" / "Extensions" / "more" / "lib.jar", "23"),
+            "a file of Ghidra's own": lambda: self.write(self.home / "Ghidra" / "Processors" / "ARM" / "ARM.ldefs", "1"),
+            "a processor changed": lambda: self.patch(self.home / "Ghidra" / "Processors" / "ARM" / "ARM.ldefs", "2"),
+            "the user's extensions": lambda: self.write(
+                self.dir / "home" / "Library" / "ghidra" / "ghidra_12.1.4_PUBLIC" / "Extensions" / "x" / "x.jar", "1"),
+            "the user's extensions elsewhere": lambda: self.write(
+                self.dir / "home" / ".config" / "ghidra" / "ghidra_12.1.4_PUBLIC" / "Extensions" / "x" / "x.jar", "1"),
+            "Java": lambda: setattr(self, "jdk", "/jdk\nJAVA_VERSION=\"21.0.3\"\n"),
+            "Python": lambda: mock.patch.object(sys, "version", sys.version + "+").start(),
+        }
+        seen = {self.key(): "nothing"}
+        for what, change in changes.items():
+            change()
+            now = self.key()
+            self.assertNotIn(now, seen, f"{what} changes nothing, like {seen.get(now)}")
+            seen[now] = what
+        mock.patch.stopall()
+        self.assertEqual(self.key(), self.key())     # and the same inputs give the same key
+
+    @staticmethod
+    def write(path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    @staticmethod
+    def patch(path, text):
+        """Other bytes, the same size and time."""
+        stat = path.stat()
+        path.write_text(text)
+        assert path.stat().st_size == stat.st_size
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+
+    def test_through_symbolic_links(self):
+        (self.dir / "elsewhere").mkdir()
+        (self.home / "Ghidra").rename(self.dir / "elsewhere" / "Ghidra")
+        (self.home / "Ghidra").symlink_to(self.dir / "elsewhere" / "Ghidra")
+        (self.home / "Ghidra" / "loop").symlink_to(self.dir / "elsewhere")      # each folder once
+        self.write(self.home / "Ghidra" / "Processors" / "ARM.ldefs", "1")
+        before = self.key()
+        self.patch(self.home / "Ghidra" / "Processors" / "ARM.ldefs", "2")
+        self.assertNotEqual(self.key(), before)
+        for name in ("A", "B"):         # folders seen before, linked from elsewhere
+            self.write(self.home / name / "ARM.ldefs", name)
+        (self.home / "Ghidra" / "Processors" / "ARM").symlink_to(self.home / "A")
+        before = self.key()
+        (self.home / "Ghidra" / "Processors" / "ARM").unlink()
+        (self.home / "Ghidra" / "Processors" / "ARM").symlink_to(self.home / "B")
+        self.assertNotEqual(self.key(), before)
+        (self.home / "Ghidra" / "Processors" / "ARM").unlink()
+        (self.home / "Ghidra" / "Processors" / "ARM").symlink_to(self.home / "nothing")
+        with self.assertRaises(OSError):        # a link to nothing: no key
+            self.key()
+
+    def test_a_folder_that_cant_be_read(self):
+        self.write(self.home / "Ghidra" / "Processors" / "ARM" / "ARM.ldefs", "1")
+        scandir, unreadable = os.scandir, self.home / "Ghidra" / "Processors" / "ARM"
+
+        def denied(path):
+            if Path(path) == unreadable:
+                raise PermissionError(path)
+            return scandir(path)
+        with mock.patch.object(os, "scandir", denied), self.assertRaises(PermissionError):
+            self.key()
+
+    def test_no_key_when_java_is_unknown(self):
+        self.jdk = None
+        self.assertIsNone(self.key())
+
+    def test_kept_and_read_back(self):
+        self.assertIsNone(buildcache.load("k", self.where))
+        buildcache.save("k", {"ps.bin": "count\terrors\t1\n"}, {"ps.bin": 2}, self.where)
+        self.assertEqual(buildcache.load("k", self.where), {"ps.bin": "count\terrors\t1\n"})
+        with mock.patch.dict("os.environ", {"TRACKS_CACHE": "0"}):
+            self.assertIsNone(buildcache.load("k", self.where))
+        (self.where / "k.json").write_text('{"version": 1, "key": "k", "stats": ')
+        self.assertIsNone(buildcache.load("k", self.where))      # what can't be read is built
+        (self.where / "k.json").write_text(json.dumps(dict(version=0, key="k", stats={})))
+        self.assertIsNone(buildcache.load("k", self.where))
+        buildcache.save("k", {"ps.bin": "count\terrors\t1\n"}, {"ps.bin": 2}, self.where)
+        changed = (self.where / "k.json").read_text().replace("errors\\t1", "errors\\t7")
+        (self.where / "k.json").write_text(changed)
+        self.assertIsNone(buildcache.load("k", self.where))      # changed since it was kept
+        (self.where / "k.json").unlink()
+        for n in range(buildcache.KEEP + 3):
+            buildcache.save(f"k{n}", {}, {}, self.where)
+            os.utime(self.where / f"k{n}.json", (n, n))
+        self.assertEqual(sorted(p.name for p in self.where.iterdir()),
+                         sorted(f"k{n}.json" for n in range(3, buildcache.KEEP + 3)))
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            buildcache.save("k", {}, {}, self.where / "k0.json" / "no")      # not kept, and no failure
+        self.assertIn("not kept", said.getvalue())
+
+    def test_in_gits_common_directory(self):
+        with mock.patch.object(headless, "lock_path", lambda: self.dir / ".git" / "ghidra.lock"):
+            self.assertEqual(buildcache.folder(), self.dir / ".git" / "tracks-cache")
+
+    def test_measured_builds_once_for_the_same_inputs(self):
+        built = []
+
+        def build_all(programs, *_):
+            built.append([p.name for p in programs])
+            return {"ps.bin": f"count\terrors\t{len(built)}\n"}, {"ps.bin": 2}
+        with mock.patch.object(tracks, "build_all", build_all), mock.patch.object(buildcache, "folder", lambda: self.where), \
+                mock.patch.object(ledger, "SYMBOLS", self.symbols), mock.patch.object(headless, "ghidra_home", lambda: self.home), \
+                contextlib.redirect_stderr(io.StringIO()) as said:
+            measure = functools.partial(tracks.measured, self.programs, self.blocks, self.reads, self.calls, self.dump)
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 1})
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 1})
+            self.assertEqual(len(built), 1)
+            self.assertIn("same inputs", said.getvalue())
+            (self.symbols / "uart.csv").write_text("address,kind,name,module,level,evidence\n0x04000000,arm,,uart,L0,\n")
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 2})
+            self.reads.pop()
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 3})
+            with mock.patch.dict("os.environ", {"TRACKS_CACHE": "0"}), \
+                    mock.patch.object(buildcache, "key", mock.Mock(side_effect=AssertionError("no key when off"))):
+                self.assertEqual(measure()["ps.bin"].counts, {"errors": 4})
+            self.assertEqual(len(built), 4)
+            self.jdk = None         # which Java runs can't be told: built, and not kept
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 5})
+            self.assertEqual(measure()["ps.bin"].counts, {"errors": 6})
+            self.jdk = "/jdk\n"
+            name = buildcache.key(self.programs, self.blocks, self.reads, self.calls, self.dump, self.symbols, self.home)
+            for kept in ("", "segment\tps\n", "body\t10\n"):        # what Stats.java doesn't write: built again
+                buildcache.save(name, {"ps.bin": kept}, {"ps.bin": 2}, self.where)
+                before = len(built)
+                measure()
+                self.assertEqual(len(built), before + 1, repr(kept))
+
+
+class ParallelBuilds(unittest.TestCase):
+    """tools/tracks.py builds programs side by side, and still until two agree."""
+
+    def program(self, name):
+        return segments.Program(name, [], [], [])
+
+    def build_all(self, texts, n=3):
+        """texts: program -> what its builds say, in turn."""
+        made, said = collections.defaultdict(int), io.StringIO()
+        given = {name: iter(found) for name, found in texts.items()}
+
+        def build_and_ask(program, *_):
+            made[program.name] += 1
+            text = next(given[program.name])
+            if text == "fail":
+                raise SystemExit(f"{program.name} failed")
+            return f"count\terrors\t{text}\n"
+        with mock.patch.object(tracks, "build_and_ask", build_and_ask), contextlib.redirect_stderr(said):
+            found = tracks.build_all([self.program(name) for name in texts], {}, [], [], n)
+        return found, dict(made), said.getvalue()
+
+    def test_the_first_build_that_agrees(self):
+        found, made, said = self.build_all({"ps.bin": [1, 1], "bootrom": [1, 2, 1, 3], "boot1": [1, 2, 3, 2, 3]})
+        self.assertEqual(found, ({"ps.bin": "count\terrors\t1\n", "bootrom": "count\terrors\t1\n",
+                                  "boot1": "count\terrors\t2\n"}, {"ps.bin": 2, "bootrom": 3, "boot1": 4}))
+        self.assertEqual(made, {"ps.bin": 2, "bootrom": 3, "boot1": 4})      # no more than needed
+        self.assertEqual(said, "bootrom: build 2 differs from the one before\n"
+                               "boot1: build 2 differs from the one before\nboot1: build 3 differs from those before\n")
+        for n in (1, 2, 8):
+            self.assertEqual(self.build_all({"ps.bin": [1, 2, 1], "iram": [4, 4]}, n)[0][1], {"ps.bin": 3, "iram": 2})
+
+    def test_no_two_agree(self):
+        with self.assertRaisesRegex(SystemExit, "no two of 5 builds agree"):
+            self.build_all({"ps.bin": [1, 1], "iram": [1, 2, 3, 4, 5, 6]})
+
+    def test_a_failed_build_stops_the_others(self):
+        with mock.patch.object(headless.Session, "stop_all") as stop_all, self.assertRaisesRegex(SystemExit, "iram failed"):
+            self.build_all({"ps.bin": [1, 1], "iram": ["fail", 1]})
+        stop_all.assert_called_once()
+        self.assertFalse(headless.Session.stopping)
+
+    def test_stopped_while_the_builds_start(self):
+        submit, started = concurrent.futures.ThreadPoolExecutor.submit, []
+
+        def interrupted(pool, *args):
+            if len(started) == 2:
+                raise KeyboardInterrupt
+            started.append(submit(pool, *args))
+            return started[-1]
+        with mock.patch.object(headless.Session, "stop_all") as stop_all, \
+                mock.patch.object(concurrent.futures.ThreadPoolExecutor, "submit", interrupted), \
+                self.assertRaises(KeyboardInterrupt):
+            self.build_all({"ps.bin": [1, 1], "iram": [1, 1]})
+        stop_all.assert_called_once()
+
+    def test_how_many_at_once(self):
+        def jobs(cores, gb, env="", heap=""):
+            with mock.patch.dict("os.environ", {"TRACKS_JOBS": env, "GHIDRA_HEADLESS_MAXMEM": heap, "GHIDRA_MAXMEM": ""}), \
+                    mock.patch.object(os, "cpu_count", lambda: cores), \
+                    mock.patch.object(os, "sysconf", lambda name: {"SC_PAGE_SIZE": 1 << 14, "SC_PHYS_PAGES": gb << 16}[name]):
+                return tracks.jobs()
+        self.assertEqual(jobs(10, 16), 4)       # this machine: 12 GB for builds of 2 GB heap and 1 GB beside
+        self.assertEqual(jobs(10, 16, heap="4G"), 2)
+        self.assertEqual(jobs(10, 16, heap="1024m"), 5)
+        self.assertEqual(jobs(10, 64), 5)       # by the cores
+        self.assertEqual(jobs(2, 64), 1)
+        self.assertEqual(jobs(10, 2), 1)        # at least one
+        self.assertEqual(jobs(10, 64, "2"), 2)
+        self.assertEqual(jobs(10, 64, "0"), 1)
+        with self.assertRaisesRegex(SystemExit, "as in 2G"):
+            jobs(10, 16, heap="2 GB")
 
 
 class GhidraLog(TempDir):
@@ -1422,16 +1830,40 @@ count\terrors\t0
         alone = segments.Program("bootrom", [self.PS], [], [])
         seen = []
 
-        def run(project, flag, file, *args, answer, write):
-            seen.append((flag, file.name, file.read_bytes(), sorted(p.name for p in answer.parent.iterdir())))
+        class Session(Steps):
+            def __init__(self, project, flag, file, *args, answer, write):
+                super().__init__(lambda script, folder, answer: answer.write_text(f"{script} of {file.name}"))
+                seen.append((flag, file.name, file.read_bytes(), sorted(p.name for p in answer.parent.iterdir()), write))
 
-        with mock.patch.object(headless, "run", run):
-            tracks.build(self.dir / "p" / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
-        self.assertEqual(seen, [("-import", "boot1", bytes(0x40), ["iram0", "plan"]), ("-import", "bootrom", bytes(0x40), ["plan"])])
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                seen.append("ended")
+
+        with mock.patch.object(headless, "Session", Session):
+            self.assertEqual(tracks.build(self.dir / "p" / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list)), {})
+            self.assertEqual(seen, [("-import", "boot1", bytes(0x40), ["iram0", "plan"], True), "ended",
+                                    ("-import", "bootrom", bytes(0x40), ["plan"], True), "ended"])
+            self.assertEqual(tracks.build(self.dir / "q" / "nokia.gpr", [alone], collections.defaultdict(list), measure=True),
+                             {"bootrom": "Stats.java of bootrom"})
+            self.assertEqual(seen[-2][-1], False)       # read-only: Ghidra keeps nothing
 
     def test_a_kept_project_gets_the_names_of_every_program(self):
         alone, done = self.BOOT._replace(name="alone"), []
-        with (mock.patch.object(headless, "run", lambda *args, **_: done.append("built")),
+
+        class Session(Steps):
+            def __init__(self, *args, answer, write):
+                super().__init__(None)
+                done.append("built")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+
+        with (mock.patch.object(headless, "Session", Session),
               mock.patch.object(ledger, "apply", lambda args: done.append((args.project, args.program, args.symbols, args.force)))):
             tracks.keep(self.dir / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
         self.assertEqual(done, ["built", "built", *((self.dir / "nokia.gpr", name, ledger.SYMBOLS, False) for name in ("boot1", "alone"))])
@@ -1919,7 +2351,7 @@ class ComputedCalls(unittest.TestCase):
                   self.POP, *[0] * 26, *Gaps.bl(f, f), self.POP, 0, self.PUSH, self.POP]
         answers = []
 
-        def run(project, *args, answer, write=False):
+        def run(script, *args, answer):
             answer.write_text(answers[-1])
 
         def targets(words, sites, listing):
@@ -1927,8 +2359,8 @@ class ComputedCalls(unittest.TestCase):
             answers.append(f"body\t{self.CODE:08x}\t{self.CODE:08x}\t{self.CODE + 11:08x}\n" +
                            "".join(f"call\t{site:08x}\t1\t{self.CODE:08x}\n" for site in sites) +
                            "".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in code.items() if at < a))
-            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
-                return tracks.code_targets(Path(tmp), segments.Program(ledger.MAIN, image.parts, [], []), Path(tmp) / "c", listing)
+            with tempfile.TemporaryDirectory() as tmp:
+                return tracks.code_targets(Steps(run), segments.Program(ledger.MAIN, image.parts, [], []), Path(tmp) / "c", listing)
         empty = gaps.Listing({}, {}, set())
         self.assertEqual(targets([(a, f | 1), (b, g)], [self.CODE + 4], empty), [(self.CODE + 4, 1, f, 1)])
         self.assertEqual(targets([(a, f | 1), (b, g)], [self.CODE + 4], gaps.Listing({}, {f + 2: 4}, set())), [])   # data in the bl
@@ -1948,17 +2380,17 @@ class ComputedCalls(unittest.TestCase):
         listing += f"function\t{self.CODE:08x}\n"
         plans = []
 
-        def run(project, *args, answer, write=False):
-            if "Stats.java" in args:
+        def run(script, *args, answer):
+            if script == "Stats.java":
                 answer.write_text(f"body\t{self.CODE:08x}\t{self.CODE:08x}\t{self.CODE + 7:08x}\n"
                                   f"call\t{self.CODE + 4:08x}\t1\t{self.CODE:08x}\n" +
                                   "".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in code.items() if at < a))
                 return
-            plans.append(Path(args[5]).read_text())
+            plans.append(Path(args[0]).read_text())
             answer.write_text(listing)
 
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp:
+            tracks.grow(Steps(run), program, Path(tmp))
         self.assertEqual([plan for plan in plans if "target" in plan], [f"target\t{self.CODE + 4:#x}\t1\t{f:#x}\t1\n"])
         self.assertEqual(plans[-1], "")         # the data: none here
 
@@ -3034,31 +3466,31 @@ class Gaps(unittest.TestCase):
                                                  {self.KNOWN, a})]
         plans = []
 
-        def run(project, *args, answer, write=False):
-            if "Stats.java" in args:            # the computed calls: none here
+        def run(script, *args, answer):
+            if script == "Stats.java":          # the computed calls: none here
                 answer.write_text("")
                 return
-            plans.append(Path(args[5]).read_text())
+            plans.append(Path(args[0]).read_text())
             listing = listings[min(len(plans), len(listings)) - 1]
             answer.write_text("".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in listing.code.items()) +
                               "".join(f"function\t{at:08x}\n" for at in listing.functions))
 
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(headless, "run", run):
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp:
+            tracks.grow(Steps(run), program, Path(tmp))
             self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n", ""])     # then the data: none here
             more = iter(range(a, a + 0x100, 2))
             with (mock.patch.object(gaps.Finder, "functions", lambda _: {next(more): (1, "table")}),
                   mock.patch.object(tracks, "ROUNDS", 2), self.assertRaisesRegex(SystemExit, "after 2 rounds")):
-                tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+                tracks.grow(Steps(run), program, Path(tmp))
             plans.clear()
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), [(a + 4, 1)])      # read as data
+            tracks.grow(Steps(run), program, Path(tmp), [(a + 4, 1)])      # read as data
             self.assertEqual(plans, ["", f"data\t{a + 4:#x}\t1\tread\n"])
             plans.clear()
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp), [(a + 4, 1)], [(a + 4, 2)])      # and it ran
+            tracks.grow(Steps(run), program, Path(tmp), [(a + 4, 1)], [(a + 4, 2)])      # and it ran
             self.assertEqual(plans, ["", ""])
             listings.pop()          # it never takes the function: it is asked once
             plans.clear()
-            tracks.grow(Path(tmp) / "nokia.gpr", program, Path(tmp))
+            tracks.grow(Steps(run), program, Path(tmp))
             self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n", ""])
 
 

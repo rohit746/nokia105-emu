@@ -234,6 +234,16 @@ Ghidra runs one at a time for all worktrees of the repository: these commands an
 holds it, while another run does. `GHIDRA_LOG=FILE`, outside the repository,
 keeps Ghidra's output with the time of each line, and how long each step took.
 
+Each build is one Ghidra that stays open for all its steps
+(`tools/ghidra/Session.java`), and the builds run side by side, each in a project
+of its own: as many as half the cores, and as three quarters of the memory
+holds with Ghidra's heap (`GHIDRA_HEADLESS_MAXMEM`, 2 GB) and 1 GB beside it for
+each. `TRACKS_JOBS=N` runs fewer. What two agreeing builds said is kept in git's
+common directory under a digest of all they read (`tools/buildcache.py`): the
+dump, the ledger, the tools and Ghidra scripts, the scenarios' blocks, reads
+and calls, Ghidra, Java and Python. A run whose inputs are all the same takes
+the builds from there; `TRACKS_CACHE=0` builds anyway.
+
 ## How it works
 
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
