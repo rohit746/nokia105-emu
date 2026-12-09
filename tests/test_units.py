@@ -1091,6 +1091,58 @@ class ParallelBuilds(unittest.TestCase):
             found = tracks.build_all([self.program(name) for name in texts], {}, [], [], n)
         return found, dict(made), said.getvalue()
 
+    def test_shared_once(self):
+        """What one build works out the others that ask the same wait for, and
+        an error reaches them all."""
+        shared, started, go, made = tracks.Shared(), threading.Event(), threading.Event(), []
+
+        def work(value):
+            def w():
+                made.append(value)
+                started.set()
+                go.wait(5)
+                if value == "fail":
+                    raise SystemExit("failed")
+                return [value]
+            return w
+        for value in ("x", "fail"):
+            started.clear(), go.clear()
+            got = []
+
+            def ask():
+                try:
+                    got.append(shared.once(("k", value), work(value)))
+                except SystemExit as e:
+                    got.append(str(e))
+            first = threading.Thread(target=ask)
+            first.start()
+            self.assertTrue(started.wait(5))
+            second = threading.Thread(target=ask)
+            second.start()
+            second.join(0.2)
+            self.assertTrue(second.is_alive())          # waits for the first
+            go.set()
+            first.join(5), second.join(5)
+            self.assertEqual(got, [[value]] * 2 if value == "x" else ["failed"] * 2)
+            self.assertIs(*got) if value == "x" else None
+        self.assertEqual(made, ["x", "fail"])            # once each
+        go.set()
+        self.assertEqual(shared.once(("k", "y"), lambda: 1), 1)
+        self.assertEqual(shared.once(("k", "y"), lambda: 2), 1)
+        self.assertEqual(shared.once(("k", "x", ""), lambda: 3), 3)    # another key
+
+    def test_one_shared_for_the_builds(self):
+        given = []
+
+        def build_and_ask(program, blocks, reads, calls, shared):
+            given.append(shared)
+            return "count\terrors\t1\n"
+        with mock.patch.object(tracks, "build_and_ask", build_and_ask):
+            tracks.build_all([self.program("ps.bin"), self.program("bootrom")], {}, [], [], 2)
+        self.assertEqual(len(given), 4)
+        self.assertIsInstance(given[0], tracks.Shared)
+        self.assertTrue(all(s is given[0] for s in given))
+
     def test_the_first_build_that_agrees(self):
         found, made, said = self.build_all({"ps.bin": [1, 1], "bootrom": [1, 2, 1, 3], "boot1": [1, 2, 3, 2, 3]})
         self.assertEqual(found, ({"ps.bin": "count\terrors\t1\n", "bootrom": "count\terrors\t1\n",
@@ -3492,6 +3544,38 @@ class Gaps(unittest.TestCase):
             plans.clear()
             tracks.grow(Steps(run), program, Path(tmp))
             self.assertEqual(plans, ["", f"entry\t{a:#x}\t1\n", ""])
+
+    def test_grow_shared(self):
+        """Two builds that reach the same listings work out what they hold once,
+        and each gives Ghidra the same."""
+        a = self.CODE + 0x20
+        program = segments.Program(ledger.MAIN, self.image({self.KNOWN: [self.PUSH, self.POP],
+                                                            a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]}), [], [])
+        listings = [self.listing(), gaps.Listing({**self.listing().code, a: (2, 1), a + 2: (4, 1), a + 6: (2, 1)}, {},
+                                                 {self.KNOWN, a})]
+
+        def ghidra(plans):
+            def run(script, *args, answer):
+                if script == "Stats.java":
+                    answer.write_text("")
+                    return
+                plans.append(Path(args[0]).read_text())
+                listing = listings[min(len(plans), len(listings)) - 1]
+                answer.write_text("".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in listing.code.items()) +
+                                  "".join(f"function\t{at:08x}\n" for at in listing.functions))
+            return Steps(run)
+        functions, data = mock.Mock(wraps=gaps.Finder.functions, autospec=True), mock.Mock(wraps=gaps.data)
+        with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(gaps.Finder, "functions", lambda self: functions(self)),
+              mock.patch.object(gaps, "data", data)):
+            shared, first, second = tracks.Shared(), [], []
+            (Path(tmp) / "1").mkdir(), (Path(tmp) / "2").mkdir()
+            tracks.grow(ghidra(first), program, Path(tmp) / "1", shared=shared)
+            tracks.grow(ghidra(second), program, Path(tmp) / "2", shared=shared)
+            self.assertEqual(first, ["", f"entry\t{a:#x}\t1\n", ""])
+            self.assertEqual(second, first)
+            self.assertEqual((functions.call_count, data.call_count), (2, 1))      # one for each listing
+            tracks.grow(ghidra([]), program, Path(tmp) / "1")      # not shared: worked out again
+            self.assertEqual((functions.call_count, data.call_count), (4, 2))
 
 
 if __name__ == "__main__":

@@ -32,11 +32,13 @@ import argparse
 import bisect
 import collections
 import concurrent.futures
+import hashlib
 import json
 import os
 import struct
 import sys
 import tempfile
+import threading
 from pathlib import Path
 from typing import NamedTuple
 
@@ -237,12 +239,13 @@ def logged(programs, stats, calls):
     return dict(sorted(found.items()))
 
 
-def build(project, programs, blocks, reads=(), calls=(), measure=False):
+def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=None):
     """Import each program, analyse it and add what Ghidra doesn't find
     alone, in one Ghidra for each (headless.Session). reads: what the runs
     read, calls: where their computed calls went, both as coverage.runs() has
     them. With measure the project is not kept, and this returns program ->
-    what tools/ghidra/Stats.java says of it."""
+    what tools/ghidra/Stats.java says of it. shared: a Shared of builds with
+    the same inputs."""
     if project.exists() or project.with_suffix(".rep").exists():
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
@@ -261,18 +264,46 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False):
                                   answer=folder / "built", write=not measure) as ghidra:
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
-                    grow(ghidra, program, folder, gaps.data_reads(reads, blocks[program.name]), ran)
+                    grow(ghidra, program, folder, gaps.data_reads(reads, blocks[program.name]), ran, shared)
                 if measure:
                     ghidra.run("Stats.java", folder, answer=folder / program.name)
                     found[program.name] = (folder / program.name).read_text()
     return found
 
 
-def grow(ghidra, program, folder, accesses=(), ran=()):
+class Shared:
+    """What the builds of one run work out from a listing of Ghidra's, for
+    each listing once: the builds of a program that agree reach the same
+    listings at about the same time, and Python works out one thing at a
+    time (#93). Only for builds of the same programs and runs."""
+
+    def __init__(self):
+        self.lock, self.found = threading.Lock(), {}
+
+    def once(self, key, work):
+        """What work() gives, from the first build that asked with key (a
+        tuple of strings) while the others wait for it."""
+        key = hashlib.sha256("\0".join(key).encode()).digest()
+        with self.lock:
+            future, mine = self.found.get(key), False
+            if future is None:
+                future, mine = self.found.setdefault(key, concurrent.futures.Future()), True
+        if mine:
+            try:
+                future.set_result(work())
+            except BaseException as e:
+                future.set_exception(e)
+        return future.result()
+
+
+def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
     """Give the program the functions tools/gaps.py finds in its gaps, until it
     finds no more, then the data it finds in what is left. ghidra: the
     headless.Session of the program; accesses: (address, size) of what the runs
-    read of it as data; ran: (address, size) of its blocks that ran."""
+    read of it as data; ran: (address, size) of its blocks that ran; shared: a
+    Shared of builds with the same inputs, which then work out what a listing
+    of the same round holds once."""
+    shared = shared or Shared()
     parts = program.parts
     read = {byte for address, size in accesses for byte in range(address, address + size)}
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
@@ -283,8 +314,10 @@ def grow(ghidra, program, folder, accesses=(), ran=()):
         (folder / "grow").write_text(gaps.plan(found, targets=targets))
         listing = folder / f"listing{n}"
         ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
-        known = gaps.parse(listing.read_text())
-        found = gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran).functions()
+        text = listing.read_text()
+        known = gaps.parse(text)
+        found = shared.once(("functions", program.name, str(n), text),
+                            lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran).functions())
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
         targets = [] if found or program.name != ledger.MAIN else [
@@ -292,7 +325,8 @@ def grow(ghidra, program, folder, accesses=(), ran=()):
         made.update(targets)
         if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
-            (folder / "grow").write_text(gaps.plan({}, gaps.data(parts, known, accesses, avoid, sources)))
+            data = shared.once(("data", program.name, str(n), text), lambda: gaps.data(parts, known, accesses, avoid, sources))
+            (folder / "grow").write_text(gaps.plan({}, data))
             ghidra.run("Grow.java", folder / "grow", folder / "data", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
@@ -600,12 +634,12 @@ def build_all(programs, blocks, reads, calls, n=None):
     earlier one had, program -> how many builds that took): the builds of all
     programs side by side, the first two of each at once, each in a project of
     its own, the main program's first since they take longest."""
-    n = n or jobs()
+    n, shared = n or jobs(), Shared()
     headless.note(f"{n} builds at once")
     try:
         with concurrent.futures.ThreadPoolExecutor(n) as pool:
             def submit(program):
-                return pool.submit(build_and_ask, program, blocks, reads, calls)
+                return pool.submit(build_and_ask, program, blocks, reads, calls, shared)
             try:
                 first = {program.name: [submit(program), submit(program)] for program in programs}
                 found = {program.name: until_agreed(program, first[program.name], lambda p=program: submit(p))
@@ -637,10 +671,10 @@ def until_agreed(program, started, more):
     return texts[-1], len(texts)
 
 
-def build_and_ask(program, blocks, reads, calls):
+def build_and_ask(program, blocks, reads, calls, shared=None):
     """What tools/ghidra/Stats.java says of a new build of the program."""
     with headless.step(f"a build of {program.name}"), tempfile.TemporaryDirectory() as tmp:
-        return build(Path(tmp) / "nokia.gpr", [program], blocks, reads, calls, measure=True)[program.name]
+        return build(Path(tmp) / "nokia.gpr", [program], blocks, reads, calls, measure=True, shared=shared)[program.name]
 
 
 def function_list(stats):
