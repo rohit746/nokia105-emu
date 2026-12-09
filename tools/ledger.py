@@ -296,7 +296,9 @@ def main():
     elif args.command == "fmt":
         fmt(args.symbols)
     else:
-        {"apply": apply, "export": export}[args.command](args)
+        headless.check_log()
+        with headless.lock():
+            {"apply": apply, "export": export}[args.command](args)
 
 
 if __name__ == "__main__":

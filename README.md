@@ -217,7 +217,7 @@ it runs the scenarios again, builds a Ghidra project from your dump, the blocks
 that ran and the ledger's functions, counts, and throws the project away.
 Ghidra's analysis is not always the same, so it builds until two projects agree.
 It needs `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set
-to Ghidra 12.1.4, and about a quarter of an hour. It writes the counts to
+to Ghidra 12.1.4, and about three quarters of an hour. It writes the counts to
 `docs/tracks.json`, from which the progress page shows them, and every computed
 call, its kind and its targets or why they aren't known, to
 `docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"). The boot ROM, the
@@ -228,6 +228,11 @@ with the four programs and the ledger's names, the ELF (both in `out/firmware`,
 or `OUT=DIR`), then the numbers. It doesn't overwrite a project.
 `.venv/bin/python -I tools/tracks.py build P.gpr` makes only the project, and
 `functions P.gpr` lists the functions in it.
+
+Ghidra runs one at a time for all worktrees of the repository: these commands and
+`tools/ledger.py` take a lock in git's common directory and wait, saying who
+holds it, while another run does. `GHIDRA_LOG=FILE`, outside the repository,
+keeps Ghidra's output with the time of each line, and how long each step took.
 
 ## How it works
 

@@ -1,11 +1,37 @@
-"""Running Ghidra without its window, for the tools that use it."""
+#!/usr/bin/env python3
+"""Running Ghidra without its window, for the tools that use it, one at a time.
+
+usage: python3 tools/headless.py locked COMMAND...
+           run a command while holding the lock (make rebuild)
+
+Ghidra runs only while a lock is held that all worktrees of this repository
+share: a file in git's common directory. A run waits, saying who holds it,
+until the other ends. The processes that run Ghidra hold it too, and the system
+frees it when the last of them ends, however it ends: a crash leaves no lock,
+and no Ghidra runs unlocked.
+
+GHIDRA_LOG=FILE (outside the repository) keeps Ghidra's output there, each
+line with the seconds since its start, and how long each step took.
+"""
+import contextlib
+import datetime
+import fcntl
 import os
+import shlex
 import subprocess
+import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = Path(__file__).resolve().parent / "ghidra"
 GHIDRA_VERSION = "12.1.4"
+HOLDER = "NOKIA_GHIDRA_LOCK"    # the descriptor of the held lock, for the processes this one starts
+_held = 0                       # how deep this process is in lock(), in all its threads
+_fd = None                      # the descriptor through which it holds the lock
+_depth = threading.Lock()
 
 
 def ghidra_home():
@@ -17,16 +43,195 @@ def ghidra_home():
     return home
 
 
+# the lock
+
+def lock_path(root=ROOT):
+    """The file all worktrees of the repository lock: in git's common
+    directory, or in the checkout if it is none."""
+    done = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                          capture_output=True)
+    found = done.stdout.removesuffix(b"\n")
+    return (Path(os.fsdecode(found)) if not done.returncode and found else root) / "ghidra.lock"
+
+
+def holder(path):
+    """Who wrote the lock file last: the one that holds it, if any does."""
+    try:
+        pid, since, where, command = path.read_text().rstrip("\n").split("\t")
+    except (OSError, ValueError):
+        return "another run"
+    return f"{command} (PID {pid}, in {where}, since {since})"
+
+
+def inherited(path):
+    """The descriptor of the lock that the process which started this one
+    handed down (HOLDER, open here as in it), or None."""
+    text = os.environ.get(HOLDER, "")
+    if not text.isdigit():
+        return None
+    fd = int(text)
+    try:
+        mine, there = os.fstat(fd), os.stat(path)
+        if (mine.st_dev, mine.st_ino) != (there.st_dev, there.st_ino):
+            return None
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)     # held through it already, or now
+    except OSError:
+        return None
+    return fd
+
+
+def handed_down():
+    """pass_fds for a process that runs Ghidra while the lock is held: it
+    holds the lock as long as it runs, even after this process ended."""
+    return () if _fd is None else (_fd,)
+
+
+@contextlib.contextmanager
+def lock(path=None, say=sys.stderr):
+    """Hold the lock, waiting while another process holds it. The processes
+    started with handed_down() hold it too: the system frees it when the
+    last of them ends, however it ends."""
+    global _held, _fd
+    path = path or lock_path()
+    with _depth:
+        inside = _held > 0
+        if inside:
+            _held += 1
+    fd = None if inside else inherited(path)
+    if inside or fd is not None:
+        with _depth:
+            if not inside:
+                _held, _fd = _held + 1, fd
+        try:
+            yield
+        finally:
+            with _depth:
+                _held -= 1
+                if not _held:
+                    _fd = None
+        return
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"waiting for the Ghidra lock ({path}): {holder(path)} runs Ghidra", file=say, flush=True)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            print("got the Ghidra lock", file=say, flush=True)
+        since = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        command = " ".join(Path(sys.argv[0]).name if i == 0 else a for i, a in enumerate(sys.argv)) or "python"
+        os.ftruncate(fd, 0)
+        os.pwrite(fd, f"{os.getpid()}\t{since}\t{Path.cwd()}\t{command}\n".encode(), 0)
+        before, os.environ[HOLDER] = os.environ.get(HOLDER), str(fd)
+        with _depth:
+            _held, _fd = _held + 1, fd
+        try:
+            yield
+        finally:
+            with _depth:
+                _held, _fd = _held - 1, None
+            if before is None:
+                os.environ.pop(HOLDER, None)
+            else:
+                os.environ[HOLDER] = before
+            os.ftruncate(fd, 0)
+    finally:
+        os.close(fd)        # frees the lock, unless a process it was handed down to still runs
+
+
+# the log
+
+def repository():
+    """Every checkout of the repository, and git's own directory."""
+    done = subprocess.run(["git", "-C", str(ROOT), "worktree", "list", "--porcelain", "-z"], capture_output=True)
+    if done.returncode:
+        raise SystemExit("GHIDRA_LOG: can't list the worktrees, to keep the log out of them: " +
+                         done.stderr.decode(errors="replace").strip())
+    trees = [Path(os.fsdecode(field[9:])) for field in done.stdout.split(b"\0") if field.startswith(b"worktree ")]
+    return {p.resolve() for p in [ROOT, *trees, lock_path(ROOT).parent]}
+
+
+def log_file():
+    """GHIDRA_LOG, which must be outside the repository, or None."""
+    name = os.environ.get("GHIDRA_LOG")
+    if not name:
+        return None
+    path = Path(name).expanduser().resolve()
+    if any(path == folder or folder in path.parents for folder in repository()):
+        raise SystemExit("GHIDRA_LOG must be outside the repository and its worktrees: Ghidra's output names the"
+                         " firmware's code")
+    return path
+
+
+def check_log():
+    """Stop before the work if GHIDRA_LOG can't be written."""
+    path = log_file()
+    if path:
+        try:
+            path.open("a").close()
+        except OSError as e:
+            raise SystemExit(f"GHIDRA_LOG: {e}")
+
+
+def note(text):
+    """A line in the log, if one is kept."""
+    path = log_file()
+    if path:
+        with path.open("a") as f:
+            f.write(f"{datetime.datetime.now():%H:%M:%S} {text}\n")
+
+
+@contextlib.contextmanager
+def step(name):
+    """Note in the log how long a step took, when it ends well."""
+    start = time.monotonic()
+    yield
+    note(f"step {name}: {time.monotonic() - start:.1f} s")
+
+
 def run(project, *args, answer, write=False):
     """Run Ghidra on a project, its .gpr. Ghidra ends well even when a script
     of ours failed, so the script has to write the file answer."""
     home = ghidra_home()
-    with tempfile.TemporaryDirectory() as tmp:
+    path = log_file()
+    with lock(), tempfile.TemporaryDirectory() as tmp:
         # Ghidra refuses a path through a hidden directory, as T3's worktrees have
         folder = Path(tmp) / "project"
         folder.symlink_to(project.parent.resolve())
-        done = subprocess.run([home / "support" / "analyzeHeadless", folder, project.stem, *args,
-                               *([] if write else ["-readOnly"]), "-scriptPath", SCRIPTS],
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    if done.returncode or not answer.exists() or (write and "REPORT: Save succeeded" not in done.stdout):
-        raise SystemExit(done.stdout[-2000:] + "\nGhidra failed")
+        command = [home / "support" / "analyzeHeadless", folder, project.stem, *args,
+                   *([] if write else ["-readOnly"]), "-scriptPath", SCRIPTS]
+        start, lines, seconds = time.monotonic(), [], []
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                              pass_fds=handed_down()) as ghidra:
+            for line in ghidra.stdout:
+                lines.append(line)
+                seconds.append(time.monotonic() - start)
+        output = "".join(lines)
+        unlogged = path and write_log(path, shlex.join(map(str, args)), lines, seconds, start, ghidra.returncode)
+    if ghidra.returncode or not answer.exists() or (write and "REPORT: Save succeeded" not in output):
+        raise SystemExit(output[-2000:] + "\nGhidra failed" + (f" ({unlogged})" if unlogged else ""))
+    if unlogged:
+        raise SystemExit(unlogged)
+
+
+def write_log(path, title, lines, seconds, start, code):
+    """Add Ghidra's output to the log; what went wrong, if it couldn't."""
+    try:
+        with path.open("a") as f:
+            f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra {title}\n")
+            f.writelines(f"{t:8.2f} {line}" for t, line in zip(seconds, lines))
+            f.write(f"{datetime.datetime.now():%H:%M:%S} ghidra took {time.monotonic() - start:.1f} s, ended {code}\n")
+    except OSError as e:
+        return f"GHIDRA_LOG: {e}"
+    return None
+
+
+def main():
+    if len(sys.argv) < 3 or sys.argv[1] != "locked":
+        raise SystemExit("usage: python3 tools/headless.py locked COMMAND...")
+    with lock():
+        sys.exit(subprocess.run(sys.argv[2:], pass_fds=handed_down()).returncode)
+
+
+if __name__ == "__main__":
+    main()

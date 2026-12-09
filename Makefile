@@ -41,12 +41,12 @@ tracks: all
 	$(PYTHON) -I tools/tracks.py
 
 # the Ghidra project with the ledger's names, the ELF and the numbers, from your
-# dump and the ledger; a project that is already in OUT is not overwritten
+# dump and the ledger; a project that is already in OUT is not overwritten. All
+# three hold Ghidra's lock (tools/headless.py), so no other run comes in between
 OUT ?= out/firmware
 rebuild: all
-	$(PYTHON) -I tools/tracks.py build $(OUT)/nokia.gpr
-	$(PYTHON) mkelf.py $(OUT)/firmware.elf
-	$(PYTHON) -I tools/tracks.py
+	$(PYTHON) -I tools/headless.py locked sh -c '$(PYTHON) -I tools/tracks.py build "$$1" && \
+		$(PYTHON) mkelf.py "$$2" && $(PYTHON) -I tools/tracks.py' rebuild $(OUT)/nokia.gpr $(OUT)/firmware.elf
 
 test-update: all
 	$(PYTHON) -I tests/regress.py --update
