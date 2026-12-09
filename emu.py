@@ -652,7 +652,8 @@ class Machine:
             cpsr = reg(arm.UC_ARM_REG_CPSR)
             calls.block(cpsr & CPSR_MODE, self.running(addr), addr, int(bool(cpsr & arm_exc.CPSR_T)), size,
                         reg(arm.UC_ARM_REG_LR))
-        n = clock.nblocks = clock.nblocks + 1
+        clock.nblocks += 1
+        n = clock.nblocks
         if n >= args.max_blocks:
             self.stop(f"block budget ({args.max_blocks}) used up")
             n = clock.nblocks

@@ -1114,10 +1114,10 @@ class ParallelBuilds(unittest.TestCase):
                     got.append(shared.once(("k", value), work(value)))
                 except SystemExit as e:
                     got.append(str(e))
-            first = threading.Thread(target=ask)
+            first = threading.Thread(target=ask, daemon=True)
             first.start()
             self.assertTrue(started.wait(5))
-            second = threading.Thread(target=ask)
+            second = threading.Thread(target=ask, daemon=True)
             second.start()
             second.join(0.2)
             self.assertTrue(second.is_alive())          # waits for the first
@@ -3576,6 +3576,12 @@ class Gaps(unittest.TestCase):
             self.assertEqual((functions.call_count, data.call_count), (2, 1))      # one for each listing
             tracks.grow(ghidra([]), program, Path(tmp) / "1")      # not shared: worked out again
             self.assertEqual((functions.call_count, data.call_count), (4, 2))
+            other, plans = list(listings), []
+            listings[0] = listings[1]           # another build reaches another listing at first
+            tracks.grow(ghidra(plans), program, Path(tmp) / "2", shared=shared)
+            self.assertEqual(plans, ["", ""])     # what it holds, not what the first build found
+            self.assertEqual((functions.call_count, data.call_count), (5, 3))
+            listings[:] = other
 
 
 if __name__ == "__main__":
