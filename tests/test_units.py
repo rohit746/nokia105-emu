@@ -1397,6 +1397,7 @@ count\terrors\t0
         machine.last, machine.executed, machine.running = {}, set(), lambda addr: "x"
         cpu, interrupt = {}, []
         uc = mock.Mock(reg_read=cpu.get)
+        machine.reg = cpu.get
         a, b = 0x04000000, 0x04001000
 
         def run(addr, size, mode, lr):
@@ -2266,6 +2267,45 @@ class ComputedBranches(MachineCase):
         self.assertFalse(m.fast)
         self.assertEqual(out.read_text(), "bootrom:00000024 0 bootrom:04000000 1 1\nbootrom:00000028 0 bootrom:04000000 1 1\n"
                                           "bootrom:0000002c 0 bootrom:04000000 1 1\n")
+
+
+    ROM = [*poke(0x04000000, 0x47704770), 0xe3a00404, 0xe3800001, 0xe1a0e00f, 0xe12fff10, 0xe12fff30, 0xe12fff30,
+           *LOOP_WFI]      # as in test_a_run
+
+    def test_calls_of_a_plain_machine(self):
+        """tools/coverage.py's extra runs: the calls a Recorder sees, without one."""
+        argv = ["--calls", str(self.dir / "calls.txt"), "--max-blocks", str(MS)]
+        *_, recorded = coverage.record(self.args(self.ROM, *argv))
+        with mock.patch.object(coverage, "Recorder", side_effect=AssertionError("no Recorder")):
+            self.assertEqual(coverage.calls_of(self.args(self.ROM, *argv)), recorded)
+        self.assertEqual(len(recorded), 3)
+        with mock.patch.object(coverage, "calls_of", lambda args: ("calls of", args.calls is not None)), \
+                mock.patch.dict("os.environ", {"NOKIA_DUMP": str(self.dir / "dump")}):
+            self.assertEqual(coverage.run_extra("app calls"), ("calls of", True))
+        with mock.patch.object(emu.Machine, "run", lambda m: setattr(m, "failed", True) or setattr(m, "stop_reason", "why")), \
+                self.assertRaisesRegex(SystemExit, "the emulator failed: why"):
+            coverage.calls_of(self.args(self.ROM, *argv))
+
+    def test_registers_through_the_c_api(self):
+        """What the per-block hooks read, read as the binding reads it."""
+        m = self.run_machine(self.machine(self.ROM, "--calls", str(self.dir / "calls.txt"), "--max-blocks", str(MS)))
+        for reg in (emu.arm.UC_ARM_REG_CPSR, emu.arm.UC_ARM_REG_LR, emu.arm.UC_ARM_REG_PC, emu.arm.UC_ARM_REG_R0,
+                    emu.arm.UC_ARM_REG_SP):
+            with self.subTest(reg):
+                self.assertEqual(m.reg(reg), m.uc.reg_read(reg))
+        self.assertEqual(m.reg(emu.arm.UC_ARM_REG_R0), 0x04000001)
+        m.uc.reg_write(emu.arm.UC_ARM_REG_R0, 0xfedcba98)
+        self.assertEqual(m.reg(emu.arm.UC_ARM_REG_R0), 0xfedcba98)
+        with mock.patch.object(emu.uclib, "uc_reg_read", lambda *_: 3), self.assertRaises(emu.UcError):
+            m.reg(emu.arm.UC_ARM_REG_R0)
+
+    def test_the_hooks_read_through_the_c_api(self):
+        """The binding's reg_read is not called for each block."""
+        reads = []
+        with mock.patch.object(emu.Uc, "reg_read", lambda uc, reg, aux=None: reads.append(reg) or 0):
+            coverage.record(self.args(self.ROM, "--calls", str(self.dir / "calls.txt"), "--max-blocks", str(MS)))
+        # through the binding there were 27 and 17, three and two for each block
+        self.assertLess(reads.count(emu.arm.UC_ARM_REG_CPSR) + reads.count(emu.arm.UC_ARM_REG_LR), 8)
 
 
 class Elf(TempDir):

@@ -111,7 +111,7 @@ class Recorder(emu.Machine):
             if self.frames[frame] is None:
                 return
             address = self.frames[frame] | address & 0x3ff
-        pc = uc.reg_read(UC_ARM_REG_PC)
+        pc = self.reg(UC_ARM_REG_PC)
         self.reads.add((self.program_of(pc), pc, address, size))
 
     def map_frames(self):
@@ -158,13 +158,13 @@ class Recorder(emu.Machine):
         return now.called
 
     def _on_block(self, uc, addr, size, _):
-        cpsr = uc.reg_read(UC_ARM_REG_CPSR)
+        cpsr = self.reg(UC_ARM_REG_CPSR)
         mode, thumb = cpsr & MODE, int(bool(cpsr & THUMB))
-        called = self.called(mode, addr, thumb, size, uc.reg_read(UC_ARM_REG_LR),
-                             lambda: map(uc.reg_read, REGISTERS))
+        called = self.called(mode, addr, thumb, size, self.reg(UC_ARM_REG_LR),
+                             lambda: map(self.reg, REGISTERS))
         self.executed.add((self.running(addr), addr, thumb, size, int(called)))
         super()._on_block(uc, addr, size, _)
-        if uc.reg_read(UC_ARM_REG_CPSR) & MODE != mode:     # an interrupt came first
+        if self.reg(UC_ARM_REG_CPSR) & MODE != mode:     # an interrupt came first
             del self.last[mode]
 
 
@@ -253,8 +253,19 @@ def run_extra(name):
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", out,
                                    "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS), "--calls", str(Path(out) / "calls")])
-        *_, found = record(args)
-    return found
+        return calls_of(args)
+
+
+def calls_of(args):
+    """Where the computed calls of a run with args.calls went
+    (calls.CallLog.found), the run of a plain machine: what it executes is
+    not counted, so no Recorder notes it, which would take twice as long."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        machine = emu.Machine(args)
+        machine.run()
+    if machine.failed:
+        raise SystemExit(f"the emulator failed: {machine.stop_reason}")
+    return machine.calls.found
 
 
 def computed_branches():
