@@ -217,7 +217,8 @@ it runs the scenarios again, builds a Ghidra project from your dump, the blocks
 that ran and the ledger's functions, counts, and throws the project away.
 Ghidra's analysis is not always the same, so it builds until two projects agree.
 It needs `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set
-to Ghidra 12.1.4, and about three quarters of an hour. It writes the counts to
+to Ghidra 12.1.4, and about twenty minutes, or a quarter of an hour when the
+builds can be taken from an earlier run (below). It writes the counts to
 `docs/tracks.json`, from which the progress page shows them, and every computed
 call, its kind and its targets or why they aren't known, to
 `docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"). The boot ROM, the
