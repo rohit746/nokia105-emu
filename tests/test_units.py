@@ -2264,14 +2264,14 @@ body\t00000100\t00000100\t0000011f
 body\t00000200\t00000200\t0000021f
 body\t00000400\t00000400\t0000043f
 body\t00000440\t00000440\t0000045f
-error\t00000120\t0000011c\t00000120\tdata\tFailed to disassemble at 00000120 due to conflicting data at 00000120 (flow from 0000011c)
-error\t00000220\t0000021e\t-\tdata\tFailed to disassemble at 00000220 due to conflicting data at 00000220 (flow from 0000021e)
-error\t00000306\t00000302\t-\tnone\tUnable to resolve constructor at 00000306 (flow from 00000302)
-error\t00000400\t00000418\t0000041c\tfunction\tMultiple flows produced inconsistent instruction prototype at 00000400 - possibly due to inconsistent context (flow from 00000418)
-error\t00000420\t0000041e\t-\tnone\tUnable to resolve constructor at 00000420 (flow from 0000041e)
-error\t00000440\t0000043c\t00000440\tfunction\tMultiple flows produced inconsistent instruction prototype at 00000440 - possibly due to inconsistent context (flow from 0000043c)
-error\t00000506\t00000502\t-\tnone\tUnable to resolve constructor at 00000506 (flow from 00000502)
-error\t00000600\t-\t-\tnone\tSomething else
+error\t00000120\t0000011c\t00000120\tdata\t0\t-\t0\tFailed to disassemble at 00000120 due to conflicting data at 00000120 (flow from 0000011c)
+error\t00000220\t0000021e\t-\tdata\t0\t-\t0\tFailed to disassemble at 00000220 due to conflicting data at 00000220 (flow from 0000021e)
+error\t00000306\t00000302\t-\tnone\t0\t-\t-\tUnable to resolve constructor at 00000306 (flow from 00000302)
+error\t00000400\t00000418\t0000041c\tfunction\t0\t0\t0\tMultiple flows produced inconsistent instruction prototype at 00000400 - possibly due to inconsistent context (flow from 00000418)
+error\t00000420\t0000041e\t-\tnone\t0\t-\t0\tUnable to resolve constructor at 00000420 (flow from 0000041e)
+error\t00000440\t0000043c\t00000440\tfunction\t0\t0\t0\tMultiple flows produced inconsistent instruction prototype at 00000440 - possibly due to inconsistent context (flow from 0000043c)
+error\t00000506\t00000502\t-\tnone\t0\t-\t-\tUnable to resolve constructor at 00000506 (flow from 00000502)
+error\t00000600\t-\t-\tnone\t-\t-\t-\tSomething else
 caller\t00000200\t00000310
 caller\t00000400\t00000108
 count\terrors\t8
@@ -2283,10 +2283,10 @@ count\terrors\t8
 
     def test_parse(self):
         stats = tracks.parse_stats(self.STATS)
-        self.assertEqual(stats.errors[0], tracks.Error(0x120, 0x11c, 0x120, "data", "data"))
+        self.assertEqual(stats.errors[0], tracks.Error(0x120, 0x11c, 0x120, "data", "data", 0, None, 0))
         self.assertEqual([e.kind for e in stats.errors],
                          ["data", "data", "undecodable", "mode", "undecodable", "mode", "undecodable", "other"])
-        self.assertEqual(stats.errors[-1], tracks.Error(0x600, None, None, "none", "other"))
+        self.assertEqual(stats.errors[-1], tracks.Error(0x600, None, None, "none", "other", None, None, None))
         self.assertEqual(stats.callers, {0x200: [0x310], 0x400: [0x108]})
 
     def test_kinds(self):
@@ -2313,6 +2313,13 @@ count\terrors\t8
         self.assertFalse(holds("after_call", 0x220))    # no call
         self.assertFalse(tracks.reason_holds("after_call", tracks.Error(0x400, 0x41c, 0x400, "function", "mode"),
                                              stats, self.BLOCKS))      # back to its own start
+        mixed = tracks.Error(0x430, 0x42c, None, "code", "mode", 0, 1, 0)       # ARM into Thumb, both in 0x400
+        self.assertTrue(tracks.reason_holds("mixed", mixed, stats, self.BLOCKS))
+        self.assertTrue(tracks.reason_holds("mixed", mixed._replace(address=0x100, at_thumb=0, source_thumb=1),
+                                            stats, self.BLOCKS))               # Thumb in an ARM function
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(at_thumb=0), stats, self.BLOCKS))     # one mode
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(address=0x500), stats, self.BLOCKS))  # elsewhere
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(source=0x110), stats, self.BLOCKS))   # it ran
         self.assertFalse(holds("loose", 0x600))         # Ghidra names no flow
         self.assertFalse(holds("unknown", 0x306))
         copied = [(0x300, 0x400)]
@@ -2372,14 +2379,14 @@ count\terrors\t8
 
     def test_twice_at_one_address(self):
         """Each of two errors there is open or explained."""
-        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000300\t-\tnone\tUnable to resolve constructor\n")
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000300\t-\tnone\t0\t-\t-\tUnable to resolve constructor\n")
         found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, [self.row("0x00000306", "undecodable", "explained", "loose")])
         self.assertEqual((found["explained"], len(found["open"]), sum(found["kinds"].values())), ({"loose": 2}, 7, 9))
 
     def test_two_kinds_at_one_address(self):
         """A line is for the errors of its kind there: one of another kind is
         another line's."""
-        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000302\t-\tdata\tconflicting data\n")
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000302\t-\tdata\t0\t-\t-\tconflicting data\n")
         rows = [self.row("0x00000306", "data", "explained", "loose"), self.row("0x00000306", "undecodable", "explained", "loose")]
         found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
         self.assertEqual((found["explained"], found["wrong"]), ({"loose": 2}, []))

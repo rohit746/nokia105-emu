@@ -98,7 +98,8 @@ ERROR_KINDS = [("Unable to resolve constructor", "undecodable"), ("conflicting d
 REASONS = {"loose": "the flow that failed is of code that no function has and that never ran",
            "loose_caller": "the flow that failed is of a function that never ran, which only code in no function calls",
            "after_call": "the flow that failed goes on after a call, into data or the start of another function",
-           "image": "the flow that failed is of code the first boot stage copies to run elsewhere (images())"}
+           "image": "the flow that failed is of code the first boot stage copies to run elsewhere (images())",
+           "mixed": "the flow that failed is in a function that never ran and has code of both modes on that flow"}
 ERROR_PROGRAMS = ledger.MAIN, *segments.PROGRAMS
 
 
@@ -465,6 +466,9 @@ class Error(NamedTuple):
     after: int | None       # where it goes on after it, if it is a call
     at: str                 # what is at the address: function, data, code or none
     kind: str               # ERROR_KINDS
+    source_thumb: int | None = None     # 1 for Thumb: the source,
+    at_thumb: int | None = None         # the code at the address,
+    owner_thumb: int | None = None      # the start of the source's function
 
 
 class Stats(NamedTuple):
@@ -506,7 +510,8 @@ def parse_stats(text):
         elif what == "jump":
             stats.jumps[int(f[0], 16)].append(int(f[1], 16))
         elif what == "error":
-            stats.errors.append(Error(*(None if v == "-" else int(v, 16) for v in f[:3]), f[3], error_kind(f[4])))
+            stats.errors.append(Error(*(None if v == "-" else int(v, 16) for v in f[:3]), f[3], error_kind(f[7]),
+                                      *(None if v == "-" else int(v) for v in f[4:7])))
         elif what == "caller":
             stats.callers[int(f[0], 16)].append(int(f[1], 16))
         else:
@@ -621,6 +626,13 @@ def reason_holds(reason, error, stats, blocks, copied=()):
         calls = stats.callers.get(owner, [])
         ran, _ = executed({owner: stats.bodies[owner]}, blocks) if owner is not None else (set(), 0)
         return owner is not None and not ran and bool(calls) and all(containing(stats.bodies, site) is None for site in calls)
+    if reason == "mixed":
+        if owner is None or None in (error.source_thumb, error.owner_thumb):
+            return False
+        ran, _ = executed({owner: stats.bodies[owner]}, blocks)
+        into = error.at_thumb is not None and error.at_thumb != error.source_thumb and \
+            containing(stats.bodies, error.address) == owner
+        return not ran and (error.source_thumb != error.owner_thumb or into)
     if reason == "after_call":
         return error.after == error.address and (error.at == "data" or error.at == "function" and error.address != owner)
     return False

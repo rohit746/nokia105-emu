@@ -344,7 +344,8 @@ the middle of an instruction or into code of the other mode, into bytes that
 are no instruction, into memory that isn't there, or into a long run of one
 instruction. `tools/ghidra/Stats.java` lists each one of each program: where,
 the instruction whose flow failed, where that one goes on after it if it is a
-call, what is at the address, and Ghidra's words, which `tools/tracks.py` sorts into kinds
+call, what is at the address, the modes of that instruction, of the code at
+the address and of the start of its function, and Ghidra's words, which `tools/tracks.py` sorts into kinds
 (`undecodable`, `data`, `instruction`, `mode`, `no_memory`, `repeated`).
 
 `docs/errors.csv` says why each one is there: **cleared**, with the rule or
@@ -360,6 +361,11 @@ of these reasons, which `make tracks` checks in the project and the runs:
 - **after_call**: it is a call, and the error is where it goes on after it,
   in data or at the start of another function: the compiler took the callee
   for one that doesn't return.
+- **mixed**: it is in a function that never ran and that has code of both
+  modes on that flow: the instruction is of the other mode than the start of
+  its function, or the code at the error is, in the same function. Ghidra put
+  code it disassembled in one mode into a function of the other, and no
+  instruction that changes mode leads there.
 - **image**: it is in what the first boot stage copies to run elsewhere
   (the table at `0x00004ccc`, "Boot stages"). That is boot1's code, read at
   its address in the flash, where it never runs: a call or jump relative to
