@@ -627,12 +627,14 @@ def reason_holds(reason, error, stats, blocks, copied=()):
         ran, _ = executed({owner: stats.bodies[owner]}, blocks) if owner is not None else (set(), 0)
         return owner is not None and not ran and bool(calls) and all(containing(stats.bodies, site) is None for site in calls)
     if reason == "mixed":
-        if owner is None or None in (error.source_thumb, error.owner_thumb):
+        if owner is None or error.source_thumb is None:
             return False
-        ran, _ = executed({owner: stats.bodies[owner]}, blocks)
+        ran = any(start <= last and first < start + size for start, _, size, _ in blocks
+                  for first, last in stats.bodies[owner])
+        other = error.owner_thumb is not None and error.source_thumb != error.owner_thumb
         into = error.at_thumb is not None and error.at_thumb != error.source_thumb and \
             containing(stats.bodies, error.address) == owner
-        return not ran and (error.source_thumb != error.owner_thumb or into)
+        return not ran and (other or into)
     if reason == "after_call":
         return error.after == error.address and (error.at == "data" or error.at == "function" and error.address != owner)
     return False

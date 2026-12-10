@@ -363,9 +363,8 @@ of these reasons, which `make tracks` checks in the project and the runs:
   for one that doesn't return.
 - **mixed**: it is in a function that never ran and that has code of both
   modes on that flow: the instruction is of the other mode than the start of
-  its function, or the code at the error is, in the same function. Ghidra put
-  code it disassembled in one mode into a function of the other, and no
-  instruction that changes mode leads there.
+  its function, or the code at the error is, in the same function: Ghidra
+  put code it disassembled in one mode into a function of the other.
 - **image**: it is in what the first boot stage copies to run elsewhere
   (the table at `0x00004ccc`, "Boot stages"). That is boot1's code, read at
   its address in the flash, where it never runs: a call or jump relative to

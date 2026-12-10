@@ -2320,6 +2320,8 @@ count\terrors\t8
         self.assertFalse(tracks.reason_holds("mixed", mixed._replace(at_thumb=0), stats, self.BLOCKS))     # one mode
         self.assertFalse(tracks.reason_holds("mixed", mixed._replace(address=0x500), stats, self.BLOCKS))  # elsewhere
         self.assertFalse(tracks.reason_holds("mixed", mixed._replace(source=0x110), stats, self.BLOCKS))   # it ran
+        self.assertTrue(tracks.reason_holds("mixed", mixed._replace(owner_thumb=None), stats, self.BLOCKS))
+        self.assertFalse(tracks.reason_holds("mixed", mixed, stats, [(0x3fc, 0, 8, 0)]))   # a block into it ran
         self.assertFalse(holds("loose", 0x600))         # Ghidra names no flow
         self.assertFalse(holds("unknown", 0x306))
         copied = [(0x300, 0x400)]
