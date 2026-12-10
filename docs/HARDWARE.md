@@ -395,7 +395,16 @@ Nothing else of the firmware runs, and the inputs are made up.
   It is not the ABI's, so `dadd_ftz` and not `__aeabi_dadd`. Its conversions
   to and from integers are exact and keep the ABI's names.
 - `dcmp_flags_ftz` and the like set Z and C as the ABI's `__aeabi_cdcmple`
-  does, but change r0 to r3 when an operand is infinite or a NaN.
+  does, and keep r0 to r3 when both operands are finite; when one is
+  infinite or a NaN they may change them (r0 and r1 were seen to change),
+  which the ABI's don't.
+- Every call is held to the procedure call standard: r4 to r11 and sp come
+  back as they were, the return goes back to an ARM or a Thumb caller in
+  its state, and nothing is written but what the name says (the stack
+  below sp aside). The scatter-load's handlers and the scatter-load itself
+  needn't keep r4 to r11.
+- Division by 0 isn't checked: the ABI's helpers call its hook then, which
+  isn't modelled.
 - `_boot1`: the first stage's own copy in its flash; `_2`: a second copy of
   the same code.
 - Unicorn doesn't fault on unaligned words as the ARM926EJ-S does, so which

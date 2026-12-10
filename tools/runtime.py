@@ -81,6 +81,8 @@ class CPU:
                 self.uc.mem_protect(start, end - start, UC_PROT_READ | UC_PROT_EXEC)
         for address, size in (STACK, STACK_SIZE), (BUFFERS, BUFFERS_SIZE), (RETURN, 0x1000):
             self.uc.mem_map(address, size)
+        self.writable = [(s.address, len(s.data)) for s in parts if s.flags & segments.PF_W]
+        self.calls = 0
         self.reset()
 
     def reset(self):
@@ -90,10 +92,19 @@ class CPU:
                 self.uc.mem_write(s.address, s.data)
         self.uc.mem_write(BUFFERS, bytes(BUFFERS_SIZE))
 
-    def call(self, address, thumb, *args, until=RETURN, sp=STACK + STACK_SIZE - 0x100, lr=RETURN, saved=()):
+    def call(self, address, thumb, *args, until=RETURN, sp=STACK + STACK_SIZE - 0x100, lr=None, saved=None,
+             keeps=True, writes=()):
         """(r0, r1, r2, r3, the flags) after the function at address returned,
-        with args in r0 to r3, or reached until. Raises Wrong if it doesn't.
-        saved: values for r4 to r11."""
+        with args in r0 to r3, or reached until. Raises Wrong if it doesn't,
+        or if it broke the procedure call standard: with keeps, r4 to r11 and
+        sp as they were (saved: their values, else made up) and, for a return
+        to lr, the caller's state, ARM or Thumb, which alternates; or if it
+        wrote anything but writes, (start, end) ranges, or the stack below sp."""
+        self.calls += 1
+        ours = lr is None
+        if ours:
+            lr = RETURN | self.calls & 1
+        saved = list(saved) if saved is not None else [(0x4b1d0000 + 0x01010101 * i) ^ self.calls for i in range(8)]
         for i, reg in enumerate(ARGS):
             self.uc.reg_write(reg, args[i] & M32 if i < len(args) else 0)
         for reg, value in zip(SAVED, saved):
@@ -101,13 +112,34 @@ class CPU:
         self.uc.reg_write(UC_ARM_REG_SP, sp)
         self.uc.reg_write(UC_ARM_REG_LR, lr)
         self.uc.reg_write(UC_ARM_REG_CPSR, 0x13 | (0x20 if thumb else 0))     # supervisor
+        before = self.memory(sp)
         try:
             self.uc.emu_start(address | thumb, until, count=STEPS)
         except UcError as e:
             raise Wrong(f"stopped: {e}") from None
         if self.uc.reg_read(UC_ARM_REG_PC) != until:
             raise Wrong("did not return" if until == RETURN else f"did not reach {until:#x}")
+        if keeps:
+            same([self.uc.reg_read(r) for r in SAVED] + [self.uc.reg_read(UC_ARM_REG_SP)], saved + [sp], "r4 to r11 and sp")
+            if ours:
+                same(self.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, lr & 1, "Thumb as the caller")
+        self.unchanged(before, sp, writes)
         return [self.uc.reg_read(r) for r in ARGS] + [self.uc.reg_read(UC_ARM_REG_CPSR) & 0xf0000000]
+
+    def memory(self, sp):
+        """What a helper may not change of its own accord: the buffers, the
+        segments that can be written and the caller's stack."""
+        return [(at, self.read(at, size)) for at, size in [(BUFFERS, BUFFERS_SIZE), *self.writable,
+                                                           (sp, STACK + STACK_SIZE - sp)]]
+
+    def unchanged(self, before, sp, writes):
+        for at, old in before:
+            new = self.read(at, len(old))
+            if new == old:
+                continue
+            for i in range(len(old)):
+                if new[i] != old[i] and not any(lo <= at + i < hi for lo, hi in writes):
+                    raise Wrong(f"wrote {at + i:#x}, which it may not")
 
     def write(self, address, data):
         self.uc.mem_write(address, bytes(data))
@@ -203,9 +235,11 @@ A, B = BUFFERS + 0x1000, BUFFERS + 0x4000
 GUARD = 0xee
 
 
-def lengths(rnd, align=1, top=300):
-    found = [n for n in (0, 1, 2, 3, 4, 5, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 100, 255, 256, 257) if n % align == 0]
-    return found + [rnd.randrange(0, top // align) * align for _ in range(40)]
+def lengths(rnd, top=300):
+    """Lengths of every residue mod 4 and 8: an ABI function named for an
+    alignment (__aeabi_memcpy4) takes it of its pointers, not of the length."""
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 100, 255, 256, 257] + \
+        [rnd.randrange(0, top) for _ in range(40)]
 
 
 def offsets(align):
@@ -215,13 +249,13 @@ def offsets(align):
 def copier(align, returns):
     """memcpy: n bytes from r1 to r0; with returns, r0 comes back."""
     def check(cpu, at, thumb, rnd):
-        for n in lengths(rnd, align):
+        for n in lengths(rnd):
             for so, do in offsets(align):
                 cpu.reset()
                 src = rnd.randbytes(n + 16)
                 cpu.write(B, src)
                 cpu.write(A, bytes([GUARD]) * (n + 32))
-                r0, *_ = cpu.call(at, thumb, A + do, B + so, n)
+                r0, *_ = cpu.call(at, thumb, A + do, B + so, n, writes=[(A + do, A + do + n)])
                 same(cpu.read(A, n + 32), bytes([GUARD]) * do + src[so:so + n] + bytes([GUARD]) * (32 - do),
                      f"copy of {n} from +{so} to +{do}")
                 if returns:
@@ -235,12 +269,12 @@ def mover(align, returns):
 
     def check(cpu, at, thumb, rnd):
         copy(cpu, at, thumb, rnd)
-        for n in lengths(rnd, align, 200):
+        for n in lengths(rnd, 200):
             for shift in (-8, -4, 4, 8) if align > 1 else (-9, -4, -1, 1, 3, 8):
                 cpu.reset()
                 old = rnd.randbytes(512)
                 cpu.write(A, old)
-                r0, *_ = cpu.call(at, thumb, A + 128 + shift, A + 128, n)
+                r0, *_ = cpu.call(at, thumb, A + 128 + shift, A + 128, n, writes=[(A + 128 + shift, A + 128 + shift + n)])
                 want = bytearray(old)
                 want[128 + shift:128 + shift + n] = old[128:128 + n]
                 same(cpu.read(A, 512), bytes(want), f"move of {n} by {shift}")
@@ -254,14 +288,15 @@ def setter(align, order, returns, word=False):
     (c); without c the byte is 0 (memclr). With word, c is a word of four
     such bytes."""
     def check(cpu, at, thumb, rnd):
-        for n in lengths(rnd, align):
+        for n in lengths(rnd):
             for off, _ in offsets(align):
                 c = 0 if "c" not in order else rnd.choice((0, 1, 0x5a, 0xff, rnd.randrange(256)))
                 cpu.reset()
                 cpu.write(A, bytes([GUARD]) * (n + 32))
-                given = c * 0x01010101 if word else c | (rnd.getrandbits(24) << 8 if order == "cn" else 0)   # C takes the byte of an int
+                high = rnd.choice((0, M32 & ~0xff, rnd.getrandbits(24) << 8))      # the byte of an int, -1 too
+                given = c * 0x01010101 if word else c | high
                 values = dict(n=n, c=given)
-                r0, *_ = cpu.call(at, thumb, A + off, *(values[k] for k in order))
+                r0, *_ = cpu.call(at, thumb, A + off, *(values[k] for k in order), writes=[(A + off, A + off + n)])
                 same(cpu.read(A, n + 32), bytes([GUARD]) * off + bytes([c]) * n + bytes([GUARD]) * (32 - off),
                      f"set of {n} at +{off} to {c:#x}")
                 if returns:
@@ -279,7 +314,7 @@ def cmp(a, b):
 
 
 def memcmp(cpu, at, thumb, rnd):
-    for n in lengths(rnd, 1, 100):
+    for n in lengths(rnd, 100):
         for ao, bo in offsets(1):
             x = rnd.randbytes(n)
             y = bytearray(x)
@@ -314,7 +349,7 @@ def strings(rnd):
 
 
 def strlen(cpu, at, thumb, rnd):
-    for n in lengths(rnd, 1, 200):
+    for n in lengths(rnd, 200):
         for off, _ in offsets(1):
             cpu.reset()
             cpu.write(A + off, text(rnd, n) + b"\0" + text(rnd, 8))
@@ -345,36 +380,36 @@ def strncmp(cpu, at, thumb, rnd):
 
 
 def strcpy(cpu, at, thumb, rnd):
-    for n in lengths(rnd, 1, 120):
+    for n in lengths(rnd, 120):
         for so, do in offsets(1):
             s = text(rnd, n)
             cpu.reset()
             cpu.write(B + so, s + b"\0" + text(rnd, 8))
             cpu.write(A, bytes([GUARD]) * (n + 40))
-            r0, *_ = cpu.call(at, thumb, A + do, B + so)
+            r0, *_ = cpu.call(at, thumb, A + do, B + so, writes=[(A + do, A + do + n + 1)])
             same(cpu.read(A, n + 40), bytes([GUARD]) * do + s + b"\0" + bytes([GUARD]) * (39 - do), f"copy of {n}")
             same(r0, A + do, "what it returns")
 
 
 def strncpy(cpu, at, thumb, rnd):
-    for n in lengths(rnd, 1, 80):
+    for n in lengths(rnd, 80):
         for size in (0, n // 2, n, n + 1, n + 9):
             s = text(rnd, n)
             cpu.reset()
             cpu.write(B, s + b"\0" + text(rnd, 16))
             cpu.write(A, bytes([GUARD]) * (n + 40))
-            r0, *_ = cpu.call(at, thumb, A, B, size)
+            r0, *_ = cpu.call(at, thumb, A, B, size, writes=[(A, A + size)])
             same(cpu.read(A, n + 40), (s + bytes(size))[:size] + bytes([GUARD]) * (n + 40 - size), f"copy of {n} into {size}")
             same(r0, A, "what it returns")
 
 
 def strcat(cpu, at, thumb, rnd):
-    for n in lengths(rnd, 1, 60):
+    for n in lengths(rnd, 60):
         x, y = text(rnd, rnd.randrange(0, 40)), text(rnd, n)
         cpu.reset()
         cpu.write(A, x + b"\0" + bytes([GUARD]) * (n + 40))
         cpu.write(B, y + b"\0" + text(rnd, 8))
-        r0, *_ = cpu.call(at, thumb, A, B)
+        r0, *_ = cpu.call(at, thumb, A, B, writes=[(A + len(x), A + len(x) + n + 1)])
         same(cpu.read(A, len(x) + n + 9), x + y + b"\0" + bytes([GUARD]) * 8, f"{len(x)} and {n}")
         same(r0, A, "what it returns")
 
@@ -464,8 +499,12 @@ def ieee(op, x, y):
         return math.inf
 
 
-OPS = {"add": lambda x, y: x + y, "sub": lambda x, y: x - y, "rsub": lambda x, y: y - x,
-       "mul": lambda x, y: x * y, "div": lambda x, y: x / y, "rdiv": lambda x, y: y / x}
+OPS = {"add": lambda x, y: x + y, "sub": lambda x, y: x - y, "mul": lambda x, y: x * y, "div": lambda x, y: x / y}
+
+
+def operate(name, x, y):
+    """name of OPS, or r and one of them for its operands the other way."""
+    return ieee(OPS[name[1:]], y, x) if name.startswith("r") else ieee(OPS[name], x, y)
 
 
 def flush(bits, wide):
@@ -488,7 +527,7 @@ def fop(name, flushed=False):
                 a, b = rnd.choice(small), rnd.choice((rnd.choice(small), b))
             r0, *_ = cpu.call(at, thumb, a, b)
             x, y = (b2f(flush(v, False) if flushed else v) for v in (a, b))
-            want = single(ieee(OPS[name], x, y))
+            want = single(operate(name, x, y))
             same_float(r0, flush(want, False) if flushed else want, False, f"{a:#x} {name} {b:#x}")
     return check
 
@@ -505,7 +544,7 @@ def dop(name, flushed=False):
                 a, b = rnd.choice(small), rnd.choice((rnd.choice(small), b))
             r0, r1, *_ = cpu.call(at, thumb, a, a >> 32, b, b >> 32)
             x, y = (b2d(flush(v, True) if flushed else v) for v in (a, b))
-            want = d2b(ieee(OPS[name], x, y))
+            want = d2b(operate(name, x, y))
             same_float(r0 | r1 << 32, flush(want, True) if flushed else want, True, f"{a:#x} {name} {b:#x}")
     return check
 
@@ -579,7 +618,8 @@ def relation(a, b, wide, flushed):
 
 
 def args(a, b, wide):
-    return (a, a >> 32, b, b >> 32) if wide else (a, b)
+    """r0 to r3: two doubles, or two singles and two words that must stay."""
+    return (a, a >> 32, b, b >> 32) if wide else (a, b, a ^ 0x5a5a5a5a, b ^ 0xa5a5a5a5)
 
 
 def flags_compare(wide, reverse, flushed=False, keeps=True):
@@ -594,7 +634,7 @@ def flags_compare(wide, reverse, flushed=False, keeps=True):
             want = (C if r in (0, 1, None) else 0) | (Z if r == 0 else 0)
             same(flags & (Z | C), want, f"flags of {a:#x} and {b:#x}")
             if keeps or all(math.isfinite((b2d if wide else b2f)(v)) for v in (a, b)):
-                same(regs[:len(given)], [v & M32 for v in given], "the registers kept")
+                same(regs, [v & M32 for v in given], "r0 to r3 kept")
     return check
 
 
@@ -656,10 +696,16 @@ def memchr(cpu, at, thumb, rnd):
 
 
 def strstr(cpu, at, thumb, rnd):
-    for _ in range(150):
-        hay = bytes(rnd.choice(b"abc") for _ in range(rnd.randrange(0, 40)))
+    for _ in range(300):
+        letters = rnd.choice((b"ab", b"abc", bytes(range(0x80, 0x84)), bytes(range(1, 256))))
+        hay = bytes(rnd.choice(letters) for _ in range(rnd.randrange(0, 80)))
         start = rnd.randrange(len(hay) + 1)
-        needle = rnd.choice((hay[start:start + rnd.randrange(0, 5)], bytes(rnd.choice(b"abcd") for _ in range(3))))
+        found = hay[start:start + rnd.randrange(0, 25)]
+        near = bytearray(found)
+        if near:
+            near[-1] = near[-1] % 255 + 1       # all but its last letter
+        needle = rnd.choice((found, bytes(near), b"a" * rnd.randrange(1, 12) + b"b",       # a repeated prefix
+                             bytes(rnd.choice(letters) for _ in range(rnd.randrange(1, 20)))))
         cpu.reset()
         cpu.write(A, hay + b"\0")
         cpu.write(B, needle + b"\0")
@@ -702,20 +748,21 @@ def decompress(cpu, at, thumb, rnd):
         cpu.reset()
         cpu.write(B, stream)
         cpu.write(A, bytes([GUARD]) * (size + 16))
-        cpu.call(at, thumb, B, A, size)
+        cpu.call(at, thumb, B, A, size, keeps=False, writes=[(A, A + size)])
         same(cpu.read(A, size + 16), out + bytes([GUARD]) * 16, f"{size} bytes")
 
 
 def loader(clears):
     """A handler: copies (or with clears, clears) r2 bytes, a multiple of 4,
-    from r0 to r1, both at a word's address."""
+    from r0 to r1, both at a word's address. A handler of the scatter-load
+    needn't keep r4 to r11."""
     def check(cpu, at, thumb, rnd):
-        for n in lengths(rnd, 4):
+        for n in sorted({n & ~3 for n in lengths(rnd)}):
             src = rnd.randbytes(n)
             cpu.reset()
             cpu.write(B, src)
             cpu.write(A, bytes([GUARD]) * (n + 16))
-            cpu.call(at, thumb, B, A, n)
+            cpu.call(at, thumb, B, A, n, keeps=False, writes=[(A, A + n)])
             same(cpu.read(A, n + 16), (bytes(n) if clears else src) + bytes([GUARD]) * 16, f"{n} bytes")
     return check
 
@@ -725,8 +772,8 @@ def scatter_load(cpu, at, thumb, rnd):
     calls the handler with them, then calls on at the end. The table is
     between the two offsets 0x34 bytes after its start (its first
     instruction, add r0, pc, #0x2c, says where), from there; the call on is
-    the bl 0x1c bytes after its start. The handler here, ours, stores the
-    source at the destination."""
+    the bl 0x1c bytes after its start. The handlers here, ours, four of
+    them, store at the destination the source, the size and which they are."""
     base = at + 0x34
     bl = int.from_bytes(cpu.read(at + 0x1c, 4), "little")
     if bl >> 24 != 0xeb:
@@ -735,16 +782,19 @@ def scatter_load(cpu, at, thumb, rnd):
     stub, table, out = BUFFERS + 0x8000, BUFFERS + 0x9000, BUFFERS + 0xa000
     for n in (0, 1, 2, 5, 17):
         cpu.reset()
-        cpu.write(stub, struct.pack("<2I", 0xe5810000, 0xe12fff1e))        # str r0, [r1]; bx lr
-        entries = [(rnd.getrandbits(32), out + 4 * i, rnd.getrandbits(16), stub) for i in range(n)]
+        for k in range(4):      # str r0, [r1]; str r2, [r1, #4]; mov r3, #k; str r3, [r1, #8]; bx lr
+            cpu.write(stub + 32 * k, struct.pack("<5I", 0xe5810000, 0xe5812004, 0xe3a03000 | k, 0xe5813008, 0xe12fff1e))
+        which = [rnd.randrange(4) for _ in range(n)]
+        entries = [(rnd.getrandbits(32), out + 12 * i, rnd.getrandbits(16), stub + 32 * which[i]) for i in range(n)]
         cpu.write(table, b"".join(struct.pack("<4I", *e) for e in entries))
         old = cpu.read(base, 8)
         cpu.write(base, struct.pack("<2I", (table - base) & M32, (table + 16 * n - base) & M32))
         try:
-            cpu.call(at, thumb, until=on)
+            cpu.call(at, thumb, until=on, keeps=False, writes=[(out, out + 12 * n)])
         finally:
             cpu.write(base, old)
-        same(cpu.read(out, 4 * n + 4), b"".join(struct.pack("<I", e[0]) for e in entries) + bytes(4), f"{n} entries")
+        same(cpu.read(out, 12 * n + 4), b"".join(struct.pack("<3I", source, size, which[i])
+                                               for i, (source, _, size, _) in enumerate(entries)) + bytes(4), f"{n} entries")
 
 
 # setjmp and longjmp, checked together: the ledger's other one is in PARTNERS
@@ -756,13 +806,19 @@ def jumps(cpu, at, thumb, rnd, setjmp=None, longjmp=None):
     setjmp, longjmp = setjmp or (at, thumb), longjmp or (at, thumb)
     for value in (0, 1, 2, 0x7fffffff, M32, rnd.getrandbits(32)):
         cpu.reset()
-        saved, sp = [rnd.getrandbits(32) for _ in SAVED], STACK + STACK_SIZE - 0x100 - 8 * rnd.randrange(16)
-        r0, *_ = cpu.call(*setjmp, A, sp=sp, saved=saved)
-        same(r0, 0, "what setjmp returns")
-        same([cpu.uc.reg_read(r) for r in SAVED] + [cpu.uc.reg_read(UC_ARM_REG_SP)], saved + [sp], "what setjmp keeps")
-        r0, *_ = cpu.call(*longjmp, A, value, sp=STACK + 0x800, lr=RETURN + 0x100, saved=[0xdead0000 + i for i in range(8)])
-        same(r0, value or 1, "what setjmp returns the second time")
-        same([cpu.uc.reg_read(r) for r in SAVED] + [cpu.uc.reg_read(UC_ARM_REG_SP)], saved + [sp], "what longjmp brings back")
+        envs = []           # two live at once: each its own buffer, stack, registers and return
+        for k, env in enumerate((A, A + 0x100)):
+            saved, sp = [rnd.getrandbits(32) for _ in SAVED], STACK + STACK_SIZE - 0x100 - 0x400 * k - 8 * rnd.randrange(16)
+            r0, *_ = cpu.call(*setjmp, env, sp=sp, saved=saved, lr=RETURN + 0x40 * k, until=RETURN + 0x40 * k,
+                              writes=[(env, env + 0x100)])
+            same(r0, 0, "what setjmp returns")
+            envs.append((env, saved, sp, RETURN + 0x40 * k))
+        for env, saved, sp, back in envs[::-1]:
+            r0, *_ = cpu.call(*longjmp, env, value, sp=STACK + 0x800, lr=RETURN + 0x100, until=back, keeps=False,
+                              saved=[0xdead0000 + i for i in range(8)])
+            same(r0, value or 1, "what setjmp returns the second time")
+            same([cpu.uc.reg_read(r) for r in SAVED] + [cpu.uc.reg_read(UC_ARM_REG_SP)], saved + [sp],
+                 "what longjmp brings back")
 
 
 def setjmp(cpu, at, thumb, rnd):
@@ -916,6 +972,7 @@ def main():
         found = check(parts, rows)
         print("\n".join(found) or f"{len(rows)} helpers do what their names say")
         sys.exit(1 if found else 0)
+    PARTNERS.update({row.name: (row.key[1], int(row.kind == "thumb")) for row in helpers(ledger.load())})
     for line in args.file.read_text().split("\n"):
         if not line.strip():
             continue

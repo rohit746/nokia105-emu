@@ -2444,6 +2444,19 @@ class Runtime(unittest.TestCase):
         self.assertIn("stopped", runtime.behaves(cpu, 0x400, 0, "__aeabi_uidivmod"))
         self.assertIsNone(runtime.behaves(cpu, 0x100, 0, "mul_u32_wide"))      # the same again
 
+    def test_the_standard(self):
+        """r4 to r11 and sp kept, the caller's state on return, nothing
+        written but what may be."""
+        self.CODE = {**self.CODE, 0x500: [0xe0812190, 0xe3a04000, 0xe1a00002, self.BX_LR],   # and mov r4, #0
+                     0x600: [0xe0812190, 0xe1a00002, 0xe1a0f00e],                          # mov pc, lr: no Thumb
+                     0x700: [0xe5800000, self.BX_LR]}                                       # str r0, [r0]
+        cpu = runtime.CPU(self.parts())
+        self.assertIn("r4 to r11", runtime.behaves(cpu, 0x500, 0, "mul_u32_wide"))
+        self.assertIn("Thumb as the caller", runtime.behaves(cpu, 0x600, 0, "mul_u32_wide"))
+        with self.assertRaisesRegex(runtime.Wrong, "wrote"):
+            cpu.call(0x700, 0, runtime.A)
+        cpu.call(0x700, 0, runtime.A, writes=[(runtime.A, runtime.A + 4)])
+
     def test_check(self):
         rows = [ledger.Row("0x00000100", "arm", "mul_u32_wide", "runtime", "L2", "x"),
                 ledger.Row("0x00000200", "arm", "mul_u32_wide_2", "runtime", "L2", "x"),
