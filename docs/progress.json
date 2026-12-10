@@ -8,7 +8,7 @@
     "interrupts": 17,
     "driven": 10
   },
-  "source": "7ad596fd96b37eb9",
+  "source": "804a5beb2001c7e3",
   "scenarios": {
     "tour": "boot, then the main menu, Messages, Calendar and back home",
     "day": "General profile, Alarm1 set for 09:01, backlight timeout, the alarm rung and stopped, the torch on and off",
