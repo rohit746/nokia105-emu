@@ -28,6 +28,6 @@ ps.bin,0x04048020,data,explained,loose_caller,"observed in the project: 0x040480
 ps.bin,0x040482ec,data,explained,loose_caller,"observed in the project: 0x040482e8 is called only from 0x0405406c, in no function, and its code runs into pointers Ghidra made at 0x040482ec"
 ps.bin,0x040a6292,undecodable,explained,loose,observed in the project: the code starts where the data word at 0x0407d030 points
 ps.bin,0x080d2974,data,explained,loose_caller,"observed in the project: 0x080d27b8 is called only from 0x081fdac2, in no function, and branches into a string at 0x080d2970 that its own code loads as a word"
-ps.bin,0x0810e174,no_memory,explained,loose,observed in the project: the code starts where the data words at 0x0820825a and 0x0820827c point; its bvs at 0x0810e174 goes to 0x09b46308, which no memory block of the project holds
+ps.bin,0x0810e174,no_memory,explained,loose,"observed in the project: the code starts where the data words at 0x0820825a and 0x0820827c point; its bvs at 0x0810e174 goes to 0x09b46308, which no memory block of the project holds"
 ps.bin,0x0810e184,undecodable,explained,loose,observed in the project: the code starts where the data words at 0x0820825a and 0x0820827c point
 ps.bin,0x0815dfe0,undecodable,explained,loose,observed in the project: the code starts where a constant points that the code at 0x08257d90 passes as an argument
