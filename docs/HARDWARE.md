@@ -361,8 +361,9 @@ of these reasons, which `make tracks` checks in the project and the runs:
   in data or at the start of another function: the compiler took the callee
   for one that doesn't return.
 - **image**: it is in what the first boot stage copies to run elsewhere
-  (the table at `0x00004ccc`, "Boot stages"): at its address in the flash
-  its calls and jumps relative to pc lead to the wrong places.
+  (the table at `0x00004ccc`, "Boot stages"). That is boot1's code, read at
+  its address in the flash, where it never runs: a call or jump relative to
+  pc that leaves the copy leads elsewhere than when it runs.
 
 A line is for the errors of its kind at its address. An error without a
 line, or whose reason doesn't hold, is open; a cleared one
