@@ -77,18 +77,27 @@ public class Grow extends GhidraScript {
         if (changed) analyzeChanges(currentProgram);
         var mode = currentProgram.getRegister("TMode");
         ReferenceManager refs = currentProgram.getReferenceManager();
+        AddressSet inFunction = new AddressSet();
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true))
+            inFunction.add(f.getBody());
         try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(args[1] + ".part")))) {
             for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
                 if (!b.isInitialized()) continue;
                 AddressSet set = new AddressSet(b.getStart(), b.getEnd());
-                for (Instruction i : listing.getInstructions(set, true)) {
-                    boolean owned = listing.getFunctionContaining(i.getAddress()) != null;
-                    out.printf("code\t%s\t%d\t%d\t%d\n", i.getAddress(), i.getLength(),
-                        BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0, owned ? 1 : 0);
-                    Address next = i.getFallThrough();
-                    if (owned && next != null && listing.getInstructionContaining(next) == null &&
+                InstructionIterator it = listing.getInstructions(set, true);
+                Instruction cur = it.hasNext() ? it.next() : null;
+                while (cur != null) {
+                    Instruction nextInsn = it.hasNext() ? it.next() : null;
+                    Address addr = cur.getAddress();
+                    boolean owned = inFunction.contains(addr);
+                    out.printf("code\t%s\t%d\t%d\t%d\n", addr, cur.getLength(),
+                        BigInteger.ONE.equals(cur.getValue(mode, false)) ? 1 : 0, owned ? 1 : 0);
+                    Address next = cur.getFallThrough();
+                    if (owned && next != null && (nextInsn == null || !next.equals(nextInsn.getAddress())) &&
+                            listing.getInstructionContaining(next) == null &&
                             listing.getDefinedDataContaining(next) == null)
                         out.printf("flow\t%s\n", next);
+                    cur = nextInsn;
                 }
                 for (Data d : listing.getDefinedData(set, true))
                     out.printf("data\t%s\t%d\n", d.getAddress(), d.getLength());
@@ -98,12 +107,13 @@ public class Grow extends GhidraScript {
                     if (listing.getInstructionContaining(to) != null || listing.getDefinedDataContaining(to) != null) continue;
                     for (Reference r : refs.getReferencesTo(to)) {
                         Address from = r.getFromAddress();     // code in no function is Ghidra's guess
-                        if (listing.getFunctionContaining(from) == null && listing.getDefinedDataContaining(from) == null) continue;
+                        boolean fromFn = inFunction.contains(from);
+                        if (!fromFn && listing.getDefinedDataContaining(from) == null) continue;
                         if (r.getReferenceType().isFlow()) {    // where code goes is no data
-                            if (listing.getFunctionContaining(from) != null) out.printf("flow\t%s\n", to);
+                            if (fromFn) out.printf("flow\t%s\n", to);
                             continue;
                         }
-                        out.printf("ref\t%s\t%s\t%d\n", to, r.getFromAddress(), r.getReferenceType().isRead() ? 1 : 0);
+                        out.printf("ref\t%s\t%s\t%d\n", to, from, r.getReferenceType().isRead() ? 1 : 0);
                     }
                 }
             }

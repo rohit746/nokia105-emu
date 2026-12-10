@@ -13,9 +13,9 @@ usage: .venv/bin/python -I tools/tracks.py             (make tracks)
            list the functions of the project, as the ledger writes addresses
 
 Needs GHIDRA_HOME, the directory of Ghidra 12.1.4, dump/unpacked
-(docs/DUMPING.md) and about twenty minutes (20 on an Apple M4, #93), most of it
-for the scenarios. It waits while another worktree runs Ghidra
-(tools/headless.py).
+(docs/DUMPING.md) and about four minutes from scratch (4 on an Apple M4, #99),
+or a few seconds when nothing it depends on changed. It waits while another
+worktree runs Ghidra (tools/headless.py).
 
 The project is all that Ghidra's analysis makes of the firmware, the blocks
 that run in the scenarios of tests/regress.py and the functions in the ledger,
@@ -239,16 +239,37 @@ def logged(programs, stats, calls):
     return dict(sorted(found.items()))
 
 
-def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=None):
+def apply_ledger(ghidra, program, folder, rows):
+    """Apply the ledger's names to program inside an open headless.Session."""
+    mine = [r for r in rows if r.program == program.name]
+    asked, answer = folder / "ledger_read", folder / "ledger_state"
+    asked.write_text(ledger.to_ghidra(r.address for r in mine))
+    ghidra.run("Ledger.java", asked, answer, "read", answer=answer)
+    state = ledger.from_ghidra(answer.read_text(), program.name)
+    changes, found = ledger.plan_apply(mine, state, False)
+    ledger.stop_on(found and [*found, "nothing applied: export first, or apply --force to lose these"])
+    if changes:
+        write_asked, write_answer = folder / "ledger_write", folder / "ledger_after"
+        write_asked.write_text(ledger.to_ghidra(changes, changes))
+        ghidra.run("Ledger.java", write_asked, write_answer, "write", answer=write_answer)
+        after = ledger.from_ghidra(write_answer.read_text(), program.name)
+        wrong = [a for a, symbol in changes.items() if not after[a].now == after[a].base == symbol]
+        ledger.stop_on([f"{a}: Ghidra has {ledger.show(after[a].now)}" for a in wrong])
+    print("\n".join([*ledger.kind_notes(mine, state), f"{len(changes)} names changed in Ghidra"]))
+
+
+def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=None, with_ledger=False):
     """Import each program, analyse it and add what Ghidra doesn't find
     alone, in one Ghidra for each (headless.Session). reads: what the runs
     read, calls: where their computed calls went, both as coverage.runs() has
     them. With measure the project is not kept, and this returns program ->
-    what tools/ghidra/Stats.java says of it. shared: a Shared of builds with
+    what tools/ghidra/Stats.java says of it. With with_ledger the ledger's
+    names are applied in the same session. shared: a Shared of builds with
     the same inputs."""
     if project.exists() or project.with_suffix(".rep").exists():
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
+    rows = ledger.load()
     found = {}
     for program in programs:
         with tempfile.TemporaryDirectory() as tmp:
@@ -258,13 +279,15 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                 (folder / s.name).write_bytes(s.data)
             named = Path(tmp) / program.name        # the file names the program
             named.write_bytes(program.parts[0].data)
-            (folder / "plan").write_text(plan(program, blocks, folder, ledger.load(), calls))
+            (folder / "plan").write_text(plan(program, blocks, folder, rows, calls))
             with headless.Session(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                                   "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                                   answer=folder / "built", write=not measure) as ghidra:
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
                     grow(ghidra, program, folder, gaps.data_reads(reads, blocks[program.name]), ran, shared)
+                if with_ledger:
+                    apply_ledger(ghidra, program, folder, rows)
                 if measure:
                     ghidra.run("Stats.java", folder, answer=folder / program.name)
                     found[program.name] = (folder / program.name).read_text()
@@ -305,6 +328,7 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
     of the same round holds once."""
     shared = shared or Shared()
     parts = program.parts
+    image = gaps.Image(parts)
     read = {byte for address, size in accesses for byte in range(address, address + size)}
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
     cases = {call: (table, size, targets) for call, table, size, targets in switches(parts)}
@@ -315,24 +339,27 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
         listing = folder / f"listing{n}"
         ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
         text = listing.read_text()
-        known = gaps.parse(text)
+        known = shared.once(("parse", program.name, str(n), text), lambda: gaps.parse(text))
         found = shared.once(("functions", program.name, str(n), text),
-                            lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran).functions())
+                            lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran,
+                                                image=image).functions())
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
         targets = [] if found or program.name != ledger.MAIN else [
-            t for t in code_targets(ghidra, program, folder / f"calls{n}", known) if t not in made]
+            t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared, listing_text=text,
+                                    image=image, cases=cases) if t not in made]
         made.update(targets)
         if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
-            data = shared.once(("data", program.name, str(n), text), lambda: gaps.data(parts, known, accesses, avoid, sources))
+            data = shared.once(("data", program.name, str(n), text),
+                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image))
             (folder / "grow").write_text(gaps.plan({}, data))
             ghidra.run("Grow.java", folder / "grow", folder / "data", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
 
 
-def code_targets(ghidra, program, folder, listing):
+def code_targets(ghidra, program, folder, listing, shared=None, listing_text=None, image=None, cases=None):
     """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls of the
     program whose targets its code holds (indirect.from_the_code()), each
     where a function may start: not inside another function, data or an
@@ -340,20 +367,28 @@ def code_targets(ghidra, program, folder, listing):
     folder.mkdir(exist_ok=True)
     (folder / program.name).unlink(missing_ok=True)         # no answer from before
     ghidra.run("Stats.java", folder, "calls", answer=folder / program.name)
-    stats = parse_stats((folder / program.name).read_text())
-    jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(program.parts)}}
-    code, data = gaps.Units(listing.code), gaps.Units(listing.data)
+    calls_text = (folder / program.name).read_text()
 
-    def fits(address, thumb, size):
-        if address in listing.code:
-            return listing.code[address] == (size, thumb) and (address in listing.functions or address in listing.loose)
-        return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
-    found = indirect.from_the_code(gaps.Image(program.parts), stats.calls, stats.targets, stats.code, stats.bodies,
-                                   jumps, fits)
-    image = gaps.Image(program.parts)
-    spans = {(to, thumb): to + image.decode(to, thumb).size for _, _, to, thumb in found}
-    clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
-    return [t for t in found if t[2:] not in clash]         # no two instructions over each other
+    def solve():
+        stats = parse_stats(calls_text)
+        switch_jumps = {call: targets for call, (_, _, targets) in cases.items()} if cases is not None else {
+            call: targets for call, _, _, targets in switches(program.parts)}
+        jumps = {**stats.jumps, **switch_jumps}
+        code, data = gaps.Units(listing.code), gaps.Units(listing.data)
+
+        def fits(address, thumb, size):
+            if address in listing.code:
+                return listing.code[address] == (size, thumb) and (address in listing.functions or address in listing.loose)
+            return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
+        img = image if image is not None else gaps.Image(program.parts)
+        found = indirect.from_the_code(img, stats.calls, stats.targets, stats.code, stats.bodies, jumps, fits)
+        spans = {(to, thumb): to + img.decode(to, thumb).size for _, _, to, thumb in found}
+        clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
+        return [t for t in found if t[2:] not in clash]         # no two instructions over each other
+
+    if shared is not None and listing_text is not None:
+        return shared.once(("targets", program.name, listing_text, calls_text), solve)
+    return solve()
 
 
 def images(parts):
@@ -366,9 +401,7 @@ def images(parts):
 
 def keep(project, programs, blocks, reads=(), calls=()):
     """A project to work in: what is measured, with the ledger's names."""
-    build(project, programs, blocks, reads, calls)
-    for program in programs:
-        ledger.apply(argparse.Namespace(project=project, program=program.name, symbols=ledger.SYMBOLS, force=False))
+    build(project, programs, blocks, reads, calls, with_ledger=True)
 
 
 class Stats(NamedTuple):
@@ -608,11 +641,19 @@ def jobs():
 
 def measured(programs, blocks, reads, calls, dump):
     """program -> Stats of two builds that agree, from the cache when no input
-    of theirs changed (tools/buildcache.py)."""
-    name = None
+    of theirs changed (tools/buildcache.py). Each program is also cached on its
+    own so changes that only affect main do not rebuild the boot programs."""
+    name, pkeys = None, {}
     if buildcache.enabled():
         try:
-            name = buildcache.key(programs, blocks, reads, calls, dump, ledger.SYMBOLS, headless.ghidra_home())
+            home = headless.ghidra_home()
+            env = buildcache.ghidra_env(home)
+            name = buildcache.key(programs, blocks, reads, calls, dump, ledger.SYMBOLS, home, env=env)
+            if name:
+                for p in programs:
+                    k = buildcache.program_key(p, blocks, reads, calls, dump, ledger.SYMBOLS, home, env=env)
+                    if k:
+                        pkeys[p.name] = k
         except OSError as e:
             print(f"the builds are not kept (tools/buildcache.py): {e}", file=sys.stderr)
     texts = name and buildcache.load(name)
@@ -623,52 +664,109 @@ def measured(programs, blocks, reads, calls, dump):
             return found
     except (ValueError, IndexError):
         pass        # not what Stats.java writes: built again
-    texts, builds = build_all(programs, blocks, reads, calls)
+    cached_texts, parsed = {}, {}
+    if texts is None:
+        for program in programs:
+            pkey = pkeys.get(program.name)
+            text = pkey and buildcache.load_program(program.name, pkey)
+            if text:
+                try:
+                    parsed[program.name] = parse_stats(text)
+                    cached_texts[program.name] = text
+                except (ValueError, IndexError):
+                    pass
+    missing = [p for p in programs if p.name not in parsed]
+    if cached_texts and not missing:
+        print("the builds are those of a run with the same inputs (tools/buildcache.py)", file=sys.stderr)
+        if name:
+            buildcache.save(name, cached_texts, {p.name: 0 for p in programs})
+        return parsed
+    if cached_texts:
+        reused = ", ".join(p.name for p in programs if p.name in cached_texts)
+        print(f"reusing cached builds for {reused} (tools/buildcache.py)", file=sys.stderr)
+    built_texts, builds = build_all(missing, blocks, reads, calls)
+    for program in missing:
+        pkey = pkeys.get(program.name)
+        if pkey:
+            buildcache.save_program(program.name, pkey, built_texts[program.name], builds[program.name])
+    all_texts = {**cached_texts, **built_texts}
     if name:
-        buildcache.save(name, texts, builds)
-    return {program.name: parse_stats(texts[program.name]) for program in programs}
+        buildcache.save(name, all_texts, {p.name: builds.get(p.name, 0) for p in programs})
+    return {program.name: parsed[program.name] if program.name in parsed else parse_stats(built_texts[program.name])
+            for program in programs}
 
 
 def build_all(programs, blocks, reads, calls, n=None):
     """(program -> the text of Stats.java of the first build whose numbers an
     earlier one had, program -> how many builds that took): the builds of all
     programs side by side, the first two of each at once, each in a project of
-    its own, the main program's first since they take longest."""
+    its own, the main program's first since they take longest. Any failing
+    build is reported as soon as it finishes, stopping the rest."""
     n, shared = n or jobs(), Shared()
     headless.note(f"{n} builds at once")
+    found, counts = {}, {}
     try:
         with concurrent.futures.ThreadPoolExecutor(n) as pool:
             def submit(program):
                 return pool.submit(build_and_ask, program, blocks, reads, calls, shared)
             try:
-                first = {program.name: [submit(program), submit(program)] for program in programs}
-                found = {program.name: until_agreed(program, first[program.name], lambda p=program: submit(p))
-                         for program in programs}
+                by_name = {p.name: p for p in programs}
+                # per program: ordered list of submitted futures, next index to examine, seen (text, stats)
+                queues = {}
+                future_of = {}
+                seen = {p.name: [] for p in programs}
+                next_idx = {p.name: 0 for p in programs}
+                for program in programs:
+                    futs = [submit(program), submit(program)]
+                    queues[program.name] = futs
+                    for f in futs:
+                        future_of[f] = program.name
+                pending = set(future_of)
+                while pending:
+                    done, pending = concurrent.futures.wait(pending, return_when=concurrent.futures.FIRST_COMPLETED)
+                    for fut in done:
+                        if fut not in future_of:
+                            continue
+                        prog_name = future_of.pop(fut)
+                        if prog_name in found:
+                            continue
+                        # surface an exception from any finished build immediately
+                        fut.result()
+                        q = queues[prog_name]
+                        while next_idx[prog_name] < len(q) and q[next_idx[prog_name]].done():
+                            i = next_idx[prog_name]
+                            text = q[i].result()
+                            stats = parse_stats(text)
+                            prior = seen[prog_name]
+                            if any(stats == prev_stats for _, prev_stats in prior):
+                                found[prog_name] = text
+                                counts[prog_name] = i + 1
+                                headless.note(f"{prog_name}: {i + 1} builds")
+                                # cancel any extra queued futures for this program
+                                for extra in q[i + 1:]:
+                                    extra.cancel()
+                                    pending.discard(extra)
+                                    future_of.pop(extra, None)
+                                break
+                            if i > 0:
+                                print(f"{prog_name}: build {i + 1} differs from {'the one' if i == 1 else 'those'} before",
+                                      file=sys.stderr)
+                            prior.append((text, stats))
+                            next_idx[prog_name] = i + 1
+                            if next_idx[prog_name] == len(q):
+                                if len(q) >= BUILDS:
+                                    raise SystemExit(f"no two of {BUILDS} builds agree")
+                                more = submit(by_name[prog_name])
+                                q.append(more)
+                                future_of[more] = prog_name
+                                pending.add(more)
             except BaseException:
                 pool.shutdown(wait=False, cancel_futures=True)
                 headless.Session.stop_all()
                 raise
     finally:
         headless.Session.stopping = False
-    return {name: text for name, (text, _) in found.items()}, {name: builds for name, (_, builds) in found.items()}
-
-
-def until_agreed(program, started, more):
-    """(the text of Stats.java of the build agreed() takes, how many builds
-    it saw); started: the builds under way, more() starts another."""
-    texts = []
-
-    def builds():
-        for n in range(BUILDS):
-            texts.append((started[n] if n < len(started) else more()).result())
-            stats = parse_stats(texts[-1])
-            if n and all(stats != parse_stats(text) for text in texts[:-1]):
-                print(f"{program.name}: build {n + 1} differs from {'the one' if n == 1 else 'those'} before",
-                      file=sys.stderr)
-            yield stats
-    agreed(builds())
-    headless.note(f"{program.name}: {len(texts)} builds")
-    return texts[-1], len(texts)
+    return {p.name: found[p.name] for p in programs}, {p.name: counts[p.name] for p in programs}
 
 
 def build_and_ask(program, blocks, reads, calls, shared=None):
@@ -701,6 +799,31 @@ def main():
         work(args)
 
 
+def cached_runs(dump, want_progress=False):
+    """((blocks, reads, calls), progress_data or None), reused from
+    tools/buildcache.py when nothing the emulator runs changed."""
+    rkey = None
+    if buildcache.enabled():
+        try:
+            rkey = buildcache.runs_key(dump)
+        except OSError as e:
+            print(f"the scenarios are not kept (tools/buildcache.py): {e}", file=sys.stderr)
+    hit = rkey and buildcache.load_runs(rkey)
+    if hit is not None:
+        blocks, reads, ran, data = hit
+        if not want_progress or data is not None:
+            print("the scenarios are those of a run with the same inputs (tools/buildcache.py)", file=sys.stderr)
+            return (blocks, reads, ran), data
+        data = progress.measure_all()
+        buildcache.save_runs(rkey, blocks, reads, ran, data)
+        return (blocks, reads, ran), data
+    runs = coverage.runs()
+    data = progress.measure_all() if want_progress else None
+    if rkey:
+        buildcache.save_runs(rkey, *runs, data)
+    return runs, data
+
+
 def work(args):
     if args.command == "functions":
         stats = ask(args.out.resolve())
@@ -712,13 +835,14 @@ def work(args):
     programs = every_program(dump)
     if args.command == "build":
         with headless.step("scenarios"):
-            runs = coverage.runs()
+            runs, _ = cached_runs(dump, want_progress=False)
         with headless.step("build"):
             keep(args.out.resolve(), programs, *runs)
         return
     with headless.step("flash map, registers and scenarios"):
         named = flashmap.measure(dump)      # before Ghidra, which takes long
-        data, now, (blocks, reads, ran) = progress.measure_all(), progress.handled_now(), coverage.runs()
+        (blocks, reads, ran), data = cached_runs(dump, want_progress=True)
+        now = progress.handled_now()
         words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
     with headless.step("builds"):
         stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump)

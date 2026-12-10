@@ -23,6 +23,7 @@ reason a target is not known before it runs (docs/HARDWARE.md, "Computed
 calls").
 """
 import argparse
+import bisect
 import collections
 import csv
 import io
@@ -160,14 +161,23 @@ def terms(v):
 class Function:
     """The instructions of a function and what comes before each."""
 
-    def __init__(self, image, code, body, jumps=None, calls=()):
+    def __init__(self, image, code, body, jumps=None, calls=(), code_starts=None):
         """code: address -> (size, 1 for Thumb) of instructions, at least of
         this function; body: its [(first, last address)]; jumps: instruction
         -> where else it goes (the cases of a switch, a computed jump), which
         for a call is instead of what follows it; calls: the computed calls,
         which go on after themselves too."""
-        self.image, self.calls, self.jumps = image, set(calls), jumps or {}
-        self.code = {at: code[at] for first, last in body for at in range(first, last + 1) if at in code}
+        self.image, self.calls, self.jumps = image, calls if isinstance(calls, (set, frozenset)) else set(calls), jumps or {}
+        if code_starts is not None:
+            self.code = {}
+            for first, last in body:
+                lo = bisect.bisect_left(code_starts, first)
+                hi = bisect.bisect_right(code_starts, last)
+                for i in range(lo, hi):
+                    at = code_starts[i]
+                    self.code[at] = code[at]
+        else:
+            self.code = {at: code[at] for first, last in body for at in range(first, last + 1) if at in code}
         self.decoded = {}
         self.before = collections.defaultdict(set)
         jumps = jumps or {}
@@ -223,11 +233,13 @@ NOT = {a: b for x, y in [(A.ARM_CC_EQ, A.ARM_CC_NE), (A.ARM_CC_HS, A.ARM_CC_LO),
                          (A.ARM_CC_GT, A.ARM_CC_LE)] for a, b in ((x, y), (y, x))}
 
 
+TOGETHER = {(a, b): any(HOLDS[a](*f) and HOLDS[b](*f) for f in itertools.product((False, True), repeat=4))
+            for a in HOLDS for b in HOLDS}
+
+
 def together(a, b):
     """Whether two conditions can hold at once, on the same flags."""
-    if a not in HOLDS or b not in HOLDS:
-        return True
-    return any(HOLDS[a](*f) and HOLDS[b](*f) for f in itertools.product((False, True), repeat=4))
+    return TOGETHER.get((a, b), True)
 
 
 def pc_value(at, thumb):
@@ -412,7 +424,7 @@ def target_of(ins):
     return None, None
 
 
-def values(image, code, bodies, address, function, jumps=None, calls=()):
+def values(image, code, bodies, address, function, jumps=None, calls=(), func=None):
     """What the target of the computed call at address can be. jumps, calls:
     as Function has them."""
     size, thumb = code.get(address, (0, 0))
@@ -421,7 +433,8 @@ def values(image, code, bodies, address, function, jumps=None, calls=()):
         return {Value("unknown", "in no function")}
     if ins is None:
         return {Value("unknown", "no instruction")}
-    slicer = Slicer(image, Function(image, code, bodies[function], jumps, calls), function)
+    f = func if func is not None else Function(image, code, bodies[function], jumps, calls)
+    slicer = Slicer(image, f, function)
     reg, load = target_of(ins)
     if reg is not None:
         return slicer.origins(address, reg, cc=None if ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) else ins.cc)
@@ -470,6 +483,9 @@ def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda a
     it loads its target from whose bounds its code proves (entries()), when
     every entry that is not 0 is a target."""
     found = set()
+    code_starts = sorted(code)
+    call_set = set(calls)
+    funcs = {}
     for address, (thumb, function) in sorted(calls.items()):
         if function is None:
             continue
@@ -477,10 +493,13 @@ def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda a
         if ins is None:
             continue
         interworks = ins.id in (A.ARM_INS_BLX, A.ARM_INS_BX, A.ARM_INS_LDR)
-        made = values(image, code, bodies, address, function, jumps, calls)
+        f = funcs.get(function)
+        if f is None:
+            f = funcs[function] = Function(image, code, bodies[function], jumps, call_set, code_starts)
+        made = values(image, code, bodies, address, function, jumps, call_set, func=f)
         words = set() if any(t[1] for t in targets.get(address, ())) else numbers(made, image)
         found |= {(address, thumb, *t) for t in (goes(image, w, thumb, interworks, fits) for w in words) if t}
-        for words in entries(image, code, bodies, function, made, jumps, calls):
+        for words in entries(image, code, bodies, function, made, jumps, call_set, func=f):
             to = [goes(image, w, thumb, interworks, fits) for w in words if w]
             if to and all(to):
                 found |= {(address, thumb, *t) for t in to}
@@ -645,11 +664,11 @@ def reads(f, slicer, table, image):
     return out
 
 
-def entries(image, code, bodies, function, found, jumps=None, calls=()):
+def entries(image, code, bodies, function, found, jumps=None, calls=(), func=None):
     """The words of each table the values found load from (tables()) whose
     bounds bound() proves, in code nothing writes, at most MOST of each."""
     found = sorted(tables(found, image))
-    f = Function(image, code, bodies[function], jumps, calls) if found else None
+    f = (func if func is not None else Function(image, code, bodies[function], jumps, calls)) if found else None
     slicer = Slicer(image, f, function) if found else None
     out = []
     for index, scale, first in found:
@@ -891,10 +910,18 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
     the two."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
     memory = gaps.Units(dict(memory))
+    code_starts = sorted(code)
+    call_set = set(calls)
+    funcs = {}
     found = []
     for address, (thumb, function) in sorted(calls.items()):
         segment = image.segment(address)
-        made = values(image, code, bodies, address, function, jumps, calls)
+        f = None
+        if function is not None:
+            f = funcs.get(function)
+            if f is None:
+                f = funcs[function] = Function(image, code, bodies[function], jumps, call_set, code_starts)
+        made = values(image, code, bodies, address, function, jumps, call_set, func=f)
         what = kind(made)
         known = [t for t in targets.get(address, ()) if t[1]]
         if known:

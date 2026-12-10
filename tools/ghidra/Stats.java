@@ -24,6 +24,8 @@ import ghidra.program.model.symbol.*;
 import java.math.BigInteger;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Stats extends GhidraScript {
     // the decompiler is tried on about one function in this many
@@ -54,24 +56,62 @@ public class Stats extends GhidraScript {
 
     void functions() throws Exception {
         bodies();
-        DecompInterface decompiler = new DecompInterface();
-        decompiler.openProgram(currentProgram);
         Random random = new Random(1);
-        int sample = 0, decompiled = 0, bad = 0, warnings = 0;
+        List<Function> picked = new ArrayList<>();
         for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
             if (f.isThunk() || random.nextInt(SAMPLE) != 0) continue;
-            sample++;
-            DecompileResults r = decompiler.decompileFunction(f, SECONDS, monitor);
-            if (!r.decompileCompleted() || r.getDecompiledFunction() == null) continue;
-            decompiled++;
-            if (r.getDecompiledFunction().getC().contains("halt_baddata")) bad++;
-            if (r.getDecompiledFunction().getC().contains("WARNING")) warnings++;
+            picked.add(f);
         }
-        decompiler.dispose();
+        int sample = picked.size();
+        AtomicInteger decompiled = new AtomicInteger(), bad = new AtomicInteger(), warnings = new AtomicInteger();
+        int workers = Math.max(1, Math.min(4, Math.min(picked.size() / 16 + 1, Runtime.getRuntime().availableProcessors())));
+        if (workers == 1) {
+            DecompInterface decompiler = new DecompInterface();
+            try {
+                decompiler.openProgram(currentProgram);
+                for (Function f : picked) {
+                    DecompileResults r = decompiler.decompileFunction(f, SECONDS, monitor);
+                    if (!r.decompileCompleted() || r.getDecompiledFunction() == null) continue;
+                    decompiled.incrementAndGet();
+                    String c = r.getDecompiledFunction().getC();
+                    if (c.contains("halt_baddata")) bad.incrementAndGet();
+                    if (c.contains("WARNING")) warnings.incrementAndGet();
+                }
+            } finally {
+                decompiler.dispose();
+            }
+        } else {
+            AtomicInteger next = new AtomicInteger();
+            ExecutorService pool = Executors.newFixedThreadPool(workers);
+            List<Future<?>> tasks = new ArrayList<>();
+            try {
+                for (int w = 0; w < workers; w++) {
+                    tasks.add(pool.submit(() -> {
+                        DecompInterface decompiler = new DecompInterface();
+                        try {
+                            decompiler.openProgram(currentProgram);
+                            for (int idx; (idx = next.getAndIncrement()) < picked.size(); ) {
+                                DecompileResults r = decompiler.decompileFunction(picked.get(idx), SECONDS, monitor);
+                                if (!r.decompileCompleted() || r.getDecompiledFunction() == null) continue;
+                                decompiled.incrementAndGet();
+                                String c = r.getDecompiledFunction().getC();
+                                if (c.contains("halt_baddata")) bad.incrementAndGet();
+                                if (c.contains("WARNING")) warnings.incrementAndGet();
+                            }
+                        } finally {
+                            decompiler.dispose();
+                        }
+                    }));
+                }
+                for (Future<?> t : tasks) t.get();
+            } finally {
+                pool.shutdownNow();
+            }
+        }
         count("decompiler_sample", sample);
-        count("decompiled", decompiled);
-        count("decompiled_bad_data", bad);
-        count("decompiled_warnings", warnings);
+        count("decompiled", decompiled.get());
+        count("decompiled_bad_data", bad.get());
+        count("decompiled_warnings", warnings.get());
     }
 
     void registers() {

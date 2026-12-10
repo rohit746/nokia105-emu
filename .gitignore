@@ -19,6 +19,8 @@ libblockclock.dylib
 libblockclock.so
 libsfcregs.dylib
 libsfcregs.so
+libtracehook.dylib
+libtracehook.so
 .venv/
 __pycache__/
 *.pyc
