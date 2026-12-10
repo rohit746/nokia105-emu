@@ -296,7 +296,8 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
                     also = [(address, size) for address, _, size, _ in blocks.get(coverage.RAN_EXTRA, ())]
-                    grow(ghidra, program, folder, gaps.data_reads(reads, ran_blocks(blocks)), ran, shared, also)
+                    grow(ghidra, program, folder, gaps.data_reads(reads, ran_blocks(blocks)), ran, shared, also,
+                         gaps.copy_reads(gaps.Image(program.parts), reads, ran_blocks(blocks)))
                 if with_ledger:
                     apply_ledger(ghidra, program, folder, rows)
                 if measure:
@@ -336,15 +337,16 @@ class Shared:
         return future.result()
 
 
-def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=()):
+def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), copies=()):
     """Give the program the functions tools/gaps.py finds in its gaps, until it
     finds no more, then the data it finds in what is left. ghidra: the
     headless.Session of the program; accesses: (address, size) of what the runs
     read of it as data; ran: (address, size) of its blocks that ran; shared: a
     Shared of builds with the same inputs, which then work out what a listing
     of the same round holds once; also: (address, size) of the blocks that ran
-    in the extra runs, which get no data either. First it takes away what the
-    runs contradict (gaps.contradicted())."""
+    in the extra runs, which get no data either; copies: (address, size) of
+    what the runs read by copies (gaps.copy_reads()). First it takes away
+    what the runs contradict (gaps.contradicted())."""
     shared = shared or Shared()
     parts = program.parts
     image = gaps.Image(parts)
@@ -380,7 +382,7 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=()):
         if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
             data = shared.once(("data", program.name, str(n), text),
-                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image))
+                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies))
             (folder / "grow").write_text(gaps.plan({}, data))
             ghidra.run("Grow.java", folder / "grow", folder / "data", answer=folder / "data")
             return

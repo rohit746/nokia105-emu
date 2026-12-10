@@ -9,6 +9,8 @@ A function in a gap needs a reason (docs/HARDWARE.md, "Code in the gaps"):
   prologue  it pushes lr, calls known functions only, and no instruction
             right before it goes on into it
   pointer   it pushes lr, and a word somewhere points to it
+  whole     it starts right after the end of a function known, in its mode,
+            calls known functions only, and is all of what it spans
 For each, every instruction it reaches decodes in its mode, lies all in the
 gap and outside the copied images, ends in a return or in a function known,
 lands on no data and on no instruction of another mode or in the middle of
@@ -207,6 +209,7 @@ class Flow(NamedTuple):
     calls: set              # (target, 1 for Thumb)
     why: str
     literals: list = []     # (address, size) of what it loads relative to pc
+    joins: list = []        # where it goes into code of a function known
 
 
 def writes_pc(ins):
@@ -233,7 +236,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                avoid.at(b) is not None for b in range(entry, entry + 8)):      # the word behind it is data
             return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
         return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "", [(entry + 4, 4)])
-    seen, calls, todo, literals = {}, set(), [(entry, False)], []
+    seen, calls, todo, literals, joins = {}, set(), [(entry, False)], [], []
     while todo:
         address, falls = todo.pop()
         if falls and ran is not None and ran.at(address) is not None:
@@ -247,6 +250,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
             if held != address or listing.code[held][1] != thumb:
                 return Flow(False, seen, calls, f"lands in an instruction at {address:#010x}")
             if address not in listing.loose:
+                joins.append(address)
                 continue            # it joins a function known; code in none is its own
         elif data.at(address) is not None:
             return Flow(False, seen, calls, f"lands in data at {address:#010x}")
@@ -296,7 +300,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         if image.segment(at) is None or any(mine.at(b) is not None or code.at(b) is not None
                                             for b in range(at, at + size)):
             return Flow(False, seen, calls, f"loads code as data at {address:#010x}")
-    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals])
+    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals], joins)
 
 
 SIZES = {"ldr": 4, "ldrh": 2, "ldrsh": 2, "ldrb": 1, "ldrsb": 1, "ldrd": 8}
@@ -351,6 +355,75 @@ def data_reads(reads, blocks):
         if not any(executed(byte) for address, size in places for byte in range(address, address + size)):
             found.update(places)
     return found
+
+
+LOADS = {A.ARM_INS_LDR: A.ARM_INS_STR, A.ARM_INS_LDRB: A.ARM_INS_STRB, A.ARM_INS_LDRH: A.ARM_INS_STRH}
+
+
+def copy_load(image, address, thumb):
+    """Whether the instruction there loads what the next one stores
+    elsewhere, as a copy does, on the same condition: ldm rA!, {list} then
+    stm rB!, {the same list}, or ldr rX, [rA], #n then str rX, [rB], #n of
+    the same size."""
+    ins = image.decode(address, thumb)
+    after = ins and image.decode(address + ins.size, thumb)
+    if not ins or not after or ins.cc != after.cc or writes_pc(ins):
+        return False
+    if ins.id == A.ARM_INS_LDM and after.id == A.ARM_INS_STM:
+        return (ins.writeback and after.writeback and ins.operands[0].reg != after.operands[0].reg and
+                [op.reg for op in ins.operands[1:]] == [op.reg for op in after.operands[1:]])
+    if LOADS.get(ins.id) == after.id and len(ins.operands) == len(after.operands) == 3:
+        (rx, at, step), (ry, to, by) = ins.operands, after.operands
+        return (rx.reg == ry.reg and at.type == to.type == A.ARM_OP_MEM and at.mem.base != to.mem.base and
+                step.type == by.type == A.ARM_OP_IMM and step.imm and
+                (-step.imm if step.subtracted else step.imm) == (-by.imm if by.subtracted else by.imm))
+    return False
+
+
+LOAD_MANY = {A.ARM_INS_LDM, A.ARM_INS_LDMDA, A.ARM_INS_LDMDB, A.ARM_INS_LDMIB, A.ARM_INS_POP}
+
+
+def reads_memory(ins):
+    """Whether an instruction reads memory: a load of many registers, or one
+    with an operand in memory that it reads (ldr and its kinds, swp, ldc)."""
+    return ins.id in LOAD_MANY or any(op.type == A.ARM_OP_MEM and op.access & capstone.CS_AC_READ for op in ins.operands)
+
+
+def copy_reads(image, reads, blocks):
+    """(address, size) of what the runs read by copies: from where a read
+    says it was made to the end of the block that ran there, every load is
+    a copy_load() (a read notes where the emulator last knew pc, which can
+    be before the load in its block). reads
+    as coverage.runs() has them; blocks: the main program's that ran,
+    (address, thumb, size, called)."""
+    ran = sorted((address, address + size, thumb) for address, thumb, size, _ in blocks)
+    starts = [a for a, _, _ in ran]
+    copies, found = {}, set()
+
+    def copy(pc):
+        i = bisect.bisect(starts, pc) - 1
+        while i >= 0 and not ran[i][0] <= pc < ran[i][1]:
+            i -= 1
+        if i < 0:
+            return False
+        at, end, thumb = pc, ran[i][1], ran[i][2]
+        loads = 0
+        while at < end:
+            ins = image.decode(at, thumb)
+            if ins is None:
+                return False
+            if reads_memory(ins):
+                if not copy_load(image, at, thumb):
+                    return False
+                loads += 1
+            at += ins.size
+        return loads > 0
+    for _, pc, address, size in reads:
+        if pc not in copies:
+            copies[pc] = copy(pc)
+        if copies[pc]:
+            found.add((address, size))
+    return sorted(found)
 
 
 def merged(ranges):
@@ -424,7 +497,17 @@ class Finder:
     def candidates(self):
         """(address, thumb) -> the evidence there is before checking the flow."""
         found = {}
+        flows = frozenset(self.listing.flows)
         for start, end in self.gaps:
+            last, after = self.code.at(start - 1), self.code.at(end)
+            if start not in flows and last is not None and last not in self.listing.loose and self.ends(last) and \
+                    (after is None or after in self.listing.loose or after in self.listing.functions):
+                thumb = self.listing.code[last][1]      # right after the end of a function's code, in its mode,
+                at = start + (-start & (1 if thumb else 3))     # and fewer than 4 zeros; not in the middle of one
+                while at < min(end, start + 4) and not any(self.image.read(at, 2 if thumb else 4)):
+                    at += 2 if thumb else 4
+                if at < min(end, start + 4) and at not in flows:
+                    found.setdefault((at, thumb), "start")
             buf = self.image.read(start, end - start)
             if not buf:
                 continue
@@ -445,6 +528,16 @@ class Finder:
                     elif word & 0xffff4000 == 0xe92d4000:
                         found[base + 4 * i, 0] = "prologue"
         return found
+
+    def ends(self, address):
+        """Whether the instruction there ends a function: a branch that is
+        always taken, bx, a pop or ldm of pc, or mov pc, lr. A jump that pc
+        computes is none: what follows can be its cases."""
+        ins = self.image.decode(address, self.listing.code[address][1])
+        return ins is not None and ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) and (
+            ins.id in (A.ARM_INS_B, A.ARM_INS_BX) or ins.id in (A.ARM_INS_POP, A.ARM_INS_LDM) and writes_pc(ins) or
+            ins.id == A.ARM_INS_MOV and writes_pc(ins) and ins.operands[1].type == A.ARM_OP_REG and
+            ins.operands[1].reg == A.ARM_REG_LR)
 
     def pointed_to(self, address, thumb):
         return self.words.get(address | thumb, [])
@@ -505,15 +598,18 @@ class Finder:
         pairs = set(known)
         called_by = collections.Counter()
         places_cache, after_cache = {}, {}
-        changed = True
-        while changed:
-            changed = False
-            for c in sorted(sound):
-                address, thumb = c
-                if address in accepted:
-                    continue
-                reasons = self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
-                if reasons:
+        for being_whole in (False, True):       # being whole counts only once all other evidence is in
+            changed = True
+            while changed:
+                changed = False
+                for c in sorted(sound):
+                    address, thumb = c
+                    if address in accepted:
+                        continue
+                    reasons = [r for r in self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
+                               if being_whole or r != "whole"]
+                    if not reasons:
+                        continue
                     accepted[address] = thumb, reasons[0]
                     pairs.add(c)
                     for call in flows[c].calls:
@@ -558,30 +654,38 @@ class Finder:
                  "call": called_by.get(c, 0) > 0,
                  "pointer": evidence == "prologue" and bool(places),
                  "prologue": evidence == "prologue" and not after_cache[c] and
-                 any(call in pairs for call in flows[c].calls)}
+                 any(call in pairs for call in flows[c].calls),
+                 "whole": evidence == "start" and bool(flows[c].calls) and all(call in pairs for call in flows[c].calls) and
+                 whole(self.image, flows[c])}
         return [reason for reason, holding in holds.items() if holding]
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one
-        in another way."""
+        in another way. Where one that is a function only for being whole
+        meets one with other evidence, the whole one gives way."""
         owner = {}
         for address, (thumb, _) in accepted.items():
             for at, size in flows[address, thumb].instructions.items():
                 for byte in range(at, at + size):
                     owner.setdefault(byte, set()).add((address, at))
+
+        def losers(parties):
+            weak = {a for a in parties if accepted[a][1] == "whole"}
+            return weak if weak and len(parties - weak) < 2 else parties     # two with other evidence: all of them
         dropped = set()
         for address, (thumb, _) in accepted.items():     # loads as data what another one runs
             for at, size in flows[address, thumb].literals:
                 for byte in range(at, at + size):
                     if byte in owner:
-                        dropped |= {address} | {start for start, _ in owner[byte]}
+                        dropped |= losers({address} | {start for start, _ in owner[byte]})
         for address in accepted:
             starts = {start for start, at in owner.get(address, ()) if start != address}
             if starts:
-                dropped.add(address)        # inside another one
+                weak = losers({address} | starts)
+                dropped |= {address} if address in weak else weak     # inside another one
         for byte, held in owner.items():
             if len({at for _, at in held}) > 1:     # two decodings of the same bytes
-                dropped |= {start for start, _ in held}
+                dropped |= losers({start for start, _ in held})
         return {address: v for address, v in accepted.items() if address not in dropped}
 
 
@@ -593,6 +697,29 @@ def contradicted(listing, ran, read):
     found += [(address, listing.code[address][0]) for address in listing.loose
               if read.intersection(range(address, address + listing.code[address][0]))]
     return sorted(found)
+
+
+def whole(image, f):
+    """Whether a flow is all of what it spans: from its entry to the end of
+    its last instruction, every byte is one of its instructions or of what
+    they load, or one of fewer than 4 zeros up to a word; and it reaches
+    nothing before its entry."""
+    if not f.instructions:
+        return False
+    start = next(iter(f.instructions))      # its entry, which flow() takes first
+    end = max(at + size for at, size in f.instructions.items())
+    if min([*f.instructions, *f.joins]) < start:
+        return False                        # it goes back before its start, into its own code or another's
+    held, at = merged((at, at + size) for at, size in [*f.instructions.items(), *f.literals]), start
+    for a, b in held:
+        if b <= start:
+            continue
+        if a > at and (a - at >= 4 or a & 3 or any(image.read(at, a - at))):
+            return False
+        at = max(at, b)
+        if at >= end:
+            return True
+    return at >= end
 
 
 def plan(found, data=(), targets=(), inside=(), clear=()):
@@ -609,13 +736,15 @@ def plan(found, data=(), targets=(), inside=(), clear=()):
 
 
 FILL = 16                       # bytes of 0xff in a row at least, to be fill
+PAD = 4                         # zeros fewer than this, up to the next unit's alignment, are padding
 
 
-def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
+def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies=()):
     """(address, size, kind) of the data in the gaps that something shows to
     be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
-    size) that the runs read as data (data_reads()). sources: the segments
-    whose references count (all but resources)."""
+    size) that the runs read as data (data_reads()); copies: what they read
+    by copies (copy_reads()). sources: the segments whose references count
+    (all but resources)."""
     image = image if image is not None else Image(parts)
     code, defined = Units(listing.code), Units(listing.data)
     counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
@@ -637,11 +766,13 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
             taken.update(range(address, address + size))
             found.append((address, size, kind))
     read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b)}
-    for address, end in merged((b, b + 1) for b in read):         # what the runs read, in the gaps
-        while address < end:                                        # each gap's part on its own
-            stop = min(end, gap_of(address)[1])
-            take(address, stop - address, "read")
-            address = stop
+    copied = {b for a, n in copies for b in range(a, a + n) if gap_of(b)} - read
+    for kind, bytes_ in (("read", read), ("copied", copied)):     # what the runs read, in the gaps
+        for address, end in merged((b, b + 1) for b in bytes_):
+            while address < end:                                    # each gap's part on its own
+                stop = min(end, gap_of(address)[1])
+                take(address, stop - address, kind)
+                address = stop
     for address in sorted(listing.refs):
         refs = [(at, reads) for at, reads in listing.refs[address] if any(a <= at < b for a, b in counted)]
         if not refs or address < NUMBERS and not any(reads for _, reads in refs):
@@ -673,8 +804,9 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None for b in (start - 1, end))
-        if end - start < 4 and not end & 3 and not any(text) and between:
-            take(start, end - start, "padding")         # up to the next unit, on a word
+        aligned = 4 if listing.code.get(end, (0, 0))[1] == 0 else 2     # a Thumb instruction aligns to a halfword
+        if end - start < min(end & -end, PAD) and not end & aligned - 1 and not any(text) and between:
+            take(start, end - start, "padding")         # up to the next unit, at its alignment
         at = 0
         while (at := text.find(b"\xff" * FILL, at)) >= 0:
             n = len(text[at:]) - len(text[at:].lstrip(b"\xff"))

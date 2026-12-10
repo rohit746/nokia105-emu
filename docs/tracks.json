@@ -1,9 +1,9 @@
 {
-  "source": "4d624b29c1625dbe",
+  "source": "de1b90cff98c6c7c",
   "flash": 4194304,
-  "defined": 3325676,
+  "defined": 3330462,
   "size": 3893228,
-  "functions": 24029,
+  "functions": 24040,
   "executed": 6717,
   "blocks": 42515,
   "blocks_outside": 0,
@@ -18,16 +18,16 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 104474,
-      "data": 66929,
-      "functions": 1697,
+      "code": 104538,
+      "data": 69348,
+      "functions": 1700,
       "executed": 1031
     },
     "kern": {
       "size": 771604,
-      "code": 580630,
-      "data": 76828,
-      "functions": 5938,
+      "code": 580688,
+      "data": 77047,
+      "functions": 5940,
       "executed": 2378
     },
     "kern_data": {
@@ -46,9 +46,9 @@
     },
     "user": {
       "size": 2935028,
-      "code": 2287114,
-      "data": 209701,
-      "functions": 16186,
+      "code": 2287446,
+      "data": 211395,
+      "functions": 16192,
       "executed": 3186
     },
     "rsrc": {
@@ -84,7 +84,7 @@
     ],
     "APB global registers": [
       46,
-      68
+      69
     ],
     "Audio analogue": [
       7,
@@ -202,7 +202,7 @@
   "decompiler_sample": 1026,
   "decompiled": 1026,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 58,
+  "decompiled_warnings": 54,
   "indirect_calls": 1821,
   "errors": 16,
   "computed_calls": {

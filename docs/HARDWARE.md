@@ -157,7 +157,17 @@ needs one of these reasons:
 - **pointer**: it begins with a push of lr, and a word points to it;
 - **prologue**: it begins with a push of lr, calls a function known, and the
   bytes right before it are no instruction that goes on into it: a function
-  can set flags or registers before its push, and then where it starts is open.
+  can set flags or registers before its push, and then where it starts is open;
+- **whole**: it starts right after the last instruction of a function known
+  that ends there (a branch always taken, `bx`, a pop or `ldm` of pc, or `mov
+  pc, lr`; not a jump that pc computes, whose cases can follow), or fewer than
+  4 zeros after it, where no function's flow goes on; it calls functions
+  known and found only, at least one; and all it spans, from its start to its
+  last instruction, is its own instructions, what they load, or fewer than 4
+  zeros up to a word; it reaches nothing before its start. Right after data
+  is no such place: the analysis makes data inside code it hasn't found.
+  Being whole counts only once every other reason is in, and a function
+  whole and no more gives way to one with other evidence where they meet.
 
 Then everything it reaches from its start has to hold: each instruction decodes
 as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,
@@ -204,6 +214,14 @@ no other takes:
   the gap). The LZMA engine reads the stream it decodes, from where it starts
   to where the decoder stops (observed: `0x0002269c` has it decode 25,275
   bytes of kern at `0x0409b0d4` at every boot);
+- **copied**: a copy read it in a run: an `ldm` with writeback whose next
+  instruction is an `stm` with writeback of the same registers to another
+  base, or an `ldr`, `ldrb` or `ldrh` that steps its base and whose next
+  instruction stores the same register to another base and steps it as far,
+  on the same condition (as `memcpy`'s `0x00024d10` does), when every load from
+  where the read was noted to the end of its block is such a load. What a copy reads
+  is the image of what it makes; it gets data after **read**, and like it only
+  where nothing ran;
 - **unicode**: an instruction of a function or a word of defined data takes
   its address (refers to it without reading it), in the main program but not
   in its resources, and from there it is two or more UTF-16 letters of plain
@@ -213,8 +231,11 @@ no other takes:
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
-- **padding**: fewer than four bytes of zeros, alone between code or data that
-  is defined on both sides, up to a word's address;
+- **padding**: fewer than four zeros alone between code or data that is
+  defined on both sides, up to where the next unit starts at an alignment
+  they are shorter than: a word, or a halfword when the next unit is a Thumb
+  instruction (as after the table behind a call of the switch helper). More
+  zeros can be the end of an object;
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes

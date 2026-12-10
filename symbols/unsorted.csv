@@ -24,6 +24,7 @@ address,kind,name,module,level,evidence
 0x00021dec,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0001f17c; only returns"
 0x000249ec,thumb,,unsorted,L0,"observed: runs; a push is its second instruction; 0x00024a14 branches to it, and the veneers at 0x04087ba4 and 0x0810fb38 lead to it"
 0x00024a14,thumb,,unsorted,L0,observed: called in a run; loads r0 and branches to 0x000249ec
+0x00024d10,label,,unsorted,L0,"inferred: ldmhs r1!, {r3, r4, ip, lr} and then stmhs r0!, {r3, r4, ip, lr}, the loop of a copy of r2 bytes from r1 to r0, 32 bytes a turn; observed: it reads in every scenario"
 0x00026ed8,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0408108c; calls 0x00011464, then goes to 0x04080fa0"
 0x00027d10,arm,,unsorted,L0,observed: a veneer to 0x040c3310
 0x00028400,arm,,unsorted,L0,"observed: runs, a veneer to 0x0408108c"
