@@ -221,7 +221,9 @@ to Ghidra 12.1.4, and about four minutes from scratch, or a few seconds when
 nothing it depends on changed (below). It writes the counts to
 `docs/tracks.json`, from which the progress page shows them, and every computed
 call, its kind and its targets or why they aren't known, to
-`docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"). The boot ROM, the
+`docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"), and checks why
+each error Ghidra notes is there against `docs/errors.csv` ("Errors Ghidra
+notes"). The boot ROM, the
 first boot stage and the code in internal SRAM share addresses with other code,
 so they are programs of their own, with numbers of their own beside the tracks.
 `make rebuild` makes all of it from your dump and the ledger: a Ghidra project

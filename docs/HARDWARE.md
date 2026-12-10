@@ -337,6 +337,33 @@ compare is no bound. Each entry the bound lets the reads take counts as a
 target of the call (**inferred**): a test after the read that keeps the call
 from some of them is not followed.
 
+### Errors Ghidra notes
+
+Ghidra marks where its analysis failed with an error: a flow into data, into
+the middle of an instruction or into code of the other mode, into bytes that
+are no instruction, into memory that isn't there, or into a long run of one
+instruction. `tools/ghidra/Stats.java` lists each one of each program: where,
+the instruction whose flow failed, whether that is a call, what is at the
+address, and Ghidra's words, which `tools/tracks.py` sorts into kinds
+(`undecodable`, `data`, `instruction`, `mode`, `no_memory`, `repeated`).
+
+`docs/errors.csv` says why each one is there: **cleared**, with the rule or
+ledger row of the build that took its cause away, or **explained**, with one
+of these reasons, which `make tracks` checks in the project and the runs:
+
+- **loose**: the instruction whose flow failed is in no function and never
+  ran. Ghidra disassembled it by itself, where a word of data holds its
+  address, or after a jump it guessed.
+- **loose_caller**: it is in a function that never ran, and only code in no
+  function calls that function.
+- **after_call**: it is a call, and what follows it is data or the start of
+  another function: the compiler took the callee for one that doesn't return.
+
+An error without a line, or whose reason doesn't hold, is open; a cleared one
+that Ghidra notes again is open too. `make tracks` prints, for each program,
+the errors by kind and how many are cleared, explained and open, and the
+lines of the file that don't hold; `docs/tracks.json` keeps the counts.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

@@ -12,6 +12,12 @@
 //   code      an instruction of a function with a computed call: address,
 //             size, 1 for Thumb
 //   jump      in such a function, a computed jump and where it goes
+//   error     an error bookmark: its address, the instruction whose flow
+//             failed (- if Ghidra names none), 1 if that is a call (0 if not,
+//             - if there is none), what is at the address (function, data,
+//             code or none) and Ghidra's words
+//   caller    of a function with an instruction whose flow failed: the
+//             function and a call to it
 //   count     what number
 // Addresses and counts only: no names, nothing of the firmware.
 import ghidra.app.decompiler.*;
@@ -26,6 +32,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.*;
 
 public class Stats extends GhidraScript {
     // the decompiler is tried on about one function in this many
@@ -159,6 +166,38 @@ public class Stats extends GhidraScript {
         return indirect;
     }
 
+    void errors() {
+        Pattern flow = Pattern.compile("flow from ([0-9a-fA-F]{8})");
+        Set<Function> failed = new TreeSet<>(Comparator.comparing(Function::getEntryPoint));
+        Iterator<Bookmark> it = currentProgram.getBookmarkManager().getBookmarksIterator(BookmarkType.ERROR);
+        TreeSet<String> lines = new TreeSet<>();      // in the order of their addresses, as the other lines
+        int n = 0;
+        while (it.hasNext()) {
+            Bookmark b = it.next();
+            n++;
+            String words = b.getComment().replaceAll("\\s+", " "), from = "-", call = "-";
+            Matcher m = flow.matcher(words);
+            if (m.find()) {
+                Address a = toAddr(Long.parseLong(m.group(1), 16));
+                from = a.toString();
+                Instruction i = getInstructionAt(a);
+                if (i != null) call = i.getFlowType().isCall() ? "1" : "0";
+                Function f = getFunctionContaining(a);
+                if (f != null) failed.add(f);
+            }
+            Address at = b.getAddress();
+            String what = getFunctionAt(at) != null ? "function" : getDataContaining(at) != null ? "data"
+                : getInstructionContaining(at) != null ? "code" : "none";
+            lines.add(String.format("error\t%s\t%s\t%s\t%s\t%s\n", at, from, call, what, words));
+        }
+        lines.forEach(out::append);
+        for (Function f : failed)
+            for (Reference r : getReferencesTo(f.getEntryPoint()))
+                if (r.getReferenceType().isCall())
+                    out.append(String.format("caller\t%s\t%s\n", f.getEntryPoint(), r.getFromAddress()));
+        count("errors", n);
+    }
+
     static int thumb(Instruction i, Register mode) {
         return BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0;
     }
@@ -179,7 +218,7 @@ public class Stats extends GhidraScript {
         functions();
         registers();
         count("indirect_calls", calls());
-        count("errors", currentProgram.getBookmarkManager().getBookmarkCount("Error"));
+        errors();
         Files.writeString(Path.of(getScriptArgs()[0], currentProgram.getName()), out);
     }
 }

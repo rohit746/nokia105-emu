@@ -240,7 +240,7 @@ def tracks_digest():
                                        "indirect.py", "segments.py", "tracks.py")}
     files |= {tools / "ghidra" / name for name in ("Build.java", "Grow.java", "Session.java", "Stats.java")}
     files |= {*(ROOT / "symbols").glob("*.csv")}
-    files.add(ROOT / "docs" / "flash-map.csv")
+    files |= {ROOT / "docs" / "flash-map.csv", ROOT / "docs" / "errors.csv"}
     return hash_files(files, source_digest())
 
 

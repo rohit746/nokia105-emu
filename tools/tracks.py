@@ -32,6 +32,7 @@ import argparse
 import bisect
 import collections
 import concurrent.futures
+import csv
 import hashlib
 import json
 import os
@@ -87,6 +88,16 @@ ROUNDS = 30                 # of looking for code in the gaps, at most
 BOOT_TABLE, ENTRIES, COPY, UNPACK = 0x00004ccc, 9, 0x00000888, 0x0000082c
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
+ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
+# what Ghidra says of an error, and what we call it
+ERROR_KINDS = [("Unable to resolve constructor", "undecodable"), ("conflicting data", "data"),
+               ("conflicting instruction", "instruction"), ("inconsistent instruction prototype", "mode"),
+               ("non-existing memory", "no_memory"), ("repeated byte instructions", "repeated")]
+# why an error doesn't stand for something wrong in what is counted, each
+# checked against the project and the runs (reason_holds())
+REASONS = {"loose": "the flow that failed is of code that no function has and that never ran",
+           "loose_caller": "the flow that failed is of a function that never ran, which only code in no function calls",
+           "after_call": "the flow that failed goes on after a call, into data or the start of another function"}
 
 
 # the project
@@ -445,6 +456,15 @@ def keep(project, programs, blocks, reads=(), calls=()):
     build(project, programs, blocks, reads, calls, with_ledger=True)
 
 
+class Error(NamedTuple):
+    """An error Ghidra noted."""
+    address: int
+    source: int | None      # the instruction whose flow failed
+    call: int | None        # 1 if that is a call
+    at: str                 # what is at the address: function, data, code or none
+    kind: str               # ERROR_KINDS
+
+
 class Stats(NamedTuple):
     segments: dict      # name -> [address, size, bytes of code, bytes of data, functions]
     bodies: dict        # function -> [(first, last address)]
@@ -454,12 +474,18 @@ class Stats(NamedTuple):
     targets: dict = {}  # computed call -> [(target, 1 if a function starts there, 1 for Thumb)]
     code: dict = {}     # instruction of a function with a computed call -> (size, 1 for Thumb)
     jumps: dict = {}    # computed jump in such a function -> where it goes
+    errors: list = []   # Error
+    callers: dict = {}  # function with an Error's source -> the calls to it
+
+
+def error_kind(words):
+    return next((kind for text, kind in ERROR_KINDS if text in words), "other")
 
 
 def parse_stats(text):
     """What tools/ghidra/Stats.java wrote."""
     stats = Stats({}, collections.defaultdict(list), collections.defaultdict(set), {}, {}, collections.defaultdict(list), {},
-                  collections.defaultdict(list))
+                  collections.defaultdict(list), [], collections.defaultdict(list))
     for line in text.splitlines():
         what, *f = line.split("\t")
         if what == "segment":
@@ -477,6 +503,11 @@ def parse_stats(text):
             stats.code[int(f[0], 16)] = int(f[1]), int(f[2])
         elif what == "jump":
             stats.jumps[int(f[0], 16)].append(int(f[1], 16))
+        elif what == "error":
+            stats.errors.append(Error(int(f[0], 16), None if f[1] == "-" else int(f[1], 16),
+                                      None if f[2] == "-" else int(f[2]), f[3], error_kind(f[4])))
+        elif what == "caller":
+            stats.callers[int(f[0], 16)].append(int(f[1], 16))
         else:
             stats.counts[f[0]] = int(f[1])
     return stats
@@ -532,6 +563,111 @@ def understood(bodies, rows, program=ledger.MAIN):
     return levels, strays
 
 
+class Recorded(NamedTuple):
+    """A line of docs/errors.csv."""
+    program: str        # the Ghidra program
+    address: str        # of the error, 0x and eight digits
+    kind: str           # ERROR_KINDS
+    status: str         # cleared: the build took its cause away; explained: REASONS
+    reason: str         # for cleared, the rule or ledger row that did
+    note: str
+
+
+def load_errors(path=ERRORS):
+    """The lines of docs/errors.csv, checked."""
+    lines = list(csv.reader(path.read_text().splitlines()))
+    if not lines or tuple(lines[0]) != Recorded._fields:
+        raise SystemExit(f"{path.name}:1: the first line must be {','.join(Recorded._fields)}")
+    rows, found = [], []
+    for n, fields in enumerate(lines[1:], 2):
+        if len(fields) != len(Recorded._fields):
+            raise SystemExit(f"{path.name}:{n}: {len(fields)} fields instead of {len(Recorded._fields)}")
+        row = Recorded(*fields)
+        if not ledger.ADDRESS.fullmatch(row.address) or ":" in row.address:
+            found.append(f"{path.name}:{n}: address {row.address!r} is not 0x and eight lower-case digits")
+        if row.kind not in {kind for _, kind in ERROR_KINDS} | {"other"}:
+            found.append(f"{path.name}:{n}: kind {row.kind!r} is not one Ghidra's words give")
+        if row.status not in ("cleared", "explained"):
+            found.append(f"{path.name}:{n}: status {row.status!r} is not cleared or explained")
+        elif row.status == "explained" and row.reason not in REASONS:
+            found.append(f"{path.name}:{n}: reason {row.reason!r} is not one of {', '.join(REASONS)}")
+        elif row.status == "cleared" and not row.reason.strip():
+            found.append(f"{path.name}:{n}: a cleared error needs the rule or row that cleared it")
+        rows.append(row)
+    keys = [(r.program, r.address) for r in rows]
+    if len(set(keys)) != len(keys):
+        found.append(f"{path.name}: an error is there twice")
+    if keys != sorted(keys):
+        found.append(f"{path.name}: not sorted by program and address")
+    ledger.stop_on(found)
+    return rows
+
+
+def reason_holds(reason, error, stats, blocks):
+    """Whether a reason of REASONS is true of an error, in the project
+    (stats) and the runs (blocks of the program)."""
+    if error.source is None:
+        return False
+    owner = containing(stats.bodies, error.source)
+    if reason == "loose":
+        return owner is None and not ran_at(blocks, error.source)
+    if reason == "loose_caller":
+        calls = stats.callers.get(owner, [])
+        ran, _ = executed({owner: stats.bodies[owner]}, blocks) if owner is not None else (set(), 0)
+        return owner is not None and not ran and bool(calls) and \
+            all(containing(stats.bodies, site) is None and not ran_at(blocks, site) for site in calls)
+    if reason == "after_call":
+        return error.call == 1 and error.at in ("data", "function")
+    return False
+
+
+def containing(bodies, address):
+    """The function whose body has the address, or None."""
+    return next((entry for entry, body in bodies.items() for first, last in body if first <= address <= last), None)
+
+
+def ran_at(blocks, address):
+    return any(start <= address < start + size for start, _, size, _ in blocks)
+
+
+def errors(program, stats, blocks, recorded):
+    """What docs/errors.csv (recorded) says of the errors Ghidra noted in a
+    program: their kinds, how many it has as cleared and as explained (by
+    reason), those open, and its lines that are wrong."""
+    mine = {int(r.address, 16): r for r in recorded if r.program == program}
+    noted = {e.address: e for e in stats.errors}
+    found = dict(kinds=dict(sorted(collections.Counter(e.kind for e in stats.errors).items())), cleared=0,
+                 explained={}, open=[], wrong=[])
+    explained = collections.Counter()
+    for address, error in sorted(noted.items()):
+        row = mine.get(address)
+        if row is None or row.status == "cleared" or row.kind != error.kind or \
+                not reason_holds(row.reason, error, stats, blocks):
+            found["open"].append(f"0x{address:08x}")
+            if row is not None:
+                found["wrong"].append(f"{program} 0x{address:08x}: " + (
+                    "cleared, but Ghidra notes it again" if row.status == "cleared" else
+                    f"Ghidra's kind is {error.kind}" if row.kind != error.kind else f"not {row.reason}"))
+        else:
+            explained[row.reason] += 1
+    for address, row in sorted(mine.items()):
+        if address in noted:
+            continue
+        if row.status == "cleared":
+            found["cleared"] += 1
+        else:
+            found["wrong"].append(f"{program} {row.address}: explained, but Ghidra doesn't note it: it is cleared")
+    found["explained"] = dict(sorted(explained.items()))
+    return found
+
+
+def error_counts(found):
+    """What docs/tracks.json keeps of errors(): counts. The addresses of the
+    open ones are printed, not kept: they would be citations."""
+    return dict(error_kinds=found["kinds"], errors_cleared=found["cleared"], errors_explained=found["explained"],
+                errors_open=len(found["open"]))
+
+
 def registers_in_code(registers):
     """block -> [registers, functions] of the code Ghidra found."""
     blocks = collections.defaultdict(lambda: (set(), set()))
@@ -555,16 +691,18 @@ def own_functions(stats, shared):
     return {entry: body for entry, body in stats.bodies.items() if not any(entry in r for r in ranges)}
 
 
-def count_program(program, stats, blocks, rows):
+def count_program(program, stats, blocks, rows, recorded=()):
     """The numbers of a program beside the main one, without the segments that
-    are the main program's: those are in its numbers."""
+    are the main program's: those are in its numbers. recorded: the lines of
+    docs/errors.csv."""
     bodies = own_functions(stats, program.shared)
     ran, outside = executed(bodies, blocks)
     levels, strays = understood(bodies, rows, program.name)
     parts = by_segment(stats, ran, program.shared)
     return dict(defined=sum(p["code"] + p["data"] for p in parts.values()), size=sum(p["size"] for p in parts.values()),
                 functions=len(bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
-                levels=levels, strays=strays, segments=parts)
+                levels=levels, strays=strays, segments=parts, errors=len(stats.errors),
+                **error_counts(errors(program.name, stats, blocks, recorded)))
 
 
 def away(program, calls):
@@ -589,9 +727,9 @@ def computed_calls(stats, program, blocks, calls=()):
                             away(program, calls))
 
 
-def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
+def count(stats, blocks, rows, dsp_words, flash_size, calls=(), recorded=()):
     """What docs/tracks.json holds of the main program; calls: its computed
-    calls (computed_calls())."""
+    calls (computed_calls()), recorded: the lines of docs/errors.csv."""
     ran, outside = executed(stats.bodies, blocks)
     levels, strays = understood(stats.bodies, rows)
     parts = by_segment(stats, ran)
@@ -600,7 +738,7 @@ def count(stats, blocks, rows, dsp_words, flash_size, calls=()):
                 functions=len(stats.bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
                 levels=levels, strays=strays, dsp_words=dsp_words, segments=parts,
                 registers_in_code=registers_in_code(stats.registers), **stats.counts,
-                computed_calls=indirect.summary(calls))
+                **error_counts(errors(ledger.MAIN, stats, blocks, recorded)), computed_calls=indirect.summary(calls))
 
 
 # printing
@@ -612,7 +750,9 @@ def table(head, rows):
             for row in rows]
 
 
-def report(found, data, now):
+def report(found, data, now, opened=None):
+    """opened: program -> the addresses of its open errors."""
+    opened = opened or {}
     s = progress.summary(data, now)
     lines = []
     for row in progress.track_rows(found, s):
@@ -623,7 +763,7 @@ def report(found, data, now):
     lines += [f"  functions in none of these: {elsewhere:,}",
               f"  executed blocks: {found['blocks']:,}, of them in no function: {found['blocks_outside']:,}",
               "  not counted as executed: the internal SRAM (iram0, iram2), which is the program iram below",
-              f"  indirect calls: {found['indirect_calls']:,}; errors noted by Ghidra: {found['errors']:,}",
+              f"  indirect calls: {found['indirect_calls']:,}; errors noted by Ghidra: {error_line(found, opened.get(ledger.MAIN, ()))}",
               f"  decompiler: {found['decompiled']:,} of a sample of {found['decompiler_sample']:,} functions came out, "
               f"{found['decompiled_warnings']:,} with warnings, {found['decompiled_bad_data']:,} with bad data",
               "", "Computed calls (the indirect calls), by kind and segment (tools/indirect.py)"]
@@ -657,8 +797,19 @@ def report(found, data, now):
         lines += [f"  functions in none of these: {elsewhere:,}",
                   f"  executed blocks: {p['blocks']:,}, of them in no function: {p['blocks_outside']:,}",
                   "  in the ledger: " + ", ".join(f"{level} {n:,}" for level, n in p["levels"].items()) +
-                  f"; rows that match no function: {', '.join(p['strays']) or 'none'}"]
+                  f"; rows that match no function: {', '.join(p['strays']) or 'none'}",
+                  f"  errors noted by Ghidra: {error_line(p, opened.get(name, ()))}"]
     return "\n".join(lines)
+
+
+def error_line(found, opened=()):
+    """The errors of a program and what docs/errors.csv says of them; opened:
+    the addresses of the open ones."""
+    explained = found["errors_explained"]
+    return (f"{found['errors']:,} ({', '.join(f'{n:,} {kind}' for kind, n in found['error_kinds'].items()) or 'none'});"
+            f" in docs/errors.csv {found['errors_cleared']:,} cleared, {sum(explained.values()):,} explained"
+            + (f" ({', '.join(f'{n:,} {why}' for why, n in explained.items())})" if explained else "")
+            + f", {found['errors_open']:,} open" + (f": {', '.join(opened)}" if opened else ""))
 
 
 def part_of(part, whole):
@@ -884,17 +1035,23 @@ def work(args):
         named = flashmap.measure(dump)      # before Ghidra, which takes long
         (blocks, reads, ran), data = cached_runs(dump, want_progress=True)
         now = progress.handled_now()
-        words, rows = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load()
+        words, rows, recorded = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load(), load_errors()
     with headless.step("builds"):
         stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump)
     with headless.step("counting"):
         calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
-        found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls)
+        found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls,
+                      recorded)
         found["computed_calls"]["runs"] = logged(programs, stats, ran)
         found["named"] = named
-        found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows)
+        found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows, recorded)
                              for program in programs[1:] if program.name in stats}
-    print(report(found, data, now))
+        checked = {program.name: errors(program.name, stats[program.name], blocks[program.name], recorded)
+                   for program in programs if program.name in stats}
+        wrong = [w for found_here in checked.values() for w in found_here["wrong"]]
+    print(report(found, data, now, {name: c["open"] for name, c in checked.items()}))
+    if wrong:
+        print("\nLines of docs/errors.csv that don't hold:\n" + "\n".join(f"  {w}" for w in wrong))
     for name in [p.name for p in programs if p.name not in stats]:
         print(f"{name} is not in this project")
     if not args.project:
