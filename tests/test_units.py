@@ -40,6 +40,7 @@ import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
 import gaps  # noqa: E402
+import gaps_report  # noqa: E402
 import emu  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
@@ -3908,6 +3909,87 @@ class Gaps(unittest.TestCase):
             self.assertEqual(plans, ["", ""])     # what it holds, not what the first build found
             self.assertEqual((functions.call_count, data.call_count), (5, 3))
             listings[:] = other
+
+
+class GapsReport(unittest.TestCase):
+    """tools/gaps_report.py: what is still undefined, by segment and kind."""
+    PS, KERN = 0x00000000, 0x04000000
+
+    def parts(self, ps=b"", kern=b""):
+        return [segments.Segment("ps", self.PS, segments.PF_R | segments.PF_X, ps.ljust(0x100, b"\x11")),
+                segments.Segment("kern", self.KERN, segments.PF_R | segments.PF_X, kern.ljust(0x100, b"\x11")),
+                segments.Segment("rsrc", 0x08500000, segments.PF_R, struct.pack("<I", self.KERN + 0xf0))]
+
+    def test_kinds(self):
+        """Each undefined range gets the first kind that holds: an image,
+        bytes only copies read, then its gap's kind."""
+        K = self.KERN
+        kern = bytearray(b"\x11" * 0x100)
+        kern[0x10:0x18] = bytes(8)                                  # zeros
+        kern[0x40:0x42] = struct.pack("<H", 0xb510)                 # a push of lr, in Thumb
+        struct.pack_into("<I", kern, 0x58, K + 0x88)                 # a word outside code that points into a gap
+        struct.pack_into("<I", kern, 0x9c, K + 0xc0)                 # one whose upper half is code
+        code = {K: (4, 0), K + 0x18: (4, 0), K + 0x20: (4, 0), K + 0x30: (4, 0), K + 0x38: (4, 0), K + 0x48: (4, 0),
+                K + 0x50: (4, 0), K + 0x60: (4, 0), K + 0x80: (4, 0), K + 0x90: (4, 0), K + 0x9e: (2, 1)}
+        listing = gaps.Listing(code, {K + 0x28: 4, self.PS + 0x80: 0x80}, {K}, set(), {K + 0x24: [(K, True)]}, {K + 0x34})
+        ps = bytearray(0x100)
+        ps[0x10:0x14] = b"\x22" * 4
+        reads = [("ps.bin", 0x500, self.PS + 0x10, 4),                                     # a copy: it reads code that ran
+                 ("ps.bin", 0x500, K, 4), ("ps.bin", 0x600, self.PS + 0x14, 2)]            # data only
+        blocks = [(K, 0, 4, 1)]
+        ranges = gaps_report.classify(self.parts(bytes(ps), bytes(kern)), listing, reads, blocks, [(self.PS + 0x40, self.PS + 0x48)])
+        self.assertEqual(ranges, [
+            (self.PS, self.PS + 0x10, "ps", "zeros"),
+            (self.PS + 0x10, self.PS + 0x14, "ps", "copied"),
+            (self.PS + 0x14, self.PS + 0x40, "ps", "zeros"),          # the gap is not all zeros, but the rest is
+            (self.PS + 0x40, self.PS + 0x48, "ps", "image"),
+            (self.PS + 0x48, self.PS + 0x80, "ps", "zeros"),
+            (K + 4, K + 0x18, "kern", "none"),                        # not all zeros
+            (K + 0x1c, K + 0x20, "kern", "none"),
+            (K + 0x24, K + 0x28, "kern", "referred"),
+            (K + 0x2c, K + 0x30, "kern", "none"),
+            (K + 0x34, K + 0x38, "kern", "flow"),
+            (K + 0x3c, K + 0x48, "kern", "push"),
+            (K + 0x4c, K + 0x50, "kern", "none"),
+            (K + 0x54, K + 0x60, "kern", "none"),
+            (K + 0x64, K + 0x80, "kern", "none"),
+            (K + 0x84, K + 0x90, "kern", "pointed"),
+            (K + 0x94, K + 0x9e, "kern", "none"),
+            (K + 0xa0, K + 0x100, "kern", "none")])                   # what rsrc points to doesn't count
+        with mock.patch.object(gaps_report, "BLOB", 0x40):
+            ranges = gaps_report.classify(self.parts(bytes(ps), bytes(kern)), listing, reads, blocks)
+            self.assertEqual(ranges[-1], (K + 0xa0, K + 0x100, "kern", "blob"))
+        self.assertNotIn("kern_data2", {segment for *_, segment, _ in ranges})
+
+    def test_copied(self):
+        """What only copies and checks read; a reader that reads no code that
+        ran reads data."""
+        reads = [("ps.bin", 1, 0x10, 4), ("ps.bin", 1, 0x100, 4), ("ps.bin", 2, 0x20, 2), ("boot1", 3, 0x30, 1),
+                 ("ps.bin", 4, 0x12, 2)]          # data alone, in the middle of a copy's read
+        self.assertEqual(gaps_report.copied(reads, [(0x100, 0, 4, 1)]), {0x10, 0x11, 0x100, 0x101, 0x102, 0x103})
+
+    def test_render(self):
+        ranges = [(0, 4, "ps", "zeros"), (8, 10, "ps", "none"), (0x04000000, 0x04000010, "kern", "none"),
+                  (0x040c0800, 0x040c0801, "kern_data", "none"), (0x08000000, 0x08000400, "user", "blob")]
+        lines = gaps_report.render(ranges).splitlines()
+        self.assertEqual(lines[0].split(), ["undefined", *gaps_report.KINDS, "all"])
+        self.assertEqual(lines[1].split(), ["ps", "0", "0", "4", "0", "0", "0", "0", "0", "2", "6"])
+        self.assertEqual(lines[3].split()[0::10], ["kern_data", "1"])
+        self.assertEqual(lines[-1].split()[-1], "1,046")             # without kern_data
+
+    def test_listing_of(self):
+        """The project is opened read-only, its main program alone, with no plan."""
+        asked = []
+
+        def run(project, *args, answer, write=False):
+            asked.append((args, write, Path(args[5]).read_text()))
+            answer.write_text("code\t04000000\t4\t0\t1\nfunction\t04000000\n")
+        with mock.patch.object(headless, "run", run):
+            listing = gaps_report.listing_of(Path("p.gpr"))
+        self.assertEqual(listing.functions, {0x04000000})
+        (args, write, plan), = asked
+        self.assertEqual(args[:5], ("-process", ledger.MAIN, "-noanalysis", "-postScript", "Grow.java"))
+        self.assertEqual((write, plan), (False, ""))
 
 
 if __name__ == "__main__":

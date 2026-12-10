@@ -205,6 +205,9 @@ of their bytes what it guesses), and nor does code in no function. An
 instruction that reads a place reads a value there, not text. A reference to
 an address below 0x10000 counts only if an instruction also reads there; else
 it is as likely a number. What is left is undefined: nothing shows what it is.
+`tools/gaps_report.py` sorts what is left by what is known of it: copied
+elsewhere, read only by copies and checks, zeros, gone into by a function's
+flow, referred to, pointed to by a word, holding a push of lr, or nothing.
 
 ### Computed calls
 
