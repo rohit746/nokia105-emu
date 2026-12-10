@@ -1,33 +1,33 @@
 program,address,kind,status,reason,note
-boot1,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
-boot1,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
-iram,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
-iram,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
-iram,0x00004d24,undecodable,explained,image,"a call in boot1's code, which runs in internal SRAM, read at its flash address"
-iram,0x0001cd66,undecodable,explained,loose,"after a jump that Ghidra guessed for the scatter-load loop: a handler with bit 0 set, which none of its table has"
-ps.bin,0x00001b54,mode,explained,mixed,"Thumb code Ghidra made inside the first stage's ARM function, which never ran"
-ps.bin,0x00001b70,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
-ps.bin,0x00001e3a,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
-ps.bin,0x00002010,mode,explained,mixed,"Thumb code Ghidra made inside the first stage's ARM function, which never ran"
-ps.bin,0x000022b4,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
-ps.bin,0x00003a3c,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
-ps.bin,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
-ps.bin,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
-ps.bin,0x00004d24,undecodable,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00006aa0,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00007082,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00007d2e,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00007d74,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00008006,undecodable,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x0000815a,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x00008404,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x0000860c,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x0000cd96,data,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
-ps.bin,0x0001cd66,undecodable,explained,loose,"after a jump that Ghidra guessed for the scatter-load loop: a handler with bit 0 set, which none of its table has"
-ps.bin,0x04048020,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
-ps.bin,0x040482ec,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
-ps.bin,0x040a6292,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
-ps.bin,0x080d2974,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
-ps.bin,0x0810e174,no_memory,explained,loose,disassembled by Ghidra from a word of data that holds its address
-ps.bin,0x0810e184,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
-ps.bin,0x0815dfe0,undecodable,explained,loose,disassembled by Ghidra from a constant that code passes as an argument
+boot1,0x00003b10,data,explained,after_call,the same as in ps.bin: after the Thumb bl at 0x00003b0c
+boot1,0x00003b30,mode,explained,after_call,the same as in ps.bin: after the bl at 0x00003b2c
+iram,0x00003b10,data,explained,after_call,the same as in ps.bin: after the Thumb bl at 0x00003b0c
+iram,0x00003b30,mode,explained,after_call,the same as in ps.bin: after the bl at 0x00003b2c
+iram,0x00004d24,undecodable,explained,image,"observed in the project: the bl at 0x00007ba8, in what the first stage copies to boot1:0x40003000, goes to 0x00004d24, inside the first stage's table at 0x00004ccc"
+iram,0x0001cd66,undecodable,explained,loose,the same as in ps.bin: after the computed jump at 0x00010980 that Ghidra gave a target at 0x0001cd5a
+ps.bin,0x00001b54,mode,explained,mixed,"observed in the project: the Thumb b at 0x00002012, inside the ARM function 0x00001f20, goes to the ARM function 0x00001b54"
+ps.bin,0x00001b70,mode,explained,loose,"observed in the project: the Thumb b at 0x0000202e is in no function, among the first stage's ARM code, and nothing in the project refers to it"
+ps.bin,0x00001e3a,undecodable,explained,loose,observed in the project: the code starts where the data words at 0x0811d9b8 and 0x0811d9c8 point
+ps.bin,0x00002010,mode,explained,mixed,"observed in the project: the ARM code of 0x00001f20 at 0x0000200c runs into Thumb code at 0x00002010, in the same function"
+ps.bin,0x000022b4,mode,explained,loose,"observed in the project: the Thumb code at 0x00002050 is in no function, among the first stage's ARM code, and nothing in the project refers to it"
+ps.bin,0x00003a3c,mode,explained,loose,"observed in the project: the Thumb b at 0x00003956 is in no function, among the first stage's ARM code, and nothing in the project refers to it"
+ps.bin,0x00003b10,data,explained,after_call,"observed in the project: the Thumb bl at 0x00003b0c, which 0x00003ac8 reaches with a bx, goes to 0x00004474, and the word at 0x00003b10 after it is one that 0x00003aec loads; inferred: 0x00004474 is the exit after main returns and doesn't return"
+ps.bin,0x00003b30,mode,explained,after_call,"observed in the project: 0x00003b2c is a bl to 0x00003fa4 (an svc 0x123456 with r0 0x18, semihosting's exit) and a Thumb function starts at 0x00003b30; inferred: the compiler took that call for one that doesn't return"
+ps.bin,0x00004d24,undecodable,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x000087d4, in boot1's code read at its flash address"
+ps.bin,0x00006aa0,mode,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00006f5e, in boot1's code read at its flash address"
+ps.bin,0x00007082,instruction,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x0000693e, in boot1's code read at its flash address"
+ps.bin,0x00007d2e,instruction,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00007c2a, in boot1's code read at its flash address"
+ps.bin,0x00007d74,mode,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00008232, in boot1's code read at its flash address"
+ps.bin,0x00008006,undecodable,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00008002, in boot1's code read at its flash address"
+ps.bin,0x0000815a,instruction,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x0000862a, in boot1's code read at its flash address"
+ps.bin,0x00008404,mode,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00007f76, in boot1's code read at its flash address"
+ps.bin,0x0000860c,instruction,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x00008608, in boot1's code read at its flash address"
+ps.bin,0x0000cd96,data,cleared,"tools/tracks.py since #102: plan() makes what the first stage copies or decodes to run elsewhere data (boot_images()), where the flow that failed came from","the flow came from 0x0000c90e, in boot1's code read at its flash address"
+ps.bin,0x0001cd66,undecodable,explained,loose,"observed in the project: Ghidra gave the computed jump subne pc, r7, r3 at 0x00010980 in segments_load a target at 0x0001cd5a; inferred: never taken, as it is only for a handler with bit 0 set and the handlers of the table at 0x0002d748 are even"
+ps.bin,0x04048020,data,explained,loose_caller,"observed in the project: 0x0404801a is called only from 0x04053f3e, in no function, and its code runs into pointers Ghidra made at 0x04048020"
+ps.bin,0x040482ec,data,explained,loose_caller,"observed in the project: 0x040482e8 is called only from 0x0405406c, in no function, and its code runs into pointers Ghidra made at 0x040482ec"
+ps.bin,0x040a6292,undecodable,explained,loose,observed in the project: the code starts where the data word at 0x0407d030 points
+ps.bin,0x080d2974,data,explained,loose_caller,"observed in the project: 0x080d27b8 is called only from 0x081fdac2, in no function, and branches into a string at 0x080d2970 that its own code loads as a word"
+ps.bin,0x0810e174,no_memory,explained,loose,observed in the project: the code starts where the data words at 0x0820825a and 0x0820827c point; its bvs goes past the end of memory
+ps.bin,0x0810e184,undecodable,explained,loose,observed in the project: the code starts where the data words at 0x0820825a and 0x0820827c point
+ps.bin,0x0815dfe0,undecodable,explained,loose,observed in the project: the code starts where a constant points that the code at 0x08257d90 passes as an argument
