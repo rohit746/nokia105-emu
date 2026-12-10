@@ -9,6 +9,8 @@ A function in a gap needs a reason (docs/HARDWARE.md, "Code in the gaps"):
   prologue  it pushes lr, calls known functions only, and no instruction
             right before it goes on into it
   pointer   it pushes lr, and a word somewhere points to it
+  whole     it starts right after the end of a function known, calls known
+            functions only, and is all of what it spans
 For each, every instruction it reaches decodes in its mode, lies all in the
 gap and outside the copied images, ends in a return or in a function known,
 lands on no data and on no instruction of another mode or in the middle of
@@ -353,6 +355,66 @@ def data_reads(reads, blocks):
     return found
 
 
+LOADS = {A.ARM_INS_LDR: A.ARM_INS_STR, A.ARM_INS_LDRB: A.ARM_INS_STRB, A.ARM_INS_LDRH: A.ARM_INS_STRH}
+
+
+def copy_load(image, address, thumb):
+    """Whether the instruction there loads what the next one stores
+    elsewhere, as a copy does, on the same condition: ldm rA!, {list} then
+    stm rB!, {the same list}, or ldr rX, [rA], #n then str rX, [rB], #n of
+    the same size."""
+    ins = image.decode(address, thumb)
+    after = ins and image.decode(address + ins.size, thumb)
+    if not ins or not after or ins.cc != after.cc:
+        return False
+    if ins.id == A.ARM_INS_LDM and after.id == A.ARM_INS_STM:
+        return (ins.writeback and after.writeback and ins.operands[0].reg != after.operands[0].reg and
+                [op.reg for op in ins.operands[1:]] == [op.reg for op in after.operands[1:]])
+    if LOADS.get(ins.id) == after.id and len(ins.operands) == len(after.operands) == 3:
+        (rx, at, step), (ry, to, by) = ins.operands, after.operands
+        return (rx.reg == ry.reg and at.type == to.type == A.ARM_OP_MEM and at.mem.base != to.mem.base and
+                step.type == by.type == A.ARM_OP_IMM and step.imm == by.imm and not step.subtracted and not by.subtracted)
+    return False
+
+
+def copy_reads(image, reads, blocks):
+    """(address, size) of what the runs read by copies: from where a read
+    says it was made to the end of the block that ran there, every load is
+    a copy_load(), or of a literal relative to pc (a read notes where the
+    emulator last knew pc, which can be before the load in its block). reads
+    as coverage.runs() has them; blocks: the main program's that ran,
+    (address, thumb, size, called)."""
+    ran = sorted((address, address + size, thumb) for address, thumb, size, _ in blocks)
+    starts = [a for a, _, _ in ran]
+    copies, found = {}, set()
+
+    def copy(pc):
+        i = bisect.bisect(starts, pc) - 1
+        while i >= 0 and not ran[i][0] <= pc < ran[i][1]:
+            i -= 1
+        if i < 0:
+            return False
+        at, end, thumb = pc, ran[i][1], ran[i][2]
+        loads = 0
+        while at < end:
+            ins = image.decode(at, thumb)
+            if ins is None:
+                return False
+            if ins.id in (A.ARM_INS_LDM, A.ARM_INS_POP, *LOADS, A.ARM_INS_LDRSB, A.ARM_INS_LDRSH, A.ARM_INS_LDRD) and \
+                    not loads_literal(ins, thumb):
+                if not copy_load(image, at, thumb):
+                    return False
+                loads += 1
+            at += ins.size
+        return loads > 0
+    for _, pc, address, size in reads:
+        if pc not in copies:
+            copies[pc] = copy(pc)
+        if copies[pc]:
+            found.add((address, size))
+    return sorted(found)
+
+
 def merged(ranges):
     """Overlapping or touching (start, end) as one."""
     found = []
@@ -424,7 +486,16 @@ class Finder:
     def candidates(self):
         """(address, thumb) -> the evidence there is before checking the flow."""
         found = {}
+        flows = frozenset(self.listing.flows)
         for start, end in self.gaps:
+            last = self.code.at(start - 1)
+            if start not in flows and last is not None and last not in self.listing.loose and self.ends(last):
+                for thumb in (1, 0):        # right after the end of a function's code, and fewer than 4 zeros
+                    at = start + (-start & (1 if thumb else 3))
+                    while at < min(end, start + 4) and not any(self.image.read(at, 2 if thumb else 4)):
+                        at += 2 if thumb else 4
+                    if at < min(end, start + 4):
+                        found.setdefault((at, thumb), "start")
             buf = self.image.read(start, end - start)
             if not buf:
                 continue
@@ -445,6 +516,16 @@ class Finder:
                     elif word & 0xffff4000 == 0xe92d4000:
                         found[base + 4 * i, 0] = "prologue"
         return found
+
+    def ends(self, address):
+        """Whether the instruction there ends a function: a branch that is
+        always taken, bx, a pop or ldm of pc, or mov pc, lr. A jump that pc
+        computes is none: what follows can be its cases."""
+        ins = self.image.decode(address, self.listing.code[address][1])
+        return ins is not None and ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) and (
+            ins.id in (A.ARM_INS_B, A.ARM_INS_BX) or ins.id in (A.ARM_INS_POP, A.ARM_INS_LDM) and writes_pc(ins) or
+            ins.id == A.ARM_INS_MOV and writes_pc(ins) and ins.operands[1].type == A.ARM_OP_REG and
+            ins.operands[1].reg == A.ARM_REG_LR)
 
     def pointed_to(self, address, thumb):
         return self.words.get(address | thumb, [])
@@ -558,7 +639,9 @@ class Finder:
                  "call": called_by.get(c, 0) > 0,
                  "pointer": evidence == "prologue" and bool(places),
                  "prologue": evidence == "prologue" and not after_cache[c] and
-                 any(call in pairs for call in flows[c].calls)}
+                 any(call in pairs for call in flows[c].calls),
+                 "whole": evidence == "start" and bool(flows[c].calls) and all(call in pairs for call in flows[c].calls) and
+                 whole(self.image, flows[c])}
         return [reason for reason, holding in holds.items() if holding]
 
     def alone(self, accepted, flows):
@@ -595,6 +678,16 @@ def contradicted(listing, ran, read):
     return sorted(found)
 
 
+def whole(image, f):
+    """Whether a flow is all of what it spans: from its start to the end of
+    its last instruction, every byte is one of its instructions or of what
+    they load, or one of fewer than 4 zeros up to a word."""
+    start, end = min(f.instructions), max(at + size for at, size in f.instructions.items())
+    held = {b for at, size in [*f.instructions.items(), *f.literals] for b in range(at, at + size)}
+    return all(b - a < 4 and not b & 3 and not any(image.read(a, b - a))
+               for a, b in merged((b, b + 1) for b in range(start, end) if b not in held))
+
+
 def plan(found, data=(), targets=(), inside=(), clear=()):
     """The lines tools/ghidra/Grow.java reads: what to clear first ((address,
     size), contradicted()), the functions found, (address, size, kind) of
@@ -609,13 +702,15 @@ def plan(found, data=(), targets=(), inside=(), clear=()):
 
 
 FILL = 16                       # bytes of 0xff in a row at least, to be fill
+ALIGN = 8                       # the most a unit of ARM code or data aligns to by itself (ldrd, double)
 
 
-def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
+def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies=()):
     """(address, size, kind) of the data in the gaps that something shows to
     be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
-    size) that the runs read as data (data_reads()). sources: the segments
-    whose references count (all but resources)."""
+    size) that the runs read as data (data_reads()); copies: what they read
+    by copies (copy_reads()). sources: the segments whose references count
+    (all but resources)."""
     image = image if image is not None else Image(parts)
     code, defined = Units(listing.code), Units(listing.data)
     counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
@@ -637,11 +732,13 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
             taken.update(range(address, address + size))
             found.append((address, size, kind))
     read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b)}
-    for address, end in merged((b, b + 1) for b in read):         # what the runs read, in the gaps
-        while address < end:                                        # each gap's part on its own
-            stop = min(end, gap_of(address)[1])
-            take(address, stop - address, "read")
-            address = stop
+    copied = {b for a, n in copies for b in range(a, a + n) if gap_of(b)} - read
+    for kind, bytes_ in (("read", read), ("copied", copied)):     # what the runs read, in the gaps
+        for address, end in merged((b, b + 1) for b in bytes_):
+            while address < end:                                    # each gap's part on its own
+                stop = min(end, gap_of(address)[1])
+                take(address, stop - address, kind)
+                address = stop
     for address in sorted(listing.refs):
         refs = [(at, reads) for at, reads in listing.refs[address] if any(a <= at < b for a, b in counted)]
         if not refs or address < NUMBERS and not any(reads for _, reads in refs):
@@ -673,8 +770,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None for b in (start - 1, end))
-        if end - start < 4 and not end & 3 and not any(text) and between:
-            take(start, end - start, "padding")         # up to the next unit, on a word
+        if end - start < min(end & -end, ALIGN) and not any(text) and between:
+            take(start, end - start, "padding")         # up to the next unit, at its alignment
         at = 0
         while (at := text.find(b"\xff" * FILL, at)) >= 0:
             n = len(text[at:]) - len(text[at:].lstrip(b"\xff"))

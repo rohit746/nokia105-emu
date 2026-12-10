@@ -4153,5 +4153,83 @@ class GapsEvidence(unittest.TestCase):
         self.assertEqual(plans[:2], ["", "clear\t0x4000010\t4\n"])
 
 
+class GapsShown(unittest.TestCase):
+    """Code and data that the code itself shows in the gaps: whole functions
+    after another's end, what copies read, padding to the next unit."""
+    K = 0x04000000
+
+    def arm(self, words, at=0, size=0x100):
+        data = bytearray(size)
+        data[at:at + 4 * len(words)] = struct.pack(f"<{len(words)}I", *words)
+        return [segments.Segment("kern", self.K, segments.PF_R | segments.PF_X, bytes(data))]
+
+    def test_copy_load(self):
+        """A load is a copy's when the next instruction stores what it
+        loaded elsewhere, on the same condition."""
+        parts = self.arm([0xe8b15018, 0xe8a05018,     # ldmia r1!, {r3, r4, ip, lr}; stmia r0!, {the same}
+                          0x28b15018, 0x28a05018,     # the same, on hs
+                          0xe8b15018, 0xe8a04018,     # another list
+                          0xe4913004, 0xe4803004,     # ldr r3, [r1], #4; str r3, [r0], #4
+                          0xe4913004, 0xe4813004,     # stored where it came from
+                          0xe5913000, 0xe5803000,     # ldr r3, [r1]; str r3, [r0]: no step
+                          0x28b15018, 0xe8a05018])    # on other conditions
+        image = gaps.Image(parts)
+        self.assertEqual([gaps.copy_load(image, self.K + 8 * i, 0) for i in range(7)],
+                         [True, True, False, True, False, False, False])
+        reads = [(ledger.MAIN, self.K, 0x08000000, 16), (ledger.MAIN, self.K + 0x10, 0x08000020, 16),
+                 (ledger.MAIN, self.K + 0x18, 0x08000040, 4)]
+        blocks = [(self.K, 0, 8, 1), (self.K + 0x10, 0, 8, 0), (self.K + 0x18, 0, 8, 0)]
+        self.assertEqual(gaps.copy_reads(image, reads, blocks), [(0x08000000, 16), (0x08000040, 4)])
+        self.assertEqual(gaps.copy_reads(image, reads, blocks[:2]), [(0x08000000, 16)])     # one that never ran
+        # a read notes where pc was last known: every load after it in its block has to be a copy's
+        self.assertEqual(gaps.copy_reads(image, reads, [(self.K, 0, 8, 1), (self.K + 0x18, 0, 0x10, 0)]), [(0x08000000, 16)])
+        self.assertEqual(gaps.copy_reads(image, [(ledger.MAIN, self.K + 4, 0x08000000, 4)], [(self.K, 0, 8, 1)]), [])  # no load
+
+    def test_copied_data(self):
+        """What copies read in a gap is data, after what is read as data, and
+        not where something ran."""
+        parts = self.arm([], size=0x40)
+        listing = gaps.Listing({self.K: (4, 0), self.K + 0x3c: (4, 0)}, {}, {self.K, self.K + 0x3c})
+        found = gaps.data(parts, listing, [(self.K + 0x10, 4)], [(self.K + 0x28, self.K + 0x2c)],
+                          copies=[(self.K + 0x8, 0x10), (self.K + 0x20, 0x10), (self.K + 0x3c, 4)])
+        self.assertEqual(found, [(self.K + 8, 8, "copied"), (self.K + 0x10, 4, "read"), (self.K + 0x14, 4, "copied"),
+                                 (self.K + 0x20, 8, "copied"), (self.K + 0x2c, 4, "copied")])
+
+    def test_padding(self):
+        """Zeros between units are padding when they reach the next unit at
+        an alignment they are shorter than, up to 8."""
+        parts = self.arm([], size=0x80)
+        code = {self.K: (4, 0), self.K + 8: (4, 0), self.K + 0x10: (4, 0), self.K + 0x16: (2, 1), self.K + 0x20: (4, 0),
+                self.K + 0x40: (4, 0), self.K + 0x7c: (4, 0)}
+        listing = gaps.Listing(code, {self.K + 0xd: 1}, set(code))
+        found = [x for x in gaps.data(parts, listing) if x[2] == "padding"]
+        self.assertEqual(found, [(self.K + 4, 4, "padding"), (self.K + 0xe, 2, "padding")])
+        # not: 1 byte to an odd address, 2 to one at 2, 8 to one at 32 (8 at most), 28 and 56
+
+    def test_whole(self):
+        """A function right after the end of another's code is one when all
+        it spans is its own, and it calls known functions only."""
+        g = Gaps()
+        a = g.CODE + 0x20
+        body = [g.MOVS, g.PUSH, *g.bl(a + 4, g.KNOWN), g.POP]
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: body})
+        listing = gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {a: (1, "whole")})
+        listing = gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN}, {a - 2})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {})                       # after a guess of the analysis
+        listing = gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN}, flows={a})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {})                       # a function goes on into it
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.MOVS], a: body})
+        self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),
+                         {})                                                                 # no end before it
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: [g.MOVS, g.PUSH, g.MOVS, g.POP]})
+        self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),
+                         {})                                                                 # it calls nothing
+        jump = 0xe000                                                                         # over a halfword it doesn't run
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: [g.PUSH, *g.bl(a + 2, g.KNOWN), jump, 0x1234, g.POP]})
+        self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),
+                         {a: (1, "prologue")})                                               # not whole, but it pushes
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -157,7 +157,15 @@ needs one of these reasons:
 - **pointer**: it begins with a push of lr, and a word points to it;
 - **prologue**: it begins with a push of lr, calls a function known, and the
   bytes right before it are no instruction that goes on into it: a function
-  can set flags or registers before its push, and then where it starts is open.
+  can set flags or registers before its push, and then where it starts is open;
+- **whole**: it starts right after the last instruction of a function known
+  that ends there (a branch always taken, `bx`, a pop or `ldm` of pc, or `mov
+  pc, lr`; not a jump that pc computes, whose cases can follow), or fewer than
+  4 zeros after it, where no function's flow goes on; it calls functions
+  known and found only, at least one; and all it spans, from its start to its
+  last instruction, is its own instructions, what they load, or fewer than 4
+  zeros up to a word. Right after data is no such place: the analysis makes
+  data inside code it hasn't found.
 
 Then everything it reaches from its start has to hold: each instruction decodes
 as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,
@@ -213,8 +221,16 @@ no other takes:
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
-- **padding**: fewer than four bytes of zeros, alone between code or data that
-  is defined on both sides, up to a word's address;
+- **copied**: a copy read it in a run: an `ldm` with writeback whose next
+  instruction is an `stm` with writeback of the same registers to another
+  base, or an `ldr`, `ldrb` or `ldrh` that steps its base and whose next
+  instruction stores the same register to another base and steps it as far,
+  on the same condition (as `memcpy`'s `0x00024d10` does). What a copy reads
+  is the image of what it makes; it gets data after **read**, and like it only
+  where nothing ran;
+- **padding**: zeros alone between code or data that is defined on both
+  sides, fewer than the alignment of where the next unit starts, which counts
+  up to 8 (an ARM unit aligns to 8 at most: `ldrd`, a double);
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes
