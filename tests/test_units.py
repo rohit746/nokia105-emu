@@ -4025,10 +4025,16 @@ class GapsEvidence(unittest.TestCase):
         the engine; what it takes of the flash outside them is not."""
         machine = mock.Mock(failed=False, executed=set(), reads=set(), stop_reason="block budget", calls=None,
                             direct=[(0, 0x100), (0x04000000, 0x04001000)])
-        machine.lzma.inputs = {(0x04000010, 0x20), (0x00300000, 0x40), (0x04000ff0, 0x20), (0x04000020, 0)}
+        machine.lzma.inputs = {(0x04000010, 0x20), (0x00300000, 0x40), (0x04000ff0, 0x20), (0x04000020, 0),
+                               (0x10000010, 8), (0x00000020, 8)}
+        machine.sources = {0x04000010: 0x04000010, 0x00300000: 0x00300000, 0x04000ff0: 0x04000ff0, 0x04000020: 0x04000020,
+                           0x10000010: 0x10, 0x00000020: None}       # through the flash's window; the boot ROM's
         with mock.patch.object(coverage, "Recorder", return_value=machine):
             _, reads, *_ = coverage.record(mock.Mock(), [])
-        self.assertEqual(reads, {(*coverage.ENGINE, 0x04000010, 0x20)})
+        self.assertEqual(reads, {(*coverage.ENGINE, 0x04000010, 0x20), (*coverage.ENGINE, 0x10, 8)})
+        self.assertEqual([coverage.engine_source(a, rom, 0x400000) for a, rom in ((0x10000010, False), (0x20, True), (0x20, False),
+                                                                                  (0x04000010, True), (0x40000010, False))],
+                         [0x10, None, 0x20, 0x04000010, 0x40000010])
         machine.reads = None            # reads not watched
         with mock.patch.object(coverage, "Recorder", return_value=machine):
             self.assertIsNone(coverage.record(mock.Mock(), [])[1])

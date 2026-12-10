@@ -111,8 +111,12 @@ class Recorder(emu.Machine):
             for base, size in ranges:
                 self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
         start = self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START]
+        self.sources = {}       # where the LZMA engine decoded from -> that place as _on_read() has it, or None
 
         def decode(value):
+            if value & lzma_engine.CTRL_START:
+                source = self.lzma.reg(lzma_engine.SRC)
+                self.sources[source] = engine_source(source, self.rom_at_zero, self.flash_size)
             if value & lzma_engine.CTRL_START and value & lzma_engine.CTRL_WINDOWED:
                 lz = self.lzma
                 first = lz.reg(lzma_engine.DST)
@@ -200,6 +204,15 @@ class Recorder(emu.Machine):
             del self.last[mode]
 
 
+def engine_source(source, rom_at_zero, flash_size):
+    """Where the LZMA engine decodes from, as a read of the CPU has it: the
+    flash through its window at its own address, and None for the boot ROM
+    while it is at 0."""
+    if emu.FLASH_BASE <= source < emu.FLASH_BASE + flash_size:
+        return source - emu.FLASH_BASE
+    return None if source < emu.PSRAM_BASE and rom_at_zero else source
+
+
 # the reader of what the LZMA engine decodes (docs/HARDWARE.md, "Data in the gaps")
 ENGINE = "lzma", lzma_engine.LZMA_BASE
 
@@ -209,15 +222,17 @@ def record(args, parts=None):
     program's segments if given them (else None), how it ended, and with
     args.calls where its computed branches went (calls.CallLog.found, else
     None). What the LZMA engine decodes from those segments it reads too, as
-    ENGINE: the bytes it took, from where the stream starts."""
+    ENGINE: the bytes it took, from where the stream starts, through the
+    flash's window as well, and not from the boot ROM at 0."""
     with contextlib.redirect_stdout(io.StringIO()):
         machine = Recorder(args, parts)
         machine.run()
     if machine.failed:
         raise SystemExit(f"the emulator failed: {machine.stop_reason}")
     if machine.reads is not None:
-        machine.reads.update((*ENGINE, source, size) for source, size in machine.lzma.inputs
-                             if size and any(a <= source and source + size <= b for a, b in machine.direct))
+        machine.reads.update((*ENGINE, at, size) for source, size in machine.lzma.inputs
+                             if (at := machine.sources.get(source)) is not None and size
+                             and any(a <= at and at + size <= b for a, b in machine.direct))
     return machine.executed, machine.reads, machine.stop_reason, machine.calls and machine.calls.found
 
 
