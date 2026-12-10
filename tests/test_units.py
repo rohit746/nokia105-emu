@@ -1823,14 +1823,16 @@ count\terrors\t0
         self.assertEqual(found["programs"]["boot1"], dict(
             defined=24, size=48, functions=2, executed=1, blocks=3, blocks_outside=1,
             levels={"L0": 1, "L1": 1, "L2": 0, "L3": 0}, strays=["boot1:0x40000020"],
-            segments={"iram0": dict(size=48, code=20, data=4, functions=2, executed=1)}))
+            segments={"iram0": dict(size=48, code=20, data=4, functions=2, executed=1)},
+            errors=0, error_kinds={}, errors_cleared=0, errors_explained={}, errors_open=0))
 
     def test_other_programs_are_printed(self):
         lines = [" ".join(line.split()) for line in tracks.report(self.count(), *self.registers()).splitlines()]
         at = lines.index("boot1: defined 50.0% (24 / 48), executed 50.0% (1 / 2)")
         self.assertEqual(lines[at + 1:], ["bytes code data defined functions executed", "iram0 48 20 4 50.0% 2 1",
                                           "functions in none of these: 0", "executed blocks: 3, of them in no function: 1",
-                                          "in the ledger: L0 1, L1 1, L2 0, L3 0; rows that match no function: boot1:0x40000020"])
+                                          "in the ledger: L0 1, L1 1, L2 0, L3 0; rows that match no function: boot1:0x40000020",
+                                          "errors noted by Ghidra: 0 (none); in docs/errors.csv 0 cleared, 0 explained, 0 open"])
         self.assertIn("ps 64 16 4 31.2% 1 1", lines[:at])     # the main program's, once
         self.assertFalse([line for line in lines[at:] if line.startswith("ps ")])
 
@@ -2249,6 +2251,169 @@ count\terrors\t0
         self.assertIn("<td>Registers</td><td>33.3% (1 / 3)</td>", page)
         self.assertIn("2 of the 4 blocks that ran", page)
         self.assertIn("<td>boot1</td><td>50.0% (24 / 48 bytes)</td><td>2</td><td>50.0% (1)</td><td>1 of 3</td>", page)
+
+
+class Errors(TempDir):
+    """The errors Ghidra notes (tools/ghidra/Stats.java) and docs/errors.csv,
+    which says why each one is there, in tools/tracks.py."""
+    # a function at 0x100 that ran, one at 0x200 that didn't and that loose code
+    # at 0x310 calls, one at 0x400 that a function calls and one after it at
+    # 0x440; loose code at 0x500 that ran (a block outside every function)
+    STATS = """\
+body\t00000100\t00000100\t0000011f
+body\t00000200\t00000200\t0000021f
+body\t00000400\t00000400\t0000043f
+body\t00000440\t00000440\t0000045f
+error\t00000120\t0000011c\t00000120\tdata\t0\t-\t0\tFailed to disassemble at 00000120 due to conflicting data at 00000120 (flow from 0000011c)
+error\t00000220\t0000021e\t-\tdata\t0\t-\t0\tFailed to disassemble at 00000220 due to conflicting data at 00000220 (flow from 0000021e)
+error\t00000306\t00000302\t-\tnone\t0\t-\t-\tUnable to resolve constructor at 00000306 (flow from 00000302)
+error\t00000400\t00000418\t0000041c\tfunction\t0\t0\t0\tMultiple flows produced inconsistent instruction prototype at 00000400 - possibly due to inconsistent context (flow from 00000418)
+error\t00000420\t0000041e\t-\tnone\t0\t-\t0\tUnable to resolve constructor at 00000420 (flow from 0000041e)
+error\t00000440\t0000043c\t00000440\tfunction\t0\t0\t0\tMultiple flows produced inconsistent instruction prototype at 00000440 - possibly due to inconsistent context (flow from 0000043c)
+error\t00000506\t00000502\t-\tnone\t0\t-\t-\tUnable to resolve constructor at 00000506 (flow from 00000502)
+error\t00000600\t-\t-\tnone\t-\t-\t-\tSomething else
+caller\t00000200\t00000310
+caller\t00000400\t00000108
+count\terrors\t8
+"""
+    BLOCKS = [(0x100, 0, 8, 1), (0x500, 0, 4, 1)]
+
+    def row(self, address, kind, status, reason, program=ledger.MAIN):
+        return tracks.Recorded(program, address, kind, status, reason, "")
+
+    def test_parse(self):
+        stats = tracks.parse_stats(self.STATS)
+        self.assertEqual(stats.errors[0], tracks.Error(0x120, 0x11c, 0x120, "data", "data", 0, None, 0))
+        self.assertEqual([e.kind for e in stats.errors],
+                         ["data", "data", "undecodable", "mode", "undecodable", "mode", "undecodable", "other"])
+        self.assertEqual(stats.errors[-1], tracks.Error(0x600, None, None, "none", "other", None, None, None))
+        self.assertEqual(stats.callers, {0x200: [0x310], 0x400: [0x108]})
+
+    def test_kinds(self):
+        self.assertEqual(tracks.error_kind("Could not follow disassembly flow into non-existing memory at 09b46308"), "no_memory")
+        self.assertEqual(tracks.error_kind("Failed to disassemble at 00007d2e due to conflicting instruction at 00007d2c"),
+                         "instruction")
+        self.assertEqual(tracks.error_kind("Maximum run of repeated byte instructions exceeded"), "repeated")
+
+    def test_reasons(self):
+        stats = tracks.parse_stats(self.STATS)
+        error = {e.address: e for e in stats.errors}
+
+        def holds(reason, address):
+            return tracks.reason_holds(reason, error[address], stats, self.BLOCKS)
+        self.assertTrue(holds("loose", 0x306))
+        self.assertFalse(holds("loose", 0x506))         # it ran
+        self.assertFalse(holds("loose", 0x220))         # in a function
+        self.assertTrue(holds("loose_caller", 0x220))
+        self.assertFalse(holds("loose_caller", 0x120))  # it ran, and nothing calls it
+        self.assertFalse(holds("loose_caller", 0x420))  # a function calls it
+        self.assertTrue(holds("after_call", 0x120))     # into data
+        self.assertTrue(holds("after_call", 0x440))     # into the next function
+        self.assertFalse(holds("after_call", 0x400))    # where the call goes, not what follows it
+        self.assertFalse(holds("after_call", 0x220))    # no call
+        self.assertFalse(tracks.reason_holds("after_call", tracks.Error(0x400, 0x41c, 0x400, "function", "mode"),
+                                             stats, self.BLOCKS))      # back to its own start
+        mixed = tracks.Error(0x430, 0x42c, None, "code", "mode", 0, 1, 0)       # ARM into Thumb, both in 0x400
+        self.assertTrue(tracks.reason_holds("mixed", mixed, stats, self.BLOCKS))
+        self.assertTrue(tracks.reason_holds("mixed", mixed._replace(address=0x100, at_thumb=0, source_thumb=1),
+                                            stats, self.BLOCKS))               # Thumb in an ARM function
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(at_thumb=0), stats, self.BLOCKS))     # one mode
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(address=0x500), stats, self.BLOCKS))  # elsewhere
+        self.assertFalse(tracks.reason_holds("mixed", mixed._replace(source=0x110), stats, self.BLOCKS))   # it ran
+        self.assertTrue(tracks.reason_holds("mixed", mixed._replace(owner_thumb=None), stats, self.BLOCKS))
+        self.assertFalse(tracks.reason_holds("mixed", mixed, stats, [(0x3fc, 0, 8, 0)]))   # a block into it ran
+        self.assertFalse(holds("loose", 0x600))         # Ghidra names no flow
+        self.assertFalse(holds("unknown", 0x306))
+        copied = [(0x300, 0x400)]
+        self.assertTrue(tracks.reason_holds("image", error[0x306], stats, self.BLOCKS, copied))
+        self.assertFalse(tracks.reason_holds("image", error[0x220], stats, self.BLOCKS, copied))
+        self.assertFalse(tracks.reason_holds("image", error[0x600], stats, self.BLOCKS, [(0, 0x1000)]))
+
+    def test_shared_flash_ran(self):
+        """What ran in flash that another program shares is recorded as the
+        main program's, and counts as having run there."""
+        program = segments.Program("boot1", [Tracks.PS], ["ps"], [])
+        self.assertEqual(tracks.seen(program, {ledger.MAIN: [(0x10, 0, 4, 1), (0x04000000, 0, 4, 1)],
+                                               "boot1": [(0x20, 1, 2, 0)]}),
+                         [(0x20, 1, 2, 0), (0x10, 0, 4, 1)])
+
+    def test_errors(self):
+        stats = tracks.parse_stats(self.STATS)
+        rows = [self.row("0x00000120", "data", "explained", "after_call"),
+                self.row("0x00000220", "data", "explained", "loose"),            # not so
+                self.row("0x00000306", "undecodable", "explained", "loose"),
+                self.row("0x00000400", "data", "explained", "after_call"),       # another kind
+                self.row("0x00000420", "undecodable", "cleared", "a rule"),      # back
+                self.row("0x00000700", "data", "cleared", "a rule"),
+                self.row("0x00000800", "data", "explained", "loose"),            # gone
+                self.row("0x00000506", "undecodable", "explained", "loose", "boot1")]
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        self.assertEqual(found["kinds"], {"data": 2, "mode": 2, "other": 1, "undecodable": 3})
+        self.assertEqual(found["explained"], {"after_call": 1, "loose": 1})
+        self.assertEqual(found["cleared"], 1)
+        self.assertEqual(found["open"], ["0x00000220", "0x00000400", "0x00000420", "0x00000440", "0x00000506", "0x00000600"])
+        self.assertEqual(found["wrong"], ["ps.bin 0x00000220 data: not loose",
+                                          "ps.bin 0x00000420 undecodable: cleared, but Ghidra notes it again",
+                                          "ps.bin 0x00000400 data: explained, but Ghidra doesn't note it: it is cleared",
+                                          "ps.bin 0x00000800 data: explained, but Ghidra doesn't note it: it is cleared"])
+        counts = tracks.error_counts(found)
+        self.assertEqual(counts["errors_open"], 6)      # addresses would be citations
+
+    def test_printed(self):
+        stats = tracks.parse_stats(self.STATS)
+        rows = [self.row("0x00000306", "undecodable", "explained", "loose"), self.row("0x00000700", "data", "cleared", "a rule")]
+        checked = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        found = dict(errors=8, **tracks.error_counts(checked))
+        self.assertEqual(tracks.error_line(found, checked["open"]),
+                         "8 (2 data, 2 mode, 1 other, 3 undecodable); in docs/errors.csv 1 cleared, 1 explained (1 loose),"
+                         " 7 open: 0x00000120, 0x00000220, 0x00000400, 0x00000420, 0x00000440, 0x00000506, 0x00000600")
+
+    def test_counted(self):
+        """The main program's in docs/tracks.json, the others' beside them."""
+        stats = tracks.parse_stats(Tracks.STATS + self.STATS)
+        rows = [self.row("0x00000306", "undecodable", "explained", "loose")]
+        checked = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        found = tracks.count(stats, self.BLOCKS, [], 0, 0x400000, checked=checked)
+        self.assertEqual((found["errors"], found["errors_explained"], found["errors_open"]), (8, {"loose": 1}, 7))
+        program = segments.Program("boot1", [Tracks.PS], [], [])
+        boot = tracks.count_program(program, stats, self.BLOCKS, [], tracks.errors("boot1", stats, self.BLOCKS, rows))
+        self.assertEqual((boot["errors_explained"], boot["errors_open"]), ({}, 8))
+
+    def test_twice_at_one_address(self):
+        """Each of two errors there is open or explained."""
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000300\t-\tnone\t0\t-\t-\tUnable to resolve constructor\n")
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, [self.row("0x00000306", "undecodable", "explained", "loose")])
+        self.assertEqual((found["explained"], len(found["open"]), sum(found["kinds"].values())), ({"loose": 2}, 7, 9))
+
+    def test_two_kinds_at_one_address(self):
+        """A line is for the errors of its kind there: one of another kind is
+        another line's."""
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000302\t-\tdata\t0\t-\t-\tconflicting data\n")
+        rows = [self.row("0x00000306", "data", "explained", "loose"), self.row("0x00000306", "undecodable", "explained", "loose")]
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        self.assertEqual((found["explained"], found["wrong"]), ({"loose": 2}, []))
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows[1:])
+        self.assertEqual((found["explained"], found["wrong"], found["open"].count("0x00000306")), ({"loose": 1}, [], 1))
+
+    def test_the_file(self):
+        """docs/errors.csv: one line an error, sorted, with what each status needs."""
+        tracks.load_errors()
+        head = "program,address,kind,status,reason,note\n"
+        for lines, why in [("ps.bin,0x00000120,data,fixed,x,\n", "status"),
+                           ("ps.bin,0x00000120,data,explained,guess,\n", "reason"),
+                           ("ps.bin,0x00000120,data,cleared,,\n", "needs the rule"),
+                           ("ps.bin,0x120,data,cleared,a,\n", "address"),
+                           ("ps.bin,0x00000120,wrong,cleared,a,\n", "kind"),
+                           ("ps,0x00000120,data,cleared,a,\n", "program"),
+                           ("ps.bin,0x00000220,data,cleared,a,\nps.bin,0x00000120,data,cleared,a,\n", "sorted"),
+                           ("ps.bin,0x00000120,data,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "twice"),
+                           ("ps.bin,0x00000120,mode,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "sorted")]:
+            (self.dir / "errors.csv").write_text(head + lines)
+            with self.assertRaisesRegex(SystemExit, why):
+                tracks.load_errors(self.dir / "errors.csv")
+        (self.dir / "errors.csv").write_text("address\n")
+        with self.assertRaisesRegex(SystemExit, "first line"):
+            tracks.load_errors(self.dir / "errors.csv")
 
 
 class ComputedCalls(unittest.TestCase):

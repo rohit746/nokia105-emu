@@ -46,8 +46,9 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x40004000: "where DUMPING.md loads the dumping tool's program"}
 # its addresses are made up, so only one after a memory's name counts
 MADE_UP = "tests/test_units.py"
-# what tools/tracks.py measures and writes: the computed calls it found, not citations
-MEASURED = {"docs/computed-calls.csv"}
+# what tools/tracks.py measures and writes: the computed calls it found, not
+# citations; and the errors Ghidra notes, which it checks
+MEASURED = {"docs/computed-calls.csv", "docs/errors.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end
