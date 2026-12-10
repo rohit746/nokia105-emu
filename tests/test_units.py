@@ -4197,6 +4197,8 @@ class GapsShown(unittest.TestCase):
         reads = [(ledger.MAIN, self.K + 0x18, 0x08000000, 16)]
         self.assertEqual(gaps.copy_reads(image, reads, [(self.K + 0x18, 0, 8, 0)]), [(0x08000000, 16)])
         self.assertEqual(gaps.copy_reads(image, reads, [(self.K + 0x18, 0, 12, 0)]), [])     # with the ldmdb
+        image = gaps.Image(self.arm([0xe59f3000, 0xe8b15018, 0xe8a05018]))      # ldr r3, [pc]: a literal, then a copy
+        self.assertEqual(gaps.copy_reads(image, [(ledger.MAIN, self.K, 0x08000000, 4)], [(self.K, 0, 12, 0)]), [])
 
     def test_copied_data(self):
         """What copies read in a gap is data, after what is read as data, and
@@ -4209,15 +4211,16 @@ class GapsShown(unittest.TestCase):
                                  (self.K + 0x20, 8, "copied"), (self.K + 0x2c, 4, "copied")])
 
     def test_padding(self):
-        """Zeros between units are padding when they reach the next unit at
-        an alignment they are shorter than, up to 8."""
+        """Fewer than 4 zeros alone between units are padding when they reach
+        the next unit at an alignment they are shorter than: a 2-byte
+        instruction after a byte, too."""
         parts = self.arm([], size=0x80)
         code = {self.K: (4, 0), self.K + 8: (4, 0), self.K + 0x10: (4, 0), self.K + 0x16: (2, 1), self.K + 0x20: (4, 0),
                 self.K + 0x40: (4, 0), self.K + 0x7c: (4, 0)}
-        listing = gaps.Listing(code, {self.K + 0xd: 1}, set(code))
+        listing = gaps.Listing(code, {self.K + 0xd: 1, self.K + 0x14: 1}, set(code))
         found = [x for x in gaps.data(parts, listing) if x[2] == "padding"]
-        self.assertEqual(found, [(self.K + 4, 4, "padding"), (self.K + 0xe, 2, "padding")])
-        # not: 1 byte to an odd address, 2 to one at 2, 8 to one at 32 (8 at most), 28 and 56
+        self.assertEqual(found, [(self.K + 0xe, 2, "padding"), (self.K + 0x15, 1, "padding")])
+        # not: 4 to one at 8, 1 byte to an odd address, 8 to one at 32, 28 and 56
 
     def test_whole(self):
         """A function right after the end of another's code is one when all
@@ -4255,6 +4258,11 @@ class GapsShown(unittest.TestCase):
         listing = gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})
         self.assertEqual(gaps.Finder(parts, listing).functions(), {a + 2: (1, "whole")})
         self.assertEqual(gaps.Finder(parts, listing._replace(flows={a + 2})).functions(), {})
+        # nor one that goes back into the function before it
+        back = 0xe000 | ((a - 4) - (a + 4 + 4)) >> 1 & 0x7ff
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 4: [g.MOVS, g.POP], a: [*g.bl(a, g.KNOWN), back]})
+        listing = gaps.Listing({**g.listing().code, a - 4: (2, 1), a - 2: (2, 1)}, {}, {g.KNOWN, a - 4})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {})
         jump = 0xe000                                                                         # over a halfword it doesn't run
         parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: [g.PUSH, *g.bl(a + 2, g.KNOWN), jump, 0x1234, g.POP]})
         self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),
@@ -4272,6 +4280,15 @@ class GapsShown(unittest.TestCase):
               mock.patch.object(gaps, "flow", lambda image, listing, address, thumb, *rest, **k: flows[address, thumb]),
               mock.patch.object(gaps, "whole", lambda image, f: True)):
             self.assertEqual(finder.functions(), {a: (1, "table")})
+        # being whole counts only after the rest: here the table needs a call found in the same pass
+        reasons = {(a, 0): lambda pairs: ["whole"], (a, 1): lambda pairs: ["table"] if (b, 1) in pairs else [],
+                   (b, 1): lambda pairs: ["call"]}
+        flows = {(a, 0): gaps.Flow(True, {a: 4}, set(), ""), (a, 1): gaps.Flow(True, {a: 2}, set(), ""),
+                 (b, 1): gaps.Flow(True, {b: 2}, set(), "")}
+        with (mock.patch.object(gaps.Finder, "candidates", lambda self: {c: "start" for c in reasons}),
+              mock.patch.object(gaps, "flow", lambda image, listing, address, thumb, *rest, **k: flows[address, thumb]),
+              mock.patch.object(gaps.Finder, "_reasons", lambda self, c, e, f, pairs, *rest: reasons[c](pairs))):
+            self.assertEqual(finder.functions(), {a: (1, "table"), b: (1, "call")})
         accepted = {a: (1, "table"), b: (1, "call"), a + 8: (1, "whole")}
         flows = {(a, 1): gaps.Flow(True, {a: 2}, set(), "", [(a + 8, 4)]), (b, 1): gaps.Flow(True, {a + 8: 2, b: 2}, set(), ""),
                  (a + 8, 1): gaps.Flow(True, {a + 8: 2}, set(), "")}

@@ -209,6 +209,7 @@ class Flow(NamedTuple):
     calls: set              # (target, 1 for Thumb)
     why: str
     literals: list = []     # (address, size) of what it loads relative to pc
+    joins: list = []        # where it goes into code of a function known
 
 
 def writes_pc(ins):
@@ -235,7 +236,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                avoid.at(b) is not None for b in range(entry, entry + 8)):      # the word behind it is data
             return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
         return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "", [(entry + 4, 4)])
-    seen, calls, todo, literals = {}, set(), [(entry, False)], []
+    seen, calls, todo, literals, joins = {}, set(), [(entry, False)], [], []
     while todo:
         address, falls = todo.pop()
         if falls and ran is not None and ran.at(address) is not None:
@@ -249,6 +250,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
             if held != address or listing.code[held][1] != thumb:
                 return Flow(False, seen, calls, f"lands in an instruction at {address:#010x}")
             if address not in listing.loose:
+                joins.append(address)
                 continue            # it joins a function known; code in none is its own
         elif data.at(address) is not None:
             return Flow(False, seen, calls, f"lands in data at {address:#010x}")
@@ -298,7 +300,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         if image.segment(at) is None or any(mine.at(b) is not None or code.at(b) is not None
                                             for b in range(at, at + size)):
             return Flow(False, seen, calls, f"loads code as data at {address:#010x}")
-    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals])
+    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals], joins)
 
 
 SIZES = {"ldr": 4, "ldrh": 2, "ldrsh": 2, "ldrb": 1, "ldrsb": 1, "ldrd": 8}
@@ -390,8 +392,8 @@ def reads_memory(ins):
 def copy_reads(image, reads, blocks):
     """(address, size) of what the runs read by copies: from where a read
     says it was made to the end of the block that ran there, every load is
-    a copy_load(), or of a literal relative to pc (a read notes where the
-    emulator last knew pc, which can be before the load in its block). reads
+    a copy_load() (a read notes where the emulator last knew pc, which can
+    be before the load in its block). reads
     as coverage.runs() has them; blocks: the main program's that ran,
     (address, thumb, size, called)."""
     ran = sorted((address, address + size, thumb) for address, thumb, size, _ in blocks)
@@ -410,7 +412,7 @@ def copy_reads(image, reads, blocks):
             ins = image.decode(at, thumb)
             if ins is None:
                 return False
-            if reads_memory(ins) and not loads_literal(ins, thumb):
+            if reads_memory(ins):
                 if not copy_load(image, at, thumb):
                     return False
                 loads += 1
@@ -596,15 +598,18 @@ class Finder:
         pairs = set(known)
         called_by = collections.Counter()
         places_cache, after_cache = {}, {}
-        changed = True
-        while changed:
-            changed = False
-            for c in sorted(sound, key=lambda c: (candidates[c] == "start", c)):    # the other evidence first
-                address, thumb = c
-                if address in accepted:
-                    continue
-                reasons = self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
-                if reasons:
+        for being_whole in (False, True):       # being whole counts only once all other evidence is in
+            changed = True
+            while changed:
+                changed = False
+                for c in sorted(sound):
+                    address, thumb = c
+                    if address in accepted:
+                        continue
+                    reasons = [r for r in self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
+                               if being_whole or r != "whole"]
+                    if not reasons:
+                        continue
                     accepted[address] = thumb, reasons[0]
                     pairs.add(c)
                     for call in flows[c].calls:
@@ -703,8 +708,8 @@ def whole(image, f):
         return False
     start = next(iter(f.instructions))      # its entry, which flow() takes first
     end = max(at + size for at, size in f.instructions.items())
-    if min(f.instructions) < start:
-        return False                        # it goes back before its start
+    if min([*f.instructions, *f.joins]) < start:
+        return False                        # it goes back before its start, into its own code or another's
     held, at = merged((at, at + size) for at, size in [*f.instructions.items(), *f.literals]), start
     for a, b in held:
         if b <= start:
@@ -731,7 +736,7 @@ def plan(found, data=(), targets=(), inside=(), clear=()):
 
 
 FILL = 16                       # bytes of 0xff in a row at least, to be fill
-ALIGN = 8                       # the most a unit of ARM code or data aligns to by itself (ldrd, double)
+PAD = 4                         # zeros fewer than this, up to the next unit's alignment, are padding
 
 
 def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies=()):
@@ -799,7 +804,7 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None for b in (start - 1, end))
-        if end - start < min(end & -end, ALIGN) and not any(text) and between:
+        if end - start < min(end & -end, PAD) and not any(text) and between:
             take(start, end - start, "padding")         # up to the next unit, at its alignment
         at = 0
         while (at := text.find(b"\xff" * FILL, at)) >= 0:

@@ -164,8 +164,10 @@ needs one of these reasons:
   4 zeros after it, where no function's flow goes on; it calls functions
   known and found only, at least one; and all it spans, from its start to its
   last instruction, is its own instructions, what they load, or fewer than 4
-  zeros up to a word. Right after data is no such place: the analysis makes
-  data inside code it hasn't found.
+  zeros up to a word; it reaches nothing before its start. Right after data
+  is no such place: the analysis makes data inside code it hasn't found.
+  Being whole counts only once every other reason is in, and a function
+  whole and no more gives way to one with other evidence where they meet.
 
 Then everything it reaches from its start has to hold: each instruction decodes
 as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,
@@ -216,7 +218,8 @@ no other takes:
   instruction is an `stm` with writeback of the same registers to another
   base, or an `ldr`, `ldrb` or `ldrh` that steps its base and whose next
   instruction stores the same register to another base and steps it as far,
-  on the same condition (as `memcpy`'s `0x00024d10` does). What a copy reads
+  on the same condition (as `memcpy`'s `0x00024d10` does), when every load from
+  where the read was noted to the end of its block is such a load. What a copy reads
   is the image of what it makes; it gets data after **read**, and like it only
   where nothing ran;
 - **unicode**: an instruction of a function or a word of defined data takes
@@ -228,9 +231,11 @@ no other takes:
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
-- **padding**: zeros alone between code or data that is defined on both
-  sides, fewer than the alignment of where the next unit starts, which counts
-  up to 8 (an ARM unit aligns to 8 at most: `ldrd`, a double);
+- **padding**: fewer than four zeros alone between code or data that is
+  defined on both sides, up to where the next unit starts at an alignment
+  they are shorter than: a word, or a halfword for a Thumb instruction (as
+  after the table behind a call of the switch helper). More zeros can be the
+  end of an object;
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes
