@@ -1,5 +1,5 @@
 {
-  "source": "a96b32a6964fb238",
+  "source": "d208b43733eb9cfc",
   "flash": 4194304,
   "defined": 3330462,
   "size": 3893228,
@@ -211,9 +211,14 @@
     "no_memory": 1,
     "undecodable": 5
   },
-  "errors_cleared": 0,
-  "errors_explained": {},
-  "errors_open": 16,
+  "errors_cleared": 10,
+  "errors_explained": {
+    "after_call": 2,
+    "loose": 9,
+    "loose_caller": 3,
+    "mixed": 2
+  },
+  "errors_open": 0,
   "computed_calls": {
     "kinds": {
       "field": {
@@ -390,8 +395,10 @@
         "mode": 1
       },
       "errors_cleared": 0,
-      "errors_explained": {},
-      "errors_open": 2
+      "errors_explained": {
+        "after_call": 2
+      },
+      "errors_open": 0
     },
     "iram": {
       "defined": 758,
@@ -430,8 +437,12 @@
         "undecodable": 2
       },
       "errors_cleared": 0,
-      "errors_explained": {},
-      "errors_open": 4
+      "errors_explained": {
+        "after_call": 2,
+        "image": 1,
+        "loose": 1
+      },
+      "errors_open": 0
     }
   }
 }
