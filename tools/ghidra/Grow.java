@@ -4,6 +4,10 @@
 //   data    address size kind   data: read, string, unicode, pointers, padding, fill
 //   target  address thumb address thumb   a computed call there goes to a
 //                               function there (tools/indirect.py says why)
+//   inside  address address     no function starts at the first: it is in the
+//                               function at the second (tools/tracks.py, INSIDE)
+//   clear   address size        take away the data or the code in no function
+//                               there, which the runs contradict
 // The analysis then follows what the new functions lead to; data leads to
 // nothing. Lines of the listing:
 //   code      address size thumb owned    an instruction, 1 if in a function
@@ -51,7 +55,13 @@ public class Grow extends GhidraScript {
         for (String line : Files.readAllLines(Path.of(args[0]))) {
             String[] f = line.split("\t");
             Address a = toAddr(Long.decode(f[1]));
-            if (f[0].equals("entry")) {
+            if (f[0].equals("clear")) {
+                Address end = a.add(Long.parseLong(f[2]) - 1);
+                for (Address at = a; at.compareTo(end) <= 0; at = at.next())
+                    if (getFunctionContaining(at) != null) throw new Exception(at + " is in a function");
+                listing.clearCodeUnits(a, end, false);
+                changed = true;
+            } else if (f[0].equals("entry")) {
                 boolean thumb = f[2].equals("1");
                 new ArmDisassembleCommand(new AddressSet(a, a), null, thumb).applyTo(currentProgram, monitor);
                 new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
@@ -66,6 +76,14 @@ public class Grow extends GhidraScript {
                 if (thumb != BigInteger.ONE.equals(listing.getInstructionAt(to).getValue(currentProgram.getRegister("TMode"), false)))
                     throw new Exception("not " + (thumb ? "Thumb" : "ARM") + " at " + to);
                 listing.getInstructionAt(a).addMnemonicReference(to, RefType.COMPUTED_CALL, SourceType.ANALYSIS);
+                changed = true;
+            } else if (f[0].equals("inside")) {
+                Address in = toAddr(Long.decode(f[2]));
+                Function outer = getFunctionAt(in);
+                if (outer == null) throw new Exception("no function at " + in);
+                if (getFunctionAt(a) != null) currentProgram.getFunctionManager().removeFunction(a);
+                CreateFunctionCmd.fixupFunctionBody(currentProgram, outer, monitor);
+                if (!outer.getBody().contains(a)) throw new Exception(a + " is not in the function at " + in);
                 changed = true;
             } else if (f[0].equals("data")) {
                 int size = Integer.parseInt(f[2]);

@@ -70,6 +70,10 @@ IO = [(0x20000000, 0x1000000), (0x30000000, 0x10000), (0x69000000, 0x1000), (0x8
 SWITCH8, FIXUP = 0x040c3310, "switch8_r3"
 CALLS = {0x04081144: 0x0408114c}
 DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x0819234c: 0x1c}
+# where a function goes on after a conditional branch, past the checks it makes
+# before its push, which Ghidra's search for function starts takes for a
+# function: the place -> the function it is in
+INSIDE = {0x0402579a: 0x0402578e, 0x081ef532: 0x081ef52a}
 VENEER = 0xe51ff004         # ldr pc, [pc, #-4]: jumps to the address behind it
 BUILDS = 5                  # at most
 # what a build takes of the machine's memory beside Ghidra's heap (headless.heap()):
@@ -79,8 +83,8 @@ BESIDE_HEAP = 1 << 30
 MEMORY_SHARE = 0.75         # of the machine's memory, for the builds together
 ROUNDS = 30                 # of looking for code in the gaps, at most
 # the first boot stage's table (docs/HARDWARE.md, "Boot stages"): source,
-# destination, size and handler, of which 0x00000888 copies
-BOOT_TABLE, ENTRIES, COPY = 0x00004ccc, 9, 0x00000888
+# destination, size and handler, of which 0x00000888 copies and 0x0000082c decodes
+BOOT_TABLE, ENTRIES, COPY, UNPACK = 0x00004ccc, 9, 0x00000888, 0x0000082c
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 
@@ -172,11 +176,13 @@ def tail_calls(parts, seeds):
     return found
 
 
-def entries(program, seeds, rows):
+def entries(program, seeds, rows, more=()):
     """address -> 1 for Thumb, of the functions: what was called in a run or
-    branched to at another's end, the veneers that ran, and what the ledger has.
-    A label in the ledger is none."""
-    found = {address: thumb for address, thumb, _, called in seeds if called}
+    branched to at another's end, the veneers that ran, what the ledger has,
+    and what was called in the blocks more (of the extra runs). A label in
+    the ledger is none."""
+    found = {address: thumb for address, thumb, _, called in more if called}
+    found.update((address, thumb) for address, thumb, _, called in seeds if called)
     found.update(tail_calls(program.parts, seeds))
     ran = {(address, thumb) for address, thumb, _, _ in seeds}
     found.update((address, 0) for address in veneers(program.parts) if (address, 0) in ran)
@@ -187,8 +193,9 @@ def entries(program, seeds, rows):
 
 def plan(program, blocks, folder, rows=(), calls=()):
     """The lines tools/ghidra/Build.java reads. What is the main program's is
-    seeded with the main program's blocks. calls: where computed calls went
-    in the runs, as coverage.runs() has them."""
+    seeded with the main program's blocks, and a function of the main
+    program starts where the extra runs called too. calls: where computed
+    calls went in the runs, as coverage.runs() has them."""
     parts, main = program.parts, of_main(program)
     seeds = [block for name in dict.fromkeys((program.name, ledger.MAIN)) for block in blocks[name]
              if here(program, name, block[0])]
@@ -203,12 +210,15 @@ def plan(program, blocks, folder, rows=(), calls=()):
     lines += [("blank", f"io_{address:08x}", hex(address), "rwv", hex(size)) for address, size in IO]
     lines += [("run", hex(address), thumb, size) for address, thumb, size, _ in seeds]
     lines += [("data", hex(address), size) for address, size in DATA.items() if inside(main, address)]
+    if program.name == ledger.MAIN:
+        lines += [("data", hex(start), end - start) for start, end in boot_images(parts)]
     lines += [("jump", hex(call)) for _, call, target, thumb in thumb_calls(parts) if thumb and target in labels]
     if inside(main, SWITCH8):
         lines += [("fixup", hex(address), FIXUP) for address in (SWITCH8, *veneers(parts, SWITCH8))]
         lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
     lines += [("call", hex(call), hex(end)) for call, end in CALLS.items() if inside(main, call)]
-    lines += [("entry", hex(address), thumb) for address, thumb in entries(program, seeds, rows).items()]
+    called = blocks.get(coverage.RAN_EXTRA, ()) if program.name == ledger.MAIN else ()
+    lines += [("entry", hex(address), thumb) for address, thumb in entries(program, seeds, rows, called).items()]
     lines += [("target", hex(site), thumb, hex(target), to_thumb) for site, thumb, target, to_thumb in ran_calls(program, calls)]
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
@@ -285,13 +295,20 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                                   answer=folder / "built", write=not measure) as ghidra:
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
-                    grow(ghidra, program, folder, gaps.data_reads(reads, blocks[program.name]), ran, shared)
+                    also = [(address, size) for address, _, size, _ in blocks.get(coverage.RAN_EXTRA, ())]
+                    grow(ghidra, program, folder, gaps.data_reads(reads, ran_blocks(blocks)), ran, shared, also)
                 if with_ledger:
                     apply_ledger(ghidra, program, folder, rows)
                 if measure:
                     ghidra.run("Stats.java", folder, answer=folder / program.name)
                     found[program.name] = (folder / program.name).read_text()
     return found
+
+
+def ran_blocks(blocks):
+    """The blocks of the main program that ran: in the scenarios, and in the
+    extra runs, which are not counted as executed but are code that ran."""
+    return [*blocks[ledger.MAIN], *blocks.get(coverage.RAN_EXTRA, ())]
 
 
 class Shared:
@@ -319,13 +336,15 @@ class Shared:
         return future.result()
 
 
-def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
+def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=()):
     """Give the program the functions tools/gaps.py finds in its gaps, until it
     finds no more, then the data it finds in what is left. ghidra: the
     headless.Session of the program; accesses: (address, size) of what the runs
     read of it as data; ran: (address, size) of its blocks that ran; shared: a
     Shared of builds with the same inputs, which then work out what a listing
-    of the same round holds once."""
+    of the same round holds once; also: (address, size) of the blocks that ran
+    in the extra runs, which get no data either. First it takes away what the
+    runs contradict (gaps.contradicted())."""
     shared = shared or Shared()
     parts = program.parts
     image = gaps.Image(parts)
@@ -335,10 +354,19 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
     sources = [s.name for s in parts if s.name != "rsrc"]
     found, tried, targets, made = {}, set(), [], set()
     for n in range(ROUNDS + 1):
-        (folder / "grow").write_text(gaps.plan(found, targets=targets))
+        places = [(place, function) for place, function in INSIDE.items() if inside(parts, place)] if n == 0 else ()
+        (folder / "grow").write_text(gaps.plan(found, targets=targets, inside=places))
         listing = folder / f"listing{n}"
         ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
         text = listing.read_text()
+        if n == 0:          # first what the runs contradict goes
+            wrong = shared.once(("wrong", program.name, text), lambda: gaps.contradicted(
+                gaps.parse(text), {b for a, size in [*ran, *also] for b in range(a, a + size)}, read))
+            if wrong:
+                (folder / "grow").write_text(gaps.plan({}, clear=wrong))
+                listing = folder / "cleared"
+                ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
+                text = listing.read_text()
         known = shared.once(("parse", program.name, str(n), text), lambda: gaps.parse(text))
         found = shared.once(("functions", program.name, str(n), text),
                             lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran,
@@ -350,7 +378,7 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None):
                                     image=image, cases=cases) if t not in made]
         made.update(targets)
         if not found and not targets:
-            avoid = images(parts) + [(address, address + size) for address, size in ran]     # what ran is code
+            avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
             data = shared.once(("data", program.name, str(n), text),
                                lambda: gaps.data(parts, known, accesses, avoid, sources, image=image))
             (folder / "grow").write_text(gaps.plan({}, data))
@@ -397,6 +425,17 @@ def images(parts):
     flash = next((s.data for s in parts if s.address == 0), b"")[BOOT_TABLE:BOOT_TABLE + 16 * ENTRIES]
     rows = struct.iter_unpack("<4I", flash) if len(flash) == 16 * ENTRIES else ()
     return sorted((source, source + size) for source, _, size, handler in rows if handler == COPY)
+
+
+def boot_images(parts):
+    """(start, end) of all that the first boot stage's table copies or
+    decodes of the main program to run elsewhere: what images() has, and
+    what UNPACK decodes, up to where its stream ends (flashmap.unpack()).
+    In the main program it is data, the input of a copy or a decoder."""
+    flash = next((s.data for s in parts if s.address == 0), b"")
+    rows = struct.iter_unpack("<4I", flash[BOOT_TABLE:BOOT_TABLE + 16 * ENTRIES]) if len(flash) >= BOOT_TABLE + 16 * ENTRIES else ()
+    packed = [(source, flashmap.unpack(flash, source, size)[1]) for source, _, size, handler in rows if handler == UNPACK]
+    return sorted([*images(parts), *packed])
 
 
 def keep(project, programs, blocks, reads=(), calls=()):

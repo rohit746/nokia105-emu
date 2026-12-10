@@ -101,7 +101,9 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   block before it in the same CPU mode: `tools/coverage.py`. A lone jump passes
   that on, as a veneer, when it goes where a register says, changes to or from
   Thumb or goes further than a Thumb branch can. What resumes after a page fault
-  or an interrupt is no call.
+  or an interrupt is no call. A block that the extra runs of `tools/coverage.py`
+  (`EXTRA`) called starts a function of the main program too, though what they
+  execute is neither counted as executed nor a seed of the analysis.
 - **Veneers**: an ARM `ldr pc, [pc, #-4]` (0xe51ff004) and the address it goes to.
   Those that ran are functions, however they were reached.
 - **Switches** (observed at every table that ran; inferred for the others, whose
@@ -124,6 +126,13 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   push of lr is a function when an unconditional branch that ran leads to it. What
   was reached only through a register, or starts with something else, is in the ledger.
 - `0x04081144` is a call made with a jump: lr is loaded first, with `0x0408114c`.
+- **Past the checks before a push** (inferred, from the code): a function
+  that tests its arguments and returns before it pushes goes on at a
+  conditional branch, where Ghidra's search for function starts sees a
+  function. `0x0402578e`, which ARM code calls with a `blx`, goes on at
+  `0x0402579a`, and `0x081ef52a`, which the word at `0x081ef878` points to, at
+  `0x081ef532`; no call or word leads to either place. The build takes those
+  functions away (`INSIDE` in `tools/tracks.py`).
 - **Data taken for code** (observed): the image header at `0x00000020`, which
   calls with a null base would lead to (it holds MAGH and TAIL), 0x96 bytes at
   `0x00010836`, most of them 0xff, and the literals at `0x04015f0c` and
@@ -163,7 +172,7 @@ to pc is no instruction, its own, another's or one of another found with it; a c
 on at the cases of its table, as the switches above have them, and the table is
 data; every direct call goes to a function known or found (a call through a
 register is no evidence either way); and none of its bytes is
-one the scenarios of `tests/regress.py` read as data:
+one the scenarios of `tests/regress.py` or the extra runs read as data:
 `tools/coverage.py --reads` notes every read of the main program's segments,
 in the flash, in PSRAM and in the pages of user that the LZMA engine decodes,
 and an instruction that reads no byte of code that ran reads data. What copies
@@ -171,22 +180,30 @@ or checks code reads code that ran too, and is no evidence. A function that
 another one's flow reaches is part of that one. Then what is left has to hold
 again, its reason and its calls, without those dropped.
 
-What the first boot stage's table at `0x00004ccc` copies with `0x00000888` is
-the code and data of `boot1`, not of the main program, so nothing is looked for
-there.
+What the first boot stage's table at `0x00004ccc` copies with `0x00000888`,
+and the stream that `0x0000082c` decodes from it, is the code and data of
+`boot1`, not of the main program, so nothing is looked for there. In the main
+program it is data, the input of the copy and the decoder (observed: both run
+in every scenario), up to where the stream ends: the build defines it before
+the analysis, which then makes no code of it. The functions of the first stage
+in the flash that `boot1`'s veneers jump to are in the ledger.
 
 ### Data in the gaps
 
 When no more functions turn up, `tools/gaps.py` marks as data what something
 in what is left shows to be data (inferred, each range, in the same places and
-not in the copied images, nor in code that ran). A gap that a function's flow
+not in the copied images, nor in code that ran in the scenarios or the extra
+runs). A gap that a function's flow
 goes into (a jump, or an instruction that does not end it) may hold code and
 gets no data at all. The kinds, in this order; bytes one kind takes
 no other takes:
 
-- **read**: the scenarios read it as data, as above: an instruction that reads
-  no byte of code that ran read those bytes (a byte, halfword or word each;
-  only the bytes of a read that lie in the gap);
+- **read**: the scenarios or the extra runs read it as data, as above: an
+  instruction that reads no byte of code that ran, in either, read those
+  bytes (a byte, halfword or word each; only the bytes of a read that lie in
+  the gap). The LZMA engine reads the stream it decodes, from where it starts
+  to where the decoder stops (observed: `0x0002269c` has it decode 25,275
+  bytes of kern at `0x0409b0d4` at every boot);
 - **unicode**: an instruction of a function or a word of defined data takes
   its address (refers to it without reading it), in the main program but not
   in its resources, and from there it is two or more UTF-16 letters of plain
