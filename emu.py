@@ -52,6 +52,8 @@ import stubs  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
+TRACE_LIB = ROOT / ("libtracehook.dylib" if sys.platform == "darwin" else "libtracehook.so")
+TRACE_PROGRAMS = ("ps.bin", "bootrom", "boot1", "iram")
 
 
 class Clock(ctypes.Structure):
@@ -63,6 +65,38 @@ class Clock(ctypes.Structure):
                 ("blocks_per_ms", ctypes.c_uint32), ("emu_stop", ctypes.c_void_p),
                 ("reg_read", ctypes.c_void_p), ("counters", ctypes.c_void_p),
                 ("next_ms", ctypes.c_uint64), ("next_tick", ctypes.c_uint64)]
+
+
+class RecLast(ctypes.Structure):
+    _fields_ = [("addr", ctypes.c_uint32), ("end", ctypes.c_uint32), ("lr", ctypes.c_uint32),
+                ("valid", ctypes.c_uint8), ("thumb", ctypes.c_uint8),
+                ("lone", ctypes.c_uint8), ("called", ctypes.c_uint8)]
+
+
+class CallLast(ctypes.Structure):
+    _fields_ = [("start", ctypes.c_uint32), ("end", ctypes.c_uint32),
+                ("valid", ctypes.c_uint8), ("prog", ctypes.c_uint8),
+                ("thumb", ctypes.c_uint8), ("pad", ctypes.c_uint8)]
+
+
+class Trace(ctypes.Structure):
+    """struct trace in tracehook.c, shared with the native recording hooks."""
+    _fields_ = [("clock", ctypes.POINTER(Clock)),
+                ("rom_at_zero", ctypes.c_uint32), ("first_stage", ctypes.c_uint32),
+                ("flash_size", ctypes.c_uint32), ("skip_once", ctypes.c_uint32),
+                ("record_blocks", ctypes.c_uint32), ("record_calls", ctypes.c_uint32),
+                ("record_reads", ctypes.c_uint32), ("oom", ctypes.c_uint32),
+                ("cpsr_id", ctypes.c_int32), ("lr_id", ctypes.c_int32), ("pc_id", ctypes.c_int32),
+                ("r_ids", ctypes.c_int32 * 13),
+                ("check_computed", ctypes.c_void_p), ("map_frames", ctypes.c_void_p),
+                ("n_direct", ctypes.c_uint32),
+                ("direct_start", ctypes.c_uint32 * 32), ("direct_end", ctypes.c_uint32 * 32),
+                ("frames", ctypes.c_uint32 * 4096),
+                ("rec_last", RecLast * 32), ("call_last", CallLast * 32),
+                ("blocks", ctypes.c_void_p), ("blocks_cap", ctypes.c_uint32), ("blocks_len", ctypes.c_uint32),
+                ("sites", ctypes.c_void_p), ("sites_cap", ctypes.c_uint32), ("sites_len", ctypes.c_uint32),
+                ("calls", ctypes.c_void_p), ("calls_cap", ctypes.c_uint32), ("calls_len", ctypes.c_uint32),
+                ("reads", ctypes.c_void_p), ("reads_cap", ctypes.c_uint32), ("reads_len", ctypes.c_uint32)]
 
 
 class Register:
@@ -161,9 +195,11 @@ class Machine:
         self.coverage = set()
         self.region = None
         self.clock = Clock()      # nblocks lives here, see the property
-        # the native block hook (blockclock.c) unless per-block Python work
-        # is asked for (--slow, -v, --trace-blocks, --calls)
-        self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS or getattr(args, "calls", None))
+        self._trace = None        # Trace in tracehook.c when recording natively
+        self._record_blocks = getattr(self, "_record_blocks", False)
+        # the native block hook (blockclock.c, or tracehook.c with --calls /
+        # Recorder) unless per-block Python work is asked for (--slow, -v, --trace-blocks)
+        self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS)
         # where computed branches go, with --calls
         self.calls = calls.CallLog(lambda address, size: arm_exc.read_mapped(self.uc, address, size)) \
             if getattr(args, "calls", None) else None
@@ -253,7 +289,10 @@ class Machine:
         # the latest exception and how many times in a row it has repeated
         self.last_exc, self.exc_repeats = None, 0
         if self.fast:
-            self._install_clock()
+            if self.calls is not None or self._record_blocks:
+                self._install_trace()
+            else:
+                self._install_clock()
             for addr in args.breaks:
                 self.uc.hook_add(UC_HOOK_CODE, self._guard(self._on_break), begin=addr, end=addr)
         else:
@@ -287,11 +326,7 @@ class Machine:
     def nblocks(self, value):
         self.clock.nblocks = value
 
-    def _install_clock(self):
-        """Register blockclock.c's hook through Unicorn's C API."""
-        if not CLOCK_LIB.exists():
-            raise SystemExit(f"{CLOCK_LIB.name} not found: run `make` in {ROOT} first")
-        self._clock_lib = ctypes.CDLL(str(CLOCK_LIB))
+    def _init_clock_fields(self):
         c = self.clock
         c.spin_limit = self.args.poll_limit
         c.cpsr_id = arm.UC_ARM_REG_CPSR
@@ -299,12 +334,87 @@ class Machine:
         c.counters = ctypes.addressof(self.counter_page)
         c.emu_stop = ctypes.cast(uclib.uc_emu_stop, ctypes.c_void_p).value
         c.reg_read = ctypes.cast(uclib.uc_reg_read, ctypes.c_void_p).value
+        return c
+
+    def _install_clock(self):
+        """Register blockclock.c's hook through Unicorn's C API."""
+        if not CLOCK_LIB.exists():
+            raise SystemExit(f"{CLOCK_LIB.name} not found: run `make` in {ROOT} first")
+        self._clock_lib = ctypes.CDLL(str(CLOCK_LIB))
+        c = self._init_clock_fields()
         self._clock_hook = uc_hook_h()
         err = uclib.uc_hook_add(self.uc._uch, ctypes.byref(self._clock_hook), UC_HOOK_BLOCK,
                                 ctypes.cast(self._clock_lib.clock_block_hook, ctypes.c_void_p),
                                 ctypes.c_void_p(ctypes.addressof(c)), 1, 0)
         if err:
             raise SystemExit(f"uc_hook_add failed: error {err}")
+
+    def _check_computed(self, site, width, thumb):
+        code = arm_exc.read_mapped(self.uc, site, width)
+        return int(len(code) == width and calls.computed(int.from_bytes(code, "little"), thumb))
+
+    def _install_trace(self):
+        """Register tracehook.c's block hook for --calls and tools/coverage.py."""
+        if not TRACE_LIB.exists():
+            raise SystemExit(f"{TRACE_LIB.name} not found: run `make` in {ROOT} first")
+        lib = ctypes.CDLL(str(TRACE_LIB))
+        lib.trace_struct_size.restype = ctypes.c_size_t
+        if ctypes.sizeof(Trace) != lib.trace_struct_size():
+            raise SystemExit(f"{TRACE_LIB.name}: struct trace size mismatch")
+        self._trace_lib = lib
+        self._init_clock_fields()
+        t = Trace()
+        t.clock = ctypes.pointer(self.clock)
+        t.rom_at_zero = int(self.rom_at_zero)
+        t.first_stage = int(self.first_stage)
+        t.flash_size = self.flash_size
+        t.record_blocks = int(self._record_blocks)
+        t.record_calls = int(self.calls is not None)
+        t.cpsr_id = arm.UC_ARM_REG_CPSR
+        t.lr_id = arm.UC_ARM_REG_LR
+        t.pc_id = arm.UC_ARM_REG_PC
+        for i in range(13):
+            t.r_ids[i] = getattr(arm, f"UC_ARM_REG_R{i}")
+        if self.calls is not None:
+            self._check_computed_cb = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32)(
+                self._guard(self._check_computed, 0))
+            t.check_computed = ctypes.cast(self._check_computed_cb, ctypes.c_void_p).value
+        self._trace = t
+        self._clock_hook = uc_hook_h()
+        err = uclib.uc_hook_add(self.uc._uch, ctypes.byref(self._clock_hook), UC_HOOK_BLOCK,
+                                ctypes.cast(lib.trace_block_hook, ctypes.c_void_p),
+                                ctypes.c_void_p(ctypes.addressof(t)), 1, 0)
+        if err:
+            raise SystemExit(f"uc_hook_add failed: error {err}")
+
+    def _flush_trace(self):
+        """Copy recorded blocks, reads and computed calls out of tracehook.c and free its tables."""
+        t = self._trace
+        if t is None:
+            return
+        self._trace = None
+        try:
+            self.first_stage = bool(t.first_stage)
+            if self.calls is not None and t.calls_cap:
+                buf = ctypes.string_at(t.calls, t.calls_cap * 24)
+                found = self.calls.found
+                for site, target, count, fp, ft, tp, tt, used in struct.iter_unpack("<IIQBBBBBxxx", buf):
+                    if used:
+                        found[TRACE_PROGRAMS[fp], site, ft, TRACE_PROGRAMS[tp], target, tt] += count
+            if self._record_blocks and t.blocks_cap:
+                buf = ctypes.string_at(t.blocks, t.blocks_cap * 12)
+                executed = self.executed
+                for addr, size, prog, thumb, called, used in struct.iter_unpack("<IIBBBB", buf):
+                    if used:
+                        executed.add((TRACE_PROGRAMS[prog], addr, thumb, size, called))
+            if t.record_reads and t.reads_cap:
+                buf = ctypes.string_at(t.reads, t.reads_cap * 12)
+                reads = self.reads
+                for pc, addr, prog, size in struct.iter_unpack("<IIBBxx", buf):
+                    if size:
+                        reads.add((TRACE_PROGRAMS[prog], pc, addr, size))
+        finally:
+            self._trace_lib.trace_free(ctypes.byref(t))
 
     def update_deadline(self):
         """Tell the native hook when Python next has work: the next timer
@@ -420,6 +530,8 @@ class Machine:
             self.uc.mem_map_ptr(0, self.flash_size, UC_PROT_READ | UC_PROT_EXEC,
                                 ctypes.addressof(self.flash))
         self.rom_at_zero = rom_at_zero
+        if self._trace is not None:
+            self._trace.rom_at_zero = int(rom_at_zero)
         self.regs[REMAP_REG] = (self.regs.get(REMAP_REG, 0) & ~1) | int(rom_at_zero)
 
     def on_remap(self, value):
@@ -739,8 +851,11 @@ class Machine:
             else:
                 self.next_pace = self.nblocks + PACE_BLOCKS
         if self.intc.pending() and not self.uc.reg_read(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
+            mode = self.uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
             self.intc.note_delivery()
             self.exc.deliver(arm_exc.EXC_IRQ, pc=pc & ~1)
+            if self._trace is not None:
+                self._trace_lib.trace_interrupted(ctypes.byref(self._trace), mode)
             pc = self._resume_pc()
         self.update_deadline()
         return pc
@@ -827,6 +942,10 @@ class Machine:
                     self.stop_reason = f"unicorn error: {e}"
             if self.stop_reason is not None:
                 break
+            if self._trace is not None and self._trace.oom:
+                self.failed = True
+                self.stop_reason = "native trace hook ran out of memory"
+                break
             pc = self._resume_pc()
             reason, self.clock.reason = self.clock.reason, 0
             if reason or self.clock.deadline == 0:
@@ -845,7 +964,7 @@ class Machine:
     def finish(self):
         """Save the phone and close everything; one step failing doesn't keep
         the others from being done."""
-        for step in (self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv),
+        for step in (self._flush_trace, self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv),
                      self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
                      self.g2d_log.close, self.vbc.close, self.unmodelled_log.close,
                      lambda: self.panel.save_png(self.args.out / "screen.png"), self.report):

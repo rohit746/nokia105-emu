@@ -6,7 +6,7 @@ EXT = so
 endif
 CC ?= cc
 
-all: liblzma_sprd.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT)
+all: liblzma_sprd.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libtracehook.$(EXT)
 
 liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 	$(CC) -O2 -shared -fPIC -Ithird_party -o $@ lzma_sprd.c
@@ -16,6 +16,9 @@ libblockclock.$(EXT): blockclock.c
 
 libsfcregs.$(EXT): sfcregs.c
 	$(CC) -O2 -shared -fPIC -o $@ sfcregs.c
+
+libtracehook.$(EXT): tracehook.c
+	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $@ tracehook.c
 
 PYTHON ?= .venv/bin/python
 
@@ -53,6 +56,6 @@ test-update: all
 
 clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
-		libsfcregs.dylib libsfcregs.so
+		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
 .PHONY: all clean test unit regress progress tracks rebuild test-update

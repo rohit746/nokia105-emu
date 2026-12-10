@@ -32,8 +32,8 @@ public class Build extends GhidraScript {
     }
 
     Function function(Address a, boolean thumb) throws Exception {
-        disassemble(new AddressSet(a, a), thumb);
-        new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
+        if (getInstructionAt(a) == null) disassemble(new AddressSet(a, a), thumb);
+        if (getFunctionAt(a) == null) new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
         Function f = getFunctionAt(a);
         if (f == null) throw new Exception("no function at " + a);
         BigInteger mode = getInstructionAt(a).getValue(currentProgram.getRegister("TMode"), false);

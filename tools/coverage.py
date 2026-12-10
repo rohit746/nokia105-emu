@@ -26,6 +26,7 @@ import argparse
 import collections
 import concurrent.futures
 import contextlib
+import ctypes
 import dataclasses
 import io
 import random
@@ -46,6 +47,7 @@ import regress  # noqa: E402
 import segments  # noqa: E402
 from unicorn import UC_HOOK_MEM_READ, arm_const  # noqa: E402
 from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC  # noqa: E402
+from unicorn.unicorn_py3.unicorn import uc_hook_h, uclib  # noqa: E402
 
 THUMB, MODE = 1 << 5, 0x1f  # in the CPSR
 BRANCH = 0x800              # how far a Thumb branch goes
@@ -68,7 +70,7 @@ class Recorder(emu.Machine):
         """parts: the main program's segments, to note what is read of them."""
         self.executed = set()
         self.last = {}          # CPU mode -> the Block before
-        args.slow = True        # a call for every block
+        self._record_blocks = True
         super().__init__(args)
         self.reads = None
         if parts:
@@ -84,8 +86,28 @@ class Recorder(emu.Machine):
         paged = [(s.address, s.address + len(s.data)) for s in parts if s.address >> 27]
         self.paged = (min(a for a, _ in paged), max(b for _, b in paged)) if paged else (0, 0)
         self.frames = {}        # 1 KB frame -> the virtual address it holds, or None
-        for base, size in ((0, self.flash_size), (emu.FLASH_BASE, self.flash_size), (emu.PSRAM_BASE, emu.PSRAM_SIZE)):
-            self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
+        ranges = ((0, self.flash_size), (emu.FLASH_BASE, self.flash_size), (emu.PSRAM_BASE, emu.PSRAM_SIZE))
+        if self._trace is not None:
+            t = self._trace
+            assert len(self.direct) <= len(t.direct_start), f"too many direct segments: {len(self.direct)}"
+            t.n_direct = len(self.direct)
+            for i, (a, b) in enumerate(self.direct):
+                t.direct_start[i], t.direct_end[i] = a, b
+            t.record_reads = 1
+            self._map_frames_cb = ctypes.CFUNCTYPE(None)(self._guard(self.map_frames))
+            t.map_frames = ctypes.cast(self._map_frames_cb, ctypes.c_void_p).value
+            self._read_hooks = []
+            for base, size in ranges:
+                hh = uc_hook_h()
+                err = uclib.uc_hook_add(self.uc._uch, ctypes.byref(hh), UC_HOOK_MEM_READ,
+                                        ctypes.cast(self._trace_lib.trace_read_hook, ctypes.c_void_p),
+                                        ctypes.c_void_p(ctypes.addressof(t)), base, base + size - 1)
+                if err:
+                    raise SystemExit(f"uc_hook_add failed: error {err}")
+                self._read_hooks.append(hh)
+        else:
+            for base, size in ranges:
+                self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
         start = self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START]
 
         def decode(value):
@@ -94,6 +116,8 @@ class Recorder(emu.Machine):
                 first = lz.reg(lzma_engine.DST)
                 for frame in range(first & ~0x3ff, first + lz.reg(lzma_engine.DST_LEN), 0x400):
                     self.frames[frame] = None
+                    if self._trace is not None and emu.PSRAM_BASE <= frame < emu.PSRAM_BASE + emu.PSRAM_SIZE:
+                        self._trace.frames[(frame - emu.PSRAM_BASE) >> 10] = 1
             start(value)
         self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START] = decode
 
@@ -116,8 +140,11 @@ class Recorder(emu.Machine):
 
     def map_frames(self):
         """Which pages of user and rsrc the frames hold, from the page tables."""
+        trace = getattr(self, "_trace", None)
         for frame in self.frames:
             self.frames[frame] = None
+            if trace is not None and emu.PSRAM_BASE <= frame < emu.PSRAM_BASE + emu.PSRAM_SIZE:
+                trace.frames[(frame - emu.PSRAM_BASE) >> 10] = 1
         table = arm_exc.cp15(self.uc, 2) & 0xffffc000
         first, end = self.paged
         for mb in range(first >> 20, end + 0xfffff >> 20):
@@ -141,6 +168,9 @@ class Recorder(emu.Machine):
     def map_frame(self, frame, virtual):
         if frame in self.frames:
             self.frames[frame] = virtual
+            trace = getattr(self, "_trace", None)
+            if trace is not None and emu.PSRAM_BASE <= frame < emu.PSRAM_BASE + emu.PSRAM_SIZE:
+                trace.frames[(frame - emu.PSRAM_BASE) >> 10] = virtual
 
     def called(self, mode, addr, thumb, size, lr, registers=list):
         """A call sets lr to the end of its block. A lone jump where it arrives,

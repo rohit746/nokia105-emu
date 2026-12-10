@@ -53,22 +53,25 @@ class Listing(NamedTuple):
 
 def parse(text):
     """The listing tools/ghidra/Grow.java writes."""
-    listing = Listing({}, {}, set(), set(), collections.defaultdict(list), set())
+    code, data, functions, loose, refs, flows = {}, {}, set(), set(), collections.defaultdict(list), set()
+    _int = int
     for line in text.splitlines():
-        what, *f = line.split("\t")
+        f = line.split("\t")
+        what = f[0]
         if what == "code":
-            listing.code[int(f[0], 16)] = int(f[1]), int(f[2])
-            if f[3:] == ["0"]:
-                listing.loose.add(int(f[0], 16))
+            addr = _int(f[1], 16)
+            code[addr] = _int(f[2]), _int(f[3])
+            if len(f) > 4 and f[4] == "0":
+                loose.add(addr)
         elif what == "data":
-            listing.data[int(f[0], 16)] = int(f[1])
+            data[_int(f[1], 16)] = _int(f[2])
         elif what == "function":
-            listing.functions.add(int(f[0], 16))
+            functions.add(_int(f[1], 16))
         elif what == "ref":
-            listing.refs[int(f[0], 16)].append((int(f[1], 16), f[2] == "1"))
+            refs[_int(f[1], 16)].append((_int(f[2], 16), f[3] == "1"))
         elif what == "flow":
-            listing.flows.add(int(f[0], 16))
-    return listing
+            flows.add(_int(f[1], 16))
+    return Listing(code, data, functions, loose, refs, flows)
 
 
 class Units:
@@ -117,6 +120,9 @@ def gaps(parts, listing, names=CODE):
     return found
 
 
+_MISSING = object()
+
+
 class Image:
     """The bytes of some segments, and their instructions."""
 
@@ -124,6 +130,7 @@ class Image:
         self.parts = sorted(parts, key=lambda s: s.address)
         self.starts = [s.address for s in self.parts]
         self.decoders = {}
+        self._decoded = {}
         for thumb, mode in ((1, capstone.CS_MODE_THUMB), (0, capstone.CS_MODE_ARM)):
             cs = capstone.Cs(capstone.CS_ARCH_ARM, mode)
             cs.detail = True
@@ -147,13 +154,18 @@ class Image:
 
     def decode(self, address, thumb):
         """The instruction there, or None."""
+        key = (address, thumb)
+        ins = self._decoded.get(key, _MISSING)
+        if ins is not _MISSING:
+            return ins
         s = self.segment(address)
         if s is None or not s.flags & segments.PF_X:
-            return None
-        data = self.read(address, 4)
-        if not armv5(data, thumb):
-            return None
-        return next(self.decoders[thumb].disasm(data, address, 1), None)
+            ins = None
+        else:
+            data = s.data[address - s.address:][:4]
+            ins = next(self.decoders[thumb].disasm(data, address, 1), None) if armv5(data, thumb) else None
+        self._decoded[key] = ins
+        return ins
 
 
 # what the ARM926EJ-S doesn't have, though capstone decodes it: Thumb-2 and the
@@ -372,12 +384,12 @@ class Finder:
     """The functions in the gaps, and why each is one."""
 
     def __init__(self, parts, listing, helpers=frozenset(), avoid=(), sources=None, read=frozenset(), switches=None,
-                 ran=()):
+                 ran=(), image=None):
         """avoid: (start, end) where no code is looked for. sources: the
         segments whose words can be pointers (all but resources). read: the
         bytes read as data (read_as_data()). helpers, switches: as flow() has
         them. ran: (address, size) of the blocks that ran."""
-        self.image = Image(parts)
+        self.image = image if image is not None else Image(parts)
         self.ran = Units({a: b - a for a, b in merged((a, a + n) for a, n in ran)})
         self.avoid = Units({a: b - a for a, b in merged(avoid)})
         self.switches = switches or {}
@@ -389,12 +401,21 @@ class Finder:
         self.gap_starts = [a for a, _ in self.gaps]
         self.sources = [s for s in parts if sources is None or s.name in sources]
         self.words = collections.defaultdict(list)     # value -> where it is, outside code
+        code_spans = [(a, a + listing.code[a][0]) for a in self.code.starts]
+        n_spans = len(code_spans)
+        words = self.words
         for s in self.sources:
             values = struct.unpack_from(f"<{len(s.data) // 4}I", s.data)
+            base = s.address
+            ci = max(bisect.bisect(code_spans, (base, base)) - 1, 0)
             for i, value in enumerate(values):
-                at = s.address + 4 * i
-                if self.code.at(at) is None and value >= NUMBERS:
-                    self.words[value].append(at)
+                if value < NUMBERS:
+                    continue
+                at = base + 4 * i
+                while ci < n_spans and code_spans[ci][1] <= at:
+                    ci += 1
+                if ci >= n_spans or at < code_spans[ci][0]:
+                    words[value].append(at)
 
     def in_gap(self, address):
         i = bisect.bisect(self.gap_starts, address) - 1
@@ -404,14 +425,25 @@ class Finder:
         """(address, thumb) -> the evidence there is before checking the flow."""
         found = {}
         for start, end in self.gaps:
-            for at in range(start + (start & 1), end - 1, 2):
-                if pushes_lr(self.image, at, 1):
-                    found[at, 1] = "prologue"
-            for at in range(start + (-start & 3), end - 3, 4):
-                if pushes_lr(self.image, at, 0):
-                    found[at, 0] = "prologue"
-                if self.image.word(at) == VENEER and at + 4 <= end:
-                    found[at, 0] = "veneer"     # where it goes is called by it; flow() checks the word
+            buf = self.image.read(start, end - start)
+            if not buf:
+                continue
+            off = start & 1
+            n_half = (len(buf) - off) // 2
+            if n_half > 0:
+                base = start + off
+                for i, half in enumerate(struct.unpack_from(f"<{n_half}H", buf, off)):
+                    if half >> 8 == 0xb5:
+                        found[base + 2 * i, 1] = "prologue"
+            off = -start & 3
+            n_word = (len(buf) - off) // 4
+            if n_word > 0:
+                base = start + off
+                for i, word in enumerate(struct.unpack_from(f"<{n_word}I", buf, off)):
+                    if word == VENEER:
+                        found[base + 4 * i, 0] = "veneer"     # where it goes is called by it; flow() checks the word
+                    elif word & 0xffff4000 == 0xe92d4000:
+                        found[base + 4 * i, 0] = "prologue"
         return found
 
     def pointed_to(self, address, thumb):
@@ -470,6 +502,9 @@ class Finder:
                 break
             sound -= unsound
         accepted = {}
+        pairs = set(known)
+        called_by = collections.Counter()
+        places_cache, after_cache = {}, {}
         changed = True
         while changed:
             changed = False
@@ -477,36 +512,61 @@ class Finder:
                 address, thumb = c
                 if address in accepted:
                     continue
-                reasons = self.reasons(c, candidates[c], flows, known, accepted)
+                reasons = self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
                 if reasons:
                     accepted[address] = thumb, reasons[0]
+                    pairs.add(c)
+                    for call in flows[c].calls:
+                        called_by[call] += 1
                     changed = True
         while True:                 # what still holds without those dropped
             accepted = self.alone(accepted, flows)
             pairs = known | {(a, t) for a, (t, _) in accepted.items()}
+            called_by = collections.Counter(call for a, (t, _) in accepted.items() for call in flows[a, t].calls)
             held = {}
             for a, (t, was) in accepted.items():
-                reasons = self.reasons((a, t), candidates[a, t], flows, known, {x: v for x, v in accepted.items() if x != a})
-                if reasons and all(call in pairs for call in flows[a, t].calls):
+                c = (a, t)
+                was_known = c in known
+                if not was_known:
+                    pairs.discard(c)
+                self_call = 1 if c in flows[c].calls else 0
+                if self_call:
+                    called_by[c] -= 1
+                reasons = self._reasons(c, candidates[c], flows, pairs, called_by, places_cache, after_cache)
+                if not was_known:
+                    pairs.add(c)
+                if self_call:
+                    called_by[c] += 1
+                if reasons and all(call in pairs for call in flows[c].calls):
                     held[a] = t, was if was in reasons else reasons[0]
             if held == accepted:
                 return accepted
             accepted = held
 
+    def _reasons(self, c, evidence, flows, pairs, called_by, places_cache, after_cache):
+        """Why c is a function, with precomputed pairs and caller counts."""
+        address, thumb = c
+        places = places_cache.get(c)
+        if places is None:
+            text = starts_text(self.image, address | thumb) or self.data.at(address | thumb) is not None
+            places = [] if text else self.pointed_to(address, thumb)
+            places_cache[c] = places
+        if evidence == "prologue" and c not in after_cache:
+            after_cache[c] = self.after_code(address, thumb)
+        holds = {"veneer": evidence == "veneer",
+                 "table": bool(places) and self.in_table(places, pairs),
+                 "call": called_by.get(c, 0) > 0,
+                 "pointer": evidence == "prologue" and bool(places),
+                 "prologue": evidence == "prologue" and not after_cache[c] and
+                 any(call in pairs for call in flows[c].calls)}
+        return [reason for reason, holding in holds.items() if holding]
+
     def reasons(self, c, evidence, flows, known, accepted):
         """Why c is a function, with these known and accepted, the first
         first; none if it is none."""
-        address, thumb = c
-        text = starts_text(self.image, address | thumb) or self.data.at(address | thumb) is not None
-        places = [] if text else self.pointed_to(address, thumb)
         pairs = known | {(a, t) for a, (t, _) in accepted.items()}
-        holds = {"veneer": evidence == "veneer",
-                 "table": bool(places) and self.in_table(places, pairs),
-                 "call": any(c in flows[a, t].calls for a, (t, _) in accepted.items()),
-                 "pointer": evidence == "prologue" and bool(places),
-                 "prologue": evidence == "prologue" and not self.after_code(address, thumb) and
-                 any(call in pairs for call in flows[c].calls)}
-        return [reason for reason, holding in holds.items() if holding]
+        called_by = collections.Counter(call for a, (t, _) in accepted.items() for call in flows[a, t].calls)
+        return self._reasons(c, evidence, flows, pairs, called_by, {}, {})
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one
@@ -544,12 +604,12 @@ def plan(found, data=(), targets=()):
 FILL = 16                       # bytes of 0xff in a row at least, to be fill
 
 
-def data(parts, listing, accesses=(), avoid=(), sources=None):
+def data(parts, listing, accesses=(), avoid=(), sources=None, image=None):
     """(address, size, kind) of the data in the gaps that something shows to
     be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
     size) that the runs read as data (data_reads()). sources: the segments
     whose references count (all but resources)."""
-    image = Image(parts)
+    image = image if image is not None else Image(parts)
     code, defined = Units(listing.code), Units(listing.data)
     counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
     flows = sorted(listing.flows)       # a gap a function's flow goes into may be code: none of it is data
@@ -586,11 +646,13 @@ def data(parts, listing, accesses=(), avoid=(), sources=None):
         if not taking:
             continue
         text = image.read(address, gap[1] - address)
-        units = [text[i:i + 2] for i in range(0, len(text) - 1, 2)]
-        end = units.index(b"\0\0") if b"\0\0" in units else 0
-        if not address & 1 and end > 1 and all(u[1] == 0 and 32 <= u[0] < 127 for u in units[:end]):
-            take(address, 2 * end + 2, "unicode")       # before text: its first letter ends in 0
-            continue
+        if not address & 1:
+            i, limit = 0, len(text) - 1
+            while i < limit and text[i + 1] == 0 and 32 <= text[i] < 127:
+                i += 2
+            if i >= 4 and i < limit and text[i] == 0 and text[i + 1] == 0:
+                take(address, i + 2, "unicode")       # before text: its first letter ends in 0
+                continue
         end = text.find(0)
         if end > 0 and all(32 <= c < 127 or c in (9, 10, 13) for c in text[:end]) and \
                 (end > 1 or any(at in listing.code for at in taking)):     # one letter: code has to take it

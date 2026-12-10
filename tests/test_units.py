@@ -1069,6 +1069,101 @@ class BuildCache(TempDir):
                 measure()
                 self.assertEqual(len(built), before + 1, repr(kept))
 
+    def test_runs_cache_key_and_round_trip(self):
+        (self.root / "emu.py").write_text("x = 1\n")
+        (self.root / "tracehook.c").write_text("int x = 1;\n")
+        (self.root / "third_party").mkdir(parents=True)
+        (self.root / "third_party" / "lzmadec.h").write_text("// h\n")
+        (self.root / "tests").mkdir(parents=True)
+        (self.root / "tests" / "regress.py").write_text("SCENARIOS = {}\n")
+        (self.root / "tools" / "coverage.py").write_text("EXTRA = {}\n")
+        uc_ver = "(2, 1, 513)"
+        with mock.patch.object(buildcache, "unicorn_version", lambda: uc_ver):
+            base = buildcache.runs_key(self.dump, self.root)
+            self.assertEqual(base, buildcache.runs_key(self.dump, self.root))
+            changes = {
+                "dump": lambda: (self.dump / "flash.bin").write_bytes(b"FLASH"),
+                "emu.py": lambda: (self.root / "emu.py").write_text("x = 2\n"),
+                "tracehook.c": lambda: (self.root / "tracehook.c").write_text("int x = 2;\n"),
+                "regress.py": lambda: (self.root / "tests" / "regress.py").write_text("SCENARIOS = {'a': 1}\n"),
+                "coverage.py": lambda: (self.root / "tools" / "coverage.py").write_text("EXTRA = {'a': 1}\n"),
+                "python": lambda: mock.patch.object(sys, "version", sys.version + "!").start(),
+            }
+            seen = {base: "nothing"}
+            for what, change in changes.items():
+                change()
+                now = buildcache.runs_key(self.dump, self.root)
+                self.assertNotIn(now, seen, f"{what} did not change runs_key")
+                seen[now] = what
+            uc_ver = "(2, 2, 514)"
+            self.assertNotIn(buildcache.runs_key(self.dump, self.root), seen)
+        mock.patch.stopall()
+        self.assertIsNone(buildcache.load_runs("k", self.where))
+        prog_data = {"registers": {"20a00000": [1, "modelled"]}, "interrupts": {"enabled": [1], "driven": [1]}}
+        buildcache.save_runs("k", self.blocks, self.reads, self.calls, prog_data, self.where)
+        loaded = buildcache.load_runs("k", self.where)
+        self.assertEqual(loaded, (self.blocks, self.reads, self.calls, prog_data))
+        with mock.patch.dict("os.environ", {"TRACKS_CACHE": "0"}):
+            self.assertIsNone(buildcache.load_runs("k", self.where))
+        tampered = (self.where / "runs-k.json").read_text().replace("modelled", "stubbed!")
+        (self.where / "runs-k.json").write_text(tampered)
+        self.assertIsNone(buildcache.load_runs("k", self.where))
+
+    def test_program_cache_isolates_boot_programs(self):
+        boot = segments.Program("bootrom", [segments.Segment("rom", 0, 5, b"boot")], [], [])
+        (self.root / "tools" / "gaps.py").write_text("A = 1\n")
+        (self.root / "tools" / "indirect.py").write_text("B = 1\n")
+        (self.root / "tools" / "ghidra" / "Build.java").write_text("class Build {}\n")
+        (self.symbols / "uart.csv").write_text(
+            "address,kind,name,module,level,evidence\n0x04000000,arm,main_fn,uart,L1,\n")
+        blocks = {"ps.bin": [(0x10, 1, 4, 1)], "bootrom": [(0x0, 0, 4, 1)]}
+        reads = [("ps.bin", 0x10, 0x20, 4)]
+        calls = collections.Counter({("ps.bin", 0x10, 1, "ps.bin", 0x40, 1): 1})
+        env = buildcache.ghidra_env(self.home)
+        boot_before = buildcache.program_key(boot, blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env)
+        main_before = buildcache.program_key(self.programs[0], blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env)
+        # Main-only changes do not invalidate bootrom
+        (self.root / "tools" / "gaps.py").write_text("A = 2\n")
+        (self.root / "tools" / "indirect.py").write_text("B = 2\n")
+        (self.root / "tools" / "ghidra" / "Grow.java").write_text("class Grow { int x; }\n")
+        (self.symbols / "uart.csv").write_text(
+            "address,kind,name,module,level,evidence\n0x04000000,arm,main_fn2,uart,L1,\n")
+        reads.append(("ps.bin", 0x12, 0x24, 4))
+        self.assertEqual(buildcache.program_key(boot, blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env),
+                         boot_before)
+        self.assertNotEqual(buildcache.program_key(self.programs[0], blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env),
+                            main_before)
+        # Bootrom changes do invalidate bootrom
+        (self.symbols / "uart.csv").write_text(
+            "address,kind,name,module,level,evidence\n0x04000000,arm,main_fn2,uart,L1,\nbootrom:0x00000000,arm,rom_entry,uart,L1,\n")
+        self.assertNotEqual(buildcache.program_key(boot, blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env),
+                            boot_before)
+        boot_after_sym = buildcache.program_key(boot, blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env)
+        (self.root / "tools" / "ghidra" / "Build.java").write_text("class Build { int y; }\n")
+        self.assertNotEqual(buildcache.program_key(boot, blocks, reads, calls, self.dump, self.symbols, self.home, self.root, env),
+                            boot_after_sym)
+
+    def test_measured_partial_cache_hit(self):
+        boot = segments.Program("bootrom", [segments.Segment("rom", 0, 5, b"boot")], [], [])
+        programs = [self.programs[0], boot]
+        blocks = {"ps.bin": [(0x10, 1, 4, 1)], "bootrom": [(0x0, 0, 4, 1)]}
+        built = []
+
+        def build_all(progs, *_):
+            built.append([p.name for p in progs])
+            return ({p.name: f"count\terrors\t{len(built)}\n" for p in progs}, {p.name: 2 for p in progs})
+        with mock.patch.object(tracks, "build_all", build_all), mock.patch.object(buildcache, "folder", lambda: self.where), \
+                mock.patch.object(ledger, "SYMBOLS", self.symbols), mock.patch.object(headless, "ghidra_home", lambda: self.home), \
+                contextlib.redirect_stderr(io.StringIO()) as said:
+            r1 = tracks.measured(programs, blocks, self.reads, self.calls, self.dump)
+            self.assertEqual(built, [["ps.bin", "bootrom"]])
+            self.assertEqual((r1["ps.bin"].counts["errors"], r1["bootrom"].counts["errors"]), (1, 1))
+            # Change reads (main-only): bootrom is reused from cache, only ps.bin rebuilds
+            r2 = tracks.measured(programs, blocks, self.reads + [("ps.bin", 0x14, 0x28, 4)], self.calls, self.dump)
+            self.assertEqual(built, [["ps.bin", "bootrom"], ["ps.bin"]])
+            self.assertEqual((r2["ps.bin"].counts["errors"], r2["bootrom"].counts["errors"]), (2, 1))
+            self.assertIn("reusing cached builds for bootrom", said.getvalue())
+
 
 class ParallelBuilds(unittest.TestCase):
     """tools/tracks.py builds programs side by side, and still until two agree."""
@@ -1148,10 +1243,29 @@ class ParallelBuilds(unittest.TestCase):
         self.assertEqual(found, ({"ps.bin": "count\terrors\t1\n", "bootrom": "count\terrors\t1\n",
                                   "boot1": "count\terrors\t2\n"}, {"ps.bin": 2, "bootrom": 3, "boot1": 4}))
         self.assertEqual(made, {"ps.bin": 2, "bootrom": 3, "boot1": 4})      # no more than needed
-        self.assertEqual(said, "bootrom: build 2 differs from the one before\n"
-                               "boot1: build 2 differs from the one before\nboot1: build 3 differs from those before\n")
+        self.assertEqual(sorted(said.splitlines()),
+                         sorted(["bootrom: build 2 differs from the one before",
+                                 "boot1: build 2 differs from the one before",
+                                 "boot1: build 3 differs from those before"]))
         for n in (1, 2, 8):
             self.assertEqual(self.build_all({"ps.bin": [1, 2, 1], "iram": [4, 4]}, n)[0][1], {"ps.bin": 3, "iram": 2})
+
+    def test_a_failed_boot_build_does_not_wait_for_main(self):
+        release = threading.Event()
+
+        def build_and_ask(program, *_):
+            if program.name == "ps.bin":
+                release.wait(10)
+                return "count\terrors\t1\n"
+            raise SystemExit("bootrom failed")
+        with mock.patch.object(tracks, "build_and_ask", build_and_ask), \
+                mock.patch.object(headless.Session, "stop_all", side_effect=release.set) as stop_all:
+            start = time.monotonic()
+            with self.assertRaisesRegex(SystemExit, "bootrom failed"):
+                tracks.build_all([self.program("ps.bin"), self.program("bootrom")], {}, [], [], 4)
+            elapsed = time.monotonic() - start
+        self.assertLess(elapsed, 2.0)
+        stop_all.assert_called_once()
 
     def test_no_two_agree(self):
         with self.assertRaisesRegex(SystemExit, "no two of 5 builds agree"):
@@ -1903,11 +2017,20 @@ count\terrors\t0
 
     def test_a_kept_project_gets_the_names_of_every_program(self):
         alone, done = self.BOOT._replace(name="alone"), []
+        rows = [ledger.Row("boot1:0x00000010", "arm", "entry", "boot", "L1", "")]
 
         class Session(Steps):
-            def __init__(self, *args, answer, write):
-                super().__init__(None)
-                done.append("built")
+            def __init__(self, project, flag, file, *args, answer, write):
+                prog = file.name
+
+                def run(script, asked, out, mode, answer):
+                    done.append((prog, script, mode, asked.read_text()))
+                    if mode == "read":
+                        answer.write_text("0x00000010\tarm\t\t\t\t\n")
+                    else:
+                        answer.write_text("0x00000010\tarm\tboot\tentry\tboot\tentry\n")
+                super().__init__(run)
+                done.append(("built", prog, write))
 
             def __enter__(self):
                 return self
@@ -1916,9 +2039,15 @@ count\terrors\t0
                 pass
 
         with (mock.patch.object(headless, "Session", Session),
-              mock.patch.object(ledger, "apply", lambda args: done.append((args.project, args.program, args.symbols, args.force)))):
+              mock.patch.object(ledger, "load", lambda: rows),
+              mock.patch.object(headless, "run", mock.Mock(side_effect=AssertionError("ledger ran outside Session"))),
+              contextlib.redirect_stdout(io.StringIO())):
             tracks.keep(self.dir / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
-        self.assertEqual(done, ["built", "built", *((self.dir / "nokia.gpr", name, ledger.SYMBOLS, False) for name in ("boot1", "alone"))])
+        self.assertEqual(done, [("built", "boot1", True),
+                                ("boot1", "Ledger.java", "read", "0x00000010\n"),
+                                ("boot1", "Ledger.java", "write", "0x00000010\tboot\tentry\n"),
+                                ("built", "alone", True),
+                                ("alone", "Ledger.java", "read", "")])
 
     def test_statistics_have_to_come(self):
         """Ghidra ends well when Stats.java failed, for one program or all."""
@@ -2748,9 +2877,30 @@ class ComputedBranches(MachineCase):
                *LOOP_WFI]
         out = self.dir / "calls.txt"
         m = self.run_machine(self.machine(rom, "--calls", str(out), "--max-blocks", str(MS)))
-        self.assertFalse(m.fast)
-        self.assertEqual(out.read_text(), "bootrom:00000024 0 bootrom:04000000 1 1\nbootrom:00000028 0 bootrom:04000000 1 1\n"
-                                          "bootrom:0000002c 0 bootrom:04000000 1 1\n")
+        self.assertTrue(m.fast)
+        expected = ("bootrom:00000024 0 bootrom:04000000 1 1\nbootrom:00000028 0 bootrom:04000000 1 1\n"
+                    "bootrom:0000002c 0 bootrom:04000000 1 1\n")
+        self.assertEqual(out.read_text(), expected)
+        slow_out = self.dir / "calls_slow.txt"
+        ms = self.run_machine(self.machine(rom, "--slow", "--calls", str(slow_out), "--max-blocks", str(MS)))
+        self.assertFalse(ms.fast)
+        self.assertEqual(slow_out.read_text(), expected)
+
+    def test_native_trace_matches_slow(self):
+        """Native C recording (tracehook.c) reproduces --slow blocks, reads and computed calls."""
+        rom = [*poke(0x04000000, 0x47704770),               # bx lr, twice (Thumb)
+               *peek(emu.FLASH_BASE + 0x100, 0x04300000),
+               0xe3a00404, 0xe3800001,                      # r0 = 0x04000001
+               0xe1a0e00f, 0xe12fff10,                      # mov lr, pc; bx r0
+               0xe12fff30,                                  # blx r0
+               *LOOP_WFI]
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x200)),
+                 segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x100))]
+        fast = coverage.record(self.args(rom, "--calls", str(self.dir / "c_fast.txt"), "--max-blocks", str(MS)), parts)
+        slow = coverage.record(self.args(rom, "--slow", "--calls", str(self.dir / "c_slow.txt"), "--max-blocks", str(MS)), parts)
+        self.assertEqual(fast, slow)
+        self.assertEqual(len(fast[3]), 2)
+        self.assertIn(("bootrom", 0x2c, 0x100, 4), fast[1])
 
 
     ROM = [*poke(0x04000000, 0x47704770), 0xe3a00404, 0xe3800001, 0xe1a0e00f, 0xe12fff10, 0xe12fff30, 0xe12fff30,

@@ -217,8 +217,8 @@ it runs the scenarios again, builds a Ghidra project from your dump, the blocks
 that ran and the ledger's functions, counts, and throws the project away.
 Ghidra's analysis is not always the same, so it builds until two projects agree.
 It needs `dump/unpacked` ([docs/DUMPING.md](docs/DUMPING.md)), `GHIDRA_HOME` set
-to Ghidra 12.1.4, and about twenty minutes, or a quarter of an hour when the
-builds can be taken from an earlier run (below). It writes the counts to
+to Ghidra 12.1.4, and about four minutes from scratch, or a few seconds when
+nothing it depends on changed (below). It writes the counts to
 `docs/tracks.json`, from which the progress page shows them, and every computed
 call, its kind and its targets or why they aren't known, to
 `docs/computed-calls.csv` (docs/HARDWARE.md, "Computed calls"). The boot ROM, the
@@ -239,11 +239,13 @@ Each build is one Ghidra that stays open for all its steps
 (`tools/ghidra/Session.java`), and the builds run side by side, each in a project
 of its own: as many as half the cores, and as three quarters of the memory
 holds with Ghidra's heap (`GHIDRA_HEADLESS_MAXMEM`, 2 GB) and 1 GB beside it for
-each. `TRACKS_JOBS=N` runs fewer. What two agreeing builds said is kept in git's
-common directory under a digest of all they read (`tools/buildcache.py`): the
-dump, the ledger, the tools and Ghidra scripts, the scenarios' blocks, reads
-and calls, Ghidra, Java and Python. A run whose inputs are all the same takes
-the builds from there; `TRACKS_CACHE=0` builds anyway.
+each. `TRACKS_JOBS=N` runs fewer. Both the scenarios' outputs and what two
+agreeing builds said (whole-run and per program) are kept in git's common
+directory under digests of all they read (`tools/buildcache.py`): the dump,
+emulator, ledger, tools and Ghidra scripts, Ghidra, Java, Python and Unicorn.
+A run whose inputs are all the same reuses them; a change that only affects the
+main program reuses the scenarios and boot programs; `TRACKS_CACHE=0` runs and
+builds anyway.
 
 ## How it works
 
@@ -283,7 +285,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `emu.py` | machine: memory map, register file, scheduler, report |
 | `options.py` | command-line options |
 | `savedphone.py` | the phone's flash, kept between runs |
-| `blockclock.c` | native block hook: the emulated clock |
+| `blockclock.c`, `tracehook.c` | native block, read and computed-call hooks: the emulated clock and coverage recording |
 | `live.py`, `run.sh` | live window |
 | `skin.py` | the phone drawn around the screen, and where its keys are |
 | `arm_exc.py` | exception entry and page-table walks |
