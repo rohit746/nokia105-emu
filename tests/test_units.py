@@ -2257,22 +2257,24 @@ class Errors(TempDir):
     """The errors Ghidra notes (tools/ghidra/Stats.java) and docs/errors.csv,
     which says why each one is there, in tools/tracks.py."""
     # a function at 0x100 that ran, one at 0x200 that didn't and that loose code
-    # at 0x300 calls, one at 0x400 that a function calls; loose code at 0x500
-    # that ran (a block outside every function)
+    # at 0x310 calls, one at 0x400 that a function calls and one after it at
+    # 0x440; loose code at 0x500 that ran (a block outside every function)
     STATS = """\
 body\t00000100\t00000100\t0000011f
 body\t00000200\t00000200\t0000021f
-body\t00000400\t00000400\t0000041f
-error\t00000120\t0000011c\t1\tdata\tFailed to disassemble at 00000120 due to conflicting data at 00000120 (flow from 0000011c)
-error\t00000220\t0000021e\t0\tdata\tFailed to disassemble at 00000220 due to conflicting data at 00000220 (flow from 0000021e)
-error\t00000306\t00000302\t0\tnone\tUnable to resolve constructor at 00000306 (flow from 00000302)
-error\t00000400\t00000418\t1\tfunction\tMultiple flows produced inconsistent instruction prototype at 00000400 - possibly due to inconsistent context (flow from 00000418)
-error\t00000420\t0000041e\t0\tnone\tUnable to resolve constructor at 00000420 (flow from 0000041e)
-error\t00000506\t00000502\t0\tnone\tUnable to resolve constructor at 00000506 (flow from 00000502)
+body\t00000400\t00000400\t0000043f
+body\t00000440\t00000440\t0000045f
+error\t00000120\t0000011c\t00000120\tdata\tFailed to disassemble at 00000120 due to conflicting data at 00000120 (flow from 0000011c)
+error\t00000220\t0000021e\t-\tdata\tFailed to disassemble at 00000220 due to conflicting data at 00000220 (flow from 0000021e)
+error\t00000306\t00000302\t-\tnone\tUnable to resolve constructor at 00000306 (flow from 00000302)
+error\t00000400\t00000418\t0000041c\tfunction\tMultiple flows produced inconsistent instruction prototype at 00000400 - possibly due to inconsistent context (flow from 00000418)
+error\t00000420\t0000041e\t-\tnone\tUnable to resolve constructor at 00000420 (flow from 0000041e)
+error\t00000440\t0000043c\t00000440\tfunction\tMultiple flows produced inconsistent instruction prototype at 00000440 - possibly due to inconsistent context (flow from 0000043c)
+error\t00000506\t00000502\t-\tnone\tUnable to resolve constructor at 00000506 (flow from 00000502)
 error\t00000600\t-\t-\tnone\tSomething else
 caller\t00000200\t00000310
 caller\t00000400\t00000108
-count\terrors\t7
+count\terrors\t8
 """
     BLOCKS = [(0x100, 0, 8, 1), (0x500, 0, 4, 1)]
 
@@ -2281,11 +2283,11 @@ count\terrors\t7
 
     def test_parse(self):
         stats = tracks.parse_stats(self.STATS)
-        self.assertEqual(stats.errors[0], tracks.Error(0x120, 0x11c, 1, "data", "data"))
-        self.assertEqual([e.kind for e in stats.errors], ["data", "data", "undecodable", "mode", "undecodable", "undecodable", "other"])
+        self.assertEqual(stats.errors[0], tracks.Error(0x120, 0x11c, 0x120, "data", "data"))
+        self.assertEqual([e.kind for e in stats.errors],
+                         ["data", "data", "undecodable", "mode", "undecodable", "mode", "undecodable", "other"])
         self.assertEqual(stats.errors[-1], tracks.Error(0x600, None, None, "none", "other"))
         self.assertEqual(stats.callers, {0x200: [0x310], 0x400: [0x108]})
-        self.assertEqual(tracks.parse_stats(self.STATS), tracks.parse_stats(self.STATS))    # builds can agree
 
     def test_kinds(self):
         self.assertEqual(tracks.error_kind("Could not follow disassembly flow into non-existing memory at 09b46308"), "no_memory")
@@ -2306,10 +2308,21 @@ count\terrors\t7
         self.assertFalse(holds("loose_caller", 0x120))  # it ran, and nothing calls it
         self.assertFalse(holds("loose_caller", 0x420))  # a function calls it
         self.assertTrue(holds("after_call", 0x120))     # into data
-        self.assertTrue(holds("after_call", 0x400))     # into a function
+        self.assertTrue(holds("after_call", 0x440))     # into the next function
+        self.assertFalse(holds("after_call", 0x400))    # where the call goes, not what follows it
         self.assertFalse(holds("after_call", 0x220))    # no call
+        self.assertFalse(tracks.reason_holds("after_call", tracks.Error(0x400, 0x41c, 0x400, "function", "mode"),
+                                             stats, self.BLOCKS))      # back to its own start
         self.assertFalse(holds("loose", 0x600))         # Ghidra names no flow
         self.assertFalse(holds("unknown", 0x306))
+
+    def test_shared_flash_ran(self):
+        """What ran in flash that another program shares is recorded as the
+        main program's, and counts as having run there."""
+        program = segments.Program("boot1", [Tracks.PS], ["ps"], [])
+        self.assertEqual(tracks.seen(program, {ledger.MAIN: [(0x10, 0, 4, 1), (0x04000000, 0, 4, 1)],
+                                               "boot1": [(0x20, 1, 2, 0)]}),
+                         [(0x20, 1, 2, 0), (0x10, 0, 4, 1)])
 
     def test_errors(self):
         stats = tracks.parse_stats(self.STATS)
@@ -2322,33 +2335,41 @@ count\terrors\t7
                 self.row("0x00000800", "data", "explained", "loose"),            # gone
                 self.row("0x00000506", "undecodable", "explained", "loose", "boot1")]
         found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
-        self.assertEqual(found["kinds"], {"data": 2, "mode": 1, "other": 1, "undecodable": 3})
+        self.assertEqual(found["kinds"], {"data": 2, "mode": 2, "other": 1, "undecodable": 3})
         self.assertEqual(found["explained"], {"after_call": 1, "loose": 1})
         self.assertEqual(found["cleared"], 1)
-        self.assertEqual(found["open"], ["0x00000220", "0x00000400", "0x00000420", "0x00000506", "0x00000600"])
+        self.assertEqual(found["open"], ["0x00000220", "0x00000400", "0x00000420", "0x00000440", "0x00000506", "0x00000600"])
         self.assertEqual(found["wrong"], ["ps.bin 0x00000220: not loose", "ps.bin 0x00000400: Ghidra's kind is mode",
                                           "ps.bin 0x00000420: cleared, but Ghidra notes it again",
                                           "ps.bin 0x00000800: explained, but Ghidra doesn't note it: it is cleared"])
         counts = tracks.error_counts(found)
-        self.assertEqual(counts["errors_open"], 5)      # addresses would be citations
+        self.assertEqual(counts["errors_open"], 6)      # addresses would be citations
 
     def test_printed(self):
         stats = tracks.parse_stats(self.STATS)
         rows = [self.row("0x00000306", "undecodable", "explained", "loose"), self.row("0x00000700", "data", "cleared", "a rule")]
         checked = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
-        found = dict(errors=7, **tracks.error_counts(checked))
+        found = dict(errors=8, **tracks.error_counts(checked))
         self.assertEqual(tracks.error_line(found, checked["open"]),
-                         "7 (2 data, 1 mode, 1 other, 3 undecodable); in docs/errors.csv 1 cleared, 1 explained (1 loose),"
-                         " 6 open: 0x00000120, 0x00000220, 0x00000400, 0x00000420, 0x00000506, 0x00000600")
+                         "8 (2 data, 2 mode, 1 other, 3 undecodable); in docs/errors.csv 1 cleared, 1 explained (1 loose),"
+                         " 7 open: 0x00000120, 0x00000220, 0x00000400, 0x00000420, 0x00000440, 0x00000506, 0x00000600")
 
     def test_counted(self):
         """The main program's in docs/tracks.json, the others' beside them."""
         stats = tracks.parse_stats(Tracks.STATS + self.STATS)
         rows = [self.row("0x00000306", "undecodable", "explained", "loose")]
-        found = tracks.count(stats, self.BLOCKS, [], 0, 0x400000, recorded=rows)
-        self.assertEqual((found["errors"], found["errors_explained"], found["errors_open"]), (7, {"loose": 1}, 6))
+        checked = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        found = tracks.count(stats, self.BLOCKS, [], 0, 0x400000, checked=checked)
+        self.assertEqual((found["errors"], found["errors_explained"], found["errors_open"]), (8, {"loose": 1}, 7))
         program = segments.Program("boot1", [Tracks.PS], [], [])
-        self.assertEqual(tracks.count_program(program, stats, self.BLOCKS, [], rows)["errors_explained"], {})
+        boot = tracks.count_program(program, stats, self.BLOCKS, [], tracks.errors("boot1", stats, self.BLOCKS, rows))
+        self.assertEqual((boot["errors_explained"], boot["errors_open"]), ({}, 8))
+
+    def test_twice_at_one_address(self):
+        """Each of two errors there is open or explained."""
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000300\t-\tnone\tUnable to resolve constructor\n")
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, [self.row("0x00000306", "undecodable", "explained", "loose")])
+        self.assertEqual((found["explained"], len(found["open"]), sum(found["kinds"].values())), ({"loose": 2}, 7, 9))
 
     def test_the_file(self):
         """docs/errors.csv: one line an error, sorted, with what each status needs."""
@@ -2359,6 +2380,7 @@ count\terrors\t7
                            ("ps.bin,0x00000120,data,cleared,,\n", "needs the rule"),
                            ("ps.bin,0x120,data,cleared,a,\n", "address"),
                            ("ps.bin,0x00000120,wrong,cleared,a,\n", "kind"),
+                           ("ps,0x00000120,data,cleared,a,\n", "program"),
                            ("ps.bin,0x00000220,data,cleared,a,\nps.bin,0x00000120,data,cleared,a,\n", "sorted"),
                            ("ps.bin,0x00000120,data,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "twice")]:
             (self.dir / "errors.csv").write_text(head + lines)

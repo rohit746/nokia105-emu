@@ -13,9 +13,9 @@
 //             size, 1 for Thumb
 //   jump      in such a function, a computed jump and where it goes
 //   error     an error bookmark: its address, the instruction whose flow
-//             failed (- if Ghidra names none), 1 if that is a call (0 if not,
-//             - if there is none), what is at the address (function, data,
-//             code or none) and Ghidra's words
+//             failed (- if Ghidra names none), where that instruction goes on
+//             after it if it is a call (- if not), what is at the address
+//             (function, data, code or none) and Ghidra's words
 //   caller    of a function with an instruction whose flow failed: the
 //             function and a call to it
 //   count     what number
@@ -175,20 +175,21 @@ public class Stats extends GhidraScript {
         while (it.hasNext()) {
             Bookmark b = it.next();
             n++;
-            String words = b.getComment().replaceAll("\\s+", " "), from = "-", call = "-";
+            String words = b.getComment().replaceAll("\\s+", " "), from = "-", after = "-";
             Matcher m = flow.matcher(words);
             if (m.find()) {
                 Address a = toAddr(Long.parseLong(m.group(1), 16));
                 from = a.toString();
                 Instruction i = getInstructionAt(a);
-                if (i != null) call = i.getFlowType().isCall() ? "1" : "0";
+                if (i != null && i.getFlowType().isCall() && i.getFallThrough() != null) after = i.getFallThrough().toString();
                 Function f = getFunctionContaining(a);
                 if (f != null) failed.add(f);
             }
             Address at = b.getAddress();
-            String what = getFunctionAt(at) != null ? "function" : getDataContaining(at) != null ? "data"
+            String what = getFunctionAt(at) != null ? "function"
+                : currentProgram.getListing().getDefinedDataContaining(at) != null ? "data"
                 : getInstructionContaining(at) != null ? "code" : "none";
-            lines.add(String.format("error\t%s\t%s\t%s\t%s\t%s\n", at, from, call, what, words));
+            lines.add(String.format("error\t%s\t%s\t%s\t%s\t%s\n", at, from, after, what, words));
         }
         lines.forEach(out::append);
         for (Function f : failed)

@@ -98,6 +98,7 @@ ERROR_KINDS = [("Unable to resolve constructor", "undecodable"), ("conflicting d
 REASONS = {"loose": "the flow that failed is of code that no function has and that never ran",
            "loose_caller": "the flow that failed is of a function that never ran, which only code in no function calls",
            "after_call": "the flow that failed goes on after a call, into data or the start of another function"}
+ERROR_PROGRAMS = ledger.MAIN, *segments.PROGRAMS
 
 
 # the project
@@ -460,7 +461,7 @@ class Error(NamedTuple):
     """An error Ghidra noted."""
     address: int
     source: int | None      # the instruction whose flow failed
-    call: int | None        # 1 if that is a call
+    after: int | None       # where it goes on after it, if it is a call
     at: str                 # what is at the address: function, data, code or none
     kind: str               # ERROR_KINDS
 
@@ -504,8 +505,7 @@ def parse_stats(text):
         elif what == "jump":
             stats.jumps[int(f[0], 16)].append(int(f[1], 16))
         elif what == "error":
-            stats.errors.append(Error(int(f[0], 16), None if f[1] == "-" else int(f[1], 16),
-                                      None if f[2] == "-" else int(f[2]), f[3], error_kind(f[4])))
+            stats.errors.append(Error(*(None if v == "-" else int(v, 16) for v in f[:3]), f[3], error_kind(f[4])))
         elif what == "caller":
             stats.callers[int(f[0], 16)].append(int(f[1], 16))
         else:
@@ -583,6 +583,8 @@ def load_errors(path=ERRORS):
         if len(fields) != len(Recorded._fields):
             raise SystemExit(f"{path.name}:{n}: {len(fields)} fields instead of {len(Recorded._fields)}")
         row = Recorded(*fields)
+        if row.program not in ERROR_PROGRAMS:
+            found.append(f"{path.name}:{n}: program {row.program!r} is not one of {', '.join(ERROR_PROGRAMS)}")
         if not ledger.ADDRESS.fullmatch(row.address) or ":" in row.address:
             found.append(f"{path.name}:{n}: address {row.address!r} is not 0x and eight lower-case digits")
         if row.kind not in {kind for _, kind in ERROR_KINDS} | {"other"}:
@@ -614,10 +616,9 @@ def reason_holds(reason, error, stats, blocks):
     if reason == "loose_caller":
         calls = stats.callers.get(owner, [])
         ran, _ = executed({owner: stats.bodies[owner]}, blocks) if owner is not None else (set(), 0)
-        return owner is not None and not ran and bool(calls) and \
-            all(containing(stats.bodies, site) is None and not ran_at(blocks, site) for site in calls)
+        return owner is not None and not ran and bool(calls) and all(containing(stats.bodies, site) is None for site in calls)
     if reason == "after_call":
-        return error.call == 1 and error.at in ("data", "function")
+        return error.after == error.address and (error.at == "data" or error.at == "function" and error.address != owner)
     return False
 
 
@@ -633,14 +634,15 @@ def ran_at(blocks, address):
 def errors(program, stats, blocks, recorded):
     """What docs/errors.csv (recorded) says of the errors Ghidra noted in a
     program: their kinds, how many it has as cleared and as explained (by
-    reason), those open, and its lines that are wrong."""
+    reason), those open, and its lines that are wrong. blocks: what ran
+    there, also as another program (seen())."""
     mine = {int(r.address, 16): r for r in recorded if r.program == program}
-    noted = {e.address: e for e in stats.errors}
+    noted = {e.address for e in stats.errors}
     found = dict(kinds=dict(sorted(collections.Counter(e.kind for e in stats.errors).items())), cleared=0,
                  explained={}, open=[], wrong=[])
     explained = collections.Counter()
-    for address, error in sorted(noted.items()):
-        row = mine.get(address)
+    for error in sorted(stats.errors, key=lambda e: e.address):
+        address, row = error.address, mine.get(error.address)
         if row is None or row.status == "cleared" or row.kind != error.kind or \
                 not reason_holds(row.reason, error, stats, blocks):
             found["open"].append(f"0x{address:08x}")
@@ -659,6 +661,13 @@ def errors(program, stats, blocks, recorded):
             found["wrong"].append(f"{program} {row.address}: explained, but Ghidra doesn't note it: it is cleared")
     found["explained"] = dict(sorted(explained.items()))
     return found
+
+
+def seen(program, blocks):
+    """The blocks that ran in a program: its own, and the main program's in
+    the segments it shares with it, as plan() seeds them."""
+    return [block for name in dict.fromkeys((program.name, ledger.MAIN)) for block in blocks.get(name, ())
+            if here(program, name, block[0])]
 
 
 def error_counts(found):
@@ -691,10 +700,10 @@ def own_functions(stats, shared):
     return {entry: body for entry, body in stats.bodies.items() if not any(entry in r for r in ranges)}
 
 
-def count_program(program, stats, blocks, rows, recorded=()):
+def count_program(program, stats, blocks, rows, checked=None):
     """The numbers of a program beside the main one, without the segments that
-    are the main program's: those are in its numbers. recorded: the lines of
-    docs/errors.csv."""
+    are the main program's: those are in its numbers. checked: what errors()
+    says of its errors."""
     bodies = own_functions(stats, program.shared)
     ran, outside = executed(bodies, blocks)
     levels, strays = understood(bodies, rows, program.name)
@@ -702,7 +711,7 @@ def count_program(program, stats, blocks, rows, recorded=()):
     return dict(defined=sum(p["code"] + p["data"] for p in parts.values()), size=sum(p["size"] for p in parts.values()),
                 functions=len(bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
                 levels=levels, strays=strays, segments=parts, errors=len(stats.errors),
-                **error_counts(errors(program.name, stats, blocks, recorded)))
+                **error_counts(checked or errors(program.name, stats, blocks, ())))
 
 
 def away(program, calls):
@@ -727,9 +736,9 @@ def computed_calls(stats, program, blocks, calls=()):
                             away(program, calls))
 
 
-def count(stats, blocks, rows, dsp_words, flash_size, calls=(), recorded=()):
+def count(stats, blocks, rows, dsp_words, flash_size, calls=(), checked=None):
     """What docs/tracks.json holds of the main program; calls: its computed
-    calls (computed_calls()), recorded: the lines of docs/errors.csv."""
+    calls (computed_calls()), checked: what errors() says of its errors."""
     ran, outside = executed(stats.bodies, blocks)
     levels, strays = understood(stats.bodies, rows)
     parts = by_segment(stats, ran)
@@ -738,7 +747,7 @@ def count(stats, blocks, rows, dsp_words, flash_size, calls=(), recorded=()):
                 functions=len(stats.bodies), executed=len(ran), blocks=len(blocks), blocks_outside=outside,
                 levels=levels, strays=strays, dsp_words=dsp_words, segments=parts,
                 registers_in_code=registers_in_code(stats.registers), **stats.counts,
-                **error_counts(errors(ledger.MAIN, stats, blocks, recorded)), computed_calls=indirect.summary(calls))
+                **error_counts(checked or errors(ledger.MAIN, stats, blocks, ())), computed_calls=indirect.summary(calls))
 
 
 # printing
@@ -1040,14 +1049,15 @@ def work(args):
         stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump)
     with headless.step("counting"):
         calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
+        checked = {program.name: errors(program.name, stats[program.name], seen(program, blocks), recorded)
+                   for program in programs if program.name in stats}
         found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls,
-                      recorded)
+                      checked.get(ledger.MAIN))
         found["computed_calls"]["runs"] = logged(programs, stats, ran)
         found["named"] = named
-        found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows, recorded)
+        found["programs"] = {program.name: count_program(program, stats[program.name], blocks[program.name], rows,
+                                                         checked[program.name])
                              for program in programs[1:] if program.name in stats}
-        checked = {program.name: errors(program.name, stats[program.name], blocks[program.name], recorded)
-                   for program in programs if program.name in stats}
         wrong = [w for found_here in checked.values() for w in found_here["wrong"]]
     print(report(found, data, now, {name: c["open"] for name, c in checked.items()}))
     if wrong:
