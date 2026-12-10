@@ -400,9 +400,9 @@ Nothing else of the firmware runs, and the inputs are made up.
   which the ABI's don't.
 - Every call is held to the procedure call standard: r4 to r11 and sp come
   back as they were, the return goes back to an ARM or a Thumb caller in
-  its state, and nothing is written but what the name says (the stack
-  below sp aside). The scatter-load's handlers and the scatter-load itself
-  needn't keep r4 to r11.
+  its state, and nothing is stored but where the name says (the stack
+  below sp aside), each store as the CPU makes it. The scatter-load's
+  handlers and the scatter-load itself needn't keep r4 to r11.
 - Division by 0 isn't checked: the ABI's helpers call its hook then, which
   isn't modelled.
 - `_boot1`: the first stage's own copy in its flash; `_2`: a second copy of

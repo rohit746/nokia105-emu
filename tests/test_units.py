@@ -2453,9 +2453,17 @@ class Runtime(unittest.TestCase):
         cpu = runtime.CPU(self.parts())
         self.assertIn("r4 to r11", runtime.behaves(cpu, 0x500, 0, "mul_u32_wide"))
         self.assertIn("Thumb as the caller", runtime.behaves(cpu, 0x600, 0, "mul_u32_wide"))
-        with self.assertRaisesRegex(runtime.Wrong, "wrote"):
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):
             cpu.call(0x700, 0, runtime.A)
         cpu.call(0x700, 0, runtime.A, writes=[(runtime.A, runtime.A + 4)])
+        cpu.write(runtime.A, struct.pack("<I", runtime.A))
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):       # the same bytes again
+            cpu.call(0x700, 0, runtime.A)
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):       # where lr is
+            cpu.call(0x700, 0, runtime.RETURN + 0x80)
+        cpu.call(0x500, 0, 3, 5, keeps=False)                       # r4 may change, but
+        with self.assertRaisesRegex(runtime.Wrong, "Thumb"):        # not the caller's state
+            cpu.call(0x600, 0, 3, 5, keeps=False, lr=runtime.RETURN | 1)
 
     def test_check(self):
         rows = [ledger.Row("0x00000100", "arm", "mul_u32_wide", "runtime", "L2", "x"),

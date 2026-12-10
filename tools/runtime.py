@@ -31,7 +31,7 @@ import struct
 import sys
 from pathlib import Path
 
-from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_PROT_EXEC, UC_PROT_READ
+from unicorn import Uc, UcError, UC_ARCH_ARM, UC_HOOK_MEM_WRITE, UC_MODE_ARM, UC_PROT_EXEC, UC_PROT_READ
 from unicorn.arm_const import (UC_CPU_ARM_926, UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
                                UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6,
                                UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10, UC_ARM_REG_R11, UC_ARM_REG_SP)
@@ -81,8 +81,8 @@ class CPU:
                 self.uc.mem_protect(start, end - start, UC_PROT_READ | UC_PROT_EXEC)
         for address, size in (STACK, STACK_SIZE), (BUFFERS, BUFFERS_SIZE), (RETURN, 0x1000):
             self.uc.mem_map(address, size)
-        self.writable = [(s.address, len(s.data)) for s in parts if s.flags & segments.PF_W]
-        self.calls = 0
+        self.calls, self.stores = 0, []
+        self.uc.hook_add(UC_HOOK_MEM_WRITE, lambda uc, access, address, size, value, data: self.stores.append((address, size)))
         self.reset()
 
     def reset(self):
@@ -92,18 +92,18 @@ class CPU:
                 self.uc.mem_write(s.address, s.data)
         self.uc.mem_write(BUFFERS, bytes(BUFFERS_SIZE))
 
-    def call(self, address, thumb, *args, until=RETURN, sp=STACK + STACK_SIZE - 0x100, lr=None, saved=None,
+    def call(self, address, thumb, *args, until=None, sp=STACK + STACK_SIZE - 0x100, lr=None, saved=None,
              keeps=True, writes=()):
-        """(r0, r1, r2, r3, the flags) after the function at address returned,
-        with args in r0 to r3, or reached until. Raises Wrong if it doesn't,
-        or if it broke the procedure call standard: with keeps, r4 to r11 and
-        sp as they were (saved: their values, else made up) and, for a return
-        to lr, the caller's state, ARM or Thumb, which alternates; or if it
-        wrote anything but writes, (start, end) ranges, or the stack below sp."""
+        """(r0, r1, r2, r3, the flags) after the function at address returned
+        to lr, or reached until. Raises Wrong if it doesn't, or if it broke
+        the procedure call standard: a return to lr in the caller's state,
+        ARM or Thumb (lr alternates unless given), with sp as it was and,
+        with keeps, r4 to r11 (saved: their values, else made up); or if it
+        stored anywhere but in writes, (start, end) ranges, or the stack
+        below sp."""
         self.calls += 1
-        ours = lr is None
-        if ours:
-            lr = RETURN | self.calls & 1
+        lr = RETURN | self.calls & 1 if lr is None else lr
+        until = lr & ~1 if until is None else until
         saved = list(saved) if saved is not None else [(0x4b1d0000 + 0x01010101 * i) ^ self.calls for i in range(8)]
         for i, reg in enumerate(ARGS):
             self.uc.reg_write(reg, args[i] & M32 if i < len(args) else 0)
@@ -112,34 +112,22 @@ class CPU:
         self.uc.reg_write(UC_ARM_REG_SP, sp)
         self.uc.reg_write(UC_ARM_REG_LR, lr)
         self.uc.reg_write(UC_ARM_REG_CPSR, 0x13 | (0x20 if thumb else 0))     # supervisor
-        before = self.memory(sp)
+        self.stores = []
         try:
             self.uc.emu_start(address | thumb, until, count=STEPS)
         except UcError as e:
             raise Wrong(f"stopped: {e}") from None
         if self.uc.reg_read(UC_ARM_REG_PC) != until:
-            raise Wrong("did not return" if until == RETURN else f"did not reach {until:#x}")
-        if keeps:
-            same([self.uc.reg_read(r) for r in SAVED] + [self.uc.reg_read(UC_ARM_REG_SP)], saved + [sp], "r4 to r11 and sp")
-            if ours:
-                same(self.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, lr & 1, "Thumb as the caller")
-        self.unchanged(before, sp, writes)
+            raise Wrong("did not return" if until == lr & ~1 else f"did not reach {until:#x}")
+        if until == lr & ~1:
+            same(self.uc.reg_read(UC_ARM_REG_SP), sp, "sp")
+            same(self.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, lr & 1, "Thumb as the caller")
+            if keeps:
+                same([self.uc.reg_read(r) for r in SAVED], saved, "r4 to r11")
+        for at, size in self.stores:
+            if not any(lo <= at and at + size <= hi for lo, hi in [*writes, (STACK, sp)]):
+                raise Wrong(f"stored {size} bytes at {at:#x}, where it may not")
         return [self.uc.reg_read(r) for r in ARGS] + [self.uc.reg_read(UC_ARM_REG_CPSR) & 0xf0000000]
-
-    def memory(self, sp):
-        """What a helper may not change of its own accord: the buffers, the
-        segments that can be written and the caller's stack."""
-        return [(at, self.read(at, size)) for at, size in [(BUFFERS, BUFFERS_SIZE), *self.writable,
-                                                           (sp, STACK + STACK_SIZE - sp)]]
-
-    def unchanged(self, before, sp, writes):
-        for at, old in before:
-            new = self.read(at, len(old))
-            if new == old:
-                continue
-            for i in range(len(old)):
-                if new[i] != old[i] and not any(lo <= at + i < hi for lo, hi in writes):
-                    raise Wrong(f"wrote {at + i:#x}, which it may not")
 
     def write(self, address, data):
         self.uc.mem_write(address, bytes(data))
@@ -799,6 +787,9 @@ def scatter_load(cpu, at, thumb, rnd):
 
 # setjmp and longjmp, checked together: the ledger's other one is in PARTNERS
 
+CONTEXT = 0x2c      # what setjmp saves: eleven words; longjmp reads them back from there down
+
+
 def jumps(cpu, at, thumb, rnd, setjmp=None, longjmp=None):
     """setjmp(env) returns 0 and keeps r4 to r11 and sp; longjmp(env, value)
     then goes on where setjmp returned to, with value in r0, 1 for 0, and the
@@ -809,16 +800,17 @@ def jumps(cpu, at, thumb, rnd, setjmp=None, longjmp=None):
         envs = []           # two live at once: each its own buffer, stack, registers and return
         for k, env in enumerate((A, A + 0x100)):
             saved, sp = [rnd.getrandbits(32) for _ in SAVED], STACK + STACK_SIZE - 0x100 - 0x400 * k - 8 * rnd.randrange(16)
-            r0, *_ = cpu.call(*setjmp, env, sp=sp, saved=saved, lr=RETURN + 0x40 * k, until=RETURN + 0x40 * k,
-                              writes=[(env, env + 0x100)])
+            back = RETURN + 0x40 * k | k        # one caller ARM, the other Thumb
+            r0, *_ = cpu.call(*setjmp, env, sp=sp, saved=saved, lr=back, writes=[(env, env + CONTEXT)])
             same(r0, 0, "what setjmp returns")
-            envs.append((env, saved, sp, RETURN + 0x40 * k))
+            envs.append((env, saved, sp, back))
         for env, saved, sp, back in envs[::-1]:
-            r0, *_ = cpu.call(*longjmp, env, value, sp=STACK + 0x800, lr=RETURN + 0x100, until=back, keeps=False,
+            r0, *_ = cpu.call(*longjmp, env, value, sp=STACK + 0x800, lr=RETURN + 0x100, until=back & ~1,
                               saved=[0xdead0000 + i for i in range(8)])
             same(r0, value or 1, "what setjmp returns the second time")
             same([cpu.uc.reg_read(r) for r in SAVED] + [cpu.uc.reg_read(UC_ARM_REG_SP)], saved + [sp],
                  "what longjmp brings back")
+            same(cpu.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, back & 1, "Thumb as setjmp's caller")
 
 
 def setjmp(cpu, at, thumb, rnd):
