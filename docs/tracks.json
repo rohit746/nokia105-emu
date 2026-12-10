@@ -1,5 +1,5 @@
 {
-  "source": "de1b90cff98c6c7c",
+  "source": "9ca795f403892b08",
   "flash": 4194304,
   "defined": 3330462,
   "size": 3893228,
@@ -205,6 +205,15 @@
   "decompiled_warnings": 54,
   "indirect_calls": 1821,
   "errors": 16,
+  "error_kinds": {
+    "data": 4,
+    "mode": 6,
+    "no_memory": 1,
+    "undecodable": 5
+  },
+  "errors_cleared": 0,
+  "errors_explained": {},
+  "errors_open": 16,
   "computed_calls": {
     "kinds": {
       "field": {
@@ -308,7 +317,14 @@
           "functions": 2,
           "executed": 1
         }
-      }
+      },
+      "errors": 1,
+      "error_kinds": {
+        "repeated": 1
+      },
+      "errors_cleared": 0,
+      "errors_explained": {},
+      "errors_open": 1
     },
     "boot1": {
       "defined": 31898,
@@ -367,7 +383,15 @@
           "functions": 0,
           "executed": 0
         }
-      }
+      },
+      "errors": 2,
+      "error_kinds": {
+        "data": 1,
+        "mode": 1
+      },
+      "errors_cleared": 0,
+      "errors_explained": {},
+      "errors_open": 2
     },
     "iram": {
       "defined": 758,
@@ -398,7 +422,16 @@
           "functions": 0,
           "executed": 0
         }
-      }
+      },
+      "errors": 4,
+      "error_kinds": {
+        "data": 1,
+        "mode": 1,
+        "undecodable": 2
+      },
+      "errors_cleared": 0,
+      "errors_explained": {},
+      "errors_open": 4
     }
   }
 }
