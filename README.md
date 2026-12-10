@@ -228,7 +228,9 @@ so they are programs of their own, with numbers of their own beside the tracks.
 with the four programs and the ledger's names, the ELF (both in `out/firmware`,
 or `OUT=DIR`), then the numbers. It doesn't overwrite a project.
 `.venv/bin/python -I tools/tracks.py build P.gpr` makes only the project, and
-`functions P.gpr` lists the functions in it.
+`functions P.gpr` lists the functions in it. `.venv/bin/python -I
+tools/gaps_report.py P.gpr` says how many bytes of the main program are still
+undefined, by segment and by what is known of them.
 
 Ghidra runs one at a time for all worktrees of the repository: these commands and
 `tools/ledger.py` take a lock in git's common directory and wait, saying who
@@ -304,6 +306,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
+| `tools/gaps_report.py` | what Code discovery has yet to classify, by segment and kind |
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
