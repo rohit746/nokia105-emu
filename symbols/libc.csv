@@ -1,0 +1,2 @@
+address,kind,name,module,level,evidence
+0x00003854,arm,,libc,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x04231824 jumps to it
