@@ -26,8 +26,8 @@ and then the rest of its gap, a range of undefined bytes, the first of:
   flow      a function's flow goes into the gap: a jump, a call, or an
             instruction that doesn't end it
   referred  a function or defined data refers to an address in the gap
-  pointed   a word outside code, below rsrc, points into the gap (0x10000
-            or more)
+  pointed   a word outside code, in a segment but rsrc, points into the
+            gap (0x10000 or more)
   push      a push of lr is in the gap, at an address of its mode
   blob      the gap is BLOB bytes or more, and none of the above
   none      nothing of the above
@@ -54,9 +54,9 @@ BLOB = 1024
 
 def copied(reads, blocks):
     """The bytes that the runs read only by instructions that also read code
-    that ran: (address, size) of each such read."""
-    data = gaps.data_reads(reads, blocks)
-    return {(address, size) for _, _, address, size in reads} - data
+    that ran: no instruction that reads data alone reads them."""
+    return {byte for _, _, address, size in reads for byte in range(address, address + size)} - \
+        gaps.read_as_data(reads, blocks)
 
 
 def pushes(image, start, end):
@@ -72,7 +72,7 @@ def pushes(image, start, end):
 
 
 def pointers(parts, listing):
-    """The values of the words outside code in the segments below rsrc, of
+    """The values of the words outside code in the segments but rsrc, of
     0x10000 or more, sorted."""
     code = gaps.Units(listing.code)
     found = set()
@@ -80,7 +80,8 @@ def pointers(parts, listing):
         if s.name == "rsrc":
             continue
         for i, (value,) in enumerate(struct.iter_unpack("<I", s.data[:len(s.data) & ~3])):
-            if value >= gaps.NUMBERS and code.at(s.address + 4 * i) is None:
+            at = s.address + 4 * i
+            if value >= gaps.NUMBERS and code.at(at) is None and code.at(at + 2) is None:
                 found.add(value & ~1)
     return sorted(found)
 
@@ -102,7 +103,7 @@ def classify(parts, listing, reads=(), blocks=(), images=()):
     as the module's docstring says. reads and blocks as coverage.runs() has
     them for the main program; images: (start, end) copied elsewhere."""
     image = gaps.Image(parts)
-    by_copy = gaps.merged((a, a + n) for a, n in copied(reads, blocks))
+    by_copy = gaps.merged((byte, byte + 1) for byte in copied(reads, blocks))
     images = gaps.merged(images)
     refs, flows, words = sorted(listing.refs), sorted(listing.flows), pointers(parts, listing)
 

@@ -3928,8 +3928,9 @@ class GapsReport(unittest.TestCase):
         kern[0x10:0x18] = bytes(8)                                  # zeros
         kern[0x40:0x42] = struct.pack("<H", 0xb510)                 # a push of lr, in Thumb
         struct.pack_into("<I", kern, 0x58, K + 0x88)                 # a word outside code that points into a gap
+        struct.pack_into("<I", kern, 0x9c, K + 0xc0)                 # one whose upper half is code
         code = {K: (4, 0), K + 0x18: (4, 0), K + 0x20: (4, 0), K + 0x30: (4, 0), K + 0x38: (4, 0), K + 0x48: (4, 0),
-                K + 0x50: (4, 0), K + 0x60: (4, 0), K + 0x80: (4, 0), K + 0x90: (4, 0)}
+                K + 0x50: (4, 0), K + 0x60: (4, 0), K + 0x80: (4, 0), K + 0x90: (4, 0), K + 0x9e: (2, 1)}
         listing = gaps.Listing(code, {K + 0x28: 4, self.PS + 0x80: 0x80}, {K}, set(), {K + 0x24: [(K, True)]}, {K + 0x34})
         ps = bytearray(0x100)
         ps[0x10:0x14] = b"\x22" * 4
@@ -3953,17 +3954,19 @@ class GapsReport(unittest.TestCase):
             (K + 0x54, K + 0x60, "kern", "none"),
             (K + 0x64, K + 0x80, "kern", "none"),
             (K + 0x84, K + 0x90, "kern", "pointed"),
-            (K + 0x94, K + 0x100, "kern", "none")])                   # what rsrc points to doesn't count
+            (K + 0x94, K + 0x9e, "kern", "none"),
+            (K + 0xa0, K + 0x100, "kern", "none")])                   # what rsrc points to doesn't count
         with mock.patch.object(gaps_report, "BLOB", 0x40):
             ranges = gaps_report.classify(self.parts(bytes(ps), bytes(kern)), listing, reads, blocks)
-            self.assertEqual(ranges[-1], (K + 0x94, K + 0x100, "kern", "blob"))
+            self.assertEqual(ranges[-1], (K + 0xa0, K + 0x100, "kern", "blob"))
         self.assertNotIn("kern_data2", {segment for *_, segment, _ in ranges})
 
     def test_copied(self):
         """What only copies and checks read; a reader that reads no code that
         ran reads data."""
-        reads = [("ps.bin", 1, 0x10, 4), ("ps.bin", 1, 0x100, 4), ("ps.bin", 2, 0x20, 2), ("boot1", 3, 0x30, 1)]
-        self.assertEqual(gaps_report.copied(reads, [(0x100, 0, 4, 1)]), {(0x10, 4), (0x100, 4)})
+        reads = [("ps.bin", 1, 0x10, 4), ("ps.bin", 1, 0x100, 4), ("ps.bin", 2, 0x20, 2), ("boot1", 3, 0x30, 1),
+                 ("ps.bin", 4, 0x12, 2)]          # data alone, in the middle of a copy's read
+        self.assertEqual(gaps_report.copied(reads, [(0x100, 0, 4, 1)]), {0x10, 0x11, 0x100, 0x101, 0x102, 0x103})
 
     def test_render(self):
         ranges = [(0, 4, "ps", "zeros"), (8, 10, "ps", "none"), (0x04000000, 0x04000010, "kern", "none"),
