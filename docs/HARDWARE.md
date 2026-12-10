@@ -233,9 +233,9 @@ no other takes:
   for a pointer is no evidence here: a table of halfwords can look like one;
 - **padding**: fewer than four zeros alone between code or data that is
   defined on both sides, up to where the next unit starts at an alignment
-  they are shorter than: a word, or a halfword for a Thumb instruction (as
-  after the table behind a call of the switch helper). More zeros can be the
-  end of an object;
+  they are shorter than: a word, or a halfword when the next unit is a Thumb
+  instruction (as after the table behind a call of the switch helper). More
+  zeros can be the end of an object;
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes

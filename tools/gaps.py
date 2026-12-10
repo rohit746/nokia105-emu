@@ -804,7 +804,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None for b in (start - 1, end))
-        if end - start < min(end & -end, PAD) and not any(text) and between:
+        aligned = 4 if listing.code.get(end, (0, 0))[1] == 0 else 2     # a Thumb instruction aligns to a halfword
+        if end - start < min(end & -end, PAD) and not end & aligned - 1 and not any(text) and between:
             take(start, end - start, "padding")         # up to the next unit, at its alignment
         at = 0
         while (at := text.find(b"\xff" * FILL, at)) >= 0:

@@ -4217,10 +4217,10 @@ class GapsShown(unittest.TestCase):
         parts = self.arm([], size=0x80)
         code = {self.K: (4, 0), self.K + 8: (4, 0), self.K + 0x10: (4, 0), self.K + 0x16: (2, 1), self.K + 0x20: (4, 0),
                 self.K + 0x40: (4, 0), self.K + 0x7c: (4, 0)}
-        listing = gaps.Listing(code, {self.K + 0xd: 1, self.K + 0x14: 1}, set(code))
+        listing = gaps.Listing(code, {self.K + 0xd: 1, self.K + 0x14: 1, self.K + 0x4a: 1, self.K + 0x48: 1}, set(code))
         found = [x for x in gaps.data(parts, listing) if x[2] == "padding"]
         self.assertEqual(found, [(self.K + 0xe, 2, "padding"), (self.K + 0x15, 1, "padding")])
-        # not: 4 to one at 8, 1 byte to an odd address, 8 to one at 32, 28 and 56
+        # not: 4 to one at 8, 1 byte to an odd address, 8 to one at 32, 28; 1 byte to a byte of data at a halfword
 
     def test_whole(self):
         """A function right after the end of another's code is one when all
