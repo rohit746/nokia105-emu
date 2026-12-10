@@ -53,7 +53,6 @@ from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
 TRACE_LIB = ROOT / ("libtracehook.dylib" if sys.platform == "darwin" else "libtracehook.so")
-TRACE_PROGRAMS = ("ps.bin", "bootrom", "boot1", "iram")
 
 
 class Clock(ctypes.Structure):
@@ -84,6 +83,7 @@ class Trace(ctypes.Structure):
     _fields_ = [("clock", ctypes.POINTER(Clock)),
                 ("rom_at_zero", ctypes.c_uint32), ("first_stage", ctypes.c_uint32),
                 ("flash_size", ctypes.c_uint32), ("skip_once", ctypes.c_uint32),
+                ("skip_addr", ctypes.c_uint32),
                 ("record_blocks", ctypes.c_uint32), ("record_calls", ctypes.c_uint32),
                 ("record_reads", ctypes.c_uint32), ("oom", ctypes.c_uint32),
                 ("cpsr_id", ctypes.c_int32), ("lr_id", ctypes.c_int32), ("pc_id", ctypes.c_int32),
@@ -138,6 +138,7 @@ IRAM_SIZE = 0x00010000
 FIRST_STAGE_END = 0x00010400    # flash the first boot stage ends by jumping to (observed)
 CPSR_MODE = 0x1f
 MAIN_PROGRAM = "ps.bin"         # the main program's name, as tools/ledger.py has it
+TRACE_PROGRAMS = (MAIN_PROGRAM, "bootrom", "boot1", "iram")
 
 # Bit 0 is the remap: the boot ROM's last act is writing 0 here, which puts
 # flash at address 0. Bit 1 must be set for a normal boot: with it clear
@@ -414,6 +415,12 @@ class Machine:
                     if size:
                         reads.add((TRACE_PROGRAMS[prog], pc, addr, size))
         finally:
+            for hh in (getattr(self, "_clock_hook", None), *getattr(self, "_read_hooks", ())):
+                if hh is not None:
+                    uclib.uc_hook_del(self.uc._uch, hh)
+            self._clock_hook = None
+            if hasattr(self, "_read_hooks"):
+                self._read_hooks = []
             self._trace_lib.trace_free(ctypes.byref(t))
 
     def update_deadline(self):
@@ -855,7 +862,8 @@ class Machine:
             self.intc.note_delivery()
             self.exc.deliver(arm_exc.EXC_IRQ, pc=pc & ~1)
             if self._trace is not None:
-                self._trace_lib.trace_interrupted(ctypes.byref(self._trace), mode)
+                new_mode = self.uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
+                self._trace_lib.trace_interrupted(ctypes.byref(self._trace), mode, int(new_mode != mode))
             pc = self._resume_pc()
         self.update_deadline()
         return pc

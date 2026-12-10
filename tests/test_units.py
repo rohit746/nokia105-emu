@@ -948,6 +948,7 @@ class BuildCache(TempDir):
             "the user's extensions elsewhere": lambda: self.write(
                 self.dir / "home" / ".config" / "ghidra" / "ghidra_12.1.4_PUBLIC" / "Extensions" / "x" / "x.jar", "1"),
             "Java": lambda: setattr(self, "jdk", "/jdk\nJAVA_VERSION=\"21.0.3\"\n"),
+            "Capstone": lambda: mock.patch.object(buildcache, "capstone_version", lambda: "9.9.9").start(),
             "Python": lambda: mock.patch.object(sys, "version", sys.version + "+").start(),
         }
         seen = {self.key(): "nothing"}
@@ -1077,8 +1078,9 @@ class BuildCache(TempDir):
         (self.root / "tests").mkdir(parents=True)
         (self.root / "tests" / "regress.py").write_text("SCENARIOS = {}\n")
         (self.root / "tools" / "coverage.py").write_text("EXTRA = {}\n")
-        uc_ver = "(2, 1, 513)"
-        with mock.patch.object(buildcache, "unicorn_version", lambda: uc_ver):
+        uc_ver, cs_ver = "(2, 1, 513)", "5.0.6"
+        with mock.patch.object(buildcache, "unicorn_version", lambda: uc_ver), \
+                mock.patch.object(buildcache, "capstone_version", lambda: cs_ver):
             base = buildcache.runs_key(self.dump, self.root)
             self.assertEqual(base, buildcache.runs_key(self.dump, self.root))
             changes = {
@@ -1087,6 +1089,7 @@ class BuildCache(TempDir):
                 "tracehook.c": lambda: (self.root / "tracehook.c").write_text("int x = 2;\n"),
                 "regress.py": lambda: (self.root / "tests" / "regress.py").write_text("SCENARIOS = {'a': 1}\n"),
                 "coverage.py": lambda: (self.root / "tools" / "coverage.py").write_text("EXTRA = {'a': 1}\n"),
+                "requirements.txt": lambda: (self.root / "requirements.txt").write_text("capstone>=5.0.7\n"),
                 "python": lambda: mock.patch.object(sys, "version", sys.version + "!").start(),
             }
             seen = {base: "nothing"}
@@ -1096,7 +1099,13 @@ class BuildCache(TempDir):
                 self.assertNotIn(now, seen, f"{what} did not change runs_key")
                 seen[now] = what
             uc_ver = "(2, 2, 514)"
+            now = buildcache.runs_key(self.dump, self.root)
+            self.assertNotIn(now, seen)
+            seen[now] = "unicorn"
+            cs_ver = "5.0.7"
             self.assertNotIn(buildcache.runs_key(self.dump, self.root), seen)
+            cs_ver = None
+            self.assertIsNone(buildcache.runs_key(self.dump, self.root))
         mock.patch.stopall()
         self.assertIsNone(buildcache.load_runs("k", self.where))
         prog_data = {"registers": {"20a00000": [1, "modelled"]}, "interrupts": {"enabled": [1], "driven": [1]}}
@@ -2901,6 +2910,173 @@ class ComputedBranches(MachineCase):
         self.assertEqual(fast, slow)
         self.assertEqual(len(fast[3]), 2)
         self.assertIn(("bootrom", 0x2c, 0x100, 4), fast[1])
+
+    def test_native_trace_clock_and_interrupt(self):
+        """Native tracehook matches --slow on nblocks, executed, reads and calls
+        across non-IRQ deadlines (skip_once) and an IRQ that switches control
+        before a block runs (trace_interrupted)."""
+        t0, intc0 = irq.TIMER_BASES[0], irq.INTC_BANKS[0]
+        # 1) Non-IRQ STOP_DEADLINE test: a scheduled key event fires during a
+        # fixed 400-iteration loop before power-off / WFI, with IRQs masked.
+        # Removing skip_once double-counts nblocks on every deadline stop.
+        loop_rom = [
+            0xe3a00f64,                 # 0x00: mov r0, #400
+            0xe2500001,                 # 0x04: subs r0, r0, #1
+            0x1afffffd,                 # 0x08: bne 0x04
+            *LOOP_WFI,                  # 0x0c..0x10
+        ]
+
+        def run_rec(rom_words, extra_args, parts=None, max_blocks=MS):
+            args = self.args(rom_words, "--calls", str(self.dir / "c.txt"), "--max-blocks", str(max_blocks), *extra_args)
+            with contextlib.redirect_stdout(io.StringIO()):
+                m = coverage.Recorder(args, parts)
+                m.run()
+            return m
+
+        # Schedule a non-IRQ event at block 200 (0.05 ms) via a timer with INT_EN=0
+        t1 = irq.TIMER_BASES[1]
+        deadline_rom = [
+            *poke(t1 + irq.LOAD, 1),                # expires after ~122 blocks, no IRQ (INT_EN=0)
+            *poke(t1 + irq.CTL, irq.CTL_RUN | irq.CTL_PERIODIC),
+            *loop_rom,
+        ]
+        # Stop right after the loop finishes (at LOOP_WFI -> wake_from_wfi stops
+        # on budget, so compare exact wfi_blocks which directly reflects nblocks
+        # when WFI was first reached!).
+        df = run_rec(deadline_rom, [])
+        ds = run_rec(deadline_rom, ["--slow"])
+        self.assertEqual(df.nblocks, ds.nblocks)
+        self.assertEqual(df.wfi_blocks, ds.wfi_blocks)
+        self.assertEqual(df.executed, ds.executed)
+
+        # 2) trace_interrupted test: timer0 fires an IRQ while SVC is about to
+        # execute block B (0x04000000: `blx r4`). The IRQ handler switches
+        # execution to block C (0x04000100) while leaving SVC's lr = B_end
+        # (0x04000004). Without trace_interrupted resetting rec_last and
+        # call_last, block C sees prev=B and lr=B_end, falsely marking C as
+        # called=1 and recording a bogus computed call B -> C.
+        rom = [0xea000006, 0, 0, 0, 0, 0, 0xea000078, 0]       # 0x00 -> 0x20, 0x18 -> 0x200
+        assert len(rom) * 4 == 0x20
+        rom += [
+            *poke(0x04000000, 0xe12fff34),                      # B: blx r4 (would jump to r4 if it ran)
+            *poke(0x04000004, 0xeafffffe),                      # spin (not reached)
+            *poke(0x04000100, 0xe320f000),                      # C: nop (resumed here by IRQ handler)
+            *poke(0x04000104, 0xee070f90),                      # WFI
+            *poke(0x04000108, 0xeafffffd),                      # b 0x04000104
+            *poke(intc0 + irq.IRQ_EN, 1 << 4),                  # unmask timer0 (line 4)
+            *poke(t0 + irq.LOAD, 1),                            # fires after ~122 blocks
+            *poke(t0 + irq.INT, irq.INT_EN),
+            *poke(t0 + irq.CTL, irq.CTL_RUN),                   # one-shot
+            0xe3a04404,                                         # r4 = 0x04000000
+            0xe3a05000,                                         # r5 = 0 (delay counter until timer0 pending)
+            0xe2855001,                                         # loop: add r5, r5, #1
+            0xe35500c8,                                         # cmp r5, #200 (>122 blocks so IRQ is pending)
+            0xbafffffc,                                         # blt loop
+            # Set lr = B_end (0x04000004), unmask IRQ, and jump straight to B.
+            # On entry to B, IRQ is pending and I=0 -> IRQ interrupts before B runs!
+            0xe59f0008,                                         # ldr r0, [pc, #8] -> 0x04000004
+            0xe1a0e000,                                         # mov lr, r0 (lr_svc = B_end)
+            0xe321f013,                                         # msr cpsr_c, #0x13 (SVC, I=0)
+            0xe12fff14,                                         # bx r4 -> enters B (0x04000000)
+            0x04000004,                                         # literal B_end
+        ]
+        assert len(rom) * 4 <= 0x200
+        rom += [0] * ((0x200 - len(rom) * 4) // 4)
+        rom += [
+            # IRQ handler at 0x200: clear timer0 IRQ, redirect return to C (0x04000100)
+            *poke(t0 + irq.INT, irq.INT_CLR),
+            0xe59fe000,                                         # ldr lr, [pc, #0] -> 0x04000104
+            0xe25ef004,                                         # subs pc, lr, #4 -> SVC at 0x04000100!
+            0x04000104,
+        ]
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x240)),
+                 segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x200))]
+        mf = run_rec(rom, [], parts)
+        ms = run_rec(rom, ["--slow"], parts)
+        self.assertEqual(sum(mf.intc.delivered.values()), 1)
+        self.assertEqual(mf.nblocks, ms.nblocks)
+        self.assertEqual(mf.wfi_blocks, ms.wfi_blocks)
+        self.assertEqual(mf.executed, ms.executed)
+        self.assertEqual(mf.reads, ms.reads)
+        self.assertEqual(mf.calls.found, ms.calls.found)
+        # C (0x04000100) must NOT be marked called and B -> C must NOT be logged as a call
+        c_called = {called for _, addr, _, _, called in mf.executed if addr == 0x04000100}
+        self.assertEqual(c_called, {0})
+        self.assertEqual(mf.calls.found, {})
+
+    def test_native_trace_veneer_and_register_check(self):
+        """A lone veneer jumping within BRANCH_RANGE via a register marks the
+        target called; a two-instruction block does not (now.lone and r0..r12)."""
+        # Layout in bootrom (all ARM, all within 0x100 bytes < BRANCH_RANGE 0x800):
+        # 0x00: setup r0=0x40 (target1), r1=0x60 (target2), bl 0x30 (lone veneer),
+        #       bl 0x50 (2-insn block), LOOP_WFI
+        # 0x30: bx r0  (lone 4-byte veneer -> 0x40, must mark 0x40 called=1 via r0 check)
+        # 0x40: bx lr
+        # 0x50: mov r2, r2; bx r1 (8-byte block, NOT lone -> 0x60 must stay called=0)
+        # 0x60: bx lr
+        def bl(src, dst):
+            return 0xeb000000 | (((dst - (src + 8)) >> 2) & 0xffffff)
+
+        rom = [
+            0xe3a00040,                 # 0x00: mov r0, #0x40
+            0xe3a01060,                 # 0x04: mov r1, #0x60
+            bl(0x08, 0x30),             # 0x08: bl 0x30 (lone veneer)
+            bl(0x0c, 0x50),             # 0x0c: bl 0x50 (non-lone block)
+            *LOOP_WFI,                  # 0x10..0x14
+        ]
+        rom += [0] * ((0x30 - len(rom) * 4) // 4)
+        rom += [0xe12fff10, 0, 0, 0]    # 0x30: bx r0 (lone veneer)
+        rom += [0xe12fff1e, 0, 0, 0]    # 0x40: bx lr (target1)
+        rom += [0xe1a02002, 0xe12fff11, 0, 0]  # 0x50: nop; bx r1 (2 instructions, not lone)
+        rom += [0xe12fff1e]             # 0x60: bx lr (target2)
+
+        fast = coverage.record(self.args(rom, "--max-blocks", str(MS)))
+        slow = coverage.record(self.args(rom, "--slow", "--max-blocks", str(MS)))
+        self.assertEqual(fast, slow)
+        by_addr = {addr: called for _, addr, _, _, called in fast[0]}
+        self.assertEqual(by_addr[0x30], 1)
+        self.assertEqual(by_addr[0x40], 1)   # lone veneer + r0 == 0x40
+        self.assertEqual(by_addr[0x50], 1)
+        self.assertEqual(by_addr[0x60], 0)   # not lone -> not marked called
+
+    def test_native_trace_paged_reads(self):
+        """Native trace_read_hook maps windowed-LZMA PSRAM frames through the
+        page tables via map_frames() and matches --slow."""
+        payload = bytes(range(64))
+        stream = lzma.compress(payload, format=lzma.FORMAT_ALONE)
+        # Pad stream to a multiple of 4 bytes and store it at PSRAM 0x04010000
+        padded = stream + bytes(-len(stream) & 3)
+        ttbr, l2 = 0x04004000, 0x04008000
+        frame, buf, src = 0x04300400, 0x04020000, 0x04010000
+        rom = []
+        for i in range(0, len(padded), 4):
+            rom += poke(src + i, struct.unpack_from("<I", padded, i)[0])
+        # ARMv5 fine L2 table at l2 mapping VA 0x08000400 -> PA frame (tiny 1 KB page)
+        rom += poke(ttbr + 4 * 0x80, l2 | 3)
+        rom += poke(l2 + 4, frame | 3)
+        # Set CP15 TTBR = ttbr (mcr p15, 0, r0, c2, c0, 0)
+        rom += [0xe59f0000, 0xea000000, ttbr, 0xee020f10]
+        # Trigger windowed LZMA decode into frame (0x04300400, len 0x400)
+        lz = lzma_engine.LZMA_BASE
+        rom += [
+            *poke(lz + lzma_engine.SRC, src),
+            *poke(lz + lzma_engine.SRC_LEN, len(stream)),
+            *poke(lz + lzma_engine.DST, frame),
+            *poke(lz + lzma_engine.DST_LEN, 0x400),
+            *poke(lz + lzma_engine.BUF, buf),
+            *poke(lz + lzma_engine.BUF_LEN, len(payload)),
+            *poke(lz + lzma_engine.WINDOW, 0),
+            *poke(lz + lzma_engine.START, lzma_engine.CTRL_START | lzma_engine.CTRL_WINDOWED),
+            # Read 4 bytes from frame + 8 -> must be recorded at VA 0x08000408
+            *peek(frame + 8, 0x04000000),
+            *LOOP_WFI,
+        ]
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x200)),
+                 segments.Segment("user", 0x08000000, segments.PF_R | segments.PF_X, bytes(0x2000))]
+        fast = coverage.record(self.args(rom, "--max-blocks", str(MS)), parts)
+        slow = coverage.record(self.args(rom, "--slow", "--max-blocks", str(MS)), parts)
+        self.assertEqual(fast, slow)
+        self.assertTrue(any(addr == 0x08000408 and size == 4 for _, _, addr, size in fast[1]))
 
 
     ROM = [*poke(0x04000000, 0x47704770), 0xe3a00404, 0xe3800001, 0xe1a0e00f, 0xe12fff10, 0xe12fff30, 0xe12fff30,

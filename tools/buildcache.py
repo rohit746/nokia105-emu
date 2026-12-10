@@ -58,8 +58,8 @@ def emulator_files(root=ROOT):
     """What the scenarios and progress runs execute of this repository."""
     found = [*root.glob("*.py"), *root.glob("*.c"), *root.glob("lib*.dylib"), *root.glob("lib*.so"),
              *(root / "third_party").glob("*.h")]
-    for rel in ("tests/regress.py", "tools/buildcache.py", "tools/coverage.py", "tools/ledger.py",
-                "tools/progress.py", "tools/segments.py"):
+    for rel in ("requirements.txt", "tests/regress.py", "tools/buildcache.py", "tools/coverage.py",
+                "tools/headless.py", "tools/ledger.py", "tools/progress.py", "tools/segments.py"):
         path = root / rel
         if path.is_file():
             found.append(path)
@@ -71,6 +71,15 @@ def unicorn_version():
     try:
         import unicorn
         return repr(unicorn.uc_version())
+    except Exception:
+        return None
+
+
+def capstone_version():
+    """The version of Capstone that decodes instructions, or None."""
+    try:
+        import capstone
+        return str(capstone.__version__)
     except Exception:
         return None
 
@@ -137,9 +146,11 @@ def _add_env(d, home, env):
     files, runtime = env if env is not None else ghidra_env(home)
     for name, data in files:
         d.add(f"ghidra/{name}", data)
-    if runtime is None:
+    cs = capstone_version()
+    if runtime is None or cs is None:
         return False
     d.add("java", runtime)
+    d.add("capstone", cs)
     d.add("python", sys.version)
     return True
 
@@ -204,14 +215,15 @@ def program_key(program, blocks, reads, calls, dump, symbols, home, root=ROOT, e
 def runs_key(dump, root=ROOT):
     """The digest of every input of coverage.runs() and progress.measure_all(),
     or None when one of them can't be told."""
-    uc = unicorn_version()
-    if uc is None:
+    uc, cs = unicorn_version(), capstone_version()
+    if uc is None or cs is None:
         return None
     d = Digest(f"runs cache {VERSION}")
     dump = Path(dump).resolve()
     d.files("dump", dump, [p for p in dump.rglob("*") if p.is_file()])
     d.files("emu", root, emulator_files(root))
     d.add("unicorn", uc)
+    d.add("capstone", cs)
     d.add("python", sys.version)
     return d.sha.hexdigest()
 

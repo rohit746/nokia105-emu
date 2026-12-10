@@ -242,8 +242,8 @@ holds with Ghidra's heap (`GHIDRA_HEADLESS_MAXMEM`, 2 GB) and 1 GB beside it for
 each. `TRACKS_JOBS=N` runs fewer. Both the scenarios' outputs and what two
 agreeing builds said (whole-run and per program) are kept in git's common
 directory under digests of all they read (`tools/buildcache.py`): the dump,
-emulator, ledger, tools and Ghidra scripts, Ghidra, Java, Python and Unicorn.
-A run whose inputs are all the same reuses them; a change that only affects the
+emulator, ledger, tools and Ghidra scripts, Ghidra, Java, Python, Capstone and
+Unicorn. A run whose inputs are all the same reuses them; a change that only affects the
 main program reuses the scenarios and boot programs; `TRACKS_CACHE=0` runs and
 builds anyway.
 

@@ -71,7 +71,7 @@ def parse(text):
             refs[_int(f[1], 16)].append((_int(f[2], 16), f[3] == "1"))
         elif what == "flow":
             flows.add(_int(f[1], 16))
-    return Listing(code, data, functions, loose, refs, flows)
+    return Listing(code, data, functions, loose, dict(refs), flows)
 
 
 class Units:
@@ -560,13 +560,6 @@ class Finder:
                  "prologue": evidence == "prologue" and not after_cache[c] and
                  any(call in pairs for call in flows[c].calls)}
         return [reason for reason, holding in holds.items() if holding]
-
-    def reasons(self, c, evidence, flows, known, accepted):
-        """Why c is a function, with these known and accepted, the first
-        first; none if it is none."""
-        pairs = known | {(a, t) for a, (t, _) in accepted.items()}
-        called_by = collections.Counter(call for a, (t, _) in accepted.items() for call in flows[a, t].calls)
-        return self._reasons(c, evidence, flows, pairs, called_by, {}, {})
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one

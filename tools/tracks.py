@@ -769,24 +769,6 @@ def build_all(programs, blocks, reads, calls, n=None):
     return {p.name: found[p.name] for p in programs}, {p.name: counts[p.name] for p in programs}
 
 
-def until_agreed(program, started, more):
-    """(the text of Stats.java of the build agreed() takes, how many builds
-    it saw); started: the builds under way, more() starts another."""
-    texts = []
-
-    def builds():
-        for n in range(BUILDS):
-            texts.append((started[n] if n < len(started) else more()).result())
-            stats = parse_stats(texts[-1])
-            if n and all(stats != parse_stats(text) for text in texts[:-1]):
-                print(f"{program.name}: build {n + 1} differs from {'the one' if n == 1 else 'those'} before",
-                      file=sys.stderr)
-            yield stats
-    agreed(builds())
-    headless.note(f"{program.name}: {len(texts)} builds")
-    return texts[-1], len(texts)
-
-
 def build_and_ask(program, blocks, reads, calls, shared=None):
     """What tools/ghidra/Stats.java says of a new build of the program."""
     with headless.step(f"a build of {program.name}"), tempfile.TemporaryDirectory() as tmp:

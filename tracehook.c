@@ -130,6 +130,7 @@ struct trace {
 	uint32_t first_stage;
 	uint32_t flash_size;
 	uint32_t skip_once;
+	uint32_t skip_addr;
 	uint32_t record_blocks;
 	uint32_t record_calls;
 	uint32_t record_reads;
@@ -490,7 +491,8 @@ void trace_block_hook(void *uc, uint64_t addr64, uint32_t size, void *user) {
 
 	if (t->skip_once) {
 		t->skip_once = 0;
-		return;
+		if (addr == t->skip_addr)
+			return;
 	}
 
 	if (t->record_blocks || t->record_calls) {
@@ -535,6 +537,7 @@ void trace_block_hook(void *uc, uint64_t addr64, uint32_t size, void *user) {
 	if (stop) {
 		c->reason |= stop;
 		t->skip_once = 1;
+		t->skip_addr = addr;
 		c->emu_stop(uc);
 	}
 }
@@ -582,9 +585,10 @@ void trace_read_hook(void *uc, int access, uint64_t address, int size, int64_t v
 		t->clock->emu_stop(uc);
 }
 
-void trace_interrupted(struct trace *t, uint32_t mode) {
+void trace_interrupted(struct trace *t, uint32_t mode, uint32_t mode_changed) {
 	if (mode < 32) {
-		t->rec_last[mode].valid = 0;
+		if (mode_changed)
+			t->rec_last[mode].valid = 0;
 		t->call_last[mode].valid = 0;
 	}
 	t->skip_once = 0;
