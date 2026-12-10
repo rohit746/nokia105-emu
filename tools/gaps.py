@@ -365,7 +365,7 @@ def copy_load(image, address, thumb):
     the same size."""
     ins = image.decode(address, thumb)
     after = ins and image.decode(address + ins.size, thumb)
-    if not ins or not after or ins.cc != after.cc:
+    if not ins or not after or ins.cc != after.cc or writes_pc(ins):
         return False
     if ins.id == A.ARM_INS_LDM and after.id == A.ARM_INS_STM:
         return (ins.writeback and after.writeback and ins.operands[0].reg != after.operands[0].reg and
@@ -373,8 +373,18 @@ def copy_load(image, address, thumb):
     if LOADS.get(ins.id) == after.id and len(ins.operands) == len(after.operands) == 3:
         (rx, at, step), (ry, to, by) = ins.operands, after.operands
         return (rx.reg == ry.reg and at.type == to.type == A.ARM_OP_MEM and at.mem.base != to.mem.base and
-                step.type == by.type == A.ARM_OP_IMM and step.imm == by.imm and not step.subtracted and not by.subtracted)
+                step.type == by.type == A.ARM_OP_IMM and step.imm and
+                (-step.imm if step.subtracted else step.imm) == (-by.imm if by.subtracted else by.imm))
     return False
+
+
+LOAD_MANY = {A.ARM_INS_LDM, A.ARM_INS_LDMDA, A.ARM_INS_LDMDB, A.ARM_INS_LDMIB, A.ARM_INS_POP}
+
+
+def reads_memory(ins):
+    """Whether an instruction reads memory: a load of many registers, or one
+    with an operand in memory that it reads (ldr and its kinds, swp, ldc)."""
+    return ins.id in LOAD_MANY or any(op.type == A.ARM_OP_MEM and op.access & capstone.CS_AC_READ for op in ins.operands)
 
 
 def copy_reads(image, reads, blocks):
@@ -400,8 +410,7 @@ def copy_reads(image, reads, blocks):
             ins = image.decode(at, thumb)
             if ins is None:
                 return False
-            if ins.id in (A.ARM_INS_LDM, A.ARM_INS_POP, *LOADS, A.ARM_INS_LDRSB, A.ARM_INS_LDRSH, A.ARM_INS_LDRD) and \
-                    not loads_literal(ins, thumb):
+            if reads_memory(ins) and not loads_literal(ins, thumb):
                 if not copy_load(image, at, thumb):
                     return False
                 loads += 1
@@ -488,13 +497,14 @@ class Finder:
         found = {}
         flows = frozenset(self.listing.flows)
         for start, end in self.gaps:
-            last = self.code.at(start - 1)
-            if start not in flows and last is not None and last not in self.listing.loose and self.ends(last):
+            last, after = self.code.at(start - 1), self.code.at(end)
+            if start not in flows and last is not None and last not in self.listing.loose and self.ends(last) and \
+                    (after is None or after in self.listing.loose or after in self.listing.functions):
                 thumb = self.listing.code[last][1]      # right after the end of a function's code, in its mode,
-                at = start + (-start & (1 if thumb else 3))     # and fewer than 4 zeros
+                at = start + (-start & (1 if thumb else 3))     # and fewer than 4 zeros; not in the middle of one
                 while at < min(end, start + 4) and not any(self.image.read(at, 2 if thumb else 4)):
                     at += 2 if thumb else 4
-                if at < min(end, start + 4):
+                if at < min(end, start + 4) and at not in flows:
                     found.setdefault((at, thumb), "start")
             buf = self.image.read(start, end - start)
             if not buf:
@@ -589,7 +599,7 @@ class Finder:
         changed = True
         while changed:
             changed = False
-            for c in sorted(sound):
+            for c in sorted(sound, key=lambda c: (candidates[c] == "start", c)):    # the other evidence first
                 address, thumb = c
                 if address in accepted:
                     continue
@@ -656,7 +666,7 @@ class Finder:
 
         def losers(parties):
             weak = {a for a in parties if accepted[a][1] == "whole"}
-            return weak if weak and weak != parties else parties
+            return weak if weak and len(parties - weak) < 2 else parties     # two with other evidence: all of them
         dropped = set()
         for address, (thumb, _) in accepted.items():     # loads as data what another one runs
             for at, size in flows[address, thumb].literals:
@@ -685,13 +695,26 @@ def contradicted(listing, ran, read):
 
 
 def whole(image, f):
-    """Whether a flow is all of what it spans: from its start to the end of
+    """Whether a flow is all of what it spans: from its entry to the end of
     its last instruction, every byte is one of its instructions or of what
-    they load, or one of fewer than 4 zeros up to a word."""
-    start, end = min(f.instructions), max(at + size for at, size in f.instructions.items())
-    held = {b for at, size in [*f.instructions.items(), *f.literals] for b in range(at, at + size)}
-    return all(b - a < 4 and not b & 3 and not any(image.read(a, b - a))
-               for a, b in merged((b, b + 1) for b in range(start, end) if b not in held))
+    they load, or one of fewer than 4 zeros up to a word; and it reaches
+    nothing before its entry."""
+    if not f.instructions:
+        return False
+    start = next(iter(f.instructions))      # its entry, which flow() takes first
+    end = max(at + size for at, size in f.instructions.items())
+    if min(f.instructions) < start:
+        return False                        # it goes back before its start
+    held, at = merged((at, at + size) for at, size in [*f.instructions.items(), *f.literals]), start
+    for a, b in held:
+        if b <= start:
+            continue
+        if a > at and (a - at >= 4 or a & 3 or any(image.read(at, a - at))):
+            return False
+        at = max(at, b)
+        if at >= end:
+            return True
+    return at >= end
 
 
 def plan(found, data=(), targets=(), inside=(), clear=()):

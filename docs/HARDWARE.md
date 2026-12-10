@@ -212,6 +212,13 @@ no other takes:
   the gap). The LZMA engine reads the stream it decodes, from where it starts
   to where the decoder stops (observed: `0x0002269c` has it decode 25,275
   bytes of kern at `0x0409b0d4` at every boot);
+- **copied**: a copy read it in a run: an `ldm` with writeback whose next
+  instruction is an `stm` with writeback of the same registers to another
+  base, or an `ldr`, `ldrb` or `ldrh` that steps its base and whose next
+  instruction stores the same register to another base and steps it as far,
+  on the same condition (as `memcpy`'s `0x00024d10` does). What a copy reads
+  is the image of what it makes; it gets data after **read**, and like it only
+  where nothing ran;
 - **unicode**: an instruction of a function or a word of defined data takes
   its address (refers to it without reading it), in the main program but not
   in its resources, and from there it is two or more UTF-16 letters of plain
@@ -221,13 +228,6 @@ no other takes:
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
-- **copied**: a copy read it in a run: an `ldm` with writeback whose next
-  instruction is an `stm` with writeback of the same registers to another
-  base, or an `ldr`, `ldrb` or `ldrh` that steps its base and whose next
-  instruction stores the same register to another base and steps it as far,
-  on the same condition (as `memcpy`'s `0x00024d10` does). What a copy reads
-  is the image of what it makes; it gets data after **read**, and like it only
-  where nothing ran;
 - **padding**: zeros alone between code or data that is defined on both
   sides, fewer than the alignment of where the next unit starts, which counts
   up to 8 (an ARM unit aligns to 8 at most: `ldrd`, a double);
