@@ -4225,6 +4225,12 @@ class GapsShown(unittest.TestCase):
         parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: [g.MOVS, g.PUSH, g.MOVS, g.POP]})
         self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),
                          {})                                                                 # it calls nothing
+        # one that is whole in what another one found loads as data gives way, and the other stays
+        a, x = g.CODE + 0x20, g.CODE + 0x2c
+        parts = g.image({g.KNOWN: [g.PUSH, g.POP], a: [g.PUSH, *g.bl(a + 2, g.KNOWN), 0x4801, g.POP, g.POP],
+                         x: [*g.bl(x, g.KNOWN), g.POP]})
+        listing = gaps.Listing({**g.listing().code, a + 10: (2, 1)}, {}, {g.KNOWN, a + 10})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {a: (1, "prologue")})
         jump = 0xe000                                                                         # over a halfword it doesn't run
         parts = g.image({g.KNOWN: [g.PUSH, g.POP], a - 2: [g.POP], a: [g.PUSH, *g.bl(a + 2, g.KNOWN), jump, 0x1234, g.POP]})
         self.assertEqual(gaps.Finder(parts, gaps.Listing({**g.listing().code, a - 2: (2, 1)}, {}, {g.KNOWN})).functions(),

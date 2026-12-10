@@ -9,8 +9,8 @@ A function in a gap needs a reason (docs/HARDWARE.md, "Code in the gaps"):
   prologue  it pushes lr, calls known functions only, and no instruction
             right before it goes on into it
   pointer   it pushes lr, and a word somewhere points to it
-  whole     it starts right after the end of a function known, calls known
-            functions only, and is all of what it spans
+  whole     it starts right after the end of a function known, in its mode,
+            calls known functions only, and is all of what it spans
 For each, every instruction it reaches decodes in its mode, lies all in the
 gap and outside the copied images, ends in a return or in a function known,
 lands on no data and on no instruction of another mode or in the middle of
@@ -490,12 +490,12 @@ class Finder:
         for start, end in self.gaps:
             last = self.code.at(start - 1)
             if start not in flows and last is not None and last not in self.listing.loose and self.ends(last):
-                for thumb in (1, 0):        # right after the end of a function's code, and fewer than 4 zeros
-                    at = start + (-start & (1 if thumb else 3))
-                    while at < min(end, start + 4) and not any(self.image.read(at, 2 if thumb else 4)):
-                        at += 2 if thumb else 4
-                    if at < min(end, start + 4):
-                        found.setdefault((at, thumb), "start")
+                thumb = self.listing.code[last][1]      # right after the end of a function's code, in its mode,
+                at = start + (-start & (1 if thumb else 3))     # and fewer than 4 zeros
+                while at < min(end, start + 4) and not any(self.image.read(at, 2 if thumb else 4)):
+                    at += 2 if thumb else 4
+                if at < min(end, start + 4):
+                    found.setdefault((at, thumb), "start")
             buf = self.image.read(start, end - start)
             if not buf:
                 continue
@@ -646,25 +646,31 @@ class Finder:
 
     def alone(self, accepted, flows):
         """Without those that another one's flow reaches, or that overlap one
-        in another way."""
+        in another way. Where one that is a function only for being whole
+        meets one with other evidence, the whole one gives way."""
         owner = {}
         for address, (thumb, _) in accepted.items():
             for at, size in flows[address, thumb].instructions.items():
                 for byte in range(at, at + size):
                     owner.setdefault(byte, set()).add((address, at))
+
+        def losers(parties):
+            weak = {a for a in parties if accepted[a][1] == "whole"}
+            return weak if weak and weak != parties else parties
         dropped = set()
         for address, (thumb, _) in accepted.items():     # loads as data what another one runs
             for at, size in flows[address, thumb].literals:
                 for byte in range(at, at + size):
                     if byte in owner:
-                        dropped |= {address} | {start for start, _ in owner[byte]}
+                        dropped |= losers({address} | {start for start, _ in owner[byte]})
         for address in accepted:
             starts = {start for start, at in owner.get(address, ()) if start != address}
             if starts:
-                dropped.add(address)        # inside another one
+                weak = losers({address} | starts)
+                dropped |= {address} if address in weak else weak     # inside another one
         for byte, held in owner.items():
             if len({at for _, at in held}) > 1:     # two decodings of the same bytes
-                dropped |= {start for start, _ in held}
+                dropped |= losers({start for start, _ in held})
         return {address: v for address, v in accepted.items() if address not in dropped}
 
 
