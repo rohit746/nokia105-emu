@@ -41,6 +41,8 @@ address,kind,name,module,level,evidence
 0x040191d6,thumb,,unsorted,L0,"observed: waits for bit 0 of 0x88002038 and bit 16 of 0x880020cc, reads 0x880020d8 and 0x880020dc"
 0x040191fc,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x88002038"
 0x0401925c,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x880020cc"
+0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
+0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
 0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x040416f4,thumb,,unsorted,L0,"observed: starts with a push, called in a run"
 0x040416fa,label,,unsorted,L0,"observed: in 0x040416f4, after it makes its stack frame; 0x04042702 jumps here with a bl and expects that frame"
@@ -81,6 +83,9 @@ address,kind,name,module,level,evidence
 0x081b8b8a,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x081b8d12,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x081b8b8a; starts with a push"
 0x081b8f6e,thumb,,unsorted,L0,"observed: in the table at 0x0829d5b4, which 0x081b8b8a jumps through; starts with a push"
+0x081ef52a,thumb,,unsorted,L0,"inferred: the word at 0x081ef878 points to it; when r0 is not 0 its bne goes on at 0x081ef532, past the check it makes before its push"
+0x081ef532,label,,unsorted,L0,"inferred: in 0x081ef52a, where its bne goes; no call or word leads here"
+0x081ef878,label,,unsorted,L0,inferred: a word that points to 0x081ef52a in Thumb
 0x08226316,thumb,,unsorted,L0,observed: starts with a push
 0x0822657e,label,,unsorted,L0,"observed: in 0x08226316, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x0822aecc,thumb,,unsorted,L0,observed: called in a run; loads an address from a table at index r0 and jumps to it through a register

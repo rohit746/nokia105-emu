@@ -1,14 +1,14 @@
 {
-  "source": "6d3cd850cb3f62cc",
+  "source": "4d624b29c1625dbe",
   "flash": 4194304,
-  "defined": 3283050,
+  "defined": 3325676,
   "size": 3893228,
-  "functions": 24179,
-  "executed": 6719,
+  "functions": 24029,
+  "executed": 6717,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 86,
+    "L0": 98,
     "L1": 97,
     "L2": 0,
     "L3": 0
@@ -18,15 +18,15 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 134260,
-      "data": 34962,
-      "functions": 1848,
+      "code": 104474,
+      "data": 66929,
+      "functions": 1697,
       "executed": 1031
     },
     "kern": {
       "size": 771604,
       "code": 580630,
-      "data": 41908,
+      "data": 76828,
       "functions": 5938,
       "executed": 2378
     },
@@ -40,21 +40,21 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18842,
+      "data": 18830,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 2287012,
-      "data": 204278,
-      "functions": 16185,
-      "executed": 3188
+      "code": 2287114,
+      "data": 209701,
+      "functions": 16186,
+      "executed": 3186
     },
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 326451,
+      "data": 319235,
       "functions": 0,
       "executed": 0
     },
@@ -80,11 +80,11 @@
     ],
     "AHB global registers": [
       17,
-      67
+      63
     ],
     "APB global registers": [
       46,
-      70
+      68
     ],
     "Audio analogue": [
       7,
@@ -124,23 +124,23 @@
     ],
     "SPI flash controller": [
       24,
-      15
+      14
     ],
     "SPI1 (LCD panel)": [
       13,
       13
     ],
     "System counter": [
-      4,
-      8
+      3,
+      7
     ],
     "Timers": [
       7,
-      13
+      10
     ],
     "USB": [
-      37,
-      43
+      36,
+      42
     ],
     "Unidentified 0x20000000": [
       19,
@@ -168,15 +168,15 @@
     ],
     "Unidentified 0x8b001000": [
       2,
-      43
+      42
     ],
     "Unidentified 0x8b002000": [
       2,
-      36
+      35
     ],
     "Unidentified 0x8c000000": [
       16,
-      10
+      9
     ],
     "Unidentified 0x8d000000": [
       1,
@@ -199,28 +199,28 @@
       12
     ]
   },
-  "decompiler_sample": 1034,
-  "decompiled": 1034,
+  "decompiler_sample": 1026,
+  "decompiled": 1026,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 64,
-  "indirect_calls": 1828,
-  "errors": 24,
+  "decompiled_warnings": 58,
+  "indirect_calls": 1821,
+  "errors": 16,
   "computed_calls": {
     "kinds": {
       "field": {
         "kern": 158,
         "kern_data": 52,
-        "ps": 128,
+        "ps": 127,
         "user": 910
       },
       "table": {
         "kern": 48,
-        "ps": 22,
+        "ps": 20,
         "user": 59
       },
       "global": {
         "kern": 43,
-        "ps": 4,
+        "ps": 2,
         "user": 130
       },
       "parameter": {
@@ -249,7 +249,7 @@
       },
       "loose": {
         "kern": 7,
-        "ps": 5,
+        "ps": 3,
         "user": 107
       },
       "other": {
@@ -262,9 +262,9 @@
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 304,
-      "loose": 119,
-      "parameter": 650,
+      "global": 300,
+      "loose": 117,
+      "parameter": 649,
       "returned": 125,
       "several": 6,
       "stack": 141
@@ -318,7 +318,7 @@
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
-        "L0": 4,
+        "L0": 14,
         "L1": 1,
         "L2": 0,
         "L3": 0

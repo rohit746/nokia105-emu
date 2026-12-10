@@ -585,13 +585,27 @@ class Finder:
         return {address: v for address, v in accepted.items() if address not in dropped}
 
 
-def plan(found, data=(), targets=()):
-    """The lines tools/ghidra/Grow.java reads: the functions found,
-    (address, size, kind) of data, and (site, 1 for Thumb, target, 1 for
-    Thumb) of computed calls (tools/indirect.py, from_the_code())."""
-    return "".join([*(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
+def contradicted(listing, ran, read):
+    """(address, size) of what the analysis made that the runs contradict:
+    data over bytes that ran (ran), and code in no function, a guess of the
+    analysis, over bytes read as data (read, as read_as_data() has them)."""
+    found = [(address, size) for address, size in listing.data.items() if ran.intersection(range(address, address + size))]
+    found += [(address, listing.code[address][0]) for address in listing.loose
+              if read.intersection(range(address, address + listing.code[address][0]))]
+    return sorted(found)
+
+
+def plan(found, data=(), targets=(), inside=(), clear=()):
+    """The lines tools/ghidra/Grow.java reads: what to clear first ((address,
+    size), contradicted()), the functions found, (address, size, kind) of
+    data, (site, 1 for Thumb, target, 1 for Thumb) of computed calls
+    (tools/indirect.py, from_the_code()), and (place, function) of places in
+    a function where no function starts."""
+    return "".join([*(f"clear\t{address:#x}\t{size}\n" for address, size in sorted(clear)),
+                    *(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
                     *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data)),
-                    *(f"target\t{site:#x}\t{thumb}\t{to:#x}\t{to_thumb}\n" for site, thumb, to, to_thumb in sorted(targets))])
+                    *(f"target\t{site:#x}\t{thumb}\t{to:#x}\t{to_thumb}\n" for site, thumb, to, to_thumb in sorted(targets)),
+                    *(f"inside\t{place:#x}\t{function:#x}\n" for place, function in sorted(inside))])
 
 
 FILL = 16                       # bytes of 0xff in a row at least, to be fill

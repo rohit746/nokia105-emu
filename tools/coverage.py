@@ -17,8 +17,10 @@ target, 1 for Thumb, and how many times, in all scenarios and the extra runs
 (EXTRA).
 
 --reads lists what the firmware reads of the main program's segments instead,
-one line per instruction, address read and size: the instruction's address
-(with its program in front, as above), the address and the size in bytes.
+in the scenarios and the extra runs, one line per instruction, address read
+and size: the instruction's address (with its program in front, as above), the
+address and the size in bytes. What the LZMA engine decodes from them is read
+by `lzma:20e00000`, the engine (ENGINE).
 Addresses only, nothing that was read. Reading is watched only here: a run of
 the emulator doesn't.
 """
@@ -109,8 +111,12 @@ class Recorder(emu.Machine):
             for base, size in ranges:
                 self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
         start = self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START]
+        self.sources = {}       # where the LZMA engine decoded from -> that place as _on_read() has it, or None
 
         def decode(value):
+            if value & lzma_engine.CTRL_START:
+                source = self.lzma.reg(lzma_engine.SRC)
+                self.sources[source] = engine_source(source, self.rom_at_zero, self.flash_size)
             if value & lzma_engine.CTRL_START and value & lzma_engine.CTRL_WINDOWED:
                 lz = self.lzma
                 first = lz.reg(lzma_engine.DST)
@@ -198,16 +204,35 @@ class Recorder(emu.Machine):
             del self.last[mode]
 
 
+def engine_source(source, rom_at_zero, flash_size):
+    """Where the LZMA engine decodes from, as a read of the CPU has it: the
+    flash through its window at its own address, and None for the boot ROM
+    while it is at 0."""
+    if emu.FLASH_BASE <= source < emu.FLASH_BASE + flash_size:
+        return source - emu.FLASH_BASE
+    return None if source < emu.PSRAM_BASE and rom_at_zero else source
+
+
+# the reader of what the LZMA engine decodes (docs/HARDWARE.md, "Data in the gaps")
+ENGINE = "lzma", lzma_engine.LZMA_BASE
+
+
 def record(args, parts=None):
     """The blocks a run of the machine executes, what it read of the main
     program's segments if given them (else None), how it ended, and with
     args.calls where its computed branches went (calls.CallLog.found, else
-    None)."""
+    None). What the LZMA engine decodes from those segments it reads too, as
+    ENGINE: the bytes it took, from where the stream starts, through the
+    flash's window as well, and not from the boot ROM at 0."""
     with contextlib.redirect_stdout(io.StringIO()):
         machine = Recorder(args, parts)
         machine.run()
     if machine.failed:
         raise SystemExit(f"the emulator failed: {machine.stop_reason}")
+    if machine.reads is not None:
+        machine.reads.update((*ENGINE, at, size) for source, size in machine.lzma.inputs
+                             if (at := machine.sources.get(source)) is not None and size
+                             and any(a <= at and at + size <= b for a, b in machine.direct))
     return machine.executed, machine.reads, machine.stop_reason, machine.calls and machine.calls.found
 
 
@@ -234,17 +259,21 @@ def scenarios():
 
 def runs(extra=True):
     """The blocks, as scenarios() has them, (program, instruction, address,
-    size) of every read of the main program's segments in all scenarios,
-    sorted, and where the computed calls of those and of the extra runs went
-    (calls.CallLog.found, added up): all from the same runs. Without extra,
-    no calls and no extra runs."""
+    size) of every read of the main program's segments in all runs, sorted,
+    and where the computed calls of those and of the extra runs went
+    (calls.CallLog.found, added up): all from the same runs. The blocks of the
+    main program that the extra runs execute are under RAN_EXTRA: not counted
+    as executed, but code that ran. Without extra, no calls and no extra runs."""
     n = len(regress.SCENARIOS)
     with concurrent.futures.ProcessPoolExecutor() as pool:
         found = pool.map(run_scenario, regress.SCENARIOS, [True] * n, [extra] * n)
         more = pool.map(run_extra, EXTRA if extra else ())      # both run at once
         found, more = list(found), list(more)
-    return (longest(set().union(*(b for b, _, _ in found))), sorted(set().union(*(r for _, r, _ in found))),
-            sum((c for *_, c in found if c), sum(more, collections.Counter())))
+    blocks = longest(set().union(*(b for b, _, _ in found)))
+    if more:
+        blocks[RAN_EXTRA] = longest(set().union(*(b for b, _, _ in more))).get(ledger.MAIN, [])
+    return (blocks, sorted(set().union(*(r for _, r, _ in found + more))),
+            sum((c for *_, c in found if c), sum((c for *_, c in more), collections.Counter())))
 
 
 # Runs beside the scenarios, only to see where computed calls go: each opens an
@@ -276,10 +305,22 @@ def app_keys(app, seed=1, ms=EXTRA_MS):
 
 
 EXTRA = {f"app {app}": app_keys(app) for app in APPS}
+RAN_EXTRA = "extra"         # the key of the blocks the extra runs execute of the main program, in runs()
 
 
 def run_extra(name):
-    """Where the computed calls of an extra run went. It may end as it ends."""
+    """The blocks an extra run executes, what it reads of the main program's
+    segments and where its computed calls went, as run_scenario() has them.
+    It may end as it ends."""
+    with tempfile.TemporaryDirectory() as out:
+        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", out,
+                                   "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS), "--calls", str(Path(out) / "calls")])
+        blocks, found, _, branches = record(args, segments.load(args.dump))
+    return blocks, found, branches
+
+
+def calls_of_extra(name):
+    """Where the computed calls of an extra run went."""
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", out,
                                    "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS), "--calls", str(Path(out) / "calls")])
@@ -303,7 +344,7 @@ def computed_branches():
     calls.CallLog.found, added up."""
     with concurrent.futures.ProcessPoolExecutor() as pool:
         found = pool.map(run_scenario, regress.SCENARIOS, [False] * len(regress.SCENARIOS), [True] * len(regress.SCENARIOS))
-        more = pool.map(run_extra, EXTRA)
+        more = pool.map(calls_of_extra, EXTRA)
         found, more = list(found), list(more)
     return sum((counted for *_, counted in found), sum(more, collections.Counter()))
 
@@ -333,7 +374,7 @@ def main():
         print(f"{args.out}: {len(log.found)} sites and targets, {len({k[:3] for k in log.found})} sites")
         return
     if args.reads:
-        _, found, _ = runs(extra=False)
+        _, found, _ = runs()
         args.out.write_text("".join(f"{ledger.prefix(program)}{pc:x} {address:x} {size}\n"
                                     for program, pc, address, size in found))
         print(f"{args.out}: {len(found)} reads")

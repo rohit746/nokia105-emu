@@ -18,7 +18,8 @@ holds, in this order:
   image     in what the first boot stage's table copies to run elsewhere
             (tools/tracks.py, images()): boot1's code and data
   copied    the runs read it, but only by instructions that also read code
-            that ran: a copy or a checksum (tools/gaps.py, data_reads())
+            that ran, in the scenarios or the extra runs: a copy or a
+            checksum (tools/gaps.py, data_reads())
 
 and then the rest of its gap, a range of undefined bytes, the first of:
 
@@ -176,7 +177,7 @@ def main():
     program = tracks.main_program(dump)
     (blocks, reads, _), _ = tracks.cached_runs(dump)
     listing = listing_of(args.project.resolve())
-    ranges = classify(program.parts, listing, reads, blocks[ledger.MAIN], tracks.images(program.parts))
+    ranges = classify(program.parts, listing, reads, tracks.ran_blocks(blocks), tracks.images(program.parts))
     print(render(ranges))
     if args.ranges:
         args.ranges.write_text("".join(f"{a:#010x}\t{b - a}\t{segment}\t{kind}\n" for a, b, segment, kind in ranges))

@@ -64,6 +64,7 @@ class LzmaEngine:
         self.m = machine
         self.raw = 0  # raw interrupt status, bits 24-28
         self.decodes = 0
+        self.inputs = set()  # (source address, bytes of it decoded)
 
     def reg(self, off):
         return self.m.regs.get(LZMA_BASE + off, 0)
@@ -101,6 +102,7 @@ class LzmaEngine:
             rc, used, out = decode(data, dst_len)
             ok = rc == 0 or len(out) == dst_len
             note = ""
+        self.inputs.add((src, len(data) - used))     # decode() leaves in used what it didn't take
         self.m.uc.mem_write(dst, out)
         self.m.regs[LZMA_BASE + OUT_LEN] = len(out)
         self.raw |= INT_DONE if ok else INT_ERROR

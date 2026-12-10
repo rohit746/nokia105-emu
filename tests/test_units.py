@@ -39,6 +39,7 @@ import calls  # noqa: E402
 import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
+import flashmap  # noqa: E402
 import gaps  # noqa: E402
 import gaps_report  # noqa: E402
 import emu  # noqa: E402
@@ -3092,7 +3093,7 @@ class ComputedBranches(MachineCase):
         self.assertEqual(len(recorded), 3)
         with mock.patch.object(coverage, "calls_of", lambda args: ("calls of", args.calls is not None)), \
                 mock.patch.dict("os.environ", {"NOKIA_DUMP": str(self.dir / "dump")}):
-            self.assertEqual(coverage.run_extra("app calls"), ("calls of", True))
+            self.assertEqual(coverage.calls_of_extra("app calls"), ("calls of", True))
         with mock.patch.object(emu.Machine, "run", lambda m: setattr(m, "failed", True) or setattr(m, "stop_reason", "why")), \
                 self.assertRaisesRegex(SystemExit, "the emulator failed: why"):
             coverage.calls_of(self.args(self.ROM, *argv))
@@ -3990,6 +3991,166 @@ class GapsReport(unittest.TestCase):
         (args, write, plan), = asked
         self.assertEqual(args[:5], ("-process", ledger.MAIN, "-noanalysis", "-postScript", "Grow.java"))
         self.assertEqual((write, plan), (False, ""))
+
+
+class GapsEvidence(unittest.TestCase):
+    """What the runs and the first boot stage's table show of the gaps."""
+
+    class Engine:
+        """A machine for lzma_engine.LzmaEngine: registers, memory to read and write."""
+        def __init__(self, memory):
+            self.regs, self.memory, self.nblocks, self.written = {}, memory, 0, {}
+            self.uc = mock.Mock(mem_write=lambda at, data: self.written.update({at: bytes(data)}))
+
+        def read_span(self, address, length=None):
+            start, data = next((a, d) for a, d in self.memory.items() if a <= address < a + len(d))
+            return data[address - start:][:length]
+
+    def test_engine_inputs(self):
+        """The engine notes where each stream it decodes starts and how much
+        of it it took."""
+        out = bytes(range(64)) * 4
+        stream = lzma.compress(out, format=lzma.FORMAT_ALONE)
+        machine = self.Engine({0x04000100: stream + b"\xff" * 32})
+        engine = lzma_engine.LzmaEngine(machine)
+        for register, value in ((lzma_engine.SRC, 0x04000100), (lzma_engine.DST, 0x04100000), (lzma_engine.DST_LEN, len(out))):
+            machine.regs[lzma_engine.LZMA_BASE + register] = value
+        with contextlib.redirect_stdout(io.StringIO()):
+            engine.on_start(lzma_engine.CTRL_START)
+        self.assertEqual(machine.written[0x04100000], out)
+        self.assertEqual(engine.inputs, {(0x04000100, len(stream))})
+
+    def test_engine_reads(self):
+        """What the engine takes of the main program's segments is read, by
+        the engine; what it takes of the flash outside them is not."""
+        machine = mock.Mock(failed=False, executed=set(), reads=set(), stop_reason="block budget", calls=None,
+                            direct=[(0, 0x100), (0x04000000, 0x04001000)])
+        machine.lzma.inputs = {(0x04000010, 0x20), (0x00300000, 0x40), (0x04000ff0, 0x20), (0x04000020, 0),
+                               (0x10000010, 8), (0x00000020, 8)}
+        machine.sources = {0x04000010: 0x04000010, 0x00300000: 0x00300000, 0x04000ff0: 0x04000ff0, 0x04000020: 0x04000020,
+                           0x10000010: 0x10, 0x00000020: None}       # through the flash's window; the boot ROM's
+        with mock.patch.object(coverage, "Recorder", return_value=machine):
+            _, reads, *_ = coverage.record(mock.Mock(), [])
+        self.assertEqual(reads, {(*coverage.ENGINE, 0x04000010, 0x20), (*coverage.ENGINE, 0x10, 8)})
+        self.assertEqual([coverage.engine_source(a, rom, 0x400000) for a, rom in ((0x10000010, False), (0x20, True), (0x20, False),
+                                                                                  (0x04000010, True), (0x40000010, False))],
+                         [0x10, None, 0x20, 0x04000010, 0x40000010])
+        machine.reads = None            # reads not watched
+        with mock.patch.object(coverage, "Recorder", return_value=machine):
+            self.assertIsNone(coverage.record(mock.Mock(), [])[1])
+
+    def test_extra_runs_read(self):
+        """The extra runs give their reads, and their blocks of the main
+        program apart from those of the scenarios."""
+        dump, parse = tempfile.TemporaryDirectory(), options.parse_args
+        self.addCleanup(dump.cleanup)
+        for name in ("flash.bin", "bootrom.bin"):
+            (Path(dump.name) / name).touch()
+
+        def record(args, parts):
+            if args.keys:               # the extra run presses keys
+                return ({(ledger.MAIN, 0x20, 1, 2, 0), ("boot1", 0x30, 0, 4, 0)}, {(ledger.MAIN, 0x22, 0x40, 2)}, "x",
+                        collections.Counter({("a",): 1}))
+            return {(ledger.MAIN, 0x10, 0, 4, 0)}, {(ledger.MAIN, 0x10, 0x20, 4)}, "block budget", collections.Counter({("b",): 2})
+        with (mock.patch.object(coverage, "record", record),
+              mock.patch.object(coverage.options, "parse_args", lambda argv: parse(["--dump", dump.name, *argv])),
+              mock.patch.object(coverage.segments, "load"),
+              mock.patch.object(coverage.regress, "SCENARIOS", {"a": dict(rtc="2026-10-29T09:00:05", keys="", ms=1)}),
+              mock.patch.object(coverage, "EXTRA", {"app a": "1:up"}),
+              mock.patch.object(coverage.concurrent.futures, "ProcessPoolExecutor", concurrent.futures.ThreadPoolExecutor)):
+            blocks, reads, calls = coverage.runs()
+        self.assertEqual(blocks, {ledger.MAIN: [(0x10, 0, 4, 0)], coverage.RAN_EXTRA: [(0x20, 1, 2, 0)]})
+        self.assertEqual(reads, [(ledger.MAIN, 0x10, 0x20, 4), (ledger.MAIN, 0x22, 0x40, 2)])
+        self.assertEqual(calls, collections.Counter({("a",): 1, ("b",): 2}))
+        self.assertEqual(tracks.ran_blocks(blocks), [(0x10, 0, 4, 0), (0x20, 1, 2, 0)])
+        self.assertEqual(tracks.ran_blocks({ledger.MAIN: [(0x10, 0, 4, 0)]}), [(0x10, 0, 4, 0)])
+        # a reader of code that ran in an extra run copies
+        reads = [(ledger.MAIN, 0x50, 0x20, 4), (ledger.MAIN, 0x50, 0x60, 4), (ledger.MAIN, 0x70, 0x90, 4)]
+        self.assertEqual(gaps.read_as_data(reads, tracks.ran_blocks(blocks)), set(range(0x90, 0x94)))
+
+    def test_boot_images(self):
+        """What the first boot stage's table copies and decodes, to where the
+        stream ends, is data of the main program, and of no other."""
+        packed = bytes([0x60 | 8 | 3, ord("a"), ord("b"), 2])       # two letters, then 6 + 2 more from 2 back
+        out, end = flashmap.unpack(packed, 0, 10)
+        self.assertEqual((out, end), (b"ab" * 5, 4))
+        flash = bytearray(0x5000 + 0x100)
+        rows = [(0x4e00, 0x04230000, 0x40, tracks.COPY), (0x4f00, 0x40009000, len(out), tracks.UNPACK),
+                (0x4e00, 0x40000100, 8, 0x8b0)]
+        for i, row in enumerate(rows):
+            struct.pack_into("<4I", flash, tracks.BOOT_TABLE + 16 * i, *row)
+        flash[0x4f00:0x4f04] = packed
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(flash))]
+        self.assertEqual(tracks.boot_images(parts), [(0x4e00, 0x4e40), (0x4f00, 0x4f04)])
+        self.assertEqual(tracks.images(parts), [(0x4e00, 0x4e40)])
+        main = segments.Program(ledger.MAIN, parts, [], [])
+        lines = [line.split("\t") for line in tracks.plan(main, {ledger.MAIN: []}, Path("in")).splitlines()]
+        self.assertIn(["data", "0x4e00", "64"], lines)
+        self.assertIn(["data", "0x4f00", "4"], lines)
+        other = segments.Program("iram", parts, ["ps"], [])
+        self.assertNotIn("0x4f00", tracks.plan(other, {ledger.MAIN: [], "iram": []}, Path("in")))
+
+    def test_extra_calls_start_functions(self):
+        """A block the extra runs called starts a function of the main
+        program; what they execute is no seed, and starts nothing in another."""
+        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x100))]
+        blocks = {ledger.MAIN: [(0x10, 0, 4, 0)], coverage.RAN_EXTRA: [(0x80, 1, 2, 1), (0x90, 0, 4, 0), (0x10, 0, 4, 0)]}
+        lines = tracks.plan(segments.Program(ledger.MAIN, parts, [], []), blocks, Path("in")).splitlines()
+        self.assertEqual([line for line in lines if line.startswith(("run", "entry"))], ["run\t0x10\t0\t4", "entry\t0x80\t1"])
+        other = tracks.plan(segments.Program("iram", parts, ["ps"], []), {**blocks, "iram": []}, Path("in"))
+        self.assertNotIn("\t0x80\t", other)
+
+    def test_no_data_where_extra_runs_ran(self):
+        """What the extra runs execute gets no data, though the gaps are
+        looked at for functions as before."""
+        kern = bytearray(0x40)
+        kern[0x10:0x20] = b"\xff" * 16
+        parts = [segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(kern))]
+        plans = []
+
+        def run(script, *args, answer):
+            if script == "Grow.java":
+                plans.append(Path(args[0]).read_text())
+            answer.write_text("")
+        with tempfile.TemporaryDirectory() as tmp:
+            tracks.grow(Steps(run), segments.Program(ledger.MAIN, parts, [], []), Path(tmp))
+            tracks.grow(Steps(run), segments.Program(ledger.MAIN, parts, [], []), Path(tmp), also=[(0x04000012, 2)])
+        self.assertEqual(plans, ["", "data\t0x4000010\t16\tfill\n", "", ""])
+
+    def test_inside(self):
+        """Where a function goes on past its checks is in it: the first plan
+        that tools/ghidra/Grow.java gets says so, for the places in the program."""
+        self.assertEqual(gaps.plan({}, inside=[(0x24, 0x20)]), "inside\t0x24\t0x20\n")
+        parts = [segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(0x100))]
+        plans = []
+
+        def run(script, *args, answer):
+            if script == "Grow.java":
+                plans.append(Path(args[0]).read_text())
+            answer.write_text("")
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(tracks, "INSIDE", {0x04000024: 0x04000020, 0x08000000: 0x08000004})):
+            tracks.grow(Steps(run), segments.Program(ledger.MAIN, parts, [], []), Path(tmp))
+        self.assertEqual(plans, ["inside\t0x4000024\t0x4000020\n", ""])
+
+    def test_contradicted(self):
+        """Data over bytes that ran, and code in no function over bytes read
+        as data, go first; code in a function stays, and so does data that
+        nothing ran."""
+        listing = gaps.Listing({0x10: (2, 1), 0x12: (2, 1), 0x20: (4, 0)}, {0x30: 4, 0x40: 4}, {0x20}, {0x10, 0x12})
+        self.assertEqual(gaps.contradicted(listing, {0x32, 0x22}, {0x13, 0x23}), [(0x12, 2), (0x30, 4)])
+        self.assertEqual(gaps.plan({}, clear=[(0x30, 4)]), "clear\t0x30\t4\n")
+        kern = bytearray(0x40)
+        parts = [segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, bytes(kern))]
+        plans = []
+
+        def run(script, *args, answer):
+            if script == "Grow.java":
+                plans.append(Path(args[0]).read_text())
+            answer.write_text("data\t04000010\t4\n" if len(plans) == 1 else "")
+        with tempfile.TemporaryDirectory() as tmp:
+            tracks.grow(Steps(run), segments.Program(ledger.MAIN, parts, [], []), Path(tmp), also=[(0x04000012, 2)])
+        self.assertEqual(plans[:2], ["", "clear\t0x4000010\t4\n"])
 
 
 if __name__ == "__main__":
