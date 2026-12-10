@@ -97,7 +97,8 @@ ERROR_KINDS = [("Unable to resolve constructor", "undecodable"), ("conflicting d
 # checked against the project and the runs (reason_holds())
 REASONS = {"loose": "the flow that failed is of code that no function has and that never ran",
            "loose_caller": "the flow that failed is of a function that never ran, which only code in no function calls",
-           "after_call": "the flow that failed goes on after a call, into data or the start of another function"}
+           "after_call": "the flow that failed goes on after a call, into data or the start of another function",
+           "image": "the flow that failed is of code the first boot stage copies to run elsewhere (images())"}
 ERROR_PROGRAMS = ledger.MAIN, *segments.PROGRAMS
 
 
@@ -596,20 +597,23 @@ def load_errors(path=ERRORS):
         elif row.status == "cleared" and not row.reason.strip():
             found.append(f"{path.name}:{n}: a cleared error needs the rule or row that cleared it")
         rows.append(row)
-    keys = [(r.program, r.address) for r in rows]
+    keys = [(r.program, r.address, r.kind) for r in rows]
     if len(set(keys)) != len(keys):
         found.append(f"{path.name}: an error is there twice")
     if keys != sorted(keys):
-        found.append(f"{path.name}: not sorted by program and address")
+        found.append(f"{path.name}: not sorted by program, address and kind")
     ledger.stop_on(found)
     return rows
 
 
-def reason_holds(reason, error, stats, blocks):
+def reason_holds(reason, error, stats, blocks, copied=()):
     """Whether a reason of REASONS is true of an error, in the project
-    (stats) and the runs (blocks of the program)."""
+    (stats) and the runs (blocks of the program); copied: the program's
+    images()."""
     if error.source is None:
         return False
+    if reason == "image":
+        return any(start <= error.source < end for start, end in copied)
     owner = containing(stats.bodies, error.source)
     if reason == "loose":
         return owner is None and not ran_at(blocks, error.source)
@@ -631,34 +635,33 @@ def ran_at(blocks, address):
     return any(start <= address < start + size for start, _, size, _ in blocks)
 
 
-def errors(program, stats, blocks, recorded):
+def errors(program, stats, blocks, recorded, copied=()):
     """What docs/errors.csv (recorded) says of the errors Ghidra noted in a
     program: their kinds, how many it has as cleared and as explained (by
     reason), those open, and its lines that are wrong. blocks: what ran
-    there, also as another program (seen())."""
-    mine = {int(r.address, 16): r for r in recorded if r.program == program}
-    noted = {e.address for e in stats.errors}
+    there, also as another program (seen()); copied: its images(). A line
+    is for the errors of its kind at its address."""
+    mine = {(int(r.address, 16), r.kind): r for r in recorded if r.program == program}
+    noted = {(e.address, e.kind) for e in stats.errors}
     found = dict(kinds=dict(sorted(collections.Counter(e.kind for e in stats.errors).items())), cleared=0,
                  explained={}, open=[], wrong=[])
     explained = collections.Counter()
     for error in sorted(stats.errors, key=lambda e: e.address):
-        address, row = error.address, mine.get(error.address)
-        if row is None or row.status == "cleared" or row.kind != error.kind or \
-                not reason_holds(row.reason, error, stats, blocks):
+        address, row = error.address, mine.get((error.address, error.kind))
+        if row is None or row.status == "cleared" or not reason_holds(row.reason, error, stats, blocks, copied):
             found["open"].append(f"0x{address:08x}")
             if row is not None:
-                found["wrong"].append(f"{program} 0x{address:08x}: " + (
-                    "cleared, but Ghidra notes it again" if row.status == "cleared" else
-                    f"Ghidra's kind is {error.kind}" if row.kind != error.kind else f"not {row.reason}"))
+                found["wrong"].append(f"{program} 0x{address:08x} {error.kind}: " + (
+                    "cleared, but Ghidra notes it again" if row.status == "cleared" else f"not {row.reason}"))
         else:
             explained[row.reason] += 1
-    for address, row in sorted(mine.items()):
-        if address in noted:
+    for key, row in sorted(mine.items()):
+        if key in noted:
             continue
         if row.status == "cleared":
             found["cleared"] += 1
         else:
-            found["wrong"].append(f"{program} {row.address}: explained, but Ghidra doesn't note it: it is cleared")
+            found["wrong"].append(f"{program} {row.address} {row.kind}: explained, but Ghidra doesn't note it: it is cleared")
     found["explained"] = dict(sorted(explained.items()))
     return found
 
@@ -1049,7 +1052,8 @@ def work(args):
         stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump)
     with headless.step("counting"):
         calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
-        checked = {program.name: errors(program.name, stats[program.name], seen(program, blocks), recorded)
+        checked = {program.name: errors(program.name, stats[program.name], seen(program, blocks), recorded,
+                                        images(program.parts))
                    for program in programs if program.name in stats}
         found = count(stats[ledger.MAIN], blocks[ledger.MAIN], rows, words, (dump / "flash.bin").stat().st_size, calls,
                       checked.get(ledger.MAIN))

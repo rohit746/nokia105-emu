@@ -360,8 +360,12 @@ of these reasons, which `make tracks` checks in the project and the runs:
 - **after_call**: it is a call, and the error is where it goes on after it,
   in data or at the start of another function: the compiler took the callee
   for one that doesn't return.
+- **image**: it is in what the first boot stage copies to run elsewhere
+  (the table at `0x00004ccc`, "Boot stages"): at its address in the flash
+  its calls and jumps relative to pc lead to the wrong places.
 
-An error without a line, or whose reason doesn't hold, is open; a cleared one
+A line is for the errors of its kind at its address. An error without a
+line, or whose reason doesn't hold, is open; a cleared one
 that Ghidra notes again is open too. `make tracks` prints, for each program,
 the errors by kind and how many are cleared, explained and open, and the
 lines of the file that don't hold; `docs/tracks.json` keeps the counts.

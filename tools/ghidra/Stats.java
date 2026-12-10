@@ -170,7 +170,7 @@ public class Stats extends GhidraScript {
         Pattern flow = Pattern.compile("flow from ([0-9a-fA-F]{8})");
         Set<Function> failed = new TreeSet<>(Comparator.comparing(Function::getEntryPoint));
         Iterator<Bookmark> it = currentProgram.getBookmarkManager().getBookmarksIterator(BookmarkType.ERROR);
-        TreeSet<String> lines = new TreeSet<>();      // in the order of their addresses, as the other lines
+        List<String> lines = new ArrayList<>();       // sorted below, as the other lines: by address
         int n = 0;
         while (it.hasNext()) {
             Bookmark b = it.next();
@@ -191,6 +191,7 @@ public class Stats extends GhidraScript {
                 : getInstructionContaining(at) != null ? "code" : "none";
             lines.add(String.format("error\t%s\t%s\t%s\t%s\t%s\n", at, from, after, what, words));
         }
+        Collections.sort(lines);
         lines.forEach(out::append);
         for (Function f : failed)
             for (Reference r : getReferencesTo(f.getEntryPoint()))

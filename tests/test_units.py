@@ -2315,6 +2315,10 @@ count\terrors\t8
                                              stats, self.BLOCKS))      # back to its own start
         self.assertFalse(holds("loose", 0x600))         # Ghidra names no flow
         self.assertFalse(holds("unknown", 0x306))
+        copied = [(0x300, 0x400)]
+        self.assertTrue(tracks.reason_holds("image", error[0x306], stats, self.BLOCKS, copied))
+        self.assertFalse(tracks.reason_holds("image", error[0x220], stats, self.BLOCKS, copied))
+        self.assertFalse(tracks.reason_holds("image", error[0x600], stats, self.BLOCKS, [(0, 0x1000)]))
 
     def test_shared_flash_ran(self):
         """What ran in flash that another program shares is recorded as the
@@ -2339,9 +2343,10 @@ count\terrors\t8
         self.assertEqual(found["explained"], {"after_call": 1, "loose": 1})
         self.assertEqual(found["cleared"], 1)
         self.assertEqual(found["open"], ["0x00000220", "0x00000400", "0x00000420", "0x00000440", "0x00000506", "0x00000600"])
-        self.assertEqual(found["wrong"], ["ps.bin 0x00000220: not loose", "ps.bin 0x00000400: Ghidra's kind is mode",
-                                          "ps.bin 0x00000420: cleared, but Ghidra notes it again",
-                                          "ps.bin 0x00000800: explained, but Ghidra doesn't note it: it is cleared"])
+        self.assertEqual(found["wrong"], ["ps.bin 0x00000220 data: not loose",
+                                          "ps.bin 0x00000420 undecodable: cleared, but Ghidra notes it again",
+                                          "ps.bin 0x00000400 data: explained, but Ghidra doesn't note it: it is cleared",
+                                          "ps.bin 0x00000800 data: explained, but Ghidra doesn't note it: it is cleared"])
         counts = tracks.error_counts(found)
         self.assertEqual(counts["errors_open"], 6)      # addresses would be citations
 
@@ -2371,6 +2376,16 @@ count\terrors\t8
         found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, [self.row("0x00000306", "undecodable", "explained", "loose")])
         self.assertEqual((found["explained"], len(found["open"]), sum(found["kinds"].values())), ({"loose": 2}, 7, 9))
 
+    def test_two_kinds_at_one_address(self):
+        """A line is for the errors of its kind there: one of another kind is
+        another line's."""
+        stats = tracks.parse_stats(self.STATS + "error\t00000306\t00000302\t-\tdata\tconflicting data\n")
+        rows = [self.row("0x00000306", "data", "explained", "loose"), self.row("0x00000306", "undecodable", "explained", "loose")]
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows)
+        self.assertEqual((found["explained"], found["wrong"]), ({"loose": 2}, []))
+        found = tracks.errors(ledger.MAIN, stats, self.BLOCKS, rows[1:])
+        self.assertEqual((found["explained"], found["wrong"], found["open"].count("0x00000306")), ({"loose": 1}, [], 1))
+
     def test_the_file(self):
         """docs/errors.csv: one line an error, sorted, with what each status needs."""
         tracks.load_errors()
@@ -2382,7 +2397,8 @@ count\terrors\t8
                            ("ps.bin,0x00000120,wrong,cleared,a,\n", "kind"),
                            ("ps,0x00000120,data,cleared,a,\n", "program"),
                            ("ps.bin,0x00000220,data,cleared,a,\nps.bin,0x00000120,data,cleared,a,\n", "sorted"),
-                           ("ps.bin,0x00000120,data,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "twice")]:
+                           ("ps.bin,0x00000120,data,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "twice"),
+                           ("ps.bin,0x00000120,mode,cleared,a,\nps.bin,0x00000120,data,cleared,b,\n", "sorted")]:
             (self.dir / "errors.csv").write_text(head + lines)
             with self.assertRaisesRegex(SystemExit, why):
                 tracks.load_errors(self.dir / "errors.csv")
