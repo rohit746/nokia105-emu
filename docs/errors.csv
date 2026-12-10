@@ -1,1 +1,33 @@
 program,address,kind,status,reason,note
+boot1,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
+boot1,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
+iram,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
+iram,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
+iram,0x00004d24,undecodable,explained,image,"a call in boot1's code, which runs in internal SRAM, read at its flash address"
+iram,0x0001cd66,undecodable,explained,loose,"after a jump that Ghidra guessed for the scatter-load loop: a handler with bit 0 set, which none of its table has"
+ps.bin,0x00001b54,mode,explained,mixed,"Thumb code Ghidra made inside the first stage's ARM function, which never ran"
+ps.bin,0x00001b70,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
+ps.bin,0x00001e3a,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
+ps.bin,0x00002010,mode,explained,mixed,"Thumb code Ghidra made inside the first stage's ARM function, which never ran"
+ps.bin,0x000022b4,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
+ps.bin,0x00003a3c,mode,explained,loose,Thumb code Ghidra made in the first stage's ARM code; nothing refers to it
+ps.bin,0x00003b10,data,explained,after_call,"the first stage's exit after its main returns: a call to exit, then a literal its caller loads"
+ps.bin,0x00003b30,mode,explained,after_call,"a call to the semihosting exit, which the compiler takes for one that doesn't return; the next function follows"
+ps.bin,0x00004d24,undecodable,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00006aa0,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00007082,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00007d2e,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00007d74,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00008006,undecodable,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x0000815a,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x00008404,mode,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x0000860c,instruction,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x0000cd96,data,cleared,the rules of #102: what the first stage copies to run elsewhere is data in the main program (tools/gaps.py),was in boot1's code read at its flash address
+ps.bin,0x0001cd66,undecodable,explained,loose,"after a jump that Ghidra guessed for the scatter-load loop: a handler with bit 0 set, which none of its table has"
+ps.bin,0x04048020,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
+ps.bin,0x040482ec,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
+ps.bin,0x040a6292,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
+ps.bin,0x080d2974,data,explained,loose_caller,Ghidra made the function for a call from code no function has; its code runs into data Ghidra made
+ps.bin,0x0810e174,no_memory,explained,loose,disassembled by Ghidra from a word of data that holds its address
+ps.bin,0x0810e184,undecodable,explained,loose,disassembled by Ghidra from a word of data that holds its address
+ps.bin,0x0815dfe0,undecodable,explained,loose,disassembled by Ghidra from a constant that code passes as an argument
