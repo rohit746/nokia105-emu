@@ -376,6 +376,37 @@ that Ghidra notes again is open too. `make tracks` prints, for each program,
 the errors by kind and how many are cleared, explained and open, and the
 lines of the file that don't hold; `docs/tracks.json` keeps the counts.
 
+### The compiler's runtime and the C library
+
+The ARM compiler's runtime and C library are linked into the firmware like
+any other code. `symbols/runtime.csv` (division, 64-bit arithmetic,
+floating point, the switch helper, the scatter-load and its handlers) and
+`symbols/libc.csv` (memory and strings, `setjmp` and `longjmp`) name them by
+what they do (**observed**): `tools/runtime.py check` maps the main
+program's segments into a CPU of its own, runs each helper on inputs chosen
+there and compares what it returns and writes with what its name says.
+Nothing else of the firmware runs, and the inputs are made up.
+
+- A name of the ARM run-time ABI (`__aeabi_uidivmod`) or of the C library
+  (`strlen`) is used only where the helper does all of what that one must
+  on every input tried, the edges among them.
+- `_ftz`: the soft floating point here takes a subnormal number, in or out,
+  for a zero of its sign; otherwise it rounds as IEEE 754 does to nearest.
+  It is not the ABI's, so `dadd_ftz` and not `__aeabi_dadd`. Its conversions
+  to and from integers are exact and keep the ABI's names.
+- `dcmp_flags_ftz` and the like set Z and C as the ABI's `__aeabi_cdcmple`
+  does, but change r0 to r3 when an operand is infinite or a NaN.
+- `_boot1`: the first stage's own copy in its flash; `_2`: a second copy of
+  the same code.
+- Unicorn doesn't fault on unaligned words as the ARM926EJ-S does, so which
+  of two copies is `__aeabi_memcpy` and which `__aeabi_memcpy4` is read from
+  their code (**inferred**): only the first aligns its destination.
+
+Thin wrappers of the firmware's own that behave like these (a `memset` that
+returns 0 for no bytes, at `0x0400c038`) are not the library's, and keep no
+name here. The veneers that lead to a helper are Ghidra's thunks of it and
+show its name.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

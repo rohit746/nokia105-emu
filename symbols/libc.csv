@@ -1,2 +1,27 @@
 address,kind,name,module,level,evidence
-0x00003854,arm,,libc,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x04231824 jumps to it
+0x0000371c,arm,__aeabi_memcpy_boot1,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0; the first stage's copy, which aligns r0 first as 0x00024b1c does"
+0x000037f0,arm,__aeabi_memcpy4_boot1,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0, both at a word's address; the first stage's copy"
+0x00003854,arm,__aeabi_memclr4_boot1,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it clears r1 bytes at r0, at a word's address; the first stage's copy, which boot1:0x04231824 jumps to"
+0x000038a8,arm,strcmp_boot1,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it compares the strings at r0 and r1 as strcmp does; the first stage's copy
+0x00024a6c,thumb,memcmp,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it compares r2 bytes at r0 and r1 as memcmp does
+0x00024ac0,arm,memcpy,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0 and returns r0; it calls 0x00024b1c
+0x00024ad0,arm,memset,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it sets r2 bytes at r0 to the byte of r1 and returns r0; it calls 0x00024cc8
+0x00024b1c,arm,__aeabi_memcpy,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0; inferred from its code: it aligns r0 first
+0x00024bf0,arm,__aeabi_memmove,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0, also where the two overlap"
+0x00024cc4,arm,__aeabi_memclr,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it clears r1 bytes at r0; it sets r2 to 0 and goes on into 0x00024cc8
+0x00024cc8,arm,memset_word,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it sets r1 bytes at r0 to the byte that each of r2's four bytes holds
+0x00024d04,arm,__aeabi_memcpy4,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0, both at a word's address; inferred from its code: it has no step that aligns them"
+0x00024d68,arm,__aeabi_memmove4,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies r2 bytes from r1 to r0, at words' addresses, also where the two overlap"
+0x00024de8,arm,__aeabi_memclr4,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it clears r1 bytes at r0, at a word's address; it sets r2 to 0 and goes on into 0x00024dec"
+0x00024dec,arm,memset4_word,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it sets r1 bytes at r0, at a word's address, to the byte that each of r2's four bytes holds"
+0x00024e3c,thumb,strcpy,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it copies the string at r1 to r0 and returns r0
+0x00024e88,thumb,strncmp,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it compares at most r2 bytes of the strings at r0 and r1 as strncmp does
+0x00024ed8,arm,strncpy,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it copies at most r2 bytes of the string at r1 to r0, pads with zeros to r2 and returns r0"
+0x00024f48,thumb,strlen,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it returns the length of the string at r0
+0x00024f90,arm,strcmp,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it compares the strings at r0 and r1 as strcmp does
+0x0002508c,thumb,strcat,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it appends the string at r1 to the one at r0 and returns r0
+0x000250a6,thumb,strchr,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it returns where the byte of r1 is first in the string at r0, its end included, or 0"
+0x000250e8,thumb,strstr,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it returns where the string at r1 is first in the one at r0, or 0"
+0x040c30ac,arm,__aeabi_memset,libc,L2,observed: tools/runtime.py runs it on chosen inputs and it sets r1 bytes at r0 to the byte of r2; it goes on through a veneer to 0x00024cc8
+0x0810ed18,arm,setjmp,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it returns 0 and keeps r4 to r11 and sp, which 0x0810ed3c brings back"
+0x0810ed3c,arm,longjmp,libc,L2,"observed: tools/runtime.py runs it on chosen inputs and it goes on where 0x0810ed18 returned to, with r1 in r0 (1 for 0), and the sp and r4 to r11 that 0x0810ed18 kept"
