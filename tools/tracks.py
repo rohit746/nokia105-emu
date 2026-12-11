@@ -241,28 +241,6 @@ def plan(program, blocks, folder, rows=(), calls=(), marks=()):
     return "".join("\t".join(map(str, line)) + "\n" for line in lines)
 
 
-def noreturn_calls(parts, marks):
-    """[(call, the function)] of the calls in some segments to the functions
-    that don't return (address -> 1 for Thumb), directly or through a
-    veneer, unconditional. Whether a run returned from one, blocks can't
-    tell: a jump can reach the code after a call. tools/returns.py checks."""
-    targets = {}
-    for address, thumb in marks.items():
-        for word in (address | thumb, address):
-            for veneer in veneers(parts, word):
-                targets[veneer] = address
-        targets[address] = address
-    sites = [(address, target) for _, address, target, _ in thumb_calls(parts)]
-    for s in parts:
-        if s.flags & segments.PF_X:
-            for at in range(0, len(s.data) - 3, 4):
-                word = int.from_bytes(s.data[at:at + 4], "little")
-                if word >> 24 == 0xeb or word >> 25 == 0x7d:        # bl, blx
-                    offset = (word & 0xffffff) - (word & 0x800000) * 2
-                    sites.append((s.address + at, s.address + at + 8 + offset * 4 + (word >> 23 & 2 if word >> 25 == 0x7d else 0)))
-    return [(site, targets[to]) for site, to in sorted(sites) if to in targets]
-
-
 def ran_calls(program, calls):
     """(site, 1 for Thumb, target, 1 for Thumb) of the computed calls of the
     runs (coverage.runs()) that went from the program to the program."""
@@ -1114,9 +1092,8 @@ def work(args):
         mine = {segments.split(a)[1]: kinds[a] for a in marks if here(program, segments.split(a)[0] or ledger.MAIN,
                                                                        segments.split(a)[1])}
         if program.name in stats and mine:
-            n = len(noreturn_calls(program.parts, mine))
-            print(f"\n{program.name}: {len(mine)} functions that don't return (symbols/noreturn.csv), called directly"
-                  f" from {n:,} places; tools/returns.py checks that no run returns from them")
+            print(f"\n{program.name}: {len(mine)} functions that don't return (symbols/noreturn.csv);"
+                  " tools/returns.py checks that no run returns from them")
     if wrong:
         print("\nLines of docs/errors.csv that don't hold:\n" + "\n".join(f"  {w}" for w in wrong))
     for name in [p.name for p in programs if p.name not in stats]:

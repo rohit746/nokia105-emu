@@ -119,11 +119,10 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
 - **Functions that don't return** are those of `symbols/noreturn.csv`, each
   with its evidence (inferred from its code, and observed: no run returns from
   it). The build marks them before anything is disassembled, so that what
-  follows a call to one is code only if something else leads there. `make
-  tracks` counts the direct calls to them, and through veneers, that aren't on
-  a condition. `tools/returns.py` runs every scenario and extra run and checks
-  that none reaches the return address a marked function was entered with, at
-  the sp it was entered with. The blocks that ran can't tell: a jump reaches
+  follows a call to one is code only if something else leads there.
+  `tools/returns.py` runs every scenario and extra run and checks that none
+  reaches the return address a marked function was entered with, at the sp it
+  was entered with. The blocks that ran can't tell: a jump reaches
   the code after one of the calls to `0x0400425e`, and that code ran before
   the call did.
 - **Far jumps** (observed in the code, one of them in a run). Within a large

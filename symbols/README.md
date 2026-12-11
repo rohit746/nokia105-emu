@@ -32,10 +32,9 @@ rows are. The evidence says why: every path ends in a loop that doesn't end,
 a reset, a fault handler or a call to another of them, and no run returned
 from it. The build marks them before Ghidra disassembles anything, so that
 nothing after a call to one is taken for code; Ghidra's own search for such
-functions stays off (docs/HARDWARE.md, "Where functions start"). `make
-tracks` prints, for each program, how many calls to them there are;
-`tools/returns.py` checks that no run returns from one, and `tools/ledger.py
-check` checks the file.
+functions stays off (docs/HARDWARE.md, "Where functions start"). No module
+may be called `noreturn`. `tools/returns.py` checks that no run returns from
+one, and `tools/ledger.py check` checks the file.
 
 ## Cited addresses
 

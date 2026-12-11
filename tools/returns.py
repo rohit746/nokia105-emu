@@ -39,9 +39,9 @@ def returned(events):
     for event in events:
         if event[0] == "enter":
             _, function, lr, sp = event
-            waiting[(lr & ~1, sp)] = function
-        elif (event[1], event[2]) in waiting:
-            found.append((waiting.pop((event[1], event[2])), event[1]))
+            waiting.setdefault((lr & ~1, sp), set()).add(function)
+        else:
+            found += [(function, event[1]) for function in sorted(waiting.pop((event[1], event[2]), ()))]
     return found
 
 
@@ -75,6 +75,11 @@ def run(name, functions, watched=()):
             for address in watched:
                 machine.uc.hook_add(UC_HOOK_CODE, at, begin=address, end=address)
             machine.run()
+    if machine.failed:
+        raise SystemExit(f"{name}: the emulator failed: {machine.stop_reason}")
+    expected = regress.SCENARIOS[name].get("stop", "block budget") if name in regress.SCENARIOS else ""
+    if not machine.stop_reason.startswith(expected):
+        raise SystemExit(f"{name}: the emulator stopped early: {machine.stop_reason}")
     return events
 
 

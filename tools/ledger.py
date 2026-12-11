@@ -76,6 +76,8 @@ def row_problems(row):
         yield f"{row.kind} code can't start at {row.address}"
     if not MODULE.fullmatch(row.module):
         yield f"module {row.module!r} is not lower-case letters, digits and _"
+    elif f"{row.module}.csv" == NORETURN:
+        yield f"module {row.module!r} would be the file of the functions that don't return"
     if row.level not in LEVELS:
         yield f"level {row.level!r} is not one of {', '.join(LEVELS)}"
     if row.name and not NAME.fullmatch(row.name):

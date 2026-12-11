@@ -2553,22 +2553,6 @@ class NoReturn(TempDir):
         self.assertEqual([line for line in lines if line[0] == "noreturn"],
                          [["noreturn", "0x200", "1"], ["noreturn", "0x240", "0"]])
 
-    def test_calls(self):
-        """Calls to them, directly or through a veneer; a call on a condition
-        goes on when it isn't made."""
-        code = bytearray(0x400)
-        def put(address, *words):
-            for i, w in enumerate(words):
-                code[address + 4 * i:address + 4 * i + 4] = w.to_bytes(4, "little")
-        code[0x40:0x44] = bytes.fromhex("00f0def8")         # Thumb bl 0x200
-        put(0x100, 0xeb00003e)                              # bl 0x200
-        put(0x110, 0x0b00003a)                              # bleq 0x200
-        put(0x120, 0xeb000076)                              # bl 0x300, the veneer
-        put(0x300, tracks.VENEER, 0x201)                    # ldr pc, [pc, #-4] to Thumb 0x200
-        parts = [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(code))]
-        self.assertEqual(tracks.noreturn_calls(parts, {0x200: 1}), [(0x40, 0x200), (0x100, 0x200), (0x120, 0x200)])
-        self.assertEqual(tracks.noreturn_calls(parts, {0x240: 0}), [])
-
     def test_returned(self):
         """A return is a run reaching where a marked function was entered from,
         with the sp it was entered with; a jump there with another sp isn't."""
@@ -2580,6 +2564,38 @@ class NoReturn(TempDir):
         self.assertEqual(returns.returned(events), [])
         self.assertEqual(returns.returned(events + [("at", 0x104, 0x800), ("at", 0x104, 0x800), ("at", 0x40, 0x900)]),
                          [(0x200, 0x104), (0x300, 0x40)])
+        tail = [("enter", 0x200, 0x105, 0x800), ("enter", 0x300, 0x105, 0x800), ("at", 0x104, 0x800)]
+        self.assertEqual(returns.returned(tail), [(0x200, 0x104), (0x300, 0x104)])     # one goes on into the other
+
+    def test_a_run_that_stops_early(self):
+        """A run that fails, or a scenario that stops before it should, is no
+        run without a return."""
+        import returns
+        name = next(iter(returns.regress.SCENARIOS))
+
+        def machine(failed, stop):
+            class Machine:
+                uc = mock.Mock()
+
+                def __init__(self, args):
+                    self.failed, self.stop_reason = failed, stop
+
+                def run(self):
+                    pass
+            return Machine
+        expected = returns.regress.SCENARIOS[name].get("stop", "block budget")
+        with mock.patch.object(returns.options, "parse_args", lambda argv: None):
+            for failed, stop, why in [(True, expected, "failed"), (False, "a fault", "early")]:
+                with mock.patch.object(returns.coverage, "Recorder", machine(failed, stop)), \
+                        self.assertRaisesRegex(SystemExit, why):
+                    returns.run(name, [0x200])
+            with mock.patch.object(returns.coverage, "Recorder", machine(False, expected + " at 1 s")):
+                self.assertEqual(returns.run(name, [0x200]), [])
+
+    def test_no_module_of_that_name(self):
+        """save() would write a module noreturn over the marks."""
+        row = ledger.Row("0x00000200", "thumb", "stop", "noreturn", "L1", "")
+        self.assertIn("don't return", " ".join(ledger.problems([("x", row)])))
 
 
 class ComputedCalls(unittest.TestCase):
