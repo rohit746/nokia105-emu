@@ -2469,9 +2469,15 @@ class Runtime(unittest.TestCase):
             cpu.call(0x600, 0, 3, 5, keeps=False, lr=runtime.RETURN | 1)
         with self.assertRaisesRegex(runtime.Wrong, "sp"):           # nor sp
             cpu.call(0x800, 0, keeps=False)
-        cpu.call(0x900, 0, until=0x908, keeps=False)                # where it stops short of lr,
-        with self.assertRaisesRegex(runtime.Wrong, "r4 to r11"):    # keeps still holds
+        # where it stops short of lr, keeps still holds; a fresh CPU, as a
+        # stop inside code it has already run as one block isn't seen
+        cpu = runtime.CPU(self.parts())
+        cpu.call(0x900, 0, until=0x908, keeps=False)
+        with self.assertRaisesRegex(runtime.Wrong, "r4 to r11"):
             cpu.call(0x900, 0, until=0x908)
+        cpu.call(0x800, 0, until=0x804, keeps=False)
+        with self.assertRaisesRegex(runtime.Wrong, "sp"):
+            cpu.call(0x800, 0, until=0x804)
         with self.assertRaisesRegex(runtime.Wrong, "stored 4 bytes at 0x%x" % (runtime.A + runtime.CONTEXT)):
             runtime.jumps(cpu, 0xa00, 0, random.Random(1), longjmp=(0x700, 0))   # setjmp: its context only
 
