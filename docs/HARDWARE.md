@@ -116,6 +116,15 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   came back from all 98 of its calls that ran (observed). Ghidra's analyzer for
   functions that don't return takes it for one, and clears the code after its
   calls. Besides the switch helper it finds nothing else, so it is off.
+- **Functions that don't return** are those of `symbols/noreturn.csv`, each
+  with its evidence (inferred from its code, and observed: no run returns from
+  it). The build marks them before anything is disassembled, so that what
+  follows a call to one is code only if something else leads there.
+  `tools/returns.py` runs every scenario and extra run and checks that none
+  reaches the return address a marked function was entered with, at the sp it
+  was entered with. The blocks that ran can't tell: a jump reaches
+  the code after one of the calls to `0x0400425e`, and that code ran before
+  the call did.
 - **Far jumps** (observed in the code, one of them in a run). Within a large
   function the compiler uses a Thumb `bl` as a jump that a branch can't reach:
   `0x04042702` does, back to the start of the loop at `0x040416fa`, and the code

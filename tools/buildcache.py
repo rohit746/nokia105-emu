@@ -27,7 +27,7 @@ KEEP = 8                    # entries per kind, the newest
 
 # tools and Ghidra scripts read when building a program other than main
 BOOT_TOOLS = ("tools/buildcache.py", "tools/headless.py", "tools/ledger.py", "tools/segments.py", "tools/tracks.py",
-              "tools/ghidra/Build.java", "tools/ghidra/Session.java", "tools/ghidra/Stats.java")
+              "tools/ghidra/Build.java", "tools/ghidra/Returns.java", "tools/ghidra/Session.java", "tools/ghidra/Stats.java")
 
 
 def folder():
@@ -197,6 +197,9 @@ def program_key(program, blocks, reads, calls, dump, symbols, home, root=ROOT, e
     try:
         rows = [row for row in ledger.load(Path(symbols)) if _in_program(program, row.program, row.key[1])]
         d.add("symbols", repr(sorted(rows)))
+        mine = {row.address for row in rows}
+        d.add("noreturn", repr([mark for mark in ledger.load_noreturn(ledger.load(Path(symbols)), Path(symbols))
+                                if mark.address in mine]))
     except SystemExit:
         d.files("symbols", Path(symbols), list(Path(symbols).glob("*.csv")))
     tools = [root / rel for rel in BOOT_TOOLS if (root / rel).is_file()]

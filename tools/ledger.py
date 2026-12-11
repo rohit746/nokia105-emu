@@ -35,6 +35,7 @@ MODULE = re.compile(r"[a-z][a-z0-9_]*")
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 GHIDRA_NAME = re.compile(r"(thunk_)?(EXT_)?[A-Z]+_[0-9a-f]{8}")     # FUN_04001234
 KINDS = {"arm": 4, "thumb": 2, "label": 1}      # with their alignment
+NORETURN = "noreturn.csv"   # no module: the functions of the ledger that don't return
 LEVELS = "L0", "L1", "L2", "L3"
 
 
@@ -75,6 +76,8 @@ def row_problems(row):
         yield f"{row.kind} code can't start at {row.address}"
     if not MODULE.fullmatch(row.module):
         yield f"module {row.module!r} is not lower-case letters, digits and _"
+    elif f"{row.module}.csv" == NORETURN:
+        yield f"module {row.module!r} would be the file of the functions that don't return"
     if row.level not in LEVELS:
         yield f"level {row.level!r} is not one of {', '.join(LEVELS)}"
     if row.name and not NAME.fullmatch(row.name):
@@ -117,6 +120,8 @@ def read(directory):
     canonical form. Only what can't be taken apart into rows is an error."""
     rows, messy = [], []
     for path in sorted(directory.glob("*.csv")):
+        if path.name == NORETURN:
+            continue
         text = path.read_bytes().decode()
         lines = list(csv.reader(text.splitlines()))
         if not lines or tuple(lines[0]) != Row._fields:
@@ -154,12 +159,45 @@ def save(rows, directory=SYMBOLS):
     stop_on(problems([(f"{row.module}.csv, {row.address}", row) for row in rows]))
     texts = {module: render(r for r in rows if r.module == module) for module in {r.module for r in rows}}
     for path in directory.glob("*.csv"):
-        if path.stem not in texts:
+        if path.stem not in texts and path.name != NORETURN:
             path.unlink()
     for module, text in texts.items():
         path = directory / f"{module}.csv"
         if not path.exists() or path.read_bytes() != text.encode():
             path.write_bytes(text.encode())
+
+
+class Mark(NamedTuple):
+    """A line of noreturn.csv: a function that doesn't return."""
+    address: str
+    evidence: str
+
+
+def load_noreturn(rows, directory=SYMBOLS):
+    """The lines of noreturn.csv, checked against the ledger's rows: each is a
+    function there, with evidence, once, in the order of the rows."""
+    path = directory / NORETURN
+    if not path.exists():
+        return []
+    lines = list(csv.reader(io.StringIO(path.read_text(), newline="")))
+    if not lines or tuple(lines[0]) != Mark._fields:
+        raise SystemExit(f"{NORETURN}:1: the first line must be {','.join(Mark._fields)}")
+    kinds = {row.address: row.kind for row in rows}
+    marks, found = [], []
+    for n, fields in enumerate(lines[1:], 2):
+        if len(fields) != len(Mark._fields):
+            raise SystemExit(f"{NORETURN}:{n}: {len(fields)} fields instead of {len(Mark._fields)}")
+        mark = Mark(*fields)
+        if kinds.get(mark.address) not in ("arm", "thumb"):
+            found.append(f"{NORETURN}:{n}: {mark.address} is no function of the ledger")
+        if not mark.evidence.strip() or not mark.evidence.isprintable():
+            found.append(f"{NORETURN}:{n}: the evidence must be one line")
+        marks.append(mark)
+    keys = [Row(m.address, "", "", "", "", "").key for m in marks if ADDRESS.fullmatch(m.address)]
+    if len(keys) != len(marks) or keys != sorted(set(keys)):
+        found.append(f"{NORETURN}: not sorted by program and address, or an address twice")
+    stop_on(found)
+    return marks
 
 
 def fmt(directory=SYMBOLS):
@@ -292,7 +330,9 @@ def main():
     args = p.parse_args()
     args.project = args.project.resolve()
     if args.command == "check":
-        print(f"{len(load(args.symbols))} rows are fine")
+        rows = load(args.symbols)
+        marks = load_noreturn(rows, args.symbols)
+        print(f"{len(rows)} rows are fine, {len(marks)} of them don't return")
     elif args.command == "fmt":
         fmt(args.symbols)
     else:

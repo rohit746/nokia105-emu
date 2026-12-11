@@ -1,0 +1,5 @@
+address,evidence
+0x00010df6,"inferred: calls three functions and 0x00010d5c, which cuts the power, then branches to itself at 0x00010e0a: no path returns; observed: runs when the phone switches off, and no run returns from it (tools/returns.py)"
+0x0400425e,"inferred: every path, past two callbacks, reaches its call of 0x00010df6 through a veneer, and the return after that call is never reached; observed: runs when the phone switches off, and no run returns from it (tools/returns.py)"
+0x040416f4,"inferred: no instruction from it up to 0x04042702, which jumps back to 0x040416fa, returns or leaves it, other than calls: a loop that never ends; observed: it runs in every scenario, and no run returns from it (tools/returns.py)"
+0x0810ed3c,"inferred: one straight line that loads sp and lr from the context r0 points to and ends in bx lr: it goes on where 0x0810ed18 returned to, never back to its caller; observed: tools/runtime.py's runs do that; no run of tools/returns.py calls it"

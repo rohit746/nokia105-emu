@@ -11,6 +11,7 @@
 //   fixup   address name                an ARM function that Ghidra's call fixup of that name describes
 //   switch  address table size target...    a Thumb call that jumps by the table behind it
 //   entry   address thumb               where a function starts
+//   noreturn address thumb              a function that doesn't return (symbols/noreturn.csv)
 //   target  address thumb address thumb a computed call there went to a function there (a run)
 import ghidra.app.cmd.disassemble.ArmDisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
@@ -100,6 +101,31 @@ public class Build extends GhidraScript {
             }
             if (f[0].equals("switch")) table(f);
         }
+        // before the code of the runs: what Ghidra disassembles skips what follows a call to them
+        List<Function> noreturn = new ArrayList<>();
+        for (String[] f : more) {
+            if (!f[0].equals("noreturn")) continue;
+            Address a = toAddr(Long.decode(f[1]));
+            boolean t = f[2].equals("1");
+            for (int size : t ? new int[] {2, 4} : new int[] {4})      // that instruction alone
+                if (getInstructionAt(a) == null)
+                    new ArmDisassembleCommand(a, new AddressSet(a, a.add(size - 1)), t).applyTo(currentProgram, monitor);
+            Instruction i = getInstructionAt(a);
+            if (i == null) throw new Exception("no instruction at " + a);
+            Function fn = getFunctionAt(a);
+            if (fn == null)
+                fn = currentProgram.getFunctionManager().createFunction(null, a, new AddressSet(a, i.getMaxAddress()), SourceType.DEFAULT);
+            fn.setNoReturn(true);
+            noreturn.add(fn);
+        }
+        for (Function fn : noreturn) {      // then their code, which may call each other
+            Instruction i = getInstructionAt(fn.getEntryPoint());
+            AddressSet next = new AddressSet();
+            for (Address to : i.getFlows()) next.add(to);
+            if (i.getFallThrough() != null) next.add(i.getFallThrough());
+            disassemble(next, BigInteger.ONE.equals(i.getValue(mode, false)));
+            CreateFunctionCmd.fixupFunctionBody(currentProgram, fn, monitor);
+        }
         disassemble(thumb, true);
         disassemble(arm, false);
         for (String[] f : more) {
@@ -119,6 +145,7 @@ public class Build extends GhidraScript {
             function(to, f[4].equals("1"));
             getInstructionAt(site).addMnemonicReference(to, RefType.COMPUTED_CALL, SourceType.ANALYSIS);
         }
+        for (Function fn : noreturn) CreateFunctionCmd.fixupFunctionBody(currentProgram, fn, monitor);    // with what came since
         Files.writeString(Path.of(args[1]), "built\n");
     }
 }

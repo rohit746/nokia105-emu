@@ -205,16 +205,18 @@ def entries(program, seeds, rows, more=()):
     return {address: thumb for address, thumb in sorted(found.items()) if address not in labels}
 
 
-def plan(program, blocks, folder, rows=(), calls=()):
+def plan(program, blocks, folder, rows=(), calls=(), marks=()):
     """The lines tools/ghidra/Build.java reads. What is the main program's is
     seeded with the main program's blocks, and a function of the main
     program starts where the extra runs called too. calls: where computed
-    calls went in the runs, as coverage.runs() has them."""
+    calls went in the runs, as coverage.runs() has them; marks: the functions
+    that don't return (ledger.load_noreturn())."""
     parts, main = program.parts, of_main(program)
     seeds = [block for name in dict.fromkeys((program.name, ledger.MAIN)) for block in blocks[name]
              if here(program, name, block[0])]
     rows = [row for row in rows if here(program, row.program, row.key[1])]
     labels = {row.key[1] for row in rows if row.kind == "label"}
+    kinds = {row.address: row.kind for row in rows}
     letters = [(segments.PF_R, "r"), (segments.PF_W, "w"), (segments.PF_X, "x")]
     lines = [("first", parts[0].name)]
     for s in parts[1:]:
@@ -231,6 +233,8 @@ def plan(program, blocks, folder, rows=(), calls=()):
         lines += [("fixup", hex(address), FIXUP) for address in (SWITCH8, *veneers(parts, SWITCH8))]
         lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
     lines += [("call", hex(call), hex(end)) for call, end in CALLS.items() if inside(main, call)]
+    lines += [("noreturn", hex(segments.split(m.address)[1]), int(kinds[m.address] == "thumb")) for m in marks
+              if m.address in kinds]
     called = blocks.get(coverage.RAN_EXTRA, ()) if program.name == ledger.MAIN else ()
     lines += [("entry", hex(address), thumb) for address, thumb in entries(program, seeds, rows, called).items()]
     lines += [("target", hex(site), thumb, hex(target), to_thumb) for site, thumb, target, to_thumb in ran_calls(program, calls)]
@@ -294,6 +298,7 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
         raise SystemExit(f"{project} is already there")
     project.parent.mkdir(parents=True, exist_ok=True)
     rows = ledger.load()
+    marks = ledger.load_noreturn(rows)
     found = {}
     for program in programs:
         with tempfile.TemporaryDirectory() as tmp:
@@ -303,10 +308,13 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                 (folder / s.name).write_bytes(s.data)
             named = Path(tmp) / program.name        # the file names the program
             named.write_bytes(program.parts[0].data)
-            (folder / "plan").write_text(plan(program, blocks, folder, rows, calls))
+            planned = plan(program, blocks, folder, rows, calls, marks)
+            (folder / "plan").write_text(planned)
             with headless.Session(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                                   "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
                                   answer=folder / "built", write=not measure) as ghidra:
+                if "\nnoreturn\t" in planned:
+                    ghidra.run("Returns.java", folder / "returns", answer=folder / "returns")
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
                     also = [(address, size) for address, _, size, _ in blocks.get(coverage.RAN_EXTRA, ())]
@@ -1078,6 +1086,14 @@ def work(args):
                              for program in programs[1:] if program.name in stats}
         wrong = [w for found_here in checked.values() for w in found_here["wrong"]]
     print(report(found, data, now, {name: c["open"] for name, c in checked.items()}))
+    marks = {m.address: m for m in ledger.load_noreturn(rows)}
+    kinds = {row.address: int(row.kind == "thumb") for row in rows if row.address in marks}
+    for program in programs:
+        mine = {segments.split(a)[1]: kinds[a] for a in marks if here(program, segments.split(a)[0] or ledger.MAIN,
+                                                                       segments.split(a)[1])}
+        if program.name in stats and mine:
+            print(f"\n{program.name}: {len(mine)} functions that don't return (symbols/noreturn.csv);"
+                  " tools/returns.py checks that no run returns from them")
     if wrong:
         print("\nLines of docs/errors.csv that don't hold:\n" + "\n".join(f"  {w}" for w in wrong))
     for name in [p.name for p in programs if p.name not in stats]:

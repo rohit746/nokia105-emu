@@ -2055,6 +2055,7 @@ count\terrors\t0
 
         with (mock.patch.object(headless, "Session", Session),
               mock.patch.object(ledger, "load", lambda: rows),
+              mock.patch.object(ledger, "load_noreturn", lambda rows: []),
               mock.patch.object(headless, "run", mock.Mock(side_effect=AssertionError("ledger ran outside Session"))),
               contextlib.redirect_stdout(io.StringIO())):
             tracks.keep(self.dir / "nokia.gpr", [self.BOOT, alone], collections.defaultdict(list))
@@ -2512,6 +2513,90 @@ class Runtime(unittest.TestCase):
         """Every helper of symbols/runtime.csv and symbols/libc.csv, from the
         dump, does what its name says."""
         self.assertEqual(runtime.check(runtime.main_parts(options.default_dump()), ledger.load()), [])
+
+
+class NoReturn(TempDir):
+    """symbols/noreturn.csv: the functions that don't return, which the build
+    marks (tools/ledger.py, tools/tracks.py)."""
+    ROWS = [ledger.Row("0x00000200", "thumb", "stop", "power", "L1", ""),
+            ledger.Row("0x00000240", "arm", "", "unsorted", "L0", ""),
+            ledger.Row("0x00000280", "label", "", "power", "L0", ""),
+            ledger.Row("boot1:0x40000000", "arm", "halt", "boot", "L1", "")]
+
+    def marks(self, text):
+        (self.dir / ledger.NORETURN).write_text("address,evidence\n" + text)
+        return ledger.load_noreturn(self.ROWS, self.dir)
+
+    def test_the_file(self):
+        self.assertEqual(ledger.load_noreturn(self.ROWS, self.dir), [])         # none
+        self.assertEqual(self.marks("0x00000200,a loop\nboot1:0x40000000,a loop\n"),
+                         [ledger.Mark("0x00000200", "a loop"), ledger.Mark("boot1:0x40000000", "a loop")])
+        for text, why in [("0x00000280,a loop\n", "no function"), ("0x00000300,a loop\n", "no function"),
+                          ("0x00000200,\n", "evidence"), ("0x00000240,x\n0x00000200,x\n", "sorted"),
+                          ("0x00000200,x\n0x00000200,x\n", "twice"), ("0x00000200\n", "fields"),
+                          ('0x00000200,"a\nloop"\n', "one line")]:
+            with self.assertRaisesRegex(SystemExit, why):
+                self.marks(text)
+        ledger.load_noreturn(ledger.load())     # the committed one
+
+    def test_no_module(self):
+        """It is no module: read and fmt leave it alone."""
+        (self.dir / "power.csv").write_text(Ledger.HEADER + "0x00000200,thumb,stop,power,L1,\n")
+        (self.dir / ledger.NORETURN).write_text("address,evidence\n0x00000200,a loop\n")
+        self.assertEqual([row for _, row in ledger.read(self.dir)[0]], [self.ROWS[0]])
+        ledger.fmt(self.dir)
+        self.assertTrue((self.dir / ledger.NORETURN).exists())
+
+    def test_plan(self):
+        program = segments.Program(ledger.MAIN, [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(0x400))], [], [])
+        marks = [ledger.Mark("0x00000200", "x"), ledger.Mark("0x00000240", "x"), ledger.Mark("boot1:0x40000000", "x")]
+        lines = [line.split("\t") for line in tracks.plan(program, {ledger.MAIN: []}, Path("in"), self.ROWS, (), marks).splitlines()]
+        self.assertEqual([line for line in lines if line[0] == "noreturn"],
+                         [["noreturn", "0x200", "1"], ["noreturn", "0x240", "0"]])
+
+    def test_returned(self):
+        """A return is a run reaching where a marked function was entered from,
+        with the sp it was entered with; a jump there with another sp isn't."""
+        import returns
+        events = [("at", 0x104, 0x800),                     # before any call
+                  ("enter", 0x200, 0x105, 0x800),           # from Thumb 0x100
+                  ("at", 0x104, 0x7f0),                     # another stack
+                  ("enter", 0x300, 0x40, 0x900)]
+        self.assertEqual(returns.returned(events), [])
+        self.assertEqual(returns.returned(events + [("at", 0x104, 0x800), ("at", 0x104, 0x800), ("at", 0x40, 0x900)]),
+                         [(0x200, 0x104), (0x300, 0x40)])
+        tail = [("enter", 0x200, 0x105, 0x800), ("enter", 0x300, 0x105, 0x800), ("at", 0x104, 0x800)]
+        self.assertEqual(returns.returned(tail), [(0x200, 0x104), (0x300, 0x104)])     # one goes on into the other
+
+    def test_a_run_that_stops_early(self):
+        """A run that fails, or a scenario that stops before it should, is no
+        run without a return."""
+        import returns
+        name = next(iter(returns.regress.SCENARIOS))
+
+        def machine(failed, stop):
+            class Machine:
+                uc = mock.Mock()
+
+                def __init__(self, args):
+                    self.failed, self.stop_reason = failed, stop
+
+                def run(self):
+                    pass
+            return Machine
+        expected = returns.regress.SCENARIOS[name].get("stop", "block budget")
+        with mock.patch.object(returns.options, "parse_args", lambda argv: None):
+            for failed, stop, why in [(True, expected, "failed"), (False, "a fault", "early")]:
+                with mock.patch.object(returns.coverage, "Recorder", machine(failed, stop)), \
+                        self.assertRaisesRegex(SystemExit, why):
+                    returns.run(name, [0x200])
+            with mock.patch.object(returns.coverage, "Recorder", machine(False, expected + " at 1 s")):
+                self.assertEqual(returns.run(name, [0x200]), [])
+
+    def test_no_module_of_that_name(self):
+        """save() would write a module noreturn over the marks."""
+        row = ledger.Row("0x00000200", "thumb", "stop", "noreturn", "L1", "")
+        self.assertIn("don't return", " ".join(ledger.problems([("x", row)])))
 
 
 class ComputedCalls(unittest.TestCase):

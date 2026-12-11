@@ -24,6 +24,18 @@ A file starts with the header line, is sorted by program and address and quotes
 a field only when it has to. `make unit` checks all of this, and that no address
 or name appears twice.
 
+## Functions that don't return
+
+`noreturn.csv` is no module. Its lines, `address,evidence`, name functions of
+the ledger (rows of kind `arm` or `thumb`) that never return, sorted as the
+rows are. The evidence says why: every path ends in a loop that doesn't end,
+a reset, a fault handler or a call to another of them, and no run returned
+from it. The build marks them before Ghidra disassembles anything, so that
+nothing after a call to one is taken for code; Ghidra's own search for such
+functions stays off (docs/HARDWARE.md, "Where functions start"). No module
+may be called `noreturn`. `tools/returns.py` checks that no run returns from
+one, and `tools/ledger.py check` checks the file.
+
 ## Cited addresses
 
 Every firmware address cited in this repository, in documentation, comments,
