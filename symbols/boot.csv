@@ -10,11 +10,6 @@ address,kind,name,module,level,evidence
 0x00002240,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d10 jumps to it
 0x000025ec,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d18 jumps to it
 0x00003684,thumb,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40008cdc jumps to it
-0x00003854,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x04231824 jumps to it
-0x00010954,arm,segments_load,boot,L1,observed: reads the table at 0x0002d748 and jumps to the handler of each entry
-0x00010990,arm,segment_decompress,boot,L1,"observed: runs, handler of kern_data2 in the table at 0x0002d748; inferred: decompresses, as that source is shorter than its destination"
-0x000109ec,arm,segment_copy,boot,L1,"observed: runs, copies r2 bytes from r0 to r1; a handler in the table at 0x0002d748"
-0x00010a14,arm,segment_clear,boot,L1,"observed: runs, clears r2 bytes at r1; a handler in the table at 0x0002d748"
 0x0002d748,label,segments_table,boot,L1,"observed: 0x00010954 reads it; entries of source, destination, size and handler"
 boot1:0x04231824,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00003854"
 boot1:0x40000cf8,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00000954"

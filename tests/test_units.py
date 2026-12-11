@@ -14,6 +14,7 @@ import io
 import json
 import lzma
 import os
+import random
 import shlex
 import signal
 import struct
@@ -54,6 +55,7 @@ import mkelf  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
 import progress  # noqa: E402
+import runtime  # noqa: E402
 import savedphone  # noqa: E402
 import segments  # noqa: E402
 import setup_worktree  # noqa: E402
@@ -2414,6 +2416,102 @@ count\terrors\t8
         (self.dir / "errors.csv").write_text("address\n")
         with self.assertRaisesRegex(SystemExit, "first line"):
             tracks.load_errors(self.dir / "errors.csv")
+
+
+class Runtime(unittest.TestCase):
+    """tools/runtime.py: what the compiler's runtime and the C library's
+    helpers must do, run in a CPU; code of our own stands in for the dump."""
+    BX_LR = 0xe12fff1e
+    CODE = {0x100: [0xe0812190, 0xe1a00002, BX_LR],     # umull r2, r1, r0, r1; mov r0, r2
+            0x200: [0xe0c12190, 0xe1a00002, BX_LR],     # smull r2, r1, r0, r1; mov r0, r2
+            0x300: [0xeafffffe],                        # b .
+            0x400: [0xe5100004, BX_LR]}                 # ldr r0, [r0, #-4]: 0 reads where nothing is
+
+    def parts(self):
+        code = bytearray(0x1000)
+        for at, words in self.CODE.items():
+            code[at:at + 4 * len(words)] = struct.pack(f"<{len(words)}I", *words)
+        return [segments.Segment("ps", 0, segments.PF_R | segments.PF_X, bytes(code))]
+
+    def test_behaviour(self):
+        """A helper passes its own checks and fails another's."""
+        cpu = runtime.CPU(self.parts())
+        self.assertIsNone(runtime.behaves(cpu, 0x100, 0, "mul_u32_wide"))
+        self.assertIsNone(runtime.behaves(cpu, 0x200, 0, "mul_s32_wide"))
+        self.assertIn("instead of", runtime.behaves(cpu, 0x100, 0, "mul_s32_wide"))
+        self.assertIn("instead of", runtime.behaves(cpu, 0x200, 0, "mul_u32_wide"))
+        self.assertIn("did not return", runtime.behaves(cpu, 0x300, 0, "strlen"))
+        self.assertIn("stopped", runtime.behaves(cpu, 0x400, 0, "__aeabi_uidivmod"))
+        self.assertIsNone(runtime.behaves(cpu, 0x100, 0, "mul_u32_wide"))      # the same again
+
+    def test_the_standard(self):
+        """r4 to r11 and sp kept, the caller's state on return, nothing
+        written but what may be."""
+        self.CODE = {**self.CODE, 0x500: [0xe0812190, 0xe3a04000, 0xe1a00002, self.BX_LR],   # and mov r4, #0
+                     0x600: [0xe0812190, 0xe1a00002, 0xe1a0f00e],                          # mov pc, lr: no Thumb
+                     0x700: [0xe5800000, self.BX_LR],                                       # str r0, [r0]
+                     0x800: [0xe28dd004, self.BX_LR],                                       # add sp, sp, #4
+                     0x900: [0xe3a04000, 0xe3a00000, 0xe1a00000, 0xe1a00000],               # mov r4, #0, then on
+                     0xa00: [0xe3a01000, 0xe580102c, 0xe3a00000, self.BX_LR]}              # str r1, [r0, #0x2c]
+        cpu = runtime.CPU(self.parts())
+        self.assertIn("r4 to r11", runtime.behaves(cpu, 0x500, 0, "mul_u32_wide"))
+        self.assertIn("Thumb as the caller", runtime.behaves(cpu, 0x600, 0, "mul_u32_wide"))
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):
+            cpu.call(0x700, 0, runtime.A)
+        cpu.call(0x700, 0, runtime.A, writes=[(runtime.A, runtime.A + 4)])
+        cpu.write(runtime.A, struct.pack("<I", runtime.A))
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):       # the same bytes again
+            cpu.call(0x700, 0, runtime.A)
+        with self.assertRaisesRegex(runtime.Wrong, "stored"):       # where lr is
+            cpu.call(0x700, 0, runtime.RETURN + 0x80)
+        cpu.call(0x500, 0, 3, 5, keeps=False)                       # r4 may change, but
+        with self.assertRaisesRegex(runtime.Wrong, "Thumb"):        # not the caller's state
+            cpu.call(0x600, 0, 3, 5, keeps=False, lr=runtime.RETURN | 1)
+        with self.assertRaisesRegex(runtime.Wrong, "sp"):           # nor sp
+            cpu.call(0x800, 0, keeps=False)
+        # where it stops short of lr, keeps still holds; a fresh CPU, as a
+        # stop inside code it has already run as one block isn't seen
+        cpu = runtime.CPU(self.parts())
+        cpu.call(0x900, 0, until=0x908, keeps=False)
+        with self.assertRaisesRegex(runtime.Wrong, "r4 to r11"):
+            cpu.call(0x900, 0, until=0x908)
+        cpu.call(0x800, 0, until=0x804, keeps=False)
+        with self.assertRaisesRegex(runtime.Wrong, "sp"):
+            cpu.call(0x800, 0, until=0x804)
+        with self.assertRaisesRegex(runtime.Wrong, "stored 4 bytes at 0x%x" % (runtime.A + runtime.CONTEXT)):
+            runtime.jumps(cpu, 0xa00, 0, random.Random(1), longjmp=(0x700, 0))   # setjmp: its context only
+
+    def test_check(self):
+        rows = [ledger.Row("0x00000100", "arm", "mul_u32_wide", "runtime", "L2", "x"),
+                ledger.Row("0x00000200", "arm", "mul_u32_wide_2", "runtime", "L2", "x"),
+                ledger.Row("0x00000300", "arm", "strlen_boot1", "libc", "L2", "x"),
+                ledger.Row("0x00000400", "arm", "anything", "libc", "L2", "x"),
+                ledger.Row("0x00000500", "label", "a_place", "libc", "L1", ""),
+                ledger.Row("0x00000600", "arm", "elsewhere", "boot", "L1", "")]
+        found = runtime.check(self.parts(), rows)
+        self.assertEqual([line.split(":")[0] for line in found],
+                         ["0x00000200 mul_u32_wide_2", "0x00000300 strlen_boot1", "0x00000400 anything"])
+        self.assertIn("no behaviour", found[2])
+
+    def test_names(self):
+        self.assertEqual([runtime.spec_of(n) for n in ("strlen", "strlen_boot1", "dcmp_flags_ftz_2", "strlen_3", "x_boot1")],
+                         ["strlen", "strlen", "dcmp_flags_ftz", None, None])
+
+    def test_streams(self):
+        """The streams the decompressor is given decode as tools/flashmap.py
+        reads the linker's compression."""
+        import flashmap
+        for seed in range(100):
+            rnd = random.Random(seed)
+            size = rnd.randrange(1, 3000)
+            out, stream = runtime.compressed(rnd, size)
+            self.assertEqual(flashmap.unpack(stream, 0, size), (out, len(stream)))
+
+    @unittest.skipUnless((options.default_dump() / "unpacked").is_dir(), "no dump")
+    def test_the_ledger(self):
+        """Every helper of symbols/runtime.csv and symbols/libc.csv, from the
+        dump, does what its name says."""
+        self.assertEqual(runtime.check(runtime.main_parts(options.default_dump()), ledger.load()), [])
 
 
 class ComputedCalls(unittest.TestCase):

@@ -2,10 +2,6 @@ address,kind,name,module,level,evidence
 0x00000020,label,,unsorted,L0,"observed: an image header, 0x38 bytes of data; MAGH and TAIL are at 0x00000028 and 0x00000054"
 0x00000028,label,,unsorted,L0,observed: MAGH in the header at 0x00000020
 0x00000054,label,,unsorted,L0,observed: TAIL in the header at 0x00000020
-0x000007f0,arm,,unsorted,L0,observed: called in a run; goes through the table at 0x00004ccc and jumps to each handler through a register
-0x0000082c,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x000007f0; a handler in the table at 0x00004ccc"
-0x00000888,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x000007f0; a handler in the table at 0x00004ccc"
-0x000008b0,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x000007f0; a handler in the table at 0x00004ccc"
 0x00004ccc,label,,unsorted,L0,"observed: 9 entries of source, destination, size and handler, with the addresses the first boot stage runs at"
 0x00010400,arm,,unsorted,L0,"observed: runs as ARM code that loads pc, the first block after the first boot stage; boot1:0x40008c84 jumps to it"
 0x00010836,label,,unsorted,L0,"observed: data, most of it 0xff, up to the function at 0x000108cc; as code it would call into the middle of 0x00011790 and 0x0001185a"
