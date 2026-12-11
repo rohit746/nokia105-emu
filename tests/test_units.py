@@ -2449,7 +2449,10 @@ class Runtime(unittest.TestCase):
         written but what may be."""
         self.CODE = {**self.CODE, 0x500: [0xe0812190, 0xe3a04000, 0xe1a00002, self.BX_LR],   # and mov r4, #0
                      0x600: [0xe0812190, 0xe1a00002, 0xe1a0f00e],                          # mov pc, lr: no Thumb
-                     0x700: [0xe5800000, self.BX_LR]}                                       # str r0, [r0]
+                     0x700: [0xe5800000, self.BX_LR],                                       # str r0, [r0]
+                     0x800: [0xe28dd004, self.BX_LR],                                       # add sp, sp, #4
+                     0x900: [0xe3a04000, 0xe3a00000, 0xe1a00000, 0xe1a00000],               # mov r4, #0, then on
+                     0xa00: [0xe3a01000, 0xe580102c, 0xe3a00000, self.BX_LR]}              # str r1, [r0, #0x2c]
         cpu = runtime.CPU(self.parts())
         self.assertIn("r4 to r11", runtime.behaves(cpu, 0x500, 0, "mul_u32_wide"))
         self.assertIn("Thumb as the caller", runtime.behaves(cpu, 0x600, 0, "mul_u32_wide"))
@@ -2464,6 +2467,13 @@ class Runtime(unittest.TestCase):
         cpu.call(0x500, 0, 3, 5, keeps=False)                       # r4 may change, but
         with self.assertRaisesRegex(runtime.Wrong, "Thumb"):        # not the caller's state
             cpu.call(0x600, 0, 3, 5, keeps=False, lr=runtime.RETURN | 1)
+        with self.assertRaisesRegex(runtime.Wrong, "sp"):           # nor sp
+            cpu.call(0x800, 0, keeps=False)
+        cpu.call(0x900, 0, until=0x908, keeps=False)                # where it stops short of lr,
+        with self.assertRaisesRegex(runtime.Wrong, "r4 to r11"):    # keeps still holds
+            cpu.call(0x900, 0, until=0x908)
+        with self.assertRaisesRegex(runtime.Wrong, "stored 4 bytes at 0x%x" % (runtime.A + runtime.CONTEXT)):
+            runtime.jumps(cpu, 0xa00, 0, random.Random(1), longjmp=(0x700, 0))   # setjmp: its context only
 
     def test_check(self):
         rows = [ledger.Row("0x00000100", "arm", "mul_u32_wide", "runtime", "L2", "x"),

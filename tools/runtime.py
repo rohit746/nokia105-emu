@@ -97,10 +97,10 @@ class CPU:
         """(r0, r1, r2, r3, the flags) after the function at address returned
         to lr, or reached until. Raises Wrong if it doesn't, or if it broke
         the procedure call standard: a return to lr in the caller's state,
-        ARM or Thumb (lr alternates unless given), with sp as it was and,
-        with keeps, r4 to r11 (saved: their values, else made up); or if it
-        stored anywhere but in writes, (start, end) ranges, or the stack
-        below sp."""
+        ARM or Thumb (lr alternates unless given), with sp as it was; with
+        keeps, sp and r4 to r11 (saved: their values, else made up) as they
+        were wherever it stops; or if it stored anywhere but in writes,
+        (start, end) ranges, or the stack below sp."""
         self.calls += 1
         lr = RETURN | self.calls & 1 if lr is None else lr
         until = lr & ~1 if until is None else until
@@ -119,11 +119,13 @@ class CPU:
             raise Wrong(f"stopped: {e}") from None
         if self.uc.reg_read(UC_ARM_REG_PC) != until:
             raise Wrong("did not return" if until == lr & ~1 else f"did not reach {until:#x}")
-        if until == lr & ~1:
+        returned = until == lr & ~1
+        if returned or keeps:
             same(self.uc.reg_read(UC_ARM_REG_SP), sp, "sp")
+        if returned:
             same(self.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, lr & 1, "Thumb as the caller")
-            if keeps:
-                same([self.uc.reg_read(r) for r in SAVED], saved, "r4 to r11")
+        if keeps:
+            same([self.uc.reg_read(r) for r in SAVED], saved, "r4 to r11")
         for at, size in self.stores:
             if not any(lo <= at and at + size <= hi for lo, hi in [*writes, (STACK, sp)]):
                 raise Wrong(f"stored {size} bytes at {at:#x}, where it may not")
@@ -806,7 +808,7 @@ def jumps(cpu, at, thumb, rnd, setjmp=None, longjmp=None):
             envs.append((env, saved, sp, back))
         for env, saved, sp, back in envs[::-1]:
             r0, *_ = cpu.call(*longjmp, env, value, sp=STACK + 0x800, lr=RETURN + 0x100, until=back & ~1,
-                              saved=[0xdead0000 + i for i in range(8)])
+                              saved=[0xdead0000 + i for i in range(8)], keeps=False)
             same(r0, value or 1, "what setjmp returns the second time")
             same([cpu.uc.reg_read(r) for r in SAVED] + [cpu.uc.reg_read(UC_ARM_REG_SP)], saved + [sp],
                  "what longjmp brings back")
