@@ -179,7 +179,7 @@ def load_noreturn(rows, directory=SYMBOLS):
     path = directory / NORETURN
     if not path.exists():
         return []
-    lines = list(csv.reader(path.read_text().splitlines()))
+    lines = list(csv.reader(io.StringIO(path.read_text(), newline="")))
     if not lines or tuple(lines[0]) != Mark._fields:
         raise SystemExit(f"{NORETURN}:1: the first line must be {','.join(Mark._fields)}")
     kinds = {row.address: row.kind for row in rows}

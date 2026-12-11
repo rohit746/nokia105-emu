@@ -2533,7 +2533,8 @@ class NoReturn(TempDir):
                          [ledger.Mark("0x00000200", "a loop"), ledger.Mark("boot1:0x40000000", "a loop")])
         for text, why in [("0x00000280,a loop\n", "no function"), ("0x00000300,a loop\n", "no function"),
                           ("0x00000200,\n", "evidence"), ("0x00000240,x\n0x00000200,x\n", "sorted"),
-                          ("0x00000200,x\n0x00000200,x\n", "twice"), ("0x00000200\n", "fields")]:
+                          ("0x00000200,x\n0x00000200,x\n", "twice"), ("0x00000200\n", "fields"),
+                          ('0x00000200,"a\nloop"\n', "one line")]:
             with self.assertRaisesRegex(SystemExit, why):
                 self.marks(text)
         ledger.load_noreturn(ledger.load())     # the committed one
