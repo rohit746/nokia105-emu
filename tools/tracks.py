@@ -434,7 +434,8 @@ def code_targets(ghidra, program, folder, listing, shared=None, listing_text=Non
                 return listing.code[address] == (size, thumb) and (
                     address in listing.functions or address in listing.loose or indirect.pushed(img, listing, address, thumb))
             return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
-        found = indirect.from_the_code(img, stats.calls, stats.targets, stats.code, stats.bodies, jumps, fits)
+        bounded = {call: n for call, (n, _) in ledger.load_bounds().items() if n}     # symbols/bounds.csv
+        found = indirect.from_the_code(img, stats.calls, stats.targets, stats.code, stats.bodies, jumps, fits, bounded)
         spans = {(to, thumb): to + img.decode(to, thumb).size for _, _, to, thumb in found}
         clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
         return [t for t in found if t[2:] not in clash]         # no two instructions over each other
@@ -759,7 +760,7 @@ def computed_calls(stats, program, blocks, calls=()):
     ran = [(address, size) for address, _, size, _ in blocks]
     ran += [(site, 1) for name, site, _, to, _, _ in calls if name == to == program.name]    # a call the extra runs made ran
     return indirect.measure(gaps.Image(parts), stats.calls, stats.targets, stats.code, stats.bodies, ran, jumps, memory,
-                            away(program, calls))
+                            away(program, calls), ledger.load_bounds())
 
 
 def count(stats, blocks, rows, dsp_words, flash_size, calls=(), checked=None):

@@ -36,6 +36,8 @@ NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 GHIDRA_NAME = re.compile(r"(thunk_)?(EXT_)?[A-Z]+_[0-9a-f]{8}")     # FUN_04001234
 KINDS = {"arm": 4, "thumb": 2, "label": 1}      # with their alignment
 NORETURN = "noreturn.csv"   # no module: the functions of the ledger that don't return
+BOUNDS = "bounds.csv"       # no module: tables whose bound the code near their call doesn't show
+NOT_MODULES = {NORETURN: "the functions that don't return", BOUNDS: "the bounds of tables"}     # what each file is
 LEVELS = "L0", "L1", "L2", "L3"
 
 
@@ -76,8 +78,8 @@ def row_problems(row):
         yield f"{row.kind} code can't start at {row.address}"
     if not MODULE.fullmatch(row.module):
         yield f"module {row.module!r} is not lower-case letters, digits and _"
-    elif f"{row.module}.csv" == NORETURN:
-        yield f"module {row.module!r} would be the file of the functions that don't return"
+    elif f"{row.module}.csv" in NOT_MODULES:
+        yield f"module {row.module!r} would be the file of {NOT_MODULES[f'{row.module}.csv']}"
     if row.level not in LEVELS:
         yield f"level {row.level!r} is not one of {', '.join(LEVELS)}"
     if row.name and not NAME.fullmatch(row.name):
@@ -135,7 +137,7 @@ def read(directory):
     canonical form. Only what can't be taken apart into rows is an error."""
     rows, messy = [], []
     for path in sorted(directory.glob("*.csv")):
-        if path.name == NORETURN:
+        if path.name in NOT_MODULES:
             continue
         text = path.read_bytes().decode()
         lines = list(records(path, text))
@@ -174,7 +176,7 @@ def save(rows, directory=SYMBOLS):
     stop_on(problems([(f"{row.module}.csv, {row.address}", row) for row in rows]))
     texts = {module: render(r for r in rows if r.module == module) for module in {r.module for r in rows}}
     for path in directory.glob("*.csv"):
-        if path.stem not in texts and path.name != NORETURN:
+        if path.stem not in texts and path.name not in NOT_MODULES:
             path.unlink()
     for module, text in texts.items():
         path = directory / f"{module}.csv"
@@ -213,6 +215,52 @@ def load_noreturn(rows, directory=SYMBOLS):
         found.append(f"{NORETURN}: not sorted by program and address, or an address twice")
     stop_on(found)
     return marks
+
+
+class Bound(NamedTuple):
+    """A line of bounds.csv: a computed call of the main program that reads
+    its target from a table, and either how many entries, from the first,
+    its index can take, or why that isn't known (a reason of
+    tools/indirect.py, ROOTS)."""
+    address: str
+    entries: str
+    reason: str
+    evidence: str
+
+
+def load_bounds(directory=SYMBOLS):
+    """The lines of bounds.csv as call -> (entries or None, reason or None),
+    each with evidence, once, in order of address. tools/indirect.py
+    (measure()) checks that each reason is one it knows and is the reason
+    of a table call that would else be open."""
+    path = directory / BOUNDS
+    if not path.exists():
+        return {}
+    lines = list(records(path, path.read_text()))
+    if not lines or tuple(lines[0][1]) != Bound._fields:
+        raise SystemExit(f"{BOUNDS}:1: the first line must be {','.join(Bound._fields)}")
+    found, out, order = [], {}, []
+    for n, fields in lines[1:]:
+        if len(fields) != len(Bound._fields):
+            raise SystemExit(f"{BOUNDS}:{n}: {len(fields)} fields instead of {len(Bound._fields)}")
+        b = Bound(*fields)
+        m = ADDRESS.fullmatch(b.address)
+        if not m or m[1]:
+            found.append(f"{BOUNDS}:{n}: {b.address!r} is no address of the main program")
+            continue
+        entries = re.fullmatch(r"[0-9]+", b.entries) and 0 < int(b.entries) <= 1024      # tools/indirect.py, MOST
+        if bool(b.entries) == bool(b.reason) or (b.entries and not entries):
+            found.append(f"{BOUNDS}:{n}: give either entries, 1 to 1024, or a reason")
+        if b.reason and not MODULE.fullmatch(b.reason):
+            found.append(f"{BOUNDS}:{n}: reason {b.reason!r} is no word")
+        if not b.evidence.strip() or not b.evidence.isprintable():
+            found.append(f"{BOUNDS}:{n}: the evidence must be one line")
+        order.append(int(m[2], 16))
+        out[int(m[2], 16)] = (int(b.entries) if entries else None, b.reason or None)
+    if order != sorted(set(order)):
+        found.append(f"{BOUNDS}: not sorted by address, or an address twice")
+    stop_on(found)
+    return out
 
 
 def fmt(directory=SYMBOLS):
@@ -347,7 +395,8 @@ def main():
     if args.command == "check":
         rows = load(args.symbols)
         marks = load_noreturn(rows, args.symbols)
-        print(f"{len(rows)} rows are fine, {len(marks)} of them don't return")
+        bounds = load_bounds(args.symbols)
+        print(f"{len(rows)} rows are fine, {len(marks)} of them don't return; {len(bounds)} tables in {BOUNDS}")
     elif args.command == "fmt":
         fmt(args.symbols)
     else:

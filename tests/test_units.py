@@ -2673,6 +2673,39 @@ class NoReturn(TempDir):
         self.assertIn("don't return", " ".join(ledger.problems([("x", row)])))
 
 
+class Bounds(TempDir):
+    """symbols/bounds.csv: the tables whose bound the code near their call
+    doesn't show, with the bound or the reason (tools/ledger.py)."""
+    HEAD = "address,entries,reason,evidence\n"
+
+    def bounds(self, text):
+        (self.dir / ledger.BOUNDS).write_text(self.HEAD + text)
+        return ledger.load_bounds(self.dir)
+
+    def test_the_file(self):
+        self.assertEqual(ledger.load_bounds(self.dir), {})          # none
+        self.assertEqual(self.bounds("0x08000004,1,,a check\n0x08000010,,global,a word in RAM\n"),
+                         {0x08000004: (1, None), 0x08000010: (None, "global")})
+        for text, why in [("0x08000004,,,x\n", "either"), ("0x08000004,2,global,x\n", "either"),
+                          ("0x08000004,0,,x\n", "either"), ("0x08000004,1025,,x\n", "either"), ("0x08000004,\u00b2,,x\n", "either"),
+                          ("0x08000004,,Global x,x\n", "no word"), ("boot1:0x40000000,1,,x\n", "main program"),
+                          ("0x8000004,1,,x\n", "main program"), ("0x08000004,1,,\n", "one line"),
+                          ("0x08000010,1,,x\n0x08000004,1,,x\n", "sorted"), ("0x08000004,1,,x\n0x08000004,1,,x\n", "twice"),
+                          ("0x08000004,1,x\n", "fields")]:
+            with self.assertRaisesRegex(SystemExit, why):
+                self.bounds(text)
+        ledger.load_bounds()        # the committed one
+
+    def test_no_module(self):
+        """It is no module: read and fmt leave it alone, and no module takes its name."""
+        (self.dir / "power.csv").write_text(Ledger.HEADER + "0x00000200,thumb,stop,power,L1,\n")
+        (self.dir / ledger.BOUNDS).write_text(self.HEAD + "0x08000004,1,,x\n")
+        self.assertEqual(len(ledger.read(self.dir)[0]), 1)
+        ledger.fmt(self.dir)
+        self.assertTrue((self.dir / ledger.BOUNDS).exists())
+        self.assertIn("bounds of tables", " ".join(ledger.problems([("x", ledger.Row("0x00000200", "thumb", "a", "bounds", "L1", ""))])))
+
+
 class ComputedCalls(unittest.TestCase):
     """tools/indirect.py: what the target of a computed call is made of."""
     CODE, RAM = 0x04000000, 0x04300000
@@ -2874,6 +2907,46 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(targets(loop, [f | 1, g | 1], 20), [])     # the table read, then ldr r0, [sp] again
         two = [self.PUSH, 0x2803, 0xd205, 0x2802, 0xd203, 0x0081, lit, 0x585b, self.BLX_R3, self.POP]
         self.assertEqual(targets(two, [f | 1, g | 1, self.RAM], 16), [(self.CODE + 16, 1, f, 1), (self.CODE + 16, 1, g, 1)])
+
+    def test_a_bound_from_symbols(self):
+        """lsls r1, r0, #2; ldr r3, =table; ldr r3, [r3, r1]; blx r3, with no
+        bound in the code: symbols/bounds.csv gives the first entries, or a
+        reason, of an open table call only; a line of no computed call, or a
+        reason no open table call takes, stops the count."""
+        t, f, g = self.CODE + 0x30, self.CODE + 0x40, self.CODE + 0x44
+        image, code, bodies = self.program(
+            [self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP, *[0] * 4],
+            [(self.CODE + 0x20, t), (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16), (t, f | 1), (t + 4, g | 1)])
+        site = self.CODE + 8
+        calls = {site: (1, self.CODE)}
+        self.assertEqual(indirect.from_the_code(image, calls, {}, code, bodies), [])
+        self.assertEqual(indirect.from_the_code(image, calls, {}, code, bodies, bounded={site: 1}), [(site, 1, f, 1)])
+        self.assertEqual(indirect.from_the_code(image, calls, {}, code, bodies, bounded={site: 2}),
+                         [(site, 1, f, 1), (site, 1, g, 1)])
+        self.assertEqual(indirect.measure(image, calls, {}, code, bodies)[0][4:6], ("open", "table"))
+        self.assertEqual(indirect.measure(image, calls, {}, code, bodies, hand={site: (None, "parameter")})[0][4:6],
+                         ("reason", "parameter"))
+        self.assertEqual(indirect.measure(image, calls, {site: [(f, 1, 1)]}, code, bodies, hand={site: (1, None)})[0][4],
+                         "targets")
+        with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # a target from elsewhere, not the bound's
+            indirect.measure(image, calls, {site: [(g, 1, 1)]}, code, bodies, hand={site: (1, None)})
+        for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site: (None, "loose")}, {site + 2: (1, None)},
+                     {site: (1, None)}):
+            with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # the last: a bound, and no target
+                indirect.measure(image, calls, {}, code, bodies, hand=hand)
+        image, code, bodies = self.program([self.PUSH, 0x6883, self.BLX_R3, self.POP])      # ldr r3, [r0, #8]: no table
+        for hand in ({self.CODE + 4: (None, "parameter")}, {self.CODE + 4: (1, None)}):
+            with self.assertRaisesRegex(SystemExit, "bounds.csv"):
+                indirect.measure(image, {self.CODE + 4: (1, self.CODE)}, {self.CODE + 4: [(f, 1, 1)]}, code, bodies, hand=hand)
+        image, code, bodies = self.program(      # cmp r0, #2; bhs: the bound of the code comes first
+            [self.PUSH, 0x2802, 0xd203, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP,
+             *[0] * 4], [(self.CODE + 0x20, t), (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16),
+                         (t, f | 1), (t + 4, g | 1)])
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 12: (1, self.CODE)}, {}, code, bodies,
+                                                bounded={self.CODE + 12: 1}), [(self.CODE + 12, 1, f, 1), (self.CODE + 12, 1, g, 1)])
+        with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # so a line there is stale
+            indirect.measure(image, {self.CODE + 12: (1, self.CODE)}, {self.CODE + 12: [(f, 1, 1), (g, 1, 1)]}, code, bodies,
+                             hand={self.CODE + 12: (1, None)})
 
     def test_a_table_read_apart_from_its_bound(self):
         """A table read with an offset made before the bound, or by a load
