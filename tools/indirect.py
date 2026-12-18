@@ -512,13 +512,15 @@ def pushed(image, listing, address, thumb):
     return True
 
 
-def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True):
+def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True, bounded=None):
     """(site, 1 for Thumb, target, 1 for Thumb) of where the computed calls go
     by their code (goes()): of a call with no target in the project, each
     number its target can be (numbers()); of any call, each entry of a table
     it loads its target from whose bounds its code proves (entries()), when
-    every entry that is not 0 is a target."""
-    found = set()
+    every entry that is not 0 is a target. bounded: call -> the number of
+    entries of its table, as symbols/bounds.csv gives it, for a call whose
+    code shows no bound."""
+    found, bounded = set(), bounded or {}
     code_starts = sorted(code)
     call_set = set(calls)
     funcs = {}
@@ -535,7 +537,7 @@ def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda a
         made = values(image, code, bodies, address, function, jumps, call_set, func=f)
         words = set() if any(t[1] for t in targets.get(address, ())) else numbers(made, image)
         found |= {(address, thumb, *t) for t in (goes(image, w, thumb, interworks, fits) for w in words) if t}
-        for words in entries(image, code, bodies, function, made, jumps, call_set, func=f):
+        for words in entries(image, code, bodies, function, made, jumps, call_set, func=f, n=bounded.get(address)):
             to = [goes(image, w, thumb, interworks, fits) for w in words if w]
             if to and all(to):
                 found |= {(address, thumb, *t) for t in to}
@@ -700,15 +702,19 @@ def reads(f, slicer, table, image):
     return out
 
 
-def entries(image, code, bodies, function, found, jumps=None, calls=(), func=None):
+def entries(image, code, bodies, function, found, jumps=None, calls=(), func=None, n=None):
     """The words of each table the values found load from (tables()) whose
-    bounds bound() proves, in code nothing writes, at most MOST of each."""
+    bounds bound() proves, in code nothing writes, at most MOST of each.
+    n: the bound symbols/bounds.csv gives instead, of the one table there
+    is: its first n entries."""
     found = sorted(tables(found, image))
+    if n is not None:
+        found = found if len(found) == 1 else []
     f = (func if func is not None else Function(image, code, bodies[function], jumps, calls)) if found else None
     slicer = Slicer(image, f, function) if found else None
     out = []
     for index, scale, first in found:
-        n_k = bound(f, slicer, function, index, reads(f, slicer, (index, scale, first), image))
+        n_k = (n, 0) if n is not None else bound(f, slicer, function, index, reads(f, slicer, (index, scale, first), image))
         if n_k is None or not 0 < n_k[0] <= MOST:
             continue
         n, k = n_k
@@ -984,20 +990,23 @@ class Call(NamedTuple):
     at: object              # the fixed address it is loaded from, or None
 
 
-def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), away=()):
+def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), away=(), hand=None):
     """Each computed call, as a Call. calls: address -> (1 for Thumb,
     function or None); targets: address -> [(target, 1 if a function, 1 for
     Thumb)]; code, bodies: as Function has them; ran: (address, size) of the
     blocks that ran; jumps: as Function has them; memory: (address, size) of
     memory that is not in image; away: the calls that ran only into another
-    program. A fixed address is in the record only when it lies in one of
-    the two."""
+    program; hand: call -> (entries, reason) of symbols/bounds.csv, one of
+    them None. A fixed address is in the record only when it lies in one of
+    the two. A reason there is the reason of a call that would else be open
+    as a table; a line of no computed call, or a reason that no such call
+    takes, stops it."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
     memory = gaps.Units(dict(memory))
     code_starts = sorted(code)
     call_set = set(calls)
     funcs = {}
-    found = []
+    found, applied = [], set()
     for address, (thumb, function) in sorted(calls.items()):
         segment = image.segment(address)
         f = None
@@ -1025,8 +1034,16 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
             where = "table"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))
+        elif where == "table" and (hand or {}).get(address, (None, None))[1] in ROOTS:
+            found.append(Call(address, segment.name, what, 0, "reason", hand[address][1], detail, at))
+            applied.add(address)
         else:
             found.append(Call(address, segment.name, what, 0, "open", where or "unknown", detail, at))
+    wrong = [address for address, (n, reason) in (hand or {}).items()
+             if address not in calls or (reason is not None and address not in applied)]
+    if wrong:
+        raise SystemExit("symbols/bounds.csv: no table call left open with a reason of ROOTS at " +
+                         ", ".join(f"0x{a:08x}" for a in sorted(wrong)))
     return found
 
 

@@ -353,7 +353,11 @@ passes on its side below the number. The index must name where it is set: a
 parameter, a word loaded from the stack or what a call returned; a signed
 compare is no bound. Each entry the bound lets the reads take counts as a
 target of the call (**inferred**): a test after the read that keeps the call
-from some of them is not followed.
+from some of them is not followed. Where only code further away bounds the
+index, `symbols/bounds.csv` gives the bound, or the reason it isn't known,
+call by call, with the evidence: a function the call's code calls first that
+only returns when the index is in bounds, a word of memory written at run
+time, a parameter that a caller doesn't bound, or a check with sign only.
 
 ### Errors Ghidra notes
 

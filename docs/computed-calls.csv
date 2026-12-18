@@ -289,7 +289,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0402c2f6,kern,mixed,targets,1,,,
 0x0402c3c0,kern,mixed,targets,1,,,
 0x0402c3de,kern,mixed,targets,1,,,
-0x0402ceaa,kern,other,open,0,table,the word at an offset from unknown (an address of many parts),0x04099150
+0x0402ceaa,kern,other,reason,0,global,the word at an offset from unknown (an address of many parts),0x04099150
 0x0402d756,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by a step a loop advances it by times 4",0x04330058
 0x0402d8b8,kern,global,reason,0,global,the word at memory at a fixed address,0x042fc3c8
 0x04030c2c,kern,mixed,targets,1,,,
@@ -314,7 +314,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0403a598,kern,parameter,reason,0,parameter,r2 as the callers pass it,
 0x0403a628,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by one of: a constant; the word at memory at a fixed address, indexed by one of: a constant; unknown (and) times 4 plus one of: a constant; the word at memory at a fixed address, indexed by one of: a constant; unknown (and) times 4 times 8 times 4",0x04358be8
 0x0403a96c,kern,loose,reason,0,loose,,
-0x0403b1dc,kern,table,open,0,table,"the word at memory at a fixed address, indexed by the word at memory at a fixed address times 4",0x040a591c
+0x0403b1dc,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by the word at memory at a fixed address times 4",0x040a591c
 0x0403b816,kern,other,reason,0,parameter,the word at an offset from unknown (an address of many parts),
 0x0403b8a4,kern,table,targets,1,,,
 0x0403b8b2,kern,table,targets,1,,,
@@ -395,7 +395,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0404252c,kern,field,reason,0,returned,the word at an offset from what a call returned,
 0x04042612,kern,field,reason,0,returned,the word at an offset from what a call returned,
 0x040426da,kern,field,reason,0,returned,the word at an offset from what a call returned,
-0x04042ede,kern,other,open,0,table,the word at an offset from unknown (an address of many parts),0x0409a7c8
+0x04042ede,kern,other,reason,0,global,the word at an offset from unknown (an address of many parts),0x0409a7c8
 0x04050d50,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fb4
 0x04050ea0,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fc0
 0x04050fd6,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fbc
@@ -698,7 +698,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0806f5da,user,loose,reason,0,loose,,
 0x0806f5fe,user,loose,reason,0,loose,,
 0x0807077a,user,loose,reason,0,loose,,
-0x0807091a,user,other,open,0,table,the word at an offset from unknown (an address of many parts),0x082a79e0
+0x0807091a,user,other,reason,0,global,the word at an offset from unknown (an address of many parts),0x082a79e0
 0x08074a28,user,other,targets,7,,,
 0x08079aaa,user,loose,reason,0,loose,,
 0x08079c32,user,other,targets,1,,,
@@ -886,7 +886,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x080febf8,user,field,targets,1,,,
 0x080fed2c,user,field,targets,1,,,
 0x0810285c,user,table,targets,1,,,
-0x08102cc4,user,table,open,0,table,"the word at memory at a fixed address, indexed by the word at an offset from r0 as the callers pass it times 4",0x08154be8
+0x08102cc4,user,table,reason,0,parameter,"the word at memory at a fixed address, indexed by the word at an offset from r0 as the callers pass it times 4",0x08154be8
 0x08106b0a,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
 0x08106b1e,user,field,reason,0,parameter,the word at an offset from the word at r0 as the callers pass it,
 0x08106b26,user,field,reason,0,parameter,the word at an offset from the word at an offset from r0 as the callers pass it,
@@ -1154,11 +1154,11 @@ address,segment,kind,status,targets,reason,detail,at
 0x081b6996,user,global,reason,0,global,the word at memory at a fixed address,0x043471b4
 0x081b6aa6,user,global,reason,0,global,the word at memory at a fixed address,0x043471ac
 0x081b8c2e,user,table,targets,1,,,
-0x081b8cbc,user,table,open,0,table,"the word at memory at a fixed address, indexed by r0 as the callers pass it times a constant",0x0829d5bc
+0x081b8cbc,user,table,reason,0,parameter,"the word at memory at a fixed address, indexed by r0 as the callers pass it times a constant",0x0829d5bc
 0x081b9072,user,parameter,reason,0,parameter,r3 as the callers pass it,
-0x081b90a6,user,table,open,0,table,"the word at memory at a fixed address, indexed by a word from its stack times a constant",0x0829d5bc
+0x081b90a6,user,table,targets,1,,,
 0x081b9168,user,stack,reason,0,stack,a word from its stack,
-0x081b91a0,user,table,open,0,table,"the word at memory at a fixed address, indexed by a word from its stack times a constant",0x0829d5b8
+0x081b91a0,user,table,targets,1,,,
 0x081b924e,user,stack,reason,0,stack,a word from its stack,
 0x081b932c,user,stack,reason,0,stack,a word from its stack,
 0x081b94aa,user,field,targets,1,,,
@@ -1290,7 +1290,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x081f2182,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x081f2188,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x081f4a2e,user,other,targets,7,,,
-0x081f9896,user,other,open,0,table,the word at an offset from unknown (an address of many parts),0x0811d758
+0x081f9896,user,other,reason,0,global,the word at an offset from unknown (an address of many parts),0x0811d758
 0x081fdede,user,table,targets,4,,,
 0x081fdfa6,user,global,reason,0,global,the word at memory at a fixed address,0x043038f0
 0x081fe086,user,global,reason,0,global,the word at memory at a fixed address,0x04303930
@@ -1322,7 +1322,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x08217062,user,constant,targets,1,,,
 0x0821716e,user,parameter,targets,2,,,
 0x08217180,user,parameter,reason,0,parameter,r1 as the callers pass it,
-0x0821dbce,user,table,open,0,table,"the word at memory at a fixed address, indexed by what a call returned times 4",0x0812ad80
+0x0821dbce,user,table,reason,0,returned,"the word at memory at a fixed address, indexed by what a call returned times 4",0x0812ad80
 0x0821f7fe,user,loose,reason,0,loose,,
 0x0821f8ca,user,global,targets,1,,,
 0x08221e6c,user,global,targets,1,,,

@@ -1,5 +1,5 @@
 {
-  "source": "882af9d7983544c6",
+  "source": "c534df2d981d8291",
   "flash": 4194304,
   "defined": 3330490,
   "size": 3893228,
@@ -8,7 +8,7 @@
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 93,
+    "L0": 108,
     "L1": 93,
     "L2": 70,
     "L3": 0
@@ -272,20 +272,18 @@
         "user": 7
       }
     },
-    "targets": 459,
+    "targets": 461,
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 308,
+      "global": 313,
       "loose": 117,
-      "parameter": 653,
-      "returned": 122,
+      "parameter": 655,
+      "returned": 123,
       "several": 4,
       "stack": 141
     },
-    "open": {
-      "table": 10
-    },
+    "open": {},
     "runs": {
       "elsewhere": 4,
       "made": 864
