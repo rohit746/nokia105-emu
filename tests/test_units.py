@@ -3057,6 +3057,15 @@ class ComputedCalls(unittest.TestCase):
                                      [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:],
                          ("reason", "global"))
 
+    def test_a_switch_keeps_r0_to_r2(self):
+        """movs r3, #0; bl to the switch helper, whose case is next; blx r0:
+        the helper writes only r3, r12 and lr, so r0 is the callers'. blx
+        r3 there: what the helper left."""
+        halves = [self.PUSH, 0x2300, *Gaps.bl(self.CODE + 4, self.CODE + 0x40), self.BLX_R0, self.POP]
+        jumps = {self.CODE + 4: [self.CODE + 8]}
+        self.assertEqual(self.site(halves, jumps=jumps)[:2], ("parameter", ("parameter", None)))
+        self.assertEqual(self.site([*halves[:4], self.BLX_R3, self.POP], jumps=jumps)[2], "unknown (a switch)")
+
     def test_a_table_that_indexes_what_a_call_returned(self):
         """bl; lsls r1, r4, #2; ldr r3, =table; ldr r2, [r3, r1]; lsls r2,
         r2, #2; ldr r3, [r0, r2]; blx r3: the entry is an index into what

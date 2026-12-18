@@ -42,6 +42,7 @@ DEPTH = 8               # values made of values, at most
 LIMIT = 20000           # instructions looked at for one call, at most
 ARGS = {A.ARM_REG_R0: 0, A.ARM_REG_R1: 1, A.ARM_REG_R2: 2, A.ARM_REG_R3: 3}
 CLOBBERED = set(ARGS) | {A.ARM_REG_R12, A.ARM_REG_LR}      # what a call leaves undefined
+SWITCHED = {A.ARM_REG_R3, A.ARM_REG_R12, A.ARM_REG_LR}     # what the switch helper writes (tools/tracks.py, SWITCH8)
 LOADS = {A.ARM_INS_LDR: 4, A.ARM_INS_LDRH: 2, A.ARM_INS_LDRSH: 2, A.ARM_INS_LDRB: 1, A.ARM_INS_LDRSB: 1}
 FIXED = "ps", "kern", "kern_data", "user", "iram0"     # segments that nothing writes once loaded
 KINDS = "field", "table", "global", "parameter", "returned", "stack", "constant", "mixed", "loose", "other"
@@ -199,6 +200,15 @@ class Function:
         return self.decoded[at]
 
 
+def clobbered(f, at, ins):
+    """The registers a call at at leaves undefined: a bl or blx with cases
+    (Function's jumps) is a switch by the helper, which jumps to one of them
+    and writes only SWITCHED; any other call, CLOBBERED."""
+    if at in f.jumps and at not in f.calls and ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX):
+        return SWITCHED
+    return CLOBBERED
+
+
 def successors(ins, after):
     """Where an instruction goes on to, within its function."""
     conditional = ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
@@ -293,8 +303,9 @@ class Slicer:
             always = not conditional or (now is not None and not together(now, NOT.get(ins.cc)))   # else the old value may stay
             if flags:
                 now = ins.cc if conditional and always and not call else None     # it ran: its condition held
-            if call and reg in CLOBBERED:
-                found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call")
+            if call and reg in clobbered(self.f, q, ins):
+                found.add(Value("unknown", "a switch") if q in self.f.jumps and q not in self.f.calls else
+                          Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call")
                           if reg in ARGS else Value("unknown", "a scratch register after a call"))
                 if always:
                     continue
@@ -661,7 +672,7 @@ def fed(f, slicer, at, index, at_set):
                 i = f.decode(q)
                 if i is None:
                     return None
-                if ((i.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in f.calls) and reg in CLOBBERED) or writes(i, reg):
+                if ((i.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in f.calls) and reg in clobbered(f, q, i)) or writes(i, reg):
                     if q != at_set and q not in out:
                         out.add(q)
                         todo.append(q)

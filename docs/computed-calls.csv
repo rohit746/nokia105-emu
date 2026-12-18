@@ -396,7 +396,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x04042612,kern,field,reason,0,returned,the word at an offset from what a call returned,
 0x040426da,kern,field,reason,0,returned,the word at an offset from what a call returned,
 0x04042ede,kern,other,open,0,table,the word at an offset from unknown (an address of many parts),0x0409a7c8
-0x04050d50,kern,mixed,reason,0,several,one of: the word at an offset from unknown (clobbered by a call); the word at memory at a fixed address,
+0x04050d50,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fb4
 0x04050ea0,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fc0
 0x04050fd6,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fbc
 0x0405118a,kern,global,reason,0,global,the word at memory at a fixed address,0x04302fb0
@@ -425,9 +425,9 @@ address,segment,kind,status,targets,reason,detail,at
 0x04065bea,kern,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",0x0438bfa4
 0x04065c4e,kern,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",0x0438bfa4
 0x04065c5c,kern,stack,reason,0,stack,a word from its stack,
-0x04065d08,kern,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",
-0x04065d26,kern,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",
-0x04065d40,kern,field,reason,0,several,"one of: the word at an offset from the word at an offset from what a call returned, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant; the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",
+0x04065d08,kern,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",0x0438bfa4
+0x04065d26,kern,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",0x0438bfa4
+0x04065d40,kern,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by the word at memory at a fixed address, indexed by a word from its stack times a constant times a constant",0x0438bfa4
 0x04065d82,kern,field,targets,1,,,
 0x04065dbc,kern,field,targets,4,,,
 0x04067106,kern,table,targets,12,,,
@@ -548,8 +548,8 @@ address,segment,kind,status,targets,reason,detail,at
 0x080099fe,user,field,reason,0,combined,"the word at an offset from the word at an offset from r0 as the callers pass it, indexed by the word at an offset from a word from its stack times 4",
 0x08009b54,user,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by the word at an offset from what a call returned times 4",
 0x08009ec4,user,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by the word at an offset from unknown (too deep) times 4",
-0x0800a0b4,user,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by unknown (clobbered by a call) times 4",
-0x0800a41c,user,field,reason,0,returned,"the word at an offset from the word at an offset from what a call returned, indexed by unknown (clobbered by a call) times 4",
+0x0800a0b4,user,field,reason,0,parameter,"the word at an offset from the word at an offset from r0 as the callers pass it, indexed by the word at an offset from unknown (too deep) times 4",
+0x0800a41c,user,field,reason,0,parameter,"the word at an offset from the word at an offset from r0 as the callers pass it, indexed by the word at unknown (too deep), indexed by unknown (too deep) times 4",
 0x0800b092,user,loose,reason,0,loose,,
 0x0800be52,user,loose,reason,0,loose,,
 0x08010416,user,global,reason,0,global,the word at memory at a fixed address,0x04333a94
@@ -1174,7 +1174,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x081ba94c,user,field,reason,0,returned,the word at an offset from what a call returned,
 0x081baa76,user,field,reason,0,returned,the word at an offset from what a call returned,
 0x081baaba,user,field,reason,0,returned,the word at an offset from what a call returned,
-0x081babf4,user,mixed,targets,1,,,
+0x081babf4,user,field,targets,1,,,
 0x081bae64,user,field,reason,0,returned,the word at an offset from what a call returned,
 0x081bc5e6,user,field,reason,0,returned,the word at an offset from what a call returned,
 0x081d3af0,user,global,reason,0,global,the word at memory at a fixed address,0x04356054
@@ -1612,7 +1612,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0828e46e,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
 0x0828e5a6,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
 0x0828e5d4,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
-0x0828e60a,user,field,reason,0,returned,the word at the word at what a call returned,
+0x0828e60a,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
 0x0828e62a,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
 0x0828e63e,user,field,reason,0,parameter,the word at the word at an offset from r0 as the callers pass it,
 0x0828e724,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,
@@ -1717,7 +1717,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x082924da,user,field,reason,0,stack,the word at an offset from the word at an offset from a word from its stack,
 0x08292532,user,field,reason,0,stack,the word at an offset from the word at a word from its stack,
 0x08292656,user,field,reason,0,parameter,the word at an offset from the word at r0 as the callers pass it,
-0x08292684,user,mixed,reason,0,several,"one of: the word at an offset from the word at an offset from r0 as the callers pass it; the word at an offset from the word at an offset from r0 as the callers pass it, indexed by what a call returned times 4",
+0x08292684,user,mixed,reason,0,parameter,"one of: the word at an offset from the word at an offset from r0 as the callers pass it; the word at an offset from the word at an offset from r0 as the callers pass it, indexed by the word at an offset from r0 as the callers pass it times 4",
 0x0829269e,user,field,reason,0,parameter,the word at an offset from the word at r0 as the callers pass it,
 0x082926c2,user,field,reason,0,parameter,the word at an offset from the word at r0 as the callers pass it,
 0x082926da,user,field,reason,0,parameter,the word at the word at r0 as the callers pass it,

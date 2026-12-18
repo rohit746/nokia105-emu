@@ -288,7 +288,9 @@ took it only into another program (**elsewhere**), where no reference can
 go. Else its reason is
 where its target begins, which only a run decides: a parameter the callers
 pass, a register its function never sets (as its callers leave it), what a
-call returns (r0, or r1 to r3 as it leaves them), the stack of its function,
+call returns (r0, or r1 to r3 as it leaves them; a call of the switch helper
+`switch8_r3` goes to one of its cases and changes only r3, r12 and lr), the
+stack of its function,
 memory at a fixed address that is written at run time (not ps, kern,
 kern_data, user or iram0, which nothing writes once loaded; an address that
 words of such code make is fixed too), one of several of these by the path
