@@ -42,8 +42,10 @@ DEPTH = 8               # values made of values, at most
 LIMIT = 20000           # instructions looked at for one call, at most
 ARGS = {A.ARM_REG_R0: 0, A.ARM_REG_R1: 1, A.ARM_REG_R2: 2, A.ARM_REG_R3: 3}
 CLOBBERED = set(ARGS) | {A.ARM_REG_R12, A.ARM_REG_LR}      # what a call leaves undefined
+SWITCHED = {A.ARM_REG_R3, A.ARM_REG_R12, A.ARM_REG_LR}     # what the switch helper writes (tools/tracks.py, SWITCH8)
 LOADS = {A.ARM_INS_LDR: 4, A.ARM_INS_LDRH: 2, A.ARM_INS_LDRSH: 2, A.ARM_INS_LDRB: 1, A.ARM_INS_LDRSB: 1}
 FIXED = "ps", "kern", "kern_data", "user", "iram0"     # segments that nothing writes once loaded
+RAM = (0x04000000, 0x04400000), (0x40000000, 0x40010000)     # PSRAM and internal SRAM
 KINDS = "field", "table", "global", "parameter", "returned", "stack", "constant", "mixed", "loose", "other"
 ROOTS = {"parameter": "from a parameter the callers pass",
          "returned": "from what a call returns",
@@ -199,6 +201,15 @@ class Function:
         return self.decoded[at]
 
 
+def clobbered(f, at, ins):
+    """The registers a call at at leaves undefined: a bl or blx with cases
+    (Function's jumps) is a switch by the helper, which jumps to one of them
+    and writes only SWITCHED; any other call, CLOBBERED."""
+    if at in f.jumps and at not in f.calls and ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX):
+        return SWITCHED
+    return CLOBBERED
+
+
 def successors(ins, after):
     """Where an instruction goes on to, within its function."""
     conditional = ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
@@ -293,8 +304,9 @@ class Slicer:
             always = not conditional or (now is not None and not together(now, NOT.get(ins.cc)))   # else the old value may stay
             if flags:
                 now = ins.cc if conditional and always and not call else None     # it ran: its condition held
-            if call and reg in CLOBBERED:
-                found.add(Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call")
+            if call and reg in clobbered(self.f, q, ins):
+                found.add(Value("unknown", "a switch") if q in self.f.jumps and q not in self.f.calls else
+                          Value("returned", q) if reg == A.ARM_REG_R0 else Value("unknown", "clobbered by a call")
                           if reg in ARGS else Value("unknown", "a scratch register after a call"))
                 if always:
                     continue
@@ -476,6 +488,30 @@ def goes(image, word, thumb, interworks, fits):
     return None
 
 
+def pushed(image, listing, address, thumb):
+    """Whether a function may start at code that the listing (gaps.parse())
+    gives another function: it saves lr first, as a function does, and no
+    instruction runs into it from before. A function doesn't run into its
+    own push, and doesn't branch to it either (tools/tracks.py,
+    tail_calls()): it is there only by a jump that goes to another
+    function, as a switch Ghidra recovers from a jump by a table does."""
+    ins = image.decode(address, thumb)
+    if (ins is None or ins.id != A.ARM_INS_PUSH or ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+            or A.ARM_REG_LR not in [op.reg for op in ins.operands]):
+        return False
+    for before in (address - 4, address - 2):
+        size, mode = listing.code.get(before, (0, 0))
+        if before + size != address:
+            continue
+        p = image.decode(before, mode)
+        if p is None or p.size != size:
+            return False
+        ends = p.id == A.ARM_INS_B or p.id == A.ARM_INS_BX or (gaps.writes_pc(p) and p.id not in (A.ARM_INS_BL, A.ARM_INS_BLX))
+        if not ends or p.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+            return False
+    return True
+
+
 def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True):
     """(site, 1 for Thumb, target, 1 for Thumb) of where the computed calls go
     by their code (goes()): of a call with no target in the project, each
@@ -637,7 +673,7 @@ def fed(f, slicer, at, index, at_set):
                 i = f.decode(q)
                 if i is None:
                     return None
-                if ((i.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in f.calls) and reg in CLOBBERED) or writes(i, reg):
+                if ((i.id in (A.ARM_INS_BL, A.ARM_INS_BLX) or q in f.calls) and reg in clobbered(f, q, i)) or writes(i, reg):
                     if q != at_set and q not in out:
                         out.add(q)
                         todo.append(q)
@@ -796,6 +832,10 @@ def root(v, image):
         address = number(v.a, image)
         if (base is not None and index is not None and not index_like(index)
                 and (number(base, image) is None) != (number(index, image) is None)):
+            start, other = (base, index) if number(base, image) is not None else (index, base)
+            at = (number(start, image) + offset) & 0xffffffff
+            if other.what == "load" and table_at(other.a, image) is not None and written(at, image):
+                return "global", at         # memory written at run time, at an offset a table's entry gives
             return None, None               # of two registers, one a number of code nothing writes: a start or an offset
         if address is not None:             # an address that code nothing writes makes
             base, index, offset = None, None, address
@@ -807,6 +847,8 @@ def root(v, image):
             if index is None:
                 return ("rom" if fixed else "global"), offset
             return ("table" if fixed else "global"), offset
+        if index is None and base.what == "load" and table_at(base.a, image) is not None and written(offset, image):
+            return "global", offset         # memory written at run time, at an offset a table's entry gives
         return root(base, image) if index is None else (made_of([base, index], image), None)
     if v.what == "several":
         roots = {root(x, image)[0] for x in v.a}
@@ -819,7 +861,8 @@ def root(v, image):
 
 def tabled(found, image):
     """Whether one of the values is made of a word of a table in code
-    nothing writes, at any depth."""
+    nothing writes, at any depth, and of nothing else from outside that
+    code (by_tables()): then the table's entries can give the target."""
     def walk(v):
         if not isinstance(v, Value):
             return False
@@ -828,7 +871,48 @@ def tabled(found, image):
         if v.what == "load" and table_at(v.a, image) is not None:
             return True
         return walk(v.a) or walk(v.b)
-    return any(walk(v) for v in found)
+    return any(walk(v) and by_tables(v, image) for v in found)
+
+
+def by_tables(v, image):
+    """Whether v is known once the entries of the tables in code nothing
+    writes that it reads are: a number of such code (number()), or made of
+    those entries and such numbers. A word read from memory that is
+    written at run time, at an address the entries only index (a table in
+    memory, not code), or from what a call returned, the stack or a
+    parameter, is not: its root is where the target begins."""
+    if v.what == "const":
+        return True
+    if v.what in ("sum", "product"):
+        return by_tables(v.a, image) and by_tables(v.b, image)
+    if v.what == "shift":
+        return by_tables(v.a, image)
+    if v.what == "several":
+        return all(by_tables(x, image) for x in v.a)
+    if v.what != "load":
+        return False
+    if table_at(v.a, image) is not None:        # an entry: its index is the bound's
+        return True
+    parts, offset = folded(v.a, image)
+    s = image.segment(offset)
+    fixed = s is not None and s.name in FIXED and not s.flags & segments.PF_W
+    if not parts or all(index_like(x) for x in parts):
+        return fixed and not parts      # a fixed address, or a table, in memory that is written: no
+    if written(offset, image):
+        return False                    # memory that is written, at an offset the parts give
+    return all(by_tables(x, image) for x in parts)
+
+
+def written(address, image):
+    """Whether an address is in memory that may be written at run time, as
+    root() takes it: a segment not in FIXED, or one that is written, or
+    PSRAM or internal SRAM that no segment holds. Any other number is no
+    such address: an offset, the flash (also as the bus shows it again) or
+    the paged-in code."""
+    s = image.segment(address)
+    if s is not None:
+        return s.name not in FIXED or bool(s.flags & segments.PF_W)
+    return any(start <= address < end for start, end in RAM)
 
 
 def folded(address, image):

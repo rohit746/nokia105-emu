@@ -427,12 +427,13 @@ def code_targets(ghidra, program, folder, listing, shared=None, listing_text=Non
             call: targets for call, _, _, targets in switches(program.parts)}
         jumps = {**stats.jumps, **switch_jumps}
         code, data = gaps.Units(listing.code), gaps.Units(listing.data)
+        img = image if image is not None else gaps.Image(program.parts)
 
         def fits(address, thumb, size):
             if address in listing.code:
-                return listing.code[address] == (size, thumb) and (address in listing.functions or address in listing.loose)
+                return listing.code[address] == (size, thumb) and (
+                    address in listing.functions or address in listing.loose or indirect.pushed(img, listing, address, thumb))
             return all(code.at(a) is None and data.at(a) is None for a in range(address, address + size))
-        img = image if image is not None else gaps.Image(program.parts)
         found = indirect.from_the_code(img, stats.calls, stats.targets, stats.code, stats.bodies, jumps, fits)
         spans = {(to, thumb): to + img.decode(to, thumb).size for _, _, to, thumb in found}
         clash = {a for a in spans for b in spans if a != b and a[0] < spans[b] and b[0] < spans[a]}
