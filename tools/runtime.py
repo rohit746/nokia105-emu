@@ -25,6 +25,7 @@ together. docs/HARDWARE.md, "The compiler's runtime and the C library",
 says more.
 """
 import argparse
+import ctypes
 import math
 import random
 import struct
@@ -35,6 +36,7 @@ from unicorn import Uc, UcError, UC_ARCH_ARM, UC_HOOK_MEM_WRITE, UC_MODE_ARM, UC
 from unicorn.arm_const import (UC_CPU_ARM_926, UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
                                UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6,
                                UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10, UC_ARM_REG_R11, UC_ARM_REG_SP)
+from unicorn.unicorn_py3.unicorn import uclib
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
 import ledger  # noqa: E402
@@ -49,6 +51,9 @@ STEPS = 200_000                     # no helper takes as many on these inputs
 ARGS = [UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3]
 SAVED = [UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6, UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10,
          UC_ARM_REG_R11]
+_WRITE_REGS = (ctypes.c_int * 15)(*ARGS, *SAVED, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_CPSR)
+_READ_REGS = (ctypes.c_int * 15)(*ARGS, *SAVED, UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_CPSR)
+_ZERO_BUFFERS = bytes(BUFFERS_SIZE)
 PARTNERS = {}           # name -> (address, 1 for Thumb) of the helpers checked with another (check())
 M32, M64 = (1 << 32) - 1, (1 << 64) - 1
 Z, C = 1 << 30, 1 << 29             # flags of the CPSR
@@ -81,16 +86,22 @@ class CPU:
                 self.uc.mem_protect(start, end - start, UC_PROT_READ | UC_PROT_EXEC)
         for address, size in (STACK, STACK_SIZE), (BUFFERS, BUFFERS_SIZE), (RETURN, 0x1000):
             self.uc.mem_map(address, size)
-        self.calls, self.stores = 0, []
+        self.calls, self.stores, self._dirty = 0, [], False
+        self._uch = self.uc._uch
+        self._vals = (ctypes.c_uint32 * 15)()
+        base = ctypes.addressof(self._vals)
+        self._ptrs = (ctypes.c_void_p * 15)(*(base + 4 * i for i in range(15)))
         self.uc.hook_add(UC_HOOK_MEM_WRITE, lambda uc, access, address, size, value, data: self.stores.append((address, size)))
-        self.reset()
 
     def reset(self):
         """Memory that can be written as loaded, and the buffers cleared."""
+        if not self._dirty:
+            return
         for s in self.parts:
             if s.flags & segments.PF_W:
                 self.uc.mem_write(s.address, s.data)
-        self.uc.mem_write(BUFFERS, bytes(BUFFERS_SIZE))
+        self.uc.mem_write(BUFFERS, _ZERO_BUFFERS)
+        self._dirty = False
 
     def call(self, address, thumb, *args, until=None, sp=STACK + STACK_SIZE - 0x100, lr=None, saved=None,
              keeps=True, writes=()):
@@ -102,36 +113,50 @@ class CPU:
         were wherever it stops; or if it stored anywhere but in writes,
         (start, end) ranges, or the stack below sp."""
         self.calls += 1
+        self._dirty = True
         lr = RETURN | self.calls & 1 if lr is None else lr
         until = lr & ~1 if until is None else until
         saved = list(saved) if saved is not None else [(0x4b1d0000 + 0x01010101 * i) ^ self.calls for i in range(8)]
-        for i, reg in enumerate(ARGS):
-            self.uc.reg_write(reg, args[i] & M32 if i < len(args) else 0)
-        for reg, value in zip(SAVED, saved):
-            self.uc.reg_write(reg, value)
-        self.uc.reg_write(UC_ARM_REG_SP, sp)
-        self.uc.reg_write(UC_ARM_REG_LR, lr)
-        self.uc.reg_write(UC_ARM_REG_CPSR, 0x13 | (0x20 if thumb else 0))     # supervisor
+        vals = self._vals
+        nargs = len(args)
+        vals[0] = args[0] & M32 if nargs > 0 else 0
+        vals[1] = args[1] & M32 if nargs > 1 else 0
+        vals[2] = args[2] & M32 if nargs > 2 else 0
+        vals[3] = args[3] & M32 if nargs > 3 else 0
+        vals[4:12] = saved
+        vals[12] = sp
+        vals[13] = lr
+        vals[14] = 0x13 | (0x20 if thumb else 0)     # supervisor
+        err = uclib.uc_reg_write_batch(self._uch, _WRITE_REGS, self._ptrs, 15)
+        if err:
+            raise UcError(err)
         self.stores = []
         try:
             self.uc.emu_start(address | thumb, until, count=STEPS)
         except UcError as e:
             raise Wrong(f"stopped: {e}") from None
-        if self.uc.reg_read(UC_ARM_REG_PC) != until:
+        err = uclib.uc_reg_read_batch(self._uch, _READ_REGS, self._ptrs, 15)
+        if err:
+            raise UcError(err)
+        pc, cpsr = vals[13], vals[14]
+        if pc != until:
             raise Wrong("did not return" if until == lr & ~1 else f"did not reach {until:#x}")
         returned = until == lr & ~1
         if returned or keeps:
-            same(self.uc.reg_read(UC_ARM_REG_SP), sp, "sp")
+            same(vals[12], sp, "sp")
         if returned:
-            same(self.uc.reg_read(UC_ARM_REG_CPSR) >> 5 & 1, lr & 1, "Thumb as the caller")
+            same(cpsr >> 5 & 1, lr & 1, "Thumb as the caller")
         if keeps:
-            same([self.uc.reg_read(r) for r in SAVED], saved, "r4 to r11")
-        for at, size in self.stores:
-            if not any(lo <= at and at + size <= hi for lo, hi in [*writes, (STACK, sp)]):
-                raise Wrong(f"stored {size} bytes at {at:#x}, where it may not")
-        return [self.uc.reg_read(r) for r in ARGS] + [self.uc.reg_read(UC_ARM_REG_CPSR) & 0xf0000000]
+            same(list(vals[4:12]), saved, "r4 to r11")
+        if self.stores:
+            allowed = [*writes, (STACK, sp)]
+            for at, size in self.stores:
+                if not any(lo <= at and at + size <= hi for lo, hi in allowed):
+                    raise Wrong(f"stored {size} bytes at {at:#x}, where it may not")
+        return [vals[0], vals[1], vals[2], vals[3], cpsr & 0xf0000000]
 
     def write(self, address, data):
+        self._dirty = True
         self.uc.mem_write(address, bytes(data))
 
     def read(self, address, size):
@@ -943,11 +968,11 @@ def check(parts, rows):
     found = []
     PARTNERS.update({row.name: (row.key[1], int(row.kind == "thumb")) for row in helpers(rows)})
     for row in helpers(rows):
-        cpu = CPU(parts)
         spec = spec_of(row.name)
         if spec is None:
             found.append(f"{row.address} {row.name}: no behaviour in tools/runtime.py")
             continue
+        cpu = CPU(parts)
         why = behaves(cpu, row.key[1], int(row.kind == "thumb"), spec)
         if why:
             found.append(f"{row.address} {row.name}: {why}")

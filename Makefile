@@ -22,9 +22,10 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# then measures the progress page's numbers again, so commit docs/progress.json
-test: unit regress
-	$(PYTHON) -I tools/progress.py
+# checks the unit tests, then the regression scenarios while measuring the
+# progress page's numbers in the same run, so commit docs/progress.json
+test: unit
+	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
 unit: all

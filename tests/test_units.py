@@ -16,6 +16,7 @@ import lzma
 import os
 import random
 import shlex
+import shutil
 import signal
 import struct
 import subprocess
@@ -500,7 +501,7 @@ class Regress(TempDir):
         run = self.run_scenario("import sys, time; from pathlib import Path\n"
                                 "out = Path(sys.argv[-1]); (out / 'audio.wav').write_bytes(b'RIFF')\n"
                                 "(out / 'frames').mkdir(); (out / 'frames/a.png').write_bytes(b'x')\n"
-                                "time.sleep(60)", timeout=1)
+                                "time.sleep(60)", timeout=0.25)
         self.assertIn("still running", run.failure)
 
     def test_no_update_in_a_worktree(self):
@@ -516,18 +517,32 @@ class Regress(TempDir):
         self.assertIn("main checkout", err.getvalue())
 
 
-class Worktree(TempDir):
+class Worktree(unittest.TestCase):
     """tools/setup_worktree.py"""
 
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.dir = Path(cls._tmp.name)
+        cls.main, cls.tree = cls.dir / "main", cls.dir / "elsewhere" / "tree"
+        cls.git("init", "-q", str(cls.main))
+        (cls.main / ".gitignore").write_text((ROOT / ".gitignore").read_text())
+        cls.git("-C", str(cls.main), "add", ".gitignore")
+        cls.git("-C", str(cls.main), "-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false",
+                "commit", "-qm", "test")
+        cls.git("-C", str(cls.main), "worktree", "add", "-q", str(cls.tree))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
     def setUp(self):
-        super().setUp()
-        self.main, self.tree = self.dir / "main", self.dir / "elsewhere" / "tree"
-        self.git("init", "-q", str(self.main))
-        (self.main / ".gitignore").write_text((ROOT / ".gitignore").read_text())
-        self.git("-C", str(self.main), "add", ".gitignore")
-        self.git("-C", str(self.main), "-c", "user.name=test", "-c", "user.email=test", "-c", "commit.gpgsign=false",
-                 "commit", "-qm", "test")
-        self.git("-C", str(self.main), "worktree", "add", "-q", str(self.tree))
+        for path in (self.tree / "dump", self.tree / "tests", self.tree / "analysis",
+                     self.dir / "dump", self.dir / "analysis", self.main / "tests"):
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+            elif path.is_dir():
+                shutil.rmtree(path)
         self.dump = self.dir / "dump"
         self.dump.mkdir()
         for name in ("flash.bin", "bootrom.bin"):
@@ -538,7 +553,8 @@ class Worktree(TempDir):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def git(self, *args):
+    @staticmethod
+    def git(*args):
         return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
     def test_finds_the_main_checkout(self):
@@ -641,11 +657,17 @@ class GhidraLock(TempDir):
         return subprocess.run([sys.executable, "-I", "-c", HELD, self.path], capture_output=True, text=True,
                               timeout=20, **options).stdout
 
+    def wait_until(self, predicate, timeout=5.0):
+        deadline = time.monotonic() + timeout
+        while not predicate() and time.monotonic() < deadline:
+            time.sleep(0.005)
+
     def test_waits_for_another_run(self):
         other = self.holder()
         self.assertTrue(self.path.read_text().startswith(f"{other.pid}\t"))
         thread, said, got = self.take()
-        self.assertFalse(got.wait(0.5))
+        self.wait_until(lambda: "waiting for the Ghidra lock" in said.getvalue())
+        self.assertFalse(got.wait(0.05))
         self.assertIn(f"waiting for the Ghidra lock ({self.path}): ", said.getvalue())
         self.assertIn(f"(PID {other.pid}, in ", said.getvalue())
         self.go.write_text("")
@@ -666,7 +688,8 @@ class GhidraLock(TempDir):
     def test_a_ghidra_keeps_it_when_its_run_crashed(self):
         self.assertEqual(self.holder("hand down").wait(), 3)
         thread, said, got = self.take()
-        self.assertFalse(got.wait(0.5))
+        self.wait_until(lambda: "waiting for the Ghidra lock" in said.getvalue())
+        self.assertFalse(got.wait(0.05))
         self.assertIn("waiting for the Ghidra lock", said.getvalue())
         self.go.write_text("")      # the Ghidra ends
         self.assertTrue(got.wait(10))
@@ -692,8 +715,16 @@ class GhidraLock(TempDir):
             thread, said, got = self.take()     # nor another thread of the same process
             self.assertTrue(got.wait(10))
             self.assertEqual(self.held(), "held\n")
-            with self.assertRaises(subprocess.TimeoutExpired):      # not handed down: it waits
-                subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, timeout=1)
+            waiting = subprocess.Popen([sys.executable, "-I", "-c", code],
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:                                                 # not handed down: it waits
+                self.assertIn("waiting for the Ghidra lock", waiting.stderr.readline())
+                self.assertIsNone(waiting.poll())
+            finally:
+                waiting.kill()
+                waiting.wait()
+                waiting.stdout.close()
+                waiting.stderr.close()
         thread.join()
         self.assertEqual(headless.handed_down(), ())
         self.assertEqual(self.held(), "free\n")
@@ -770,6 +801,7 @@ while True:
     if mode == "dies":
         sys.exit(1)
     if mode == "hangs":
+        print("hanging", flush=True)
         time.sleep(1000)
     answer = "failed\\nno function at 0x10\\n" if script == "Fail.java" else "ok\\n"
     if answer == "ok\\n":
@@ -842,11 +874,24 @@ class GhidraSession(TempDir):
                     self.assertRaisesRegex(SystemExit, why), self.session() as ghidra:
                 ghidra.run("Grow.java", "grow", self.dir / "listing", answer=self.dir / "listing")
 
+    def wait_hanging(self, sessions, timeout=5.0):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            ready = True
+            for s in sessions:
+                with s.adding:
+                    if "hanging\n" not in s.lines:
+                        ready = False
+                        break
+            if ready:
+                return
+            time.sleep(0.005)
+
     def test_stopped_when_the_block_fails(self):
         with mock.patch.dict("os.environ", {"FAKE_GHIDRA": "hangs"}), self.assertRaises(KeyboardInterrupt), \
                 self.session() as ghidra:
             done = ghidra.ask("Grow.java", "grow", "listing")
-            time.sleep(0.2)
+            self.wait_hanging([ghidra])
             raise KeyboardInterrupt
         self.assertFalse(done.exists())
         self.assertEqual(ghidra.ghidra.poll(), -signal.SIGTERM)
@@ -854,11 +899,12 @@ class GhidraSession(TempDir):
 
     def test_stop_all(self):
         """When one build fails, the others side by side stop, and no more start."""
-        started, failed = threading.Barrier(3), []
+        started, failed, sessions = threading.Barrier(3), [], []
 
         def build():
             try:
                 with self.session() as ghidra:
+                    sessions.append(ghidra)
                     started.wait()
                     ghidra.run("Grow.java", "grow", self.dir / "x", answer=self.dir / "x")
             except SystemExit as e:
@@ -868,7 +914,7 @@ class GhidraSession(TempDir):
             for thread in threads:
                 thread.start()
             started.wait()
-            time.sleep(0.2)
+            self.wait_hanging(sessions)
             headless.Session.stop_all()
             for thread in threads:
                 thread.join(20)
@@ -1227,7 +1273,7 @@ class ParallelBuilds(unittest.TestCase):
             self.assertTrue(started.wait(5))
             second = threading.Thread(target=ask, daemon=True)
             second.start()
-            second.join(0.2)
+            second.join(0.03)
             self.assertTrue(second.is_alive())          # waits for the first
             go.set()
             first.join(5), second.join(5)
@@ -1700,6 +1746,34 @@ class Progress(MachineCase):
         data = self.merged(poke(self.STORAGE, 5))
         self.assertEqual(progress.summary(data, {})["modelled"], 0)
         self.assertEqual(progress.summary(data, {self.STORAGE: progress.MODELLED})["modelled"], 1)
+
+    def test_native_sfc_registers(self):
+        """Native sfcregs.c produces the same progress numbers as Python SFC."""
+        program = (poke(sfc.SFC_BASE + sfc.TBUF_CLR, 1)
+                   + poke(sfc.SFC_BASE + sfc.CMD, 0x9f)             # JEDEC ID
+                   + poke(sfc.SFC_BASE + sfc.TYPE_INFO, (1 << 0) | (0 << 3) | (0 << 5) | (1 << 7)
+                          | ((1 << 0) | (2 << 3) | (1 << 5)) << 8)
+                   + poke(sfc.SFC_BASE + sfc.SOFT_REQ, 1)
+                   + poke(sfc.SFC_BASE + sfc.INT_CLR, 1)
+                   + poke(sfc.SFC_BASE + 0x00, 0x1234)              # plain storage in SFC page
+                   + LOOP_WFI)
+        native = progress.measure(self.args(program, "--max-blocks", str(5 * MS)))
+        python = progress.measure(self.args(program, "--max-blocks", str(5 * MS), "--trace-limit", "1"))
+        self.assertEqual(native["accesses"], python["accesses"])
+        self.assertEqual(native["used"], python["used"])
+        self.assertEqual(native["handled"], python["handled"])
+        self.assertEqual(progress.states(progress.merge([native]), native["handled"]),
+                         progress.states(progress.merge([python]), python["handled"]))
+
+    def test_regress_skips_write_on_failure(self):
+        """--regress does not touch docs/progress.json when a scenario fails."""
+        data_file = self.dir / "progress.json"
+        data_file.write_text("before")
+        with (mock.patch.object(progress, "DATA", data_file),
+              mock.patch.object(progress, "check_and_measure", lambda: None),
+              mock.patch.object(sys, "argv", ["progress.py", "--regress"])):
+            self.assertEqual(progress.main(), 1)
+        self.assertEqual(data_file.read_text(), "before")
 
     def test_page(self):
         """The page renders from the committed numbers."""
@@ -4724,5 +4798,63 @@ class GapsShown(unittest.TestCase):
         self.assertFalse(gaps.whole(gaps.Image(parts), f))
 
 
+def _run_case(name):
+    """Run one TestCase class in a worker process and return counts and details."""
+    suite = unittest.defaultTestLoader.loadTestsFromName(name, sys.modules[__name__])
+    result = unittest.TestResult()
+    suite.run(result)
+    return (result.testsRun,
+            [(str(t), tb) for t, tb in result.failures],
+            [(str(t), tb) for t, tb in result.errors],
+            [(str(t), reason) for t, reason in result.skipped],
+            [(str(t), tb) for t, tb in result.expectedFailures],
+            [str(t) for t in result.unexpectedSuccesses])
+
+
+def _run_parallel(workers):
+    """Run all TestCase classes in this module across worker processes."""
+    mod = sys.modules[__name__]
+    heavy = ("Tracks", "Runtime", "GhidraSession", "GhidraLock", "GhidraLog",
+             "Regress", "Ledger", "Citations", "Worktree", "Progress")
+    rank = {name: i for i, name in enumerate(heavy)}
+    names = sorted((name for name, obj in vars(mod).items()
+                    if isinstance(obj, type) and issubclass(obj, unittest.TestCase)
+                    and obj is not unittest.TestCase and obj.__module__ == __name__
+                    and unittest.defaultTestLoader.getTestCaseNames(obj)),
+                   key=lambda n: (rank.get(n, len(heavy)), n))
+    start = time.monotonic()
+    total, failures, errors, skipped, xfail, xpass = 0, [], [], [], [], []
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+        for ran, fl, er, sk, xf, xp in pool.map(_run_case, names):
+            total += ran
+            failures.extend(fl)
+            errors.extend(er)
+            skipped.extend(sk)
+            xfail.extend(xf)
+            xpass.extend(xp)
+            ok = ran - len(fl) - len(er) - len(sk) - len(xf) - len(xp)
+            sys.stderr.write("." * ok + "s" * len(sk) + "x" * len(xf) + "u" * len(xp) + "F" * len(fl) + "E" * len(er))
+            sys.stderr.flush()
+    elapsed = time.monotonic() - start
+    sys.stderr.write("\n")
+    for kind, items in (("ERROR", errors), ("FAIL", failures)):
+        for test, tb in items:
+            sys.stderr.write(f"{'=' * 70}\n{kind}: {test}\n{'-' * 70}\n{tb}\n")
+    sys.stderr.write(f"{'-' * 70}\nRan {total} tests in {elapsed:.3f}s\n\n")
+    bad = ([f"failures={len(failures)}"] if failures else []) + \
+          ([f"errors={len(errors)}"] if errors else []) + \
+          ([f"unexpected successes={len(xpass)}"] if xpass else [])
+    info = ([f"skipped={len(skipped)}"] if skipped else []) + \
+           ([f"expected failures={len(xfail)}"] if xfail else [])
+    if bad:
+        sys.stderr.write(f"FAILED ({', '.join(bad + info)})\n")
+        return 1
+    sys.stderr.write("OK" + (f" ({', '.join(info)})" if info else "") + "\n")
+    return 0
+
+
 if __name__ == "__main__":
+    workers = int(os.environ.get("UNIT_JOBS", "0")) or min(os.cpu_count() or 1, 8)
+    if len(sys.argv) == 1 and workers > 1:
+        sys.exit(_run_parallel(workers))
     unittest.main()
