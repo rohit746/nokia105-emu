@@ -3091,6 +3091,11 @@ class ComputedCalls(unittest.TestCase):
         for word in (self.RAM, 0x88):       # ldr r3, [r3, r0]: a start, or an offset from r0: open
             self.assertEqual(self.reason([self.PUSH, self.literal(self.CODE + 2, self.CODE + 0x20), 0x681b, 0x581b, self.BLX_R3,
                                           self.POP], [(self.CODE + 0x20, a), (a, word)])[1:], ("open", "unknown"))
+        b = self.CODE + 0x2c        # ldr r3, [r3, r2] with r2 an entry of a table: an offset into that memory
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585a,
+                                      self.literal(self.CODE + 8, self.CODE + 0x28), 0x681b, 0x589b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x20, self.CODE + 0x30), (self.CODE + 0x28, b), (b, self.RAM)])[1:],
+                         ("reason", "global"))
 
     def test_a_table_whose_start_is_a_word_of_code(self):
         """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2]: a table, open."""

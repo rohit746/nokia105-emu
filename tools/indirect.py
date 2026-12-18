@@ -832,6 +832,10 @@ def root(v, image):
         address = number(v.a, image)
         if (base is not None and index is not None and not index_like(index)
                 and (number(base, image) is None) != (number(index, image) is None)):
+            start, other = (base, index) if number(base, image) is not None else (index, base)
+            at = (number(start, image) + offset) & 0xffffffff
+            if other.what == "load" and table_at(other.a, image) is not None and written(at, image):
+                return "global", at         # memory written at run time, at an offset a table's entry gives
             return None, None               # of two registers, one a number of code nothing writes: a start or an offset
         if address is not None:             # an address that code nothing writes makes
             base, index, offset = None, None, address
