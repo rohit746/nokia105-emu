@@ -2909,6 +2909,33 @@ class ComputedCalls(unittest.TestCase):
                          [(self.CODE + 4, 1, g, 1), (self.CODE + 8, 1, g, 1)])
         self.assertEqual(targets([(a, g + 2 | 1), (b, g)], [self.CODE + 4, self.CODE + 8], empty), [])     # over each other
 
+    def test_a_target_at_a_push_in_another_function(self):
+        """Code the listing gives another function is where one may start
+        when it pushes lr and nothing runs into it, as after pop {r4, pc}.
+        movs r0, r0 or beq before it runs into it; movs r0, r0 there is no
+        push."""
+        a, f = self.CODE + 0x20, self.CODE + 0x40
+        g = f + 4
+
+        def targets(before, at_g):
+            halves = [self.PUSH, self.literal(self.CODE + 2, a), self.BLX_R3, self.POP, *[0] * 28, self.PUSH, before,
+                      at_g, self.POP]
+            image, code, _ = self.program(halves, [(a, g | 1)])
+            stats = (f"body\t{self.CODE:08x}\t{self.CODE:08x}\t{self.CODE + 7:08x}\n"
+                     f"call\t{self.CODE + 4:08x}\t1\t{self.CODE:08x}\n" +
+                     "".join(f"code\t{at:08x}\t{size}\t{thumb}\n" for at, (size, thumb) in code.items() if at < a))
+            listing = gaps.Listing({at: v for at, v in code.items() if at >= f}, {}, {f})
+
+            def run(script, *args, answer):
+                answer.write_text(stats)
+            with tempfile.TemporaryDirectory() as tmp:
+                return tracks.code_targets(Steps(run), segments.Program(ledger.MAIN, image.parts, [], []), Path(tmp) / "c",
+                                           listing)
+        self.assertEqual(targets(self.POP, self.PUSH), [(self.CODE + 4, 1, g, 1)])
+        self.assertEqual(targets(0, self.PUSH), [])
+        self.assertEqual(targets(self.POP, 0), [])
+        self.assertEqual(targets(0xd000, self.PUSH), [])        # beq: runs into it when not taken
+
     def test_grow_with_targets_from_the_code(self):
         """tools/tracks.py gives the main program the targets its code holds,
         once, and asks again until there are no more."""
@@ -3019,14 +3046,24 @@ class ComputedCalls(unittest.TestCase):
 
     def test_nested_tables(self):
         """A table whose entry gives the address of the word called, also at
-        an offset, or the index into memory that is written: open."""
+        an offset: open. One whose entry is only the index into memory that
+        is written: that memory is where the target begins."""
         words = [(self.CODE + 0x20, self.CODE + 0x30)]
         for ldr in (0x681b, 0x685b):        # ldr r3, [r3]; ldr r3, [r3, #4]
             self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x20), 0x585b,
                                           ldr, self.BLX_R3, self.POP], words)[1:], ("open", "table"))
         self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x24), 0x585a,
                                       0x0092, self.literal(self.CODE + 10, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
-                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:], ("open", "table"))
+                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:],
+                         ("reason", "global"))
+
+    def test_a_table_that_indexes_what_a_call_returned(self):
+        """bl; lsls r1, r4, #2; ldr r3, =table; ldr r2, [r3, r1]; lsls r2,
+        r2, #2; ldr r3, [r0, r2]; blx r3: the entry is an index into what
+        the call returned, which is where the target begins."""
+        self.assertEqual(self.reason([self.PUSH, *Gaps.bl(self.CODE + 2, self.CODE), 0x00a1,
+                                      self.literal(self.CODE + 8, self.CODE + 0x20), 0x585a, 0x0092, 0x5883, self.BLX_R3,
+                                      self.POP], [(self.CODE + 0x20, self.CODE + 0x30)])[1:], ("reason", "returned"))
 
     def test_memory_whose_start_is_a_word_of_code(self):
         """ldr r3, =a; ldr r3, [r3]; ldr r3, [r3, r0 lsl 2], with memory that

@@ -476,6 +476,30 @@ def goes(image, word, thumb, interworks, fits):
     return None
 
 
+def pushed(image, listing, address, thumb):
+    """Whether a function may start at code that the listing (gaps.parse())
+    gives another function: it saves lr first, as a function does, and no
+    instruction runs into it from before. A function doesn't run into its
+    own push, and doesn't branch to it either (tools/tracks.py,
+    tail_calls()): it is there only by a jump that goes to another
+    function, as a switch Ghidra recovers from a jump by a table does."""
+    ins = image.decode(address, thumb)
+    if (ins is None or ins.id != A.ARM_INS_PUSH or ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+            or A.ARM_REG_LR not in [op.reg for op in ins.operands]):
+        return False
+    for before in (address - 4, address - 2):
+        size, mode = listing.code.get(before, (0, 0))
+        if before + size != address:
+            continue
+        p = image.decode(before, mode)
+        if p is None or p.size != size:
+            return False
+        ends = p.id == A.ARM_INS_B or p.id == A.ARM_INS_BX or (gaps.writes_pc(p) and p.id not in (A.ARM_INS_BL, A.ARM_INS_BLX))
+        if not ends or p.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+            return False
+    return True
+
+
 def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda address, thumb, size: True):
     """(site, 1 for Thumb, target, 1 for Thumb) of where the computed calls go
     by their code (goes()): of a call with no target in the project, each
@@ -819,7 +843,8 @@ def root(v, image):
 
 def tabled(found, image):
     """Whether one of the values is made of a word of a table in code
-    nothing writes, at any depth."""
+    nothing writes, at any depth, and of nothing else from outside that
+    code (by_tables()): then the table's entries can give the target."""
     def walk(v):
         if not isinstance(v, Value):
             return False
@@ -828,7 +853,34 @@ def tabled(found, image):
         if v.what == "load" and table_at(v.a, image) is not None:
             return True
         return walk(v.a) or walk(v.b)
-    return any(walk(v) for v in found)
+    return any(walk(v) and by_tables(v, image) for v in found)
+
+
+def by_tables(v, image):
+    """Whether v is known once the entries of the tables in code nothing
+    writes that it reads are: a number of such code (number()), or made of
+    those entries and such numbers. A word read from memory that is
+    written at run time, at an address the entries only index (a table in
+    memory, not code), or from what a call returned, the stack or a
+    parameter, is not: its root is where the target begins."""
+    if v.what == "const":
+        return True
+    if v.what in ("sum", "product"):
+        return by_tables(v.a, image) and by_tables(v.b, image)
+    if v.what == "shift":
+        return by_tables(v.a, image)
+    if v.what == "several":
+        return all(by_tables(x, image) for x in v.a)
+    if v.what != "load":
+        return False
+    if table_at(v.a, image) is not None:        # an entry: its index is the bound's
+        return True
+    parts, offset = folded(v.a, image)
+    s = image.segment(offset)
+    fixed = s is not None and s.name in FIXED and not s.flags & segments.PF_W
+    if not parts or all(index_like(x) for x in parts):
+        return fixed and not parts      # a fixed address, or a table, in memory that is written: no
+    return all(by_tables(x, image) for x in parts)
 
 
 def folded(address, image):

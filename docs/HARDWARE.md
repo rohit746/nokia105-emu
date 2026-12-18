@@ -296,7 +296,10 @@ taken, several of them at once (one part of a sum or an address from outside
 the function is enough), or loose code. A target in a constant, a word at a
 fixed address in code that nothing writes, or one made of a word of a table
 in such code at any depth (**table**), is no reason: it can be read, and
-stays open until it is. So does a word loaded from two registers when one
+stays open until it is. A table's word that is only the index into memory
+written at run time, or into what a call returned, the stack or a parameter,
+is none of these: the target is read from there whatever the entry, and
+that is its reason (`indirect.by_tables()`). So does a word loaded from two registers when one
 holds a number such code makes and the other is not scaled: the number may
 be where memory starts, or an offset into what the other points at.
 `tools/indirect.py check` says whether every call in `docs/computed-calls.csv`
@@ -330,7 +333,11 @@ and `ldr` into pc take Thumb from the low bit, as ARMv5 does; `mov` into pc
 stays in the site's mode. A write on a condition that can't hold when the
 call's does is not on its way. The target must decode, and lie where a
 function may start: not inside another function, an instruction or data, and
-not where code of the other mode is. After the rounds that find functions in
+not where code of the other mode is. Code another function has may start
+one when it saves lr first and no instruction runs into it
+(`indirect.pushed()`): a function doesn't run or branch into its own push,
+so the other has it only by a jump, as a switch that Ghidra recovers from a
+`bx` through the same table. After the rounds that find functions in
 the gaps, `tools/tracks.py` lists the computed calls (`Stats.java` with
 `calls`), gives `tools/ghidra/Grow.java` a `target` line for each such call,
 and looks again until it finds no more, before it marks data. A table's
