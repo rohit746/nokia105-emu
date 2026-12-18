@@ -101,6 +101,8 @@ def made_up():
     f.words(0, [ldr_pc(4 * i, literals_at + 4 * i) for i in range(8)], "boot1_vectors")
     f.words(literals_at, [0x4000 + 4 * i for i in range(8)], "boot1_vector_targets")
     f.put(flashmap.BOOT_HEADER, bytes(flashmap.BOOT_TAIL) + struct.pack("<I", TAG), "boot_header")
+    f.put(flashmap.BOOT_HEADER + flashmap.BOOT_TAIL + 4, data(2, flashmap.IMEI_BACKUP), "imei_backup")
+    f.ranges["boot_key_fill"] = (flashmap.BOOT_HEADER + flashmap.BOOT_TAIL + 4 + flashmap.IMEI_BACKUP, key)
     f.put(key, data(1, flashmap.KEY), "boot_key")
     f.word(flashmap.KEY_ARGUMENT, flashmap.MOV_R3 | 0xf00 | key >> 2)      # 0xb7 rotated right by 30
     boot_chips = literals_at + 0x20
@@ -125,6 +127,7 @@ def made_up():
     packed = literals(data(9, 0x3f4))
     end = f.put(source, packed + bytes(-len(packed) % 4))
     f.ranges["boot1_iram9"] = (source, end)
+    f.word(flashmap.BOOT_HEADER + 4, end // 4)
     entries.append((source, destinations["iram9"], 0x3f4, flashmap.BOOT_UNPACK))
     entries.append((end, destinations["iram0"] + 0xd7c, 0x100, flashmap.BOOT_CLEAR))
     f.words(base, [table - base, table + 16 * len(entries) - base])
@@ -211,16 +214,9 @@ def made_up():
 
 
 def map_of(found):
-    """The map of a made-up flash: its ranges, and the two after the boot
-    header that derive() doesn't find."""
-    ranges, at = [], 0
-    for name, (start, end) in sorted(found.items(), key=lambda item: item[1]):
-        if start > at:
-            ranges += [R(at, at + 0x20, "unknown", "after_boot_header", "made up"),
-                       R(at + 0x20, start, "padding", "boot_key_fill", "made up")]
-        ranges.append(R(start, end, flashmap.KIND[name], name, "made up"))
-        at = end
-    return ranges
+    """The map of a made-up flash: every range derive() finds."""
+    return [R(start, end, flashmap.KIND[name], name, "made up")
+            for name, (start, end) in sorted(found.items(), key=lambda item: item[1])]
 
 
 class Coverage(unittest.TestCase):
@@ -366,6 +362,13 @@ class Derive(unittest.TestCase):
         [found] = self.wrong(lambda data: struct.pack_into("<I", data, header + flashmap.IMAGE_TAIL, 0))
         self.assertEqual(found, f"the dump: the image header at {header:#x} doesn't end with the boot header's tag")
 
+    def test_boot_header_slot_and_count(self):
+        """The key sits 0x284 bytes after boot_header, and boot_header's word count ends at boot1_iram9."""
+        [found] = self.wrong(lambda data: struct.pack_into("<I", data, flashmap.BOOT_HEADER + 4, 4))
+        self.assertRegex(found, r"^the dump: the boot header's word count ends at 0x10, not at boot1_iram9 ")
+        [found] = self.wrong(lambda data: struct.pack_into("<I", data, flashmap.KEY_ARGUMENT, flashmap.MOV_R3 | 0xf00 | 0xb8))
+        self.assertEqual(found, "the dump: the key at 0x2e0 is not 0x284 bytes after the boot header at 0x58")
+
     def test_no_content_in_messages(self):
         """Messages hold addresses and sizes: none of the bytes changed."""
         start = self.flash.ranges["free"][0]
@@ -388,7 +391,7 @@ class Measure(unittest.TestCase):
             (dump / "flash.bin").write_bytes(bytes(flash.data))
             lines = ["start,end,kind,name,evidence"] + [f"{r.start:#x},{r.end:#x},{r.kind},{r.name},x" for r in ranges]
             path.write_text("\n".join(lines) + "\n")
-            self.assertEqual(flashmap.measure(dump, path), flashmap.SIZE - 0x20)
+            self.assertEqual(flashmap.measure(dump, path), flashmap.SIZE)
             path.write_text("\n".join(lines[:-1]) + "\n")
             with self.assertRaisesRegex(SystemExit, "doesn't hold"):
                 flashmap.measure(dump, path)

@@ -1,5 +1,5 @@
 {
-  "source": "e3ad69f3ef6d9304",
+  "source": "eccb4958924a6c06",
   "flash": 4194304,
   "defined": 3330490,
   "size": 3893228,
@@ -8,7 +8,7 @@
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 108,
+    "L0": 125,
     "L1": 93,
     "L2": 70,
     "L3": 0
@@ -289,7 +289,7 @@
       "made": 864
     }
   },
-  "named": 4194272,
+  "named": 4194304,
   "programs": {
     "bootrom": {
       "defined": 32744,
@@ -299,7 +299,7 @@
       "blocks": 190,
       "blocks_outside": 0,
       "levels": {
-        "L0": 2,
+        "L0": 3,
         "L1": 1,
         "L2": 0,
         "L3": 0
@@ -337,7 +337,7 @@
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
-        "L0": 14,
+        "L0": 15,
         "L1": 1,
         "L2": 0,
         "L3": 0

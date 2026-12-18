@@ -17,7 +17,7 @@ the code or the layout without a run that shows it.
 
 | Flash | What |
 |---|---|
-| `0x00000000`-`0x00004e6c` | the first boot stage, run from the flash: vectors, the header the boot ROM checks, a public key, a table of flash chips, the flash layout, its code and scatter-load table |
+| `0x00000000`-`0x00004e6c` | the first boot stage, run from the flash: vectors, the header the boot ROM checks, the IMEI backup, a public key, a table of flash chips, the flash layout, its code and scatter-load table |
 | `0x00004e6c`-`0x0000d0bc` | what the first stage copies and decodes to PSRAM and internal SRAM |
 | `0x0000d0bc`-`0x00010400` | erased, a secure-boot header and the image's signature |
 | `0x00010400`-`0x0002d8e4` | the firmware (ps), run from the flash: vectors, chip table, flash layout, image header, code, scatter-load table |
@@ -37,10 +37,10 @@ Bytes by kind:
 | compressed | 3,428,688 | compressed streams, decoded to RAM |
 | header | 1,612 | headers, descriptors, a key and a signature |
 | table | 7,428 | tables that a loader reads |
-| storage | 491,520 | the saved state |
+| storage | 491,552 | the saved state |
 | free | 58,220 | erased, and nothing reads it |
 | padding | 12,712 | erased, up to an object at a fixed or aligned address |
-| unknown | 32 | `0x00000058`-`0x00000078`, below |
+| unknown | 0 | none left |
 
 Inside the parts that run from the flash, which bytes are code and which are
 data is a matter of the Code discovery track (#22), not of this map.
@@ -142,6 +142,29 @@ own in the flash.
 Structure only: the contents hold the owner's messages, serial number and
 IMEI, and are never printed, tested with or committed.
 
+- **IMEI backup**, `0x00000058`-`0x00000078`: 32 bytes inside the first boot
+  stage, immediately after the boot header (`0x00000020`-`0x00000058`; its
+  `0x00000028`-`0x00000058` part ends with `TAIL` at `0x00000054`, checked by
+  `0x000147e4` and `boot1:0x40005fd8`) and before the erased `0x00000078`-`0x000002dc`
+  remainder of a 0x284-byte area up to `boot_key` at `0x000002dc`. At boot,
+  kern `0x0400322c` calls user `0x0800ae2c`, which calls user `0x081ed588` and
+  `0x080c9940` to copy the first 64 KB of flash to `0x0437bc4c` and save the
+  word count at `0x00000024` (`0x080c9958`), then calls user `0x0806c37a`
+  (`0x0806c2a0`) to test whether efuse secure boot is enabled (observed:
+  returns 0 in the emulator, so the comparison is skipped). When efuse secure
+  boot is set, user `0x0800adec` reads four 8-byte NV items (IDs 5, 377, 390
+  and 484 from the table at user `0x08117038` through kern `0x0400d9b6`;
+  observed: user `0x0807d88a` and `0x080804ac` read 5 and 377 as the phone's
+  two IMEIs), and user `0x0800ada8` reads 0x20 bytes from `+0x58` of the flash
+  copy through user `0x081ed5cc` and `0x080c996c` (which caps type 2 at 0x284
+  bytes, `0x00000058`-`0x000002dc`) and compares the four 8-byte blocks for
+  kern `0x0400f69a` (via user `0x0800ae94`, inferred). Before efuse secure boot
+  is set, user `0x0800ae62` writes those 32 bytes through user `0x081ed626` and
+  `0x080c99a4` (patching `0x0437bc4c` at `+0x58` and writing the first sector
+  back through kern_data `0x040c3fd2` and `0x040c3b4e`), and `bootrom:0x00001c2c`
+  hashes `0x00000000` to `0x0000d0bc` (the word count at `0x00000024`) at
+  `bootrom:0x00002160` against the efuse hash, binding the copy against
+  tampering (inferred).
 - **Parameter sector**, `0x00388000`, one 32 KB sector: a record of 0x1a18
   bytes at its start (the size is the constant at user `0x080f9788`). User
   `0x080f96bc` reads fields of it (observed) through the flash read at
@@ -161,14 +184,5 @@ IMEI, and are never printed, tested with or committed.
   commands 0x52 and 0x02, observed), and nothing else in the flash.
 
 The fixed NV and the product information share the sector before the running
-NV; the parameter sector is the one before that.
-
-## What is left
-
-- `0x00000058`-`0x00000078`, 32 bytes after the boot header. Not erased, and
-  no code that ran reads them: `0x00003288` to `0x000032c8` read there only
-  through a null base, as they read the header, and the MMI copies the first
-  64 KB whole (user `0x080c9958`). They are no SHA-256, SHA-1 or MD5 of the
-  ranges around them that were tried. What would settle it: the code that
-  reads them, maybe in the secure boot of the boot ROM or the first stage,
-  which doesn't run in the emulator.
+NV; the parameter sector is the one before that. Every byte of the 4 MB flash
+is accounted for.

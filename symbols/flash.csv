@@ -1,6 +1,7 @@
 address,kind,name,module,level,evidence
-0x00000058,label,after_boot_header,flash,L1,observed: not erased; 0x00003288 to 0x000032c8 read it only through a null base
-0x00000078,label,boot_key_fill,flash,L1,"inferred: erased, up to the key at 0x000002dc"
+0x00000024,label,,flash,L0,"observed: user 0x080c9958 reads it; inferred: the first stage's word count, hashed by bootrom:0x00001c2c up to 0x0000d0bc"
+0x00000058,label,imei_backup,flash,L1,"inferred: four 8-byte copies of NV items 5, 377, 390 and 484 (user 0x08117038); user 0x0800ada8 reads them through 0x080c996c and 0x0800ae62 writes them through 0x080c99a4"
+0x00000078,label,boot_key_fill,flash,L1,"inferred: erased remainder of the 0x284-byte area bounded by 0x080c996c, up to the key at 0x000002dc"
 0x000002dc,label,boot_key,flash,L1,inferred: 0x000013f0 passes its address to the check at 0x00004834; an exponent and a 2048-bit modulus
 0x000003e0,label,boot1_vector_targets,flash,L1,observed: the vectors at 0x00000000 load pc from these words
 0x00000400,label,boot1_chip_table,flash,L1,"observed: boot1:0x40008c88 looks the flash chip up in it; 27 entries of 0x20 bytes, as at 0x00010464"
@@ -25,6 +26,7 @@ address,kind,name,module,level,evidence
 0x00010464,label,chip_table,flash,L1,observed: 0x040c486c looks the flash chip up in it; 0x040c489c holds its address
 0x0001084c,label,image_header,flash,L1,observed: 0x000228d6 and 0x040c4200 read the offsets of the containers in it; 0x00014804 holds its address
 0x00010988,label,segments_offsets,flash,L1,observed: 0x00010954 reads the offsets of the table at 0x0002d748 from here
+0x000147e4,thumb,,flash,L0,inferred: checks the header at 0x00000028 up to 0x00000054 and returns 0x00000028
 0x00014804,label,,flash,L0,"observed: holds 0x0001084c, the image header's address"
 0x000182a4,label,,flash,L0,observed: copies the MMI container's header at 0x00038380
 0x000182dc,label,,flash,L0,observed: copies each of the descriptors at 0x0030e0d0
@@ -56,7 +58,10 @@ address,kind,name,module,level,evidence
 0x00388000,label,param_sector,flash,L1,observed: 0x040c40b6 returns its address; 0x080f96bc reads it through 0x040c3834
 0x00390000,label,fixed_nv,flash,L1,observed: at +0x1c of the layout at 0x000107c4; 0x0400d88e walks its items
 0x00397c00,label,product_info,flash,L1,"observed: at +0x20 of the layout at 0x000107c4, which 0x040c41b2 reads; 0x0405ef4c reads it with the sector at 0x00390000"
+0x0400322c,label,,flash,L0,observed: calls 0x0800ae2c at boot
 0x0400d88e,label,,flash,L0,observed: walks the items of the fixed NV at 0x00390000
+0x0400d9b6,thumb,,flash,L0,"observed: reads an NV item by id; 0x0807d88a calls it for IMEIs and inferred: 0x0800adec calls it for items 5, 377, 390 and 484"
+0x0400f69a,label,,flash,L0,observed: calls 0x0800ae94 to check the comparison status stored by 0x0800ae2c
 0x0405ef4c,label,,flash,L0,"observed: reads the sector at 0x00390000 whole, 0x00397c00 among it, through 0x040c3834"
 0x0409b0d4,label,kern_lzma_stream,flash,L1,"observed: 0x0002269c decodes 25,275 bytes from here to 0x04242300"
 0x040c3654,label,,flash,L0,observed: scans the sectors of the running NV at 0x00398000
@@ -72,12 +77,32 @@ address,kind,name,module,level,evidence
 0x040c489c,label,,flash,L0,observed: holds 0x00010464; 0x040c486c reads it
 0x040c5016,thumb,,flash,L0,observed: writes a halfword of the running NV at 0x00398000 and reads it back
 0x04242300,label,,flash,L0,"observed: 0x0002269c decodes 105,376 bytes here from 0x0409b0d4"
+0x0437bc4c,label,,flash,L0,observed: 64 KB RAM buffer into which 0x080c9940 copies the first 64 KB of flash
 0x043b0000,label,,flash,L0,observed: 0x0002269c decodes rsrc's pages to frames from here on
-0x080c9958,label,,flash,L0,"observed: copies the first 64 KB of the flash, 0x00000058 among it"
+0x0800ada8,thumb,,flash,L0,inferred: reads 0x20 bytes from 0x00000058 through 0x081ed5cc and compares four 8-byte blocks against the NV items loaded by 0x0800adec
+0x0800adec,thumb,,flash,L0,"inferred: reads four 8-byte NV items (ids 5, 377, 390 and 484 at 0x08117038) through 0x0400d9b6"
+0x0800ae2c,thumb,,flash,L0,observed: calls 0x081ed588 and checks efuse secure boot via 0x0806c37a; inferred: runs 0x0800adec and 0x0800ada8 when set
+0x0800ae62,thumb,,flash,L0,"inferred: when 0x0806c37a returns 0, loads the four NV items via 0x0800adec and writes 0x20 bytes to 0x00000058 through 0x081ed626"
+0x0800ae94,thumb,,flash,L0,observed: returns the comparison status stored by 0x0800ae2c
+0x0806c2a0,thumb,,flash,L0,observed: reads efuse block 2 to check whether secure boot is enabled (0 in the emulator)
+0x0806c37a,thumb,,flash,L0,observed: jumps to 0x0806c2a0 to test efuse secure boot
+0x0807d88a,thumb,,flash,L0,observed: reads an 8-byte IMEI NV item through 0x080804ac and 0x0400d9b6
+0x080804ac,thumb,,flash,L0,observed: maps SIM slot 0 and 1 to NV item ids 5 and 377
+0x080c9940,thumb,,flash,L0,observed: copies the first 64 KB of flash to 0x0437bc4c and saves the word at 0x00000024
+0x080c9958,label,,flash,L0,observed: reads the first stage's word count at 0x00000024 right after 0x080c9940 copies the first 64 KB of flash
+0x080c996c,thumb,,flash,L0,"inferred: for type 2, reads up to 0x284 bytes from 0x0437bc4c + 0x58 (flash 0x00000058 to 0x000002dc)"
+0x080c99a4,thumb,,flash,L0,"inferred: for type 2, writes up to 0x284 bytes to 0x0437bc4c + 0x58 and writes the sector back to flash via 0x040c3fd2 and 0x040c3b4e"
 0x080f96bc,thumb,,flash,L0,observed: reads fields of the record at 0x00388000 through 0x040c3834
 0x080f9788,label,,flash,L0,"inferred: the size of the record at 0x00388000, 0x1a18"
+0x08117038,label,,flash,L0,"inferred: table of four 16-bit NV item ids (5, 377, 390 and 484) that 0x0800adec reads"
+0x081ed588,thumb,,flash,L0,observed: creates the mutex and calls 0x080c9940
+0x081ed5cc,thumb,,flash,L0,inferred: locks the mutex and calls 0x080c996c
+0x081ed626,thumb,,flash,L0,inferred: locks the mutex and calls 0x080c99a4
+boot1:0x40005fd8,arm,,flash,L0,inferred: scans flash for the header at 0x00000028 up to 0x00000054 and writes the flash chip id and size
 boot1:0x4000670c,label,,flash,L0,observed: reads the layout at 0x00000760
 boot1:0x40008b0c,label,,flash,L0,observed: reads the layout at 0x00000760
 boot1:0x40008c88,arm,,flash,L0,"observed: looks the flash chip up in the table at 0x00000400, whose address boot1:0x40008cd8 holds"
 boot1:0x40008cd8,label,,flash,L0,observed: holds 0x00000400
+bootrom:0x00001c2c,label,,flash,L0,inferred: loads the word count at 0x00000024 through the flash window before calling bootrom:0x00002160
 bootrom:0x000020b8,label,,flash,L0,observed: compares the first word of the header at 0x00000020 with a constant
+bootrom:0x00002160,thumb,,flash,L0,inferred: SHA-1 hashes r1 words from r0 and compares the five words against efuse
