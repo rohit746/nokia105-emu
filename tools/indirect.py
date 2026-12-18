@@ -842,6 +842,8 @@ def root(v, image):
             if index is None:
                 return ("rom" if fixed else "global"), offset
             return ("table" if fixed else "global"), offset
+        if index is None and base.what == "load" and table_at(base.a, image) is not None and written(offset, image):
+            return "global", offset         # memory written at run time, at an offset a table's entry gives
         return root(base, image) if index is None else (made_of([base, index], image), None)
     if v.what == "several":
         roots = {root(x, image)[0] for x in v.a}
@@ -891,7 +893,20 @@ def by_tables(v, image):
     fixed = s is not None and s.name in FIXED and not s.flags & segments.PF_W
     if not parts or all(index_like(x) for x in parts):
         return fixed and not parts      # a fixed address, or a table, in memory that is written: no
+    if written(offset, image):
+        return False                    # memory that is written, at an offset the parts give
     return all(by_tables(x, image) for x in parts)
+
+
+def written(address, image):
+    """Whether an address is in memory that may be written at run time, as
+    root() takes it: a segment not in FIXED, or one that is written, or no
+    segment from PSRAM to internal SRAM. A number below PSRAM is no such
+    address but an offset: the flash isn't written."""
+    s = image.segment(address)
+    if s is not None:
+        return s.name not in FIXED or bool(s.flags & segments.PF_W)
+    return 0x04000000 <= address < 0x50000000
 
 
 def folded(address, image):
