@@ -115,6 +115,21 @@ def render(rows):
     return out.getvalue()
 
 
+def records(path, text):
+    """The lines of a CSV file as (line number, fields). The text is read as
+    CSV, so a quoted field is read whole; a row is one line, so a line break
+    in a field is an error that names the line the row starts on."""
+    reader, start = csv.reader(io.StringIO(text, newline="")), 1
+    try:
+        for fields in reader:
+            if any("\n" in f or "\r" in f for f in fields):
+                raise SystemExit(f"{path.name}:{start}: a line break in a field: a row must be one line")
+            yield start, fields
+            start = reader.line_num + 1
+    except csv.Error as e:
+        raise SystemExit(f"{path.name}:{start}: {e}") from None
+
+
 def read(directory):
     """The rows as a list of (where, row), and the files that aren't in
     canonical form. Only what can't be taken apart into rows is an error."""
@@ -123,11 +138,11 @@ def read(directory):
         if path.name == NORETURN:
             continue
         text = path.read_bytes().decode()
-        lines = list(csv.reader(text.splitlines()))
-        if not lines or tuple(lines[0]) != Row._fields:
+        lines = list(records(path, text))
+        if not lines or tuple(lines[0][1]) != Row._fields:
             raise SystemExit(f"{path.name}:1: the first line must be {','.join(Row._fields)}")
         here = []
-        for n, fields in enumerate(lines[1:], 2):
+        for n, fields in lines[1:]:
             if len(fields) != len(Row._fields):
                 raise SystemExit(f"{path.name}:{n}: {len(fields)} fields instead of {len(Row._fields)}")
             row = Row(*fields)
@@ -179,12 +194,12 @@ def load_noreturn(rows, directory=SYMBOLS):
     path = directory / NORETURN
     if not path.exists():
         return []
-    lines = list(csv.reader(io.StringIO(path.read_text(), newline="")))
-    if not lines or tuple(lines[0]) != Mark._fields:
+    lines = list(records(path, path.read_text()))
+    if not lines or tuple(lines[0][1]) != Mark._fields:
         raise SystemExit(f"{NORETURN}:1: the first line must be {','.join(Mark._fields)}")
     kinds = {row.address: row.kind for row in rows}
     marks, found = [], []
-    for n, fields in enumerate(lines[1:], 2):
+    for n, fields in lines[1:]:
         if len(fields) != len(Mark._fields):
             raise SystemExit(f"{NORETURN}:{n}: {len(fields)} fields instead of {len(Mark._fields)}")
         mark = Mark(*fields)

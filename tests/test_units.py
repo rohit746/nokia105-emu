@@ -3718,6 +3718,22 @@ class Ledger(unittest.TestCase):
         ledger.fmt(self.dir)
         self.assertEqual(self.files(), {"uart.csv": self.HEADER + row + "0x04001020,thumb,,uart,L0,\n"})
 
+    def test_a_line_break_in_a_field(self):
+        """The file is read as CSV, so a quoted field is read whole: a line
+        break in one is an error at the line its row starts on, and fmt
+        leaves the file alone."""
+        first = ",".join(self.INIT) + "\n"
+        for broken in ['0x04001010,thumb,uart_send,uart,L2,"calls\n0x04001000"\n',
+                       '0x04001010,thumb,uart_send,uart,L2,"calls\r\n0x04001000"\n',
+                       '0x04001010,thumb,uart_send,uart,L2,"calls 0x04001000\n']:     # never closed
+            text = self.HEADER + first + broken
+            with self.subTest(broken):
+                (self.dir / "uart.csv").write_bytes(text.encode())
+                for command in ledger.load, ledger.fmt:
+                    with self.assertRaisesRegex(SystemExit, "^uart.csv:3: a line break in a field"):
+                        command(self.dir)
+                self.assertEqual((self.dir / "uart.csv").read_bytes(), text.encode())
+
     def test_round_trip(self):
         ledger.save([*self.ROWS, self.BOOT], self.dir)
         before = self.files()
