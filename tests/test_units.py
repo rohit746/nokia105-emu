@@ -3060,6 +3060,10 @@ class ComputedCalls(unittest.TestCase):
                                       self.literal(self.CODE + 8, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
                                      [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, self.RAM)])[1:],
                          ("reason", "global"))       # the entry an offset in bytes
+        self.assertEqual(self.reason([self.PUSH, 0x0081, self.literal(self.CODE + 4, self.CODE + 0x24), 0x585a,
+                                      self.literal(self.CODE + 8, self.CODE + 0x28), 0x589b, self.BLX_R3, self.POP],
+                                     [(self.CODE + 0x24, self.CODE + 0x30), (self.CODE + 0x28, 0x10000000)])[1:],
+                         ("open", "table"))          # the flash, as the bus shows it again: nothing writes it
 
     def test_a_switch_keeps_r0_to_r2(self):
         """movs r3, #0; bl to the switch helper, whose case is next; blx r0:

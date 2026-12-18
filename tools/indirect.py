@@ -45,6 +45,7 @@ CLOBBERED = set(ARGS) | {A.ARM_REG_R12, A.ARM_REG_LR}      # what a call leaves 
 SWITCHED = {A.ARM_REG_R3, A.ARM_REG_R12, A.ARM_REG_LR}     # what the switch helper writes (tools/tracks.py, SWITCH8)
 LOADS = {A.ARM_INS_LDR: 4, A.ARM_INS_LDRH: 2, A.ARM_INS_LDRSH: 2, A.ARM_INS_LDRB: 1, A.ARM_INS_LDRSB: 1}
 FIXED = "ps", "kern", "kern_data", "user", "iram0"     # segments that nothing writes once loaded
+RAM = (0x04000000, 0x04400000), (0x40000000, 0x40010000)     # PSRAM and internal SRAM
 KINDS = "field", "table", "global", "parameter", "returned", "stack", "constant", "mixed", "loose", "other"
 ROOTS = {"parameter": "from a parameter the callers pass",
          "returned": "from what a call returns",
@@ -900,13 +901,14 @@ def by_tables(v, image):
 
 def written(address, image):
     """Whether an address is in memory that may be written at run time, as
-    root() takes it: a segment not in FIXED, or one that is written, or no
-    segment from PSRAM to internal SRAM. A number below PSRAM is no such
-    address but an offset: the flash isn't written."""
+    root() takes it: a segment not in FIXED, or one that is written, or
+    PSRAM or internal SRAM that no segment holds. Any other number is no
+    such address: an offset, the flash (also as the bus shows it again) or
+    the paged-in code."""
     s = image.segment(address)
     if s is not None:
         return s.name not in FIXED or bool(s.flags & segments.PF_W)
-    return 0x04000000 <= address < 0x50000000
+    return any(start <= address < end for start, end in RAM)
 
 
 def folded(address, image):
