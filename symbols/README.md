@@ -47,8 +47,9 @@ then makes targets as it does a bound the code shows, or a `reason`, one of
 `tools/indirect.py`'s, for where the target begins when no bound is known. The
 evidence says why, with the addresses behind it. A bound the code proves
 comes first. `tools/ledger.py check` checks the file; `make tracks` stops on
-a line whose call isn't such a table call, whose reason it doesn't know, or
-whose bound gives the call no target.
+a line whose call isn't such a table call, whose reason says nothing of where
+an index begins, or whose bound the code already proves or doesn't give the
+call as its targets.
 
 ## Cited addresses
 

@@ -999,10 +999,10 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
     memory that is not in image; away: the calls that ran only into another
     program; hand: call -> (entries, reason) of symbols/bounds.csv, one of
     them None. A fixed address is in the record only when it lies in one of
-    the two. A reason there is the reason of a call that would else be open
-    as a table; a line of no computed call, a reason that no such call
-    takes, or a bound of a call that isn't of one table or has no targets,
-    stops it."""
+    the two. A reason there (one of INDEXES) is the reason of a call that
+    would else be open as a table. A line of no computed call, a reason that
+    no such call takes, or a bound of a call whose code proves one, that
+    isn't of one table, or whose entries aren't all its targets, stops it."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
     memory = gaps.Units(dict(memory))
     code_starts = sorted(code)
@@ -1050,8 +1050,9 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
             found.append(Call(address, segment.name, what, 0, "open", where or "unknown", detail, at))
     wrong = sorted(set(hand or {}) - applied)
     if wrong:
-        raise SystemExit("symbols/bounds.csv: no call of one table with targets by the bound, or left open as a "
-                         "table with a reason of ROOTS, at " + ", ".join(f"0x{a:08x}" for a in wrong))
+        raise SystemExit("symbols/bounds.csv: a line that no call takes (a bound of one table the code doesn't "
+                         "bound, whose entries are its targets, or a reason of INDEXES for a call left open as a "
+                         "table): " + ", ".join(f"0x{a:08x}" for a in wrong))
     return found
 
 
