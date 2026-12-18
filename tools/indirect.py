@@ -56,6 +56,7 @@ ROOTS = {"parameter": "from a parameter the callers pass",
          "combined": "from several of these at once",
          "loose": "in code that no function has: the analysis's guess, which never ran",
          "elsewhere": "it ran, only into another program, where no reference can go"}
+INDEXES = ROOTS.keys() - {"loose", "elsewhere"}     # where the index of a table may begin (symbols/bounds.csv)
 
 
 class Value(NamedTuple):
@@ -548,7 +549,7 @@ def from_the_code(image, calls, targets, code, bodies, jumps=None, fits=lambda a
 # x is below n where it is taken, 1 if x may be n there)
 BELOW = {A.ARM_CC_LO: (True, 0), A.ARM_CC_LS: (True, 1), A.ARM_CC_HS: (False, 0), A.ARM_CC_HI: (False, 1)}
 SET = "param", "stack", "returned"      # values that name where they are set
-MOST = 1024                             # entries of a table, at most
+MOST = 1024                             # entries of a table, at most (tools/ledger.py, load_bounds())
 
 
 def tables(found, image):
@@ -1021,7 +1022,8 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
         if known:
             found.append(Call(address, segment.name if segment else "", what, len(known), "targets", "", "", None))
             n = (hand or {}).get(address, (None, None))[0]
-            if n is not None and len(tables(made, image)) == 1:     # the bound's own entries are targets
+            if (n is not None and len(tables(made, image)) == 1     # no bound in the code, and the line's entries are targets
+                    and not entries(image, code, bodies, function, made, jumps, call_set, func=f)):
                 words = [w for ws in entries(image, code, bodies, function, made, jumps, call_set, func=f, n=n)
                          for w in ws if w]
                 if words and {w & ~1 for w in words} <= {t[0] for t in known}:
@@ -1041,7 +1043,7 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
             where = "table"
         if where in ROOTS:
             found.append(Call(address, segment.name, what, 0, "reason", where, detail, at))
-        elif where == "table" and (hand or {}).get(address, (None, None))[1] in ROOTS:
+        elif where == "table" and (hand or {}).get(address, (None, None))[1] in INDEXES:
             found.append(Call(address, segment.name, what, 0, "reason", hand[address][1], detail, at))
             applied.add(address)
         else:

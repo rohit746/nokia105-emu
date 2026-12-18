@@ -2930,7 +2930,8 @@ class ComputedCalls(unittest.TestCase):
                          "targets")
         with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # a target from elsewhere, not the bound's
             indirect.measure(image, calls, {site: [(g, 1, 1)]}, code, bodies, hand={site: (1, None)})
-        for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site + 2: (1, None)}, {site: (1, None)}):
+        for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site: (None, "loose")}, {site + 2: (1, None)},
+                     {site: (1, None)}):
             with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # the last: a bound, and no target
                 indirect.measure(image, calls, {}, code, bodies, hand=hand)
         image, code, bodies = self.program([self.PUSH, 0x6883, self.BLX_R3, self.POP])      # ldr r3, [r0, #8]: no table
@@ -2943,6 +2944,9 @@ class ComputedCalls(unittest.TestCase):
                          (t, f | 1), (t + 4, g | 1)])
         self.assertEqual(indirect.from_the_code(image, {self.CODE + 12: (1, self.CODE)}, {}, code, bodies,
                                                 bounded={self.CODE + 12: 1}), [(self.CODE + 12, 1, f, 1), (self.CODE + 12, 1, g, 1)])
+        with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # so a line there is stale
+            indirect.measure(image, {self.CODE + 12: (1, self.CODE)}, {self.CODE + 12: [(f, 1, 1), (g, 1, 1)]}, code, bodies,
+                             hand={self.CODE + 12: (1, None)})
 
     def test_a_table_read_apart_from_its_bound(self):
         """A table read with an offset made before the bound, or by a load

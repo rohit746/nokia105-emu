@@ -248,7 +248,7 @@ def load_bounds(directory=SYMBOLS):
         if not m or m[1]:
             found.append(f"{BOUNDS}:{n}: {b.address!r} is no address of the main program")
             continue
-        entries = re.fullmatch(r"[0-9]+", b.entries) and 0 < int(b.entries) <= 1024
+        entries = re.fullmatch(r"[0-9]+", b.entries) and 0 < int(b.entries) <= 1024      # tools/indirect.py, MOST
         if bool(b.entries) == bool(b.reason) or (b.entries and not entries):
             found.append(f"{BOUNDS}:{n}: give either entries, 1 to 1024, or a reason")
         if b.reason and not MODULE.fullmatch(b.reason):
