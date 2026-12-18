@@ -1020,8 +1020,12 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
         known = [t for t in targets.get(address, ()) if t[1]]
         if known:
             found.append(Call(address, segment.name if segment else "", what, len(known), "targets", "", "", None))
-            if (hand or {}).get(address, (None, None))[0] is not None and len(tables(made, image)) == 1:
-                applied.add(address)
+            n = (hand or {}).get(address, (None, None))[0]
+            if n is not None and len(tables(made, image)) == 1:     # the bound's own entries are targets
+                words = [w for ws in entries(image, code, bodies, function, made, jumps, call_set, func=f, n=n)
+                         for w in ws if w]
+                if words and {w & ~1 for w in words} <= {t[0] for t in known}:
+                    applied.add(address)
             continue
         if address in away:
             found.append(Call(address, segment.name, what, 0, "reason", "elsewhere", "", None))

@@ -2928,6 +2928,8 @@ class ComputedCalls(unittest.TestCase):
                          ("reason", "parameter"))
         self.assertEqual(indirect.measure(image, calls, {site: [(f, 1, 1)]}, code, bodies, hand={site: (1, None)})[0][4],
                          "targets")
+        with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # a target from elsewhere, not the bound's
+            indirect.measure(image, calls, {site: [(g, 1, 1)]}, code, bodies, hand={site: (1, None)})
         for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site + 2: (1, None)}, {site: (1, None)}):
             with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # the last: a bound, and no target
                 indirect.measure(image, calls, {}, code, bodies, hand=hand)
