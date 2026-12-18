@@ -3,6 +3,8 @@
 
 usage: .venv/bin/python -I tools/progress.py            (make progress)
            measure with your dump, write docs/progress.json
+       .venv/bin/python -I tools/progress.py --regress  (make test)
+           also verify the regression references in the same run
        .venv/bin/python -I tools/progress.py render DIR
            write the page to DIR; needs no dump, GitHub does it on every push
 
@@ -25,15 +27,18 @@ import bisect
 import collections
 import concurrent.futures
 import contextlib
+import ctypes
 import hashlib
 import html
 import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import NamedTuple
 
@@ -44,6 +49,7 @@ import emu  # noqa: E402
 import irq  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
+import sfc  # noqa: E402
 import stubs  # noqa: E402
 
 DATA = ROOT / "docs" / "progress.json"
@@ -104,39 +110,55 @@ class Watched(dict):
 
     def __init__(self, regs):
         super().__init__(regs)
-        self.who = {}
+        self.who = {addr: MODELLED for addr in regs}   # values given at power-on
         self.passed_on = None   # analog register the ADI only passes on
-        for addr in regs:       # values given at power-on
-            self.note(addr, MODELLED)
+        self._codes = {}
 
     def note(self, addr, how):
         if how == MODELLED or addr not in self.who:
             self.who[addr] = how
 
+    def _note_code(self, addr, code):
+        how = self._codes.get(code)
+        if how is None:
+            if code.co_name in self.STORAGE:
+                how = ""
+            else:
+                how = STUBBED if Path(code.co_filename).name == "stubs.py" else MODELLED
+            self._codes[code] = how
+        if how and (how == MODELLED or addr not in self.who):
+            self.who[addr] = how
+
     def used(self, addr, frame):
-        code = frame.f_code
-        if code.co_name in self.STORAGE or addr == self.passed_on:
+        if addr == self.passed_on:
             return
-        self.note(addr, STUBBED if Path(code.co_filename).name == "stubs.py" else MODELLED)
+        self._note_code(addr, frame.f_code)
 
     def get(self, addr, default=None):
-        self.used(addr, sys._getframe(1))
-        return super().get(addr, default)
+        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+            self._note_code(addr, sys._getframe(1).f_code)
+        return dict.get(self, addr, default)
 
     def __getitem__(self, addr):
-        self.used(addr, sys._getframe(1))
-        return super().__getitem__(addr)
+        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+            self._note_code(addr, sys._getframe(1).f_code)
+        return dict.__getitem__(self, addr)
 
     def __setitem__(self, addr, value):
-        self.used(addr, sys._getframe(1))
-        super().__setitem__(addr, value)
+        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+            self._note_code(addr, sys._getframe(1).f_code)
+        dict.__setitem__(self, addr, value)
 
 
 def handled(machine):
     """Registers with a handler: address -> MODELLED or STUBBED."""
     stubbed = {addr for table in stubs.Stubs(machine).registers() for addr in table}
-    return {addr: STUBBED if addr in stubbed else MODELLED
-            for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+    found = {addr: STUBBED if addr in stubbed else MODELLED
+             for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+    if machine.sfc.page:
+        for off in (sfc.SOFT_REQ, sfc.TBUF_CLR, sfc.INT_CLR):
+            found[sfc.SFC_BASE + off] = MODELLED
+    return found
 
 
 @contextlib.contextmanager
@@ -173,21 +195,75 @@ def watching():
         irq.Intc.write, irq.Intc.set_line, adi.Adi.read_data = write, set_line, read_data
 
 
-def measure(args):
-    """Run the machine; what it used, and why it stopped."""
-    args.trace_limit = 1        # the flash controller in Python, where it can be watched
-    with watching() as (enabled, driven, analog), contextlib.redirect_stdout(io.StringIO()):
+def measure(args, log=None):
+    """Run the machine; what it used, and why it stopped. With log given, write
+    output and report to log (for regression checks) while still taking the
+    measurement before report()'s memory reads run."""
+    out = log if log is not None else io.StringIO()
+    snap = {}
+    with watching() as (enabled, driven, analog), contextlib.redirect_stdout(out), \
+            (contextlib.redirect_stderr(out) if log is not None else contextlib.nullcontext()):
         machine = emu.Machine(args)
         regs = machine.regs = Watched(machine.regs)
-        machine.report = lambda: None   # its memory dumps would count as accesses
+        sfc_used = set()
+        if machine.sfc.page:
+            orig_exec = machine.sfc.execute
+            orig_reg, orig_set = machine.sfc.reg, machine.sfc.set_reg
+
+            def watch_reg(off):
+                sfc_used.add(sfc.SFC_BASE + (off & ~3))
+                return orig_reg(off)
+
+            def watch_set(off, value):
+                sfc_used.add(sfc.SFC_BASE + (off & ~3))
+                return orig_set(off, value)
+
+            def watch_exec():
+                sfc_used.add(sfc.SFC_BASE + sfc.SOFT_REQ)
+                sfc_used.add(sfc.SFC_BASE + sfc.STATUS)
+                res = orig_exec()
+                if len(sfc_used) >= 17:
+                    machine.sfc.reg, machine.sfc.set_reg = orig_reg, orig_set
+                return res
+
+            machine.sfc.reg, machine.sfc.set_reg = watch_reg, watch_set
+            machine.sfc._execute = ctypes.CFUNCTYPE(None)(machine._guard(watch_exec))
+            machine.sfc.page.execute = ctypes.cast(machine.sfc._execute, ctypes.c_void_p).value
+
+        def snapshot():
+            accesses = collections.Counter(analog)
+            for addr, (reads, writes, *_) in {**machine.stats, **machine.sfc.stats()}.items():
+                if addr not in DSP_RAM:
+                    accesses[addr & ~3] += reads + writes
+            p = machine.sfc.page
+            if p:
+                if any(p.writes[sfc.TBUF_CLR:sfc.TBUF_CLR + 4]):
+                    for off in (*range(sfc.CMD, sfc.CMD + 48, 4), *range(sfc.TYPE_INFO, sfc.TYPE_INFO + 12, 4)):
+                        sfc_used.add(sfc.SFC_BASE + off)
+                if any(p.writes[sfc.INT_CLR:sfc.INT_CLR + 4]):
+                    sfc_used.add(sfc.SFC_BASE + sfc.STATUS)
+            for addr in sfc_used:
+                regs.who[addr] = MODELLED
+            snap.update(stop=machine.stop_reason, failed=machine.failed, accesses=dict(accesses),
+                        used={addr: how for addr, how in regs.who.items() if addr in accesses},
+                        handled=handled(machine), enabled=sorted(enabled), driven=sorted(driven))
+
+        if log is not None:
+            orig_report = machine.report
+
+            def report_after_snapshot():
+                snapshot()
+                orig_report()
+
+            machine.report = report_after_snapshot
+        else:
+            machine.report = snapshot   # its memory dumps would count as accesses
         machine.run()
-    accesses = collections.Counter(analog)
-    for addr, (reads, writes, *_) in machine.stats.items():
-        if addr not in DSP_RAM:
-            accesses[addr & ~3] += reads + writes
-    return dict(stop=machine.stop_reason, failed=machine.failed, accesses=dict(accesses),
-                used={addr: how for addr, how in regs.who.items() if addr in accesses},
-                handled=handled(machine), enabled=sorted(enabled), driven=sorted(driven))
+        if not snap:
+            snapshot()
+        snap["stop"] = machine.stop_reason
+        snap["failed"] = machine.failed
+    return snap
 
 
 def measure_scenario(name):
@@ -199,6 +275,62 @@ def measure_scenario(name):
     if run["failed"] or not run["stop"].startswith(sc.get("stop", "block budget")):
         raise SystemExit(f"{name}: the emulator stopped early: {run['stop']}")
     return run
+
+
+def regress_scenario(name):
+    """Run one regression scenario while also measuring registers and interrupts."""
+    sc = regress.SCENARIOS[name]
+    folder = regress.OUT / name
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    args = options.parse_args(["--rtc-time", sc["rtc"], "--keys", sc["keys"], "--out", str(folder),
+                               "--max-blocks", str(sc["ms"] * options.BLOCKS_PER_MS),
+                               *sc.get("args", [])])
+    start = time.monotonic()
+    with open(folder / "run.log", "w") as log:
+        measured = measure(args, log=log)
+    wall = time.monotonic() - start
+    failure = "ended with exit status 1" if measured["failed"] else None
+    run = regress.Run.from_output(folder, sc["ms"], sc.get("stop", "block budget"), failure)
+    return run, wall, measured
+
+
+def check_and_measure():
+    """Run all regression scenarios once, verify them against their references,
+    and return the merged progress measurement (or None if any scenario failed)."""
+    names = list(regress.SCENARIOS)
+    results = {}
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        futures = {name: pool.submit(regress_scenario, name) for name in names}
+        for name in names:
+            sc = regress.SCENARIOS[name]
+            try:
+                results[name] = futures[name].result(timeout=regress.TIMEOUT_S)
+            except concurrent.futures.TimeoutError:
+                run = regress.Run.from_output(regress.OUT / name, sc["ms"], sc.get("stop", "block budget"),
+                                              f"was still running after {regress.TIMEOUT_S} s")
+                results[name] = (run, float(regress.TIMEOUT_S), None)
+    failed, measured = False, []
+    for name in names:
+        run, wall, stats = results[name]
+        sc = regress.SCENARIOS[name]
+        problems = [run.failure] if run.failure else list(regress.check(run, sc["checks"]))
+        ref_folder = regress.REFERENCE / name
+        if run.failure:
+            pass
+        elif not (ref_folder / "run.json").exists():
+            problems.append("no reference yet: record one with make test-update")
+        else:
+            problems += regress.compare(run, regress.Run.from_reference(ref_folder, run.ms))
+        failed |= bool(problems)
+        status = "FAIL" if problems else "ok"
+        print(f"{name:6} {status:8} "
+              f"{len(run.frames)} screens, {regress.seconds(run.ms)} emulated in {wall:.1f} s: {sc['about']}")
+        for problem in problems:
+            print(f"       {problem}")
+        if stats is not None:
+            measured.append(stats)
+    return None if failed else merge(measured)
 
 
 def merge(runs):
@@ -340,16 +472,32 @@ def handled_now():
 def history():
     """Summaries of the measurements committed so far, newest first:
     [(date, commit, summary)], without those that changed no number."""
-    def git(*args):
-        return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
-
     rows = []
     path = DATA.relative_to(ROOT).as_posix()
     try:
-        for line in git("log", "--first-parent", "--reverse", "--format=%H %cs", "--", path).splitlines():
-            commit, date = line.split()
-            with contextlib.suppress(subprocess.CalledProcessError, ValueError, KeyError):
-                row = json.loads(git("show", f"{commit}:{path}"))["summary"]
+        log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "--reverse", "--format=%H %cs",
+                              "--", path], check=True, capture_output=True, text=True).stdout
+        commits = [line.split() for line in log.splitlines() if line.strip()]
+        if not commits:
+            return []
+        specs = "".join(f"{commit}:{path}\n" for commit, _ in commits).encode()
+        raw = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input=specs,
+                             check=True, capture_output=True).stdout
+        pos = 0
+        for commit, date in commits:
+            nl = raw.find(b"\n", pos)
+            if nl < 0:
+                break
+            header = raw[pos:nl].decode()
+            pos = nl + 1
+            parts = header.split()
+            if len(parts) < 3 or parts[1] == "missing":
+                continue
+            size = int(parts[2])
+            body = raw[pos:pos + size]
+            pos += size + 1
+            with contextlib.suppress(ValueError, KeyError):
+                row = json.loads(body)["summary"]
                 if not rows or rows[-1][2] != row:
                     rows.append((date, commit, row))
     except (OSError, subprocess.CalledProcessError):
@@ -498,6 +646,8 @@ def render(folder):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--regress", action="store_true",
+                   help="check the regression references in the same run (used by make test)")
     sub = p.add_subparsers(dest="command")
     sub.add_parser("measure", help="run the scenarios and write docs/progress.json (default)")
     sub.add_parser("render", help="write the page; needs no dump").add_argument("dir", type=Path)
@@ -505,7 +655,12 @@ def main():
     if args.command == "render":
         render(args.dir)
         return 0
-    data = measure_all()
+    if args.regress:
+        data = check_and_measure()
+        if data is None:
+            return 1
+    else:
+        data = measure_all()
     text = dump_json(data)
     changed = not DATA.exists() or DATA.read_text() != text
     if changed:
