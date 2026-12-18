@@ -45,9 +45,10 @@ code nothing writes, where the code near the call shows no bound of the index
 `entries`, how many entries from the first its index can take, which the build
 then makes targets as it does a bound the code shows, or a `reason`, one of
 `tools/indirect.py`'s, for where the target begins when no bound is known. The
-evidence says why, with the addresses behind it. `tools/ledger.py check`
-checks the file; `make tracks` stops on a line whose call isn't such a table
-call, or whose reason it doesn't know.
+evidence says why, with the addresses behind it. A bound the code proves
+comes first. `tools/ledger.py check` checks the file; `make tracks` stops on
+a line whose call isn't such a table call, whose reason it doesn't know, or
+whose bound gives the call no target.
 
 ## Cited addresses
 

@@ -2687,7 +2687,7 @@ class Bounds(TempDir):
         self.assertEqual(self.bounds("0x08000004,1,,a check\n0x08000010,,global,a word in RAM\n"),
                          {0x08000004: (1, None), 0x08000010: (None, "global")})
         for text, why in [("0x08000004,,,x\n", "either"), ("0x08000004,2,global,x\n", "either"),
-                          ("0x08000004,0,,x\n", "either"), ("0x08000004,1025,,x\n", "either"),
+                          ("0x08000004,0,,x\n", "either"), ("0x08000004,1025,,x\n", "either"), ("0x08000004,\u00b2,,x\n", "either"),
                           ("0x08000004,,Global x,x\n", "no word"), ("boot1:0x40000000,1,,x\n", "main program"),
                           ("0x8000004,1,,x\n", "main program"), ("0x08000004,1,,\n", "one line"),
                           ("0x08000010,1,,x\n0x08000004,1,,x\n", "sorted"), ("0x08000004,1,,x\n0x08000004,1,,x\n", "twice"),
@@ -2926,12 +2926,21 @@ class ComputedCalls(unittest.TestCase):
         self.assertEqual(indirect.measure(image, calls, {}, code, bodies)[0][4:6], ("open", "table"))
         self.assertEqual(indirect.measure(image, calls, {}, code, bodies, hand={site: (None, "parameter")})[0][4:6],
                          ("reason", "parameter"))
-        for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site + 2: (1, None)}):
-            with self.assertRaisesRegex(SystemExit, "bounds.csv"):
+        self.assertEqual(indirect.measure(image, calls, {site: [(f, 1, 1)]}, code, bodies, hand={site: (1, None)})[0][4],
+                         "targets")
+        for hand in ({site + 2: (None, "parameter")}, {site: (None, "table")}, {site + 2: (1, None)}, {site: (1, None)}):
+            with self.assertRaisesRegex(SystemExit, "bounds.csv"):      # the last: a bound, and no target
                 indirect.measure(image, calls, {}, code, bodies, hand=hand)
         image, code, bodies = self.program([self.PUSH, 0x6883, self.BLX_R3, self.POP])      # ldr r3, [r0, #8]: no table
-        with self.assertRaisesRegex(SystemExit, "bounds.csv"):
-            indirect.measure(image, {self.CODE + 4: (1, self.CODE)}, {}, code, bodies, hand={self.CODE + 4: (None, "parameter")})
+        for hand in ({self.CODE + 4: (None, "parameter")}, {self.CODE + 4: (1, None)}):
+            with self.assertRaisesRegex(SystemExit, "bounds.csv"):
+                indirect.measure(image, {self.CODE + 4: (1, self.CODE)}, {self.CODE + 4: [(f, 1, 1)]}, code, bodies, hand=hand)
+        image, code, bodies = self.program(      # cmp r0, #2; bhs: the bound of the code comes first
+            [self.PUSH, 0x2802, 0xd203, 0x0081, self.literal(self.CODE + 8, self.CODE + 0x20), 0x585b, self.BLX_R3, self.POP,
+             *[0] * 4], [(self.CODE + 0x20, t), (f, self.PUSH | self.POP << 16), (g, self.PUSH | self.POP << 16),
+                         (t, f | 1), (t + 4, g | 1)])
+        self.assertEqual(indirect.from_the_code(image, {self.CODE + 12: (1, self.CODE)}, {}, code, bodies,
+                                                bounded={self.CODE + 12: 1}), [(self.CODE + 12, 1, f, 1), (self.CODE + 12, 1, g, 1)])
 
     def test_a_table_read_apart_from_its_bound(self):
         """A table read with an offset made before the bound, or by a load

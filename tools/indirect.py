@@ -705,16 +705,16 @@ def reads(f, slicer, table, image):
 def entries(image, code, bodies, function, found, jumps=None, calls=(), func=None, n=None):
     """The words of each table the values found load from (tables()) whose
     bounds bound() proves, in code nothing writes, at most MOST of each.
-    n: the bound symbols/bounds.csv gives instead, of the one table there
-    is: its first n entries."""
+    n: the bound symbols/bounds.csv gives, of the one table there is, when
+    the code proves none: its first n entries."""
     found = sorted(tables(found, image))
-    if n is not None:
-        found = found if len(found) == 1 else []
     f = (func if func is not None else Function(image, code, bodies[function], jumps, calls)) if found else None
     slicer = Slicer(image, f, function) if found else None
     out = []
     for index, scale, first in found:
-        n_k = (n, 0) if n is not None else bound(f, slicer, function, index, reads(f, slicer, (index, scale, first), image))
+        n_k = bound(f, slicer, function, index, reads(f, slicer, (index, scale, first), image))
+        if n_k is None and n is not None and len(found) == 1:
+            n_k = n, 0
         if n_k is None or not 0 < n_k[0] <= MOST:
             continue
         n, k = n_k
@@ -999,8 +999,9 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
     program; hand: call -> (entries, reason) of symbols/bounds.csv, one of
     them None. A fixed address is in the record only when it lies in one of
     the two. A reason there is the reason of a call that would else be open
-    as a table; a line of no computed call, or a reason that no such call
-    takes, stops it."""
+    as a table; a line of no computed call, a reason that no such call
+    takes, or a bound of a call that isn't of one table or has no targets,
+    stops it."""
     ran = gaps.Units({a: b - a for a, b in gaps.merged((a, a + n) for a, n in ran)})
     memory = gaps.Units(dict(memory))
     code_starts = sorted(code)
@@ -1019,6 +1020,8 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
         known = [t for t in targets.get(address, ()) if t[1]]
         if known:
             found.append(Call(address, segment.name if segment else "", what, len(known), "targets", "", "", None))
+            if (hand or {}).get(address, (None, None))[0] is not None and len(tables(made, image)) == 1:
+                applied.add(address)
             continue
         if address in away:
             found.append(Call(address, segment.name, what, 0, "reason", "elsewhere", "", None))
@@ -1039,11 +1042,10 @@ def measure(image, calls, targets, code, bodies, ran=(), jumps=None, memory=(), 
             applied.add(address)
         else:
             found.append(Call(address, segment.name, what, 0, "open", where or "unknown", detail, at))
-    wrong = [address for address, (n, reason) in (hand or {}).items()
-             if address not in calls or (reason is not None and address not in applied)]
+    wrong = sorted(set(hand or {}) - applied)
     if wrong:
-        raise SystemExit("symbols/bounds.csv: no table call left open with a reason of ROOTS at " +
-                         ", ".join(f"0x{a:08x}" for a in sorted(wrong)))
+        raise SystemExit("symbols/bounds.csv: no call of one table with targets by the bound, or left open as a "
+                         "table with a reason of ROOTS, at " + ", ".join(f"0x{a:08x}" for a in wrong))
     return found
 
 

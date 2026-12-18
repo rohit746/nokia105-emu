@@ -248,7 +248,7 @@ def load_bounds(directory=SYMBOLS):
         if not m or m[1]:
             found.append(f"{BOUNDS}:{n}: {b.address!r} is no address of the main program")
             continue
-        entries = b.entries.isdigit() and 0 < int(b.entries) <= 1024
+        entries = re.fullmatch(r"[0-9]+", b.entries) and 0 < int(b.entries) <= 1024
         if bool(b.entries) == bool(b.reason) or (b.entries and not entries):
             found.append(f"{BOUNDS}:{n}: give either entries, 1 to 1024, or a reason")
         if b.reason and not MODULE.fullmatch(b.reason):
@@ -256,7 +256,7 @@ def load_bounds(directory=SYMBOLS):
         if not b.evidence.strip() or not b.evidence.isprintable():
             found.append(f"{BOUNDS}:{n}: the evidence must be one line")
         order.append(int(m[2], 16))
-        out[int(m[2], 16)] = (int(b.entries) if b.entries.isdigit() else None, b.reason or None)
+        out[int(m[2], 16)] = (int(b.entries) if entries else None, b.reason or None)
     if order != sorted(set(order)):
         found.append(f"{BOUNDS}: not sorted by address, or an address twice")
     stop_on(found)
