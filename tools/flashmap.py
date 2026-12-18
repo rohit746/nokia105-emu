@@ -38,7 +38,7 @@ KINDS = {"boot": "the first boot stage, run from the flash",
          "padding": "erased, up to an object at a fixed or aligned address",
          "unknown": "nothing shows yet what it is"}
 NAME = re.compile(r"[a-z][a-z0-9_]*")
-# the kind of each range, by its name: derive() finds all but two of them
+# the kind of each range, by its name: derive() finds every one of them
 KIND = {**dict.fromkeys(["boot1_vectors", "boot1_vector_targets", "boot1_code", "boot1_constants"], "boot"),
         **dict.fromkeys(["vectors", "ps", "ps_constants"], "code"),
         **dict.fromkeys(["boot1_psram", "boot1_psram_data", "boot1_iram0", "boot1_iram0_data", "boot1_iram3",
@@ -49,10 +49,9 @@ KIND = {**dict.fromkeys(["boot1_vectors", "boot1_vector_targets", "boot1_code", 
                          "kern_descriptor"], "header"),
         **dict.fromkeys(["boot1_chip_table", "boot1_flash_layout", "boot1_scatter_table", "chip_table", "flash_layout",
                          "segments_table", "user_page_table", "rsrc_page_table"], "table"),
-        **dict.fromkeys(["param_sector", "fixed_nv", "product_info", "running_nv"], "storage"),
+        **dict.fromkeys(["imei_backup", "param_sector", "fixed_nv", "product_info", "running_nv"], "storage"),
         "free": "free",
-        **dict.fromkeys(["boot_key_fill", "boot1_fill"], "padding"),
-        "after_boot_header": "unknown"}
+        **dict.fromkeys(["boot_key_fill", "boot1_fill"], "padding")}
 ERASED = 0xff
 
 # Where derive() starts; docs/FLASH.md says what each is.
@@ -72,6 +71,7 @@ SIGNATURE, SIGNED_SIZE = 0x200, 0x88    # the block before the image; where in i
 SECURE_HEADER = 0x200
 IMAGE_HEADER, IMAGE_TAIL = 0x80, 0x7c   # the image header's size; where its last tag is
 BOOT_TAIL = 0x34                        # the same tag in the boot header
+IMEI_BACKUP, BSC_SLOT = 4 * 8, 0x284    # four 8-byte NV items (user 0x0800ada8); area to boot_key (user 0x080c996c)
 CONTAINER, PAGES_HEADER = 0x10, 0x10    # header sizes
 DESCRIPTOR, KERN_DESCRIPTOR = 0x14, 0x28
 VECTORS = 8
@@ -316,14 +316,19 @@ def derive(data):
     disagrees with how docs/FLASH.md says it is made."""
     flash, found = Flash(data), {}
 
-    # the first stage: vectors, header, key, chip table, layout, its scatter-load
+    # the first stage: vectors, header, IMEI backup, key, chip table, layout, its scatter-load
     found["boot1_vectors"] = (0, 4 * VECTORS)
     found["boot1_vector_targets"] = vectors(flash, 0)
-    found["boot_header"] = (BOOT_HEADER, BOOT_HEADER + BOOT_TAIL + 4)
+    after_header = BOOT_HEADER + BOOT_TAIL + 4
+    found["boot_header"] = (BOOT_HEADER, after_header)
     key_argument = flash.word(KEY_ARGUMENT)
     if key_argument & 0xfffff000 != MOV_R3:
         raise Wrong(f"no mov r3, #imm at {KEY_ARGUMENT:#x}")
     key = rotated(key_argument)
+    if key - after_header != BSC_SLOT:
+        raise Wrong(f"the key at {key:#x} is not {BSC_SLOT:#x} bytes after the boot header at {after_header:#x}")
+    found["imei_backup"] = (after_header, after_header + IMEI_BACKUP)
+    found["boot_key_fill"] = (after_header + IMEI_BACKUP, key)
     found["boot_key"] = (key, key + KEY)
     boot1 = {}      # where the first stage's segments are -> their names
     for name, address, *_ in segments.PROGRAMS["boot1"]:
@@ -331,6 +336,9 @@ def derive(data):
         if program == "boot1":
             boot1[number] = name
     table, table_end, first_source = scatter(flash, BOOT_SCATTER, (BOOT_COPY, BOOT_UNPACK, BOOT_CLEAR), boot1, found, "boot1_")
+    hashed_end = flash.word(BOOT_HEADER + 4) * 4
+    if hashed_end != found["boot1_iram9"][1]:
+        raise Wrong(f"the boot header's word count ends at {hashed_end:#x}, not at boot1_iram9 {found['boot1_iram9'][1]:#x}")
     iram3 = next(number for number, name in boot1.items() if name == "iram3")
     boot_chips = flash.word(found["boot1_iram3"][0] + BOOT_CHIP_TABLE_LITERAL - iram3)
     end, layouts = chip_table(flash, boot_chips)
