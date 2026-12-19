@@ -1,14 +1,14 @@
 {
-  "source": "5a41bd97d9c707d0",
+  "source": "755916b94568f289",
   "flash": 4194304,
-  "defined": 3872208,
+  "defined": 3877865,
   "size": 3893228,
   "functions": 25536,
   "executed": 6726,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 156,
+    "L0": 163,
     "L1": 93,
     "L2": 70,
     "L3": 0
@@ -47,7 +47,7 @@
     "user": {
       "size": 2935028,
       "code": 2307274,
-      "data": 610548,
+      "data": 616205,
       "functions": 17336,
       "executed": 3191
     },

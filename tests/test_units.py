@@ -5640,6 +5640,91 @@ class GapsBounded(unittest.TestCase):
         pad_found = gaps.data(parts, padded, bodies=bodies, descriptors={"registered": [(reg_fn, A.ARM_REG_R1, A.ARM_REG_R2, 2)]})
         self.assertIn((reg_tab + 10, 2, "padding"), pad_found)
 
+    def test_bidi_closes_reachable_states_and_requires_matching_actions(self):
+        k = self.K
+        buf = bytearray(40)
+        buf[:6] = bytes([1, 2, 0, 2, 1, 0])
+
+        def parse(code=None):
+            return gaps.bidi_tables(self._table_image(buf), gaps.Units(code or {}), k, k + 8, 2, (0,))
+
+        self.assertEqual(parse(), [(k, k + 6), (k + 8, k + 20)])
+        self.assertFalse(parse({k + 18: (2, 1)}))
+        buf[9] = 2  # unexpected action bits
+        self.assertFalse(parse())
+        buf[9] = 0
+        buf[1] = 100  # missing transition row
+        self.assertFalse(parse())
+        buf[:6] = bytes([0, 2, 0, 2, 2, 0])
+        self.assertFalse(parse())  # no path to row one
+
+    def test_input_map_slots_require_all_keys_terminators_and_empty_tails(self):
+        k = self.K
+        buf = bytearray(48)
+        for off in (0, 16, 32):
+            struct.pack_into("<6H", buf, off, 1, 10, 2, 20, 0xffff, 0)
+
+        def parse():
+            return gaps.input_map_tails(self._table_image(buf), gaps.Units({}), {0, k, k + 16, k + 32}, 4)
+
+        self.assertEqual(parse(), [(k + 12, k + 16), (k + 28, k + 32), (k + 44, k + 48)])
+        buf[47] = 1
+        self.assertFalse(parse())
+        buf[47] = 0
+        buf[20] = 1  # duplicate key
+        self.assertFalse(parse())
+        buf[20] = 2
+        buf[8] = 0
+        self.assertFalse(parse())
+
+    def test_menu_records_require_matching_resources_and_valid_item_sizes(self):
+        k = self.K
+        buf = bytearray(256)
+        entry = (k + 128, 2, 0x40070001, 0x40000001, 0x40000001, 0x40000001, 3)
+        struct.pack_into("<7I", buf, 28, *entry)
+
+        def parse(module):
+            return gaps.menu_group_tables(self._table_image(buf), gaps.Units({}), k, module, set(), 28, 0, 4, 24, 40)
+
+        group = [(k, k + 28), (k + 28, k + 56)]
+        items = [(k + 128, k + 248)]
+        self.assertEqual(sorted(parse(7)), group + items)
+        self.assertFalse(set(group) & set(parse(8)))
+        self.assertEqual(parse(None), items)
+        buf[52] = 4  # item array would overrun the segment
+        self.assertFalse(parse(7))
+
+    def test_shared_menu_title_requires_all_items_to_confirm_both_modules(self):
+        k = self.K
+        buf = bytearray(160)
+        struct.pack_into("<7I", buf, 0, k + 64, 2, 0x40090004, *([0x40000001] * 3), 2)
+        for at in (64, 104):
+            struct.pack_into("<I16xI", buf, at, 0x00070001, 0x40090005)
+
+        def parse():
+            return gaps.menu_group_tables(self._table_image(buf), gaps.Units({}), k, 7, set(), 28, 0, 4, 24, 40)
+
+        self.assertEqual(sorted(parse()), [(k, k + 28), (k + 64, k + 144)])
+        buf[126] = 8
+        self.assertFalse(parse())
+        buf[126] = 9
+        buf[106] = 6
+        self.assertFalse(parse())
+
+    def test_ram_menu_pair_allows_later_rom_groups_without_claiming_ram(self):
+        k = self.K
+        buf = bytearray(256)
+        ram = k + 4096
+        for off, ptr, count in ((56, ram, 3), (84, ram, 3), (112, k + 160, 2)):
+            struct.pack_into("<7I", buf, off, ptr, 2, *([0x40000001] * 4), count)
+
+        def parse(pairs):
+            return gaps.menu_group_tables(self._table_image(buf), gaps.Units({}), k, 0, pairs, 28, 0, 4, 24, 40)
+
+        self.assertFalse(parse({(ram, 2)}))
+        self.assertEqual(sorted(parse({(ram, 3)})), [(k, k + 56), (k + 56, k + 84), (k + 84, k + 112),
+                                                    (k + 112, k + 140), (k + 160, k + 240)])
+
     def test_returned_fixed_and_menu_groups_and_subtables(self):
         """Returned fixed objects, registered menu-group descriptor tables, and
         count-prefixed subtables bound their targets whole."""

@@ -49,6 +49,7 @@ address,kind,name,module,level,evidence
 0x04009008,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x0400b374,thumb,,unsorted,L0,"inferred: returns 0 when r2 is 0, else calls 0x00024ac0 through the veneer at 0x04087af4"
 0x0400c038,thumb,,unsorted,L0,observed: returned from all 98 of its calls through 0x0810ef08 that ran
+0x0400f908,label,,unsorted,L0,inferred: loads the module zero menu group base for registration via a veneer
 0x04013472,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x08255698; the code before ends in a jump"
 0x04015f0c,label,,unsorted,L0,"observed: data, two words that code before it loads, up to the function at 0x04015f14"
 0x04015f14,thumb,,unsorted,L0,observed: called in a run; starts with a push
@@ -61,6 +62,7 @@ address,kind,name,module,level,evidence
 0x0401925c,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x880020cc"
 0x04019e72,label,,unsorted,L0,inferred: selects a square drawing mask with a side length clamped to 1 through 7
 0x04019fba,label,,unsorted,L0,inferred: uses the same 49-byte mask stride and clamp as 0x04019e72
+0x040207f2,label,,unsorted,L0,inferred: table of 87 dispatch ranges with a pair of halfword bounds and a pointer
 0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
 0x0402905c,thumb,,unsorted,L0,"inferred: returns the word at offset 8 of what 0x04029e8e returns, or 0"
@@ -146,12 +148,21 @@ address,kind,name,module,level,evidence
 0x0807091a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
+0x080e39b4,arm,,unsorted,L0,inferred: handles the direction control classes before the first table pass
+0x080e4044,label,,unsorted,L0,inferred: first byte map indexed by the result of 0x080f7060
+0x080e41c4,label,,unsorted,L0,inferred: first bidirectional text action table with ten halfwords per state
+0x080e4218,label,,unsorted,L0,inferred: next state byte using the same index as 0x080e41c4
+0x080e42cc,label,,unsorted,L0,inferred: second bidirectional text action table with five halfwords per state
+0x080e4338,label,,unsorted,L0,inferred: next state byte using the same index as 0x080e42cc
+0x080e4454,label,,unsorted,L0,inferred: second byte map indexed by the result of 0x080f7060
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
+0x080eaa1e,label,,unsorted,L0,inferred: registers module 36 menu groups with titles shared from resource module 34
 0x080eab4c,thumb,,unsorted,L0,inferred: decodes a compressed table given its source pointer in r0 and byte length in r1
 0x080f21bc,label,,unsorted,L0,inferred: reads three byte weights for a sum shifted right eight
 0x080f2358,label,,unsorted,L0,inferred: computes the scaler coefficient offset from the two ratio terms
 0x080f236e,label,,unsorted,L0,inferred: dispatches by the numerator to a coefficient bank
 0x080f24a2,label,,unsorted,L0,inferred: searches the fixed-point thresholds and selects a ratio
+0x080f7060,arm,,unsorted,L0,inferred: looks up a character class by binary search with two direct-mapped caches
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
 0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
 0x080f8770,label,,unsorted,L0,inferred: searches 18-byte records by the first halfword until a zero key
@@ -200,6 +211,9 @@ address,kind,name,module,level,evidence
 0x0818afca,label,,unsorted,L0,inferred: third extension alphabet in a 128-step halfword search
 0x0819234c,label,,unsorted,L0,"observed: data, words that code before it loads (5 of these loads ran), up to the function at 0x08192368"
 0x08192368,thumb,,unsorted,L0,observed: called in a run; starts with a push
+0x081a4b70,thumb,,unsorted,L0,inferred: returns the dispatch range count used at 0x040207f2
+0x081a4b74,thumb,,unsorted,L0,inferred: returns the shared RAM item base in the module zero menu groups
+0x081a4b78,thumb,,unsorted,L0,inferred: returns the shared item count of 18
 0x081ac038,thumb,,unsorted,L0,"inferred: parses 32-bit tagged window tables using tag word-count tables at 0x0829c7e0, 0x082c3f8c and 0x0829c928"
 0x081aea2c,label,,unsorted,L0,inferred: loads the base for 35 records of 16 bytes containing file extensions
 0x081b8b8a,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
@@ -239,6 +253,8 @@ address,kind,name,module,level,evidence
 0x0821745e,thumb,,unsorted,L0,inferred: dispatches by input-method id to a getter returning a 0x240-byte keymap table (including 0x082172f8)
 0x082174b2,thumb,,unsorted,L0,inferred: indexes 12 rows of 0x30 bytes (0x240 bytes) in a keymap returned by 0x082172f8
 0x082174de,thumb,,unsorted,L0,inferred: copies 0x240 bytes from a keymap returned by 0x082172f8 through 0x0400b374
+0x08217668,thumb,,unsorted,L0,inferred: scans four-byte key and value pairs until the requested key or 65535
+0x082176ce,label,,unsorted,L0,inferred: saves the map selected by 0x0825ae6e for 0x08217668
 0x0821dbce,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
 0x08226316,thumb,,unsorted,L0,observed: starts with a push
 0x0822657e,label,,unsorted,L0,"observed: in 0x08226316, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
@@ -251,6 +267,7 @@ address,kind,name,module,level,evidence
 0x0822b7dc,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
 0x08246e1c,label,,unsorted,L0,inferred: loads the table of 167 successive odd primes below 1000 before a signed positivity check
 0x08255698,arm,,unsorted,L0,observed: called in a run; ends in a jump through a register
+0x0825ae6e,thumb,,unsorted,L0,inferred: selects input substitutions in 200-byte slots by script and previous character
 0x0826603a,label,,unsorted,L0,inferred: loads the ADPCM step array indexed by the value clamped to 0 through 88
 0x082688e4,thumb,,unsorted,L0,observed: starts with a push
 0x08269dc0,label,,unsorted,L0,"observed: in 0x082688e4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"

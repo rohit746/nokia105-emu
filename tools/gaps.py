@@ -3823,6 +3823,109 @@ def clock_tables(image, code_u, base):
     return spans
 
 
+def bidi_tables(image, code_u, transitions, actions, columns, seeds):
+    """Close the set of byte states from the initial paragraph directions.
+    The companion action table has a halfword at the same cell index."""
+    if transitions is None or actions is None:
+        return []
+    seen, pending = set(), set(seeds)
+    while pending:
+        state = pending.pop()
+        seen.add(state)
+        start = transitions + state * columns
+        if not _fits_code_seg(image, code_u, start, columns):
+            return []
+        pending.update(set(image.read(start, columns)) - seen)
+    if seen != set(range(len(seen))):
+        return []
+    cells = len(seen) * columns
+    if not (_fits_code_seg(image, code_u, transitions, cells) and _fits_code_seg(image, code_u, actions, cells * 2)):
+        return []
+    if transitions < actions + 2 * cells and actions < transitions + cells:
+        return []
+    for value, in struct.iter_unpack("<H", image.read(actions, 2 * cells)):
+        if value >> 9 or (value & 15) not in (0, 1, 2, 3, 4, 15) or (value >> 4 & 15) not in (0, 1, 2, 3, 4, 15):
+            return []
+    return [(transitions, transitions + cells), (actions, actions + 2 * cells)]
+
+
+def input_map_tails(image, code_u, bases, capacity):
+    """The selector steps by capacity pairs. Its non-null returns must
+    form one regularly spaced set of slots. Keep the existing sentinel
+    tables and define only verified unused pairs in those slots."""
+    starts = sorted(bases - {0})
+    size = capacity * 4
+    if len(starts) < 3 or any(b - a != size for a, b in zip(starts, starts[1:])):
+        return []
+    tails = []
+    for base in starts:
+        if not _fits_code_seg(image, code_u, base, size):
+            return []
+        slot = image.read(base, size)
+        keys = set()
+        for i, (key, value) in enumerate(struct.iter_unpack("<HH", slot)):
+            if key == 0xffff:
+                used = (i + 1) * 4
+                if not i or value or any(slot[used:]):
+                    return []
+                if used < size:
+                    tails.append((base + used, base + size))
+                break
+            if not key or key in keys:
+                return []
+            keys.add(key)
+        else:
+            return []
+    return tails
+
+
+def menu_group_tables(image, code_u, base, module, ram_items, rec_size, ptr_off, style_off, count_off, elem_size):
+    """Follow counted item arrays. Define the records themselves only
+    with a known module and matching resource fields. Module zero starts
+    with two empty slots and can reference the initialized item array."""
+    spans = []
+    leading = 0
+    for i in range(256):
+        ent = base + i * rec_size
+        if not _fits_code_seg(image, code_u, ent, rec_size):
+            break
+        raw = image.read(ent, rec_size)
+        if not any(raw) and (i == 0 or (module == 0 and i == leading == 1)):
+            leading += 1
+            continue
+        ptr = struct.unpack_from("<I", raw, ptr_off)[0]
+        style = struct.unpack_from("<I", raw, style_off)[0]
+        count = struct.unpack_from("<H", raw, count_off)[0]
+        if not 1 <= count <= 200 or style > 10:
+            break
+        length = count * elem_size
+        known = module is not None and 0 <= module < 64 and rec_size == 28
+        in_code = _fits_code_seg(image, code_u, ptr, length)
+        if known:
+            title, *other = (v >> 16 for v in struct.unpack_from("<4I", raw, 8))
+            local = (0x4000, 0x4000 | module)
+            if any(v not in local for v in other):
+                break
+            if title not in local:
+                # Shared titles can come from a different resource module.
+                # Require every item to confirm both module numbers.
+                if not in_code or elem_size != 40 or not 0x4000 <= title < 0x4040:
+                    break
+                if not all(image.word(at) >> 16 == module and image.word(at + 20) >> 16 == title
+                           for at in range(ptr, ptr + length, elem_size)):
+                    break
+        if in_code:
+            spans.append((ptr, ptr + length))
+        elif module != 0 or (ptr, count) not in ram_items:
+            break
+        if not known:
+            continue
+        if i == leading and leading:
+            spans.append((base, ent))
+        spans.append((ent, ent + rec_size))
+    return spans
+
+
 def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs):
     """Evaluate descriptor specifications (registered, fixed, returned_fixed,
     paired, menu_groups, bitmap, count_prefixed, struct_header, ro_ram) into (start, end) spans."""
@@ -3847,6 +3950,10 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             spans += parse_table(image, code_u, *spec)
 
     spans += literal_tables(image, listing, code_u, descriptors.get("literal_tables", ()))
+    for next_site, action_site, columns, seeds in descriptors.get("bidi", ()):
+        transitions = literal_base(image, listing, next_site)
+        actions = literal_base(image, listing, action_site)
+        spans += bidi_tables(image, code_u, transitions, actions, columns, seeds)
     for site, stride in descriptors.get("zero_key", ()):
         spans += terminated_records(image, code_u, literal_base(image, listing, site), stride)
     for site, callback in descriptors.get("power_config", ()):
@@ -3869,6 +3976,20 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             if ins is not None and _is_return(ins):
                 vals.update(indirect.numbers(slicer.origins(at, A.ARM_REG_R0, 0), image))
         return vals
+
+    for fn, capacity in descriptors.get("input_maps", ()):
+        if fn in bodies:
+            spans += input_map_tails(image, code_u, returned_numbers(fn), capacity)
+
+    ram_items = set()
+    for ptr_fn, count_fn in descriptors.get("ram_menu_items", ()):
+        if ptr_fn in bodies and count_fn in bodies:
+            for ptr in returned_numbers(ptr_fn):
+                segment = image.segment(ptr)
+                if segment and segment.name == "kern_data2":
+                    for count in returned_numbers(count_fn):
+                        if ptr + count * 40 <= segment.address + len(segment.data):
+                            ram_items.add((ptr, count))
 
     for fn in descriptors.get("menu_lists", ()):
         if fn in bodies:
@@ -3927,22 +4048,9 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             ptr = indirect.number(slicer.one(addr, preg, 0), image)
             if ptr is None or not _in_code_seg(image, ptr):
                 continue
-            recs = []
-            for i in range(256):
-                ent = ptr + i * rec_size
-                raw = image.read(ent, rec_size)
-                if len(raw) != rec_size:
-                    break
-                if i == 0 and not any(raw):
-                    continue
-                item_ptr = image.word(ent + ptr_off)
-                style = image.word(ent + style_off)
-                cnt = struct.unpack_from("<H", raw, count_off)[0]
-                if item_ptr is not None and _in_code_seg(image, item_ptr) and 1 <= cnt <= 200 and style is not None and style <= 10:
-                    recs.append(ent)
-                else:
-                    break
-            spans += paired_descriptors(image, code_u, recs, ptr_off, count_off, 2, elem_size)
+            module = indirect.number(slicer.one(addr, A.ARM_REG_R0, 0), image)
+            spans += menu_group_tables(image, code_u, ptr, module, ram_items, rec_size, ptr_off, style_off,
+                                       count_off, elem_size)
 
     return sorted(set(spans))
 

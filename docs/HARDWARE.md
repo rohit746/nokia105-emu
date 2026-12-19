@@ -353,6 +353,46 @@ kinds fill what remains. Bytes one kind takes no other takes:
   target in 84-byte records until the first halfword is zero. Require a
   completely empty terminal record and count shared targets once. Only
   targets in the code segments contribute to discovery.
+- **Menu groups** (inferred). The lookup at `0x08000a22` uses the upper
+  half of the ID to choose a registered base and multiplies the lower
+  half by 28. Treat each group as one record of that size. For the
+  record itself, require a known module below 64 and four resource IDs
+  at offsets 8 through 20 with upper halfword `0x4000` or that value
+  combined with the module. For a shared title at offset eight, accept
+  another resource module only if every 40-byte item has the registered
+  module in its ID and that same resource module in its title at offset
+  20. This occurs in the groups registered at `0x080eaa1e`.
+  Check the style and require a nonempty,
+  in-bounds item array using the halfword count at offset 24 and
+  40-byte stride at `0x040340ac`. Include a reserved zero record only
+  at the registered base and only with a valid following record. Module
+  zero, registered at `0x0400f908`, has two such slots. Its next two
+  records share an initialized RAM array. Match its pointer and count
+  against the getters at `0x081a4b74` and `0x081a4b78` without defining
+  the RAM target.
+- **Bidirectional text** (inferred). The classifier at `0x080f7060`
+  caches the results of a binary search over 675 six-byte ranges.
+  The possible classes are 0 through 18, including the default of 10.
+  The two byte maps loaded at `0x080e4044` and `0x080e4454` use that
+  result directly. After the control classes are handled at
+  `0x080e39b4`, the first pass skips class 10 and indexes ten columns.
+  The halfword actions at `0x080e41c4` and byte transitions at
+  `0x080e4218` share the cell index. Starting with states 1 and 2,
+  following all transitions reaches rows 0 through 19. The second pass
+  uses five columns, halfword actions at `0x080e42cc` and byte transitions
+  at `0x080e4338`. Its initial states 0 and 1 reach rows 0 through 5.
+  Require contiguous reachable rows and check the action nibbles and
+  single flag bit.
+- **Input maps** (inferred). The selector at `0x0825ae6e` uses offsets
+  of 200 and 400 bytes to select slots. Its seven non-null results
+  form an array at that stride. The caller at `0x082176ce` saves the
+  pointer for `0x08217668`, which scans halfword pairs until a key of
+  65535 and returns the paired value. Each 50-pair slot must have
+  distinct nonzero keys, a zero default value at the terminal key and
+  all remaining pairs zero. Only those unused pairs are added here.
+- **Dispatch ranges** (inferred). The loop at `0x040207f2` gets its
+  count of 87 from `0x081a4b70` via a veneer. It tests two halfword
+  bounds and follows the pointer at offset four in each eight-byte row.
 - **Power configuration** (inferred). The getter at `0x000222c4` returns
   the object stored by `0x0001f928`. The loops at `0x00020080` and
   `0x000200d0` index 24-byte records at offsets 0 and 144, stopping at
