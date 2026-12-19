@@ -76,13 +76,27 @@ address,kind,name,module,level,evidence
 0x0408116c,arm,,unsorted,L0,"observed: runs; 0x04080fa4 and 0x040812e0 branch to it, and 0x04081168 goes on with it"
 0x040812e0,arm,,unsorted,L0,observed: runs; branches to 0x0408116c
 0x04081344,arm,,unsorted,L0,"observed: runs, reached through the veneer at 0x0829788c; jumps through a register when that is not 0"
+0x04082ccc,label,,unsorted,L0,inferred: six words per butterfly from the stage table selected at 0x0408a390
+0x04082ff0,label,,unsorted,L0,inferred: six words per butterfly from the stage table selected at 0x0408a378
 0x040843e0,arm,,unsorted,L0,"inferred: ARMv5TE FIR filter whose add pc, pc, r1 at 0x040844a8 indexes the 16 word offsets at 0x040849fc"
 0x040844a8,label,,unsorted,L0,"inferred: in 0x040843e0, add pc, pc, r1 jumping into the unrolled filter loop through the 16 word offsets at 0x040849fc"
 0x040849fc,label,,unsorted,L0,inferred: 16 signed word offsets relative to 0x040844a8 + 8 for the jump table in 0x040843e0
+0x040850c0,label,,unsorted,L0,inferred: consumes pairs of rotation coefficients starting at byte eight
+0x04086668,label,,unsorted,L0,inferred: halfword window loads in the multiply loop
 0x04087af4,arm,,unsorted,L0,inferred: a veneer to 0x00024ac0
 0x04087ba4,arm,,unsorted,L0,observed: a veneer to 0x000249ec
+0x0408a378,label,,unsorted,L0,inferred: selects the odd-exponent transform coefficients
+0x0408a390,label,,unsorted,L0,inferred: selects the even-exponent transform coefficients
+0x0408b4c0,label,,unsorted,L0,inferred: selects the short window and rotations for 64 points or the alternate pair for 128
+0x0408c05c,label,,unsorted,L0,inferred: first of two window multiplications with consecutive coefficient ranges
 0x04099150,label,,unsorted,L0,"inferred: a table of words, 105 a row, that 0x0402ceaa calls by"
 0x0409a7c8,label,,unsorted,L0,"inferred: a table of words, 35 a row, that 0x04042ede calls by"
+0x040a6c8a,label,,unsorted,L0,inferred: 128 halfword window from 0x0408b4c0
+0x040a6d8a,label,,unsorted,L0,inferred: 256 halfword window selected after 0x0408b4c0
+0x040a6f8c,label,,unsorted,L0,inferred: 32 cosine and sine pairs used by the transform at 0x040850c0
+0x040a708c,label,,unsorted,L0,inferred: 64 cosine and sine pairs used by the transform at 0x040850c0
+0x040a72d8,label,,unsorted,L0,inferred: 4 then 16 groups of six words from 0x04082ccc
+0x040a74b8,label,,unsorted,L0,inferred: 8 then 32 groups of six words from 0x04082ff0
 0x040bc5dc,label,,unsorted,L0,inferred: 56-byte soundbank header loaded by 0x080fa3a0 and validated by 0x080fa360; pointers at +0x08..+0x20 and counts/length at +0x28..+0x34
 0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
 0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
@@ -111,12 +125,17 @@ address,kind,name,module,level,evidence
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
 0x080eab4c,thumb,,unsorted,L0,inferred: decodes a compressed table given its source pointer in r0 and byte length in r1
+0x080f21bc,label,,unsorted,L0,inferred: reads three byte weights for a sum shifted right eight
+0x080f2358,label,,unsorted,L0,inferred: computes the scaler coefficient offset from the two ratio terms
+0x080f236e,label,,unsorted,L0,inferred: dispatches by the numerator to a coefficient bank
+0x080f24a2,label,,unsorted,L0,inferred: searches the fixed-point thresholds and selects a ratio
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
 0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
 0x080fa360,arm,,unsorted,L0,inferred: checks the version and magic of the soundbank header at 0x040bc5dc
 0x080fa3a0,arm,,unsorted,L0,inferred: loads the soundbank header address 0x040bc5dc and passes it to 0x080fa360
 0x080fb87c,arm,,unsorted,L0,inferred: indexes the 20-byte and 32-byte tables pointed to by +0x10 and +0x14 of 0x040bc5dc
 0x080fc514,arm,,unsorted,L0,inferred: indexes the 258-byte and 8-byte tables pointed to by +0x08 and +0x0c of 0x040bc5dc
+0x080ff8dc,label,,unsorted,L0,inferred: reads a signed transition indexed by the Myanmar character class
 0x08100590,label,,unsorted,L0,inferred: the Thai shaper indexes 0x08154354 by state and the class from 0x081542f8
 0x081009dc,label,,unsorted,L0,inferred: stores the font mode selected before starting the shaping loop in state zero
 0x0810264c,arm,,unsorted,L0,inferred: indexes a table of words in user code by the halfword at offset 8 of what r0 points to
@@ -130,6 +149,15 @@ address,kind,name,module,level,evidence
 0x0811d758,label,,unsorted,L0,"inferred: a table of words, 17 a row, that 0x081f9896 calls by"
 0x0812d8a6,label,,unsorted,L0,"inferred: second-level halfword table indexed through 8 first-level (u16 base, u16 bitmask) tables in 0x08229df4"
 0x081355cc,label,,unsorted,L0,inferred: command records installed at 0x081eab8c and indexed at 0x081ea5e2
+0x08152ec0,label,,unsorted,L0,inferred: 79 denominator and numerator pairs matching 0x08152f60
+0x08152f60,label,,unsorted,L0,inferred: 79 ordered Q16 thresholds searched at 0x080f24a2
+0x0815309c,label,,unsorted,L0,inferred: six triples per row for case 6 of 0x080f236e
+0x0815313e,label,,unsorted,L0,inferred: nine triples per row for case 9 of 0x080f236e
+0x081531fb,label,,unsorted,L0,inferred: eleven triples per row for case 11 of 0x080f236e
+0x081532a0,label,,unsorted,L0,inferred: thirteen triples per row for case 13 of 0x080f236e
+0x08153315,label,,unsorted,L0,inferred: fifteen triples for case 15 of 0x080f236e
+0x08153368,label,,unsorted,L0,inferred: 96 Myanmar property words for the lookup at 0x080ff8dc
+0x081534e8,label,,unsorted,L0,inferred: 19-column Myanmar transition table read at 0x080ff8dc
 0x081542f8,label,,unsorted,L0,inferred: Thai character classes for the lookup before 0x08100590
 0x08154354,label,,unsorted,L0,inferred: state and action pairs indexed at 0x08100590
 0x08154b0c,label,,unsorted,L0,inferred: three rows of seven Thai substitutions for the first action at 0x08100590
@@ -138,6 +166,8 @@ address,kind,name,module,level,evidence
 0x08154b8a,label,,unsorted,L0,inferred: three rows of seven Thai substitutions for the fourth action at 0x08100590
 0x08154bb4,label,,unsorted,L0,inferred: three rows of three Thai substitutions for the current glyph after 0x08100590
 0x08154bc6,label,,unsorted,L0,inferred: three rows of four Thai substitutions for the preceding glyph after 0x08100590
+0x08154c20,label,,unsorted,L0,inferred: 96 Khmer property words for the lookup at 0x08289f50
+0x08154e74,label,,unsorted,L0,inferred: 12-column Khmer transition table read at 0x08289f50
 0x081553a8,label,,unsorted,L0,inferred: JPEG divisors selected after 0x08106874
 0x08155616,label,,unsorted,L0,inferred: fixed-point reciprocals of 0x081553a8 selected after 0x08106874
 0x08155896,label,,unsorted,L0,inferred: shift counts for the reciprocals at 0x08155616
@@ -162,6 +192,9 @@ address,kind,name,module,level,evidence
 0x081ef878,label,,unsorted,L0,inferred: a word that points to 0x081ef52a in Thumb
 0x081f9896,label,,unsorted,L0,inferred: a computed call through a table of 17 words a row; symbols/bounds.csv
 0x081fef06,thumb,,unsorted,L0,"inferred: looks for r0 among r2 words at r1, writes the index it finds where r3 points and returns 1, else returns 0"
+0x08206cb8,label,,unsorted,L0,inferred: loads the monthly solar-term table base
+0x08206d82,label,,unsorted,L0,inferred: upper bound branch of the month clamp
+0x08206d92,label,,unsorted,L0,inferred: checks the lower year bound before the upper bound 200 years later
 0x082172f8,thumb,,unsorted,L0,"inferred: returns a pointer to a 0x240-byte keymap, directly or via 0x08217406 and 0x0821742e"
 0x08217406,thumb,,unsorted,L0,inferred: searches a table of 779 8-byte entries whose second word points to a 0x240-byte keymap
 0x0821742e,thumb,,unsorted,L0,inferred: searches a table of 389 8-byte entries whose second word points to a 0x240-byte keymap
@@ -195,6 +228,7 @@ address,kind,name,module,level,evidence
 0x08279ff2,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x0827b582,label,,unsorted,L0,"inferred: far-jump target inside a large Thumb function, reached by a Thumb bl and expecting its stack frame"
 0x0827b586,label,,unsorted,L0,"inferred: far-jump target inside the same Thumb function, reached by a Thumb bl and expecting its stack frame"
+0x08289f50,label,,unsorted,L0,inferred: reads a signed transition indexed by the Khmer character class
 0x0828b2ac,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x04081344; starts with a push"
 0x0828c010,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x080e4f54; the code before ends in a return"
 0x0829788c,arm,,unsorted,L0,"observed: runs, a veneer to 0x04081344"
@@ -202,6 +236,7 @@ address,kind,name,module,level,evidence
 0x0829c928,label,,unsorted,L0,inferred: 21-entry 8-byte tag word-count table for window-table tags 0xe000..0xe014 read by 0x081ac038
 0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
 0x082a79e0,label,,unsorted,L0,"inferred: a table of words, 43 a row, that 0x0807091a calls by"
+0x082a85f7,label,,unsorted,L0,inferred: packed pairs of solar-term days indexed by year and month at 0x08206cb8
 0x082c3f8c,label,,unsorted,L0,inferred: 22-entry 8-byte tag word-count table for window-table tags 0xf100..0xf115 read by 0x081ac038
 0x082c7ee4,label,,unsorted,L0,inferred: 70-entry 4-byte binary-search index table read by 0x080f8678
 0x082c7ff8,label,,unsorted,L0,inferred: base of count-prefixed 4-byte subtables indexed by halfword offsets from 0x082c7ee4 in 0x080f8678
