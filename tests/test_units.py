@@ -5174,6 +5174,67 @@ class GapsBounded(unittest.TestCase):
         listing = gaps.Listing(code, data, set(funcs))
         return parts, listing, bodies
 
+    def _table_image(self, data):
+        return gaps.Image([segments.Segment("user", self.K, segments.PF_R | segments.PF_X, bytes(data))])
+
+    def test_command_table_checks_nested_arguments(self):
+        k = self.K
+        buf = bytearray(256)
+        struct.pack_into("<HHIII", buf, 0, 0, 2, k + 32, 3, k + 48)
+        struct.pack_into("<II", buf, 32, 3, k + 40)
+        buf[40:43] = b"ABC"
+        struct.pack_into("<HHIHHIHHI", buf, 48, 1, 2, k + 80, 2, 1, k + 96, 3, 0, 0)
+        struct.pack_into("<iiii", buf, 80, -10, 0, 10, 12)
+        struct.pack_into("<II", buf, 96, 2, k + 104)
+        buf[104:106] = b"OK"
+
+        def parse(code=None):
+            return gaps.command_tables(self._table_image(buf), gaps.Units(code or {}), k, 1)
+
+        self.assertEqual(parse(), [(k + a, k + b) for a, b in
+                                   [(0, 16), (32, 40), (40, 44), (48, 72), (80, 96), (96, 104), (104, 107)]])
+        self.assertEqual(parse({k + 82: (2, 1)}), [])
+        for offset, value in [(0, 1), (16, 1), (52, 252), (56, 4), (88, 13), (106, 1)]:
+            with self.subTest(offset=offset):
+                old = buf[offset]
+                buf[offset] = value
+                self.assertEqual(parse(), [])
+                buf[offset] = old
+
+    def test_shaping_follows_only_reachable_rows(self):
+        k = self.K
+        buf = bytearray(300)
+        buf[:19] = bytes(range(19))
+        buf[100] = 2
+        buf[176] = 2
+
+        def parse():
+            return gaps.shaping_tables(self._table_image(buf), gaps.Units({}), k, k + 100, [(k + 240, 4)])
+
+        self.assertEqual(parse(), [(k, k + 92), (k + 100, k + 138), (k + 176, k + 214), (k + 240, k + 264)])
+        buf[177] = 9
+        self.assertEqual(parse(), [])
+        buf[177] = 0
+        buf[176] = 6
+        self.assertEqual(parse(), [])
+        buf[176] = 0
+        buf[18] = 19
+        self.assertEqual(parse(), [])
+
+    def test_quantizers_require_every_reciprocal(self):
+        k = self.K
+        buf = bytearray([3] * 64) + struct.pack("<64H", *([2731] * 64)) + bytearray([13] * 64)
+
+        def parse():
+            return gaps.quantizer_tables(self._table_image(buf), gaps.Units({}), k, k + 64, k + 192, 1)
+
+        self.assertEqual(parse(), [(k, k + 64), (k + 64, k + 192), (k + 192, k + 256)])
+        buf[190] ^= 1
+        self.assertEqual(parse(), [])
+        buf[190] ^= 1
+        buf[63] = 0
+        self.assertEqual(parse(), [])
+
     def test_cmp_and_rshift_and_ptr_return_tables(self):
         """Unsigned cmp+branch bounds a direct indexed load (including a stub
         at its start), a right-shifted index, and a pointer-returning accessor;

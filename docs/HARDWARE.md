@@ -337,6 +337,30 @@ kinds fill what remains. Bytes one kind takes no other takes:
   one or more constant source addresses and a constant length (directly or
   along an equality-narrowed `cmp`/`beq`/`bne` arm), or an inline `ldm` from a
   constant address.
+- **Command descriptors** (inferred). The store at `0x081eab8c` installs
+  `0x081355cc` at context offset 0x1a2c. The lookup at `0x081ea5e2` uses
+  16 times the command ID and checks that ID against the first halfword.
+  IDs 0 through 75 have nonzero mode masks in the low four bits and valid
+  descriptors. The next record is empty and excluded. At `0x081ea25a` the
+  descriptor at field +4 supplies the copy length and source. Require that
+  many printable characters and a NUL. The validator after `0x081ea5e2`
+  checks the argument count at +8 and steps by eight through the array
+  at +12. Each argument has a halfword type and count and a word pointer.
+  Type 1 steps through pairs of ordered integers, type 2 through string
+  descriptors, and type 3 has no children.
+- **Thai shaping** (inferred). The lookup at `0x08100590` maps U+0E00
+  through U+0E5B to 19 classes. Each state has 19 pairs of bytes. The
+  second selects an action and the first returns to the caller as the
+  next state. Starting at zero reaches 52 states. Include only visited
+  rows. The font tests before `0x081009dc` select modes 0, 1 and 2. Four
+  actions index seven halfwords per mode (U+0E31 through U+0E37 or
+  U+0E47 through U+0E4D). Another indexes three for U+0E38 through
+  U+0E3A and four for the preceding U+0E0D through U+0E10.
+- **JPEG quantizers** (inferred). The quality index at `0x08106874`
+  selects matching 64-byte divisor and shift rows and 128-byte multiplier
+  rows. The encoder walks 64 positions two at a time. For all 64 positions
+  in each of five levels the 12-bit multiplier equals two raised to the
+  shift divided by the divisor, rounded to the nearest integer.
 - **wintab**: a 32-bit tagged window-table stream passed (directly, through a
   1-2 hop parameter-forwarding wrapper, or through a RAM-global handoff) to
   `0x04029648`, `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by

@@ -3501,6 +3501,94 @@ def _is_ram_readonly(image, listing, bodies, jumps, start, end, funcs):
     return True
 
 
+def command_tables(image, code_u, base, count):
+    """Validate the indexed command records and their counted argument trees.
+    The caller supplies the observed ID run. The empty record after it is
+    corroboration only and is never included in the object."""
+    if not _fits_code_seg(image, code_u, base, count * 16) or image.read(base + count * 16, 16) != bytes(16):
+        return []
+    spans = {(base, base + count * 16)}
+
+    def add(addr, size):
+        if not _fits_code_seg(image, code_u, addr, size):
+            return False
+        spans.add((addr, addr + size))
+        return True
+
+    def string(desc):
+        if not add(desc, 8):
+            return False
+        size, ptr = struct.unpack("<II", image.read(desc, 8))
+        if not 0 < size <= 4096 or not add(ptr, size + 1):
+            return False
+        text = image.read(ptr, size + 1)
+        return text[-1] == 0 and all(32 <= c < 127 for c in text[:-1])
+
+    for index in range(count):
+        ident, modes, name, n, args = struct.unpack("<HHIII", image.read(base + 16 * index, 16))
+        if ident != index or not 0 < modes < 16 or not string(name):
+            return []
+        if not n and not args:
+            continue
+        if not add(args, 8 * n):
+            return []
+        for kind, length, ptr in struct.iter_unpack("<HHI", image.read(args, 8 * n)):
+            if kind == 3 and not length and not ptr:
+                continue
+            if kind not in (1, 2) or not add(ptr, length * 8):
+                return []
+            if kind == 1:
+                if any(lo > hi for lo, hi in struct.iter_unpack("<ii", image.read(ptr, 8 * length))):
+                    return []
+            elif not all(string(ptr + i * 8) for i in range(length)):
+                return []
+    return sorted(spans)
+
+
+def shaping_tables(image, code_u, classes, transitions, substitutions):
+    """Thai shaping. Follow the next-state byte from state zero over the
+    input alphabet. The second byte selects an action, never a state."""
+    if not _fits_code_seg(image, code_u, classes, 92) or set(image.read(classes, 92)) != set(range(19)):
+        return []
+    spans = [(classes, classes + 92)]
+    todo, seen = [0], set()
+    while todo:
+        state = todo.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        row = transitions + 38 * state
+        if not _fits_code_seg(image, code_u, row, 38):
+            return []
+        cells = image.read(row, 38)
+        if max(cells[1::2]) > 8:
+            return []
+        todo.extend(cells[::2])
+        spans.append((row, row + 38))
+    # Three font modes, one halfword per input in the action's range.
+    for addr, columns in substitutions:
+        if _fits_code_seg(image, code_u, addr, 3 * 2 * columns):
+            spans.append((addr, addr + 3 * 2 * columns))
+    return merged(spans)
+
+
+def quantizer_tables(image, code_u, divisors, multipliers, shifts, levels):
+    """Each JPEG quality level has three parallel 8x8 arrays. Require every
+    multiplier to be the normalized fixed-point reciprocal of its divisor."""
+    spans = []
+    for addr, width in ((divisors, 1), (multipliers, 2), (shifts, 1)):
+        size = width * 64 * levels
+        if not _fits_code_seg(image, code_u, addr, size):
+            return []
+        spans.append((addr, addr + size))
+    n = 64 * levels
+    factors = struct.unpack(f"<{n}H", image.read(multipliers, 2 * n))
+    for q, factor, shift in zip(image.read(divisors, n), factors, image.read(shifts, n)):
+        if not q or not 11 <= shift <= 19 or not 2048 <= factor < 4096 or factor != ((1 << shift) + q // 2) // q:
+            return []
+    return spans
+
+
 def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs):
     """Evaluate descriptor specifications (registered, fixed, returned_fixed,
     paired, menu_groups, bitmap, count_prefixed, struct_header, ro_ram) into (start, end) spans."""
@@ -3516,6 +3604,11 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
         if f is None:
             f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps, (), code_starts)
         return f
+
+    for key, parse_table in (("commands", command_tables), ("shaping", shaping_tables),
+                             ("quantizers", quantizer_tables)):
+        for spec in descriptors.get(key, ()):
+            spans += parse_table(image, code_u, *spec)
 
     if descriptors.get("registered"):
         spans += registered_tables(image, parts, listing, bodies, jumps, descriptors["registered"], funcs=funcs)
