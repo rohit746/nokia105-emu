@@ -3,8 +3,9 @@
 //   entry   address thumb       a function starts there (tools/gaps.py says why)
 //   leaf    address thumb       an uncalled leaf function (disassemble and create
 //                               function without re-running constant-reference analysis)
-//   data    address size kind   data: read, copied, string, unicode, pointers,
-//                               padding, fill, table, copy, descriptor, wintab
+//   data    address size kind   data: read, copied, string, unicode, cstring,
+//                               wstring, pointers, padding, fill, table, copy,
+//                               descriptor, wintab, standard
 //   target  address thumb address thumb   a computed call there goes to a
 //                               function there (tools/indirect.py says why)
 //   inside  address address     no function starts at the first: it is in the
@@ -161,8 +162,10 @@ public class Grow extends GhidraScript {
 
     DataType type(String kind, int size) {
         switch (kind) {
-            case "string": return new TerminatedStringDataType();
-            case "unicode": return new TerminatedUnicodeDataType();
+            case "string":
+            case "cstring": return new TerminatedStringDataType();
+            case "unicode":
+            case "wstring": return new TerminatedUnicodeDataType();
             case "pointers": return size == 4 ? PointerDataType.dataType : new ArrayDataType(PointerDataType.dataType, size / 4, 4);
             default:
                 if (size == 1) return ByteDataType.dataType;
@@ -197,9 +200,9 @@ public class Grow extends GhidraScript {
         }
         // Apply clears first, then batch-disassemble entries and targets by mode.
         AddressSet disThumb = new AddressSet(), disArm = new AddressSet();
-        boolean hasLeaf = false;
+        boolean skipAnalyze = false;
         for (String[] f : lines) {
-            if (f[0].equals("leaf")) hasLeaf = true;
+            if (f[0].equals("leaf") || f[0].equals("data")) skipAnalyze = true;
         }
         for (String[] f : lines) {
             if (f[0].equals("clear")) {
@@ -209,7 +212,7 @@ public class Grow extends GhidraScript {
                     if (getFunctionContaining(at) != null) throw new Exception(at + " is in a function");
                 listing.clearCodeUnits(a, end, false);
                 bm.removeBookmarks(new AddressSet(a, end), BookmarkType.ERROR, monitor);
-                if (!hasLeaf) changed = true;
+                if (!skipAnalyze) changed = true;
             } else if (f[0].equals("entry") || f[0].equals("leaf") || f[0].equals("resume")) {
                 Address a = toAddr(Long.decode(f[1]));
                 (f[2].equals("1") ? disThumb : disArm).add(a);
@@ -259,7 +262,8 @@ public class Grow extends GhidraScript {
             } else if (f[0].equals("data")) {
                 int size = Integer.parseInt(f[2]);
                 DataUtilities.ClearDataMode clearMode =
-                    (f[3].equals("table") || f[3].equals("copy") || f[3].equals("descriptor") || f[3].equals("wintab"))
+                    (f[3].equals("table") || f[3].equals("copy") || f[3].equals("descriptor") || f[3].equals("wintab")
+                     || f[3].equals("standard") || f[3].equals("cstring") || f[3].equals("wstring"))
                     ? DataUtilities.ClearDataMode.CLEAR_ALL_CONFLICT_DATA
                     : DataUtilities.ClearDataMode.CHECK_FOR_SPACE;
                 Data d = DataUtilities.createData(currentProgram, a, type(f[3], size), size, clearMode);
