@@ -4,7 +4,8 @@
 //   leaf    address thumb       an uncalled leaf function (disassemble and create
 //                               function without re-running constant-reference analysis)
 //   data    address size kind   data: read, copied, string, unicode, cstring,
-//                               wstring, pointers, padding, fill, table, copy,
+//                               wstring, string_part, pointers, padding, fill,
+//                               table, copy,
 //                               descriptor, wintab, standard
 //   target  address thumb address thumb   a computed call there goes to a
 //                               function there (tools/indirect.py says why)
@@ -166,6 +167,7 @@ public class Grow extends GhidraScript {
             case "cstring": return new TerminatedStringDataType();
             case "unicode":
             case "wstring": return new TerminatedUnicodeDataType();
+            case "string_part": return new ArrayDataType(ByteDataType.dataType, size, 1);
             case "pointers": return size == 4 ? PointerDataType.dataType : new ArrayDataType(PointerDataType.dataType, size / 4, 4);
             default:
                 if (size == 1) return ByteDataType.dataType;

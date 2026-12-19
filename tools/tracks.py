@@ -136,11 +136,22 @@ SCALER = (0x08152ec0, 0x08152f60, ((6, 0x0815309c), (9, 0x0815313e), (11, 0x0815
                                   (13, 0x081532a0), (15, 0x08153315)), 16)
 RECORD_DIRECTORY = (0x042fd404, 84)
 JPEG_HUFFMAN_LOAD = 0x082817a2
+POWER_CONFIG = (0x000222c4, 0x40000000 | 1)
+CLOCK_TABLES = 0x00022c40
+COMBINING_MARKS = (0x080f8770, 18)
+MENU_LISTS = 0x0821275a
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
+    (0x00011898, 16, 50),  # fixed-width messages
+    (0x000219f4, 6, 16),  # channel records
+    (0x00022624, 5, 16),  # EIC controllers
+    (0x04019e72, 7, 49),  # square drawing masks
+    (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08034982, 164, 3),  # packed digit prefixes
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
     (0x081aea2c, 35, 16),  # file extensions
+    (0x081decde, 6 * 10, 4),  # date positions
+    (0x081df42c, 15, 8),  # dotted decimal positions
     (0x0822a060, 96, 2),  # high-byte conversion
     (0x08246e1c, 167, 4),  # positive word sequence
     (0x0826603a, 89, 4),  # ADPCM steps
@@ -617,8 +628,13 @@ def data_rules(parts, image):
     descriptors = {}
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
-                       ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY])):
+                       ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
+                       ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
+    if inside(parts, CLOCK_TABLES):
+        descriptors["clock_tables"] = [CLOCK_TABLES]
+    if inside(parts, MENU_LISTS):
+        descriptors["menu_lists"] = [MENU_LISTS]
     descriptors["literal_tables"] = [spec for spec in LITERAL_TABLES if inside(parts, spec[0])]
     registered = []
     if inside(parts, JPEG_HUFFMAN_LOAD):
