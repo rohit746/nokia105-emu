@@ -5,6 +5,7 @@
 //   bytes   name address flags file
 //   blank   name address flags size     flags: some of r w x, v for volatile
 //   run     address thumb size          a block that was executed
+//   code    address thumb               disassemble there before analysis, in that mode
 //   data    address size                no code
 //   jump    address                     a Thumb call instruction that is a far jump
 //   call    address address             a jump that calls, and where that returns to
@@ -437,6 +438,9 @@ public class Build extends GhidraScript {
                 (t ? thumb : arm).add(a);
                 currentProgram.getProgramContext().setValue(mode, a, a.add(Math.max(1, Integer.parseInt(f[3]) - 1)),
                     t ? BigInteger.ONE : BigInteger.ZERO);
+            } else if (f[0].equals("code")) {
+                Address a = toAddr(Long.decode(f[1]));
+                (f[2].equals("1") ? thumb : arm).add(a);
             } else if (!f[0].equals("bytes") && !f[0].equals("blank")) {
                 more.add(f);
             } else {

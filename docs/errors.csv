@@ -1,6 +1,7 @@
 program,address,kind,status,reason,note
 boot1,0x00003b10,data,explained,after_call,the same as in ps.bin: after the Thumb bl at 0x00003b0c
 boot1,0x00003b30,mode,explained,after_call,the same as in ps.bin: after the bl at 0x00003b2c
+bootrom,0x00002cf0,repeated,cleared,"tools/tracks.py: CODE_MODE disassembles bootrom:0x000027ac as ARM before analysis, and symbols/noreturn.csv marks bootrom:0x00002824 (via bootrom:0x0000282c and bootrom:0x000027c0) as not returning","previously Ghidra decoded the ARM return stub at bootrom:0x000027ac after bootrom:0x000027a8 as Thumb, which branched into zero padding at bootrom:0x00002cd0"
 iram,0x00003b10,data,explained,after_call,the same as in ps.bin: after the Thumb bl at 0x00003b0c
 iram,0x00003b30,mode,explained,after_call,the same as in ps.bin: after the bl at 0x00003b2c
 iram,0x00004d24,undecodable,explained,image,"observed in the project: the bl at 0x00007ba8, in what the first stage copies to boot1:0x40003000, goes to 0x00004d24, inside the first stage's table at 0x00004ccc"

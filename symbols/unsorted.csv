@@ -197,6 +197,17 @@ boot1:0x40003000,arm,,unsorted,L0,"observed: where iram3 starts, in the table at
 boot1:0x40009000,label,,unsorted,L0,"observed: where iram9 starts, in the table at 0x00004ccc, decompressed there"
 boot1:0x400093f4,label,,unsorted,L0,"observed: where iram9_bss starts, in the table at 0x00004ccc, to be cleared"
 bootrom:0x00000000,arm,,unsorted,L0,"observed: where every run starts, as ARM code"
+bootrom:0x00000044,label,,unsorted,L0,inferred: infinite branch to itself at the end of bootrom:0x000027c0
+bootrom:0x00001e32,thumb,,unsorted,L0,"observed: runs, reached by bx ip at bootrom:0x000027a8; ends in a branch to itself"
+bootrom:0x0000278c,arm,,unsorted,L0,"observed: runs, called from reset code; calls bootrom:0x00001e32 with an ARM/Thumb interworking sequence"
+bootrom:0x000027a8,label,,unsorted,L0,"observed: runs, the bx ip in bootrom:0x0000278c that calls bootrom:0x00001e32"
+bootrom:0x000027ac,label,,unsorted,L0,inferred: ARM interworking return stub in bootrom:0x0000278c after bootrom:0x000027a8; switches to Thumb at bootrom:0x000027b4
+bootrom:0x000027b4,label,,unsorted,L0,inferred: Thumb call to bootrom:0x00002824 after bootrom:0x000027ac
+bootrom:0x000027c0,arm,,unsorted,L0,inferred: called by bootrom:0x0000282c; calls bootrom:0x000028d6 then branches via bootrom:0x000027d8 to bootrom:0x00000044
+bootrom:0x000027d8,label,,unsorted,L0,inferred: branch to bootrom:0x00000044 in bootrom:0x000027c0
+bootrom:0x00002824,thumb,,unsorted,L0,inferred: called at bootrom:0x000027b4; calls bootrom:0x0000282c
+bootrom:0x0000282c,thumb,,unsorted,L0,inferred: called by bootrom:0x00002824; calls bootrom:0x000027c0
+bootrom:0x000028d6,thumb,,unsorted,L0,inferred: called by bootrom:0x000027c0; returns after empty weak calls
 bootrom:0x00002bd4,label,,unsorted,L0,"observed: 3 entries of source, destination and size, up to bootrom:0x00002bf8; one has a size, the 0x20 bytes of bootrom:0x00002c10 to bootrom:0x40000004"
 bootrom:0x00002bf8,label,,unsorted,L0,"observed: 3 entries of address and size, up to bootrom:0x00002c10, among them bootrom:0x40000024 with 0x1d88"
 bootrom:0x00002c10,label,,unsorted,L0,observed: the source of bootrom:0x40000004 in the table at bootrom:0x00002bd4

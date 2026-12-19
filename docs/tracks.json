@@ -1,5 +1,5 @@
 {
-  "source": "a08183138499b1ff",
+  "source": "475d348c994b88ea",
   "flash": 4194304,
   "defined": 3699534,
   "size": 3893228,
@@ -297,14 +297,14 @@
   "named": 4194304,
   "programs": {
     "bootrom": {
-      "defined": 32744,
+      "defined": 32712,
       "size": 90144,
       "functions": 175,
       "executed": 60,
       "blocks": 190,
       "blocks_outside": 0,
       "levels": {
-        "L0": 3,
+        "L0": 9,
         "L1": 1,
         "L2": 0,
         "L3": 0
@@ -313,7 +313,7 @@
       "segments": {
         "rom": {
           "size": 90112,
-          "code": 31472,
+          "code": 31440,
           "data": 1242,
           "functions": 173,
           "executed": 59
@@ -326,13 +326,11 @@
           "executed": 1
         }
       },
-      "errors": 1,
-      "error_kinds": {
-        "repeated": 1
-      },
-      "errors_cleared": 0,
+      "errors": 0,
+      "error_kinds": {},
+      "errors_cleared": 1,
       "errors_explained": {},
-      "errors_open": 1
+      "errors_open": 0
     },
     "boot1": {
       "defined": 31898,
