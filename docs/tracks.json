@@ -1,9 +1,9 @@
 {
-  "source": "48c87c6ac27533ed",
+  "source": "84b88890815c4f64",
   "flash": 4194304,
-  "defined": 3833337,
+  "defined": 3838386,
   "size": 3893228,
-  "functions": 25426,
+  "functions": 25536,
   "executed": 6726,
   "blocks": 42515,
   "blocks_outside": 0,
@@ -18,23 +18,23 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 105260,
-      "data": 77044,
-      "functions": 1744,
+      "code": 105470,
+      "data": 76936,
+      "functions": 1770,
       "executed": 1035
     },
     "kern": {
       "size": 771604,
-      "code": 588476,
+      "code": 589340,
       "data": 174188,
-      "functions": 6212,
+      "functions": 6221,
       "executed": 2378
     },
     "kern_data": {
       "size": 23304,
-      "code": 19266,
+      "code": 19272,
       "data": 2619,
-      "functions": 188,
+      "functions": 189,
       "executed": 122
     },
     "kern_data2": {
@@ -46,9 +46,9 @@
     },
     "user": {
       "size": 2935028,
-      "code": 2303214,
-      "data": 585155,
-      "functions": 17262,
+      "code": 2307298,
+      "data": 585154,
+      "functions": 17336,
       "executed": 3191
     },
     "rsrc": {
@@ -207,11 +207,11 @@
       12
     ]
   },
-  "decompiler_sample": 1100,
-  "decompiled": 1100,
+  "decompiler_sample": 1105,
+  "decompiled": 1105,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 74,
-  "indirect_calls": 1825,
+  "decompiled_warnings": 66,
+  "indirect_calls": 1827,
   "errors": 9,
   "error_kinds": {
     "data": 1,
@@ -231,7 +231,7 @@
         "kern": 158,
         "kern_data": 52,
         "ps": 127,
-        "user": 999
+        "user": 1001
       },
       "table": {
         "kern": 54,
@@ -283,7 +283,7 @@
       "elsewhere": 3,
       "global": 346,
       "loose": 3,
-      "parameter": 700,
+      "parameter": 702,
       "returned": 121,
       "several": 4,
       "stack": 151
