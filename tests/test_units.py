@@ -4481,6 +4481,42 @@ class Gaps(unittest.TestCase):
             self.assertEqual((functions.call_count, data.call_count), (5, 3))
             listings[:] = other
 
+    def test_parse_bin(self):
+        """GRW1 binary listings parse identically to text listings."""
+        text = ("code\t04000000\t2\t1\t1\n"
+                "code\t04000004\t4\t0\t0\n"
+                "data\t04000100\t8\n"
+                "function\t04000000\n"
+                "flow\t04000008\n"
+                "ref\t04000100\t04000000\t1\n"
+                "ref\t04000100\t04000004\t0\n")
+        raw = (b"GRW1" + struct.pack("<5I", 2, 1, 1, 1, 2)
+               + struct.pack("<IBBBx", 0x04000000, 2, 1, 1)
+               + struct.pack("<IBBBx", 0x04000004, 4, 0, 0)
+               + struct.pack("<II", 0x04000100, 8)
+               + struct.pack("<I", 0x04000000)
+               + struct.pack("<I", 0x04000008)
+               + struct.pack("<IIB3x", 0x04000100, 0x04000000, 1)
+               + struct.pack("<IIB3x", 0x04000100, 0x04000004, 0))
+        self.assertEqual(gaps.parse(raw), gaps.parse(text))
+        self.assertEqual(gaps.parse(text.encode()), gaps.parse(text))
+
+    def test_units_overlaps_and_lazy_regs(self):
+        """Units.overlaps matches per-byte at() checks, and lazy regs_access works."""
+        u = gaps.Units({0x100: (4, 0), 0x108: (2, 1), 0x110: 8})
+        for start in range(0xfc, 0x11c):
+            for size in (2, 4):
+                want = any(u.at(b) is not None for b in range(start, start + size))
+                self.assertEqual(u.overlaps(start, start + size), want)
+                want_skip = any(u.at(b) not in (None, 0x100) for b in range(start, start + size))
+                self.assertEqual(u.overlaps(start, start + size, skip=0x100), want_skip)
+        # ARM `add r0, r1, r2` (0xe0810002): decode with need_regs=False then call regs_access()
+        seg = segments.Segment("kern", 0x04000000, segments.PF_R | segments.PF_X, struct.pack("<I", 0xe0810002))
+        img_lazy, img_eager = gaps.Image([seg]), gaps.Image([seg])
+        ins_lazy = img_lazy.decode(0x04000000, 0, need_regs=False)
+        ins_eager = img_eager.decode(0x04000000, 0, need_regs=True)
+        self.assertEqual(ins_lazy.regs_access(), ins_eager.regs_access())
+
 
 class GapsReport(unittest.TestCase):
     """tools/gaps_report.py: what is still undefined, by segment and kind."""

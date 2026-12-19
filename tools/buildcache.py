@@ -8,6 +8,7 @@ counts and Stats.java lines. When any input can't be told, or TRACKS_CACHE=0,
 nothing is kept or reused. Whatever can't be read back is run or built again.
 """
 import collections
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -104,12 +105,23 @@ def files_in(top):
     return found
 
 
-def ghidra_files(home):
-    """What says which Ghidra runs: the bytes of every file of it (about a
-    second for 0.9 GB) and of the extensions in the user's settings (each
-    system has its place)."""
-    found = [(f"file/{path.relative_to(home).as_posix()}", hashlib.sha256(path.read_bytes()).hexdigest())
-             for path in files_in(home)]
+def _sha256_file(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def ghidra_files(home, pool=None):
+    """What says which Ghidra runs: the bytes of every file of it and of the
+    extensions in the user's settings (each system has its place)."""
+    paths = files_in(home)
+    if pool is not None and len(paths) > 16:
+        digests = list(pool.map(_sha256_file, paths))
+    elif len(paths) > 16:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as local:
+            digests = list(local.map(_sha256_file, paths))
+    else:
+        digests = [_sha256_file(path) for path in paths]
+    found = [(f"file/{path.relative_to(home).as_posix()}", digest) for path, digest in zip(paths, digests)]
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     places = []
     for user in (Path.home() / ".ghidra", config / "ghidra", Path.home() / "Library" / "ghidra"):
@@ -139,7 +151,10 @@ def java(home):
 
 def ghidra_env(home):
     """(ghidra_files(home), java(home)): computed once and shared across keys."""
-    return ghidra_files(home), java(home)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+        runtime = pool.submit(java, home)
+        files = ghidra_files(home, pool=pool)
+        return files, runtime.result()
 
 
 def _add_env(d, home, env):

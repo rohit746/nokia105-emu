@@ -18,8 +18,20 @@
 
 typedef int (*emu_stop_fn)(void *uc);
 typedef int (*reg_read_fn)(void *uc, int regid, void *value);
+typedef int (*mem_read_fn)(void *uc, uint64_t address, void *bytes, size_t size);
 typedef int (*check_computed_fn)(uint32_t site, uint32_t width, uint32_t thumb);
 typedef void (*map_frames_fn)(void);
+
+struct uc_arm_cp_reg {
+	uint32_t cp;
+	uint32_t is64;
+	uint32_t sec;
+	uint32_t crn;
+	uint32_t crm;
+	uint32_t opc1;
+	uint32_t opc2;
+	uint64_t val;
+};
 
 enum {
 	STOP_DEADLINE = 1,
@@ -45,6 +57,10 @@ enum {
 #define IRAM_BASE       0x40000000u
 #define FRAME_COUNT     (PSRAM_SIZE >> 10)
 #define MAX_DIRECT      32
+#define READ_L1_SIZE    4096u
+#define READ_L1_MASK    (READ_L1_SIZE - 1u)
+#define BLOCK_L1_SIZE   2048u
+#define BLOCK_L1_MASK   (BLOCK_L1_SIZE - 1u)
 
 /* Same layout as struct clock in blockclock.c. */
 struct clock {
@@ -138,9 +154,15 @@ struct trace {
 	int32_t cpsr_id;
 	int32_t lr_id;
 	int32_t pc_id;
+	int32_t cp_reg_id;
 	int32_t r_ids[13];
 	check_computed_fn check_computed;
 	map_frames_fn map_frames;
+	mem_read_fn mem_read;
+	uint32_t paged_first;
+	uint32_t paged_end;
+	uint32_t frames_min_idx;
+	uint32_t frames_max_idx;
 	uint32_t n_direct;
 	uint32_t direct_start[MAX_DIRECT];
 	uint32_t direct_end[MAX_DIRECT];
@@ -160,6 +182,8 @@ struct trace {
 	struct read_entry *reads;
 	uint32_t reads_cap;
 	uint32_t reads_len;
+	struct read_entry *read_l1;
+	struct block_entry *block_l1;
 };
 
 static inline uint64_t mix64(uint64_t x) {
@@ -231,6 +255,21 @@ static int blocks_grow(struct trace *t) {
 }
 
 static void blocks_add(struct trace *t, uint8_t prog, uint32_t addr, uint8_t thumb, uint32_t size, uint8_t called) {
+	struct block_entry *l1 = t->block_l1;
+	uint32_t l1_idx = ((addr >> 1) ^ (addr >> 12) ^ ((uint32_t)called << 10)) & BLOCK_L1_MASK;
+	if (l1) {
+		struct block_entry *c = &l1[l1_idx];
+		if (c->used && c->addr == addr && c->size == size && c->prog == prog &&
+		    c->thumb == thumb && c->called == called)
+			return;
+	} else {
+		l1 = calloc(BLOCK_L1_SIZE, sizeof(*l1));
+		if (!l1) {
+			t->oom = 1;
+			return;
+		}
+		t->block_l1 = l1;
+	}
 	if (t->blocks_len * 2 >= t->blocks_cap) {
 		if (!blocks_grow(t))
 			return;
@@ -247,11 +286,14 @@ static void blocks_add(struct trace *t, uint8_t prog, uint32_t addr, uint8_t thu
 			e->called = called;
 			e->used = 1;
 			t->blocks_len++;
+			l1[l1_idx] = *e;
 			return;
 		}
 		if (e->addr == addr && e->size == size && e->prog == prog &&
-		    e->thumb == thumb && e->called == called)
+		    e->thumb == thumb && e->called == called) {
+			l1[l1_idx] = *e;
 			return;
+		}
 		slot = (slot + 1) & mask;
 	}
 }
@@ -405,6 +447,20 @@ static int reads_grow(struct trace *t) {
 static void reads_add(struct trace *t, uint8_t prog, uint32_t pc, uint32_t addr, uint8_t size) {
 	if (!size)
 		return;
+	struct read_entry *l1 = t->read_l1;
+	uint32_t l1_idx = (pc ^ (pc >> 11) ^ (addr >> 2) ^ (addr >> 13)) & READ_L1_MASK;
+	if (l1) {
+		struct read_entry *c = &l1[l1_idx];
+		if (c->size == size && c->pc == pc && c->addr == addr && c->prog == prog)
+			return;
+	} else {
+		l1 = calloc(READ_L1_SIZE, sizeof(*l1));
+		if (!l1) {
+			t->oom = 1;
+			return;
+		}
+		t->read_l1 = l1;
+	}
 	if (t->reads_len * 2 >= t->reads_cap) {
 		if (!reads_grow(t))
 			return;
@@ -419,10 +475,13 @@ static void reads_add(struct trace *t, uint8_t prog, uint32_t pc, uint32_t addr,
 			e->prog = prog;
 			e->size = size;
 			t->reads_len++;
+			l1[l1_idx] = *e;
 			return;
 		}
-		if (e->pc == pc && e->addr == addr && e->prog == prog && e->size == size)
+		if (e->pc == pc && e->addr == addr && e->prog == prog && e->size == size) {
+			l1[l1_idx] = *e;
 			return;
+		}
 		slot = (slot + 1) & mask;
 	}
 }
@@ -542,6 +601,126 @@ void trace_block_hook(void *uc, uint64_t addr64, uint32_t size, void *user) {
 	}
 }
 
+void trace_direct_read_hook(void *uc, int access, uint64_t address, int size, int64_t value, void *user) {
+	struct trace *t = user;
+	uint32_t addr = (uint32_t)address;
+	(void)access;
+	(void)value;
+
+	if (addr >= FLASH_BASE) {
+		addr -= FLASH_BASE;
+	} else if (addr < PSRAM_BASE && t->rom_at_zero) {
+		return;
+	}
+
+	uint32_t pc = 0;
+	t->clock->reg_read(uc, t->pc_id, &pc);
+	reads_add(t, program_of(t, pc), pc, addr, (uint8_t)size);
+	if (t->oom)
+		t->clock->emu_stop(uc);
+}
+
+static void map_frames_native(struct trace *t, void *uc) {
+	if (!t->mem_read || t->paged_first >= t->paged_end) {
+		if (t->map_frames)
+			t->map_frames();
+		return;
+	}
+	uint32_t lo = t->frames_min_idx, hi = t->frames_max_idx;
+	if (hi >= FRAME_COUNT)
+		hi = FRAME_COUNT - 1;
+	for (uint32_t i = lo; i <= hi; i++) {
+		if (t->frames[i] != 0)
+			t->frames[i] = 1;
+	}
+	struct uc_arm_cp_reg cp = { 15, 0, 0, 2, 0, 0, 0, 0 };
+	if (t->clock->reg_read(uc, t->cp_reg_id, &cp) != 0)
+		return;
+	uint32_t table = (uint32_t)cp.val & 0xffffc000u;
+	uint32_t mb_start = t->paged_first >> 20;
+	uint32_t mb_end = (t->paged_end + 0xfffffu) >> 20;
+	uint32_t pages[1024];
+	for (uint32_t mb = mb_start; mb < mb_end; mb++) {
+		uint32_t entry = 0;
+		if (t->mem_read(uc, table + 4u * mb, &entry, 4) != 0)
+			continue;
+		uint32_t kind = entry & 3u;
+		if (kind == 1u) {
+			if (t->mem_read(uc, entry & 0xfffffc00u, pages, 0x400) != 0)
+				continue;
+			for (uint32_t i = 0; i < 256u; i++) {
+				uint32_t page = pages[i];
+				uint32_t pk = page & 3u;
+				if (pk == 2u) {
+					uint32_t fbase = page & 0xfffff000u;
+					uint32_t vbase = (mb << 20) | (i << 12);
+					if (fbase >= PSRAM_BASE && fbase + 0xc00u < PSRAM_BASE + PSRAM_SIZE) {
+						uint32_t idx = (fbase - PSRAM_BASE) >> 10;
+						for (uint32_t k = 0; k < 4u; k++)
+							if (t->frames[idx + k])
+								t->frames[idx + k] = vbase | (k << 10);
+					}
+				} else if (pk == 1u) {
+					uint32_t fbase = (page & 0xffff0000u) + ((i << 12) & 0xffffu);
+					uint32_t vbase = (mb << 20) | (i << 12);
+					if (fbase >= PSRAM_BASE && fbase + 0xc00u < PSRAM_BASE + PSRAM_SIZE) {
+						uint32_t idx = (fbase - PSRAM_BASE) >> 10;
+						for (uint32_t k = 0; k < 4u; k++)
+							if (t->frames[idx + k])
+								t->frames[idx + k] = vbase | (k << 10);
+					}
+				}
+			}
+		} else if (kind == 3u) {
+			if (t->mem_read(uc, entry & 0xfffff000u, pages, 0x1000) != 0)
+				continue;
+			for (uint32_t i = 0; i < 1024u; i++) {
+				uint32_t page = pages[i];
+				uint32_t pk = page & 3u;
+				uint32_t frame;
+				if (pk == 3u)
+					frame = page & 0xfffffc00u;
+				else if (pk == 2u)
+					frame = (page & 0xfffff000u) + ((i & 3u) << 10);
+				else
+					continue;
+				if (frame >= PSRAM_BASE && frame < PSRAM_BASE + PSRAM_SIZE) {
+					uint32_t idx = (frame - PSRAM_BASE) >> 10;
+					if (t->frames[idx])
+						t->frames[idx] = (mb << 20) | (i << 10);
+				}
+			}
+		}
+	}
+}
+
+void trace_frame_read_hook(void *uc, int access, uint64_t address, int size, int64_t value, void *user) {
+	struct trace *t = user;
+	uint32_t addr = (uint32_t)address;
+	(void)access;
+	(void)value;
+
+	if (addr < PSRAM_BASE || addr >= PSRAM_BASE + PSRAM_SIZE)
+		return;
+	uint32_t idx = (addr - PSRAM_BASE) >> 10;
+	uint32_t mapped = t->frames[idx];
+	if (mapped == 0)
+		return;
+	if (mapped == 1) {
+		map_frames_native(t, uc);
+		mapped = t->frames[idx];
+		if (mapped <= 1)
+			return;
+	}
+	addr = mapped | (addr & 0x3ffu);
+
+	uint32_t pc = 0;
+	t->clock->reg_read(uc, t->pc_id, &pc);
+	reads_add(t, program_of(t, pc), pc, addr, (uint8_t)size);
+	if (t->oom)
+		t->clock->emu_stop(uc);
+}
+
 void trace_read_hook(void *uc, int access, uint64_t address, int size, int64_t value, void *user) {
 	struct trace *t = user;
 	uint32_t addr = (uint32_t)address;
@@ -569,8 +748,7 @@ void trace_read_hook(void *uc, int access, uint64_t address, int size, int64_t v
 		if (mapped == 0)
 			return;
 		if (mapped == 1) {
-			if (t->map_frames)
-				t->map_frames();
+			map_frames_native(t, uc);
 			mapped = t->frames[idx];
 			if (mapped <= 1)
 				return;
@@ -607,6 +785,10 @@ void trace_free(struct trace *t) {
 	free(t->reads);
 	t->reads = NULL;
 	t->reads_cap = t->reads_len = 0;
+	free(t->read_l1);
+	t->read_l1 = NULL;
+	free(t->block_l1);
+	t->block_l1 = NULL;
 }
 
 size_t trace_struct_size(void) {

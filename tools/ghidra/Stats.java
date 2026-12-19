@@ -40,8 +40,20 @@ public class Stats extends GhidraScript {
     // the decompiler is tried on about one function in this many
     static final int SAMPLE = 20;
     static final int SECONDS = 600;     // a slow machine must not change the counts
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
 
-    StringBuilder out = new StringBuilder();
+    StringBuilder out = new StringBuilder(1 << 20);
+
+    private static void appendHex8(StringBuilder sb, long v) {
+        sb.append(HEX[(int) ((v >>> 28) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 24) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 20) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 16) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 12) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 8) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 4) & 0xf)]);
+        sb.append(HEX[(int) (v & 0xf)]);
+    }
 
     void segments() {
         Listing listing = currentProgram.getListing();
@@ -52,15 +64,26 @@ public class Stats extends GhidraScript {
             for (Instruction i : listing.getInstructions(set, true)) code += i.getLength();
             for (Data d : listing.getDefinedData(set, true)) data += d.getLength();
             for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) functions++;
-            out.append(String.format("segment\t%s\t%s\t%d\t%d\t%d\t%d\n", b.getName(), b.getStart(), b.getSize(),
-                code, data, functions));
+            out.append("segment\t").append(b.getName()).append('\t');
+            appendHex8(out, b.getStart().getOffset());
+            out.append('\t').append(b.getSize()).append('\t').append(code).append('\t').append(data)
+               .append('\t').append(functions).append('\n');
         }
     }
 
     void bodies() {
-        for (Function f : currentProgram.getFunctionManager().getFunctions(true))
-            for (AddressRange r : f.getBody())
-                out.append(String.format("body\t%s\t%s\t%s\n", f.getEntryPoint(), r.getMinAddress(), r.getMaxAddress()));
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
+            long entry = f.getEntryPoint().getOffset();
+            for (AddressRange r : f.getBody()) {
+                out.append("body\t");
+                appendHex8(out, entry);
+                out.append('\t');
+                appendHex8(out, r.getMinAddress().getOffset());
+                out.append('\t');
+                appendHex8(out, r.getMaxAddress().getOffset());
+                out.append('\n');
+            }
+        }
     }
 
     void functions() throws Exception {
@@ -146,24 +169,39 @@ public class Stats extends GhidraScript {
                 indirect++;
                 Function f = getFunctionContaining(i.getAddress());
                 if (f != null) with.add(f);
-                out.append(String.format("call\t%s\t%d\t%s\n", i.getAddress(), thumb(i, mode),
-                    f == null ? "-" : f.getEntryPoint().toString()));
+                out.append("call\t");
+                appendHex8(out, i.getAddress().getOffset());
+                out.append('\t').append(thumb(i, mode)).append('\t');
+                if (f == null) out.append('-');
+                else appendHex8(out, f.getEntryPoint().getOffset());
+                out.append('\n');
             }
             for (Reference r : i.getReferencesFrom()) {     // and where a run saw a call go from anywhere
                 if (counted ? !r.getReferenceType().isCall() : r.getReferenceType() != RefType.COMPUTED_CALL) continue;
                 Address to = r.getToAddress();
                 Instruction there = listing.getInstructionAt(to);
-                out.append(String.format("target\t%s\t%s\t%d\t%d\n", i.getAddress(), to,
-                    getFunctionAt(to) != null ? 1 : 0, there == null ? -1 : thumb(there, mode)));
+                out.append("target\t");
+                appendHex8(out, i.getAddress().getOffset());
+                out.append('\t');
+                appendHex8(out, to.getOffset());
+                out.append('\t').append(getFunctionAt(to) != null ? '1' : '0').append('\t')
+                   .append(there == null ? -1 : thumb(there, mode)).append('\n');
             }
         }
         for (Function f : with)
             for (Instruction i : listing.getInstructions(f.getBody(), true)) {
-                out.append(String.format("code\t%s\t%d\t%d\n", i.getAddress(), i.getLength(), thumb(i, mode)));
+                out.append("code\t");
+                appendHex8(out, i.getAddress().getOffset());
+                out.append('\t').append(i.getLength()).append('\t').append(thumb(i, mode)).append('\n');
                 if (!i.getFlowType().isComputed() || i.getFlowType().isCall()) continue;
                 for (Reference r : i.getReferencesFrom())
-                    if (r.getReferenceType().isJump())
-                        out.append(String.format("jump\t%s\t%s\n", i.getAddress(), r.getToAddress()));
+                    if (r.getReferenceType().isJump()) {
+                        out.append("jump\t");
+                        appendHex8(out, i.getAddress().getOffset());
+                        out.append('\t');
+                        appendHex8(out, r.getToAddress().getOffset());
+                        out.append('\n');
+                    }
             }
         return indirect;
     }
@@ -210,7 +248,7 @@ public class Stats extends GhidraScript {
     }
 
     static int thumb(Instruction i, Register mode) {
-        return BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0;
+        return i.getLength() == 2 || BigInteger.ONE.equals(i.getValue(mode, false)) ? 1 : 0;
     }
 
     void count(String what, int number) {
