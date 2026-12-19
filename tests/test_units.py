@@ -5669,6 +5669,127 @@ class GapsBounded(unittest.TestCase):
         for addr, sz in ((yy_ec, 1024), (yy_meta, 16), (yy_accept, 24), (yy_base, 24), (yy_def, 24), (yy_nxt, 36), (yy_chk, 36)):
             self.assertIn((addr, sz, "table"), found)
 
+    def test_self_indexed_ptr_stepping_and_eq_copy(self):
+        """Self-indexed asserted tables, constant-base pointer-stepping loops
+        (step-up and countdown), and equality-narrowed multi-arm copies."""
+        K = self.K
+        # 1. Self-indexed asserted table:
+        #   lsls r1, r0, #3; ldr r2, =tbl1; ldr r1, [r2, r1]; cmp r1, r0; beq ok; blx stub; ok: bx lr
+        fn1, stub = K + 0x00, K + 0x20
+        pool1, tbl1 = K + 0x30, K + 0x100
+        # Thumb BL to stub from fn1+10 (pc=fn1+14, off=stub-(fn1+14)=0x12): 0xf000, 0xf809
+        c1 = [0x00c1, self._thumb_ldr_pc(2, fn1 + 2, pool1), 0x5851, 0x4281,
+              self._thumb_b(0, fn1 + 8, fn1 + 14), 0xf000, 0xf809, 0x4770]
+        # 2. Step-up pointer-stepping loop:
+        #   ldr r1, =tbl2; movs r2, #0; loop: ldr r3, [r1]; adds r1, #8; adds r2, #1; cmp r2, #5; blo loop; bx lr
+        fn2, pool2, tbl2 = K + 0x40, K + 0x60, K + 0x180
+        c2 = [self._thumb_ldr_pc(1, fn2 + 0, pool2), 0x2200,
+              0x680b, 0x3108, 0x3201, 0x2a05, self._thumb_b(3, fn2 + 12, fn2 + 4), 0x4770]
+        # 3. Countdown pointer-stepping loop:
+        #   ldr r1, =tbl3; movs r2, #4; b test; loop: ldrh r3, [r1]; adds r1, #2;
+        #   test: movs r3, r2; subs r2, #1; cmp r3, #0; bne loop; bx lr
+        fn3, pool3, tbl3 = K + 0x70, K + 0x90, K + 0x200
+        c3 = [self._thumb_ldr_pc(1, fn3 + 0, pool3), 0x2204, self._thumb_b(None, fn3 + 4, fn3 + 10),
+              0x880b, 0x3102, 0x0013, 0x3a01, 0x2b00, self._thumb_b(1, fn3 + 16, fn3 + 6), 0x4770]
+        # 4. Equality-narrowed multi-arm memcpy:
+        #   cmp r3, #1; bne other; ldr r1, =src1; movs r2, #16; b call;
+        #   other: movs r2, r0; call: bl memcpy; bx lr
+        fn4, memcpy_fn, pool4, src1 = K + 0xa0, K + 0xc0, K + 0xd0, K + 0x240
+        # BL from fn4+12 (pc=fn4+16) to fn4+0x20 (off=0x10): 0xf000, 0xf808
+        c4 = [0x2b01, self._thumb_b(1, fn4 + 2, fn4 + 10), self._thumb_ldr_pc(1, fn4 + 4, pool4),
+              0x2210, self._thumb_b(None, fn4 + 8, fn4 + 12), 0x0002, 0xf000, 0xf808, 0x4770]
+        buf = bytearray(0x280)
+        code, data = {}, {}
+        for fn, insns in ((fn1, c1), (fn2, c2), (fn3, c3), (fn4, c4)):
+            off = fn - K
+            for i, h in enumerate(insns):
+                struct.pack_into("<H", buf, off + 2 * i, h)
+            i = 0
+            while i < len(insns):
+                sz = 4 if (insns[i] & 0xf800) == 0xf000 else 2
+                code[fn + 2 * i] = (sz, 1)
+                i += sz // 2
+        for fn in (stub, memcpy_fn):
+            struct.pack_into("<H", buf, fn - K, 0x4770)
+            code[fn] = (2, 1)
+        for p, val in ((pool1, tbl1), (pool2, tbl2), (pool3, tbl3), (pool4, src1)):
+            struct.pack_into("<I", buf, p - K, val)
+            data[p] = 4
+        # Populate tbl1: 6 entries with id == 0..5, then entry 6 with id == 99
+        for i in range(6):
+            struct.pack_into("<II", buf, (tbl1 - K) + 8 * i, i, 0x100 + i)
+        struct.pack_into("<II", buf, (tbl1 - K) + 8 * 6, 99, 0)
+        parts = [segments.Segment("user", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        listing = gaps.Listing(code, data, {fn1, fn2, fn3, fn4, stub, memcpy_fn})
+        bodies = {
+            fn1: [(fn1, fn1 + 2 * len(c1) - 1)],
+            fn2: [(fn2, fn2 + 2 * len(c2) - 1)],
+            fn3: [(fn3, fn3 + 2 * len(c3) - 1)],
+            fn4: [(fn4, fn4 + 2 * len(c4) - 1)],
+            stub: [(stub, stub + 1)],
+            memcpy_fn: [(memcpy_fn, memcpy_fn + 1)],
+        }
+        copy_fns = {memcpy_fn: (gaps.A.ARM_REG_R1,)}
+        found = gaps.data(parts, listing, bodies=bodies, copy_fns=copy_fns)
+        self.assertIn((tbl1, 6 * 8, "table"), found)
+        self.assertIn((tbl2, 5 * 8, "table"), found)
+        self.assertIn((tbl3, 4 * 2, "table"), found)
+        self.assertIn((src1, 16, "copy"), found)
+
+    def test_global_sentinel_and_bounded_shift_callee(self):
+        """Global-handoff sentinel loops (scanner reading pointer stored by a
+        writer) and 1-hop interprocedural bounded-shift callees."""
+        K = self.K
+        RAM = 0x04300000
+        glob = RAM + 0x10
+        # 1. Global-handoff sentinel:
+        #   writer: ldr r0, =glob; ldr r1, =tbl1; str r1, [r0]; bx lr
+        #   scanner: ldr r0, =glob; ldr r0, [r0]; movs r1, #0;
+        #     loop: lsls r2, r1, #2; ldr r3, [r0, r2]; cmp r3, #0; beq done; adds r1, #1; b loop; done: bx lr
+        writer, scanner = K + 0x00, K + 0x20
+        pool_w, pool_s, tbl1 = K + 0x50, K + 0x58, K + 0x100
+        cw = [self._thumb_ldr_pc(0, writer + 0, pool_w), self._thumb_ldr_pc(1, writer + 2, pool_w + 4),
+              0x6001, 0x4770]
+        cs = [self._thumb_ldr_pc(0, scanner + 0, pool_s), 0x6800, 0x2100,
+              0x008a, 0x5883, 0x2b00, self._thumb_b(0, scanner + 12, scanner + 18),
+              0x3101, self._thumb_b(None, scanner + 16, scanner + 6), 0x4770]
+        # 2. 1-hop bounded-shift callee:
+        #   caller: movs r3, #1; lsls r3, #20; cmp r0, #0; blt ret; cmp r0, r3; bge ret; bl callee; ret: bx lr
+        #   callee: asrs r2, r0, #16; lsls r3, r2, #2; ldr r1, =tbl2; ldr r0, [r1, r3]; bx lr
+        caller, callee, pool_c, tbl2 = K + 0x70, K + 0x90, K + 0xb0, K + 0x140
+        # BL from caller+12 (pc=caller+16) to callee=caller+0x20 (off=0x10): 0xf000, 0xf808
+        cc = [0x2301, 0x051b, 0x2800, self._thumb_b(11, caller + 6, caller + 16),
+              0x4298, self._thumb_b(10, caller + 10, caller + 16), 0xf000, 0xf808, 0x4770]
+        ce = [0x1402, 0x0093, self._thumb_ldr_pc(1, callee + 4, pool_c), 0x58c8, 0x4770]
+        buf = bytearray(0x200)
+        code, data = {}, {}
+        for fn, insns in ((writer, cw), (scanner, cs), (caller, cc), (callee, ce)):
+            off = fn - K
+            for i, h in enumerate(insns):
+                struct.pack_into("<H", buf, off + 2 * i, h)
+            i = 0
+            while i < len(insns):
+                sz = 4 if (insns[i] & 0xf800) == 0xf000 else 2
+                code[fn + 2 * i] = (sz, 1)
+                i += sz // 2
+        for p, val in ((pool_w, glob), (pool_w + 4, tbl1), (pool_s, glob), (pool_c, tbl2)):
+            struct.pack_into("<I", buf, p - K, val)
+            data[p] = 4
+        # tbl1: 4 nonzero words + 0 sentinel => 20 bytes
+        struct.pack_into("<5I", buf, tbl1 - K, 1, 2, 3, 4, 0)
+        parts = [segments.Segment("user", K, segments.PF_R | segments.PF_X, bytes(buf)),
+                 segments.Segment("kern_data", RAM, segments.PF_R | segments.PF_W, bytes(0x40))]
+        listing = gaps.Listing(code, data, {writer, scanner, caller, callee})
+        bodies = {
+            writer: [(writer, writer + 2 * len(cw) - 1)],
+            scanner: [(scanner, scanner + 2 * len(cs) - 1)],
+            caller: [(caller, caller + 2 * len(cc) - 1)],
+            callee: [(callee, callee + 2 * len(ce) - 1)],
+        }
+        found = [x for x in gaps.data(parts, listing, bodies=bodies) if x[2] == "table"]
+        self.assertIn((tbl1, 20, "table"), found)
+        self.assertIn((tbl2, 16 * 4, "table"), found)
+
 
 def _run_case(name):
     """Run one TestCase class in a worker process and return counts and details."""
