@@ -1,7 +1,7 @@
 {
-  "source": "fc33bccb8a078658",
+  "source": "7fd7ab0f93d69844",
   "flash": 4194304,
-  "defined": 3794227,
+  "defined": 3796856,
   "size": 3893228,
   "functions": 25426,
   "executed": 6726,
@@ -25,8 +25,8 @@
     },
     "kern": {
       "size": 771604,
-      "code": 588488,
-      "data": 169283,
+      "code": 588476,
+      "data": 170044,
       "functions": 6212,
       "executed": 2378
     },
@@ -40,14 +40,14 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18922,
+      "data": 18930,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 2303484,
-      "data": 552470,
+      "code": 2303214,
+      "data": 554620,
       "functions": 17262,
       "executed": 3191
     },
@@ -277,21 +277,21 @@
         "user": 8
       }
     },
-    "targets": 461,
+    "targets": 493,
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 351,
+      "global": 346,
       "loose": 3,
-      "parameter": 718,
-      "returned": 127,
+      "parameter": 700,
+      "returned": 121,
       "several": 4,
-      "stack": 154
+      "stack": 151
     },
     "open": {},
     "runs": {
       "elsewhere": 4,
-      "made": 864
+      "made": 994
     }
   },
   "named": 4194304,

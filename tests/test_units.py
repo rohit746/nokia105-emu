@@ -3354,6 +3354,19 @@ class ComputedCalls(unittest.TestCase):
         self.assertNotEqual(coverage.app_keys("snake", seed=2), ",".join(keys))
         self.assertLess(int(keys[-1].split(":")[0]), coverage.EXTRA_MS)
         self.assertEqual(coverage.app_keys("messages").split(",")[:2], ["10000:select", "11000:select"])
+        # Every EXTRA run parses cleanly and starts at or after the 10000 ms home-screen checkpoint
+        for name, spec in coverage.EXTRA.items():
+            parsed = options.parse_keys(spec)
+            self.assertTrue(parsed, name)
+            self.assertGreaterEqual(parsed[0][0], 10000, name)
+            self.assertLess(parsed[-1][0], coverage.EXTRA_MS, name)
+        self.assertEqual(coverage.dial_keys("112", press_call=True).split(",")[:4],
+                         ["10000:1", "10350:1", "10700:2", "11050:call"])
+        self.assertEqual(coverage.menu_keys("contacts", ["down"]).split(",")[:4],
+                         ["10000:select", "11000:up", "11500:select", "13000:down"])
+        self.assertNotEqual(coverage.language_keys(2), coverage.language_keys(12))
+        self.assertEqual(coverage._first_key_ms(""), coverage.EXTRA_MS)
+        self.assertEqual(coverage._first_key_ms("10000:1,10500:2"), 10000)
 
     def test_where_they_went(self):
         """A call of the runs is made when the project has a function start

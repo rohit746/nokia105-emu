@@ -304,18 +304,23 @@ def scenarios():
         return longest(set().union(*(blocks for blocks, *_ in pool.map(run_scenario, regress.SCENARIOS))))
 
 
+def _first_key_ms(keys_spec):
+    keys = options.parse_keys(keys_spec)
+    return keys[0][0] if keys else EXTRA_MS
+
+
 def _run_extra_forked(names, max_workers):
-    """Run extra app sessions sharing one post-boot checkpoint at 11000 ms via
-    os.fork() inside a single-threaded worker process."""
+    """Run extra sessions sharing one post-boot home-screen checkpoint at
+    10000 ms via os.fork() inside a single-threaded worker process."""
     if not names:
         return []
-    checkpoint_ms = 11000
-    if len(names) < 2 or not hasattr(os, "fork") or not all(EXTRA[n].startswith("10000:select,") for n in names):
+    checkpoint_ms = 10000
+    if len(names) < 2 or not hasattr(os, "fork") or not all(_first_key_ms(EXTRA[n]) >= checkpoint_ms for n in names):
         return [run_extra(n) for n in names]
     parts = segments.load(options.default_dump())
     with tempfile.TemporaryDirectory() as tmp:
         boot_out = Path(tmp) / "boot"
-        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", "10000:select", "--out", str(boot_out),
+        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", "", "--out", str(boot_out),
                                    "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS),
                                    "--calls", str(boot_out / "calls")])
         with contextlib.redirect_stdout(io.StringIO()):
@@ -330,7 +335,8 @@ def _run_extra_forked(names, max_workers):
             m.finish()
             raise SystemExit(f"extra checkpoint failed: {m.stop_reason}")
         active = {}     # pid -> (idx, name, res_path)
-        pending = list(enumerate(names))
+        # Start heavier (more keys / language rendering) runs first so shorter runs backfill the tail.
+        pending = sorted(enumerate(names), key=lambda item: (not item[1].startswith("language "), -EXTRA[item[1]].count(",")))
         results = [None] * len(names)
         try:
             while pending or active:
@@ -350,10 +356,16 @@ def _run_extra_forked(names, max_workers):
                                 for at_ms, key_name, hold_ms in full_args.keys:
                                     if at_ms < checkpoint_ms:
                                         continue
-                                    m.schedule(at_ms * emu.BLOCKS_PER_MS - m.nblocks,
-                                               lambda n=key_name: m.keypad.press(n))
-                                    m.schedule((at_ms + hold_ms) * emu.BLOCKS_PER_MS - m.nblocks,
-                                               lambda n=key_name: m.keypad.release(n))
+                                    if key_name in options.SWITCHES:
+                                        m.schedule(at_ms * emu.BLOCKS_PER_MS - m.nblocks,
+                                                   lambda n=key_name: m.switch(n, True))
+                                        m.schedule((at_ms + hold_ms) * emu.BLOCKS_PER_MS - m.nblocks,
+                                                   lambda n=key_name: m.switch(n, False))
+                                    else:
+                                        m.schedule(at_ms * emu.BLOCKS_PER_MS - m.nblocks,
+                                                   lambda n=key_name: m.keypad.press(n))
+                                        m.schedule((at_ms + hold_ms) * emu.BLOCKS_PER_MS - m.nblocks,
+                                                   lambda n=key_name: m.keypad.release(n))
                                 m.stop_reason = None
                                 m.run_events()
                                 m.update_deadline()
@@ -442,9 +454,11 @@ def runs_with_progress(extra=True):
     return _collect_runs(found, more), prog
 
 
-# Runs beside the scenarios, only to see where computed calls go: each opens an
-# app of the main menu from the home screen (the menu opens on Messages, in a
-# grid of three columns) and presses keys in it at random, from a fixed seed.
+# Runs beside the scenarios, to see where computed calls go and what data the
+# firmware reads: each app of the main menu from the home screen (the menu opens
+# on Messages, in a grid of three columns), plus targeted screens (settings
+# wallpaper, messages/contacts/calendar submenus, call dialer, factory and
+# engineering menus without identity screens, and the distinct UI languages).
 # They have no reference, and what they run is not counted as executed.
 APPS = {"calls": "up,left", "contacts": "up", "clock": "up,right", "radio": "left", "messages": "", "torch": "right",
         "calculator": "down,left", "calendar": "down", "snake": "down,right", "settings": "down,down,left",
@@ -453,6 +467,7 @@ APPS = {"calls": "up,left", "contacts": "up", "clock": "up,right", "radio": "lef
 RANDOM_KEYS = ["up", "down", "left", "right", "select", "select", "select", "lsoft", "lsoft", "rsoft",
                *"0123456789", "*", "#"]
 EXTRA_MS, EXTRA_RTC = 90000, "2026-10-29T09:00:05"
+LANGUAGE_SLOTS = (2, 4, 6, 7, 8, 9, 10, 11, 12)
 
 
 def app_keys(app, seed=1, ms=EXTRA_MS):
@@ -470,7 +485,84 @@ def app_keys(app, seed=1, ms=EXTRA_MS):
     return ",".join(keys)
 
 
-EXTRA = {f"app {app}": app_keys(app) for app in APPS}
+def _seq_keys(start_ms, items, seed=None, until_ms=0):
+    """Format timed key events (key name or (key, hold_ms, gap_ms)) from
+    start_ms, optionally followed by deterministic random presses up to until_ms."""
+    keys, t = [], start_ms
+    for item in items:
+        if isinstance(item, tuple):
+            key, hold, gap = item
+            keys.append(f"{t}:{key}" if hold == 150 else f"{t}:{key}:{hold}")
+            t += hold + gap
+        else:
+            keys.append(f"{t}:{item}")
+            t += 650
+    if seed is not None and until_ms:
+        rnd = random.Random(seed)
+        t += 1000
+        while t < until_ms - 1000:
+            keys.append(f"{t}:{rnd.choice(RANDOM_KEYS)}")
+            t += rnd.choice((400, 700, 1000, 1500))
+    return ",".join(keys)
+
+
+def menu_keys(app, items, seed=None, until_ms=0):
+    """Open app from the home screen, then run items (and optional random tail)."""
+    keys, t = ["10000:select"], 11000
+    for key in filter(None, APPS[app].split(",")):
+        keys.append(f"{t}:{key}")
+        t += 500
+    keys.append(f"{t}:select")
+    rest = _seq_keys(t + 1500, items, seed=seed, until_ms=until_ms)
+    return ",".join(keys + ([rest] if rest else []))
+
+
+def dial_keys(code, press_call=False, extra=(), seed=None, until_ms=0):
+    """Dial code from the home screen at 10000 ms, optionally press call and
+    extra keys, then an optional random tail."""
+    items = [(ch, 150, 200) for ch in code]
+    if press_call:
+        items.append(("call", 150, 2000))
+    items.extend((key, 150, 600) for key in extra)
+    return _seq_keys(10000, items, seed=seed, until_ms=until_ms)
+
+
+def language_keys(slot):
+    """Select language slot in Settings -> Phone settings -> Language, sweep the
+    main menu, type across digits/input-mode/symbols in Messages, and scroll
+    Settings, leaving the rest of EXTRA_MS in WFI sleep."""
+    items = [("down", 150, 200)] * 5 + [("select", 150, 450), ("select", 150, 450)]
+    items += [("down", 150, 180)] * slot + [("select", 150, 800)]
+    items += [("end", 150, 450), ("select", 150, 400)]
+    items += [(k, 150, 180) for k in ("up", "left", "right", "right", "down", "down")]
+    items += [("end", 150, 450), ("select", 150, 400), ("select", 150, 500), ("select", 150, 500)]
+    for d in "2345678901":
+        items += [(d, 100, 120), (d, 100, 120), ("right", 100, 150)]
+    items += [("#", 150, 300), ("2", 100, 120), ("5", 100, 120), ("8", 100, 120), ("*", 150, 300), ("select", 150, 200)]
+    items += [("end", 150, 450), ("select", 150, 400),
+              ("down", 150, 180), ("down", 150, 180), ("left", 150, 180), ("select", 150, 450)]
+    items += [("down", 150, 180)] * 8
+    return menu_keys("settings", items)
+
+
+EXTRA = {
+    **{f"app {app}": app_keys(app) for app in APPS},
+    "settings wallpaper": menu_keys(
+        "settings",
+        ["down", "select", "select", *["down"] * 5, "lsoft", "lsoft", "down", "lsoft", "down", "lsoft", "lsoft"],
+        seed="s10l_5", until_ms=55000),
+    "messages options": menu_keys(
+        "messages", ["select", "lsoft", *["down"] * 5, "select", *["down"] * 8, "select"],
+        seed="mwo_5", until_ms=55000),
+    "contacts menu": menu_keys("contacts", ["down", "down", "select"], seed="cnt_2", until_ms=55000),
+    "calendar options": menu_keys("calendar", ["lsoft", *["down"] * 5, "select"], seed="ca_5", until_ms=55000),
+    "call dial": dial_keys(
+        "112", press_call=True, extra=["lsoft", "down", "select", "up", "rsoft", "1", "2", "3", "*", "#", "end"],
+        seed="d112k", until_ms=55000),
+    "factory test": dial_keys("*#87#", seed="fac87", until_ms=55000),
+    "engineering": dial_keys("#*8378#0#", extra=[*["down"] * 4, "select"], seed="eng0i_4", until_ms=55000),
+    **{f"language {slot}": language_keys(slot) for slot in LANGUAGE_SLOTS},
+}
 RAN_EXTRA = "extra"         # the key of the blocks the extra runs execute of the main program, in runs()
 
 
