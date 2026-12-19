@@ -8,11 +8,42 @@
 // unless it was imported read-only; after a failure, or when the process that
 // asks is gone, it keeps nothing.
 import ghidra.app.util.headless.HeadlessScript;
+import ghidra.program.model.lang.Register;
+import ghidra.program.model.listing.ProgramContext;
+import ghidra.program.util.AbstractStoredProgramContext;
+import ghidra.program.util.RegisterValueStore;
 import java.io.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.*;
 import java.util.*;
 
 public class Session extends HeadlessScript {
+    private void flushFastContext() throws Exception {
+        ProgramContext ctx = currentProgram.getProgramContext();
+        Register baseCtx = ctx.getBaseContextRegister();
+        Field fMap = AbstractStoredProgramContext.class.getDeclaredField("registerValueMap");
+        fMap.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<Register, RegisterValueStore> rmap = (Map<Register, RegisterValueStore>) fMap.get(ctx);
+        RegisterValueStore store = rmap.get(baseCtx);
+        if (store == null) return;
+        Field fRm = RegisterValueStore.class.getDeclaredField("rangeMap");
+        fRm.setAccessible(true);
+        Object rm = fRm.get(store);
+        if (rm != null && rm.getClass().getSimpleName().equals("FastRangeMap")) {
+            Method flush = rm.getClass().getMethod("flushToBacking");
+            int tx = currentProgram.startTransaction("flush context");
+            boolean ok = false;
+            try {
+                flush.invoke(rm);
+                ok = true;
+            } finally {
+                currentProgram.endTransaction(tx, ok);
+            }
+        }
+    }
+
     @Override
     public void run() throws Exception {
         end(true);      // each script has its own transaction, as when it runs alone
@@ -29,6 +60,7 @@ public class Session extends HeadlessScript {
             }
             List<String> lines = Files.readAllLines(request);
             if (lines.get(0).equals("end")) {
+                flushFastContext();
                 // what Ghidra would analyse after its scripts: a run with -noanalysis doesn't
                 setHeadlessContinuationOption(HeadlessContinuationOption.ABORT);
                 return;

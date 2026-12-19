@@ -36,6 +36,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -117,24 +118,41 @@ def inside(parts, address):
     return any(s.address <= address < s.address + len(s.data) for s in parts)
 
 
+_THUMB_CALL_RE = re.compile(rb"(?=(.[\xf0-\xf7].[\xe8-\xef\xf8-\xff]))", re.DOTALL)
+
+
 def veneers(parts, target=None):
     """The veneers in some segments, or those that jump to an address."""
     code = struct.pack("<I", VENEER) + (b"" if target is None else struct.pack("<I", target))
-    return [s.address + at for s in parts for at in range(0, len(s.data), 4) if s.data.startswith(code, at)]
+    out = []
+    for s in parts:
+        data, at = s.data, 0
+        while (at := data.find(code, at)) >= 0:
+            if not at & 3:
+                out.append(s.address + at)
+                at += 4
+            else:
+                at += 4 - (at & 3)
+    return out
 
 
 def thumb_calls(parts):
     """(segment, address, target, 1 when it stays Thumb) of everything that is a
     Thumb call in some segments, or looks like one."""
+    unpack = struct.unpack_from
     for s in parts:
         if not s.flags & segments.PF_X:
             continue
-        halves = struct.unpack_from(f"<{len(s.data) // 2}H", s.data)
-        for i, (high, low) in enumerate(zip(halves, halves[1:])):
-            if high >> 11 == 0b11110 and low >> 11 in (0b11101, 0b11111):
-                address, thumb = s.address + 2 * i, low >> 12 & 1
-                target = address + 4 + ((high & 0x7ff) << 12 | (low & 0x7ff) << 1) - ((high & 0x400) << 13)
-                yield s, address, target if thumb else target & ~3, thumb
+        data, base = s.data, s.address
+        limit = (len(data) // 2) * 2 - 2
+        for m in _THUMB_CALL_RE.finditer(data):
+            off = m.start()
+            if off & 1 or off >= limit:
+                continue
+            high, low = unpack("<HH", data, off)
+            address, thumb = base + off, low >> 12 & 1
+            target = address + 4 + ((high & 0x7ff) << 12 | (low & 0x7ff) << 1) - ((high & 0x400) << 13)
+            yield s, address, target if thumb else target & ~3, thumb
 
 
 def switches(parts):
@@ -205,7 +223,7 @@ def entries(program, seeds, rows, more=()):
     return {address: thumb for address, thumb in sorted(found.items()) if address not in labels}
 
 
-def plan(program, blocks, folder, rows=(), calls=(), marks=()):
+def plan(program, blocks, folder, rows=(), calls=(), marks=(), measure=False):
     """The lines tools/ghidra/Build.java reads. What is the main program's is
     seeded with the main program's blocks, and a function of the main
     program starts where the extra runs called too. calls: where computed
@@ -218,7 +236,8 @@ def plan(program, blocks, folder, rows=(), calls=(), marks=()):
     labels = {row.key[1] for row in rows if row.kind == "label"}
     kinds = {row.address: row.kind for row in rows}
     letters = [(segments.PF_R, "r"), (segments.PF_W, "w"), (segments.PF_X, "x")]
-    lines = [("first", parts[0].name)]
+    lines = [("measure", 1)] if measure else []
+    lines.append(("first", parts[0].name))
     for s in parts[1:]:
         flags = FLAGS.get(s.name) or "".join(letter for bit, letter in letters if s.flags & bit)
         lines.append(("bytes", s.name, hex(s.address), flags, folder / s.name))
@@ -308,7 +327,7 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                 (folder / s.name).write_bytes(s.data)
             named = Path(tmp) / program.name        # the file names the program
             named.write_bytes(program.parts[0].data)
-            planned = plan(program, blocks, folder, rows, calls, marks)
+            planned = plan(program, blocks, folder, rows, calls, marks, measure=measure)
             (folder / "plan").write_text(planned)
             with headless.Session(project, "-import", named, "-loader", "BinaryLoader", "-processor", PROCESSOR,
                                   "-cspec", "default", "-preScript", "Build.java", folder / "plan", folder / "built",
@@ -381,32 +400,35 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
         places = [(place, function) for place, function in INSIDE.items() if inside(parts, place)] if n == 0 else ()
         (folder / "grow").write_text(gaps.plan(found, targets=targets, inside=places))
         listing = folder / f"listing{n}"
-        ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
-        text = listing.read_text()
+        ghidra.run("Grow.java", folder / "grow", listing, "bin", answer=listing)
+        raw = listing.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        known = shared.once(("parse", program.name, str(n), digest), lambda: gaps.parse(raw))
         if n == 0:          # first what the runs contradict goes
-            wrong = shared.once(("wrong", program.name, text), lambda: gaps.contradicted(
-                gaps.parse(text), {b for a, size in [*ran, *also] for b in range(a, a + size)}, read))
+            wrong = shared.once(("wrong", program.name, digest), lambda: gaps.contradicted(
+                known, {b for a, size in [*ran, *also] for b in range(a, a + size)}, read))
             if wrong:
                 (folder / "grow").write_text(gaps.plan({}, clear=wrong))
                 listing = folder / "cleared"
-                ghidra.run("Grow.java", folder / "grow", listing, answer=listing)
-                text = listing.read_text()
-        known = shared.once(("parse", program.name, str(n), text), lambda: gaps.parse(text))
-        found = shared.once(("functions", program.name, str(n), text),
+                ghidra.run("Grow.java", folder / "grow", listing, "bin", answer=listing)
+                raw = listing.read_bytes()
+                digest = hashlib.sha256(raw).hexdigest()
+                known = shared.once(("parse", program.name, "cleared", digest), lambda: gaps.parse(raw))
+        found = shared.once(("functions", program.name, str(n), digest),
                             lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran,
                                                 image=image).functions())
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
         targets = [] if found or program.name != ledger.MAIN else [
-            t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared, listing_text=text,
+            t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared, listing_text=digest,
                                     image=image, cases=cases) if t not in made]
         made.update(targets)
         if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
-            data = shared.once(("data", program.name, str(n), text),
+            data = shared.once(("data", program.name, str(n), digest),
                                lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies))
             (folder / "grow").write_text(gaps.plan({}, data))
-            ghidra.run("Grow.java", folder / "grow", folder / "data", answer=folder / "data")
+            ghidra.run("Grow.java", folder / "grow", folder / "data", "nodump", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
 
@@ -621,7 +643,17 @@ def load_errors(path=ERRORS):
     return rows
 
 
-def reason_holds(reason, error, stats, blocks, copied=()):
+def _body_index(bodies):
+    ranges = sorted((first, last, entry) for entry, body in bodies.items() for first, last in body)
+    starts = [first for first, _, _ in ranges]
+
+    def find(address):
+        i = bisect.bisect(starts, address) - 1
+        return ranges[i][2] if i >= 0 and address <= ranges[i][1] else None
+    return find
+
+
+def reason_holds(reason, error, stats, blocks, copied=(), find_owner=None):
     """Whether a reason of REASONS is true of an error, in the project
     (stats) and the runs (blocks of the program); copied: the program's
     images()."""
@@ -629,21 +661,22 @@ def reason_holds(reason, error, stats, blocks, copied=()):
         return False
     if reason == "image":
         return any(start <= error.source < end for start, end in copied)
-    owner = containing(stats.bodies, error.source)
+    owner = find_owner(error.source) if find_owner is not None else containing(stats.bodies, error.source)
     if reason == "loose":
         return owner is None and not ran_at(blocks, error.source)
     if reason == "loose_caller":
         calls = stats.callers.get(owner, [])
         ran, _ = executed({owner: stats.bodies[owner]}, blocks) if owner is not None else (set(), 0)
-        return owner is not None and not ran and bool(calls) and all(containing(stats.bodies, site) is None for site in calls)
+        lookup = find_owner if find_owner is not None else lambda a: containing(stats.bodies, a)
+        return owner is not None and not ran and bool(calls) and all(lookup(site) is None for site in calls)
     if reason == "mixed":
         if owner is None or error.source_thumb is None:
             return False
         ran = any(start <= last and first < start + size for start, _, size, _ in blocks
                   for first, last in stats.bodies[owner])
         other = error.owner_thumb is not None and error.source_thumb != error.owner_thumb
-        into = error.at_thumb is not None and error.at_thumb != error.source_thumb and \
-            containing(stats.bodies, error.address) == owner
+        at_owner = find_owner(error.address) if find_owner is not None else containing(stats.bodies, error.address)
+        into = error.at_thumb is not None and error.at_thumb != error.source_thumb and at_owner == owner
         return not ran and (other or into)
     if reason == "after_call":
         return error.after == error.address and (error.at == "data" or error.at == "function" and error.address != owner)
@@ -670,9 +703,10 @@ def errors(program, stats, blocks, recorded, copied=()):
     found = dict(kinds=dict(sorted(collections.Counter(e.kind for e in stats.errors).items())), cleared=0,
                  explained={}, open=[], wrong=[])
     explained = collections.Counter()
+    find_owner = _body_index(stats.bodies) if stats.errors else None
     for error in sorted(stats.errors, key=lambda e: e.address):
         address, row = error.address, mine.get((error.address, error.kind))
-        if row is None or row.status == "cleared" or not reason_holds(row.reason, error, stats, blocks, copied):
+        if row is None or row.status == "cleared" or not reason_holds(row.reason, error, stats, blocks, copied, find_owner):
             found["open"].append(f"0x{address:08x}")
             if row is not None:
                 found["wrong"].append(f"{program} 0x{address:08x} {error.kind}: " + (
@@ -867,21 +901,16 @@ def jobs():
     return max(1, min((os.cpu_count() or 2) // 2, int(memory * MEMORY_SHARE) // (headless.heap() + BESIDE_HEAP)))
 
 
-def measured(programs, blocks, reads, calls, dump):
+def measured(programs, blocks, reads, calls, dump, env_future=None):
     """program -> Stats of two builds that agree, from the cache when no input
     of theirs changed (tools/buildcache.py). Each program is also cached on its
     own so changes that only affect main do not rebuild the boot programs."""
-    name, pkeys = None, {}
+    name, pkeys, home, env = None, {}, None, None
     if buildcache.enabled():
         try:
             home = headless.ghidra_home()
-            env = buildcache.ghidra_env(home)
+            env = env_future.result() if env_future is not None else buildcache.ghidra_env(home)
             name = buildcache.key(programs, blocks, reads, calls, dump, ledger.SYMBOLS, home, env=env)
-            if name:
-                for p in programs:
-                    k = buildcache.program_key(p, blocks, reads, calls, dump, ledger.SYMBOLS, home, env=env)
-                    if k:
-                        pkeys[p.name] = k
         except OSError as e:
             print(f"the builds are not kept (tools/buildcache.py): {e}", file=sys.stderr)
     texts = name and buildcache.load(name)
@@ -892,6 +921,14 @@ def measured(programs, blocks, reads, calls, dump):
             return found
     except (ValueError, IndexError):
         pass        # not what Stats.java writes: built again
+    if name:
+        try:
+            for p in programs:
+                k = buildcache.program_key(p, blocks, reads, calls, dump, ledger.SYMBOLS, home, env=env)
+                if k:
+                    pkeys[p.name] = k
+        except OSError as e:
+            print(f"the builds are not kept (tools/buildcache.py): {e}", file=sys.stderr)
     cached_texts, parsed = {}, {}
     if texts is None:
         for program in programs:
@@ -1045,8 +1082,10 @@ def cached_runs(dump, want_progress=False):
         data = progress.measure_all()
         buildcache.save_runs(rkey, blocks, reads, ran, data)
         return (blocks, reads, ran), data
-    runs = coverage.runs()
-    data = progress.measure_all() if want_progress else None
+    if want_progress:
+        runs, data = coverage.runs_with_progress()
+    else:
+        runs, data = coverage.runs(), None
     if rkey:
         buildcache.save_runs(rkey, *runs, data)
     return runs, data
@@ -1068,12 +1107,23 @@ def work(args):
             keep(args.out.resolve(), programs, *runs)
         return
     with headless.step("flash map, registers and scenarios"):
-        named = flashmap.measure(dump)      # before Ghidra, which takes long
-        (blocks, reads, ran), data = cached_runs(dump, want_progress=True)
-        now = progress.handled_now()
-        words, rows, recorded = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load(), load_errors()
+        env_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1) if (not args.project and buildcache.enabled()) else None
+        env_fut = env_pool.submit(buildcache.ghidra_env, headless.ghidra_home()) if env_pool is not None else None
+        try:
+            named = flashmap.measure(dump)      # before Ghidra, which takes long
+            (blocks, reads, ran), data = cached_runs(dump, want_progress=True)
+            now = progress.handled_now()
+            words, rows, recorded = len(dsp_extract.extract("--dump", str(dump))) // 2, ledger.load(), load_errors()
+        except BaseException:
+            if env_pool is not None:
+                env_pool.shutdown(wait=False)
+            raise
     with headless.step("builds"):
-        stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump)
+        try:
+            stats = ask(args.project.resolve()) if args.project else measured(programs, blocks, reads, ran, dump, env_future=env_fut)
+        finally:
+            if env_pool is not None:
+                env_pool.shutdown(wait=False)
     with headless.step("counting"):
         calls = computed_calls(stats[ledger.MAIN], programs[0], blocks[ledger.MAIN], ran)
         checked = {program.name: errors(program.name, stats[program.name], seen(program, blocks), recorded,

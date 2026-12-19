@@ -87,8 +87,12 @@ class Trace(ctypes.Structure):
                 ("record_blocks", ctypes.c_uint32), ("record_calls", ctypes.c_uint32),
                 ("record_reads", ctypes.c_uint32), ("oom", ctypes.c_uint32),
                 ("cpsr_id", ctypes.c_int32), ("lr_id", ctypes.c_int32), ("pc_id", ctypes.c_int32),
+                ("cp_reg_id", ctypes.c_int32),
                 ("r_ids", ctypes.c_int32 * 13),
                 ("check_computed", ctypes.c_void_p), ("map_frames", ctypes.c_void_p),
+                ("mem_read", ctypes.c_void_p),
+                ("paged_first", ctypes.c_uint32), ("paged_end", ctypes.c_uint32),
+                ("frames_min_idx", ctypes.c_uint32), ("frames_max_idx", ctypes.c_uint32),
                 ("n_direct", ctypes.c_uint32),
                 ("direct_start", ctypes.c_uint32 * 32), ("direct_end", ctypes.c_uint32 * 32),
                 ("frames", ctypes.c_uint32 * 4096),
@@ -96,7 +100,8 @@ class Trace(ctypes.Structure):
                 ("blocks", ctypes.c_void_p), ("blocks_cap", ctypes.c_uint32), ("blocks_len", ctypes.c_uint32),
                 ("sites", ctypes.c_void_p), ("sites_cap", ctypes.c_uint32), ("sites_len", ctypes.c_uint32),
                 ("calls", ctypes.c_void_p), ("calls_cap", ctypes.c_uint32), ("calls_len", ctypes.c_uint32),
-                ("reads", ctypes.c_void_p), ("reads_cap", ctypes.c_uint32), ("reads_len", ctypes.c_uint32)]
+                ("reads", ctypes.c_void_p), ("reads_cap", ctypes.c_uint32), ("reads_len", ctypes.c_uint32),
+                ("read_l1", ctypes.c_void_p), ("block_l1", ctypes.c_void_p)]
 
 
 class Register:
@@ -374,6 +379,10 @@ class Machine:
         t.cpsr_id = arm.UC_ARM_REG_CPSR
         t.lr_id = arm.UC_ARM_REG_LR
         t.pc_id = arm.UC_ARM_REG_PC
+        t.cp_reg_id = arm.UC_ARM_REG_CP_REG
+        t.mem_read = ctypes.cast(uclib.uc_mem_read, ctypes.c_void_p).value
+        t.frames_min_idx = 4096
+        t.frames_max_idx = 0
         for i in range(13):
             t.r_ids[i] = getattr(arm, f"UC_ARM_REG_R{i}")
         if self.calls is not None:
@@ -932,12 +941,11 @@ class Machine:
         finally:
             self.finish()
 
-    def loop(self):
+    def loop(self, pc=0):
         # Unicorn returns from emu_start when the guest executes the ARM926
         # wait-for-interrupt (mcr p15, 0, rX, c7, c0, 4). Time here only moves
         # with executed blocks, so skip ahead to the next device event (which
         # raises the interrupt that would wake the CPU) and carry on.
-        pc = 0
         self.run_start = time.monotonic()
         if self.realtime:
             self.next_pace = self.nblocks + PACE_BLOCKS
@@ -972,10 +980,14 @@ class Machine:
     def finish(self):
         """Save the phone and close everything; one step failing doesn't keep
         the others from being done."""
-        for step in (self._flush_trace, self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv),
-                     self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
-                     self.g2d_log.close, self.vbc.close, self.unmodelled_log.close,
-                     lambda: self.panel.save_png(self.args.out / "screen.png"), self.report):
+        steps = [self._flush_trace]
+        if not getattr(self, "_skip_outputs", False):
+            steps += [self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv)]
+        steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
+                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close]
+        if not getattr(self, "_skip_outputs", False):
+            steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.report]
+        for step in steps:
             try:
                 step()
             except Exception as e:

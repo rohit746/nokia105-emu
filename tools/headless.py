@@ -55,6 +55,23 @@ def heap():
     return int(m[1]) << {"": 0, "k": 10, "m": 20, "g": 30, "t": 40}[m[2].lower()]
 
 
+def ghidra_env():
+    """Environment for analyzeHeadless: throughput-oriented JVM defaults
+    (ParallelGC with a large young generation and single-threaded Ghidra
+    analysis pools so parallel builds do not contend on CachingPool or CPU
+    cores) unless the caller already chose a GC."""
+    env = os.environ.copy()
+    existing = f"{env.get('GHIDRA_JAVA_OPTIONS', '')} {env.get('GHIDRA_HEADLESS_JAVA_OPTIONS', '')}"
+    if "GC" in existing:
+        return env
+    xms_mb = min(512, max(64, heap() >> 20))
+    defaults = (f"-XX:+UseParallelGC -Xms{xms_mb}m -XX:NewRatio=1 "
+                f"-XX:ParallelGCThreads=2 -XX:CICompilerCount=2 -Dcpu.core.override=1")
+    extra = env.get("GHIDRA_HEADLESS_JAVA_OPTIONS", "").strip()
+    env["GHIDRA_HEADLESS_JAVA_OPTIONS"] = f"{defaults} {extra}".strip()
+    return env
+
+
 # the lock
 
 def lock_path(root=ROOT):
@@ -214,7 +231,7 @@ def run(project, *args, answer, write=False):
                    *([] if write else ["-readOnly"]), "-scriptPath", SCRIPTS]
         start, lines, seconds = time.monotonic(), [], []
         with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                              pass_fds=handed_down()) as ghidra:
+                              env=ghidra_env(), pass_fds=handed_down()) as ghidra:
             for line in ghidra.stdout:
                 lines.append(line)
                 seconds.append(time.monotonic() - start)
@@ -283,7 +300,7 @@ class Session:
                                         *([] if write else ["-readOnly"]), "-scriptPath", SCRIPTS,
                                         "-postScript", "Session.java", self.requests, str(os.getpid())],
                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
-                                       pass_fds=handed_down())
+                                       env=ghidra_env(), pass_fds=handed_down())
         self.reader = threading.Thread(target=self.read, daemon=True)
         self.reader.start()
 

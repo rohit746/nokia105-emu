@@ -31,10 +31,13 @@ import contextlib
 import ctypes
 import dataclasses
 import io
+import os
+import pickle
 import random
 import struct
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,7 +76,9 @@ class Recorder(emu.Machine):
         self.executed = set()
         self.last = {}          # CPU mode -> the Block before
         self._record_blocks = True
+        self._skip_outputs = True
         super().__init__(args)
+        self.lcdc.max_frames = 0
         self.reads = None
         if parts:
             self.watch_reads(parts)
@@ -88,7 +93,8 @@ class Recorder(emu.Machine):
         paged = [(s.address, s.address + len(s.data)) for s in parts if s.address >> 27]
         self.paged = (min(a for a, _ in paged), max(b for _, b in paged)) if paged else (0, 0)
         self.frames = {}        # 1 KB frame -> the virtual address it holds, or None
-        ranges = ((0, self.flash_size), (emu.FLASH_BASE, self.flash_size), (emu.PSRAM_BASE, emu.PSRAM_SIZE))
+        self._frame_hook = None
+        self._frame_hook_range = None
         if self._trace is not None:
             t = self._trace
             assert len(self.direct) <= len(t.direct_start), f"too many direct segments: {len(self.direct)}"
@@ -96,22 +102,51 @@ class Recorder(emu.Machine):
             for i, (a, b) in enumerate(self.direct):
                 t.direct_start[i], t.direct_end[i] = a, b
             t.record_reads = 1
+            t.paged_first, t.paged_end = self.paged
             self._map_frames_cb = ctypes.CFUNCTYPE(None)(self._guard(self.map_frames))
             t.map_frames = ctypes.cast(self._map_frames_cb, ctypes.c_void_p).value
             self._read_hooks = []
-            for base, size in ranges:
+            direct_ranges = []
+            for a, b in self.direct:
+                if a < b:
+                    direct_ranges.append((a, b - 1))
+                    if a < self.flash_size:
+                        direct_ranges.append((emu.FLASH_BASE + a, emu.FLASH_BASE + min(b, self.flash_size) - 1))
+            direct_fn = ctypes.cast(self._trace_lib.trace_direct_read_hook, ctypes.c_void_p)
+            for lo, hi in direct_ranges:
                 hh = uc_hook_h()
                 err = uclib.uc_hook_add(self.uc._uch, ctypes.byref(hh), UC_HOOK_MEM_READ,
-                                        ctypes.cast(self._trace_lib.trace_read_hook, ctypes.c_void_p),
-                                        ctypes.c_void_p(ctypes.addressof(t)), base, base + size - 1)
+                                        direct_fn, ctypes.c_void_p(ctypes.addressof(t)), lo, hi)
                 if err:
                     raise SystemExit(f"uc_hook_add failed: error {err}")
                 self._read_hooks.append(hh)
         else:
-            for base, size in ranges:
+            for base, size in ((0, self.flash_size), (emu.FLASH_BASE, self.flash_size), (emu.PSRAM_BASE, emu.PSRAM_SIZE)):
                 self.uc.hook_add(UC_HOOK_MEM_READ, self._guard(self._on_read), begin=base, end=base + size - 1)
         start = self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START]
         self.sources = {}       # where the LZMA engine decoded from -> that place as _on_read() has it, or None
+
+        def ensure_frame_hook(lo, hi):
+            cur = self._frame_hook_range
+            if cur is not None and cur[0] <= lo and hi <= cur[1]:
+                return
+            new_lo = lo if cur is None else min(cur[0], lo)
+            new_hi = hi if cur is None else max(cur[1], hi)
+            if self._frame_hook is not None:
+                uclib.uc_hook_del(self.uc._uch, self._frame_hook)
+                self._read_hooks.remove(self._frame_hook)
+                self._frame_hook = None
+            overlaps_direct = any(a <= new_hi and new_lo < b for a, b in self.direct)
+            fn = ctypes.cast(self._trace_lib.trace_read_hook if overlaps_direct
+                             else self._trace_lib.trace_frame_read_hook, ctypes.c_void_p)
+            hh = uc_hook_h()
+            err = uclib.uc_hook_add(self.uc._uch, ctypes.byref(hh), UC_HOOK_MEM_READ,
+                                    fn, ctypes.c_void_p(ctypes.addressof(self._trace)), new_lo, new_hi)
+            if err:
+                raise SystemExit(f"uc_hook_add failed: error {err}")
+            self._frame_hook = hh
+            self._frame_hook_range = (new_lo, new_hi)
+            self._read_hooks.append(hh)
 
         def decode(value):
             if value & lzma_engine.CTRL_START:
@@ -120,10 +155,22 @@ class Recorder(emu.Machine):
             if value & lzma_engine.CTRL_START and value & lzma_engine.CTRL_WINDOWED:
                 lz = self.lzma
                 first = lz.reg(lzma_engine.DST)
-                for frame in range(first & ~0x3ff, first + lz.reg(lzma_engine.DST_LEN), 0x400):
+                end_dst = first + lz.reg(lzma_engine.DST_LEN)
+                psram_lo, psram_hi = None, None
+                for frame in range(first & ~0x3ff, end_dst, 0x400):
                     self.frames[frame] = None
                     if self._trace is not None and emu.PSRAM_BASE <= frame < emu.PSRAM_BASE + emu.PSRAM_SIZE:
-                        self._trace.frames[(frame - emu.PSRAM_BASE) >> 10] = 1
+                        idx = (frame - emu.PSRAM_BASE) >> 10
+                        self._trace.frames[idx] = 1
+                        if idx < self._trace.frames_min_idx:
+                            self._trace.frames_min_idx = idx
+                        if idx > self._trace.frames_max_idx:
+                            self._trace.frames_max_idx = idx
+                        if psram_lo is None:
+                            psram_lo = frame
+                        psram_hi = frame + 0x3ff
+                if psram_lo is not None:
+                    ensure_frame_hook(psram_lo, psram_hi)
             start(value)
         self.write_handlers[lzma_engine.LZMA_BASE + lzma_engine.START] = decode
 
@@ -257,6 +304,107 @@ def scenarios():
         return longest(set().union(*(blocks for blocks, *_ in pool.map(run_scenario, regress.SCENARIOS))))
 
 
+def _run_extra_forked(names, max_workers):
+    """Run extra app sessions sharing one post-boot checkpoint at 11000 ms via
+    os.fork() inside a single-threaded worker process."""
+    if not names:
+        return []
+    checkpoint_ms = 11000
+    if len(names) < 2 or not hasattr(os, "fork") or not all(EXTRA[n].startswith("10000:select,") for n in names):
+        return [run_extra(n) for n in names]
+    parts = segments.load(options.default_dump())
+    with tempfile.TemporaryDirectory() as tmp:
+        boot_out = Path(tmp) / "boot"
+        args = options.parse_args(["--rtc-time", EXTRA_RTC, "--keys", "10000:select", "--out", str(boot_out),
+                                   "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS),
+                                   "--calls", str(boot_out / "calls")])
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = Recorder(args, parts)
+            m.schedule(checkpoint_ms * emu.BLOCKS_PER_MS, lambda: m.stop("checkpoint"))
+            m.update_deadline()
+            try:
+                m.loop()
+            except Exception:
+                m.python_error("run")
+        if m.failed or m.stop_reason != "checkpoint":
+            m.finish()
+            raise SystemExit(f"extra checkpoint failed: {m.stop_reason}")
+        active = {}     # pid -> (idx, name, res_path)
+        pending = list(enumerate(names))
+        results = [None] * len(names)
+        try:
+            while pending or active:
+                while pending and len(active) < max_workers:
+                    idx, name = pending.pop(0)
+                    res_path = Path(tmp) / f"res_{idx}.pkl"
+                    sys.stdout.flush()
+                    sys.stderr.flush()
+                    pid = os.fork()
+                    if pid == 0:
+                        try:
+                            with contextlib.redirect_stdout(io.StringIO()):
+                                full_args = options.parse_args([
+                                    "--rtc-time", EXTRA_RTC, "--keys", EXTRA[name], "--out", str(boot_out),
+                                    "--max-blocks", str(EXTRA_MS * options.BLOCKS_PER_MS),
+                                    "--calls", str(boot_out / "calls")])
+                                for at_ms, key_name, hold_ms in full_args.keys:
+                                    if at_ms < checkpoint_ms:
+                                        continue
+                                    m.schedule(at_ms * emu.BLOCKS_PER_MS - m.nblocks,
+                                               lambda n=key_name: m.keypad.press(n))
+                                    m.schedule((at_ms + hold_ms) * emu.BLOCKS_PER_MS - m.nblocks,
+                                               lambda n=key_name: m.keypad.release(n))
+                                m.stop_reason = None
+                                m.run_events()
+                                m.update_deadline()
+                                try:
+                                    m.loop(m._resume_pc())
+                                except Exception:
+                                    m.python_error("run")
+                                finally:
+                                    m.finish()
+                            if m.failed:
+                                res_path.write_bytes(pickle.dumps(("error", f"{name}: the emulator failed: {m.stop_reason}")))
+                                os._exit(1)
+                            if m.reads is not None:
+                                m.reads.update((*ENGINE, at, size) for source, size in m.lzma.inputs
+                                               if (at := m.sources.get(source)) is not None and size
+                                               and any(a <= at and at + size <= b for a, b in m.direct))
+                            res_path.write_bytes(pickle.dumps(("ok", (m.executed, m.reads, m.calls and m.calls.found))))
+                            os._exit(0)
+                        except BaseException:
+                            with contextlib.suppress(OSError):
+                                res_path.write_bytes(pickle.dumps(("error", f"{name}:\n{traceback.format_exc()}")))
+                            os._exit(1)
+                    active[pid] = (idx, name, res_path)
+                done_pid, status = os.waitpid(-1, 0)
+                idx, name, res_path = active.pop(done_pid)
+                if not res_path.is_file():
+                    raise SystemExit(f"{name}: worker exited with status {status}")
+                kind, payload = pickle.loads(res_path.read_bytes())
+                res_path.unlink(missing_ok=True)
+                if kind != "ok" or status != 0:
+                    raise SystemExit(payload)
+                results[idx] = payload
+        finally:
+            for pid in list(active):
+                with contextlib.suppress(OSError):
+                    os.kill(pid, 15)
+                with contextlib.suppress(OSError):
+                    os.waitpid(pid, 0)
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.finish()
+        return results
+
+
+def _collect_runs(found, more):
+    blocks = longest(set().union(*(b for b, _, _ in found)))
+    if more:
+        blocks[RAN_EXTRA] = longest(set().union(*(b for b, _, _ in more))).get(ledger.MAIN, [])
+    return (blocks, sorted(set().union(*(r for _, r, _ in found + more))),
+            sum((c for *_, c in found if c), sum((c for *_, c in more), collections.Counter())))
+
+
 def runs(extra=True):
     """The blocks, as scenarios() has them, (program, instruction, address,
     size) of every read of the main program's segments in all runs, sorted,
@@ -264,16 +412,34 @@ def runs(extra=True):
     (calls.CallLog.found, added up): all from the same runs. The blocks of the
     main program that the extra runs execute are under RAN_EXTRA: not counted
     as executed, but code that ran. Without extra, no calls and no extra runs."""
-    n = len(regress.SCENARIOS)
-    with concurrent.futures.ProcessPoolExecutor() as pool:
-        found = pool.map(run_scenario, regress.SCENARIOS, [True] * n, [extra] * n)
-        more = pool.map(run_extra, EXTRA if extra else ())      # both run at once
-        found, more = list(found), list(more)
-    blocks = longest(set().union(*(b for b, _, _ in found)))
-    if more:
-        blocks[RAN_EXTRA] = longest(set().union(*(b for b, _, _ in more))).get(ledger.MAIN, [])
-    return (blocks, sorted(set().union(*(r for _, r, _ in found + more))),
-            sum((c for *_, c in found if c), sum((c for *_, c in more), collections.Counter())))
+    order = sorted(regress.SCENARIOS, key=lambda name: regress.SCENARIOS[name]["ms"], reverse=True)
+    cpus = os.cpu_count() or 4
+    sc_workers = min(len(order) + (1 if extra else 0), cpus)
+    fork_workers = max(1, cpus - 1) if extra else 1
+    with concurrent.futures.ProcessPoolExecutor(max_workers=sc_workers) as pool:
+        extra_fut = pool.submit(_run_extra_forked, list(EXTRA), fork_workers) if extra else None
+        sc_futs = [pool.submit(run_scenario, name, True, extra) for name in order]
+        found = [f.result() for f in sc_futs]
+        more = extra_fut.result() if extra_fut is not None else []
+    return _collect_runs(found, more)
+
+
+def runs_with_progress(extra=True):
+    """Like runs(), and runs progress.measure_scenario() in the same pool so
+    progress measurement overlaps with the coverage runs."""
+    import progress
+    order = sorted(regress.SCENARIOS, key=lambda name: regress.SCENARIOS[name]["ms"], reverse=True)
+    cpus = os.cpu_count() or 4
+    sc_workers = max(2, min(5, cpus // 2)) if extra else cpus
+    fork_workers = max(1, cpus - 2) if extra else 1
+    with concurrent.futures.ProcessPoolExecutor(max_workers=sc_workers) as pool:
+        extra_fut = pool.submit(_run_extra_forked, list(EXTRA), fork_workers) if extra else None
+        sc_futs = [pool.submit(run_scenario, name, True, extra) for name in order]
+        prog_futs = [pool.submit(progress.measure_scenario, name) for name in order]
+        found = [f.result() for f in sc_futs]
+        prog = progress.merge([f.result() for f in prog_futs])
+        more = extra_fut.result() if extra_fut is not None else []
+    return _collect_runs(found, more), prog
 
 
 # Runs beside the scenarios, only to see where computed calls go: each opens an

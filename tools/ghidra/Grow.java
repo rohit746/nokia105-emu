@@ -32,8 +32,120 @@ import ghidra.program.model.util.CodeUnitInsertionException;
 import java.io.*;
 import java.math.BigInteger;
 import java.nio.file.*;
+import java.util.*;
 
 public class Grow extends GhidraScript {
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+
+    private static void appendHex8(StringBuilder sb, long v) {
+        sb.append(HEX[(int) ((v >>> 28) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 24) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 20) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 16) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 12) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 8) & 0xf)]);
+        sb.append(HEX[(int) ((v >>> 4) & 0xf)]);
+        sb.append(HEX[(int) (v & 0xf)]);
+    }
+
+    private static void putIntLE(ByteArrayOutputStream buf, int v) {
+        buf.write(v & 0xff);
+        buf.write((v >>> 8) & 0xff);
+        buf.write((v >>> 16) & 0xff);
+        buf.write((v >>> 24) & 0xff);
+    }
+
+    private void dumpBinary(Path target, Listing listing, ghidra.program.model.lang.Register mode,
+                            ReferenceManager refs, AddressSet inFunction) throws Exception {
+        ByteArrayOutputStream codeBuf = new ByteArrayOutputStream(1 << 20);
+        ByteArrayOutputStream dataBuf = new ByteArrayOutputStream(1 << 16);
+        ByteArrayOutputStream fnBuf = new ByteArrayOutputStream(1 << 16);
+        ByteArrayOutputStream flowBuf = new ByteArrayOutputStream(1 << 12);
+        ByteArrayOutputStream refBuf = new ByteArrayOutputStream(1 << 16);
+        int nCode = 0, nData = 0, nFn = 0, nFlow = 0, nRef = 0;
+        for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
+            if (!b.isInitialized()) continue;
+            AddressSet set = new AddressSet(b.getStart(), b.getEnd());
+            AddressRangeIterator fnRanges = inFunction.getAddressRanges(b.getStart(), true);
+            AddressRange curFnRange = fnRanges.hasNext() ? fnRanges.next() : null;
+            InstructionIterator it = listing.getInstructions(set, true);
+            Instruction cur = it.hasNext() ? it.next() : null;
+            while (cur != null) {
+                Instruction nextInsn = it.hasNext() ? it.next() : null;
+                Address addr = cur.getAddress();
+                while (curFnRange != null && curFnRange.getMaxAddress().compareTo(addr) < 0)
+                    curFnRange = fnRanges.hasNext() ? fnRanges.next() : null;
+                boolean owned = curFnRange != null && curFnRange.getMinAddress().compareTo(addr) <= 0;
+                putIntLE(codeBuf, (int) addr.getOffset());
+                int len = cur.getLength();
+                codeBuf.write(len & 0xff);
+                codeBuf.write(len == 2 || BigInteger.ONE.equals(cur.getValue(mode, false)) ? 1 : 0);
+                codeBuf.write(owned ? 1 : 0);
+                codeBuf.write(0);
+                nCode++;
+                Address next = cur.getFallThrough();
+                if (owned && next != null && (nextInsn == null || !next.equals(nextInsn.getAddress()))) {
+                    CodeUnit cu = listing.getCodeUnitContaining(next);
+                    if (!(cu instanceof Instruction) && !(cu instanceof Data && ((Data) cu).isDefined())) {
+                        putIntLE(flowBuf, (int) next.getOffset());
+                        nFlow++;
+                    }
+                }
+                cur = nextInsn;
+            }
+            for (Data d : listing.getDefinedData(set, true)) {
+                putIntLE(dataBuf, (int) d.getAddress().getOffset());
+                putIntLE(dataBuf, d.getLength());
+                nData++;
+            }
+            for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) {
+                putIntLE(fnBuf, (int) f.getEntryPoint().getOffset());
+                nFn++;
+            }
+            for (Address to : refs.getReferenceDestinationIterator(set, true)) {
+                CodeUnit cu = listing.getCodeUnitContaining(to);
+                if (cu instanceof Instruction || (cu instanceof Data && ((Data) cu).isDefined())) continue;
+                int toOff = (int) to.getOffset();
+                for (Reference r : refs.getReferencesTo(to)) {
+                    Address from = r.getFromAddress();
+                    boolean fromFn = inFunction.contains(from);
+                    if (!fromFn && listing.getDefinedDataContaining(from) == null) continue;
+                    if (r.getReferenceType().isFlow()) {
+                        if (fromFn) {
+                            putIntLE(flowBuf, toOff);
+                            nFlow++;
+                        }
+                        continue;
+                    }
+                    putIntLE(refBuf, toOff);
+                    putIntLE(refBuf, (int) from.getOffset());
+                    refBuf.write(r.getReferenceType().isRead() ? 1 : 0);
+                    refBuf.write(0);
+                    refBuf.write(0);
+                    refBuf.write(0);
+                    nRef++;
+                }
+            }
+        }
+        Path part = Path.of(target + ".part");
+        try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(part.toFile()), 65536)) {
+            out.write(new byte[] {'G', 'R', 'W', '1'});
+            ByteArrayOutputStream hdr = new ByteArrayOutputStream(20);
+            putIntLE(hdr, nCode);
+            putIntLE(hdr, nData);
+            putIntLE(hdr, nFn);
+            putIntLE(hdr, nFlow);
+            putIntLE(hdr, nRef);
+            hdr.writeTo(out);
+            codeBuf.writeTo(out);
+            dataBuf.writeTo(out);
+            fnBuf.writeTo(out);
+            flowBuf.writeTo(out);
+            refBuf.writeTo(out);
+        }
+        Files.move(part, target);
+    }
+
     DataType type(String kind, int size) {
         switch (kind) {
             case "string": return new TerminatedStringDataType();
@@ -52,28 +164,44 @@ public class Grow extends GhidraScript {
         String[] args = getScriptArgs();
         boolean changed = false;
         Listing listing = currentProgram.getListing();
+        List<String[]> lines = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(args[0]))) {
-            String[] f = line.split("\t");
-            Address a = toAddr(Long.decode(f[1]));
+            if (!line.isEmpty()) lines.add(line.split("\t"));
+        }
+        // Apply clears first, then batch-disassemble entries and targets by mode.
+        AddressSet disThumb = new AddressSet(), disArm = new AddressSet();
+        for (String[] f : lines) {
             if (f[0].equals("clear")) {
+                Address a = toAddr(Long.decode(f[1]));
                 Address end = a.add(Long.parseLong(f[2]) - 1);
                 for (Address at = a; at.compareTo(end) <= 0; at = at.next())
                     if (getFunctionContaining(at) != null) throw new Exception(at + " is in a function");
                 listing.clearCodeUnits(a, end, false);
                 changed = true;
             } else if (f[0].equals("entry")) {
-                boolean thumb = f[2].equals("1");
-                new ArmDisassembleCommand(new AddressSet(a, a), null, thumb).applyTo(currentProgram, monitor);
-                new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
+                Address a = toAddr(Long.decode(f[1]));
+                (f[2].equals("1") ? disThumb : disArm).add(a);
+            } else if (f[0].equals("target")) {
+                Address to = toAddr(Long.decode(f[3]));
+                (f[4].equals("1") ? disThumb : disArm).add(to);
+            }
+        }
+        if (!disThumb.isEmpty()) new ArmDisassembleCommand(disThumb, null, true).applyTo(currentProgram, monitor);
+        if (!disArm.isEmpty()) new ArmDisassembleCommand(disArm, null, false).applyTo(currentProgram, monitor);
+        var mode = currentProgram.getRegister("TMode");
+        for (String[] f : lines) {
+            if (f[0].equals("clear")) continue;
+            Address a = toAddr(Long.decode(f[1]));
+            if (f[0].equals("entry")) {
+                if (getFunctionAt(a) == null) new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
                 if (getFunctionAt(a) == null) throw new Exception("no function at " + a);
                 changed = true;
             } else if (f[0].equals("target")) {
                 Address to = toAddr(Long.decode(f[3]));
                 boolean thumb = f[4].equals("1");
-                new ArmDisassembleCommand(new AddressSet(to, to), null, thumb).applyTo(currentProgram, monitor);
-                new CreateFunctionCmd(to).applyTo(currentProgram, monitor);
+                if (getFunctionAt(to) == null) new CreateFunctionCmd(to).applyTo(currentProgram, monitor);
                 if (getFunctionAt(to) == null) throw new Exception("no function at " + to);
-                if (thumb != BigInteger.ONE.equals(listing.getInstructionAt(to).getValue(currentProgram.getRegister("TMode"), false)))
+                if (thumb != BigInteger.ONE.equals(listing.getInstructionAt(to).getValue(mode, false)))
                     throw new Exception("not " + (thumb ? "Thumb" : "ARM") + " at " + to);
                 listing.getInstructionAt(a).addMnemonicReference(to, RefType.COMPUTED_CALL, SourceType.ANALYSIS);
                 changed = true;
@@ -93,48 +221,89 @@ public class Grow extends GhidraScript {
             }
         }
         if (changed) analyzeChanges(currentProgram);
-        var mode = currentProgram.getRegister("TMode");
+        if (args.length > 2 && args[2].equals("nodump")) {
+            Files.writeString(Path.of(args[1] + ".part"), "ok\n");
+            Files.move(Path.of(args[1] + ".part"), Path.of(args[1]));
+            return;
+        }
         ReferenceManager refs = currentProgram.getReferenceManager();
         AddressSet inFunction = new AddressSet();
         for (Function f : currentProgram.getFunctionManager().getFunctions(true))
             inFunction.add(f.getBody());
-        try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter(args[1] + ".part")))) {
+        if (args.length > 2 && args[2].equals("bin")) {
+            dumpBinary(Path.of(args[1]), listing, mode, refs, inFunction);
+            return;
+        }
+        StringBuilder sb = new StringBuilder(65536);
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(args[1] + ".part"), 65536)) {
             for (MemoryBlock b : currentProgram.getMemory().getBlocks()) {
                 if (!b.isInitialized()) continue;
                 AddressSet set = new AddressSet(b.getStart(), b.getEnd());
+                AddressRangeIterator fnRanges = inFunction.getAddressRanges(b.getStart(), true);
+                AddressRange curFnRange = fnRanges.hasNext() ? fnRanges.next() : null;
                 InstructionIterator it = listing.getInstructions(set, true);
                 Instruction cur = it.hasNext() ? it.next() : null;
                 while (cur != null) {
                     Instruction nextInsn = it.hasNext() ? it.next() : null;
                     Address addr = cur.getAddress();
-                    boolean owned = inFunction.contains(addr);
-                    out.printf("code\t%s\t%d\t%d\t%d\n", addr, cur.getLength(),
-                        BigInteger.ONE.equals(cur.getValue(mode, false)) ? 1 : 0, owned ? 1 : 0);
+                    while (curFnRange != null && curFnRange.getMaxAddress().compareTo(addr) < 0)
+                        curFnRange = fnRanges.hasNext() ? fnRanges.next() : null;
+                    boolean owned = curFnRange != null && curFnRange.getMinAddress().compareTo(addr) <= 0;
+                    sb.append("code\t");
+                    appendHex8(sb, addr.getOffset());
+                    int len = cur.getLength();
+                    sb.append('\t').append(len).append('\t')
+                      .append(len == 2 || BigInteger.ONE.equals(cur.getValue(mode, false)) ? '1' : '0')
+                      .append('\t').append(owned ? '1' : '0').append('\n');
                     Address next = cur.getFallThrough();
-                    if (owned && next != null && (nextInsn == null || !next.equals(nextInsn.getAddress())) &&
-                            listing.getInstructionContaining(next) == null &&
-                            listing.getDefinedDataContaining(next) == null)
-                        out.printf("flow\t%s\n", next);
+                    if (owned && next != null && (nextInsn == null || !next.equals(nextInsn.getAddress()))) {
+                        CodeUnit cu = listing.getCodeUnitContaining(next);
+                        if (!(cu instanceof Instruction) && !(cu instanceof Data && ((Data) cu).isDefined())) {
+                            sb.append("flow\t");
+                            appendHex8(sb, next.getOffset());
+                            sb.append('\n');
+                        }
+                    }
+                    if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
                     cur = nextInsn;
                 }
-                for (Data d : listing.getDefinedData(set, true))
-                    out.printf("data\t%s\t%d\n", d.getAddress(), d.getLength());
-                for (Function f : currentProgram.getFunctionManager().getFunctions(set, true))
-                    out.printf("function\t%s\n", f.getEntryPoint());
+                for (Data d : listing.getDefinedData(set, true)) {
+                    sb.append("data\t");
+                    appendHex8(sb, d.getAddress().getOffset());
+                    sb.append('\t').append(d.getLength()).append('\n');
+                    if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
+                }
+                for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) {
+                    sb.append("function\t");
+                    appendHex8(sb, f.getEntryPoint().getOffset());
+                    sb.append('\n');
+                    if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
+                }
                 for (Address to : refs.getReferenceDestinationIterator(set, true)) {
-                    if (listing.getInstructionContaining(to) != null || listing.getDefinedDataContaining(to) != null) continue;
+                    CodeUnit cu = listing.getCodeUnitContaining(to);
+                    if (cu instanceof Instruction || (cu instanceof Data && ((Data) cu).isDefined())) continue;
                     for (Reference r : refs.getReferencesTo(to)) {
                         Address from = r.getFromAddress();     // code in no function is Ghidra's guess
                         boolean fromFn = inFunction.contains(from);
                         if (!fromFn && listing.getDefinedDataContaining(from) == null) continue;
                         if (r.getReferenceType().isFlow()) {    // where code goes is no data
-                            if (fromFn) out.printf("flow\t%s\n", to);
+                            if (fromFn) {
+                                sb.append("flow\t");
+                                appendHex8(sb, to.getOffset());
+                                sb.append('\n');
+                            }
                             continue;
                         }
-                        out.printf("ref\t%s\t%s\t%d\n", to, from, r.getReferenceType().isRead() ? 1 : 0);
+                        sb.append("ref\t");
+                        appendHex8(sb, to.getOffset());
+                        sb.append('\t');
+                        appendHex8(sb, from.getOffset());
+                        sb.append('\t').append(r.getReferenceType().isRead() ? '1' : '0').append('\n');
                     }
+                    if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
                 }
             }
+            if (sb.length() > 0) out.write(sb.toString());
         }
         Files.move(Path.of(args[1] + ".part"), Path.of(args[1]));
     }

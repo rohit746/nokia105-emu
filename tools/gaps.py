@@ -22,6 +22,7 @@ is part of that one and not a function; what is left has to hold again.
 """
 import bisect
 import collections
+import ctypes
 import struct
 import sys
 from pathlib import Path
@@ -54,7 +55,9 @@ class Listing(NamedTuple):
 
 
 def parse(text):
-    """The listing tools/ghidra/Grow.java writes."""
+    """The listing tools/ghidra/Grow.java writes (text or GRW1 binary)."""
+    if isinstance(text, (bytes, bytearray, memoryview)):
+        return parse_bin(text)
     code, data, functions, loose, refs, flows = {}, {}, set(), set(), collections.defaultdict(list), set()
     _int = int
     for line in text.splitlines():
@@ -76,22 +79,63 @@ def parse(text):
     return Listing(code, data, functions, loose, dict(refs), flows)
 
 
+def parse_bin(raw):
+    """The GRW1 binary listing tools/ghidra/Grow.java writes with 'bin'."""
+    mv = memoryview(raw)
+    if mv[:4] != b"GRW1":
+        return parse(bytes(mv).decode())
+    n_code, n_data, n_fn, n_flow, n_ref = struct.unpack_from("<5I", mv, 4)
+    off = 24
+    code, loose = {}, set()
+    end = off + 8 * n_code
+    for addr, size, thumb, owned in struct.iter_unpack("<IBBBx", mv[off:end]):
+        code[addr] = size, thumb
+        if not owned:
+            loose.add(addr)
+    off = end
+    end = off + 8 * n_data
+    data = dict(struct.iter_unpack("<II", mv[off:end]))
+    off = end
+    end = off + 4 * n_fn
+    functions = set(struct.unpack_from(f"<{n_fn}I", mv, off)) if n_fn else set()
+    off = end
+    end = off + 4 * n_flow
+    flows = set(struct.unpack_from(f"<{n_flow}I", mv, off)) if n_flow else set()
+    off = end
+    end = off + 12 * n_ref
+    refs = collections.defaultdict(list)
+    for to, from_, reads in struct.iter_unpack("<IIB3x", mv[off:end]):
+        refs[to].append((from_, bool(reads)))
+    return Listing(code, data, functions, loose, dict(refs), flows)
+
+
 class Units:
     """Which defined thing, if any, holds an address."""
 
     def __init__(self, units):
         self.starts = sorted(units)
         self.units = units
+        self.ends = [a + (s[0] if isinstance(s, tuple) else s) for a, s in ((a, units[a]) for a in self.starts)]
 
     def at(self, address):
         """The start of the unit that holds address, or None."""
         i = bisect.bisect(self.starts, address) - 1
-        if i >= 0:
-            start = self.starts[i]
-            size = self.units[start]
-            if address < start + (size[0] if isinstance(size, tuple) else size):
-                return start
+        if i >= 0 and address < self.ends[i]:
+            return self.starts[i]
         return None
+
+    def overlaps(self, start, end, skip=None):
+        """Whether any unit (other than the one starting at skip) overlaps [start, end)."""
+        starts, ends = self.starts, self.ends
+        n = len(starts)
+        i = bisect.bisect(starts, start) - 1
+        if i < 0:
+            i = 0
+        while i < n and starts[i] < end:
+            if ends[i] > start and starts[i] != skip:
+                return True
+            i += 1
+        return False
 
 
 def gaps(parts, listing, names=CODE):
@@ -125,6 +169,76 @@ def gaps(parts, listing, names=CODE):
 _MISSING = object()
 
 
+class _Shift:
+    __slots__ = ("type", "value")
+
+    def __init__(self, t, v):
+        self.type, self.value = t, v
+
+
+_NO_SHIFT = _Shift(0, 0)
+
+
+class _Mem:
+    __slots__ = ("base", "index", "disp", "lshift")
+
+    def __init__(self, b, i, d, l):
+        self.base, self.index, self.disp, self.lshift = b, i, d, l
+
+
+class _Op:
+    __slots__ = ("type", "access", "subtracted", "reg", "imm", "mem", "shift")
+
+    def __init__(self, t, acc, sub, reg, imm, mem, sh):
+        self.type, self.access, self.subtracted = t, acc, sub
+        self.reg, self.imm, self.mem, self.shift = reg, imm, mem, sh
+
+
+class _Insn:
+    __slots__ = ("id", "address", "size", "mnemonic", "cc", "update_flags", "writeback",
+                 "operands", "_regs", "_writes_pc", "_is_newer", "_image", "_thumb")
+
+    def __init__(self, iid, addr, size, mnem, cc, uf, wb, ops, regs, wpc, is_newer, image=None, thumb=0):
+        self.id, self.address, self.size, self.mnemonic = iid, addr, size, mnem
+        self.cc, self.update_flags, self.writeback = cc, uf, wb
+        self.operands, self._regs, self._writes_pc = ops, regs, wpc
+        self._is_newer, self._image, self._thumb = is_newer, image, thumb
+
+    def regs_access(self):
+        if self._regs is _MISSING:
+            self._regs = self._image._compute_regs(self.address, self._thumb)
+        if self._regs is None:
+            raise capstone.CsError(1)
+        return self._regs
+
+
+def _bind_capstone():
+    """Direct ctypes bindings to libcapstone's cs_disasm_iter / cs_regs_access,
+    avoiding per-instruction cs_malloc/cs_free and full cs_detail copy_ctypes."""
+    try:
+        cs_lib = capstone._cs
+        cs_insn_t = capstone._cs_insn
+        cs_malloc = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_size_t)(
+            ctypes.cast(cs_lib.cs_malloc, ctypes.c_void_p).value)
+        cs_free = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_size_t)(
+            ctypes.cast(cs_lib.cs_free, ctypes.c_void_p).value)
+        cs_disasm_iter = ctypes.CFUNCTYPE(
+            ctypes.c_bool, ctypes.c_size_t, ctypes.POINTER(ctypes.c_void_p),
+            ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_uint64), ctypes.c_void_p
+        )(ctypes.cast(cs_lib.cs_disasm_iter, ctypes.c_void_p).value)
+        cs_regs_access = ctypes.CFUNCTYPE(
+            ctypes.c_int, ctypes.c_size_t, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8)
+        )(ctypes.cast(cs_lib.cs_regs_access, ctypes.c_void_p).value)
+        return cs_insn_t, cs_malloc, cs_free, cs_disasm_iter, cs_regs_access
+    except Exception:
+        return None
+
+
+_FAST_CS = _bind_capstone()
+
+
 class Image:
     """The bytes of some segments, and their instructions."""
 
@@ -133,10 +247,49 @@ class Image:
         self.starts = [s.address for s in self.parts]
         self.decoders = {}
         self._decoded = {}
+        self._words_cache = {}
+        self._iter_insns = {}
         for thumb, mode in ((1, capstone.CS_MODE_THUMB), (0, capstone.CS_MODE_ARM)):
             cs = capstone.Cs(capstone.CS_ARCH_ARM, mode)
             cs.detail = True
             self.decoders[thumb] = cs
+        if _FAST_CS is not None:
+            cs_insn_t, cs_malloc, _, _, _ = _FAST_CS
+            self._bufs = {s.address: (ctypes.c_char * len(s.data)).from_buffer_copy(s.data)
+                          for s in self.parts if s.flags & segments.PF_X}
+            self._ptrs = {a: ctypes.addressof(b) for a, b in self._bufs.items()}
+            self._raw_insns = {}
+            self._raw_objs = {}
+            self._raw_arms = {}
+            for thumb, cs in self.decoders.items():
+                ptr = cs_malloc(cs.csh)
+                self._iter_insns[thumb] = ptr
+                raw_ptr = ctypes.cast(ptr, ctypes.POINTER(cs_insn_t))
+                self._raw_insns[thumb] = raw_ptr
+                raw_obj = raw_ptr.contents
+                self._raw_objs[thumb] = raw_obj
+                self._raw_arms[thumb] = raw_obj.detail.contents.arch.arm
+            self._code_ptr = ctypes.c_void_p()
+            self._size_t = ctypes.c_size_t()
+            self._addr_c = ctypes.c_uint64()
+            self._code_ptr_ref = ctypes.byref(self._code_ptr)
+            self._size_t_ref = ctypes.byref(self._size_t)
+            self._addr_c_ref = ctypes.byref(self._addr_c)
+            self._rr = (ctypes.c_uint16 * 64)()
+            self._rw = (ctypes.c_uint16 * 64)()
+            self._rrc = ctypes.c_uint8()
+            self._rwc = ctypes.c_uint8()
+            self._rrc_ref = ctypes.byref(self._rrc)
+            self._rwc_ref = ctypes.byref(self._rwc)
+            self._rr_ptr = ctypes.addressof(self._rr)
+            self._rw_ptr = ctypes.addressof(self._rw)
+
+    def __del__(self):
+        if _FAST_CS is not None:
+            cs_free = _FAST_CS[2]
+            for ptr in getattr(self, "_iter_insns", {}).values():
+                if ptr:
+                    cs_free(ptr, 1)
 
     def segment(self, address):
         i = bisect.bisect(self.starts, address) - 1
@@ -154,7 +307,24 @@ class Image:
         data = self.read(address, 4)
         return struct.unpack("<I", data)[0] if len(data) == 4 else None
 
-    def decode(self, address, thumb):
+    def _compute_regs(self, address, thumb):
+        s = self.segment(address)
+        if s is None or _FAST_CS is None:
+            return None
+        off = address - s.address
+        data_len = min(4, len(s.data) - off)
+        _, _, _, cs_disasm_iter, cs_regs_access = _FAST_CS
+        self._code_ptr.value = self._ptrs[s.address] + off
+        self._size_t.value = data_len
+        self._addr_c.value = address
+        csh = self.decoders[thumb].csh
+        ip = self._iter_insns[thumb]
+        if not cs_disasm_iter(csh, self._code_ptr_ref, self._size_t_ref, self._addr_c_ref, ip):
+            return None
+        st = cs_regs_access(csh, ip, self._rr_ptr, self._rrc_ref, self._rw_ptr, self._rwc_ref)
+        return (tuple(self._rr[:self._rrc.value]), tuple(self._rw[:self._rwc.value])) if st == capstone.CS_ERR_OK else None
+
+    def decode(self, address, thumb, need_regs=True):
         """The instruction there, or None."""
         key = (address, thumb)
         ins = self._decoded.get(key, _MISSING)
@@ -164,8 +334,52 @@ class Image:
         if s is None or not s.flags & segments.PF_X:
             ins = None
         else:
-            data = s.data[address - s.address:][:4]
-            ins = next(self.decoders[thumb].disasm(data, address, 1), None) if armv5(data, thumb) else None
+            off = address - s.address
+            data = s.data[off:off + 4]
+            if not armv5(data, thumb):
+                ins = None
+            elif _FAST_CS is not None:
+                _, _, _, cs_disasm_iter, cs_regs_access = _FAST_CS
+                self._code_ptr.value = self._ptrs[s.address] + off
+                self._size_t.value = len(data)
+                self._addr_c.value = address
+                csh = self.decoders[thumb].csh
+                ip = self._iter_insns[thumb]
+                if cs_disasm_iter(csh, self._code_ptr_ref, self._size_t_ref, self._addr_c_ref, ip):
+                    raw = self._raw_objs[thumb]
+                    arm = self._raw_arms[thumb]
+                    ops = []
+                    wpc = False
+                    raw_ops = arm.operands
+                    for i in range(arm.op_count):
+                        o = raw_ops[i]
+                        ot = o.type
+                        sh = _NO_SHIFT if (o.shift.type == 0 and o.shift.value == 0) else _Shift(o.shift.type, o.shift.value)
+                        if ot == A.ARM_OP_REG:
+                            r = o.value.reg
+                            if r == A.ARM_REG_PC and o.access & capstone.CS_AC_WRITE:
+                                wpc = True
+                            ops.append(_Op(ot, o.access, o.subtracted, r, 0, None, sh))
+                        elif ot == A.ARM_OP_IMM:
+                            ops.append(_Op(ot, o.access, o.subtracted, 0, o.value.imm, None, sh))
+                        elif ot == A.ARM_OP_MEM:
+                            m = o.value.mem
+                            ops.append(_Op(ot, o.access, o.subtracted, 0, 0, _Mem(m.base, m.index, m.disp, m.lshift), sh))
+                        else:
+                            ops.append(_Op(ot, o.access, o.subtracted, 0, 0, None, sh))
+                    if need_regs:
+                        st = cs_regs_access(csh, ip, self._rr_ptr, self._rrc_ref, self._rw_ptr, self._rwc_ref)
+                        regs = (tuple(self._rr[:self._rrc.value]), tuple(self._rw[:self._rwc.value])) if st == capstone.CS_ERR_OK else None
+                    else:
+                        regs = _MISSING
+                    mnem = raw.mnemonic.decode("ascii")
+                    ins = _Insn(raw.id, raw.address, raw.size, mnem,
+                                arm.cc, arm.update_flags, arm.writeback, tuple(ops), regs, wpc,
+                                mnem.split(".")[0] in NEWER, self, thumb)
+                else:
+                    ins = None
+            else:
+                ins = next(self.decoders[thumb].disasm(data, address, 1), None)
         self._decoded[key] = ins
         return ins
 
@@ -213,6 +427,9 @@ class Flow(NamedTuple):
 
 
 def writes_pc(ins):
+    wpc = getattr(ins, "_writes_pc", None)
+    if wpc is not None:
+        return wpc
     return any(op.type == A.ARM_OP_REG and op.reg == A.ARM_REG_PC and op.access & capstone.CS_AC_WRITE
                for op in ins.operands)
 
@@ -254,13 +471,15 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                 continue            # it joins a function known; code in none is its own
         elif data.at(address) is not None:
             return Flow(False, seen, calls, f"lands in data at {address:#010x}")
-        ins = image.decode(address, thumb)
-        if ins is None or ins.mnemonic.split(".")[0] in NEWER or (thumb and ins.size == 4 and ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX)):
+        ins = image.decode(address, thumb, need_regs=False)
+        if ins is None or (getattr(ins, "_is_newer", None) if getattr(ins, "_is_newer", None) is not None else ins.mnemonic.split(".")[0] in NEWER) or (thumb and ins.size == 4 and ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX)):
             return Flow(False, seen, calls, f"no instruction at {address:#010x}")
-        if read.intersection(range(address, address + ins.size)):
+        sz = ins.size
+        if read and (address in read or address + 1 in read or (sz == 4 and (address + 2 in read or address + 3 in read))):
             return Flow(False, seen, calls, f"read as data at {address:#010x}")
-        if any(code.at(b) not in (None, held) or data.at(b) is not None or avoid is not None and avoid.at(b) is not None
-               for b in range(address, address + ins.size)):
+        end_addr = address + sz
+        if code.overlaps(address, end_addr, skip=held) or data.overlaps(address, end_addr) or (
+                avoid is not None and avoid.overlaps(address, end_addr)):
             return Flow(False, seen, calls, f"overlaps what is defined, or a copied image, at {address:#010x}")
         seen[address] = ins.size
         literal = loads_literal(ins, thumb)
@@ -304,16 +523,13 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
 
 
 SIZES = {"ldr": 4, "ldrh": 2, "ldrsh": 2, "ldrb": 1, "ldrsb": 1, "ldrd": 8}
+_LIT_IDS = {A.ARM_INS_LDR: 4, A.ARM_INS_LDRH: 2, A.ARM_INS_LDRSH: 2,
+            A.ARM_INS_LDRB: 1, A.ARM_INS_LDRSB: 1, A.ARM_INS_LDRD: 8}
 
 
 def loads_literal(ins, thumb):
     """(address, size) that a load relative to pc reads, or None."""
-    size = SIZES.get(ins.mnemonic.split(".")[0])
-    if size is None:
-        for cc in ("eq", "ne", "hs", "lo", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le", "cs", "cc"):
-            if ins.mnemonic.endswith(cc):
-                size = SIZES.get(ins.mnemonic[:-2])
-                break
+    size = _LIT_IDS.get(ins.id)
     if size is None:
         return None
     for op in ins.operands:
@@ -474,21 +690,44 @@ class Finder:
         self.gap_starts = [a for a, _ in self.gaps]
         self.sources = [s for s in parts if sources is None or s.name in sources]
         self.words = collections.defaultdict(list)     # value -> where it is, outside code
-        code_spans = [(a, a + listing.code[a][0]) for a in self.code.starts]
-        n_spans = len(code_spans)
+        code_starts = self.code.starts
+        code_ends = self.code.ends
+        n_code = len(code_starts)
         words = self.words
+        unpack_from = struct.unpack_from
         for s in self.sources:
-            values = struct.unpack_from(f"<{len(s.data) // 4}I", s.data)
             base = s.address
-            ci = max(bisect.bisect(code_spans, (base, base)) - 1, 0)
-            for i, value in enumerate(values):
-                if value < NUMBERS:
-                    continue
-                at = base + 4 * i
-                while ci < n_spans and code_spans[ci][1] <= at:
+            data = s.data
+            seg_end = base + len(data)
+            ci = max(bisect.bisect(code_starts, base) - 1, 0)
+            at = base
+            while at < seg_end:
+                while ci < n_code and code_ends[ci] <= at:
                     ci += 1
-                if ci >= n_spans or at < code_spans[ci][0]:
-                    words[value].append(at)
+                if ci < n_code and code_starts[ci] <= at:
+                    at = code_ends[ci]
+                    continue
+                stop = min(code_starts[ci], seg_end) if ci < n_code else seg_end
+                aligned = at + ((base - at) & 3)
+                n_words = (stop - aligned) // 4
+                if n_words > 0:
+                    off = aligned - base
+                    if n_words == 1:
+                        value = unpack_from("<I", data, off)[0]
+                        if value >= NUMBERS:
+                            words[value].append(aligned)
+                    else:
+                        for i, value in enumerate(unpack_from(f"<{n_words}I", data, off)):
+                            if value >= NUMBERS:
+                                words[value].append(aligned + 4 * i)
+                # also check any word starting at aligned + 4*n_words that straddles into code
+                # (original code checked every 4-byte aligned offset `at` where code.at(at) is None)
+                rem = aligned + 4 * n_words
+                if rem < stop and rem + 4 <= seg_end:
+                    value = unpack_from("<I", data, rem - base)[0]
+                    if value >= NUMBERS:
+                        words[value].append(rem)
+                at = stop
 
     def in_gap(self, address):
         i = bisect.bisect(self.gap_starts, address) - 1
