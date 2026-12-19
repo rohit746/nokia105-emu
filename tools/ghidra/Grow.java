@@ -8,11 +8,13 @@
 //   inside  address address     no function starts at the first: it is in the
 //                               function at the second (tools/tracks.py, INSIDE)
 //   clear   address size        take away the data or the code in no function
-//                               there, which the runs contradict
+//                               there, which the runs or a sound flow contradict
+//   resume  address thumb from  disassemble at address in that mode and fix up
+//                               the body of the function containing from
 // The analysis then follows what the new functions lead to; data leads to
 // nothing. Lines of the listing:
 //   code      address size thumb owned    an instruction, 1 if in a function
-//   data      address size                defined data
+//   data      address size referenced     defined data, 1 if anything refers to it
 //   function  address                     where a function starts
 //   ref       address from reads          a reference to an undefined address
 //                                         from a function or defined data,
@@ -94,9 +96,15 @@ public class Grow extends GhidraScript {
                 }
                 cur = nextInsn;
             }
+            AddressSet referenced = new AddressSet();
+            for (Address to : refs.getReferenceDestinationIterator(set, true)) referenced.add(to);
             for (Data d : listing.getDefinedData(set, true)) {
                 putIntLE(dataBuf, (int) d.getAddress().getOffset());
                 putIntLE(dataBuf, d.getLength());
+                dataBuf.write(referenced.intersects(d.getMinAddress(), d.getMaxAddress()) ? 1 : 0);
+                dataBuf.write(0);
+                dataBuf.write(0);
+                dataBuf.write(0);
                 nData++;
             }
             for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) {
@@ -130,7 +138,7 @@ public class Grow extends GhidraScript {
         }
         Path part = Path.of(target + ".part");
         try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(part.toFile()), 65536)) {
-            out.write(new byte[] {'G', 'R', 'W', '1'});
+            out.write(new byte[] {'G', 'R', 'W', '2'});
             ByteArrayOutputStream hdr = new ByteArrayOutputStream(20);
             putIntLE(hdr, nCode);
             putIntLE(hdr, nData);
@@ -169,6 +177,20 @@ public class Grow extends GhidraScript {
         for (String line : Files.readAllLines(Path.of(args[0]))) {
             if (!line.isEmpty()) lines.add(line.split("\t"));
         }
+        // Collect pre-existing error bookmarks outside functions so stale ones
+        // cleared by valid disassembly below can be removed without hiding new errors.
+        BookmarkManager bm = currentProgram.getBookmarkManager();
+        List<Bookmark> oldLooseErrors = new ArrayList<>();
+        boolean hadClear = false;
+        for (String[] f : lines) {
+            if (f[0].equals("clear")) { hadClear = true; break; }
+        }
+        if (hadClear) {
+            for (Iterator<Bookmark> it = bm.getBookmarksIterator(BookmarkType.ERROR); it.hasNext(); ) {
+                Bookmark b = it.next();
+                if (getFunctionContaining(b.getAddress()) == null) oldLooseErrors.add(b);
+            }
+        }
         // Apply clears first, then batch-disassemble entries and targets by mode.
         AddressSet disThumb = new AddressSet(), disArm = new AddressSet();
         for (String[] f : lines) {
@@ -178,8 +200,9 @@ public class Grow extends GhidraScript {
                 for (Address at = a; at.compareTo(end) <= 0; at = at.next())
                     if (getFunctionContaining(at) != null) throw new Exception(at + " is in a function");
                 listing.clearCodeUnits(a, end, false);
+                bm.removeBookmarks(new AddressSet(a, end), BookmarkType.ERROR, monitor);
                 changed = true;
-            } else if (f[0].equals("entry")) {
+            } else if (f[0].equals("entry") || f[0].equals("resume")) {
                 Address a = toAddr(Long.decode(f[1]));
                 (f[2].equals("1") ? disThumb : disArm).add(a);
             } else if (f[0].equals("target")) {
@@ -196,6 +219,11 @@ public class Grow extends GhidraScript {
             if (f[0].equals("entry")) {
                 if (getFunctionAt(a) == null) new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
                 if (getFunctionAt(a) == null) throw new Exception("no function at " + a);
+                changed = true;
+            } else if (f[0].equals("resume")) {
+                Function fn = getFunctionContaining(toAddr(Long.decode(f[3])));
+                if (fn == null) throw new Exception("no function at " + f[3]);
+                CreateFunctionCmd.fixupFunctionBody(currentProgram, fn, monitor);
                 changed = true;
             } else if (f[0].equals("target")) {
                 Address to = toAddr(Long.decode(f[3]));
@@ -222,6 +250,13 @@ public class Grow extends GhidraScript {
                     : DataUtilities.ClearDataMode.CHECK_FOR_SPACE;
                 Data d = DataUtilities.createData(currentProgram, a, type(f[3], size), size, clearMode);
                 if (d.getLength() != size) throw new Exception(f[3] + " at " + a + " is " + d.getLength() + " bytes");
+            }
+        }
+        if (hadClear) {
+            for (Bookmark b : oldLooseErrors) {
+                Address ba = b.getAddress();
+                if (listing.getInstructionContaining(ba) != null && getFunctionContaining(ba) != null)
+                    bm.removeBookmark(b);
             }
         }
         if (changed) analyzeChanges(currentProgram);
@@ -271,10 +306,14 @@ public class Grow extends GhidraScript {
                     if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
                     cur = nextInsn;
                 }
+                AddressSet referenced = new AddressSet();
+                for (Address to : refs.getReferenceDestinationIterator(set, true)) referenced.add(to);
                 for (Data d : listing.getDefinedData(set, true)) {
                     sb.append("data\t");
                     appendHex8(sb, d.getAddress().getOffset());
-                    sb.append('\t').append(d.getLength()).append('\n');
+                    sb.append('\t').append(d.getLength())
+                      .append('\t').append(referenced.intersects(d.getMinAddress(), d.getMaxAddress()) ? '1' : '0')
+                      .append('\n');
                     if (sb.length() >= 60000) { out.write(sb.toString()); sb.setLength(0); }
                 }
                 for (Function f : currentProgram.getFunctionManager().getFunctions(set, true)) {

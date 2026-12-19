@@ -44,21 +44,23 @@ FLOW_LIMIT = 0x4000             # instructions of one function at most
 class Listing(NamedTuple):
     """What Ghidra has: instruction -> (size, 1 for Thumb), data -> size, the
     functions, the instructions in none, undefined address -> where
-    something refers to it from, and whether that reads it, and the undefined
-    addresses a function's flow goes to."""
+    something refers to it from, and whether that reads it, the undefined
+    addresses a function's flow goes to, and the defined data addresses that
+    nothing in the project refers to."""
     code: dict
     data: dict
     functions: set
     loose: set = frozenset()
     refs: dict = {}
     flows: set = frozenset()
+    unreferenced_data: frozenset = frozenset()
 
 
 def parse(text):
-    """The listing tools/ghidra/Grow.java writes (text or GRW1 binary)."""
+    """The listing tools/ghidra/Grow.java writes (text or GRW1/GRW2 binary)."""
     if isinstance(text, (bytes, bytearray, memoryview)):
         return parse_bin(text)
-    code, data, functions, loose, refs, flows = {}, {}, set(), set(), collections.defaultdict(list), set()
+    code, data, functions, loose, refs, flows, unref = {}, {}, set(), set(), collections.defaultdict(list), set(), set()
     _int = int
     for line in text.splitlines():
         f = line.split("\t")
@@ -69,20 +71,24 @@ def parse(text):
             if len(f) > 4 and f[4] == "0":
                 loose.add(addr)
         elif what == "data":
-            data[_int(f[1], 16)] = _int(f[2])
+            addr = _int(f[1], 16)
+            data[addr] = _int(f[2])
+            if len(f) > 3 and f[3] == "0":
+                unref.add(addr)
         elif what == "function":
             functions.add(_int(f[1], 16))
         elif what == "ref":
             refs[_int(f[1], 16)].append((_int(f[2], 16), f[3] == "1"))
         elif what == "flow":
             flows.add(_int(f[1], 16))
-    return Listing(code, data, functions, loose, dict(refs), flows)
+    return Listing(code, data, functions, loose, dict(refs), flows, frozenset(unref))
 
 
 def parse_bin(raw):
-    """The GRW1 binary listing tools/ghidra/Grow.java writes with 'bin'."""
+    """The GRW1/GRW2 binary listing tools/ghidra/Grow.java writes with 'bin'."""
     mv = memoryview(raw)
-    if mv[:4] != b"GRW1":
+    magic = mv[:4]
+    if magic not in (b"GRW1", b"GRW2"):
         return parse(bytes(mv).decode())
     n_code, n_data, n_fn, n_flow, n_ref = struct.unpack_from("<5I", mv, 4)
     off = 24
@@ -93,8 +99,17 @@ def parse_bin(raw):
         if not owned:
             loose.add(addr)
     off = end
-    end = off + 8 * n_data
-    data = dict(struct.iter_unpack("<II", mv[off:end]))
+    unref = set()
+    if magic == b"GRW2":
+        end = off + 12 * n_data
+        data = {}
+        for addr, size, has_ref in struct.iter_unpack("<IIB3x", mv[off:end]):
+            data[addr] = size
+            if not has_ref:
+                unref.add(addr)
+    else:
+        end = off + 8 * n_data
+        data = dict(struct.iter_unpack("<II", mv[off:end]))
     off = end
     end = off + 4 * n_fn
     functions = set(struct.unpack_from(f"<{n_fn}I", mv, off)) if n_fn else set()
@@ -106,7 +121,7 @@ def parse_bin(raw):
     refs = collections.defaultdict(list)
     for to, from_, reads in struct.iter_unpack("<IIB3x", mv[off:end]):
         refs[to].append((from_, bool(reads)))
-    return Listing(code, data, functions, loose, dict(refs), flows)
+    return Listing(code, data, functions, loose, dict(refs), flows, frozenset(unref))
 
 
 class Units:
@@ -123,6 +138,20 @@ class Units:
         if i >= 0 and address < self.ends[i]:
             return self.starts[i]
         return None
+
+    def overlapping(self, start, end, skip=None):
+        """Starts of every unit (other than skip) overlapping [start, end)."""
+        starts, ends = self.starts, self.ends
+        n = len(starts)
+        i = bisect.bisect(starts, start) - 1
+        if i < 0:
+            i = 0
+        found = []
+        while i < n and starts[i] < end:
+            if ends[i] > start and starts[i] != skip:
+                found.append(starts[i])
+            i += 1
+        return found
 
     def overlaps(self, start, end, skip=None):
         """Whether any unit (other than the one starting at skip) overlaps [start, end)."""
@@ -424,6 +453,7 @@ class Flow(NamedTuple):
     why: str
     literals: list = []     # (address, size) of what it loads relative to pc
     joins: list = []        # where it goes into code of a function known
+    cleared: list = []      # (address, size) of unreferenced data / loose code covered
 
 
 def writes_pc(ins):
@@ -434,14 +464,65 @@ def writes_pc(ins):
                for op in ins.operands)
 
 
+def shared_epilogue(image, listing, address, thumb, code, ran, limit=16):
+    """Whether address, which ran, is a shared epilogue that a function in a
+    gap may fall into: it is owned code of a known function (not a function
+    start), nothing in the listing or runs falls into it, and from there it
+    only adjusts sp or branches unconditionally through owned code straight to
+    a return."""
+    if address in listing.functions or address in listing.loose:
+        return False
+    if code.at(address) != address or listing.code[address][1] != thumb:
+        return False
+    if code.at(address - 1) is not None or (ran is not None and ran.at(address - 1) is not None):
+        return False
+    at, seen = address, set()
+    for _ in range(limit):
+        if at in seen or at not in listing.code or at in listing.loose or listing.code[at][1] != thumb:
+            return False
+        seen.add(at)
+        ins = image.decode(at, thumb, need_regs=False)
+        if ins is None or ins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+            return False
+        if _is_return(ins):
+            return True
+        if ins.id == A.ARM_INS_B:
+            at = ins.operands[0].imm
+        elif (ins.id == A.ARM_INS_ADD and ins.operands and ins.operands[0].type == A.ARM_OP_REG
+              and ins.operands[0].reg == A.ARM_REG_SP and ins.operands[-1].type == A.ARM_OP_IMM):
+            at += ins.size
+        else:
+            return False
+    return False
+
+
+def pushed_entry(image, listing, address, thumb, code):
+    """Whether address in owned code (not a function start) starts a separate
+    function that another jumped to: it pushes lr and no instruction right
+    before it in the listing falls through into it."""
+    if address in listing.functions or address in listing.loose:
+        return False
+    if code.at(address) != address or listing.code[address][1] != thumb or not pushes_lr(image, address, thumb):
+        return False
+    prev = code.at(address - 1)
+    if prev is None:
+        return True
+    ins = image.decode(prev, listing.code[prev][1], need_regs=False)
+    return ins is not None and ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID) and (
+        ins.id in (A.ARM_INS_B, A.ARM_INS_BX) or writes_pc(ins))
+
+
 def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None, read=frozenset(), switches=None,
-         ran=None, avoid=None):
+         ran=None, avoid=None, noreturn=frozenset(), clearable=None, far_jumps=frozenset()):
     """Every instruction a function that starts there reaches, and what it
     calls. A call of one of the helpers jumps by the table behind it and
-    doesn't come back: switches has call -> (table, its size, the cases), as
+    doesn't come back: switches has site -> (table, its size, the cases), as
     tools/tracks.py finds them, and a call of a helper elsewhere ends the
     search. read: the bytes that are read as data; ran: Units of the code
-    that ran; avoid: Units of where no code is looked for."""
+    that ran; avoid: Units of where no code is looked for; noreturn: functions
+    whose unconditional calls don't come back; clearable: Units of unreferenced
+    data that a sound flow may clear; far_jumps: labels that a Thumb bl jumps
+    to inside the same function."""
     switches = switches or {}
     code = code or Units(listing.code)
     data = data or Units(listing.data)
@@ -449,28 +530,52 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         target = image.word(entry + 4)
         if read.intersection(range(entry, entry + 8)):
             return Flow(False, {}, set(), f"read as data at {entry:#010x}")
-        if any(code.at(b) is not None or b < entry + 4 and data.at(b) is not None or avoid is not None and
-               avoid.at(b) is not None for b in range(entry, entry + 8)):      # the word behind it is data
+        if avoid is not None and avoid.overlaps(entry, entry + 8):
             return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
-        return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "", [(entry + 4, 4)])
-    seen, calls, todo, literals, joins = {}, set(), [(entry, False)], [], []
+        cleared = set()
+        for c in code.overlapping(entry, entry + 8):
+            if c == entry and c in listing.loose and listing.code[c] == (4, 0):
+                continue
+            if c >= entry + 4 and c in listing.loose and (ran is None or not ran.overlaps(c, c + listing.code[c][0])):
+                cleared.add((c, listing.code[c][0]))
+                continue
+            return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
+        for d in data.overlapping(entry, entry + 4):
+            if clearable is not None and clearable.at(d) == d:
+                cleared.add((d, listing.data[d]))
+                continue
+            return Flow(False, {}, set(), f"overlaps what is defined, or a copied image, at {entry:#010x}")
+        return Flow(target is not None, {entry: 4}, {(target & ~1, target & 1)} if target else set(), "", [(entry + 4, 4)],
+                    [], sorted(cleared))
+    seen, calls, todo, literals, joins, cleared = {}, set(), [(entry, False)], [], [], set()
     while todo:
         address, falls = todo.pop()
         if falls and ran is not None and ran.at(address) is not None:
-            return Flow(False, seen, calls, f"runs into code that ran at {address:#010x}")
+            if not shared_epilogue(image, listing, address, thumb, code, ran):
+                return Flow(False, seen, calls, f"runs into code that ran at {address:#010x}")
         if address in seen:
             continue
         held = code.at(address)
+        same_loose = False
         if held is not None:
             if falls and address in listing.functions:
                 return Flow(False, seen, calls, f"runs into the function at {address:#010x}")
             if held != address or listing.code[held][1] != thumb:
-                return Flow(False, seen, calls, f"lands in an instruction at {address:#010x}")
-            if address not in listing.loose:
+                if held in listing.loose and (ran is None or not ran.overlaps(held, held + listing.code[held][0])):
+                    cleared.add((held, listing.code[held][0]))
+                else:
+                    return Flow(False, seen, calls, f"lands in an instruction at {address:#010x}")
+            elif address not in listing.loose:
                 joins.append(address)
                 continue            # it joins a function known; code in none is its own
+            else:
+                same_loose = True
         elif data.at(address) is not None:
-            return Flow(False, seen, calls, f"lands in data at {address:#010x}")
+            d = data.at(address)
+            if clearable is not None and clearable.at(address) == d:
+                cleared.add((d, listing.data[d]))
+            else:
+                return Flow(False, seen, calls, f"lands in data at {address:#010x}")
         ins = image.decode(address, thumb, need_regs=False)
         if ins is None or (getattr(ins, "_is_newer", None) if getattr(ins, "_is_newer", None) is not None else ins.mnemonic.split(".")[0] in NEWER) or (thumb and ins.size == 4 and ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX)):
             return Flow(False, seen, calls, f"no instruction at {address:#010x}")
@@ -478,9 +583,21 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         if read and (address in read or address + 1 in read or (sz == 4 and (address + 2 in read or address + 3 in read))):
             return Flow(False, seen, calls, f"read as data at {address:#010x}")
         end_addr = address + sz
-        if code.overlaps(address, end_addr, skip=held) or data.overlaps(address, end_addr) or (
-                avoid is not None and avoid.overlaps(address, end_addr)):
+        if avoid is not None and avoid.overlaps(address, end_addr):
             return Flow(False, seen, calls, f"overlaps what is defined, or a copied image, at {address:#010x}")
+        skip = held if same_loose else None
+        if code.overlaps(address, end_addr, skip=skip):
+            for c in code.overlapping(address, end_addr, skip=skip):
+                if c in listing.loose and (ran is None or not ran.overlaps(c, c + listing.code[c][0])):
+                    cleared.add((c, listing.code[c][0]))
+                else:
+                    return Flow(False, seen, calls, f"overlaps what is defined, or a copied image, at {address:#010x}")
+        if data.overlaps(address, end_addr):
+            for d in data.overlapping(address, end_addr):
+                if clearable is not None and clearable.at(d) == d:
+                    cleared.add((d, listing.data[d]))
+                else:
+                    return Flow(False, seen, calls, f"overlaps what is defined, or a copied image, at {address:#010x}")
         seen[address] = ins.size
         literal = loads_literal(ins, thumb)
         if literal:
@@ -493,6 +610,11 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
             target = ins.operands[0]
             if target.type == A.ARM_OP_IMM:
                 to_thumb = thumb if ins.id == A.ARM_INS_BL else 1 - thumb
+                if ins.id == A.ARM_INS_BL and thumb and target.imm in far_jumps:
+                    todo.append((target.imm, False))
+                    if conditional:
+                        todo.append((after, True))
+                    continue
                 if target.imm in helpers:
                     if address not in switches:
                         return Flow(False, seen, calls, f"a switch with no table at {address:#010x}")
@@ -501,6 +623,8 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                     todo += [(case, False) for case in cases]
                     continue
                 calls.add((target.imm, to_thumb))
+                if not conditional and target.imm in noreturn:
+                    continue
             todo.append((after, True))
         elif ins.id == A.ARM_INS_B:
             todo.append((ins.operands[0].imm, False))
@@ -511,6 +635,11 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
                 todo.append((after, True))
         elif writes_pc(ins) or (ins.operands and ins.operands[0].type == A.ARM_OP_REG and ins.operands[0].reg == A.ARM_REG_PC
                                 and ins.id not in (A.ARM_INS_CMP, A.ARM_INS_CMN, A.ARM_INS_TST, A.ARM_INS_TEQ)):
+            if address in switches:
+                table, size, cases = switches[address]
+                literals.append((address, table, size))
+                todo += [(case, False) for case in cases]
+                continue
             return Flow(False, seen, calls, f"jumps where it computes at {address:#010x}")
         else:
             todo.append((after, True))
@@ -519,7 +648,7 @@ def flow(image, listing, entry, thumb, helpers=frozenset(), code=None, data=None
         if image.segment(at) is None or any(mine.at(b) is not None or code.at(b) is not None
                                             for b in range(at, at + size)):
             return Flow(False, seen, calls, f"loads code as data at {address:#010x}")
-    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals], joins)
+    return Flow(True, seen, calls, "", [(at, size) for _, at, size in literals], joins, sorted(cleared))
 
 
 SIZES = {"ldr": 4, "ldrh": 2, "ldrsh": 2, "ldrb": 1, "ldrsb": 1, "ldrd": 8}
@@ -670,22 +799,36 @@ def starts_text(image, address):
 
 
 class Finder:
-    """The functions in the gaps, and why each is one."""
+    """The functions in the gaps (and loose code), and why each is one."""
 
     def __init__(self, parts, listing, helpers=frozenset(), avoid=(), sources=None, read=frozenset(), switches=None,
-                 ran=(), image=None):
+                 ran=(), image=None, noreturn=frozenset(), protected=(), far_jumps=frozenset()):
         """avoid: (start, end) where no code is looked for. sources: the
         segments whose words can be pointers (all but resources). read: the
-        bytes read as data (read_as_data()). helpers, switches: as flow() has
-        them. ran: (address, size) of the blocks that ran."""
+        bytes read as data (read_as_data()). helpers, switches, noreturn,
+        far_jumps: as flow() has them. ran: (address, size) of the blocks that
+        ran. protected: (start, end) of explicit data never to clear."""
         self.image = image if image is not None else Image(parts)
         self.ran = Units({a: b - a for a, b in merged((a, a + n) for a, n in ran)})
         self.avoid = Units({a: b - a for a, b in merged(avoid)})
+        self.protected = Units({a: b - a for a, b in merged(protected)})
         self.switches = switches or {}
         self.read = frozenset(read)
         self.listing = listing
         self.helpers = frozenset(helpers)
+        self.noreturn = frozenset(noreturn)
+        self.far_jumps = frozenset(far_jumps)
         self.code, self.data = Units(listing.code), Units(listing.data)
+        clearable = {}
+        for addr in listing.unreferenced_data:
+            size = listing.data.get(addr)
+            if size is None or self.avoid.overlaps(addr, addr + size) or self.protected.overlaps(addr, addr + size):
+                continue
+            if self.read and self.read.intersection(range(addr, addr + size)):
+                continue
+            clearable[addr] = size
+        self.clearable = Units(clearable) if clearable else None
+        self.cleared = []
         self.gaps = [piece for gap in gaps(parts, listing) for piece in without(gap, avoid)]
         self.gap_starts = [a for a, _ in self.gaps]
         self.sources = [s for s in parts if sources is None or s.name in sources]
@@ -733,6 +876,14 @@ class Finder:
         i = bisect.bisect(self.gap_starts, address) - 1
         return i >= 0 and address < self.gaps[i][1]
 
+    def in_search(self, address):
+        if self.in_gap(address):
+            return True
+        if address in self.listing.loose and self.avoid.at(address) is None:
+            seg = self.image.segment(address)
+            return seg is not None and seg.name in CODE
+        return False
+
     def candidates(self):
         """(address, thumb) -> the evidence there is before checking the flow."""
         found = {}
@@ -766,6 +917,17 @@ class Finder:
                         found[base + 4 * i, 0] = "veneer"     # where it goes is called by it; flow() checks the word
                     elif word & 0xffff4000 == 0xe92d4000:
                         found[base + 4 * i, 0] = "prologue"
+        for addr in sorted(self.listing.loose):
+            if self.avoid.at(addr) is not None:
+                continue
+            seg = self.image.segment(addr)
+            if seg is None or seg.name not in CODE:
+                continue
+            _, thumb = self.listing.code[addr]
+            if not thumb and self.image.word(addr) == VENEER:
+                found[addr, 0] = "veneer"
+            elif pushes_lr(self.image, addr, thumb):
+                found[addr, thumb] = "prologue"
         return found
 
     def ends(self, address):
@@ -794,11 +956,11 @@ class Finder:
         return False
 
     def after_code(self, address, thumb):
-        """Whether what is right before it in the gap is an instruction that
-        goes on into it: the function may start there, or before."""
+        """Whether what is right before it in the gap or loose code is an
+        instruction that goes on into it: the function may start there, or before."""
         for size in (2, 4) if thumb else (4,):
             at = address - size
-            if not self.in_gap(at) or self.image.read(at, size) == bytes(size):
+            if not (self.in_gap(at) or at in self.listing.loose) or self.image.read(at, size) == bytes(size):
                 continue
             ins = self.image.decode(at, thumb)
             if ins is None or ins.size != size or ins.mnemonic.split(".")[0] in NEWER:
@@ -813,19 +975,23 @@ class Finder:
         candidates = self.candidates()
         for value, places in self.words.items():
             address, thumb = value & ~1, value & 1
-            if (thumb or not address & 3) and (address, thumb) not in candidates and self.in_gap(address) and \
+            if (thumb or not address & 3) and (address, thumb) not in candidates and self.in_search(address) and \
                     self.image.segment(address).name in CODE:
                 candidates[address, thumb] = "table"
         known = {(address, self.listing.code.get(address, (0, 0))[1]) for address in self.listing.functions}
         flows, todo = {}, sorted(candidates)
-        while todo:                         # and what they call in the gaps
+        while todo:                         # and what they call in the gaps or loose code
             c = todo.pop()
             flows[c] = f = flow(self.image, self.listing, *c, self.helpers, self.code, self.data, self.read, self.switches,
-                                 self.ran, self.avoid)
+                                 self.ran, self.avoid, self.noreturn, self.clearable, self.far_jumps)
             for call in sorted(f.calls) if f.ok else ():
-                if call not in known and call not in candidates and self.in_gap(call[0]):
-                    candidates[call] = "call"
-                    todo.append(call)
+                if call not in known and call not in candidates:
+                    if self.in_search(call[0]):
+                        candidates[call] = "call"
+                        todo.append(call)
+                    elif pushed_entry(self.image, self.listing, *call, self.code):
+                        candidates[call] = "pushed"
+                        flows[call] = Flow(True, {}, set(), "")
         # those whose calls all go to known functions or to others of them
         sound = {c for c, f in flows.items() if f.ok}
         while True:
@@ -875,6 +1041,7 @@ class Finder:
                 if reasons and all(call in pairs for call in flows[c].calls):
                     held[a] = t, was if was in reasons else reasons[0]
             if held == accepted:
+                self.cleared = sorted({item for a, (t, _) in accepted.items() for item in flows[a, t].cleared})
                 return accepted
             accepted = held
 
@@ -961,14 +1128,46 @@ def whole(image, f):
     return at >= end
 
 
-def plan(found, data=(), targets=(), inside=(), clear=()):
+def blocked_flows(image, listing, clearable, helpers=frozenset(), read=frozenset(), switches=None, ran=None,
+                  avoid=None, noreturn=frozenset(), far_jumps=frozenset()):
+    """(clear, resume) for existing functions whose flow hits unreferenced
+    analysis data in clearable: clear is [(address, size)], resume is
+    [(target, thumb, from_address)]."""
+    if clearable is None:
+        return [], []
+    code, data = Units(listing.code), Units(listing.data)
+    known = {(address, listing.code.get(address, (0, 0))[1]) for address in listing.functions}
+    clear, resume = set(), []
+    for addr, (size, thumb) in sorted(listing.code.items()):
+        if addr in listing.loose:
+            continue
+        after = addr + size
+        if clearable.at(after) is None:
+            continue
+        ins = image.decode(addr, thumb, need_regs=False)
+        if ins is None:
+            continue
+        unconditional = ins.cc in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+        if unconditional and (ins.id in (A.ARM_INS_B, A.ARM_INS_BX, A.ARM_INS_BL, A.ARM_INS_BLX) or writes_pc(ins)):
+            continue
+        f = flow(image, listing, after, thumb, helpers, code, data, read, switches, ran, avoid, noreturn, clearable, far_jumps)
+        if f.ok and f.cleared and all(call in known for call in f.calls):
+            clear.update(f.cleared)
+            resume.append((after, thumb, addr))
+    return sorted(clear), sorted(resume)
+
+
+def plan(found, data=(), targets=(), inside=(), clear=(), resume=()):
     """The lines tools/ghidra/Grow.java reads: what to clear first ((address,
-    size), contradicted()), the functions found, (address, size, kind) of
-    data, (site, 1 for Thumb, target, 1 for Thumb) of computed calls
-    (tools/indirect.py, from_the_code()), and (place, function) of places in
-    a function where no function starts."""
+    size), contradicted() or unreferenced data under a sound flow), the
+    functions found, (address, thumb, from_address) where an existing function
+    resumes after cleared data, (address, size, kind) of data, (site, 1 for
+    Thumb, target, 1 for Thumb) of computed calls (tools/indirect.py,
+    from_the_code()), and (place, function) of places in a function where no
+    function starts."""
     return "".join([*(f"clear\t{address:#x}\t{size}\n" for address, size in sorted(clear)),
                     *(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
+                    *(f"resume\t{address:#x}\t{thumb}\t{source:#x}\n" for address, thumb, source in sorted(resume)),
                     *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data)),
                     *(f"target\t{site:#x}\t{thumb}\t{to:#x}\t{to_thumb}\n" for site, thumb, to, to_thumb in sorted(targets)),
                     *(f"inside\t{place:#x}\t{function:#x}\n" for place, function in sorted(inside))])

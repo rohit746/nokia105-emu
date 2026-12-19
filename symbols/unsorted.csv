@@ -76,6 +76,9 @@ address,kind,name,module,level,evidence
 0x0408116c,arm,,unsorted,L0,"observed: runs; 0x04080fa4 and 0x040812e0 branch to it, and 0x04081168 goes on with it"
 0x040812e0,arm,,unsorted,L0,observed: runs; branches to 0x0408116c
 0x04081344,arm,,unsorted,L0,"observed: runs, reached through the veneer at 0x0829788c; jumps through a register when that is not 0"
+0x040843e0,arm,,unsorted,L0,"inferred: ARMv5TE FIR filter whose add pc, pc, r1 at 0x040844a8 indexes the 16 word offsets at 0x040849fc"
+0x040844a8,label,,unsorted,L0,"inferred: in 0x040843e0, add pc, pc, r1 jumping into the unrolled filter loop through the 16 word offsets at 0x040849fc"
+0x040849fc,label,,unsorted,L0,inferred: 16 signed word offsets relative to 0x040844a8 + 8 for the jump table in 0x040843e0
 0x04087af4,arm,,unsorted,L0,inferred: a veneer to 0x00024ac0
 0x04087ba4,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x04099150,label,,unsorted,L0,"inferred: a table of words, 105 a row, that 0x0402ceaa calls by"
@@ -100,8 +103,10 @@ address,kind,name,module,level,evidence
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
 0x08055216,thumb,,unsorted,L0,observed: called in a run; a branch to 0x08055094 and nothing else
 0x0806bce8,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x04029648
+0x0807077a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0807091a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
+0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
 0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
@@ -166,6 +171,8 @@ address,kind,name,module,level,evidence
 0x08279c3a,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x08279c90,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x08279ff2,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
+0x0827b582,label,,unsorted,L0,"inferred: far-jump target inside a large Thumb function, reached by a Thumb bl and expecting its stack frame"
+0x0827b586,label,,unsorted,L0,"inferred: far-jump target inside the same Thumb function, reached by a Thumb bl and expecting its stack frame"
 0x0828b2ac,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x04081344; starts with a push"
 0x0828c010,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x080e4f54; the code before ends in a return"
 0x0829788c,arm,,unsorted,L0,"observed: runs, a veneer to 0x04081344"

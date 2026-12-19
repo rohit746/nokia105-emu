@@ -112,6 +112,12 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   the cases and one for everything else, in halfwords from the start of the table.
   r3 selects the case; the code is Thumb and the helper doesn't come back. There
   are 798, and all their offsets lead into their own segment, past the table.
+  Inline Thumb halfword switches (`cmp rX, #N; blo` into `lsls rX, rX, #1;
+  add rX, pc; ldrh rX, [rX, #4]; lsls rX, rX, #1; add pc, rX` followed by N
+  halfword offsets) are recovered the same way (`inline_switches()`). In ARM
+  code, `0x040843e0` dispatches into an unrolled FIR loop with `add pc, pc, r1`
+  at `0x040844a8` through 16 signed word offsets at `0x040849fc` (`ARM_SWITCHES`,
+  inferred).
 - **Functions that return.** `0x0400c038`, called through the veneer `0x0810ef08`,
   came back from all 98 of its calls that ran (observed). Ghidra's analyzer for
   functions that don't return takes it for one, and clears the code after its
@@ -128,9 +134,11 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
 - **Far jumps** (observed in the code, one of them in a run). Within a large
   function the compiler uses a Thumb `bl` as a jump that a branch can't reach:
   `0x04042702` does, back to the start of the loop at `0x040416fa`, and the code
-  behind it is another function. Such a target is in the middle: branches or the
-  code before it lead there too, and it uses the stack frame of the function.
-  The ledger has these as labels, and the build makes a `bl` to a label a jump.
+  behind it is another function; `0x0827b582` and `0x0827b586` are shared
+  return tails reached the same way (inferred). Such a target is in the middle:
+  branches or the code before it lead there too, and it uses the stack frame of
+  the function. The ledger has these as labels, and both the build and
+  `tools/gaps.py` take a Thumb `bl` to a label for a jump.
 - **Jumps** to a function at the end of another. One that ran and starts with a
   push of lr is a function when an unconditional branch that ran leads to it. What
   was reached only through a register, or starts with something else, is in the ledger.
@@ -146,15 +154,17 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   calls with a null base would lead to (it holds MAGH and TAIL), 0x96 bytes at
   `0x00010836`, most of them 0xff, and the literals at `0x04015f0c` and
   `0x0819234c`, which begin like a push. As code they made functions, which
-  called more.
+  called more. The 4-byte literal at `0x080d2970` is also marked so Ghidra does
+  not extend it into an 8-byte string over the Thumb code behind it (inferred).
 
 ### Code in the gaps
 
-After the analysis, `tools/gaps.py` looks in what it left undefined of ps,
-kern, kern_data and user for functions that something shows to be code, and
-`tools/tracks.py` gives the main program those it finds, round after round
-until it finds no more (inferred, each of them; none of them ran). A function
-needs one of these reasons:
+After the analysis, `tools/gaps.py` looks in what it left undefined (and in
+code that no function owns, which Ghidra disassembled from data pointers
+without creating a function) of ps, kern, kern_data and user for functions that
+something shows to be code, and `tools/tracks.py` gives the main program those
+it finds, round after round until it finds no more (inferred, each of them;
+none of them ran). A function needs one of these reasons:
 
 - **veneer**: an ARM `ldr pc, [pc, #-4]` nobody called (where it goes is then a call of it);
 - **table**: a word points to it, and a word at the same distance (4 to 32
@@ -180,17 +190,30 @@ needs one of these reasons:
 
 Then everything it reaches from its start has to hold: each instruction decodes
 as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,
-and lies all in the gap, outside the copied images below;
-it ends in a return, a jump where a register says, or a function already known,
+and lies outside the copied images below;
+it ends in a return, a jump where a register says, an unconditional call to a
+non-returning function (`symbols/noreturn.csv` and veneers to them), or a
+function already known,
 at the start of an instruction of the same mode (code that the analysis made
-but no function has is checked as the function's own); it lands on no data, in
-no instruction and runs into the start of no function, nor into code that ran:
-that is the flow of a function that ran, though a jump to it is fine, as to an
-epilogue that two functions share; what it loads relative
-to pc is no instruction, its own, another's or one of another found with it; a call of the switch helper goes
+but no function has is checked as the function's own, and wrong-mode loose
+code under a sound flow is cleared when it did not run); it lands on no
+referenced, read or explicit data (unreferenced analysis data that nothing
+reads or protects is cleared where a sound flow with evidence covers it, or
+where an existing function's flow resumes cleanly through it via
+`blocked_flows()`), in
+no owned instruction and runs into the start of no function, nor into code that
+ran: that is the flow of a function that ran, though a jump to it is fine, and
+a fall into a **shared epilogue** that ran stands when that epilogue is owned
+code (not a function start), nothing in the listing or runs fell into it, and
+it only adjusts `sp` or branches unconditionally through owned code straight to
+a return (`shared_epilogue()`); what it loads relative
+to pc is no instruction, its own, another's or one of another found with it; a
+switch (`switch8_r3` or inline halfword switch) goes
 on at the cases of its table, as the switches above have them, and the table is
-data; every direct call goes to a function known or found (a call through a
-register is no evidence either way); and none of its bytes is
+data; every direct call goes to a function known, a function found, or a
+tail-called entry in owned code that pushes lr with no fall-through before it
+(`pushed_entry()`, which is then split into its own function); a call through a
+register is no evidence either way; and none of its bytes is
 one the scenarios of `tests/regress.py` or the extra runs read as data:
 `tools/coverage.py --reads` notes every read of the main program's segments,
 in the flash, in PSRAM and in the pages of user that the LZMA engine decodes,

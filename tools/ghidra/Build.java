@@ -9,7 +9,8 @@
 //   jump    address                     a Thumb call instruction that is a far jump
 //   call    address address             a jump that calls, and where that returns to
 //   fixup   address name                an ARM function that Ghidra's call fixup of that name describes
-//   switch  address table size target...    a Thumb call that jumps by the table behind it
+//   switch  address table size target...    a Thumb switch that jumps by the table
+//   arm_switch address table size target... an ARM switch that jumps by the table
 //   entry   address thumb               where a function starts
 //   noreturn address thumb              a function that doesn't return (symbols/noreturn.csv)
 //   target  address thumb address thumb a computed call there went to a function there (a run)
@@ -457,7 +458,7 @@ public class Build extends GhidraScript {
             // Stack variables do not affect any Stats.java or Grow.java output; keep enabled when saving a project.
             setAnalysisOption(currentProgram, "Stack", "false");
         }
-        AddressSet switchCode = new AddressSet();
+        AddressSet switchCode = new AddressSet(), armSwitchCode = new AddressSet();
         List<String[]> switches = new ArrayList<>();
         for (String[] f : more) {
             Address a = toAddr(Long.decode(f[1]));
@@ -467,15 +468,17 @@ public class Build extends GhidraScript {
                 new ArmDisassembleCommand(a, new AddressSet(a, a.add(3)), true).applyTo(currentProgram, monitor);
                 getInstructionAt(a).setFlowOverride(FlowOverride.BRANCH);
             }
-            if (f[0].equals("switch")) {
+            if (f[0].equals("switch") || f[0].equals("arm_switch")) {
                 Address table = toAddr(Long.decode(f[2]));
                 createData(table, new ArrayDataType(ByteDataType.dataType, Integer.parseInt(f[3]), 1));
-                switchCode.add(a);
-                for (int i = 4; i < f.length; i++) switchCode.add(toAddr(Long.decode(f[i])));
+                AddressSet dest = f[0].equals("switch") ? switchCode : armSwitchCode;
+                dest.add(a);
+                for (int i = 4; i < f.length; i++) dest.add(toAddr(Long.decode(f[i])));
                 switches.add(f);
             }
         }
         disassemble(switchCode, true);
+        disassemble(armSwitchCode, false);
         for (String[] f : switches) {
             Instruction call = getInstructionAt(toAddr(Long.decode(f[1])));
             for (int i = 4; i < f.length; i++)
