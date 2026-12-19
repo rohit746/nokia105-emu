@@ -3,3 +3,6 @@ address,evidence
 0x0400425e,"inferred: every path, past two callbacks, reaches its call of 0x00010df6 through a veneer, and the return after that call is never reached; observed: runs when the phone switches off, and no run returns from it (tools/returns.py)"
 0x040416f4,"inferred: no instruction from it up to 0x04042702, which jumps back to 0x040416fa, returns or leaves it, other than calls: a loop that never ends; observed: it runs in every scenario, and no run returns from it (tools/returns.py)"
 0x0810ed3c,"inferred: one straight line that loads sp and lr from the context r0 points to and ends in bx lr: it goes on where 0x0810ed18 returned to, never back to its caller; observed: tools/runtime.py's runs do that; no run of tools/returns.py calls it"
+bootrom:0x000027c0,"inferred: calls bootrom:0x000028d6 then branches via bootrom:0x000027d8 to the infinite loop at bootrom:0x00000044: no path returns; observed: never runs in the emulator"
+bootrom:0x00002824,"inferred: calls bootrom:0x0000282c unconditionally and falls into it: no path returns; observed: never runs in the emulator"
+bootrom:0x0000282c,"inferred: calls bootrom:0x000027c0 unconditionally, so the return after that call is never reached; observed: never runs in the emulator"

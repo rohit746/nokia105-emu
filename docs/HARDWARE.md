@@ -143,6 +143,14 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   push of lr is a function when an unconditional branch that ran leads to it. What
   was reached only through a register, or starts with something else, is in the ledger.
 - `0x04081144` is a call made with a jump: lr is loaded first, with `0x0408114c`.
+- **Code Ghidra decodes in the wrong mode** (inferred, from the code): in
+  `bootrom:0x0000278c`, `bootrom:0x000027a8` calls Thumb `bootrom:0x00001e32`
+  with `bx ip` after a conditional `moveq lr, pc`, and Ghidra carries the
+  callee's Thumb mode onto the ARM return stub at `bootrom:0x000027ac` even when
+  ARM context is set there before analysis. The build disassembles
+  `bootrom:0x000027ac` as ARM before analysis (`CODE_MODE` in `tools/tracks.py`),
+  so its `bx ip` reaches the Thumb call to `bootrom:0x00002824` at
+  `bootrom:0x000027b4`.
 - **Past the checks before a push** (inferred, from the code): a function
   that tests its arguments and returns before it pushes goes on at a
   conditional branch, where Ghidra's search for function starts sees a

@@ -2023,6 +2023,18 @@ count\terrors\t0
         self.assertEqual(self.planned(segment)["call"], [[hex(call), hex(end)]])
         self.assertEqual(self.planned(self.code({}))["call"], [])
 
+    def test_code_mode(self):
+        """CODE_MODE emits a pre-analysis code line only for its own program."""
+        (target, thumb), = tracks.CODE_MODE.items()
+        program_name, address = segments.split(target)
+        rom = segments.Segment("rom", address & ~0xff, segments.PF_R | segments.PF_X, bytes(0x100))
+        own = segments.Program(program_name, [rom], [], [])
+        other = segments.Program("boot1", [rom], [], [])
+        lines = lambda p: [line.split("\t") for line in tracks.plan(p, collections.defaultdict(list), self.dir).splitlines()]
+        self.assertIn(["code", hex(address), str(thumb)], lines(own))
+        self.assertFalse([f for f in lines(other) if f[0] == "code"])
+        self.assertEqual(self.planned(self.code({}))["code"], [])
+
     def test_called(self):
         """(address, Thumb, size, lr, mode, called) of blocks one after another."""
         a, b, c, near, sys_, abort = 0x04000000, 0x04001000, 0x08000000, 0x04001100, 0x1f, 0x17

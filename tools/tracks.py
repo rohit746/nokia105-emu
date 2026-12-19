@@ -71,6 +71,9 @@ IO = [(0x20000000, 0x1000000), (0x30000000, 0x10000), (0x69000000, 0x1000), (0x8
 # returns to, and data that something takes for code.
 SWITCH8, FIXUP = 0x040c3310, "switch8_r3"
 CALLS = {0x04081144: 0x0408114c}
+# code Ghidra's analysis decodes in the wrong mode if left to it:
+# program:address -> 1 for Thumb (docs/HARDWARE.md, "Where functions start")
+CODE_MODE = {"bootrom:0x000027ac": 0}
 DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0819234c: 0x1c}
 # ARM relative jump table in 0x040843e0: add pc, pc, r1 at 0x040844a8 indexes 16 signed word offsets at 0x040849fc
 ARM_SWITCHES = ((0x040844a8, 0x040849fc, 64),)
@@ -322,6 +325,8 @@ def plan(program, blocks, folder, rows=(), calls=(), marks=(), measure=False):
     lines += [("blank", name, hex(address), "rw", hex(size)) for name, address, size in program.blank]
     lines += [("blank", f"io_{address:08x}", hex(address), "rwv", hex(size)) for address, size in IO]
     lines += [("run", hex(address), thumb, size) for address, thumb, size, _ in seeds]
+    lines += [("code", hex(address), thumb) for target, thumb in CODE_MODE.items()
+              for name, address in (segments.split(target),) if here(program, name or ledger.MAIN, address)]
     lines += [("data", hex(address), size) for address, size in DATA.items() if inside(main, address)]
     if program.name == ledger.MAIN:
         lines += [("data", hex(start), end - start) for start, end in boot_images(parts)]
