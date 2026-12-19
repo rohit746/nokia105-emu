@@ -2686,7 +2686,7 @@ def count_prefixed_subtables(image, code_u, index_base, index_count, index_strid
     return sorted(set(spans))
 
 
-def walk_tagged(image, start, word_counts, terminators, limit=1024):
+def walk_tagged(image, start, word_counts, terminators, limit=1024, *, layout=None):
     """Byte length of a 32-bit tagged record stream at start: each tag is a
     word followed by word_counts[tag] payload words, ending after a word in
     terminators; None if an unknown tag or segment end is reached."""
@@ -2697,6 +2697,8 @@ def walk_tagged(image, start, word_counts, terminators, limit=1024):
         tag = image.word(at)
         if tag is None:
             return None
+        if layout is not None:
+            layout.append((at - start, tag))
         if tag in terminators:
             return at + 4 - start
         n = word_counts.get(tag)
@@ -2706,10 +2708,38 @@ def walk_tagged(image, start, word_counts, terminators, limit=1024):
     return None
 
 
+def matching_tagged_tables(image, parts, code_u, layouts):
+    """Require the complete sequence of tag words at the same payload
+    offsets as a passed stream, including its terminator. Skip short
+    or repetitive layouts. Payloads need not match."""
+    by_first = collections.defaultdict(set)
+    for layout in layouts:
+        if len(layout) >= 5 and len({tag for _, tag in layout[:-1]}) >= 3:
+            by_first[layout[0][1]].add(layout)
+    spans = set()
+    for part in parts:
+        if part.name not in CODE:
+            continue
+        for first, patterns in by_first.items():
+            key = struct.pack("<I", first)
+            pos = part.data.find(key)
+            while pos >= 0:
+                start = part.address + pos
+                if not start & 3:
+                    for pattern in patterns:
+                        size = pattern[-1][0] + 4
+                        if _fits_code_seg(image, code_u, start, size) and all(
+                                image.word(start + off) == tag for off, tag in pattern):
+                            spans.add((start, start + size))
+                pos = part.data.find(key, pos + 1)
+    return sorted(spans)
+
+
 def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
     """(start, end) of tagged streams passed to functions in specs:
     [(fn_addr, ptr_reg, word_counts, terminators)], including 1-2 hop
-    parameter-forwarding wrappers and RAM-global handoffs."""
+    parameter-forwarding wrappers, RAM-global handoffs and other streams
+    with matching layouts."""
     import indirect
     DataSlicer = _make_data_slicer(indirect)
     code_u = Units(listing.code)
@@ -2769,6 +2799,15 @@ def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
                     by_fn[v] = wspec
 
     spans = []
+    layouts = set()
+
+    def record(v, counts, terms):
+        layout = []
+        size = walk_tagged(image, v, counts, terms, layout=layout)
+        if size is not None and _fits_code_seg(image, code_u, v, size):
+            spans.append((v, v + size))
+            layouts.add(tuple(layout))
+
     # Trace writers to any RAM global passed to a tagged caller (both constant
     # ROM pointers stored directly and wrapper functions storing a parameter).
     if ram_globals:
@@ -2799,9 +2838,7 @@ def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
                 for orig in slicer.origins(at, val_reg, 0):
                     v = indirect.number(orig, image)
                     if v is not None and _in_code_seg(image, v):
-                        sz = walk_tagged(image, v, wc, terms)
-                        if sz is not None and _fits_code_seg(image, code_u, v, sz):
-                            spans.append((v, v + sz))
+                        record(v, wc, terms)
                     elif fn not in by_fn:
                         if spills is None:
                             spills = _prologue_param_spills(f, fn)
@@ -2829,9 +2866,8 @@ def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
         ptr_reg, word_counts, terminators = spec
         slicer = DataSlicer(image, get_func(fn), fn)
         for v in indirect.numbers(slicer.origins(addr, ptr_reg, 0), image):
-            size = walk_tagged(image, v, word_counts, terminators)
-            if size is not None and _fits_code_seg(image, code_u, v, size):
-                spans.append((v, v + size))
+            record(v, word_counts, terminators)
+    spans.extend(matching_tagged_tables(image, parts, code_u, layouts))
     return sorted(set(spans))
 
 
@@ -3686,6 +3722,53 @@ def scaler_tables(image, code_u, ratios, thresholds, banks, limit):
     return spans
 
 
+def indexed_record_tables(image, code_u, index, stride):
+    """Walk the initialized (halfword key, word pointer at +4) directory.
+    Each selected table is scanned by its first halfword until a zero key.
+    Count the full sentinel only when the entire record is empty."""
+    spans = set()
+    for i in range(MAX_ENTRIES):
+        entry = image.read(index + 8 * i, 8)
+        if len(entry) != 8:
+            return []
+        key, base = struct.unpack("<H2xI", entry)
+        if not key:
+            return sorted(spans)
+        if not _in_code_seg(image, base):
+            continue
+        for j in range(MAX_ENTRIES):
+            record = image.read(base + stride * j, stride)
+            if len(record) != stride:
+                break
+            if not int.from_bytes(record[:2], "little"):
+                size = stride * (j + 1)
+                if j and not any(record) and _fits_code_seg(image, code_u, base, size):
+                    spans.add((base, base + size))
+                break
+    return []
+
+
+def literal_tables(image, listing, code_u, specs):
+    """Fixed layouts identified by their consumer's literal load. The
+    independent index bounds for each site are in docs/HARDWARE.md."""
+    spans = []
+    for site, count, stride in specs:
+        if site not in listing.code or site in listing.loose:
+            continue
+        _, thumb = listing.code[site]
+        ins = image.decode(site, thumb, need_regs=False)
+        if ins is None or ins.id != A.ARM_INS_LDR:
+            continue
+        literal = loads_literal(ins, thumb)
+        if not literal:
+            continue
+        base = image.word(literal[0])
+        size = count * stride
+        if base is not None and _fits_code_seg(image, code_u, base, size):
+            spans.append((base, base + size))
+    return spans
+
+
 def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs):
     """Evaluate descriptor specifications (registered, fixed, returned_fixed,
     paired, menu_groups, bitmap, count_prefixed, struct_header, ro_ram) into (start, end) spans."""
@@ -3705,10 +3788,11 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
     for key, parse_table in (("commands", command_tables), ("shaping", shaping_tables),
                              ("quantizers", quantizer_tables), ("calendar", calendar_table),
                              ("clusters", cluster_tables), ("transforms", transform_tables),
-                             ("scaler", scaler_tables)):
+                             ("scaler", scaler_tables), ("indexed_records", indexed_record_tables)):
         for spec in descriptors.get(key, ()):
             spans += parse_table(image, code_u, *spec)
 
+    spans += literal_tables(image, listing, code_u, descriptors.get("literal_tables", ()))
     if descriptors.get("registered"):
         spans += registered_tables(image, parts, listing, bodies, jumps, descriptors["registered"], funcs=funcs)
 
@@ -6070,21 +6154,28 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
         d_start = defined.at(address)
         d_end = defined.at(end - 1)
         straddles = (d_start is not None and d_start < address) or (d_end is not None and d_end + listing.data[d_end] > end)
-        if straddles:
-            if not allow_straddle or loose_hit:
+        if not has_undefined(address, end) and not loose_hit:
+            return False
+        overlap = taken.intersection(range(address, end))
+        # A registration count can include reserved indices. Do not extend
+        # a shorter table from an overlapping descriptor alone.
+        if overlap and kind == "descriptor":
+            return False
+        if straddles or overlap:
+            if not allow_straddle or loose_hit or len(overlap) == size:
                 return False
-            # Define strictly undefined sub-pieces inside [address, end) without disturbing straddling units
+            # A previous object may cover only part of this independently
+            # bounded range. Keep both it and all existing units intact.
             existing = [(d, d + listing.data[d]) for d in defined.overlapping(address, end)]
+            existing.extend((a, a + 1) for a in overlap)
             added_any = False
             for sa, sb in without((address, end), merged(existing)):
                 gap = gap_of(sa)
-                if gap and sb <= gap[1] and not taken.intersection(range(sa, sb)):
+                if gap and sb <= gap[1]:
                     taken.update(range(sa, sb))
                     found.append((sa, sb - sa, kind))
                     added_any = True
             return added_any
-        if (not has_undefined(address, end) and not loose_hit) or taken.intersection(range(address, end)):
-            return False
         for c in loose_hit:
             cleared_loose.add((c, listing.code[c][0]))
         taken.update(range(address, end))

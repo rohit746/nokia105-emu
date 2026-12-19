@@ -5177,6 +5177,85 @@ class GapsBounded(unittest.TestCase):
     def _table_image(self, data):
         return gaps.Image([segments.Segment("user", self.K, segments.PF_R | segments.PF_X, bytes(data))])
 
+    def test_literal_layouts_require_a_load_and_fit_the_segment(self):
+        k = self.K
+        pool, base = k + 64, k + 128
+        code = [self._thumb_ldr_pc(0, k, pool), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: code}, [(64, base)], size=160, data_stubs=[(pool, 4)])
+        specs = [(k, 4, 8), (k + 2, 1, 1), (k + 4, 3, 4), (k, 5, 8)]
+        spans = gaps.literal_tables(gaps.Image(parts), listing, gaps.Units(listing.code), specs)
+        self.assertEqual(spans, [(base, base + 32)])
+        items = gaps.data(parts, listing, bodies=bodies, descriptors={"literal_tables": specs})
+        self.assertIn((base, 32, "descriptor"), items)
+        loose = listing._replace(loose={k})
+        self.assertFalse(gaps.literal_tables(gaps.Image(parts), loose, gaps.Units(listing.code), specs))
+
+    def test_overlapping_proofs_preserve_stubs_and_unclaimed_pieces(self):
+        from capstone import arm as A
+        k = self.K
+        copy, pool, base = k + 32, k + 64, k + 128
+        call = [self._thumb_ldr_pc(1, k, pool), 0x2210, *self._thumb_bl(k + 4, copy), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: call, copy: [0x4770]}, [(64, base + 12)], size=256,
+                                                 data_stubs=[(base + 20, 4)])
+        # An overlapping descriptor alone cannot extend the first object.
+        # The copy proves its own range, including both sides of the stub.
+        specs = {"headers": [(base, 16, ()), (base + 12, 16, ())]}
+
+        def objects(avoid=()):
+            found = gaps.data(parts, listing, bodies=bodies, descriptors=specs, avoid=avoid,
+                              copy_fns={copy: (A.ARM_REG_R1,)})
+            return [item for item in found if item[2] in ("descriptor", "copy")]
+
+        self.assertEqual(objects(), [(base, 16, "descriptor"), (base + 16, 4, "copy"), (base + 24, 4, "copy")])
+        self.assertEqual(objects([(base + 24, base + 26)]), [(base, 16, "descriptor")])
+
+    def test_matching_stream_requires_full_layout_and_end(self):
+        k = self.K
+        buf = bytearray(128)
+        for off in (0, 32, 64, 96):
+            struct.pack_into("<8I", buf, off, 10, off, 11, 0, 12, 13, off, 99)
+        buf[32 + 28] = 0   # no terminator
+        buf[64 + 16] = 11  # valid tag, wrong sequence
+        image = self._table_image(buf)
+        layout = []
+        self.assertEqual(gaps.walk_tagged(image, k, {10: 1, 11: 1, 12: 0, 13: 1}, {99}, layout=layout), 32)
+        parts = [image.segment(k)]
+        matches = gaps.matching_tagged_tables(image, parts, gaps.Units({}), [tuple(layout)])
+        self.assertEqual(matches, [(k, k + 32), (k + 96, k + 128)])
+        self.assertEqual(gaps.matching_tagged_tables(image, parts, gaps.Units({k + 100: (2, 1)}), [tuple(layout)]),
+                         [(k, k + 32)])
+        self.assertFalse(gaps.matching_tagged_tables(image, parts, gaps.Units({}), [tuple(layout[1:])]))
+
+    def test_record_directory_requires_both_terminators(self):
+        k = self.K
+        buf = bytearray(112)
+        struct.pack_into("<IIII", buf, 0, 7, k + 64, 9, k + 64)
+        struct.pack_into("<I", buf, 64, 1)
+        struct.pack_into("<I", buf, 80, 2)
+
+        def parse():
+            return gaps.indexed_record_tables(self._table_image(buf), gaps.Units({}), k, 16)
+
+        self.assertEqual(parse(), [(k + 64, k + 112)])  # shared target once
+        buf[108] = 1  # zero key with a nonempty tail
+        self.assertEqual(parse(), [])
+        buf[108] = 0
+        buf[96] = 3  # no record sentinel in the segment
+        self.assertEqual(parse(), [])
+        buf[96] = 0
+        self.assertEqual(gaps.indexed_record_tables(self._table_image(buf[:16]), gaps.Units({}), k, 16), [])
+        self.assertEqual(gaps.indexed_record_tables(self._table_image(buf), gaps.Units({k + 80: (2, 1)}), k, 16), [])
+
+    def test_word_transfer_count_is_in_words(self):
+        from capstone import arm as A
+        k = self.K
+        loader, pool, table = k + 32, k + 64, k + 128
+        call = [self._thumb_ldr_pc(0, k, pool), 0x2103, *self._thumb_bl(k + 4, loader), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: call, loader: [0x4770]}, [(64, table)], size=160)
+        specs = {"registered": [(loader, A.ARM_REG_R0, A.ARM_REG_R1, 4)]}
+        found = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+        self.assertIn((table, 12, "descriptor"), found)
+
     def test_calendar_checks_both_days_and_stops_after_december(self):
         k = self.K
         buf = bytearray([0x96] * 25)
