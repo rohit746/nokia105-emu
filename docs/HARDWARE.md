@@ -254,19 +254,36 @@ per-gap kinds fill what remains. Bytes one kind takes no other takes:
 - **table**: an object whose indexing code bounds its length (inferred, from
   the code of functions in the project): an unsigned compare (`blo`, `bls`,
   `bhs`, `bhi`) dominating an indexed load or returned table pointer, including
-  right-shifted indices and conditional ARM loads; a counting loop stepping by
-  1 from 0 to a constant bound (with optional 8/16-bit zero-extension, even
-  across unrelated instructions); a binary search with initial `lo = 0`,
-  `hi = N - 1` or half-open `hi = N`, and `mid = (lo + hi) >> 1` (including
-  non-power-of-two strides); or a sentinel-terminated step-1 loop with no
-  counter bound whose cycle-cut loop exit compares either a loaded field
-  against a canonical sentinel (`0`, `0xff`, `0xffff`, `0xffffffff`, `0xfe`,
-  `0xfffe`) or a fixed byte prefix via `memcmp`/`strncmp` against a constant
-  or stack-copied ROM sentinel.
+  right-shifted indices, conditional ARM loads, and compares separated from
+  their branch by up to four non-flag-updating instructions; a counting loop
+  stepping by 1 from 0 to a constant bound (with optional 8/16-bit
+  zero-extension, even across unrelated instructions); a binary search with
+  initial `lo = 0`, `hi = N - 1` or half-open `hi = N`, and
+  `mid = (lo + hi) >> 1` (including non-power-of-two strides); a
+  sentinel-terminated step-1 loop with no counter bound whose cycle-cut loop
+  exit compares either a loaded field against a canonical sentinel (`0`,
+  `0xff`, `0xffff`, `0xffffffff`, `0xfe`, `0xfffe`) or a fixed byte prefix via
+  `memcmp`/`strncmp` against a constant or stack-copied ROM sentinel; an
+  integer-interval bound propagated from leaf clamping functions (preserving
+  callee-saved registers across calls), chained ARM `cmp`/`cmpls` guards,
+  `ldrb` + lower-bound + bitmask guards (including inner fixed-count glyph or
+  zigzag loops), or signed non-negative upper bounds; a switch-paired
+  `(pointer, count)` table set per switch arm (either in a helper returning
+  `(r0, *[param0])` or across an in-function switch merging into a counting
+  loop); or the seven tables of a Flex-generated DFA scanner bounded by exact
+  state reachability from its start states.
 - **descriptor**: an object whose length comes from a descriptor that code
   reads (inferred, from the code of the main program):
   - bounded tables whose entries hold both a pointer and a count loaded and
     passed to a copy or compare function in the same function;
+  - interprocedural callee bounds: callees that copy or loop over a pointer
+    parameter with a constant or parameter count (including unmodified
+    prologue `push {r0..r3}` stack spills and pointer-stepping loops),
+    JPEG-style Huffman callees copying a 17-byte bit-count table plus the sum
+    of `bits[1..16]` value bytes, range-descriptor callees checking
+    `u16 lo <= x <= u16 hi` and indexing `ptr[(x - lo) * scale]`, and callers
+    copying a constant length from a callee that returns pointers loaded from
+    a table indexed by values read from another bounded table;
   - RAM descriptors filled with constant `(pointer, count)` fields by an init
     function (`str const, [r0, #off]`) and read without overwrite by a step-1
     counting loop in its caller;
@@ -292,8 +309,8 @@ per-gap kinds fill what remains. Bytes one kind takes no other takes:
 - **copy**: a constant-length copy from a code segment: a call (direct or
   through a veneer) to a copy or compare function (`symbols/libc.csv` plus the
   `memcpy` wrapper `0x0400b374` calling `0x00024ac0` through `0x04087af4`) with
-  a constant source address and length, or an inline `ldm` from a constant
-  address.
+  one or more constant source addresses and a constant length, or an inline
+  `ldm` from a constant address.
 - **wintab**: a 32-bit tagged window-table stream passed to `0x04029648`,
   `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by `0x081ac038` using
   the tag word-count tables at `0x0829c7e0`, `0x082c3f8c` and `0x0829c928` up
