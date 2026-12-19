@@ -1,14 +1,14 @@
 {
-  "source": "15623cc33a948895",
+  "source": "a08183138499b1ff",
   "flash": 4194304,
-  "defined": 3673774,
+  "defined": 3699534,
   "size": 3893228,
-  "functions": 24042,
-  "executed": 6717,
+  "functions": 25426,
+  "executed": 6726,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 148,
+    "L0": 149,
     "L1": 93,
     "L2": 70,
     "L3": 0
@@ -18,16 +18,16 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 104538,
-      "data": 69780,
-      "functions": 1700,
-      "executed": 1031
+      "code": 105260,
+      "data": 69575,
+      "functions": 1744,
+      "executed": 1035
     },
     "kern": {
       "size": 771604,
-      "code": 580684,
-      "data": 169028,
-      "functions": 5940,
+      "code": 588488,
+      "data": 169283,
+      "functions": 6212,
       "executed": 2378
     },
     "kern_data": {
@@ -40,16 +40,16 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18830,
+      "data": 18922,
       "functions": 0,
       "executed": 0
     },
     "user": {
       "size": 2935028,
-      "code": 2287478,
-      "data": 462266,
-      "functions": 16194,
-      "executed": 3186
+      "code": 2303484,
+      "data": 463444,
+      "functions": 17262,
+      "executed": 3191
     },
     "rsrc": {
       "size": 2355816,
@@ -80,11 +80,11 @@
     ],
     "AHB global registers": [
       17,
-      63
+      71
     ],
     "APB global registers": [
       46,
-      69
+      70
     ],
     "Audio analogue": [
       7,
@@ -140,14 +140,18 @@
     ],
     "USB": [
       36,
-      42
+      43
     ],
     "Unidentified 0x20000000": [
       19,
       1
     ],
     "Unidentified 0x20400000": [
-      1,
+      3,
+      2
+    ],
+    "Unidentified 0x20401000": [
+      3,
       1
     ],
     "Unidentified 0x20700000": [
@@ -162,17 +166,21 @@
       9,
       3
     ],
+    "Unidentified 0x8529b000": [
+      3,
+      1
+    ],
     "Unidentified 0x88002000": [
       37,
       24
     ],
     "Unidentified 0x8b001000": [
       2,
-      42
+      47
     ],
     "Unidentified 0x8b002000": [
       2,
-      35
+      46
     ],
     "Unidentified 0x8c000000": [
       16,
@@ -183,8 +191,8 @@
       4
     ],
     "Unidentified 0x8d200000": [
-      18,
-      25
+      19,
+      27
     ],
     "Unidentified 0x8f000000": [
       6,
@@ -199,23 +207,21 @@
       12
     ]
   },
-  "decompiler_sample": 1026,
-  "decompiled": 1026,
+  "decompiler_sample": 1100,
+  "decompiled": 1100,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 56,
-  "indirect_calls": 1821,
-  "errors": 16,
+  "decompiled_warnings": 74,
+  "indirect_calls": 1825,
+  "errors": 9,
   "error_kinds": {
-    "data": 4,
+    "data": 1,
     "mode": 6,
-    "no_memory": 1,
-    "undecodable": 5
+    "undecodable": 2
   },
-  "errors_cleared": 10,
+  "errors_cleared": 17,
   "errors_explained": {
     "after_call": 2,
-    "loose": 9,
-    "loose_caller": 3,
+    "loose": 5,
     "mixed": 2
   },
   "errors_open": 0,
@@ -225,17 +231,17 @@
         "kern": 158,
         "kern_data": 52,
         "ps": 127,
-        "user": 911
+        "user": 999
       },
       "table": {
-        "kern": 48,
-        "ps": 20,
-        "user": 59
+        "kern": 54,
+        "ps": 21,
+        "user": 63
       },
       "global": {
-        "kern": 44,
+        "kern": 45,
         "ps": 2,
-        "user": 130
+        "user": 146
       },
       "parameter": {
         "kern": 7,
@@ -250,7 +256,7 @@
       "stack": {
         "kern": 4,
         "ps": 7,
-        "user": 45
+        "user": 46
       },
       "constant": {
         "kern": 1,
@@ -262,26 +268,25 @@
         "user": 20
       },
       "loose": {
-        "kern": 7,
-        "ps": 3,
-        "user": 107
+        "ps": 2,
+        "user": 1
       },
       "other": {
         "kern": 3,
         "ps": 2,
-        "user": 7
+        "user": 8
       }
     },
     "targets": 461,
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 313,
-      "loose": 117,
-      "parameter": 655,
-      "returned": 123,
+      "global": 351,
+      "loose": 3,
+      "parameter": 718,
+      "returned": 127,
       "several": 4,
-      "stack": 141
+      "stack": 154
     },
     "open": {},
     "runs": {

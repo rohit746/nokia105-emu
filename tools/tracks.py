@@ -71,7 +71,9 @@ IO = [(0x20000000, 0x1000000), (0x30000000, 0x10000), (0x69000000, 0x1000), (0x8
 # returns to, and data that something takes for code.
 SWITCH8, FIXUP = 0x040c3310, "switch8_r3"
 CALLS = {0x04081144: 0x0408114c}
-DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x0819234c: 0x1c}
+DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0819234c: 0x1c}
+# ARM relative jump table in 0x040843e0: add pc, pc, r1 at 0x040844a8 indexes 16 signed word offsets at 0x040849fc
+ARM_SWITCHES = ((0x040844a8, 0x040849fc, 64),)
 # where a function goes on after a conditional branch, past the checks it makes
 # before its push, which Ghidra's search for function starts takes for a
 # function: the place -> the function it is in
@@ -201,6 +203,54 @@ def switches(parts):
             yield call, table, size, sorted(targets)
 
 
+def inline_switches(parts):
+    """(site, table, size, targets) of inline Thumb halfword switch tables:
+    cmp rX, #N; blo @d; ... @d: lsls rX, rX, #1; add rX, pc; ldrh rX, [rX, #4];
+    lsls rX, rX, #1; add pc, rX followed by N halfword offsets."""
+    for s in parts:
+        if not s.flags & segments.PF_X:
+            continue
+        data, base = s.data, s.address
+        end = len(data)
+        for reg in range(8):
+            seq = struct.pack("<5H", 0x0040 | (reg << 3) | reg, 0x4478 | reg,
+                              0x8880 | (reg << 3) | reg, 0x0040 | (reg << 3) | reg, 0x4487 | (reg << 3))
+            at = 0
+            while (at := data.find(seq, at)) >= 0:
+                if at & 1:
+                    at += 1
+                    continue
+                count = None
+                for back in range(4, min(14, at + 2), 2):
+                    cmp_h, br_h = struct.unpack_from("<2H", data, at - back)
+                    if cmp_h >> 8 == (0x28 | reg) and br_h >> 8 == 0xd3:
+                        disp = br_h & 0xff
+                        if disp >= 0x80:
+                            disp -= 0x100
+                        if at - back + 2 + 4 + 2 * disp == at:
+                            count = cmp_h & 0xff
+                            break
+                if count and at + 10 + 2 * count <= end:
+                    site = base + at + 8
+                    table = site + 2
+                    size = 2 * count
+                    offs = struct.unpack_from(f"<{count}H", data, at + 10)
+                    targets = {site + 4 + 2 * o for o in offs}
+                    if table + size <= min(targets) and max(targets) < base + end:
+                        yield site, table, size, sorted(targets)
+                at += 2
+
+
+def arm_switches(parts):
+    """(site, table, size, targets) of ARM pc-relative jump tables (ARM_SWITCHES)."""
+    for site, table, size in ARM_SWITCHES:
+        s = next((p for p in parts if p.address <= table and table + size <= p.address + len(p.data)), None)
+        if s is None or not inside(parts, site):
+            continue
+        words = struct.unpack_from(f"<{size // 4}i", s.data, table - s.address)
+        yield site, table, size, sorted({(site + 8 + w) & 0xffffffff for w in words})
+
+
 def of_main(program):
     """The segments of a program that are the main program's."""
     return [s for s in program.parts if program.name == ledger.MAIN or s.name in program.shared]
@@ -279,6 +329,8 @@ def plan(program, blocks, folder, rows=(), calls=(), marks=(), measure=False):
     if inside(main, SWITCH8):
         lines += [("fixup", hex(address), FIXUP) for address in (SWITCH8, *veneers(parts, SWITCH8))]
         lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
+    lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in inline_switches(parts)]
+    lines += [("arm_switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in arm_switches(main)]
     lines += [("call", hex(call), hex(end)) for call, end in CALLS.items() if inside(main, call)]
     lines += [("noreturn", hex(segments.split(m.address)[1]), int(kinds[m.address] == "thumb")) for m in marks
               if m.address in kinds]
@@ -365,8 +417,12 @@ def build(project, programs, blocks, reads=(), calls=(), measure=False, shared=N
                 if program.name == ledger.MAIN:
                     ran = [(address, size) for address, _, size, _ in blocks[program.name]]
                     also = [(address, size) for address, _, size, _ in blocks.get(coverage.RAN_EXTRA, ())]
+                    noreturn_addrs = {segments.split(m.address)[1] for m in marks
+                                      if here(program, segments.split(m.address)[0] or ledger.MAIN, segments.split(m.address)[1])}
+                    labels = {r.key[1] for r in rows if r.program == ledger.MAIN and r.kind == "label"}
                     grow(ghidra, program, folder, gaps.data_reads(reads, ran_blocks(blocks)), ran, shared, also,
-                         gaps.copy_reads(gaps.Image(program.parts), reads, ran_blocks(blocks)))
+                         gaps.copy_reads(gaps.Image(program.parts), reads, ran_blocks(blocks)),
+                         noreturn=noreturn_addrs, far_jumps=labels)
                 if with_ledger:
                     apply_ledger(ghidra, program, folder, rows)
                 if measure:
@@ -406,7 +462,8 @@ class Shared:
         return future.result()
 
 
-def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), copies=()):
+def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), copies=(),
+         noreturn=frozenset(), far_jumps=frozenset()):
     """Give the program the functions tools/gaps.py finds in its gaps, until it
     finds no more, then the data it finds in what is left. ghidra: the
     headless.Session of the program; accesses: (address, size) of what the runs
@@ -421,12 +478,14 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
     image = gaps.Image(parts)
     read = {byte for address, size in accesses for byte in range(address, address + size)}
     helpers = {SWITCH8, *veneers(parts, SWITCH8)}
-    cases = {call: (table, size, targets) for call, table, size, targets in switches(parts)}
+    cases = {call: (table, size, targets) for call, table, size, targets in [*switches(parts), *inline_switches(parts)]}
+    noreturn_all = set(noreturn) | {v for a in noreturn for v in veneers(parts, a)}
+    protected = [(a, a + sz) for a, sz in DATA.items() if inside(parts, a)] + boot_images(parts)
     sources = [s.name for s in parts if s.name != "rsrc"]
-    found, tried, targets, made = {}, set(), [], set()
+    found, tried, targets, made, to_clear, to_resume, resumed = {}, set(), [], set(), [], [], set()
     for n in range(ROUNDS + 1):
         places = [(place, function) for place, function in INSIDE.items() if inside(parts, place)] if n == 0 else ()
-        (folder / "grow").write_text(gaps.plan(found, targets=targets, inside=places))
+        (folder / "grow").write_text(gaps.plan(found, targets=targets, inside=places, clear=to_clear, resume=to_resume))
         listing = folder / f"listing{n}"
         ghidra.run("Grow.java", folder / "grow", listing, "bin", answer=listing)
         raw = listing.read_bytes()
@@ -442,25 +501,36 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
                 raw = listing.read_bytes()
                 digest = hashlib.sha256(raw).hexdigest()
                 known = shared.once(("parse", program.name, "cleared", digest), lambda: gaps.parse(raw))
-        found = shared.once(("functions", program.name, str(n), digest),
-                            lambda: gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran,
-                                                image=image).functions())
+
+        def find_step():
+            f = gaps.Finder(parts, known, helpers, images(parts), sources, read, cases, ran,
+                            image=image, noreturn=noreturn_all, protected=protected, far_jumps=far_jumps)
+            fns = f.functions()
+            bclear, bresume = gaps.blocked_flows(image, known, f.clearable, helpers, read, cases, f.ran, f.avoid,
+                                                 noreturn_all, far_jumps)
+            return fns, f.cleared, bclear, bresume
+
+        found, fn_clear, b_clear, b_resume = shared.once(("functions", program.name, str(n), digest), find_step)
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
+        to_resume = [r for r in b_resume if r not in resumed]
+        resumed.update(to_resume)
+        to_clear = sorted(set(fn_clear if found else ()) | set(b_clear if to_resume else ()))
         targets = []
         calls_file = folder / f"calls{n}" / program.name
-        if not found and program.name == ledger.MAIN:
+        if not found and not to_resume and program.name == ledger.MAIN:
             targets = [t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared,
                                                listing_text=digest, image=image, cases=cases) if t not in made]
         made.update(targets)
-        if not found and not targets:
+        if not found and not to_resume and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
             bodies, jumps, copy_fns, descriptors, tagged = {}, {}, None, None, None
             if program.name == ledger.MAIN and calls_file.exists():
                 call_stats = parse_stats(calls_file.read_text())
                 if call_stats.bodies:
                     bodies = call_stats.bodies
-                    jumps = {**call_stats.jumps, **{call: targets_ for call, (_, _, targets_) in cases.items()}}
+                    jumps = {**call_stats.jumps, **{call: targets_ for call, (_, _, targets_) in cases.items()},
+                             **{call: targets_ for call, _, _, targets_ in arm_switches(parts)}}
                     copy_fns, descriptors, tagged = data_rules(parts, image)
             data = shared.once(("data", program.name, str(n), digest),
                                lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
@@ -874,7 +944,7 @@ def computed_calls(stats, program, blocks, calls=()):
     """indirect.Call of each computed call of the main program; calls: where
     the computed calls of the runs went (coverage.runs())."""
     parts = program.parts
-    jumps = {**stats.jumps, **{call: cases for call, _, _, cases in switches(parts)}}
+    jumps = {**stats.jumps, **{call: cases for call, _, _, cases in [*switches(parts), *inline_switches(parts), *arm_switches(parts)]}}
     memory = [(address, size) for _, address, size in program.blank] + IO
     ran = [(address, size) for address, _, size, _ in blocks]
     ran += [(site, 1) for name, site, _, to, _, _ in calls if name == to == program.name]    # a call the extra runs made ran

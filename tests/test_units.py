@@ -4517,6 +4517,133 @@ class Gaps(unittest.TestCase):
         ins_eager = img_eager.decode(0x04000000, 0, need_regs=True)
         self.assertEqual(ins_lazy.regs_access(), ins_eager.regs_access())
 
+    def test_parse_grw2_unreferenced_data(self):
+        """GRW2 binary and text listings record unreferenced defined data."""
+        text = ("code\t04000000\t2\t1\t1\n"
+                "data\t04000100\t4\t1\n"
+                "data\t04000104\t4\t0\n"
+                "function\t04000000\n")
+        raw = (b"GRW2" + struct.pack("<5I", 1, 2, 1, 0, 0)
+               + struct.pack("<IBBBx", 0x04000000, 2, 1, 1)
+               + struct.pack("<IIB3x", 0x04000100, 4, 1)
+               + struct.pack("<IIB3x", 0x04000104, 4, 0)
+               + struct.pack("<I", 0x04000000))
+        parsed = gaps.parse(raw)
+        self.assertEqual(parsed, gaps.parse(text))
+        self.assertEqual(parsed.unreferenced_data, frozenset({0x04000104}))
+
+    def test_clear_unreferenced_data(self):
+        """Unreferenced analysis data under a sound flow is cleared; referenced,
+        read or protected data is not."""
+        a = self.CODE + 0x20
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                            a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.MOVS, self.POP]})
+        # Referenced data at a + 6 blocks the flow
+        referenced = gaps.Listing({self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1)}, {a + 6: 4}, {self.KNOWN})
+        self.assertEqual(gaps.Finder(parts, referenced).functions(), {})
+        # Unreferenced data at a + 6 is cleared
+        unref = referenced._replace(unreferenced_data=frozenset({a + 6}))
+        finder = gaps.Finder(parts, unref)
+        self.assertEqual(finder.functions(), {a: (1, "prologue")})
+        self.assertEqual(finder.cleared, [(a + 6, 4)])
+        # Read as data or protected: not cleared
+        self.assertEqual(gaps.Finder(parts, unref, read={a + 6}).functions(), {})
+        self.assertEqual(gaps.Finder(parts, unref, protected=[(a + 6, a + 10)]).functions(), {})
+
+    def test_blocked_flows(self):
+        """An existing function whose flow hits unreferenced data gets cleared and resumed."""
+        a = self.CODE + 0x20
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                            a: [self.PUSH, self.MOVS, self.MOVS, *self.bl(a + 6, self.KNOWN), self.POP]})
+        code = {self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1), a: (2, 1)}
+        listing = gaps.Listing(code, {a + 2: 4}, {self.KNOWN, a}, unreferenced_data=frozenset({a + 2}))
+        clearable = gaps.Units({a + 2: 4})
+        clear, resume = gaps.blocked_flows(gaps.Image(parts), listing, clearable)
+        self.assertEqual(clear, [(a + 2, 4)])
+        self.assertEqual(resume, [(a + 2, 1, a)])
+        self.assertIn(f"resume\t{a + 2:#x}\t1\t{a:#x}\n", gaps.plan({}, clear=clear, resume=resume))
+
+    def test_noreturn_in_flow(self):
+        """An unconditional call to a non-returning function does not fall through
+        into the next function."""
+        a, nr, nxt = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x26
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                            a: [self.PUSH, *self.bl(a + 2, nr)],
+                            nxt: [self.PUSH, self.POP],
+                            nr: [0xe7fe]})
+        code = {self.KNOWN: (2, 1), self.KNOWN + 2: (2, 1),
+                nr: (2, 1), nxt: (2, 1), nxt + 2: (2, 1)}
+        listing = gaps.Listing(code, {}, {self.KNOWN, nr, nxt})
+        self.assertEqual(gaps.Finder(parts, listing).functions(), {})
+        self.assertEqual(gaps.Finder(parts, listing, noreturn={nr}).functions(), {a: (1, "prologue")})
+
+    def test_shared_epilogue_that_ran(self):
+        """Falling into a shared epilogue that ran stands when nothing before it
+        in the listing or runs fell into it; falling into non-epilogue ran code fails."""
+        a = self.CODE + 0x20
+        tail = a + 6
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                            a: [self.PUSH, *self.bl(a + 2, self.KNOWN), 0xb001, self.POP]})
+        listing = gaps.Listing({**self.listing().code, tail: (2, 1), tail + 2: (2, 1)}, {}, {self.KNOWN})
+        self.assertEqual(gaps.Finder(parts, listing, ran=[(tail, 4)]).functions(), {a: (1, "prologue")})
+        # If tail is a non-epilogue instruction (movs r0, #1; pop), falling into ran code still fails
+        parts_body = self.image({self.KNOWN: [self.PUSH, self.POP],
+                                 a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.MOVS, self.POP]})
+        self.assertEqual(gaps.Finder(parts_body, listing, ran=[(tail, 4)]).functions(), {})
+        # If tail is a function start, falling into it still fails
+        fn_listing = listing._replace(functions={self.KNOWN, tail})
+        self.assertEqual(gaps.Finder(parts, fn_listing, ran=[(tail, 4)]).functions(), {})
+
+    def test_loose_and_pushed_entry(self):
+        """Loose functions with evidence are promoted, wrong-mode loose code under
+        a sound flow is cleared, and calls to a tail-called pushed entry succeed."""
+        a, b, pushed = self.CODE + 0x20, self.CODE + 0x40, self.CODE + 0x60
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                            a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP],
+                            b: [self.PUSH, *self.bl(b + 2, self.KNOWN), *self.bl(b + 6, pushed), self.POP],
+                            pushed - 2: [self.POP, self.PUSH, self.POP]})
+        # a is loose code pointed to by a word -> promoted
+        loose_code = {**self.listing().code, a: (2, 1), a + 2: (4, 1), a + 6: (2, 1),
+                      pushed - 2: (2, 1), pushed: (2, 1), pushed + 2: (2, 1)}
+        listing = gaps.Listing(loose_code, {}, {self.KNOWN}, loose={a, a + 2, a + 6})
+        self.assertEqual(gaps.Finder(parts, listing).functions(),
+                         {a: (1, "prologue"), b: (1, "prologue"), pushed: (1, "call")})
+        # Wrong-mode loose ARM instruction over a + 2 is cleared under a's Thumb flow
+        wm_parts = self.image({self.KNOWN: [self.PUSH, self.POP],
+                               a: [self.PUSH, *self.bl(a + 2, self.KNOWN), self.POP]})
+        wrong_mode = {**self.listing().code, a + 2: (4, 0)}
+        wm_listing = gaps.Listing(wrong_mode, {}, {self.KNOWN}, loose={a + 2})
+        finder = gaps.Finder(wm_parts, wm_listing)
+        self.assertEqual(finder.functions(), {a: (1, "prologue")})
+        self.assertEqual(finder.cleared, [(a + 2, 4)])
+
+    def test_inline_and_arm_switches(self):
+        """Inline Thumb halfword switches and ARM pc-relative jump tables are
+        recovered, and far-jump labels stay inside the function."""
+        a = self.CODE + 0x20
+        # cmp r3, #2; blo +2 (skip 4-byte bl); bl far_end; lsls r3,r3,#1; add r3,pc; ldrh r3,[r3,#4]; lsls r3,r3,#1; add pc,r3
+        add_pc = a + 2 + 4 + 2 + 2 + 4 + 8          # a + 0x16
+        table = add_pc + 2                           # a + 0x18 (4 bytes -> ends at a + 0x1c)
+        case0, case1, far_end = table + 4, table + 6, table + 8
+        body = [self.PUSH, *self.bl(a + 2, self.KNOWN),
+                0x2b02, 0xd301, *self.bl(a + 10, far_end),
+                0x005b, 0x447b, 0x889b, 0x005b, 0x449f,
+                (case0 - (add_pc + 4)) >> 1, (case1 - (add_pc + 4)) >> 1,
+                self.POP, self.POP, self.POP]
+        parts = self.image({self.KNOWN: [self.PUSH, self.POP], a: body})
+        sw = list(tracks.inline_switches(parts))
+        self.assertEqual(sw, [(add_pc, table, 4, [case0, case1])])
+        cases = {site: (tbl, sz, tgts) for site, tbl, sz, tgts in sw}
+        self.assertEqual(gaps.Finder(parts, self.listing(), switches=cases, far_jumps={far_end}).functions(),
+                         {a: (1, "prologue")})
+        # ARM relative jump table
+        buf = bytearray(0x40)
+        struct.pack_into("<2i", buf, 0x20, 0x08, -4)
+        arm_parts = [segments.Segment("kern", self.CODE, segments.PF_R | segments.PF_X, bytes(buf))]
+        with mock.patch.object(tracks, "ARM_SWITCHES", ((self.CODE + 0x08, self.CODE + 0x20, 8),)):
+            self.assertEqual(list(tracks.arm_switches(arm_parts)),
+                             [(self.CODE + 0x08, self.CODE + 0x20, 8, [self.CODE + 0x0c, self.CODE + 0x18])])
+
 
 class GapsReport(unittest.TestCase):
     """tools/gaps_report.py: what is still undefined, by segment and kind."""
