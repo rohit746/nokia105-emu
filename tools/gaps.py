@@ -21,6 +21,7 @@ A word below 0x10000 is no pointer. A function that another one's flow reaches
 is part of that one and not a function; what is left has to hold again.
 """
 import bisect
+import calendar
 import collections
 import ctypes
 import math
@@ -3722,10 +3723,30 @@ def scaler_tables(image, code_u, ratios, thresholds, banks, limit):
     return spans
 
 
+def terminated_records(image, code_u, base, stride, *, key_offset=0, key_size=2, end_key=0, fill=0):
+    """A sequence ending at the first matching key. Require the rest of
+    that record to be uniformly filled before including the entire slot."""
+    if base is None or not _fits_code_seg(image, code_u, base, stride):
+        return []
+    key_end = key_offset + key_size
+    if not 0 <= key_offset < key_end <= stride:
+        return []
+    for i in range(MAX_ENTRIES):
+        size = stride * (i + 1)
+        record = image.read(base + i * stride, stride)
+        if len(record) != stride:
+            break
+        if int.from_bytes(record[key_offset:key_end], "little") == end_key:
+            tail = record[:key_offset] + record[key_end:]
+            if i and tail == bytes([fill]) * len(tail) and _fits_code_seg(image, code_u, base, size):
+                return [(base, base + size)]
+            break
+    return []
+
+
 def indexed_record_tables(image, code_u, index, stride):
     """Walk the initialized (halfword key, word pointer at +4) directory.
-    Each selected table is scanned by its first halfword until a zero key.
-    Count the full sentinel only when the entire record is empty."""
+    Each selected table is scanned by its first halfword until a zero key."""
     spans = set()
     for i in range(MAX_ENTRIES):
         entry = image.read(index + 8 * i, 8)
@@ -3734,18 +3755,20 @@ def indexed_record_tables(image, code_u, index, stride):
         key, base = struct.unpack("<H2xI", entry)
         if not key:
             return sorted(spans)
-        if not _in_code_seg(image, base):
-            continue
-        for j in range(MAX_ENTRIES):
-            record = image.read(base + stride * j, stride)
-            if len(record) != stride:
-                break
-            if not int.from_bytes(record[:2], "little"):
-                size = stride * (j + 1)
-                if j and not any(record) and _fits_code_seg(image, code_u, base, size):
-                    spans.add((base, base + size))
-                break
+        spans.update(terminated_records(image, code_u, base, stride))
     return []
+
+
+def literal_base(image, listing, site):
+    """The word an owned literal load reads, if present."""
+    if site not in listing.code or site in listing.loose:
+        return None
+    _, thumb = listing.code[site]
+    ins = image.decode(site, thumb, need_regs=False)
+    if ins is None or ins.id != A.ARM_INS_LDR:
+        return None
+    literal = loads_literal(ins, thumb)
+    return image.word(literal[0]) if literal else None
 
 
 def literal_tables(image, listing, code_u, specs):
@@ -3753,19 +3776,50 @@ def literal_tables(image, listing, code_u, specs):
     independent index bounds for each site are in docs/HARDWARE.md."""
     spans = []
     for site, count, stride in specs:
-        if site not in listing.code or site in listing.loose:
-            continue
-        _, thumb = listing.code[site]
-        ins = image.decode(site, thumb, need_regs=False)
-        if ins is None or ins.id != A.ARM_INS_LDR:
-            continue
-        literal = loads_literal(ins, thumb)
-        if not literal:
-            continue
-        base = image.word(literal[0])
+        base = literal_base(image, listing, site)
         size = count * stride
         if base is not None and _fits_code_seg(image, code_u, base, size):
             spans.append((base, base + size))
+    return spans
+
+
+def power_config(image, code_u, base, callback):
+    """Three fixed-capacity groups of 24-byte records. The callback field
+    independently fixes the combined extent. Each group's end ID equals
+    its capacity, and all unused slots must be zero."""
+    if base is None or not _fits_code_seg(image, code_u, base, 0x360 + 4):
+        return []
+    if image.word(base + 0x360) != callback:
+        return []
+    pos = base
+    for capacity in (6, 18, 12):
+        group = image.read(pos, capacity * 24)
+        ids = [item for item, in struct.iter_unpack("<I20x", group)]
+        if capacity not in ids:
+            return []
+        stop = ids.index(capacity)
+        if any(item >= capacity for item in ids[:stop]) or any(group[(stop + 1) * 24:]):
+            return []
+        pos += len(group)
+    return [(base, pos + 4)]
+
+
+def clock_tables(image, code_u, base):
+    """The clock getter returns a four-pointer descriptor. The valid
+    level range bounds the one-based frequency rows. The key-to-level
+    map has a sentinel of its own."""
+    if base is None or not _fits_code_seg(image, code_u, base, 16):
+        return []
+    rates, _, mapping, limits = struct.unpack("<4I", image.read(base, 16))
+    if not _fits_code_seg(image, code_u, limits, 10):
+        return []
+    low, high = struct.unpack("<2I", image.read(limits, 8))
+    if not 1 <= low <= high <= MAX_ENTRIES or not _fits_code_seg(image, code_u, rates, 12 * high):
+        return []
+    spans = [(rates, rates + 12 * high), (limits, limits + 10)]
+    for start, end in terminated_records(image, code_u, mapping, 8, key_size=4, end_key=0xffff):
+        if all(low <= image.word(a + 4) <= high for a in range(start, end - 8, 8)):
+            spans.append((start, end))
     return spans
 
 
@@ -3793,6 +3847,12 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             spans += parse_table(image, code_u, *spec)
 
     spans += literal_tables(image, listing, code_u, descriptors.get("literal_tables", ()))
+    for site, stride in descriptors.get("zero_key", ()):
+        spans += terminated_records(image, code_u, literal_base(image, listing, site), stride)
+    for site, callback in descriptors.get("power_config", ()):
+        spans += power_config(image, code_u, literal_base(image, listing, site), callback)
+    for site in descriptors.get("clock_tables", ()):
+        spans += clock_tables(image, code_u, literal_base(image, listing, site))
     if descriptors.get("registered"):
         spans += registered_tables(image, parts, listing, bodies, jumps, descriptors["registered"], funcs=funcs)
 
@@ -3809,6 +3869,11 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             if ins is not None and _is_return(ins):
                 vals.update(indirect.numbers(slicer.origins(at, A.ARM_REG_R0, 0), image))
         return vals
+
+    for fn in descriptors.get("menu_lists", ()):
+        if fn in bodies:
+            for base in returned_numbers(fn):
+                spans += terminated_records(image, code_u, base, 4, key_offset=2, end_key=0xffff, fill=0xff)
 
     for fn, target_size in descriptors.get("returned_fixed", ()):
         if fn in bodies:
@@ -5845,6 +5910,7 @@ def _build_standard_patterns():
         (k4_dc, 0),
         (k5_ac, 256 - 162),  # libjpeg JHUFF_TBL fixed 256-byte huffval zero tail
         (k6_ac, 256 - 162),
+        (bytes(calendar.monthrange(y, m)[1] for y in (2001, 2000) for m in range(1, 13)), 0),
     )
 
 
@@ -5951,7 +6017,7 @@ def standard_tables(image, parts, listing, bodies=None, code_ptrs=None):
     """(start, end) of objects in CODE segments whose exact content matches a
     standard published format (AES S-box/InvS-box/Rcon, ARM RVCT ctype table,
     ITU-T T.81 JPEG Annex K Huffman tables, USB 2.0 descriptors, and the
-    512-byte Spreadtrum SPRD-SECUREFLAG header)."""
+    512-byte Spreadtrum SPRD-SECUREFLAG header, paired month lengths)."""
     code_u = Units(listing.code)
     spans = []
     for s in parts:
@@ -6042,7 +6108,7 @@ def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
         if de is not None and de + listing.data[de] > end:
             return False
         for d in defined.overlapping(addr, end):
-            if listing.data[d] > 8:
+            if listing.data[d] > 8 and addr not in code_ptrs:
                 return False
         return True
 
@@ -6161,11 +6227,17 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
         # a shorter table from an overlapping descriptor alone.
         if overlap and kind == "descriptor":
             return False
-        if straddles or overlap:
-            if not allow_straddle or loose_hit or len(overlap) == size:
+        # A code-referenced string can contain a previously defined suffix.
+        # Keep larger units intact and claim only pieces before or around them.
+        preserve = kind in ("cstring", "wstring") and any(
+            listing.data[d] > 8 for d in defined.overlapping(address, end))
+        if straddles or overlap or preserve:
+            if (not allow_straddle and (straddles or overlap)) or loose_hit or len(overlap) == size:
                 return False
             # A previous object may cover only part of this independently
             # bounded range. Keep both it and all existing units intact.
+            # A terminated string type would read through the preserved unit.
+            piece_kind = "string_part" if preserve else kind
             existing = [(d, d + listing.data[d]) for d in defined.overlapping(address, end)]
             existing.extend((a, a + 1) for a in overlap)
             added_any = False
@@ -6173,7 +6245,7 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
                 gap = gap_of(sa)
                 if gap and sb <= gap[1]:
                     taken.update(range(sa, sb))
-                    found.append((sa, sb - sa, kind))
+                    found.append((sa, sb - sa, piece_kind))
                     added_any = True
             return added_any
         for c in loose_hit:

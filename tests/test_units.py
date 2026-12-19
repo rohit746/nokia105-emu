@@ -5226,6 +5226,83 @@ class GapsBounded(unittest.TestCase):
                          [(k, k + 32)])
         self.assertFalse(gaps.matching_tagged_tables(image, parts, gaps.Units({}), [tuple(layout[1:])]))
 
+    def test_returned_menu_lists_end_on_the_second_halfword(self):
+        k = self.K
+        pool, table = k + 32, k + 64
+        getter = [self._thumb_ldr_pc(0, k, pool), 0x4770]
+
+        def parse(end):
+            words = [(32, table), (64, 0x0001ffff), (68, 0x00020001), (72, end), (76, 0xffffffff)]
+            parts, listing, bodies = self._make_thumb({k: getter}, words, size=80, data_stubs=[(pool, 4)])
+            items = gaps.data(parts, listing, bodies=bodies, descriptors={"menu_lists": [k]})
+            return [item for item in items if item[2] == "descriptor"]
+
+        self.assertEqual(parse(0xffffffff), [(table, 12, "descriptor")])
+        self.assertEqual(parse(0xffff0000), [])  # stop at the malformed first terminator
+
+    def test_power_config_requires_capacity_markers_zero_tails_and_callback(self):
+        k = self.K
+        buf = bytearray(0x364)
+        for index, value in ((0, 6), (6, 18), (24, 4), (25, 12)):
+            struct.pack_into("<I", buf, index * 24, value)
+        struct.pack_into("<I", buf, 0x360, k + 1)
+
+        def parse():
+            return gaps.power_config(self._table_image(buf), gaps.Units({}), k, k + 1)
+
+        self.assertEqual(parse(), [(k, k + len(buf))])
+        buf[40] = 1
+        self.assertFalse(parse())
+        buf[40] = 0
+        buf[6 * 24] = 17
+        self.assertFalse(parse())
+        buf[6 * 24] = 18
+        buf[0x360] = 0
+        self.assertFalse(parse())
+
+    def test_clock_tables_bound_levels_and_stop_on_first_key(self):
+        k = self.K
+        buf = bytearray(128)
+        struct.pack_into("<4I", buf, 0, k + 16, k + 52, k + 64, k + 96)
+        struct.pack_into("<6I", buf, 64, 100, 2, 200, 3, 0xffff, 0)
+        struct.pack_into("<2I", buf, 96, 2, 3)
+
+        def parse():
+            return gaps.clock_tables(self._table_image(buf), gaps.Units({}), k)
+
+        fixed = [(k + 16, k + 52), (k + 96, k + 106)]
+        self.assertEqual(parse(), fixed + [(k + 64, k + 88)])
+        buf[68] = 1  # outside the allowed level range
+        self.assertEqual(parse(), fixed)
+        buf[68] = 2
+        buf[84] = 1  # terminal key with nonzero payload
+        self.assertEqual(parse(), fixed)
+        buf[100] = 16  # rows would run off the segment
+        self.assertFalse(parse())
+
+    def test_code_string_preserves_a_defined_suffix(self):
+        k = self.K
+        pool, base = k + 32, k + 64
+        code = [self._thumb_ldr_pc(0, k, pool), 0x4770]
+        words = [(32, base)] + [(64 + i, 0x41414141) for i in range(0, 20, 4)]
+        parts, listing, bodies = self._make_thumb({k: code}, words, size=88, data_stubs=[(pool, 4), (base + 8, 13)])
+        items = gaps.data(parts, listing, bodies=bodies)
+        self.assertEqual([item for item in items if item[2] == "string_part"], [(base, 8, "string_part")])
+        self.assertNotIn((base, 8, "string_part"), gaps.data(parts, listing, bodies=bodies, avoid=[(base, base + 1)]))
+
+    def test_month_lengths_require_both_years(self):
+        import calendar
+        days = bytearray(calendar.monthrange(year, m)[1] for year in (2025, 2024) for m in range(1, 13))
+        k = self.K
+
+        def parse():
+            image = self._table_image(bytes(16) + days)
+            return gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set()))
+
+        self.assertIn((k + 16, k + 40), parse())
+        days[13] = days[1]
+        self.assertFalse(parse())
+
     def test_record_directory_requires_both_terminators(self):
         k = self.K
         buf = bytearray(112)

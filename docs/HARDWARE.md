@@ -353,9 +353,53 @@ kinds fill what remains. Bytes one kind takes no other takes:
   target in 84-byte records until the first halfword is zero. Require a
   completely empty terminal record and count shared targets once. Only
   targets in the code segments contribute to discovery.
+- **Power configuration** (inferred). The getter at `0x000222c4` returns
+  the object stored by `0x0001f928`. The loops at `0x00020080` and
+  `0x000200d0` index 24-byte records at offsets 0 and 144, stopping at
+  IDs 6 and 18 respectively. At `0x00020130` the same pointer supplies a
+  callback at offset 864, called at `0x0002015a`. This leaves exactly
+  12 more records after the first 6 and 18. The third group has the
+  same field layout and an end ID of 12. Require each end ID, zero
+  unused slots and the Thumb callback into `0x40000000`.
+- **Clock configuration** (inferred). Of the four pointers returned in
+  the descriptor at `0x00022c40`, the last supplies the inclusive level
+  bounds read at `0x000217a6` and flags at offsets eight and nine read
+  from `0x0002188c` through `0x000218a8`. The first supplies frequency
+  triples. At `0x00021898` the word offset is 12 times the level minus
+  eight, the middle word of a one-based row. The third supplies
+  eight-byte key and level pairs at `0x0002181c`. Require levels in
+  range and a final key of 65535 with zero payload. The second pointer
+  alone gives no size for its target.
+- **Terminated lists** (inferred). At `0x080f8770` a combining-mark
+  lookup scales the index by nine then by two. A zero first halfword
+  ends the search. Require the entire terminal record to be empty.
+  The menu selector at `0x0821275a` supplies several list bases. Resolve
+  each return value and follow the loop at `0x08210810` in steps of
+  four until the second halfword is 65535. Require both halfwords of
+  that record to be 65535.
 - **Tables loaded through literals** (inferred). Resolve each base from
   the named instruction in an owned function. The consumers give these
   bounds independently of any neighboring data.
+  - At `0x00011898` the low four bits select one of 16 messages at a
+    stride of 50 bytes. At `0x000219f4` the index is checked against
+    six and scaled by 16. The second lookup at `0x00021d20` also reads
+    the last word. The EIC getter at `0x00022624` supplies five entries
+    of `0x0002d108`, stepped by 16 at `0x00020a4a`.
+  - Two drawing paths clamp the side length to 1 through 7 and select a
+    49-byte slot at `0x04019e72` and `0x04019fba`. Each contains a square
+    of that side length in bytes, with the rest of its slot zero.
+  - The alpha blend at `0x0407fd9c` loads a halfword using the combined
+    alpha. For source and destination high bytes s and d the index is
+    255 minus the integer quotient of ((255 - s) × (255 - d) + 128)
+    by 256. Two values of 254 yield index 255. The interior entries
+    1 through 254 equal 65535 divided by the index, rounded down.
+  - Date editing at `0x081decde` selects one of six rows at 40-byte
+    intervals and indexes a word by character position. The formatter
+    sets the length to ten at `0x081de5dc`. The month lengths used at
+    `0x081de332` match consecutive common and leap years. The dotted
+    decimal editor at `0x081df42c` reads two words per position. The
+    formatter sets a length of 15 at `0x081df3a8`, with separators
+    at positions 3, 7 and 11 matching empty pairs in the table.
   - At `0x08034982` the outer loop indexes 164 three-byte prefixes.
     The inner loop compares up to six packed digits, with a nibble of
     15 marking the end. All nibbles are decimal digits or that marker.
@@ -449,7 +493,8 @@ kinds fill what remains. Bytes one kind takes no other takes:
   including the terminator. Require at least four nonterminal tags of
   at least three distinct kinds for this inference.
 - **standard**: an object in a code segment whose exact byte layout matches a
-  published standard format: FIPS-197 AES S-box, inverse S-box, and GF(2^8)
+  known format: month lengths for a common year followed by a leap year,
+  FIPS-197 AES S-box, inverse S-box, and GF(2^8)
   Rcon[255]; the 257-byte ARM RVCT C-locale `__rt_ctype_table`; ITU-T T.81
   Annex K JPEG DC/AC Huffman tables (with optional libjpeg 256-byte zero-padded
   `huffval` tail); USB 2.0 standard Device, Configuration, and String
@@ -460,7 +505,10 @@ kinds fill what remains. Bytes one kind takes no other takes:
   string referenced by a code-computed pointer (`ldr`/`adr` plus optional
   immediate `add`/`sub`) or by a 4-byte aligned pointer inside defined data or
   a newly bounded table, replacing only conflicting data stubs of at most 8
-  bytes wholly inside the string.
+  bytes wholly inside the string. When code supplies the pointer, keep
+  larger units intact and define only missing pieces as fixed-length
+  byte arrays (**string_part**). For instance the address formed at `0x00011732` points
+  to a format string with a separately defined suffix.
 - **read**: the scenarios or the extra runs read it as data, as above: an
   instruction that reads no byte of code that ran, in either, read those
   bytes (a byte, halfword or word each; only the bytes of a read that lie in
