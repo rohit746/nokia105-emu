@@ -124,6 +124,11 @@ DECOMPRESS_FN = 0x080eab4c
 RO_RAM_DESCRIPTORS = ((0x04301374, 4, 8, 2, 1),)
 MENU_GROUP_REG = 0x08000a0c
 SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA = 0x080f8678, 0x082c7ee4, 0x082c7ff8
+# Layouts inferred from the consumers in docs/HARDWARE.md, "Data in the gaps".
+COMMANDS = (0x081355cc, 76)
+SHAPING = (0x081542f8, 0x08154354, ((0x08154b0c, 7), (0x08154b36, 7), (0x08154b60, 7),
+                                    (0x08154b8a, 7), (0x08154bb4, 3), (0x08154bc6, 4)))
+QUANTIZERS = (0x081553a8, 0x08155616, 0x08155896, 5)
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
@@ -591,6 +596,9 @@ def data_rules(parts, image):
         copy_fns[MEMCPY_WRAPPER] = (A.ARM_REG_R1,)
 
     descriptors = {}
+    for key, spec in (("commands", COMMANDS), ("shaping", SHAPING), ("quantizers", QUANTIZERS)):
+        if inside(parts, spec[0]):
+            descriptors[key] = [spec]
     registered = []
     if inside(parts, NV_LEN_REG):
         registered.append((NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2))

@@ -1,7 +1,7 @@
 {
-  "source": "22e891565a7887a5",
+  "source": "8e7701a3bb3c6078",
   "flash": 4194304,
-  "defined": 3842615,
+  "defined": 3849727,
   "size": 3893228,
   "functions": 25536,
   "executed": 6726,
@@ -47,7 +47,7 @@
     "user": {
       "size": 2935028,
       "code": 2307298,
-      "data": 586811,
+      "data": 593923,
       "functions": 17336,
       "executed": 3191
     },
