@@ -255,15 +255,30 @@ per-gap kinds fill what remains. Bytes one kind takes no other takes:
   the code of functions in the project): an unsigned compare (`blo`, `bls`,
   `bhs`, `bhi`) dominating an indexed load or returned table pointer, including
   right-shifted indices and conditional ARM loads; a counting loop stepping by
-  1 from 0 to a constant bound (with optional 8/16-bit zero-extension); or a
-  binary search with initial `lo = 0`, `hi = N - 1` and `mid = (lo + hi) >> 1`.
+  1 from 0 to a constant bound (with optional 8/16-bit zero-extension, even
+  across unrelated instructions); a binary search with initial `lo = 0`,
+  `hi = N - 1` or half-open `hi = N`, and `mid = (lo + hi) >> 1` (including
+  non-power-of-two strides); or a sentinel-terminated step-1 loop with no
+  counter bound whose cycle-cut loop exit compares either a loaded field
+  against a canonical sentinel (`0`, `0xff`, `0xffff`, `0xffffffff`, `0xfe`,
+  `0xfffe`) or a fixed byte prefix via `memcmp`/`strncmp` against a constant
+  or stack-copied ROM sentinel.
 - **descriptor**: an object whose length comes from a descriptor that code
   reads (inferred, from the code of the main program):
+  - bounded tables whose entries hold both a pointer and a count loaded and
+    passed to a copy or compare function in the same function;
+  - RAM descriptors filled with constant `(pointer, count)` fields by an init
+    function (`str const, [r0, #off]`) and read without overwrite by a step-1
+    counting loop in its caller;
+  - read-only descriptors in initialized RAM verified never written by code
+    (`0x04301374`, read by `0x080544ea`);
   - length tables registered by `0x08000b0a` (halfword per item, read by
-    `0x08000b32`);
+    `0x08000b32`), and compressed tables passed to `0x080eab4c` (pointer in
+    `r0`, byte length in `r1`);
   - `0x240`-byte keymaps pointed to by the bounded tables of `0x08217406` and
-    `0x0821742e` or returned directly by `0x082172f8` (copied by `0x082174de`
-    through `0x0400b374`, indexed as 12 rows of `0x30` bytes by `0x082174b2`);
+    `0x0821742e` or returned by the keymap getters dispatched from `0x0821745e`
+    (including `0x082172f8`; copied by `0x082174de` through `0x0400b374`,
+    indexed as 12 rows of `0x30` bytes by `0x082174b2`);
   - the second-level halfword table at `0x0812d8a6` indexed through the 8
     first-level `(u16 base, u16 bitmask)` tables of `0x08229df4`;
   - the 56-byte soundbank header at `0x040bc5dc` (loaded by `0x080fa3a0`,

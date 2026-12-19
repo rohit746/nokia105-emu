@@ -87,6 +87,7 @@ address,kind,name,module,level,evidence
 0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
 0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
 0x042fc378,label,,unsorted,L0,inferred: a halfword in RAM that 0x0402d36a stores and 0x0402d392 returns
+0x04301374,label,,unsorted,L0,inferred: read-only descriptor in kern_data2 holding a data pointer at +4 and byte length at +8 read by 0x080544ea
 0x04309190,label,,unsorted,L0,"observed: where bss starts, cleared by the table at 0x0002d748"
 0x043699a8,label,,unsorted,L0,inferred: structures in RAM that 0x0807091a reads the row of its table from
 0x0436b1e4,label,,unsorted,L0,"inferred: words in RAM, 32 bytes apart, that 0x081f9896 reads the row of its table from"
@@ -99,6 +100,7 @@ address,kind,name,module,level,evidence
 0x08000b32,thumb,,unsorted,L0,inferred: reads a stored item into where r1 points; 0x081d7bb4 calls it
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
 0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
+0x080544ea,thumb,,unsorted,L0,inferred: returns the data pointer and byte length from the kern_data2 descriptor at 0x04301374
 0x08055094,thumb,,unsorted,L0,"observed: runs; starts with a push, and 0x08055210 and 0x08055216, which are called, branch to it"
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
 0x08055216,thumb,,unsorted,L0,observed: called in a run; a branch to 0x08055094 and nothing else
@@ -108,6 +110,7 @@ address,kind,name,module,level,evidence
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
+0x080eab4c,thumb,,unsorted,L0,inferred: decodes a compressed table given its source pointer in r0 and byte length in r1
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
 0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
 0x080fa360,arm,,unsorted,L0,inferred: checks the version and magic of the soundbank header at 0x040bc5dc
@@ -144,6 +147,7 @@ address,kind,name,module,level,evidence
 0x082172f8,thumb,,unsorted,L0,"inferred: returns a pointer to a 0x240-byte keymap, directly or via 0x08217406 and 0x0821742e"
 0x08217406,thumb,,unsorted,L0,inferred: searches a table of 779 8-byte entries whose second word points to a 0x240-byte keymap
 0x0821742e,thumb,,unsorted,L0,inferred: searches a table of 389 8-byte entries whose second word points to a 0x240-byte keymap
+0x0821745e,thumb,,unsorted,L0,inferred: dispatches by input-method id to a getter returning a 0x240-byte keymap table (including 0x082172f8)
 0x082174b2,thumb,,unsorted,L0,inferred: indexes 12 rows of 0x30 bytes (0x240 bytes) in a keymap returned by 0x082172f8
 0x082174de,thumb,,unsorted,L0,inferred: copies 0x240 bytes from a keymap returned by 0x082172f8 through 0x0400b374
 0x0821dbce,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv

@@ -1253,14 +1253,19 @@ def _make_data_slicer(indirect):
             if name == A.ARM_INS_LSR and len(ops) in (2, 3) and ops[-1].type == A.ARM_OP_IMM:
                 sh = ops[-1].imm
                 src_reg = ops[-2].reg if len(ops) == 3 else ops[0].reg
-                # Collapse Thumb/ARM zero-extension idiom `lsl rX, rY, #16/#24; lsr rX, rX, #16/#24`
-                # in one step so loop-carried counters don't cycle through the intermediate lsl.
+                # Collapse Thumb/ARM zero-extension idiom `lsl rX, rY, #16/#24; ...; lsr rX, rX, #16/#24`
+                # in one step (even across unrelated instructions) so loop-carried counters don't cycle.
                 if sh in (16, 24):
-                    preds = self.f.before.get(at, ())
-                    if len(preds) == 1:
+                    cur = at
+                    for _ in range(6):
+                        preds = self.f.before.get(cur, ())
+                        if len(preds) != 1:
+                            break
                         p = next(iter(preds))
                         pins = self.f.decode(p)
-                        if (pins is not None and pins.id == A.ARM_INS_LSL and len(pins.operands) in (2, 3)
+                        if pins is None or pins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID):
+                            break
+                        if (pins.id == A.ARM_INS_LSL and len(pins.operands) in (2, 3)
                                 and pins.operands[0].type == A.ARM_OP_REG and pins.operands[0].reg == src_reg
                                 and pins.operands[-1].type == A.ARM_OP_IMM and pins.operands[-1].imm == sh):
                             orig_op = pins.operands[-2] if len(pins.operands) == 3 else pins.operands[0]
@@ -1273,6 +1278,9 @@ def _make_data_slicer(indirect):
                                         and ppins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX)):
                                     return indirect.Value("zext", self.value(pp, ppins, orig_op.reg, depth), 32 - sh)
                             return indirect.Value("zext", self.operand(p, orig_op, depth), 32 - sh)
+                        if indirect.writes(pins, src_reg) or pins.id in (A.ARM_INS_BL, A.ARM_INS_BLX):
+                            break
+                        cur = p
                 src = self.operand(at, ops[-2], depth) if len(ops) == 3 else self.one(at, ops[0].reg, depth)
                 if src.what == "const":
                     return indirect.const(src.a >> sh)
@@ -1420,60 +1428,29 @@ def _fits_code_seg(image, code_u, start, size):
 
 
 def _bsearch_tables(image, f, slicer, code_u, indirect):
-    """Tables read inside a binary search (lo = 0, hi = N - 1, mid = (lo + hi) >> 1)
-    where lo/hi are initialised to 0 and N - 1 before entering the loop."""
+    """Tables read inside a binary search (lo = 0, hi = N - 1 or N, mid = (lo + hi) >> 1)
+    where lo/hi are initialised before entering the loop. Supports arbitrary
+    affine strides (including non-power-of-2 via add/lsl/mul), both ARM and
+    Thumb, and distinguishes half-open [0, hi) (`mov hi, mid`) from inclusive
+    [0, hi] (`sub hi, mid, #1`)."""
     found = []
     for at in sorted(f.code):
         ins = f.decode(at)
-        if ins is None or ins.id not in _LOAD_SIZES or len(ins.operands) < 2 or ins.operands[1].type != A.ARM_OP_MEM:
+        if ins is None or ins.id not in (A.ARM_INS_ASR, A.ARM_INS_LSR):
             continue
-        # Look for `add r_entry, r_base, r_mid, lsl #s` or `[r_base, r_mid, lsl #s]` right before or at load
-        mem = ins.operands[1].mem
-        if mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+        ops = ins.operands
+        if len(ops) in (2, 3) and ops[-1].type == A.ARM_OP_IMM and ops[-1].imm == 1:
+            mid_reg = ops[0].reg
+            sum_reg = ops[-2].reg if len(ops) == 3 else ops[0].reg
+        elif (len(ops) == 2 and ops[1].type == A.ARM_OP_REG
+              and ops[1].shift.type in (A.ARM_SFT_ASR, A.ARM_SFT_LSR) and ops[1].shift.value == 1):
+            mid_reg = ops[0].reg
+            sum_reg = ops[1].reg
+        else:
             continue
-        # Find the ASR #1 or LSR #1 right before at (within 4 instructions on a straight line) that computes mid
-        cur, mid_at, mid_reg, scale, base_val = at, None, None, None, None
-        # Check mem.base computation: `add r_entry, r_base, r_mid, lsl #s`
-        preds = f.before.get(at, ())
-        if len(preds) == 1 and not mem.index and mem.disp == 0:
-            p = next(iter(preds))
-            pins = f.decode(p)
-            if (pins and pins.id == A.ARM_INS_ADD and len(pins.operands) == 3 and pins.operands[0].reg == mem.base
-                    and pins.operands[2].type == A.ARM_OP_REG):
-                b = indirect.number(slicer.one(p, pins.operands[1].reg, 0), image)
-                if b is not None and b >= NUMBERS and _in_code_seg(image, b):
-                    base_val = b
-                    mid_reg = pins.operands[2].reg
-                    scale = 1 << pins.operands[2].shift.value if pins.operands[2].shift.type == A.ARM_SFT_LSL else 1
-                    cur = p
-        if base_val is None or mid_reg is None:
-            continue
-        # Walk back up to 3 straight-line instructions to find `asr/lsr mid_reg, sum_reg, #1`
-        sum_reg = None
-        for _ in range(3):
-            ps = f.before.get(cur, ())
-            if len(ps) != 1:
-                break
-            p = next(iter(ps))
-            pins = f.decode(p)
-            if pins is None:
-                break
-            if pins.id in (A.ARM_INS_ASR, A.ARM_INS_LSR) and len(pins.operands) in (2, 3) and pins.operands[0].reg == mid_reg:
-                if pins.operands[-1].type == A.ARM_OP_IMM and pins.operands[-1].imm == 1:
-                    sum_reg = pins.operands[-2].reg if len(pins.operands) == 3 else pins.operands[0].reg
-                    mid_at = p
-                    break
-                if (len(pins.operands) == 2 and pins.operands[1].type == A.ARM_OP_REG
-                        and pins.operands[1].shift.type in (A.ARM_SFT_ASR, A.ARM_SFT_LSR)
-                        and pins.operands[1].shift.value == 1):
-                    sum_reg = pins.operands[1].reg
-                    mid_at = p
-                    break
-            cur = p
-        if sum_reg is None:
-            continue
-        # Walk back 1..2 instructions from mid_at to find `add sum_reg, r_lo, r_hi` (skipping optional sign-fix `add r, r, r, lsr #31`)
-        cur, lo_reg, hi_reg, add_at = mid_at, None, None, None
+        # Walk back up to 3 straight-line instructions to find `add sum_reg, r_lo, r_hi`
+        # (skipping optional signed-division fix `add r, r, r, lsr #31`).
+        cur, lo_reg, hi_reg, add_at = at, None, None, None
         for _ in range(3):
             ps = f.before.get(cur, ())
             if len(ps) != 1:
@@ -1491,10 +1468,13 @@ def _bsearch_tables(image, f, slicer, code_u, indirect):
                     if op2.shift.type == A.ARM_SFT_INVALID:
                         lo_reg, hi_reg, add_at = op1.reg, op2.reg, p
                         break
+            elif (pins.id == A.ARM_INS_ADD and len(pins.operands) == 2
+                  and pins.operands[0].reg == sum_reg and pins.operands[1].type == A.ARM_OP_REG):
+                lo_reg, hi_reg, add_at = sum_reg, pins.operands[1].reg, p
+                break
             break
         if lo_reg is None or hi_reg is None:
             continue
-        # Check initial values entering add_at (non-looped origins of lo_reg and hi_reg)
         lo_vals = {indirect.number(v, image) for v in slicer.origins(add_at, lo_reg, 0) if not indirect.looped(v)}
         hi_vals = {indirect.number(v, image) for v in slicer.origins(add_at, hi_reg, 0) if not indirect.looped(v)}
         lo_vals.discard(None)
@@ -1504,11 +1484,116 @@ def _bsearch_tables(image, f, slicer, code_u, indirect):
         lo0, hi0 = next(iter(lo_vals)), next(iter(hi_vals))
         if lo0 > hi0:
             lo0, hi0 = hi0, lo0
-        if lo0 == 0 and 0 < hi0 < MAX_ENTRIES:
-            n = hi0 + 1
-            size = n * scale
-            if _fits_code_seg(image, code_u, base_val, size):
-                found.append((base_val, base_val + size, n, scale))
+            lo_reg, hi_reg = hi_reg, lo_reg
+        if not (lo0 == 0 and 0 < hi0 < MAX_ENTRIES):
+            continue
+        exclusive = False
+        inclusive = False
+        for a2 in sorted(f.code):
+            i2 = f.decode(a2)
+            if i2 is None:
+                continue
+            if (i2.id in (A.ARM_INS_MOV, A.ARM_INS_MOVS) and len(i2.operands) == 2
+                    and i2.operands[0].reg == hi_reg and i2.operands[1].type == A.ARM_OP_REG
+                    and i2.operands[1].reg == mid_reg):
+                exclusive = True
+            if (i2.id in (A.ARM_INS_SUB, A.ARM_INS_SUBS) and len(i2.operands) >= 2
+                    and i2.operands[0].reg == hi_reg and i2.operands[-1].type == A.ARM_OP_IMM
+                    and i2.operands[-1].imm == 1):
+                inclusive = True
+        n = hi0 if (exclusive and not inclusive) else hi0 + 1
+        # Walk forward up to 15 straight-line instructions from mid computation,
+        # tracking affine (scale, const_off) for mid_reg = (1, 0).
+        env = {mid_reg: (1, 0)}
+        cur = at + ins.size
+        for _ in range(15):
+            if cur not in f.code:
+                break
+            cins = f.decode(cur)
+            if cins is None or cins.id in (A.ARM_INS_B, A.ARM_INS_BL, A.ARM_INS_BLX):
+                break
+            ops2, iid = cins.operands, cins.id
+
+            def eval_reg(reg, shift=_NO_SHIFT):
+                v = env.get(reg)
+                if v is None:
+                    c = indirect.number(slicer.one(cur, reg, 0), image)
+                    if c is not None:
+                        v = (0, c & 0xffffffff)
+                if v is None:
+                    return None
+                if shift.type == A.ARM_SFT_LSL and shift.value:
+                    return (v[0] << shift.value, (v[1] << shift.value) & 0xffffffff)
+                if shift.type != A.ARM_SFT_INVALID and shift.value:
+                    return None
+                return v
+
+            def eval_op(op):
+                if op.type == A.ARM_OP_IMM:
+                    return (0, op.imm & 0xffffffff)
+                if op.type == A.ARM_OP_REG:
+                    return eval_reg(op.reg, op.shift)
+                return None
+
+            if iid in _LOAD_SIZES and len(ops2) >= 2 and ops2[1].type == A.ARM_OP_MEM:
+                mem = ops2[1].mem
+                if mem.base not in (A.ARM_REG_PC, A.ARM_REG_SP):
+                    be = eval_reg(mem.base)
+                    if mem.index:
+                        ie = eval_reg(mem.index, ops2[1].shift if ops2[1].shift.type == A.ARM_SFT_LSL
+                                      else _Shift(A.ARM_SFT_LSL, mem.lshift) if mem.lshift else _NO_SHIFT)
+                        if be is not None and ie is not None:
+                            be = (be[0] - ie[0], (be[1] - ie[1]) & 0xffffffff) if ops2[1].subtracted else (
+                                be[0] + ie[0], (be[1] + ie[1]) & 0xffffffff)
+                        else:
+                            be = None
+                    if be is not None and be[0] > 0:
+                        base_val = (be[1] + mem.disp) & 0xffffffff
+                        scale = be[0]
+                        size = n * scale
+                        if _fits_code_seg(image, code_u, base_val, size):
+                            found.append((base_val, base_val + size, n, scale))
+                            break
+                env.pop(ops2[0].reg, None)
+            elif iid == A.ARM_INS_ADD and len(ops2) in (2, 3) and ops2[0].type == A.ARM_OP_REG:
+                x = eval_op(ops2[0] if len(ops2) == 2 else ops2[1])
+                y = eval_op(ops2[-1])
+                if x is not None and y is not None:
+                    env[ops2[0].reg] = (x[0] + y[0], (x[1] + y[1]) & 0xffffffff)
+                else:
+                    env.pop(ops2[0].reg, None)
+            elif iid == A.ARM_INS_RSB and len(ops2) == 3 and ops2[0].type == A.ARM_OP_REG:
+                x, y = eval_op(ops2[1]), eval_op(ops2[2])
+                if x is not None and y is not None:
+                    env[ops2[0].reg] = (y[0] - x[0], (y[1] - x[1]) & 0xffffffff)
+                else:
+                    env.pop(ops2[0].reg, None)
+            elif iid == A.ARM_INS_LSL and len(ops2) in (2, 3) and ops2[0].type == A.ARM_OP_REG and ops2[-1].type == A.ARM_OP_IMM:
+                x = eval_op(ops2[-2] if len(ops2) == 3 else ops2[0])
+                if x is not None:
+                    env[ops2[0].reg] = (x[0] << ops2[-1].imm, (x[1] << ops2[-1].imm) & 0xffffffff)
+                else:
+                    env.pop(ops2[0].reg, None)
+            elif iid == A.ARM_INS_MUL and len(ops2) in (2, 3) and ops2[0].type == A.ARM_OP_REG:
+                x, y = eval_op(ops2[-2]), eval_op(ops2[-1])
+                if x is not None and y is not None and (x[0] == 0 or y[0] == 0):
+                    c, v = (x[1], y) if x[0] == 0 else (y[1], x)
+                    env[ops2[0].reg] = (v[0] * c, (v[1] * c) & 0xffffffff)
+                else:
+                    env.pop(ops2[0].reg, None)
+            elif iid in (A.ARM_INS_MOV, A.ARM_INS_MOVS) and len(ops2) == 2 and ops2[0].type == A.ARM_OP_REG:
+                x = eval_op(ops2[1])
+                if x is not None:
+                    env[ops2[0].reg] = x
+                else:
+                    env.pop(ops2[0].reg, None)
+            else:
+                try:
+                    for r in cins.regs_access()[1]:
+                        env.pop(r, None)
+                except Exception:
+                    pass
+            cur += cins.size
     return found
 
 
@@ -2265,9 +2350,544 @@ def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
     return sorted(set(spans))
 
 
+_SENTINEL_VALS = frozenset({0, 0xff, 0xffff, 0xffffffff, 0xfe, 0xfffe})
+_STORE_SIZES = {A.ARM_INS_STR: 4, A.ARM_INS_STRH: 2, A.ARM_INS_STRB: 1, A.ARM_INS_STRD: 8}
+_STORE_MANY = {A.ARM_INS_STM, A.ARM_INS_STMDA, A.ARM_INS_STMDB, A.ARM_INS_STMIB}
+
+
+def _reaches(after, src, dst, avoid_edge=None):
+    todo, seen = [src], set()
+    while todo:
+        x = todo.pop()
+        if x == dst:
+            return True
+        if x not in seen:
+            seen.add(x)
+            for t in after[x]:
+                if avoid_edge is not None and (x, t) == avoid_edge:
+                    continue
+                todo.append(t)
+    return False
+
+
+def _cycle_cut(after, br_at, cont_edge, exit_edge, inc_at):
+    """Whether (br_at, cont_edge) is a required gate on every cycle through
+    inc_at, cont_edge reaches inc_at, and exit_edge strictly leaves the loop."""
+    if exit_edge == cont_edge or _reaches(after, exit_edge, inc_at):
+        return False
+    todo, seen = list(after[inc_at]), set()
+    while todo:
+        x = todo.pop()
+        if x == inc_at:
+            return False
+        if x not in seen:
+            seen.add(x)
+            for t in after[x]:
+                if (x, t) != (br_at, cont_edge):
+                    todo.append(t)
+    return _reaches(after, cont_edge, inc_at)
+
+
+def sentinel_tables(image, parts, listing, bodies, jumps=None, copy_fns=None, funcs=None):
+    """Tables in CODE segments scanned by a step-1 counting loop starting at 0
+    with no constant counter bound, whose proven loop-exiting check (cycle-cut
+    for the increment) compares either a loaded field against a canonical
+    sentinel or n bytes via a compare function (memcmp/strncmp) against a
+    constant or stack-copied ROM sentinel. Returns (merged_spans, records)."""
+    import indirect
+    DataSlicer = _make_data_slicer(indirect)
+    code_u = Units(listing.code)
+    code_starts = sorted(listing.code)
+    jumps = jumps or {}
+    funcs = funcs if funcs is not None else {}
+
+    def get_func(fn):
+        f = funcs.get(fn)
+        if f is None:
+            f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps, (), code_starts)
+        return f
+
+    memcpy_fns, memcmp_fns = set(), set()
+    if copy_fns:
+        veneers = _veneer_targets(image, parts)
+        for addr, regs in copy_fns.items():
+            (memcmp_fns if len(regs) == 2 else memcpy_fns).add(addr)
+        for v, t in veneers.items():
+            if t in memcmp_fns:
+                memcmp_fns.add(v)
+            elif t in memcpy_fns:
+                memcpy_fns.add(v)
+
+    spans, records = [], []
+    for fn in _data_functions(image, listing, bodies):
+        f = get_func(fn)
+        slicer = DataSlicer(image, f, fn)
+        after = collections.defaultdict(set)
+        for to, froms in f.before.items():
+            for q in froms:
+                after[q].add(to)
+
+        step_loads, memcmp_sites, stack_inits = [], [], {}
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is None:
+                continue
+            if ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX) and ins.operands and ins.operands[0].type == A.ARM_OP_IMM:
+                tgt = ins.operands[0].imm
+                if tgt in memcpy_fns:
+                    dst = slicer.one(at, A.ARM_REG_R0, 0)
+                    src = indirect.number(slicer.one(at, A.ARM_REG_R1, 0), image)
+                    ln = indirect.number(slicer.one(at, A.ARM_REG_R2, 0), image)
+                    if src is not None and ln is not None and 0 < ln <= 4096:
+                        pts, off = indirect.terms(dst)
+                        if pts == [indirect.Value("sp")]:
+                            stack_inits[off] = (src, ln)
+                elif tgt in memcmp_fns:
+                    memcmp_sites.append(at)
+            elif ins.id in _LOAD_SIZES and len(ins.operands) >= 2 and ins.operands[1].type == A.ARM_OP_MEM:
+                mem = ins.operands[1].mem
+                if mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+                    continue
+                val = slicer.value(at, ins, ins.operands[0].reg, 0)
+                vals = val.a if val.what == "several" else (val,)
+                for lv in vals:
+                    if lv.what != "load":
+                        continue
+                    ex = _extract_table_expr(lv.a, indirect)
+                    if ex is not None and ex[0].what == "step1" and ex[3] == 0:
+                        step_loads.append((at, lv.b, ex[0], ex[1], ex[2], lv))
+
+        if not step_loads and not memcmp_sites:
+            continue
+
+        # Any step1 counter compared directly to a constant has a counting bound, not a sentinel bound.
+        bounded_step1s = set()
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is None or ins.id != A.ARM_INS_CMP or len(ins.operands) != 2 or ins.operands[0].type != A.ARM_OP_REG:
+                continue
+            op1 = ins.operands[1]
+            rhs = (op1.imm & 0xffffffff) if op1.type == A.ARM_OP_IMM else (
+                indirect.number(slicer.one(at, op1.reg, 0), image) if op1.type == A.ARM_OP_REG else None)
+            if rhs is None or rhs > MAX_ENTRIES:
+                continue
+            lhs = _strip_zext(slicer.one(at, ins.operands[0].reg, 0), indirect)
+            lparts, _ = indirect.terms(lhs)
+            if len(lparts) == 1 and lparts[0].what == "step1":
+                bounded_step1s.add(lparts[0])
+
+        # 1. Direct field sentinel checks
+        for _, acc_sz, idx, scale, first, lv in step_loads:
+            if idx in bounded_step1s:
+                continue
+            inc_at = idx.b[0]
+            for cat in sorted(f.code):
+                cins = f.decode(cat)
+                if (cins is None or cins.id != A.ARM_INS_CMP or cins.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID)
+                        or len(cins.operands) != 2 or cins.operands[0].type != A.ARM_OP_REG):
+                    continue
+                nxt = cat + cins.size
+                br = f.decode(nxt)
+                if br is None or br.id != A.ARM_INS_B or br.cc not in (A.ARM_CC_EQ, A.ARM_CC_NE) or f.before.get(nxt) != {cat}:
+                    continue
+                op1 = cins.operands[1]
+                rhs = (op1.imm & 0xffffffff) if op1.type == A.ARM_OP_IMM else (
+                    indirect.number(slicer.one(cat, op1.reg, 0), image) if op1.type == A.ARM_OP_REG else None)
+                if rhs not in _SENTINEL_VALS:
+                    continue
+                if _strip_zext(slicer.one(cat, cins.operands[0].reg, 0), indirect) != lv:
+                    continue
+                exit_e, cont_e = (br.operands[0].imm, nxt + br.size) if br.cc == A.ARM_CC_EQ else (nxt + br.size, br.operands[0].imm)
+                if not _cycle_cut(after, nxt, cont_e, exit_e, inc_at):
+                    continue
+                same = [x[4] for x in step_loads if x[2] == idx and x[3] == scale]
+                rec_base = min(same)
+                if first - rec_base >= scale:
+                    rec_base = first
+                fmt = {1: "<B", 2: "<H", 4: "<I"}[acc_sz]
+                sent_val = rhs & ((1 << (8 * acc_sz)) - 1)
+                cnt = None
+                for i in range(MAX_ENTRIES):
+                    raw = image.read(first + i * scale, acc_sz)
+                    if len(raw) != acc_sz:
+                        break
+                    if struct.unpack(fmt, raw)[0] == sent_val:
+                        cnt = i
+                        break
+                if cnt is not None and cnt > 0:
+                    n = cnt + 1
+                    size = n * scale
+                    if _fits_code_seg(image, code_u, rec_base, size):
+                        spans.append((rec_base, rec_base + size))
+                        records.append((fn, rec_base, n, scale))
+
+        # 2. memcmp/strncmp sentinel checks
+        for mat in memcmp_sites:
+            nbytes = indirect.number(slicer.one(mat, A.ARM_REG_R2, 0), image)
+            if nbytes is None or not 0 < nbytes <= 64:
+                continue
+            r0v = slicer.one(mat, A.ARM_REG_R0, 0)
+            r1v = slicer.one(mat, A.ARM_REG_R1, 0)
+            for tab_v, sent_v in ((r0v, r1v), (r1v, r0v)):
+                ex = _extract_table_expr(tab_v, indirect)
+                if ex is None or ex[0].what != "step1" or ex[3] != 0:
+                    continue
+                idx, scale, first, _ = ex
+                if idx in bounded_step1s:
+                    continue
+                sent_addr = indirect.number(sent_v, image)
+                if sent_addr is None:
+                    pts, off = indirect.terms(sent_v)
+                    if pts == [indirect.Value("sp")] and off in stack_inits:
+                        s_src, s_ln = stack_inits[off]
+                        if s_ln >= nbytes:
+                            sent_addr = s_src
+                if sent_addr is None:
+                    continue
+                sent_bytes = image.read(sent_addr, nbytes)
+                if len(sent_bytes) != nbytes:
+                    continue
+                cat = mat + f.decode(mat).size
+                cins = f.decode(cat)
+                if (cins is None or cins.id != A.ARM_INS_CMP or len(cins.operands) != 2
+                        or cins.operands[0].type != A.ARM_OP_REG or cins.operands[0].reg != A.ARM_REG_R0
+                        or cins.operands[1].type != A.ARM_OP_IMM or cins.operands[1].imm != 0):
+                    continue
+                nxt = cat + cins.size
+                br = f.decode(nxt)
+                if br is None or br.id != A.ARM_INS_B or br.cc not in (A.ARM_CC_EQ, A.ARM_CC_NE) or f.before.get(nxt) != {cat}:
+                    continue
+                exit_e, cont_e = (br.operands[0].imm, nxt + br.size) if br.cc == A.ARM_CC_EQ else (nxt + br.size, br.operands[0].imm)
+                if not _cycle_cut(after, nxt, cont_e, exit_e, idx.b[0]):
+                    continue
+                cnt = None
+                for i in range(MAX_ENTRIES):
+                    raw = image.read(first + i * scale, nbytes)
+                    if len(raw) != nbytes:
+                        break
+                    if raw == sent_bytes:
+                        cnt = i
+                        break
+                if cnt is not None and cnt > 0:
+                    n = cnt + 1
+                    size = n * scale
+                    if _fits_code_seg(image, code_u, first, size):
+                        spans.append((first, first + size))
+                        records.append((fn, first, n, scale))
+
+    return _merge_overlapping(spans), sorted(set(records))
+
+
+def paired_from_tables(image, parts, listing, bodies, jumps, table_records, copy_fns, funcs=None):
+    """For bounded tables whose entries hold both a pointer and a count loaded
+    and passed to a copy/compare function in the same function, bound every
+    referenced target object."""
+    if not table_records or not copy_fns:
+        return []
+    import indirect
+    DataSlicer = _make_data_slicer(indirect)
+    code_u = Units(listing.code)
+    code_starts = sorted(listing.code)
+    jumps = jumps or {}
+    funcs = funcs if funcs is not None else {}
+
+    def get_func(fn):
+        f = funcs.get(fn)
+        if f is None:
+            f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps, (), code_starts)
+        return f
+
+    targets = dict(copy_fns)
+    for v, t in _veneer_targets(image, parts).items():
+        if t in targets:
+            targets[v] = targets[t]
+    by_fn = collections.defaultdict(list)
+    for fn, base, count, stride in table_records:
+        by_fn[fn].append((base, count, stride))
+
+    spans = []
+    for fn, recs in sorted(by_fn.items()):
+        f = get_func(fn)
+        slicer = DataSlicer(image, f, fn)
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is None or ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX) or not ins.operands or ins.operands[0].type != A.ARM_OP_IMM:
+                continue
+            sregs = targets.get(ins.operands[0].imm)
+            if not sregs:
+                continue
+            lv = _strip_zext(slicer.one(at, A.ARM_REG_R2, 0), indirect)
+            elem_sz = 1
+            while lv.what in ("shift", "product"):
+                if lv.what == "shift":
+                    elem_sz <<= lv.b
+                    lv = lv.a
+                elif lv.b.what == "const":
+                    elem_sz *= lv.b.a
+                    lv = lv.a
+                elif lv.a.what == "const":
+                    elem_sz *= lv.a.a
+                    lv = lv.b
+                else:
+                    break
+            len_loads = [x for x in (lv.a if lv.what == "several" else (lv,)) if x.what == "load" and x.b in (2, 4)]
+            if not len_loads:
+                continue
+            for sreg in sregs:
+                pv = _strip_zext(slicer.one(at, sreg, 0), indirect)
+                ptr_loads = [x for x in (pv.a if pv.what == "several" else (pv,)) if x.what == "load" and x.b == 4]
+                for pl in ptr_loads:
+                    pex = _extract_table_expr(pl.a, indirect)
+                    if pex is None or pex[3] != 0:
+                        continue
+                    for ll in len_loads:
+                        lex = _extract_table_expr(ll.a, indirect)
+                        if lex is None or lex[3] != 0 or pex[0] != lex[0] or pex[1] != lex[1]:
+                            continue
+                        stride = pex[1]
+                        for base, count, rstride in recs:
+                            if rstride != stride:
+                                continue
+                            poff, coff = pex[2] - base, lex[2] - base
+                            if 0 <= poff < stride and 0 <= coff < stride:
+                                spans += paired_descriptors(
+                                    image, code_u, [base + i * stride for i in range(count)],
+                                    poff, coff, ll.b, elem_sz)
+    return sorted(set(spans))
+
+
+def ram_init_tables(image, parts, listing, bodies, jumps=None, funcs=None):
+    """Tables whose (pointer, count) descriptor in RAM is filled with constants
+    by an init function (`str const, [r0, #off]`) and immediately read by a
+    step-1 counting loop in the caller (with no intervening overwrite)."""
+    import indirect
+    DataSlicer = _make_data_slicer(indirect)
+    code_u = Units(listing.code)
+    code_starts = sorted(listing.code)
+    jumps = jumps or {}
+    funcs = funcs if funcs is not None else {}
+    owner = _owner_map(bodies)
+
+    def get_func(fn):
+        f = funcs.get(fn)
+        if f is None:
+            f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps, (), code_starts)
+        return f
+
+    # 1. Identify small init functions writing single constants into [param(0) + off]
+    init_writers = {}
+    for fn in _data_functions(image, listing, bodies):
+        f = get_func(fn)
+        if len(f.code) > 60:
+            continue
+        slicer = DataSlicer(image, f, fn)
+        writes = collections.defaultdict(set)
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is None or ins.id not in (A.ARM_INS_STR, A.ARM_INS_STRH, A.ARM_INS_STRB):
+                continue
+            if len(ins.operands) < 2 or ins.operands[1].type != A.ARM_OP_MEM:
+                continue
+            mem = ins.operands[1].mem
+            if mem.index != 0 or mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+                continue
+            pts, off = indirect.terms(_strip_zext(slicer.one(at, mem.base, 0), indirect))
+            if pts == [indirect.Value("param", 0)]:
+                val = indirect.number(slicer.one(at, ins.operands[0].reg, 0), image)
+                writes[(off + mem.disp) & 0xffffffff].add(val)
+        clean = {o: next(iter(vs)) for o, vs in writes.items() if len(vs) == 1 and next(iter(vs)) is not None}
+        if len(clean) >= 2 and any(v >= NUMBERS and _in_code_seg(image, v) for v in clean.values()):
+            init_writers[fn] = clean
+    if not init_writers:
+        return []
+
+    init_all = dict(init_writers)
+    for v, t in _veneer_targets(image, parts).items():
+        if t in init_writers:
+            init_all[v] = init_writers[t]
+
+    # 2. Check callers of init functions that loop over [struct + p_off] up to [struct + c_off]
+    spans = []
+    for addr, (_, thumb) in sorted(listing.code.items()):
+        if addr in listing.loose:
+            continue
+        ins = image.decode(addr, thumb, need_regs=False)
+        if ins is None or ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX) or not ins.operands or ins.operands[0].type != A.ARM_OP_IMM:
+            continue
+        w = init_all.get(ins.operands[0].imm)
+        if w is None:
+            continue
+        caller = owner(addr)
+        if caller is None:
+            continue
+        f = get_func(caller)
+        slicer = DataSlicer(image, f, caller)
+        r0 = indirect.number(slicer.one(addr, A.ARM_REG_R0, 0), image)
+        if r0 is None:
+            continue
+        # Reject any offset overwritten directly by the caller
+        clobbered = set()
+        for sat in sorted(f.code):
+            si = f.decode(sat)
+            if si is None or si.id not in _STORE_SIZES or len(si.operands) < 2 or si.operands[1].type != A.ARM_OP_MEM:
+                continue
+            mem = si.operands[1].mem
+            if mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+                continue
+            for bv in indirect.numbers(slicer.origins(sat, mem.base, 0), image):
+                clobbered.add((bv + mem.disp - r0) & 0xffffffff)
+        for lat in sorted(f.code):
+            li = f.decode(lat)
+            if li is None or li.id not in _LOAD_SIZES or len(li.operands) < 2 or li.operands[1].type != A.ARM_OP_MEM:
+                continue
+            mem = li.operands[1].mem
+            if mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+                continue
+            val = slicer.value(lat, li, li.operands[0].reg, 0)
+            vals = val.a if val.what == "several" else (val,)
+            for lv in vals:
+                if lv.what != "load":
+                    continue
+                pts, off = indirect.terms(_strip_zext(lv.a, indirect))
+                loads_in = [t for t in pts if t.what == "load"]
+                others = [t for t in pts if t.what != "load"]
+                if len(loads_in) != 1 or len(others) != 1:
+                    continue
+                ld_addr = indirect.number(loads_in[0].a, image)
+                if ld_addr is None:
+                    continue
+                poff = (ld_addr - r0) & 0xffffffff
+                if poff not in w or poff in clobbered:
+                    continue
+                ptr_val = w[poff]
+                if not _in_code_seg(image, ptr_val):
+                    continue
+                idx, sc = others[0], 1
+                while idx.what in ("shift", "product"):
+                    if idx.what == "shift":
+                        sc <<= idx.b
+                        idx = idx.a
+                    elif idx.b.what == "const":
+                        sc *= idx.b.a
+                        idx = idx.a
+                    elif idx.a.what == "const":
+                        sc *= idx.a.a
+                        idx = idx.b
+                    else:
+                        break
+                if idx.what != "step1" or not (0 <= off < sc):
+                    continue
+                for cat in sorted(f.code):
+                    ci = f.decode(cat)
+                    if ci is None or ci.id != A.ARM_INS_CMP or len(ci.operands) != 2:
+                        continue
+                    nxt = cat + ci.size
+                    br = f.decode(nxt)
+                    if br is None or br.id != A.ARM_INS_B or br.cc not in _BELOW_LOOP:
+                        continue
+                    op0 = _strip_zext(slicer.operand(cat, ci.operands[0], 0), indirect)
+                    op1 = _strip_zext(slicer.operand(cat, ci.operands[1], 0), indirect)
+                    for iv, cv in ((op0, op1), (op1, op0)):
+                        ip, ik = indirect.terms(iv)
+                        if ip == [idx] and ik in (0, 1) and cv.what == "load":
+                            c_addr = indirect.number(cv.a, image)
+                            if c_addr is None:
+                                continue
+                            coff = (c_addr - r0) & 0xffffffff
+                            if coff not in w or coff in clobbered:
+                                continue
+                            cnt_val = w[coff]
+                            if 0 < cnt_val <= MAX_ENTRIES and _fits_code_seg(image, code_u, ptr_val, cnt_val * sc):
+                                spans.append((ptr_val, ptr_val + cnt_val * sc))
+    return sorted(set(spans))
+
+
+def _is_ram_readonly(image, listing, bodies, jumps, start, end, funcs):
+    """Whether no owned instruction in any function loading an address near
+    [start, end) stores to [start, end) (proving an initialized writable-RAM
+    descriptor keeps its flash-loaded constant value)."""
+    import indirect
+    DataSlicer = _make_data_slicer(indirect)
+    code_starts = sorted(listing.code)
+    owner = _owner_map(bodies)
+    lo, hi = start - 0x1000, end + 0x1000
+    near_fns = set()
+    for addr, (_, thumb) in listing.code.items():
+        if addr in listing.loose:
+            continue
+        ins = image.decode(addr, thumb, need_regs=False)
+        if ins is None:
+            continue
+        val = None
+        lit = loads_literal(ins, thumb)
+        if lit and lit[1] == 4:
+            val = image.word(lit[0])
+        elif ins.id == A.ARM_INS_ADR and len(ins.operands) >= 2 and ins.operands[1].type == A.ARM_OP_IMM:
+            val = (((addr + 4) & ~3) if thumb else addr + 8) + ins.operands[1].imm
+        if val is not None and lo <= val < hi:
+            fn = owner(addr)
+            if fn is not None:
+                near_fns.add(fn)
+
+    def mentions_near(v):
+        if v.what == "load":
+            return False
+        if v.what == "const":
+            return lo <= v.a < hi
+        return (isinstance(v.a, tuple) and hasattr(v.a, "what") and mentions_near(v.a)) or (
+            isinstance(v.b, tuple) and hasattr(v.b, "what") and mentions_near(v.b))
+
+    def mentions_close(v):
+        if v.what == "load":
+            return False
+        if v.what == "const":
+            return start - 0x40 <= v.a < end
+        return (isinstance(v.a, tuple) and hasattr(v.a, "what") and mentions_close(v.a)) or (
+            isinstance(v.b, tuple) and hasattr(v.b, "what") and mentions_close(v.b))
+
+    for fn in near_fns:
+        f = funcs.get(fn)
+        if f is None:
+            f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps or {}, (), code_starts)
+        slicer = DataSlicer(image, f, fn)
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is None:
+                continue
+            if ins.id in _STORE_SIZES and len(ins.operands) >= 2 and ins.operands[1].type == A.ARM_OP_MEM:
+                mem = ins.operands[1].mem
+                if mem.base in (A.ARM_REG_PC, A.ARM_REG_SP):
+                    continue
+                sz = _STORE_SIZES[ins.id]
+                for orig in slicer.origins(at, mem.base, 0):
+                    if not mentions_near(orig):
+                        continue
+                    c = indirect.number(orig, image)
+                    if c is None or mem.index:
+                        if mentions_close(orig):
+                            return False
+                        continue
+                    w_start = (c + mem.disp) & 0xffffffff
+                    if w_start < end and w_start + sz > start:
+                        return False
+            elif ins.id in _STORE_MANY and ins.operands and ins.operands[0].reg != A.ARM_REG_SP:
+                sz = 4 * (len(ins.operands) - 1)
+                for orig in slicer.origins(at, ins.operands[0].reg, 0):
+                    if not mentions_near(orig):
+                        continue
+                    c = indirect.number(orig, image)
+                    if c is None:
+                        if mentions_close(orig):
+                            return False
+                        continue
+                    if c - sz < end and c + sz > start:
+                        return False
+    return True
+
+
 def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs):
     """Evaluate descriptor specifications (registered, fixed, returned_fixed,
-    paired, menu_groups, bitmap, count_prefixed, struct_header) into (start, end) spans."""
+    paired, menu_groups, bitmap, count_prefixed, struct_header, ro_ram) into (start, end) spans."""
     import indirect
     DataSlicer = _make_data_slicer(indirect)
     code_u = Units(listing.code)
@@ -2288,16 +2908,30 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
         tabs = [(base, count, stride) for fn, base, count, stride in table_records if fn in fn_set]
         spans += follow_fixed_descriptors(image, code_u, tabs, ptr_off, target_size)
 
+    def returned_numbers(fn):
+        f = get_func(fn)
+        slicer = DataSlicer(image, f, fn)
+        vals = set()
+        for at in sorted(f.code):
+            ins = f.decode(at)
+            if ins is not None and _is_return(ins):
+                vals.update(indirect.numbers(slicer.origins(at, A.ARM_REG_R0, 0), image))
+        return vals
+
     for fn, target_size in descriptors.get("returned_fixed", ()):
         if fn in bodies:
-            f = get_func(fn)
-            slicer = DataSlicer(image, f, fn)
-            for at in sorted(f.code):
-                ins = f.decode(at)
-                if ins is not None and _is_return(ins):
-                    for v in indirect.numbers(slicer.origins(at, A.ARM_REG_R0, 0), image):
-                        if _fits_code_seg(image, code_u, v, target_size):
-                            spans.append((v, v + target_size))
+            for v in returned_numbers(fn):
+                if _fits_code_seg(image, code_u, v, target_size):
+                    spans.append((v, v + target_size))
+                elif (v & ~1) in bodies:
+                    for dv in returned_numbers(v & ~1):
+                        if _fits_code_seg(image, code_u, dv, target_size):
+                            spans.append((dv, dv + target_size))
+
+    for addr, ptr_off, count_off, count_size, elem_size in descriptors.get("ro_ram", ()):
+        desc_end = addr + max(ptr_off + 4, count_off + count_size)
+        if _is_ram_readonly(image, listing, bodies, jumps, addr, desc_end, funcs):
+            spans += paired_descriptors(image, code_u, [addr], ptr_off, count_off, count_size, elem_size)
 
     for fn, data_base, elem_size in descriptors.get("bitmap", ()):
         first_level = sorted({(base, count) for tfn, base, count, stride in table_records if tfn == fn and stride == 4})
@@ -2418,12 +3052,16 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
     if bodies:
         funcs = {}
         table_spans, table_records = bounded_tables(image, listing, bodies, jumps, funcs=funcs)
-        for a, b in table_spans:
+        sent_spans, sent_records = sentinel_tables(image, parts, listing, bodies, jumps, copy_fns=copy_fns, funcs=funcs)
+        table_records = sorted(set(table_records) | set(sent_records))
+        for a, b in _merge_overlapping([*table_spans, *sent_spans]):
             take_whole(a, b - a, "table")
+        desc_spans = paired_from_tables(image, parts, listing, bodies, jumps, table_records, copy_fns, funcs=funcs)
+        desc_spans += ram_init_tables(image, parts, listing, bodies, jumps, funcs=funcs)
         if descriptors:
-            desc_spans = _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs)
-            for a, b in sorted(desc_spans, key=lambda r: (-(r[1] - r[0]), r[0])):
-                take_whole(a, b - a, "descriptor")
+            desc_spans += _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs)
+        for a, b in sorted(set(desc_spans), key=lambda r: (-(r[1] - r[0]), r[0])):
+            take_whole(a, b - a, "descriptor")
         if tagged:
             for a, b in tagged_tables(image, parts, listing, bodies, jumps, tagged, funcs=funcs):
                 take_whole(a, b - a, "wintab")

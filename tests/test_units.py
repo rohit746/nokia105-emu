@@ -5323,6 +5323,116 @@ class GapsBounded(unittest.TestCase):
         found = [x for x in gaps.data(parts, listing, bodies=bodies) if x[2] == "table"]
         self.assertEqual(found, [(tab_nest, 12, "table")])
 
+    def test_sentinel_loops_direct_and_memcmp(self):
+        """Proven cycle-cut sentinel loops (direct field compare and memcmp
+        against a stack-copied ROM sentinel) bound tables; an inner check or a
+        counting-bounded loop does not."""
+        K = self.K
+        f_ok, f_inner, f_mc, memcpy_fn, memcmp_fn = K + 0x00, K + 0x30, K + 0x60, K + 0x90, K + 0x94
+        tab_ok, tab_inner, tab_mc, sent_src = K + 0x100, K + 0x140, K + 0x180, K + 0x1e0
+        pool = K + 0xa0
+        # f_ok: ldr r4, =tab_ok; ldr r5, =0xffff; movs r1, #0;
+        #   loop (+6): lsls r2, r1, #2; ldrh r3, [r4, r2]; cmp r3, r5; beq out;
+        #   adds r1, #1; b loop; out: bx lr
+        ok_code = [self._thumb_ldr_pc(4, f_ok, pool), self._thumb_ldr_pc(5, f_ok + 2, pool + 4), 0x2100,
+                   0x008a, 0x5aa3, 0x42ab, self._thumb_b(0, f_ok + 12, f_ok + 18),
+                   0x3101, self._thumb_b(None, f_ok + 16, f_ok + 6), 0x4770]
+        # f_inner: same loop, but cmp r3, #0; beq cont (jumps back to inc_at, NOT an exit!) + cmp r1, #4
+        inner_code = [self._thumb_ldr_pc(4, f_inner, pool + 8), 0x2100,
+                      0x008a, 0x5aa3, 0x2b00, self._thumb_b(0, f_inner + 10, f_inner + 12),
+                      0x3101, 0x2903, self._thumb_b(3, f_inner + 16, f_inner + 4), 0x4770]
+        # f_mc: sub sp, #8; mov r0, sp; ldr r1, =sent_src; movs r2, #4; bl memcpy_fn; movs r5, #0;
+        #   b check; body (+16): adds r5, #1; check (+18): lsls r0, r5, #3; ldr r1, =tab_mc;
+        #   adds r0, r0, r1; mov r1, sp; movs r2, #3; bl memcmp_fn; cmp r0, #0; bne body; add sp, #8; bx lr
+        mc_code = [0xb082, 0x4668, self._thumb_ldr_pc(1, f_mc + 4, pool + 12), 0x2204,
+                   *self._thumb_bl(f_mc + 8, memcpy_fn), 0x2500, self._thumb_b(None, f_mc + 14, f_mc + 18),
+                   0x3501,
+                   0x00e8, self._thumb_ldr_pc(1, f_mc + 20, pool + 16), 0x1840, 0x4669, 0x2203,
+                   *self._thumb_bl(f_mc + 28, memcmp_fn), 0x2800, self._thumb_b(1, f_mc + 34, f_mc + 16),
+                   0xb002, 0x4770]
+        words = [
+            (pool - K, tab_ok), (pool + 4 - K, 0xffff), (pool + 8 - K, tab_inner),
+            (pool + 12 - K, sent_src), (pool + 16 - K, tab_mc),
+            # tab_ok: 3 entries of 4B + sentinel 0xffff at index 3 -> 16B
+            (tab_ok - K, 1), (tab_ok + 4 - K, 2), (tab_ok + 8 - K, 3), (tab_ok + 12 - K, 0xffff),
+            # tab_inner: has 0 at index 1, bounded by cmp r1, #3 -> 12B (counting loop, not sentinel)
+            (tab_inner - K, 1), (tab_inner + 4 - K, 0), (tab_inner + 8 - K, 2),
+            # sent_src: 0x00444e45 ("END\0")
+            (sent_src - K, 0x00444e45),
+            # tab_mc: 2 entries of 8B + matching "END" at index 2 -> 24B
+            (tab_mc - K, 0x00414141), (tab_mc + 8 - K, 0x00424242), (tab_mc + 16 - K, 0x00444e45),
+        ]
+        funcs = {f_ok: ok_code, f_inner: inner_code, f_mc: mc_code, memcpy_fn: [0x4770], memcmp_fn: [0x4770]}
+        parts, listing, bodies = self._make_thumb(funcs, words, size=0x240, data_stubs=[(pool, 20), (sent_src, 4)])
+        from capstone import arm as A
+        copy_fns = {memcpy_fn: (A.ARM_REG_R1,), memcmp_fn: (A.ARM_REG_R0, A.ARM_REG_R1)}
+        found = [x for x in gaps.data(parts, listing, bodies=bodies, copy_fns=copy_fns) if x[2] == "table"]
+        self.assertIn((tab_ok, 16, "table"), found)
+        self.assertIn((tab_mc, 24, "table"), found)
+        self.assertIn((tab_inner, 10, "table"), found)
+
+    def test_bsearch_non_pow2_half_open_and_paired_and_ram_init(self):
+        """Half-open binary search with stride 6, auto-paired (ptr, count)
+        descriptor table, init-written RAM descriptor, and read-only RAM check."""
+        K = self.K
+        # 1. ARM half-open bsearch with stride 6: lo=0, hi=5 (`movhi r2, r1` -> 5 entries * 6 = 30B)
+        tab_bs = K + 0x100
+        buf = bytearray(0x300)
+        # f_bs at K+0: mov r3, #0; mov r2, #5; ldr r5, [pc, #0x40] (pool at K+0x50 -> tab_bs);
+        #   loop (K+0xc): add r1, r3, r2; asr r1, r1, #1; add ip, r1, r1, lsl #1;
+        #   add ip, r5, ip, lsl #1; ldrh r7, [ip]; cmp r7, r0; movhi r2, r1; addlo r3, r1, #1;
+        #   cmp r3, r2; blt loop; bx lr
+        f_bs = [0xe3a03000, 0xe3a02005, 0xe59f5040,
+                0xe0831002, 0xe1a010c1, 0xe081c081, 0xe085c08c, 0xe1dc70b0,
+                0xe1570000, 0x81a02001, 0x32813001, 0xe1530002, 0xbafffff5, 0xe12fff1e]
+        struct.pack_into(f"<{len(f_bs)}I", buf, 0, *f_bs)
+        struct.pack_into("<I", buf, 0x50, tab_bs)
+        parts = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code = {K + 4 * i: (4, 0) for i in range(len(f_bs))}
+        listing = gaps.Listing(code, {K + 0x50: 4}, {K})
+        bodies = {K: [(K, K + 4 * len(f_bs) - 1)]}
+        found = [x for x in gaps.data(parts, listing, bodies=bodies) if x[2] == "table"]
+        self.assertEqual(found, [(tab_bs, 30, "table")])
+
+        # 2. Auto-paired (ptr, count) bounded table + init-written RAM descriptor + ro_ram
+        f_pair, f_init, f_use, f_wr, memcpy_fn = K + 0x00, K + 0x30, K + 0x50, K + 0x80, K + 0x90
+        pair_tab, sub1, sub2, ram_tab, ro_target, rw_target = (
+            K + 0x100, K + 0x120, K + 0x140, K + 0x160, K + 0x1a0, K + 0x1c0)
+        ram_struct, ro_desc, rw_desc = K + 0x200, K + 0x220, K + 0x240
+        pool = K + 0xa0
+        # f_pair: cmp r3, #2; bhs out; ldr r4, =pair_tab; lsls r3, #3; ldr r1, [r4, r3];
+        #   adds r3, r3, r4; ldr r2, [r3, #4]; lsls r2, #1; bl memcpy_fn; out: bx lr
+        pair_c = [0x2b02, self._thumb_b(2, f_pair + 2, f_pair + 20), self._thumb_ldr_pc(4, f_pair + 4, pool),
+                  0x00db, 0x58e1, 0x191b, 0x685a, 0x0052, *self._thumb_bl(f_pair + 16, memcpy_fn), 0x4770]
+        # f_init: ldr r1, =ram_tab; str r1, [r0]; movs r1, #3; str r1, [r0, #4]; bx lr
+        init_c = [self._thumb_ldr_pc(1, f_init, pool + 4), 0x6001, 0x2103, 0x6041, 0x4770]
+        # f_use: push {r4, lr}; ldr r0, =ram_struct; bl f_init; ldr r5, =ram_struct; movs r4, #0; b cmp;
+        #   body (+14): lsls r1, r4, #3; ldr r0, [r5]; ldr r0, [r0, r1]; adds r4, #1;
+        #   cmp (+22): ldr r0, [r5, #4]; cmp r0, r4; bgt body; pop {r4, pc}
+        use_c = [0xb510, self._thumb_ldr_pc(0, f_use + 2, pool + 8), *self._thumb_bl(f_use + 4, f_init),
+                 self._thumb_ldr_pc(5, f_use + 8, pool + 8), 0x2400, self._thumb_b(None, f_use + 12, f_use + 22),
+                 0x00e1, 0x6828, 0x5840, 0x3401,
+                 0x6868, 0x42a0, self._thumb_b(12, f_use + 26, f_use + 14), 0xbd10]
+        # f_wr: writes to rw_desc+4 -> ro_ram check must reject rw_desc while accepting ro_desc!
+        wr_c = [self._thumb_ldr_pc(0, f_wr, pool + 12), 0x2100, 0x6041, 0x4770]
+        words = [
+            (pool - K, pair_tab), (pool + 4 - K, ram_tab), (pool + 8 - K, ram_struct), (pool + 12 - K, rw_desc),
+            (pair_tab - K, sub1), (pair_tab + 4 - K, 6), (pair_tab + 8 - K, sub2), (pair_tab + 12 - K, 4),
+            (ro_desc + 4 - K, ro_target), (ro_desc + 8 - K, 20),
+            (rw_desc + 4 - K, rw_target), (rw_desc + 8 - K, 20),
+        ]
+        parts2, listing2, bodies2 = self._make_thumb(
+            {f_pair: pair_c, f_init: init_c, f_use: use_c, f_wr: wr_c, memcpy_fn: [0x4770]},
+            words, size=0x280, data_stubs=[(pool, 16), (ro_desc, 12), (rw_desc, 12)])
+        from capstone import arm as A
+        found2 = gaps.data(parts2, listing2, bodies=bodies2, copy_fns={memcpy_fn: (A.ARM_REG_R1,)},
+                           descriptors={"ro_ram": [(ro_desc, 4, 8, 2, 1), (rw_desc, 4, 8, 2, 1)]})
+        self.assertIn((sub1, 12, "descriptor"), found2)
+        self.assertIn((sub2, 8, "descriptor"), found2)
+        self.assertIn((ram_tab, 24, "descriptor"), found2)
+        self.assertIn((ro_target, 20, "descriptor"), found2)
+        self.assertNotIn((rw_target, 20, "descriptor"), found2)
+
 
 def _run_case(name):
     """Run one TestCase class in a worker process and return counts and details."""

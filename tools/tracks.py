@@ -97,9 +97,11 @@ BOOT_TABLE, ENTRIES, COPY, UNPACK = 0x00004ccc, 9, 0x00000888, 0x0000082c
 # - tag-length window tables parsed by 0x081ac038 via tables 0x0829c7e0, 0x082c3f8c, 0x0829c928
 #   and callers 0x04029648, 0x040296d6, 0x0402961a, 0x0806bce8
 # - MIDI soundbank header 0x040bc5dc (validated by 0x080fa360, read by 0x080fc514, 0x080fb87c, 0x0810a080)
-# - keymap tables returned by 0x08217406, 0x0821742e and 0x082172f8 (0x240 bytes: copied at 0x082174de, indexed at 0x082174b2)
+# - keymap tables returned by 0x08217406, 0x0821742e and the getters returned by 0x0821745e (0x240 bytes: copied at 0x082174de, indexed at 0x082174b2)
 # - 2-level bitmap-compressed table 0x0812d8a6 indexed by 0x08229df4
 # - NV length table registration 0x08000b0a (read by 0x08000b32)
+# - compressed-table decoder 0x080eab4c (takes source pointer in r0 and byte length in r1)
+# - read-only kern_data2 descriptor 0x04301374 (read by 0x080544ea, never written by code)
 # - menu group registration 0x08000a0c (read by 0x08000a22 and 0x040340ac)
 # - binary-searched subtable index 0x082c7ee4 -> 0x082c7ff8 in 0x080f8678
 COPY_LIBC = {"memcpy", "__aeabi_memcpy", "__aeabi_memcpy4", "__aeabi_memmove", "__aeabi_memmove4",
@@ -114,10 +116,12 @@ SOUNDBANK_HEADER = 0x040bc5dc
 SOUNDBANK_FIELDS = ((0x08, 0x28, 2, 258), (0x0c, 0x2a, 2, 8), (0x10, 0x2c, 2, 20), (0x14, 0x2e, 2, 32),
                     (0x18, 0x30, 2, 4), (0x1c, 0x30, 2, 4), (0x20, 0x34, 4, 1))
 KEYMAP_LOOKUPS = frozenset({0x08217406, 0x0821742e})
-KEYMAP_DIRECT = 0x082172f8
+KEYMAP_DISPATCH = 0x0821745e
 KEYMAP_SIZE = 0x240
 BITMAP_FN, BITMAP_DATA = 0x08229df4, 0x0812d8a6
 NV_LEN_REG = 0x08000b0a
+DECOMPRESS_FN = 0x080eab4c
+RO_RAM_DESCRIPTORS = ((0x04301374, 4, 8, 2, 1),)
 MENU_GROUP_REG = 0x08000a0c
 SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA = 0x080f8678, 0x082c7ee4, 0x082c7ff8
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
@@ -564,12 +568,20 @@ def data_rules(parts, image):
         copy_fns[MEMCPY_WRAPPER] = (A.ARM_REG_R1,)
 
     descriptors = {}
+    registered = []
     if inside(parts, NV_LEN_REG):
-        descriptors["registered"] = [(NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2)]
+        registered.append((NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2))
+    if inside(parts, DECOMPRESS_FN):
+        registered.append((DECOMPRESS_FN, A.ARM_REG_R0, A.ARM_REG_R1, 1))
+    if registered:
+        descriptors["registered"] = registered
     if all(inside(parts, a) for a in KEYMAP_LOOKUPS):
         descriptors["fixed_from_tables"] = [(KEYMAP_LOOKUPS, 4, KEYMAP_SIZE)]
-    if inside(parts, KEYMAP_DIRECT):
-        descriptors["returned_fixed"] = [(KEYMAP_DIRECT, KEYMAP_SIZE)]
+    if inside(parts, KEYMAP_DISPATCH):
+        descriptors["returned_fixed"] = [(KEYMAP_DISPATCH, KEYMAP_SIZE)]
+    ro_ram = [spec for spec in RO_RAM_DESCRIPTORS if inside(parts, spec[0])]
+    if ro_ram:
+        descriptors["ro_ram"] = ro_ram
     if inside(parts, BITMAP_FN) and inside(parts, BITMAP_DATA):
         descriptors["bitmap"] = [(BITMAP_FN, BITMAP_DATA, 2)]
     if all(inside(parts, a) for a in (SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA)):
