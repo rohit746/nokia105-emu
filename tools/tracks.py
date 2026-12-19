@@ -111,7 +111,7 @@ MEMCPY_WRAPPER = 0x0400b374
 WINTAB_TABLES = ((0xf000, 0x0829c7e0, 0x29), (0xf100, 0x082c3f8c, 0x16), (0xe000, 0x0829c928, 0x15))
 WINTAB_INLINE = {0xf018: 1, 0xe002: 1, 0xf01f: 1, 0xe003: 1, 0xf01d: 0, 0xf01e: 3, 0xe005: 3}
 WINTAB_END = frozenset({0xf029, 0xefff})
-WINTAB_CALLERS = ((0x04029648, 0), (0x040296d6, 1), (0x0402961a, 1), (0x0806bce8, 0))
+WINTAB_CALLERS = ((0x081ac038, 1), (0x04029648, 0), (0x040296d6, 1), (0x0402961a, 1), (0x0806bce8, 0))
 SOUNDBANK_HEADER = 0x040bc5dc
 SOUNDBANK_FIELDS = ((0x08, 0x28, 2, 258), (0x0c, 0x2a, 2, 8), (0x10, 0x2c, 2, 20), (0x14, 0x2e, 2, 32),
                     (0x18, 0x30, 2, 4), (0x1c, 0x30, 2, 4), (0x20, 0x34, 4, 1))
@@ -134,6 +134,20 @@ CLUSTERS = ((0x08153368, 0x081534e8, 19, (9, 18)), (0x08154c20, 0x08154e74, 12, 
 TRANSFORMS = ((0x040a6c8a, 0x040a6f8c, 0x040a72d8, 64), (0x040a6d8a, 0x040a708c, 0x040a74b8, 128))
 SCALER = (0x08152ec0, 0x08152f60, ((6, 0x0815309c), (9, 0x0815313e), (11, 0x081531fb),
                                   (13, 0x081532a0), (15, 0x08153315)), 16)
+RECORD_DIRECTORY = (0x042fd404, 84)
+JPEG_HUFFMAN_LOAD = 0x082817a2
+# Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
+LITERAL_TABLES = (
+    (0x08034982, 164, 3),  # packed digit prefixes
+    (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
+    (0x081aea2c, 35, 16),  # file extensions
+    (0x0822a060, 96, 2),  # high-byte conversion
+    (0x08246e1c, 167, 4),  # positive word sequence
+    (0x0826603a, 89, 4),  # ADPCM steps
+    (0x08273e3c, 2 * 3 * 15, 4), (0x08273e62, 4 * 3, 4),  # MPEG bit and sample rates
+    (0x08273edc, 15, 2), (0x08273e7c, 2 * 3, 4), (0x08273ef2, 2 * 3, 4),
+    (0x08273f06, 3, 4), (0x08273f10, 2 * 2, 4),
+)
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
@@ -603,9 +617,12 @@ def data_rules(parts, image):
     descriptors = {}
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
-                       ("scaler", [SCALER])):
+                       ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
+    descriptors["literal_tables"] = [spec for spec in LITERAL_TABLES if inside(parts, spec[0])]
     registered = []
+    if inside(parts, JPEG_HUFFMAN_LOAD):
+        registered.append((JPEG_HUFFMAN_LOAD, A.ARM_REG_R0, A.ARM_REG_R1, 4))
     if inside(parts, NV_LEN_REG):
         registered.append((NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2))
     if inside(parts, DECOMPRESS_FN):

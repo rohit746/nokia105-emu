@@ -266,7 +266,14 @@ unexecuted loose code, which is cleared when a proven whole object covers it),
 touch no owned code, copied image, executed block or flow gap, and replace only
 stub data units wholly inside its range (when an existing data unit straddles a
 proven object's boundary, only the strictly undefined sub-pieces inside the
-object are defined, leaving the straddling unit untouched). Then the per-gap
+object are defined, leaving the straddling unit untouched). For overlapping
+tables, copies and parsed formats, keep earlier definitions and add only
+uncovered pieces inside the second object's bounds. An overlapping
+descriptor alone cannot extend an earlier definition because a registered
+count can include reserved indices. For example the loop at `0x081bc6bc`
+sums only 24 halfwords despite a registered index limit of 2040. The larger
+range would cross a separately indexed digit table and window streams.
+Then the per-gap
 kinds fill what remains. Bytes one kind takes no other takes:
 
 - **table**: an object whose indexing code bounds its length (inferred, from
@@ -314,6 +321,8 @@ kinds fill what remains. Bytes one kind takes no other takes:
     counting loop in its caller;
   - read-only descriptors in initialized RAM verified never written by code
     (`0x04301374`, read by `0x080544ea`);
+  - JPEG Huffman words passed to `0x082817a2`, which reads successive
+    words from `r0` until its counter reaches the word count in `r1`;
   - length tables registered by `0x08000b0a` (halfword per item, read by
     `0x08000b32`), and compressed tables passed to `0x080eab4c` (pointer in
     `r0`, byte length in `r1`);
@@ -337,6 +346,41 @@ kinds fill what remains. Bytes one kind takes no other takes:
   one or more constant source addresses and a constant length (directly or
   along an equality-narrowed `cmp`/`beq`/`bne` arm), or an inline `ldm` from a
   constant address.
+- **Record directory** (inferred). The search at `0x081cc6a2` scans
+  eight-byte entries starting at `0x042fd404` in initialized RAM. A zero
+  halfword key ends the directory. On a match the search returns the
+  pointer at offset four. The caller at `0x081cc6d0` steps through the
+  target in 84-byte records until the first halfword is zero. Require a
+  completely empty terminal record and count shared targets once. Only
+  targets in the code segments contribute to discovery.
+- **Tables loaded through literals** (inferred). Resolve each base from
+  the named instruction in an owned function. The consumers give these
+  bounds independently of any neighboring data.
+  - At `0x08034982` the outer loop indexes 164 three-byte prefixes.
+    The inner loop compares up to six packed digits, with a nibble of
+    15 marking the end. All nibbles are decimal digits or that marker.
+  - Three alphabet searches load extension halfwords at `0x0818af82`,
+    `0x0818afaa` and `0x0818afca`. Each tests the same index as the
+    primary alphabet, from 0 through 127. The extension lookup precedes
+    the last-index check.
+  - The filename lookup at `0x081aea2c` checks 35 records of 16 bytes,
+    reading a name, a word at offset eight and a flag at offset twelve.
+    The conversion at `0x0822a060` maps bytes 160 through 255 to halfwords
+    using twice the byte minus 320.
+  - The scan at `0x08246e1c` indexes successive words from zero while
+    positive. The 167 positive words match all odd primes below 1000 in
+    order. The following negative word is outside this sequence.
+  - The ADPCM encoder at `0x0826603a` reads a step word with the same
+    index it subsequently updates and clamps to 0 through 88.
+  - The MPEG header parser rejects bitrate code 15, layer index 3 and
+    sample rate code 3. At `0x08273e3c` it selects one of two version
+    groups, three layers and 15 bitrate words. At `0x08273e62` the raw
+    two-bit version indexes four rows of three sample rates including
+    the reserved row. The mode check at `0x08273edc` uses two bytes per
+    bitrate code. Samples per frame and the frame multiplier use two
+    groups of three words (`0x08273e7c`, `0x08273ef2`). The slot size
+    at `0x08273f06` uses the layer alone. The side information length
+    at `0x08273f10` uses the group and a mono flag.
 - **Solar terms** (inferred). The lookup at `0x08206cb8` uses a byte per
   month from January 1900. The calendar clamps months to 1 through 12
   at `0x08206d82` and years to 1900 through 2100 at `0x08206d92`.
@@ -397,9 +441,13 @@ kinds fill what remains. Bytes one kind takes no other takes:
   shift divided by the divisor, rounded to the nearest integer.
 - **wintab**: a 32-bit tagged window-table stream passed (directly, through a
   1-2 hop parameter-forwarding wrapper, or through a RAM-global handoff) to
-  `0x04029648`, `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by
+  `0x04029648`, `0x040296d6`, `0x0402961a`, `0x0806bce8` or the parser
+  itself (second argument) and walked by
   `0x081ac038` using the tag word-count tables at `0x0829c7e0`, `0x082c3f8c`
-  and `0x0829c928` up to a terminator (`0xf029` or `0xefff`).
+  and `0x0829c928` up to a terminator (`0xf029` or `0xefff`). Also accept
+  an aligned stream matching every tag and its offset in such a stream,
+  including the terminator. Require at least four nonterminal tags of
+  at least three distinct kinds for this inference.
 - **standard**: an object in a code segment whose exact byte layout matches a
   published standard format: FIPS-197 AES S-box, inverse S-box, and GF(2^8)
   Rcon[255]; the 257-byte ARM RVCT C-locale `__rt_ctype_table`; ITU-T T.81
