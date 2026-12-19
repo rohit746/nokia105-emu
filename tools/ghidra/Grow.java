@@ -1,6 +1,8 @@
 // Run by tools/tracks.py on a program it built, after the analysis. Arguments:
 // the plan and the file to write the listing to. Lines of the plan:
 //   entry   address thumb       a function starts there (tools/gaps.py says why)
+//   leaf    address thumb       an uncalled leaf function (disassemble and create
+//                               function without re-running constant-reference analysis)
 //   data    address size kind   data: read, copied, string, unicode, pointers,
 //                               padding, fill, table, copy, descriptor, wintab
 //   target  address thumb address thumb   a computed call there goes to a
@@ -11,6 +13,8 @@
 //                               there, which the runs or a sound flow contradict
 //   resume  address thumb from  disassemble at address in that mode and fix up
 //                               the body of the function containing from
+//   infunc  address size thumb fn   disassemble unreachable code strictly inside
+//                                   function fn (without altering fn's CFG body)
 // The analysis then follows what the new functions lead to; data leads to
 // nothing. Lines of the listing:
 //   code      address size thumb owned    an instruction, 1 if in a function
@@ -193,6 +197,10 @@ public class Grow extends GhidraScript {
         }
         // Apply clears first, then batch-disassemble entries and targets by mode.
         AddressSet disThumb = new AddressSet(), disArm = new AddressSet();
+        boolean hasLeaf = false;
+        for (String[] f : lines) {
+            if (f[0].equals("leaf")) hasLeaf = true;
+        }
         for (String[] f : lines) {
             if (f[0].equals("clear")) {
                 Address a = toAddr(Long.decode(f[1]));
@@ -201,10 +209,13 @@ public class Grow extends GhidraScript {
                     if (getFunctionContaining(at) != null) throw new Exception(at + " is in a function");
                 listing.clearCodeUnits(a, end, false);
                 bm.removeBookmarks(new AddressSet(a, end), BookmarkType.ERROR, monitor);
-                changed = true;
-            } else if (f[0].equals("entry") || f[0].equals("resume")) {
+                if (!hasLeaf) changed = true;
+            } else if (f[0].equals("entry") || f[0].equals("leaf") || f[0].equals("resume")) {
                 Address a = toAddr(Long.decode(f[1]));
                 (f[2].equals("1") ? disThumb : disArm).add(a);
+            } else if (f[0].equals("infunc")) {
+                Address a = toAddr(Long.decode(f[1]));
+                (f[3].equals("1") ? disThumb : disArm).add(a);
             } else if (f[0].equals("target")) {
                 Address to = toAddr(Long.decode(f[3]));
                 (f[4].equals("1") ? disThumb : disArm).add(to);
@@ -216,15 +227,18 @@ public class Grow extends GhidraScript {
         for (String[] f : lines) {
             if (f[0].equals("clear")) continue;
             Address a = toAddr(Long.decode(f[1]));
-            if (f[0].equals("entry")) {
+            if (f[0].equals("entry") || f[0].equals("leaf")) {
                 if (getFunctionAt(a) == null) new CreateFunctionCmd(a).applyTo(currentProgram, monitor);
                 if (getFunctionAt(a) == null) throw new Exception("no function at " + a);
-                changed = true;
+                if (f[0].equals("entry")) changed = true;
             } else if (f[0].equals("resume")) {
                 Function fn = getFunctionContaining(toAddr(Long.decode(f[3])));
                 if (fn == null) throw new Exception("no function at " + f[3]);
                 CreateFunctionCmd.fixupFunctionBody(currentProgram, fn, monitor);
                 changed = true;
+            } else if (f[0].equals("infunc")) {
+                // Disassembled in the first pass without extending fn's body so
+                // unreachable trampolines/NOPs do not add orphan paths to CFG slicers.
             } else if (f[0].equals("target")) {
                 Address to = toAddr(Long.decode(f[3]));
                 boolean thumb = f[4].equals("1");

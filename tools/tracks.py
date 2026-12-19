@@ -532,8 +532,20 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
                                                listing_text=digest, image=image, cases=cases) if t not in made]
         made.update(targets)
         if not found and not to_resume and not targets:
+            leaf, leaf_clear = shared.once(
+                ("leaf", program.name, str(n), digest),
+                lambda: gaps.leaf_partitions(parts, known, helpers, images(parts), read, cases, ran,
+                                             image=image, noreturn=noreturn_all, protected=protected,
+                                             far_jumps=far_jumps))
+            if leaf:
+                (folder / "grow").write_text(gaps.plan(leaf, clear=leaf_clear))
+                listing = folder / "leaf"
+                ghidra.run("Grow.java", folder / "grow", listing, "bin", answer=listing)
+                raw = listing.read_bytes()
+                digest = hashlib.sha256(raw).hexdigest()
+                known = shared.once(("parse", program.name, "leaf", digest), lambda: gaps.parse(raw))
             avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
-            bodies, jumps, copy_fns, descriptors, tagged = {}, {}, None, None, None
+            bodies, jumps, copy_fns, descriptors, tagged, infunc = {}, {}, None, None, None, ()
             if program.name == ledger.MAIN and calls_file.exists():
                 call_stats = parse_stats(calls_file.read_text())
                 if call_stats.bodies:
@@ -541,11 +553,17 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
                     jumps = {**call_stats.jumps, **{call: targets_ for call, (_, _, targets_) in cases.items()},
                              **{call: targets_ for call, _, _, targets_ in arm_switches(parts)}}
                     copy_fns, descriptors, tagged = data_rules(parts, image)
+                    infunc = shared.once(("infunc", program.name, str(n), digest),
+                                         lambda: gaps.in_function_code(image, parts, known, bodies, helpers, read,
+                                                                       cases, ran, images(parts), noreturn_all, far_jumps))
             data = shared.once(("data", program.name, str(n), digest),
                                lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
                                                  bodies=bodies, jumps=jumps, copy_fns=copy_fns,
                                                  descriptors=descriptors, tagged=tagged))
-            (folder / "grow").write_text(gaps.plan({}, data))
+            if infunc:
+                infunc_bytes = {b for a, sz, _, _ in infunc for b in range(a, a + sz)}
+                data = [d for d in data if not infunc_bytes.intersection(range(d[0], d[0] + d[1]))]
+            (folder / "grow").write_text(gaps.plan({}, data, infunc=infunc))
             ghidra.run("Grow.java", folder / "grow", folder / "data", "nodump", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")

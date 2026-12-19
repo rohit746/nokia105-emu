@@ -1045,6 +1045,82 @@ class Finder:
                 return accepted
             accepted = held
 
+    def _leaf_partitions(self, known):
+        """Uncalled leaf functions that cleanly partition a gap between owned
+        code (or its literal pool) and an owned function (or its literal pool)
+        with every byte accounted for by sound flows in the surrounding mode."""
+        flows_set = frozenset(self.listing.flows)
+        accepted, cleared = {}, set()
+        known = set(known)
+        while True:
+            added = False
+            for start, end in self.gaps:
+                if start in accepted or start in flows_set or not any(self.image.read(start, end - start)):
+                    continue
+                q = end
+                while q < end + 64 and self.data.at(q) is not None:
+                    d = self.data.at(q)
+                    q = d + self.listing.data[d]
+                cb = self.code.at(q)
+                if cb is None or cb in self.listing.loose or cb not in self.listing.functions:
+                    continue
+                p = start
+                while p > start - 64 and self.data.at(p - 1) is not None:
+                    p = self.data.at(p - 1)
+                ca = self.code.at(p - 1)
+                if ca is None or ca in self.listing.loose:
+                    continue
+                if p == start and not self.ends(ca):
+                    continue
+                t1, t2 = self.listing.code[ca][1], self.listing.code[cb][1]
+                modes = (t1,) if t1 == t2 else (t1, t2)
+                for thumb in modes:
+                    if (thumb == 0 and ((start & 3) or (end & 3))) or (thumb == 1 and ((start & 1) or (end & 1))):
+                        continue
+                    cur, part, part_clear, ok = start, [], set(), True
+                    while cur < end:
+                        if end - cur < 4 and not any(self.image.read(cur, end - cur)):
+                            cur = end
+                            break
+                        f = flow(self.image, self.listing, cur, thumb, self.helpers, self.code, self.data, self.read,
+                                 self.switches, self.ran, self.avoid, self.noreturn, self.clearable, self.far_jumps)
+                        if not f.ok or not f.instructions or any(call not in known for call in f.calls):
+                            ok = False
+                            break
+                        if min(f.instructions) < cur:
+                            ok = False
+                            break
+                        last_end = max(ia + isz for ia, isz in f.instructions.items())
+                        if last_end > end or not _whole_in_gap(self.image, f):
+                            ok = False
+                            break
+                        in_gap_lits = [la + lsz for la, lsz in f.literals if cur <= la < end]
+                        cov_end = max([last_end, *in_gap_lits])
+                        if cov_end > end or not any(self.image.read(cur, last_end - cur)):
+                            ok = False
+                            break
+                        if len(f.instructions) == 1:
+                            ins0 = self.image.decode(cur, thumb, need_regs=False)
+                            if ins0 is None or ins0.cc not in (A.ARM_CC_AL, A.ARM_CC_INVALID) or \
+                                    ins0.id not in (A.ARM_INS_BX, A.ARM_INS_B, A.ARM_INS_POP):
+                                ok = False
+                                break
+                        part.append((cur, thumb))
+                        part_clear.update(f.cleared)
+                        cur = cov_end
+                        if cur < end and thumb == 1 and (cur & 3) == 2 and self.image.read(cur, 2) == b"\x00\x00":
+                            cur += 2
+                    if ok and part and cur == end:
+                        for addr, th in part:
+                            accepted[addr] = th, "leaf"
+                            known.add((addr, th))
+                        cleared.update(part_clear)
+                        added = True
+                        break
+            if not added:
+                break
+        return accepted, sorted(cleared)
+
     def _reasons(self, c, evidence, flows, pairs, called_by, places_cache, after_cache):
         """Why c is a function, with precomputed pairs and caller counts."""
         address, thumb = c
@@ -1157,17 +1233,122 @@ def blocked_flows(image, listing, clearable, helpers=frozenset(), read=frozenset
     return sorted(clear), sorted(resume)
 
 
-def plan(found, data=(), targets=(), inside=(), clear=(), resume=()):
+def _whole_in_gap(image, f):
+    """Like whole(), except branches to already-owned code outside the gap
+    (tail calls or shared tails in f.joins) may lie before f's entry."""
+    if not f.instructions:
+        return False
+    start = next(iter(f.instructions))
+    end = max(at + size for at, size in f.instructions.items())
+    if min(f.instructions) < start:
+        return False
+    held, at = merged((at, at + size) for at, size in [*f.instructions.items(), *f.literals]), start
+    for a, b in held:
+        if b <= start:
+            continue
+        if a > at and (a - at >= 4 or a & 3 or any(image.read(at, a - at))):
+            return False
+        at = max(at, b)
+        if at >= end:
+            return True
+    return at >= end
+
+
+def leaf_partitions(parts, listing, helpers=frozenset(), avoid=(), read=frozenset(), switches=None,
+                    ran=(), image=None, noreturn=frozenset(), protected=(), far_jumps=frozenset()):
+    """(found, clear) for uncalled leaf functions partitioning gaps between
+    owned code and owned functions after all stronger Finder rounds finish."""
+    f = Finder(parts, listing, helpers, avoid, (), read, switches, ran,
+               image=image, noreturn=noreturn, protected=protected, far_jumps=far_jumps)
+    known = {(addr, listing.code.get(addr, (0, 0))[1]) for addr in listing.functions}
+    return f._leaf_partitions(known)
+
+
+def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=frozenset(), switches=None, ran=None,
+                     avoid=None, noreturn=frozenset(), far_jumps=frozenset()):
+    """[(address, size, thumb, fn)] for unreachable code gaps strictly inside
+    an owned function: Thumb unconditional branch trampolines targeting owned
+    instructions of the same function, ARM pipeline-delay NOPs after
+    `add pc, pc, ...`, and unreachable ARM blocks whose sound flow stays
+    entirely inside the gap and joins owned code of the function or returns."""
+    code, data = Units(listing.code), Units(listing.data)
+    owner = _owner_map(bodies)
+    known = {(addr, listing.code.get(addr, (0, 0))[1]) for addr in listing.functions}
+    flows_set = frozenset(listing.flows)
+    ran_u = Units({a: b - a for a, b in merged((a, a + n) for a, n in ran)}) if ran else None
+    avoid_u = Units({a: b - a for a, b in merged(avoid)}) if avoid else None
+    found = []
+    for start, end in gaps(parts, listing):
+        if start in flows_set or (avoid_u is not None and avoid_u.overlaps(start, end)):
+            continue
+        if read and read.intersection(range(start, end)):
+            continue
+        ca, cb = code.at(start - 1), code.at(end)
+        if ca is None or cb is None or ca in listing.loose or cb in listing.loose:
+            continue
+        fn = owner(ca)
+        if fn is None or fn != owner(cb):
+            continue
+        thumb = listing.code[ca][1]
+        if listing.code[cb][1] != thumb:
+            continue
+        size = end - start
+        if thumb == 1:
+            if (start & 1) or (size & 1):
+                continue
+            raw = image.read(start, size)
+            ok = True
+            for off in range(0, size, 2):
+                half = struct.unpack_from("<H", raw, off)[0]
+                if (half & 0xf800) != 0xe000:
+                    ok = False
+                    break
+                disp = half & 0x7ff
+                if disp & 0x400:
+                    disp -= 0x800
+                tgt = start + off + 4 + 2 * disp
+                if tgt not in listing.code or tgt in listing.loose or listing.code[tgt][1] != 1 or owner(tgt) != fn:
+                    ok = False
+                    break
+            if ok:
+                for off in range(0, size, 2):
+                    found.append((start + off, 2, 1, fn))
+        else:
+            if (start & 3) or (size & 3):
+                continue
+            if size == 4 and image.word(start) == 0xe1a00000:
+                prev = image.decode(ca, 0, need_regs=False)
+                if prev is not None and prev.id == A.ARM_INS_ADD and len(prev.operands) >= 2 and \
+                        prev.operands[0].type == A.ARM_OP_REG and prev.operands[0].reg == A.ARM_REG_PC and \
+                        prev.operands[1].type == A.ARM_OP_REG and prev.operands[1].reg == A.ARM_REG_PC:
+                    found.append((start, 4, 0, fn))
+                    continue
+            if not any(image.read(start, size)):
+                continue
+            f = flow(image, listing, start, 0, helpers, code, data, read, switches, ran_u, avoid_u, noreturn,
+                     None, far_jumps)
+            if f.ok and f.instructions and all(call in known for call in f.calls) and \
+                    min(f.instructions) == start and max(ia + isz for ia, isz in f.instructions.items()) == end and \
+                    len(f.instructions) * 4 == size and \
+                    all(j in listing.functions or owner(j) == fn for j in f.joins):
+                found.append((start, size, 0, fn))
+    return sorted(found)
+
+
+def plan(found, data=(), targets=(), inside=(), clear=(), resume=(), infunc=()):
     """The lines tools/ghidra/Grow.java reads: what to clear first ((address,
     size), contradicted() or unreferenced data under a sound flow), the
     functions found, (address, thumb, from_address) where an existing function
-    resumes after cleared data, (address, size, kind) of data, (site, 1 for
-    Thumb, target, 1 for Thumb) of computed calls (tools/indirect.py,
+    resumes after cleared data, (address, size, thumb, fn) of unreachable code
+    strictly inside an owned function, (address, size, kind) of data, (site, 1
+    for Thumb, target, 1 for Thumb) of computed calls (tools/indirect.py,
     from_the_code()), and (place, function) of places in a function where no
     function starts."""
     return "".join([*(f"clear\t{address:#x}\t{size}\n" for address, size in sorted(clear)),
-                    *(f"entry\t{address:#x}\t{thumb}\n" for address, (thumb, _) in sorted(found.items())),
+                    *(f"{'leaf' if reason == 'leaf' else 'entry'}\t{address:#x}\t{thumb}\n"
+                      for address, (thumb, reason) in sorted(found.items())),
                     *(f"resume\t{address:#x}\t{thumb}\t{source:#x}\n" for address, thumb, source in sorted(resume)),
+                    *(f"infunc\t{address:#x}\t{size}\t{thumb}\t{fn:#x}\n" for address, size, thumb, fn in sorted(infunc)),
                     *(f"data\t{address:#x}\t{size}\t{kind}\n" for address, size, kind in sorted(data)),
                     *(f"target\t{site:#x}\t{thumb}\t{to:#x}\t{to_thumb}\n" for site, thumb, to, to_thumb in sorted(targets)),
                     *(f"inside\t{place:#x}\t{function:#x}\n" for place, function in sorted(inside))])

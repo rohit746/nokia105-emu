@@ -194,7 +194,22 @@ none of them ran). A function needs one of these reasons:
   zeros up to a word; it reaches nothing before its start. Right after data
   is no such place: the analysis makes data inside code it hasn't found.
   Being whole counts only once every other reason is in, and a function
-  whole and no more gives way to one with other evidence where they meet.
+  whole and no more gives way to one with other evidence where they meet;
+- **leaf**: once no stronger reason turns up, a non-zero gap lying between
+  owned code (or its literal pool) and an owned function (or its literal pool)
+  that partitions cleanly from start to end into one or more sound,
+  self-contained flows in the surrounding mode (with every call going to a
+  known function, every literal either inside the partition or already
+  defined data, and no single-instruction function unless it is an
+  unconditional return or branch).
+
+After no more functions or computed-call targets turn up, `in_function_code()`
+also disassembles unreachable code strictly between two owned instructions of
+the same function (without altering its CFG body): Thumb unconditional `b`
+trampolines targeting owned instructions of the same function, ARM pipeline
+delay `mov r0, r0` NOPs right after `add pc, pc, ...`, and unreachable ARM
+blocks whose sound flow covers the gap and joins owned code of the function or
+returns.
 
 Then everything it reaches from its start has to hold: each instruction decodes
 as one of the ARM926EJ-S (ARMv5TE, no Thumb-2), in the mode of the function,

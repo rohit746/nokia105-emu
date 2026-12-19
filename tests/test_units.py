@@ -5058,6 +5058,80 @@ class GapsShown(unittest.TestCase):
         f = gaps.Flow(True, {a: 2, a + 0x10000: 2}, set(), "")   # far: no byte by byte
         self.assertFalse(gaps.whole(gaps.Image(parts), f))
 
+    def test_leaf_partitions(self):
+        """Uncalled leaf functions cleanly partitioning a gap between owned
+        code and an owned function are recovered; all-zero gaps and stray
+        non-return words are rejected."""
+        K = 0x04000000
+        BX_LR = 0xe12fff1e
+        MOV_R0_1 = 0xe3a00001
+        MOV_R0_2 = 0xe3a00002
+        # Known ARM function at K+0x00, gap at K+0x08..K+0x20 with two back-to-back ARM leaf functions
+        # (second tail-calls K+0x00), followed by known ARM function at K+0x20.
+        # b K+0x00 from K+0x18: offset = (0x00 - (0x18 + 8)) >> 2 = -8 = 0xfffff8 -> 0xeafffff8
+        B_TO_K = 0xeafffff8
+        buf = bytearray(0x60)
+        words = {
+            0x00: MOV_R0_1, 0x04: BX_LR,                # known fn1
+            0x08: MOV_R0_1, 0x0c: BX_LR,                # leaf fn A (8 B)
+            0x10: MOV_R0_2, 0x14: MOV_R0_1, 0x18: B_TO_K,  # leaf fn B (12 B, tail-call)
+            0x1c: BX_LR,                                 # leaf fn C (4 B, single bx lr)
+            0x20: MOV_R0_2, 0x24: BX_LR,                # known fn2
+            0x28: 0x00000000, 0x2c: 0x00000000,         # all-zero gap (must be rejected)
+            0x30: MOV_R0_1, 0x34: BX_LR,                # known fn3
+            0x38: 0x00003468,                           # stray data word (not a return; rejected)
+            0x3c: MOV_R0_1, 0x40: BX_LR,                # known fn4
+        }
+        for off, w in words.items():
+            struct.pack_into("<I", buf, off, w)
+        parts = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code = {K + off: (4, 0) for off in (0x00, 0x04, 0x20, 0x24, 0x30, 0x34, 0x3c, 0x40)}
+        listing = gaps.Listing(code, {}, {K, K + 0x20, K + 0x30, K + 0x3c})
+        found, cleared = gaps.leaf_partitions(parts, listing)
+        self.assertEqual(found, {K + 0x08: (0, "leaf"), K + 0x10: (0, "leaf"), K + 0x1c: (0, "leaf")})
+        self.assertEqual(cleared, [])
+
+    def test_in_function_code(self):
+        """Unreachable code strictly inside an owned function: Thumb branch
+        trampolines, ARM add-pc delay NOP, and unreachable ARM blocks."""
+        K = 0x04000000
+        buf = bytearray(0x80)
+        # 1. Thumb fn at K+0x00: owned at K+0x00 (b +6 -> K+0x0a), gap at K+0x02..K+0x06
+        #    with two Thumb b trampolines targeting K+0x06 (owned) and K+0x08 (owned).
+        #    0x00: b 0x06 (disp=+1 -> 0xe001), 0x02: b 0x06 (disp=0 -> 0xe000), 0x04: b 0x08 (disp=0 -> 0xe000),
+        #    0x06: movs r0,#0 (0x2000), 0x08: bx lr (0x4770).
+        struct.pack_into("<5H", buf, 0x00, 0xe001, 0xe000, 0xe000, 0x2000, 0x4770)
+        # 2. ARM fn at K+0x20:
+        #    0x20: add pc, pc, r0, lsl #2 (0xe08ff100)
+        #    0x24: mov r0, r0 (0xe1a00000)  <-- pipeline delay NOP gap
+        #    0x28: bx lr (0xe12fff1e)
+        #    0x2c: mov r0, #1 (0xe3a00001)  <-- unreachable ARM block gap (8 B)
+        #    0x30: b K+0x34 (0xeaffffff)
+        #    0x34: bx lr (0xe12fff1e)
+        struct.pack_into("<6I", buf, 0x20, 0xe08ff100, 0xe1a00000, 0xe12fff1e, 0xe3a00001, 0xeaffffff, 0xe12fff1e)
+        parts = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code = {
+            K + 0x00: (2, 1), K + 0x06: (2, 1), K + 0x08: (2, 1),
+            K + 0x20: (4, 0), K + 0x28: (4, 0), K + 0x34: (4, 0),
+        }
+        listing = gaps.Listing(code, {}, {K, K + 0x20})
+        bodies = {
+            K: [(K + 0x00, K + 0x01), (K + 0x06, K + 0x09)],
+            K + 0x20: [(K + 0x20, K + 0x23), (K + 0x28, K + 0x2b), (K + 0x34, K + 0x37)],
+        }
+        found = gaps.in_function_code(gaps.Image(parts), parts, listing, bodies)
+        self.assertEqual(found, [
+            (K + 0x02, 2, 1, K),
+            (K + 0x04, 2, 1, K),
+            (K + 0x24, 4, 0, K + 0x20),
+            (K + 0x2c, 8, 0, K + 0x20),
+        ])
+        # Reject a Thumb trampoline targeting outside the owning function
+        struct.pack_into("<H", buf, 0x02, 0xe00d)  # targets K+0x20 (different fn)
+        parts2 = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        found2 = gaps.in_function_code(gaps.Image(parts2), parts2, listing, bodies)
+        self.assertEqual([x for x in found2 if x[3] == K], [])
+
 
 class GapsBounded(unittest.TestCase):
     """Whole data objects bounded by indexing code, copies, descriptors and
