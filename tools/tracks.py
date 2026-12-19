@@ -123,6 +123,9 @@ NV_LEN_REG = 0x08000b0a
 DECOMPRESS_FN = 0x080eab4c
 RO_RAM_DESCRIPTORS = ((0x04301374, 4, 8, 2, 1),)
 MENU_GROUP_REG = 0x08000a0c
+RAM_MENU_ITEMS = (0x081a4b74, 0x081a4b78)
+INPUT_MAPS = (0x0825ae6e, 50)
+BIDI = ((0x080e4218, 0x080e41c4, 10, (1, 2)), (0x080e4338, 0x080e42cc, 5, (0, 1)))
 SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA = 0x080f8678, 0x082c7ee4, 0x082c7ff8
 # Layouts inferred from the consumers in docs/HARDWARE.md, "Data in the gaps".
 COMMANDS = (0x081355cc, 76)
@@ -146,8 +149,10 @@ LITERAL_TABLES = (
     (0x000219f4, 6, 16),  # channel records
     (0x00022624, 5, 16),  # EIC controllers
     (0x04019e72, 7, 49),  # square drawing masks
+    (0x040207f2, 87, 8),  # dispatch ranges
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08034982, 164, 3),  # packed digit prefixes
+    (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
     (0x081aea2c, 35, 16),  # file extensions
     (0x081decde, 6 * 10, 4),  # date positions
@@ -629,7 +634,8 @@ def data_rules(parts, image):
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
-                       ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG])):
+                       ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
+                       ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
     if inside(parts, CLOCK_TABLES):
         descriptors["clock_tables"] = [CLOCK_TABLES]
