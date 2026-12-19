@@ -337,6 +337,40 @@ kinds fill what remains. Bytes one kind takes no other takes:
   one or more constant source addresses and a constant length (directly or
   along an equality-narrowed `cmp`/`beq`/`bne` arm), or an inline `ldm` from a
   constant address.
+- **Solar terms** (inferred). The lookup at `0x08206cb8` uses a byte per
+  month from January 1900. The calendar clamps months to 1 through 12
+  at `0x08206d82` and years to 1900 through 2100 at `0x08206d92`.
+  All 2,412 bytes decode to two days per month. Subtract the high nibble
+  from 15 for the first day (3 through 9) and add the low nibble to 15
+  for the second (18 through 24).
+- **Transform coefficients** (inferred). The selection at `0x0408b4c0`
+  pairs a window with rotations for N = 64 or 128. The calls starting
+  at `0x0408c05c` and their alternate path read 48 + 80 or 96 + 160
+  consecutive halfwords via the multiply loop at `0x04086668`. The
+  windows mirror around a flat maximum. The rotations at `0x040850c0`
+  skip the initial identity pair. All N/2 word pairs match cosine and
+  sine of πi/N scaled by 32767, starting at i = 0.
+  The stage tables selected at `0x0408a390` and `0x0408a378` feed the
+  six-word loads at `0x04082ccc` and `0x04082ff0`. Each stage rereads
+  the same groups before advancing to the next stage. The initial byte
+  stride is 32 or 64, divided by eight for the group count, then
+  quadrupled. This gives N/16 and N/4 groups. For each stage of G groups,
+  group i has three pairs for harmonics h = 2, 1, 3. At angle πih/(2G)
+  the pairs are cosine minus sine and sine, both rounded in Q30.
+- **Cluster boundaries** (inferred). The Myanmar and Khmer loops at
+  `0x080ff8dc` and `0x08289f50` first map 96 characters starting at
+  U+1000 or U+1780 to word properties. Their low halfwords plus the
+  joiner and non-joiner classes cover 19 or 12 columns. Starting in
+  state zero, each signed byte selects another row or stops the loop
+  if negative. Include only reachable rows, skipping Myanmar row 11.
+- **Image scaling** (inferred). The 79 thresholds at `0x080f24a2` match
+  every reduced fraction N/M with 1 ≤ N < M ≤ 16, in increasing order,
+  truncated to Q16. All 79 pairs match, including the last threshold
+  where the search falls back to unity. The switch at `0x080f236e` picks
+  a bank by N. The offset at `0x080f2358` is 3N(M−N−1) bytes. Bound
+  each bank through its last matching denominator. Require zero rows
+  for skipped ratios and N triples per populated row, each summing to
+  255 or 256 for the weighted sum shifted right eight at `0x080f21bc`.
 - **Command descriptors** (inferred). The store at `0x081eab8c` installs
   `0x081355cc` at context offset 0x1a2c. The lookup at `0x081ea5e2` uses
   16 times the command ID and checks that ID against the first halfword.

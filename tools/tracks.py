@@ -129,6 +129,11 @@ COMMANDS = (0x081355cc, 76)
 SHAPING = (0x081542f8, 0x08154354, ((0x08154b0c, 7), (0x08154b36, 7), (0x08154b60, 7),
                                     (0x08154b8a, 7), (0x08154bb4, 3), (0x08154bc6, 4)))
 QUANTIZERS = (0x081553a8, 0x08155616, 0x08155896, 5)
+CALENDAR = (0x082a85f7, 201)
+CLUSTERS = ((0x08153368, 0x081534e8, 19, (9, 18)), (0x08154c20, 0x08154e74, 12, (4, 11)))
+TRANSFORMS = ((0x040a6c8a, 0x040a6f8c, 0x040a72d8, 64), (0x040a6d8a, 0x040a708c, 0x040a74b8, 128))
+SCALER = (0x08152ec0, 0x08152f60, ((6, 0x0815309c), (9, 0x0815313e), (11, 0x081531fb),
+                                  (13, 0x081532a0), (15, 0x08153315)), 16)
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
@@ -596,9 +601,10 @@ def data_rules(parts, image):
         copy_fns[MEMCPY_WRAPPER] = (A.ARM_REG_R1,)
 
     descriptors = {}
-    for key, spec in (("commands", COMMANDS), ("shaping", SHAPING), ("quantizers", QUANTIZERS)):
-        if inside(parts, spec[0]):
-            descriptors[key] = [spec]
+    for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
+                       ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
+                       ("scaler", [SCALER])):
+        descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
     registered = []
     if inside(parts, NV_LEN_REG):
         registered.append((NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2))

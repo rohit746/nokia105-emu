@@ -5177,6 +5177,86 @@ class GapsBounded(unittest.TestCase):
     def _table_image(self, data):
         return gaps.Image([segments.Segment("user", self.K, segments.PF_R | segments.PF_X, bytes(data))])
 
+    def test_calendar_checks_both_days_and_stops_after_december(self):
+        k = self.K
+        buf = bytearray([0x96] * 25)
+
+        def parse():
+            return gaps.calendar_table(self._table_image(buf), gaps.Units({}), k, 2)
+
+        self.assertEqual(parse(), [(k, k + 24)])
+        for bad in (0x06, 0x90):
+            buf[23] = bad
+            self.assertEqual(parse(), [])
+
+    def test_cluster_tables_skip_unreachable_rows_and_stop_on_negative_states(self):
+        k = self.K
+        buf = bytearray(400)
+        struct.pack_into("<I", buf, 4, (1 << 25) | 1)
+        buf[384:393] = bytes([255, 2, 254, 3, 3, 3, 0, 2, 255])
+
+        def parse():
+            return gaps.cluster_tables(self._table_image(buf), gaps.Units({}), k, k + 384, 3, (2,))
+
+        self.assertEqual(parse(), [(k, k + 387), (k + 390, k + 393)])
+        buf[390] = 5  # the last row would run past the segment
+        self.assertEqual(parse(), [])
+        buf[390] = 0
+        buf[4] = 3
+        self.assertEqual(parse(), [])
+
+    def test_transform_matches_independent_tables(self):
+        k = self.K
+        n = 64
+        buf = bytearray(1024)
+        half = list(range(48)) + [32767] * 16
+        struct.pack_into("<128h", buf, 0, *half, *reversed(half))
+        # Rotate the unit vector instead of computing the angle of each pair.
+        import cmath
+        for start, groups, harmonics in [(256, 32, (1,)), (512, 4, (2, 1, 3)), (608, 16, (2, 1, 3))]:
+            step = cmath.rect(1, cmath.pi / (2 * groups))
+            for i in range(groups):
+                for h in harmonics:
+                    z = step ** (i * h)
+                    if groups == 32:
+                        x, y = z.real * 32767, z.imag * 32767
+                    else:
+                        x, y = (z.real - z.imag) * (1 << 30), z.imag * (1 << 30)
+                    struct.pack_into("<ii", buf, start, round(x), round(y))
+                    start += 8
+
+        def parse():
+            return gaps.transform_tables(self._table_image(buf), gaps.Units({}), k, k + 256, k + 512, n)
+
+        spans = [(k, k + 256), (k + 256, k + 512), (k + 512, k + 992)]
+        self.assertEqual(parse(), spans)
+        for i, (_, end) in enumerate(spans):
+            buf[end - k - 1] ^= 1
+            self.assertEqual(parse(), spans[:i] + spans[i + 1:])
+            buf[end - k - 1] ^= 1
+
+    def test_scaler_ratios_and_sparse_weights(self):
+        k = self.K
+        buf = bytearray(128)
+        pairs = [(5, 1), (4, 1), (3, 1), (5, 2), (2, 1), (5, 3), (3, 2), (4, 3), (5, 4)]
+        for i, (m, n) in enumerate(pairs):
+            struct.pack_into("BB", buf, 2 * i, m, n)
+            struct.pack_into("<I", buf, 32 + 4 * i, int(65536 * n / m))
+        for pos in (80, 92):
+            buf[pos:pos + 6] = bytes([64, 128, 64, 0, 255, 0])
+
+        def parse():
+            return gaps.scaler_tables(self._table_image(buf), gaps.Units({}), k, k + 32, [(2, k + 80)], 5)
+
+        self.assertEqual(parse(), [(k, k + 18), (k + 80, k + 98)])
+        buf[86] = 1  # nonzero hole for the reducible ratio 2/4
+        self.assertEqual(parse(), [(k, k + 18)])
+        buf[86] = 0
+        buf[96] = 1
+        self.assertEqual(parse(), [(k, k + 18)])
+        buf[32] ^= 1
+        self.assertEqual(parse(), [])
+
     def test_command_table_checks_nested_arguments(self):
         k = self.K
         buf = bytearray(256)

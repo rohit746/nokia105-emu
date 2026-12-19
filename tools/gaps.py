@@ -23,6 +23,7 @@ is part of that one and not a function; what is left has to hold again.
 import bisect
 import collections
 import ctypes
+import math
 import struct
 import sys
 from pathlib import Path
@@ -3589,6 +3590,102 @@ def quantizer_tables(image, code_u, divisors, multipliers, shifts, levels):
     return spans
 
 
+def calendar_table(image, code_u, base, years):
+    """One packed pair of solar-term days per month, starting in January."""
+    size = 12 * years
+    if not _fits_code_seg(image, code_u, base, size):
+        return []
+    for pair in image.read(base, size):
+        if not (3 <= 15 - (pair >> 4) <= 9 and 18 <= 15 + (pair & 15) <= 24):
+            return []
+    return [(base, base + size)]
+
+
+def cluster_tables(image, code_u, classes, transitions, columns, joiners):
+    """Myanmar and Khmer cluster boundaries. The low half of a character
+    property selects a column. Negative signed-byte transitions stop scanning."""
+    if not _fits_code_seg(image, code_u, classes, 96 * 4):
+        return []
+    alphabet = {word & 0xffff for word, in struct.iter_unpack("<I", image.read(classes, 96 * 4))}
+    alphabet.update(joiners)
+    if alphabet != set(range(columns)):
+        return []
+    spans = [(classes, classes + 96 * 4)]
+    todo, seen = [0], set()
+    while todo:
+        state = todo.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        row = transitions + columns * state
+        if not _fits_code_seg(image, code_u, row, columns):
+            return []
+        spans.append((row, row + columns))
+        todo.extend(x for x in image.read(row, columns) if x < 128)
+    return merged(spans)
+
+
+def transform_tables(image, code_u, window, rotations, stages, n):
+    """Validate the mirrored halfword window, Q15 real transform rotations
+    and the two radix-four stages of the 64- or 128-point transform."""
+    spans = []
+    if _fits_code_seg(image, code_u, window, 4 * n):
+        weights = struct.unpack(f"<{2*n}h", image.read(window, 4 * n))
+        ramp = weights[:3 * n // 4]
+        if (weights == weights[::-1] and ramp[0] >= 0 and all(a < b for a, b in zip(ramp, ramp[1:]))
+                and all(x == 32767 for x in weights[len(ramp):n])):
+            spans.append((window, window + 4 * n))
+
+    def match(addr, pairs):
+        size = 8 * len(pairs)
+        if _fits_code_seg(image, code_u, addr, size) and list(struct.iter_unpack("<ii", image.read(addr, size))) == pairs:
+            spans.append((addr, addr + size))
+
+    angles = [math.pi * i / n for i in range(n // 2)]
+    match(rotations, [(round(32767 * math.cos(a)), round(32767 * math.sin(a))) for a in angles])
+    pairs = []
+    for groups in (n // 16, n // 4):
+        for i in range(groups):
+            for harmonic in (2, 1, 3):
+                angle = math.pi * i * harmonic / (2 * groups)
+                sine = math.sin(angle)
+                pairs.append((round((math.cos(angle) - sine) * (1 << 30)), round(sine * (1 << 30))))
+    match(stages, pairs)
+    return spans
+
+
+def scaler_tables(image, code_u, ratios, thresholds, banks, limit):
+    """Check the complete ordered set of reduced ratios against Q16 thresholds.
+    Each bank is addressed by the unreduced row number, including holes."""
+    pairs = [(m, n) for m in range(2, limit + 1) for n in range(1, m) if math.gcd(m, n) == 1]
+    pairs.sort(key=lambda pair: (pair[1] << 16) // pair[0])
+    size = 2 * len(pairs)
+    if not (_fits_code_seg(image, code_u, ratios, size) and _fits_code_seg(image, code_u, thresholds, size * 2)):
+        return []
+    if list(struct.iter_unpack("BB", image.read(ratios, size))) != pairs:
+        return []
+    if any(image.word(thresholds + 4 * i) != (n << 16) // m for i, (m, n) in enumerate(pairs)):
+        return []
+    spans = [(ratios, ratios + size)]
+    for n, base in banks:
+        rows = {m for m, numerator in pairs if numerator == n}
+        if not rows:
+            continue
+        length = 3 * n * (max(rows) - n)
+        if not _fits_code_seg(image, code_u, base, length):
+            continue
+        for m in range(n + 1, max(rows) + 1):
+            row = image.read(base + 3 * n * (m - n - 1), 3 * n)
+            if m in rows:
+                if any(sum(triple) not in (255, 256) for triple in struct.iter_unpack("BBB", row)):
+                    break
+            elif any(row):
+                break
+        else:
+            spans.append((base, base + length))
+    return spans
+
+
 def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs):
     """Evaluate descriptor specifications (registered, fixed, returned_fixed,
     paired, menu_groups, bitmap, count_prefixed, struct_header, ro_ram) into (start, end) spans."""
@@ -3606,7 +3703,9 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
         return f
 
     for key, parse_table in (("commands", command_tables), ("shaping", shaping_tables),
-                             ("quantizers", quantizer_tables)):
+                             ("quantizers", quantizer_tables), ("calendar", calendar_table),
+                             ("clusters", cluster_tables), ("transforms", transform_tables),
+                             ("scaler", scaler_tables)):
         for spec in descriptors.get(key, ()):
             spans += parse_table(image, code_u, *spec)
 
