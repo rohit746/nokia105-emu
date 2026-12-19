@@ -87,6 +87,34 @@ ROUNDS = 30                 # of looking for code in the gaps, at most
 # the first boot stage's table (docs/HARDWARE.md, "Boot stages"): source,
 # destination, size and handler, of which 0x00000888 copies and 0x0000082c decodes
 BOOT_TABLE, ENTRIES, COPY, UNPACK = 0x00004ccc, 9, 0x00000888, 0x0000082c
+# Data-bounding specifications for the main program (docs/HARDWARE.md, "Data in the gaps"):
+# - thin memcpy wrapper 0x0400b374 (returns 0 when r2 == 0, else calls 0x00024ac0 through 0x04087af4)
+# - tag-length window tables parsed by 0x081ac038 via tables 0x0829c7e0, 0x082c3f8c, 0x0829c928
+#   and callers 0x04029648, 0x040296d6, 0x0402961a, 0x0806bce8
+# - MIDI soundbank header 0x040bc5dc (validated by 0x080fa360, read by 0x080fc514, 0x080fb87c, 0x0810a080)
+# - keymap tables returned by 0x08217406, 0x0821742e and 0x082172f8 (0x240 bytes: copied at 0x082174de, indexed at 0x082174b2)
+# - 2-level bitmap-compressed table 0x0812d8a6 indexed by 0x08229df4
+# - NV length table registration 0x08000b0a (read by 0x08000b32)
+# - menu group registration 0x08000a0c (read by 0x08000a22 and 0x040340ac)
+# - binary-searched subtable index 0x082c7ee4 -> 0x082c7ff8 in 0x080f8678
+COPY_LIBC = {"memcpy", "__aeabi_memcpy", "__aeabi_memcpy4", "__aeabi_memmove", "__aeabi_memmove4",
+             "__aeabi_memcpy_boot1", "__aeabi_memcpy4_boot1", "strncpy"}
+COMPARE_LIBC = {"memcmp", "strncmp"}
+MEMCPY_WRAPPER = 0x0400b374
+WINTAB_TABLES = ((0xf000, 0x0829c7e0, 0x29), (0xf100, 0x082c3f8c, 0x16), (0xe000, 0x0829c928, 0x15))
+WINTAB_INLINE = {0xf018: 1, 0xe002: 1, 0xf01f: 1, 0xe003: 1, 0xf01d: 0, 0xf01e: 3, 0xe005: 3}
+WINTAB_END = frozenset({0xf029, 0xefff})
+WINTAB_CALLERS = ((0x04029648, 0), (0x040296d6, 1), (0x0402961a, 1), (0x0806bce8, 0))
+SOUNDBANK_HEADER = 0x040bc5dc
+SOUNDBANK_FIELDS = ((0x08, 0x28, 2, 258), (0x0c, 0x2a, 2, 8), (0x10, 0x2c, 2, 20), (0x14, 0x2e, 2, 32),
+                    (0x18, 0x30, 2, 4), (0x1c, 0x30, 2, 4), (0x20, 0x34, 4, 1))
+KEYMAP_LOOKUPS = frozenset({0x08217406, 0x0821742e})
+KEYMAP_DIRECT = 0x082172f8
+KEYMAP_SIZE = 0x240
+BITMAP_FN, BITMAP_DATA = 0x08229df4, 0x0812d8a6
+NV_LEN_REG = 0x08000b0a
+MENU_GROUP_REG = 0x08000a0c
+SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA = 0x080f8678, 0x082c7ee4, 0x082c7ff8
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
@@ -419,18 +447,75 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
                                                 image=image).functions())
         found = {address: v for address, v in found.items() if address not in tried}    # what Ghidra refused
         tried |= found.keys()
-        targets = [] if found or program.name != ledger.MAIN else [
-            t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared, listing_text=digest,
-                                    image=image, cases=cases) if t not in made]
+        targets = []
+        calls_file = folder / f"calls{n}" / program.name
+        if not found and program.name == ledger.MAIN:
+            targets = [t for t in code_targets(ghidra, program, folder / f"calls{n}", known, shared=shared,
+                                               listing_text=digest, image=image, cases=cases) if t not in made]
         made.update(targets)
         if not found and not targets:
             avoid = images(parts) + [(address, address + size) for address, size in [*ran, *also]]     # what ran is code
+            bodies, jumps, copy_fns, descriptors, tagged = {}, {}, None, None, None
+            if program.name == ledger.MAIN and calls_file.exists():
+                call_stats = parse_stats(calls_file.read_text())
+                if call_stats.bodies:
+                    bodies = call_stats.bodies
+                    jumps = {**call_stats.jumps, **{call: targets_ for call, (_, _, targets_) in cases.items()}}
+                    copy_fns, descriptors, tagged = data_rules(parts, image)
             data = shared.once(("data", program.name, str(n), digest),
-                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies))
+                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
+                                                 bodies=bodies, jumps=jumps, copy_fns=copy_fns,
+                                                 descriptors=descriptors, tagged=tagged))
             (folder / "grow").write_text(gaps.plan({}, data))
             ghidra.run("Grow.java", folder / "grow", folder / "data", "nodump", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")
+
+
+def data_rules(parts, image):
+    """(copy_fns, descriptors, tagged) for gaps.data() on the main program,
+    built only for addresses present in parts."""
+    from capstone import arm as A
+    arg_regs = (A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3)
+    copy_fns = {}
+    for row in ledger.load():
+        if row.program != ledger.MAIN or not inside(parts, row.key[1]):
+            continue
+        if row.name in COPY_LIBC:
+            copy_fns[row.key[1]] = (A.ARM_REG_R1,)
+        elif row.name in COMPARE_LIBC:
+            copy_fns[row.key[1]] = (A.ARM_REG_R0, A.ARM_REG_R1)
+    if inside(parts, MEMCPY_WRAPPER):
+        copy_fns[MEMCPY_WRAPPER] = (A.ARM_REG_R1,)
+
+    descriptors = {}
+    if inside(parts, NV_LEN_REG):
+        descriptors["registered"] = [(NV_LEN_REG, A.ARM_REG_R1, A.ARM_REG_R2, 2)]
+    if all(inside(parts, a) for a in KEYMAP_LOOKUPS):
+        descriptors["fixed_from_tables"] = [(KEYMAP_LOOKUPS, 4, KEYMAP_SIZE)]
+    if inside(parts, KEYMAP_DIRECT):
+        descriptors["returned_fixed"] = [(KEYMAP_DIRECT, KEYMAP_SIZE)]
+    if inside(parts, BITMAP_FN) and inside(parts, BITMAP_DATA):
+        descriptors["bitmap"] = [(BITMAP_FN, BITMAP_DATA, 2)]
+    if all(inside(parts, a) for a in (SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA)):
+        descriptors["count_prefixed"] = [(SUBTABLE_FN, SUBTABLE_INDEX, 2, 2, SUBTABLE_DATA, 4)]
+    if inside(parts, SOUNDBANK_HEADER):
+        descriptors["headers"] = [(SOUNDBANK_HEADER, 0x38, SOUNDBANK_FIELDS)]
+    if inside(parts, MENU_GROUP_REG):
+        descriptors["menu_groups"] = [(MENU_GROUP_REG, A.ARM_REG_R1, 0x1c, 0, 4, 0x18, 0x28)]
+
+    tagged = []
+    if all(inside(parts, base) for _, base, _ in WINTAB_TABLES):
+        word_counts = dict(WINTAB_INLINE)
+        for tag0, base, count in WINTAB_TABLES:
+            for i in range(count):
+                w = image.word(base + 8 * i + 4)
+                if w is not None:
+                    word_counts[tag0 + i] = w
+        for caller, reg_idx in WINTAB_CALLERS:
+            if inside(parts, caller):
+                tagged.append((caller, arg_regs[reg_idx], word_counts, WINTAB_END))
+    return copy_fns, descriptors, tagged
 
 
 def code_targets(ghidra, program, folder, listing, shared=None, listing_text=None, image=None, cases=None):

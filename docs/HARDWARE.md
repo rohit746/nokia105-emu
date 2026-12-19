@@ -214,9 +214,44 @@ in what is left shows to be data (inferred, each range, in the same places and
 not in the copied images, nor in code that ran in the scenarios or the extra
 runs). A gap that a function's flow
 goes into (a jump, or an instruction that does not end it) may hold code and
-gets no data at all. The kinds, in this order; bytes one kind takes
-no other takes:
+gets no data at all. Whole objects whose start and end are shown come first:
+each must fit inside one code segment, hold at least one undefined byte, touch
+no code, copied image, executed block or flow gap, and straddle no existing
+data unit (replacing only stub data units wholly inside its range). Then the
+per-gap kinds fill what remains. Bytes one kind takes no other takes:
 
+- **table**: an object whose indexing code bounds its length (inferred, from
+  the code of functions in the project): an unsigned compare (`blo`, `bls`,
+  `bhs`, `bhi`) dominating an indexed load or returned table pointer, including
+  right-shifted indices and conditional ARM loads; a counting loop stepping by
+  1 from 0 to a constant bound (with optional 8/16-bit zero-extension); or a
+  binary search with initial `lo = 0`, `hi = N - 1` and `mid = (lo + hi) >> 1`.
+- **descriptor**: an object whose length comes from a descriptor that code
+  reads (inferred, from the code of the main program):
+  - length tables registered by `0x08000b0a` (halfword per item, read by
+    `0x08000b32`);
+  - `0x240`-byte keymaps pointed to by the bounded tables of `0x08217406` and
+    `0x0821742e` or returned directly by `0x082172f8` (copied by `0x082174de`
+    through `0x0400b374`, indexed as 12 rows of `0x30` bytes by `0x082174b2`);
+  - the second-level halfword table at `0x0812d8a6` indexed through the 8
+    first-level `(u16 base, u16 bitmask)` tables of `0x08229df4`;
+  - the 56-byte soundbank header at `0x040bc5dc` (loaded by `0x080fa3a0`,
+    validated by `0x080fa360`) and the tables its pointers and counts/lengths
+    at `+0x08..+0x20` and `+0x28..+0x34` name (read by `0x080fc514`,
+    `0x080fb87c` and `0x0810a080`);
+  - `0x28`-byte menu item arrays pointed to by 28-byte menu-group descriptors
+    registered via `0x08000a0c` (read by `0x08000a22` and `0x040340ac`);
+  - count-prefixed 4-byte subtables at `0x082c7ff8` indexed by halfword offsets
+    in `0x082c7ee4` (`0x080f8678`).
+- **copy**: a constant-length copy from a code segment: a call (direct or
+  through a veneer) to a copy or compare function (`symbols/libc.csv` plus the
+  `memcpy` wrapper `0x0400b374` calling `0x00024ac0` through `0x04087af4`) with
+  a constant source address and length, or an inline `ldm` from a constant
+  address.
+- **wintab**: a 32-bit tagged window-table stream passed to `0x04029648`,
+  `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by `0x081ac038` using
+  the tag word-count tables at `0x0829c7e0`, `0x082c3f8c` and `0x0829c928` up
+  to a terminator (`0xf029` or `0xefff`).
 - **read**: the scenarios or the extra runs read it as data, as above: an
   instruction that reads no byte of code that ran, in either, read those
   bytes (a byte, halfword or word each; only the bytes of a read that lie in
@@ -241,10 +276,10 @@ no other takes:
   point into the program, as many as follow. A word of data that Ghidra took
   for a pointer is no evidence here: a table of halfwords can look like one;
 - **padding**: fewer than four zeros alone between code or data that is
-  defined on both sides, up to where the next unit starts at an alignment
-  they are shorter than: a word, or a halfword when the next unit is a Thumb
-  instruction (as after the table behind a call of the switch helper). More
-  zeros can be the end of an object;
+  defined on both sides (including after a whole object above), up to where the
+  next unit starts at an alignment they are shorter than: a word, or a halfword
+  when the next unit is a Thumb instruction (as after the table behind a call
+  of the switch helper). More zeros can be the end of an object;
 - **fill**: 16 bytes or more of `0xff`, as erased flash is.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes

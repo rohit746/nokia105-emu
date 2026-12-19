@@ -29,6 +29,7 @@ address,kind,name,module,level,evidence
 0x04000000,thumb,,unsorted,L0,"observed: where kern starts; a function in Ghidra, called from kern"
 0x04007af4,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x04009008; only returns"
 0x04009008,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
+0x0400b374,thumb,,unsorted,L0,"inferred: returns 0 when r2 is 0, else calls 0x00024ac0 through the veneer at 0x04087af4"
 0x0400c038,thumb,,unsorted,L0,observed: returned from all 98 of its calls through 0x0810ef08 that ran
 0x04013472,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x08255698; the code before ends in a jump"
 0x04015f0c,label,,unsorted,L0,"observed: data, two words that code before it loads, up to the function at 0x04015f14"
@@ -43,11 +44,15 @@ address,kind,name,module,level,evidence
 0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
 0x0402905c,thumb,,unsorted,L0,"inferred: returns the word at offset 8 of what 0x04029e8e returns, or 0"
+0x0402961a,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
+0x04029648,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x081ac038
+0x040296d6,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
 0x04029e8e,thumb,,unsorted,L0,"inferred: called by 0x0402905c, which reads offset 8 of what it returns"
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
 0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
 0x0402d36a,thumb,,unsorted,L0,"inferred: stores r0 as the halfword at 0x042fc378, then checks it below 10 or 9"
 0x0402d392,thumb,,unsorted,L0,inferred: returns the halfword at 0x042fc378
+0x040340ac,thumb,,unsorted,L0,"inferred: reads a 28-byte menu-group descriptor returned by 0x08000a22: item pointer at +0 and u16 count at +0x18, stride 0x28"
 0x0403b050,arm,,unsorted,L0,"inferred: calls the entries of a table of 9 by the word at 0x043794b4, storing what each returns there"
 0x0403b1dc,label,,unsorted,L0,inferred: a computed call through a table of 9 entries; symbols/bounds.csv
 0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
@@ -71,9 +76,11 @@ address,kind,name,module,level,evidence
 0x0408116c,arm,,unsorted,L0,"observed: runs; 0x04080fa4 and 0x040812e0 branch to it, and 0x04081168 goes on with it"
 0x040812e0,arm,,unsorted,L0,observed: runs; branches to 0x0408116c
 0x04081344,arm,,unsorted,L0,"observed: runs, reached through the veneer at 0x0829788c; jumps through a register when that is not 0"
+0x04087af4,arm,,unsorted,L0,inferred: a veneer to 0x00024ac0
 0x04087ba4,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x04099150,label,,unsorted,L0,"inferred: a table of words, 105 a row, that 0x0402ceaa calls by"
 0x0409a7c8,label,,unsorted,L0,"inferred: a table of words, 35 a row, that 0x04042ede calls by"
+0x040bc5dc,label,,unsorted,L0,inferred: 56-byte soundbank header loaded by 0x080fa3a0 and validated by 0x080fa360; pointers at +0x08..+0x20 and counts/length at +0x28..+0x34
 0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
 0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
 0x042fc378,label,,unsorted,L0,inferred: a halfword in RAM that 0x0402d36a stores and 0x0402d392 returns
@@ -83,25 +90,37 @@ address,kind,name,module,level,evidence
 0x043794b4,label,,unsorted,L0,inferred: a word in RAM that 0x0403b050 calls its table's entries by
 0x0439cc94,label,,unsorted,L0,"observed: where bss ends, 0x93b04 bytes after 0x04309190"
 0x08000000,thumb,,unsorted,L0,"observed: where user starts; begins with a push, called from user"
+0x08000a0c,thumb,,unsorted,L0,inferred: registers a menu-group table passed in r1 for module r0
+0x08000a22,thumb,,unsorted,L0,inferred: returns the 28-byte menu-group descriptor registered by 0x08000a0c
+0x08000b0a,thumb,,unsorted,L0,"inferred: registers a table of r2 halfword item lengths at r1 for module r0, read by 0x08000b32"
 0x08000b32,thumb,,unsorted,L0,inferred: reads a stored item into where r1 points; 0x081d7bb4 calls it
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
 0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
 0x08055094,thumb,,unsorted,L0,"observed: runs; starts with a push, and 0x08055210 and 0x08055216, which are called, branch to it"
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
 0x08055216,thumb,,unsorted,L0,observed: called in a run; a branch to 0x08055094 and nothing else
+0x0806bce8,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x04029648
 0x0807091a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
+0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
+0x080fa360,arm,,unsorted,L0,inferred: checks the version and magic of the soundbank header at 0x040bc5dc
+0x080fa3a0,arm,,unsorted,L0,inferred: loads the soundbank header address 0x040bc5dc and passes it to 0x080fa360
+0x080fb87c,arm,,unsorted,L0,inferred: indexes the 20-byte and 32-byte tables pointed to by +0x10 and +0x14 of 0x040bc5dc
+0x080fc514,arm,,unsorted,L0,inferred: indexes the 258-byte and 8-byte tables pointed to by +0x08 and +0x0c of 0x040bc5dc
 0x0810264c,arm,,unsorted,L0,inferred: indexes a table of words in user code by the halfword at offset 8 of what r0 points to
 0x08102cc4,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
+0x0810a080,arm,,unsorted,L0,inferred: reads the 4-byte sample offsets and lengths at +0x18/+0x1c (count at +0x30) and checks the sample pool byte length at +0x34 of 0x040bc5dc
 0x0810ef08,arm,,unsorted,L0,"observed: runs, a veneer to 0x0400c038"
 0x0810efc0,arm,,unsorted,L0,"observed: runs, a veneer to 0x040c3310"
 0x0810f688,arm,,unsorted,L0,"observed: a veneer, ldr pc of the word after it"
 0x0810fb38,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x0811d758,label,,unsorted,L0,"inferred: a table of words, 17 a row, that 0x081f9896 calls by"
+0x0812d8a6,label,,unsorted,L0,"inferred: second-level halfword table indexed through 8 first-level (u16 base, u16 bitmask) tables in 0x08229df4"
 0x0819234c,label,,unsorted,L0,"observed: data, words that code before it loads (5 of these loads ran), up to the function at 0x08192368"
 0x08192368,thumb,,unsorted,L0,observed: called in a run; starts with a push
+0x081ac038,thumb,,unsorted,L0,"inferred: parses 32-bit tagged window tables using tag word-count tables at 0x0829c7e0, 0x082c3f8c and 0x0829c928"
 0x081b8b8a,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x081b8c94,thumb,,unsorted,L0,"inferred: calls the third word of a record of 12 bytes at 0x0829d5b4, by r0 below 3 with sign"
 0x081b8cbc,label,,unsorted,L0,inferred: a computed call through the records at 0x0829d5b4; symbols/bounds.csv
@@ -117,9 +136,15 @@ address,kind,name,module,level,evidence
 0x081ef878,label,,unsorted,L0,inferred: a word that points to 0x081ef52a in Thumb
 0x081f9896,label,,unsorted,L0,inferred: a computed call through a table of 17 words a row; symbols/bounds.csv
 0x081fef06,thumb,,unsorted,L0,"inferred: looks for r0 among r2 words at r1, writes the index it finds where r3 points and returns 1, else returns 0"
+0x082172f8,thumb,,unsorted,L0,"inferred: returns a pointer to a 0x240-byte keymap, directly or via 0x08217406 and 0x0821742e"
+0x08217406,thumb,,unsorted,L0,inferred: searches a table of 779 8-byte entries whose second word points to a 0x240-byte keymap
+0x0821742e,thumb,,unsorted,L0,inferred: searches a table of 389 8-byte entries whose second word points to a 0x240-byte keymap
+0x082174b2,thumb,,unsorted,L0,inferred: indexes 12 rows of 0x30 bytes (0x240 bytes) in a keymap returned by 0x082172f8
+0x082174de,thumb,,unsorted,L0,inferred: copies 0x240 bytes from a keymap returned by 0x082172f8 through 0x0400b374
 0x0821dbce,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
 0x08226316,thumb,,unsorted,L0,observed: starts with a push
 0x0822657e,label,,unsorted,L0,"observed: in 0x08226316, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
+0x08229df4,thumb,,unsorted,L0,"inferred: indexes 8 first-level (u16 base, u16 bitmask) tables by shifted codepoints and reads halfwords from 0x0812d8a6"
 0x0822aecc,thumb,,unsorted,L0,observed: called in a run; loads an address from a table at index r0 and jumps to it through a register
 0x0822b234,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
 0x0822b562,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
@@ -144,8 +169,13 @@ address,kind,name,module,level,evidence
 0x0828b2ac,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x04081344; starts with a push"
 0x0828c010,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x080e4f54; the code before ends in a return"
 0x0829788c,arm,,unsorted,L0,"observed: runs, a veneer to 0x04081344"
+0x0829c7e0,label,,unsorted,L0,inferred: 41-entry 8-byte tag word-count table for window-table tags 0xf000..0xf028 read by 0x081ac038
+0x0829c928,label,,unsorted,L0,inferred: 21-entry 8-byte tag word-count table for window-table tags 0xe000..0xe014 read by 0x081ac038
 0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
 0x082a79e0,label,,unsorted,L0,"inferred: a table of words, 43 a row, that 0x0807091a calls by"
+0x082c3f8c,label,,unsorted,L0,inferred: 22-entry 8-byte tag word-count table for window-table tags 0xf100..0xf115 read by 0x081ac038
+0x082c7ee4,label,,unsorted,L0,inferred: 70-entry 4-byte binary-search index table read by 0x080f8678
+0x082c7ff8,label,,unsorted,L0,inferred: base of count-prefixed 4-byte subtables indexed by halfword offsets from 0x082c7ee4 in 0x080f8678
 0x08500000,label,,unsorted,L0,observed: where rsrc starts
 0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; called in a run, as Thumb code that jumps to ARM"
 0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"

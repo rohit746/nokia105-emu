@@ -1,7 +1,8 @@
 // Run by tools/tracks.py on a program it built, after the analysis. Arguments:
 // the plan and the file to write the listing to. Lines of the plan:
 //   entry   address thumb       a function starts there (tools/gaps.py says why)
-//   data    address size kind   data: read, string, unicode, pointers, padding, fill
+//   data    address size kind   data: read, copied, string, unicode, pointers,
+//                               padding, fill, table, copy, descriptor, wintab
 //   target  address thumb address thumb   a computed call there goes to a
 //                               function there (tools/indirect.py says why)
 //   inside  address address     no function starts at the first: it is in the
@@ -215,8 +216,11 @@ public class Grow extends GhidraScript {
                 changed = true;
             } else if (f[0].equals("data")) {
                 int size = Integer.parseInt(f[2]);
-                Data d = DataUtilities.createData(currentProgram, a, type(f[3], size), size,
-                    DataUtilities.ClearDataMode.CHECK_FOR_SPACE);
+                DataUtilities.ClearDataMode clearMode =
+                    (f[3].equals("table") || f[3].equals("copy") || f[3].equals("descriptor") || f[3].equals("wintab"))
+                    ? DataUtilities.ClearDataMode.CLEAR_ALL_CONFLICT_DATA
+                    : DataUtilities.ClearDataMode.CHECK_FOR_SPACE;
+                Data d = DataUtilities.createData(currentProgram, a, type(f[3], size), size, clearMode);
                 if (d.getLength() != size) throw new Exception(f[3] + " at " + a + " is " + d.getLength() + " bytes");
             }
         }
