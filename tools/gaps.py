@@ -1952,6 +1952,15 @@ def _forward_cmp_tables(image, f, slicer, fn, code_u, indirect, cmps):
                         todo.append((ins.operands[0].imm, dict(e), steps + 1, visited))
                     else:
                         todo.append((at + ins.size, dict(e), steps + 1, visited))
+                        # Also follow bne of a single-value check `cmp r_var, #K; bne tgt` (0 < K < n - 1),
+                        # where the != K arm still spans [0, n - 1].
+                        preds_b = f.before.get(at, ())
+                        if len(preds_b) == 1 and ins.operands[0].imm != out_edge and n >= 3:
+                            ci_b = f.decode(next(iter(preds_b)))
+                            if ci_b is not None and ci_b.id == A.ARM_INS_CMP and len(ci_b.operands) == 2 and \
+                                    ci_b.operands[0].type == A.ARM_OP_REG and ci_b.operands[1].type == A.ARM_OP_IMM and \
+                                    e.get(ci_b.operands[0].reg) == (1, 0, 0) and 0 < ci_b.operands[1].imm < n - 1:
+                                todo.append((ins.operands[0].imm, dict(e), steps + 1, visited))
                 else:
                     # Only continue along fallthrough (e.g. past a null-pointer or bitmask guard),
                     # never jump into another conditional branch arm.
@@ -2698,7 +2707,8 @@ def walk_tagged(image, start, word_counts, terminators, limit=1024):
 
 def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
     """(start, end) of tagged streams passed to functions in specs:
-    [(fn_addr, ptr_reg, word_counts, terminators)]."""
+    [(fn_addr, ptr_reg, word_counts, terminators)], including 1-2 hop
+    parameter-forwarding wrappers and RAM-global handoffs."""
     import indirect
     DataSlicer = _make_data_slicer(indirect)
     code_u = Units(listing.code)
@@ -2713,11 +2723,96 @@ def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
             f = funcs[fn] = indirect.Function(image, listing.code, bodies[fn], jumps, (), code_starts)
         return f
 
+    veneers = _veneer_targets(image, parts)
     by_fn = {fn_addr: (ptr_reg, word_counts, terminators) for fn_addr, ptr_reg, word_counts, terminators in specs}
-    for v, t in _veneer_targets(image, parts).items():
+    for v, t in veneers.items():
         if t in by_fn:
             by_fn[v] = by_fn[t]
+
+    # Collect call sites to tagged functions, and also discover 1-2 hop parameter
+    # wrappers and RAM globals read into tagged call arguments.
+    ram_globals = {}  # glob_addr -> (word_counts, terminators)
+    for _ in range(2):
+        new_fn = {}
+        for addr, (_, thumb) in listing.code.items():
+            if addr in listing.loose:
+                continue
+            ins = image.decode(addr, thumb, need_regs=False)
+            if ins is None or ins.id not in (A.ARM_INS_BL, A.ARM_INS_BLX) or not ins.operands or ins.operands[0].type != A.ARM_OP_IMM:
+                continue
+            spec = by_fn.get(ins.operands[0].imm)
+            if spec is None:
+                continue
+            fn = owner(addr)
+            if fn is None:
+                continue
+            ptr_reg, word_counts, terminators = spec
+            f = get_func(fn)
+            slicer = DataSlicer(image, f, fn)
+            spills = _prologue_param_spills(f, fn)
+            for orig in slicer.origins(addr, ptr_reg, 0):
+                if fn not in by_fn:
+                    pidx = _resolve_param(f, orig, spills, indirect)
+                    if pidx is not None and 0 <= pidx < 4:
+                        new_fn[fn] = (_ARG_REGS[pidx], word_counts, terminators)
+                if orig.what == "load" and orig.b == 4:
+                    g = indirect.number(orig.a, image)
+                    if g is not None and not _in_code_seg(image, g) and 0x04000000 <= g < 0x05000000:
+                        ram_globals.setdefault(g, (word_counts, terminators))
+        if not new_fn:
+            break
+        for wfn, wspec in new_fn.items():
+            by_fn[wfn] = wspec
+            for v, t in veneers.items():
+                if t == wfn:
+                    by_fn[v] = wspec
+
     spans = []
+    # Trace writers to any RAM global passed to a tagged caller (both constant
+    # ROM pointers stored directly and wrapper functions storing a parameter).
+    if ram_globals:
+        glob_wrappers = {}
+        for fn in _data_functions(image, listing, bodies):
+            f = get_func(fn)
+            has_str = any(f.decode(at) is not None and f.decode(at).id == A.ARM_INS_STR for at in f.code)
+            if not has_str:
+                continue
+            slicer = DataSlicer(image, f, fn)
+            spills = None
+            for at in sorted(f.code):
+                ins = f.decode(at)
+                if ins is None or ins.id != A.ARM_INS_STR or len(ins.operands) < 2 or ins.operands[1].type != A.ARM_OP_MEM:
+                    continue
+                mem = ins.operands[1].mem
+                if mem.base == A.ARM_REG_SP or mem.index:
+                    continue
+                base = indirect.number(slicer.one(at, mem.base, 0), image)
+                if base is None:
+                    continue
+                g = (base + mem.disp) & 0xffffffff
+                g_spec = ram_globals.get(g)
+                if g_spec is None:
+                    continue
+                wc, terms = g_spec
+                val_reg = ins.operands[0].reg
+                for orig in slicer.origins(at, val_reg, 0):
+                    v = indirect.number(orig, image)
+                    if v is not None and _in_code_seg(image, v):
+                        sz = walk_tagged(image, v, wc, terms)
+                        if sz is not None and _fits_code_seg(image, code_u, v, sz):
+                            spans.append((v, v + sz))
+                    elif fn not in by_fn:
+                        if spills is None:
+                            spills = _prologue_param_spills(f, fn)
+                        pidx = _resolve_param(f, orig, spills, indirect)
+                        if pidx is not None and 0 <= pidx < 4:
+                            glob_wrappers[fn] = (_ARG_REGS[pidx], wc, terms)
+        for wfn, wspec in glob_wrappers.items():
+            by_fn[wfn] = wspec
+            for v, t in veneers.items():
+                if t == wfn:
+                    by_fn[v] = wspec
+
     for addr, (_, thumb) in listing.code.items():
         if addr in listing.loose:
             continue
@@ -5371,16 +5466,373 @@ def flex_dfa_tables(image, listing, bodies, jumps=None, funcs=None):
     return sorted(set(spans))
 
 
+def _build_standard_patterns():
+    """Standard published tables computed from their specifications (no firmware
+    bytes): FIPS-197 AES S-box / InvS-box / GF(2^8) Rcon[255], ARM RVCT C
+    locale __rt_ctype_table (257 B), and ITU-T T.81 Annex K JPEG Huffman tables."""
+    def gf_mul(a, b):
+        p = 0
+        for _ in range(8):
+            if b & 1:
+                p ^= a
+            hi = a & 0x80
+            a = (a << 1) & 0xff
+            if hi:
+                a ^= 0x1b
+            b >>= 1
+        return p
+
+    def gf_inv(a):
+        if a == 0:
+            return 0
+        r, base, exp = 1, a, 254
+        while exp:
+            if exp & 1:
+                r = gf_mul(r, base)
+            base = gf_mul(base, base)
+            exp >>= 1
+        return r
+
+    sbox = bytearray(256)
+    inv_sbox = bytearray(256)
+    for i in range(256):
+        x = gf_inv(i)
+        s = x ^ ((x << 1) | (x >> 7)) ^ ((x << 2) | (x >> 6)) ^ ((x << 3) | (x >> 5)) ^ ((x << 4) | (x >> 4)) ^ 0x63
+        s &= 0xff
+        sbox[i] = s
+        inv_sbox[s] = i
+
+    rcon = bytearray(255)
+    rcon[0] = 0x8d
+    v = 1
+    for i in range(1, 255):
+        rcon[i] = v
+        v = gf_mul(v, 2)
+
+    ctype = bytearray(257)
+    for c in range(256):
+        m = 0
+        if 9 <= c <= 13 or c == 32:
+            m |= 0x01  # __S
+        if (33 <= c <= 47) or (58 <= c <= 64) or (91 <= c <= 96) or (123 <= c <= 126):
+            m |= 0x02  # __P
+        if c == 32:
+            m |= 0x04  # __B
+        if 0x61 <= c <= 0x7a:
+            m |= 0x08  # __L
+        if 0x41 <= c <= 0x5a:
+            m |= 0x10  # __U
+        if 0x30 <= c <= 0x39:
+            m |= 0x20  # __N
+        if c <= 0x1f or c == 0x7f:
+            m |= 0x40  # __C
+        if (0x41 <= c <= 0x46) or (0x61 <= c <= 0x66):
+            m |= 0x80  # __X
+        ctype[c + 1] = m
+
+    # ITU-T T.81 Annex K standard JPEG DC & AC Huffman tables (bits[17] + huffval)
+    dc_vals = bytes(range(12))
+    k3_dc = bytes((0, 0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0)) + dc_vals
+    k4_dc = bytes((0, 0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0)) + dc_vals
+    k5_ac = bytes((0, 0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 0x7d)) + bytes((
+        0x01, 0x02, 0x03, 0x00, 0x04, 0x11, 0x05, 0x12, 0x21, 0x31, 0x41, 0x06, 0x13, 0x51, 0x61, 0x07,
+        0x22, 0x71, 0x14, 0x32, 0x81, 0x91, 0xa1, 0x08, 0x23, 0x42, 0xb1, 0xc1, 0x15, 0x52, 0xd1, 0xf0,
+        0x24, 0x33, 0x62, 0x72, 0x82, 0x09, 0x0a, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x25, 0x26, 0x27, 0x28,
+        0x29, 0x2a, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49,
+        0x4a, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69,
+        0x6a, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89,
+        0x8a, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a, 0xa2, 0xa3, 0xa4, 0xa5, 0xa6, 0xa7,
+        0xa8, 0xa9, 0xaa, 0xb2, 0xb3, 0xb4, 0xb5, 0xb6, 0xb7, 0xb8, 0xb9, 0xba, 0xc2, 0xc3, 0xc4, 0xc5,
+        0xc6, 0xc7, 0xc8, 0xc9, 0xca, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xd9, 0xda, 0xe1, 0xe2,
+        0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe8, 0xe9, 0xea, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8,
+        0xf9, 0xfa,
+    ))
+    k6_ac = bytes((0, 0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 0x77)) + bytes((
+        0x00, 0x01, 0x02, 0x03, 0x11, 0x04, 0x05, 0x21, 0x31, 0x06, 0x12, 0x41, 0x51, 0x07, 0x61, 0x71,
+        0x13, 0x22, 0x32, 0x81, 0x08, 0x14, 0x42, 0x91, 0xa1, 0xb1, 0xc1, 0x09, 0x23, 0x33, 0x52, 0xf0,
+        0x15, 0x62, 0x72, 0xd1, 0x0a, 0x16, 0x24, 0x34, 0xe1, 0x25, 0xf1, 0x17, 0x18, 0x19, 0x1a, 0x26,
+        0x27, 0x28, 0x29, 0x2a, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48,
+        0x49, 0x4a, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68,
+        0x69, 0x6a, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87,
+        0x88, 0x89, 0x8a, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a, 0xa2, 0xa3, 0xa4, 0xa5,
+        0xa6, 0xa7, 0xa8, 0xa9, 0xaa, 0xb2, 0xb3, 0xb4, 0xb5, 0xb6, 0xb7, 0xb8, 0xb9, 0xba, 0xc2, 0xc3,
+        0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xc9, 0xca, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6, 0xd7, 0xd8, 0xd9, 0xda,
+        0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe8, 0xe9, 0xea, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8,
+        0xf9, 0xfa,
+    ))
+    return (
+        (bytes(sbox), 0),
+        (bytes(inv_sbox), 0),
+        (bytes(rcon), 0),
+        (bytes(ctype), 0),
+        (k3_dc, 0),
+        (k4_dc, 0),
+        (k5_ac, 256 - 162),  # libjpeg JHUFF_TBL fixed 256-byte huffval zero tail
+        (k6_ac, 256 - 162),
+    )
+
+
+_STANDARD_PATTERNS = _build_standard_patterns()
+_USB_SUB_TYPES = frozenset({2, 4, 5, 6, 7, 9, 11, 0x21, 0x22, 0x24, 0x25})
+
+
+def _usb_descriptor_len(image, addr):
+    """Exact byte length of a standard USB 2.0 descriptor at addr, or None."""
+    hdr = image.read(addr, 4)
+    if len(hdr) < 4:
+        return None
+    blen, btype = hdr[0], hdr[1]
+    if btype == 2 and blen == 9:
+        total = struct.unpack_from("<H", hdr, 2)[0]
+        if not 9 <= total <= 512:
+            return None
+        raw = image.read(addr, total)
+        if len(raw) != total:
+            return None
+        off = 0
+        while off < total:
+            if off + 2 > total:
+                return None
+            sl, st = raw[off], raw[off + 1]
+            if sl < 2 or off + sl > total or st not in _USB_SUB_TYPES:
+                return None
+            off += sl
+        return total
+    if btype == 1 and blen == 18:
+        raw = image.read(addr, 18)
+        if len(raw) == 18 and struct.unpack_from("<H", raw, 2)[0] in (0x0100, 0x0110, 0x0200, 0x0201) \
+                and raw[7] in (8, 16, 32, 64):
+            return 18
+    if btype == 3 and 4 <= blen <= 254 and not (blen & 1):
+        raw = image.read(addr, blen)
+        if len(raw) != blen:
+            return None
+        if blen == 4 and raw[2] == 0x09 and raw[3] == 0x04:
+            return 4
+        if blen >= 6 and all(raw[i + 1] == 0 and 32 <= raw[i] < 127 for i in range(2, blen, 2)):
+            return blen
+    return None
+
+
+def _code_computed_ptrs(image, listing, bodies):
+    """Code-segment addresses materialized by owned functions via PC-relative
+    ldr/adr and optional immediate add/sub adjustments within a basic block."""
+    ptrs = set()
+    for blist in bodies.values():
+        for lo, hi in blist:
+            a, reg_val = lo, {}
+            while a <= hi:
+                entry = listing.code.get(a)
+                if entry is not None and a not in listing.loose:
+                    sz, th = entry
+                    ins = image.decode(a, th, need_regs=False)
+                    if ins is not None:
+                        ops = ins.operands
+                        if ins.id == A.ARM_INS_LDR and len(ops) >= 2 and ops[0].type == A.ARM_OP_REG and \
+                                ops[1].type == A.ARM_OP_MEM and ops[1].mem.base == A.ARM_REG_PC and not ops[1].mem.index:
+                            pc = (a + 4) & ~3 if th else a + 8
+                            w = image.word(pc + ops[1].mem.disp)
+                            if w is not None:
+                                reg_val[ops[0].reg] = w
+                                if w >= NUMBERS and _in_code_seg(image, w):
+                                    ptrs.add(w)
+                        elif ins.id == A.ARM_INS_ADR and len(ops) >= 2 and ops[0].type == A.ARM_OP_REG and ops[1].type == A.ARM_OP_IMM:
+                            w = ops[1].imm
+                            reg_val[ops[0].reg] = w
+                            if w >= NUMBERS and _in_code_seg(image, w):
+                                ptrs.add(w)
+                        elif ins.id in (A.ARM_INS_ADD, A.ARM_INS_SUB, A.ARM_INS_SUBS) and len(ops) in (2, 3) and \
+                                ops[0].type == A.ARM_OP_REG and ops[-1].type == A.ARM_OP_IMM:
+                            src = ops[1].reg if len(ops) == 3 and ops[1].type == A.ARM_OP_REG else ops[0].reg
+                            if src in reg_val:
+                                delta = ops[-1].imm if ins.id == A.ARM_INS_ADD else -ops[-1].imm
+                                w = (reg_val[src] + delta) & 0xffffffff
+                                reg_val[ops[0].reg] = w
+                                if w >= NUMBERS and _in_code_seg(image, w):
+                                    ptrs.add(w)
+                            else:
+                                reg_val.pop(ops[0].reg, None)
+                        elif ins.id in (A.ARM_INS_MOV, A.ARM_INS_MOVS) and len(ops) == 2 and ops[0].type == A.ARM_OP_REG:
+                            if ops[1].type == A.ARM_OP_REG and ops[1].reg in reg_val:
+                                reg_val[ops[0].reg] = reg_val[ops[1].reg]
+                            else:
+                                reg_val.pop(ops[0].reg, None)
+                        elif ins.id in (A.ARM_INS_BL, A.ARM_INS_BLX):
+                            for r in (A.ARM_REG_R0, A.ARM_REG_R1, A.ARM_REG_R2, A.ARM_REG_R3, A.ARM_REG_R12):
+                                reg_val.pop(r, None)
+                        elif ins.id == A.ARM_INS_B:
+                            reg_val.clear()
+                        elif ops and ops[0].type == A.ARM_OP_REG:
+                            reg_val.pop(ops[0].reg, None)
+                    a += sz
+                else:
+                    reg_val.clear()
+                    a += 2
+    return ptrs
+
+
+def standard_tables(image, parts, listing, bodies=None, code_ptrs=None):
+    """(start, end) of objects in CODE segments whose exact content matches a
+    standard published format (AES S-box/InvS-box/Rcon, ARM RVCT ctype table,
+    ITU-T T.81 JPEG Annex K Huffman tables, USB 2.0 descriptors, and the
+    512-byte Spreadtrum SPRD-SECUREFLAG header)."""
+    code_u = Units(listing.code)
+    spans = []
+    for s in parts:
+        if s.name not in CODE:
+            continue
+        buf = s.data
+        for pat, zero_tail in _STANDARD_PATTERNS:
+            pos = 0
+            while (pos := buf.find(pat, pos)) >= 0:
+                addr = s.address + pos
+                size = len(pat)
+                if zero_tail and pos + size + zero_tail <= len(buf) and not any(buf[pos + size:pos + size + zero_tail]):
+                    size += zero_tail
+                if _fits_code_seg(image, code_u, addr, size):
+                    spans.append((addr, addr + size))
+                pos += 1
+        # Spreadtrum 512-byte SPRD-SECUREFLAG header immediately before 0x524c56ff VLR block
+        pos = 0
+        while (pos := buf.find(b"SPRD-SECUREFLAG\x00", pos)) >= 0:
+            addr = s.address + pos
+            if not (addr & 0x1ff) and pos + 0x204 <= len(buf) and buf[pos + 0x20:pos + 0x24] == b"CODE" and \
+                    buf[pos + 0x30:pos + 0x34] == b"VLR:" and not any(buf[pos + 0x40:pos + 0x200]) and \
+                    struct.unpack_from("<I", buf, pos + 0x200)[0] == 0x524c56ff and _fits_code_seg(image, code_u, addr, 0x200):
+                spans.append((addr, addr + 0x200))
+            pos += 0x200
+    # USB 2.0 standard descriptors at code-computed pointers, plus immediately adjacent descriptors
+    if code_ptrs is None and bodies:
+        code_ptrs = _code_computed_ptrs(image, listing, bodies)
+    if code_ptrs:
+        seen_usb = set()
+        for addr in sorted(code_ptrs):
+            if addr in seen_usb:
+                continue
+            sz = _usb_descriptor_len(image, addr)
+            if sz is None or not _fits_code_seg(image, code_u, addr, sz):
+                continue
+            cur = addr
+            while cur not in seen_usb:
+                dsz = _usb_descriptor_len(image, cur)
+                if dsz is None or not _fits_code_seg(image, code_u, cur, dsz):
+                    break
+                seen_usb.add(cur)
+                spans.append((cur, cur + dsz))
+                nxt = cur + dsz
+                # Allow 0..3 zero alignment bytes between adjacent descriptors
+                if _usb_descriptor_len(image, nxt) is not None:
+                    cur = nxt
+                else:
+                    aligned = (nxt + 3) & ~3
+                    if aligned > nxt and not any(image.read(nxt, aligned - nxt)) and _usb_descriptor_len(image, aligned) is not None:
+                        cur = aligned
+                    else:
+                        break
+    return sorted(set(spans))
+
+
+def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
+    """[(start, end, kind)] of NUL-terminated UTF-16LE ('wstring') or ASCII
+    ('cstring') strings referenced by code-computed pointers or by 4-byte
+    aligned pointers inside defined data / newly bounded tables, allowing
+    replacement of small (<= 8 B) conflicting stub data units wholly inside."""
+    code_u = Units(listing.code)
+    defined = Units(listing.data)
+    data_ptrs = set()
+    for s in parts:
+        if sources is not None and s.name not in sources:
+            continue
+        buf = s.data[:len(s.data) & ~3]
+        for i, (w,) in enumerate(struct.iter_unpack("<I", buf)):
+            if w < NUMBERS or not _in_code_seg(image, w):
+                continue
+            at = s.address + 4 * i
+            if code_u.at(at) is None and defined.at(at) is not None:
+                data_ptrs.add(w)
+    for a, b in table_spans:
+        at = (a + 3) & ~3
+        while at + 4 <= b:
+            w = image.word(at)
+            if w is not None and w >= NUMBERS and _in_code_seg(image, w):
+                data_ptrs.add(w)
+            at += 4
+
+    def check_stubs(addr, end):
+        ds = defined.at(addr)
+        if ds is not None and ds < addr:
+            return False
+        de = defined.at(end - 1)
+        if de is not None and de + listing.data[de] > end:
+            return False
+        for d in defined.overlapping(addr, end):
+            if listing.data[d] > 8:
+                return False
+        return True
+
+    found = []
+    for ptrs, min_ascii in ((code_ptrs, 2), (data_ptrs - code_ptrs, 3)):
+        for addr in sorted(ptrs):
+            if code_u.at(addr) is not None:
+                continue
+            seg = image.segment(addr)
+            if seg is None or seg.name not in CODE:
+                continue
+            seg_end = seg.address + len(seg.data)
+            if not (addr & 1):
+                p, limit = addr, min(addr + 512, seg_end - 1)
+                ok = True
+                while p < limit:
+                    if code_u.at(p) is not None or code_u.at(p + 1) is not None:
+                        ok = False
+                        break
+                    b2 = image.read(p, 2)
+                    if b2 == b"\x00\x00":
+                        p += 2
+                        break
+                    if b2[1] != 0 or not (32 <= b2[0] < 127):
+                        ok = False
+                        break
+                    p += 2
+                else:
+                    ok = False
+                if ok and p - addr >= 6 and check_stubs(addr, p):
+                    found.append((addr, p, "wstring"))
+                    continue
+            p, limit = addr, min(addr + 2048, seg_end)
+            ok = True
+            while p < limit:
+                if code_u.at(p) is not None:
+                    ok = False
+                    break
+                c = image.read(p, 1)[0]
+                if c == 0:
+                    p += 1
+                    break
+                if not (32 <= c < 127 or c in (9, 10, 13)):
+                    ok = False
+                    break
+                p += 1
+            else:
+                ok = False
+            if ok and p - addr >= min_ascii + 1 and check_stubs(addr, p):
+                found.append((addr, p, "cstring"))
+    return sorted(set(found), key=lambda x: (-(x[1] - x[0]), x[0]))
+
+
 def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies=(),
-         bodies=None, jumps=None, copy_fns=None, descriptors=None, tagged=None):
+         bodies=None, jumps=None, copy_fns=None, descriptors=None, tagged=None, clear_out=None):
     """(address, size, kind) of the data in the gaps that something shows to
     be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
     size) that the runs read as data (data_reads()); copies: what they read
     by copies (copy_reads()). sources: the segments whose references count
     (all but resources). bodies, jumps, copy_fns, descriptors, tagged: inputs
-    for bounding whole data objects from code, copies, descriptors and formats."""
+    for bounding whole data objects from code, copies, descriptors and formats.
+    clear_out: optional list receiving (address, size) of unexecuted loose code
+    cleared under proven whole data objects."""
     image = image if image is not None else Image(parts)
     code, defined = Units(listing.code), Units(listing.data)
+    owned_code = Units({a: v for a, v in listing.code.items() if a not in listing.loose}) if clear_out is not None else code
     counted = [(s.address, s.address + len(s.data)) for s in parts if sources is None or s.name in sources]
     flows = sorted(listing.flows)       # a gap a function's flow goes into may be code: none of it is data
     avoid = merged(avoid)
@@ -5395,7 +5847,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
     def gap_of(address):
         i = bisect.bisect(starts, address) - 1
         return pieces[i] if i >= 0 and address < pieces[i][1] else None
-    taken, found = set(), []
+    taken, found, accepted_whole = set(), [], []
+    cleared_loose = set()
 
     def take(address, size, kind):
         gap = gap_of(address)
@@ -5413,46 +5866,71 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             i += 1
         return False
 
-    def take_whole(address, size, kind):
+    def take_whole(address, size, kind, allow_straddle=True):
         end = address + size
-        if not _fits_code_seg(image, code, address, size):
-            return
+        if not _fits_code_seg(image, owned_code, address, size):
+            return False
         if avoid_u.overlaps(address, end) or flow_gaps.overlaps(address, end):
-            return
+            return False
+        loose_hit = [c for c in code.overlapping(address, end) if c in listing.loose] if clear_out is not None else []
+        if any(avoid_u.overlaps(c, c + listing.code[c][0]) for c in loose_hit):
+            return False
         d_start = defined.at(address)
-        if d_start is not None and d_start < address:
-            return
         d_end = defined.at(end - 1)
-        if d_end is not None and d_end + listing.data[d_end] > end:
-            return
-        if not has_undefined(address, end) or taken.intersection(range(address, end)):
-            return
+        straddles = (d_start is not None and d_start < address) or (d_end is not None and d_end + listing.data[d_end] > end)
+        if straddles:
+            if not allow_straddle or loose_hit:
+                return False
+            # Define strictly undefined sub-pieces inside [address, end) without disturbing straddling units
+            existing = [(d, d + listing.data[d]) for d in defined.overlapping(address, end)]
+            added_any = False
+            for sa, sb in without((address, end), merged(existing)):
+                gap = gap_of(sa)
+                if gap and sb <= gap[1] and not taken.intersection(range(sa, sb)):
+                    taken.update(range(sa, sb))
+                    found.append((sa, sb - sa, kind))
+                    added_any = True
+            return added_any
+        if (not has_undefined(address, end) and not loose_hit) or taken.intersection(range(address, end)):
+            return False
+        for c in loose_hit:
+            cleared_loose.add((c, listing.code[c][0]))
         taken.update(range(address, end))
         found.append((address, size, kind))
+        accepted_whole.append((address, end))
+        return True
 
     if bodies:
+        nl_listing = listing._replace(code={a: v for a, v in listing.code.items() if a not in listing.loose}) if clear_out is not None else listing
         funcs = {}
-        table_spans, table_records = bounded_tables(image, listing, bodies, jumps, funcs=funcs)
-        sent_spans, sent_records = sentinel_tables(image, parts, listing, bodies, jumps, copy_fns=copy_fns, funcs=funcs)
-        int_spans = interval_tables(image, parts, listing, bodies, jumps, funcs=funcs)
-        sw_spans = switch_paired_tables(image, parts, listing, bodies, jumps, funcs=funcs)
-        dfa_spans = flex_dfa_tables(image, listing, bodies, jumps, funcs=funcs)
+        table_spans, table_records = bounded_tables(image, nl_listing, bodies, jumps, funcs=funcs)
+        sent_spans, sent_records = sentinel_tables(image, parts, nl_listing, bodies, jumps, copy_fns=copy_fns, funcs=funcs)
+        int_spans = interval_tables(image, parts, nl_listing, bodies, jumps, funcs=funcs)
+        sw_spans = switch_paired_tables(image, parts, nl_listing, bodies, jumps, funcs=funcs)
+        dfa_spans = flex_dfa_tables(image, nl_listing, bodies, jumps, funcs=funcs)
         table_records = sorted(set(table_records) | set(sent_records))
         for a, b in _merge_overlapping([*table_spans, *sent_spans, *int_spans, *sw_spans, *dfa_spans]):
             take_whole(a, b - a, "table")
-        desc_spans = paired_from_tables(image, parts, listing, bodies, jumps, table_records, copy_fns, funcs=funcs)
-        desc_spans += ram_init_tables(image, parts, listing, bodies, jumps, funcs=funcs)
-        desc_spans += interprocedural_tables(image, parts, listing, bodies, jumps, copy_fns=copy_fns,
+        desc_spans = paired_from_tables(image, parts, nl_listing, bodies, jumps, table_records, copy_fns, funcs=funcs)
+        desc_spans += ram_init_tables(image, parts, nl_listing, bodies, jumps, funcs=funcs)
+        desc_spans += interprocedural_tables(image, parts, nl_listing, bodies, jumps, copy_fns=copy_fns,
                                              table_records=table_records, funcs=funcs)
         if descriptors:
-            desc_spans += _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, table_records, funcs)
+            desc_spans += _resolve_descriptors(image, parts, nl_listing, bodies, jumps, descriptors, table_records, funcs)
         for a, b in sorted(set(desc_spans), key=lambda r: (-(r[1] - r[0]), r[0])):
             take_whole(a, b - a, "descriptor")
         if tagged:
-            for a, b in tagged_tables(image, parts, listing, bodies, jumps, tagged, funcs=funcs):
+            for a, b in tagged_tables(image, parts, nl_listing, bodies, jumps, tagged, funcs=funcs):
                 take_whole(a, b - a, "wintab")
-        for a, b in copied_objects(image, parts, listing, bodies, jumps, copy_fns, funcs=funcs):
+        for a, b in copied_objects(image, parts, nl_listing, bodies, jumps, copy_fns, funcs=funcs):
             take_whole(a, b - a, "copy")
+        code_ptrs = _code_computed_ptrs(image, listing, bodies)
+        for a, b in standard_tables(image, parts, nl_listing, bodies=bodies, code_ptrs=code_ptrs):
+            take_whole(a, b - a, "standard")
+        for a, b, skind in whole_strings(image, parts, listing, code_ptrs, accepted_whole, sources=sources):
+            take_whole(a, b - a, skind, allow_straddle=False)
+        if clear_out is not None and cleared_loose:
+            clear_out.extend(sorted(cleared_loose))
 
     read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b) and b not in taken}
     copied = {b for a, n in copies for b in range(a, a + n) if gap_of(b) and b not in taken} - read

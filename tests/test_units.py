@@ -5864,6 +5864,131 @@ class GapsBounded(unittest.TestCase):
         self.assertIn((tbl1, 20, "table"), found)
         self.assertIn((tbl2, 16 * 4, "table"), found)
 
+    def test_bne_exclusion_wintab_wrapper_global_and_loose_clear(self):
+        """Single-value bne exclusion preserves [0, n-1] table bounds; wintab
+        traces 1-hop parameter wrappers and RAM-global handoffs; proven whole
+        objects clear unexecuted loose code and fill untaken sub-pieces around
+        straddling data units."""
+        K = self.K
+        RAM = 0x04300000
+        glob = RAM + 0x10
+        from capstone import arm as A
+        # 1. bne single-value exclusion:
+        #   cmp r0, #4; bhs out; cmp r0, #2; bne use; movs r0, #0; bx lr;
+        #   use (+12): ldr r1, =tab1; lsls r0, #2; ldr r0, [r1, r0]; out: bx lr
+        f_bne = K + 0x00
+        c_bne = [0x2804, self._thumb_b(2, f_bne + 2, f_bne + 18),
+                 0x2802, self._thumb_b(1, f_bne + 6, f_bne + 12), 0x2000, 0x4770,
+                 self._thumb_ldr_pc(1, f_bne + 12, K + 0x90), 0x0080, 0x5808, 0x4770]
+        # 2. wintab: consumer f_wt(r0), wrapper f_wrap(r1 -> r0) -> f_wt, caller passes wt1 via f_wrap;
+        #    and f_guse reads [glob] -> f_wt while f_gset writes wt2 -> [glob]
+        f_wt, f_wrap, f_call, f_guse, f_gset = K + 0x20, K + 0x30, K + 0x40, K + 0x50, K + 0x68
+        pool = K + 0x90
+        tab1, wt1, wt2 = K + 0x100, K + 0x140, K + 0x180
+        c_wrap = [0x0008, *self._thumb_bl(f_wrap + 2, f_wt), 0x4770]
+        c_call = [self._thumb_ldr_pc(1, f_call, pool + 4), *self._thumb_bl(f_call + 2, f_wrap), 0x4770]
+        c_guse = [self._thumb_ldr_pc(0, f_guse, pool + 8), 0x6800, *self._thumb_bl(f_guse + 4, f_wt), 0x4770]
+        c_gset = [self._thumb_ldr_pc(0, f_gset, pool + 8), self._thumb_ldr_pc(1, f_gset + 2, pool + 12), 0x6001, 0x4770]
+        words = [
+            (pool - K, tab1), (pool + 4 - K, wt1), (pool + 8 - K, glob), (pool + 12 - K, wt2),
+            (wt1 - K, 0x10), (wt1 + 4 - K, 1), (wt1 + 8 - K, 0xff),
+            (wt2 - K, 0x10), (wt2 + 4 - K, 2), (wt2 + 8 - K, 0xff),
+        ]
+        funcs = {f_bne: c_bne, f_wt: [0x4770], f_wrap: c_wrap, f_call: c_call, f_guse: c_guse, f_gset: c_gset}
+        parts, listing, bodies = self._make_thumb(funcs, words, size=0x200, data_stubs=[(pool, 16)])
+        parts.append(segments.Segment("kern_data2", RAM, segments.PF_R | segments.PF_W, bytes(0x40)))
+        # Put unexecuted loose code inside tab1 and a straddling 4-byte unit at wt2 - 2
+        listing = listing._replace(
+            code={**listing.code, tab1 + 4: (2, 1)},
+            loose={tab1 + 4},
+            data={**listing.data, wt2 - 2: 4},
+        )
+        clear_out = []
+        tagged = [(f_wt, A.ARM_REG_R0, {0x10: 1}, frozenset({0xff}))]
+        found = gaps.data(parts, listing, bodies=bodies, tagged=tagged, clear_out=clear_out)
+        self.assertIn((tab1, 16, "table"), found)
+        self.assertEqual(clear_out, [(tab1 + 4, 2)])
+        self.assertIn((wt1, 12, "wintab"), found)
+        # wt2 (12 B) straddles wt2 - 2..wt2 + 2: straddling unit untouched, strictly undefined tail wt2 + 2..wt2 + 12 defined
+        self.assertNotIn((wt2, 12, "wintab"), found)
+        self.assertIn((wt2 + 2, 10, "wintab"), found)
+
+    def test_standard_tables_and_whole_strings(self):
+        """Standard published formats (AES S-box/InvS-box/Rcon, RVCT ctype,
+        JPEG Annex K Huffman, USB 2.0 descriptors, SPRD-SECUREFLAG header) and
+        whole fragmented/table-pointed ASCII & UTF-16LE strings."""
+        K = self.K
+        f_ptrs = K + 0x00
+        pool = K + 0x40
+        usb_base = K + 0x100
+        str_base = K + 0x160
+        wstr_addr = K + 0x190
+        ptr_tab = K + 0x1c0
+        tbl_str = K + 0x1e0
+        sbox_addr = K + 0x200
+        ctype_addr = K + 0x340
+        huff_addr = K + 0x460
+        sec_addr = K + 0x600  # 512-byte aligned
+        # f_ptrs: ldr r0, =usb_base; ldr r1, =str_base; adds r1, #4; ldr r2, =wstr_addr;
+        #   cmp r3, #1; bhs out; ldr r0, =ptr_tab; lsls r3, #2; ldr r0, [r0, r3]; out: bx lr
+        c_ptrs = [
+            self._thumb_ldr_pc(0, f_ptrs, pool),
+            self._thumb_ldr_pc(1, f_ptrs + 2, pool + 4),
+            0x3104,  # adds r1, #4 -> str_base + 4
+            self._thumb_ldr_pc(2, f_ptrs + 6, pool + 8),
+            0x2b01, self._thumb_b(2, f_ptrs + 10, f_ptrs + 18),
+            self._thumb_ldr_pc(0, f_ptrs + 12, pool + 12),
+            0x009b, 0x58c0, 0x4770,
+        ]
+        buf = bytearray(0x900)
+        for i, h in enumerate(c_ptrs):
+            struct.pack_into("<H", buf, i * 2, h)
+        for i, val in enumerate((usb_base, str_base, wstr_addr, ptr_tab)):
+            struct.pack_into("<I", buf, (pool - K) + 4 * i, val)
+        # USB: 18-byte Device descriptor followed at +20 (2 zero align bytes) by 18-byte Config(9)+Interface(9)
+        dev_desc = bytes([18, 1, 0x00, 0x02, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+        cfg_desc = bytes([9, 2, 18, 0, 1, 1, 0, 0x80, 50, 9, 4, 0, 0, 0, 8, 6, 80, 0])
+        buf[usb_base - K:usb_base - K + 18] = dev_desc
+        buf[usb_base + 20 - K:usb_base + 20 - K + 18] = cfg_desc
+        # Fragmented ASCII string at str_base + 4 with a 4-byte stub inside at +8
+        msg = b"hello    world\x00"
+        buf[str_base + 4 - K:str_base + 4 - K + len(msg)] = msg
+        # UTF-16LE string at wstr_addr
+        wmsg = "OKAY\x00".encode("utf-16le")
+        buf[wstr_addr - K:wstr_addr - K + len(wmsg)] = wmsg
+        # Bounded 1-entry pointer table at ptr_tab pointing to tbl_str
+        struct.pack_into("<I", buf, ptr_tab - K, tbl_str)
+        tmsg = b"FLASH_CHIP\x00"
+        buf[tbl_str - K:tbl_str - K + len(tmsg)] = tmsg
+        # Standard patterns: AES S-box (index 0), RVCT ctype (index 3), JPEG K.5 AC + zero tail (index 6)
+        sbox_pat = gaps._STANDARD_PATTERNS[0][0]
+        ctype_pat = gaps._STANDARD_PATTERNS[3][0]
+        k5_pat, k5_tail = gaps._STANDARD_PATTERNS[6]
+        buf[sbox_addr - K:sbox_addr - K + len(sbox_pat)] = sbox_pat
+        buf[ctype_addr - K:ctype_addr - K + len(ctype_pat)] = ctype_pat
+        buf[huff_addr - K:huff_addr - K + len(k5_pat)] = k5_pat  # zero tail already zeroed in buf
+        # SPRD-SECUREFLAG 512-byte header followed by 0x524c56ff VLR magic
+        buf[sec_addr - K:sec_addr - K + 16] = b"SPRD-SECUREFLAG\x00"
+        buf[sec_addr + 0x20 - K:sec_addr + 0x24 - K] = b"CODE"
+        buf[sec_addr + 0x30 - K:sec_addr + 0x34 - K] = b"VLR:"
+        struct.pack_into("<I", buf, sec_addr + 0x200 - K, 0x524c56ff)
+
+        parts = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code = {f_ptrs + 2 * i: (2, 1) for i in range(len(c_ptrs))}
+        data = {pool: 16, str_base + 8: 4}  # 4-byte stub inside msg
+        listing = gaps.Listing(code, data, {f_ptrs})
+        bodies = {f_ptrs: [(f_ptrs, f_ptrs + 2 * len(c_ptrs) - 1)]}
+        found = gaps.data(parts, listing, bodies=bodies)
+        self.assertIn((usb_base, 18, "standard"), found)
+        self.assertIn((usb_base + 20, 18, "standard"), found)
+        self.assertIn((sbox_addr, 256, "standard"), found)
+        self.assertIn((ctype_addr, 257, "standard"), found)
+        self.assertIn((huff_addr, len(k5_pat) + k5_tail, "standard"), found)
+        self.assertIn((sec_addr, 0x200, "standard"), found)
+        self.assertIn((str_base + 4, len(msg), "cstring"), found)
+        self.assertIn((wstr_addr, len(wmsg), "wstring"), found)
+        self.assertIn((tbl_str, len(tmsg), "cstring"), found)
+
 
 def _run_case(name):
     """Run one TestCase class in a worker process and return counts and details."""

@@ -556,14 +556,19 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
                     infunc = shared.once(("infunc", program.name, str(n), digest),
                                          lambda: gaps.in_function_code(image, parts, known, bodies, helpers, read,
                                                                        cases, ran, images(parts), noreturn_all, far_jumps))
-            data = shared.once(("data", program.name, str(n), digest),
-                               lambda: gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
-                                                 bodies=bodies, jumps=jumps, copy_fns=copy_fns,
-                                                 descriptors=descriptors, tagged=tagged))
+            def data_step():
+                clear_loose = []
+                items = gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
+                                  bodies=bodies, jumps=jumps, copy_fns=copy_fns,
+                                  descriptors=descriptors, tagged=tagged, clear_out=clear_loose)
+                return items, clear_loose
+
+            data, clear_loose = shared.once(("data", program.name, str(n), digest), data_step)
             if infunc:
                 infunc_bytes = {b for a, sz, _, _ in infunc for b in range(a, a + sz)}
                 data = [d for d in data if not infunc_bytes.intersection(range(d[0], d[0] + d[1]))]
-            (folder / "grow").write_text(gaps.plan({}, data, infunc=infunc))
+                clear_loose = [c for c in clear_loose if not infunc_bytes.intersection(range(c[0], c[0] + c[1]))]
+            (folder / "grow").write_text(gaps.plan({}, data, clear=clear_loose, infunc=infunc))
             ghidra.run("Grow.java", folder / "grow", folder / "data", "nodump", answer=folder / "data")
             return
     raise SystemExit(f"still more functions in the gaps after {ROUNDS} rounds")

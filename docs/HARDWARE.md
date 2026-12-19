@@ -261,14 +261,18 @@ not in the copied images, nor in code that ran in the scenarios or the extra
 runs). A gap that a function's flow
 goes into (a jump, or an instruction that does not end it) may hold code and
 gets no data at all. Whole objects whose start and end are shown come first:
-each must fit inside one code segment, hold at least one undefined byte, touch
-no code, copied image, executed block or flow gap, and straddle no existing
-data unit (replacing only stub data units wholly inside its range). Then the
-per-gap kinds fill what remains. Bytes one kind takes no other takes:
+each must fit inside one code segment, hold at least one undefined byte (or
+unexecuted loose code, which is cleared when a proven whole object covers it),
+touch no owned code, copied image, executed block or flow gap, and replace only
+stub data units wholly inside its range (when an existing data unit straddles a
+proven object's boundary, only the strictly undefined sub-pieces inside the
+object are defined, leaving the straddling unit untouched). Then the per-gap
+kinds fill what remains. Bytes one kind takes no other takes:
 
 - **table**: an object whose indexing code bounds its length (inferred, from
   the code of functions in the project): an unsigned compare (`blo`, `bls`,
-  `bhs`, `bhi`) dominating an indexed load or returned table pointer, including
+  `bhs`, `bhi`, or single-value `bne` exclusion inside `[0, n-1]`) dominating
+  an indexed load or returned table pointer, including
   right-shifted indices, conditional ARM loads, and compares separated from
   their branch by up to four non-flag-updating instructions; a self-indexed
   asserted table whose entry id field is checked equal to the index before
@@ -333,10 +337,24 @@ per-gap kinds fill what remains. Bytes one kind takes no other takes:
   one or more constant source addresses and a constant length (directly or
   along an equality-narrowed `cmp`/`beq`/`bne` arm), or an inline `ldm` from a
   constant address.
-- **wintab**: a 32-bit tagged window-table stream passed to `0x04029648`,
-  `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by `0x081ac038` using
-  the tag word-count tables at `0x0829c7e0`, `0x082c3f8c` and `0x0829c928` up
-  to a terminator (`0xf029` or `0xefff`).
+- **wintab**: a 32-bit tagged window-table stream passed (directly, through a
+  1-2 hop parameter-forwarding wrapper, or through a RAM-global handoff) to
+  `0x04029648`, `0x040296d6`, `0x0402961a` or `0x0806bce8` and walked by
+  `0x081ac038` using the tag word-count tables at `0x0829c7e0`, `0x082c3f8c`
+  and `0x0829c928` up to a terminator (`0xf029` or `0xefff`).
+- **standard**: an object in a code segment whose exact byte layout matches a
+  published standard format: FIPS-197 AES S-box, inverse S-box, and GF(2^8)
+  Rcon[255]; the 257-byte ARM RVCT C-locale `__rt_ctype_table`; ITU-T T.81
+  Annex K JPEG DC/AC Huffman tables (with optional libjpeg 256-byte zero-padded
+  `huffval` tail); USB 2.0 standard Device, Configuration, and String
+  descriptors at code-computed pointers (and immediately adjacent aligned
+  descriptors); and the 512-byte Spreadtrum `SPRD-SECUREFLAG` header
+  immediately preceding a `VLR` block.
+- **wstring** / **cstring**: a NUL-terminated UTF-16LE or printable ASCII
+  string referenced by a code-computed pointer (`ldr`/`adr` plus optional
+  immediate `add`/`sub`) or by a 4-byte aligned pointer inside defined data or
+  a newly bounded table, replacing only conflicting data stubs of at most 8
+  bytes wholly inside the string.
 - **read**: the scenarios or the extra runs read it as data, as above: an
   instruction that reads no byte of code that ran, in either, read those
   bytes (a byte, halfword or word each; only the bytes of a read that lie in
