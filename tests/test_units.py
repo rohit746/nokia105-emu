@@ -5446,6 +5446,229 @@ class GapsBounded(unittest.TestCase):
         self.assertIn((ro_target, 20, "descriptor"), found2)
         self.assertNotIn((rw_target, 20, "descriptor"), found2)
 
+    def test_scheduled_cmp_branch_and_multi_arm_copy(self):
+        """A non-flag-updating instruction scheduled between cmp and branch
+        still bounds a loop, and a shared memcpy bounds every branch arm's
+        source."""
+        K = self.K
+        f_sched, f_copy, memcpy_fn = K + 0x00, K + 0x30, K + 0x70
+        tab_s, src_a, src_b = K + 0x100, K + 0x140, K + 0x180
+        pool = K + 0x80
+        # f_sched: ldr r4, =tab_s; movs r1, #0;
+        #   loop (+4): lsls r2, r1, #2; ldr r3, [r4, r2]; adds r1, #1;
+        #   cmp r1, #4; str r3, [r0]; blo loop; bx lr
+        sched_c = [self._thumb_ldr_pc(4, f_sched, pool), 0x2100,
+                   0x008a, 0x58a3, 0x3101,
+                   0x2904, 0x6003, self._thumb_b(3, f_sched + 14, f_sched + 4), 0x4770]
+        # f_copy: cmp r3, #0; beq arm_b; ldr r1, =src_a; b do_cp;
+        #   arm_b (+8): ldr r1, =src_b; do_cp (+10): movs r2, #20; bl memcpy_fn; bx lr
+        copy_c = [0x2b00, self._thumb_b(0, f_copy + 2, f_copy + 8),
+                  self._thumb_ldr_pc(1, f_copy + 4, pool + 4), self._thumb_b(None, f_copy + 6, f_copy + 10),
+                  self._thumb_ldr_pc(1, f_copy + 8, pool + 8),
+                  0x2214, *self._thumb_bl(f_copy + 12, memcpy_fn), 0x4770]
+        words = [(pool - K, tab_s), (pool + 4 - K, src_a), (pool + 8 - K, src_b)]
+        parts, listing, bodies = self._make_thumb(
+            {f_sched: sched_c, f_copy: copy_c, memcpy_fn: [0x4770]},
+            words, size=0x200, data_stubs=[(pool, 12)])
+        from capstone import arm as A
+        found = gaps.data(parts, listing, bodies=bodies, copy_fns={memcpy_fn: (A.ARM_REG_R1,)})
+        self.assertIn((tab_s, 16, "table"), found)
+        self.assertIn((src_a, 20, "copy"), found)
+        self.assertIn((src_b, 20, "copy"), found)
+
+    def test_interprocedural_spills_huffman_range_and_ret_copy(self):
+        """Interprocedural bounds cover prologue-spilled (count, ptr) loops,
+        JPEG Huffman (bits[17], val[sum]), ARM range descriptors, and
+        return-to-copy 1-hop pointer tables."""
+        K = self.K
+        from capstone import arm as A
+        # 1. Thumb: prologue-spilled param loop + JPEG Huffman + return-to-copy
+        f_call, f_loop, f_huff, f_tab, f_get, f_use, memcpy_fn = (
+            K + 0x00, K + 0x30, K + 0x60, K + 0xa0, K + 0xc0, K + 0xe0, K + 0x110)
+        pool = K + 0x120
+        sp_tab, h_bits, h_val = K + 0x180, K + 0x1c0, K + 0x1e0
+        tab1, tab2, obj0, obj1 = K + 0x200, K + 0x220, K + 0x240, K + 0x260
+        # f_call: movs r0, #4; ldr r1, =sp_tab; bl f_loop;
+        #   ldr r2, =h_bits; ldr r3, =h_val; bl f_huff; bx lr
+        call_c = [0x2004, self._thumb_ldr_pc(1, f_call + 2, pool), *self._thumb_bl(f_call + 4, f_loop),
+                  self._thumb_ldr_pc(2, f_call + 8, pool + 4), self._thumb_ldr_pc(3, f_call + 10, pool + 8),
+                  *self._thumb_bl(f_call + 12, f_huff), 0x4770]
+        # f_loop: push {r0, r1, r4, lr}; sub sp, #4; movs r0, #0; b cmp;
+        #   body (+8): ldr r2, [sp, #8]; lsls r3, r0, #3; ldr r3, [r2, r3]; adds r0, #1;
+        #   cmp (+16): ldr r1, [sp, #4]; cmp r0, r1; blo body; add sp, #4; pop {r0, r1, r4, pc}
+        loop_c = [0xb513, 0xb081, 0x2000, self._thumb_b(None, f_loop + 6, f_loop + 16),
+                  0x9a02, 0x00c3, 0x58d3, 0x3001,
+                  0x9901, 0x4288, self._thumb_b(3, f_loop + 20, f_loop + 8), 0xb001, 0xbd13]
+        # f_huff: push {r4, r5, lr}; movs r4, r2; movs r5, r3; movs r1, r4; movs r2, #17; bl memcpy_fn;
+        #   movs r2, #0; movs r0, #1; loop (+16): ldrb r1, [r4, r0]; adds r0, #1; adds r2, r1, r2;
+        #   cmp r0, #16; ble loop; movs r1, r5; bl memcpy_fn; pop {r4, r5, pc}
+        huff_c = [0xb530, 0x0014, 0x001d, 0x0021, 0x2211, *self._thumb_bl(f_huff + 10, memcpy_fn),
+                  0x2200, 0x2001, 0x5c21, 0x3001, 0x188a,
+                  0x2810, self._thumb_b(13, f_huff + 26, f_huff + 18), 0x0029,
+                  *self._thumb_bl(f_huff + 30, memcpy_fn), 0xbd30]
+        # f_tab: cmp r0, #2; bhs out; ldr r1, =tab1; lsls r0, #3; adds r0, r0, r1; out: bx lr
+        tab_c = [0x2802, self._thumb_b(2, f_tab + 2, f_tab + 10),
+                 self._thumb_ldr_pc(1, f_tab + 4, pool + 12), 0x00c0, 0x1840, 0x4770]
+        # f_get: ldr r1, =tab2; lsls r0, #2; ldr r0, [r1, r0]; bx lr
+        get_c = [self._thumb_ldr_pc(1, f_get, pool + 16), 0x0080, 0x5808, 0x4770]
+        # f_use: push {r4, lr}; bl f_tab; ldr r0, [r0, #4]; bl f_get; movs r1, r0; movs r2, #16; bl memcpy_fn; pop {r4, pc}
+        use_c = [0xb510, *self._thumb_bl(f_use + 2, f_tab), 0x6840, *self._thumb_bl(f_use + 8, f_get),
+                 0x0001, 0x2210, *self._thumb_bl(f_use + 16, memcpy_fn), 0xbd10]
+        words = [
+            (pool - K, sp_tab), (pool + 4 - K, h_bits), (pool + 8 - K, h_val),
+            (pool + 12 - K, tab1), (pool + 16 - K, tab2),
+            # h_bits: bits[1]=3, bits[2]=5 -> sum=8
+            (h_bits - K, 0x00050300),
+            # tab1: 2 entries of 8B, field +4 holds indices 0 and 1
+            (tab1 + 4 - K, 0), (tab1 + 12 - K, 1),
+            # tab2: pointers to obj0 and obj1
+            (tab2 - K, obj0), (tab2 + 4 - K, obj1),
+        ]
+        parts, listing, bodies = self._make_thumb(
+            {f_call: call_c, f_loop: loop_c, f_huff: huff_c, f_tab: tab_c, f_get: get_c, f_use: use_c, memcpy_fn: [0x4770]},
+            words, size=0x2a0, data_stubs=[(pool, 20)])
+        found = gaps.data(parts, listing, bodies=bodies, copy_fns={memcpy_fn: (A.ARM_REG_R1,)})
+        self.assertIn((sp_tab, 32, "descriptor"), found)
+        self.assertIn((h_bits, 17, "descriptor"), found)
+        self.assertIn((h_val, 8, "descriptor"), found)
+        self.assertIn((obj0, 16, "descriptor"), found)
+        self.assertIn((obj1, 16, "descriptor"), found)
+
+        # 2. ARM range-descriptor callee: `ldrh r2,[r0]; cmp r2,r1; bhi; ldrh r3,[r0,#2]; cmp r3,r1; ldrhs r0,[r0,#4]; subhs r1,r1,r2; ldrhs r0,[r0,r1,lsl #2]; bx lr`
+        buf = bytearray(0x200)
+        f_rng, f_rcall = K + 0x00, K + 0x30
+        r_desc, r_tab = K + 0x80, K + 0x100
+        rng_c = [0xe1d020b0, 0xe1520001, 0x8a000004, 0xe1d030b2, 0xe1530001,
+                 0x25900004, 0x20411002, 0x27900101, 0xe12fff1e]
+        # f_rcall (K+0x30): ldr r0, [pc, #8] (K+0x40 -> r_desc); bl f_rng; bx lr
+        rcall_c = [0xe59f0008, 0xebfffff1, 0xe12fff1e]
+        struct.pack_into(f"<{len(rng_c)}I", buf, 0, *rng_c)
+        struct.pack_into(f"<{len(rcall_c)}I", buf, 0x30, *rcall_c)
+        struct.pack_into("<I", buf, 0x40, r_desc)
+        struct.pack_into("<HHI", buf, 0x80, 0x100, 0x109, r_tab)   # 10 entries * 4 = 40 B
+        parts2 = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code2 = {**{f_rng + 4 * i: (4, 0) for i in range(len(rng_c))},
+                 **{f_rcall + 4 * i: (4, 0) for i in range(len(rcall_c))}}
+        listing2 = gaps.Listing(code2, {K + 0x40: 4}, {f_rng, f_rcall})
+        bodies2 = {f_rng: [(f_rng, f_rng + 4 * len(rng_c) - 1)], f_rcall: [(f_rcall, f_rcall + 4 * len(rcall_c) - 1)]}
+        found2 = gaps.data(parts2, listing2, bodies=bodies2)
+        self.assertIn((r_tab, 40, "descriptor"), found2)
+        self.assertIn((r_desc, 8, "descriptor"), found2)
+
+    def test_switch_paired_and_interval_clamps(self):
+        """Switch-paired helper + caller stride loop, leaf clamping function
+        preserving callee-saved registers, and ldrb+cmp+tst+inner-loop font."""
+        K = self.K
+        # 1. Switch-paired helper + caller + leaf clamp function
+        f_hlp, f_cll, f_clmp, f_use = K + 0x00, K + 0x50, K + 0x90, K + 0xc0
+        pool = K + 0xf0
+        t0, t1, t2, t3, ctab = K + 0x140, K + 0x150, K + 0x160, K + 0x170, K + 0x190
+        # f_hlp: movs r3, r0; mov pc, r1 (sw_at = f_hlp+2);
+        #   4 arms at +4, +12, +20, +28: ldr r0, =tI; movs r2, #(I+1); strh r2, [r3]; bx lr
+        hlp_c = [0x0003, 0x468f,
+                 self._thumb_ldr_pc(0, f_hlp + 4, pool), 0x2201, 0x801a, 0x4770,
+                 self._thumb_ldr_pc(0, f_hlp + 12, pool + 4), 0x2202, 0x801a, 0x4770,
+                 self._thumb_ldr_pc(0, f_hlp + 20, pool + 8), 0x2203, 0x801a, 0x4770,
+                 self._thumb_ldr_pc(0, f_hlp + 28, pool + 12), 0x2204, 0x801a, 0x4770]
+        # f_cll: push {r4, lr}; sub sp, #8; mov r0, sp; bl f_hlp (+6..+9); str r0, [sp, #4] (+10); movs r4, #0 (+12);
+        #   b cmp (+14 -> +26); body (+16): ldr r2, [sp, #4]; lsls r3, r4, #2; ldr r0, [r2, r3]; adds r4, #1;
+        #   cmp (+24 -> +26): mov r1, sp; ldrh r1, [r1]; cmp r4, r1; blo body (+30 -> +16); add sp, #8; pop {r4, pc}
+        cll_c = [0xb510, 0xb082, 0x4668, *self._thumb_bl(f_cll + 6, f_hlp), 0x9001, 0x2400,
+                 self._thumb_b(None, f_cll + 14, f_cll + 24),
+                 0x9a01, 0x00a3, 0x58d0, 0x3401,
+                 0x4669, 0x8809, 0x428c, self._thumb_b(3, f_cll + 30, f_cll + 16), 0xb002, 0xbd10]
+        # f_clmp: cmp r0, #10; bhs hi; movs r0, #10; bx lr; hi (+8): cmp r0, #19; bls ret; movs r0, #19; ret (+14): bx lr
+        clmp_c = [0x280a, self._thumb_b(2, f_clmp + 2, f_clmp + 8), 0x200a, 0x4770,
+                  0x2813, self._thumb_b(9, f_clmp + 10, f_clmp + 14), 0x2013, 0x4770]
+        # f_use: push {r4, lr}; bl f_clmp; movs r4, r0; bl f_hlp; ldr r1, =ctab; subs r4, #10; ldrb r0, [r1, r4]; pop {r4, pc}
+        use_c = [0xb510, *self._thumb_bl(f_use + 2, f_clmp), 0x0004, *self._thumb_bl(f_use + 8, f_hlp),
+                 self._thumb_ldr_pc(1, f_use + 12, pool + 16), 0x3c0a, 0x5d08, 0xbd10]
+        words = [(pool - K, t0), (pool + 4 - K, t1), (pool + 8 - K, t2), (pool + 12 - K, t3), (pool + 16 - K, ctab)]
+        parts, listing, bodies = self._make_thumb(
+            {f_hlp: hlp_c, f_cll: cll_c, f_clmp: clmp_c, f_use: use_c},
+            words, size=0x1c0, data_stubs=[(pool, 20)])
+        jumps = {f_hlp + 2: [f_hlp + 4, f_hlp + 12, f_hlp + 20, f_hlp + 28]}
+        found = [x for x in gaps.data(parts, listing, bodies=bodies, jumps=jumps) if x[2] == "table"]
+        for addr, sz in ((t0, 4), (t1, 8), (t2, 12), (t3, 16), (ctab, 10)):
+            self.assertIn((addr, sz, "table"), found)
+
+        # 2. ARM ldrb + cmp #0x20; bls + tst #0x80; subeq #0x20; andeq lsl #4; beq + inner loop 16
+        buf = bytearray(0x700)
+        font_base = K + 0x80
+        # ldrb r0,[r2],#1; cmp r0,#0x20; bls +5(zero); tst r0,#0x80; ldreq r1,[pc,#0x3c]; subeq r0,r0,#0x20;
+        # andeq r0,r1,r0,lsl #4; beq +1(merge); zero: mov r0,#0; merge: ldr r1,[pc,#0x2c]; mov r4,#0;
+        # add r7,r1,r0; loop: ldrb r8,[r7],#1; add r4,r4,#1; cmp r4,#16; blo loop; bx lr
+        arm_c = [0xe4d20001, 0xe3500020, 0x9a000004, 0xe3100080, 0x059f103c, 0x02400020,
+                 0x00010200, 0x0a000000, 0xe3a00000, 0xe59f102c, 0xe3a04000,
+                 0xe0817000, 0xe4d78001, 0xe2844001, 0xe3540010, 0x3afffffb, 0xe12fff1e]
+        struct.pack_into(f"<{len(arm_c)}I", buf, 0, *arm_c)
+        struct.pack_into("<II", buf, 0x54, 0xffff, font_base)
+        parts2 = [segments.Segment("kern", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code2 = {K + 4 * i: (4, 0) for i in range(len(arm_c))}
+        listing2 = gaps.Listing(code2, {K + 0x54: 8}, {K})
+        bodies2 = {K: [(K, K + 4 * len(arm_c) - 1)]}
+        found2 = [x for x in gaps.data(parts2, listing2, bodies=bodies2) if x[2] == "table"]
+        self.assertEqual(found2, [(font_base, 96 * 16, "table")])
+
+    def test_flex_dfa_reachability(self):
+        """Auto-detected Flex DFA bounds all seven tables by exact state
+        reachability."""
+        K = self.K
+        fn, pool = K + 0x00, K + 0x60
+        yy_accept, yy_ec, yy_meta, yy_base, yy_def, yy_nxt, yy_chk = (
+            K + 0x100, K + 0x120, K + 0x520, K + 0x540, K + 0x560, K + 0x580, K + 0x5c0)
+        # Compact Thumb Flex DFA inner loop matching the 7-table signature:
+        # top (+0): ldrb r3,[r5]; ldr r6,=yy_ec; ldr r7,=yy_accept; lsls r3,#2; ldr r3,[r6,r3];
+        #   lsls r6,r2,#1; ldrh r6,[r7,r6]; b check (+32);
+        # fail (+16): ldr r6,=yy_def; mov r2,ip; ldrh r2,[r6,r2]; movs r6,#12; cmp r2,r6; blo check;
+        #   ldr r6,=yy_meta; lsls r3,#2; ldr r3,[r6,r3];
+        # check (+34): ldr r6,=yy_base; lsls r7,r2,#1; ldrh r6,[r6,r7]; mov ip,r7; ldr r7,=yy_chk;
+        #   adds r6,r6,r3; lsls r6,#1; ldrh r6,[r7,r6]; cmp r6,r2; bne fail;
+        #   ldr r6,=yy_base; lsls r2,#1; ldrh r2,[r6,r2]; adds r2,r2,r3; ldr r3,=yy_nxt;
+        #   lsls r2,#1; ldrh r2,[r3,r2]; lsls r3,r2,#1; ldrh r3,[r6,r3]; movs r6,#14; cmp r3,r6; bne top; bx lr
+        c = [
+            0x782b, self._thumb_ldr_pc(6, fn + 2, pool), self._thumb_ldr_pc(7, fn + 4, pool + 4),
+            0x009b, 0x58f3, 0x0056, 0x5bbe, self._thumb_b(None, fn + 14, fn + 34),
+            self._thumb_ldr_pc(6, fn + 16, pool + 8), 0x4662, 0x5ab2, 0x260c, 0x42b2,
+            self._thumb_b(3, fn + 26, fn + 34), self._thumb_ldr_pc(6, fn + 28, pool + 12), 0x009b, 0x58f3,
+            self._thumb_ldr_pc(6, fn + 34, pool + 16), 0x0057, 0x5bf6, 0x46bc,
+            self._thumb_ldr_pc(7, fn + 42, pool + 20), 0x18f6, 0x0076, 0x5bbe, 0x4296,
+            self._thumb_b(1, fn + 52, fn + 16),
+            self._thumb_ldr_pc(6, fn + 54, pool + 16), 0x0052, 0x5ab2, 0x18d2,
+            self._thumb_ldr_pc(3, fn + 62, pool + 24), 0x0052, 0x5a9a, 0x0053, 0x5af3,
+            0x260e, 0x42b3, self._thumb_b(1, fn + 76, fn + 0), 0x4770,
+        ]
+        buf = bytearray(0x640)
+        for i, h in enumerate(c):
+            struct.pack_into("<H", buf, i * 2, h)
+        for idx, val in enumerate((yy_ec, yy_accept, yy_def, yy_meta, yy_base, yy_chk, yy_nxt)):
+            struct.pack_into("<I", buf, (pool - K) + 4 * idx, val)
+        # 4 equivalence classes (0..3); states: 1 (base=0, def=11), 2 (base=4, def=11), 11 (jam, base=14, def=11)
+        for i in range(256):
+            struct.pack_into("<I", buf, (yy_ec - K) + 4 * i, i % 4)
+        for i in range(4):
+            struct.pack_into("<I", buf, (yy_meta - K) + 4 * i, i)
+        # yy_base & yy_def for states 0..11
+        struct.pack_into("<H", buf, (yy_base - K) + 2 * 1, 0)
+        struct.pack_into("<H", buf, (yy_def - K) + 2 * 1, 11)
+        struct.pack_into("<H", buf, (yy_base - K) + 2 * 2, 4)
+        struct.pack_into("<H", buf, (yy_def - K) + 2 * 2, 11)
+        struct.pack_into("<H", buf, (yy_base - K) + 2 * 11, 14)
+        struct.pack_into("<H", buf, (yy_def - K) + 2 * 11, 11)
+        # Transitions: state 1 on c=1 -> state 2; state 11 (jam) on c=0..3 -> state 11
+        struct.pack_into("<H", buf, (yy_chk - K) + 2 * 1, 1)
+        struct.pack_into("<H", buf, (yy_nxt - K) + 2 * 1, 2)
+        for cc in range(4):
+            struct.pack_into("<H", buf, (yy_chk - K) + 2 * (14 + cc), 11)
+            struct.pack_into("<H", buf, (yy_nxt - K) + 2 * (14 + cc), 11)
+        parts = [segments.Segment("user", K, segments.PF_R | segments.PF_X, bytes(buf))]
+        code = {fn + 2 * i: (2, 1) for i in range(len(c))}
+        listing = gaps.Listing(code, {pool: 28}, {fn})
+        bodies = {fn: [(fn, fn + 2 * len(c) - 1)]}
+        found = [x for x in gaps.data(parts, listing, bodies=bodies) if x[2] == "table"]
+        for addr, sz in ((yy_ec, 1024), (yy_meta, 16), (yy_accept, 24), (yy_base, 24), (yy_def, 24), (yy_nxt, 36), (yy_chk, 36)):
+            self.assertIn((addr, sz, "table"), found)
+
 
 def _run_case(name):
     """Run one TestCase class in a worker process and return counts and details."""
