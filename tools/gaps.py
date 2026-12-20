@@ -2736,6 +2736,42 @@ def matching_tagged_tables(image, parts, code_u, layouts):
     return sorted(spans)
 
 
+def window_streams(image, parts, listing, counts):
+    """Recognize a window by its handler, ID and complete tagged stream.
+    The optional leading mode is a separate tag with one argument."""
+    if any(counts.get(tag) != 1 for tag in (0xf000, 0xf001, 0xf002)):
+        return []
+    code_u = Units(listing.code)
+    spans = []
+    key = struct.pack("<I", 0xf001)
+    for part in parts:
+        if part.name not in CODE:
+            continue
+        pos = part.data.find(key)
+        while pos >= 0:
+            start = part.address + pos
+            pos = part.data.find(key, pos + 1)
+            if start & 3 or image.word(start + 8) != 0xf002:
+                continue
+            handler, ident = image.word(start + 4), image.word(start + 12)
+            if handler is None or ident is None or not 0 < ident < (64 << 16):
+                continue
+            entry = handler & ~1
+            if entry not in listing.functions or entry not in listing.code or entry in listing.loose:
+                continue
+            if listing.code[entry][1] != (handler & 1):
+                continue
+            if start >= part.address + 8 and image.word(start - 8) == 0xf000:
+                if image.word(start - 4) <= 3:
+                    start -= 8
+            layout = []
+            size = walk_tagged(image, start, counts, {0xf029}, layout=layout)
+            kinds = {tag for _, tag in layout[:-1] if tag != 0xf000}
+            if size and len(kinds) >= 3 and _fits_code_seg(image, code_u, start, size):
+                spans.append((start, start + size))
+    return spans
+
+
 def tagged_tables(image, parts, listing, bodies, jumps, specs, funcs=None):
     """(start, end) of tagged streams passed to functions in specs:
     [(fn_addr, ptr_reg, word_counts, terminators)], including 1-2 hop
@@ -3794,6 +3830,31 @@ def tag_banks(image, listing, guard, primary, alternate):
     return [(first, first + len(tags))]
 
 
+def shape_tables(image, code_u, count_at, base):
+    """Each directory row names a counted array of drawing operations.
+    Only polygon operations describe another counted array of point pairs."""
+    if count_at is None or base is None or not _fits_code_seg(image, code_u, count_at, 4):
+        return []
+    count = image.word(count_at)
+    if not 0 < count <= MAX_ENTRIES or not _fits_code_seg(image, code_u, base, count * 16):
+        return []
+    rows = range(base, base + count * 16, 16)
+    operations = paired_descriptors(image, code_u, rows, 8, 4, 4, 12)
+    spans = set(operations)
+    for start, end in operations:
+        for op in range(start, end, 12):
+            if struct.unpack("<H", image.read(op, 2))[0] != 1:
+                continue
+            header = image.word(op + 8)
+            if not _fits_code_seg(image, code_u, header, 8):
+                continue
+            points = paired_descriptors(image, code_u, [header], 4, 0, 4, 4)
+            if points:
+                spans.add((header, header + 8))
+                spans.update(points)
+    return sorted(spans)
+
+
 def text_markers(image, listing, code_u, first, second):
     """Matching markers after two identical three-instruction ARM functions.
     Derive both ends from their common fill character and closing delimiter."""
@@ -4030,6 +4091,9 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for count_site, base_site in descriptors.get("shape_directory", ()):
+        spans += shape_tables(image, code_u, literal_base(image, listing, count_site),
+                              literal_base(image, listing, base_site))
     for spec in descriptors.get("text_markers", ()):
         spans += text_markers(image, listing, code_u, *spec)
     for next_site, action_site, columns, seeds in descriptors.get("bidi", ()):
@@ -6472,6 +6536,9 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
                 take_whole(a, b - a, "table")
         if tagged:
             for a, b in tagged_tables(image, parts, nl_listing, bodies, jumps, tagged, funcs=funcs):
+                take_whole(a, b - a, "wintab")
+        if descriptors and "window_counts" in descriptors:
+            for a, b in window_streams(image, parts, nl_listing, descriptors["window_counts"]):
                 take_whole(a, b - a, "wintab")
         for a, b in copied_objects(image, parts, nl_listing, bodies, jumps, copy_fns, funcs=funcs):
             take_whole(a, b - a, "copy")

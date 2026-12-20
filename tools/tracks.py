@@ -145,14 +145,17 @@ COMBINING_MARKS = (0x080f8770, 18)
 MENU_LISTS = 0x0821275a
 TAG_BANKS = (0x081099d8, 0x08109a50, 0x08109a00)
 TEXT_MARKERS = (0x0408135c, 0x04081408)
+SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
     (0x00011898, 16, 50),  # fixed-width messages
     (0x000219f4, 6, 16),  # channel records
     (0x00022624, 5, 16),  # EIC controllers
     (0x04000108, 55, 4),  # resource IDs through index 54
+    (0x04005204, 9, 8),  # ID and result word
     (0x04019e72, 7, 49),  # square drawing masks
     (0x040207f2, 87, 8),  # dispatch ranges
+    (0x04046778, 51, 1), (0x0404764a, 51, 1), (0x0404a042, 26, 1),  # remainder lookups
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08005cce, 128, 1),  # primary alphabet
@@ -675,6 +678,7 @@ def data_rules(parts, image):
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
+                       ("shape_directory", [SHAPE_DIRECTORY]),
                        ("literal_pairs", LITERAL_PAIRS), ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
@@ -716,6 +720,7 @@ def data_rules(parts, image):
                 w = image.word(base + 8 * i + 4)
                 if w is not None:
                     word_counts[tag0 + i] = w
+        descriptors["window_counts"] = word_counts
         for caller, reg_idx in WINTAB_CALLERS:
             if inside(parts, caller):
                 tagged.append((caller, arg_regs[reg_idx], word_counts, WINTAB_END))
