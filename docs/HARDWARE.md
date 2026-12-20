@@ -454,8 +454,44 @@ kinds fill what remains. Bytes one kind takes no other takes:
   - The scan at `0x08246e1c` indexes successive words from zero while
     positive. The 167 positive words match all odd primes below 1000 in
     order. The following negative word is outside this sequence.
+  - The searches at `0x04078ca2` and `0x04078cca` walk 20-byte records
+    from index zero. They test the ID against eight and read the other
+    four words at offsets 4, 8, 12 and 16 on a match. The first eight
+    records have IDs 0 through 7 in order. No stored sentinel is assumed.
+  - The word lookup at `0x08088cd4` uses the low byte of the code.
+    The range test at `0x08088d6c` accepts ten codes from 0x1241 through
+    0x124a. Even the last can reach the indexed load, establishing a
+    prefix of 75 words. The lookup at `0x080bf1a8` checks the index
+    against 22, multiplies by six, reads the flag at offset five and
+    copies the first five bytes. The caller at `0x080c299c` selects row 21.
+  - At `0x0810b964` the JPEG reader isolates the low nibble. For nonzero
+    width n it looks up word n at `0x0810b992` and, below that threshold,
+    adds word n from a bank 64 bytes further on. For n from 1 to 15 the
+    words equal 2^(n-1) and 1 - 2^n respectively. The second reader at
+    `0x0810e87a` uses the same displacement and both banks match in full.
+  - Character conversion at `0x0815f5e0` clears seven low bits to select
+    a page. The byte index is the input minus the start of the range.
+    Two consecutive pages share a base for each of U+0000 (`0x0815f6b0`),
+    U+0400 (`0x0815f740`) and U+0600 (`0x0815f65c`), giving 256 bytes
+    each. Single pages of 128 bytes start at U+0100 (`0x0815f6cc`),
+    U+0180 (`0x0815f6ec`), U+0300 (`0x0815f70c`), U+0380 (`0x0815f720`),
+    U+0580 (`0x0815f640`), U+0900 (`0x0815f628`), U+0B80 (`0x0815f670`),
+    U+0E00 (`0x0815f684`) and U+1100 (`0x0815f69c`).
+  - The profile lookup at `0x081f0904` checks the index against 12 and
+    scales it by 44. All twelve first words pass the test for one.
+    The reader also loads the words at offsets 36 and 40.
+  - The three-word copy at `0x0820669e` defaults to row zero outside
+    selectors 1 through 20. Normally it subtracts one from the selector
+    to form the row. For 13 through 17, `0x082066ba` instead adds 252
+    bytes and subtracts 13 strides, selecting rows 21 through 25.
+    This leaves rows 12 through 16 and 20 outside the proof.
   - The ADPCM encoder at `0x0826603a` reads a step word with the same
-    index it subsequently updates and clamps to 0 through 88.
+    index it subsequently updates and clamps to 0 through 88. The decoder
+    at `0x0825823e` checks the initial index against 89, uses the same
+    clamp and has an identical copy of all 89 words. At `0x0825828a`
+    the low three bits select one of eight halfword index deltas.
+    A separate halfword lookup at `0x08291324` masks the shifted input
+    with 14, giving eight even byte offsets from 0 through 14.
   - The MPEG header parser rejects bitrate code 15, layer index 3 and
     sample rate code 3. At `0x08273e3c` it selects one of two version
     groups, three layers and 15 bitrate words. At `0x08273e62` the raw

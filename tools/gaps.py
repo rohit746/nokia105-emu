@@ -3771,15 +3771,33 @@ def literal_base(image, listing, site):
     return image.word(literal[0]) if literal else None
 
 
-def literal_tables(image, listing, code_u, specs):
+def literal_tables(image, listing, code_u, specs, slices=(), copies=()):
     """Fixed layouts identified by their consumer's literal load. The
     independent index bounds for each site are in docs/HARDWARE.md."""
+    def span(site, first, count, stride):
+        base = literal_base(image, listing, site)
+        if base is None or first < 0 or count <= 0 or stride <= 0:
+            return None
+        start, size = base + first * stride, count * stride
+        if image.segment(base) is image.segment(start) and _fits_code_seg(image, code_u, start, size):
+            return start, start + size
+        return None
+
     spans = []
     for site, count, stride in specs:
-        base = literal_base(image, listing, site)
+        if region := span(site, 0, count, stride):
+            spans.append(region)
+    for spec in slices:
+        if region := span(*spec):
+            spans.append(region)
+    for site, original, count, stride in copies:
+        dest = span(site, 0, count, stride)
+        src = span(original, 0, count, stride)
+        if not dest or not src or (dest[0] < src[1] and src[0] < dest[1]):
+            continue
         size = count * stride
-        if base is not None and _fits_code_seg(image, code_u, base, size):
-            spans.append((base, base + size))
+        if image.read(dest[0], size) == image.read(src[0], size):
+            spans.append(dest)
     return spans
 
 
@@ -3949,7 +3967,8 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
         for spec in descriptors.get(key, ()):
             spans += parse_table(image, code_u, *spec)
 
-    spans += literal_tables(image, listing, code_u, descriptors.get("literal_tables", ()))
+    spans += literal_tables(image, listing, code_u, descriptors.get("literal_tables", ()),
+                            descriptors.get("literal_slices", ()), descriptors.get("literal_copies", ()))
     for next_site, action_site, columns, seeds in descriptors.get("bidi", ()):
         transitions = literal_base(image, listing, next_site)
         actions = literal_base(image, listing, action_site)

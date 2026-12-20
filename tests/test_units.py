@@ -5190,6 +5190,32 @@ class GapsBounded(unittest.TestCase):
         loose = listing._replace(loose={k})
         self.assertFalse(gaps.literal_tables(gaps.Image(parts), loose, gaps.Units(listing.code), specs))
 
+    def test_literal_slices_leave_unselected_records_alone(self):
+        k = self.K
+        base = k + 128
+        code = [self._thumb_ldr_pc(0, k, k + 64), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: code}, [(64, base)], size=176, data_stubs=[(k + 64, 4)])
+        specs = [(k, 0, 1, 12), (k, 2, 2, 12), (k, 4, 1, 12), (k, -1, 1, 12)]
+        items = gaps.data(parts, listing, bodies=bodies, descriptors={"literal_slices": specs})
+        self.assertEqual([(a, n) for a, n, kind in items if kind == "descriptor"],
+                         [(base, 12), (base + 24, 24)])
+
+    def test_literal_copies_require_distinct_owned_loads_and_a_full_match(self):
+        k = self.K
+        src, dest = k + 128, k + 160
+        code = [self._thumb_ldr_pc(0, k, k + 64), self._thumb_ldr_pc(1, k + 2, k + 68), 0x4770]
+        specs = [(k + 2, k, 4, 4)]
+        for address, last, match in ((dest, 7, True), (dest, 8, False), (src, 7, False),
+                                     (src + 4, 7, False), (dest + 4, 7, False)):
+            words = [(64, src), (68, address), (172, last)] + [(off, 7) for off in range(128, 172, 4)]
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=176, data_stubs=[(k + 64, 8)])
+            items = gaps.data(parts, listing, bodies=bodies, descriptors={"literal_copies": specs})
+            self.assertEqual([(a, n) for a, n, kind in items if kind == "descriptor"],
+                             [(dest, 16)] if match else [])
+            loose = listing._replace(loose={k})
+            self.assertFalse(gaps.literal_tables(gaps.Image(parts), loose, gaps.Units(listing.code),
+                                                 (), copies=specs))
+
     def test_overlapping_proofs_preserve_stubs_and_unclaimed_pieces(self):
         from capstone import arm as A
         k = self.K
