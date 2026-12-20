@@ -5355,6 +5355,52 @@ class GapsBounded(unittest.TestCase):
         code[k + 52] = (2, 1)
         self.assertFalse(parse(words))
 
+    def test_drawing_masks_use_inclusive_radius_and_independent_pointers(self):
+        k = self.K
+        buf = bytearray(400)
+        starts = [k + i for i in (32, 72, 116, 156, 300)]
+        struct.pack_into("<5I", buf, 0, *starts)
+
+        def parse(other=k, code=None):
+            return gaps.drawing_masks(self._table_image(buf), gaps.Units(code or {}), k, other)
+
+        expected = [(a, a + n) for a, n in zip(starts, (4, 36, 36, 100, 100))]
+        self.assertEqual(parse(), expected)
+        for i, ptr in enumerate(starts[:3]):
+            c, e = i + 1, i + 5
+            struct.pack_into("<9I", buf, ptr - k, c, e, c, e, 12, e, c, e, c)
+        self.assertEqual(parse(), [(k + 32, k + 68)] + expected[1:])
+        self.assertEqual(parse(code={k + 64: (4, 0)}), expected)
+        buf[64] += 1
+        self.assertEqual(parse(), expected)
+        self.assertFalse(parse(k + 4))
+        self.assertFalse(parse(code={k + 396: (4, 0)}))
+        struct.pack_into("<I", buf, 16, k + 304)
+        self.assertFalse(parse())
+
+    def test_coefficient_banks_need_four_complete_bounded_progressions(self):
+        k = self.K
+        buf = bytearray(250)
+        bases = [k + i * 62 for i in range(4)]
+        for i, (amplitude, power) in enumerate(((-15000, 2), (20000, 4), (12000, 1), (-9000, 3))):
+            for j in range(31):
+                sample = round(amplitude * 10 ** (-3 * power * j / 160))
+                struct.pack_into("<h", buf, 62 * i + 2 * j, sample)
+
+        def parse(sites=bases, code=None):
+            return gaps.coefficient_banks(self._table_image(buf), gaps.Units(code or {}), sites)
+
+        self.assertEqual(parse(), [(a, a + 62) for a in bases])
+        self.assertFalse(parse(bases[:-1] + [None]))
+        self.assertFalse(parse(code={k + 122: (2, 1)}))
+        buf[12] ^= 4  # Still monotone, but inconsistent with the other samples.
+        self.assertFalse(parse())
+        buf[12] ^= 4
+        struct.pack_into("<h", buf, 248, round(-9000 * 10 ** (-9 * 31 / 160)))
+        self.assertFalse(parse())
+        del buf[248:]
+        self.assertFalse(parse())
+
     def test_shape_tables_follow_only_counted_polygon_points(self):
         k = self.K
         buf = bytearray(144)

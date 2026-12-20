@@ -67,8 +67,16 @@ address,kind,name,module,level,evidence
 0x040191d6,thumb,,unsorted,L0,"observed: waits for bit 0 of 0x88002038 and bit 16 of 0x880020cc, reads 0x880020d8 and 0x880020dc"
 0x040191fc,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x88002038"
 0x0401925c,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x880020cc"
+0x04019912,label,,unsorted,L0,inferred: rejects drawing widths above five
+0x04019918,label,,unsorted,L0,inferred: loads the pointer array indexed by width minus one
+0x0401992a,label,,unsorted,L0,inferred: halves the width to get the integer radius and forms the odd side length
+0x04019972,label,,unsorted,L0,inferred: reads one word at the scaled mask cell index
+0x04019994,label,,unsorted,L0,inferred: the inner mask loop includes the last coordinate
+0x040199a0,label,,unsorted,L0,inferred: the outer mask loop includes the last coordinate
 0x04019e72,label,,unsorted,L0,inferred: selects a square drawing mask with a side length clamped to 1 through 7
 0x04019fba,label,,unsorted,L0,inferred: uses the same 49-byte mask stride and clamp as 0x04019e72
+0x0401a0d2,label,,unsorted,L0,inferred: checks the same upper limit of five for the second mask path
+0x0401a0d8,label,,unsorted,L0,inferred: loads the same mask pointer array for the second drawing path
 0x040207f2,label,,unsorted,L0,inferred: table of 87 dispatch ranges with a pair of halfword bounds and a pointer
 0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
@@ -152,6 +160,19 @@ address,kind,name,module,level,evidence
 0x08000b0a,thumb,,unsorted,L0,"inferred: registers a halfword length table at r1 and an index limit in r2 for module r0, read by 0x08000b32"
 0x08000b32,thumb,,unsorted,L0,inferred: reads a stored item into where r1 points; 0x081d7bb4 calls it
 0x08005cce,label,,unsorted,L0,inferred: loads the primary alphabet indexed by a byte below 128
+0x0802c76e,label,,unsorted,L0,inferred: requests one bit position for the first resource table
+0x0802c7b4,label,,unsorted,L0,inferred: passes the bit position to the resource lookup
+0x0802d29e,label,,unsorted,L0,inferred: loads the third table indexed by the low byte of the resource index
+0x0802d45c,label,,unsorted,L0,inferred: starts the resource index at one
+0x0802d4cc,label,,unsorted,L0,inferred: passes the resource index as the third argument
+0x0802d4e4,label,,unsorted,L0,inferred: stops the resource loop before index 16
+0x0802dbcc,label,,unsorted,L0,inferred: requests one bit position for the second resource table
+0x0802dbf0,label,,unsorted,L0,inferred: loads the literal base used with a byte displacement of 100
+0x0802dbf8,label,,unsorted,L0,inferred: reads the resource ID indexed by the bit position
+0x080319dc,thumb,,unsorted,L0,inferred: loads the first word table and indexes it by the bit position
+0x08032ad6,thumb,,unsorted,L0,inferred: enumerates set bit positions into a bounded byte array
+0x08032af2,label,,unsorted,L0,inferred: writes a set bit position to the output byte array
+0x08032afc,label,,unsorted,L0,inferred: stops scanning at bit position 16
 0x08034982,label,,unsorted,L0,inferred: base of three-byte packed digit prefixes compared by nibble in a 164-step loop
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
 0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
@@ -396,6 +417,13 @@ address,kind,name,module,level,evidence
 0x0828b2ac,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x04081344; starts with a push"
 0x0828c010,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x080e4f54; the code before ends in a return"
 0x08291324,label,,unsorted,L0,inferred: loads eight halfwords selected by the shifted input masked with 14
+0x08291354,label,,unsorted,L0,inferred: extracts bits 16 through 23 for the shared coefficient index
+0x0829135c,label,,unsorted,L0,inferred: loads the first positive coefficient bank
+0x08291360,label,,unsorted,L0,inferred: loads the first negative coefficient bank
+0x08291364,label,,unsorted,L0,inferred: scales the shared index by two for the first signed halfword pair
+0x082913b8,label,,unsorted,L0,inferred: loads the second negative coefficient bank
+0x082913bc,label,,unsorted,L0,inferred: loads the second positive coefficient bank
+0x082913c0,label,,unsorted,L0,inferred: scales the shared index by two for the second signed halfword pair
 0x0829788c,arm,,unsorted,L0,"observed: runs, a veneer to 0x04081344"
 0x0829c7e0,label,,unsorted,L0,inferred: 41-entry 8-byte tag word-count table for window-table tags 0xf000..0xf028 read by 0x081ac038
 0x0829c928,label,,unsorted,L0,inferred: 21-entry 8-byte tag word-count table for window-table tags 0xe000..0xe014 read by 0x081ac038

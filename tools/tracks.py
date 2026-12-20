@@ -146,6 +146,8 @@ MENU_LISTS = 0x0821275a
 TAG_BANKS = (0x081099d8, 0x08109a50, 0x08109a00)
 TEXT_MARKERS = (0x0408135c, 0x04081408)
 SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
+DRAWING_MASKS = (0x04019918, 0x0401a0d8)
+COEFFICIENT_BANKS = (0x08291360, 0x0829135c, 0x082913bc, 0x082913b8)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
     (0x00011898, 16, 50),  # fixed-width messages
@@ -159,6 +161,7 @@ LITERAL_TABLES = (
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08005cce, 128, 1),  # primary alphabet
+    (0x0802d29e, 16, 4), (0x080319dc, 16, 4),  # resource IDs
     (0x08034982, 164, 3),  # packed digit prefixes
     (0x0806c062, 44, 2),  # repeated halfword block
     (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
@@ -190,6 +193,7 @@ LITERAL_TABLES = (
 )
 # Load, first index, count, stride. The remap leaves holes in the main bank.
 LITERAL_SLICES = (
+    (0x0802dbf0, 25, 16, 4),  # resource IDs at literal base + 100
     (0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12),
     (0x0825fcb0, 28, 129, 4),  # magnitude thresholds
 )
@@ -678,7 +682,8 @@ def data_rules(parts, image):
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
-                       ("shape_directory", [SHAPE_DIRECTORY]),
+                       ("shape_directory", [SHAPE_DIRECTORY]), ("drawing_masks", [DRAWING_MASKS]),
+                       ("coefficient_banks", [COEFFICIENT_BANKS]),
                        ("literal_pairs", LITERAL_PAIRS), ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):

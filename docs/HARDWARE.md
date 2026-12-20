@@ -568,6 +568,40 @@ kinds fill what remains. Bytes one kind takes no other takes:
     starts 112 bytes after its literal base and tests word indices
     0 through 128 inclusive. The thresholds increase strictly to
     the largest unsigned word.
+- **Drawing masks** (inferred). The guards at `0x04019912` and
+  `0x0401a0d2` reject widths above five. Both loads at `0x04019918`
+  and `0x0401a0d8` select a pointer at the literal base plus four
+  times (width minus one). For widths one through five, the radius
+  at `0x0401992a` is half the width rounded down. Both loops include
+  the two endpoints (`0x04019994` and `0x040199a0`), reading one word
+  per cell at `0x04019972`. This gives sides 1, 3, 3, 5 and 5.
+  The first mask has a separate extent check. Its nine words match
+  the two 3 by 3 masks in layout, with four equal corners, four
+  equal edges and the same peak at the center in all three. Require
+  positive corners below the edges and edges below the peak.
+  Without that match only the first word is covered.
+- **Coefficient banks** (inferred). The byte extracted at `0x08291354`
+  indexes four independent bases loaded at `0x08291360`, `0x0829135c`,
+  `0x082913bc` and `0x082913b8`. At `0x08291364` and `0x082913c0` the
+  same doubled index selects signed halfwords for two calculations.
+  Each bank fits a rounded progression of 31 samples. For index `j`
+  the magnitude is `round(A * 10^(-3*p*j/160))` with a separate
+  positive amplitude `A` per bank. The powers `p` are 2, 4, 1 and 3
+  in address order, with signs minus, plus, plus and minus. Intersect
+  the possible amplitudes from each half-unit rounding interval.
+  All 31 intervals overlap in each bank and the 32nd rules out every
+  remaining amplitude. The four loads agree on a 62-byte stride.
+  This bounds the stored sequences without assuming the byte index
+  is clamped to 30.
+- **Resource IDs** (inferred). The bit scan at `0x08032ad6` emits
+  positions at `0x08032af2` and stops at 16 at `0x08032afc`. The
+  callers at `0x0802c76e` and `0x0802dbcc` request one position each,
+  with a zero default. The first passes that byte at `0x0802c7b4`
+  to the indexed word load at `0x080319dc`. The second scales it
+  by four and adds 100 to the literal at `0x0802dbf0` before the
+  lookup at `0x0802dbf8`. A third table matches the second in all
+  16 words. The loop from `0x0802d45c` to `0x0802d4e4` passes indices
+  1 through 15 at `0x0802d4cc` to the word lookup at `0x0802d29e`.
 - **Drawing operations** (inferred). The count and directory loads
   at `0x081ed118` and `0x081ed11c` select two 16-byte rows by name.
   The count at offset four bounds the loop at `0x081ed564`. The
