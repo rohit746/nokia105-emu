@@ -568,6 +568,68 @@ kinds fill what remains. Bytes one kind takes no other takes:
     starts 112 bytes after its literal base and tests word indices
     0 through 128 inclusive. The thresholds increase strictly to
     the largest unsigned word.
+- **Configuration directory** (inferred). The getter at `0x0403798a`
+  returns the directory after storing a count of six at `0x04037986`.
+  The caller at `0x0401667a` loops to that count at `0x04016716`.
+  It scales each index by 44 at `0x040166e2`, loads the pointer at
+  offset 20 and follows the callback vector at offset 24 of that
+  header. Observed reads of the first header include both final
+  halfwords at offsets 28 and 30 (`0x0400169c` and `0x040016b0`).
+  Each 32-byte header also points at offset 20 to the configuration
+  copied at `0x040166aa`. The size at `0x0401668a` is 24 bytes.
+  All six vectors have nine Thumb code addresses, two nulls and
+  six more Thumb code addresses. The null slots are tested by code,
+  including the load at `0x04001708`. The last pointer in each
+  17-word vector resolves to a function entry. Each subsequent word
+  fails the Thumb pointer layout. Check the three spans separately.
+- **Callback maps** (inferred). Four getters return row counts and
+  store table pointers derived from one literal. The caller's stride
+  and last field give the size of each row.
+  - `0x040379a6` returns nine rows at displacement zero. The search
+    at `0x04030bd8` indexes three words per ID. The second callback
+    is read at offset eight at `0x04030c88`.
+  - `0x040379b0` returns six rows at displacement 108. The search
+    at `0x0406a764` scales by 16 and `0x0406a788` reads offset 12.
+  - `0x040379bc` and `0x040379c8` each return three rows, at
+    displacements 204 and 240. Both users index three words per
+    row and take the last at `0x0406ad4c` and `0x0406b364`.
+- **Low-bit masks** (inferred). The word loads based at `0x04068b2c`
+  and `0x0406c6bc` feed bitwise AND. At `0x080f01b6` the mask base
+  is eight bytes past the literal. Check every word against `2^i - 1`
+  from zero through 16, 12 and 16 respectively, and require the next
+  word to break the pattern. A separate load at `0x080eff88` uses
+  the eight bytes before the last mask array. Shifts by 30 to the
+  left and 29 to the right select an even offset from zero through
+  six for the halfword read at `0x080eff8e`.
+- **Alpha samples** (inferred). The renderer at `0x081f28c4` reads
+  one byte per pixel, shifts it up 24 bits and advances the source by
+  one width per row. The width and height fields at offsets 20 and
+  22 are five and six for `0x081f3838` and `0x081f38a4`, four and
+  four for `0x081f393c` and `0x081f39a0`. The vertical strip at
+  `0x081f3868` uses four bytes, one per row at `0x081f2e0c`.
+  At `0x081f3358` only the column indexes the source. The strips at
+  `0x081f38e0` and `0x081f3914` therefore use three bytes each.
+- **Keyed lookups** (inferred). Two searches share a literal base
+  and use eight-byte rows. `0x0818f75c` sets a limit of 20 for
+  `0x0818f874`, which adds 32, checks a byte at offset four and
+  reads the result word at zero. `0x0818f760` sets the other limit
+  of 53 for `0x0818f814`, which adds 192 and compares two bytes
+  at offset four. The back edges test the limits at `0x0818f8aa`
+  and `0x0818f846`. The result lookup covers the first word of
+  the last row. The two-byte comparison at `0x0818f824` also
+  reads the key at displacement 192 plus 52 strides plus four.
+- **Byte maps** (inferred). The escaped character lookup at
+  `0x080be5ec` uses the base loaded at `0x080be5d2`. The ordinary
+  lookup at `0x080be602` uses that base minus 128. Both reject
+  bytes at or above 128 (`0x080be5dc` and `0x080be5e8`).
+  `0x0404f0a2` indexes by the second argument. At `0x040503ce`
+  and `0x040503ec` it is the remainder from division by 104 at
+  `0x040503ae`. `0x08200a10` adds 48 to its literal and indexes by
+  the remainder from division by 51 at `0x08200a04`.
+- **Sentinel** (inferred). The getter at `0x040638cc` returns a
+  pointer to records indexed in steps of 12 at `0x0403794a`. The
+  comparison at `0x04037950` finds the stop ID 47 in the fourth
+  record. Include three records and only the stop word.
 - **Drawing masks** (inferred). The guards at `0x04019912` and
   `0x0401a0d2` reject widths above five. Both loads at `0x04019918`
   and `0x0401a0d8` select a pointer at the literal base plus four
@@ -733,7 +795,11 @@ kinds fill what remains. Bytes one kind takes no other takes:
   FIPS-197 AES S-box, inverse S-box, and GF(2^8)
   Rcon[255]; the 257-byte ARM RVCT C-locale `__rt_ctype_table`; ITU-T T.81
   Annex K JPEG DC/AC Huffman tables (with optional libjpeg 256-byte zero-padded
-  `huffval` tail); USB 2.0 standard Device, Configuration, and String
+  `huffval` tail), including standalone 256-byte AC value arrays
+  when the 162 symbols and all 94 zeros match. The independent
+  count and value loads are at `0x08106296` and `0x08106298`,
+  then `0x0810629c` and `0x0810629e`. Other formats include USB 2.0
+  standard Device, Configuration, and String
   descriptors at code-computed pointers (and immediately adjacent aligned
   descriptors); and the 512-byte Spreadtrum `SPRD-SECUREFLAG` header
   immediately preceding a `VLR` block.
@@ -745,6 +811,11 @@ kinds fill what remains. Bytes one kind takes no other takes:
   larger units intact and define only missing pieces as fixed-length
   byte arrays (**string_part**). For instance the address formed at `0x00011732` points
   to a format string with a separately defined suffix.
+  For Thumb `adr`, add the displacement to the instruction address
+  plus four rounded down to a word boundary. For example (inferred),
+  `0x08226752` and `0x0822675a` form two source pointers passed at
+  `0x082265e0`. The copies at `0x08225708` and `0x08225712`
+  go through `0x0810ef48` to `0x00024e3c` and include the first NUL.
 - **read**: the scenarios or the extra runs read it as data, as above: an
   instruction that reads no byte of code that ran, in either, read those
   bytes (a byte, halfword or word each; only the bytes of a read that lie in
@@ -767,7 +838,12 @@ kinds fill what remains. Bytes one kind takes no other takes:
   and a zero; a single letter only if code takes it;
 - **pointers**: an instruction takes it, at a word's address, and words that
   point into the program, as many as follow. A word of data that Ghidra took
-  for a pointer is no evidence here: a table of halfwords can look like one;
+  for a pointer is no evidence here: a table of halfwords can look like one.
+  A second form (inferred) is an aligned run of consecutive words
+  pointing to at least three distinct known functions. Each pointer
+  must select the entry's instruction mode, and loose instructions
+  do not qualify. Define each missing word separately. A null or a
+  failed check breaks the run, so no tail is implied.
 - **padding**: fewer than four zeros alone between code or data that is
   defined on both sides (including after a whole object above), up to where the
   next unit starts at an alignment they are shorter than: a word, or a halfword
