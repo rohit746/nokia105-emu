@@ -1,7 +1,7 @@
 {
-  "source": "3cd3a363224f92d2",
+  "source": "a6718575971921c8",
   "flash": 4194304,
-  "defined": 3882486,
+  "defined": 3883571,
   "size": 3893228,
   "functions": 25536,
   "executed": 6726,
@@ -19,14 +19,14 @@
     "ps": {
       "size": 186596,
       "code": 105470,
-      "data": 80216,
+      "data": 80342,
       "functions": 1770,
       "executed": 1035
     },
     "kern": {
       "size": 771604,
       "code": 589318,
-      "data": 179506,
+      "data": 179838,
       "functions": 6221,
       "executed": 2378
     },
@@ -47,7 +47,7 @@
     "user": {
       "size": 2935028,
       "code": 2307274,
-      "data": 620702,
+      "data": 621329,
       "functions": 17336,
       "executed": 3191
     },
