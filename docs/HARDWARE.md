@@ -501,6 +501,74 @@ kinds fill what remains. Bytes one kind takes no other takes:
     groups of three words (`0x08273e7c`, `0x08273ef2`). The slot size
     at `0x08273f06` uses the layer alone. The side information length
     at `0x08273f10` uses the group and a mono flag.
+  - At `0x08005cce` the primary alphabet takes a byte below 128.
+    Both the ordinary input and the fallback after an escape pass
+    this check before the primary lookup. The source at `0x0806c062`
+    is passed with count 44. The repeat loop at `0x0806bfd0` doubles
+    that count to advance the destination and passes the original
+    count to the halfword copy at `0x0806bf12`.
+  - The clamp at `0x080fdedc` limits the input to 0 through 1023.
+    The lookup at `0x080fdef0` divides by 16 and multiplies two
+    halfwords. The quotient indexes 64 entries at the base and the
+    remainder indexes 16 entries at byte offset 128.
+  - The search at `0x08100384` compares two halfwords and returns the
+    third on a match. At `0x081003c8` it advances six bytes and stops
+    on a zero first key. There are 36 triples before that key. Only
+    the two bytes of the key itself are included at the end.
+  - The unsigned check at `0x081099d8` rejects indices of 61 or more
+    before `0x08109a00` loads a word to compare with the tag in a
+    six-byte entry. A separate lookup at `0x08255454` reads signed
+    halfwords only for indices below 61. The result-word lookup at
+    `0x082555c8` checks the index against 21.
+  - The 64-point transform at `0x0825fad6` starts with width one
+    and doubles it over six stages. At width m the loads at
+    `0x0825fb30` and `0x0825fb3a` start at halfword m - 1 in their
+    banks. The first bank starts 64 bytes after the first literal
+    base. The second starts 126 bytes before the second base, or
+    190 bytes after the first. The loop at `0x0825fb66` reads m
+    signed halfwords from each, giving 63 per bank. All pairs match
+    the rounded cosine and negative sine of πi/m scaled by 16384
+    for i from zero through m - 1. The magnitude search at `0x0825fcb0`
+    starts 112 bytes after its literal base and tests word indices
+    0 through 128 inclusive. The thresholds increase strictly to
+    the largest unsigned word.
+- **Paired word arrays** (inferred). The calls at `0x080aa894` and
+  `0x080aa91e` each pass two pointers and one count. The loop at
+  `0x080aa7c4` reads that many words through the first pointer. At
+  `0x080aa7ae` the same count times four gives the allocation size
+  and the copy length for the second pointer at `0x080aa7bc`.
+  Each path computes these byte offsets from its literal load.
+  Only the two arrays are covered.
+
+  | Load | First offset | Second offset | Words each |
+  | --- | ---: | ---: | ---: |
+  | `0x080aa854` | -44 | 0 | 3 |
+  | `0x080aa862` | -76 | -32 | 8 |
+  | `0x080aa876` | -184 | -176 | 2 |
+  | `0x080aa886` | 12 | 28 | 4 |
+  | `0x080aa8dc` | 84 | 152 | 7 |
+  | `0x080aa8ec` | 44 | 112 | 10 |
+  | `0x080aa900` | 204 | 248 | 5 |
+  | `0x080aa910` | 180 | 224 | 6 |
+
+- **Shift-reduce parser** (inferred). All offsets below are bytes from
+  the literal at `0x080be22e`. Start with state zero and try each token
+  class from `0x080be262`, including zero and the out-of-range class 26.
+  Add the class to the signed action base for the state. At `0x080be26a`
+  the index must be below 41 and the check halfword at +176 must match
+  the class. The action at +94 shifts a state, with 38 accepting before
+  a push. Otherwise `0x080be2b0` reads the default rule at -94 by state.
+  A zero default ends that path.
+  For a reduction, pop the count at -156 (`0x080be2bc`) and use the
+  left side at -218 (`0x080be41e`), both indexed by rule. At
+  `0x080be438` add the exposed state to the goto base at +42 indexed
+  by left side. Reuse the same checked action arrays with the exposed
+  state as key, falling back to the destination at -52 (`0x080be462`).
+  Push the destination and retry the token. Replaying these table
+  operations reaches states 0 through 37, rules 1 through 30 and
+  left sides 18 through 25. That gives two 38-entry, two 30-entry and
+  two eight-entry halfword arrays. The rule-zero slots and accepting
+  state are excluded.
 - **Solar terms** (inferred). The lookup at `0x08206cb8` uses a byte per
   month from January 1900. The calendar clamps months to 1 through 12
   at `0x08206d82` and years to 1900 through 2100 at `0x08206d92`.

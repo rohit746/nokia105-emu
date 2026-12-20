@@ -5200,6 +5200,20 @@ class GapsBounded(unittest.TestCase):
         self.assertEqual([(a, n) for a, n, kind in items if kind == "descriptor"],
                          [(base, 12), (base + 24, 24)])
 
+    def test_literal_pairs_require_two_disjoint_arrays_in_the_same_segment(self):
+        k = self.K
+        base = k + 128
+        code = [self._thumb_ldr_pc(0, k, k + 64), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: code}, [(64, base)], size=160, data_stubs=[(k + 64, 4)])
+        pairs = [(k, -24, 16, 4, 4), (k, -12, 0, 4, 4), (k, -132, 0, 4, 4),
+                 (k, -48, 20, 4, 4), (k, -128, 0, 4, 4), (k + 2, -32, 0, 4, 4)]
+        image, units = gaps.Image(parts), gaps.Units(listing.code)
+        self.assertEqual(gaps.literal_tables(image, listing, units, (), pairs=pairs),
+                         [(base - 24, base - 8), (base + 16, base + 32)])
+        items = gaps.data(parts, listing, bodies=bodies, descriptors={"literal_pairs": pairs})
+        self.assertEqual([(a, n) for a, n, kind in items if kind == "descriptor"],
+                         [(base - 24, 16), (base + 16, 16)])
+
     def test_literal_copies_require_distinct_owned_loads_and_a_full_match(self):
         k = self.K
         src, dest = k + 128, k + 160
