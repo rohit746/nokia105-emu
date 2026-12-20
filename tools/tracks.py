@@ -143,11 +143,14 @@ POWER_CONFIG = (0x000222c4, 0x40000000 | 1)
 CLOCK_TABLES = 0x00022c40
 COMBINING_MARKS = (0x080f8770, 18)
 MENU_LISTS = 0x0821275a
+TAG_BANKS = (0x081099d8, 0x08109a50, 0x08109a00)
+TEXT_MARKERS = (0x0408135c, 0x04081408)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
     (0x00011898, 16, 50),  # fixed-width messages
     (0x000219f4, 6, 16),  # channel records
     (0x00022624, 5, 16),  # EIC controllers
+    (0x04000108, 55, 4),  # resource IDs through index 54
     (0x04019e72, 7, 49),  # square drawing masks
     (0x040207f2, 87, 8),  # dispatch ranges
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
@@ -160,7 +163,6 @@ LITERAL_TABLES = (
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
     (0x080fdef0, 64 + 16, 2),  # quotient and remainder
     (0x08100384, 36 * 3 + 1, 2),  # triples through the terminating key
-    (0x08109a00, 61, 4),  # tag lookup
     (0x0810b992, 2 * 16, 4),  # JPEG thresholds and corrections
     # Character conversion pages in order of input code.
     (0x0815f6b0, 256, 1), (0x0815f6cc, 128, 1), (0x0815f6ec, 128, 1),
@@ -168,6 +170,7 @@ LITERAL_TABLES = (
     (0x0815f640, 128, 1), (0x0815f65c, 256, 1), (0x0815f628, 128, 1),
     (0x0815f670, 128, 1), (0x0815f684, 128, 1), (0x0815f69c, 128, 1),
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
+    (0x081a303a, 305, 4),  # callbacks indexed by the key search
     (0x081aea2c, 35, 16),  # file extensions
     (0x081decde, 6 * 10, 4),  # date positions
     (0x081df42c, 15, 8),  # dotted decimal positions
@@ -671,6 +674,7 @@ def data_rules(parts, image):
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
+                       ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
                        ("literal_pairs", LITERAL_PAIRS), ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):

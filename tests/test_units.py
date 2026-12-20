@@ -5330,6 +5330,81 @@ class GapsBounded(unittest.TestCase):
         self.assertEqual([item for item in items if item[2] == "string_part"], [(base, 8, "string_part")])
         self.assertNotIn((base, 8, "string_part"), gaps.data(parts, listing, bodies=bodies, avoid=[(base, base + 1)]))
 
+    def test_reciprocal_seeds_require_the_full_normalized_domain(self):
+        import math
+        k = self.K
+        values = bytearray(math.ceil(2**14 / i) for i in range(128, 256))
+
+        def parse():
+            image = self._table_image(bytes(16) + values)
+            return gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set()))
+
+        self.assertEqual(parse(), [(k + 16, k + 144)])
+        values[-1] -= 1
+        self.assertFalse(parse())
+
+    def test_tag_banks_require_matching_count_loads_and_complete_tags(self):
+        k = self.K
+        base = k + 128
+        code = [0x2803, self._thumb_ldr_pc(1, k + 2, k + 64), self._thumb_ldr_pc(2, k + 4, k + 68), 0x4770]
+        spec = (k, k + 2, k + 4)
+
+        def parse(offset=12, last=0, loose=()):
+            words = [(64, base), (68, base + offset)] + [(i, 0x41424344) for i in (128, 132, 136, 140)]
+            parts, listing, bodies = self._make_thumb({k: code}, words + [(148, last)], size=176)
+            listing = listing._replace(loose=set(loose))
+            return gaps.tag_banks(gaps.Image(parts), listing, *spec)
+
+        self.assertEqual(parse(), [(base, base + 24)])
+        self.assertFalse(parse(offset=16))
+        self.assertFalse(parse(last=1))
+        for site in spec:
+            self.assertFalse(parse(loose=[site]))
+
+        words = [(64, base), (68, base + 12)] + [(i, 0x41424344) for i in (128, 132, 136, 140)]
+        parts, listing, bodies = self._make_thumb({k: code}, words, size=176, data_stubs=[(64 + k, 8)])
+        specs = {"headers": [(base + 17, 12, ())], "tag_banks": [spec]}
+        items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+        self.assertIn((base + 17, 12, "descriptor"), items)
+        self.assertIn((base, 17, "table"), items)
+
+    def test_text_markers_match_both_headers_fills_and_delimiters(self):
+        k = self.K
+        buf = bytearray(120)
+        buf[12:44] = b"sample01A" + b"_" * 22 + b"!"
+        buf[76:96] = b"sample01B" + b"_" * 10 + b"!"
+        code = {fn + i: (4, 0) for fn in (k, k + 64) for i in (0, 4, 8)}
+        listing = gaps.Listing(code, {}, {k, k + 64})
+
+        def parse():
+            return gaps.text_markers(self._table_image(buf), listing, gaps.Units(code), k, k + 64)
+
+        self.assertEqual(parse(), [(k + 12, k + 44), (k + 76, k + 96)])
+        for offset in (0, 76, 84, 85, 95):
+            old = buf[offset]
+            buf[offset] = ord("A")
+            self.assertFalse(parse())
+            buf[offset] = old
+
+    def test_menu_style_eleven_requires_a_known_module_and_matching_items(self):
+        k = self.K
+        buf = bytearray(144)
+        struct.pack_into("<7I", buf, 0, k + 64, 11, *([0x40000001] * 4), 2)
+        for at in (64, 104):
+            struct.pack_into("<I16xI", buf, at, 0x000b0001, 0x40000002)
+
+        def parse(module):
+            return gaps.menu_group_tables(self._table_image(buf), gaps.Units({}), k, module, set(), 28, 0, 4, 24, 40)
+
+        self.assertEqual(sorted(parse(11)), [(k, k + 28), (k + 64, k + 144)])
+        self.assertFalse(parse(None))
+        self.assertFalse(parse(10))
+        buf[4] = 12
+        self.assertFalse(parse(11))
+        buf[4] = 11
+        buf[126] = 1
+        self.assertFalse(parse(11))
+
     def test_month_lengths_require_both_years(self):
         import calendar
         days = bytearray(calendar.monthrange(year, m)[1] for year in (2025, 2024) for m in range(1, 13))

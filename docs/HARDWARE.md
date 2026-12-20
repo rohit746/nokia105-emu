@@ -362,6 +362,9 @@ kinds fill what remains. Bytes one kind takes no other takes:
   another resource module only if every 40-byte item has the registered
   module in its ID and that same resource module in its title at offset
   20. This occurs in the groups registered at `0x080eaa1e`.
+  Apply the same item checks to style 11. Module 11 registered at
+  `0x0820a152` uses it in row 20 at `0x0811e474`. All eight items
+  confirm the module and the shared title namespace.
   Check the style and require a nonempty,
   in-bounds item array using the halfword count at offset 24 and
   40-byte stride at `0x040340ac`. Include a reserved zero record only
@@ -417,6 +420,19 @@ kinds fill what remains. Bytes one kind takes no other takes:
   each return value and follow the loop at `0x08210810` in steps of
   four until the second halfword is 65535. Require both halfwords of
   that record to be 65535.
+- **Reciprocal seeds** (inferred). At `0x000274f0` the division
+  routine adds 548 to the ARM program counter. The byte lookup at
+  `0x00027500` indexes this base by the high byte of the divisor.
+  The calls at `0x0002797c` and `0x000279b0` require its high bit
+  to be set. For each index i from 128 through 255, the entry equals
+  16384 divided by i rounded up. Require the entire 128-byte sequence.
+- **Paired text markers** (inferred). The identical three-instruction
+  ARM functions at `0x0408135c` and `0x04081408` each return before
+  an eight-character header. Both headers match. A distinct letter
+  follows each header, then a repeated punctuation character and a
+  closing delimiter. Require the same fill and delimiter in both.
+  The first non-fill character closes each marker, giving lengths of
+  160 and 20 bytes including that character.
 - **Tables loaded through literals** (inferred). Resolve each base from
   the named instruction in an owned function. The consumers give these
   bounds independently of any neighboring data.
@@ -425,6 +441,14 @@ kinds fill what remains. Bytes one kind takes no other takes:
     six and scaled by 16. The second lookup at `0x00021d20` also reads
     the last word. The EIC getter at `0x00022624` supplies five entries
     of `0x0002d108`, stepped by 16 at `0x00020a4a`.
+  - The lookup at `0x04000108` indexes words by the input ID.
+    The caller at `0x040341be` supplies 54. The 55 slots through
+    that index contain distinct resource IDs with upper halfword
+    `0x4000`, including the reserved slot for input zero.
+  - The search at `0x081a3028` passes 305 keys to `0x081fef06`.
+    All keys are distinct. On success the zero-based index selects
+    a word at `0x081a303a`. Of those 305 slots, 258 point to code
+    and 47 are null, which the caller checks before calling.
   - Two drawing paths clamp the side length to 1 through 7 and select a
     49-byte slot at `0x04019e72` and `0x04019fba`. Each contains a square
     of that side length in bytes, with the rest of its slot zero.
@@ -517,7 +541,13 @@ kinds fill what remains. Bytes one kind takes no other takes:
     the two bytes of the key itself are included at the end.
   - The unsigned check at `0x081099d8` rejects indices of 61 or more
     before `0x08109a00` loads a word to compare with the tag in a
-    six-byte entry. A separate lookup at `0x08255454` reads signed
+    six-byte entry. The fallback at `0x08109a50` uses the same
+    index. The two literal bases are 61 words apart. Require the
+    first bank to consist of printable four-character tags and each
+    slot in the second bank to be a tag or an empty word. The count,
+    loads and contents together establish the full span even where a
+    separate indexed table overlaps its suffix.
+    A separate lookup at `0x08255454` reads signed
     halfwords only for indices below 61. The result-word lookup at
     `0x082555c8` checks the index against 21.
   - The 64-point transform at `0x0825fad6` starts with width one

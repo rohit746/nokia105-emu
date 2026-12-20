@@ -3771,6 +3771,59 @@ def literal_base(image, listing, site):
     return image.word(literal[0]) if literal else None
 
 
+def tag_banks(image, listing, guard, primary, alternate):
+    """Two contiguous banks of four-character tags. The unsigned index
+    limit must agree with the distance between the two loaded bases."""
+    if guard not in listing.code or guard in listing.loose:
+        return []
+    ins = image.decode(guard, listing.code[guard][1], need_regs=False)
+    if ins is None or ins.id != A.ARM_INS_CMP or len(ins.operands) != 2 or ins.operands[1].type != A.ARM_OP_IMM:
+        return []
+    count = ins.operands[1].imm
+    first = literal_base(image, listing, primary)
+    second = literal_base(image, listing, alternate)
+    if first is None or not 0 < count <= MAX_ENTRIES or second != first + 4 * count:
+        return []
+    tags = image.read(first, count * 8)
+    if len(tags) != count * 8 or not all(32 <= c < 127 for c in tags[:count * 4]):
+        return []
+    for i in range(count * 4, len(tags), 4):
+        tag = tags[i:i + 4]
+        if any(tag) and not all(32 <= c < 127 for c in tag):
+            return []
+    return [(first, first + len(tags))]
+
+
+def text_markers(image, listing, code_u, first, second):
+    """Matching markers after two identical three-instruction ARM functions.
+    Derive both ends from their common fill character and closing delimiter."""
+    if image.read(first, 12) != image.read(second, 12):
+        return []
+    markers = []
+    spans = []
+    for fn in (first, second):
+        if fn not in listing.functions or any(listing.code.get(a) != (4, 0) or a in listing.loose
+                                             for a in range(fn, fn + 12, 4)):
+            return []
+        start = fn + 12
+        raw = image.read(start, 256)
+        if len(raw) < 11 or not raw[8:9].isalpha() or raw[9:10].isalnum():
+            return []
+        end = 10
+        while end < len(raw) and raw[end] == raw[9]:
+            end += 1
+        if end - 9 < 10 or end == len(raw) or raw[end:end + 1].isalnum():
+            return []
+        if not all(33 <= c < 127 for c in raw[:end + 1]) or not _fits_code_seg(image, code_u, start, end + 1):
+            return []
+        markers.append(raw[:end + 1])
+        spans.append((start, start + end + 1))
+    a, b = markers
+    if a[:8] != b[:8] or a[8] == b[8] or a[9] != b[9] or a[-1] != b[-1] or spans[0][1] > second:
+        return []
+    return spans
+
+
 def literal_tables(image, listing, code_u, specs, slices=(), copies=(), pairs=()):
     """Fixed layouts identified by their consumer's literal load. The
     independent index bounds for each site are in docs/HARDWARE.md."""
@@ -3920,19 +3973,19 @@ def menu_group_tables(image, code_u, base, module, ram_items, rec_size, ptr_off,
         ptr = struct.unpack_from("<I", raw, ptr_off)[0]
         style = struct.unpack_from("<I", raw, style_off)[0]
         count = struct.unpack_from("<H", raw, count_off)[0]
-        if not 1 <= count <= 200 or style > 10:
+        known = module is not None and 0 <= module < 64 and rec_size == 28
+        if not 1 <= count <= 200 or style > 11 or (style == 11 and not known):
             break
         length = count * elem_size
-        known = module is not None and 0 <= module < 64 and rec_size == 28
         in_code = _fits_code_seg(image, code_u, ptr, length)
         if known:
             title, *other = (v >> 16 for v in struct.unpack_from("<4I", raw, 8))
             local = (0x4000, 0x4000 | module)
             if any(v not in local for v in other):
                 break
-            if title not in local:
-                # Shared titles can come from a different resource module.
-                # Require every item to confirm both module numbers.
+            if title not in local or style == 11:
+                # Require item-level confirmation for shared titles and
+                # for the additional style found in module 11.
                 if not in_code or elem_size != 40 or not 0x4000 <= title < 0x4040:
                     break
                 if not all(image.word(at) >> 16 == module and image.word(at + 20) >> 16 == title
@@ -3977,6 +4030,8 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for spec in descriptors.get("text_markers", ()):
+        spans += text_markers(image, listing, code_u, *spec)
     for next_site, action_site, columns, seeds in descriptors.get("bidi", ()):
         transitions = literal_base(image, listing, next_site)
         actions = literal_base(image, listing, action_site)
@@ -6046,6 +6101,7 @@ def _build_standard_patterns():
         (k5_ac, 256 - 162),  # libjpeg JHUFF_TBL fixed 256-byte huffval zero tail
         (k6_ac, 256 - 162),
         (bytes(calendar.monthrange(y, m)[1] for y in (2001, 2000) for m in range(1, 13)), 0),
+        (bytes((16384 + i - 1) // i for i in range(128, 256)), 0),  # normalized reciprocal seeds
     )
 
 
@@ -6152,7 +6208,7 @@ def standard_tables(image, parts, listing, bodies=None, code_ptrs=None):
     """(start, end) of objects in CODE segments whose exact content matches a
     standard published format (AES S-box/InvS-box/Rcon, ARM RVCT ctype table,
     ITU-T T.81 JPEG Annex K Huffman tables, USB 2.0 descriptors, and the
-    512-byte Spreadtrum SPRD-SECUREFLAG header, paired month lengths)."""
+    512-byte Spreadtrum SPRD-SECUREFLAG header, month lengths, reciprocal seeds)."""
     code_u = Units(listing.code)
     spans = []
     for s in parts:
@@ -6409,6 +6465,11 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             desc_spans += _resolve_descriptors(image, parts, nl_listing, bodies, jumps, descriptors, table_records, funcs)
         for a, b in sorted(set(desc_spans), key=lambda r: (-(r[1] - r[0]), r[0])):
             take_whole(a, b - a, "descriptor")
+        # The index check, base separation and contents independently
+        # bound these banks even where a previous table covers a suffix.
+        for spec in (descriptors or {}).get("tag_banks", ()):
+            for a, b in tag_banks(image, nl_listing, *spec):
+                take_whole(a, b - a, "table")
         if tagged:
             for a, b in tagged_tables(image, parts, nl_listing, bodies, jumps, tagged, funcs=funcs):
                 take_whole(a, b - a, "wintab")
