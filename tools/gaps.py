@@ -3830,6 +3830,63 @@ def tag_banks(image, listing, guard, primary, alternate):
     return [(first, first + len(tags))]
 
 
+def drawing_masks(image, code_u, base, alternate):
+    """Both drawing paths use a one-based width and inclusive radius bounds."""
+    if base is None or base != alternate or base & 3:
+        return []
+    masks = []
+    for width in range(1, 6):
+        ptr = image.word(base + 4 * (width - 1))
+        side = 2 * (width // 2) + 1
+        size = 4 * side * side
+        if ptr is None or ptr & 3 or not _fits_code_seg(image, code_u, ptr, size):
+            return []
+        masks.append((ptr, ptr + size))
+    # Width one reads a single word. Extend it only when it independently
+    # matches the two loop-bounded 3 by 3 masks, including their peak.
+    first = masks[0][0]
+    if _fits_code_seg(image, code_u, first, 36):
+        squares = [struct.unpack("<9I", image.read(ptr, 36)) for ptr, _ in masks[:3]]
+        peak = squares[1][4]
+        for square in squares:
+            corner, edge = square[:2]
+            if not (0 < corner < edge < peak and
+                    square == (corner, edge, corner, edge, peak, edge, corner, edge, corner)):
+                break
+        else:
+            masks[0] = first, first + 36
+    return masks
+
+
+def coefficient_banks(image, code_u, bases):
+    """Four signed halfword sequences with a shared index. Each rounded
+    value constrains the initial amplitude to an interval. Require a common
+    amplitude within each bank through index 30, but none through 31."""
+    count = 31
+    size = 2 * count
+    if len(bases) != 4 or bases[0] is None or bases[0] & 1:
+        return []
+    spans = []
+    for i, (base, power) in enumerate(zip(bases, (-2, 4, 1, -3))):
+        if base != bases[0] + i * size or not _fits_code_seg(image, code_u, base, size):
+            return []
+        raw = image.read(base, size + 2)
+        if len(raw) != size + 2:
+            return []
+        lo, hi = 0, math.inf
+        for j, (value,) in enumerate(struct.iter_unpack("<h", raw)):
+            magnitude = value if power > 0 else -value
+            scale = 10 ** (3 * abs(power) * j / 160)
+            lo = max(lo, (magnitude - 0.5) * scale)
+            hi = min(hi, (magnitude + 0.5) * scale)
+            if j < count and (magnitude <= 0 or lo >= hi):
+                return []
+        if lo <= hi:  # The next sample could still belong to the sequence.
+            return []
+        spans.append((base, base + size))
+    return spans
+
+
 def shape_tables(image, code_u, count_at, base):
     """Each directory row names a counted array of drawing operations.
     Only polygon operations describe another counted array of point pairs."""
@@ -4091,6 +4148,10 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for sites in descriptors.get("drawing_masks", ()):
+        spans += drawing_masks(image, code_u, *(literal_base(image, listing, site) for site in sites))
+    for sites in descriptors.get("coefficient_banks", ()):
+        spans += coefficient_banks(image, code_u, [literal_base(image, listing, site) for site in sites])
     for count_site, base_site in descriptors.get("shape_directory", ()):
         spans += shape_tables(image, code_u, literal_base(image, listing, count_site),
                               literal_base(image, listing, base_site))
