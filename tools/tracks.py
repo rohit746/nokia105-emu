@@ -150,20 +150,36 @@ LITERAL_TABLES = (
     (0x00022624, 5, 16),  # EIC controllers
     (0x04019e72, 7, 49),  # square drawing masks
     (0x040207f2, 87, 8),  # dispatch ranges
+    (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08034982, 164, 3),  # packed digit prefixes
+    (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
+    (0x080bf1a8, 22, 6),  # five-byte payload and flag
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
+    (0x0810b992, 2 * 16, 4),  # JPEG thresholds and corrections
+    # Character conversion pages in order of input code.
+    (0x0815f6b0, 256, 1), (0x0815f6cc, 128, 1), (0x0815f6ec, 128, 1),
+    (0x0815f70c, 128, 1), (0x0815f720, 128, 1), (0x0815f740, 256, 1),
+    (0x0815f640, 128, 1), (0x0815f65c, 256, 1), (0x0815f628, 128, 1),
+    (0x0815f670, 128, 1), (0x0815f684, 128, 1), (0x0815f69c, 128, 1),
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
     (0x081aea2c, 35, 16),  # file extensions
     (0x081decde, 6 * 10, 4),  # date positions
     (0x081df42c, 15, 8),  # dotted decimal positions
+    (0x081f0904, 12, 44),  # profiles
     (0x0822a060, 96, 2),  # high-byte conversion
     (0x08246e1c, 167, 4),  # positive word sequence
+    (0x0825828a, 8, 2),  # ADPCM index deltas
     (0x0826603a, 89, 4),  # ADPCM steps
     (0x08273e3c, 2 * 3 * 15, 4), (0x08273e62, 4 * 3, 4),  # MPEG bit and sample rates
     (0x08273edc, 15, 2), (0x08273e7c, 2 * 3, 4), (0x08273ef2, 2 * 3, 4),
     (0x08273f06, 3, 4), (0x08273f10, 2 * 2, 4),
+    (0x08291324, 8, 2),  # even offsets through 14
 )
+# Load, first index, count, stride. The remap leaves holes in the main bank.
+LITERAL_SLICES = ((0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12))
+# A second consumer has its own copy of a bounded table. Require a full match.
+LITERAL_COPIES = ((0x0810e87a, 0x0810b992, 2 * 16, 4), (0x0825823e, 0x0826603a, 89, 4))
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
 COMPUTED = progress.ROOT / "docs" / "computed-calls.csv"   # each computed call: tools/indirect.py
 ERRORS = progress.ROOT / "docs" / "errors.csv"              # the errors Ghidra noted, and why
@@ -634,6 +650,8 @@ def data_rules(parts, image):
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
+                       ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
+                       ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
@@ -641,7 +659,6 @@ def data_rules(parts, image):
         descriptors["clock_tables"] = [CLOCK_TABLES]
     if inside(parts, MENU_LISTS):
         descriptors["menu_lists"] = [MENU_LISTS]
-    descriptors["literal_tables"] = [spec for spec in LITERAL_TABLES if inside(parts, spec[0])]
     registered = []
     if inside(parts, JPEG_HUFFMAN_LOAD):
         registered.append((JPEG_HUFFMAN_LOAD, A.ARM_REG_R0, A.ARM_REG_R1, 4))

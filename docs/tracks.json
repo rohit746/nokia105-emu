@@ -1,7 +1,7 @@
 {
-  "source": "755916b94568f289",
+  "source": "fb626650f9addb30",
   "flash": 4194304,
-  "defined": 3877865,
+  "defined": 3880480,
   "size": 3893228,
   "functions": 25536,
   "executed": 6726,
@@ -19,7 +19,7 @@
     "ps": {
       "size": 186596,
       "code": 105470,
-      "data": 80092,
+      "data": 80216,
       "functions": 1770,
       "executed": 1035
     },
@@ -47,7 +47,7 @@
     "user": {
       "size": 2935028,
       "code": 2307274,
-      "data": 616205,
+      "data": 618696,
       "functions": 17336,
       "executed": 3191
     },
