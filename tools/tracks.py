@@ -147,6 +147,8 @@ TAG_BANKS = (0x081099d8, 0x08109a50, 0x08109a00)
 TEXT_MARKERS = (0x0408135c, 0x04081408)
 SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
 DRAWING_MASKS = (0x04019918, 0x0401a0d8)
+MASK_WORDS = ((0x04068b2c, 0, 16), (0x0406c6bc, 0, 12), (0x080f01b6, 8, 16))
+DRIVER_DIRECTORY = 0x0403798a
 COEFFICIENT_BANKS = (0x08291360, 0x0829135c, 0x082913bc, 0x082913b8)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
@@ -158,6 +160,8 @@ LITERAL_TABLES = (
     (0x04019e72, 7, 49),  # square drawing masks
     (0x040207f2, 87, 8),  # dispatch ranges
     (0x04046778, 51, 1), (0x0404764a, 51, 1), (0x0404a042, 26, 1),  # remainder lookups
+    (0x0404f0a2, 104, 1),  # frame number modulo 104
+    (0x040638cc, 10, 4),  # three 12-byte records and just the sentinel word
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     (0x08005cce, 128, 1),  # primary alphabet
@@ -167,6 +171,7 @@ LITERAL_TABLES = (
     (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
     (0x080bf1a8, 22, 6),  # five-byte payload and flag
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
+    (0x080eff88, 4, 2),  # four packed halfwords selected by two bits
     (0x080fdef0, 64 + 16, 2),  # quotient and remainder
     (0x08100384, 36 * 3 + 1, 2),  # triples through the terminating key
     (0x0810b992, 2 * 16, 4),  # JPEG thresholds and corrections
@@ -181,6 +186,9 @@ LITERAL_TABLES = (
     (0x081decde, 6 * 10, 4),  # date positions
     (0x081df42c, 15, 8),  # dotted decimal positions
     (0x081f0904, 12, 44),  # profiles
+    # Alpha planes and repeated rows or columns.
+    (0x081f3838, 6, 5), (0x081f3868, 4, 1), (0x081f38a4, 6, 5),
+    (0x081f38e0, 3, 1), (0x081f3914, 3, 1), (0x081f393c, 4, 4), (0x081f39a0, 4, 4),
     (0x0822a060, 96, 2),  # high-byte conversion
     (0x08246e1c, 167, 4),  # positive word sequence
     (0x08255454, 61, 2), (0x082555c8, 21, 4),  # signed indices and result words
@@ -191,9 +199,16 @@ LITERAL_TABLES = (
     (0x08273f06, 3, 4), (0x08273f10, 2 * 2, 4),
     (0x08291324, 8, 2),  # even offsets through 14
 )
-# Load, first index, count, stride. The remap leaves holes in the main bank.
+# Load, first index, count, stride, optional byte displacement.
 LITERAL_SLICES = (
+    # Getters return a count and a pointer at a byte displacement from the literal.
+    (0x040379a6, 0, 9, 12), (0x040379b0, 0, 6, 16, 108),
+    (0x040379bc, 0, 3, 12, 204), (0x040379c8, 0, 3, 12, 240),
     (0x0802dbf0, 25, 16, 4),  # resource IDs at literal base + 100
+    # The word lookup already covers through the last result. Its key is read separately.
+    (0x0818f814, 0, 1, 2, 192 + 52 * 8 + 4),
+    (0x0818f874, 4, 20, 8),  # key and result records at byte offset 32
+    (0x08200a10, 48, 51, 1),  # remainder modulo 51
     (0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12),
     (0x0825fcb0, 28, 129, 4),  # magnitude thresholds
 )
@@ -203,6 +218,7 @@ LITERAL_PAIRS = (
     (0x080aa876, -184, -176, 2, 4), (0x080aa886, 12, 28, 4, 4),
     (0x080aa8dc, 84, 152, 7, 4), (0x080aa8ec, 44, 112, 10, 4),
     (0x080aa900, 204, 248, 5, 4), (0x080aa910, 180, 224, 6, 4),
+    (0x080be5d2, -128, 0, 128, 1),  # primary and escaped 7-bit codes
     (0x080be22e, -94, 0, 38, 2),    # default reductions and action bases
     (0x080be22e, -216, -154, 30, 2),  # left sides and lengths, starting at rule one
     (0x080be22e, -16, 78, 8, 2),    # default destinations and goto bases
@@ -684,10 +700,13 @@ def data_rules(parts, image):
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
                        ("shape_directory", [SHAPE_DIRECTORY]), ("drawing_masks", [DRAWING_MASKS]),
                        ("coefficient_banks", [COEFFICIENT_BANKS]),
+                       ("mask_words", MASK_WORDS),
                        ("literal_pairs", LITERAL_PAIRS), ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
+    if inside(parts, DRIVER_DIRECTORY):
+        descriptors["driver_directory"] = [DRIVER_DIRECTORY]
     if inside(parts, CLOCK_TABLES):
         descriptors["clock_tables"] = [CLOCK_TABLES]
     if inside(parts, MENU_LISTS):

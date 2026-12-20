@@ -3830,6 +3830,89 @@ def tag_banks(image, listing, guard, primary, alternate):
     return [(first, first + len(tags))]
 
 
+def mask_words(image, code_u, base, offset, width):
+    """All masks from zero through width bits. Require the progression to stop."""
+    if base is None or not 0 < width < 31:
+        return []
+    start = base + offset
+    size = 4 * (width + 1)
+    if start & 3 or not _fits_code_seg(image, code_u, start, size):
+        return []
+    if any(image.word(start + 4 * i) != (1 << i) - 1 for i in range(width + 1)):
+        return []
+    following = image.word(start + size)
+    if following is None or following == (1 << (width + 1)) - 1:
+        return []
+    return [(start, start + size)]
+
+
+def _function_pointer(listing, value):
+    if value is None or value < NUMBERS:
+        return False
+    target = value & ~1
+    return (target in listing.functions and target in listing.code and
+            target not in listing.loose and listing.code[target][1] == (value & 1))
+
+
+def callback_words(image, listing, code_u, pieces):
+    """Aligned function pointers in runs with three distinct targets.
+    Check each word independently. A null or a mode mismatch ends the run."""
+    def pointer(at):
+        if not _fits_code_seg(image, code_u, at, 4):
+            return None
+        value = image.word(at)
+        return value if _function_pointer(listing, value) else None
+
+    end = 0
+    matched = False
+    for lo, hi in pieces:
+        for at in range((lo + 3) & ~3, hi - 3, 4):
+            if at >= end:
+                if pointer(at) is None:
+                    continue
+                end = at
+                while pointer(end - 4) is not None:
+                    end -= 4
+                targets = set()
+                while (value := pointer(end)) is not None:
+                    targets.add(value)
+                    end += 4
+                matched = len(targets) >= 3
+            if matched:
+                yield at
+
+
+def driver_records(image, listing, code_u, directory):
+    """Follow the six directory entries to their headers, configuration
+    blocks and callback vectors. Each extent is independent of the others."""
+    if directory is None:
+        return []
+    spans = []
+    for index in range(6):
+        header = image.word(directory + index * 44 + 20)
+        if header is None or not _fits_code_seg(image, code_u, header, 32):
+            return []
+        config = image.word(header + 20)
+        vector = image.word(header + 24)
+        if not _fits_code_seg(image, code_u, config, 24) or not _fits_code_seg(image, code_u, vector, 68):
+            return []
+        if not _function_pointer(listing, image.word(vector + 64)):
+            return []
+        following = image.word(vector + 68)
+        if following is None or (following & 1 and following - 1 in listing.code):
+            return []
+        for off in range(0, 68, 4):
+            value = image.word(vector + off)
+            if off in (36, 40):
+                if value != 0:
+                    return []
+            elif not (value >= NUMBERS and value & 1 and value - 1 in listing.code and listing.code[value - 1][1]
+                      and value - 1 not in listing.loose):
+                return []
+        spans.extend(((header, header + 32), (config, config + 24), (vector, vector + 68)))
+    return spans
+
+
 def drawing_masks(image, code_u, base, alternate):
     """Both drawing paths use a one-based width and inclusive radius bounds."""
     if base is None or base != alternate or base & 3:
@@ -4148,6 +4231,10 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for site, offset, width in descriptors.get("mask_words", ()):
+        spans += mask_words(image, code_u, literal_base(image, listing, site), offset, width)
+    for site in descriptors.get("driver_directory", ()):
+        spans += driver_records(image, listing, code_u, literal_base(image, listing, site))
     for sites in descriptors.get("drawing_masks", ()):
         spans += drawing_masks(image, code_u, *(literal_base(image, listing, site) for site in sites))
     for sites in descriptors.get("coefficient_banks", ()):
@@ -6225,6 +6312,9 @@ def _build_standard_patterns():
         (k4_dc, 0),
         (k5_ac, 256 - 162),  # libjpeg JHUFF_TBL fixed 256-byte huffval zero tail
         (k6_ac, 256 - 162),
+        # Separate count and value pointers. Require the complete padded array.
+        (k5_ac[17:] + bytes(94), 0),
+        (k6_ac[17:] + bytes(94), 0),
         (bytes(calendar.monthrange(y, m)[1] for y in (2001, 2000) for m in range(1, 13)), 0),
         (bytes((16384 + i - 1) // i for i in range(128, 256)), 0),  # normalized reciprocal seeds
     )
@@ -6295,7 +6385,8 @@ def _code_computed_ptrs(image, listing, bodies):
                                 if w >= NUMBERS and _in_code_seg(image, w):
                                     ptrs.add(w)
                         elif ins.id == A.ARM_INS_ADR and len(ops) >= 2 and ops[0].type == A.ARM_OP_REG and ops[1].type == A.ARM_OP_IMM:
-                            w = ops[1].imm
+                            pc = (a + 4) & ~3 if th else a + 8
+                            w = pc + ops[1].imm
                             reg_val[ops[0].reg] = w
                             if w >= NUMBERS and _in_code_seg(image, w):
                                 ptrs.add(w)
@@ -6608,6 +6699,8 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             take_whole(a, b - a, "standard")
         for a, b, skind in whole_strings(image, parts, listing, code_ptrs, accepted_whole, sources=sources):
             take_whole(a, b - a, skind, allow_straddle=False)
+        for at in callback_words(image, listing, code, pieces):
+            take(at, 4, "pointers")
         if clear_out is not None and cleared_loose:
             clear_out.extend(sorted(cleared_loose))
 

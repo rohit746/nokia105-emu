@@ -5355,6 +5355,92 @@ class GapsBounded(unittest.TestCase):
         code[k + 52] = (2, 1)
         self.assertFalse(parse(words))
 
+    def test_thumb_adr_strings_use_aligned_pc(self):
+        k = self.K
+        # Both addresses use the same aligned PC, even at the second halfword.
+        parts, listing, bodies = self._make_thumb({k: [0xa00f, 0xa110, 0x4770]},
+                                                  [(64, 0x00636261), (68, 0x00666564)])
+        image = gaps.Image(parts)
+        ptrs = gaps._code_computed_ptrs(image, listing, bodies)
+        self.assertEqual(ptrs, {k + 64, k + 68})
+        strings = gaps.whole_strings(image, parts, listing, ptrs, [])
+        self.assertEqual(strings, [(k + 64, k + 68, "cstring"), (k + 68, k + 72, "cstring")])
+        listing = listing._replace(loose={k + 2})
+        self.assertEqual(gaps._code_computed_ptrs(image, listing, bodies), {k + 64})
+
+    def test_callback_words_require_distinct_owned_entries_with_matching_modes(self):
+        k = self.K
+        code = {k: (4, 0), k + 4: (2, 1), k + 6: (2, 1), k + 8: (2, 1)}
+        listing = gaps.Listing(code, {}, set(code))
+        buf = bytearray(64)
+
+        def parse(values, known=listing, pieces=((k + 16, k + 48),)):
+            struct.pack_into("<8I", buf, 16, *values)
+            return list(gaps.callback_words(self._table_image(buf), known, gaps.Units(code), pieces))
+
+        values = [k, k + 5, k + 7, 0, k, k + 5, k, k + 5]
+        self.assertEqual(parse(values), [k + 16, k + 20, k + 24])
+        self.assertFalse(parse(values, listing._replace(loose={k + 4})))
+        self.assertFalse(parse(values, listing._replace(functions={k, k + 4})))
+        values[2] = k + 6
+        self.assertFalse(parse(values))
+        values[2] = k + 9
+        self.assertEqual(parse(values, pieces=[(k + 20, k + 24)]), [k + 20])
+
+    def test_driver_directory_follows_separate_headers_configs_and_callbacks(self):
+        k = self.K
+        buf = bytearray(1144)
+        code = {k: (2, 1), k + 2: (2, 1)}
+        listing = gaps.Listing(code, {}, set(code))
+        expected = []
+        for i in range(6):
+            header, config, vector = 288 + i * 32, 500 + i * 24, 712 + i * 72
+            struct.pack_into("<I", buf, 32 + i * 44 + 20, k + header)
+            struct.pack_into("<II", buf, header + 20, k + config, k + vector)
+            struct.pack_into("<17I", buf, vector, *([k + 1] * 9 + [0, 0] + [k + 3] * 6))
+            expected.extend([(k + header, k + header + 32), (k + config, k + config + 24),
+                             (k + vector, k + vector + 68)])
+
+        def parse():
+            return gaps.driver_records(self._table_image(buf), listing, gaps.Units(code), k + 32)
+
+        self.assertEqual(parse(), expected)
+        buf[712 + 36] = 1
+        self.assertFalse(parse())
+        buf[712 + 36] = 0
+        struct.pack_into("<I", buf, 1140, k + 1)
+        self.assertFalse(parse())
+        struct.pack_into("<I", buf, 1140, 0)
+        buf[1136] = 2
+        self.assertFalse(parse())
+        buf[1136] = 3
+        struct.pack_into("<I", buf, 288 + 20, k + len(buf) - 23)
+        self.assertFalse(parse())
+
+    def test_word_masks_need_the_full_progression_and_a_stop(self):
+        k = self.K
+        buf = bytearray(80)
+        struct.pack_into("<17I", buf, 8, *((1 << i) - 1 for i in range(17)))
+
+        def parse(width=16):
+            return gaps.mask_words(self._table_image(buf), gaps.Units({}), k, 8, width)
+
+        self.assertEqual(parse(), [(k + 8, k + 76)])
+        self.assertFalse(parse(12))
+        buf[48] ^= 1
+        self.assertFalse(parse())
+
+    def test_separate_jpeg_values_require_the_complete_zero_tail(self):
+        k = self.K
+        listing = gaps.Listing({}, {}, set())
+        values = [pat[17:] for pat, tail in gaps._STANDARD_PATTERNS if tail == 94]
+        self.assertEqual(len(values), 2)
+        for symbols in values:
+            for tail, valid in ((bytes(94), True), (bytes(93), False), (bytes(93) + b"x", False)):
+                image = self._table_image(symbols + tail)
+                spans = gaps.standard_tables(image, [image.segment(k)], listing)
+                self.assertEqual((k, k + 256) in spans, valid)
+
     def test_drawing_masks_use_inclusive_radius_and_independent_pointers(self):
         k = self.K
         buf = bytearray(400)
