@@ -138,6 +138,7 @@ address,kind,name,module,level,evidence
 0x08000a22,thumb,,unsorted,L0,inferred: returns the 28-byte menu-group descriptor registered by 0x08000a0c
 0x08000b0a,thumb,,unsorted,L0,"inferred: registers a halfword length table at r1 and an index limit in r2 for module r0, read by 0x08000b32"
 0x08000b32,thumb,,unsorted,L0,inferred: reads a stored item into where r1 points; 0x081d7bb4 calls it
+0x08005cce,label,,unsorted,L0,inferred: loads the primary alphabet indexed by a byte below 128
 0x08034982,label,,unsorted,L0,inferred: base of three-byte packed digit prefixes compared by nibble in a 164-step loop
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
 0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
@@ -146,11 +147,35 @@ address,kind,name,module,level,evidence
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
 0x08055216,thumb,,unsorted,L0,observed: called in a run; a branch to 0x08055094 and nothing else
 0x0806bce8,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x04029648
+0x0806bf12,label,,unsorted,L0,inferred: copies one halfword per iteration up to the third argument
+0x0806bfd0,label,,unsorted,L0,inferred: doubles the input count for the destination stride and passes that count to the halfword loop
+0x0806c062,label,,unsorted,L0,inferred: supplies the block repeated in units of 44 halfwords
 0x0807077a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0807091a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x08088cd4,label,,unsorted,L0,inferred: loads the word table indexed by the low byte of the selected code
 0x08088d6c,label,,unsorted,L0,inferred: tests the ten codes ending in 0x124a before the low-byte word lookup
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
+0x080aa7ae,label,,unsorted,L0,inferred: scales the shared word count by four for allocation and copy of the second array
+0x080aa7bc,label,,unsorted,L0,inferred: copies the second array from the saved third argument
+0x080aa7c4,label,,unsorted,L0,inferred: reads one word per iteration from the first array up to the shared count
+0x080aa854,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 3 words per array
+0x080aa862,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 8 words per array
+0x080aa876,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 2 words per array
+0x080aa886,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 4 words per array
+0x080aa894,label,,unsorted,L0,inferred: passes one of four word array pairs and its shared element count
+0x080aa8dc,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 7 words per array
+0x080aa8ec,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 10 words per array
+0x080aa900,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 5 words per array
+0x080aa910,label,,unsorted,L0,inferred: forms two argument pointers and passes a count of 6 words per array
+0x080aa91e,label,,unsorted,L0,inferred: passes one of four more word array pairs and its shared element count
+0x080be22e,label,,unsorted,L0,inferred: loads the parser action bases indexed by state starting at zero
+0x080be262,label,,unsorted,L0,inferred: translates positive token codes through 268 before action lookup
+0x080be26a,label,,unsorted,L0,inferred: bounds the check and action arrays to 41 halfwords each
+0x080be2b0,label,,unsorted,L0,inferred: selects a default reduction by the current state
+0x080be2bc,label,,unsorted,L0,inferred: looks up the number of stack entries popped by each reduction
+0x080be41e,label,,unsorted,L0,inferred: indexes the left side symbol by the saved rule number
+0x080be438,label,,unsorted,L0,inferred: computes the goto index from the left side symbol and exposed state
+0x080be462,label,,unsorted,L0,inferred: reads the default destination when no checked goto slot matches
 0x080bf1a8,label,,unsorted,L0,inferred: loads 22 records of five copied bytes followed by a flag
 0x080c299c,label,,unsorted,L0,inferred: passes index 21 to the six-byte record lookup
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
@@ -176,12 +201,18 @@ address,kind,name,module,level,evidence
 0x080fa3a0,arm,,unsorted,L0,inferred: loads the soundbank header address 0x040bc5dc and passes it to 0x080fa360
 0x080fb87c,arm,,unsorted,L0,inferred: indexes the 20-byte and 32-byte tables pointed to by +0x10 and +0x14 of 0x040bc5dc
 0x080fc514,arm,,unsorted,L0,inferred: indexes the 258-byte and 8-byte tables pointed to by +0x08 and +0x0c of 0x040bc5dc
+0x080fdedc,label,,unsorted,L0,inferred: clamps the lookup input to 0 through 1023
+0x080fdef0,label,,unsorted,L0,inferred: uses quotient and remainder on division by 16 to select two halfwords
 0x080ff8dc,label,,unsorted,L0,inferred: reads a signed transition indexed by the Myanmar character class
+0x08100384,label,,unsorted,L0,inferred: loads triples of halfwords terminated by a zero first key
+0x081003c8,label,,unsorted,L0,inferred: increments by six before checking the next key for zero
 0x08100590,label,,unsorted,L0,inferred: the Thai shaper indexes 0x08154354 by state and the class from 0x081542f8
 0x081009dc,label,,unsorted,L0,inferred: stores the font mode selected before starting the shaping loop in state zero
 0x0810264c,arm,,unsorted,L0,inferred: indexes a table of words in user code by the halfword at offset 8 of what r0 points to
 0x08102cc4,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
 0x08106874,label,,unsorted,L0,inferred: JPEG encoder selects quantization arrays by the quality index
+0x081099d8,label,,unsorted,L0,inferred: rejects unsigned tag indices at or above 61 before both word lookups
+0x08109a00,label,,unsorted,L0,inferred: loads a tag word for comparison with the first four bytes of a six-byte entry
 0x0810a080,arm,,unsorted,L0,inferred: reads the 4-byte sample offsets and lengths at +0x18/+0x1c (count at +0x30) and checks the sample pool byte length at +0x34 of 0x040bc5dc
 0x0810b964,label,,unsorted,L0,inferred: extracts a four-bit width for JPEG coefficient extension
 0x0810b992,label,,unsorted,L0,inferred: loads paired banks of 16 threshold and correction words
@@ -291,10 +322,17 @@ address,kind,name,module,level,evidence
 0x0822b774,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
 0x0822b7dc,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
 0x08246e1c,label,,unsorted,L0,inferred: loads the table of 167 successive odd primes below 1000 before a signed positivity check
+0x08255454,label,,unsorted,L0,inferred: loads signed halfword indices only for unsigned arguments below 61
+0x082555c8,label,,unsorted,L0,inferred: selects one of 21 result words after the unsigned range check
 0x08255698,arm,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x0825823e,label,,unsorted,L0,inferred: loads the decoder copy of the 89 ADPCM step words
 0x0825828a,label,,unsorted,L0,inferred: indexes halfword deltas by the low three bits and clamps the updated step index to 0 through 88
 0x0825ae6e,thumb,,unsorted,L0,inferred: selects input substitutions in 200-byte slots by script and previous character
+0x0825fad6,label,,unsorted,L0,inferred: starts the six transform stages at width one with 64 input positions
+0x0825fb30,label,,unsorted,L0,inferred: addresses the cosine bank at byte offset 64 plus twice the stage width minus two
+0x0825fb3a,label,,unsorted,L0,inferred: addresses the negative sine bank at byte offset minus 126 with the same stage index
+0x0825fb66,label,,unsorted,L0,inferred: reads two signed halfword streams for the current stage width
+0x0825fcb0,label,,unsorted,L0,inferred: scans 129 unsigned word thresholds at byte offset 112
 0x0826603a,label,,unsorted,L0,inferred: loads the ADPCM step array indexed by the value clamped to 0 through 88
 0x082688e4,thumb,,unsorted,L0,observed: starts with a push
 0x08269dc0,label,,unsorted,L0,"observed: in 0x082688e4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"

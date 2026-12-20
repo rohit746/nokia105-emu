@@ -152,10 +152,15 @@ LITERAL_TABLES = (
     (0x040207f2, 87, 8),  # dispatch ranges
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
+    (0x08005cce, 128, 1),  # primary alphabet
     (0x08034982, 164, 3),  # packed digit prefixes
+    (0x0806c062, 44, 2),  # repeated halfword block
     (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
     (0x080bf1a8, 22, 6),  # five-byte payload and flag
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
+    (0x080fdef0, 64 + 16, 2),  # quotient and remainder
+    (0x08100384, 36 * 3 + 1, 2),  # triples through the terminating key
+    (0x08109a00, 61, 4),  # tag lookup
     (0x0810b992, 2 * 16, 4),  # JPEG thresholds and corrections
     # Character conversion pages in order of input code.
     (0x0815f6b0, 256, 1), (0x0815f6cc, 128, 1), (0x0815f6ec, 128, 1),
@@ -169,6 +174,7 @@ LITERAL_TABLES = (
     (0x081f0904, 12, 44),  # profiles
     (0x0822a060, 96, 2),  # high-byte conversion
     (0x08246e1c, 167, 4),  # positive word sequence
+    (0x08255454, 61, 2), (0x082555c8, 21, 4),  # signed indices and result words
     (0x0825828a, 8, 2),  # ADPCM index deltas
     (0x0826603a, 89, 4),  # ADPCM steps
     (0x08273e3c, 2 * 3 * 15, 4), (0x08273e62, 4 * 3, 4),  # MPEG bit and sample rates
@@ -177,7 +183,21 @@ LITERAL_TABLES = (
     (0x08291324, 8, 2),  # even offsets through 14
 )
 # Load, first index, count, stride. The remap leaves holes in the main bank.
-LITERAL_SLICES = ((0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12))
+LITERAL_SLICES = (
+    (0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12),
+    (0x0825fcb0, 28, 129, 4),  # magnitude thresholds
+)
+# Literal load, two signed byte offsets, count per array, stride.
+LITERAL_PAIRS = (
+    (0x080aa854, -44, 0, 3, 4), (0x080aa862, -76, -32, 8, 4),
+    (0x080aa876, -184, -176, 2, 4), (0x080aa886, 12, 28, 4, 4),
+    (0x080aa8dc, 84, 152, 7, 4), (0x080aa8ec, 44, 112, 10, 4),
+    (0x080aa900, 204, 248, 5, 4), (0x080aa910, 180, 224, 6, 4),
+    (0x080be22e, -94, 0, 38, 2),    # default reductions and action bases
+    (0x080be22e, -216, -154, 30, 2),  # left sides and lengths, starting at rule one
+    (0x080be22e, -16, 78, 8, 2),    # default destinations and goto bases
+    (0x0825fb30, 64, 190, 63, 2),   # cosine and negative sine by transform stage
+)
 # A second consumer has its own copy of a bounded table. Require a full match.
 LITERAL_COPIES = ((0x0810e87a, 0x0810b992, 2 * 16, 4), (0x0825823e, 0x0826603a, 89, 4))
 CODE = "ps", "kern", "user"     # the segments Code discovery counts
@@ -651,7 +671,7 @@ def data_rules(parts, image):
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
-                       ("literal_copies", LITERAL_COPIES),
+                       ("literal_pairs", LITERAL_PAIRS), ("literal_copies", LITERAL_COPIES),
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
