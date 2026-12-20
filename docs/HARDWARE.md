@@ -203,6 +203,17 @@ none of them ran). A function needs one of these reasons:
   defined data, and no single-instruction function unless it is an
   unconditional return or branch).
 
+Two entries have separate flow evidence (inferred). The Thumb pointer
+at `0x0002c400` selects `0x0001cacc`. Two stores to corresponding
+registers each precede a loop counting up to 1000. Both back edges
+stay inside the routine and the second loop falls through to the
+existing common-exit branch at `0x0001caf0`. The ARM leaf at
+`0x081116a0` separates a sign and exponent and shifts a significand.
+The test at `0x081116b8` splits off large shifts. The ordinary path
+tests discarded bits and handles rounding ties. Both paths return
+through the link register, the last at `0x08111728`. No caller is
+assumed for this leaf.
+
 After no more functions or computed-call targets turn up, `in_function_code()`
 also disassembles unreachable code strictly between two owned instructions of
 the same function (without altering its CFG body): Thumb unconditional `b`
@@ -568,6 +579,137 @@ kinds fill what remains. Bytes one kind takes no other takes:
     starts 112 bytes after its literal base and tests word indices
     0 through 128 inclusive. The thresholds increase strictly to
     the largest unsigned word.
+- **Configuration getters** (inferred). The getters store an element
+  count through their argument before returning a pointer.
+  - `0x0001ecfc` returns eight records. `0x0001e7de` scales the
+    index by twelve and `0x0001e7f4` reads the third word. The
+    related getter at `0x0001ed04` returns one word eight bytes
+    before this base. `0x0001ebcc` indexes it in steps of four.
+  - `0x00020d1c` returns one record with a twelve-byte stride at
+    `0x0001c0e4` and a final word at `0x0001c0fc`. `0x00020d2e`
+    returns one record at displacement twelve. The call at `0x04003190`
+    passes its result on to the loop at `0x040047b8`, which scales
+    each index by sixteen. `0x00020d24` returns one record at
+    displacement 28. Its consumer advances by sixteen at `0x00014e4e`
+    and tests the remaining count.
+  - A separate getter at `0x00020830` returns a buffer installed
+    in slot zero by the call at `0x0402704e`. The zero selector at
+    `0x04027034` reaches the slot lookup at `0x04027082`. The caller
+    uses a copy size of 48 at `0x04027072`.
+- **Month lengths and offsets** (inferred). `0x040049ca` selects
+  a row at displacement twelve with a leap-year stride of 26 bytes.
+  The halfword lookup at `0x040049d6` uses one-based months. Both
+  rows have a zero slot followed by all twelve Gregorian month
+  lengths. `0x0400518e` uses displacement 64 and a leap-year stride
+  of 24 bytes. The load at `0x040051b2` uses twice the month minus
+  two. Both twelve-entry rows exactly match the days elapsed before
+  each month for the corresponding year type.
+- **Dispatch and method vectors** (inferred). The search at
+  `0x04037ec8` uses the count 20 from `0x04037ebc` and a stride of
+  16. For each key the last word, read at `0x04037ef0`, becomes
+  the first word of the allocated object. For example, `0x04037f24`
+  selects method one through this pointer. All 20 vectors have
+  the same first and last methods at slots zero and 34. Twelve
+  have 35 function pointers. Eight have nulls in slots 15 through
+  20 between the same two groups of methods. Check every required
+  pointer against an entry in the correct mode and allow the six
+  optional slots only as a group. No trailing nulls are included.
+  The group lookup at `0x080676ac` follows a separate pointer to
+  a table and a count of 20. It scales the index by twelve at
+  `0x080676b8` and reads the callback at offset four at `0x080676d2`.
+  All keys agree with the allocation table in order. Each third
+  word is zero.
+- **Profile data** (inferred). For each of the twelve profiles
+  at `0x081f091a`, the byte count loaded at `0x081f0924` is
+  converted to a word count and the next word is saved as a pointer.
+  The reader at `0x081f0a4a` skips four bytes before loading pairs
+  of halfwords. Every header contains type one and a payload size
+  exactly four less than the directory size. Use the two agreeing
+  sizes and exclude any read beyond that extent.
+- **Sample rate tables** (inferred). The halfwords selected at
+  `0x0408e524` are three base rates (8000, 11025 and 12000 Hz)
+  multiplied by one, two and four. For each of these nine indices
+  the corresponding word at `0x0408e550` is the nearest integer to
+  pi times 2^30 divided by the rate. Splitting the index by three
+  selects a multiplier by remainder at `0x0408a668` and a shift by
+  quotient at `0x0408a670`. The multiplier equals the same expression
+  rounded after scaling by two to the selected shift. All nine
+  combinations agree. The field at offset 92 also selects a divisor
+  at `0x0408cb28` and a divided rate at `0x0408ef48`. The latter
+  differs from the rate divided by the divisor by less than one Hz.
+  Separately, `0x0408d2d4` subtracts sixteen times the arithmetic
+  quotient from the input, selecting one of sixteen interpolation
+  halfwords at `0x0408d2fc`.
+- **Division seeds** (inferred). The ARM addition at `0x08298b90`
+  forms a base 308 bytes beyond the visible PC. The byte load at
+  `0x08298b94` subtracts the top seven bits of a normalized 24-bit
+  significand. Indices 127 down to 64 give 64 increasing bytes
+  starting at `0x08298c4d`. Each is within one percent of 16384
+  divided by the index plus one half.
+- **Script transitions** (inferred). The script descriptor selected
+  at `0x08288fd8` has a class pointer at offset twelve (`0x0828732c`)
+  and another pointer at offset sixteen (`0x0828768c`). For the
+  matrix loaded at `0x082873d4`, `0x082873ec` scales the current
+  state by fifteen. The signed byte load at `0x082873fc` selects a
+  successor or stops on a negative result. Following all columns
+  from state zero reaches exactly states zero through eleven. All
+  twelve rows contain only those states or minus one. The last row
+  has a live transition and a further row fails that format.
+- **JPEG coefficient order** (inferred). The lookup at `0x0810a750`
+  maps the scan position to a halfword index. Require the full
+  eight-by-eight diagonal zigzag permutation in words followed by
+  all sixteen guard words pointing to the last coefficient.
+- **Fixed records and copies** (inferred).
+  - The getter at `0x000221a8` returns records indexed in steps of
+    24 at `0x0001f2a4`. Twelve precede the first ID 46. Only the
+    ID is established for the sentinel. For the separate getter at
+    `0x0402fa7a`, `0x0402d536` reads a size and buffer pointer at
+    offsets 32 and 28. Count just those two fields.
+  - `0x0404a44c`, `0x0404a452` and `0x0404a448` return sources at
+    offsets minus twelve, minus six and zero from a shared literal.
+    Format fourteen at `0x0404add0` selects a byte count of six at
+    `0x0402df36`. The loop at `0x0402df64` copies three pairs.
+  - The loop at `0x04059934` passes both words of a pair, increments
+    the index and tests it against ten at `0x04059948`. The getters
+    at `0x080c614e` and `0x080c6236` read halfwords at offsets six
+    and zero of ten-byte records with a limit of six at `0x080c6142`.
+  - Relative to the same base, `0x08206d66` selects eleven six-byte
+    records at displacement 96 (selectors through ten at `0x08206d5c`).
+    `0x08206d34` searches ten triples at displacement 162, stopping
+    at the limit at `0x08206d54`. Their third bytes are a permutation
+    of one through ten. `0x08206d00` selects twelve halfwords at
+    displacement 192 by the remainder modulo twelve at `0x08206cf6`.
+  - `0x0828fc3c` prepares two return lengths. The cases starting
+    at `0x0828fd82` use offsets minus sixteen and minus eight with
+    length eight at `0x0828fddc`. The eight cases based at `0x0828fc60`
+    use offsets zero through 63 in steps of nine with length nine
+    at `0x0828fdae`.
+- **Bounded lookups** (inferred).
+  - `0x04051390` adds 114 to the base and `0x04051394` selects a
+    mask by channel count. For counts zero through 64 the mask has
+    as many low bits set as the count's bit length, at least one.
+    The next byte fails that rule. The signed byte map at `0x04057e34`
+    starts at a remainder modulo 51 and wraps at 51 at `0x04057e48`.
+  - `0x08003a14` selects one of three rows and the switch at
+    `0x08003a2c` selects one of three columns. `0x08003a5e` uses
+    six-byte rows of halfwords at displacement minus 92. `0x08003a6e`,
+    `0x08003a78` and `0x08003a58` use twelve-byte rows of words at
+    displacements minus 72, minus 36 and zero.
+  - `0x0800682e` limits the direct byte translation at `0x0800689c`
+    to inputs below 128. `0x080234d2` bounds the delay index below
+    ten for the word load at `0x080234e4`. `0x080f1ad4` checks the
+    index against sixteen before the word load at `0x080f1b6a`.
+    Entry zero is zero and entries one through fifteen equal 65536
+    divided by the index, rounded down.
+  - The length selection at `0x0815fe78` yields one through four.
+    `0x0815fee4` selects a word by length minus one. The comparisons
+    at `0x0816036c` and `0x081626bc` each use 32 bytes, bounded by
+    the loop test at `0x08160380` and length check at `0x081626b4`.
+  - `0x082771e4` limits the lookup at `0x082771e8` to nine words
+    even though every result is null. At `0x08276e2c` the low six
+    bits select the padding length for the block at `0x08276e3a`.
+    For offsets below 56 the length is 56 minus the offset, otherwise
+    120 minus the offset. Offset 56 requires all 64 bytes.
 - **Configuration directory** (inferred). The getter at `0x0403798a`
   returns the directory after storing a count of six at `0x04037986`.
   The caller at `0x0401667a` loops to that count at `0x04016716`.

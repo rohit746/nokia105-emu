@@ -5509,6 +5509,93 @@ class GapsBounded(unittest.TestCase):
         buf[0] = 99
         self.assertFalse(parse())
 
+    def test_profile_sizes_include_the_header_exactly_once(self):
+        k = self.K
+        buf = bytearray(12 * 44 + 12 * 16)
+        expected = []
+        for i in range(12):
+            start = 528 + 16 * i
+            size = 8 if i % 2 == 0 else 16
+            struct.pack_into("<I32xII", buf, i * 44, 1, size, k + start)
+            struct.pack_into("<HH", buf, start, 1, size - 4)
+            expected.append((k + start, k + start + size))
+
+        def parse(code=None):
+            return gaps.profile_arrays(self._table_image(buf), gaps.Units(code or {}), k)
+
+        self.assertEqual(parse(), expected)
+        self.assertFalse(parse({k + len(buf) - 2: (2, 1)}))
+        buf[-14] = 16
+        self.assertFalse(parse())
+        buf[-14] = 12
+        struct.pack_into("<I", buf, 524, k + len(buf) - 12)
+        self.assertFalse(parse())
+
+    def test_dispatch_group_cross_checks_records_and_optional_methods(self):
+        k = self.K
+        buf = bytearray(640 + 20 * 140)
+        code = {k: (2, 1), k + 2: (2, 1)}
+        listing = gaps.Listing(code, {}, set(code))
+        struct.pack_into("<III", buf, 4, k + 8, k + 32, 20)
+        expected = []
+        for i in range(20):
+            start = 640 + 140 * i
+            struct.pack_into("<III", buf, 32 + i * 12, i, k + 1, 0)
+            struct.pack_into("<I8xI", buf, 288 + i * 16, i, k + start)
+            methods = [k + 1] * 35
+            if i % 2:
+                methods[15:21] = [0] * 6
+            struct.pack_into("<35I", buf, start, *methods)
+            expected.append((k + start, k + start + 140))
+
+        def group():
+            return gaps.dispatch_group(self._table_image(buf), listing, gaps.Units(code), k + 4, k + 288)
+
+        def vectors():
+            return gaps.method_vectors(self._table_image(buf), listing, gaps.Units(code), k + 288)
+
+        self.assertEqual(group(), [(k + 32, k + 272)])
+        self.assertEqual(vectors(), expected)
+        buf[12] = 19
+        self.assertFalse(group())
+        buf[12] = 20
+        buf[288 + 19 * 16] = 3
+        self.assertFalse(group())
+        struct.pack_into("<I", buf, 640 + 15 * 4, 0)
+        self.assertFalse(vectors())
+        struct.pack_into("<I", buf, 640 + 15 * 4, k + 1)
+        struct.pack_into("<I", buf, len(buf) - 4, k + 3)
+        self.assertFalse(vectors())
+        struct.pack_into("<I", buf, len(buf) - 4, k + 1)
+        struct.pack_into("<I", buf, 640 + 5 * 4, k)
+        self.assertFalse(vectors())
+
+    def test_division_seeds_require_all_normalized_indices_in_reverse(self):
+        k = self.K
+        values = bytearray(round(16384 / (i + 0.5)) for i in range(127, 63, -1))
+
+        def parse():
+            return gaps.division_seeds(self._table_image(values), gaps.Units({}), k)
+
+        self.assertEqual(parse(), [(k, k + 64)])
+        values[0] = 0
+        self.assertFalse(parse())
+        values[0] = values[1]
+        self.assertFalse(parse())
+
+    def test_jpeg_natural_order_requires_the_entire_guard(self):
+        k = self.K
+        indices = sorted(range(64), key=lambda i: (i // 8 + i % 8, i if (i // 8 + i % 8) % 2 else -i))
+
+        def parse(guard):
+            values = indices + guard
+            image = self._table_image(struct.pack(f"<{len(values)}I", *values))
+            return gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set()))
+
+        self.assertEqual(parse([63] * 16), [(k, k + 320)])
+        self.assertFalse(parse([63] * 15))
+        self.assertFalse(parse([63] * 15 + [62]))
+
     def test_reciprocal_seeds_require_the_full_normalized_domain(self):
         import math
         k = self.K

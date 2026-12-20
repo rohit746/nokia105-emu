@@ -149,11 +149,16 @@ SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
 DRAWING_MASKS = (0x04019918, 0x0401a0d8)
 MASK_WORDS = ((0x04068b2c, 0, 16), (0x0406c6bc, 0, 12), (0x080f01b6, 8, 16))
 DRIVER_DIRECTORY = 0x0403798a
+PROFILE_DIRECTORY = 0x081f091a
+DISPATCH_GROUP = (0x080676ac, 0x04037ec8)
+DIVISION_SEEDS = 0x08298c4d
 COEFFICIENT_BANKS = (0x08291360, 0x0829135c, 0x082913bc, 0x082913b8)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
     (0x00011898, 16, 50),  # fixed-width messages
+    (0x0001ecfc, 8, 12), (0x00020830, 1, 48), (0x00020d1c, 1, 12),  # PS configuration
     (0x000219f4, 6, 16),  # channel records
+    (0x000221a8, 12, 24),  # stop before the sentinel ID
     (0x00022624, 5, 16),  # EIC controllers
     (0x04000108, 55, 4),  # resource IDs through index 54
     (0x04005204, 9, 8),  # ID and result word
@@ -161,15 +166,24 @@ LITERAL_TABLES = (
     (0x040207f2, 87, 8),  # dispatch ranges
     (0x04046778, 51, 1), (0x0404764a, 51, 1), (0x0404a042, 26, 1),  # remainder lookups
     (0x0404f0a2, 104, 1),  # frame number modulo 104
+    (0x04057e34, 51, 1),  # signed bytes, wrap at 51
+    (0x04059934, 10, 8),  # pairs passed in two registers
     (0x040638cc, 10, 4),  # three 12-byte records and just the sentinel word
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
     (0x0407fd9c, 256, 2),  # alpha reciprocals
+    # Nine sample rates in three octaves, with the index split by three.
+    (0x0408a668, 3, 4), (0x0408a670, 3, 4), (0x0408cb28, 9, 2),
+    (0x0408e524, 9, 2), (0x0408e550, 9, 4), (0x0408ef48, 9, 2),
+    (0x0408d2fc, 16, 2),  # interpolation fractions
     (0x08005cce, 128, 1),  # primary alphabet
+    (0x0800689c, 128, 1),  # direct seven-bit translation
+    (0x080234e4, 10, 4),  # millisecond delays
     (0x0802d29e, 16, 4), (0x080319dc, 16, 4),  # resource IDs
     (0x08034982, 164, 3),  # packed digit prefixes
     (0x0806c062, 44, 2),  # repeated halfword block
     (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
     (0x080bf1a8, 22, 6),  # five-byte payload and flag
+    (0x080c614e, 6, 10),  # halfword records
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
     (0x080eff88, 4, 2),  # four packed halfwords selected by two bits
     (0x080fdef0, 64 + 16, 2),  # quotient and remainder
@@ -180,6 +194,8 @@ LITERAL_TABLES = (
     (0x0815f70c, 128, 1), (0x0815f720, 128, 1), (0x0815f740, 256, 1),
     (0x0815f640, 128, 1), (0x0815f65c, 256, 1), (0x0815f628, 128, 1),
     (0x0815f670, 128, 1), (0x0815f684, 128, 1), (0x0815f69c, 128, 1),
+    (0x0815fee4, 4, 4),  # decoding offsets for lengths one through four
+    (0x0816036c, 32, 1), (0x081626bc, 32, 1),  # fixed comparisons
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
     (0x081a303a, 305, 4),  # callbacks indexed by the key search
     (0x081aea2c, 35, 16),  # file extensions
@@ -197,20 +213,37 @@ LITERAL_TABLES = (
     (0x08273e3c, 2 * 3 * 15, 4), (0x08273e62, 4 * 3, 4),  # MPEG bit and sample rates
     (0x08273edc, 15, 2), (0x08273e7c, 2 * 3, 4), (0x08273ef2, 2 * 3, 4),
     (0x08273f06, 3, 4), (0x08273f10, 2 * 2, 4),
+    (0x08276e3a, 64, 1),  # longest input to the block update
+    (0x082771e8, 9, 4),  # indexed words including null slots
+    (0x082873d4, 12, 15),  # signed state transitions
     (0x08291324, 8, 2),  # even offsets through 14
 )
 # Load, first index, count, stride, optional byte displacement.
 LITERAL_SLICES = (
     # Getters return a count and a pointer at a byte displacement from the literal.
+    (0x0001ed04, 0, 1, 4, -8), (0x00020d24, 0, 1, 16, 28), (0x00020d2e, 0, 1, 16, 12),
+    # Month lengths with slot zero, then cumulative offsets without it.
+    (0x040049ca, 6, 26, 2), (0x0400518e, 32, 24, 2),
+    (0x0402fa7a, 7, 2, 4),  # pointer and length
     (0x040379a6, 0, 9, 12), (0x040379b0, 0, 6, 16, 108),
     (0x040379bc, 0, 3, 12, 204), (0x040379c8, 0, 3, 12, 240),
+    (0x04037ec8, 19 * 4 + 1, 3, 4),  # last record after the separately indexed key
+    (0x0404a448, 0, 3, 6, -12),  # three fixed copies
+    (0x04051390, 114, 65, 1),  # channel masks
+    (0x08003a5e, 0, 9, 2, -92),  # three rows of three halfwords
+    (0x08003a6e, 0, 9, 4, -72), (0x08003a78, 0, 9, 4, -36), (0x08003a58, 0, 9, 4),
     (0x0802dbf0, 25, 16, 4),  # resource IDs at literal base + 100
+    # The reciprocal lookup shares its high indices with a larger table.
+    *((0x080f1b6a, i, 1, 4) for i in range(16)),
     # The word lookup already covers through the last result. Its key is read separately.
     (0x0818f814, 0, 1, 2, 192 + 52 * 8 + 4),
     (0x0818f874, 4, 20, 8),  # key and result records at byte offset 32
     (0x08200a10, 48, 51, 1),  # remainder modulo 51
     (0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12),
+    (0x08206d66, 0, 11, 6, 96), (0x08206d34, 0, 10, 3, 162), (0x08206d00, 0, 12, 2, 192),
     (0x0825fcb0, 28, 129, 4),  # magnitude thresholds
+    (0x08288fd8, 4, 1, 4),  # last field of a script descriptor
+    (0x0828fd82, 0, 2, 8, -16), (0x0828fc60, 0, 8, 9),  # returned byte strings
 )
 # Literal load, two signed byte offsets, count per array, stride.
 LITERAL_PAIRS = (
@@ -705,6 +738,12 @@ def data_rules(parts, image):
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
+    if inside(parts, PROFILE_DIRECTORY):
+        descriptors["profile_directory"] = [PROFILE_DIRECTORY]
+    if inside(parts, DISPATCH_GROUP[0]):
+        descriptors["dispatch_group"] = [DISPATCH_GROUP]
+    if inside(parts, DIVISION_SEEDS):
+        descriptors["division_seeds"] = [DIVISION_SEEDS]
     if inside(parts, DRIVER_DIRECTORY):
         descriptors["driver_directory"] = [DRIVER_DIRECTORY]
     if inside(parts, CLOCK_TABLES):
