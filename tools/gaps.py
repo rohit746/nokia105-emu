@@ -3830,6 +3830,79 @@ def tag_banks(image, listing, guard, primary, alternate):
     return [(first, first + len(tags))]
 
 
+def profile_arrays(image, code_u, base):
+    """Each type-one profile gives the size including a four-byte header.
+    The second halfword in that header counts only the payload bytes."""
+    if base is None or not _fits_code_seg(image, code_u, base, 12 * 44):
+        return []
+    spans = []
+    for row in range(base, base + 12 * 44, 44):
+        size, start = image.word(row + 36), image.word(row + 40)
+        if image.word(row) != 1 or size < 8 or size % 4 or start % 4:
+            return []
+        if not _fits_code_seg(image, code_u, start, size):
+            return []
+        if struct.unpack("<HH", image.read(start, 4)) != (1, size - 4):
+            return []
+        spans.append((start, start + size))
+    return spans
+
+
+def dispatch_group(image, listing, code_u, group, records):
+    """Follow the group's pointer and count. The keys must agree with
+    the separate 20-row allocation table in order, including the last."""
+    if group is None or records is None or not _fits_code_seg(image, code_u, group, 4):
+        return []
+    header = image.word(group)
+    if not _fits_code_seg(image, code_u, header, 8) or image.word(header + 4) != 20:
+        return []
+    table = image.word(header)
+    if not _fits_code_seg(image, code_u, table, 20 * 12) or not _fits_code_seg(image, code_u, records, 20 * 16):
+        return []
+    for i in range(20):
+        row = table + i * 12
+        if image.word(row) != image.word(records + i * 16) or image.word(row + 8) != 0:
+            return []
+        if not _function_pointer(listing, image.word(row + 4)):
+            return []
+    return [(table, table + 20 * 12)]
+
+
+def method_vectors(image, listing, code_u, records):
+    """Twenty allocation records point to vectors of 35 methods. Slots 15
+    through 20 are either all absent or all function pointers."""
+    if records is None or not _fits_code_seg(image, code_u, records, 20 * 16):
+        return []
+    spans = []
+    for row in range(records, records + 20 * 16, 16):
+        start = image.word(row + 12)
+        if start % 4 or not _fits_code_seg(image, code_u, start, 35 * 4):
+            return []
+        methods = struct.unpack("<35I", image.read(start, 35 * 4))
+        if row == records:
+            endpoints = methods[0], methods[-1]
+        elif (methods[0], methods[-1]) != endpoints:
+            return []
+        required = methods if any(methods[15:21]) else methods[:15] + methods[21:]
+        if not all(_function_pointer(listing, value) for value in required):
+            return []
+        spans.append((start, start + 35 * 4))
+    return spans
+
+
+def division_seeds(image, code_u, base):
+    """Negative indexing from the PC-relative base by the normalized
+    significand's top seven bits. Check the midpoint reciprocal to 1%."""
+    if not _fits_code_seg(image, code_u, base, 64):
+        return []
+    values = image.read(base, 64)
+    if any(a >= b for a, b in zip(values, values[1:])):
+        return []
+    if any(abs((2 * i + 1) * v - 32768) * 100 > 32768 for i, v in enumerate(reversed(values), 64)):
+        return []
+    return [(base, base + 64)]
+
+
 def mask_words(image, code_u, base, offset, width):
     """All masks from zero through width bits. Require the progression to stop."""
     if base is None or not 0 < width < 31:
@@ -4233,6 +4306,14 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             pairs=descriptors.get("literal_pairs", ()))
     for site, offset, width in descriptors.get("mask_words", ()):
         spans += mask_words(image, code_u, literal_base(image, listing, site), offset, width)
+    for site in descriptors.get("profile_directory", ()):
+        spans += profile_arrays(image, code_u, literal_base(image, listing, site))
+    for group, records in descriptors.get("dispatch_group", ()):
+        directory = literal_base(image, listing, records)
+        spans += dispatch_group(image, listing, code_u, literal_base(image, listing, group), directory)
+        spans += method_vectors(image, listing, code_u, directory)
+    for base in descriptors.get("division_seeds", ()):
+        spans += division_seeds(image, code_u, base)
     for site in descriptors.get("driver_directory", ()):
         spans += driver_records(image, listing, code_u, literal_base(image, listing, site))
     for sites in descriptors.get("drawing_masks", ()):
@@ -6303,6 +6384,9 @@ def _build_standard_patterns():
         0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe8, 0xe9, 0xea, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8,
         0xf9, 0xfa,
     ))
+    zigzag = [8 * row + (diagonal - row) for diagonal in range(15)
+              for row in (range(8) if diagonal % 2 else reversed(range(8)))
+              if 0 <= diagonal - row < 8]
     return (
         (bytes(sbox), 0),
         (bytes(inv_sbox), 0),
@@ -6317,6 +6401,8 @@ def _build_standard_patterns():
         (k6_ac[17:] + bytes(94), 0),
         (bytes(calendar.monthrange(y, m)[1] for y in (2001, 2000) for m in range(1, 13)), 0),
         (bytes((16384 + i - 1) // i for i in range(128, 256)), 0),  # normalized reciprocal seeds
+        # JPEG natural order with the complete 16-word guard for AC runs.
+        (struct.pack("<80I", *zigzag, *([63] * 16)), 0),
     )
 
 
