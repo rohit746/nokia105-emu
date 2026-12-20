@@ -449,6 +449,12 @@ kinds fill what remains. Bytes one kind takes no other takes:
     All keys are distinct. On success the zero-based index selects
     a word at `0x081a303a`. Of those 305 slots, 258 point to code
     and 47 are null, which the caller checks before calling.
+  - The caller at `0x0400523a` rejects unsigned indices of nine or more.
+    At `0x04005204` the lookup scales the index by eight, checks the
+    first word against the index and returns the second. All nine
+    records have the expected ID. Three byte lookups use the remainder
+    returned by `0x040c3328`. The divisor is 51 for `0x04046778` and
+    `0x0404764a`, and 26 for `0x0404a042`.
   - Two drawing paths clamp the side length to 1 through 7 and select a
     49-byte slot at `0x04019e72` and `0x04019fba`. Each contains a square
     of that side length in bytes, with the rest of its slot zero.
@@ -562,6 +568,17 @@ kinds fill what remains. Bytes one kind takes no other takes:
     starts 112 bytes after its literal base and tests word indices
     0 through 128 inclusive. The thresholds increase strictly to
     the largest unsigned word.
+- **Drawing operations** (inferred). The count and directory loads
+  at `0x081ed118` and `0x081ed11c` select two 16-byte rows by name.
+  The count at offset four bounds the loop at `0x081ed564`. The
+  pointer at offset eight addresses 12-byte operations, indexed by
+  three times the loop index scaled by four at `0x081ed2ac`.
+  The halfword at `0x081ed318` distinguishes rectangles from polygons.
+  Only type one follows the pointer at offset eight to a point count
+  and pointer at `0x081ed360`. The allocation at `0x081ed3a4` is four
+  bytes per point. The copy loop at `0x081ed4c4` reads two halfwords
+  per point and advances each coordinate by four bytes. The first row
+  has four polygons of four points each. The second has one rectangle.
 - **Paired word arrays** (inferred). The calls at `0x080aa894` and
   `0x080aa91e` each pass two pointers and one count. The loop at
   `0x080aa7c4` reads that many words through the first pointer. At
@@ -666,6 +683,17 @@ kinds fill what remains. Bytes one kind takes no other takes:
   an aligned stream matching every tag and its offset in such a stream,
   including the terminator. Require at least four nonterminal tags of
   at least three distinct kinds for this inference.
+  A second recognizable form (inferred) starts with a callback tag
+  `0xf001` and an ID tag `0xf002`. The handlers at `0x081ac1da` and
+  `0x081ac1b0` each consume one word. Require an existing function
+  entry with the indicated instruction mode and a nonzero ID whose
+  upper half selects a module below 64. Include a preceding `0xf000`
+  mode only for values 0 through 3, as checked at `0x081ac194`.
+  Walk the word counts through `0xf029`, requiring at least three
+  different non-mode tags before that terminator. For example, the
+  four streams selected at `0x0817ac9e`, `0x0817aea8`, `0x0817af84`
+  and `0x0817afb0` each walk to 64 bytes. The callee saves the
+  selected pointer at `0x08186854`.
 - **standard**: an object in a code segment whose exact byte layout matches a
   known format: month lengths for a common year followed by a leap year,
   FIPS-197 AES S-box, inverse S-box, and GF(2^8)

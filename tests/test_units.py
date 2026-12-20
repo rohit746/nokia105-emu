@@ -5330,6 +5330,53 @@ class GapsBounded(unittest.TestCase):
         self.assertEqual([item for item in items if item[2] == "string_part"], [(base, 8, "string_part")])
         self.assertNotIn((base, 8, "string_part"), gaps.data(parts, listing, bodies=bodies, avoid=[(base, base + 1)]))
 
+    def test_window_stream_requires_a_handler_id_and_complete_record(self):
+        k = self.K
+        buf = bytearray(128)
+        counts = {0xf000: 1, 0xf001: 1, 0xf002: 1, 0xf010: 2}
+        code = {k: (2, 1)}
+        words = [0xf000, 2, 0xf001, k + 1, 0xf002, 0x70021, 0xf010, 42, 0xf029, 0xf029]
+
+        def parse(values, functions=(k,)):
+            struct.pack_into("<10I", buf, 32, *values)
+            image = self._table_image(buf)
+            listing = gaps.Listing(code, {}, set(functions))
+            return gaps.window_streams(image, [image.segment(k)], listing, counts)
+
+        self.assertEqual(parse(words), [(k + 32, k + 72)])
+        self.assertFalse(parse(words, ()))
+        values = words.copy()
+        values[1] = 4  # Invalid mode cannot extend the stream backwards.
+        self.assertEqual(parse(values), [(k + 40, k + 72)])
+        for index, value in ((3, k), (5, 0), (5, 64 << 16), (6, 0xf029), (6, 0xf011), (9, 1)):
+            values = words.copy()
+            values[index] = value
+            self.assertFalse(parse(values))
+        code[k + 52] = (2, 1)
+        self.assertFalse(parse(words))
+
+    def test_shape_tables_follow_only_counted_polygon_points(self):
+        k = self.K
+        buf = bytearray(144)
+        struct.pack_into("<I", buf, 0, 1)
+        struct.pack_into("<II", buf, 20, 2, k + 48)
+        struct.pack_into("<H6xI", buf, 48, 1, k + 80)
+        struct.pack_into("<H6xI", buf, 60, 0, k + 88)
+        struct.pack_into("<4I", buf, 80, 4, k + 128, 2, k + 104)
+
+        def parse(code=None):
+            return gaps.shape_tables(self._table_image(buf), gaps.Units(code or {}), k, k + 16)
+
+        ops = [(k + 48, k + 72)]
+        self.assertEqual(parse(), ops + [(k + 80, k + 88), (k + 128, k + 144)])
+        self.assertEqual(parse({k + 132: (4, 0)}), ops)
+        buf[80] = 5  # Last point would be outside the segment.
+        self.assertEqual(parse(), ops)
+        buf[20] = 9
+        self.assertFalse(parse())
+        buf[0] = 99
+        self.assertFalse(parse())
+
     def test_reciprocal_seeds_require_the_full_normalized_domain(self):
         import math
         k = self.K
