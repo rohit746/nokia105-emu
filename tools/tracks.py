@@ -73,7 +73,10 @@ SWITCH8, FIXUP = 0x040c3310, "switch8_r3"
 CALLS = {0x04081144: 0x0408114c}
 # code Ghidra's analysis decodes in the wrong mode if left to it:
 # program:address -> 1 for Thumb (docs/HARDWARE.md, "Where functions start")
-CODE_MODE = {"bootrom:0x000027ac": 0}
+CODE_MODE = {"bootrom:0x000027ac": 0, "0x0002514c": 0, "0x000273d2": 1}
+# These particular Thumb calls have no continuation in the caller's mode.
+# Do not apply a non-returning attribute to every call of either destination.
+TERMINAL_CALLS = {0x00025154: 0x00024a60, 0x000273d8: 0x00022ec0}
 DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0819234c: 0x1c}
 # ARM relative jump table in 0x040843e0: add pc, pc, r1 at 0x040844a8 indexes 16 signed word offsets at 0x040849fc
 ARM_SWITCHES = ((0x040844a8, 0x040849fc, 64),)
@@ -168,6 +171,9 @@ DRIVER_DIRECTORY = 0x0403798a
 # Literal load, source displacement, copy location and width. Require
 # byte-for-byte equality with the complete record read at the source.
 REPLICAS = (
+    (0x0405d3b2, 81 * 8, 0x040a6140, 4),  # final dispatch key
+    (0x000221a8, 200, 0x08120428, 16),  # two repeated pairs
+
     (0x081bcf48, 0, 0x08115830, 12), (0x081bcf48, 0, 0x081182d4, 12),
     (0x0800513e, 0, 0x08115c04, 12), (0x081b1d42, 0, 0x08118128, 12),
     (0x0801ed34, 0, 0x081182bc, 12), (0x08092028, 0, 0x0812040c, 12),
@@ -302,6 +308,17 @@ LITERAL_TABLES = (
 # Load, first index, count, stride, optional byte displacement.
 # Tables with independently bounded fields already partly defined.
 PARTIAL_TABLES = (
+    (0x00023316, 0, 17, 1, 0x0002331a + 4),  # formatter flags from space to digit zero
+    (0x082623d6, 0, 7, 1),  # format selector, both switches have seven arms
+    (0x04010702, 0, 12, 2), (0x0401123c, 0, 5, 2, -12),  # key and result
+    (0x04065028, 0, 18, 8),  # key and nullable word
+    (0x08247fc0, 0, 16, 24), (0x08249920, 0, 16, 36),  # name records
+    (0x08250db6, 0, 8, 1),  # bit position within the byte
+    (0x0808aa64, 0, 5, 4),  # initializer mirrored by the field stores
+    (0x080b8144, 0, 3, 4),  # base and two indexed colour words
+    (0x081bf9a2, 0, 1, 8),  # resource and parameter
+    (0x0001ed04, 0, 1, 4, -4),  # default configuration enum
+
     (0x0400e472, 0, 13, 4),  # index checked before loading the pointer
     (0x0401337e, 0, 11, 4), (0x040155f4, 0, 11, 4),  # callbacks, including null slots
     (0x0818d15c, 0, 34, 8),  # search results
@@ -312,7 +329,7 @@ PARTIAL_TABLES = (
     (0x0828fd82, 0, 1, 8, -24),  # matching eight-byte slot
     (0x04016a64, 16, 1, 16),  # complete terminal record with ID 92
     (0x040638cc, 3, 1, 12),  # terminal ID 47 and two empty fields
-    (0x08040c80, 0, 1, 8), (0x0803b2b0, 0, 1, 10),  # style word followed by colour halfwords
+    (0x08040c80, 0, 1, 10), (0x0803b2b0, 0, 1, 10),  # style word followed by colour halfwords
     (0x082192ea, 0, 4, 8, -32),  # keys 10 through 13 with a common resource
     (0x080aebee, 0, 3, 4, -12),  # three complementary resources from the same module
     (0x000221a8, 12, 1, 24),  # sentinel with identical final two fields
@@ -609,7 +626,13 @@ def plan(program, blocks, folder, rows=(), calls=(), marks=(), measure=False):
     lines += [("data", hex(address), size) for address, size in DATA.items() if inside(main, address)]
     if program.name == ledger.MAIN:
         lines += [("data", hex(start), end - start) for start, end in boot_images(parts)]
-    lines += [("jump", hex(call)) for _, call, target, thumb in thumb_calls(parts) if thumb and target in labels]
+    for _, call, target, thumb in thumb_calls(parts):
+        if thumb and TERMINAL_CALLS.get(call) == target and inside(main, call):
+            lines.append(("terminal", hex(call)))
+            if call == 0x00025154 and inside(main, call - 8):
+                lines.append(("interwork", hex(call - 4), hex(call)))
+        elif thumb and target in labels:
+            lines.append(("jump", hex(call)))
     if inside(main, SWITCH8):
         lines += [("fixup", hex(address), FIXUP) for address in (SWITCH8, *veneers(parts, SWITCH8))]
         lines += [("switch", hex(call), hex(table), size, *map(hex, targets)) for call, table, size, targets in switches(parts)]
@@ -869,7 +892,19 @@ def data_rules(parts, image):
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
-                       ("partial_tables", PARTIAL_TABLES), ("halfword_switch", [HALFWORD_SWITCH]),
+                       ("partial_tables", PARTIAL_TABLES),
+                       ("rectangles", [(0x080b17de, 0x080b1848)]),
+                       ("callback_slots", [(0x0828b6f4, 9, 2)]),
+                       ("resource_runs", [(0x08210f58, 0x08211062, 0x08211328, 0x08115b5c)]),
+                       ("id_triples", [(0x0800513e, 0x08119b70)]),
+                       ("constant_copies", [(0x0801e624, 0x08139b24, 4), (0x08038d98, 0x082c4ebe, 2)]),
+                       ("row_limits", [(0x080490ce, 4, 12)]),
+                       ("comparison_strings", [(0x08258cd0, 4), (0x08274070, 4)]),
+                       ("token_groups", [(0x082c7de4, 8)]),
+                       ("vector_trailer", [(0x00010400, 0x040c486e)]),
+                       ("state_trailer", [(0x00025336, 0x0002533a, 0x00015648)]),
+                       ("payloads", [(0x081096c6, 36)]), ("vector_limits", [(0x04029bb4, 0x0800adfa)]),
+                       ("halfword_maps", [(0x0825dbfe, 2153, 0x0822ce06)]), ("halfword_switch", [HALFWORD_SWITCH]),
                        ("shared_literals", [SHARED_LITERAL]), ("fixed_factors", [FIXED_FACTORS]),
                        ("address_pair", [ADI_WORDS]), ("relative_entry", [RELATIVE_ENTRY]),
                        ("pool_pointer", [POOL_POINTER]), ("pool_factor", [POOL_FACTOR]),
