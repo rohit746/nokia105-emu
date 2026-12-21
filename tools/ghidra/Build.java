@@ -7,6 +7,8 @@
 //   run     address thumb size          a block that was executed
 //   code    address thumb               disassemble there before analysis, in that mode
 //   data    address size                no code
+//   interwork address address          an indirect branch to a Thumb continuation
+//   terminal address                    a Thumb call with no fallthrough here
 //   jump    address                     a Thumb call instruction that is a far jump
 //   call    address address             a jump that calls, and where that returns to
 //   fixup   address name                an ARM function that Ghidra's call fixup of that name describes
@@ -468,9 +470,10 @@ public class Build extends GhidraScript {
             Address a = toAddr(Long.decode(f[1]));
             if (f[0].equals("data")) createData(a, new ArrayDataType(ByteDataType.dataType, Integer.parseInt(f[2]), 1));
             if (f[0].equals("fixup")) function(a, false).setCallFixup(f[2]);
-            if (f[0].equals("jump")) {
+            if (f[0].equals("jump") || f[0].equals("terminal")) {
                 new ArmDisassembleCommand(a, new AddressSet(a, a.add(3)), true).applyTo(currentProgram, monitor);
-                getInstructionAt(a).setFlowOverride(FlowOverride.BRANCH);
+                if (f[0].equals("terminal")) getInstructionAt(a).setFallThrough(null);
+                else getInstructionAt(a).setFlowOverride(FlowOverride.BRANCH);
             }
             if (f[0].equals("switch") || f[0].equals("arm_switch")) {
                 Address table = toAddr(Long.decode(f[2]));
@@ -519,6 +522,10 @@ public class Build extends GhidraScript {
         for (String[] f : more) {
             Address a = toAddr(Long.decode(f[1]));
             if (f[0].equals("jump")) for (Address to : getInstructionAt(a).getFlows()) jumpFlows.add(to);
+            if (f[0].equals("interwork")) {
+                Address to = toAddr(Long.decode(f[2]));
+                getInstructionAt(a).addMnemonicReference(to, RefType.COMPUTED_JUMP, SourceType.ANALYSIS);
+            }
             if (f[0].equals("call")) {
                 getInstructionAt(a).setFlowOverride(FlowOverride.CALL);
                 getInstructionAt(a).setFallThrough(toAddr(Long.decode(f[2])));

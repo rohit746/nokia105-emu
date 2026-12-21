@@ -4013,6 +4013,43 @@ def method_vectors(image, listing, code_u, records):
     return spans
 
 
+def _inside_rect(screen, rect):
+    x, y, right, bottom = rect
+    return screen[0] <= x < right <= screen[2] and screen[1] <= y < bottom <= screen[3]
+
+
+def vector_fill(image, listing, code_u, directory, limits):
+    """Cross-check a family of null-word runs separately from its methods.
+    Measure to a change of word value, then require independent anchors."""
+    vectors = method_vectors(image, listing, code_u, directory)
+    if not vectors or len(limits) != 2 or any(a is None for a in limits):
+        return []
+    anchors = {a for a, _ in vectors}
+    if len(anchors) != 20:
+        return []
+    if anchors.intersection(limits) or len(set(limits)) != 2:
+        return []
+    anchors.update(limits)
+    runs = []
+    for i, (start, end) in enumerate(vectors):
+        key = image.word(directory + 16 * i)
+        methods = struct.unpack("<35I", image.read(start, end - start))
+        full = 1000 <= key <= 1012 and len(set(methods)) == 35 and 0 not in methods
+        if not full:
+            if image.word(end) == 0:
+                return []
+            continue
+        stop = end
+        while stop - end < 17 * 4 and image.word(stop) == 0:
+            stop += 4
+        if (stop - end < 12 or stop not in anchors or not image.word(stop)
+                or not _fits_code_seg(image, code_u, end, stop - end)
+                or any(listing.refs.get(a) for a in range(end, stop))):
+            return []
+        runs.append((end, stop))
+    return runs if len(runs) == 8 and set(limits) <= {b for _, b in runs} else []
+
+
 def division_seeds(image, code_u, base):
     """Negative indexing from the PC-relative base by the normalized
     significand's top seven bits. Check the midpoint reciprocal to 1%."""
@@ -4498,6 +4535,37 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for site, before, after in descriptors.get("callback_slots", ()):
+        header = literal_base(image, listing, site)
+        if not header or not _fits_code_seg(image, code_u, header, 4 * (3 + before + after)):
+            continue
+        slot = header + 4 * (1 + before)
+        pointers = [image.word(slot + 4 * i) for i in range(-before, after + 1) if i]
+        if (image.word(slot) == image.word(slot + 4 * (after + 1)) == 0
+                and all(_function_pointer(listing, x) for x in pointers)
+                and pointers == sorted(set(pointers))):
+            spans.append((slot, slot + 4))
+    for site, dest in descriptors.get("id_triples", ()):
+        src = literal_base(image, listing, site)
+        if not src or not all(_fits_code_seg(image, code_u, a, 12) for a in (src, dest)):
+            continue
+        first, middle, last = struct.unpack("<3I", image.read(src, 12))
+        if (first >> 16 == middle >> 16 == last >> 16 and len({first, middle, last}) == 3
+                and struct.unpack("<3I", image.read(dest, 12)) == (first, first, last)):
+            spans.append((dest, dest + 12))
+    for site, count, stride in descriptors.get("row_limits", ()):
+        second = literal_base(image, listing, site)
+        size = count * stride
+        if not second or not _fits_code_seg(image, code_u, second - size - 4, 2 * size + 4):
+            continue
+        first = second - size
+        # The two banks use the same consecutive resource IDs. Check the
+        # separate aligned word against the last zero-based row number.
+        resource = image.word(first + 4)
+        if (image.word(first - 4) == count - 1 and resource and
+                all(image.word(base + i * stride + 4) == resource + i
+                    for base in (first, second) for i in range(count))):
+            spans.append((first - 4, first))
     for site, offset, dest, size in descriptors.get("replicas", ()):
         base = literal_base(image, listing, site)
         if base is None or not _fits_code_seg(image, code_u, base + offset, size):
@@ -4570,6 +4638,13 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             continue
         start, length = image.word(header + 28), image.word(header + 32)
         if length > 4 and _fits_code_seg(image, code_u, start, length):
+            spans.append((start, start + length))
+    for site, offset in descriptors.get("payloads", ()):
+        base = literal_base(image, listing, site)
+        if base is None or not _fits_code_seg(image, code_u, base, offset + 8):
+            continue
+        start, length = image.word(base + offset), image.word(base + offset + 4)
+        if start and length and _fits_code_seg(image, code_u, start, length):
             spans.append((start, start + length))
     for site in descriptors.get("four_char_tags", ()):
         spans += four_char_tags(image, code_u, literal_base(image, listing, site))
@@ -7049,6 +7124,62 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             desc_spans += _resolve_descriptors(image, parts, nl_listing, bodies, jumps, descriptors, table_records, funcs)
         for a, b in sorted(set(desc_spans), key=lambda r: (-(r[1] - r[0]), r[0])):
             take_whole(a, b - a, "descriptor")
+        for _, records in (descriptors or {}).get("dispatch_group", ()):
+            directory = literal_base(image, nl_listing, records)
+            for sites in descriptors.get("vector_limits", ()):
+                limits = [literal_base(image, nl_listing, site) for site in sites]
+                for a, b in vector_fill(image, nl_listing, owned_code, directory, limits):
+                    take(a, b - a, "fill")
+        for site, size, following in (descriptors or {}).get("halfword_maps", ()):
+            base = literal_base(image, nl_listing, site)
+            other = literal_base(image, nl_listing, following)
+            if base and other == base + size + 1 and not other & 1 and image.read(other - 1, 1) == bytes(1):
+                take(other - 1, 1, "padding")
+        for base in (descriptors or {}).get("division_seeds", ()):
+            if (base % 4 == 1 and image.read(base - 1, 1) == bytes(1)
+                    and division_seeds(image, owned_code, base)):
+                take(base - 1, 1, "padding")
+        for site, dest, width in (descriptors or {}).get("constant_copies", ()):
+            value = literal_base(image, nl_listing, site)
+            if value and width in (2, 4) and not dest % width and value < 1 << (8 * width):
+                if image.read(dest, width) == value.to_bytes(width, "little"):
+                    take(dest, width, "literal")
+        for site, length in (descriptors or {}).get("comparison_strings", ()):
+            if nl_listing.code.get(site) != (2, 1) or site in nl_listing.loose:
+                continue
+            op = int.from_bytes(image.read(site, 2), "little")
+            base = ((site + 4) & ~3) + (op & 255) * 4
+            if (op >> 8 == 0xa1 and image.read(base + length, 4) == bytes(4)
+                    and image.read(site - 2, 2) == struct.pack("<H", 0x2200 | length)):
+                take(base + length, 1, "string_part")
+        for base, count in (descriptors or {}).get("token_groups", ()):
+            if _fits_code_seg(image, owned_code, base, count * 4) and all(
+                    all(32 <= c < 127 for c in image.read(a, 2)) and image.read(a + 2, 2) == bytes(2)
+                    for a in range(base, base + count * 4, 4)):
+                take(base, 3, "cstring")
+        # Isolated zero runs. Check both transitions in the image and
+        # recompute both endpoints without looking up any gap length.
+        for vectors, site in (descriptors or {}).get("vector_trailer", ()):
+            end = literal_base(image, nl_listing, site)
+            start = vectors + 8 * 4 + 8 * 4 + 8 * 4  # vectors, target words, ARM instructions
+            if end != start + 4 or vectors not in listing.functions or vectors + 64 not in listing.functions:
+                continue
+            branch = image.decode(start - 4, 0, need_regs=False)
+            if (branch and branch.id == A.ARM_INS_MOV and branch.operands[0].reg == A.ARM_REG_PC
+                    and branch.operands[1].type == A.ARM_OP_REG
+                    and all(_function_pointer(nl_listing, image.word(vectors + 32 + 4 * i)) for i in range(8))
+                    and all(listing.code.get(a) == (4, 0) for a in range(start - 32, start, 4))
+                    and image.read(start - 1, 1) != bytes(1)
+                    and image.read(start, 4) == bytes(4) and image.read(end, 1) != bytes(1)):
+                take(start, 4, "fill")
+        for site, add, directory in (descriptors or {}).get("state_trailer", ()):
+            offset = literal_base(image, nl_listing, site)
+            record = literal_base(image, nl_listing, directory)
+            if offset and record and nl_listing.code.get(add) == (2, 1):
+                state = offset + add + 4
+                if (image.word(record + 4) == state + 10 and image.read(state, 10) == bytes(10)
+                        and image.read(state + 10, 1) != bytes(1)):
+                    take(state + 8, 2, "fill")
         # A window can begin with an ID and a flag before the callback.
         for site in (descriptors or {}).get("extra_window", ()):
             counts = descriptors.get("window_counts", {})
@@ -7061,6 +7192,23 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
         partial = (descriptors or {}).get("partial_tables", ())
         for a, b in literal_tables(image, nl_listing, owned_code, (), slices=partial):
             take_whole(a, b - a, "table")
+        for left, right in (descriptors or {}).get("rectangles", ()):
+            base = literal_base(image, nl_listing, left)
+            if not base or base != literal_base(image, nl_listing, right) or not _fits_code_seg(image, owned_code, base, 32):
+                continue
+            screen, repeat, inset, following = struct.iter_unpack("<4H", image.read(base, 32))
+            if screen == repeat and _inside_rect(screen, inset) and not _inside_rect(screen, following):
+                take_whole(base, 24, "table")
+        for left, middle, right, resource in (descriptors or {}).get("resource_runs", ()):
+            base = literal_base(image, nl_listing, left)
+            if (not base or base != literal_base(image, nl_listing, middle)
+                    or base != literal_base(image, nl_listing, right)
+                    or not _fits_code_seg(image, owned_code, base, 80)):
+                continue
+            ids = struct.unpack("<20I", image.read(base, 80))
+            if (ids[:17] == (ids[18],) * 17 and ids[17] == image.word(resource) != ids[18]
+                    and ids[17] >> 16 == ids[18] >> 16 != ids[19] >> 16):
+                take_whole(base, 19 * 4, "table")
         # The index check, base separation and contents independently
         # bound these banks even where a previous table covers a suffix.
         for spec in (descriptors or {}).get("tag_banks", ()):
@@ -7228,7 +7376,7 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             for a, b in without((start, end), merged((t, t + 1) for t in taken if start <= t < end)):
                 sub = image.read(a, b - a)
                 sub_between = all(code.at(x) is not None or defined.at(x) is not None or x in taken for x in (a - 1, b))
-                sub_aligned = 4 if listing.code.get(b, (0, 0))[1] == 0 else 2
+                sub_aligned = 2 if b in wide or listing.code.get(b, (0, 0))[1] else 4
                 if b - a < min(b & -b, PAD) and not b & sub_aligned - 1 and not any(sub) and sub_between:
                     take(a, b - a, "padding")
         at = 0

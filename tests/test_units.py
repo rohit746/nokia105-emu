@@ -2025,7 +2025,8 @@ count\terrors\t0
 
     def test_code_mode(self):
         """CODE_MODE emits a pre-analysis code line only for its own program."""
-        (target, thumb), = tracks.CODE_MODE.items()
+        target = "bootrom:0x000027ac"
+        thumb = tracks.CODE_MODE[target]
         program_name, address = segments.split(target)
         rom = segments.Segment("rom", address & ~0xff, segments.PF_R | segments.PF_X, bytes(0x100))
         own = segments.Program(program_name, [rom], [], [])
@@ -2034,6 +2035,18 @@ count\terrors\t0
         self.assertIn(["code", hex(address), str(thumb)], lines(own))
         self.assertFalse([f for f in lines(other) if f[0] == "code"])
         self.assertEqual(self.planned(self.code({}))["code"], [])
+
+    def test_terminal_calls_match_target_and_mode(self):
+        for at, dest in tracks.TERMINAL_CALLS.items():
+            def plan(target, exchange=False):
+                call = self.bl(at, target, exchange)
+                segment = segments.Segment("ps", at - 8, segments.PF_R | segments.PF_X, bytes(8) + call)
+                return self.planned(segment)
+            self.assertEqual(plan(dest)["terminal"], [[hex(at)]])
+            if at == 0x00025154:
+                self.assertEqual(plan(dest)["interwork"], [[hex(at - 4), hex(at)]])
+            self.assertFalse(plan(dest + 4)["terminal"])
+            self.assertFalse(plan(dest, True)["terminal"])
 
     def test_called(self):
         """(address, Thumb, size, lr, mode, called) of blocks one after another."""
@@ -5760,6 +5773,126 @@ class GapsBounded(unittest.TestCase):
         struct.pack_into("<I", buf, 524, k + len(buf) - 12)
         self.assertFalse(parse())
 
+    def test_vector_fill_needs_complete_group_and_independent_ends(self):
+        k = self.K
+        code = {k + i: (2, 1) for i in range(0, 70, 2)}
+        listing = gaps.Listing(code, {}, set(code))
+        buf = bytearray(4000)
+        start, expected = 512, []
+        for i in range(20):
+            struct.pack_into("<I8xI", buf, 128 + 16 * i, 1000 + i, k + start)
+            methods = [a + 1 for a in code]
+            if i >= 8:
+                methods[15:21] = [0] * 6
+            struct.pack_into("<35I", buf, start, *methods)
+            start += 140
+            if i < 8:
+                expected.append((k + start, k + start + 16))
+                start += 16
+                if i < 2:
+                    struct.pack_into("<I", buf, start, 1)
+                    start += 4
+        struct.pack_into("<I", buf, start, 1)
+
+        limits = [b for _, b in expected[:2]]
+
+        def parse(view=listing, anchors=limits):
+            return gaps.vector_fill(self._table_image(buf), view, gaps.Units(code), k + 128, anchors)
+
+        self.assertFalse(parse(anchors=[limits[0], limits[1] + 4]))
+
+        self.assertEqual(parse(), expected)
+        self.assertFalse(parse(listing._replace(refs={expected[1][0]: [(k, True)]})))
+        buf[expected[2][1] - k - 4] = 1  # interrupted before the independent anchor
+        self.assertFalse(parse())
+        buf[expected[2][1] - k - 4] = 0
+        buf[512 + 8] = buf[512 + 4]  # duplicate required method
+        self.assertFalse(parse())
+
+    def test_payload_resource_fields_and_row_limit(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(i, k + 2 * i, k + 24 + 4 * i) for i in range(4)] + [0x4770]
+        specs = {"payloads": [(k, 8)], "id_triples": [(k + 2, k + 112)],
+                 "row_limits": [(k + 4, 4, 12)], "constant_copies": [(k + 6, k + 240, 2)]}
+        for bad in (0, 1):
+            words = [(24, k + 48), (28, k + 80), (32, k + 184), (36, 73), (56, k + 248),
+                     (60, 8 + bad), (80, 1), (84, 7), (88, 5), (112, 1), (116, 1 + bad),
+                     (120, 5), (132, 3), (240, 73 + bad)]
+            words.extend((a + 12 * i + 4, 10 + i + (bad if a == 184 else 0))
+                         for a in (136, 184) for i in range(4))
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=256)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            for off, size in ((248, 8), (112, 12), (132, 4)):
+                self.assertEqual((k + off, size, "descriptor") in items, not bad)
+            self.assertEqual((k + 240, 2, "literal") in items, not bad)
+
+    def test_terminated_comparison_and_packed_tokens(self):
+        k = self.K
+        specs = {"comparison_strings": [(k + 2, 4)], "token_groups": [(k + 64, 8)]}
+        for bad in (0, 1):
+            code = [0x2204, 0xa107, 0x4770]
+            words = [(32, 123), (36, bad)] + [(64 + 4*i, 0x4141 + i) for i in range(8)]
+            words[-1] = (92, 0x4141 + (bad << 16))
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=112)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            self.assertEqual((k + 36, 1, "string_part") in items, not bad)
+            self.assertEqual((k + 64, 3, "cstring") in items, not bad)
+
+    def test_independent_zero_run_boundaries(self):
+        k = self.K
+        specs = {"state_trailer": [(k, k + 2, k + 4)], "halfword_maps": [(k + 6, 5, k + 8)],
+                 "vector_trailer": [(k + 128, k + 10)]}
+        code = [self._thumb_ldr_pc(0, k, k + 24), 0x4478]
+        code += [self._thumb_ldr_pc(i, k + 2 * i, k + 24 + 4 * i) for i in range(2, 6)] + [0x4770]
+        for bad in (0, 1):
+            words = [(24, 58), (32, k + 48), (36, k + 80), (40, k + 86), (44, k + 228),
+                     (52, k + 74), (72, 0x410000 + bad), (84, bad << 8), (220, 0xe1a0f001),
+                     (224, bad), (228, 1)]
+            words.extend((160 + 4 * i, k + 1) for i in range(8))
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=256)
+            listing.code.update({k + i: (4, 0) for i in range(192, 224, 4)})
+            listing = listing._replace(loose={k + 220})
+            listing.functions.update((k + 128, k + 192))
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            for off, size, kind in ((72, 2, "fill"), (85, 1, "padding"), (224, 4, "fill")):
+                self.assertEqual((k + off, size, kind) in items, not bad)
+
+    def test_parallel_rectangles_and_resource_module_transition(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(i, k + 2 * i, k + 24 + 4 * i) for i in range(5)] + [0x4770]
+        specs = {"rectangles": [(k, k + 2)], "resource_runs": [(k + 4, k + 6, k + 8, k + 224)]}
+        for bad in (0, 1):
+            words = [(24, k + 64), (28, k + 64)] + [(i, k + 128) for i in (32, 36, 40)]
+            words += [(68, 8 << 16 | 6), (76, 8 << 16 | 6), (80, 2 << 16 | 1),
+                      (84, 7 << 16 | (6 + bad)), (224, 73)]
+            words += [(128 + 4 * i, 73 if i == 17 else 5) for i in range(19)]
+            words.append((204, (1 - bad) << 16))
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=256)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            for off, size in ((64, 24), (128, 76)):
+                self.assertEqual((k + off, size, "table") in items, not bad)
+
+    def test_null_callback_flanked_by_ordered_entries(self):
+        k = self.K
+        funcs = {k: [self._thumb_ldr_pc(0, k, k + 24), 0x4770], k + 4: [0x4770], k + 8: [0x4770]}
+        specs = {"callback_slots": [(k, 2, 1)]}
+        for bad in (0, 1):
+            words = [(24, k + 40), (44, k + 1), (48, k + 5), (56, k + 9 - bad)]
+            parts, listing, bodies = self._make_thumb(funcs, words, size=80)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            self.assertEqual((k + 52, 4, "descriptor") in items, not bad)
+
+    def test_seed_alignment_requires_the_entire_reciprocal_table(self):
+        k = self.K
+        specs = {"division_seeds": [k + 17]}
+        for bad in (0, 1):
+            parts, listing, bodies = self._make_thumb({k: [0x4770]}, size=96)
+            data = bytearray(parts[0].data)
+            data[17:81] = bytes(round(16384 / (i + 0.5)) for i in range(127, 63, -1))
+            data[80] ^= bad << 7
+            items = gaps.data([parts[0]._replace(data=bytes(data))], listing, bodies=bodies, descriptors=specs)
+            self.assertEqual((k + 16, 1, "padding") in items, not bad)
+
     def test_dispatch_group_cross_checks_records_and_optional_methods(self):
         k = self.K
         buf = bytearray(640 + 20 * 140)
@@ -6394,6 +6527,12 @@ class GapsBounded(unittest.TestCase):
             parts, listing, bodies = self._make_thumb({k: code}, words, 48, [(k + 28, 5), (k + 34, 2)])
             listing = listing._replace(refs={k + 34: [(k, False)]})
             items = gaps.data(parts, listing, bodies=bodies)
+            self.assertIn((k + 34, 6, "wstring"), items)
+            self.assertEqual((k + 33, 1, "padding") in items, not fill)
+
+            # The same alignment applies if the new string first splits
+            # the original gap instead of replacing an existing stub.
+            items = gaps.data(parts, listing._replace(data={k + 28: 5}), bodies=bodies)
             self.assertIn((k + 34, 6, "wstring"), items)
             self.assertEqual((k + 33, 1, "padding") in items, not fill)
 

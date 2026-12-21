@@ -165,6 +165,24 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   called more. The 4-byte literal at `0x080d2970` is also marked so Ghidra does
   not extend it into an 8-byte string over the Thumb code behind it (inferred).
 
+- **Runtime interworking** (inferred). The displacement in
+  `0x00025158` added to the PC at `0x00025138` selects Thumb
+  `0x0001adfc`. The return address set at `0x00025140`
+  selects Thumb `0x00025154`. The alternative link at
+  `0x00025144` selects ARM `0x0002514c`. That path forms the
+  same odd return address and exchanges mode at `0x00025150`.
+  The call goes to `0x00024a60`, which enters the exit path
+  at `0x0002515c`. The displacement belongs to the initial
+  load, so there is no Thumb continuation there. Record the
+  indirect branch to the Thumb call explicitly.
+- **Stack limit** (inferred). The Thumb entry at `0x000273d2`
+  clears the stack limit and passes its incoming link as the
+  argument to `0x00022ec0` at `0x000273d8`. That routine calls
+  the assertion at `0x00022eca`. The original link has been
+  overwritten and `0x000273dc` starts an independent ARM
+  routine. Suppress fallthrough at `0x00025154` and `0x000273d8`.
+  This gives no general non-return property to the assertion.
+
 ### Code in the gaps
 
 After the analysis, `tools/gaps.py` looks in what it left undefined (and in
@@ -429,6 +447,119 @@ kinds fill what remains. Bytes one kind takes no other takes:
   65535 and returns the paired value. Each 50-pair slot must have
   distinct nonzero keys, a zero default value at the terminal key and
   all remaining pairs zero. Only those unused pairs are added here.
+- **Indexed records and formatter flags** (inferred).
+  - The base loaded at `0x04010702` has twelve pairs. The count
+    at `0x04010706` and shift at `0x04010708` bound the first
+    column. A match reads the other byte at `0x04010714`.
+    `0x04011214` checks the second index against five. Subtract
+    twelve from the literal at `0x0401123c`. The loads at
+    `0x0401124a` and `0x04011250` select either byte of a pair.
+  - `0x04065028` supplies eighteen eight-byte entries. The key
+    load at `0x04065034` shifts by three. The word at offset
+    four is checked for null at `0x04065048` before calling it.
+    The loop compares with eighteen at `0x04065064`.
+  - The lookups at `0x08247fc0` and `0x08249920` both stop at
+    sixteen, checked at `0x08247fea` and `0x08249938`. Multipliers
+    at `0x08247fc6` and `0x08249926` give strides of 24 and 36.
+    The former takes the name at offset two at `0x08247fd8`.
+    The latter also reads the last word at `0x0824995c`.
+  - `0x081096c6` selects two 52-byte records. On a key match
+    the getter returns the length from offset 40 at `0x081096de`
+    and the pointer from offset 36 at `0x081096ec`. The first
+    pointer and length describe eight more bytes.
+  - Add the PC at `0x0002331a` to the displacement from
+    `0x00023316`. The comparisons at `0x00023322` and
+    `0x00023326` admit the 17 characters from space through
+    digit zero. `0x0002332c` subtracts the lower bound and
+    `0x0002332e` reads one flag byte.
+  - `0x08250db6` uses a bit position as a byte index. The
+    position comes from `0x0824b11e`, which saves the low
+    three bits at `0x0824b198`. The single-bit reader resets
+    the same position at eight at `0x0824b0fe`.
+  - `0x082623d6` supplies the shift lookup indexed at
+    `0x082623de`. The selector at offset 36, stored at
+    `0x08262512`, also goes to the switch via `0x0826254e`.
+    The switches at `0x082606b4` and `0x082603ae` each have
+    seven cases. `0x082603e2` through `0x082603fc` test values
+    zero through six. The three remaining zeros align a word.
+- **Repeated fields** (inferred).
+  - At `0x0808aa64` the source displacements 20 and 32 select
+    copies of twelve and twenty bytes. The five words before
+    those copies match the initialized fields at offsets 1080,
+    1084, 1088, 1092 and 1096 of the allocation. The stores
+    starting at `0x0808aa44` set the first three and the last.
+    The cleared callback at offset 1092 is replaced on success
+    at `0x0808aaec`. The first copy begins at offset 1100.
+  - `0x080b1848` and `0x080b17de` load the first two rectangles
+    in pairs of words. `0x080b17f2` through `0x080b1802` show
+    the four halfword coordinates. Two screen rectangles are
+    followed by an inset with both axes ordered and in bounds.
+    `0x080b8144` and `0x080b81d0` use offsets four and eight
+    in a three-word colour group. All three fit in 24 bits.
+  - The styles at `0x08040c80` and `0x0803b2b0` share the
+    font and first colour. Use the same three halfword fields
+    as in the parallel arrays at `0x0825af62`, including a
+    zero third colour in the first style. The final individual
+    halfword at `0x082c4ebe` matches the literal loaded at
+    `0x08038d98` and stored as a halfword at `0x08038d9c`.
+  - `0x080490ce` supplies the second of two banks. Subtract
+    48 at `0x080490d4` to reach the first. The preceding
+    aligned word equals the last zero-based index of both
+    four-row banks. Require four consecutive resource IDs at
+    offset four of each twelve-byte row in both banks.
+  - `0x081bf9a2` points to a resource ID paired with a word
+    read at offset four. The same ID occurs in the copy at
+    `0x0811bebc`. The three words at `0x08119b70` have the
+    outer IDs of the triple at `0x0800513e` and repeat the
+    first ID in the centre. The word at `0x08139b24` equals
+    the resource literal at `0x0801e624`.
+  - `0x08210f58`, `0x08211062` and `0x08211328` index words
+    from the same base. Nineteen consecutive IDs have the same
+    module. The last two are a resource also present at
+    `0x08115b5c` and the default used in the first seventeen
+    slots. The module changes on the next word.
+  - The key at `0x040a6140` repeats the final word key in the
+    82-entry lookup at `0x0405d3b2`. `0x0405d3ba` reads a
+    word every eight bytes and `0x0405d3d4` bounds the index.
+    The two identical word pairs at `0x08120428` match sixteen
+    bytes at offset 200 from `0x000221a8` and independently at
+    offset 584 from `0x000222c4`.
+  - The selected configuration value at `0x0001e7f4` and
+    fallback at `0x0001e7fe` both reach the same word store.
+    They match the word at displacement minus eight from
+    `0x0001ed04` and its companion at minus four. Only the
+    former is enumerated by the getter.
+  - Four bytes selected at `0x0828b6f4` precede a run of nine
+    ARM callbacks, a null word, two more ARM callbacks in
+    increasing address order and a second null. Only the
+    interior null needs a definition.
+- **Terminated fields and alignment** (inferred).
+  - The four-byte comparisons at `0x08258cd0` and `0x08274070`
+    use inline literals. Their neighbouring two- and three-byte
+    comparisons have a trailing NUL in the same pool. Preserve
+    the four-byte operands, then one NUL and three zeros to word
+    alignment. At `0x082c7de4` all eight word slots contain two
+    printable characters, a terminator and one alignment byte.
+  - A 2153-byte stream at the pointer loaded at `0x0825dbfe`
+    leaves one zero before the halfword table loaded separately
+    at `0x0822ce06`. Apply halfword alignment to wide strings
+    even when a larger gap has already been split.
+  - The zero at the aligned origin of the division seeds is
+    the unused position at displacement minus 128. Validate
+    all 64 reciprocals from displacement minus 127 onward.
+- **Zero runs outside tables** (inferred). These are separate
+  data definitions. Their use is unknown.
+  - At `0x00010400` the eight ARM vectors, eight target words
+    and eight more ARM instructions end with a transfer through
+    a register at `0x0001045c`. The next aligned word is a
+    complete zero run bounded by nonzero bytes on both sides.
+    Check all eight targets and the independent chip table
+    pointer at `0x040c486e`.
+  - `0x00025336` plus the PC at `0x0002533a` gives the
+    eight-byte conversion state loaded at `0x0002533e`.
+    Its zero run continues for exactly one halfword. The
+    first nonzero byte agrees with the string pointer at
+    offset four of the directory loaded at `0x00015648`.
 - **Substitution map** (inferred). The lookup at `0x0825ac42`
   loads the eighth slot in the 200-byte sequence established by
   `0x0825ae6e`. This lookup has its own key rules. It scales the
@@ -730,7 +861,17 @@ kinds fill what remains. Bytes one kind takes no other takes:
   have 35 function pointers. Eight have nulls in slots 15 through
   20 between the same two groups of methods. Check every required
   pointer against an entry in the correct mode and allow the six
-  optional slots only as a group. No trailing nulls are included.
+  optional slots only as a group. Stop the methods at slot 34.
+  Separately, eight zero runs follow the full vectors with keys
+  from 1000 through 1012 and 35 distinct targets. Count whole
+  zero words from the last callback to the first nonzero word.
+  There are three to seventeen words per run. Require all eight
+  runs, no internal references, and no trailing zero word at any
+  of the twelve other vectors. Six transitions coincide with
+  another independently selected vector. The remaining two match
+  the string and table pointers loaded at `0x04029bb4` and
+  `0x0800adfa`. Classify the 228 bytes as separate zero fill.
+  No dispatch beyond slot 34 is implied.
   The group lookup at `0x080676ac` follows a separate pointer to
   a table and a count of 20. It scales the index by twelve at
   `0x080676b8` and reads the callback at offset four at `0x080676d2`.
@@ -1423,7 +1564,9 @@ kinds fill what remains. Bytes one kind takes no other takes:
   next unit starts at an alignment they are shorter than: a word, or a halfword
   when the next unit is a Thumb instruction (as after the table behind a call
   of the switch helper). More zeros can be the end of an object;
-- **fill**: 16 bytes or more of `0xff`, as erased flash is.
+- **fill** covers erased runs of at least 16 bytes of `0xff` and the
+  separately verified zero runs described above. A zero gap alone
+  does not qualify.
 
 What resources refer to counts for nothing (they are no code, and Ghidra makes
 of their bytes what it guesses), and nor does code in no function. An
