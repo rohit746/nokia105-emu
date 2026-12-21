@@ -1283,6 +1283,18 @@ def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=fr
     avoid_u = Units({a: b - a for a, b in merged(avoid)}) if avoid else None
     found = []
     for start, end in gaps(parts, listing):
+        # A Thumb branch may be the last halfword after a padded pool.
+        # Require a word-aligned branch and a validated data prefix:
+        # zero alignment or the exact end of a referenced ASCII string.
+        if (2 < end - start <= 32 and not (end - 2) & 3 and data.at(start - 1) is not None
+                and listing.code.get(end, (0, 0))[1] == 1 and start not in flows_set):
+            prefix = image.read(start, end - start - 2)
+            aligned = len(prefix) < 4 and not any(prefix)
+            last = end - 6
+            referenced = (last >= start and any(site in listing.code and site not in listing.loose
+                                               for site, _ in listing.refs.get(last, ())))
+            if aligned or (referenced and prefix[-1] == 0 and all(32 <= c < 127 for c in prefix[-4:-1])):
+                start = end - 2
         if start in flows_set or (avoid_u is not None and avoid_u.overlaps(start, end)):
             continue
         if read and read.intersection(range(start, end)):
@@ -4266,19 +4278,76 @@ def power_config(image, code_u, base, callback):
     return [(base, pos + 4)]
 
 
+def power_levels(image, code_u, start):
+    """Pairs of increasing thresholds, a reserved byte and a percentage.
+    Both keys must terminate together within the consumer's ten-row limit."""
+    if start is None:
+        return []
+    previous = (-1, -1)
+    for i in range(10):
+        a = start + i * 6
+        if not _fits_code_seg(image, code_u, a, 6):
+            break
+        low, high, reserved, percent = struct.unpack("<HHBB", image.read(a, 6))
+        if reserved or percent > 100:
+            break
+        if low == high == 0xffff:
+            return [(start, a + 6)] if i and percent == 100 else []
+        if not previous[0] < low < high < 0xffff or high <= previous[1]:
+            break
+        previous = low, high
+    return []
+
+
+def short_names(image, code_u, first, stride, count):
+    """Check a run of consecutive terminated names, even if individual
+    names are too short to be identified outside the pointer array."""
+    names = []
+    for i in range(count):
+        at = first + i * stride
+        start = image.word(at)
+        if start is None or code_u.overlaps(at, at + 4):
+            return []
+        if names and start == names[-1][0] and names[-1][1] == start + 1:
+            continue  # repeated pointer to the same empty name
+        if names and start != names[-1][1]:
+            return []
+        for length in range(513):
+            if not _fits_code_seg(image, code_u, start + length, 1):
+                return []
+            c = image.read(start + length, 1)[0]
+            if c == 0:
+                names.append((start, start + length + 1))
+                break
+            if not 32 <= c < 127:
+                return []
+        else:
+            return []
+    return [(a, b) for a, b in names if b - a <= 3]
+
+
 def clock_tables(image, code_u, base):
     """The clock getter returns a four-pointer descriptor. The valid
     level range bounds the one-based frequency rows. The key-to-level
     map has a sentinel of its own."""
     if base is None or not _fits_code_seg(image, code_u, base, 16):
         return []
-    rates, _, mapping, limits = struct.unpack("<4I", image.read(base, 16))
+    rates, dividers, mapping, limits = struct.unpack("<4I", image.read(base, 16))
     if not _fits_code_seg(image, code_u, limits, 10):
         return []
     low, high = struct.unpack("<2I", image.read(limits, 8))
     if not 1 <= low <= high <= MAX_ENTRIES or not _fits_code_seg(image, code_u, rates, 12 * high):
         return []
     spans = [(rates, rates + 12 * high), (limits, limits + 10)]
+    # Active levels encode the frequency divisor minus one in the high
+    # byte. Check the highest CPU rate against every rounded MHz value.
+    if low == 2 and high == 5 and _fits_code_seg(image, code_u, dividers, high * 4):
+        peak = image.word(rates + (high - 1) * 12)
+        if peak > 0 and image.word(dividers) == 0 and all(
+                image.word(dividers + 4 * i) >> 8 == high - i - 1 and
+                image.word(rates + 12 * i) == (peak // ((high - i) * 1000000)) * 1000000
+                for i in range(low - 1, high)):
+            spans.append((dividers, dividers + high * 4))
     for start, end in terminated_records(image, code_u, mapping, 8, key_size=4, end_key=0xffff):
         if all(low <= image.word(a + 4) <= high for a in range(start, end - 8, 8)):
             spans.append((start, end))
@@ -4415,6 +4484,47 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for site, offset, dest, size in descriptors.get("replicas", ()):
+        base = literal_base(image, listing, site)
+        if base is None or not _fits_code_seg(image, code_u, base + offset, size):
+            continue
+        src = base + offset
+        if abs(dest - src) < size or not _fits_code_seg(image, code_u, dest, size):
+            continue
+        if image.read(src, size) == image.read(dest, size):
+            spans.append((dest, dest + size))
+    for site in descriptors.get("empty_prefixes", ()):
+        if listing.code.get(site) != (2, 1) or site in listing.loose:
+            continue
+        op = struct.unpack("<H", image.read(site, 2))[0]
+        slot = ((site + 4) & ~3) + (op & 255) * 4
+        if op >> 8 == 0xa1 and _fits_code_seg(image, code_u, slot, 4) and image.word(slot) == 0:
+            spans.append((slot, slot + 1))
+    for site, offset, count in descriptors.get("end_pairs", ()):
+        base = literal_base(image, listing, site)
+        if base is None or not _fits_code_seg(image, code_u, base + offset, (count + 1) * 8):
+            continue
+        first = base + offset
+        last = first + count * 8
+        if (all(image.word(a) != 0xffffffff for a in range(first, last, 8)) and
+                image.word(last) == image.word(last + 4) == 0xffffffff):
+            spans.append((last, last + 8))
+    for site in descriptors.get("power_levels", ()):
+        directory = literal_base(image, listing, site)
+        if directory is not None and image.word(directory + 24) == 1:
+            spans += power_levels(image, code_u, image.word(directory + 36))
+    for site, count in descriptors.get("halfword_switch", ()):
+        # A guarded inline table of forward displacements, in halfwords.
+        first = site + 14
+        if (listing.code.get(site) == (2, 1) and site not in listing.loose and
+                _fits_code_seg(image, code_u, first, 2 * count) and
+                struct.unpack("<H", image.read(site, 2))[0] == 0x2b00 + count):
+            owner = _owner_map(bodies)
+            fn = owner(site)
+            targets = [first + 2 + 2 * d for d, in struct.iter_unpack("<H", image.read(first, 2 * count))]
+            if fn is not None and all(listing.code.get(a, (0, 0))[1] and a not in listing.loose
+                                      and owner(a) == fn for a in targets):
+                spans.append((first, first + count * 2))
     for site in descriptors.get("module_records", ()):
         header = literal_base(image, listing, site)
         if header is None or not _fits_code_seg(image, code_u, header, 8):
@@ -6535,6 +6645,9 @@ def _build_standard_patterns():
         # JPEG natural order with all sixteen guards, in both storage widths.
         (struct.pack("<80I", *zigzag, *([63] * 16)), 0),
         (bytes(zigzag + [63] * 16), 0),
+        # Three Tamil split vowel signs, with one reserved unit per row.
+        (b"".join(unicodedata.normalize("NFD", chr(c)).encode("utf-16le").ljust(6, b"\0")
+                  for c in (0x0bca, 0x0bcb, 0x0bcc)), 0),
         # Canonical Sinhala vowel-sign decompositions, three UTF-16
         # code units per slot, padded only within each slot.
         (b"".join(unicodedata.normalize("NFD", chr(c)).encode("utf-16le").ljust(6, b"\0")
@@ -6615,9 +6728,10 @@ def _code_computed_ptrs(image, listing, bodies):
                         elif ins.id in (A.ARM_INS_ADD, A.ARM_INS_SUB, A.ARM_INS_SUBS) and len(ops) in (2, 3) and \
                                 ops[0].type == A.ARM_OP_REG and ops[-1].type == A.ARM_OP_IMM:
                             src = ops[1].reg if len(ops) == 3 and ops[1].type == A.ARM_OP_REG else ops[0].reg
-                            if src in reg_val:
+                            if src in reg_val or (not th and src == A.ARM_REG_PC):
                                 delta = ops[-1].imm if ins.id == A.ARM_INS_ADD else -ops[-1].imm
-                                w = (reg_val[src] + delta) & 0xffffffff
+                                base = a + 8 if src == A.ARM_REG_PC else reg_val[src]
+                                w = (base + delta) & 0xffffffff
                                 reg_val[ops[0].reg] = w
                                 if w >= NUMBERS and _in_code_seg(image, w):
                                     ptrs.add(w)
@@ -6793,7 +6907,7 @@ def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
 
 
 def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies=(),
-         bodies=None, jumps=None, copy_fns=None, descriptors=None, tagged=None, clear_out=None):
+         bodies=None, jumps=None, copy_fns=None, descriptors=None, tagged=None, clear_out=None, infunc=()):
     """(address, size, kind) of the data in the gaps that something shows to
     be data (docs/HARDWARE.md, "Data in the gaps"). accesses: (address,
     size) that the runs read as data (data_reads()); copies: what they read
@@ -6911,11 +7025,10 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             if (size and size >= 24 and image.word(site) == 0xf002 and image.word(site + 8) == 0xf027
                     and image.word(site + 12) == 0xf001 and _function_pointer(nl_listing, image.word(site + 16))):
                 take_whole(site, size, "wintab")
-        # These searches have both an independent count and a known
-        # stride. Keep the key already defined by the loop and add only
-        # missing fields of the final row.
-        last_rows = (descriptors or {}).get("last_rows", ())
-        for a, b in literal_tables(image, nl_listing, owned_code, (), slices=last_rows):
+        # Preserve prior partial reads. Only fill missing fields where
+        # the complete table has an independent count and stride.
+        partial = (descriptors or {}).get("partial_tables", ())
+        for a, b in literal_tables(image, nl_listing, owned_code, (), slices=partial):
             take_whole(a, b - a, "table")
         # The index check, base separation and contents independently
         # bound these banks even where a previous table covers a suffix.
@@ -6941,10 +7054,27 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
                 take(b - 1, 1, "string_part")
             else:
                 take_whole(a, b - a, skind, allow_straddle=False)
+        for spec in (descriptors or {}).get("short_names", ()):
+            for a, b in short_names(image, code, *spec):
+                take(a, b - a, "cstring" if b > a + 1 else "string_part")
         for at in callback_words(image, listing, code, pieces):
             take(at, 4, "pointers")
         if clear_out is not None and cleared_loose:
             clear_out.extend(sorted(cleared_loose))
+
+    # A pair of PC-relative loads can refer to the same literal even
+    # when neither reference was retained in the listing.
+    for address, left, right in (descriptors or {}).get("shared_literals", ()):
+        if left == right:
+            continue
+        for site in (address - left, address - right):
+            if listing.code.get(site) != (4, 0) or site in listing.loose:
+                break
+            ins = image.decode(site, 0, need_regs=False)
+            if ins is None or loads_literal(ins, 0) != (address, 4):
+                break
+        else:
+            take(address, 4, "literal")
 
     # A literal load establishes its entire width even if an existing
     # data unit already covers a suffix. Keep that unit intact.
@@ -7000,6 +7130,14 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             while n + 4 <= len(text) and (word := struct.unpack_from("<I", text, n)[0]) >= NUMBERS and image.segment(word & ~1):
                 n += 4
             take(address, n, "pointers")
+    # A branch recovered after an inline pool also establishes the
+    # alignment boundary for the zero fill at the end of that pool.
+    for branch, size, thumb, _ in infunc:
+        gap = gap_of(branch)
+        if (gap and thumb and not branch & 3 and branch + size == gap[1] and
+                0 < branch - gap[0] < PAD and defined.at(gap[0] - 1) is not None and
+                not any(image.read(gap[0], branch - gap[0]))):
+            take(gap[0], branch - gap[0], "padding")
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None or b in taken for b in (start - 1, end))
