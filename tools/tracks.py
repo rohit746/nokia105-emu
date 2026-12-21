@@ -141,6 +141,17 @@ RECORD_DIRECTORY = (0x042fd404, 84)
 JPEG_HUFFMAN_LOAD = 0x082817a2
 POWER_CONFIG = (0x000222c4, 0x40000000 | 1)
 CLOCK_TABLES = 0x00022c40
+HALFWORD_SWITCH = (0x081c54ec, 13)
+# Literal pool word and distances back to the two independent ARM loads.
+SHARED_LITERAL = (0x0407fa94, 408, 332)
+POWER_LEVELS = 0x00018082
+# Literal load, displacement to first row, number of nonterminal word pairs.
+END_PAIRS = ((0x00016b5e, 0, 106), (0x00020d38, 60, 52))
+# Pointer group, stride and count. Check every pointer and terminator.
+SHORT_NAMES = (
+    (0x04304db4, 32, 4), (0x04304294, 8, 10), (0x043042e4, 4, 6),
+    (0x042fb3dc, 4, 3), (0x04096d04, 4, 4),
+)
 COMBINING_MARKS = (0x080f8770, 18)
 MENU_LISTS = 0x0821275a
 TAG_BANKS = (0x081099d8, 0x08109a50, 0x08109a00)
@@ -149,6 +160,20 @@ SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
 DRAWING_MASKS = (0x04019918, 0x0401a0d8)
 MASK_WORDS = ((0x04068b2c, 0, 16), (0x0406c6bc, 0, 12), (0x080f01b6, 8, 16))
 DRIVER_DIRECTORY = 0x0403798a
+# Literal load, source displacement, copy location and width. Require
+# byte-for-byte equality with the complete record read at the source.
+REPLICAS = (
+    (0x081bcf48, 0, 0x08115830, 12), (0x081bcf48, 0, 0x081182d4, 12),
+    (0x0800513e, 0, 0x08115c04, 12), (0x081b1d42, 0, 0x08118128, 12),
+    (0x0801ed34, 0, 0x081182bc, 12), (0x08092028, 0, 0x0812040c, 12),
+    (0x08024ad0, 0, 0x08120550, 16), (0x08024ad0, 0, 0x08120560, 16),
+    (0x08051834, 0, 0x081205b0, 8), (0x08051834, 0, 0x0812a9ac, 8),
+    (0x08051834, 0, 0x0812aa04, 8),
+    (0x080c42aa, 0, 0x082bb478, 16),
+    (0x0818ee66, 12, 0x0829a554, 12), (0x0818ee66, 12, 0x0829a560, 12),
+    (0x080fd1fe, 0, 0x082c93a4, 12),
+)
+EMPTY_PREFIXES = (0x080e755c, 0x082773bc)
 MODULE_RECORDS = (0x080011c6, 0x080262ca, 0x081b972c, 0x08067d12)
 FORMAT_PREFIXES = (
     (0x000236bc, 0x000236ca, 0x000236e0, 0x000236e4),
@@ -166,6 +191,25 @@ DIVISION_SEEDS = 0x08298c4d
 COEFFICIENT_BANKS = (0x08291360, 0x0829135c, 0x082913bc, 0x082913b8)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
+    (0x00010a50, 6, 24),  # boot mapping records
+    (0x00011dac, 1, 4),  # default format string
+    (0x0402ad48, 1, 4),  # repeated transfer source
+    (0x081f3978, 2, 1),  # two-row alpha strip
+    (0x082350de, 4, 2),  # low two bits select a halfword
+    (0x0401d1f0, 18, 2),  # dialling alternatives before the two three-word copies
+    (0x0406bb84, 2, 4),  # paired byte lookups
+    (0x080d9a90, 64, 1), (0x0817d5c6, 64, 1),  # maximum padding count
+    (0x08018fbe, 7, 4),  # weekday resource words
+    (0x0806c37a, 1, 24),  # state pointers and callback vector
+    (0x081062b2, 17, 1),  # code-length counts including slot zero
+    (0x08162778, 3, 1),  # three-byte signature
+    (0x0818f69a, 4, 4),  # four two-character names
+    (0x081d67de, 1, 2),  # first registered halfword
+    (0x081ec1b4, 1, 16),  # three callbacks and a parameter
+    (0x080e43c8, 2, 4),  # class increments by parity
+    (0x0818e3ea, 3, 4),  # stack arguments
+    (0x08250988, 4, 1),  # high two bits
+    (0x0825af62, 5, 4 + 3 * 2),  # five words and three parallel halfword arrays
     (0x00010fb8, 2, 20),  # ID and zero-filled name slots
     (0x00011898, 16, 50),  # fixed-width messages
     (0x0001286a, 14, 20),  # fixed-width names
@@ -236,7 +280,7 @@ LITERAL_TABLES = (
     (0x08200782, 3, 16),  # access intervals and two delay banks
     (0x0822348e, 15, 4),  # count from initialized RAM
     (0x0822a060, 96, 2),  # high-byte conversion
-    (0x08246e1c, 167, 4),  # positive word sequence
+    (0x08246e1c, 168, 4),  # positive words and the signed stop word
     (0x08255454, 61, 2), (0x082555c8, 21, 4),  # signed indices and result words
     (0x0825828a, 8, 2),  # ADPCM index deltas
     (0x0826603a, 89, 4),  # ADPCM steps
@@ -251,8 +295,19 @@ LITERAL_TABLES = (
     (0x08291324, 8, 2),  # even offsets through 14
 )
 # Load, first index, count, stride, optional byte displacement.
-# Last rows whose prefixes are already covered by the search loops.
-LAST_ROWS = (
+# Tables with independently bounded fields already partly defined.
+PARTIAL_TABLES = (
+    (0x000221a8, 12, 1, 24),  # sentinel with identical final two fields
+    (0x040659e4, 0, 3, 20),  # index, three parameters and a shared pointer
+    (0x0800b992, 0, 76, 12, 4),  # indices 0 through 75
+    (0x08016eca, 0, 7, 1),  # weekday masks
+    (0x080f238a, 0, 1, 3),  # identity weights
+    (0x081eafc8, 0, 23, 8),  # ID and name pairs, including the last stored pair
+
+    (0x04076e7e, 3, 1, 8),  # fourth result
+    (0x0804b01a, 10, 1, 12, -132), (0x0804ae8e, 19, 1, 12),
+    (0x08247bf6, 23, 1, 8), (0x08247f4c, 8, 1, 8, 192),
+    (0x0825348a, 7, 1, 32), (0x0825aaf0, 17, 1, 2),
     (0x00010ef0, 1, 1, 20),
     (0x04065eb8, 8, 1, 40, 64),
     (0x08039bc8, 128, 1, 2),  # cumulative days at the end of year 128
@@ -264,6 +319,15 @@ LAST_ROWS = (
     (0x081a4cd0, 21, 1, 18), (0x081a4c9a, 4, 1, 18),
 )
 LITERAL_SLICES = (
+    (0x00020d24, 0, 1, 16, 44),  # second contiguous RAM range
+    (0x0821a1a0, 0, 3, 2, 4),  # terminated UTF-16 conversion specifier
+    (0x080be41e, 0, 1, 2, -218),  # rule zero
+    (0x080be22e, 38, 1, 2, -94), (0x080be22e, 38, 1, 2),  # accepting state
+    (0x082096f6, 0, 33, 2, 2),  # fixed-length mask and terminator
+    (0x0404cb5a, 0, 4, 1, 8),  # fifth four-channel bank
+    (0x0404ceec, 0, 4, 4, -4), (0x0404cf10, 0, 4, 8, 16),
+    (0x0404c774, 0, 8, 1, 16),  # fifth eight-channel bank
+    (0x08018c42, 1, 2, 4), (0x0820f010, 0, 2, 4, -6),  # paired loads
     (0x00025e7a, 0, 1, 8, 0x00025e80 + 4),  # double precision infinity
     (0x0403df3c, 0, 5, 8, 16),  # mask and handler pairs with empty sentinel
     (0x000285c4, 0, 1, 28, 0x000285c8 + 8 - 4),  # C numeric locale
@@ -752,8 +816,8 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
             def data_step():
                 clear_loose = []
                 items = gaps.data(parts, known, accesses, avoid, sources, image=image, copies=copies,
-                                  bodies=bodies, jumps=jumps, copy_fns=copy_fns,
-                                  descriptors=descriptors, tagged=tagged, clear_out=clear_loose)
+                                  bodies=bodies, jumps=jumps, copy_fns=copy_fns, descriptors=descriptors,
+                                  tagged=tagged, clear_out=clear_loose, infunc=infunc)
                 return items, clear_loose
 
             data, clear_loose = shared.once(("data", program.name, str(n), digest), data_step)
@@ -787,7 +851,8 @@ def data_rules(parts, image):
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
-                       ("last_rows", LAST_ROWS),
+                       ("partial_tables", PARTIAL_TABLES), ("halfword_switch", [HALFWORD_SWITCH]),
+                       ("shared_literals", [SHARED_LITERAL]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
                        ("shape_directory", [SHAPE_DIRECTORY]), ("drawing_masks", [DRAWING_MASKS]),
@@ -798,6 +863,12 @@ def data_rules(parts, image):
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
     descriptors["module_records"] = [site for site in MODULE_RECORDS if inside(parts, site)]
+    descriptors["replicas"] = [spec for spec in REPLICAS if inside(parts, spec[0]) and inside(parts, spec[2])]
+    descriptors["empty_prefixes"] = [site for site in EMPTY_PREFIXES if inside(parts, site)]
+    descriptors["short_names"] = [spec for spec in SHORT_NAMES if inside(parts, spec[0])]
+    descriptors["end_pairs"] = [spec for spec in END_PAIRS if inside(parts, spec[0])]
+    if inside(parts, POWER_LEVELS):
+        descriptors["power_levels"] = [POWER_LEVELS]
     descriptors["format_prefixes"] = [sites for sites in FORMAT_PREFIXES if inside(parts, sites[0])]
     if inside(parts, COMPRESSED_HEADER):
         descriptors["compressed_stream"] = [COMPRESSED_HEADER]

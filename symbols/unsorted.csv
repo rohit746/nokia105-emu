@@ -6,12 +6,15 @@ address,kind,name,module,level,evidence
 0x00010400,arm,,unsorted,L0,"observed: runs as ARM code that loads pc, the first block after the first boot stage; boot1:0x40008c84 jumps to it"
 0x00010836,label,,unsorted,L0,"observed: data, most of it 0xff, up to the function at 0x000108cc; as code it would call into the middle of 0x00011790 and 0x0001185a"
 0x000108cc,thumb,,unsorted,L0,observed: called in a run
+0x00010a50,thumb,,unsorted,L0,inferred: The getter at 0x00010a50 returns six records
 0x00010ef0,label,,unsorted,L0,inferred: selects two ID and name records
 0x00010fb8,label,,unsorted,L0,inferred: selects a second set of ID and name records
 0x00011732,label,,unsorted,L0,inferred: loads the base adjusted by 72 to pass a NUL-terminated format string
 0x00011790,thumb,,unsorted,L0,observed: starts with a push
 0x0001185a,thumb,,unsorted,L0,observed: starts with a push
 0x00011898,label,,unsorted,L0,inferred: message base indexed by the low nibble times 50
+0x00011dac,label,,unsorted,L0,inferred: 0x00011dac selects a default string passed at 0x00011e10
+0x00011e10,label,,unsorted,L0,inferred: 0x00011dac selects a default string passed at 0x00011e10
 0x00011e76,thumb,,unsorted,L0,"inferred: the assertion's handler, which 0x000120f0 branches to"
 0x000120f0,thumb,,unsorted,L0,"inferred: zeroes r0 to r3 and branches to 0x00011e76; the code calls it, through veneers, when a check fails: an assertion"
 0x00012864,label,,unsorted,L0,inferred: forms the displacement into the name array
@@ -20,10 +23,21 @@ address,kind,name,module,level,evidence
 0x000137f6,label,,unsorted,L0,inferred: selects the first flash layout
 0x00013fe8,arm,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x00013ffc,arm,,unsorted,L0,observed: called in a run; ends in a jump through a register
+0x000144e0,label,,unsorted,L0,inferred: The address calculations at 0x000144e0 also multiply by three then eight
+0x00014e36,label,,unsorted,L0,inferred: The caller at 0x00014e36 reads base and length and steps by sixteen
 0x00014e4e,label,,unsorted,L0,inferred: advances the pointer by sixteen before testing the count
+0x00015432,label,,unsorted,L0,"inferred: The loop at 0x00015432 steps by 24, reading the pointer at twelve"
+0x00015462,label,,unsorted,L0,inferred: 0x00018082 supplies the directory saved at 0x00015462
+0x00015496,label,,unsorted,L0,"inferred: 0x00015496 loads the pointer, 0x000154bc limits the search to ten, and 0x000154f2 reads the percentage at five"
+0x000154bc,label,,unsorted,L0,"inferred: 0x00015496 loads the pointer, 0x000154bc limits the search to ten, and 0x000154f2 reads the percentage at five"
+0x000154f2,label,,unsorted,L0,"inferred: 0x00015496 loads the pointer, 0x000154bc limits the search to ten, and 0x000154f2 reads the percentage at five"
+0x00016b5e,label,,unsorted,L0,inferred: The separate search at 0x00016b5e reaches the first all-ones key after 106 pairs
 0x00017768,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
+0x00018082,thumb,,unsorted,L0,inferred: 0x00018082 supplies the directory saved at 0x00015462
+0x00018408,label,,unsorted,L0,inferred: The loop at 0x00018408 advances by 24 bytes
 0x0001847c,arm,,unsorted,L0,observed: starts with a push; 0x0001865c branches to it
 0x0001865c,arm,,unsorted,L0,"observed: runs, jumped to through a register by 0x00013fe8 and 0x00013ffc; a branch to 0x0001847c and nothing else"
+0x0001c0b0,label,,unsorted,L0,inferred: 0x0001c0b0 steps eight bytes to the first all-ones key after 52 ranges
 0x0001c0e4,label,,unsorted,L0,inferred: scales the range index by twelve
 0x0001c0fc,label,,unsorted,L0,inferred: reads the last word of the range
 0x0001c99a,label,,unsorted,L0,inferred: shared return through the link register
@@ -51,6 +65,7 @@ address,kind,name,module,level,evidence
 0x00020d1c,label,,unsorted,L0,inferred: returns a single twelve-byte record
 0x00020d24,label,,unsorted,L0,inferred: returns a single record at displacement 28
 0x00020d2e,label,,unsorted,L0,inferred: returns a single record at displacement twelve
+0x00020d38,thumb,,unsorted,L0,inferred: The pairs returned by 0x00020d38 start at displacement 60
 0x000217a6,label,,unsorted,L0,inferred: checks the lower and upper clock levels
 0x0002181c,label,,unsorted,L0,inferred: tests the key of each eight-byte clock mapping against 65535
 0x0002188c,label,,unsorted,L0,inferred: reads the first flag after the clock limits
@@ -147,6 +162,8 @@ address,kind,name,module,level,evidence
 0x04019fba,label,,unsorted,L0,inferred: uses the same 49-byte mask stride and clamp as 0x04019e72
 0x0401a0d2,label,,unsorted,L0,inferred: checks the same upper limit of five for the second mask path
 0x0401a0d8,label,,unsorted,L0,inferred: loads the same mask pointer array for the second drawing path
+0x0401d1f0,label,,unsorted,L0,"inferred: The dialling character sets at 0x0401d1f0 include two four-halfword alternatives at twelve and 28, each repeating the three dial keys in order or with a separator"
+0x0401d20a,label,,unsorted,L0,inferred: The copy at 0x0401d20a adds 36 for the following alternatives
 0x040207f2,label,,unsorted,L0,inferred: table of 87 dispatch ranges with a pair of halfword bounds and a pointer
 0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
@@ -159,6 +176,9 @@ address,kind,name,module,level,evidence
 0x04029648,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x081ac038
 0x040296d6,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
 0x04029e8e,thumb,,unsorted,L0,"inferred: called by 0x0402905c, which reads offset 8 of what it returns"
+0x0402aac6,thumb,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
+0x0402aafc,thumb,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
+0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
 0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
 0x0402d36a,thumb,,unsorted,L0,"inferred: stores r0 as the halfword at 0x042fc378, then checks it below 10 or 9"
@@ -206,6 +226,10 @@ address,kind,name,module,level,evidence
 0x0404a44c,label,,unsorted,L0,inferred: selects the first source by subtracting twelve
 0x0404a452,label,,unsorted,L0,inferred: selects the middle source by subtracting six
 0x0404add0,label,,unsorted,L0,inferred: selects copy format fourteen
+0x0404c774,label,,unsorted,L0,"inferred: 0x0404c774 adds sixteen to the third bank to select a fifth one, two groups of four advancing by four with a 51-frame difference modulo 102"
+0x0404cb5a,label,,unsorted,L0,inferred: 0x0404cb5a adds eight to the third four-channel bank before indexing by the same channel
+0x0404ceec,label,,unsorted,L0,"inferred: The lookup at 0x0404ceec uses four mode-two banks at displacements minus four, zero, four and eight"
+0x0404cf10,label,,unsorted,L0,"inferred: 0x0404cf10 selects mode-three banks at displacements sixteen, 24, 32 and 40"
 0x0404f0a2,label,,unsorted,L0,inferred: indexes a flag map by the incoming remainder
 0x040503ae,label,,unsorted,L0,inferred: divides by 104 and saves the remainder
 0x040503ce,label,,unsorted,L0,inferred: passes the remainder modulo 104 as the second argument
@@ -219,6 +243,8 @@ address,kind,name,module,level,evidence
 0x0405f818,label,,unsorted,L0,inferred: loads the base of 495 records with sixteen-byte stride
 0x04060568,label,,unsorted,L0,inferred: loads the base of 534 key and value pairs
 0x040638cc,thumb,,unsorted,L0,inferred: returns the pointer to the sentinel-terminated record list
+0x040659e4,label,,unsorted,L0,inferred: 0x040659e4 selects records with a stride of twenty and reads fields at four and twelve
+0x04065a2a,label,,unsorted,L0,inferred: 0x04065a2a reads the pointer at sixteen
 0x04065eb8,label,,unsorted,L0,inferred: loads the base before nine forty-byte records at displacement 64
 0x04067c34,label,,unsorted,L0,inferred: loads the halfword lookup indexed by one nibble
 0x04068b2c,label,,unsorted,L0,inferred: loads the base of low-bit masks through 16 bits
@@ -227,7 +253,10 @@ address,kind,name,module,level,evidence
 0x0406a788,label,,unsorted,L0,inferred: reads the callback at record offset 12
 0x0406ad4c,label,,unsorted,L0,inferred: loads the callback after two flag words in a three-word row
 0x0406b364,label,,unsorted,L0,inferred: loads the last word of a three-word callback row
+0x0406bb84,label,,unsorted,L0,"inferred: 0x0406bb84 and its displacement four use the same counter, initially zero and incremented up to four at 0x0406be90."
+0x0406be90,label,,unsorted,L0,"inferred: 0x0406bb84 and its displacement four use the same counter, initially zero and incremented up to four at 0x0406be90."
 0x0406c6bc,label,,unsorted,L0,inferred: loads the base of low-bit masks through 12 bits
+0x04076e7e,label,,unsorted,L0,"inferred: 0x04076e7e uses four key and value pairs, reading the word at four on a match."
 0x04078ca2,label,,unsorted,L0,inferred: searches the eight consecutive IDs at stride 20 and reads the word at offset 16
 0x04078cca,label,,unsorted,L0,"inferred: searches the same IDs and reads fields at offsets 4, 8 and 12"
 0x04079990,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0403ee78; starts with a push and returns"
@@ -235,6 +264,7 @@ address,kind,name,module,level,evidence
 0x0407aa78,label,,unsorted,L0,inferred: selects one of four halfwords
 0x0407ae38,label,,unsorted,L0,inferred: selects a halfword by the low bit
 0x0407ce28,label,,unsorted,L0,inferred: uses a byte permutation for an eight by eight block
+0x0407fa94,label,,unsorted,L0,inferred: two independent ARM word loads 408 and 332 bytes before this slot resolve to it
 0x0407fd9c,label,,unsorted,L0,inferred: reads a halfword indexed by the combined alpha of two pixels
 0x0408021e,thumb,,unsorted,L0,"observed: sets bit 0 of +0x2c of a block and waits for bit 1, or clears it"
 0x04080242,label,,unsorted,L0,"observed: in 0x0408021e, the write and the wait"
@@ -273,6 +303,7 @@ address,kind,name,module,level,evidence
 0x0408e524,label,,unsorted,L0,inferred: loads the nine sample rates by index at offset 92
 0x0408e550,label,,unsorted,L0,inferred: loads the corresponding fixed point ratios
 0x0408ef48,label,,unsorted,L0,inferred: selects the divided rate by the same index at offset 92
+0x04096d04,label,,unsorted,L0,inferred: 4 pointers at stride 4 select consecutive terminated names
 0x04099150,label,,unsorted,L0,"inferred: a table of words, 105 a row, that 0x0402ceaa calls by"
 0x0409a7c8,label,,unsorted,L0,"inferred: a table of words, 35 a row, that 0x04042ede calls by"
 0x040a6c8a,label,,unsorted,L0,inferred: 128 halfword window from 0x0408b4c0
@@ -284,10 +315,14 @@ address,kind,name,module,level,evidence
 0x040bc5dc,label,,unsorted,L0,inferred: 56-byte soundbank header loaded by 0x080fa3a0 and validated by 0x080fa360; pointers at +0x08..+0x20 and counts/length at +0x28..+0x34
 0x040c0800,thumb,,unsorted,L0,"observed: where kern_data starts; a function in Ghidra, called from kern_data"
 0x042f8b08,label,,unsorted,L0,"observed: where kern_data2 starts, in the table at 0x0002d748"
+0x042fb3dc,label,,unsorted,L0,inferred: 3 pointers at stride 4 select consecutive terminated names
 0x042fc378,label,,unsorted,L0,inferred: a halfword in RAM that 0x0402d36a stores and 0x0402d392 returns
 0x042fd404,label,,unsorted,L0,inferred: initialized directory of halfword keys and record array pointers read at 0x081cc6a2
 0x04301374,label,,unsorted,L0,inferred: read-only descriptor in kern_data2 holding a data pointer at +4 and byte length at +8 read by 0x080544ea
+0x04304294,label,,unsorted,L0,inferred: 10 pointers at stride 8 select consecutive terminated names
+0x043042e4,label,,unsorted,L0,inferred: 6 pointers at stride 4 select consecutive terminated names
 0x04304a14,label,,unsorted,L0,inferred: count for the word lookup in initialized RAM
+0x04304db4,label,,unsorted,L0,inferred: 4 pointers at stride 32 select consecutive terminated names
 0x04309190,label,,unsorted,L0,"observed: where bss starts, cleared by the table at 0x0002d748"
 0x043699a8,label,,unsorted,L0,inferred: structures in RAM that 0x0807091a reads the row of its table from
 0x0436b1e4,label,,unsorted,L0,"inferred: words in RAM, 32 bytes apart, that 0x081f9896 reads the row of its table from"
@@ -310,12 +345,19 @@ address,kind,name,module,level,evidence
 0x08003a6e,label,,unsorted,L0,inferred: loads the base for the word matrix at displacement minus 72
 0x08003a78,label,,unsorted,L0,inferred: loads the base for the word matrix at displacement minus 36
 0x08003d5c,label,,unsorted,L0,inferred: indexes eleven resource words
+0x0800513e,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
 0x08005cce,label,,unsorted,L0,inferred: loads the primary alphabet indexed by a byte below 128
 0x0800682e,label,,unsorted,L0,inferred: compares the halfword with 128
 0x0800689c,label,,unsorted,L0,inferred: loads the translation table for seven-bit inputs
+0x0800b992,label,,unsorted,L0,inferred: The lookup at 0x0800b992 adds four and uses twelve times the index
+0x08016eca,label,,unsorted,L0,inferred: The bit mask lookup at 0x08016eca stops at seven
+0x08018c42,label,,unsorted,L0,inferred: 0x08018c42 loads both words at four and eight
+0x08018fbe,label,,unsorted,L0,inferred: The seven words at 0x08018fbe use the remainder modulo seven returned by 0x08191b50.
 0x0801dbe6,label,,unsorted,L0,inferred: loads the reference for the weekday resource array
+0x0801ed34,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
 0x080234d2,label,,unsorted,L0,inferred: checks the byte at offset 64 against ten
 0x080234e4,label,,unsorted,L0,inferred: indexes ten millisecond delays
+0x08024ad0,label,,unsorted,L0,inferred: The four words loaded at 0x08024ad0 repeat at 0x08120550 and 0x08120560
 0x080262ca,label,,unsorted,L0,inferred: selects a module directory with one record
 0x0802c76e,label,,unsorted,L0,inferred: requests one bit position for the first resource table
 0x0802c7b4,label,,unsorted,L0,inferred: passes the bit position to the resource lookup
@@ -336,6 +378,9 @@ address,kind,name,module,level,evidence
 0x08048218,thumb,,unsorted,L0,observed: starts with a push
 0x08048432,label,,unsorted,L0,"observed: in 0x08048218, which comes here with a bl only; it uses that stack frame, makes none, and goes on with the code behind it, which branches of 0x08048218 lead to"
 0x080490aa,label,,unsorted,L0,inferred: loads the reference base for two groups of four menu records
+0x0804ae8e,label,,unsorted,L0,inferred: The searches at 0x0804b01a and 0x0804ae8e use eleven and twenty twelve-byte rows
+0x0804b01a,label,,unsorted,L0,inferred: The searches at 0x0804b01a and 0x0804ae8e use eleven and twenty twelve-byte rows
+0x08051834,label,,unsorted,L0,"inferred: The two words at 0x08051834 repeat at 0x081205b0, 0x0812a9ac and 0x0812aa04."
 0x080544ea,thumb,,unsorted,L0,inferred: returns the data pointer and byte length from the kern_data2 descriptor at 0x04301374
 0x08055094,thumb,,unsorted,L0,"observed: runs; starts with a push, and 0x08055210 and 0x08055216, which are called, branch to it"
 0x08055210,thumb,,unsorted,L0,observed: called in a run; branches to 0x08055094
@@ -351,12 +396,17 @@ address,kind,name,module,level,evidence
 0x0806bfd0,label,,unsorted,L0,inferred: doubles the input count for the destination stride and passes that count to the halfword loop
 0x0806c062,label,,unsorted,L0,inferred: supplies the block repeated in units of 44 halfwords
 0x0806c258,label,,unsorted,L0,inferred: Thumb function pointer to an empty callback
+0x0806c2e2,label,,unsorted,L0,inferred: The two state pointers preceding it agree with the bases used by the first two callbacks at 0x0806c2e2 and 0x0806c31e
+0x0806c31e,label,,unsorted,L0,inferred: The two state pointers preceding it agree with the bases used by the first two callbacks at 0x0806c2e2 and 0x0806c31e
 0x0807077a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x0807091a,label,,unsorted,L0,inferred: a computed call through a table of 43 words a row; symbols/bounds.csv
 0x08088cd4,label,,unsorted,L0,inferred: loads the word table indexed by the low byte of the selected code
 0x08088d6c,label,,unsorted,L0,inferred: tests the ten codes ending in 0x124a before the low-byte word lookup
 0x0808aa90,label,,unsorted,L0,inferred: obtains a descriptor and checks its first word
+0x0808b08c,label,,unsorted,L0,inferred: The ARM addresses formed at 0x0808b08c and 0x0808b350 use the PC eight bytes ahead
+0x0808b350,label,,unsorted,L0,inferred: The ARM addresses formed at 0x0808b08c and 0x0808b350 use the PC eight bytes ahead
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
+0x08092028,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
 0x08098d7e,label,,unsorted,L0,inferred: selects seventy four-byte records
 0x080aa7ae,label,,unsorted,L0,inferred: scales the shared word count by four for allocation and copy of the second array
 0x080aa7bc,label,,unsorted,L0,inferred: copies the second array from the saved third argument
@@ -386,24 +436,30 @@ address,kind,name,module,level,evidence
 0x080be602,label,,unsorted,L0,inferred: selects the translation of the ordinary byte
 0x080bf1a8,label,,unsorted,L0,inferred: loads 22 records of five copied bytes followed by a flag
 0x080c299c,label,,unsorted,L0,inferred: passes index 21 to the six-byte record lookup
+0x080c42aa,label,,unsorted,L0,inferred: The two pairs of words read via 0x080c42aa and 0x080c43a2 match both pairs at 0x082bb478
+0x080c43a2,label,,unsorted,L0,inferred: The two pairs of words read via 0x080c42aa and 0x080c43a2 match both pairs at 0x082bb478
 0x080c6142,label,,unsorted,L0,inferred: checks the record index against six
 0x080c614e,label,,unsorted,L0,inferred: loads six ten-byte records for the field at offset six
 0x080c6236,label,,unsorted,L0,inferred: loads the first halfword at the same stride
 0x080c8360,label,,unsorted,L0,inferred: selects a halfword power of two by index
 0x080c938c,label,,unsorted,L0,inferred: selects 230 pairs of keys and resource words
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
+0x080d9a90,label,,unsorted,L0,inferred: The padding length used at 0x080d9a90 is 56 less the residue for residues below 56 and 120 less it otherwise
 0x080e39b4,arm,,unsorted,L0,inferred: handles the direction control classes before the first table pass
 0x080e4044,label,,unsorted,L0,inferred: first byte map indexed by the result of 0x080f7060
 0x080e41c4,label,,unsorted,L0,inferred: first bidirectional text action table with ten halfwords per state
 0x080e4218,label,,unsorted,L0,inferred: next state byte using the same index as 0x080e41c4
 0x080e42cc,label,,unsorted,L0,inferred: second bidirectional text action table with five halfwords per state
 0x080e4338,label,,unsorted,L0,inferred: next state byte using the same index as 0x080e42cc
+0x080e43c8,label,,unsorted,L0,inferred: 0x080e43c8 uses two banks of four bidirectional class increments
+0x080e43f8,label,,unsorted,L0,inferred: The index at 0x080e43f8 is class minus one plus four times level parity
 0x080e4454,label,,unsorted,L0,inferred: second byte map indexed by the result of 0x080f7060
 0x080e4f38,arm,,unsorted,L0,"inferred: checked indirect tail call at offset 40, returns an error for a null target, parallel to 0x080e4f54"
 0x080e4f54,arm,,unsorted,L0,observed: called in a run; jumps through a register when that is not 0
 0x080e5160,arm,,unsorted,L0,inferred: returns the descriptor with the UUID field
 0x080e613c,arm,,unsorted,L0,inferred: loads the word at offset 184 and tail calls 0x080fc054
 0x080e6144,arm,,unsorted,L0,inferred: loads the word at offset 184 and tail calls 0x080fc1d8
+0x080e755c,label,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
 0x080eaa1e,label,,unsorted,L0,inferred: registers module 36 menu groups with titles shared from resource module 34
 0x080eab4c,thumb,,unsorted,L0,inferred: decodes a compressed table given its source pointer in r0 and byte length in r1
 0x080eff88,label,,unsorted,L0,inferred: loads a table of four packed halfwords indexed by the low two bits
@@ -412,8 +468,10 @@ address,kind,name,module,level,evidence
 0x080f1ad4,label,,unsorted,L0,inferred: checks the index against sixteen
 0x080f1b6a,label,,unsorted,L0,inferred: loads the reciprocal indexed by a scaled word offset
 0x080f21bc,label,,unsorted,L0,inferred: reads three byte weights for a sum shifted right eight
+0x080f234c,thumb,,unsorted,L0,inferred: 0x080f234c returns the unadjusted pointer in this case
 0x080f2358,label,,unsorted,L0,inferred: computes the scaler coefficient offset from the two ratio terms
 0x080f236e,label,,unsorted,L0,inferred: dispatches by the numerator to a coefficient bank
+0x080f238a,label,,unsorted,L0,inferred: 0x080f238a selects the identity triple for a numerator of one
 0x080f24a2,label,,unsorted,L0,inferred: searches the fixed-point thresholds and selects a ratio
 0x080f7060,arm,,unsorted,L0,inferred: looks up a character class by binary search with two direct-mapped caches
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
@@ -426,6 +484,7 @@ address,kind,name,module,level,evidence
 0x080fc1d8,arm,,unsorted,L0,inferred: target of the second field forwarding wrapper
 0x080fc3b0,arm,,unsorted,L0,"inferred: scales the index by 28, stores a halfword at offset 32 and returns through the link register"
 0x080fc514,arm,,unsorted,L0,inferred: indexes the 258-byte and 8-byte tables pointed to by +0x08 and +0x0c of 0x040bc5dc
+0x080fd1fe,label,,unsorted,L0,inferred: The three loaded at 0x080fd1fe repeat at 0x082c93a4
 0x080fdedc,label,,unsorted,L0,inferred: clamps the lookup input to 0 through 1023
 0x080fdef0,label,,unsorted,L0,inferred: uses quotient and remainder on division by 16 to select two halfwords
 0x080fe450,label,,unsorted,L0,inferred: loads parallel shift counts indexed eight bytes apart
@@ -440,6 +499,8 @@ address,kind,name,module,level,evidence
 0x08106298,label,,unsorted,L0,inferred: loads the padded luminance AC symbol array
 0x0810629c,label,,unsorted,L0,inferred: loads the separate chrominance AC code counts
 0x0810629e,label,,unsorted,L0,inferred: loads the padded chrominance AC symbol array
+0x081062b2,label,,unsorted,L0,inferred: 0x081062b2 selects a code-length array
+0x081062e0,label,,unsorted,L0,inferred: The comparison at 0x081062e0 runs from one through sixteen
 0x08106874,label,,unsorted,L0,inferred: JPEG encoder selects quantization arrays by the quality index
 0x08108e38,label,,unsorted,L0,inferred: loads complementary bit masks
 0x081099d8,label,,unsorted,L0,inferred: rejects unsigned tag indices at or above 61 before both word lookups
@@ -459,8 +520,19 @@ address,kind,name,module,level,evidence
 0x081116b8,label,,unsorted,L0,inferred: branches to the large shift path
 0x08111728,label,,unsorted,L0,inferred: final return reached from the large shift path
 0x0811172c,arm,,unsorted,L0,inferred: standalone return through the link register after the final return of 0x081116a0
+0x08115830,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x081bcf48
+0x08115c04,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0800513e
+0x08118128,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x081b1d42
+0x081182bc,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0801ed34
+0x081182d4,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x081bcf48
 0x0811d758,label,,unsorted,L0,"inferred: a table of words, 17 a row, that 0x081f9896 calls by"
 0x0811e474,label,,unsorted,L0,inferred: style 11 group with eight items whose IDs and titles confirm the registration
+0x0812040c,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x08092028
+0x08120550,label,,unsorted,L0,inferred: 16-byte record matches the complete load at 0x08024ad0
+0x08120560,label,,unsorted,L0,inferred: 16-byte record matches the complete load at 0x08024ad0
+0x081205b0,label,,unsorted,L0,inferred: 8-byte record matches the complete load at 0x08051834
+0x0812a9ac,label,,unsorted,L0,inferred: 8-byte record matches the complete load at 0x08051834
+0x0812aa04,label,,unsorted,L0,inferred: 8-byte record matches the complete load at 0x08051834
 0x0812d8a6,label,,unsorted,L0,"inferred: second-level halfword table indexed through 8 first-level (u16 base, u16 bitmask) tables in 0x08229df4"
 0x081355cc,label,,unsorted,L0,inferred: command records installed at 0x081eab8c and indexed at 0x081ea5e2
 0x08152ec0,label,,unsorted,L0,inferred: 79 denominator and numerator pairs matching 0x08152f60
@@ -472,6 +544,7 @@ address,kind,name,module,level,evidence
 0x08153315,label,,unsorted,L0,inferred: fifteen triples for case 15 of 0x080f236e
 0x08153368,label,,unsorted,L0,inferred: 96 Myanmar property words for the lookup at 0x080ff8dc
 0x081534e8,label,,unsorted,L0,inferred: 19-column Myanmar transition table read at 0x080ff8dc
+0x081538ac,label,,unsorted,L0,inferred: The directory at 0x081538ac supplies the count and pointer.
 0x081542f8,label,,unsorted,L0,inferred: Thai character classes for the lookup before 0x08100590
 0x08154354,label,,unsorted,L0,inferred: state and action pairs indexed at 0x08100590
 0x08154b0c,label,,unsorted,L0,inferred: three rows of seven Thai substitutions for the first action at 0x08100590
@@ -507,14 +580,19 @@ address,kind,name,module,level,evidence
 0x08160380,label,,unsorted,L0,inferred: terminates the byte comparison at 32
 0x081626b4,label,,unsorted,L0,inferred: requires a length of 32
 0x081626bc,label,,unsorted,L0,inferred: loads the second comparison array for a length of 32
+0x08162778,label,,unsorted,L0,inferred: 0x08162778 selects a three-byte signature with an explicit loop limit
 0x0817ac9e,label,,unsorted,L0,inferred: loads a window stream passed as the third argument
 0x0817aea8,label,,unsorted,L0,inferred: selects a window stream 128 bytes before the loaded address
 0x0817af84,label,,unsorted,L0,inferred: loads the window stream for selector two
 0x0817afb0,label,,unsorted,L0,inferred: selects a window stream 128 bytes before the loaded address
+0x0817d5c6,label,,unsorted,L0,inferred: 0x0817d5c6 uses the same 64-byte maximum and identical padding as 0x080d9a90
 0x08186854,label,,unsorted,L0,inferred: saves the window stream pointer from the third argument
 0x0818af82,label,,unsorted,L0,inferred: first extension alphabet in a 128-step halfword search
 0x0818afaa,label,,unsorted,L0,inferred: second extension alphabet in a 128-step halfword search
 0x0818afca,label,,unsorted,L0,inferred: third extension alphabet in a 128-step halfword search
+0x0818e3ea,label,,unsorted,L0,inferred: 0x0818e3ea loads three words
+0x0818ee66,label,,unsorted,L0,inferred: The three words read at displacement twelve from the literal at 0x0818ee66 repeat at 0x0829a554 and 0x0829a560
+0x0818f69a,label,,unsorted,L0,inferred: 0x0818f69a reads the first of four word-aligned tokens each containing two printable characters and two zeros
 0x0818f75c,label,,unsorted,L0,inferred: sets the single-byte key search limit to 20
 0x0818f760,label,,unsorted,L0,inferred: sets the two-byte key search limit to 53
 0x0818f814,label,,unsorted,L0,inferred: loads the base for eight-byte records starting at displacement 192
@@ -522,6 +600,7 @@ address,kind,name,module,level,evidence
 0x0818f846,label,,unsorted,L0,inferred: compares the two-byte key index with the register count
 0x0818f874,label,,unsorted,L0,inferred: loads the base for eight-byte records starting at displacement 32
 0x0818f8aa,label,,unsorted,L0,inferred: compares the single-byte key index with the saved count
+0x08191b50,thumb,,unsorted,L0,inferred: The seven words at 0x08018fbe use the remainder modulo seven returned by 0x08191b50.
 0x0819234c,label,,unsorted,L0,"observed: data, words that code before it loads (5 of these loads ran), up to the function at 0x08192368"
 0x08192368,thumb,,unsorted,L0,observed: called in a run; starts with a push
 0x081a3028,label,,unsorted,L0,inferred: passes the 305-key table to the word search
@@ -536,6 +615,7 @@ address,kind,name,module,level,evidence
 0x081ac1b0,thumb,,unsorted,L0,inferred: the window ID handler consumes one word and checks it before assignment
 0x081ac1da,thumb,,unsorted,L0,inferred: the window callback handler passes one word to the setter
 0x081aea2c,label,,unsorted,L0,inferred: loads the base for 35 records of 16 bytes containing file extensions
+0x081b1d42,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
 0x081b8b8a,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x081b8c94,thumb,,unsorted,L0,"inferred: calls the third word of a record of 12 bytes at 0x0829d5b4, by r0 below 3 with sign"
 0x081b8cbc,label,,unsorted,L0,inferred: a computed call through the records at 0x0829d5b4; symbols/bounds.csv
@@ -547,8 +627,11 @@ address,kind,name,module,level,evidence
 0x081b972c,label,,unsorted,L0,inferred: selects a module directory with one record
 0x081baf48,label,,unsorted,L0,inferred: a call of 0x081b8c94 with r0 0
 0x081bc6bc,thumb,,unsorted,L0,inferred: sums 24 halfword lengths from the table registered with an index limit of 2040
+0x081bcf48,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
+0x081c54ec,label,,unsorted,L0,inferred: The switch at 0x081c54ec guards thirteen halfwords
 0x081cc6a2,label,,unsorted,L0,inferred: scans the eight-byte entries of 0x042fd404 by key and returns the matching pointer
 0x081cc6d0,label,,unsorted,L0,inferred: searches the returned array in steps of 84 bytes with zero as the terminal key
+0x081d67de,label,,unsorted,L0,inferred: The registration at 0x081d67de covers the first halfword before the following window stream.
 0x081d7bb4,thumb,,unsorted,L0,"inferred: returns a stored setting that it reads with 0x08000b32, when that is below 1"
 0x081d7bf6,label,,unsorted,L0,inferred: loads the single menu item with a forty-byte stride
 0x081de332,label,,unsorted,L0,inferred: month length lookup for a leap year with the common year table twelve bytes earlier
@@ -559,6 +642,10 @@ address,kind,name,module,level,evidence
 0x081ea25a,label,,unsorted,L0,inferred: reads the copy length from the descriptor in the command record at offset four
 0x081ea5e2,label,,unsorted,L0,inferred: forms the address of a command record and checks its ID before validating arguments
 0x081eab8c,label,,unsorted,L0,inferred: installs 0x081355cc in the command context
+0x081eafc8,label,,unsorted,L0,inferred: The selector at 0x081eafc8 scales by eight
+0x081ec1b4,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
+0x081ec1b8,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
+0x081ec208,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
 0x081ed118,label,,unsorted,L0,inferred: loads the address of the drawing directory count
 0x081ed11c,label,,unsorted,L0,inferred: loads the directory searched by name at a 16-byte stride
 0x081ed2ac,label,,unsorted,L0,inferred: scales the operation index by twelve and selects the flags and color
@@ -583,7 +670,9 @@ address,kind,name,module,level,evidence
 0x081f38e0,label,,unsorted,L0,inferred: loads alpha samples for a three-column strip
 0x081f3914,label,,unsorted,L0,inferred: loads alpha samples for a three-column strip
 0x081f393c,label,,unsorted,L0,inferred: loads alpha samples for a four by four plane
+0x081f3978,label,,unsorted,L0,inferred: 0x081f3978 and 0x081f3a20 supply two-byte alpha strips at consecutive two-byte displacements
 0x081f39a0,label,,unsorted,L0,inferred: loads alpha samples for a four by four plane
+0x081f3a20,label,,unsorted,L0,inferred: 0x081f3978 and 0x081f3a20 supply two-byte alpha strips at consecutive two-byte displacements
 0x081f9896,label,,unsorted,L0,inferred: a computed call through a table of 17 words a row; symbols/bounds.csv
 0x081fef06,thumb,,unsorted,L0,"inferred: looks for r0 among r2 words at r1, writes the index it finds where r3 points and returns 1, else returns 0"
 0x08200290,label,,unsorted,L0,inferred: selects the base for power levels by band
@@ -602,7 +691,9 @@ address,kind,name,module,level,evidence
 0x08206d66,label,,unsorted,L0,inferred: loads the base for eleven six-byte names at displacement 96
 0x08206d82,label,,unsorted,L0,inferred: upper bound branch of the month clamp
 0x08206d92,label,,unsorted,L0,inferred: checks the lower year bound before the upper bound 200 years later
+0x082096f6,label,,unsorted,L0,inferred: At 0x082096f6 the selector precedes 32 repetitions of one printable UTF-16 code unit and a NUL
 0x0820a152,label,,unsorted,L0,inferred: registers the menu group table for module 11
+0x0820f010,label,,unsorted,L0,inferred: 0x0820f010 subtracts 22 before loading two words at sixteen and twenty
 0x08210810,label,,unsorted,L0,inferred: advances four bytes and tests the second halfword for the end of the menu list
 0x0821275a,thumb,,unsorted,L0,inferred: selects a menu list returned to the loop at 0x08210810
 0x082172f8,thumb,,unsorted,L0,"inferred: returns a pointer to a 0x240-byte keymap, directly or via 0x08217406 and 0x0821742e"
@@ -616,6 +707,7 @@ address,kind,name,module,level,evidence
 0x08217668,thumb,,unsorted,L0,inferred: scans four-byte key and value pairs until the requested key or 65535
 0x082176ce,label,,unsorted,L0,inferred: saves the map selected by 0x0825ae6e for 0x08217668
 0x082191fc,label,,unsorted,L0,inferred: selects 230 pairs of keys and resource words
+0x0821a1a0,label,,unsorted,L0,inferred: The literal at 0x0821a1a0 plus four holds a terminated two-character UTF-16 format specifier
 0x0821dbce,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
 0x0822348e,label,,unsorted,L0,inferred: loads a list of fifteen word keys
 0x08225708,label,,unsorted,L0,inferred: copies the string from the third argument
@@ -634,13 +726,22 @@ address,kind,name,module,level,evidence
 0x0822b7dc,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0822aecc; starts with a push"
 0x0822d3fc,thumb,,unsorted,L0,inferred: return via link register selected by the callback pointer at 0x0822d7ec
 0x0822d7ec,label,,unsorted,L0,inferred: Thumb function pointer to an empty callback
+0x082350de,label,,unsorted,L0,"inferred: 0x082350de uses the low two bits for a halfword lookup, and 0x08250988 uses the high two bits of a byte."
 0x08246e1c,label,,unsorted,L0,inferred: loads the table of 167 successive odd primes below 1000 before a signed positivity check
+0x08246e50,label,,unsorted,L0,inferred: loads each word before testing whether it is positive including the stop word
+0x08247bf6,label,,unsorted,L0,inferred: 0x08247bf6 and 0x08247f4c select 24 and nine eight-byte rows separated by 192 bytes
+0x08247f4c,label,,unsorted,L0,inferred: 0x08247bf6 and 0x08247f4c select 24 and nine eight-byte rows separated by 192 bytes
+0x08250988,label,,unsorted,L0,"inferred: 0x082350de uses the low two bits for a halfword lookup, and 0x08250988 uses the high two bits of a byte."
+0x0825348a,label,,unsorted,L0,"inferred: 0x0825348a searches eight 32-byte rows, each with a key and a terminated name in the remaining 28 bytes"
 0x08255454,label,,unsorted,L0,inferred: loads signed halfword indices only for unsigned arguments below 61
 0x082555c8,label,,unsorted,L0,inferred: selects one of 21 result words after the unsigned range check
 0x08255698,arm,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x0825823e,label,,unsorted,L0,inferred: loads the decoder copy of the 89 ADPCM step words
 0x0825828a,label,,unsorted,L0,inferred: indexes halfword deltas by the low three bits and clamps the updated step index to 0 through 88
+0x0825aaf0,label,,unsorted,L0,inferred: 0x0825aaf0 searches eighteen byte pairs and returns the second byte
 0x0825ae6e,thumb,,unsorted,L0,inferred: selects input substitutions in 200-byte slots by script and previous character
+0x0825af62,label,,unsorted,L0,inferred: The five word slots selected at 0x0825af62 have matching halfword slots beginning at twenty
+0x0825b038,label,,unsorted,L0,inferred: 0x0825b038 pairs word two with halfword two
 0x0825fad6,label,,unsorted,L0,inferred: starts the six transform stages at width one with 64 input positions
 0x0825fb30,label,,unsorted,L0,inferred: addresses the cosine bank at byte offset 64 plus twice the stage width minus two
 0x0825fb3a,label,,unsorted,L0,inferred: addresses the negative sine bank at byte offset minus 126 with the same stage index
@@ -664,6 +765,8 @@ address,kind,name,module,level,evidence
 0x082771e8,label,,unsorted,L0,inferred: loads the array of nine null words
 0x082771fc,label,,unsorted,L0,inferred: selects a two-word indexed table
 0x08277210,label,,unsorted,L0,inferred: selects another two-word indexed table
+0x082772a8,thumb,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
+0x082773bc,label,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
 0x082773ec,thumb,,unsorted,L0,observed: starts with a push
 0x082790d6,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x08279200,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
@@ -708,15 +811,19 @@ address,kind,name,module,level,evidence
 0x08298b90,label,,unsorted,L0,inferred: forms the upper base for the reverse indexed division seeds
 0x08298b94,label,,unsorted,L0,inferred: subtracts the normalized significand shifted right seventeen
 0x08298c4d,label,,unsorted,L0,inferred: first seed for a normalized seven-bit significand in descending order
+0x0829a554,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0818ee66 with displacement 12
+0x0829a560,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0818ee66 with displacement 12
 0x0829c7e0,label,,unsorted,L0,inferred: 41-entry 8-byte tag word-count table for window-table tags 0xf000..0xf028 read by 0x081ac038
 0x0829c928,label,,unsorted,L0,inferred: 21-entry 8-byte tag word-count table for window-table tags 0xe000..0xe014 read by 0x081ac038
 0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
 0x082a4a78,label,,unsorted,L0,inferred: tagged window beginning with ID and flag before the handler
 0x082a79e0,label,,unsorted,L0,"inferred: a table of words, 43 a row, that 0x0807091a calls by"
 0x082a85f7,label,,unsorted,L0,inferred: packed pairs of solar-term days indexed by year and month at 0x08206cb8
+0x082bb478,label,,unsorted,L0,inferred: 16-byte record matches the complete load at 0x080c42aa
 0x082c3f8c,label,,unsorted,L0,inferred: 22-entry 8-byte tag word-count table for window-table tags 0xf100..0xf115 read by 0x081ac038
 0x082c7ee4,label,,unsorted,L0,inferred: 70-entry 4-byte binary-search index table read by 0x080f8678
 0x082c7ff8,label,,unsorted,L0,inferred: base of count-prefixed 4-byte subtables indexed by halfword offsets from 0x082c7ee4 in 0x080f8678
+0x082c93a4,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x080fd1fe
 0x08500000,label,,unsorted,L0,observed: where rsrc starts
 0x40000000,thumb,,unsorted,L0,"observed: where iram0 starts, in the table at 0x0002d748; called in a run, as Thumb code that jumps to ARM"
 0x40002000,label,,unsorted,L0,"observed: where iram2 starts, in the table at 0x0002d748"

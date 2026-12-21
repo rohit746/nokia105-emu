@@ -5200,6 +5200,133 @@ class GapsBounded(unittest.TestCase):
         struct.pack_into("<H", buf, 38, 0x4710)  # different register
         self.assertFalse([item for item in islands() if item[2] == 1])
 
+    def test_pool_branch_needs_terminal_data_and_same_owner(self):
+        k = self.K
+        buf = bytearray(18)
+        struct.pack_into("<H", buf, 12, self._thumb_b(None, k + 12, k + 14))
+        listing = gaps.Listing({k: (2, 1), k + 14: (2, 1), k + 16: (2, 1)}, {k + 2: 8}, {k, k + 16})
+        bodies = {k: [(k, k + 1), (k + 14, k + 15)], k + 16: [(k + 16, k + 17)]}
+
+        def parse():
+            image = self._table_image(buf)
+            return gaps.in_function_code(image, [image.segment(k)], listing, bodies)
+
+        self.assertEqual(parse(), [(k + 12, 2, 1, k)])
+        image = self._table_image(buf)
+        self.assertIn((k + 10, 2, "padding"), gaps.data([image.segment(k)], listing, infunc=parse()))
+        buf[10] = 1
+        self.assertFalse(parse())
+        listing = listing._replace(data={k + 2: 6}, refs={k + 8: [(k, False)]})
+        buf[8:12] = b"abc\0"
+        self.assertEqual(parse(), [(k + 12, 2, 1, k)])
+        struct.pack_into("<H", buf, 12, self._thumb_b(None, k + 12, k + 16))
+        self.assertFalse(parse())
+
+    def test_shared_literal_requires_agreement(self):
+        k = self.K
+        buf = bytearray(32)
+        struct.pack_into("<III", buf, 0, 0xe59f0010, 0xe59f100c, 0xe59f200c)
+        image = self._table_image(buf)
+        listing = gaps.Listing({k + i: (4, 0) for i in (0, 4, 8)}, {}, {k})
+        for distance, expected in ((20, True), (16, False), (24, False)):
+            specs = {"shared_literals": [(k + 24, 24, distance)]}
+            items = gaps.data([image.segment(k)], listing, descriptors=specs)
+            self.assertEqual((k + 24, 4, "literal") in items, expected)
+
+    def test_halfword_switch_requires_guard_and_owned_targets(self):
+        k = self.K
+        buf = bytearray(24)
+        code = {k + i: (2, 1) for i in (*range(0, 14, 2), 18, 20, 22)}
+        listing = gaps.Listing(code, {}, {k, k + 22})
+        bodies = {k: [(k, k + 13), (k + 18, k + 21)], k + 22: [(k + 22, k + 23)]}
+        for count, last, valid in ((2, 2, True), (1, 2, False), (2, 3, False)):
+            struct.pack_into("<H", buf, 0, 0x2b00 + count)
+            struct.pack_into("<HH", buf, 14, 1, last)
+            image = self._table_image(buf)
+            items = gaps.data([image.segment(k)], listing, bodies=bodies, descriptors={"halfword_switch": [(k, 2)]})
+            self.assertEqual((k + 14, 4, "descriptor") in items, valid)
+
+    def test_arm_pc_arithmetic_uses_pipeline_address(self):
+        k = self.K
+        buf = bytearray(64)
+        struct.pack_into("<II", buf, 16, 0xe24f0018, 0xe28f100c)
+        listing = gaps.Listing({k + 16: (4, 0), k + 20: (4, 0)}, {}, {k + 16})
+        self.assertEqual(gaps._code_computed_ptrs(self._table_image(buf), listing, {k + 16: [(k + 16, k + 23)]}),
+                         {k, k + 40})
+
+    def test_short_names_need_complete_consecutive_strings(self):
+        k = self.K
+        buf = bytearray(40)
+        buf[32:] = b"a\0\0long\0"
+        struct.pack_into("<4I", buf, 0, k + 32, k + 34, k + 34, k + 35)
+
+        def parse():
+            return gaps.short_names(self._table_image(buf), gaps.Units({}), k, 4, 4)
+
+        self.assertEqual(parse(), [(k + 32, k + 34), (k + 34, k + 35)])
+        buf[39] = 1
+        self.assertFalse(parse())
+        buf[39] = 0
+        struct.pack_into("<I", buf, 12, k + 36)
+        self.assertFalse(parse())
+
+    def test_replicas_and_terminal_pairs_require_complete_records(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(0, k, k + 24), 0xa108, 0x4770]
+        specs = {"replicas": [(k, 4, k + 80, 8)], "end_pairs": [(k, 0, 2)], "empty_prefixes": [k + 2]}
+        for matched in (True, False):
+            words = [(24, k + 48), (36, int(not matched)), (52, 7), (56, 9), (80, 7),
+                     (84, 9 if matched else 8), (64, 0xffffffff), (68, 0xffffffff if matched else 0)]
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=96)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            for address, length in ((80, 8), (64, 8), (36, 1)):
+                self.assertEqual((k + address, length, "descriptor") in items, matched)
+
+    def test_level_bands_stop_on_paired_sentinel(self):
+        k = self.K
+        buf = bytearray(24)
+        struct.pack_into("<HHBBHHBBHHBB", buf, 0, 1, 5, 0, 25, 3, 8, 0, 50, 65535, 65535, 0, 100)
+
+        def parse():
+            return gaps.power_levels(self._table_image(buf), gaps.Units({}), k)
+
+        self.assertEqual(parse(), [(k, k + 18)])
+        for index, value in ((5, 101), (6, 0), (10, 1), (14, 0), (17, 80)):
+            old, buf[index] = buf[index], value
+            self.assertFalse(parse())
+            buf[index] = old
+
+    def test_clock_dividers_must_predict_every_rate(self):
+        k = self.K
+        buf = bytearray(128)
+        struct.pack_into("<4I", buf, 0, k + 16, k + 76, 0, k + 96)
+        struct.pack_into("<2I", buf, 96, 2, 5)
+        for i, freq in enumerate((10, 18, 24, 36, 72)):
+            struct.pack_into("<I", buf, 16 + i * 12, freq * 1000000)
+            if i:
+                struct.pack_into("<I", buf, 76 + i * 4, (4 - i) * 256 + 1)
+        for changed in (False, True):
+            buf[40] = int(changed)
+            spans = gaps.clock_tables(self._table_image(buf), gaps.Units({}), k)
+            self.assertEqual((k + 76, k + 96) in spans, not changed)
+
+    def test_tamil_split_vowels_require_three_complete_rows(self):
+        k = self.K
+        buf = bytearray(struct.pack("<9H", 0xbc6, 0xbbe, 0, 0xbc7, 0xbbe, 0, 0xbc6, 0xbd7, 0))
+        for last, expected in ((0, [(k, k + 18)]), (1, [])):
+            buf[-1] = last
+            image = self._table_image(buf)
+            self.assertEqual(gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set())), expected)
+
+    def test_partial_table_keeps_previously_defined_field(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(0, k, k + 24), 0x4770]
+        parts, listing, bodies = self._make_thumb({k: code}, [(24, k + 64)], size=96)
+        specs = {"literal_tables": [(k, 1, 4)], "partial_tables": [(k, 0, 2, 4)]}
+        items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+        self.assertEqual(sorted(item for item in items if k + 64 <= item[0] < k + 72),
+                         [(k + 64, 4, "descriptor"), (k + 68, 4, "table")])
+
     def test_partial_literal_respects_data_code_and_avoid_ranges(self):
         k = self.K
         parts, listing, _ = self._make_thumb({k: [self._thumb_ldr_pc(0, k, k + 16), 0x4770]},
