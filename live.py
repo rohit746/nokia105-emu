@@ -12,7 +12,8 @@ Keys: arrows = navigate, Enter/space = select, [ and ] (or F1/F2) = left
 and right soft keys, Backspace = right soft key, c = call (green),
 Escape = end/power (red), 0-9 * # = keypad, h = plug/unplug a headset,
 p = plug/unplug the charger, - and = = battery 0.1 V lower/higher,
-s = screenshot, r = start/stop recording.
+s = screenshot, r = start/stop recording, t = show/hide what the kernel is
+doing: a second window with its tasks, queues, timers and memory pools.
 
 The screen dims and darkens with the phone's backlight, the key labels
 glow while the keypad backlight is on, and the torch lights up on the top
@@ -63,7 +64,7 @@ KEYS = {
     **{f"KP_{d}": str(d) for d in range(10)},
 }
 HELP = ("arrows  Enter=select  [ ]=soft keys  c=call  Esc=end  0-9 * #  h=headset  p=charger  "
-        "-/= battery  s=screenshot  r=record")
+        "-/= battery  s=screenshot  r=record  t=tasks")
 BATTERY_KEYS = {"minus": -100, "KP_Subtract": -100, "equal": 100, "plus": 100, "KP_Add": 100}
 # a key release this soon after its press is taken as autorepeat
 REPEAT_MS = 40
@@ -73,6 +74,7 @@ ROOM = 120
 # screenshots and recordings are scaled up by these, in whole pixels
 SHOT_SCALE, GIF_SCALE = 3, 2
 MAX_RECORDING_S = 120
+LOOK_S = 0.5    # how often the window of tasks is brought up to date
 # how bright the screen looks with the backlight off (a dark LCD still shows
 # a faint image), at the lowest level and, scaled up to 1, at the highest
 BACKLIGHT_OFF, BACKLIGHT_MIN = 0.08, 0.7
@@ -82,6 +84,39 @@ def brightness(level):
     if level is None:
         return BACKLIGHT_OFF
     return BACKLIGHT_MIN + (1 - BACKLIGHT_MIN) * min(level, lights.MAX_LEVEL) / lights.MAX_LEVEL
+
+
+class Tasks:
+    """The window that lists what the kernel is doing (threadx.py)."""
+
+    def __init__(self, root, close):
+        self.top = tk.Toplevel(root)
+        self.top.title("Tasks of the phone")
+        self.top.protocol("WM_DELETE_WINDOW", close)
+        for key in ("<t>", "<Escape>"):
+            self.top.bind(key, lambda _: close())
+        bar = tk.Scrollbar(self.top)
+        bar.pack(side="right", fill="y")
+        self.text = tk.Text(self.top, font=("Menlo", 11), width=122, height=48, wrap="none",
+                            yscrollcommand=bar.set, state="disabled")
+        self.text.pack(side="left", fill="both", expand=True)
+        bar.configure(command=self.text.yview)
+        self.shown = None
+        self.next_look = 0
+
+    def refresh(self, machine):
+        """Show the machine's last look at the kernel, and ask for the next."""
+        look = machine.kernel
+        if look is not None and look is not self.shown:
+            self.shown = look
+            at = self.text.yview()[0]
+            self.text.configure(state="normal")
+            self.text.replace("1.0", "end", look.text())
+            self.text.configure(state="disabled")
+            self.text.yview_moveto(at)
+        if machine.stop_reason is None and time.monotonic() >= self.next_look:
+            self.next_look = time.monotonic() + LOOK_S
+            machine.request_look()
 
 
 class Window:
@@ -141,6 +176,7 @@ class Window:
         self.lcd_image = None   # the screen as last drawn, at LCD size
         self.screen_image = None    # and as shown in the window
         self.recording = None   # [(wall time, screen)] while recording
+        self.tasks = None       # the window that shows them, while it is open
         self.notice = None      # (text, until wall time) for the status line
         self.root.bind("<KeyPress>", self.on_press)
         self.root.bind("<KeyRelease>", self.on_release)
@@ -168,6 +204,9 @@ class Window:
             return
         if event.keysym in ("s", "r"):
             (self.screenshot if event.keysym == "s" else self.toggle_recording)()
+            return
+        if event.keysym == "t":
+            self.toggle_tasks()
             return
         name = KEYS.get(event.keysym)
         if name is None:
@@ -226,6 +265,13 @@ class Window:
             self.held.discard(name)
             self.m.inject("release", name)
             self.light(name, "hidden")
+
+    def toggle_tasks(self):
+        if self.tasks is None:
+            self.tasks = Tasks(self.root, self.toggle_tasks)
+        else:
+            self.tasks.top.destroy()
+            self.tasks = None
 
     def light(self, name, state):
         if name in self.lit:
@@ -287,6 +333,8 @@ class Window:
             notes.append(self.notice[0])
         self.status.configure(text=f" {ms // 60000}:{ms // 1000 % 60:02d}.{ms // 100 % 10} emulated  "
                                    + "  ".join([state] + notes))
+        if self.tasks is not None:
+            self.tasks.refresh(self.m)
         if not self.closing:
             self.root.after(40, self.refresh)
 

@@ -61,6 +61,7 @@ import savedphone  # noqa: E402
 import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
+import threadx  # noqa: E402
 import tracks  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
@@ -170,7 +171,9 @@ class Options(TempDir):
 
     def test_values(self):
         args = self.parse("--keys", "10:up,20:end:4000", "--break", "0x10,32", "--adc", "0x62=0x800",
-                          "--trace-addrs", "0x10:0x20")
+                          "--trace-addrs", "0x10:0x20",
+                          "--tasks", "900,20")
+        self.assertEqual(args.tasks, [20, 900])
         self.assertEqual(args.keys, [(10, "up", 150), (20, "end", 4000)])
         self.assertEqual(args.breaks, {16, 32})
         self.assertEqual(args.adc, {0x60: 0x400, 0x62: 0x800})
@@ -182,7 +185,7 @@ class Options(TempDir):
         for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
                      ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
                      ["--charge-minutes", "0"], ["--max-blocks", "-1"],
-                     ["--keys", "10:unknown"]):
+                     ["--keys", "10:unknown"], ["--tasks", "soon"], ["--tasks", ","], ["--tasks", "-5"]):
             with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     self.parse(*argv)
@@ -1674,7 +1677,7 @@ class Machines(MachineCase):
         self.assertEqual(m.intc.delivered, {keypad.IRQ_LINE: 1})
 
     def test_switched_on_again(self):
-        m = self.machine(LOOP_WFI, "--keys", "5000:end:4000", "--max-blocks", str(1000 * MS),
+        m = self.machine(LOOP_WFI, "--keys", "5000:end:4000", "--max-blocks", str(1000 * MS), "--tasks", "7",
                          "--state", str(self.dir / "state" / "flash.bin"))
         m.eic.set_headset(True)
         with contextlib.redirect_stdout(io.StringIO()):
@@ -1689,6 +1692,7 @@ class Machines(MachineCase):
         self.assertFalse(third.battery.plugged)
         self.assertAlmostEqual(again.battery.mv, m.battery.mv, delta=1)
         self.assertEqual(again.args.keys, [])
+        self.assertFalse(again.looks)
         self.assertEqual(again.pmic.clock(), datetime.datetime(2026, 1, 1, 0, 1, 1))
         self.assertEqual([x.args.out for x in (m, again, third)],
                          [self.dir / "out", self.dir / "out" / "boot2", self.dir / "out" / "boot3"])
@@ -1696,6 +1700,285 @@ class Machines(MachineCase):
     def test_out_is_created(self):
         self.machine(LOOP_WFI, "--out", str(self.dir / "a" / "b"))
         self.assertTrue((self.dir / "a" / "b" / "errors.log").exists())
+
+
+class Kernel:
+    """RAM with kernel objects in it, laid out as threadx.py reads them."""
+
+    def __init__(self, flash=b""):
+        self.ram = bytearray(emu.PSRAM_SIZE)
+        self.names = threadx.Names(flash)
+        self.next = threadx.RAM + 0x1000
+
+    def put(self, address, *words):
+        struct.pack_into(f"<{len(words)}I", self.ram, address - threadx.RAM, *words)
+
+    def room(self, size):
+        at, self.next = self.next, self.next + (size + 7 & ~7)
+        return at
+
+    def text(self, text):
+        at = self.room(len(text) + 1)
+        self.ram[at - threadx.RAM:at - threadx.RAM + len(text)] = text.encode()
+        return at
+
+    def object(self, size, words):
+        """An object with words at these offsets; a str is stored first."""
+        at = self.room(size)
+        for offset, value in words.items():
+            self.put(at + offset, self.text(value) if isinstance(value, str) else value)
+        return at
+
+    def link(self, addresses, offset):
+        """Make a circular list of objects; its first."""
+        for a, b in zip(addresses, addresses[1:] + addresses[:1]):
+            self.put(a + offset, b)
+        return addresses[0]
+
+    def created(self, where, link, *addresses):
+        self.put(where[0], self.link(list(addresses), link))
+        self.put(where[1], len(addresses))
+
+    def task(self, name, state=0, stack=256, used=0, most=0, **words):
+        """A task that uses `used` bytes of its stack now and used `most` once."""
+        start = self.room(stack)
+        end = start - threadx.RAM + stack
+        self.ram[end - stack:end - most] = b"\x5a" * (stack - most)
+        self.room(8)    # for the block of the layer above
+        return self.object(0xbc, {0: threadx.THREAD_ID, 8: start + stack - used, 0xc: start, 0x10: start + stack - 1,
+                                  0x14: stack, 0x28: name, 0x30: state,
+                                  **{int(offset[1:], 16): value for offset, value in words.items()}})
+
+    def snapshot(self, ms=0, sp=0):
+        return threadx.Snapshot(bytes(self.ram), ms, self.names, sp)
+
+
+class ThreadX(unittest.TestCase):
+    def tasks(self, kernel, *tasks, **snapshot):
+        kernel.created(threadx.THREADS, 0xa8, *tasks)
+        return {t.name: t for t in kernel.snapshot(**snapshot).tasks()}
+
+    def test_tasks(self):
+        k = Kernel()
+        queue = k.object(0x38, {0: threadx.QUEUE_ID, 4: "inbox"})
+        k.put(threadx.TICK_OFFSET, 30)
+        idle = k.task("idle", used=40, most=100, x2c=9, x4=7)
+        k.put(idle - 8, 0x20021201, 12)
+        found = self.tasks(
+            k, idle,
+            k.task("waiter", 5, x8c=queue, x68=1530, x78=1),
+            k.task("patient", 5, x8c=queue, x68=0xffffffff),
+            k.task("sleeper", 4, x68=1031, x78=1),
+            k.task("late", 4, x68=900, x78=1),
+            k.task("paused", 3), k.task("done", 1), k.task("killed", 2), k.task("odd", 77), ms=1000)
+        self.assertEqual(found["idle"], threadx.Task(idle, "idle", 12, 9, "ready", "", None, 7, 256, 40, 100))
+        self.assertEqual([(t.state, t.waits_for, t.timeout_ms) for t in found.values()][1:],
+                         [("waits: queue", "inbox", 500), ("waits: queue", "inbox", None), ("sleeping", "", 1),
+                          ("sleeping", "", 0), ("suspended", "", None), ("completed", "", None),
+                          ("terminated", "", None), ("state 77", "", None)])
+        self.assertIsNone(found["waiter"].id, "not made by the layer above the kernel")
+
+    def test_deadlines_go_round(self):
+        """They are 32 bits, and the counter goes past them after 49 days."""
+        k = Kernel()
+        k.put(threadx.TICK_OFFSET, 0xfffffff0)
+        self.assertEqual(self.tasks(k, k.task("t", 4, x68=0x10, x78=1), ms=8)["t"].timeout_ms, 0x18)
+
+    def test_the_running_task(self):
+        k = Kernel()
+        at = k.task("t", used=8, most=100)
+        k.put(threadx.CURRENT, at)
+        end = k.snapshot().word(at + 0xc) + 256
+        task = self.tasks(k, at, sp=end - 60)["t"]
+        self.assertEqual((task.state, task.stack_used), ("running", 60), "by the CPU's stack pointer")
+        self.assertIsNone(self.tasks(k, at, sp=0x40000100)["t"].stack_used, "in an interrupt, on another stack")
+        k.put(at + 0x30, 5)
+        k.put(at + 0x8c, at)
+        self.assertEqual(self.tasks(k, at)["t"].state, "waits: queue", "it has given up the CPU already")
+
+    def test_objects(self):
+        k = Kernel()
+        a, b = k.task("a"), k.task("b")
+        k.link([a, b], 0x90)
+        k.created(threadx.QUEUES, 0x30, k.object(0x38, {0: threadx.QUEUE_ID, 4: "q", 8: 2, 0xc: 10, 0x10: 3,
+                                                        0x28: a, 0x2c: 2}))
+        k.created(threadx.SEMAPHORES, 0x14,
+                  k.object(0x1c, {0: threadx.SEMAPHORE_ID, 4: "s1", 8: 4}),
+                  k.object(0x1c, {0: threadx.SEMAPHORE_ID, 4: "s2", 0xc: b, 0x10: 2}))
+        k.created(threadx.MUTEXES, 0x24,
+                  k.object(0x2c, {0: threadx.MUTEX_ID, 4: "m1", 8: 1, 0xc: a, 0x1c: b, 0x20: 1}),
+                  k.object(0x2c, {0: threadx.MUTEX_ID, 4: "m2", 0xc: a}))
+        k.created(threadx.EVENT_FLAGS, 0x18, k.object(0x20, {0: threadx.EVENT_FLAGS_ID, 4: "e", 8: 0x81}))
+        k.created(threadx.TIMERS, 0x28,
+                  k.object(0x30, {0: threadx.TIMER_ID, 4: "on", 8: 250, 0xc: 100, 0x18: 1}),
+                  k.object(0x30, {0: threadx.TIMER_ID, 4: "off", 8: 250}))
+        s = k.snapshot(ms=200)
+        self.assertEqual([q[1:] for q in s.queues()], [("q", 8, 3, 10, ["a", "b"])])
+        self.assertEqual([x[1:] for x in s.semaphores()], [("s1", 4, []), ("s2", 0, ["b", "a"])])
+        self.assertEqual([m[1:] for m in s.mutexes()], [("m1", 1, "a", ["b", "a"]), ("m2", 0, "", [])])
+        self.assertEqual([e[1:] for e in s.event_flags()], [("e", 0x81, [])])
+        self.assertEqual([t[1:] for t in s.timers()], [("on", 50, 100), ("off", None, 0)])
+        self.assertEqual(s.problems, [])
+
+    def test_byte_pools(self):
+        k = Kernel()
+        k.created(threadx.BYTE_POOLS, 0x2c,
+                  k.object(0x48, {0: threadx.BYTE_POOL_ID, 4: "p", 8: 300, 0xc: 5, 0x1c: 1000, 0x38: 100}),
+                  k.object(0x48, {0: threadx.BYTE_POOL_ID, 4: "new", 8: 992, 0xc: 2, 0x1c: 1000, 0x38: 0xffffffff}))
+        self.assertEqual([p[1:] for p in k.snapshot().pools()],
+                         [("p", "byte pool", 1000, 300, 900, 5, []), ("new", "byte pool", 1000, 992, 0, 2, [])])
+
+    def heap(self, k, name, pieces):
+        """A heap of pieces (size, whether it is used); the last is the top."""
+        at = k.room(0x44)
+        state = k.room(0x1cc)
+        size = sum(n for n, _ in pieces)
+        base = k.room(size + 8)
+        k.put(at, threadx.HEAP_ID, size, state)
+        k.ram[at + 0xc - threadx.RAM:at + 0xc - threadx.RAM + len(name)] = name.encode()
+        piece = base
+        for n, used in pieces:
+            k.put(piece + 4, n | 1 | used << 1)
+            k.put(state + 0x18, piece)
+            piece += n
+        k.put(state + 0x1bc, base, size + 8, 0)
+        for head in (at + 0x34, at + 0x3c):
+            k.put(head, head)
+        return at
+
+    def test_heaps(self):
+        k = Kernel()
+        outer = self.heap(k, "outer", [(0x40, True), (0x20, False), (0x18, True), (0x100, False)])
+        inner = self.heap(k, "inner", [(0x40, True), (0x80, False)])
+        k.put(threadx.HEAPS, outer + 0x3c)
+        k.put(outer + 0x3c, threadx.HEAPS)
+        k.put(outer + 0x34, inner + 0x34)
+        k.put(inner + 0x34, outer + 0x34)
+        s = k.snapshot()
+        self.assertEqual([p[1:] for p in s.pools()], [("outer", "heap", 0x178, 0x120, None, 2, []),
+                                                      ("inner", "heap in it", 0xc0, 0x80, None, 1, [])])
+        self.assertEqual(s.problems, [])
+        k.put(inner, 0)
+        s = k.snapshot()
+        self.assertEqual([p.name for p in s.pools()], ["outer"])
+        self.assertIn("heaps: ", s.problems[0])
+
+    def test_damaged_lists_are_cut_off_and_noted(self):
+        def problems(change):
+            k = Kernel()
+            tasks = [k.task(name) for name in "abc"]
+            k.created(threadx.THREADS, 0xa8, *tasks)
+            change(k, tasks)
+            s = k.snapshot()
+            self.assertIn("damaged:", s.text())
+            return [t.name for t in s.tasks()], s.problems[-1]
+        self.assertEqual(problems(lambda k, t: k.put(threadx.THREADS[1], 4)),
+                         (["a", "b", "c"], "tasks: 3 in the list, 4 by the kernel's count"))
+        for change in (lambda k, t: k.put(t[1] + 0xa8, 0), lambda k, t: k.put(t[1] + 0xa8, 0x20000000),
+                       lambda k, t: k.put(t[2] + 0xa8, t[1])):
+            names, problem = problems(change)
+            self.assertEqual(names, [])
+            self.assertIn("tasks: ", problem)
+        names, problem = problems(lambda k, t: k.put(t[1], 0))
+        self.assertEqual(names, ["a"])
+        self.assertIn("is none", problem)
+
+    def test_no_kernel(self):
+        k = Kernel()
+        self.assertIn("isn't running yet", k.snapshot().text())
+        k.created(threadx.THREADS, 0xa8, k.task("t"))
+        self.assertIn("  t ", k.snapshot().text())
+        k.put(threadx.SYSTEM_STATE, threadx.INITIALIZING)
+        self.assertIn("isn't running yet", k.snapshot().text())
+
+    def test_names_in_the_flash_and_in_paged_code(self):
+        pages = [bytearray(threadx.PAGE), bytearray(0x100)]
+        pages[0][-4:], pages[1][:3] = b"long", b"ed\0"
+        flash = bytearray(b"\xff" * 0x40000)
+        flash[0x100:0x106] = b"plain\0"
+        table = threadx.USER_PAGES + 0x1000
+        struct.pack_into("<2I", flash, threadx.USER_PAGES + 8, 0x1000, len(pages))
+        struct.pack_into("<2I", flash, table, 0x10, 0x800)
+        k = Kernel(flash)
+        streams = {bytes(flash[threadx.USER_PAGES + 0x10:threadx.USER_PAGES + 0x800]): bytes(pages[0]),
+                   bytes(flash[threadx.USER_PAGES + 0x800:table]): bytes(pages[1])}
+        with mock.patch.object(lzma_engine, "decode", side_effect=lambda data, size: (0, 0, streams[data])) as decode:
+            s = k.snapshot()
+            self.assertEqual(s.name(0x100), "plain")
+            self.assertEqual(s.name(threadx.USER + 0xffc), "longed", "over the end of a page")
+            self.assertEqual(s.name(threadx.USER + 0x1001), "d")
+            self.assertEqual(s.name(threadx.USER + 0x2000), "0x08002000", "past the last page")
+            self.assertEqual(decode.call_count, 2, "a page is decoded once")
+        self.assertEqual(s.name(0), "-")
+        self.assertEqual(s.name(0x20000000), "0x20000000")
+        self.assertEqual(s.name(0x200), "0x00000200", "not text")
+
+
+class Looks(MachineCase):
+    """Looking at the kernel while the machine runs."""
+
+    def kernel(self, m, name="worker"):
+        k = Kernel()
+        k.created(threadx.THREADS, 0xa8, k.task(name))
+        m.uc.mem_write(emu.PSRAM_BASE, bytes(k.ram))
+
+    def listing(self, m):
+        return (m.args.out / "threadx.txt").read_text()
+
+    def test_a_look_changes_nothing(self):
+        """SPIN counts its rounds in r0, and the hook the times a block
+        re-enters itself, which end this run."""
+        def run(*argv):
+            m = self.machine(SPIN, "--max-blocks", str(20 * MS), "--poll-limit", str(17 * MS), *argv)
+            self.kernel(m)
+            self.run_machine(m)
+            return m, (m.stop_reason, m.nblocks, m.uc.reg_read(emu.arm.UC_ARM_REG_R0))
+        for slow in [], ["--slow"]:
+            with self.subTest(slow):
+                _, without = run(*slow)
+                m, with_looks = run("--tasks", ",".join(map(str, range(1, 40))), *slow)
+                self.assertIn("spinning", without[0])
+                self.assertEqual(with_looks, without)
+                text = self.listing(m)
+                for ms in range(1, 17):
+                    self.assertIn(f"ThreadX at {ms} ms\n", text)
+                self.assertIn("not reached: 39 ms", text)
+                self.assertEqual(text.count("  worker  "), text.count("ThreadX at"))
+                self.assertIn("At the end of the run:\nThreadX at 17 ms", text)
+
+    def test_looks_while_the_phone_sleeps(self):
+        m = self.machine(LOOP_WFI, "--max-blocks", str(1000 * MS), "--tasks", "10,20,999")
+        self.kernel(m)
+        self.run_machine(m)
+        self.assertEqual([line for line in self.listing(m).splitlines() if "ThreadX" in line],
+                         [f"ThreadX at {ms} ms" for ms in (10, 20, 999, 1000)])
+        self.assertEqual(m.nblocks, 1000 * MS)
+        self.assertEqual(m.wfi_blocks // MS, 999, "and it slept as long")
+
+    def test_a_look_for_another_thread(self):
+        """The live window's: at once, though the phone is asleep or busy."""
+        for program in LOOP_WFI, SPIN:
+            with self.subTest(program):
+                m = self.machine(program, "--max-blocks", str(1 << 62), "--poll-limit", str(1 << 30),
+                                 "--power-key-ms", "60000")     # nothing else wakes it for a while
+                self.kernel(m)
+                m.realtime = True
+                thread = threading.Thread(target=self.run_machine, args=(m,))
+                thread.start()
+                try:
+                    for _ in range(2):
+                        before = m.kernel
+                        m.request_look()
+                        until = time.monotonic() + 10
+                        while m.kernel is before and time.monotonic() < until:
+                            time.sleep(0.01)
+                        self.assertIsNot(m.kernel, before)
+                        self.assertEqual([t.name for t in m.kernel.tasks()], ["worker"])
+                finally:
+                    m.stop("enough")
+                    m.input_ready.set()
+                    thread.join(10)
+                self.assertFalse(m.failed)
 
 
 class Progress(MachineCase):

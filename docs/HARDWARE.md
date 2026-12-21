@@ -1759,6 +1759,94 @@ returns 0 for no bytes, at `0x0400c038`) are not the library's, and keep no
 name here. The veneers that lead to a helper are Ghidra's thunks of it and
 show its name.
 
+## ThreadX
+
+The kernel is ThreadX, with a layer of the firmware's own above it that
+wraps its services. `symbols/threadx.csv` names the kernel's services, the
+functions inside it and its variables; `symbols/os.csv` the layer above.
+`threadx.py` reads all of what follows from the RAM, for `--tasks` and the
+`t` key of the live window. Everything here is **observed** in the kernel's
+code unless it says otherwise; the names are those of ThreadX's published
+interface, given by what each function does.
+
+**Services.** Each is there twice, as in ThreadX: a `_txe_` function
+checks the arguments and the caller, returns an error for bad ones, and else
+goes on to the `_tx_` one. The checks tell the services apart, since each
+kind of object starts with an ID of its own and has an error of its own.
+
+| Object | ID | Size | First, count | Linked at | Create | Others |
+|---|---|---|---|---|---|---|
+| thread | `0x54485244` | 0xbc | `0x042f8c7c`, `0x042f8c80` | +0xa8 | `0x04009dcc` | delete, resume, suspend, terminate, sleep, priority change, info get |
+| timer | `0x4154494d` | 0x30 | `0x042f8ca8`, `0x042f8cac` | +0x28 | `0x0405b9b4` | delete, activate, deactivate, change, info get |
+| queue | `0x51554555` | 0x38 | `0x042fc46c`, `0x042fc470` | +0x30 | `0x0405c9fc` | delete, send, receive, info get |
+| semaphore | `0x53454d41` | 0x1c | `0x042f9eb4`, `0x042f9eb8` | +0x14 | `0x0405d014` | get, put, info get |
+| mutex | `0x4d555445` | 0x2c | `0x042f9eac`, `0x042f9eb0` | +0x24 | `0x0405c6b0` | delete, get, put |
+| event flags | `0x4456444e` | 0x20 | `0x042f9ea4`, `0x042f9ea8` | +0x18 | `0x0405c2f8` | delete, get, set |
+| byte pool | `0x42595445` | 0x48 | `0x042fc464`, `0x042fc468` | +0x2c | `0x0405c064` | delete, allocate, release |
+
+The objects of a kind form a ring: the first word is the next object, the
+one after it the one before. Block pools, the eighth kind that ThreadX has,
+aren't used: of them only the initializer is there (`0x04032098`), and it is
+known by its place among the others (**inferred**).
+
+**Control blocks**, after the ID at +0. "Waiting" is the first task that
+waits for the object and how many do; they are linked at +0x90 of the task.
+
+| Object | Fields |
+|---|---|
+| thread | +4 times it was given the CPU, +8 stack pointer when it last stopped, +0xc/+0x10/+0x14 stack start, end, size, +0x18/+0x1c time slice left, whole, +0x20/+0x24 ready list, +0x28 name, +0x2c priority, +0x30 state, +0x34 to be suspended once it stops waiting, +0x38 being suspended, +0x3c preemption threshold, +0x40 its priority's bit (8 words), +0x60/+0x64 entry, argument, +0x68 timer for its timeout, +0x88 cleanup for when it stops waiting early, +0x8c object it waits for, +0x90/+0x94 waiting list, +0x98 to +0xa0 what it wants of the object, +0xa4 status it gets, +0xb8 lowest stack pointer the switches saw |
+| timer | +4 name, +8 deadline while started, else ms left, +0xc period or 0, +0x10/+0x14 function, argument, +0x18/+0x1c list of started timers (0: stopped) |
+| queue | +4 name, +8 words in a message, +0xc capacity, +0x10 messages in it, +0x14 room for more, +0x18/+0x1c memory start, end, +0x20/+0x24 where to read, write, +0x28/+0x2c waiting |
+| semaphore | +4 name, +8 count, +0xc/+0x10 waiting |
+| mutex | +4 name, +8 how often its owner took it, +0xc owner, +0x10 priority inheritance, +0x14/+0x18 the owner's own priority and threshold, +0x1c/+0x20 waiting |
+| event flags | +4 name, +8 flags, +0x10/+0x14 waiting |
+| byte pool | +4 name, +8 bytes free, +0xc pieces, +0x10 first piece, +0x14 where to search, +0x18/+0x1c memory start, size, +0x20 who searches, +0x24/+0x28 waiting, +0x38 the fewest bytes ever free (all ones before the first allocation), +0x44 the size from which a request that can't wait is served from the end |
+
+**States** of a task (+0x30), by the code that stores each: 0 ready
+(`0x04009b30`), 1 completed (`0x040313f0`), 2 terminated (`0x0405bd0c`),
+3 suspended (`0x0405bcbc`), 4 sleeping (`0x04031428`), and waiting for a
+queue 5 (`0x0405cb80`, `0x0405cdec`), a semaphore 6 (`0x0405d064`), event
+flags 7 (`0x0405c404`), memory 9 (`0x0405bf6e`) or a mutex 13
+(`0x0405c7b8`). No code was found that stores another.
+
+**Scheduling.** `0x042f8c74` is the thread that runs, 0 for none, and
+`0x042f8c78` the next to. Priority 0 is the most urgent. `0x0408116c` waits
+for a next thread and loads its registers; a thread gives the CPU away in
+`0x040812e0`, and an interrupt that made a more urgent one ready does it for
+the thread it interrupted in `0x04080fa4`. `0x042f8c94` counts nested
+interrupts, and is `0xf0f0f0f0` until the scheduler starts, about 1.7 s after
+reset in the emulator. The switches check that the first word of a stack
+still holds its filling (`0x5a` bytes, put there by `0x04009dcc`), so what is
+left of the filling tells how much of a stack was ever used.
+
+**Time.** There is no tick. Deadlines are in ms, in the time that
+`0x0001ab38` returns: the chip's counter (`0x8100300c`) plus the word at
+`0x042f8cb4`. The started timers, those inside the threads among them, are
+in a list by deadline at `0x042f8cb0`. `0x0001ab24` sets the hardware timer
+for the first; when it runs out, `0x04081118` wakes the thread of the timers
+(`0x04309fa4`), whose entry `0x04009c6c` calls their functions and suspends
+itself again. Before a deadline would overflow, `0x0001ab46` moves all of
+them, and the offset, back.
+
+**The layer above.** `0x00018da0` and `0x0001970a` create most threads: a
+block of 0x124 bytes with a magic word, `0x20021201` for a thread with a
+number up to 100 in the table at `0x04317e44` and `0x20021202` for one whose
+id is its block's address plus 0x1000; the id; the thread at +8; its queue at
++0xc4 and event flags at +0xfc. Threads talk by signals: `0x00019340` puts
+the address of one, id first, into the queue of the thread with that id, and
+`0x00018c68` waits for the next. A thread can't delete itself, so
+RTOS_Manage (id 100) does that for it.
+
+**Memory.** `0x0400beca` makes two byte pools, Static Space (`0x043170e4`)
+and System Space (`0x0431712c`), and three heaps, Base, App and ISR. A heap
+starts with a header of 0x44 bytes: magic `0x5045414b`, size, the allocator's
+state, a name of up to 35 bytes at +0xc, 1 or 2 at +0x30 for one inside
+another, the list of those at +0x34 and its own list at +0x3c, whose head is
+`0x042f9ed0`. The allocator is of the dlmalloc family (**inferred**, from its
+bins and pieces): a piece has its size at +4, with bit 1 set while in use.
+A small request goes to a heap, which gets another inside it (Child MSpace)
+once full, a large one to System Space (`0x0400b9f4`).
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

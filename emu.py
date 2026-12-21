@@ -49,6 +49,7 @@ import pmic  # noqa: E402
 import savedphone  # noqa: E402
 import sfc  # noqa: E402
 import stubs  # noqa: E402
+import threadx  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
@@ -237,6 +238,13 @@ class Machine:
         self.timers = [irq.Timer(self, i) for i in range(len(irq.TIMER_BASES))]
         self.next_timer = None
         self.events = []        # (block, callback) scheduled by device models
+        # looks at the kernel: blocks to take one at, and whether another
+        # thread waits for one (request_look), which is kernel then
+        self.looks = collections.deque(ms * BLOCKS_PER_MS for ms in args.tasks)
+        self.look_wanted = False
+        self.kernel = None
+        self.kernel_names = threadx.Names(self.flash)
+        self.listings = []
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
         self.dsp = dsp.Dsp(self)
@@ -432,9 +440,9 @@ class Machine:
                 self._read_hooks = []
             self._trace_lib.trace_free(ctypes.byref(t))
 
-    def update_deadline(self):
-        """Tell the native hook when Python next has work: the next timer
-        expiry, device event, progress line, pacing check or the budget."""
+    def next_work(self):
+        """The block of the next timer expiry, device event, progress line,
+        pacing check or the end of the budget."""
         due = [self.next_progress, self.args.max_blocks]
         if self.next_timer is not None:
             due.append(self.next_timer)
@@ -442,7 +450,12 @@ class Machine:
             due.append(self.events[0][0])
         if self.next_pace is not None:
             due.append(self.next_pace)
-        self.clock.deadline = min(due)
+        return min(due)
+
+    def update_deadline(self):
+        """Tell the native hook when Python next has work."""
+        due = self.next_work()
+        self.clock.deadline = min(due, self.looks[0]) if self.looks else due
 
     def _guard(self, fn, default=None):
         """Wrap a Unicorn callback so a Python error stops the run with its
@@ -602,6 +615,42 @@ class Machine:
             else:
                 (self.keypad.press if action == "press" else self.keypad.release)(arg)
 
+    # looking at the kernel (threadx.py)
+
+    def request_look(self):
+        """Have kernel replaced by a look at the kernel as it is now; safe to
+        call from another thread."""
+        self.look_wanted = True
+        self.input_ready.set()
+        self.clock.deadline = 0
+
+    def look(self, block):
+        """The kernel's objects now, which are those at block when nothing
+        has run since."""
+        return threadx.Snapshot(bytes(self.uc.mem_read(PSRAM_BASE, PSRAM_SIZE)), block // BLOCKS_PER_MS,
+                                self.kernel_names, self.uc.reg_read(arm.UC_ARM_REG_SP))
+
+    def take_looks(self, until):
+        """Take the looks that are due by the block until. They only read, so
+        the phone does the same with them as without."""
+        if self.look_wanted:
+            self.look_wanted = False
+            self.kernel = self.look(until)
+        while self.looks and self.looks[0] <= until:
+            self.listings.append(self.look(self.looks.popleft()).text())
+            print(self.listings[-1])
+
+    def only_a_look(self, reason):
+        """Whether the native hook stopped for nothing but a look."""
+        return (reason == STOP_DEADLINE and (self.look_wanted or self.looks and self.looks[0] <= self.nblocks)
+                and self.nblocks < self.next_work() and not self.inputs)
+
+    def save_listings(self):
+        missed = [f"not reached: {block // BLOCKS_PER_MS} ms\n" for block in self.looks]
+        self.kernel = self.look(self.nblocks)
+        (self.args.out / "threadx.txt").write_text(
+            "\n".join([*self.listings, *missed, "At the end of the run:\n" + self.kernel.text()]))
+
     def switch(self, name, plugged):
         """Plug the headset or the charger in or out."""
         if name == "charger":
@@ -627,6 +676,7 @@ class Machine:
             ahead = due - self.wall_blocks()
             if ahead <= 0:
                 return due
+            self.take_looks(self.wall_blocks())
             self.input_ready.wait(min(ahead / (1000 * BLOCKS_PER_MS), 0.25))
             self.input_ready.clear()
         return min(due, max(self.nblocks, self.wall_blocks()))
@@ -794,6 +844,8 @@ class Machine:
         if self.inputs:
             self.take_inputs()
             n = clock.nblocks
+        if self.look_wanted or self.looks and n >= self.looks[0]:
+            self.take_looks(n)
         if self.intc.pending() and not reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
             self.intc.note_delivery()
             mode = reg(arm.UC_ARM_REG_CPSR) & CPSR_MODE
@@ -849,6 +901,14 @@ class Machine:
         if reason & STOP_SPIN:
             self.stop(f"spinning: block {self.clock.last_addr:08x} re-entered itself "
                       f"{self.clock.spin} times")
+            return pc
+        only_a_look = self.only_a_look(reason)
+        self.take_looks(self.nblocks)
+        if only_a_look:
+            # the hook counts the block it stopped at again: take back what it counted
+            self.nblocks -= 1
+            self.clock.spin -= 1
+            self.update_deadline()
             return pc
         if self.nblocks >= self.args.max_blocks:
             self.stop(f"block budget ({self.args.max_blocks}) used up")
@@ -986,7 +1046,7 @@ class Machine:
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
                   self.g2d_log.close, self.vbc.close, self.unmodelled_log.close]
         if not getattr(self, "_skip_outputs", False):
-            steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.report]
+            steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
             try:
                 step()
@@ -1016,6 +1076,7 @@ class Machine:
         args.charger = self.battery.plugged if charger is None else charger
         args.headset = self.eic.headset
         args.keys = []
+        args.tasks = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out)
         machine.realtime = self.realtime
         machine.fast_boot = getattr(args, "fast_boot", False)
@@ -1046,6 +1107,7 @@ class Machine:
         until = min(until, self.args.max_blocks)
         if self.pacing():
             until = self.sleep_until(until)
+        self.take_looks(until)      # nothing runs until then
         self.wfi_count += 1
         self.wfi_blocks += max(0, until - self.nblocks)
         self.nblocks = max(self.nblocks, until)
