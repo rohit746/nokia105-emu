@@ -44,6 +44,10 @@ progress: all
 tracks: all
 	$(PYTHON) -I tools/tracks.py
 
+# docs/messages.csv and docs/queues.csv against the runs and the firmware
+messages: all
+	$(PYTHON) -I tools/messages.py check
+
 # the Ghidra project with the ledger's names, the ELF and the numbers, from your
 # dump and the ledger; a project that is already in OUT is not overwritten. All
 # three hold Ghidra's lock (tools/headless.py), so no other run comes in between
@@ -59,4 +63,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages rebuild test-update

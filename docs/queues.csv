@@ -1,0 +1,72 @@
+queue,task,id,capacity,seen,created_at,entry,takes
+Chng Freq Queue,T_P_CHNG_FREQ,,32,observed,0x0001e60a,0x0001e3f8,signals
+E,E,,1,observed,0x081a3dfc,0x081fde9e,nothing: takes requests from a list of its own
+Q_ASSI_WAV,T_ASSI_WAV,,10,observed,0x082040fc,0x0820329c,signals
+Q_AUDIO,T_AUDIO,4,100,observed,0x04016c3c;0x04016e7a;0x040171f0,0x040416f4,signals
+Q_AUDIO_HAL_TASK,AUDIO_HAL_TASK,,20,observed,0x0403eeb2,0x0403e886,signals
+Q_AUD_DSP,T_AUD_DSP,,10,observed,0x0808512e,0x08084c3c,signals
+Q_AUD_Output,T_AUD_Output,,10,inferred,0x080d664e,0x080d6362,nothing: waits on event flags
+Q_AUD_decode,T_AUD_decode,,10,inferred,0x08244958,0x08244618,nothing: waits on event flags
+Q_AUD_encode,T_AUD_encode,,10,inferred,0x080d6fa2,0x080d6c6a,nothing: waits on event flags
+Q_CHGMNG_SRV,CHGMNG_SRV,,24,observed,0x0001bc98,0x0001ba56,signals
+Q_CM,T_CM,0,50,observed,0x04016b46;0x04016dd6;0x040170ee,0x0403bdb0,nothing: reads a serial port
+Q_DIAG,T_DIAG,1,20,observed,0x04016b98;0x04016e28;0x04017144,0x04003f46,signals
+Q_EFS,T_EFS,6,10,observed,0x04016c88;0x04016fec;0x0401723e,0x040329d4,signals
+Q_FFS,T_FFS,25,10,observed,0x04016d80;0x04017096;0x040172e2,0x081fda98,nothing: waits on event flags
+Q_IMGPROC_SCALE,T_IMGPROC_SCALE,,10,inferred,0x08280a4e,0x08280972,signals
+Q_ISP,TASK_ISP_SERVICE,94,50,observed,0x08013950,0x080137b2,signals
+Q_JPEG,T_JPEG,,10,observed,0x04079ce8,0x0407a0b8,signals
+Q_JPEG_DECODER,T_JPEG_DECODER,,10,observed,0x081f1790,0x081f1390,signals
+Q_KPDSVR,T_KPDSVR,2,40,observed,0x04016bea;0x04016ecc;0x0401719a,0x0403bf04,signals
+Q_LCD,T_LCD,,10,observed,0x04076acc,0x04076760,nothing: waits on a semaphore
+Q_LVVE,T_LVVE,,10,inferred,0x08243f4a,0x08243a98,signals
+Q_MIDI,T_MIDI,,10,observed,0x0808ae7c,0x0808ab3c,nothing: waits on event flags
+Q_MMIPB_PB_TASK,MMIPB_PB_TASK,,8,observed,0x0808dfe8,0x0808ded4,signals
+Q_PGA_ADJ_TASK,PGA_ADJ_TASK,,120,observed,0x0403d9a0,0x0403d89a,signals
+Q_P_APP,T_P_APP,21,500,observed,0x04016d2e,0x0400f63c,signals
+Q_P_APP_FILE_TASK,T_P_APP_FILE_TASK,,8,inferred,0x0808cb86,0x0808cac0,signals
+Q_P_ATC,T_P_ATC,24,60,observed,0x081a193e,0x081eac62,signals
+Q_P_CALIBRATION,T_P_CALIBRATION,12,10,inferred,0x04043abc,0x04042e28,signals
+Q_P_CC,T_P_CC,81,10,observed,0x081a4196,0x081fef24,signals
+Q_P_CC_2,T_P_CC_2,82,10,inferred,0x081a4474,0x081fef24,as Q_P_CC
+Q_P_DL,T_P_DL,27,10,observed,0x081a4346,0x08086864,signals
+Q_P_LAYER1,T_P_LAYER1,12,40,observed,0x0402cf48;0x0402cf82,0x0402cd44,signals
+Q_P_MN,T_P_MN,19,20,observed,0x081a3142,0x081a2fee,signals
+Q_P_MN_2,T_P_MN_2,43,20,inferred,0x081a3198,0x081a2fee,as Q_P_MN
+Q_P_NVSMS,T_P_NVSMS,42,50,observed,0x081a3114,0x08080ee8,signals
+Q_P_RRA,T_P_RRA,18,40,observed,0x081a4314,0x080891c0,signals
+Q_P_RRC,T_P_RRC,30,50,observed,0x081a42b0,0x0405d358,signals
+Q_P_RRC_2,T_P_RRC_2,53,50,inferred,0x081a441a,0x0405d358,as Q_P_RRC
+Q_P_SCT,T_P_SCT,31,10,observed,0x081a4280,0x08085664,signals
+Q_P_SIM,T_P_SIM,22,20,observed,0x081a416a;0x081a47ac,0x08065b6a,signals
+Q_P_SIM_2,T_P_SIM_2,45,20,inferred,0x081a4446;0x081a47fe,0x08065b6a,as Q_P_SIM
+Q_P_SMC,T_P_SMC,66,10,observed,0x081a4224,0x081ffb64,signals
+Q_P_SMC_2,T_P_SMC_2,67,10,inferred,0x081a44fc,0x081ffb64,as Q_P_SMC
+Q_P_SMR,T_P_SMR,65,10,observed,0x081a41f4,0x081ffc2c,signals
+Q_P_SMR_2,T_P_SMR_2,51,10,inferred,0x081a44ce,0x081ffc2c,as Q_P_SMR
+Q_P_SS,T_P_SS,77,10,observed,0x081a41c4,0x081ff8b6,signals
+Q_P_SS_2,T_P_SS_2,78,10,inferred,0x081a44a0,0x081ff8b6,as Q_P_SS
+Q_P_processMM,T_P_processMM,86,20,observed,0x081a4254,0x080858f4,signals
+Q_P_processMM_2,T_P_processMM_2,47,20,inferred,0x081a43f0,0x080858f4,as Q_P_processMM
+Q_SPRD_CODEC_TASK,SPRD_CODEC_TASK,,30,observed,0x04067150,0x04067098,signals
+Q_SX_UDC_SRV,T_SX_UDC_SRV,,24,observed,0x040095a4,0x04008b24,signals
+Q_TIMESVR,T_TIMESVR,9,10,observed,0x04016cd8;0x04017040;0x04017292,0x04025d82,signals
+Q_UBOT,T_UBOT_MAIN_HANDLER,,16,inferred,0x0403b28c,0x0403b050,signals
+Q_UCOM,T_UCOM_MAIN_HANDLER,,16,inferred,0x0403a3b4,0x04039d3c,signals
+Q_USB,T_USBSERVICE_HANDLER,,16,observed,0x0403b5ae,0x0403b498,signals
+Q_VBUS,T_USB_VBUS_HANDLER,,16,observed,0x04025628,0x040254fa,signals
+Q_WAV,T_WAV,,20,observed,0x082040c8,0x082036e2,signals
+Q_aud_demux,T_aud_demux,,10,inferred,0x08244480,0x08244228,nothing: waits on event flags
+Q_aud_mux,T_aud_mux,,10,inferred,0x080d7404,0x080d7200,nothing: waits on event flags
+Q_esd_TASK,esd_TASK,,50,observed,0x08184d1e,0x08184cb6,signals
+RECORD_DEBUG_DATA_QUEUE,RECORD_DEBUG_DATA_PROCESS,,100,inferred,0x0822c9da,0x0822c174,signals
+RTOS_Manage_Queue,RTOS_Manage,100,10,observed,0x0001abdc,0x00018d02,signals
+SCM_QUEUE,SCM_TASK,,1,observed,0x0403bbf4,0x0406541c,nothing: waits on event flags
+T_BMP_DEC_QUEUE,T_BMP_DEC,,10,inferred,0x0806f666,0x0806f47c,signals
+T_GIF_DEC_QUEUE,T_GIF_DEC,,10,inferred,0x081f1f32,0x081f1a02,signals
+T_IMG_DEC_QUEUE,T_IMG_DEC,,20,observed,0x0806eae8,0x0806e9bc,signals
+VOICE_DOWNLINK_QUEUE,VOICE_DOWNLINK_PROCESS,,10,inferred,0x081fe756,0x081fdf76,signals
+dsp_codec_upload_queue,dsp_codec_upload_thread,,10,inferred,0x081f0408,0x081f00b2,nothing: watches a buffer
+hisr0x51,hisr0,,1,observed,0x000163ba,0x00016450,nothing: waits on a semaphore
+hisr0x52,hisr1,,1,observed,0x000163ba,0x00016450,nothing: waits on a semaphore
+hisr0x53,hisr2,,1,observed,0x000163ba,0x00016450,nothing: waits on a semaphore
