@@ -20,6 +20,8 @@ of inferred rows are exact as far as the code shows them; the sender is less
 certain. It is the task that the signal names as its sender, and a task can call
 a function that names another: in the runs 19 of 153 senders were not the one
 named. `caller` means that the signal names whichever thread called.
+The answers of the SIM toolkit (0x1104 to 0x1124) name T_P_MN, for one, though the
+applications ask for them.
 
 ## How a signal travels
 
@@ -49,10 +51,10 @@ call control (`0x082c7c0c`, one signal for each of 7 calls) and short messages
 calls a callback for every subscriber, which sends it a signal. The sender is the
 thread that notifies.
 
-| Service | Registered by | Subscribers | Signals |
+| Service | Events from | Subscribers | Signals |
 |---|---|---|---|
 | 3 keypad | T_KPDSVR | T_P_APP | 0x0201, 0x0202 |
-| 4 USB | T_USBSERVICE_HANDLER | T_P_APP | 0xa501 to 0xa50c, `0x0400f408` |
+| 4 USB | T_USB_VBUS_HANDLER, T_USBSERVICE_HANDLER | T_P_APP | 0xa501 to 0xa50c, `0x0400f408` |
 | 5 charger | CHGMNG_SRV | T_P_APP; AUDIO_HAL_TASK | 0xa401 to 0xa409, `0x0400f498`; 0x0008 |
 | 6 time | T_TIMESVR | T_P_APP | 0x0902, 0x0903, 0x0905 |
 | 7 network and SIM | T_P_MN | T_P_APP, T_P_ATC | 0xa101 to 0xa13b, `0x081f9020` |
