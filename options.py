@@ -41,6 +41,14 @@ def number_set(text):
     return {number(a) for a in text.split(",") if a}
 
 
+def moments(text):
+    """MS,... -> [ms, ...], in order"""
+    times = sorted({number(ms) for ms in text.split(",") if ms})
+    if not times or times[0] < 0:
+        raise argparse.ArgumentTypeError(f"expected times in ms, got {text!r}")
+    return times
+
+
 def adc_reading(text):
     """CH=RAW -> (ch, raw)"""
     channel, sep, raw = text.partition("=")
@@ -115,6 +123,9 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--keys", type=parse_keys, default=[], metavar="MS:KEY[:HOLD],...",
                    help="press KEY at emulated time MS for HOLD ms (default 150); keys: "
                         "0-9 * # up down left right select lsoft rsoft call end")
+    p.add_argument("--tasks", type=moments, default=[], metavar="MS,...",
+                   help="list the kernel's tasks, queues, timers and pools (threadx.py) at these emulated "
+                        "times; OUT/threadx.txt has them, and what they were at the end")
     p.add_argument("--state", type=Path, default=None, metavar="FILE",
                    help="keep the phone's flash (settings, contacts, messages) in FILE: "
                         "boot from it if it exists, save changes to it at the end")

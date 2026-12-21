@@ -79,6 +79,8 @@ Works:
   about 2 s after launch (3 s with the start-up tune) instead of the
   phone's own 7.5 s; switching on and charging mode start as fast.
   `--slow-boot` shows the boot at the phone's pace.
+- A view of the phone's ThreadX kernel at any time: press `t` for every
+  task and its state, the queues, timers and memory pools.
 - Headless runs several times faster than real time (boot to the home
   screen in under 2 s).
 
@@ -135,6 +137,7 @@ Click the keys on the phone in the window, or use the keyboard:
 | `r` | start / stop recording the screen as an animated GIF, to `out/shots/` |
 | `p` | plug / unplug the charger |
 | `-` / `=` | battery 0.1 V lower / higher |
+| `t` | show / hide a second window with what the phone's kernel is doing, brought up to date twice a second |
 
 The Screenshot and Record buttons under the phone do the same.
 
@@ -155,6 +158,7 @@ same options and saves every new screen to `out/frames/`.
 | `--no-skin` | show only the screen, without the phone around it (`live.py`) |
 | `--slow-boot` | boot at the phone's own pace instead of skipping its waits (`live.py`) |
 | `--keys MS:KEY[:HOLD],…` | scripted key presses at emulated times, e.g. `10000:select,12000:down`; `charger` and `headset` plug in for HOLD ms, e.g. `12000:charger:60000` |
+| `--tasks MS,…` | list the kernel's tasks, queues, timers and memory pools at these emulated times, in `out/threadx.txt` |
 | `--max-blocks N` | stop after N translation blocks (4000 blocks = 1 ms) |
 | `--battery-mv MV` | battery voltage at power-on (default: as the saved phone left it, else 3900) |
 | `--charger`, `--charge-minutes N` | start with the charger plugged in; minutes to charge from empty to full (default 10) |
@@ -171,7 +175,12 @@ Example, headless: boot, open the menu and save the screens:
 At the end of a run `out/report.txt` lists the final registers, interrupt
 counts and every peripheral register touched; `out/psram.bin` and
 `out/iram.bin` are RAM dumps, and `out/unmodelled.log` lists hardware the
-firmware used that isn't emulated (DMA to anything but the DAC). Silences
+firmware used that isn't emulated (DMA to anything but the DAC).
+`out/threadx.txt` lists what the phone's kernel was doing at the end, and at
+each time given with `--tasks`: every task with its state, what it waits
+for and how much of its stack it ever used, and the queues, semaphores,
+mutexes, event flags, timers and memory pools. Listing them changes nothing
+in the run ([how it is read](docs/HARDWARE.md#threadx)). Silences
 longer than five minutes are shortened in `out/audio.wav`. If the emulator
 stops on an error of its own, the traceback is in `out/errors.log`, the
 phone is saved as usual, and holding the red key in the live window
@@ -291,6 +300,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `savedphone.py` | the phone's flash, kept between runs |
 | `blockclock.c`, `tracehook.c` | native block, read and computed-call hooks: the emulated clock and coverage recording |
 | `live.py`, `run.sh` | live window |
+| `threadx.py` | what the phone's kernel is doing: tasks, queues, timers, memory pools |
 | `skin.py` | the phone drawn around the screen, and where its keys are |
 | `arm_exc.py` | exception entry and page-table walks |
 | `irq.py` | interrupt controller and timers |
