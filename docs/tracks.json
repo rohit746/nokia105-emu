@@ -1,17 +1,17 @@
 {
-  "source": "e5603527f20f9d18",
+  "source": "338bd7db8cb0b868",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25550,
-  "executed": 6726,
+  "functions": 25552,
+  "executed": 6727,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 211,
-    "L1": 95,
-    "L2": 266,
-    "L3": 0
+    "L0": 191,
+    "L1": 88,
+    "L2": 287,
+    "L3": 244
   },
   "strays": [],
   "dsp_words": 26334,
@@ -20,8 +20,8 @@
       "size": 186596,
       "code": 105544,
       "data": 81052,
-      "functions": 1775,
-      "executed": 1035
+      "functions": 1777,
+      "executed": 1036
     },
     "kern": {
       "size": 771604,
@@ -210,7 +210,7 @@
   "decompiler_sample": 1106,
   "decompiled": 1106,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 66,
+  "decompiled_warnings": 64,
   "indirect_calls": 1827,
   "errors": 9,
   "error_kinds": {
@@ -299,15 +299,15 @@
     "bootrom": {
       "defined": 32712,
       "size": 90144,
-      "functions": 175,
+      "functions": 185,
       "executed": 60,
       "blocks": 190,
       "blocks_outside": 0,
       "levels": {
-        "L0": 9,
-        "L1": 1,
-        "L2": 0,
-        "L3": 0
+        "L0": 4,
+        "L1": 0,
+        "L2": 30,
+        "L3": 61
       },
       "strays": [],
       "segments": {
@@ -315,7 +315,7 @@
           "size": 90112,
           "code": 31440,
           "data": 1242,
-          "functions": 173,
+          "functions": 183,
           "executed": 59
         },
         "iram": {
@@ -335,15 +335,15 @@
     "boot1": {
       "defined": 31898,
       "size": 34236,
-      "functions": 163,
+      "functions": 167,
       "executed": 51,
       "blocks": 320,
       "blocks_outside": 0,
       "levels": {
-        "L0": 15,
-        "L1": 1,
-        "L2": 0,
-        "L3": 0
+        "L0": 1,
+        "L1": 0,
+        "L2": 31,
+        "L3": 60
       },
       "strays": [],
       "segments": {
@@ -365,7 +365,7 @@
           "size": 3432,
           "code": 3188,
           "data": 176,
-          "functions": 36,
+          "functions": 40,
           "executed": 6
         },
         "iram0_data": {
@@ -410,9 +410,9 @@
       "blocks_outside": 0,
       "levels": {
         "L0": 1,
-        "L1": 1,
+        "L1": 0,
         "L2": 0,
-        "L3": 0
+        "L3": 5
       },
       "strays": [],
       "segments": {

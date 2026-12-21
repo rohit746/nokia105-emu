@@ -290,6 +290,7 @@ builds anyway.
 
 [docs/HARDWARE.md](docs/HARDWARE.md) has the register-level notes: memory
 map, every modelled peripheral, and the firmware addresses behind them.
+[docs/BOOT.md](docs/BOOT.md) follows the phone from reset to its first task.
 
 ## Layout
 
@@ -320,6 +321,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
 | `tools/gaps_report.py` | what Code discovery has yet to classify, by segment and kind |
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
+| `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |

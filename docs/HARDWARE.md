@@ -23,7 +23,8 @@ vectors to the guest's handlers nor sets DFAR/DFSR on this core.
 | `0x40000000` | 64 KB | internal SRAM |
 
 `0x205000e0`: bit 0 = boot ROM at address 0 (cleared by the boot ROM's
-last act), bit 1 must be set for a normal boot (else download mode).
+last act), bit 1 must be set for a normal boot (else download mode), bit 2 =
+the boot ROM jumps to the address in `0x20500164` at once (docs/BOOT.md).
 
 Firmware segments, as `mkelf.py` loads them (`tools/segments.py`). The table at flash
 `0x2d748` (source, destination, size, handler) loads kern_data, kern_data2,
@@ -38,13 +39,14 @@ scenarios of `tests/regress.py`.
 | kern_data | `0x040c0800` | r-x | code and constants: copied, then executed and never written (observed) |
 | kern_data2 | `0x042f8b08` | rw- | decompressed, then written and never executed (observed) |
 | iram0 | `0x40000000` | r-x | copied, then executed and never written (observed) |
-| iram2 | `0x40002000` | r-x | copied, then neither written nor executed (observed); the code at `0x4000201c` writes `0x205000e0`, the remap register, and jumps to 0 (inferred: not seen running) |
+| iram2 | `0x40002000` | r-x | copied, then neither written nor executed (observed); a restart image: the boot ROM looks for it (`bootrom:0x00001be0`) and calls the code at `0x4000201c`, which writes `0x205000e0`, the remap register, and jumps to 0 (observed: `tools/boot.py sram`) |
 | user | `0x08000000` | r-x | executed; pages mapped read-only (observed) |
 | rsrc | `0x08500000` | r-- | pages mapped read-only, never executed (observed) |
 
 ### Boot stages
 
 Three stages run one after another, and reuse each other's addresses.
+[docs/BOOT.md](BOOT.md) goes through what each of them does.
 Observed, with every block of the scenarios of `tests/regress.py` looked at:
 where each one starts and ends, which code runs, and that every block executed
 of the segments below holds the bytes of the image. The flags are from every
@@ -91,7 +93,9 @@ its numbers.
 Demand paging: 0x08000000 is mapped lazily. Each 4 KB chunk of the MMI
 image is a separate stream in Spreadtrum's LZMA variant, and the abort
 handler has the hardware LZMA engine decode the 1 KB slice holding the
-faulting address (the engine's windowed mode).
+faulting address (the engine's windowed mode). Pages of rsrc, at 0x08500000,
+are 4 KB. docs/BOOT.md, "Paging", has the tables, the frames and the way a
+fault takes.
 
 ### Where functions start
 

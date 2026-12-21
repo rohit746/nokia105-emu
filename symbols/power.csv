@@ -1,5 +1,5 @@
 address,kind,name,module,level,evidence
-0x00010d5c,thumb,power_cut,power,L1,"observed: for argument 0 writes 0x6e7f to 0x82001588, then sets bits 0x1f of 0x82001418"
+0x00010d5c,thumb,power_cut,power,L3,"void (int): sets the PMIC's clock sources and calibrates; with 0 it then writes 0x6e7f to 0x82001588, waits for the answer and cuts the power with bits 0x1f of 0x82001418; observed: tools/boot.py --calls: called with 1 by 0x00010e88 and returns, without those two writes"
 0x00010dd0,label,,power,L0,"observed: in 0x00010d5c, starts the write of 0x6e7f to 0x82001588"
 0x00010df6,thumb,power_off,power,L1,"observed: calls 0x00010d5c with 0, then stays at 0x00010e0a"
 0x00010e0a,label,,power,L0,"observed: in 0x00010df6, a branch to itself"
