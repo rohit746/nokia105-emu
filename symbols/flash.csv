@@ -26,13 +26,11 @@ address,kind,name,module,level,evidence
 0x00010464,label,chip_table,flash,L1,observed: 0x040c486c looks the flash chip up in it; 0x040c489c holds its address
 0x0001084c,label,image_header,flash,L1,observed: 0x000228d6 and 0x040c4200 read the offsets of the containers in it; 0x00014804 holds its address
 0x00010988,label,segments_offsets,flash,L1,observed: 0x00010954 reads the offsets of the table at 0x0002d748 from here
-0x000147e4,thumb,,flash,L0,inferred: checks the header at 0x00000028 up to 0x00000054 and returns 0x00000028
 0x00014804,label,,flash,L0,"observed: holds 0x0001084c, the image header's address"
 0x000182a4,label,,flash,L0,observed: copies the MMI container's header at 0x00038380
 0x000182dc,label,,flash,L0,observed: copies each of the descriptors at 0x0030e0d0
 0x000183bc,label,,flash,L0,"observed: reads where a page starts in a table of pages, 4 bytes a page"
 0x0001883c,label,,flash,L0,observed: copies the header of a part in pages and its table of pages
-0x0002269c,arm,,flash,L0,"observed: called to decode kern, user's and rsrc's pages and the stream at 0x0409b0d4, LZMA in Spreadtrum's variant"
 0x000228d6,label,,flash,L0,observed: reads the kernel's container's offset in the image header at 0x0001084c
 0x0002297a,label,,flash,L0,observed: reads the kernel's container's header at 0x0030e0f8
 0x0002298c,label,,flash,L0,observed: reads the kernel's container's size
@@ -81,7 +79,6 @@ address,kind,name,module,level,evidence
 0x043b0000,label,,flash,L0,observed: 0x0002269c decodes rsrc's pages to frames from here on
 0x0800ada8,thumb,,flash,L0,inferred: reads 0x20 bytes from 0x00000058 through 0x081ed5cc and compares four 8-byte blocks against the NV items loaded by 0x0800adec
 0x0800adec,thumb,,flash,L0,"inferred: reads four 8-byte NV items (ids 5, 377, 390 and 484 at 0x08117038) through 0x0400d9b6"
-0x0800ae2c,thumb,,flash,L0,observed: calls 0x081ed588 and checks efuse secure boot via 0x0806c37a; inferred: runs 0x0800adec and 0x0800ada8 when set
 0x0800ae62,thumb,,flash,L0,"inferred: when 0x0806c37a returns 0, loads the four NV items via 0x0800adec and writes 0x20 bytes to 0x00000058 through 0x081ed626"
 0x0800ae94,thumb,,flash,L0,observed: returns the comparison status stored by 0x0800ae2c
 0x0806c2a0,thumb,,flash,L0,observed: reads efuse block 2 to check whether secure boot is enabled (0 in the emulator)
@@ -101,8 +98,6 @@ address,kind,name,module,level,evidence
 boot1:0x40005fd8,arm,,flash,L0,inferred: scans flash for the header at 0x00000028 up to 0x00000054 and writes the flash chip id and size
 boot1:0x4000670c,label,,flash,L0,observed: reads the layout at 0x00000760
 boot1:0x40008b0c,label,,flash,L0,observed: reads the layout at 0x00000760
-boot1:0x40008c88,arm,,flash,L0,"observed: looks the flash chip up in the table at 0x00000400, whose address boot1:0x40008cd8 holds"
 boot1:0x40008cd8,label,,flash,L0,observed: holds 0x00000400
 bootrom:0x00001c2c,label,,flash,L0,inferred: loads the word count at 0x00000024 through the flash window before calling bootrom:0x00002160
 bootrom:0x000020b8,label,,flash,L0,observed: compares the first word of the header at 0x00000020 with a constant
-bootrom:0x00002160,thumb,,flash,L0,inferred: SHA-1 hashes r1 words from r0 and compares the five words against efuse

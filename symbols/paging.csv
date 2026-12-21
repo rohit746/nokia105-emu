@@ -1,0 +1,56 @@
+address,kind,name,module,level,evidence
+0x00010a50,thumb,memory_regions_get,paging,L3,"void (**table, *count): the 6 regions of 0x00028ab4; observed: tools/boot.py --calls: gives 6"
+0x00013cb4,arm,page_entry_make,paging,L3,"uint (frame, rights, cache bits, kind): the entry of a 64 KB, 4 KB or 1 KB page; observed: tools/boot.py --calls: returns 0 for kind 0"
+0x00013d58,arm,page_entry_repeats,paging,L3,"int (value, kind): 16 or 1 in a table of 4 KB pages, 64, 4 or 1 in one of 1 KB pages; observed: tools/boot.py --calls: returns 1"
+0x00013dc0,arm,page_tables_place,paging,L3,"void (address, size): where the first-level table is and, 16 KB further on, the second-level ones, and where they end; observed: tools/boot.py --calls: called with 0x043c0000 and 0xb000"
+0x00013de4,arm,paged_table_place,paging,L3,"void *(address, kind): the second-level table of an address, or room for a new one of 1 KB or 4 KB; observed: tools/boot.py --calls: returns the first free place behind the tables of the fixed ranges"
+0x00013e80,arm,page_entry_write,paging,L3,"int (*entry, value, kind): writes it as often as its kind needs; observed: tools/boot.py --calls: writes the first entry of the table for 0x08500000"
+0x00013ec0,arm,paged_tables_clear,paging,L3,"void (address, size, page): second-level tables whose entries all fault; observed: tools/boot.py --calls: called with 0x08500000, 4 MB and 0x1000 first"
+0x00013fe8,arm,prefetch_fault,paging,L3,"int (lr): calls the instruction handler with the address, lr - 4; observed: tools/boot.py --calls: gives 0x081eec0e to 0x0001865c and returns 1"
+0x00013ffc,arm,data_fault,paging,L3,"int (status, address): calls the data handler if the low three bits of the status are 7, a page that isn't there or may not be written; else returns 0; observed: tools/boot.py --calls: with status 7 returns 1"
+0x00014024,arm,page_map,paging,L3,"void (page, frame, rights, cache bits, size): writes the entry and drops the old one from the TLB; observed: tools/boot.py --calls: maps the page of 0x081eec0e to 0x043cb000"
+0x000140bc,arm,page_unmap,paging,L3,"void (page): makes its entry fault and drops it from the TLB; observed: tools/boot.py --calls: runs for the page of 0x081eec0e, the first brought in and the first to leave the ring"
+0x0001410c,arm,range_map_pages,paging,L3,"void (*entry, from, to, page, attributes): 4 KB pages in a second-level table, which it makes if the entry has none; observed: tools/boot.py --calls: makes the 256 pages from the fourth megabyte of the PSRAM on"
+0x000141a4,arm,range_map,paging,L3,"void (range): address, page number, size and attribute index; whole megabytes as sections, the rest by 0x0001410c; observed: tools/boot.py --calls: its first range is 0x10000000"
+0x000142b4,arm,memory_map_build,paging,L3,"void (void): maps every device range, then every region by its type: fixed ones at once, paged ones by 0x000186b0; then sets the two fault handlers; observed: tools/boot.py --calls: calls 0x000141a4 for the ranges, 0x00018660 for both paged regions and 0x000186b0"
+0x00014458,arm,paging_init,paging,L3,"void (void): turns the MMU off, finishes the attributes at 0x042f8be4, clears the 4,096 entries of a new table, fills it with 0x000142b4 and turns the MMU on; observed: tools/boot.py --calls: runs once, for 130,000 blocks; tools/boot.py --map at 0x040313f0 shows its map"
+0x000146a4,arm,dcache_flush_all,paging,L3,void (void): cleans and empties the data cache with interrupts off; observed: tools/boot.py --calls: runs after the kernel is unpacked
+0x00014718,arm,page_entry_of,paging,L3,"void *(table, offset, kind): the address of the entry for an offset in the megabyte; observed: tools/boot.py --calls: returns the entry of the page of 0x081eec0e"
+0x00014740,arm,page_table_of,paging,L3,void *(entry): the address of the second-level table in a first-level entry; observed: tools/boot.py --calls: takes the kind's bits off the address
+0x00014770,arm,fault_handler_set,paging,L3,"int (kind, function): 0 for instructions, 1 for data; observed: tools/boot.py --calls: called with 0 and 0x0001865c"
+0x000180f8,arm,device_ranges_get,paging,L3,void *(*count): the 8 ranges of registers and other memory at 0x042f9e08; observed: tools/boot.py --calls: gives 8 and returns 0x042f9e08
+0x00018118,arm,page_frame_take,paging,L3,"void *(page, frame, *found, state): puts the frame that leaves the ring in the kept list and gives back one from that list: the one that still holds the page, or the oldest; observed: tools/boot.py --calls: gives back a frame for another page once the ring is full"
+0x00018240,arm,page_directory_load,paging,L3,"int (state): goes through the container in the flash and keeps, for each paged region, where its pages' streams start; observed: tools/boot.py --calls: returns 1"
+0x0001847c,arm,page_in,paging,L3,"int (address): takes the oldest frame of the ring, brings the page in, maps it read-only and returns 1; stops the phone for an address in no paged region; observed: tools/boot.py --calls: for 0x081eec0e returns 1 after 176 blocks"
+0x0001865c,arm,page_fault_handler,paging,L3,a branch to 0x0001847c; observed: tools/boot.py --calls: runs for every page fault of the run
+0x00018660,arm,paged_region_add,paging,L3,"void (region): copies address, size, frames, their size and the page's size to the next state block at 0x04316030; observed: tools/boot.py --calls: runs for 0x08000000 and 0x08500000"
+0x000186b0,arm,paged_regions_init,paging,L3,"void (void): frames and empty second-level tables for each paged region, then the directory of the compressed pages; observed: tools/boot.py --calls: runs once"
+0x00018700,arm,page_list_insert,paging,L3,"void (node, at); observed: tools/boot.py --calls: runs for each frame's record"
+0x00018718,arm,page_list_remove,paging,L3,void (node); observed: tools/boot.py --calls: runs once the ring is full
+0x00018738,arm,page_hash,paging,L3,"uint (page): one of 512 slots; observed: tools/boot.py --calls: runs with the page of 0x081eec0e, the first to leave the ring"
+0x0001874c,arm,page_frames_init,paging,L3,"void (state): one record of 0x1c bytes for each frame, the first half in the ring of mapped frames, the rest in the list of kept ones; observed: tools/boot.py --calls: runs for both regions"
+0x00018828,arm,container_read,paging,L3,"int (out, size, offset, container): copies a part of the container; observed: tools/boot.py --calls: returns 0"
+0x00018848,arm,page_decode,paging,L3,"void (offset, size, frame, region): finds the page's stream in the directory and has the LZMA engine decode it to the frame; observed: tools/boot.py --calls: has 0x400 bytes decoded to 0x043cb000"
+0x00026fb4,arm,undefined_vector,paging,L2,the undefined-instruction vector: saves the registers and goes to the fault recorder; inferred: from its code
+0x00027028,arm,swi_vector,paging,L2,the software-interrupt vector: saves the registers and goes to the fault recorder; the firmware has no such calls to serve; inferred: from its code
+0x00027070,arm,prefetch_abort_vector,paging,L3,"gives the abort to 0x00013fe8 and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x081eec0e, block 3,999,753, and the firmware goes on there"
+0x00027168,arm,data_abort_vector,paging,L3,"gives the CPU's fault status and address to 0x00013ffc and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x08298780, block 5,267,424, and the firmware goes on there"
+0x0002728c,arm,unused_vector,paging,L2,the vector the CPU doesn't use: as 0x00026fb4; inferred: from its code
+0x000272d8,arm,fiq_vector,paging,L2,the fast-interrupt vector: saves the registers and calls 0x00011572; inferred: from its code
+0x0002864c,arm,cpu_control_get,paging,L3,uint (void): the CPU's control register; observed: tools/boot.py --calls: returns it without the bits for the MMU and the caches
+0x0002868c,arm,page_table_base_set,paging,L3,void (address): the CPU's table address; observed: tools/boot.py --calls: called with 0x043c0000
+0x000286bc,arm,mmu_enable,paging,L3,"void (void): TLB emptied, the domains' rights 0xffffffcd, then MMU and caches on; observed: tools/boot.py --calls: the MMU is on afterwards"
+0x00028754,arm,mmu_disable,paging,L3,"void (void): MMU and caches off, data cache cleaned, TLB emptied; observed: tools/boot.py --calls: runs before each of the two tables is made"
+0x000288fc,arm,dcache_clean_line,paging,L3,"void (address): the data cache's line, to memory; observed: tools/boot.py --calls: called with entries of the table at 0x043c0000"
+0x0002890c,arm,write_buffer_drain,paging,L3,int (void): waits until all writes are done; observed: tools/boot.py --calls: runs after each page is decoded
+0x00028ab4,label,memory_regions,paging,L1,"inferred: 6 entries of 0x18 bytes, which 0x00010a50 gives out: address, size, physical address, type, and for a paged region the size of its frames and of a page"
+0x0002a340,label,page_rights_filling,paging,L1,inferred: the access bits that 0x0001847c gives a page while it is decoded: 3 for all four parts
+0x0002a350,label,page_rights_ready,paging,L1,"inferred: the access bits that 0x0001847c gives a page that is ready: 0, read-only, for all four parts"
+0x042f8bc8,label,page_table_places,paging,L1,"inferred: the first-level table's address, then where the second-level ones start, continue and end, as 0x00013dc0 sets them"
+0x042f8bdc,label,page_fault_handlers,paging,L1,inferred: the two functions that 0x00014770 sets and 0x00013fe8 and 0x00013ffc call
+0x042f8be4,label,page_attributes,paging,L1,"inferred: 9 entries of 0x10 bytes that 0x000141a4 picks from: the bits of a page, of a second-level table and of a section, and the domain"
+0x042f9e08,label,device_ranges,paging,L1,"inferred: 8 entries of 0x10 bytes, which 0x000180f8 gives out: address, page number, size, attribute index"
+0x042f9e88,label,page_directories,paging,L1,inferred: 0x20 bytes for each paged region that 0x00018240 fills: where the pages' streams start and how large a compressed page is
+0x04316030,label,paged_regions,paging,L1,"inferred: 0x828 bytes for each paged region: its entry of 0x00028ab4, the ring, the list of kept frames, 512 hash slots and the frames' records"
+0x043c0000,label,page_tables,paging,L1,"inferred: region 3 of 0x00028ab4: the first-level table, then the second-level ones; 0x0001454c and 0x00014458 give it to the MMU"
+0x043cb000,label,page_frames,paging,L1,inferred: the 212 frames of 1 KB that 0x00028ab4 gives the region at 0x08000000

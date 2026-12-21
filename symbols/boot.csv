@@ -1,25 +1,396 @@
 address,kind,name,module,level,evidence
-0x00000000,arm,reset_vector,boot,L1,"observed: runs, and jumps through a literal; inferred: the reset vector, as the first word of the segment at 0"
-0x000008f0,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40008d18 jumps to it
-0x00000954,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000cf8 jumps to it
-0x00000988,arm,boot_key_check,boot,L1,"observed: returns 1 when bit 1 of 0x205000e0 is clear, else depends on 0x87000008 and 0x8700002c; inferred: 1 leads to download mode"
-0x00002034,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40008d10 jumps to it
-0x000020cc,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d20 jumps to it
-0x00002110,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d28 jumps to it
-0x00002174,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d30 jumps to it
-0x00002240,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d10 jumps to it
-0x000025ec,arm,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40000d18 jumps to it
-0x00003684,thumb,,boot,L0,inferred: the first stage's code in the flash; the veneer at boot1:0x40008cdc jumps to it
+0x00000000,arm,reset_vector,boot,L3,"the first stage's reset vector, the word the flash starts with; goes to 0x00004730. Its other seven go to the firmware's table at 0x00010400; observed: tools/boot.py --calls: runs right after bootrom:0x40000014"
+0x000008f0,arm,boot1_flash_address,boot,L2,"int (address): 1 if the flash chip's part of memory, by the chip's description, holds the address; for the command that writes a download; inferred: from its code"
+0x00000954,arm,boot1_version_size,boot,L2,"int (void): 0x22, the size of the version sent to a host; inferred: from its code"
+0x0000095c,arm,boot1_download_asked,boot,L3,"int (void): 1 if the low 5 bits of the PMIC's 0x82001568 are 0x15, the firmware's request for download mode, and then writes the word back empty; observed: tools/boot.py --calls: returns 0; request: returns 1"
+0x00000988,arm,boot_key_check,boot,L3,"int (void): 1 for the USB download: the request of 0x0000095c, bit 1 of 0x205000e0 clear, or after 20 ticks the key of index 0 down (index 16 on one kind of chip); observed: tools/boot.py --calls: returns 0; request and late-key: returns 1"
+0x00000a0c,arm,boot1_usb_download_enter,boot,L3,"void (void): notes 0x5a in bits 8 to 15 of 0x8b000228 and goes to boot1:0x40000a80; observed: tools/boot.py late-key --calls: runs, and as no host comes it returns and 0x000014c4 stays at 0x00001528; strap: the same"
+0x00000a30,arm,boot1_keypad_off,boot,L3,void (void): clears the keypad's interrupts and stops its clock; observed: tools/boot.py late-key --calls: writes 0x87000010 and 0x8b0020a8
+0x00001378,arm,boot1_loaded_image_checks,boot,L2,"int (void): 1 if what a download just wrote is signed right, by the 0x200 bytes at its end, or if the fuses don't ask for that; inferred: from its code"
+0x000013b4,arm,boot1_firmware_start,boot,L3,"void (image): copies the signature at 0x00010200 to internal SRAM, checks it if the fuses ask for that (a wrong one stops the phone in a loop), resets the DMA and the flash, cleans the cache, turns the MMU off and jumps to the image; observed: tools/boot.py --calls: the check is not asked for; secure: it passes, 5.7 million blocks later; both end in boot1:0x40008c84"
+0x000014c4,arm,boot1_main,boot,L3,"int (void): the MMU, the hardware, the download checks, then the firmware; observed: tools/boot.py --calls: calls 0x00002b88, boot1:0x400088ac, boot1:0x40008bb4, boot1:0x40000320, 0x00000988, boot1:0x400003a0, boot1:0x400038bc twice and 0x000013b4"
+0x00001528,label,boot1_no_host,boot,L1,"inferred: in 0x000014c4, a branch to itself, where the first stage ends if it was asked for a download and no host came"
+0x00002034,arm,boot1_erase_limit,boot,L2,"uint (void): 0, an address that the erase before a download is written compares its own with; inferred: from its code"
+0x000020cc,arm,boot1_usb_control_init,boot,L3,"int (void): USB endpoint 0, as bootrom:0x00001888; observed: tools/boot.py late-key --calls: writes 0x90000064, 0x90000068 and 0x90000070"
+0x00002110,arm,boot1_usb_receive_init,boot,L3,int (void): the endpoint that receives; observed: tools/boot.py late-key --calls: writes 0x90000100 to 0x90000114
+0x00002174,arm,boot1_usb_send_init,boot,L3,int (void): the endpoint that sends; observed: tools/boot.py late-key --calls: writes 0x90000140 to 0x90000154
+0x00002240,arm,boot1_usb_send_packet,boot,L2,"int (endpoint, data, size): as bootrom:0x00001976; inferred: from its code"
+0x000025ec,arm,boot1_usb_byte,boot,L3,"int (*timeout): as bootrom:0x000013f8; observed: tools/boot.py late-key --calls: with no host it returns after 16,000 ticks"
+0x0000278c,arm,boot1_fuses_on,boot,L3,"void (void): clocks, resets and powers the fuse block, as bootrom:0x00002538; observed: tools/boot.py --calls: writes 0x82002010 in three steps"
+0x0000280c,arm,boot1_fuses_off,boot,L3,void (void): the reverse; observed: tools/boot.py --calls: writes 0x82002010 back to 0
+0x00002844,arm,boot1_fuse_read,boot,L3,"int (block, *out): as bootrom:0x000025ba; observed: tools/boot.py --calls: reads block 2 and returns 0"
+0x000028cc,arm,boot1_hash_fuses_read,boot,L3,int (out[5]): fuse blocks 9 to 13; observed: tools/boot.py secure --calls: selects them in turn
+0x00002a24,arm,boot1_wait_ms,boot,L3,"uint (void): the milliseconds of 0x8100300c, read until two reads agree; observed: tools/boot.py --calls: returns what it read"
+0x00002a44,arm,boot1_adi_write,boot,L3,"void (register, value): waits until the ADI's queue has room and writes; observed: tools/boot.py request --calls: writes 0 to 0x82001568"
+0x00002a70,arm,boot1_adi_read,boot,L3,uint (register): writes its low 12 bits to 0x82000008 and waits until bit 31 of 0x8200000c is clear; observed: tools/boot.py --calls: reads 0x82001568
+0x00002aa8,arm,boot1_reset_note_clear,boot,L3,"void (code): empties the PMIC's 0x82001568, 0x8200156c and 0x82001570 and writes a code to the low 5 bits of the first; observed: tools/boot.py request --calls: runs with 0 and writes all three"
+0x00002b88,arm,boot1_adi_on,boot,L3,"void (void): resets the ADI again, clears bit 30 of 0x82000010 and 0x82000000; observed: tools/boot.py --calls: writes the two and 0x8b0010a8"
+0x00002e70,arm,boot1_psram_timings,boot,L3,"void *(maker): the entry for a chip in a table of 0x70 bytes each, or 0; observed: tools/boot.py --calls: returns 0 for maker 0, as no entry has that"
+0x00002eac,arm,boot1_psram_init,boot,L3,"void (void): sets up the PSRAM controller at 0x20000000, asks the chip for its maker with the mode register, takes the timings for it and writes them to both; observed: tools/boot.py --calls: writes the controller from 0x20000000 to 0x200000a0; the emulated chip answers 0 for its maker"
+0x000033cc,arm,boot1_chip_id,boot,L3,"int (void): a number for each of five kinds of chip from the letters and number at 0x8b00035c to 0x8b000364, 0x7fffffff for another chip; observed: tools/boot.py --calls: returns the third kind's"
+0x000034f4,arm,boot1_clocks_init,boot,L3,"void (void): sets the CPU's clock source, the low two bits of 0x8b00004c, and two dividers at 0x8d20002c and 0x8d200030; observed: tools/boot.py --calls: writes 3, 2 and 0x100"
+0x00003554,arm,boot1_memory_init,boot,L3,"void (void): 0x000034f4, then 0x00002eac, then copies 0x20 bytes of PSRAM onto themselves; observed: tools/boot.py --calls: calls the two and goes through the copy"
+0x00003574,arm,boot1_adi_reset,boot,L3,"void (void): clocks the ADI and pulses its reset; observed: tools/boot.py --calls: writes 0x8b0010a8, 0x8b001068 and 0x8b002068"
+0x000035ac,arm,boot1_pmic_read,boot,L3,"uint (register): as 0x00002a70, without waiting for the counter; observed: tools/boot.py --calls: reads 0x820015ac"
+0x000035d4,arm,boot1_pmic_write,boot,L3,"void (register, value): waits for room, writes, and waits until the queue is empty; observed: tools/boot.py --calls: writes 0x820015ac"
+0x000035f8,arm,boot1_pmic_init,boot,L3,void (void): sets bit 2 of the PMIC's 0x820015ac and 0x640 in 0x820015a8; observed: tools/boot.py --calls: writes both
+0x00003684,thumb,boot1_vsnprintf,boot,L2,"int (out, size, format, arguments): formats text into a buffer; inferred: from its code"
+0x00003ac8,arm,boot1_c_start,boot,L3,"the C library's start: its memory, itself, then main at 0x000014c4; observed: tools/boot.py --calls: runs after the scatter-load and never returns"
+0x000044b0,arm,boot1_c_memory,boot,L3,"void (void): 0x00004650, and notes the heap; observed: tools/boot.py --calls: runs before main"
+0x00004550,thumb,boot1_c_init,boot,L3,"int (heap, limit): the locale and the other parts of the C library's state; observed: tools/boot.py --calls: runs once, before main, and touches no register of the hardware"
+0x00004650,arm,boot1_c_state_clear,boot,L3,void (void): clears the C library's state and moves the stack to boot1:0x40002f98; observed: tools/boot.py --calls: the stack is there afterwards
+0x00004730,arm,boot1_start,boot,L3,"clocks and PSRAM, the scatter-load by the table at 0x00004ccc, then the C start; observed: tools/boot.py --calls: calls 0x00003574, 0x00003554, 0x000007f0 and 0x00003ac8 in that order"
+0x0000496c,arm,boot1_caches_clear,boot,L3,void (void): empties the instruction cache and the TLB; observed: tools/boot.py --calls: runs before the MMU goes on
+0x00004994,arm,boot1_mmu_on,boot,L3,"void (void): sets the table's address, 0x043fc000, gives every domain full access and turns the MMU and the caches on; observed: tools/boot.py --calls: the MMU is on afterwards"
+0x000049d4,arm,boot1_mmu_off,boot,L3,"void (void): turns the MMU and the caches off, cleans the data cache and empties the instruction cache; observed: tools/boot.py --calls: the MMU is on before it and off after it"
+0x00004ccc,label,segments_table_boot1,boot,L1,"the first stage's scatter-load table: 9 entries of source, destination, size and handler; observed: tools/boot.py --calls: 0x000007f0 goes through it"
+0x00010400,arm,firmware_vectors,boot,L3,"the firmware's vector table, 8 jumps; the first stage's last jump lands on the first one: reset 0x00026df0, undefined 0x00026fb4, SWI 0x00027028, prefetch abort 0x00027070, data abort 0x00027168, unused 0x0002728c, IRQ 0x00026ed4, FIQ 0x000272d8; observed: tools/boot.py --calls: runs right after boot1:0x40008c84"
+0x000108cc,thumb,boot_flash_size_set,boot,L3,"int (bytes): writes the size in megabytes, a single bit from 1 to 128, to 0x20a00200; 0 for another size; observed: tools/boot.py --calls: with 4 MB writes 4 to 0x20a00200 and returns 1"
+0x00010938,thumb,boot_flash_size_init,boot,L3,int (void): takes the flash's size from the boot header and gives it to the flash controller; 0 if the header isn't there; observed: tools/boot.py --calls: returns 1
+0x0001094c,arm,segments_load_all,boot,L3,"void (void): loads the address and end of the table at 0x0002d748 and runs on into 0x00010954, which goes on to 0x00025110; observed: tools/boot.py --calls: runs up to 0x00025110, 140,000 blocks later"
+0x00010b1a,thumb,boot_adi_reset,boot,L3,"void (void): clocks the ADI, pulses its reset at 0x8b001068 and 0x8b002068 and clears bit 30 of 0x82000010; observed: tools/boot.py --calls: writes 0x8b0010a8, 0x8b001068, 0x8b002068 and 0x82000010"
+0x00010b42,thumb,adi_write_early,boot,L3,"void (register, value): waits for room in the ADI's queue, writes, and waits until it is empty; observed: tools/boot.py --calls: writes 0x82001578"
+0x00010b56,thumb,adi_read_early,boot,L3,"uint (register): writes its low 12 bits to 0x82000008, waits until bit 31 of 0x8200000c is clear and returns the low 16; observed: tools/boot.py --calls: reads 0x82001574"
+0x00010b84,thumb,pmic_reset_control_on,boot,L3,void (void): sets bit 1 of the PMIC's 0x82001578; observed: tools/boot.py --calls: writes 2 to 0x82001578
+0x00010bb2,thumb,chip_id_read,boot,L3,"void (void): keeps the PMIC's ID and the chip's name, number and version from 0x8b00035c on, and a number for the chip that 0x00010ed4 returns; observed: tools/boot.py --calls: reads 0x8b00035c to 0x8b000364 and the PMIC's registers 0x82001404 and 0x82001400"
+0x00010e88,thumb,main_clocks_and_pins,boot,L3,"void (void): clock gates, the clock tables, the PMIC's clocks, the pins, and the DSP's start word; observed: tools/boot.py --calls: writes 0x205000c4 and 0x205000b4, then what its calls write"
+0x00010ed4,thumb,chip_id_get,boot,L3,int (void): the chip's number; observed: tools/boot.py --calls: returns the number of the first stage's 0x000033cc
+0x00011098,thumb,pmic_reset_bit11,boot,L3,uint (void): bit 11 of the PMIC's 0x82001574; observed: tools/boot.py --calls: reads 0 and returns 0
+0x000110a8,thumb,pmic_reset_bit11_clear,boot,L2,void (void): sets bit 14 of 0x82001578 and clears it again; inferred: from its code
+0x000110d4,thumb,pmic_reset_bit12,boot,L3,uint (void): bit 12 of 0x82001574; observed: tools/boot.py --calls: reads 0 and returns 0
+0x000110e4,thumb,pmic_reset_bit7,boot,L2,uint (void): bit 7 of 0x82001574; inferred: from its code
+0x000110f2,thumb,pmic_reset_bit12_clear,boot,L2,void (void): sets bit 15 of 0x82001578 and clears it again; inferred: from its code
+0x0001111e,thumb,running_mark_set,boot,L3,"void (mark): writes it to the PMIC's 0x82001568, 0x8200156c and 0x82001570, and to 0x8b000228; observed: tools/boot.py --calls: the four writes, the last part of 0x040032f4"
+0x00011190,thumb,boot_clocks_and_cache,boot,L3,"void (void): the clocks, then the instruction cache; observed: tools/boot.py --calls: calls 0x00027cbc and 0x00028894"
+0x0001119c,thumb,boot_control_bits_clear,boot,L3,void (void): clears bits 19 to 21 of 0x8b0001a0; observed: tools/boot.py --calls: reads bits 18 to 21 as set and writes back bit 18
+0x000111ac,thumb,reset_mark_differs,boot,L2,"int (mark): 0 if the low 5 bits of 0x82001568 are those of the mark, else 1; inferred: from its code"
+0x000111cc,thumb,reset_was_bit11,boot,L3,int (void): 1 if 0x00011098 finds its bit; observed: tools/boot.py --calls: returns 0
+0x000111da,thumb,reset_left_mark,boot,L3,int (void): 1 if the PMIC's 0x8200156c is 0 and its 0x82001568 isn't; observed: tools/boot.py --calls: reads both as 0 and returns 0
+0x000111fc,thumb,reset_was_bit12_only,boot,L3,int (void): 1 if bit 12 is set and bit 7 isn't; observed: tools/boot.py --calls: returns 0
+0x00011216,thumb,reset_was_bit12_and_7,boot,L3,int (void): 1 if bits 12 and 7 of 0x82001574 are both set; observed: tools/boot.py --calls: returns 0
+0x0001125c,thumb,reset_note_get,boot,L3,"uint (field): the fields of 0x000112aa, not shifted down; observed: tools/boot.py --calls: field 3, then field 0, are 0"
+0x000112aa,thumb,reset_note_set,boot,L2,"void (field, value): field 0 is the low 5 bits of 0x82001568, 1 to 3 are its bits 5, 6 and 7; inferred: from its code"
+0x00011350,thumb,reset_code_set,boot,L2,"void (code): writes the code to the low 5 bits of 0x82001568 through 0x000112aa, or 0x15, the request for download mode, if a flag in memory asks for that; inferred: from its code"
+0x0001136c,thumb,boot_clocks_init,boot,L3,"void (void): calls 0x00011190; observed: tools/boot.py --calls: runs once, after the flash's size"
+0x00011374,thumb,boot_bits_clear,boot,L3,void (void): calls 0x0001119c; observed: tools/boot.py --calls: calls 0x0001119c
+0x0001137c,thumb,boot_reset_reason_check,boot,L3,"void (void): finds out from the PMIC whether the last run ended in a watchdog or an unexpected reset, and then writes a code for it to 0x82001568; observed: tools/boot.py --calls: reads 0x82001574, 0x8200156c and 0x82001568, finds all 0 and writes nothing"
+0x000113fe,thumb,running_mark_write,boot,L3,"void (void): calls 0x0001111e with 0x1f1f, the word at 0x00028c28; observed: tools/boot.py --calls: calls it with 0x1f1f"
+0x0001140a,thumb,reset_note_code,boot,L3,uint (void): field 0 of 0x0001125c; observed: tools/boot.py --calls: returns 0
+0x0001141a,thumb,lcd_clear_not_asked,boot,L3,int (void): 1 if bit 0 of the PMIC's 0x8200153c is clear; else 0x04003050 clears the LCD; observed: tools/boot.py --calls: returns 1
+0x00011424,thumb,reset_note_flag,boot,L3,uint (void): field 3 of 0x0001125c; observed: tools/boot.py --calls: returns 0
+0x00011448,arm,firmware_twice_veneer,boot,L2,"a veneer, add ip, pc, #1 and bx ip, to 0x00011450; inferred: from its code"
+0x00011450,thumb,firmware_twice,boot,L2,"void (void): the assertion 0x000120f0, for a firmware that starts while bits 8 to 15 of 0x8b000228 still hold the mark 0x1f of a running one; inferred: from its code"
+0x00011458,thumb,interrupts_init,boot,L3,"void (void): 0x000166c0, then 0x000164d6; observed: tools/boot.py --calls: calls both"
+0x0001454c,arm,identity_map_init,boot,L3,"void (void): writes 4,096 one-megabyte sections that map every address to itself, the first 513 cached and the rest not, in the region of type 3 of the table at 0x00028ab4, and turns the MMU on; observed: tools/boot.py --calls: writes the table at 0x043c0000; the MMU is on afterwards, and tools/boot.py --map at 0x040000c4 shows the identity map"
+0x000147e4,thumb,boot_header_find,boot,L3,"void *(void): 0x00000028 if the words there and 4 and 44 bytes further on are the header's three marks, else 0; observed: tools/boot.py --calls: returns 0x28"
+0x00015598,thumb,clock_tables_run,boot,L3,int (void): goes through the two tables of clocks and calls each entry's function for the state it is to start in; observed: tools/boot.py --calls: writes clock registers of the PMIC and of 0x8b000000's block and returns 0
+0x000158c0,thumb,clock_objects_init,boot,L3,"int (void): a mutex, then the lists of the two clock tables; observed: tools/boot.py --calls: returns 0"
+0x00015b50,thumb,dma_open,boot,L3,void (void): calls 0x0001d62c; observed: tools/boot.py --calls: calls it
+0x00016450,thumb,hisr0_loop,boot,L3,"void (void): the first task: waits for its event and runs the handlers queued for it, for good; observed: tools/boot.py --calls: the first function of a thread to run, right after the scheduler starts"
+0x000164d6,thumb,interrupt_threads_init,boot,L3,"void (void): clears the table of handlers and creates the threads ""hisr0"", ""hisr1"" and ""hisr2""; observed: tools/boot.py --calls: creates the three"
+0x000166c0,thumb,interrupt_controller_init,boot,L3,"void (void): turns all lines off, clears the PMIC's mask and turns line 0x24 on; observed: tools/boot.py --calls: writes all ones to 0x8000000c and 0x8000100c, 0 to 0x82001028 and 0x10 to 0x8000102c"
+0x00016b5c,thumb,pins_init,boot,L3,"void (void): writes the pin table, pairs of a register and a value that end with -1, then 0x00016be0; observed: tools/boot.py --calls: writes the pin registers from 0x8c000004 on"
+0x00016be0,thumb,gpio_defaults_init,boot,L3,"void (void): goes through the table of GPIO lines, 12 bytes an entry, and makes each an output with its value or an input; observed: tools/boot.py --calls: writes the GPIO registers from 0x8a000104 on"
+0x00016d5c,thumb,rtc_init,boot,L3,"int (void): the clock ""RTC"", clears its interrupts, and registers a handler for line 0x42; observed: tools/boot.py --calls: writes 0x820011b0 and returns 0"
+0x00017248,thumb,rtc_irq_bits_get,boot,L2,uint (void): the PMIC's 0x820011b4; inferred: from its code
+0x000174fa,thumb,i2c_open,boot,L3,int (bus): sets up one of 6 buses once; observed: tools/boot.py --calls: returns 0 for bus 0
+0x00017622,thumb,i2c_control,boot,L3,"int (bus, command, value): sets a parameter of an open bus; observed: tools/boot.py --calls: writes 0x81000028 of bus 1 and returns 0"
+0x0001ad38,thumb,os_words_reset,boot,L3,void (void): fills 100 words with one value and clears two; observed: tools/boot.py --calls: runs once in 0x00018fc6
+0x0001ad54,thumb,fault_flag_set,boot,L3,void (flag): whether a fault starts the phone again; kept for 0x00011e76; observed: tools/boot.py --calls: runs with 0
+0x0001ad72,thumb,diag_channels_copy,boot,L3,void (void): copies 400 bytes of what 0x0400c5d4 read; observed: tools/boot.py --calls: runs once
+0x0001ade8,thumb,os_callback_set,boot,L3,void (function): keeps it; observed: tools/boot.py --calls: runs once
+0x0001adfc,thumb,firmware_main,boot,L3,"int (void): 0x0001ed1c, the kernel's unpacking at iram:0x400001a0, then the kernel by 0x0001a630; observed: tools/boot.py --calls: calls the three in that order and never returns"
+0x0001ae0e,thumb,atc_thread_start,boot,L3,"void (void): calls 0x080141e8, which is empty, and 0x081a1910, which creates the thread ""T_P_ATC""; observed: tools/boot.py --calls: calls both"
+0x0001be56,thumb,charger_port_type,boot,L3,int (void): calls 0x000212ca; observed: tools/boot.py --calls: returns 3
+0x0001d62c,thumb,dma_init,boot,L3,"void (void): the clock ""DMA"", clears the 27 channels' entries and registers the handler for line 0x1f; observed: tools/boot.py --calls: sets bit 31 of 0x8000002c, line 0x1f"
+0x0001ed1c,thumb,main_hardware_init,boot,L3,"void (void): the first memory map, the flash chip's layout, the chip's ID, clocks and pins, and the LZMA engine; observed: tools/boot.py --calls: calls 0x0001454c, 0x040c4152, 0x00010bb2, 0x00010e88 and 0x00022850"
+0x0001ed34,thumb,base_drivers_init,boot,L3,"void (void): interrupts, the PMIC's supplies, clocks, RTC, I2C, DMA, paging and the external interrupts; observed: tools/boot.py --calls: calls them in the order docs/BOOT.md gives and returns 1.3 million blocks after the reset"
+0x0001ed80,thumb,more_drivers_init,boot,L3,"void (void): the GPIO interrupts, USB, the cipher block, the clock changer and the charger, 10 calls; observed: tools/boot.py --calls: calls the ten in the order docs/BOOT.md gives"
+0x0001edac,thumb,init_empty,boot,L3,void (void): returns; observed: tools/boot.py --calls: returns at once
+0x0001f0ea,thumb,power_key_released,boot,L3,"int (void): 1 if the power key is up now and 30 ms later; observed: tools/boot.py --calls: returns 0, as the run still holds the key"
+0x0001f2b0,thumb,pmic_supply_defaults_init,boot,L3,"int (void): sets or clears bits of PMIC registers by a table, up to the entry 0x2e; observed: tools/boot.py --calls: writes 0x820014e0 among others and returns 0"
+0x0001f3fa,thumb,supply_voltage_set,boot,L3,"int (supply, millivolts): works out the step from the supply's entry and writes it a step at a time; observed: tools/boot.py --calls: returns 0 for supply 0x1e at 2,500 mV"
+0x0001f5d2,thumb,supply_trims_init,boot,L3,"void (void): the supplies' trim values, from the fuses; observed: tools/boot.py --calls: reads the fuses and writes the PMIC"
+0x0001f922,thumb,analog_bits_init,boot,L3,"void (void): bits of 0x8b000000 and of other analog registers in that block; observed: tools/boot.py --calls: writes 0x8b000000, 0x8b000318 and 0x8b000320 among others"
+0x00020810,thumb,uart_wakeup_kind_set,boot,L3,"void (kind): 0, 1 or 2, to 0x0402a88c for UART 1; observed: tools/boot.py --calls: writes 0x8b000044 and 0x8b0001c4"
+0x00020a9a,thumb,eic_open,boot,L3,void (void): calls the external interrupts' set-up the first time; observed: tools/boot.py --calls: writes 0x8b0010a8 and the PMIC's 0x82001410
+0x00020d2a,thumb,iram_pools_get,boot,L3,"void *(*count): the table of internal SRAM's pools, and 1; observed: tools/boot.py --calls: returns 0x0002ca48"
+0x000212ca,thumb,usb_line_probe,boot,L3,"int (void): drives the USB data lines through 0x8b000220 and reads them at 0x8b000240, to tell what is connected; 3 if bit 1 stays clear; observed: tools/boot.py --calls: writes 0x8b000220, reads 0x8b000240 as 0 and returns 3"
+0x00025110,arm,firmware_c_start,boot,L3,"the C library's start: its own set-up, then main at 0x0001adfc; observed: tools/boot.py --calls: calls 0x000273c8, 0x000266f4, 0x00026630, 0x00026700 and 0x0001adfc in that order and never returns"
+0x00026630,thumb,c_library_init,boot,L3,"int (heap, limit): the locale and the other parts of the C library's state; observed: tools/boot.py --calls: runs once and touches no register of the hardware"
+0x000266f4,arm,c_heap_none,boot,L3,int64 (void): the bounds of a heap for the C library; observed: tools/boot.py --calls: returns 0xffffffff in r0 and leaves no room
+0x00026700,arm,c_start_hook_identity,boot,L3,int (value): returns its argument; observed: tools/boot.py --calls: returns the r0 it was given
+0x00026df0,arm,firmware_start,boot,L3,"the firmware's reset: stops if the running mark is there, resets the ADI, sizes the flash, sets the clocks, the stacks and the memory, then goes to the C start; observed: tools/boot.py --calls: goes from 0x00010400 to the C start, 140,000 blocks later, and never returns"
+0x00026ed4,arm,firmware_irq_vector,boot,L2,the interrupt vector: a branch to the veneer at 0x00028400; inferred: from its code
+0x000273c8,thumb,c_start_hook_empty,boot,L3,void (void): returns; observed: tools/boot.py --calls: returns at once
+0x00027cbc,thumb,boot_clock_dividers_set,boot,L3,"void (void): the CPU's clock source, the low two bits of 0x8b00004c, and two dividers at 0x8d20002c and 0x8d200030, as the first stage's 0x000034f4; observed: tools/boot.py --calls: writes 3, 2 and 0x100"
+0x00028060,arm,veneer_kernel_unpack,boot,L3,a veneer to iram:0x400001a0; observed: tools/boot.py --calls: goes to iram:0x400001a0
+0x000287f0,arm,dcache_flush,boot,L3,"void (void): cleans and empties the data cache, then empties the TLB; observed: tools/boot.py --calls: runs before the table's address is set"
+0x00028880,arm,icache_enable,boot,L3,void (void): sets bit 12 of the CPU's control register; observed: tools/boot.py --calls: runs once here
+0x00028894,arm,boot_icache_on,boot,L3,void (void): keeps the flags around 0x00028880; observed: tools/boot.py --calls: calls 0x00028880 and returns the r0 it was given
+0x00028c28,label,running_mark,boot,L1,inferred: the word 0x1f1f that 0x000113fe passes on and 0x00026df0 compares with
+0x0002ca48,label,iram_pools,boot,L1,inferred: the table of internal SRAM's pools that 0x00020d2a returns
 0x0002d748,label,segments_table,boot,L1,"observed: 0x00010954 reads it; entries of source, destination, size and handler"
-boot1:0x04231824,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00003854"
-boot1:0x40000cf8,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00000954"
-boot1:0x40000d10,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00002240"
-boot1:0x40000d18,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x000025ec"
-boot1:0x40000d20,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x000020cc"
-boot1:0x40000d28,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00002110"
-boot1:0x40000d30,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00002174"
-boot1:0x40008c84,arm,boot1_jump,boot,L1,"observed: runs, jumps to r0, which is 0x00010400 in a run"
-boot1:0x40008cdc,arm,,boot,L0,"inferred: a veneer, ldr ip, [pc] and bx ip, to 0x00003684"
-boot1:0x40008d10,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x00002034"
-boot1:0x40008d18,arm,,boot,L0,"inferred: a veneer, ldr pc, [pc, #-4], to 0x000008f0"
-bootrom:0x40000014,thumb,bootrom_leave,boot,L1,"observed: runs, the boot ROM's last block; writes 0 to 0x205000e0 and calls address 0"
+0x04001724,arm,lcd_init,boot,L3,"int (void): the LCD's semaphores, the panel's entry and the controller; observed: tools/boot.py --calls: returns 0"
+0x04001fa8,arm,lcd_fill,boot,L2,"void (panel, colour): fills the panel's buffer with one colour and shows it; inferred: from its code"
+0x04002dee,thumb,version_get,boot,L3,char *(index): one of the 10 version texts; observed: tools/boot.py --calls: called with 0 to 9
+0x04002e20,thumb,version_count,boot,L3,int (void): 10; observed: tools/boot.py --calls: returns 10
+0x04002eda,thumb,dsp_code_load,boot,L3,"int (void): on a phone with NAND flash, reads the DSP's code from its partition; else returns 0; observed: tools/boot.py --calls: returns 0 at once"
+0x04002f82,thumb,power_on_reason_find,boot,L3,"void (void): 1 the power key is down, 2 bit 4 of what 0x00017248 returns, 3 a charger, else 0; keeps it with 0x0400431a; observed: tools/boot.py --calls: keeps 1, as the run holds the power key at the start"
+0x04002fb6,thumb,power_on_reason_by_mode,boot,L3,void (void): changes the reason to be on for the start modes that are no normal start; observed: tools/boot.py --calls: leaves the 1
+0x04003050,thumb,drivers_init,boot,L3,"int (int): every driver and service in turn, and what to do for each reason to be on; docs/BOOT.md has the order; observed: tools/boot.py --calls: runs from block 473,490 to 7,050,777 and returns 0"
+0x040032f4,thumb,application_init,boot,L3,"void (first_free): the debug UART, why the phone is on, the OS layer, every driver and service (0x04003050), then the part of the start that depends on the start mode, and last the running mark; observed: tools/boot.py --calls: calls 0x0402629a, 0x04002f82, 0x00018fc6, 0x04003050, 0x00010ed4, 0x040041b4, 0x0400420c and 0x000113fe in that order"
+0x04003ff8,thumb,message_handlers_init,boot,L3,void (void): clears 99 handlers and sets four of them; observed: tools/boot.py --calls: runs once
+0x040041a2,thumb,init_phase_set,boot,L3,"void (phase): keeps how far the start is: 0, 4, then 1 and 3 in 0x0400420c; observed: tools/boot.py --calls: runs with 0 first in 0x04003050"
+0x040041b4,thumb,start_mode_get,boot,L3,"uint (void): the code the last run left in 0x82001568, with bit 7 for its flag; takes it out of the register on the first call; observed: tools/boot.py --calls: returns 0"
+0x0400420c,thumb,protocol_start,boot,L3,"void (void): creates the threads of the phone's protocols and applications, by the start mode; observed: tools/boot.py --calls: runs from block 7,050,932 to 7,102,537"
+0x04004314,thumb,power_on_reason_get,boot,L3,"int (void): the reason 0x04002f82 found, or what a later step made of it; observed: tools/boot.py --calls: returns 1"
+0x0400431a,thumb,power_on_reason_set,boot,L3,void (reason); observed: tools/boot.py --calls: runs with 1
+0x0400434e,thumb,start_mode_is_fault,boot,L3,"int (void): 1 for the start modes 3, 9, 0xd, 0xe, 0xf, 0x10 and 0x11; observed: tools/boot.py --calls: returns 0"
+0x0400439c,thumb,task_monitor_init,boot,L3,"void (void): writes the header ""TASKMONITORBEGIN"" and the names of what it records to a block for a debugger; observed: tools/boot.py --calls: runs once"
+0x04004770,thumb,iram_pools_init,boot,L3,"int (pools, count): the allocator for internal SRAM: a mutex, an event and a copy of the table; observed: tools/boot.py --calls: runs with one pool and returns 1"
+0x04005c7e,thumb,serial_open,boot,L3,"void *(port, mode, *rate): gives port 0 or 1 to one of the functions a serial port can have, 0xff for none; observed: tools/boot.py --calls: both ports get none"
+0x040060ca,thumb,serial_rate_get,boot,L3,"int (port): the port's rate code from the settings, or 0x71; observed: tools/boot.py --calls: returns 0x71 for port 1"
+0x040065d8,thumb,serial_port_ready,boot,L3,void (port): marks port 1 as ready; observed: tools/boot.py --calls: runs with 1
+0x0400c5d4,thumb,diag_channels_load,boot,L3,"void (void): NV item 0x15, 500 bytes, over defaults; observed: tools/boot.py --calls: runs once, after 0x04032966"
+0x04015558,thumb,pmic_trim_init,boot,L3,"void (void): puts a 6-bit value from the fuses in a PMIC register; observed: tools/boot.py --calls: reads the fuses, for 69,000 blocks"
+0x040158a0,thumb,adc_calibration_load,boot,L3,"void (void): NV item 400 and what the ADC's functions need from it, once; observed: tools/boot.py --calls: its call of 0x081eec0e is the run's first page fault"
+0x040159dc,thumb,devices_init,boot,L3,"void (void): battery and serial services, tones and the memory card's part; observed: tools/boot.py --calls: runs once, for 350,000 blocks"
+0x04015a7c,thumb,dsp_driver_open,boot,L3,int (int): marks the audio driver as open and registers a handler; observed: tools/boot.py --calls: returns 0
+0x04016af8,thumb,service_threads_start,boot,L3,"void (void): creates T_CM, T_DIAG, T_KPDSVR, T_AUDIO, T_EFS, T_TIMESVR, T_P_APP and T_FFS; observed: tools/boot.py --calls: creates the eight"
+0x04019312,thumb,audio_codec_init,boot,L3,"void (void): the analog audio part: its clocks, offsets and power; observed: tools/boot.py --calls: writes 0x8b0000a8, 0x8b0002c8 and 0x8b0002e4 among others"
+0x04025c24,thumb,page_idle_timer_start,boot,L3,"int (void): creates the timer ""DoIdleOnPage""; observed: tools/boot.py --calls: returns 1"
+0x04025e94,thumb,build_date_2,boot,L3,char *(void): a date as text; observed: tools/boot.py --calls: runs once
+0x04025ea4,thumb,production_settings_load,boot,L3,"void (void): NV item 0x16, 300 bytes, over defaults, with the ports' modes and rates and whether the phone may start without the key; observed: tools/boot.py --calls: runs once, after 0x0400c5d4"
+0x04025f1e,thumb,serial_mode_get_1,boot,L3,"int (void): the mode of port 1, from the settings unless it was overridden; observed: tools/boot.py --calls: returns 0xff"
+0x04025f34,thumb,serial_mode_get_0,boot,L3,"int (void): the mode of port 0, from the settings; observed: tools/boot.py --calls: returns 0xff"
+0x04025f74,thumb,settings_byte_12,boot,L3,"int (void): the byte at 12 of the settings; if it is 0, a start for no reason switches the phone off again; observed: tools/boot.py --calls: returns 0"
+0x04025f96,thumb,settings_byte_17,boot,L3,"int (void): the byte at 17 of the settings, which 0x04003050 gives to 0x0001ad54; observed: tools/boot.py --calls: returns 0"
+0x04026136,thumb,calibration_mode_get,boot,L3,int (void): 0 unless a calibration tool answered; observed: tools/boot.py --calls: returns 0
+0x04026264,thumb,debug_uart_hello,boot,L3,"void (void): sends 0x7e, eight bytes and 0x7e; observed: tools/boot.py --calls: writes 0x7e, then the frame, to 0x83000000"
+0x0402629a,thumb,debug_uart_init,boot,L3,"void (void): sets up the first UART, empties it and sends a frame of 8 bytes; observed: tools/boot.py --calls: runs once, first in 0x040032f4"
+0x04026346,thumb,calibration_host_find,boot,L3,"void (void): waits up to 500 ms for 10 bytes from a calibration tool on the UART; observed: tools/boot.py --calls: finds the UART empty and, as 500 ms have passed since 0x0402629a, returns at once"
+0x0402661c,thumb,debug_uart_open,boot,L3,"void (void): the first UART at 115,200 baud; observed: tools/boot.py --calls: writes the divisor 0xe2 to 0x83000024"
+0x0402704c,thumb,driver_tables_keep,boot,L3,void (void): keeps the addresses of two tables; observed: tools/boot.py --calls: runs once
+0x0402a88c,thumb,uart_wakeup_kind_write,boot,L3,"void (uart, kind): bits of 0x8b000044 and 0x8b0001c4 for UART 1; stops the phone for another; observed: tools/boot.py --calls: runs with 1 and 0"
+0x0402c008,thumb,storage_manager_init,boot,L3,"int (void): a mutex, an empty list and two cleared blocks for the flash's partitions; observed: tools/boot.py --calls: returns 0"
+0x0402cf18,thumb,layer1_thread_start,boot,L3,"int (void): creates the thread ""T_P_LAYER1""; observed: tools/boot.py --calls: returns 0"
+0x0402d4dc,thumb,nv_version_check,boot,L3,"void (version): stops the phone if it isn't the firmware's; observed: tools/boot.py --calls: called with 0xff0a, and returns"
+0x0402d4ea,thumb,nv_layout_check,boot,L3,"void (version): as 0x0402d4dc; observed: tools/boot.py --calls: called with 0xff05, and returns"
+0x0402d4fa,thumb,nv_layout_get,boot,L3,int (void): the version of the second part; observed: tools/boot.py --calls: returns 0xff05
+0x0402d50c,thumb,nv_version_get,boot,L3,int (void): the version of the fixed NV data; stops the phone if it is missing; observed: tools/boot.py --calls: returns 0xff0a
+0x0402d676,thumb,uart_wakeup_kind_get,boot,L3,int (void): 0x0404a604's value; observed: tools/boot.py --calls: returns 0
+0x04032298,thumb,os_word_clear,boot,L3,void (void): clears one word; observed: tools/boot.py --calls: runs once in 0x00018fc6
+0x040325b0,thumb,build_date_1,boot,L3,char *(void): a date as text; observed: tools/boot.py --calls: runs once
+0x04032966,thumb,nv_open,boot,L3,"int (void): opens the store of NV items, reading the headers of all its blocks; stops the phone if it can't; observed: tools/boot.py --calls: goes through the flash for 2.4 million blocks and returns 1"
+0x0404a604,thumb,nv_uart_kind_get,boot,L3,int (void): a byte of the fixed NV data; observed: tools/boot.py --calls: returns 0
+0x040c4152,thumb,flash_layout_init,boot,L3,"int (void): sends the flash its ID command, looks the chip up and works out the storage areas from the chip's entry; 0 if the chip isn't known; observed: tools/boot.py --calls: returns 1"
+0x043fc000,label,page_table_boot1,boot,L1,"inferred: the first stage's translation table, which boot1:0x400088ac fills and 0x00004994 gives to the MMU"
+0x0800aa52,thumb,audio_services_init,boot,L3,"void (void): the audio library and its thread ""T_AUD_DSP""; observed: tools/boot.py --calls: runs once"
+0x0800ae2c,thumb,secure_data_check,boot,L3,"void (void): with secure boot, checks the identity's copies; else returns; observed: tools/boot.py --calls: returns 0 without a check"
+0x0800bd0a,thumb,image_decoders_register,boot,L3,void (void): clears 29 callbacks and sets those of the kinds it has; observed: tools/boot.py --calls: runs once
+0x0800be8e,thumb,image_encoders_register,boot,L3,void (void): clears 9 callbacks and sets three; observed: tools/boot.py --calls: runs once
+0x0800bf26,thumb,image_objects_init,boot,L3,void (void): the image library's mutexes; observed: tools/boot.py --calls: runs once
+0x0801398e,thumb,image_thread_start,boot,L3,"void (void): creates the thread ""TASK_ISP_SERVICE"", its event and its semaphore, once; observed: tools/boot.py --calls: runs once"
+0x080141e8,thumb,start_hook_empty,boot,L3,int (void): 0; observed: tools/boot.py --calls: returns 0
+0x08184cf4,thumb,lcd_watch_thread_start,boot,L3,"void (void): creates the thread ""esd_TASK""; observed: tools/boot.py --calls: the last call of 0x04003050"
+0x081a1910,thumb,atc_thread_create,boot,L3,"int (void): creates the thread ""T_P_ATC""; observed: tools/boot.py --calls: returns 0"
+0x081a30b8,thumb,protocol_threads_start,boot,L3,"int (void): NV item 0x1e7 and the first protocol threads, from ""T_P_NVSMS"" and ""T_P_MN"" on; observed: tools/boot.py --calls: returns 0"
+0x081a3422,thumb,fat_tables_init,boot,L3,"int (void): calls 0x08000160, which sets up the FAT file system's tables and its event ""FAT_TaskTrig""; observed: tools/boot.py --calls: returns 0"
+0x081a410c,thumb,protocol_start_empty,boot,L3,void (void): returns; observed: tools/boot.py --calls: returns at once
+0x081a4110,thumb,protocol_threads_start_2,boot,L3,"int (void): further protocol threads, from ""T_P_SIM"", ""T_P_CC"" and ""T_P_SS"" on; observed: tools/boot.py --calls: returns 0"
+boot1:0x04230450,arm,boot1_sha1_begin,boot,L3,int (state): as bootrom:0x000003b4; observed: tools/boot.py secure --calls: runs once
+boot1:0x04230490,arm,boot1_sha1_block,boot,L3,int (state): one block of 16 words; observed: tools/boot.py secure --calls: runs for every 16 words of the firmware
+boot1:0x0423102c,arm,boot1_sha1_words,boot,L3,"int (state, words, count); observed: tools/boot.py secure --calls: called with 0x00010400"
+boot1:0x042310a0,arm,boot1_sha1_pad,boot,L3,int (state); observed: tools/boot.py secure --calls: called by boot1:0x04231124
+boot1:0x04231124,arm,boot1_sha1_end,boot,L3,"int (state, out); observed: tools/boot.py secure --calls: runs once"
+boot1:0x042311a8,arm,boot1_secure_asked,boot,L3,"int (void): 1 if the fuses ask for secure boot, as bootrom:0x00002112; reads them once; observed: tools/boot.py --calls: returns 0; secure: returns 1"
+boot1:0x0423125c,arm,boot1_hash_matches,boot,L3,"int (at, words): 1 if the SHA-1 is the one the signature held; observed: tools/boot.py secure --calls: the firmware starts after it"
+boot1:0x04231320,arm,boot1_rsa_open,boot,L3,"void (signature, modulus, factor, *exponent): 1,024 bits, in place; observed: tools/boot.py secure --calls: runs with the exponent 65,537"
+boot1:0x04231478,arm,boot1_signature_checks,boot,L3,"int (image, 0, signature, key): 1 if the RSA signature holds the SHA-1 of the image, whose size is in the signature block, or if none is asked for; observed: tools/boot.py secure --calls: returns 1"
+boot1:0x04231538,arm,boot1_montgomery,boot,L3,"void (a, b, modulus, inverse): a times b in Montgomery's form, into a; observed: tools/boot.py secure --calls: runs for each step of the power"
+boot1:0x042315e0,arm,boot1_mod_power,boot,L3,"void (value, modulus, factor, exponent); observed: tools/boot.py secure --calls: the exponent is 65,537"
+boot1:0x0423175c,arm,boot1_multiply_add,boot,L3,"void (sum, words[32], factor); observed: tools/boot.py secure --calls: runs in boot1:0x04231538"
+boot1:0x042317bc,arm,boot1_subtract,boot,L3,"int (a, b): a less b, 32 words, and whether it went below 0; observed: tools/boot.py secure --calls: runs in boot1:0x04231538"
+boot1:0x04231824,arm,boot1_veneer_memclr4,boot,L2,"a veneer, ldr pc, [pc, #-4], to 0x00003854; inferred: from its code"
+boot1:0x40000000,arm,boot1_uart_frame_read,boot,L2,void (void): as bootrom:0x0000235c; inferred: from its code
+boot1:0x40000178,arm,boot1_uart_baud_try,boot,L2,"void (uart): as bootrom:0x00002434, with the frame reader of boot1:0x40000000 in it; inferred: from its code"
+boot1:0x400001a0,arm,boot1_uart_baud_find,boot,L2,void (void): as bootrom:0x00002448; inferred: from its code
+boot1:0x400001fc,arm,boot1_uart_send,boot,L2,"void (frame, size): as bootrom:0x00002482; inferred: from its code"
+boot1:0x40000288,arm,boot1_uart_receive,boot,L2,"int (**frame, *size): as bootrom:0x000024e6; inferred: from its code"
+boot1:0x40000320,arm,boot1_uarts_drain,boot,L3,void (void): reads both until they are empty; observed: tools/boot.py --calls: finds both empty
+boot1:0x40000350,arm,boot1_uart_ping,boot,L3,void (ticks): as bootrom:0x00001ca4; observed: tools/boot.py --calls: writes 0x55 to both UARTs
+boot1:0x400003a0,arm,boot1_uart_host,boot,L3,int (void): as bootrom:0x00001cd2; notes 0x6a or 0x7a itself; observed: tools/boot.py --calls: returns 0 after 80 ticks
+boot1:0x40000470,arm,boot1_uart_download,boot,L2,"void (void): finds the baud rate, sends the version and serves commands for good, with the handlers of boot1:0x40000d38; inferred: from its code"
+boot1:0x40000568,arm,boot1_uart_connect,boot,L2,"command 0, as boot1:0x40000b48; inferred: from its code"
+boot1:0x400005a0,arm,boot1_uart_write_word,boot,L2,"command 5, as boot1:0x40000b80; inferred: from its code"
+boot1:0x400005b4,arm,boot1_uart_begin,boot,L2,"command 1, as boot1:0x40000b94; inferred: from its code"
+boot1:0x400005ec,arm,boot1_uart_data,boot,L2,"command 2, as boot1:0x40000bcc; inferred: from its code"
+boot1:0x40000638,arm,boot1_uart_end,boot,L2,"command 3, as boot1:0x40000c18; inferred: from its code"
+boot1:0x400006ac,arm,boot1_uart_run,boot,L2,"command 4, as boot1:0x40000c8c; inferred: from its code"
+boot1:0x400006dc,arm,boot1_uart_count_answer,boot,L3,"void (uart, *count): as bootrom:0x00001c7a; observed: tools/boot.py --calls: finds the UART empty"
+boot1:0x40000704,arm,boot1_uart_send_ping,boot,L3,void (uart); observed: tools/boot.py --calls: writes 0x55 to 0x83000000
+boot1:0x40000720,arm,boot1_uart_reply,boot,L2,void (code): as bootrom:0x00001d46; inferred: from its code
+boot1:0x40000788,arm,boot1_usb_send,boot,L2,"void (frame, size): as bootrom:0x00001524; inferred: from its code"
+boot1:0x4000082c,arm,boot1_usb_reply,boot,L2,void (code): as bootrom:0x0000158e; inferred: from its code
+boot1:0x40000860,arm,boot1_usb_frame_read,boot,L2,void (void): as bootrom:0x000015a2; inferred: from its code
+boot1:0x40000940,arm,boot1_usb_receive,boot,L2,"int (**frame, *size): as bootrom:0x00001626; inferred: from its code"
+boot1:0x40000998,arm,boot1_usb_commands,boot,L2,"void (void): as bootrom:0x00001658, with the handlers of boot1:0x40000d50; inferred: from its code"
+boot1:0x40000a04,arm,boot1_usb_start,boot,L3,void (void): as bootrom:0x0000169c; observed: tools/boot.py late-key --calls: pulses bit 4 of 0x20500040 and writes the USB block
+boot1:0x40000a80,arm,boot1_usb_download,boot,L3,"void (void): starts USB, waits for 0x7e, sends the version and serves commands for good; returns if no host comes, and its caller loops; observed: tools/boot.py late-key --calls: waits for a host in 0x000025ec and returns"
+boot1:0x40000b48,arm,boot1_usb_connect,boot,L2,command 0: answers 0x80 once and clears the download state; inferred: from its code
+boot1:0x40000b80,arm,boot1_usb_write_word,boot,L2,command 5: writes a word to an address; inferred: from its code
+boot1:0x40000b94,arm,boot1_usb_begin,boot,L2,command 1: the address and size of what comes; inferred: from its code
+boot1:0x40000bcc,arm,boot1_usb_data,boot,L2,command 2: copies the data to where the last ended; inferred: from its code
+boot1:0x40000c18,arm,boot1_usb_end,boot,L2,"command 3: 0x8b if the size is wrong; checks the signature by 0x00001378, and with a wrong one answers 0xa6 and stays in a loop; inferred: from its code"
+boot1:0x40000c8c,arm,boot1_usb_run,boot,L2,"command 4: turns the MMU off, sets bit 0 of 0x205000e0 and calls the address of command 1; inferred: from its code"
+boot1:0x40000cf8,arm,boot1_veneer_version_size,boot,L2,"a veneer, ldr pc, [pc, #-4], to 0x00000954; inferred: from its code"
+boot1:0x40000d10,arm,boot1_veneer_usb_send_packet,boot,L2,"a veneer, ldr pc, [pc, #-4], to 0x00002240; inferred: from its code"
+boot1:0x40000d18,arm,boot1_veneer_usb_byte,boot,L3,"a veneer, ldr pc, [pc, #-4], to 0x000025ec; observed: tools/boot.py late-key --calls: runs right before it"
+boot1:0x40000d20,arm,boot1_veneer_usb_control,boot,L3,"a veneer, ldr pc, [pc, #-4], to 0x000020cc; observed: tools/boot.py late-key --calls: runs right before it"
+boot1:0x40000d28,arm,boot1_veneer_usb_receive,boot,L3,"a veneer, ldr pc, [pc, #-4], to 0x00002110; observed: tools/boot.py late-key --calls: runs right before it"
+boot1:0x40000d30,arm,boot1_veneer_usb_send,boot,L3,"a veneer, ldr pc, [pc, #-4], to 0x00002174; observed: tools/boot.py late-key --calls: runs right before it"
+boot1:0x40000d38,label,boot1_uart_handlers,boot,L1,inferred: the 6 command handlers of the UART download
+boot1:0x40000d50,label,boot1_usb_handlers,boot,L1,inferred: the 6 command handlers of the USB download
+boot1:0x40002f98,label,boot1_stack_top,boot,L1,inferred: where 0x00004650 puts the stack
+boot1:0x40003000,arm,boot1_crc16,boot,L2,"uint (data, size): as bootrom:0x00001ba4; inferred: from its code"
+boot1:0x400031fc,arm,boot1_ticks,boot,L3,"uint (void): 0x81003004, read until two reads agree; observed: tools/boot.py --calls: returns what it read"
+boot1:0x40003214,arm,boot1_wait,boot,L3,void (ticks): waits on 0x81003004; observed: tools/boot.py --calls: with 0x14 it returns 20 ticks later
+boot1:0x400038bc,arm,boot1_uart_init,boot,L3,"int (driver, baud): sets one UART up, 8 bits; observed: tools/boot.py --calls: runs for both with 115,200 and writes the divisor 0xe2"
+boot1:0x40003a10,arm,boot1_console_byte,boot,L3,"int (driver, byte): waits until the UART has sent what it holds, before and after; observed: tools/boot.py --calls: writes 0x84000000"
+boot1:0x40003a98,arm,boot1_console_write,boot,L3,"void (text, size); observed: tools/boot.py --calls: writes 21 bytes to 0x84000000"
+boot1:0x40003ad0,arm,boot1_printf,boot,L3,"int (format, ...): on the second UART; observed: tools/boot.py --calls: writes the chip's ID as text to 0x84000000"
+boot1:0x40004860,arm,boot1_sfc_mode,boot,L3,"void (select, memory, lines, dummy): bit 0 of 0x20a00000 is 1 to read memory and 0 to send commands; observed: tools/boot.py --calls: writes 0x20a00000"
+boot1:0x400048e4,arm,boot1_sfc_start,boot,L3,void (void): sets bit 0 of 0x20a00004; observed: tools/boot.py --calls: the write
+boot1:0x400048fc,arm,boot1_sfc_buffer_clear,boot,L3,void (select): 0 to the 12 words from 0x20a00040 on; observed: tools/boot.py --calls: the writes
+boot1:0x40004978,arm,boot1_sfc_clear,boot,L3,void (select): empties the command buffer (0x20a00008); observed: tools/boot.py --calls: the write
+boot1:0x4000499c,arm,boot1_sfc_done_clear,boot,L3,void (select): 0x20a0000c; observed: tools/boot.py --calls: writes 1
+boot1:0x400049bc,arm,boot1_sfc_status,boot,L3,"uint (void): 0x20a00010, whose bit 0 says that the command is done; observed: tools/boot.py --calls: returns 3"
+boot1:0x400049fc,arm,boot1_sfc_timing,boot,L3,"void (select, value): 0x20a0001c; observed: tools/boot.py --calls: writes 2 first"
+boot1:0x40004a14,arm,boot1_sfc_select,boot,L3,void (select): 0x20a00020; observed: tools/boot.py --calls: writes 0
+boot1:0x40004a3c,arm,boot1_sfc_word_set,boot,L3,"uint (select, index, word): word index of the command buffer; observed: tools/boot.py --calls: writes 0x66 to 0x20a00040"
+boot1:0x40004c34,arm,boot1_sfc_word_get,boot,L3,"uint (select, index): word index of the buffer; observed: tools/boot.py --calls: returns the chip's ID"
+boot1:0x40004d94,arm,boot1_sfc_word_kind,boot,L3,"void (select, index, direction, bytes, lines, repeat): how word index is sent, a byte of 0x20a00070 to 0x20a00078; observed: tools/boot.py --calls: writes 0x20a00070"
+boot1:0x40005664,arm,boot1_flash_size_set,boot,L3,"int (bytes): the size of the first chip in megabytes, as one bit, in 0x20a00200; 0 for a size it doesn't know; observed: tools/boot.py --calls: writes 4 for 4 MB and returns 1"
+boot1:0x40005728,arm,boot1_flash_note,boot,L3,"void (maker, type, size, bytes): keeps them for later; observed: tools/boot.py --calls: runs once"
+boot1:0x40005b24,arm,boot1_flash_status_read,boot,L3,"uint (select): sends 5 and, for a chip with a second register, 0x35; observed: tools/boot.py --calls: returns 2, the write enable"
+boot1:0x40005cb4,arm,boot1_flash_write_enable,boot,L3,void (select): sends 6; observed: tools/boot.py --calls: runs before each status write
+boot1:0x4000615c,arm,boot1_flash_status_write,boot,L3,"void (select, value): writes the status register (1) and waits until the chip is done; observed: tools/boot.py --calls: runs once"
+boot1:0x400062a4,arm,boot1_flash_slow_read,boot,L3,void (select): memory reads with command 3; observed: tools/boot.py --calls: runs first at the end of boot1:0x400063f8
+boot1:0x400063f8,arm,boot1_flash_reset,boot,L3,void (select): sends 0x66 and 0x99 and goes back to reading memory with command 3; observed: tools/boot.py --calls: writes the three to 0x20a00040
+boot1:0x400064f4,arm,boot1_flash_id,boot,L3,"int (select, *maker, *type, *size): sends 0x9f; observed: tools/boot.py --calls: the controller answers 0xef401600"
+boot1:0x400065d4,arm,boot1_flash_setup,boot,L3,"int (select): notes the chip's commands, writes its status registers and sets up fast reads; observed: tools/boot.py --calls: returns 1"
+boot1:0x40007fe4,arm,boot1_flash_fast_read,boot,L3,void (select): sets the controller to read memory with the chip's fast command and trains its delay by 0x81000040; observed: tools/boot.py --calls: runs after every command
+boot1:0x40007ff8,arm,boot1_flash_status_3,boot,L3,"void (select): writes the three status registers of a 0xef chip, each after a write enable; observed: tools/boot.py --calls: runs once"
+boot1:0x400082e0,arm,boot1_flash_single_line,boot,L3,"void (select): the same with the quad mode off, if the chip knows it; observed: tools/boot.py --calls: runs once"
+boot1:0x400083ac,arm,boot1_flash_reset_single,boot,L3,void (select): 0x66 and 0x99 on one data line; observed: tools/boot.py --calls: writes both
+boot1:0x400088ac,arm,boot1_map_init,boot,L3,"void (void): writes 4,096 one-megabyte sections that map every address to itself, the PSRAM at 0x04000000 cached, the flash at 0 with buffered writes and the registers with neither, and turns the MMU on; observed: tools/boot.py --calls: the MMU is on afterwards, and tools/boot.py --map at 0x00000988 shows that map"
+boot1:0x40008a5c,arm,boot1_flash_init,boot,L2,"int (void): resets the flash, reads its ID, looks it up, sets it up and tells the controller its size; 0 if it is known. Nothing calls it: boot1:0x40008bb4 has the same code in it; inferred: from its code"
+boot1:0x40008b54,arm,boot1_keypad_init,boot,L3,void (void): as bootrom:0x00001fdc; observed: tools/boot.py --calls: writes 0x87000010 to 0x87000028 and sets bit 0 of 0x87000000
+boot1:0x40008bb4,arm,boot1_hardware_init,boot,L3,"int (void): the keypad, the PMIC, then the flash (boot1:0x40008a5c, which it runs on into); observed: tools/boot.py --calls: returns 0 with the flash's chip found"
+boot1:0x40008c84,arm,boot1_jump,boot,L3,"void (address): the first stage's last block, which jumps to r0; observed: tools/boot.py --calls: r0 is 0x00010400, and translation is off (tools/boot.py --map)"
+boot1:0x40008c88,arm,boot1_flash_lookup,boot,L3,"void *(maker, type, size): the chip's entry in a table of 0x20 bytes each at 0x00000400, or 0; observed: tools/boot.py --calls: returns an entry for 0xef, 0x40, 0x16"
+boot1:0x40008cdc,arm,boot1_veneer_vsnprintf,boot,L3,"a veneer, ldr ip, [pc] and bx ip, to 0x00003684; observed: tools/boot.py --calls: runs right before it"
+boot1:0x40008d10,arm,boot1_veneer_erase_limit,boot,L2,"a veneer, ldr pc, [pc, #-4], to 0x00002034; inferred: from its code"
+boot1:0x40008d18,arm,boot1_veneer_flash_address,boot,L2,"a veneer, ldr pc, [pc, #-4], to 0x000008f0; inferred: from its code"
+bootrom:0x00000000,arm,rom_reset,boot,L3,the boot ROM's reset vector; goes to bootrom:0x00000020; observed: tools/boot.py --calls: the first block of the run
+bootrom:0x00000020,arm,rom_start,boot,L3,"sets the supervisor stack to bootrom:0x40001d24, copies by the table at bootrom:0x00002bd4, clears by the one at bootrom:0x00002bf8 and goes to bootrom:0x0000278c; observed: tools/boot.py --calls: it runs once, and what it copied runs at bootrom:0x40000014 at the end"
+bootrom:0x00000038,arm,rom_heap_base,boot,L2,int (void): the word the C start sets the heap from; inferred: from its code
+bootrom:0x00000048,arm,rom_call,boot,L2,"void (address): jumps to r0 with its low two bits clear, in ARM state; the run command of both downloads goes through it; inferred: from its code"
+bootrom:0x000003b4,arm,rom_sha1_begin,boot,L3,int (state): the start values and a length of 0; observed: tools/boot.py secure --calls: runs once and returns 0
+bootrom:0x000003f4,arm,rom_sha1_block,boot,L3,int (state): one block of 16 words; observed: tools/boot.py secure --calls: runs for every 16 words of the first stage
+bootrom:0x000010e0,arm,rom_sha1_words,boot,L3,"int (state, words, count): adds words, each taken as big-endian; observed: tools/boot.py secure --calls: called with the first stage at 0x10000000 and the size from 0x24 of the flash"
+bootrom:0x0000115c,arm,rom_sha1_pad,boot,L3,int (state): the closing bit and the length; observed: tools/boot.py secure --calls: called by bootrom:0x000011e4
+bootrom:0x000011e4,arm,rom_sha1_end,boot,L3,"int (state, out): writes the 20 bytes; observed: tools/boot.py secure --calls: what it writes is compared equal with the fuses"
+bootrom:0x000013f8,thumb,rom_usb_byte,boot,L3,"int (*timeout): the next byte from the host; serves the USB block while it waits, and after 16,000 ticks sets the flag and status bit 2; observed: tools/boot.py strap --calls: with no host it returns after 16,000 ticks"
+bootrom:0x00001524,thumb,rom_usb_send,boot,L2,"void (frame, size): adds the CRC and both 0x7e, sends 64 bytes at a time; inferred: from its code"
+bootrom:0x0000158e,thumb,rom_usb_reply,boot,L2,void (code): as bootrom:0x00001d46; inferred: from its code
+bootrom:0x000015a2,thumb,rom_usb_frame_read,boot,L2,"void (void): a frame from bootrom:0x000013f8's bytes, as the UART's; inferred: from its code"
+bootrom:0x00001626,thumb,rom_usb_receive,boot,L2,"int (**frame, *size): as bootrom:0x000024e6; inferred: from its code"
+bootrom:0x00001658,thumb,rom_usb_commands,boot,L2,"void (void): as bootrom:0x00001d60, with the handlers of bootrom:0x00002b94; inferred: from its code"
+bootrom:0x0000169c,thumb,rom_usb_start,boot,L3,void (void): resets and starts the USB block at 0x90000000 and pulls the line up; observed: tools/boot.py strap --calls: pulses bit 4 of 0x20500040 and writes the USB block
+bootrom:0x000016ec,thumb,rom_usb_serve,boot,L3,"void (int): sets status bit 1, starts USB, waits for 0x7e, sends the version and serves commands for good; returns if no host comes, and the boot goes on; observed: tools/boot.py strap --calls: waits for a host in bootrom:0x000013f8 and returns"
+bootrom:0x00001780,thumb,rom_usb_connect,boot,L2,command 0: as bootrom:0x00001e9c; inferred: from its code
+bootrom:0x000017a0,thumb,rom_usb_write_word,boot,L2,command 5: as bootrom:0x00001ebc; inferred: from its code
+bootrom:0x000017aa,thumb,rom_usb_begin,boot,L2,command 1: as bootrom:0x00001ec6; inferred: from its code
+bootrom:0x000017ea,thumb,rom_usb_data,boot,L2,command 2: as bootrom:0x00001f06; inferred: from its code
+bootrom:0x00001850,thumb,rom_usb_end,boot,L2,command 3: as bootrom:0x00001f36; inferred: from its code
+bootrom:0x0000186a,thumb,rom_usb_run,boot,L2,"command 4: as bootrom:0x00001f50, 300 ticks after the answer; inferred: from its code"
+bootrom:0x00001888,thumb,rom_usb_control_init,boot,L3,"int (void): endpoint 0; observed: tools/boot.py strap --calls: writes 0x90000064, 0x90000068 and 0x90000070"
+bootrom:0x000018b0,thumb,rom_usb_receive_init,boot,L3,int (void): the endpoint that receives; observed: tools/boot.py strap --calls: writes 0x90000100 to 0x90000114
+bootrom:0x000018ec,thumb,rom_usb_send_init,boot,L3,int (void): the endpoint that sends; observed: tools/boot.py strap --calls: writes 0x90000140 to 0x90000154
+bootrom:0x0000193a,thumb,rom_usb_fifo_copy,boot,L2,"void (from, to, reading, words): one side is the endpoint's register, each word's bytes swapped; inferred: from its code"
+bootrom:0x00001976,thumb,rom_usb_send_packet,boot,L2,"int (endpoint, data, size): endpoint 0 or 4; inferred: from its code"
+bootrom:0x00001a3e,thumb,rom_usb_control,boot,L2,"void (void): endpoint 0: the host's requests for descriptors, for the line's state and to set the address; inferred: from its code"
+bootrom:0x00001b2c,thumb,rom_usb_received,boot,L2,void (void): puts what the receiving endpoint holds into the ring that bootrom:0x000013f8 reads; inferred: from its code
+bootrom:0x00001b84,thumb,rom_usb_sent,boot,L2,void (void): clears the sending endpoint's interrupts; inferred: from its code
+bootrom:0x00001ba4,thumb,rom_crc16,boot,L2,"uint (data, size): the CRC-16 of polynomial 0x1021 that starts at 0, over the message and its two bytes 0 if right; inferred: from its code"
+bootrom:0x00001be0,thumb,rom_sram_image,boot,L3,"int (**entry): 1 if an image that starts with 0xff525354 is at 0x40002000 and, unless entry is 0, its code has the SHA-1 written in it; observed: tools/boot.py --calls: returns 0; sram: returns 1"
+bootrom:0x00001c16,thumb,rom_boot,boot,L3,"void (secure): the last step: calls the image at 0x40002000 if there is a good one, and goes to the flash. With secure boot it checks the first stage's hash instead, and stays at 0x1c36 if it is wrong; observed: tools/boot.py --calls: goes to bootrom:0x40000014; sram: calls the image; tampered: never leaves bootrom:0x00001c36"
+bootrom:0x00001c36,label,rom_hash_wrong,boot,L1,"in bootrom:0x00001c16, a branch to itself; observed: tools/boot.py tampered --calls: the run goes round here until it is stopped"
+bootrom:0x00001c54,thumb,rom_uarts_drain,boot,L3,void (void): reads both UARTs until they hold nothing; observed: tools/boot.py --calls: finds both empty
+bootrom:0x00001c7a,thumb,rom_uart_count_answer,boot,L3,"void (uart, *count): adds 1 if the UART's next byte is 0x7e; observed: tools/boot.py uart --calls: rom_uart_host counts three with it"
+bootrom:0x00001c8e,thumb,rom_uart_send_ping,boot,L3,void (uart): waits until the UART has sent what it holds and writes 0x55; observed: tools/boot.py --calls: writes 0x55 to 0x83000000
+bootrom:0x00001ca4,thumb,rom_uart_ping,boot,L3,void (ticks): sends 0x55 to both UARTs the first time each 20th tick is seen; observed: tools/boot.py --calls: writes 0x55 to both at tick 0
+bootrom:0x00001cd2,thumb,rom_uart_host,boot,L3,"int (void): sends 0x55 to both UARTs every 20 ticks and returns 1 once one of them has answered 0x7e three times, 0 after 80 ticks; observed: tools/boot.py --calls: returns 0 after 80 ticks; uart: returns 1 at the first UART's third 0x7e"
+bootrom:0x00001d46,thumb,rom_uart_reply,boot,L2,void (code): sends a frame with the code and no data; inferred: from its code
+bootrom:0x00001d60,thumb,rom_uart_commands,boot,L2,"void (void): takes frames for good; the first halfword, big-endian, picks the handler from bootrom:0x00002bb4; a bad frame is answered with its code; inferred: from its code"
+bootrom:0x00001db0,thumb,rom_uart_download,boot,L3,"void (void): sets status bit 3, finds the host's baud rate, sends the version and serves commands for good; observed: tools/boot.py uart --calls: runs after rom_uart_host until the case ends"
+bootrom:0x00001dfc,thumb,rom_usb_download,boot,L3,"void (void): notes 0x5a and goes into the USB download; observed: tools/boot.py strap --calls: runs, and as no host comes it returns and the ROM leaves; key: the same"
+bootrom:0x00001e0c,thumb,rom_download_check,boot,L3,"void (void): a host on a UART first, then the USB conditions; goes into that download, or returns for the normal boot; observed: tools/boot.py --calls: calls bootrom:0x00001cd2, then bootrom:0x00002080, and returns"
+bootrom:0x00001e32,thumb,rom_main,boot,L3,"void (void): clears the download state, takes the vector of bootrom:0x000020c8 if asked to, sets up the hardware, asks for secure boot, looks for a download request if it is off, and leaves the ROM; observed: tools/boot.py --calls: calls bootrom:0x000020c8, bootrom:0x000022e8, bootrom:0x00002314, bootrom:0x00001c54, bootrom:0x00002112, bootrom:0x00001e0c and bootrom:0x00001c16 in that order"
+bootrom:0x00001e9c,thumb,rom_uart_connect,boot,L2,command 0: answers 0x80 once and clears the download state; inferred: from its code
+bootrom:0x00001ebc,thumb,rom_uart_write_word,boot,L2,"command 5: writes a word to an address, any, and answers 0x80; inferred: from its code"
+bootrom:0x00001ec6,thumb,rom_uart_start,boot,L2,"command 1: takes the address and size of what comes, both big-endian, and answers 0x80; inferred: from its code"
+bootrom:0x00001f06,thumb,rom_uart_data,boot,L2,command 2: copies the data to where the last ended and answers 0x80; inferred: from its code
+bootrom:0x00001f36,thumb,rom_uart_end,boot,L2,"command 3: answers 0x80 if as much came as was announced, else 0x8b; inferred: from its code"
+bootrom:0x00001f50,thumb,rom_uart_run,boot,L2,command 4: answers 0x80 and calls the address of command 1; inferred: from its code
+bootrom:0x00001f74,thumb,rom_memset,boot,L3,"void (at, byte, size): a Thumb veneer to bootrom:0x00002778; observed: tools/boot.py --calls: called with 0 and 0x18 before anything else in main"
+bootrom:0x00001f7c,thumb,rom_ticks,boot,L3,"uint (void): the counter 0x81003004, read until two reads agree; observed: tools/boot.py --calls: returns what it read"
+bootrom:0x00001f90,thumb,rom_wait,boot,L3,void (ticks): waits until the counter has moved on that far; observed: tools/boot.py --calls: with 0x14 it returns 20 ticks later
+bootrom:0x00001fa4,thumb,rom_uarts_init,boot,L3,"void (void): turns on the clocks of both UARTs and sets each up; observed: tools/boot.py --calls: writes 0x8b000044 and 0x8b0000a8, then both UARTs"
+bootrom:0x00001fd0,thumb,rom_clocks_on,boot,L3,void (void): sets bits 9 and 21 of 0x8b0000a8; observed: tools/boot.py --calls: the write
+bootrom:0x00001fdc,thumb,rom_keypad_init,boot,L3,void (void): clocks and resets the keypad block and sets it scanning; observed: tools/boot.py --calls: pulses bit 0 of 0x8b000068 and sets bit 0 of 0x87000000
+bootrom:0x0000201e,thumb,rom_keypad_off,boot,L3,void (void): clears the keypad's interrupts and stops its clock; observed: tools/boot.py strap --calls: clears bit 6 of 0x8b0000a8
+bootrom:0x00002032,thumb,rom_pins_init,boot,L3,"void (void): clocks the pin block and sets pins at 0x8c00002c, 0x8c000030, 0x8c0001a0 and 0x8c0001a4; observed: tools/boot.py --calls: writes those registers after bit 15 of 0x8b0000a8"
+bootrom:0x00002080,thumb,rom_usb_asked,boot,L3,"int (void): 1 if bit 1 of 0x205000e0 is clear, if the key of index 0 is down after 20 ticks, or if there is neither an image at 0x40002000 nor a boot header in the flash; observed: tools/boot.py --calls: returns 0; strap: 1 at once; key: 1 after the wait; blank: 1"
+bootrom:0x000020c8,thumb,rom_vector_asked,boot,L3,int (void): 1 if bit 2 of 0x205000e0 is set; observed: tools/boot.py --calls: reads 0x205000e0 as 3 and returns 0; vector: reads 7 and returns 1
+bootrom:0x000020d8,thumb,rom_status_set,boot,L3,"void (bits): ORs bits into the word at bootrom:0x40000000, which records what the ROM did; observed: tools/boot.py --calls: called with bit 17, returns the word with that bit"
+bootrom:0x000020e2,thumb,rom_secure_flags,boot,L3,int (void): 1 if bits 0 and 1 of fuse block 2 are set; observed: tools/boot.py --calls: returns 0; secure: returns 1
+bootrom:0x00002112,thumb,rom_secure_asked,boot,L3,"int (void): 1 if the fuses ask for secure boot: both flags of block 2 and bit 31 of all of blocks 9 to 13, or a read of those that failed; observed: tools/boot.py --calls: returns 0; secure: returns 1"
+bootrom:0x00002160,thumb,rom_flash_hash_matches,boot,L3,"int (at, words): 1 if the SHA-1 of the words is that of fuse blocks 9 to 13, bit 31 aside; observed: tools/boot.py secure --calls: returns 1; tampered: returns 0"
+bootrom:0x00002220,thumb,rom_hash_matches,boot,L3,"int (at, words, hash[5]): 1 if the SHA-1 of the words is that; observed: tools/boot.py sram --calls: returns 1 for the image's 4 words"
+bootrom:0x00002292,thumb,rom_nothing,boot,L3,"void (void): empty, the first call of the set-up; observed: tools/boot.py --calls: returns without touching a register"
+bootrom:0x00002294,thumb,rom_flash_reset,boot,L3,"void (void): sends the flash its reset (0x66, 0x99) and sets the controller to read it as memory with command 3; observed: tools/boot.py --calls: writes the three commands to 0x20a00040"
+bootrom:0x000022e8,thumb,rom_hardware_init,boot,L3,"void (void): pins, clocks, the UARTs, the keypad and the flash controller, then status bit 17; observed: tools/boot.py --calls: writes the registers of those five blocks"
+bootrom:0x0000230c,thumb,rom_mode_note,boot,L3,"void (code): writes the code to bits 8 to 15 of 0x8b000228: 0x5a USB, 0x6a the second UART, 0x7a the first; observed: tools/boot.py uart --calls: writes 0x7a00"
+bootrom:0x00002314,thumb,rom_fuse_15_load,boot,L3,"void (void): reads fuse block 15 and, if that worked, copies it to 0x8b00037c, else sets status bit 18; observed: tools/boot.py --calls: reads the block and writes 0x8b00037c"
+bootrom:0x0000235c,thumb,rom_uart_frame_read,boot,L2,"void (void): while the baud rate is open, waits for one byte and notes whether it is 0x7e; after that receives a frame between two 0x7e, where 0x7d changes bit 5 of the next byte; inferred: from its code"
+bootrom:0x00002434,thumb,rom_uart_baud_try,boot,L3,void (uart): sets the divisor and goes on in bootrom:0x0000235c; observed: tools/boot.py uart --calls: writes the divisor and waits for a byte
+bootrom:0x00002448,thumb,rom_uart_baud_find,boot,L3,void (void): halves the divisor from 0xe2 on until the host's byte reads as 0x7e; observed: tools/boot.py uart --calls: calls bootrom:0x00002434 with the first UART
+bootrom:0x00002482,thumb,rom_uart_send,boot,L2,"void (frame, size): adds the CRC and the 0x7e at both ends and writes the bytes to the UART; inferred: from its code"
+bootrom:0x000024e6,thumb,rom_uart_receive,boot,L2,"int (**frame, *size): a frame whose CRC is right gives 0x8f, else 0x8b; inferred: from its code"
+bootrom:0x00002518,thumb,rom_uart_init,boot,L3,"void (uart): divisor 0xe2, 8 bits, no interrupts; with a 26 MHz clock that is 115,200 baud; observed: tools/boot.py --calls: writes +0x10, +0x24 and +0x18 of 0x83000000, then of 0x84000000"
+bootrom:0x00002538,thumb,rom_fuses_on,boot,L3,"void (void): clocks and resets the fuse block at 0x82002000, powers it and waits 2 ticks; observed: tools/boot.py --calls: writes 0x82002010 to 0xb0000000 in three steps"
+bootrom:0x00002594,thumb,rom_fuses_off,boot,L3,void (void): takes the power away again and stops the clock; observed: tools/boot.py --calls: writes 0x82002010 back to 0 in three steps
+bootrom:0x000025ba,thumb,rom_fuse_read,boot,L3,"int (block, *out): 0 and the word of a block from 0 to 15, 1 after 3 ticks without an answer, 6 for another block; observed: tools/boot.py --calls: for block 15 writes 15 to both halves of 0x82002008, sets bit 1 of 0x8200200c, reads 0x82002000 and returns 0"
+bootrom:0x00002616,thumb,rom_secure_hash_read,boot,L3,"int (out[5]): fuse blocks 9 to 13, the hash of the first stage; not 0 if one failed; observed: tools/boot.py --calls: selects blocks 9 to 13 in turn and returns 0"
+bootrom:0x00002778,arm,rom_memset_arm,boot,L3,"void (at, byte, size): fills size bytes; observed: tools/boot.py --calls: returns the address behind the 0x18 bytes it was given"
+bootrom:0x0000278c,arm,rom_c_start,boot,L3,"the C library's start: sets up its memory (bootrom:0x00002950) and itself (bootrom:0x00002838), calls main at bootrom:0x00001e32 and would exit if that returned; observed: tools/boot.py --calls: calls the three in that order"
+bootrom:0x00002838,thumb,rom_c_init,boot,L3,"void (heap, limit): the C library's own set-up calls, nearly all of them empty; observed: tools/boot.py --calls: runs once and touches no register of the hardware"
+bootrom:0x00002950,arm,rom_c_memory,boot,L3,void (void): clears the C library's 0x40 bytes of state and sets the stack and heap limits; observed: tools/boot.py --calls: runs before main and returns into rom_c_start
+bootrom:0x00002a5c,arm,rom_libspace,boot,L3,"void *(void): where the C library keeps its state; observed: tools/boot.py --calls: returns bootrom:0x40001d4c, right above the stack"
+bootrom:0x00002b10,arm,rom_leave_veneer,boot,L3,jumps to bootrom:0x40000014; observed: tools/boot.py --calls: the last block of the ROM itself
+bootrom:0x00002b1c,arm,rom_vector_veneer,boot,L3,jumps to bootrom:0x40000004; observed: tools/boot.py vector --calls: runs right after status bit 0 is set
+bootrom:0x00002b28,arm,rom_divide_by_20,boot,L3,"uint (n): the remainder in r0, the quotient in r1; observed: tools/boot.py --calls: returns 0 for 0"
+bootrom:0x00002b94,label,rom_usb_handlers,boot,L1,inferred: the same for bootrom:0x00001658
+bootrom:0x00002bb4,label,rom_uart_handlers,boot,L1,"inferred: the 6 command handlers, Thumb addresses, that bootrom:0x00001d60 picks from"
+bootrom:0x40000000,label,rom_status,boot,L1,inferred: the word that bootrom:0x000020d8 sets bits of
+bootrom:0x40000004,thumb,rom_vector_jump,boot,L3,"jumps to the address in 0x20500164, without having set up anything; observed: tools/boot.py vector --calls: reads 0x20500164 and goes where that says"
+bootrom:0x40000014,thumb,bootrom_leave,boot,L3,"void (void): writes 0 to 0x205000e0, which puts the flash at address 0, and calls that address; observed: tools/boot.py --calls: writes 0x205000e0, and 0x00000000 runs next"
+bootrom:0x40001d24,label,rom_stack_top,boot,L1,inferred: where bootrom:0x00000020 puts the stack
+bootrom:0x40001d4c,label,rom_libspace_data,boot,L1,inferred: what bootrom:0x00002a5c returns
+iram:0x400001a0,thumb,kernel_unpack,boot,L3,"int (void): finds the kernel's stream by 0x000229ca and 0x000229ea, its size by 0x00022a0a, and decodes it to 0x04000000; observed: tools/boot.py --calls: runs from block 463,546 to 463,762 and returns 0"
+iram:0x40000290,arm,iram_to_stream_address,boot,L3,a veneer to 0x000229ca; observed: tools/boot.py --calls: runs right before it
+iram:0x40000298,arm,iram_to_stream_size,boot,L3,a veneer to 0x000229ea; observed: tools/boot.py --calls: runs right before it
+iram:0x400002a0,arm,iram_to_stream_decoded_size,boot,L3,a veneer to 0x00022a0a; observed: tools/boot.py --calls: runs right before it

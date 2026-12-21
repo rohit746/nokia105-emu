@@ -36,6 +36,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import boot  # noqa: E402
 import buildcache  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
@@ -1505,6 +1506,87 @@ class PageTables(unittest.TestCase):
             arm_exc.read_virt(self.uc, 0x7fe, 4)
         self.assertEqual(len(arm_exc.read_mapped(self.uc, 0x7fe, 4)), 2)
         self.assertEqual(arm_exc.walk(self.uc, 0x800), (None, arm_exc.FSR_TRANS_PAGE))
+
+
+class BootPath(MachineCase):
+    """tools/boot.py: the steps of a boot and the memory map on the way."""
+
+    def map(self, first=(), second=()):
+        """The ranges of a table with these entries, and of its second-level
+        tables."""
+        words = [0] * 4096
+        for i, word in first:
+            words[i] = word
+        tables = {at: dict(entries) for at, entries in second}
+        return boot.ranges(words, lambda at, n: [tables[at].get(i, 0) for i in range(n)])
+
+    def test_sections_that_follow_each_other_are_one_range(self):
+        rw, cached = 3 << 10 | 2, 3 << 2
+        self.assertEqual(self.map([(0, rw), (1, 1 << 20 | rw), (2, 2 << 20 | rw | cached), (3, 9 << 20 | rw | cached),
+                                   (5, 10 << 20 | rw | cached)]),
+                         [boot.Range(0, 2 << 20, 0, "section", 3, 0),
+                          boot.Range(2 << 20, 1 << 20, 2 << 20, "section", 3, 3),
+                          boot.Range(3 << 20, 1 << 20, 9 << 20, "section", 3, 3),
+                          boot.Range(5 << 20, 1 << 20, 10 << 20, "section", 3, 3)])
+
+    def test_pages_that_come_and_go(self):
+        # two read-only pages among 1,024 and another megabyte without any
+        found = self.map([(8, 0x8000 | 3), (9, 0x9000 | 3)],
+                         [(0x8000, {7: 0x5000 | 2 << 2 | 3, 9: 0x4400 | 2 << 2 | 3}), (0x9000, {})])
+        self.assertEqual(found, [boot.Range(8 << 20, 2 << 20, 0x4400, "1 KB", 0, 2, 2)])
+        self.assertEqual(found[0].text(), "0x00800000-0x009fffff 0x00004400 00 10 2 pages of 1 KB")
+
+    def test_pages_that_stay(self):
+        entries = {i: 0x10000 + (i << 12) | 0x30 | 2 for i in range(256)}
+        entries[255] = 0x70000 | 0x30 | 2
+        self.assertEqual(self.map([(0, 0x8000 | 1)], [(0x8000, entries)]),
+                         [boot.Range(0, 255 << 12, 0x10000, "4 KB", 3, 0),
+                          boot.Range(255 << 12, 1 << 12, 0x70000, "4 KB", 3, 0)])
+
+    def test_hash_of_the_first_stage(self):
+        flash = bytearray(range(64))
+        struct.pack_into("<I", flash, boot.HASHED_WORDS, 12)     # words
+        swapped = b"".join(bytes(flash[i:i + 4][::-1]) for i in range(0, 48, 4))
+        words = struct.unpack("<5I", hashlib.sha1(swapped).digest())
+        self.assertEqual(boot.boot_hash(bytes(flash)), [word | 1 << 31 for word in words])
+        flash[63] ^= 1                                           # behind them
+        self.assertEqual(boot.boot_hash(bytes(flash)), [word | 1 << 31 for word in words])
+
+    def test_what_it_watches(self):
+        rows = [ledger.Row("0x00000010", "arm", "step", "boot", "L3", ""),
+                ledger.Row("0x00000020", "label", "table", "boot", "L1", ""),
+                ledger.Row("0x00000030", "arm", "", "boot", "L0", ""),
+                ledger.Row("0x00000040", "thumb", "other", "uart", "L2", ""),
+                ledger.Row("0x00000050", "thumb", "kernel_step", "kernel", "L2", ""),
+                ledger.Row("bootrom:0x00000050", "thumb", "elsewhere", "kernel", "L2", ""),
+                ledger.Row("bootrom:0x00000010", "arm", "rom_step", "boot", "L3", "")]
+        self.assertEqual(boot.watched(rows, {"boot"}, {0x50}),
+                         {(emu.MAIN_PROGRAM, 0x10): "step", (emu.MAIN_PROGRAM, 0x50): "kernel_step",
+                          ("bootrom", 0x10): "rom_step"})
+
+    def boot_run(self, program, case, watched, calls):
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = boot.BootRun(self.args(program, "--slow", "--max-blocks", "100"), case, watched, calls=calls)
+        return self.run_machine(self.closing(m))
+
+    # mov r0, #5; bl 0x14; sleep; and at 0x14 a function that writes r0 to a
+    # register and returns 7
+    PROGRAM = [0xe3a00005, 0xe3a01000, 0xeb000001, *LOOP_WFI,
+               0xe59f1008, 0xe5810000, 0xe3a00007, 0xe12fff1e, 0x8b000228]
+
+    def test_a_call(self):
+        step = ("bootrom", 0x14)
+        m = self.boot_run(self.PROGRAM, "normal", {step: "note"}, True)
+        self.assertEqual([s.text() for s in m.steps],
+                         ["        2 bootrom:0x00000014 note(0x5, 0x0, 0x0, 0x0) -> 0x7 in 3 W8b000228=5"])
+        m = self.boot_run(self.PROGRAM, "normal", {step: "note"}, False)
+        self.assertEqual([s.text() for s in m.steps], ["        2 bootrom:0x00000014 note"])
+
+    def test_a_case_changes_what_the_hardware_shows(self):
+        normal, strap = (self.boot_run(self.PROGRAM, case, {}, False).regs[emu.REMAP_REG]
+                         for case in ("normal", "strap"))
+        self.assertEqual(normal ^ strap, 2)
+        self.assertEqual(strap & 2, 0)
 
 
 class Machines(MachineCase):

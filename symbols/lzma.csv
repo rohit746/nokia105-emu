@@ -1,8 +1,29 @@
 address,kind,name,module,level,evidence
-0x0002262c,arm,lzma_windowed,lzma,L1,observed: sets or clears bit 2 of 0x20e00000 from the value at +0x04
+0x00020eac,arm,lzma_run,lzma,L3,"int (*produced, job): gives the job to the engine, starts it and waits; 1 if the engine reports no error; observed: tools/boot.py --calls: writes 0x20e0000c to 0x20e00024, starts the engine and returns 1"
+0x00020f90,arm,lzma_page_decode,lzma,L3,"int (*produced, job): 0x00020eac; if 0x040c4d96 says so, which here returns 0, a stream that starts 0x1c into a cache line is copied to an aligned buffer first, and the engine's errors are checked; observed: tools/boot.py --calls: calls 0x00020eac with the stream itself and returns 1"
+0x0002262c,arm,lzma_windowed,lzma,L3,"void (on): bit 2 of 0x20e00000: the output is part of a larger page, kept in a window; observed: tools/boot.py --calls: with 0 for the kernel's stream, with 1 for a page of 1 KB"
 0x00022630,label,,lzma,L0,"observed: in 0x0002262c, the read of +0x04"
-0x00022648,arm,,lzma,L0,observed: sets or clears bit 3 of 0x20e00000 from the value at +0x04
-0x00022764,arm,lzma_produced,lzma,L1,observed: returns 0x20e00030
+0x00022648,arm,lzma_window_keep,lzma,L3,void (on): bit 3 of 0x20e00000; observed: tools/boot.py --calls: with 0 for a page of 1 KB
+0x00022664,arm,lzma_irqs_clear,lzma,L3,"void (void): writes the interrupt bits, 0x1f00, to 0x20e00008; observed: tools/boot.py --calls: the write"
+0x0002269c,arm,lzma_start,lzma,L3,void (void): bit 0 of 0x20e00000; observed: tools/boot.py --calls: the write
+0x000226b0,arm,lzma_source_set,lzma,L3,"void (address, size): 0x20e0000c and 0x20e00014; observed: tools/boot.py --calls: both writes, with a size of 0 for the kernel's stream"
+0x000226c0,arm,lzma_output_set,lzma,L3,"void (address, size): 0x20e00010 and 0x20e00018; observed: tools/boot.py --calls: both writes, 0x04000000 and 771,604"
+0x000226d0,arm,lzma_window_set,lzma,L3,"void (address, size): 0x20e0001c and 0x20e00020; observed: tools/boot.py --calls: both writes, 0 and 0 for the kernel's stream"
+0x000226e0,arm,lzma_output_offset_set,lzma,L3,"void (offset): 0x20e00024, where in the decoded data the output starts; observed: tools/boot.py --calls: the write"
+0x000226ec,arm,lzma_wait,lzma,L3,"int (ms): until bit 24 of 0x20e00008, or for so long; 0 for good if ms is 0; observed: tools/boot.py --calls: with 10,000 ms, reads the bit set and returns 0"
+0x00022740,arm,lzma_errors,lzma,L3,"uint (void): bits 25 to 28 of 0x20e00008, 0 if all is well; observed: tools/boot.py --calls: returns 0"
+0x00022764,arm,lzma_produced,lzma,L3,"uint (void): 0x20e00030, the bytes the last job wrote; observed: tools/boot.py --calls: returns the 771,604 that 0x00022a0a announced"
 0x00022768,label,,lzma,L0,"observed: in 0x00022764, the read of 0x20e00030"
-0x00022a38,thumb,lzma_unpack,lzma,L1,"observed: checks that the source starts with 0x5a, returns 0 if the driver's size fits, else 1"
-iram:0x400002d0,arm,iram_to_lzma_unpack,lzma,L1,"observed: runs, jumps to 0x00022a38"
+0x00022804,arm,lzma_reset,lzma,L3,"void (loops): sets bit 13 of 0x20501040, waits, and of 0x20502040; observed: tools/boot.py --calls: writes 0x2000 to both"
+0x00022824,arm,lzma_clock_set,lzma,L3,"void (on): bit 16 of 0x20501080 to turn it on, of 0x20502080 to turn it off; observed: tools/boot.py --calls: with 1 writes 0x10000 to 0x20501080"
+0x0002283c,arm,lzma_clock_speed_set,lzma,L3,void (void): the low two bits of 0x8d200088; observed: tools/boot.py --calls: sets both bits
+0x00022850,arm,lzma_init,lzma,L3,"void (void): turns the engine's clock on, resets it and registers a handler for line 0x2d; observed: tools/boot.py --calls: writes 0x20501080, 0x20501040, 0x20502040 and 0x8d200088, and sets bit 13 of 0x8000102c, line 0x2d"
+0x00022898,thumb,container_find,lzma,L3,"void *(id): the header in the flash of container id, below 0x1d; observed: tools/boot.py --calls: returns 0x0030e0f8 for id 0"
+0x00022956,thumb,stream_find,lzma,L3,"int (out[3], id): address, size and decoded size from the container that 0x00022898 finds; 0 if it is good; observed: tools/boot.py --calls: returns 0 for id 0"
+0x000229ca,thumb,stream_address,lzma,L3,void *(id): where the stream starts; 0 is the kernel's; observed: tools/boot.py --calls: returns 0x0030e108
+0x000229ea,thumb,stream_size,lzma,L3,"uint (id): how many bytes it has; observed: tools/boot.py --calls: returns 441,185"
+0x00022a0a,thumb,stream_decoded_size,lzma,L3,"uint (id): how many it decodes to; observed: tools/boot.py --calls: returns 771,604"
+0x00022a38,thumb,lzma_unpack,lzma,L3,"int (*produced, job): checks that the stream starts with 0x5a, decodes it with interrupts off and cleans the data cache; 0 if the size fits; observed: tools/boot.py --calls: decodes the kernel's stream to 0x04000000 and returns 0"
+0x040c4d96,thumb,lzma_copy_asked,lzma,L3,"int (void): 0, so that no stream is copied before it is decoded; observed: tools/boot.py --calls: returns 0"
+iram:0x400002d0,arm,iram_to_lzma_unpack,lzma,L3,a veneer to 0x00022a38; observed: tools/boot.py --calls: runs right before it
+iram:0x400002f0,label,lzma_window,lzma,L1,inferred: the 4 KB of internal SRAM that 0x00018848 gives the engine as the window for pages of 1 KB
