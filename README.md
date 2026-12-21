@@ -81,6 +81,8 @@ Works:
   `--slow-boot` shows the boot at the phone's pace.
 - A view of the phone's ThreadX kernel at any time: press `t` for every
   task and its state, the queues, timers and memory pools.
+- Hangs that explain themselves: an assertion, a CPU fault or an endless
+  wait for hardware is reported with the task and the calls that led there.
 - Headless runs several times faster than real time (boot to the home
   screen in under 2 s).
 
@@ -159,6 +161,7 @@ same options and saves every new screen to `out/frames/`.
 | `--slow-boot` | boot at the phone's own pace instead of skipping its waits (`live.py`) |
 | `--keys MS:KEY[:HOLD],…` | scripted key presses at emulated times, e.g. `10000:select,12000:down`; `charger` and `headset` plug in for HOLD ms, e.g. `12000:charger:60000` |
 | `--tasks MS,…` | list the kernel's tasks, queues, timers and memory pools at these emulated times, in `out/threadx.txt` |
+| `--force MS:ADDR=VALUE,…` | make the phone fail: at that emulated time store a word in the RAM, or have a peripheral register read as VALUE from then on ([examples](#when-the-phone-hangs)) |
 | `--max-blocks N` | stop after N translation blocks (4000 blocks = 1 ms) |
 | `--battery-mv MV` | battery voltage at power-on (default: as the saved phone left it, else 3900) |
 | `--charger`, `--charge-minutes N` | start with the charger plugged in; minutes to charge from empty to full (default 10) |
@@ -180,12 +183,58 @@ firmware used that isn't emulated (DMA to anything but the DAC).
 each time given with `--tasks`: every task with its state, what it waits
 for and how much of its stack it ever used, and the queues, semaphores,
 mutexes, event flags, timers and memory pools. Listing them changes nothing
-in the run ([how it is read](docs/HARDWARE.md#threadx)). Silences
+in the run ([how it is read](docs/HARDWARE.md#threadx)). If the phone hung,
+`out/fault.txt` says why ([below](#when-the-phone-hangs)). Silences
 longer than five minutes are shortened in `out/audio.wav`. If the emulator
 stops on an error of its own, the traceback is in `out/errors.log`, the
 phone is saved as usual, and holding the red key in the live window
 restarts it. Each time the phone is switched on again in the live window,
 its output goes to its own directory, `out/boot2` and so on.
+
+### When the phone hangs
+
+An assertion or CPU fault in the firmware, and a loop that waits for hardware
+for ever, are explained in the log and in `out/fault.txt`: what failed, with
+the firmware's message, file and line if it gives them, or the register that
+never changes; the task; and the calls that led there, with the names from
+`symbols/`. The run ends once the phone can't go on, with the reason after
+`stop:`, in `out/report.txt` and under the live window. A wait counts as
+endless after 30 s of emulated time; the phone itself waits for up to 15 s.
+
+To see one, break something. This makes the PMIC's "conversion done" flag
+stick at 0, 10 s after reset:
+
+```sh
+.venv/bin/python -I emu.py --max-blocks 60000000 --force 10000:0x8200135c=0
+```
+
+```
+the run ended in a wait for register 0x8200135c (PMIC: ADC done)
+  at         15000 ms, block 60000000
+  register   0x8200135c (PMIC: ADC done), always 0x0
+  waited     4246 ms
+  task       CHGMNG_SRV (id 40d8e4c, priority 68)
+  calls, the innermost first:
+    0x000148d6 in os_hw_ms (0x000148d6)
+    0x0001acd0 in os_ticks (0x0001acce)
+    0x000152ce in function 0x00015272
+    0x00017abe in adc_read (0x00017a64)
+    0x0001b19c in adc0_measure (0x0001b18e)
+    0x0001bed0 in adc0_value (0x0001bece)
+    0x0001b62c in battery_check (0x0001b61a)
+    0x0001baca in charge_thread (0x0001ba56)
+    0x0001ac52 in os_thread_shell (0x0001ac40)
+    0x040313fa in _tx_thread_shell_entry (0x040313f0)
+```
+
+Without `--max-blocks` the run goes on until the wait counts as endless.
+`--force 10000:0x42bb2b0=0 --keys 10500:select` spoils a semaphore of the
+display's, and the next key press fails an assertion;
+`--force 10000:0x40e33c4=0xf0000000 --keys 10500:select` gives a queue a bad
+pointer, for a data abort. Most of the firmware's assertions have no message:
+then the first call listed is all there is to go by. A frame marked `?` is a
+guess. Waits in which the task sleeps between two looks aren't recognised
+([how it works](docs/HARDWARE.md#assertions-and-faults)).
 
 ## Testing
 
@@ -301,6 +350,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `savedphone.py` | the phone's flash, kept between runs |
 | `blockclock.c`, `tracehook.c` | native block, read and computed-call hooks: the emulated clock and coverage recording |
 | `live.py`, `run.sh` | live window |
+| `faults.py` | why the phone hangs: assertions, CPU faults and endless waits, with the calls that led there |
 | `threadx.py` | what the phone's kernel is doing: tasks, queues, timers, memory pools |
 | `skin.py` | the phone drawn around the screen, and where its keys are |
 | `arm_exc.py` | exception entry and page-table walks |

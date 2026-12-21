@@ -4,6 +4,7 @@ the whole machine running small hand-assembled programs as its boot ROM.
 
 usage: .venv/bin/python -I tests/test_units.py   (make unit)
 """
+import argparse
 import collections
 import concurrent.futures
 import contextlib
@@ -46,6 +47,7 @@ import flashmap  # noqa: E402
 import gaps  # noqa: E402
 import gaps_report  # noqa: E402
 import emu  # noqa: E402
+import faults  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
 import irq  # noqa: E402
@@ -1674,7 +1676,8 @@ class Machines(MachineCase):
         return self.run_machine(self.machine(loop, "--poll-limit", "100", "--max-blocks", "5000", *argv))
 
     def test_polling_stops_unless_something_is_written(self):
-        self.assertIn("polling loop", self.polls(emu.IRAM_BASE).stop_reason)
+        self.assertEqual(self.polls(emu.IRAM_BASE).stop_reason,
+                         "endless wait for register 0x20100010 (DMA controller)")
         for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
             self.assertIn("block budget", self.polls(addr).stop_reason)
 
@@ -1684,7 +1687,7 @@ class Machines(MachineCase):
         python = self.polls(emu.IRAM_BASE, "--slow", reading=status)
         self.assertIsNotNone(native.sfc.page)
         self.assertIsNone(python.sfc.page)
-        self.assertIn("polling loop", native.stop_reason)
+        self.assertEqual(native.stop_reason, "endless wait for register 0x20a00010 (SPI flash controller: status)")
         self.assertEqual((native.stop_reason, native.sfc.stats()[status][0]),
                          (python.stop_reason, python.stats[status][0]))
         for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
@@ -2061,6 +2064,293 @@ class Looks(MachineCase):
                     m.input_ready.set()
                     thread.join(10)
                 self.assertFalse(m.failed)
+
+
+class Firmware:
+    """A small flash image to fail in, with the assertion where the phone's
+    firmware has it. ARM code at 0 calls through a veneer into Thumb code: the
+    task's function, which calls the check at CHECK or the wait at WAIT."""
+    TASK, CHECK, WAIT, READ, MESSAGE, FILE = 0x1000, 0x1100, 0x1200, 0x1300, 0x2000, 0x2040
+    SWITCH = threadx.RAM + 0x300000     # CHECK fails once this isn't 0
+    LINE = 77
+    STATUS = 0x8200135c                 # what WAIT waits for, behind the ADI
+
+    def __init__(self, calls):
+        self.flash = bytearray(b"\xff" * 0x20000)
+        self.stack = None
+        # ldr sp, =stack; mov lr, pc; ldr pc, =veneer; b .; the literals
+        self.arm(0, 0xe59fd008, 0xe1a0e00f, 0xe59ff004, 0xeafffffe, 0, 0x40)
+        self.arm(0x40, 0xe51ff004, self.TASK | 1)
+        # push {r4, lr}; sub sp, #16; 1: bl calls; b 1b
+        self.thumb(self.TASK, 0xb510, 0xb084, *self.bl(self.TASK + 4, calls), 0xe7fc)
+        # push {r0, r1}; push {r4, lr}; ldr r0, =SWITCH; ldr r0, [r0]; cmp r0, #0; beq 1f;
+        # ldr r0, =MESSAGE; ldr r1, =FILE; movs r2, #LINE; bl ASSERT_AT; 1: pop {r4}; pop {r3}; add sp, #8; bx r3
+        self.thumb(self.CHECK, 0xb403, 0xb510, 0x4806, 0x6800, 0x2800, 0xd004, 0x4805, 0x4906, 0x2200 | self.LINE,
+                   *self.bl(self.CHECK + 0x12, faults.ASSERT_AT), 0xbc10, 0xbc08, 0xb002, 0x4718)
+        self.arm(self.CHECK + 0x20, self.SWITCH, self.MESSAGE, self.FILE)
+        # push {lr}; 1: bl READ; lsls r0, r0, #31; beq 1b; pop {pc}
+        self.thumb(self.WAIT, 0xb500, *self.bl(self.WAIT + 2, self.READ), 0x07c0, 0xd0fb, 0xbd00)
+        # push {r4, lr}; sub sp, #8; ldr r1, =ADI; ldr r2, =STATUS's offset; str r2, [r1, #8];
+        # ldr r0, [r1, #12]; add sp, #8; pop {r4, pc}
+        self.thumb(self.READ, 0xb510, 0xb082, 0x4902, 0x4a03, 0x608a, 0x68c8, 0xb002, 0xbd10)
+        self.arm(self.READ + 0x10, 0x82000000, self.STATUS & 0xfff)
+        # push {r4, lr}; movs r3, #0; bl ASSERT; pop {r4, pc}
+        self.thumb(faults.ASSERT_AT, 0xb510, 0x2300, *self.bl(faults.ASSERT_AT + 4, faults.ASSERT), 0xbd10)
+        # push {r0-r7, lr}; b .
+        self.thumb(faults.ASSERT, 0xb5ff, 0xe7fe)
+        for at, text in (self.MESSAGE, b"count <\n  limit\0"), (self.FILE, b"src/check.c\0"):
+            self.flash[at:at + len(text)] = text
+
+    def arm(self, at, *words):
+        struct.pack_into(f"<{len(words)}I", self.flash, at, *words)
+
+    def thumb(self, at, *halves):
+        struct.pack_into(f"<{len(halves)}H", self.flash, at, *halves)
+
+    @staticmethod
+    def bl(at, target):
+        offset = target - at - 4
+        return 0xf000 | offset >> 12 & 0x7ff, 0xf800 | offset >> 1 & 0x7ff
+
+
+class Faults(MachineCase):
+    """Runs that hang, and what their report says (faults.py)."""
+
+    def hang(self, calls, *argv, setup=lambda firmware: None):
+        firmware, k = Firmware(calls), Kernel()
+        task = k.task("worker", stack=0x400, _2c=7)
+        k.created(threadx.THREADS, 0xa8, task)
+        k.put(threadx.CURRENT, task)
+        start, = struct.unpack_from("<I", k.ram, task + 0xc - threadx.RAM)
+        firmware.arm(0x10, start + 0x400)       # the stack its code runs on
+        setup(firmware)
+        (self.dir / "dump").mkdir(exist_ok=True)
+        (self.dir / "dump" / "flash.bin").write_bytes(bytes(firmware.flash).ljust(0x400000, b"\xff"))
+        m = self.machine([0], "--start", "flash", "--max-blocks", str(1000 * MS), *argv)
+        m.uc.mem_write(emu.PSRAM_BASE, bytes(k.ram))
+        with mock.patch.object(faults.WaitWatch, "WAIT_BLOCKS", 300 * MS):
+            self.run_machine(m)
+        report = m.args.out / "fault.txt"
+        return m, report.read_text() if report.exists() else ""
+
+    def calls(self, text):
+        return [int(line.split()[0], 16) for line in text.splitlines() if line.startswith("    0x")]
+
+    def test_a_forced_assertion(self):
+        F = Firmware
+        for slow in [], ["--slow"]:
+            with self.subTest(slow):
+                m, text = self.hang(F.CHECK, "--force", f"5:{F.SWITCH:#x}=1", *slow)
+                self.assertEqual(m.stop_reason, "assertion: count < limit (src/check.c:77)")
+                self.assertFalse(m.failed)
+                self.assertIn(m.stop_reason, (m.args.out / "report.txt").read_text())
+                lines = [line.strip() for line in text.splitlines()]
+                self.assertEqual(lines[0], m.stop_reason)
+                self.assertTrue(lines[1].startswith("at         5 ms, block 20"), lines[1])
+                self.assertEqual(lines[2:6], ["message    count < limit", "file       src/check.c", "line       77",
+                                              "task       worker (priority 7)"])
+                # from the failed check outwards, the assertion's own functions left out
+                self.assertEqual(self.calls(text), [F.CHECK + 0x12, F.TASK + 4, 8])
+                self.assertIn(f"in function 0x{F.CHECK:08x}", text)
+                self.assertNotIn("?", text)
+
+    def test_nothing_forced_nothing_reported(self):
+        m, text = self.hang(Firmware.CHECK, "--max-blocks", str(1000 * MS))
+        self.assertIn("block budget", m.stop_reason)
+        self.assertEqual(text, "")
+
+    def test_a_forced_wait_for_hardware(self):
+        """Behind the ADI, whose own registers are written on each round."""
+        F = Firmware
+        m, text = self.hang(F.WAIT, "--force", f"0:{F.STATUS:#x}=0")
+        self.assertEqual(m.stop_reason, "endless wait for register 0x8200135c (PMIC: ADC done)")
+        self.assertIn("register   0x8200135c (PMIC: ADC done), always 0x0\n", text)
+        self.assertNotIn("0x8200000", text, "the bus is only the way there")
+        self.assertIn("task       worker (priority 7)", text)
+        # from the instruction that reads, in the block that moved sp
+        self.assertEqual(self.calls(text), [F.READ + 0xa, F.WAIT + 2, F.TASK + 4, 8])
+        self.assertRegex(text, r"waited     30\d ms\n")
+        self.assertLess(m.nblocks, 610 * MS)
+
+    def test_a_run_that_ends_in_a_wait(self):
+        """It may have a time limit, as the one for a PC on the USB port."""
+        F = Firmware
+        with mock.patch.object(faults.WaitWatch, "LONG_BLOCKS", 100 * MS):
+            m, text = self.hang(F.WAIT, "--force", f"0:{F.STATUS:#x}=0", "--max-blocks", str(200 * MS))
+        self.assertIn("block budget", m.stop_reason)
+        self.assertIn("the run ended in a wait for register 0x8200135c (PMIC: ADC done)\n", text)
+        self.assertEqual(self.calls(text)[-3:], [F.WAIT + 2, F.TASK + 4, 8])
+
+    def test_an_assertion_without_text(self):
+        """As most of the firmware's are: the call tells which."""
+        m, text = self.hang(Firmware.CHECK, "--force", f"5:{Firmware.SWITCH:#x}=1",
+                            setup=lambda f: f.arm(f.CHECK + 0x24, 0, 0))
+        self.assertEqual(m.stop_reason, "assertion in function 0x00001100, called at 0x00001112")
+        self.assertIn("message    none", text)
+
+    def test_an_assertion_that_fails_in_itself(self):
+        def again(firmware):        # push {r0-r7, lr}; bl ASSERT
+            firmware.thumb(faults.ASSERT, 0xb5ff, *firmware.bl(faults.ASSERT + 2, faults.ASSERT))
+        with mock.patch.object(emu.threadx, "Snapshot", wraps=threadx.Snapshot) as looks:
+            m, text = self.hang(Firmware.CHECK, "--force", f"5:{Firmware.SWITCH:#x}=1", "--max-blocks",
+                                str(5 * MS + 1000), setup=again)
+        self.assertEqual(text.count("message"), 1)
+        self.assertRegex(text, r"and \d+ more failed while the firmware dealt with it")
+        self.assertLess(looks.call_count, 20, "a copy of the RAM for each would take for ever")
+
+    def test_a_cpu_fault(self):
+        """The assertion with a message of the CPU faults': it is about the
+        place of the fault."""
+        F = Firmware
+        m, _ = self.hang(F.CHECK, "--max-blocks", "100")
+        sp = m.uc.reg_read(emu.arm.UC_ARM_REG_SP)
+        fault = faults.Fault("data abort pc 00001300 far f0000000 fsr 0x5 write",
+                             faults.Cpu(F.READ | 1, sp, F.WAIT + 6 | 1), tuple(range(13)))
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.explain.assertion(m.look(0), 0, faults.Cpu(faults.ASSERT | 1, 0, 0), faults.CPU_FAULTS[3], 0, 0, fault)
+        report = m.explain.reports[-1]
+        self.assertEqual(report.title, "CPU fault: data abort at 0x00001300, which wrote 0xf0000000, status 0x5")
+        self.assertIn("r12=0000000c", report.text())
+        self.assertEqual(self.calls(report.text())[:2], [F.READ, F.WAIT + 2])
+
+    def test_a_jump_to_nowhere(self):
+        # blx to a register that holds an address without memory
+        m, text = self.hang(Firmware.CHECK, setup=lambda f: (f.thumb(f.CHECK, 0xb510, 0x4801, 0x4780, 0xbd10, 0, 0),
+                                                             f.arm(f.CHECK + 8, 0x50000001)))
+        self.assertIn("unmapped fetch", m.stop_reason)
+        self.assertEqual(self.calls(text), [0x50000000, 0x1104, Firmware.TASK + 4, 8])
+
+    def test_a_loop_on_the_ram(self):
+        m, text = self.hang(Firmware.CHECK, "--poll-limit", "1000", setup=lambda f: f.thumb(f.CHECK, 0xe7fe))
+        self.assertIn("spinning: block 00001100", m.stop_reason)
+        self.assertEqual(self.calls(text), [0x1100, Firmware.TASK + 4, 8])
+
+    def test_forcing(self):
+        self.assertEqual(options.parse_force("5:0x4000000=1,10:0x82001000=0xffffffff"),
+                         [(5, 0x4000000, 1), (10, 0x82001000, 0xffffffff)])
+        for wrong in "5", "5:1", "5=1", "-1:0=0", "0:0=0x100000000":
+            with self.subTest(wrong), self.assertRaises(argparse.ArgumentTypeError):
+                options.parse_force(wrong)
+        for addr in 0x1000, 0x4000001, emu.COUNTER_PAGE, sfc.SFC_BASE:
+            with self.subTest(addr), self.assertRaises(SystemExit):
+                self.machine([0], "--force", f"0:{addr:#x}=0")
+        # a register of a peripheral reads as told, from then on
+        m = self.machine(LOOP_WFI, "--max-blocks", str(20 * MS), "--force", "10:0x20100010=7")
+        self.assertEqual(m._mmio_read(m.uc, 0x100010, 4, 0x20000000), 0)
+        self.run_machine(m)
+        self.assertEqual(m._mmio_read(m.uc, 0x100010, 4, 0x20000000), 7)
+
+
+class WaitLimit(unittest.TestCase):
+    def test_the_longest_wait_that_ends(self):
+        """17 s awake, when the phone started by the charger waits for a PC."""
+        self.assertGreater(faults.WaitWatch.WAIT_BLOCKS, 20_000 * MS)
+
+
+class WaitLoops(unittest.TestCase):
+    """What faults.WaitWatch takes for a loop that waits for ever."""
+
+    def setUp(self):
+        patch = mock.patch.object(faults.WaitWatch, "WAIT_BLOCKS", 3000 * MS)     # the phone's would take long
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def watch(self, reads, ms, sleep=lambda ms: False):
+        """Sample reads(ms), a list for each ms, until a loop is found: (ms, registers)."""
+        watch = faults.WaitWatch()
+        for now in range(ms):
+            if sleep(now):
+                watch.slept()
+            for i, read in enumerate(reads(now)):
+                block = now * MS + i
+                if block >= watch.next:
+                    loop = watch.sample(block, faults.Read(*read))
+                    if loop:
+                        return now, faults.waited_for(loop)
+        return None
+
+    def test_a_loop(self):
+        ms, registers = self.watch(lambda ms: [(0x20100010, 0, 0x100, 0x200)] * 40, 4000)
+        self.assertEqual(registers, [(0x20100010, 0)])
+        self.assertAlmostEqual(ms, 3000, delta=5)
+
+    def test_a_loop_that_is_interrupted(self):
+        self.assertTrue(self.watch(lambda ms: [(0x20100010, 0, 0x100, 0x200)] * 36 +
+                                   [(0x81000004, ms, 0x500, 0x900)] * 4, 4000))
+
+    def test_what_is_no_loop(self):
+        wait = [(0x20100010, 0, 0x100, 0x200)] * 40
+        self.assertIsNone(self.watch(lambda ms: wait, 4000, sleep=lambda ms: ms % 1700 == 0), "it sleeps")
+        self.assertIsNone(self.watch(lambda ms: [(0x81000004, ms, 0x100, 0x200)] * 40, 4000), "the value moves")
+        self.assertIsNone(self.watch(lambda ms: wait if ms < 2500 else [(0x20100010, ms, 0x100, 0x200)] * 40, 4000),
+                          "it ended")
+        self.assertIsNone(self.watch(lambda ms: [(0x20100010, 0, 0x100 + i + ms % 100 * 64, 0x200) for i in range(40)],
+                                     4000), "it reads all over the place")
+
+    def test_a_wait_that_the_run_ends_in(self):
+        read = faults.Read(0x20100010, 0, 0x100, 0x200)
+        watch = faults.WaitWatch()
+        self.assertIsNone(watch.unfinished(0))
+        for ms in range(2900):
+            self.assertIsNone(watch.sample(ms * MS, read))
+        self.assertIsNone(watch.unfinished(2900 * MS), "too short to mention")
+        self.assertEqual(watch.unfinished(3000 * MS), [read])
+        watch.slept()
+        self.assertIsNone(watch.unfinished(3000 * MS))
+
+    def test_which_register(self):
+        def loop(*registers):
+            return faults.waited_for([faults.Read(r, 0, 0, 0) for r in registers])
+        self.assertEqual(loop(0x80000000, 0x82000004, 0x820011b4, 0x820011b4), [(0x820011b4, 0), (0x80000000, 0)])
+        self.assertEqual(loop(0x82000004), [(0x82000004, 0)], "the bus itself is stuck")
+
+
+class CallChains(unittest.TestCase):
+    """The parts of faults.Code that the programs above have no use for."""
+
+    def code(self, *parts):
+        memory = bytearray(0x4000)
+        for at, size, values in parts:
+            struct.pack_into(f"<{len(values)}{size}", memory, at, *values)
+        return faults.Code(lambda address, size: bytes(memory[address:address + size]))
+
+    def test_calls(self):
+        code = self.code((0x100, "I", [0xeb00003e, 0xebffffbd, 0xfa00003c, 0xfb00003b, 0xe12fff33]),  # to 0x200, 0, 0x200 twice
+                         (0x300, "H", [*Firmware.bl(0x300, 0x200), 0xf7ff, 0xef7c, 0x4798, 0x46c0]),
+                         (0x208, "H", [0x4778, 0x46c0]), (0x20c, "I", [0xe51ff004, 0x345]),
+                         (0x400, "H", Firmware.bl(0x400, 0x208)))
+        self.assertEqual([code.call_before(r) for r in (0x104, 0x108, 0x10c, 0x110, 0x114)],
+                         [(0x100, 0x200), (0x104, 0), (0x108, 0x201), (0x10c, 0x203), (0x110, None)])
+        self.assertEqual(code.call_before(0x305), (0x300, 0x201))
+        self.assertEqual(code.call_before(0x309), (0x304, 0x200), "blx to ARM code")
+        self.assertEqual(code.call_before(0x30b), (0x308, None), "blx r3")
+        self.assertEqual(code.call_before(0x405), (0x400, 0x345), "through bx pc and a veneer")
+        for wrong in 0, 0x102, 0x204, 0x201, 0x30d, 0x9001:
+            self.assertIsNone(code.call_before(wrong), hex(wrong))
+
+    def test_arm_frames(self):
+        # push {r0-r3}; push {r4, r5, lr}; sub sp, sp, #0x400
+        code = self.code((0x100, "I", [0xe92d000f, 0xe92d4030, 0xe24ddb01, 0xe1a00000]))
+        self.assertEqual(code.prologue(0x110), (0x100, 0x408, 0x41c))
+
+    def test_a_function_that_pushes_nothing(self):
+        code = self.code((0x100, "H", [0xb500, *Firmware.bl(0x102, 0x200), 0xbd00]), (0x200, "H", [0x46c0, 0x46c0]))
+        self.assertEqual(code.calls(0x203, 0x1000, 0x107, {}.get),
+                         [faults.Frame(0x202, 0x201, True), faults.Frame(0x102, 0x101, True)])
+
+    def test_a_known_start(self):
+        code = self.code((0x100, "H", [0xb510, 0xbd10, 0x46c0, 0x46c0]))
+        self.assertEqual(code.prologue(0x109), (0x101, 4, 8))
+        code.starts = [0x104]
+        self.assertEqual(code.prologue(0x109), (0x105, None, None))
+
+    def test_a_return_address_that_is_only_guessed(self):
+        """In a frame of unknown size: the first on the stack with a call before it."""
+        code = self.code((0x100, "H", [0xb500, 0x4485, 0x46c0, 0x46c0]), (0x3000, "H", [0x4798]))
+        stack = {0x1000: 0x123, 0x1004: 0x3003}      # only the second has one
+        self.assertEqual(code.calls(0x107, 0x1000, 0, stack.get),
+                         [faults.Frame(0x106, 0x101, True), faults.Frame(0x3000, None, False)])
+        self.assertEqual(code.calls(0x107, 0x1000, 0, {0x1000: 0x123}.get), [faults.Frame(0x106, 0x101, True)])
 
 
 class Progress(MachineCase):
