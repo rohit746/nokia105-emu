@@ -6308,6 +6308,120 @@ class GapsBounded(unittest.TestCase):
         buf[:6] = bytes([0, 2, 0, 2, 2, 0])
         self.assertFalse(parse())  # no path to row one
 
+    def test_substitution_tail_requires_stride_keys_results_and_sentinel(self):
+        k = self.K
+        buf = bytearray(1600)
+        for start in range(0, 1400, 200):
+            for i in range(8):
+                struct.pack_into("<HH", buf, start + 4 * i, i + 1, 50)
+            struct.pack_into("<H", buf, start + 32, 65535)
+        for i in range(36):
+            struct.pack_into("<HH", buf, 1400 + 4 * i, i % 8 + 1, 0xe100 + i)
+        struct.pack_into("<H", buf, 1544, 65535)
+
+        def parse(offset=1400):
+            bases = {k + i for i in range(0, 1400, 200)}
+            return gaps.input_map_tails(self._table_image(buf), gaps.Units({}), bases, 50, k + offset)
+
+        tail = (k + 1548, k + 1600)
+        self.assertIn(tail, parse())
+        self.assertNotIn(tail, parse(1404))
+        for i in (1410, 1544, 1546, 1599):
+            buf[i] ^= 1
+            self.assertNotIn(tail, parse())
+            buf[i] ^= 1
+        for i in range(1400, 1544, 4):
+            buf[i] = 1
+        self.assertNotIn(tail, parse())
+        self.assertEqual(len(parse()), 7)
+
+    def test_relative_word_requires_matching_call_and_arm_entry(self):
+        k = self.K
+        buf = bytearray(64)
+        struct.pack_into("<HH", buf, 4, 0xf000, 0xe80c)  # BLX from Thumb enters ARM at +32
+        code = {k + 4: (4, 1), k + 32: (4, 0)}
+        listing = gaps.Listing(code, {}, {k + 4, k + 32})
+        specs = {"relative_entry": [(k + 16, k + 4)]}
+        for off, ok in ((16, True), (12, False)):
+            struct.pack_into("<I", buf, 16, off)
+            items = gaps.data([self._table_image(buf).segment(k)], listing, descriptors=specs)
+            self.assertEqual((k + 16, 4, "literal") in items, ok)
+        code[k + 32] = (2, 1)
+        struct.pack_into("<I", buf, 16, 16)
+        items = gaps.data([self._table_image(buf).segment(k)], listing, descriptors=specs)
+        self.assertNotIn((k + 16, 4, "literal"), items)
+
+    def test_pool_words_require_independent_checks(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(i, k + 2 * i, k + 24 + 4 * i) for i in range(4)] + [0x4770]
+        specs = {"pool_pointer": [(k + 56, k, k + 2)], "pool_factor": [(k + 72, k + 4, k + 6)]}
+        stubs = [(k + off, 4) for off in (48, 52, 60, 64)]
+        for changed, valid in ((0, True), (1, False)):
+            words = [(24, 0x30000), (28, 0x30000 + changed), (32, 2**32 - 301), (36, 150 + changed),
+                     (48, 0x2fff0), (52, 0x2fffc), (56, 0x30000), (60, 0x30004), (64, 0x30010), (72, 301)]
+            parts, listing, _ = self._make_thumb({k: code}, words, size=96, data_stubs=stubs)
+            items = gaps.data(parts, listing, descriptors=specs)
+            for i in (56, 72):
+                self.assertEqual((k + i, 4, "literal") in items, valid)
+
+    def test_address_pair_and_repeated_factors_require_complete_matches(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(0, k, k + 24), self._thumb_ldr_pc(1, k + 2, k + 28), 0x4770]
+        specs = {"address_pair": [(k + 32, 100, 104)], "fixed_factors": [(k, k + 2)]}
+        for changed, ok in ((0, True), (1, False)):
+            words = [(24, k + 48), (28, k + 52), (32, k + 72), (36, k + 76 + changed),
+                     (48, 0x00030003), (52, 0x2ff00), (56, 0x2ff00 + changed), (72, 100), (76, 104)]
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=96)
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            for i, size in ((48, 12), (72, 8)):
+                self.assertEqual((k + i, size, "descriptor") in items, ok)
+
+    def test_wide_line_separators_require_terminator_and_code_reference(self):
+        k = self.K
+        listing = gaps.Listing({}, {}, set())
+        for text, valid in (("\r\n", True), ("\n\n", True), ("\r\r", False), ("\nX", False)):
+            image = self._table_image((text + "\0").encode("utf-16le"))
+            parts = [image.segment(k)]
+            expected = [(k, k + 6, "wstring")] if valid else []
+            self.assertEqual(gaps.whole_strings(image, parts, listing, {k}, []), expected)
+            self.assertFalse(gaps.whole_strings(image, parts, listing, set(), []))
+
+    def test_wide_string_accepts_only_zero_fill_to_halfword(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(0, k, k + 24), 0x4770]
+        for fill in (0, 1):
+            words = [(24, k + 34), (32, (ord("X") << 16) | (fill << 8)), (36, ord("Y"))]
+            parts, listing, bodies = self._make_thumb({k: code}, words, 48, [(k + 28, 5), (k + 34, 2)])
+            listing = listing._replace(refs={k + 34: [(k, False)]})
+            items = gaps.data(parts, listing, bodies=bodies)
+            self.assertIn((k + 34, 6, "wstring"), items)
+            self.assertEqual((k + 33, 1, "padding") in items, not fill)
+
+    def test_final_wide_names_require_complete_quartet_and_zero_alignment(self):
+        k = self.K
+        buf = bytearray(2) + bytearray(("abcd\0" * 4).encode("utf-16le")) + bytearray(2)
+        listing = gaps.Listing({}, {k + i: 10 for i in range(2, 42, 10)}, set())
+
+        def parse():
+            return gaps.data([self._table_image(buf).segment(k)], listing)
+
+        tail = (k + 42, 2, "padding")
+        self.assertIn(tail, parse())
+        for i in (10, 41, 43):
+            buf[i] = 1
+            self.assertNotIn(tail, parse())
+            buf[i] = 0
+
+    def test_odd_map_pair_needs_equal_width_and_zero_alignment(self):
+        k = self.K
+        code = [self._thumb_ldr_pc(0, k, k + 24), self._thumb_ldr_pc(1, k + 2, k + 28), 0x4770]
+        for width, fill, ok in ((5, 0, True), (3, 0, False), (5, 1, False)):
+            words = [(24, k + 48), (28, k + 54), (52, fill << 8)]
+            parts, listing, bodies = self._make_thumb({k: code}, words, size=64)
+            specs = {"literal_tables": [(k, 5, 1), (k + 2, width, 1)]}
+            items = gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+            self.assertEqual((k + 53, 1, "padding") in items, ok)
+
     def test_input_map_slots_require_all_keys_terminators_and_empty_tails(self):
         k = self.K
         buf = bytearray(48)

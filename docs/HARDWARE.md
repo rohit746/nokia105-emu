@@ -429,6 +429,90 @@ kinds fill what remains. Bytes one kind takes no other takes:
   65535 and returns the paired value. Each 50-pair slot must have
   distinct nonzero keys, a zero default value at the terminal key and
   all remaining pairs zero. Only those unused pairs are added here.
+- **Substitution map** (inferred). The lookup at `0x0825ac42`
+  loads the eighth slot in the 200-byte sequence established by
+  `0x0825ae6e`. This lookup has its own key rules. It scales the
+  index by four at `0x0825ac50` and reads the second halfword at
+  `0x0825ac60`. The subtraction starting at `0x0825ac66` maps
+  the private-use results to indices checked at `0x0825ac6c`.
+  Require eight shared input keys with the seven selector maps,
+  36 consecutive results starting at U+E100, the same terminal
+  pair and 13 unused zero pairs within that stride.
+- **Terminal fields and optional callbacks** (inferred).
+  - The getter at `0x04016a64` is called at `0x04000baa`.
+    The loop at `0x04000bc6` scales by sixteen, tests the key
+    against 92 at `0x04000bca` and sets a sixteen-byte copy
+    length for an unused destination at `0x04000bda`. Sixteen
+    distinct keys precede 92.
+    The terminal row repeats the second field of four earlier
+    rows and the last two fields of two others.
+  - The list returned by `0x040638cc` has a stride of twelve
+    at `0x0403794a`. Three rows and the terminal row with key
+    47 have the same two zero fields after the key.
+  - The check at `0x0400e454` rejects indices at or above 13.
+    `0x0400e472` loads the corresponding pointer at four times
+    the index. The last five slots are empty. The check at
+    `0x040155b0` accepts indices below eleven, otherwise calling
+    the assertion handler. `0x040155f4` indexes that separate
+    eleven-word table and checks for a null callback.
+  - `0x0401337e` passes a vector through two calls to the
+    routine that stores it at `0x08255e70`. The same register
+    supplies the word at offset 40 at `0x08255f10`. The separate
+    lookup at `0x04013500` adds 44 before indexing another array.
+  - `0x081b8b9a` bounds three rows. `0x081b8ba8` follows a
+    multiply by twelve. The alternative dispatches at
+    `0x081b8c24` and `0x081b8cb4` check callbacks at four and
+    eight for null. The second row has an empty third slot.
+  - `0x0818d15c` supplies a table of 34 eight-byte records.
+    `0x0818d19c` tests the index and `0x0818d18e` loads the
+    second word on a match. The last thirteen results agree.
+- **Repeated fields and constants** (inferred).
+  - `0x0801bf5e` reads offset eight. The loads at `0x0801c11c`
+    and `0x0801dad6` use offsets twelve through 24 and 32
+    through 44 from that same base. The intermediate word at
+    28 matches both the word at eight and the one at 44.
+  - Four resource pairs starting 32 bytes before the window
+    base at `0x082192ea` have consecutive keys 10 through 13
+    and the same resource ID. The five-word copy at `0x080aebee`
+    contains four members of the consecutive range 84 through 90
+    in module 34. The other three IDs form the matching triple
+    immediately before it. The three-word loads via `0x081abf9e`
+    and `0x081aaed2` select two sets of resource IDs. The preceding
+    triple uses the same first ID and the same namespace for
+    both remaining fields.
+  - The literals at `0x08040c80` and `0x0803b2b0` select a
+    word and colour fields through the halfword reads at six
+    and eight respectively. Each repeats the same six bytes
+    as the last font word and first colour from `0x0825af62`.
+  - `0x0828fd7e` subtracts 24 for another of the eight-byte
+    results returned at `0x0828fddc`. Seven of the eight positions
+    agree with the two alternatives at minus sixteen and minus eight.
+  - `0x04083390` selects a signed halfword for multiplication.
+    `0x04082238` selects a full word in the parallel routine.
+    Both widths occur twice, and rounding the full word to
+    the nearest high half reproduces the short factor.
+  - The pool word at `0x04085830` is the negation of the
+    literal at `0x040857f8`, and its half is loaded at
+    `0x040857b0`. The pointer at `0x04081080` is within the
+    same 32-byte range as the four surrounding literal loads.
+    The loads at `0x00026d9c` and `0x00026da4` select another
+    copy. The pair of word pointers at `0x00026ca0` resolves
+    to consecutive words holding the ADI read command and
+    data register addresses, in that order.
+  - The word at `0x00025194` is a self-relative displacement.
+    Adding the slot address gives the ARM entry called by
+    `0x0002667c` in the same initialization path. Check both
+    the direct call destination and its instruction mode.
+- **Wide strings and alignment** (inferred). `0x081af40e`
+  and `0x081db0a8` form pointers to two-character line
+  separators. Both call the same appender, which reads a
+  halfword at `0x0400ecc0` and writes it at `0x0400ecc6`
+  through the zero terminator. `0x0803f016` supplies three
+  printable UTF-16 units and a terminator, with a length of
+  three. Allow a single zero to align a wide string or to
+  separate matching odd-sized maps such as the two 19-byte
+  class maps. The user segment ends with four ten-byte
+  terminated wide names and two zeros to word alignment.
 - **Dispatch ranges** (inferred). The loop at `0x040207f2` gets its
   count of 87 from `0x081a4b70` via a veneer. It tests two halfword
   bounds and follows the pointer at offset four in each eight-byte row.

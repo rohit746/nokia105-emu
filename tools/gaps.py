@@ -4380,7 +4380,7 @@ def bidi_tables(image, code_u, transitions, actions, columns, seeds):
     return [(transitions, transitions + cells), (actions, actions + 2 * cells)]
 
 
-def input_map_tails(image, code_u, bases, capacity):
+def input_map_tails(image, code_u, bases, capacity, substitutions=None):
     """The selector steps by capacity pairs. Its non-null returns must
     form one regularly spaced set of slots. Keep the existing sentinel
     tables and define only verified unused pairs in those slots."""
@@ -4389,6 +4389,7 @@ def input_map_tails(image, code_u, bases, capacity):
     if len(starts) < 3 or any(b - a != size for a, b in zip(starts, starts[1:])):
         return []
     tails = []
+    all_keys = set()
     for base in starts:
         if not _fits_code_seg(image, code_u, base, size):
             return []
@@ -4407,6 +4408,19 @@ def input_map_tails(image, code_u, bases, capacity):
             keys.add(key)
         else:
             return []
+        all_keys.update(keys)
+    # A separate substitution lookup uses the same fixed-size slots.
+    # Unlike the selector maps, it has sequential output values and
+    # repeated input keys, so it cannot be included in the scan above.
+    if (len(starts) == 7 and capacity == 50 and substitutions == starts[-1] + size
+            and _fits_code_seg(image, code_u, substitutions, size)):
+        slot = image.read(substitutions, size)
+        pairs = list(struct.iter_unpack("<HH", slot))
+        if (pairs[36] == (0xffff, 0) and not any(slot[37 * 4:])
+                and len({key for key, _ in pairs[:36]} & all_keys) >= 8
+                and all(key != 0xffff and value == 0xe100 + i
+                        for i, (key, value) in enumerate(pairs[:36]))):
+            tails.append((substitutions + 37 * 4, substitutions + size))
     return tails
 
 
@@ -4493,6 +4507,20 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
             continue
         if image.read(src, size) == image.read(dest, size):
             spans.append((dest, dest + size))
+    for directory, command, result in descriptors.get("address_pair", ()):
+        base = image.word(directory)
+        if (base is not None and _fits_code_seg(image, code_u, directory, 8)
+                and _fits_code_seg(image, code_u, base, 8) and image.word(directory + 4) == base + 4
+                and image.word(base) == command and image.word(base + 4) == result):
+            spans.append((base, base + 8))
+    for short_site, long_site in descriptors.get("fixed_factors", ()):
+        short = literal_base(image, listing, short_site)
+        long = literal_base(image, listing, long_site)
+        if short is None or long != short + 4 or not _fits_code_seg(image, code_u, short, 12):
+            continue
+        a, b, x, y = struct.unpack("<HHII", image.read(short, 12))
+        if a == b == (x + 0x8000) >> 16 and x == y and x & 0xffff:
+            spans.append((short, short + 12))
     for site in descriptors.get("empty_prefixes", ()):
         if listing.code.get(site) != (2, 1) or site in listing.loose:
             continue
@@ -4593,9 +4621,9 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                 vals.update(indirect.numbers(slicer.origins(at, A.ARM_REG_R0, 0), image))
         return vals
 
-    for fn, capacity in descriptors.get("input_maps", ()):
+    for fn, capacity, site in descriptors.get("input_maps", ()):
         if fn in bodies:
-            spans += input_map_tails(image, code_u, returned_numbers(fn), capacity)
+            spans += input_map_tails(image, code_u, returned_numbers(fn), capacity, literal_base(image, listing, site))
 
     ram_items = set()
     for ptr_fn, count_fn in descriptors.get("ram_menu_items", ()):
@@ -6866,6 +6894,9 @@ def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
                 continue
             seg_end = seg.address + len(seg.data)
             if not (addr & 1):
+                # The wide-string appender receives complete CR/LF
+                # and LF/LF separators via code references.
+                separator = addr in code_ptrs and image.read(addr, 6) in (b"\r\0\n\0\0\0", b"\n\0\n\0\0\0")
                 p, limit = addr, min(addr + 512, seg_end - 1)
                 ok = True
                 while p < limit:
@@ -6876,7 +6907,7 @@ def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
                     if b2 == b"\x00\x00":
                         p += 2
                         break
-                    if b2[1] != 0 or not (32 <= b2[0] < 127):
+                    if b2[1] != 0 or not (32 <= b2[0] < 127 or separator):
                         ok = False
                         break
                     p += 2
@@ -7076,6 +7107,34 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
         else:
             take(address, 4, "literal")
 
+    # A self-relative word naming a separately called ARM entry.
+    for address, call in (descriptors or {}).get("relative_entry", ()):
+        offset = image.word(address)
+        if offset is None or call not in listing.code or call in listing.loose:
+            continue
+        target = (address + offset) & 0xffffffff
+        ins = image.decode(call, listing.code[call][1], need_regs=False)
+        if (target in listing.functions and listing.code.get(target) == (4, 0)
+                and ins is not None and ins.id == A.ARM_INS_BLX and ins.operands[0].type == A.ARM_OP_IMM
+                and ins.operands[0].imm == target):
+            take(address, 4, "literal")
+
+    # An unreferenced pool word can be checked against other loads of
+    # the same pointer, or two independent transforms of a coefficient.
+    for address, first, second in (descriptors or {}).get("pool_pointer", ()):
+        word = image.word(address)
+        neighbors = [image.word(address + i) for i in (-8, -4, 4, 8)]
+        if (word and word == literal_base(image, listing, first) == literal_base(image, listing, second)
+                and all(listing.data.get(address + i) == 4 for i in (-8, -4, 4, 8))
+                and None not in neighbors and min(neighbors) < word < max(neighbors)
+                and max(neighbors) - min(neighbors) == 32):
+            take(address, 4, "literal")
+    for address, negative, half in (descriptors or {}).get("pool_factor", ()):
+        word = image.word(address)
+        if (word and word < 0x80000000 and literal_base(image, listing, negative) == (1 << 32) - word
+                and literal_base(image, listing, half) == word >> 1):
+            take(address, 4, "literal")
+
     # A literal load establishes its entire width even if an existing
     # data unit already covers a suffix. Keep that unit intact.
     for address, refs in listing.refs.items():
@@ -7138,10 +7197,30 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
                 0 < branch - gap[0] < PAD and defined.at(gap[0] - 1) is not None and
                 not any(image.read(gap[0], branch - gap[0]))):
             take(gap[0], branch - gap[0], "padding")
+    # A terminated wide string establishes halfword alignment even
+    # where its first code unit is not on a word boundary.
+    wide = {a for a, _, kind in found if kind == "wstring"}
+    # Two equal odd-sized maps with independent starts can have a
+    # single alignment byte between them.
+    maps = {(a, n) for a, n, kind in found if kind == "descriptor" and n > 1 and n % 2 and not a & 1}
+    for a, n in maps:
+        if (a + n + 1, n) in maps and image.read(a + n, 1) == bytes(1):
+            take(a + n, 1, "padding")
+    # The final quartet of four-character wide names in the user
+    # image ends two bytes short of the segment's word boundary.
+    for part in parts:
+        end = part.address + len(part.data)
+        if part.name == "user" and not end & 3 and len(part.data) >= 42 and part.data[-2:] == bytes(2):
+            if all(listing.data.get(a) == 10 and image.read(a + 8, 2) == bytes(2)
+                   and all(32 <= c < 127 for c in struct.unpack("<4H", image.read(a, 8)))
+                   for a in range(end - 42, end - 2, 10)):
+                take(end - 2, 2, "padding")
     for start, end in pieces:
         text = image.read(start, end - start)
         between = all(code.at(b) is not None or defined.at(b) is not None or b in taken for b in (start - 1, end))
         aligned = 4 if listing.code.get(end, (0, 0))[1] == 0 else 2     # a Thumb instruction aligns to a halfword
+        if end in wide:
+            aligned = 2
         if end - start < min(end & -end, PAD) and not end & aligned - 1 and not any(text) and between:
             take(start, end - start, "padding")         # up to the next unit, at its alignment
         elif taken.intersection(range(start, end)):
