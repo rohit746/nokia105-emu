@@ -5177,6 +5177,108 @@ class GapsBounded(unittest.TestCase):
     def _table_image(self, data):
         return gaps.Image([segments.Segment("user", self.K, segments.PF_R | segments.PF_X, bytes(data))])
 
+    def test_thumb_islands_and_matching_returns(self):
+        k = self.K
+        buf = bytearray(64)
+        struct.pack_into("<HH", buf, 0, 0xe004, 0xe003)  # both branches to +12
+        struct.pack_into("<H", buf, 12, 0x4770)
+        struct.pack_into("<5H", buf, 16, 0xb51c, 0xf000, 0xf802, 0xbd1c, 0x4770)
+        struct.pack_into("<2H", buf, 36, 0xa300, 0x4718)
+        code = {k + x: (2, 1) for x in (0, 12, 16, 24)}
+        code.update({k + 18: (4, 1), k + 32: (4, 0), k + 40: (4, 0)})
+        listing = gaps.Listing(code, {k + 4: 8}, {k, k + 16, k + 24, k + 32})
+        bodies = {k: [(k, k + 1), (k + 12, k + 13)], k + 16: [(k + 16, k + 21)],
+                  k + 24: [(k + 24, k + 25)], k + 32: [(k + 32, k + 35), (k + 40, k + 43)]}
+
+        def islands():
+            image = self._table_image(buf)
+            return gaps.in_function_code(image, [image.segment(k)], listing, bodies)
+
+        self.assertEqual(islands(), [(k + 2, 2, 1, k), (k + 22, 2, 1, k + 16), (k + 36, 4, 1, k + 32)])
+        struct.pack_into("<H", buf, 2, 0xe005)  # another owner
+        struct.pack_into("<H", buf, 22, 0xbd18)  # different frame
+        struct.pack_into("<H", buf, 38, 0x4710)  # different register
+        self.assertFalse([item for item in islands() if item[2] == 1])
+
+    def test_partial_literal_respects_data_code_and_avoid_ranges(self):
+        k = self.K
+        parts, listing, _ = self._make_thumb({k: [self._thumb_ldr_pc(0, k, k + 16), 0x4770]},
+                                             [(16, 123)], size=32, data_stubs=[(k + 19, 5)])
+        listing = listing._replace(refs={k + 16: [(k, True)]})
+        item = (k + 16, 3, "literal")
+        self.assertIn(item, gaps.data(parts, listing))
+        self.assertNotIn(item, gaps.data(parts, listing, avoid=[(k + 18, k + 20)]))
+        self.assertNotIn(item, gaps.data(parts, listing._replace(loose={k})))
+        self.assertNotIn(item, gaps.data(parts, listing._replace(flows={k + 16})))
+
+    def test_format_prefixes_need_consecutive_adr_slots(self):
+        k = self.K
+        parts, listing, _ = self._make_thumb({k: [0xa003, 0xa104, 0x4770]}, [(20, 45)], size=32)
+        image = gaps.Image(parts)
+        code = gaps.Units(listing.code)
+        self.assertEqual(gaps.format_prefixes(image, listing, code, [k, k + 2]), [(k + 16, k + 24)])
+        self.assertFalse(gaps.format_prefixes(image, listing, code, [k, k + 4]))
+        self.assertFalse(gaps.format_prefixes(image, listing, code, [k + 2, k]))
+
+    def test_reverse_alphabet_and_fixed_tag_directory(self):
+        k = self.K
+        buf = bytearray(384)
+        buf[:128] = bytes(range(128))
+        buf[256:] = bytes(range(128))
+        self.assertEqual(gaps.inverse_alphabet(self._table_image(buf), gaps.Units({}), k + 128),
+                         [(k + 256, k + 384)])
+        latin = bytearray(b" " * 256)
+        for i in range(128):
+            if i not in (32, 36, 64, 96):
+                latin[i] = i
+        for i, c in ((36, "¤"), (64, "¡"), (96, "¿")):
+            latin[ord(c)] = i
+        self.assertIn((k + 384, k + 640), gaps.inverse_alphabet(
+            self._table_image(buf + latin), gaps.Units({}), k + 128, k + 384))
+        latin[255] = 1
+        self.assertEqual(gaps.inverse_alphabet(self._table_image(buf + latin), gaps.Units({}), k + 128, k + 384),
+                         [(k + 256, k + 384)])
+        buf[383] = 1
+        self.assertFalse(gaps.inverse_alphabet(self._table_image(buf), gaps.Units({}), k + 128))
+        buf = bytearray(296) + bytearray(b"TEST\0" * 74)
+        for i in range(74):
+            struct.pack_into("<I", buf, 4 * i, k + 296 + i * 5)
+        self.assertEqual(gaps.four_char_tags(self._table_image(buf), gaps.Units({}), k), [(k + 296, k + 666)])
+        buf[292] += 1
+        self.assertFalse(gaps.four_char_tags(self._table_image(buf), gaps.Units({}), k))
+        buf[292] -= 1
+        buf[-1] = 1
+        self.assertFalse(gaps.four_char_tags(self._table_image(buf), gaps.Units({}), k))
+
+    def test_module_count_stream_length_and_window_terminator(self):
+        k = self.K
+        loads = [self._thumb_ldr_pc(0, k, k + 32), self._thumb_ldr_pc(1, k + 2, k + 36), 0x4770]
+        words = [(32, k + 64), (36, k + 128), (64, k + 80), (68, 1), (92, k + 1),
+                 (156, k + 180), (160, 12), (208, 0xf002), (212, 1), (216, 0xf027),
+                 (220, 0xf001), (224, k + 1), (228, 0xf029)]
+        specs = {"module_records": [k], "compressed_stream": [k + 2],
+                 "extra_window": [k + 208], "window_counts": {0xf002: 1, 0xf027: 0, 0xf001: 1}}
+
+        def ranges(values):
+            parts, listing, bodies = self._make_thumb({k: loads}, values, size=256, data_stubs=[(k + 32, 8)])
+            return [item for item in gaps.data(parts, listing, bodies=bodies, descriptors=specs)
+                    if item[2] in ("wintab", "descriptor")]
+
+        self.assertEqual(ranges(words), [(k + 80, 24, "descriptor"), (k + 180, 12, "descriptor"),
+                                         (k + 208, 24, "wintab")])
+        self.assertFalse(ranges(words + [(68, 2), (160, 80), (228, 0)]))
+        self.assertFalse(ranges(words + [(92, k), (160, 0), (224, k)]))
+
+    def test_initialized_kernel_data_references_require_terminated_text(self):
+        k = self.K
+        buf = bytearray(b"test\0bad")
+        image = self._table_image(buf)
+        ram = segments.Segment("kern_data2", k + 256, segments.PF_R | segments.PF_W, struct.pack("<II", k, k + 5))
+        parts = [image.segment(k), ram]
+        listing = gaps.Listing({}, {}, set())
+        self.assertEqual(gaps.whole_strings(gaps.Image(parts), parts, listing, set(), []), [(k, k + 5, "cstring")])
+        self.assertFalse(gaps.whole_strings(gaps.Image(parts), parts, listing, set(), [], sources={"user"}))
+
     def test_literal_layouts_require_a_load_and_fit_the_segment(self):
         k = self.K
         pool, base = k + 64, k + 128
@@ -5583,6 +5685,39 @@ class GapsBounded(unittest.TestCase):
         values[0] = values[1]
         self.assertFalse(parse())
 
+    def test_unreduced_scaler_row_requires_normalized_repeated_phases(self):
+        import math
+        k = self.K
+        pairs = sorted(((m, n) for m in range(2, 17) for n in range(1, m) if math.gcd(m, n) == 1),
+                       key=lambda p: p[1] / p[0])
+        buf = bytearray(512 + 9 * 18)
+        for i, (m, n) in enumerate(pairs):
+            struct.pack_into("<BB", buf, 2 * i, m, n)
+            struct.pack_into("<I", buf, 160 + 4 * i, (n << 16) // m)
+            if n == 6:
+                off = 512 + 18 * (m - 7)
+                buf[off:off + 18] = bytes([128, 64, 64] * 6)
+        buf[-18:] = bytes([64, 64, 128] + [120, 76, 60, 10, 80, 166] * 2 + [120, 76, 60])
+
+        def parse():
+            return gaps.scaler_tables(self._table_image(buf), gaps.Units({}), k, k + 160, [(6, k + 512)], 16)
+
+        extra = (k + 512 + 7 * 18, k + len(buf))
+        self.assertIn(extra, parse())
+        buf[-1] += 1
+        self.assertNotIn(extra, parse())
+        buf[-2] -= 1
+        self.assertNotIn(extra, parse())
+
+    def test_sinhala_decompositions_require_all_four_slots(self):
+        k = self.K
+        buf = bytearray(struct.pack("<12H", 0xdd9, 0xdca, 0, 0xdd9, 0xdcf, 0,
+                                    0xdd9, 0xdcf, 0xdca, 0xdd9, 0xddf, 0))
+        for last, expected in ((0, [(k, k + 24)]), (1, [])):
+            buf[-1] = last
+            image = self._table_image(buf)
+            self.assertEqual(gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set())), expected)
+
     def test_jpeg_natural_order_requires_the_entire_guard(self):
         k = self.K
         indices = sorted(range(64), key=lambda i: (i // 8 + i % 8, i if (i // 8 + i % 8) % 2 else -i))
@@ -5592,6 +5727,9 @@ class GapsBounded(unittest.TestCase):
             image = self._table_image(struct.pack(f"<{len(values)}I", *values))
             return gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set()))
 
+        for last, expected in ((63, [(k, k + 80)]), (62, [])):
+            image = self._table_image(bytes(indices + [63] * 15 + [last]))
+            self.assertEqual(gaps.standard_tables(image, [image.segment(k)], gaps.Listing({}, {}, set())), expected)
         self.assertEqual(parse([63] * 16), [(k, k + 320)])
         self.assertFalse(parse([63] * 15))
         self.assertFalse(parse([63] * 15 + [62]))
@@ -5735,6 +5873,10 @@ class GapsBounded(unittest.TestCase):
         def parse():
             return gaps.cluster_tables(self._table_image(buf), gaps.Units({}), k, k + 384, 3, (2,))
 
+        self.assertEqual(parse(), [(k, k + 387), (k + 390, k + 393)])
+        buf[387:390] = bytes([0, 255, 2])
+        self.assertEqual(parse(), [(k, k + 393)])
+        buf[388] = 3  # an unknown successor invalidates the skipped row only
         self.assertEqual(parse(), [(k, k + 387), (k + 390, k + 393)])
         buf[390] = 5  # the last row would run past the segment
         self.assertEqual(parse(), [])
@@ -6282,6 +6424,19 @@ class GapsBounded(unittest.TestCase):
         self.assertIn((ram_tab, 24, "descriptor"), found2)
         self.assertIn((ro_target, 20, "descriptor"), found2)
         self.assertNotIn((rw_target, 20, "descriptor"), found2)
+
+    def test_copy_can_leave_a_terminated_tag_without_its_nul(self):
+        from capstone import arm as A
+        k = self.K
+        fn = k + 16
+        code = [self._thumb_ldr_pc(1, k, k + 32), 0x2204, *self._thumb_bl(k + 4, fn), 0x4770]
+        for text, terminated in ((b"test", True), (b"\x01xyz", False)):
+            parts, listing, bodies = self._make_thumb(
+                {k: code, fn: [0x4770]}, [(32, k + 64), (64, int.from_bytes(text, "little"))],
+                size=80, data_stubs=[(k + 32, 4)])
+            items = gaps.data(parts, listing, bodies=bodies, copy_fns={fn: (A.ARM_REG_R1,)})
+            self.assertIn((k + 64, 4, "copy"), items)
+            self.assertEqual((k + 68, 1, "string_part") in items, terminated)
 
     def test_scheduled_cmp_branch_and_multi_arm_copy(self):
         """A non-flag-updating instruction scheduled between cmp and branch

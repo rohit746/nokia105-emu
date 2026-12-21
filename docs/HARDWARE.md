@@ -214,6 +214,31 @@ tests discarded bits and handles rounding ties. Both paths return
 through the link register, the last at `0x08111728`. No caller is
 assumed for this leaf.
 
+Additional flow evidence (inferred):
+
+- The Thumb pointer at `0x0002bbb4` selects `0x0001cb3e`. This
+  repeats the store at `0x0001cb34` with a different register bank
+  and branches to the same return at `0x0001c99a`. The pointers at
+  `0x0806c258` and `0x0822d7ec` select the empty callbacks at
+  `0x0806bf4a` and `0x0822d3fc`. The standalone returns at
+  `0x000273ca` and `0x0811172c` each follow an unconditional
+  return in the same mode. `0x000273cc` takes a stack limit and
+  stack pointer in the first two arguments and returns.
+- `0x080e4f38` dispatches through offset 40 or returns an error
+  on a null method. Its twin at `0x080e4f54` uses offset 44.
+  `0x080e613c` and `0x080e6144` load the same field at 184 and
+  tail-call `0x080fc054` and `0x080fc1d8` respectively. The leaf at
+  `0x080fc3b0` scales an index by 28 and stores a halfword at 32
+  before returning. No caller is inferred from adjacency.
+- For a one- or two-branch Thumb island across a literal pool,
+  require both nearest instructions within a 1 KiB span and all
+  branch destinations to have the same Thumb owner. A return after
+  a final call must restore the entry register set, substituting PC
+  for LR. The four bytes between `0x04081144` and `0x0408114c`
+  form a Thumb veneer that takes the address of the following ARM
+  instruction and branches through that same register. These
+  islands add instructions without creating function entries.
+
 After no more functions or computed-call targets turn up, `in_function_code()`
 also disassembles unreachable code strictly between two owned instructions of
 the same function (without altering its CFG body): Thumb unconditional `b`
@@ -525,7 +550,10 @@ kinds fill what remains. Bytes one kind takes no other takes:
     selectors 1 through 20. Normally it subtracts one from the selector
     to form the row. For 13 through 17, `0x082066ba` instead adds 252
     bytes and subtracts 13 strides, selecting rows 21 through 25.
-    This leaves rows 12 through 16 and 20 outside the proof.
+    The original five slots still have the same halfword pair,
+    count and width layout as the ordinary rows. Rows 18 through
+    20 are all empty. The displacement of 252 is exactly 21
+    strides, including that third empty slot.
   - The ADPCM encoder at `0x0826603a` reads a step word with the same
     index it subsequently updates and clamps to 0 through 88. The decoder
     at `0x0825823e` checks the initial index against 89, uses the same
@@ -648,7 +676,11 @@ kinds fill what remains. Bytes one kind takes no other takes:
   divided by the index plus one half.
 - **Script transitions** (inferred). The script descriptor selected
   at `0x08288fd8` has a class pointer at offset twelve (`0x0828732c`)
-  and another pointer at offset sixteen (`0x0828768c`). For the
+  and another pointer at offset sixteen (`0x0828768c`). Its four
+  six-byte rows match the canonical decompositions of Sinhala
+  U+0DDA, U+0DDC, U+0DDD and U+0DDE padded to three UTF-16 units.
+  The corresponding slots in the descriptors selected by `0x08288fa0`,
+  `0x08288fb0` and `0x08288f84` are null. For the
   matrix loaded at `0x082873d4`, `0x082873ec` scales the current
   state by fifteen. The signed byte load at `0x082873fc` selects a
   successor or stops on a negative result. Following all columns
@@ -659,12 +691,17 @@ kinds fill what remains. Bytes one kind takes no other takes:
   maps the scan position to a halfword index. Require the full
   eight-by-eight diagonal zigzag permutation in words followed by
   all sixteen guard words pointing to the last coefficient.
+  The byte lookup at `0x0407ce28` has the identical permutation
+  and sixteen guards stored as bytes.
 - **Fixed records and copies** (inferred).
   - The getter at `0x000221a8` returns records indexed in steps of
     24 at `0x0001f2a4`. Twelve precede the first ID 46. Only the
     ID is established for the sentinel. For the separate getter at
     `0x0402fa7a`, `0x0402d536` reads a size and buffer pointer at
-    offsets 32 and 28. Count just those two fields.
+    offsets 32 and 28. The second header at `0x0402f852` shares
+    the first twenty bytes and uses the same pointer and length
+    offsets. Both headers are 36 bytes. The second specifies
+    25,279 bytes, including four after the decoder's last read.
   - `0x0404a44c`, `0x0404a452` and `0x0404a448` return sources at
     offsets minus twelve, minus six and zero from a shared literal.
     Format fourteen at `0x0404add0` selects a byte count of six at
@@ -702,7 +739,12 @@ kinds fill what remains. Bytes one kind takes no other takes:
     Entry zero is zero and entries one through fifteen equal 65536
     divided by the index, rounded down.
   - The length selection at `0x0815fe78` yields one through four.
-    `0x0815fee4` selects a word by length minus one. The comparisons
+    `0x0815fee4` selects a word by length minus one. The complete
+    six-word bias table also contains the legacy five- and six-byte
+    entries. Each bias is the initial marker shifted six bits per
+    continuation plus the similarly shifted continuation markers,
+    modulo 2 to the power 32. All seven leading masks including
+    slot zero agree at `0x0815fe58`. The comparisons
     at `0x0816036c` and `0x081626bc` each use 32 bytes, bounded by
     the loop test at `0x08160380` and length check at `0x081626b4`.
   - `0x082771e4` limits the lookup at `0x082771e8` to nine words
@@ -710,6 +752,137 @@ kinds fill what remains. Bytes one kind takes no other takes:
     bits select the padding length for the block at `0x08276e3a`.
     For offsets below 56 the length is 56 minus the offset, otherwise
     120 minus the offset. Offset 56 requires all 64 bytes.
+- **Search results** (inferred). A search can establish only the
+  key of the final row on its comparison path. For these tables
+  the matching path and the fixed record layout also establish
+  the remaining fields. Retain keys already defined.
+  - `0x00010ef0` uses a limit of two and a stride of 20. Each ID
+    precedes a 16-byte name slot. `0x00010fb8` selects a second
+    pair of the same form. All four have a newline followed by
+    zero fill. `0x00012864` scales by 20 at `0x0001286a` for the
+    names used at `0x0001288a`. Fourteen consecutive slots each
+    contain a nonempty printable name, NUL and zero fill. The
+    fifteenth fails this format. `0x000137f6` selects the two
+    68-byte layouts also present at `0x00000760`. Both copies
+    agree over all 136 bytes.
+  - `0x04060568` searches 534 eight-byte records and reads a
+    result word at four. `0x0405f818` uses a limit of 495 and a
+    sixteen-byte stride. The last word in every row is zero.
+    `0x04065eb8` adds 64 and searches nine forty-byte rows.
+    The masks are successive powers of two and a match copies
+    the 36 bytes after the mask.
+  - `0x080028d6` and `0x080028d0` select 894 and 23 twelve-byte
+    rows. The two halfword keys precede two result words. The
+    name search at `0x08003778` has 162 six-byte rows with text
+    at two. `0x08098d7e` has 70 four-byte rows containing a key
+    and language code. `0x081a4cd0` and `0x081a4c9a` have 22 and
+    five eighteen-byte rows. The halfword key precedes a string
+    field at two. The last string in each fits with zero fill.
+  - `0x080c938c` and `0x082191fc` have 230 rows each. `0x08217408`
+    and `0x08217434` have 779 and 389. Each loop scales by eight
+    and loads a word at four when the initial halfword matches.
+- **Number formatting and locale** (inferred).
+  - Each alternative prefix has its own word-aligned address.
+    The groups starting at `0x000236bc` and `0x0002376e` have
+    four and two alternatives. `0x000237ec` and `0x0002549a`
+    each begin a choice of four signs. Require consecutive
+    addresses, an empty first slot and terminated short strings.
+  - `0x0002528a` divides the biased exponent by 55. `0x000252b0`
+    plus the PC at `0x000252b4` less 186 selects five twelve-byte
+    factors for powers of ten with exponents 1, 2, 4, 8 and 16.
+    `0x000252d6` plus the PC at `0x000252da` less 164 selects four
+    sixteen-byte factors for 55, 110, 220 and 440. Each exponent
+    is biased by 16383. All significands match independent integer
+    rounding to 64 bits. Each extra word agrees with its rounding
+    direction. `0x00025e7a` plus the PC at `0x00025e80` selects
+    the eight-byte positive infinity value.
+  - The displacements at `0x000285c4` and `0x00028614` added to
+    the PC at `0x000285c8` and `0x00028618` lead to locale names.
+    Each has a size word four bytes before the name and a back
+    displacement of eight before the payload. The sizes are 28
+    and 272. The second contains the classification table and
+    three bytes of fill inside the declared length.
+- **Directories and parameters** (inferred).
+  - The four directory loads at `0x080011c6`, `0x080262ca`,
+    `0x081b972c` and `0x08067d12` feed `0x08000eac`. The lookup
+    at `0x0820671a` reads the count at four, multiplies by 24
+    and uses the callback at twelve. Require one record and a
+    known function with matching mode. `0x081d7bf6` selects a
+    single forty-byte menu item. The selector is checked against
+    one and the title field is at twenty.
+  - `0x080490aa` addresses two sets of four twelve-byte records
+    at displacements minus 48 and zero. The first search uses
+    three entries and the second uses one at displacement 36
+    within each set. All four corresponding values agree.
+    `0x08003d5c` indexes eleven resource words through index ten.
+    `0x0801dbe6` subtracts 176 and indexes seven resource words
+    by a weekday computed modulo seven. `0x0822348e` uses the
+    count of fifteen in initialized RAM at `0x04304a14`.
+  - `0x0403a508` and `0x0403b48c` each return a name pointer
+    and type word preceding a callback array. `0x0403df3c`
+    adds sixteen to reach four mask and callback pairs. The
+    masks double from one through eight, followed by an empty
+    pair. `0x080e5160` returns a descriptor whose leading word
+    is checked by `0x0808aa90`. It contains the allocation factors
+    at twelve and twenty and an aligned pointer at 32 to a
+    terminated UUID in the 8-4-4-4-12 hexadecimal format.
+  - `0x040110f8` has eleven halfwords checked before indexing.
+    `0x0402df36` takes byte counts for selectors zero through
+    fourteen. `0x04035054` selects between two banks separated
+    by 36 bytes. Inputs one through three become indices zero
+    through two and each copies three words. `0x04043b22` and
+    the two alternatives at offsets five and ten use the same
+    limit of five. `0x04047c34` adds 102 and indexes by the
+    remainder modulo 51.
+  - `0x040321cc` selects three complete eight-byte sequences.
+    For bit positions zero through seven these are a full byte
+    shifted right, a full byte shifted left by seven less the
+    position, and the high bit shifted right. `0x0407ae38` masks
+    the index to one bit. `0x0407a660` and `0x0407aa78` each use
+    two bits. Each multiplies by two and reads a halfword.
+  - `0x04069460` selects fifteen increasing halfwords and
+    `0x04067c34` uses a nibble to select sixteen halfwords.
+    `0x080c8360` has eight successive halfword powers of two,
+    from 2 through 256, after which doubling fails. `0x080fe450`
+    selects parallel byte shifts with a separation of eight.
+    `0x08108e38` selects complementary masks by a bit and its
+    exclusive OR with one. `0x0806bc64` supplies one word to
+    the stack. `0x082771fc` and `0x08277210` each select two
+    words after comparison against two, including null results.
+  - `0x08200290` uses four power class banks at five-byte
+    intervals followed at 20 by three band tables at 32-byte
+    intervals. Each covers the five-bit power level domain.
+    The two higher bands share the same descending two-unit
+    steps and zero plateau, with band-specific high indices.
+    `0x08200782` indexes three sixteen-byte random access
+    banks with the same four-bit selection. The two delay banks
+    at 16 and 32 repeat their respective five-value cycles.
+  - At `0x08039bc8` the year less 2000 selects a halfword.
+    All 129 values match cumulative days for 128 years, with
+    every fourth year including 2100 treated as leap. At
+    `0x08039be2` two sets of thirteen halfwords separated by
+    26 bytes match all month offsets and both year totals.
+  - The reverse seven-bit map is 128 bytes after the literal
+    at `0x080be5d2`. Rebuild all entries from the primary map
+    128 bytes before it. Use space for missing values, skip
+    space in the source and retain the last duplicate. For the
+    byte map at `0x0800689c` restore the GSM currency sign and
+    inverted exclamation and question marks at positions 36, 64
+    and 96 before inversion. Require all 256 entries to match.
+    `0x0815f6c4` selects the first of five page-specific maps
+    returned to `0x0815fb34`, which masks the index to three
+    bits. `0x0827407e` indexes 74 pointers and compares four
+    bytes. Require every pointer to advance by five and each
+    tag to be printable with a final NUL. `0x0828da8c` supplies
+    offsets indexed from one through sixteen inclusive, with
+    zero at index zero.
+- **Literal fragments** (inferred). A PC-relative load from
+  owned code proves the width of its literal even when existing
+  data covers a suffix. Preserve that data and define only the
+  uncovered prefix. Aligned pointers in initialized kernel data
+  also identify terminated strings. Where code references a
+  complete printable string and copies exactly its characters,
+  preserve the copy and define the NUL separately.
 - **Configuration directory** (inferred). The getter at `0x0403798a`
   returns the directory after storing a count of six at `0x04037986`.
   The caller at `0x0401667a` loops to that count at `0x04016716`.
@@ -879,7 +1052,11 @@ kinds fill what remains. Bytes one kind takes no other takes:
   U+1000 or U+1780 to word properties. Their low halfwords plus the
   joiner and non-joiner classes cover 19 or 12 columns. Starting in
   state zero, each signed byte selects another row or stops the loop
-  if negative. Include only reachable rows, skipping Myanmar row 11.
+  if negative. Myanmar row 11 lies inside the resulting array,
+  between reachable states 10 and 12. It contains four distinct
+  reachable successors and a stop value. Accept an internal skipped
+  row only when every column is a known successor or stop value,
+  at least two successors occur and the row contains a stop of −1.
 - **Image scaling** (inferred). The 79 thresholds at `0x080f24a2` match
   every reduced fraction N/M with 1 ≤ N < M ≤ 16, in increasing order,
   truncated to Q16. All 79 pairs match, including the last threshold
@@ -888,6 +1065,11 @@ kinds fill what remains. Bytes one kind takes no other takes:
   each bank through its last matching denominator. Require zero rows
   for skipped ratios and N triples per populated row, each summing to
   255 or 256 for the weighted sum shifted right eight at `0x080f21bc`.
+  The six-triple bank has an additional unreduced 6/15 row.
+  The 6/14 row is empty and all six triples for 6/15 sum to 256.
+  After the first edge triple the phases repeat with period two,
+  as for 2/5. This identifies stored coefficients without assuming
+  the reduced-ratio search selects them.
 - **Command descriptors** (inferred). The store at `0x081eab8c` installs
   `0x081355cc` at context offset 0x1a2c. The lookup at `0x081ea5e2` uses
   16 times the command ID and checks that ID against the first halfword.
@@ -931,7 +1113,9 @@ kinds fill what remains. Bytes one kind takes no other takes:
   different non-mode tags before that terminator. For example, the
   four streams selected at `0x0817ac9e`, `0x0817aea8`, `0x0817af84`
   and `0x0817afb0` each walk to 64 bytes. The callee saves the
-  selected pointer at `0x08186854`.
+  selected pointer at `0x08186854`. The 48-byte variant at
+  `0x082a4a78` starts with ID and flag before the handler. Walk
+  all tags to the same terminator and check the handler mode.
 - **standard**: an object in a code segment whose exact byte layout matches a
   known format: month lengths for a common year followed by a leap year,
   FIPS-197 AES S-box, inverse S-box, and GF(2^8)

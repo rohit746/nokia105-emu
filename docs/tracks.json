@@ -1,14 +1,14 @@
 {
-  "source": "9b1bf3c9bfe8d3c0",
+  "source": "a9a3c84013229eca",
   "flash": 4194304,
-  "defined": 3889798,
+  "defined": 3891923,
   "size": 3893228,
-  "functions": 25538,
+  "functions": 25549,
   "executed": 6726,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 184,
+    "L0": 203,
     "L1": 93,
     "L2": 70,
     "L3": 0
@@ -18,22 +18,22 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 105506,
-      "data": 80583,
-      "functions": 1771,
+      "code": 105524,
+      "data": 80910,
+      "functions": 1774,
       "executed": 1035
     },
     "kern": {
       "size": 771604,
-      "code": 589318,
-      "data": 181665,
+      "code": 589330,
+      "data": 182081,
       "functions": 6221,
       "executed": 2378
     },
     "kern_data": {
       "size": 23304,
       "code": 19272,
-      "data": 2619,
+      "data": 2625,
       "functions": 189,
       "executed": 122
     },
@@ -46,9 +46,9 @@
     },
     "user": {
       "size": 2935028,
-      "code": 2307414,
-      "data": 625312,
-      "functions": 17337,
+      "code": 2307514,
+      "data": 626564,
+      "functions": 17345,
       "executed": 3191
     },
     "rsrc": {
@@ -180,7 +180,7 @@
     ],
     "Unidentified 0x8b002000": [
       2,
-      47
+      48
     ],
     "Unidentified 0x8c000000": [
       16,
@@ -207,10 +207,10 @@
       12
     ]
   },
-  "decompiler_sample": 1105,
-  "decompiled": 1105,
+  "decompiler_sample": 1106,
+  "decompiled": 1106,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 76,
+  "decompiled_warnings": 52,
   "indirect_calls": 1827,
   "errors": 9,
   "error_kinds": {
