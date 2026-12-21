@@ -27,6 +27,7 @@ import ctypes
 import math
 import struct
 import sys
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -1270,7 +1271,8 @@ def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=fr
                      avoid=None, noreturn=frozenset(), far_jumps=frozenset()):
     """[(address, size, thumb, fn)] for unreachable code gaps strictly inside
     an owned function: Thumb unconditional branch trampolines targeting owned
-    instructions of the same function, ARM pipeline-delay NOPs after
+    instructions of the same function, matching Thumb returns after final
+    calls, Thumb veneers into ARM, ARM pipeline-delay NOPs after
     `add pc, pc, ...`, and unreachable ARM blocks whose sound flow stays
     entirely inside the gap and joins owned code of the function or returns."""
     code, data = Units(listing.code), Units(listing.data)
@@ -1286,6 +1288,28 @@ def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=fr
         if read and read.intersection(range(start, end)):
             continue
         ca, cb = code.at(start - 1), code.at(end)
+        size = end - start
+        if ca is not None and ca not in listing.loose and size == 2 and listing.code[ca] == (4, 1):
+            # An unreachable return after a call. Require the exact frame
+            # saved on entry, with PC substituted for LR.
+            entry = owner(ca)
+            if entry is not None and listing.code.get(entry) == (2, 1):
+                push, pop = (struct.unpack("<H", image.read(x, 2))[0] for x in (entry, start))
+                prev = image.decode(ca, 1, need_regs=False)
+                if (push & 0xff00 == 0xb500 and pop == push + 0x800 and prev is not None and
+                        prev.id in (A.ARM_INS_BL, A.ARM_INS_BLX) and cb in listing.functions):
+                    found.append((start, 2, 1, entry))
+                    continue
+        if (ca is None or cb is None) and size in (2, 4) and not start & 1:
+            # Thumb branch islands can sit on either side of an in-line
+            # pool. Require both nearest instructions and every target
+            # to belong to the same function, even across the pool.
+            i = bisect.bisect_left(code.starts, start)
+            if not 0 < i < len(code.starts):
+                continue
+            ca, cb = code.starts[i - 1:i + 1]
+            if cb - ca > 1024 or listing.code[ca][1] != 1:
+                continue
         if ca is None or cb is None or ca in listing.loose or cb in listing.loose:
             continue
         fn = owner(ca)
@@ -1294,7 +1318,6 @@ def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=fr
         thumb = listing.code[ca][1]
         if listing.code[cb][1] != thumb:
             continue
-        size = end - start
         if thumb == 1:
             if (start & 1) or (size & 1):
                 continue
@@ -1316,6 +1339,13 @@ def in_function_code(image, parts, listing, bodies, helpers=frozenset(), read=fr
                 for off in range(0, size, 2):
                     found.append((start + off, 2, 1, fn))
         else:
+            # Thumb return veneer inside ARM code. ADR to the next
+            # aligned instruction, BX through the same low register.
+            if size == 4 and not start & 3:
+                adr, bx = struct.unpack("<HH", image.read(start, 4))
+                if adr & 0xf8ff == 0xa000 and bx == 0x4700 + ((adr >> 8) & 7) * 8:
+                    found.append((start, 4, 1, fn))
+                    continue
             if (start & 3) or (size & 3):
                 continue
             if size == 4 and image.word(start) == 0xe1a00000:
@@ -3695,6 +3725,15 @@ def cluster_tables(image, code_u, classes, transitions, columns, joiners):
             return []
         spans.append((row, row + columns))
         todo.extend(x for x in image.read(row, columns) if x < 128)
+    # A skipped internal state still has a physical slot when its
+    # complete row independently matches the transition alphabet.
+    for state in set(range(max(seen))) - seen:
+        row = transitions + columns * state
+        if not _fits_code_seg(image, code_u, row, columns):
+            continue
+        values = set(image.read(row, columns))
+        if values <= seen | {254, 255} and len(values & seen) >= 2 and 255 in values:
+            spans.append((row, row + columns))
     return merged(spans)
 
 
@@ -3756,6 +3795,15 @@ def scaler_tables(image, code_u, ratios, thresholds, banks, limit):
                 break
         else:
             spans.append((base, base + length))
+            # An unreduced 6/15 bank repeats the two phases of 2/5
+            # after the initial edge correction. Verify every triple,
+            # the intervening empty row and the exact phase repetitions.
+            if n == 6 and max(rows) == 13 and limit >= 15 and _fits_code_seg(image, code_u, base, length + 36):
+                tail = base + length
+                extra = image.read(tail + 18, 18)
+                if (not any(image.read(tail, 18)) and extra[3:12] == extra[9:18] and
+                        extra[:3] != extra[6:9] and all(sum(t) == 256 for t in struct.iter_unpack("BBB", extra))):
+                    spans.append((tail, tail + 36))
     return spans
 
 
@@ -3828,6 +3876,69 @@ def tag_banks(image, listing, guard, primary, alternate):
         if any(tag) and not all(32 <= c < 127 for c in tag):
             return []
     return [(first, first + len(tags))]
+
+
+def format_prefixes(image, listing, code_u, sites):
+    """Each alternative has its own Thumb ADR. Require successive word
+    slots holding an empty prefix followed by short terminated prefixes."""
+    slots = []
+    for site in sites:
+        if listing.code.get(site) != (2, 1) or site in listing.loose:
+            return []
+        op = struct.unpack("<H", image.read(site, 2))[0]
+        start = ((site + 4) & ~3) + (op & 255) * 4
+        if op >> 11 != 20 or not _fits_code_seg(image, code_u, start, 4):
+            return []
+        text = image.read(start, 4).rstrip(b"\0")
+        if bool(slots) != bool(text) or len(text) > 2 or not all(32 <= c < 127 for c in text):
+            return []
+        if slots and start != slots[-1] + 4:
+            return []
+        slots.append(start)
+    return [(slots[0], slots[-1] + 4)] if len(slots) >= 2 else []
+
+
+def four_char_tags(image, code_u, table):
+    """74 pointers to consecutive NUL-terminated four-character tags."""
+    if table is None or not _fits_code_seg(image, code_u, table, 74 * 4):
+        return []
+    first = image.word(table)
+    if not _fits_code_seg(image, code_u, first, 74 * 5):
+        return []
+    for i in range(74):
+        start = first + i * 5
+        if image.word(table + 4 * i) != start:
+            return []
+        tag = image.read(start, 5)
+        if tag[4] or not all(32 <= c < 127 for c in tag[:4]):
+            return []
+    return [(first, first + 74 * 5)]
+
+
+def inverse_alphabet(image, code_u, base, latin=None):
+    """The primary alphabet precedes the escape map. Reconstruct the
+    full reverse lookup after it, including duplicates and missing codes."""
+    if base is None or not _fits_code_seg(image, code_u, base - 128, 384):
+        return []
+    inverse = bytearray(b" " * 128)
+    for index, char in enumerate(image.read(base - 128, 128)):
+        if char < 128 and char != 32:
+            inverse[char] = index
+    if len(set(inverse)) < 64 or inverse != image.read(base + 128, 128):
+        return []
+    spans = [(base + 128, base + 256)]
+    if latin is not None and _fits_code_seg(image, code_u, latin, 256):
+        # Restore the three GSM positions transliterated in the primary
+        # map before inverting the Latin-1 repertoire.
+        restored = {36: ord("¤"), 64: ord("¡"), 96: ord("¿")}
+        reverse = bytearray(b" " * 256)
+        for index, char in enumerate(image.read(base - 128, 128)):
+            value = restored.get(index, char)
+            if value != 32:
+                reverse[value] = index
+        if image.read(latin, 256) == reverse:
+            spans.append((latin, latin + 256))
+    return spans
 
 
 def profile_arrays(image, code_u, base):
@@ -4304,8 +4415,28 @@ def _resolve_descriptors(image, parts, listing, bodies, jumps, descriptors, tabl
                             slices=descriptors.get("literal_slices", ()),
                             copies=descriptors.get("literal_copies", ()),
                             pairs=descriptors.get("literal_pairs", ()))
+    for site in descriptors.get("module_records", ()):
+        header = literal_base(image, listing, site)
+        if header is None or not _fits_code_seg(image, code_u, header, 8):
+            continue
+        start, count = image.word(header), image.word(header + 4)
+        if count == 1 and _fits_code_seg(image, code_u, start, 24) and _function_pointer(listing, image.word(start + 12)):
+            spans.append((start, start + 24))
+    for sites in descriptors.get("format_prefixes", ()):
+        spans += format_prefixes(image, listing, code_u, sites)
     for site, offset, width in descriptors.get("mask_words", ()):
         spans += mask_words(image, code_u, literal_base(image, listing, site), offset, width)
+    for site in descriptors.get("compressed_stream", ()):
+        header = literal_base(image, listing, site)
+        if header is None or not _fits_code_seg(image, code_u, header, 36):
+            continue
+        start, length = image.word(header + 28), image.word(header + 32)
+        if length > 4 and _fits_code_seg(image, code_u, start, length):
+            spans.append((start, start + length))
+    for site in descriptors.get("four_char_tags", ()):
+        spans += four_char_tags(image, code_u, literal_base(image, listing, site))
+    for site, latin in descriptors.get("inverse_alphabet", ()):
+        spans += inverse_alphabet(image, code_u, literal_base(image, listing, site), literal_base(image, listing, latin))
     for site in descriptors.get("profile_directory", ()):
         spans += profile_arrays(image, code_u, literal_base(image, listing, site))
     for group, records in descriptors.get("dispatch_group", ()):
@@ -6401,8 +6532,13 @@ def _build_standard_patterns():
         (k6_ac[17:] + bytes(94), 0),
         (bytes(calendar.monthrange(y, m)[1] for y in (2001, 2000) for m in range(1, 13)), 0),
         (bytes((16384 + i - 1) // i for i in range(128, 256)), 0),  # normalized reciprocal seeds
-        # JPEG natural order with the complete 16-word guard for AC runs.
+        # JPEG natural order with all sixteen guards, in both storage widths.
         (struct.pack("<80I", *zigzag, *([63] * 16)), 0),
+        (bytes(zigzag + [63] * 16), 0),
+        # Canonical Sinhala vowel-sign decompositions, three UTF-16
+        # code units per slot, padded only within each slot.
+        (b"".join(unicodedata.normalize("NFD", chr(c)).encode("utf-16le").ljust(6, b"\0")
+                  for c in (0x0dda, 0x0ddc, 0x0ddd, 0x0dde)), 0),
     )
 
 
@@ -6570,8 +6706,9 @@ def standard_tables(image, parts, listing, bodies=None, code_ptrs=None):
 def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
     """[(start, end, kind)] of NUL-terminated UTF-16LE ('wstring') or ASCII
     ('cstring') strings referenced by code-computed pointers or by 4-byte
-    aligned pointers inside defined data / newly bounded tables, allowing
-    replacement of small (<= 8 B) conflicting stub data units wholly inside."""
+    aligned pointers inside defined data, initialized kernel data or newly
+    bounded tables. Allow replacement of small (<= 8 B) conflicting stub
+    data units wholly inside."""
     code_u = Units(listing.code)
     defined = Units(listing.data)
     data_ptrs = set()
@@ -6583,7 +6720,7 @@ def whole_strings(image, parts, listing, code_ptrs, table_spans, sources=None):
             if w < NUMBERS or not _in_code_seg(image, w):
                 continue
             at = s.address + 4 * i
-            if code_u.at(at) is None and defined.at(at) is not None:
+            if not code_u.overlaps(at, at + 4) and (defined.at(at) is not None or s.name in ("kern_data", "kern_data2")):
                 data_ptrs.add(w)
     for a, b in table_spans:
         at = (a + 3) & ~3
@@ -6767,6 +6904,19 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
             desc_spans += _resolve_descriptors(image, parts, nl_listing, bodies, jumps, descriptors, table_records, funcs)
         for a, b in sorted(set(desc_spans), key=lambda r: (-(r[1] - r[0]), r[0])):
             take_whole(a, b - a, "descriptor")
+        # A window can begin with an ID and a flag before the callback.
+        for site in (descriptors or {}).get("extra_window", ()):
+            counts = descriptors.get("window_counts", {})
+            size = walk_tagged(image, site, counts, {0xf029})
+            if (size and size >= 24 and image.word(site) == 0xf002 and image.word(site + 8) == 0xf027
+                    and image.word(site + 12) == 0xf001 and _function_pointer(nl_listing, image.word(site + 16))):
+                take_whole(site, size, "wintab")
+        # These searches have both an independent count and a known
+        # stride. Keep the key already defined by the loop and add only
+        # missing fields of the final row.
+        last_rows = (descriptors or {}).get("last_rows", ())
+        for a, b in literal_tables(image, nl_listing, owned_code, (), slices=last_rows):
+            take_whole(a, b - a, "table")
         # The index check, base separation and contents independently
         # bound these banks even where a previous table covers a suffix.
         for spec in (descriptors or {}).get("tag_banks", ()):
@@ -6783,12 +6933,36 @@ def data(parts, listing, accesses=(), avoid=(), sources=None, image=None, copies
         code_ptrs = _code_computed_ptrs(image, listing, bodies)
         for a, b in standard_tables(image, parts, nl_listing, bodies=bodies, code_ptrs=code_ptrs):
             take_whole(a, b - a, "standard")
+        copies_by_start = {a: n for a, n, kind in found if kind == "copy"}
         for a, b, skind in whole_strings(image, parts, listing, code_ptrs, accepted_whole, sources=sources):
-            take_whole(a, b - a, skind, allow_straddle=False)
+            # A fixed-length comparison or copy can omit the terminator.
+            # Preserve the copied prefix and record just the trailing NUL.
+            if skind == "cstring" and a in code_ptrs and copies_by_start.get(a) == b - a - 1:
+                take(b - 1, 1, "string_part")
+            else:
+                take_whole(a, b - a, skind, allow_straddle=False)
         for at in callback_words(image, listing, code, pieces):
             take(at, 4, "pointers")
         if clear_out is not None and cleared_loose:
             clear_out.extend(sorted(cleared_loose))
+
+    # A literal load establishes its entire width even if an existing
+    # data unit already covers a suffix. Keep that unit intact.
+    for address, refs in listing.refs.items():
+        gap = gap_of(address)
+        if gap is None or address in taken:
+            continue
+        for at, _ in refs:
+            if at not in listing.code or at in listing.loose or not any(a <= at < b for a, b in counted):
+                continue
+            thumb = listing.code[at][1]
+            ins = image.decode(at, thumb, need_regs=False)
+            lit = loads_literal(ins, thumb) if ins is not None else None
+            if not lit or lit[0] != address or not _fits_code_seg(image, code, address, lit[1]):
+                continue
+            stop = address + lit[1]
+            if not avoid_u.overlaps(address, stop) and not flow_gaps.overlaps(address, stop):
+                take(address, min(stop, gap[1]) - address, "literal")
 
     read = {b for a, n in accesses for b in range(a, a + n) if gap_of(b) and b not in taken}
     copied = {b for a, n in copies for b in range(a, a + n) if gap_of(b) and b not in taken} - read

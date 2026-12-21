@@ -149,62 +149,92 @@ SHAPE_DIRECTORY = (0x081ed118, 0x081ed11c)
 DRAWING_MASKS = (0x04019918, 0x0401a0d8)
 MASK_WORDS = ((0x04068b2c, 0, 16), (0x0406c6bc, 0, 12), (0x080f01b6, 8, 16))
 DRIVER_DIRECTORY = 0x0403798a
+MODULE_RECORDS = (0x080011c6, 0x080262ca, 0x081b972c, 0x08067d12)
+FORMAT_PREFIXES = (
+    (0x000236bc, 0x000236ca, 0x000236e0, 0x000236e4),
+    (0x0002376e, 0x0002378e),
+    (0x000237ec, 0x000237fa, 0x00023806, 0x0002380e),
+    (0x0002549a, 0x000254b0, 0x000254bc, 0x000254c4),
+)
+COMPRESSED_HEADER = 0x0402f852
+EXTRA_WINDOW = 0x082a4a78
+FOUR_CHAR_TAGS = 0x0827407e
+INVERSE_ALPHABET = (0x080be5d2, 0x0800689c)
 PROFILE_DIRECTORY = 0x081f091a
 DISPATCH_GROUP = (0x080676ac, 0x04037ec8)
 DIVISION_SEEDS = 0x08298c4d
 COEFFICIENT_BANKS = (0x08291360, 0x0829135c, 0x082913bc, 0x082913b8)
 # Literal load, element count and stride. See docs/HARDWARE.md for the index bounds.
 LITERAL_TABLES = (
+    (0x00010fb8, 2, 20),  # ID and zero-filled name slots
     (0x00011898, 16, 50),  # fixed-width messages
+    (0x0001286a, 14, 20),  # fixed-width names
+    (0x000137f6, 2, 68),  # two flash layouts, duplicated in boot1
     (0x0001ecfc, 8, 12), (0x00020830, 1, 48), (0x00020d1c, 1, 12),  # PS configuration
     (0x000219f4, 6, 16),  # channel records
     (0x000221a8, 12, 24),  # stop before the sentinel ID
     (0x00022624, 5, 16),  # EIC controllers
     (0x04000108, 55, 4),  # resource IDs through index 54
     (0x04005204, 9, 8),  # ID and result word
+    (0x040110f8, 11, 2), (0x0402df36, 15, 1),
     (0x04019e72, 7, 49),  # square drawing masks
     (0x040207f2, 87, 8),  # dispatch ranges
+    (0x0402fa7a, 1, 36), (0x0402f852, 1, 36),  # matching headers
+    (0x040321cc, 3, 8),  # low masks, high masks and descending bits
+    (0x0403a508, 2, 4), (0x0403b48c, 2, 4),  # name and type before the callbacks
+    (0x04043b22, 3, 5),  # three five-byte alternatives
     (0x04046778, 51, 1), (0x0404764a, 51, 1), (0x0404a042, 26, 1),  # remainder lookups
     (0x0404f0a2, 104, 1),  # frame number modulo 104
     (0x04057e34, 51, 1),  # signed bytes, wrap at 51
     (0x04059934, 10, 8),  # pairs passed in two registers
     (0x040638cc, 10, 4),  # three 12-byte records and just the sentinel word
+    (0x04069460, 15, 2), (0x04067c34, 16, 2),  # thresholds and nibble lookup
     (0x04078ca2, 8, 20),  # consecutive IDs, last field at +16
+    (0x0407ae38, 2, 2), (0x0407a660, 4, 2), (0x0407aa78, 4, 2),  # masked halfword indices
     (0x0407fd9c, 256, 2),  # alpha reciprocals
     # Nine sample rates in three octaves, with the index split by three.
     (0x0408a668, 3, 4), (0x0408a670, 3, 4), (0x0408cb28, 9, 2),
     (0x0408e524, 9, 2), (0x0408e550, 9, 4), (0x0408ef48, 9, 2),
     (0x0408d2fc, 16, 2),  # interpolation fractions
+    (0x08003d5c, 11, 4),  # resource IDs through index ten
     (0x08005cce, 128, 1),  # primary alphabet
-    (0x0800689c, 128, 1),  # direct seven-bit translation
     (0x080234e4, 10, 4),  # millisecond delays
     (0x0802d29e, 16, 4), (0x080319dc, 16, 4),  # resource IDs
     (0x08034982, 164, 3),  # packed digit prefixes
+    (0x0806bc64, 1, 4),  # stack argument
     (0x0806c062, 44, 2),  # repeated halfword block
     (0x08088cd4, 75, 4),  # low-byte lookup through code 0x124a
     (0x080bf1a8, 22, 6),  # five-byte payload and flag
     (0x080c614e, 6, 10),  # halfword records
+    (0x080c8360, 8, 2),  # successive powers of two
     (0x080e4044, 19, 1), (0x080e4454, 19, 1),  # bidi class maps
+    (0x080e5160, 1, 36),  # descriptor through the UUID pointer
     (0x080eff88, 4, 2),  # four packed halfwords selected by two bits
     (0x080fdef0, 64 + 16, 2),  # quotient and remainder
+    (0x080fe450, 8, 1), (0x08108e38, 2, 4),
     (0x08100384, 36 * 3 + 1, 2),  # triples through the terminating key
     (0x0810b992, 2 * 16, 4),  # JPEG thresholds and corrections
     # Character conversion pages in order of input code.
     (0x0815f6b0, 256, 1), (0x0815f6cc, 128, 1), (0x0815f6ec, 128, 1),
+    (0x0815f6c4, 5, 8),  # five alternative page descriptors
     (0x0815f70c, 128, 1), (0x0815f720, 128, 1), (0x0815f740, 256, 1),
     (0x0815f640, 128, 1), (0x0815f65c, 256, 1), (0x0815f628, 128, 1),
     (0x0815f670, 128, 1), (0x0815f684, 128, 1), (0x0815f69c, 128, 1),
-    (0x0815fee4, 4, 4),  # decoding offsets for lengths one through four
+    (0x0815fee4, 6, 4), (0x0815fe58, 7, 1),  # decoding biases and first-byte masks
     (0x0816036c, 32, 1), (0x081626bc, 32, 1),  # fixed comparisons
     (0x0818af82, 128, 2), (0x0818afaa, 128, 2), (0x0818afca, 128, 2),  # extension alphabets
     (0x081a303a, 305, 4),  # callbacks indexed by the key search
     (0x081aea2c, 35, 16),  # file extensions
+    (0x081d7bf6, 1, 40),  # single selectable menu item
     (0x081decde, 6 * 10, 4),  # date positions
     (0x081df42c, 15, 8),  # dotted decimal positions
     (0x081f0904, 12, 44),  # profiles
     # Alpha planes and repeated rows or columns.
     (0x081f3838, 6, 5), (0x081f3868, 4, 1), (0x081f38a4, 6, 5),
     (0x081f38e0, 3, 1), (0x081f3914, 3, 1), (0x081f393c, 4, 4), (0x081f39a0, 4, 4),
+    (0x08200290, 4, 5),  # power classes
+    (0x08200782, 3, 16),  # access intervals and two delay banks
+    (0x0822348e, 15, 4),  # count from initialized RAM
     (0x0822a060, 96, 2),  # high-byte conversion
     (0x08246e1c, 167, 4),  # positive word sequence
     (0x08255454, 61, 2), (0x082555c8, 21, 4),  # signed indices and result words
@@ -215,16 +245,40 @@ LITERAL_TABLES = (
     (0x08273f06, 3, 4), (0x08273f10, 2 * 2, 4),
     (0x08276e3a, 64, 1),  # longest input to the block update
     (0x082771e8, 9, 4),  # indexed words including null slots
+    (0x082771fc, 2, 4), (0x08277210, 2, 4),  # two pairs, including nulls
     (0x082873d4, 12, 15),  # signed state transitions
+    (0x0828da8c, 17, 1),  # code-length offsets
     (0x08291324, 8, 2),  # even offsets through 14
 )
 # Load, first index, count, stride, optional byte displacement.
+# Last rows whose prefixes are already covered by the search loops.
+LAST_ROWS = (
+    (0x00010ef0, 1, 1, 20),
+    (0x04065eb8, 8, 1, 40, 64),
+    (0x08039bc8, 128, 1, 2),  # cumulative days at the end of year 128
+    (0x04060568, 533, 1, 8), (0x0405f818, 494, 1, 16),
+    (0x080028d6, 893, 1, 12), (0x080028d0, 22, 1, 12),
+    (0x08003778, 161, 1, 6), (0x08098d7e, 69, 1, 4),
+    (0x080c938c, 229, 1, 8), (0x082191fc, 229, 1, 8),
+    (0x08217408, 778, 1, 8), (0x08217434, 388, 1, 8),
+    (0x081a4cd0, 21, 1, 18), (0x081a4c9a, 4, 1, 18),
+)
 LITERAL_SLICES = (
+    (0x00025e7a, 0, 1, 8, 0x00025e80 + 4),  # double precision infinity
+    (0x0403df3c, 0, 5, 8, 16),  # mask and handler pairs with empty sentinel
+    (0x000285c4, 0, 1, 28, 0x000285c8 + 8 - 4),  # C numeric locale
+    (0x00028614, 0, 1, 272, 0x00028618 + 8 - 4),  # classification locale
+    (0x04047c34, 0, 51, 1, 102),  # slots indexed by frame modulo 51
+    (0x0801dbe6, 0, 7, 4, -176),  # weekday resources
+    # PC plus the loaded displacement less the bias in the address calculation.
+    (0x000252b0, 0, 5, 12, 0x000252b4 + 4 - 186),
+    (0x000252d6, 0, 4, 16, 0x000252da + 4 - 164),
+    (0x08200290, 0, 3, 32, 20),  # power levels by band
+    (0x0820669e, 12, 5, 12), (0x0820669e, 20, 1, 12),  # original rows and empty slot
     # Getters return a count and a pointer at a byte displacement from the literal.
     (0x0001ed04, 0, 1, 4, -8), (0x00020d24, 0, 1, 16, 28), (0x00020d2e, 0, 1, 16, 12),
     # Month lengths with slot zero, then cumulative offsets without it.
     (0x040049ca, 6, 26, 2), (0x0400518e, 32, 24, 2),
-    (0x0402fa7a, 7, 2, 4),  # pointer and length
     (0x040379a6, 0, 9, 12), (0x040379b0, 0, 6, 16, 108),
     (0x040379bc, 0, 3, 12, 204), (0x040379c8, 0, 3, 12, 240),
     (0x04037ec8, 19 * 4 + 1, 3, 4),  # last record after the separately indexed key
@@ -242,11 +296,15 @@ LITERAL_SLICES = (
     (0x0820669e, 0, 12, 12), (0x0820669e, 17, 3, 12), (0x082066ba, 21, 5, 12),
     (0x08206d66, 0, 11, 6, 96), (0x08206d34, 0, 10, 3, 162), (0x08206d00, 0, 12, 2, 192),
     (0x0825fcb0, 28, 129, 4),  # magnitude thresholds
-    (0x08288fd8, 4, 1, 4),  # last field of a script descriptor
+    (0x08288fa0, 4, 1, 4), (0x08288fb0, 4, 1, 4),  # optional script mappings
+    (0x08288f84, 4, 1, 4), (0x08288fd8, 4, 1, 4),
     (0x0828fd82, 0, 2, 8, -16), (0x0828fc60, 0, 8, 9),  # returned byte strings
 )
 # Literal load, two signed byte offsets, count per array, stride.
 LITERAL_PAIRS = (
+    (0x08039be2, -26, 0, 13, 2),  # cumulative days with year totals
+    (0x04035054, -36, 0, 3, 12),  # three selections in each mode
+    (0x080490aa, -48, 0, 4, 12),  # paired menu lookups
     (0x080aa854, -44, 0, 3, 4), (0x080aa862, -76, -32, 8, 4),
     (0x080aa876, -184, -176, 2, 4), (0x080aa886, 12, 28, 4, 4),
     (0x080aa8dc, 84, 152, 7, 4), (0x080aa8ec, 44, 112, 10, 4),
@@ -729,6 +787,7 @@ def data_rules(parts, image):
     for key, specs in (("commands", [COMMANDS]), ("shaping", [SHAPING]), ("quantizers", [QUANTIZERS]),
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
+                       ("last_rows", LAST_ROWS),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
                        ("shape_directory", [SHAPE_DIRECTORY]), ("drawing_masks", [DRAWING_MASKS]),
@@ -738,6 +797,16 @@ def data_rules(parts, image):
                        ("zero_key", [COMBINING_MARKS]), ("power_config", [POWER_CONFIG]),
                        ("bidi", BIDI), ("input_maps", [INPUT_MAPS]), ("ram_menu_items", [RAM_MENU_ITEMS])):
         descriptors[key] = [spec for spec in specs if inside(parts, spec[0])]
+    descriptors["module_records"] = [site for site in MODULE_RECORDS if inside(parts, site)]
+    descriptors["format_prefixes"] = [sites for sites in FORMAT_PREFIXES if inside(parts, sites[0])]
+    if inside(parts, COMPRESSED_HEADER):
+        descriptors["compressed_stream"] = [COMPRESSED_HEADER]
+    if inside(parts, EXTRA_WINDOW):
+        descriptors["extra_window"] = [EXTRA_WINDOW]
+    if inside(parts, FOUR_CHAR_TAGS):
+        descriptors["four_char_tags"] = [FOUR_CHAR_TAGS]
+    if inside(parts, INVERSE_ALPHABET[0]):
+        descriptors["inverse_alphabet"] = [INVERSE_ALPHABET]
     if inside(parts, PROFILE_DIRECTORY):
         descriptors["profile_directory"] = [PROFILE_DIRECTORY]
     if inside(parts, DISPATCH_GROUP[0]):
