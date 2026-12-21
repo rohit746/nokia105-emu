@@ -1,0 +1,96 @@
+address,kind,name,module,level,evidence
+0x000148c6,thumb,os_hw_timer_start,os,L1,"observed: runs; start(ms, function): has the function called once r0 ms are over, by the hardware timer of the kernel"
+0x000148d6,thumb,os_hw_ms,os,L1,"observed: runs; ms(): the ms counter of the chip, 0x8100300c, read until two reads agree"
+0x00018968,thumb,os_error_find,os,L2,"observed: runs; find(status): the record of 40 bytes, of 35, whose first word is the status r0 of a kernel service: the error of this layer is at +4 and its text at +8; or 0"
+0x000189ce,thumb,os_thread_delete,os,L2,"observed: runs; delete(thread_id): ends a thread (0x04032060), deletes its event flags, queue and thread, and frees its block; returns 0xff for no such thread"
+0x00018be0,thumb,os_timer_delete,os,L2,observed: runs; delete(timer): deletes a timer (0x04031e94) and frees its memory; returns 3 for null
+0x00018c68,thumb,os_signal_receive,os,L2,observed: runs; receive(thread_id): waits without limit for a message in the queue of the thread (0x04031b94) and returns it: the address of a signal
+0x00018d02,thumb,os_manage_entry,os,L2,"observed: runs; the thread RTOS_Manage: waits for signals to itself, id 100, deletes the thread or the timer that they name, and frees them"
+0x00018da0,thumb,os_thread_create_static,os,L2,"observed: runs; create(id, name, entry, a, b, stack, size, priority, threshold_set, queue_name, queue_memory, queue_length, start): makes a block of 0x124 bytes with a thread, its queue of one-word messages and its event flags, and stores it at 0x04317e44 under an id up to 100"
+0x00018fc6,thumb,os_init,os,L2,"observed: runs; init(): clears the table of threads, sets up the memory (0x0400beca) and creates the thread RTOS_Manage (0x0001ab9a)"
+0x00018ff6,thumb,os_event_create,os,L2,"observed: runs; create(name): event flags in memory of their own (0x0403186c); returns them, or 0"
+0x00019094,thumb,os_event_set,os,L2,"observed: runs; set(event, flags, option): 0x0403195c, with the option looked up in a table"
+0x00019114,thumb,os_event_get,os,L2,"observed: runs; get(event, flags, option, actual_ptr, wait): 0x04031900, with the option looked up in the same table as 0x00019094 does; not finding the flags is no error to report"
+0x000191f8,thumb,os_event_delete,os,L2,"observed: no scenario runs it; delete(event): 0x040318bc, then frees the memory"
+0x00019282,thumb,os_irq_disable,os,L2,"observed: runs; irq_disable(): holds off IRQs (0x0002737c) and keeps what the CPSR was on a stack of 10, its depth in 0x042f9ee8; only counts in FIQ, which 0x000273bc tells"
+0x000192bc,thumb,os_irq_restore,os,L2,observed: runs; irq_restore(): the other half of 0x00019282
+0x000192f2,thumb,os_fiq_disable,os,L2,"observed: runs; fiq_disable(): holds off FIQs (0x0002739c), kept on a stack as 0x00019282 does"
+0x0001931a,thumb,os_fiq_restore,os,L2,observed: runs; fiq_restore(): the other half of 0x000192f2
+0x00019340,thumb,os_signal_send,os,L2,"observed: runs; send(signal, thread_id): puts the address of a signal into the queue of a thread (0x04031be0), without waiting; returns 0xff for no signal or no such thread"
+0x000193dc,thumb,os_signal_peek,os,L2,"observed: runs; peek(thread_id): takes the next signal from the queue of a thread without waiting, or returns 0"
+0x00019492,thumb,os_thread_create_dynamic_static_space,os,L2,"observed: runs; create(name, queue_name, entry, a, b, stack_size, queue_length, priority, threshold_set, start): as 0x0001970a, with the memory from 0x0400c2d2"
+0x0001970a,thumb,os_thread_create_dynamic,os,L2,"observed: runs; create(name, queue_name, entry, a, b, stack_size, queue_length, priority, threshold_set, start): a thread with its block, queue and stack in one piece of memory from 0x0400bb6e; its id is the address of the block plus 0x1000, and 0xffffffff is returned when there is no memory"
+0x00019986,thumb,os_thread_suspend,os,L2,observed: runs; suspend(thread_id): 0x04032028 for the thread of that id
+0x00019a14,thumb,os_thread_resume,os,L2,observed: runs; resume(thread_id): 0x04031fcc for the thread of that id
+0x00019a64,thumb,os_thread_terminate,os,L2,observed: runs; terminate(thread_id): 0x04032060 for the thread of that id; returns 0xff for no such thread
+0x00019af6,thumb,os_thread_exit,os,L2,"observed: no scenario runs it; exit(): asks the thread RTOS_Manage with a signal to delete the calling thread, and suspends it"
+0x00019b2a,thumb,os_thread_change_priority,os,L2,"observed: runs; change_priority(thread_id, priority, old_priority): 0x04031fe8 for the thread of that id; returns 0xff for no such thread"
+0x00019bcc,thumb,os_stack_error_notify,os,L2,observed: runs; stack_error_notify(function): stores r0 at +0x18 of 0x042f9ee8 and has the kernel (0x04032180) call a function of this layer for a broken stack
+0x00019d4c,thumb,os_thread_next,os,L2,"observed: no scenario runs it; next(first, block): the block of the first thread when r0 is not 0, else that of the thread after r1, or 0 after the last"
+0x00019d76,thumb,os_in_thread,os,L2,"observed: runs; in_thread(): 1 when a thread runs that is not the one of the timers, outside interrupts, else 0"
+0x00019da8,thumb,os_sleep,os,L2,observed: runs; sleep(ms): 0x04031428 in a thread; elsewhere counts the ms in a loop
+0x00019dd4,thumb,os_thread_event_set,os,L2,"observed: runs; event_set(thread_id, flags, option): 0x00019094 for the event flags in the block of a thread"
+0x00019e0a,thumb,os_thread_event_get,os,L2,"observed: runs; event_get(thread_id, flags, option, actual_ptr, wait): 0x00019114 for the event flags in the block of a thread"
+0x00019e74,thumb,os_thread_saved_signals,os,L2,"observed: runs; saved_signals(thread_id): the first signal that the thread has set aside, at +0x11c of its block"
+0x00019e98,thumb,os_thread_unsave_signal,os,L2,"observed: no scenario runs it; unsave(thread_id, signal): takes a signal off those the thread has set aside"
+0x00019edc,thumb,os_signal_take,os,L2,"observed: runs; take(signal_id, thread_id): takes the signal with that id out of those the thread has set aside, or out of the middle of its queue; returns it, or 0"
+0x00019f7e,thumb,os_signal_find,os,L2,"observed: runs; find(signal_id, thread_id): as 0x00019edc, but leaves the signal where it is"
+0x00019fee,thumb,os_timer_create,os,L2,"observed: runs; create(name, function, argument, ms, start): a timer that runs once, in memory of its own (0x04031f58); returns it, or 0"
+0x0001a0ae,thumb,os_timer_create_periodic,os,L2,"observed: runs; create(name, function, argument, ms, start): as 0x00019fee, with ms for the period too"
+0x0001a16c,thumb,os_timer_change,os,L2,"observed: runs; change(timer, function, ms): stops a timer (0x04031ddc) and sets its function and time (0x04031f1c); returns 3 for null"
+0x0001a320,thumb,os_timer_activate,os,L2,observed: runs; activate(timer): starts a timer that is stopped (0x04031d20)
+0x0001a440,thumb,os_timer_deactivate,os,L2,observed: runs; deactivate(timer): 0x04031ddc
+0x0001a4c2,thumb,os_timer_is_active,os,L2,"observed: runs; is_active(timer): whether it is started, from 0x04031ed8"
+0x0001a582,thumb,os_timer_info,os,L2,"observed: no scenario runs it; info(timer, name, active, remaining, period): 0x04031ed8, with the name copied"
+0x0001a628,thumb,os_application_define,os,L2,observed: runs; goes on to the function in kern that sets up the application and its threads; the kernel calls it once it is set up itself (0x040000c4)
+0x0001a630,thumb,os_start,os,L2,"observed: runs; start(): goes on to the kernel, 0x040000c4, and does not come back"
+0x0001a638,thumb,os_mutex_create,os,L2,"observed: runs; create(name, inherit): a mutex in memory of its own (0x04031984); returns it, or 0"
+0x0001a6f2,thumb,os_mutex_delete,os,L2,"observed: runs; delete(mutex): 0x040319e0, then frees the memory"
+0x0001a776,thumb,os_mutex_get,os,L2,"observed: runs; get(mutex, wait): 0x04031a24; not getting it is no error to report"
+0x0001a836,thumb,os_mutex_put,os,L2,observed: runs; put(mutex): 0x04031a68
+0x0001a8ae,thumb,os_semaphore_create,os,L2,"observed: runs; create(name, count): a semaphore in memory of its own (0x04031c2c); returns it, or 0"
+0x0001a950,thumb,os_semaphore_get,os,L2,"observed: runs; get(semaphore, wait): 0x04031c7c; not getting it is no error to report"
+0x0001aa10,thumb,os_semaphore_put,os,L2,observed: runs; put(semaphore): 0x04031d04
+0x0001aa88,thumb,os_semaphore_info,os,L2,"observed: runs; info(semaphore, name, count, suspended_count): 0x04031cc0, with the name copied"
+0x0001ab24,thumb,os_kernel_timer_start,os,L2,"observed: runs; start(ms): has 0x04081114 called in r0 ms, 1 for 0, through 0x000148c6; nothing for 0xffffffff"
+0x0001ab38,thumb,os_kernel_time,os,L2,observed: runs; kernel_time(): the time that the deadlines of the kernel are in: the ms counter of the chip plus the word at 0x042f8cb4
+0x0001ab46,thumb,os_kernel_time_rebase,os,L2,observed: no scenario runs it; rebase(now): takes r0 off the deadline of every started timer and off the word at 0x042f8cb4
+0x0001ab74,thumb,os_signal_init,os,L2,"observed: runs; signal_init(signal, signal_id, size, sender): clears it and fills in its header: id at +0, size at +2, sender at +0xc"
+0x0001ab9a,thumb,os_manage_create,os,L2,"observed: runs; creates the thread RTOS_Manage, id 100, with a stack of 0x400 bytes and entry 0x00018d02"
+0x0001ac40,thumb,os_thread_shell,os,L2,observed: runs; the entry of every thread of this layer: calls the function in the three words at r0 with the other two as arguments
+0x0001acce,thumb,os_ticks,os,L2,"observed: runs; ticks(): the ms counter of the chip, through 0x000148d6"
+0x0002737c,arm,cpsr_irq_control,os,L2,observed: runs; irq_control(mask): sets the I bit of the CPSR to that in r0 and returns the bits there were
+0x0002739c,arm,cpsr_fiq_control,os,L2,observed: runs; fiq_control(mask): sets the F bit of the CPSR to that in r0 and returns the bits there were
+0x000273bc,arm,cpsr_fiq_masked,os,L2,"observed: runs; fiq_masked(): 0x40 when FIQs are held off, else 0"
+0x040046b4,thumb,trace_idle,os,L2,"observed: runs; notes in the ring at 0x042f9054, of 320 records of 16 bytes, that no thread runs; the scheduler 0x0408116c calls it first"
+0x04004714,thumb,trace_switch,os,L2,"observed: runs; trace_switch(thread): notes in the ring at 0x042f9054 which thread gets the CPU, and returns r0; the scheduler 0x0408116c calls it"
+0x04006d74,thumb,idle_hook,os,L2,observed: runs; does nothing; the scheduler 0x0408116c calls it while no thread is ready
+0x0400aad8,thumb,mspace_create,os,L2,"observed: runs; create(memory, size, options): makes a memory of more than 0x208 bytes the first segment of an allocator and returns its state, at the start of it; or 0"
+0x0400ab82,thumb,mspace_alloc,os,L2,"observed: runs; alloc(state, size): size and 4 bytes, rounded up to 8 and to 16 at least, from the free pieces or the top of the allocator, with IRQs held off; asserts that the state is one"
+0x0400ae66,thumb,mspace_free,os,L2,"observed: runs; free(state, memory): gives a piece back to the allocator that the word after it names, whatever r0 says, with IRQs held off; returns 0xff for null, 3 for a piece that is free and 2 for no allocator"
+0x0400b386,thumb,heap_create,os,L2,"observed: runs; create(name, memory, size, options): a heap, with a header of 0x44 bytes before its allocator (0x0400aad8), linked at 0x042f9ed0"
+0x0400b40e,thumb,heap_create_child,os,L2,"observed: no scenario runs it; create(parent, name, memory, size, options): a heap as 0x0400b386 makes it, linked at +0x34 of its parent instead"
+0x0400b4f6,thumb,heap_alloc,os,L2,"observed: runs; alloc(heap, size): r1 bytes from a heap (0x0400ab82), with the heap in the word before them; or 0"
+0x0400b518,thumb,heap_free,os,L2,"observed: runs; free(heap, memory): gives memory back to its heap (0x0400ae66)"
+0x0400b91a,thumb,heap_alloc_growing,os,L2,"observed: runs; alloc(heap, size): r1 bytes from a heap or one inside it; when they are full, adds a heap named Child MSpace inside it, in a thread only"
+0x0400b9f4,thumb,mem_alloc_from,os,L2,"observed: runs; alloc(memory_ptr, size, where): from the byte pool 0x043170e4 and then 0x0431712c, or from a heap for a small size, as r2 says; stores the address at r0 and returns the status"
+0x0400ba70,thumb,mem_alloc_counted,os,L2,"observed: runs; alloc(memory_ptr, size, where): 0x0400b9f4 with IRQs held off, and with the size in the word before the memory"
+0x0400baaa,thumb,mem_alloc_or_assert,os,L2,"observed: runs; alloc(size, where, file, line): 0x0400ba70, or an assertion that names the caller when there is no memory"
+0x0400bb6e,thumb,mem_alloc,os,L2,"observed: runs; alloc(size): 0x0400baaa from the App Space, with no name of the caller"
+0x0400bd3e,thumb,mem_free,os,L2,observed: runs; free(memory): to the byte pool or heap that the word 8 bytes before it names
+0x0400bdf2,thumb,mem_pool_available,os,L2,"observed: runs; available(where): the bytes free in one of the two byte pools, else 0"
+0x0400beca,thumb,mem_init,os,L2,"observed: runs; init(): makes the byte pools Static Space, 0x043170e4, and System Space, 0x0431712c, and the heaps Base Space, App Space and ISR  Space"
+0x0400c2d2,thumb,mem_alloc_static,os,L2,observed: runs; alloc(size): 0x0400baaa from the Static Space
+0x0400c2e0,thumb,mem_alloc_base,os,L2,observed: runs; alloc(size): 0x0400baaa from the Base Space
+0x0400c2f6,thumb,mem_alloc_zeroed,os,L2,"observed: runs; alloc(size): 0x0400baaa, cleared"
+0x0400cb94,thumb,app_pool_create,os,L2,"observed: runs; create(name, memory, size, options): a pool for one application, of up to two byte pools with a mutex each, linked at 0x042f9f1c"
+0x0400cd3c,thumb,app_pool_delete,os,L2,"observed: no scenario runs it; delete(pool, force): deletes the byte pools and mutexes of an application pool; without r1, returns 0xff when some of its memory is in use"
+0x040928a8,thumb,os_thread_find,os,L2,"observed: runs; find(thread_id): the block of a thread: from the table at 0x04317e44 for an id up to 100, else at the id less 0x1000"
+0x042f9054,label,trace_ring,os,L1,observed: the address of the records and the next one to write; 0x040046b4 and 0x04004714 fill them
+0x042f9ebc,label,mem_state,os,L1,"observed: 0x0400beca stores the App, Base and ISR heaps at +8, +0xc and +0x10; the list of heaps is at +0x14"
+0x042f9ed0,label,heaps,os,L1,"observed: the list of heaps, linked at +0x3c; 0x0400b386 adds to it"
+0x042f9ee8,label,os_state,os,L1,"observed: +1 set once 0x00018fc6 is done, +8 and +0xc how deep 0x00019282 and 0x000192f2 are nested, +0x18 the function for a broken stack"
+0x042f9f1c,label,app_pools,os,L1,observed: the list of application pools; 0x0400cb94 adds to it
+0x043170e4,label,mem_static_space,os,L1,observed: the byte pool Static Space; 0x0400beca creates it
+0x0431712c,label,mem_system_space,os,L1,observed: the byte pool System Space; 0x0400beca creates it
+0x04317e44,label,os_threads,os,L1,"observed: the block of the thread of each id up to 100; 0x00018da0 stores them, 0x040928a8 looks them up"
