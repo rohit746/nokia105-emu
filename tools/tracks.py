@@ -124,7 +124,7 @@ DECOMPRESS_FN = 0x080eab4c
 RO_RAM_DESCRIPTORS = ((0x04301374, 4, 8, 2, 1),)
 MENU_GROUP_REG = 0x08000a0c
 RAM_MENU_ITEMS = (0x081a4b74, 0x081a4b78)
-INPUT_MAPS = (0x0825ae6e, 50)
+INPUT_MAPS = (0x0825ae6e, 50, 0x0825ac42)
 BIDI = ((0x080e4218, 0x080e41c4, 10, (1, 2)), (0x080e4338, 0x080e42cc, 5, (0, 1)))
 SUBTABLE_FN, SUBTABLE_INDEX, SUBTABLE_DATA = 0x080f8678, 0x082c7ee4, 0x082c7ff8
 # Layouts inferred from the consumers in docs/HARDWARE.md, "Data in the gaps".
@@ -141,6 +141,11 @@ RECORD_DIRECTORY = (0x042fd404, 84)
 JPEG_HUFFMAN_LOAD = 0x082817a2
 POWER_CONFIG = (0x000222c4, 0x40000000 | 1)
 CLOCK_TABLES = 0x00022c40
+ADI_WORDS = (0x00026ca0, 0x82000008, 0x8200000c)
+RELATIVE_ENTRY = (0x00025194, 0x0002667c)
+FIXED_FACTORS = (0x04083390, 0x04082238)
+POOL_POINTER = (0x04081080, 0x00026d9c, 0x00026da4)
+POOL_FACTOR = (0x04085830, 0x040857f8, 0x040857b0)
 HALFWORD_SWITCH = (0x081c54ec, 13)
 # Literal pool word and distances back to the two independent ARM loads.
 SHARED_LITERAL = (0x0407fa94, 408, 332)
@@ -297,6 +302,19 @@ LITERAL_TABLES = (
 # Load, first index, count, stride, optional byte displacement.
 # Tables with independently bounded fields already partly defined.
 PARTIAL_TABLES = (
+    (0x0400e472, 0, 13, 4),  # index checked before loading the pointer
+    (0x0401337e, 0, 11, 4), (0x040155f4, 0, 11, 4),  # callbacks, including null slots
+    (0x0818d15c, 0, 34, 8),  # search results
+    (0x0801c11c, 2, 10, 4),  # repeated parameter between two groups of word loads
+    (0x081b8ba8, 0, 3, 12),  # nullable callback triples
+    (0x081abf9e, 0, 1, 12, -12),  # first of three sets of resource IDs
+    (0x0803f016, 0, 4, 2),  # three UTF-16 characters followed by a terminator
+    (0x0828fd82, 0, 1, 8, -24),  # matching eight-byte slot
+    (0x04016a64, 16, 1, 16),  # complete terminal record with ID 92
+    (0x040638cc, 3, 1, 12),  # terminal ID 47 and two empty fields
+    (0x08040c80, 0, 1, 8), (0x0803b2b0, 0, 1, 10),  # style word followed by colour halfwords
+    (0x082192ea, 0, 4, 8, -32),  # keys 10 through 13 with a common resource
+    (0x080aebee, 0, 3, 4, -12),  # three complementary resources from the same module
     (0x000221a8, 12, 1, 24),  # sentinel with identical final two fields
     (0x040659e4, 0, 3, 20),  # index, three parameters and a shared pointer
     (0x0800b992, 0, 76, 12, 4),  # indices 0 through 75
@@ -852,7 +870,9 @@ def data_rules(parts, image):
                        ("calendar", [CALENDAR]), ("clusters", CLUSTERS), ("transforms", TRANSFORMS),
                        ("scaler", [SCALER]), ("indexed_records", [RECORD_DIRECTORY]),
                        ("partial_tables", PARTIAL_TABLES), ("halfword_switch", [HALFWORD_SWITCH]),
-                       ("shared_literals", [SHARED_LITERAL]),
+                       ("shared_literals", [SHARED_LITERAL]), ("fixed_factors", [FIXED_FACTORS]),
+                       ("address_pair", [ADI_WORDS]), ("relative_entry", [RELATIVE_ENTRY]),
+                       ("pool_pointer", [POOL_POINTER]), ("pool_factor", [POOL_FACTOR]),
                        ("literal_tables", LITERAL_TABLES), ("literal_slices", LITERAL_SLICES),
                        ("tag_banks", [TAG_BANKS]), ("text_markers", [TEXT_MARKERS]),
                        ("shape_directory", [SHAPE_DIRECTORY]), ("drawing_masks", [DRAWING_MASKS]),
