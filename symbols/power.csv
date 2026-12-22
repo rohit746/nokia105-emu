@@ -1,6 +1,60 @@
 address,kind,name,module,level,evidence
 0x00010d5c,thumb,power_cut,power,L3,"void (int): sets the PMIC's clock sources and calibrates; with 0 it then writes 0x6e7f to 0x82001588, waits for the answer and cuts the power with bits 0x1f of 0x82001418; observed: tools/boot.py --calls: called with 1 by 0x00010e88 and returns, without those two writes"
 0x00010dd0,label,,power,L0,"observed: in 0x00010d5c, starts the write of 0x6e7f to 0x82001588"
-0x00010df6,thumb,power_off,power,L1,"observed: calls 0x00010d5c with 0, then stays at 0x00010e0a"
+0x00010df6,thumb,power_off,power,L3,"void (void): marks the clock as kept, turns every interrupt off and cuts the power with 0x00010d5c; never returns; observed: tools/drivers.py power: writes 0x820011d4, 0x8000002c and 0x8000102c first, reads 0x820011d0 and 0x8200151c"
 0x00010e0a,label,,power,L0,"observed: in 0x00010df6, a branch to itself"
-0x0400425e,thumb,power_down,power,L1,observed: its last call is a veneer to 0x00010df6
+0x00010e0c,thumb,dsp_stop_for_reset,power,L3,"void (void): before a restart: tells the DSP to stop, waits 30 ms, starts the watchdog in reset mode, turns the FIQs off, waits 100 ms and stops both parts of the watchdog; observed: tools/drivers.py dsp-assert: writes 0x30000fe4, 0x30000fe0 and 0x8b000160 first, reads 0x82001048"
+0x00010e60,thumb,dsp_stop_for_download,power,L2,"void (void): stops the DSP and the watchdog and goes to the boot block's download loop at 0x000169e2, which never comes back; inferred: from its code"
+0x00010fe6,thumb,pin_strap_read,power,L2,int (void): sets bit 0 of 0x8b000220 and returns bit 1 of 0x8b000240; inferred: from its code
+0x00011032,thumb,assert_hardware_init,power,L3,"void (void): sets bit 2 of 0x8b0001c4, stops USB and sets two pins, before an assertion prints; observed: tools/drivers.py dsp-assert: writes 0x8000002c, 0x20400000 and 0x8c0001a8 first, reads 0x20400000"
+0x00011230,thumb,drivers_open_raw,power,L2,"void (void): chip, clocks, pins, DMA, GPIO, ADC and the screen's light without the OS, for the way out of a crash; inferred: from its code"
+0x000168da,thumb,sleep_allowed,power,L3,int (void): 1 while the word at 0x042f9bd0 is 0; observed: tools/drivers.py tour: returns 0x1
+0x0001c090,thumb,iram_size,power,L3,"uint (void): 0x2800, the size of the internal SRAM's part that a dump saves; observed: tools/drivers.py tour: returns 0x2800"
+0x0001c096,thumb,iram_address,power,L3,void *(void): 0x40000000; observed: tools/drivers.py tour: returns an address
+0x0001c0ca,thumb,address_access_kind,power,L2,"int (address, end, kind): what a range of addresses is, by the table at 0x0002ca3c, and whether that kind of access is allowed; for the watching of writes; inferred: from its code"
+0x0001f6b0,thumb,sleep_note_bit7,power,L2,"void (on): notes in the words at 0x042fc0e0 and 0x042fc0e8 that something needs the memory's clock, bits 7 and 8, or no longer does; inferred: from its code"
+0x0001f6d6,thumb,sleep_note_bit0,power,L2,void (on): the same with bits 0 and 2; observed: tools/drivers.py tour: runs
+0x0001f6fe,thumb,psram_power_switch,power,L3,"int (on): with interrupts off, lets the memory's analogue part sleep or wakes it: bits of 0x8b00022c and bit 25 of 0x8b000274, and waits for bits 10 to 14 of 0x8b000278; logs and raises an assertion when they don't come; observed: tools/drivers.py tour: writes 0x8b00022c and 0x8b000274, reads 0x8b00022c and 0x8b000274, returns 0x1"
+0x0001f7c8,thumb,sleep_waits_init,power,L3,"void (void): how long the parts of the clock take to wake: 0x8b000268, 0x8b00026c and 0x8b000274; observed: tools/drivers.py tour: writes 0x8b000268, 0x8b00026c and 0x8b000274, reads 0x8b000268 and 0x8b00026c"
+0x0001f82e,thumb,sleep_bits_29_30_clear,power,L3,"void (void): clears bits 29 and 30 of 0x8b000020; observed: tools/drivers.py tour: writes 0x8b000020, reads 0x8b000020"
+0x0001f83c,thumb,sleep_bits_23_26_set,power,L3,"void (void): sets bits 23 to 26 of 0x8b0002e4; observed: tools/drivers.py tour: writes 0x8b0002e4, reads 0x8b0002e4"
+0x0001f84c,thumb,sleep_supplies_set,power,L3,"void (on): what the chip may switch off by itself in deep sleep: bits of 0x8b0002e4, 0x8b000324 and 0x8b000330, by what is noted at 0x042fc0e8; observed: tools/drivers.py tour: writes 0x8b000330, 0x8b0002e4 and 0x8b000324, reads 0x8b000330 and 0x8b0002e4"
+0x0001f910,thumb,sleep_counts_clear,power,L3,"void (void): writes 0 to 0x8b000284 to 0x8b000294; observed: tools/drivers.py tour: writes 0x8b000284, 0x8b000288 and 0x8b00028c first"
+0x0001fb20,thumb,sleep_enter,power,L3,"void (void): what the scheduler calls with nothing to run: works out from the notes of the drivers and the DSP's word how deep the chip may sleep, switches off the clocks for that, logs the registers it leaves, waits for an interrupt in internal SRAM, and puts everything back; observed: tools/drivers.py dsp: writes 0x8b000330, 0x8b0002e4 and 0x8b000324 first, reads 0x8b0000a8 and 0x20500080"
+0x0001fdaa,thumb,sleep_forced,power,L2,void (void): forgets the notes of the drivers and sleeps once; for a phone that waits to be switched on; inferred: from its code
+0x0001fdd0,thumb,sleep_apb_stop,power,L2,"int (void): switches the clocks of the APB devices off through 0x8b0020a8, unless a driver noted that it needs one; inferred: from its code"
+0x0001fdf0,thumb,sleep_ahb_stop,power,L3,"void (void): the same for the AHB devices, through 0x20502080; observed: tools/drivers.py tour: writes 0x20502080"
+0x0001fe68,thumb,sleep_notes_apb_get,power,L3,uint (void): the word at 0x042fc0e0; observed: tools/drivers.py tour: returns 0x1
+0x0001fe6e,thumb,sleep_notes_ahb_get,power,L3,uint (void): the word at 0x042fc0e4; observed: tools/drivers.py tour: returns 0x0
+0x0001fe74,thumb,sleep_notes_get,power,L3,"uint (void): the word at 0x042fc0e8, the notes against deep sleep; observed: tools/drivers.py tour: returns 0x414"
+0x0001fe7a,thumb,sleep_note_dsp_ready,power,L2,"void (void): clears bit 0 of the word at 0x042fc0e8, a note against deep sleep that is there from the start; inferred: from its code"
+0x0001fe86,thumb,sleep_note_3,power,L2,"void (idle): sets bit 3 of the word at 0x042fc0e8 for 0, else clears it: something needs the chip awake; observed: tools/drivers.py day: runs"
+0x0001fe9a,thumb,sleep_note_6,power,L2,void (idle): the same with bit 6; inferred: from its code
+0x0001feae,thumb,sleep_note_6_get,power,L2,int (void): that bit 6; inferred: from its code
+0x0001feb8,thumb,sleep_note_usb,power,L2,"void (idle): the same with bit 10, for the USB driver; observed: tools/drivers.py tour: runs"
+0x0001fed6,thumb,sleep_note_jpeg,power,L2,void (idle): bit 2 of the word at 0x042fc0e4 in the same way; observed: tools/drivers.py tour: runs
+0x0001feea,thumb,sleep_note_dma,power,L2,"void (idle): notes whether a DMA channel runs, bit 0 of the word at 0x042fc0e4; observed: tools/drivers.py day: runs"
+0x0001ff02,thumb,sleep_note_ahb_8,power,L2,void (idle): bit 8 of the word at 0x042fc0e4 in the same way; inferred: from its code
+0x0001ff18,thumb,sleep_note_lcd,power,L2,"void (idle): bit 3 of the word at 0x042fc0e4 in the same way, for the display; observed: tools/drivers.py tour: runs"
+0x0001ff2c,thumb,sleep_note_ahb_4,power,L2,void (idle): bit 4 of the word at 0x042fc0e4 in the same way; observed: tools/drivers.py tour: runs
+0x0001ff40,thumb,sleep_note_convert,power,L2,"void (idle): bit 7 of the word at 0x042fc0e4 in the same way, for the picture converter; observed: tools/drivers.py tour: runs"
+0x0001ff54,thumb,sleep_note_11,power,L2,void (idle): bit 11 of the word at 0x042fc0e8 in the same way; inferred: from its code
+0x0001ff6a,thumb,sleep_note_keypad,power,L2,void (idle): bit 4 of the word at 0x042fc0e8 in the same way; observed: tools/drivers.py tour: runs
+0x0001ff7e,thumb,sleep_note_memory,power,L2,void (on): 0x0001f6b0; inferred: from its code
+0x0001ff86,thumb,sleep_note_backlight,power,L3,void (on): 0x0001f6d6; observed: tools/drivers.py tour: calls 0x0001f6d6
+0x0001ff8e,thumb,sleep_note_uart,power,L2,"void (port, idle): bits 3 to 6 of the word at 0x042fc0e0, one for each of four ports; inferred: from its code"
+0x0001ffde,thumb,sleep_note_pwm,power,L2,"void (channel, idle): a bit for each of the six PWM channels, by a switch; inferred: from its code"
+0x00020038,thumb,sleep_note_20,power,L2,"void (idle): bit 20 of the word at 0x042fc0e8 in the same way; observed: tools/drivers.py ""app radio"": runs"
+0x0002004e,thumb,sleep_blockers,power,L3,"int (void): what keeps the chip awake: 2 for an AHB device, 1 for an APB device, 3 for both, 0 for none, by the drivers' notes and by registers that a table names; observed: tools/drivers.py tour: returns 0x1, calls 0x000222c4"
+0x0002012c,thumb,sleep_wait,power,L2,"void (how): calls the function in internal SRAM that waits for an interrupt, by what may be off; observed: tools/drivers.py tour: runs"
+0x000222c4,thumb,sleep_checks_get,power,L3,void *(void): the table at 0x0002cda4 of registers that tell whether a device is busy; observed: tools/drivers.py tour: returns a number
+0x0002ca3c,label,iram_areas,power,L1,observed: 0x00020d1c and the functions after it return places in it
+0x0002cda4,label,sleep_checks,power,L1,"observed: 0x18-byte entries of a register, a mask and a value; 0x0002004e compares them"
+0x0400425e,thumb,power_down,power,L3,"void (what): the end of switching off: tells who asked to be told, closes the LCD and cuts the power (0x00010df6); never returns; observed: tools/drivers.py power: writes 0x82001354, 0x82001304 and 0x82001300 first, reads 0x82001354 and 0x82001304"
+0x042f9bd0,label,sleep_not_allowed,power,L1,observed: 0x000168da compares it with 0
+0x042fc0dc,label,sleep_state,power,L1,observed: 0x0001fe68 to 0x00020038 work on it
+0x042fc0e0,label,sleep_notes_apb,power,L1,observed: a bit for each APB device that needs its clock; 0x0001fe68 returns it
+0x042fc0e4,label,sleep_notes_ahb,power,L1,observed: a bit for each AHB device that needs its clock; 0x0001fe6e returns it
+0x042fc0e8,label,sleep_notes_deep,power,L1,observed: a bit for each reason against deep sleep; 0x0001fe74 returns it
+0x080033de,thumb,power_off_begin,power,L2,"void (void): starts to switch the phone off, by the reason it was switched on for; 0x0400425e ends it; observed: tools/drivers.py power: runs"
+0x400000a8,arm,program_start,power,L2,"void (address): clears the remap bit, so that memory is at address 0 again, and goes to a program that was loaded; inferred: from its code"

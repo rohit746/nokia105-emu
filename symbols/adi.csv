@@ -1,0 +1,4 @@
+address,kind,name,module,level,evidence
+0x00015260,thumb,adi_is_pmic,adi,L3,"int (address): 1 for an address of the PMIC, 0x82001000 to 0x82001fff; observed: tools/drivers.py tour: returns 0x1"
+0x00015272,thumb,adi_read,adi,L3,"uint (register): reads a register of the PMIC: waits until the ADI's queue is empty, bit 21 of 0x82000004, writes its low 12 bits to 0x82000008 and waits until bit 31 of 0x8200000c is clear, with interrupts off; an assertion after 60 ms, or if the answer names another register; observed: tools/drivers.py tour: reads 0x82001410, 0x82001408 and 0x82001534, returns 0x0"
+0x000152f2,thumb,adi_write,adi,L3,"void (register, value): waits while the ADI's queue is full, bit 22 of 0x82000004, writes, and waits until it is empty, with interrupts off; an assertion after 60 ms; observed: tools/drivers.py tour: writes 0x82001410, 0x82001408 and 0x82001534, calls 0x000201c8 and 0x000176b6"

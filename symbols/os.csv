@@ -63,6 +63,9 @@ address,kind,name,module,level,evidence
 0x0002737c,arm,cpsr_irq_control,os,L2,observed: runs; irq_control(mask): sets the I bit of the CPSR to that in r0 and returns the bits there were
 0x0002739c,arm,cpsr_fiq_control,os,L2,observed: runs; fiq_control(mask): sets the F bit of the CPSR to that in r0 and returns the bits there were
 0x000273bc,arm,cpsr_fiq_masked,os,L2,"observed: runs; fiq_masked(): 0x40 when FIQs are held off, else 0"
+0x0400446c,thumb,trace_note,os,L2,"void (kind, value): an entry of another kind in the ring at 0x042f9054, as for the start and the end of an interrupt; observed: tools/drivers.py tour: runs"
+0x040044c6,thumb,trace_mark,os,L2,"void (kind): as 0x0400446c without a value, for the start and the end of a sleep; observed: tools/drivers.py tour: runs"
+0x0400451a,thumb,trace_log,os,L3,"void (first, second): an entry of kind 0x70 in the ring at 0x042f9054 with two words of the caller's: the firmware's log; nothing when the settings turn it off (0x0400c648); observed: tools/drivers.py tour: calls 0x0400c648"
 0x040046b4,thumb,trace_idle,os,L2,"observed: runs; notes in the ring at 0x042f9054, of 320 records of 16 bytes, that no thread runs; the scheduler 0x0408116c calls it first"
 0x04004714,thumb,trace_switch,os,L2,"observed: runs; trace_switch(thread): notes in the ring at 0x042f9054 which thread gets the CPU, and returns r0; the scheduler 0x0408116c calls it"
 0x04006d74,thumb,idle_hook,os,L2,observed: runs; does nothing; the scheduler 0x0408116c calls it while no thread is ready
@@ -84,6 +87,7 @@ address,kind,name,module,level,evidence
 0x0400c2d2,thumb,mem_alloc_static,os,L2,observed: runs; alloc(size): 0x0400baaa from the Static Space
 0x0400c2e0,thumb,mem_alloc_base,os,L2,observed: runs; alloc(size): 0x0400baaa from the Base Space
 0x0400c2f6,thumb,mem_alloc_zeroed,os,L2,"observed: runs; alloc(size): 0x0400baaa, cleared"
+0x0400c648,thumb,trace_setting_get,os,L3,int (*on): puts the byte of the stored settings that turns the log on there; 0xff for no place to put it; observed: tools/drivers.py tour: returns 0x0
 0x0400cb94,thumb,app_pool_create,os,L2,"observed: runs; create(name, memory, size, options): a pool for one application, of up to two byte pools with a mutex each, linked at 0x042f9f1c"
 0x0400cd3c,thumb,app_pool_delete,os,L2,"observed: no scenario runs it; delete(pool, force): deletes the byte pools and mutexes of an application pool; without r1, returns 0xff when some of its memory is in use"
 0x040928a8,thumb,os_thread_find,os,L2,"observed: runs; find(thread_id): the block of a thread: from the table at 0x04317e44 for an id up to 100, else at the id less 0x1000"

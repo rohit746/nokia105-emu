@@ -1,0 +1,627 @@
+module,function,name,kind,id,calls
+,0x0001491c,,log,* *,0x0001491e
+,0x0402d6fc,,log,0xfffff *,0x0402d75c
+,0x0402dfee,,log,0xa830 *,0x0402e01a
+,0x0402dfee,,log,0xd830 *,0x0402e02a
+,0x0402e168,,log,* *,0x0402e1c6 0x0402e1d0
+,0x0402f68a,,log,0x7ee0 *,0x0402f77a 0x0402f79c
+,0x0402f68a,,log,0x7ee1 *,0x0402f784 0x0402f7a4
+,0x0402f68a,,log,0x7ee2 *,0x0402f78c 0x0402f7ae
+,0x0402f87a,,log,0xf800 *,0x0402f90e
+,0x0402f87a,,log,0xf802 *,0x0402f97a
+,0x0402f87a,,log,0xf803 *,0x0402f984
+,0x0402f87a,,log,0xf804 *,0x0402f990
+,0x0402f87a,,log,0xf900 *,0x0402f934
+,0x0402f9dc,,log,0x6ef0 *,0x0402f9e4
+,0x0402fa7e,,log,0x6ef0 *,0x0402fab2
+,0x0402fa7e,,log,0x6ef1 *,0x0402fac0
+,0x0402fa7e,,log,0x6ef5 *,0x0402faa6
+,0x0402fa7e,,log,0xf901 *,0x0402fadc
+,0x0402fa7e,,log,0xf902 *,0x0402fae8
+,0x0402fa7e,,log,0xf903 *,0x0402fb1c
+,0x0403a710,,log,0xa1a10000 *,0x0403a7b4
+,0x0404442e,,log,0xef01 *,0x04044474 0x040444c0 0x0404455e
+,0x0404442e,,log,0xef01 0x2,0x040444ee
+,0x0404442e,,log,0xef01 0x4,0x04044582
+,0x0404442e,,log,0xef01 0x5,0x040445de
+,0x0404442e,,log,0xef01 0x9991,0x04044454
+,0x04044782,,log,0xefef 0x0,0x0404478e
+,0x04044782,,log,0xefef 0x1,0x040447d8
+,0x04044782,,log,0xefef 0x2,0x040447e8
+,0x04044782,,log,0xefef 0xe4d,0x0404486a
+,0x04046e4a,,log,0xb1b1 0x0,0x04046e6a
+,0x04046e4a,,log,0xb1b1 0x1,0x04046ec4
+,0x04046e4a,,log,0xb1b1 0x7,0x04047044
+,0x04046e4a,,log,0xb1b1 0x8,0x04047058
+,0x04046e4a,,log,0xb1b1 0x9,0x040470f4
+,0x04049c56,,log,0xfffff 0x0,0x04049c6a
+,0x04049c56,,log,0xfffff 0x1,0x04049c76
+,0x0404f93e,,log,0x55b *,0x0404f9e8
+,0x0404fab8,,log,0xb001 0x1,0x0404fac6
+,0x0404fab8,,log,0xb001 0x2,0x0404fb08
+,0x0404fab8,,log,0xb001 0x3,0x0404fb22
+,0x0404fb2a,,log,0xf000 *,0x0404fb90
+,0x0404fb2a,,log,0xf001 *,0x0404fbaa
+,0x0404fb2a,,log,0xf002 *,0x0404fc2e
+,0x0404fb2a,,log,0xf003 *,0x0404fd94
+,0x0404fb2a,,log,0xf012 *,0x0404fc3e
+,0x04054364,,log,0x1091 *,0x04054378
+,0x04054364,,log,0x1092 0x1,0x0405439e
+,0x040543ae,,log,0x1314 *,0x040543c6
+,0x040543ae,,log,0x1315 *,0x040543e8
+,0x040543ae,,log,0x1315 0x1315,0x040543f8
+,0x04054ece,,log,0xc0c5 0x1,0x04055036
+,0x04054ece,,log,0xc0c5 0x2,0x04055064
+,0x04054ece,,log,0xc0c5 0x3,0x04055072
+,0x04054ece,,log,0xc0c5 0x4,0x0405507e
+,0x04054ece,,log,0xc0c5 0x5,0x0405508a
+,0x04054ece,,log,0xc0c5 0x6,0x040550b8
+,0x04054ece,,log,0xc0c5 0x7,0x040550de
+,0x04054ece,,log,0xc0c5 0x8,0x040550ea
+,0x04055326,,log,* 0x0,0x04055386
+,0x04055326,,log,0xbab *,0x04055378
+,0x04055ea0,,log,0x6e2 *,0x04055ef4
+,0x040566ea,,log,0xb0b0 0x0,0x040566f8
+,0x040566ea,,log,0xb0b0 0x1,0x04056710
+,0x040566ea,,log,0xb0b0 0x2,0x0405671e
+,0x040566ea,,log,0xb0b0 0x3,0x0405672a
+,0x040572d8,,log,0x7c1 0x0,0x04057378
+,0x0405b090,,log,0xdada 0x0,0x0405b354
+,0x0405b090,,log,0xeaea 0x0,0x0405b0a8
+,0x081ee7ac,,log,0x20100115 *,0x081ee7ce
+,0x081ee7ac,,log,0x20100116 *,0x081ee7da
+,0x081fe114,,log,0x50802727 *,0x081fe1ec
+,0x081fe114,,log,0x50802741 *,0x081fe14c
+,0x081fe26c,,log,0x50802737 *,0x081fe2e8
+,0x081fe26c,,log,0x50802740 *,0x081fe2b4
+,0x081fe322,,log,0x50802737 *,0x081fe3de
+,0x081fe322,,log,0x50802740 *,0x081fe36a
+adc,0x000179b2,adc_open,assert,,0x000179c0
+adc,0x000179f4,adc_channel_set,assert,,0x000179fc
+adc,0x04015728,adc_calibration_build,assert,,0x0401581e
+adc,0x0401598c,adc_calibration_item_get,assert,,0x04015998
+adc,0x040159a6,adc_calibration_item_set,assert,,0x040159b4 0x040159d0
+adi,0x00015272,adi_read,assert,,0x0001527e 0x000152a4 0x000152ca 0x000152e0
+adi,0x00015272,adi_read,log,0x15170002 *,0x000152c6
+adi,0x00015272,adi_read,log,0x15170004 *,0x000152a0
+adi,0x000152f2,adi_write,assert,,0x0001531e 0x00015342
+adi,0x000152f2,adi_write,log,0x15170003 *,0x0001531a
+adi,0x000152f2,adi_write,log,0x15170005 *,0x0001533e
+audio,0x00020852,audio_owner_arm,log,0xbb030000 0x7ea5a5a5,0x0002085e
+audio,0x00020e68,vbc_alc_set,assert,,0x00020e6e
+audio,0x0403df5e,codec_ready,log,* 0x7ea5a5a5,0x0403df9c
+audio,0x0406548c,pcm_setup,assert,,0x04065494 0x040654d0 0x040654ec
+audio,0x04065556,pcm_send_done,assert,,0x04065590 0x040655a2 0x040655ac 0x040655b6
+audio,0x040655de,pcm_receive_done,assert,,0x04065616 0x04065628 0x04065632 0x0406563c
+audio,0x04065664,pcm_open,assert,,0x04065674
+audio,0x040656ac,pcm_start,assert,,0x040656ba 0x0406570e
+audio,0x04065796,pcm_stop,assert,,0x040657a0
+audio,0x040657f6,pcm_send_next,assert,,0x04065800
+audio,0x04065824,pcm_receive_next,assert,,0x0406582e
+audio,0x0406589c,pcm_width_set,assert,,0x040658e2
+audio,0x040658e8,pcm_state_clear,assert,,0x040658f2
+audio,0x04065e04,codec_state_signal,log,0xaaaaffff 0x7ea5a5a5,0x04065e0a
+audio,0x04065eb6,codec_target_add,assert,,0x04065ee4 0x04065f02
+audio,0x04065eb6,codec_target_add,log,* 0x7ea5a5a5,0x04065f7a
+audio,0x04066074,codec_target_take,log,* 0x7ea5a5a5,0x04066126
+audio,0x0406612e,codec_state_set,assert,,0x04066136
+audio,0x0406612e,codec_state_set,log,* 0x7ea5a5a5,0x0406615c
+audio,0x040664ae,codec_step_3,log,* 0x7ea5a5a5,0x040664c8
+audio,0x04066604,codec_step_adc_open,assert,,0x04066666
+audio,0x0406666e,codec_step_adc_channels,assert,,0x040666ca
+audio,0x040666d2,codec_step_silence,assert,,0x0406670e
+audio,0x04066716,codec_step_speaker_supply,assert,,0x04066746
+audio,0x04067098,task_sprd_codec_task_entry,assert,,0x040670e2 0x04067118
+audio,0x0406739e,audio_power_init,assert,,0x040673ea
+audio,0x040790e0,audio_play_done,log,0xaa000001 0x7ea5a5a5,0x04079106
+audio,0x040790e0,audio_play_done,log,0xaa800001 0x7ea5a5a5,0x04079146
+audio,0x0407915e,audio_record_done,log,0xaa000002 0x7ea5a5a5,0x04079186
+audio,0x0407915e,audio_record_done,log,0xaa800002 0x7ea5a5a5,0x040791c6
+audio,0x0822bf20,audio_mix,assert,,0x0822bf3a 0x0822bf6a 0x0822bf78 0x0822c058 0x0822c068
+battery,0x0001b39a,charge_state_switch,assert,,0x0001b3d4
+battery,0x0001ba56,charge_thread,assert,,0x0001bb06
+battery,0x0001bb12,charge_request,assert,,0x0001bb44
+battery,0x0001bbc2,battery_curves_set,assert,,0x0001bbd0 0x0001bbe0
+battery,0x0001bc02,charge_open,assert,,0x0001bc64
+battery,0x0001bd6a,charge_limits_set,assert,,0x0001bd70
+battery,0x0001bd82,charge_voltages_set,assert,,0x0001bd88
+battery,0x0001bd9a,battery_limits_set,assert,,0x0001bda0
+battery,0x00021120,charger_voltage_trim,assert,,0x00021128
+battery,0x00021148,charger_end_voltage_set,assert,,0x00021156
+battery,0x00021186,charger_restart_voltage_set,assert,,0x00021196
+battery,0x000211c6,charger_overvoltage_set,assert,,0x000211d4
+battery,0x00021206,charger_current_set,assert,,0x00021222
+boot,0x00016450,hisr0_loop,log,0xa5001230 0x0,0x00016458
+boot,0x00016450,hisr0_loop,log,0xa5001230 0x1,0x00016466
+boot,0x00016450,hisr0_loop,log,0xa5001230 0x2,0x00016474
+boot,0x00016d5c,rtc_init,log,0x15170004 *,0x00016dce
+busmon,0x0001ae7e,bus_monitor_hit,text,busmonitor_phy_v5.c:148,0x0001ae9a
+busmon,0x0001aea0,bus_monitor_set,assert,,0x0001aeaa 0x0001aeb2
+clock,0x0001556c,clock_lock,assert,,0x00015572
+clock,0x000155f8,clock_source_find,assert,,0x00015604
+clock,0x00015638,clock_config,assert,,0x00015644
+clock,0x00015692,clock_open,assert,,0x0001569e 0x000156a6
+clock,0x000156c0,clock_list_make,assert,,0x000156d6 0x000156f0 0x00015712 0x00015728 0x00015746 0x0001575c 0x00015764
+clock,0x00015784,clock_source_open,assert,,0x00015792 0x0001579a
+clock,0x000157e0,clock_source_list_make,assert,,0x000157f8 0x00015876 0x0001588a 0x00015898 0x000158a0
+clock,0x000158e4,clock_device_reset,assert,,0x000158ee
+clock,0x00015900,clock_source_enable,assert,,0x0001590a
+clock,0x0001593e,clock_enable,assert,,0x00015948
+clock,0x00015994,clock_source_disable,assert,,0x0001599e
+clock,0x000159f8,clock_disable,assert,,0x00015a02
+clock,0x00015a52,clock_source_change,assert,,0x00015a5c
+clock,0x00015a9c,clock_divider_get,assert,,0x00015aa2
+clock,0x00015aaa,clock_rate_get,assert,,0x00015ab0
+clock,0x00015ac8,clock_unlock,assert,,0x00015ad2
+clock,0x00015ad8,clock_add,assert,,0x00015ae0
+clock,0x00017b00,crystal_32k_switch,assert,,0x00017b18
+clock,0x0001c130,clock_dcam_source_set,assert,,0x0001c18a
+clock,0x0001c190,clock_ccir_source_set,assert,,0x0001c1fe
+clock,0x0001c204,clock_ccir_divider_set,assert,,0x0001c20c
+clock,0x0001c228,clock_sdio0_source_set,assert,,0x0001c2a6
+clock,0x0001c2ac,clock_pcm_source_set,assert,,0x0001c32a
+clock,0x0001c330,clock_pcm_divider_set,assert,,0x0001c338
+clock,0x0001c354,clock_uart0_source_set,assert,,0x0001c3ae
+clock,0x0001c3b4,clock_uart1_source_set,assert,,0x0001c410
+clock,0x0001c416,clock_pwm_source_set,assert,,0x0001c46a
+clock,0x0001c470,clock_spi0_source_set,assert,,0x0001c4ee
+clock,0x0001c4f4,clock_spi0_divider_set,assert,,0x0001c4fc
+clock,0x0001c5b4,clock_spi1_source_set,assert,,0x0001c650
+clock,0x0001c656,clock_spi1_divider_set,assert,,0x0001c65e
+clock,0x0001c678,clock_aux0_source_set,assert,,0x0001c6fe
+clock,0x0001c704,clock_aux0_divider_set,assert,,0x0001c70c
+clock,0x0001c726,clock_usb_source_set,assert,,0x0001c744
+clock,0x0001c74a,clock_i2c0_source_set,assert,,0x0001c796
+clock,0x0001c79c,clock_i2c1_source_set,assert,,0x0001c7ea
+clock,0x0001c7f0,clock_lzma_source_set,assert,,0x0001c850
+clock,0x0001c856,clock_audio_source_set,assert,,0x0001c8b2
+clock,0x0001c8b8,clock_adi_source_set,assert,,0x0001c906
+clock,0x0001d31a,clock_tables_get,assert,,0x0001d320
+clock,0x0001d350,name_table_make,assert,,0x0001d358
+clock,0x0001d38e,name_table_add,assert,,0x0001d398 0x0001d3a2 0x0001d3aa
+clock,0x0001d3fa,name_table_remove,assert,,0x0001d404 0x0001d40e 0x0001d416
+clock,0x0001d45e,name_table_find,assert,,0x0001d468 0x0001d472 0x0001d47a
+clock,0x0001e2a8,speed_change_allow,assert,,0x0001e2d4
+clock,0x0001e2dc,speed_change_hold,assert,,0x0001e30a
+clock,0x0001e52e,speed_service_open,assert,,0x0001e59c 0x0001e5ac 0x0001e5c2 0x0001e5d2 0x0001e5e8 0x0001e614
+clock,0x0001e61c,speed_table_give,assert,,0x0001e622
+clock,0x0002177c,speed_table_set,assert,,0x00021782
+clock,0x0002178c,speed_is_known,assert,,0x0002179a 0x000217a2
+clock,0x000217ba,speed_lowest,assert,,0x000217c6 0x000217ce
+clock,0x000217d6,speed_for,assert,,0x000217ec 0x000217f4 0x000217fc 0x0002182e
+clock,0x00021848,speed_change,assert,,0x00021862 0x0002186a 0x00021872 0x00021880 0x00021888
+dma,0x00015b58,dma_busy_count,log,* *,0x00015b6e
+dma,0x00015b9e,dma_channel_start,assert,,0x00015baa 0x00015bce
+dma,0x00015bf0,dma_channel_done,assert,,0x00015bf8
+dma,0x00015c04,dma_channel_irq_set,assert,,0x00015c14
+dma,0x00015c24,dma_channel_config,assert,,0x00015c32
+dma,0x00015c6a,dma_channel_suspend,assert,,0x00015c74
+dma,0x0001d4c8,dma_channel_ack,assert,,0x0001d4dc
+dma,0x0001d70a,dma_channel_free,assert,,0x0001d714 0x0001d726
+dma,0x0001d98a,dma_channel_setup,assert,,0x0001d9b2 0x0001d9be 0x0001da02 0x0001da20 0x0001da3e 0x0001da7e 0x0001dab0 0x0001daba
+dma,0x0001db8c,dma_channel_moved,assert,,0x0001dbae
+dsp,0x0001ac58,shared_copy,assert,,0x0001ac64 0x0001ac6c 0x0001ac74
+dsp,0x0001ac96,shared_fill,assert,,0x0001aca2 0x0001acaa
+dsp,0x04009820,dsp_start_offset,assert,,0x0400987c
+dsp,0x04009934,dsp_fiq,text,dsp_operate.c:1577,0x04009970
+dsp,0x040099a6,dsp_fiq_open,assert,,0x040099ba
+dsp,0x0402cd44,task_layer1_entry,assert,,0x0402ce68 0x0402ce84 0x0402cece 0x0402ceec
+dsp,0x0402cd44,task_layer1_entry,log,* *,0x0402ce8e 0x0402cebe
+dsp,0x0402cd44,task_layer1_entry,log,0xdeadbee0 *,0x0402cd5a
+dsp,0x0402cd44,task_layer1_entry,log,0xdeadbee1 *,0x0402cd68
+dsp,0x0402cd44,task_layer1_entry,log,0xdeadbee2 *,0x0402cd76
+dsp,0x0404a8a8,dsp_message_isr,assert,,0x0404a8e0 0x0404a90a 0x0404a936 0x0404a974 0x0404a9b2 0x0404a9f6 0x0404aa14 0x0404aa9e 0x0404ab14 0x0404abec 0x0404abfc
+dsp,0x04067448,dsp_audio_start,assert,,0x0406746e 0x04067484
+dsp,0x040674b4,dsp_audio_write,assert,,0x040674be 0x040674d4
+dsp,0x040674fa,dsp_audio_read,assert,,0x04067506 0x04067510
+dsp,0x400000c0,dsp_wait_or_sleep,log,0x90525020 *,0x400000da
+dsp,0x400000c0,dsp_wait_or_sleep,log,0x90525021 *,0x400000e4
+dsp,0x400000c0,dsp_wait_or_sleep,log,0x90525022 *,0x40000184
+eic,0x00020a38,eic_input_line,assert,,0x00020a64
+eic,0x00020a6a,eic_input_controller,assert,,0x00020a92
+eic,0x0403e1f6,eic_line_enable,assert,,0x0403e21a
+eic,0x0403e238,eic_line_clear,assert,,0x0403e25c
+eic,0x0403e26c,eic_line_level,assert,,0x0403e28a
+eic,0x0403e292,eic_line_show,assert,,0x0403e2ac
+eic,0x0403e2b2,eic_line_pending,assert,,0x0403e2d6
+eic,0x0403e2e8,eic_latched_lines,assert,,0x0403e332 0x0403e396
+eic,0x0403e3b6,eic_line_trigger,assert,,0x0403e3cc
+eic,0x0403e3d2,eic_digital_lines,assert,,0x0403e41c
+eic,0x0403e456,eic_special_isr,assert,,0x0403e490
+eic,0x0403e4b0,eic_pmic_isr,assert,,0x0403e4f8
+eic,0x0403e520,eic_init,assert,,0x0403e52e 0x0403e546
+eic,0x0403e580,eic_line_debounce_enable,assert,,0x0403e5a8
+eic,0x0403e5ae,eic_line_sense,assert,,0x0403e6a2
+eic,0x0403e6a8,eic_line_debounce_set,assert,,0x0403e6cc
+eic,0x0403e6d2,eic_line_latch_sense,assert,,0x0403e6f6
+eic,0x0403e6fc,eic_callback_set,assert,,0x0403e706
+eic,0x0403e718,eic_pmic_callback_set,assert,,0x0403e722
+eic,0x0403e736,eic_latched_callback_set,assert,,0x0403e740
+flash,0x040c111a,flash_ops_default,assert,,0x040c1120 0x040c1148
+flash,0x040c18f8,flash_read_setup_b,assert,,0x040c190a
+flash,0x040c1c0c,flash_read_setup_c,assert,,0x040c1c1e
+flash,0x040c2328,flash_read_setup_d,assert,,0x040c233a
+flash,0x040c29f0,flash_read_setup_e,assert,,0x040c2a02
+flash,0x040c3394,flash_sector_of,assert,,0x040c33f2
+flash,0x040c3422,flash_sum_get,assert,,0x040c3486 0x040c34e0 0x040c34ea
+flash,0x040c3556,flash_is_blank,assert,,0x040c35b2 0x040c3606 0x040c3610 0x040c3618
+flash,0x040c3680,flash_halfwords_read,assert,,0x040c36de 0x040c373a 0x040c3742 0x040c377c
+flash,0x040c37c2,flash_word_read,assert,,0x040c381c 0x040c3826
+flash,0x040c3834,flash_range_read,assert,,0x040c3890 0x040c38e6 0x040c38f0
+flash,0x040c3902,flash_count_above,assert,,0x040c3962 0x040c39b6 0x040c39c0 0x040c39c8
+flash,0x040c3a14,flash_range_unprotect,assert,,0x040c3a6e 0x040c3a78
+flash,0x040c3a86,flash_unlock,assert,,0x040c3a90 0x040c3aa6
+flash,0x040c3aac,flash_lock,assert,,0x040c3ab6
+flash,0x040c3acc,flash_word_write,assert,,0x040c3b28 0x040c3b32
+flash,0x040c3b4e,flash_range_write,assert,,0x040c3baa 0x040c3c0a 0x040c3c14
+flash,0x040c3b4e,flash_range_write,log,0x8096000 *,0x040c3c20
+flash,0x040c3b4e,flash_range_write,log,0x8096001 *,0x040c3c38
+flash,0x040c3c44,flash_program,assert,,0x040c3caa 0x040c3d08 0x040c3d68 0x040c3dc8 0x040c3dd4
+flash,0x040c3e48,flash_program_other,assert,,0x040c3e58 0x040c3eb0 0x040c3f0a
+flash,0x040c3fbc,flash_suspend,assert,,0x040c3fc6
+flash,0x040c3fd2,flash_erase_start,assert,,0x040c4036 0x040c4040
+flash,0x040c3fd2,flash_erase_start,log,0x8096003 *,0x040c404c
+flash,0x040c3fd2,flash_erase_start,log,0x8096004 *,0x040c4066
+flash,0x040c4072,flash_resume,assert,,0x040c407c
+flash,0x040c408e,nv_area_get,assert,,0x040c4098 0x040c40a0
+flash,0x040c40d2,flash_area_end,assert,,0x040c40ee 0x040c4114 0x040c411c
+flash,0x040c4a1c,flash_wait_resumed,assert,,0x040c4a46
+flash,0x040c4a60,sfc_wait_idle,assert,,0x040c4a84
+flash,0x040c4f88,flash_program_check,assert,,0x040c4fba
+flash,0x040c4fc8,flash_program_check_32,assert,,0x040c5006
+flash,0x040c529a,flash_protect_set,assert,,0x040c52c2
+flash,0x0800ae62,,assert,,0x0800ae88
+flash,0x081ed5cc,,assert,,0x081ed608
+flash,0x081ed626,,assert,,0x081ed662
+gea,0x0002192a,gea_open,assert,,0x00021940 0x0002194a 0x00021960 0x0002198e
+gpio,0x00015dcc,gpio_none_timer,assert,,0x00015dd6
+gpio,0x00015eae,gpio_output_set,assert,,0x00015ebc 0x00015ed2 0x00015ee0
+gpio,0x00015eee,gpio_input_get,assert,,0x00015f00 0x00015f0e
+gpio,0x000160b6,gpio_isr,log,0xdeadbeef *,0x000160de
+gpio,0x0001619a,gpio_input_open,assert,,0x000161d4
+gpio,0x0001e7a8,gpio_describe,assert,,0x0001e7c4
+gpio,0x0001e804,gpio_data_offset,assert,,0x0001e822
+gpio,0x0001e892,gpio_mask_offset,assert,,0x0001e8b4
+gpio,0x0001e926,gpio_enable_offset,assert,,0x0001e944
+gpio,0x0001e9e0,gpio_is_output,assert,,0x0001e9fe
+gpio,0x0001ea16,gpio_direction_write,assert,,0x0001ea38
+gpio,0x0001ea5c,gpio_irq_pending,assert,,0x0001ea7a
+gpio,0x0001ea92,gpio_irq_clear,assert,,0x0001eaa8
+gpio,0x0001eaca,gpio_irq_sense_set,assert,,0x0001ebb2
+gpio,0x0001ec18,gpio_trigger,assert,,0x0001ec2e
+gpio,0x0001ec50,gpio_trigger_if,assert,,0x0001ec60
+gpio,0x04000788,input_find,assert,,0x04000792
+gpio,0x04000ba6,inputs_table_init,assert,,0x04000be2 0x04000bea
+gpio,0x04016050,expander_table_open,assert,,0x04016096 0x040160b8 0x040160fe
+gpio,0x04016136,expander_poll,assert,,0x040161b8
+gpio,0x04016446,expander_output_set,assert,,0x04016478 0x04016482
+gpio,0x0401650a,expander_input_get,assert,,0x04016534 0x0401653c 0x04016556
+gpio,0x0401659c,expander_input_open,assert,,0x040165c6 0x040165ce
+i2c,0x000219d8,i2c_open,assert,,0x000219e4 0x000219ee 0x00021a10
+i2c,0x00021a80,i2c_close,assert,,0x00021a88
+i2c,0x00021ae8,i2c_write,assert,,0x00021af2 0x00021afc 0x00021b06 0x00021b16 0x00021b58 0x00021b8e 0x00021c02
+i2c,0x00021c0a,i2c_read,assert,,0x00021c14 0x00021c1e 0x00021c28 0x00021c38 0x00021c7a 0x00021cc2 0x00021d14
+i2c,0x00021d1c,i2c_bus_open,assert,,0x00021d46
+i2c,0x04076e7c,i2c_registers_get,assert,,0x04076e9e
+i2c,0x04076ea6,i2c_bus_setup,assert,,0x04076ee2 0x04076f18
+irq,0x00011464,irq_dispatch,log,* *,0x0001148e
+irq,0x00011464,irq_dispatch,log,0xaa *,0x00011496
+irq,0x00011464,irq_dispatch,trace,0x30,0x00011486
+irq,0x00011464,irq_dispatch,trace,0x40,0x000114dc
+irq,0x00011572,fiq_dispatch,trace,0x80,0x00011580
+irq,0x00011572,fiq_dispatch,trace,0x90,0x000115c6
+irq,0x00015f8a,irq_none_pending,assert,,0x00015f94
+irq,0x00015f8a,irq_none_pending,log,0xdead0000 0x0,0x00015fb6
+irq,0x000163c2,irq_thread_wait,assert,,0x000163cc 0x000163e0
+irq,0x000163f2,irq_thread_wake,assert,,0x000163fc 0x00016410
+irq,0x0001641c,irq_deferred_run,assert,,0x0001643c
+irq,0x0001647a,hisr1_loop,log,0xa5001231 0x0,0x00016484
+irq,0x0001647a,hisr1_loop,log,0xa5001231 0x2,0x00016492
+irq,0x0001647a,hisr1_loop,log,0xa5001231 0x3,0x000164a2
+irq,0x000164a8,hisr2_loop,log,0xa5001232 0x0,0x000164b2
+irq,0x000164a8,hisr2_loop,log,0xa5001232 0x1,0x000164c0
+irq,0x000164a8,hisr2_loop,log,0xa5001232 0x2,0x000164d0
+irq,0x00016532,irq_deferred_queue,assert,,0x0001659e
+irq,0x000165a4,irq_deferred_set,assert,,0x000165b2
+irq,0x00016622,fiq_line_disable,assert,,0x0001663e
+irq,0x0001666e,irq_read_status,log,0x15170001 *,0x00016690
+irq,0x000166d6,irq_line_enable,assert,,0x000166f2
+irq,0x0001674a,irq_line_disable,assert,,0x00016766
+irq,0x000167bc,fiq_line_enable,assert,,0x000167d8
+irq,0x00016822,fiq_log,log,* *,0x0001682c
+jpeg,0x040592d4,convert_clock_bits,assert,,0x04059304
+jpeg,0x04079c40,jpeg_thread_signal,assert,,0x04079c64
+jpeg,0x04079c40,jpeg_thread_signal,log,0x20090506 *,0x04079c54
+jpeg,0x04079c94,jpeg_thread_open,assert,,0x04079d04 0x04079d2c
+jpeg,0x04079d6c,jpeg_thread_close,assert,,0x04079d8c 0x04079da8
+jpeg,0x04079d6c,jpeg_thread_close,log,0x20090506 0xb,0x04079d98
+jpeg,0x04079e04,jpeg_decode_run,assert,,0x04079e2c 0x04079e94
+jpeg,0x04079e04,jpeg_decode_run,log,0x20090506 0x0,0x04079e1c
+jpeg,0x04079ea8,jpeg_encode_run,assert,,0x04079ed0 0x04079f3c
+jpeg,0x04079ea8,jpeg_encode_run,log,0x20090506 0x1,0x04079ec0
+jpeg,0x04079f50,jpeg_thumbnail_run,assert,,0x04079f78 0x04079fe0
+jpeg,0x04079f50,jpeg_thumbnail_run,log,0x20090506 0x0,0x04079f68
+jpeg,0x0407a00c,jpeg_decode_start,assert,,0x0407a028
+jpeg,0x0407a00c,jpeg_decode_start,log,0x20090506 0x0,0x0407a018
+jpeg,0x080fe308,jpeg_convert_software,assert,,0x080fe31e 0x080fe338
+jpeg,0x080fe98e,jpeg_decode_part_start,assert,,0x080fe99e 0x080fe9a6
+jpeg,0x080fea56,jpeg_decode_bands,assert,,0x080fea72 0x080fea7c 0x080feaba
+jpeg,0x080fedba,jpeg_encode_rows,assert,,0x080fedc8
+jpeg,0x08105ac0,jpeg_quant_load,assert,,0x08105ace
+jpeg,0x08106750,jpeg_encode_dcam_setup,assert,,0x0810675a
+jpeg,0x08106816,jpeg_encode_vlc_setup,assert,,0x08106820
+jpeg,0x08106856,jpeg_encode_quant_load,assert,,0x08106864
+jpeg,0x08281734,jpeg_clock_on,assert,,0x0828174e
+jpeg,0x0828d93a,jpeg_huffman_valid_put,assert,,0x0828d944
+jpeg,0x0828d98c,jpeg_huffman_setup,assert,,0x0828d996
+jpeg,0x0828dd38,jpeg_restart_put,assert,,0x0828dd42
+jpeg,0x0828dde6,jpeg_frame_put,assert,,0x0828ddf2
+jpeg,0x0828de6c,jpeg_scan_put,assert,,0x0828de78
+jpeg,0x0828dee4,jpeg_quant_put,assert,,0x0828def4
+jpeg,0x0828e0b2,jpeg_restart_interval_put,assert,,0x0828e0bc
+keypad,0x0001ee32,keypad_slot_index,assert,,0x0001ee40
+keypad,0x0001efd8,keypad_init,assert,,0x0001eff6 0x0001f020
+keypad,0x0001f124,keypad_code,assert,,0x0001f136
+keypad,0x0403be68,key_event,assert,,0x0403beaa
+lcd,0x00021d78,bus_lcd_command_send,assert,,0x00021d9a 0x00021de2
+lcd,0x00021e3e,lcd_spi_setup,assert,,0x00021eb8
+lcd,0x04000d48,lcd_lock,assert,,0x04000d50
+lcd,0x04000de8,lcd_unlock,assert,,0x04000df0
+lcd,0x04000e74,lcd_refresh_done,log,0x4c434443 0xa,0x04000eb0
+lcd,0x04001388,lcd_layer_on,assert,,0x040013a4 0x040013ac
+lcd,0x040013fc,lcd_layer_buffer_set,assert,,0x0400141c 0x04001424 0x0400142c
+lcd,0x04001478,lcd_layer_setup,assert,,0x0400149c 0x040014a4
+lcd,0x040015c0,lcd_layers_off,assert,,0x040015dc
+lcd,0x04001638,lcd_info_get,assert,,0x04001650
+lcd,0x04001c08,lcd_owner_set,assert,,0x04001c24
+lcd,0x04001c80,lcd_refresh,assert,,0x04001ca4 0x04001e74
+lcd,0x04001c80,lcd_refresh,log,0x4c434443 0xd,0x04001e2c
+lcd,0x04001edc,lcd_sleep_set,assert,,0x04001ef8
+lcd,0x040023a8,lcd_layers_get,assert,,0x040023c4
+lcd,0x04002414,lcd_layer_off,assert,,0x04002430 0x04002438
+lcd,0x04002484,lcd_layer_address_get,assert,,0x0400249c 0x040024a4
+lcd,0x040024d4,lcd_owner_get,assert,,0x040024e8
+lcd,0x04002500,lcd_bus_speed_change,assert,,0x04002520
+lcd,0x04002760,lcd_image_address_set,assert,,0x0400277c 0x04002784
+lcd,0x04002974,lcd_init_raw,assert,,0x04002a40
+lcd,0x04002c8c,lcd_layer_address_set,assert,,0x04002ca8 0x04002cb0
+lcd,0x040209f0,lcdc_setup,assert,,0x04020a50
+lcd,0x040211c8,lcdc_layer_set,assert,,0x04021210 0x04021248
+lcd,0x040212a8,lcdc_capture_set,assert,,0x04021350 0x04021360
+lcd,0x0402137c,lcdc_output_set,assert,,0x04021390
+lcd,0x040213f4,lcdc_flag_set,assert,,0x04021404
+lcd,0x040216a8,lcdc_clip,assert,,0x040216e8 0x04021710 0x0402171c 0x04021738 0x04021744 0x04021770 0x040217a4 0x04021800 0x04021824 0x04021858 0x040218a4 0x040218e4 0x04021940 0x04021964 0x04021990 0x0402199c 0x040219c0 0x040219cc 0x04021a04 0x04021a70 0x04021aac 0x04021ab8
+lcd,0x04021f5c,lcdc_deferred,assert,,0x04021fa8
+lcd,0x04021fe8,lcdc_isr,assert,,0x0402204c 0x04022078
+lcd,0x040220ac,lcdc_irq_clear,assert,,0x040220d0
+lcd,0x040220ec,lcdc_wait_raw,assert,,0x04022154
+lcd,0x0402218c,lcdc_irq_off,assert,,0x040221b0
+lcd,0x040221d4,lcdc_irq_on,assert,,0x04022200
+lcd,0x04022264,lcdc_enable,assert,,0x040222c0
+lcd,0x040231b8,lcdc_clock_open,assert,,0x040231d8
+lcd,0x04023208,lcdc_unlock,assert,,0x04023228
+lights,0x000153be,light_set,assert,,0x000153d4 0x000153e4 0x000153ec
+lights,0x00017e90,keypad_light_set,assert,,0x00017ea4
+lights,0x00017f0c,light_3_set,assert,,0x00017f20
+lights,0x00017f88,screen_light_level,assert,,0x00017f9c
+lights,0x00017ff0,screen_light_switch,assert,,0x00018002
+lights,0x0001809e,light_steps_set,assert,,0x000180ae
+lights,0x04015586,light_level_set,assert,,0x040155a8 0x040155b4
+lzma,0x00020eac,lzma_run,assert,,0x00020eb8 0x00020ec0 0x00020f30
+lzma,0x00020f90,lzma_page_decode,assert,,0x00020fb0 0x00020fb8 0x00021094
+lzma,0x00022788,lzma_irqs_run,assert,,0x000227d4
+paging,0x0001847c,page_in,log,0xab0d *,0x00018604
+paging,0x0001847c,page_in,log,0xab0d 0x1,0x00018630
+pmic,0x0001f264,supply_bits_init,assert,,0x0001f26e
+pmic,0x0001f2ce,supply_find,assert,,0x0001f2de 0x0001f302
+pmic,0x0001f342,supply_on,assert,,0x0001f354 0x0001f36c
+pmic,0x0001f394,supply_off,assert,,0x0001f39e
+pmic,0x0001f3d8,supply_is_on,assert,,0x0001f3e2
+power,0x0001f6fe,psram_power_switch,assert,,0x0001f768 0x0001f7be
+power,0x0001f6fe,psram_power_switch,log,0xeaea0001 *,0x0001f764
+power,0x0001f6fe,psram_power_switch,log,0xeaea0002 *,0x0001f7ba
+power,0x0001fb20,sleep_enter,log,* *,0x0001fcc0 0x0001fcd0 0x0001fce0 0x0001fd08
+power,0x0001fb20,sleep_enter,log,* 0x1bc,0x0001fcec
+power,0x0001fb20,sleep_enter,log,* 0x22b,0x0001fcfa
+power,0x0001fb20,sleep_enter,log,0x112233 0x1,0x0001fcac
+power,0x0001fb20,sleep_enter,log,0x445566 0x2,0x0001fd10
+power,0x0001fb20,sleep_enter,log,0x778899 0x3,0x0001fd2c
+power,0x0001fb20,sleep_enter,log,0xaabbcc 0x4,0x0001fd4c
+power,0x0001fb20,sleep_enter,trace,0x50,0x0001fb32
+power,0x0001fb20,sleep_enter,trace,0x60,0x0001fd88
+power,0x0001ff8e,sleep_note_uart,assert,,0x0001ff98
+power,0x0001ffde,sleep_note_pwm,assert,,0x0001ffe8
+power,0x0002004e,sleep_blockers,assert,,0x00020122
+power,0x0002012c,sleep_wait,assert,,0x0002015e
+rtc,0x00016c7e,rtc_deferred,assert,,0x00016c8e
+rtc,0x00016cbe,rtc_isr,log,0x15170004 *,0x00016d4c
+rtc,0x00016e12,rtc_wait_set,assert,,0x00016e30 0x00016e58
+rtc,0x00016f4a,rtc_get_time,assert,,0x00016f50
+rtc,0x00017204,rtc_alarm_irq_clear,log,0x15170004 *,0x0001723a
+rtc,0x04004a98,rtc_date_of,assert,,0x04004ac6
+rtc,0x04004cfa,rtc_date_reset,assert,,0x04004d44
+rtc,0x04004d6a,rtc_boot_check,assert,,0x04004e0c
+rtc,0x04004e26,rtc_date_get,assert,,0x04004e80
+rtc,0x04004e88,rtc_clock_get,assert,,0x04004ee8 0x04004ef0
+rtc,0x04004ef8,rtc_clock_ms_get,assert,,0x04004f8e
+rtc,0x04004ff4,rtc_alarm_set_at,assert,,0x040050de 0x040050f0
+rtc,0x04025d06,rtc_event,assert,,0x04025d14
+sdio,0x0408016c,sdio_state_get,assert,,0x04080178
+sdio,0x04080182,sdio_width_set,assert,,0x04080196 0x040801b6
+sdio,0x040801c0,sdio_high_speed_set,assert,,0x040801d4 0x040801e4
+sdio,0x040801f4,sdio_supply_set,assert,,0x04080200
+sdio,0x0408021e,sdio_clock_internal_set,assert,,0x0408022c 0x04080256
+sdio,0x0408025c,sdio_clock_card_set,assert,,0x0408026a 0x0408029c
+sdio,0x040802a2,sdio_clock_set,assert,,0x040802b0 0x040802b8 0x04080348
+sdio,0x0408035c,sdio_timeout_set,assert,,0x0408036a
+sdio,0x04080392,sdio_reset,assert,,0x040803a0 0x040803bc 0x040803e0 0x04080404 0x0408042a 0x0408044e 0x04080460
+sdio,0x04080466,sdio_block_set,assert,,0x04080478 0x04080484 0x0408048e 0x040804ec
+sdio,0x040804f8,sdio_dma_address_set,assert,,0x04080506
+sdio,0x04080510,sdio_dma_address_get,assert,,0x0408051c
+sdio,0x04080526,sdio_argument_set,assert,,0x04080534
+sdio,0x0408053e,sdio_command_send,assert,,0x04080550 0x040805b8 0x040805ec
+sdio,0x040805fc,sdio_answer_get,assert,,0x0408060c 0x040806da
+sdio,0x040806e0,sdio_abilities_get,assert,,0x040806fa 0x0408077c
+sdio,0x040807ba,sdio_interrupts_off,assert,,0x040807ca
+sdio,0x0408081a,sdio_interrupts_on,assert,,0x0408082a
+sdio,0x040808ea,sdio_signals_off,assert,,0x040808fa
+sdio,0x04080958,sdio_signals_on,assert,,0x04080968
+sdio,0x04080a28,sdio_status_clear,assert,,0x04080a38
+sdio,0x04080a96,sdio_status_get,assert,,0x04080aa2
+sdio,0x04080b00,sdio_errors_get,assert,,0x04080b0c
+sdio,0x04080b74,sdio_errors_wanted_set,assert,,0x04080b82
+sdio,0x04080b8a,sdio_isr,assert,,0x04080bd2 0x04080be8
+sdio,0x04080cb6,sdio_clock_source_set,assert,,0x04080cbe 0x04080ce2
+sdio,0x04080ce8,sdio_open,assert,,0x04080cf4 0x04080d2e 0x04080d6a
+sdio,0x04080db6,sdio_slot_reset,assert,,0x04080dc2
+sdio,0x04080df0,sdio_pin_pull_set,assert,,0x04080dfc 0x04080e40
+sdio,0x04080e6e,sdio_pins_set,assert,,0x04080e78 0x04080e98 0x04080edc
+sdio,0x0827ceaa,sdio_driver_open,assert,,0x0827ceb2 0x0827ceca 0x0827ceec 0x0827cf02
+sdio,0x0827cf0e,sdio_slot_power_set,assert,,0x0827cf22 0x0827cfb0
+sdio,0x0827cfb8,sdio_slot_clock_set,assert,,0x0827cfcc 0x0827cffc
+sdio,0x0827d00c,sdio_slot_width_set,assert,,0x0827d020 0x0827d046
+sdio,0x0827d04e,sdio_slot_speed_set,assert,,0x0827d062 0x0827d07e
+sdio,0x0827d094,sdio_command_run,assert,,0x0827d0aa 0x0827d0bc
+sdio,0x0827d2d2,sdio_driver_close,assert,,0x0827d2e4
+sim,0x04006db4,sim_receive_to_ring,assert,,0x04006dbe 0x04006df4
+sim,0x04006e02,sim_ring_get,assert,,0x04006e0a 0x04006e3e
+sim,0x04006e46,sim_ring_count,assert,,0x04006e4e
+sim,0x04006e74,sim_ring_clear,assert,,0x04006e7c
+sim,0x04006e92,sim_event_send,assert,,0x04006eb2
+sim,0x04006f46,sim_isr,assert,,0x04006f9a
+sim,0x0400716c,sim_open,assert,,0x04007192 0x040071f0 0x0400721c
+sim,0x040073d4,sim_setup,assert,,0x0400744e
+sim,0x0400778e,sim_close,assert,,0x04007802 0x04007806
+sim,0x04007a7e,sim_event_handle,assert,,0x04007a88 0x04007adc
+sim,0x080c6536,sim_answer_wait_2,assert,,0x080c655c
+sim,0x080c7524,sim_receive_done_2,assert,,0x080c754c 0x080c75a2
+sim,0x080c75a8,sim_send_done_2,assert,,0x080c75cc
+sim,0x080c7688,sim_receive_done_1,assert,,0x080c76f6
+sim,0x080c77cc,sim_dma_settings_make,assert,,0x080c7848 0x080c789e
+sim,0x080c86a8,sim_event,assert,,0x080c8776
+sim,0x080c877c,sim_start_late_2,assert,,0x080c87a4
+spi,0x040659dc,spi_device_open,assert,,0x04065a02
+spi,0x04065a42,spi_open,assert,,0x04065a48 0x04065a52
+spi,0x04065ab6,spi_send,assert,,0x04065ac4 0x04065acc 0x04065ad4 0x04065ae8
+spi,0x04065b04,spi_control,assert,,0x04065b12 0x04065b1a 0x04065c34 0x04065ce4
+spi,0x04077792,spi_fifo_put,assert,,0x040777cc 0x04077902
+spi,0x04077914,spi_fifo_take,assert,,0x0407794e 0x04077a90
+spi,0x04077b22,spi_receive_irq_step,assert,,0x04077b50
+spi,0x04077baa,spi_wait_idle,assert,,0x04077bda 0x04077bf0
+spi,0x04077c00,spi_dma_receive,assert,,0x04077c3e
+spi,0x04077cd6,spi_send_irq_step,assert,,0x04077cfe
+spi,0x04077e92,spi_receive_last,assert,,0x04077ece
+spi,0x04077f50,spi_port_open,assert,,0x04077fa0
+spi,0x04078056,spi_port_setup,assert,,0x040780b2
+spi,0x040780ec,spi_port_close,assert,,0x04078132
+spi,0x0407827a,spi_bytes_receive_dma,assert,,0x040782b4 0x040782c0 0x0407830a 0x040783ba
+spi,0x04078432,spi_bytes_send_dma,assert,,0x04078466 0x0407849c 0x04078540
+spi,0x04078576,spi_bytes_exchange,assert,,0x040785a8
+spi,0x0407861e,spi_bytes_exchange_dma,assert,,0x0407866a 0x04078730 0x04078830 0x04078858
+spi,0x04078898,spi_exchange_irq,assert,,0x040788d2 0x04078966
+spi,0x0407899a,spi_exchange_dma_start,assert,,0x040789e4 0x04078aa6
+spi,0x04078c3e,spi_word_width_set,assert,,0x04078c72
+spi,0x04078cc6,spi_pin_function_set,assert,,0x04078cf4
+spi,0x04078d0a,spi_pin_select,assert,,0x04078d22
+spi,0x04078d52,spi_mode_put,assert,,0x04078ddc
+spi,0x04078e14,spi_direction_set,assert,,0x04078e70
+tasks,0x04042e28,task_calibration_entry,log,* *,0x04042eb8 0x04042eec
+tasks,0x081fdf76,task_voice_downlink_process_entry,log,0x50802728 *,0x081fdff6
+tasks,0x081fdf76,task_voice_downlink_process_entry,log,0x50802742 *,0x081fe016
+tasks,0x081fdf76,task_voice_downlink_process_entry,log,0x50802743 *,0x081fe04c
+tasks,0x081fdf76,task_voice_downlink_process_entry,log,0x50802751 *,0x081fdfcc
+tasks,0x08243a98,task_lvve_entry,log,* *,0x08243cca 0x08243d56
+timer,0x00016870,counter_passed,log,0x90525000 *,0x0001689c
+timer,0x00016870,counter_passed,log,0x90525001 *,0x000168a6
+timer,0x00016870,counter_passed,log,0x90525002 *,0x000168b0
+timer,0x00016870,counter_passed,log,0x90525010 0xff,0x00016890
+timer,0x00017364,timer_set,assert,,0x000173c4 0x0001740c
+timer,0x000174fa,timer_open,assert,,0x00017550 0x00017564 0x00017602
+timer,0x00017772,timer_value,assert,,0x00017784
+timer,0x00017824,timer_left,assert,,0x0001787e
+timer,0x00017932,watchdog_start,assert,,0x0001794a
+timer,0x00017950,watchdog_reset_soon,assert,,0x00017968
+timer,0x0001796e,watchdog_start_ms,assert,,0x00017990
+timer,0x00020168,timer_start,assert,,0x00020176 0x0002017e 0x0002018a 0x00020192
+timer,0x000201d4,timer_setup,assert,,0x00020214
+timer,0x000202e8,timer_read,assert,,0x00020318 0x0002032a
+timer,0x00020cc0,watchdog_reset_clear,assert,,0x00020cf4
+timer,0x00022c60,alarm_open,assert,,0x00022c90
+timer,0x00022c96,alarm_set,assert,,0x00022ca0 0x00022ca8 0x00022cc4
+timer,0x0403bff8,watchdog_alarm_hit,assert,,0x0403bffa
+timer,0x0403c012,watchdog_check,assert,,0x0403c03a
+uart,0x00016982,uart_frame_receive,assert,,0x000169a2 0x000169d2
+uart,0x000169e2,uart_download_loop,assert,,0x00016a4a 0x00016a6e 0x00016a9c 0x00016aae
+uart,0x00016ac2,uart_frame_data,assert,,0x00016ae8 0x00016b10
+uart,0x0002039a,uart_defaults,assert,,0x000203aa
+uart,0x000203ca,uart_callback_set,assert,,0x000203da 0x000203e2
+uart,0x000203f6,uart_open,assert,,0x00020400 0x0002040e 0x0002042a 0x00020436
+uart,0x000204a0,uart_callback_forget,assert,,0x000204ae 0x000204c0
+uart,0x000204d4,uart_port_dma_set,assert,,0x000204e4
+uart,0x000204fc,uart_port_close,assert,,0x0002050a
+uart,0x0002055c,uart_port_read,assert,,0x0002056e 0x00020576 0x00020588
+uart,0x0002059c,uart_port_write,assert,,0x000205b0 0x000205b8 0x000205ca
+uart,0x000205e4,uart_port_dma_send,assert,,0x00020600 0x00020608 0x00020610 0x00020630
+uart,0x000206b8,uart_port_getc,assert,,0x000206c6
+uart,0x000206e0,uart_port_putc,assert,,0x000206f0
+uart,0x00020706,uart_port_baud_set,assert,,0x00020716
+uart,0x0002072e,uart_port_send_irq_set,assert,,0x0002073e
+uart,0x00020754,uart_port_receive_irq_set,assert,,0x00020764
+uart,0x0002077a,uart_port_send_room,assert,,0x00020788
+uart,0x000207ce,uart_wake_line_set,assert,,0x000207de
+uart,0x000207ee,uart_wake_line_get,assert,,0x000207fc
+uart,0x04005204,serial_port_number,assert,,0x04005218
+uart,0x04005222,serial_send_irq_set,assert,,0x0400522c
+uart,0x0400524e,serial_receive_irq_set,assert,,0x04005258
+uart,0x04005280,serial_send_room,assert,,0x04005288
+uart,0x0400540e,serial_mux_take,assert,,0x040054a6 0x0400560e 0x040056ae
+uart,0x0400582a,serial_at_event,assert,,0x04005836
+uart,0x040058fc,serial_log_piece_done,assert,,0x04005902
+uart,0x040059b0,serial_dma_done,assert,,0x040059de
+uart,0x04005ac2,serial_log_send_next,assert,,0x04005b02 0x04005b0c
+uart,0x04005ac2,serial_log_send_next,log,0x8888 *,0x04005ae0
+uart,0x04005ba4,serial_log_event,assert,,0x04005bae
+uart,0x04005ba4,serial_log_event,log,0x66 *,0x04005bce
+uart,0x04006000,serial_close,assert,,0x04006014 0x040060b8
+uart,0x0400615e,serial_wait,assert,,0x04006168
+uart,0x04006406,serial_log_write,log,* 0x13290e6,0x04006476
+uart,0x04006882,at_callback_set,assert,,0x04006888
+uart,0x04006960,serial_device_get,assert,,0x04006968
+uart,0x04006978,serial_getc,assert,,0x04006980
+uart,0x040069aa,serial_putc,assert,,0x040069b4
+uart,0x040069d8,serial_put_escaped,assert,,0x040069e4
+uart,0x04006a5c,serial_flush,assert,,0x04006a64
+uart,0x04006be6,uart_data_register,assert,,0x04006c00
+uart,0x04006c08,serial_dma_send,assert,,0x04006c12 0x04006c1c 0x04006c30 0x04006c40
+uart,0x04006c94,serial_log_frame_end,log,0x9999 *,0x04006cd0
+uart,0x04006c94,serial_log_frame_end,log,0xaaaa *,0x04006cec
+uart,0x0402a1e8,uart_clock_set,assert,,0x0402a20a
+uart,0x0402a210,uart_dma_send_register,assert,,0x0402a218 0x0402a22e
+uart,0x0402a236,uart_dma_receive_register,assert,,0x0402a23e 0x0402a256
+uart,0x0402a2b8,uart_deferred,assert,,0x0402a2bc 0x0402a2ca
+uart,0x0402a3a6,uart_setup,assert,,0x0402a3cc 0x0402a408
+uart,0x0402a48e,uart_close,assert,,0x0402a4c8
+uart,0x0402a4d0,uart_read,assert,,0x0402a540
+uart,0x0402a554,uart_write,assert,,0x0402a5d8
+uart,0x0402a65e,uart_wait_sent,assert,,0x0402a696
+uart,0x0402a80c,uart_wait_read,assert,,0x0402a846
+usb,0x04007b12,usb_request_error,assert,,0x04007b1a
+usb,0x04007b36,usb_fifo_read,assert,,0x04007b42 0x04007b4a 0x04007b52
+usb,0x04007b74,usb_dma_channel_take,assert,,0x04007b8c
+usb,0x04007d5e,usb_dma_send_2,assert,,0x04007dfa
+usb,0x04007e38,usb_dma_receive_3,assert,,0x04007ec4
+usb,0x04007f02,usb_dma_receive_5,assert,,0x04007faa
+usb,0x04007fe6,usb_fifo_write,assert,,0x04007ff2 0x04007ffa 0x04008002
+usb,0x040085ca,usb_endpoint_3_event,assert,,0x040086cc
+usb,0x040087e8,usb_endpoint_5_event,assert,,0x040088be
+usb,0x040088ea,usb_event_send,log,* 0x9c43f0,0x040088f2
+usb,0x040088ea,usb_event_send,log,* 0x9c43f1,0x040088fc
+usb,0x04008928,usb_isr,log,* *,0x0400899a 0x04008a30 0x04008a68 0x04008aa2 0x04008adc 0x04008b12
+usb,0x04008928,usb_isr,log,0x1 0x9c43b3,0x04008942
+usb,0x04008928,usb_isr,log,0x2 0x9c43b4,0x040089a4
+usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43bc,0x04008b38
+usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43bd,0x04008b42
+usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43be,0x04008bbe
+usb,0x0400902a,usb_hardware_open,assert,,0x0400904a
+usb,0x0402aed2,usbcal_open,assert,,0x0402aee0
+usb,0x0402b098,usbcal_attach,assert,,0x0402b0ce

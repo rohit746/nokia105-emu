@@ -1,0 +1,2 @@
+address,kind,name,module,level,evidence
+0x000221c0,thumb,pwm_set,pwm,L2,"void (channel, hz, percent): a square wave on one of the PWM channels at 0x88000000, 0x20 apart: its clock, a divider for the frequency and the share of the time that it is high; 0 percent stops it; inferred: from its code"

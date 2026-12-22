@@ -1911,10 +1911,10 @@ marked `?` unless its call names the right function.
 | Block | Address | IRQ | Module |
 |---|---|---|---|
 | Interrupt controller (2 banks) | `0x80000000`, `0x80001000` | | `irq.py` |
-| Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 5, 6 | `irq.py` |
-| System counter (ms at `+0x300c`) | `0x81003000` | | `emu.py` |
+| Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 9, FIQ 5 | `irq.py` |
+| System counter (ms at `+0x300c`) | `0x81003000` | FIQ 24 | `emu.py` |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
-| LZMA decompressor | `0x20e00000` | | `lzma_engine.py` |
+| LZMA decompressor | `0x20e00000` | 45 | `lzma_engine.py` |
 | JPEG decoder + colour converter | `0x20200000`, `0x20210000` | 38 | `jpeg_hw.py` |
 | LCD controller | `0x20d00000` | 22 | `lcd.py` |
 | SPI1 (LCD panel bus) | `0x69000000` | | `lcd.py` |
@@ -1922,17 +1922,22 @@ marked `?` unless its call names the right function.
 | Digital EIC (debounced inputs) | `0x8a001000` | 11 | `eic.py` |
 | ADI bus to the PMIC | `0x82000000` | | `adi.py` |
 | PMIC (SC1161): RTC, EIC, ADC | `0x82001000` (via ADI) | 36 | `pmic.py`, `adi.py` |
-| DSP shared memory / mailbox | `0x30000000` | 21 | `dsp.py` |
+| DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
 | DMA controller | `0x20100000` | 31 | `audio.py` |
-| GPIO (torch) | `0x8a000000` | | `lights.py` |
+| GPIO (torch) | `0x8a000000` | 10 | `lights.py` |
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
 | Voice-band codec (DAC FIFOs) | `0x82003000` | | `audio.py` |
+| Audio control (the ramp) | `0x8a002000` | 16 | `audio.py` |
+
+The blocks with no device model are under "Blocks without a model".
 
 Interrupt controller banks: `+0x00` masked status, `+0x04` raw, `+0x08`
-enable (write 1 to set), `+0x0c` disable, `+0x2c` FIQ disable (*inferred*:
-the firmware writes it just before enabling a line). IRQ n is
+enable (write 1 to set), `+0x0c` disable. The same for FIQs: `+0x20` masked
+status, `+0x28` enable, `+0x2c` disable (observed: `0x0001669c` reads the
+first, `0x000115e4` and `0x000115ec` write the others). IRQ n is
 bank n / 32, bit n % 32. The kernel's handler table (RAM `0x42f90f0`) has
-24-byte records: id, bank, bit mask, handler, deferred handler, default.
+24-byte records: id, bank, bit mask, handler, callback, default;
+[DRIVERS.md](DRIVERS.md) has the handlers, and what they hand on to.
 PMIC interrupts arrive on line 36 and are split by the source bits in
 `0x82001020` into virtual lines 66 (RTC) and 69 (EIC).
 
@@ -2102,7 +2107,9 @@ or the power key.
 ### GPIO and lights (`0x8a000000`)
 
 Banks of 16 pins, 0x80 apart: `+0x00` data, `+0x04` data mask, `+0x08`
-direction (1 = output), `+0x18` interrupt sense (fpdoom's layout). Bank 0
+direction (1 = output) (fpdoom's layout), `+0x18` interrupt enable, `+0x20`
+masked status, `+0x24` clear (observed: `0x0001e978`, `0x0001ea5c`,
+`0x0001ea92`). Bank 0
 pin 0 is the torch LED: Up twice on the home screen toggles it, holding Up
 lights it while held, and the factory test menu (`#*8378#0#`, Item test)
 has a torch test. The other outputs are set once at boot.
@@ -2118,6 +2125,42 @@ The DSP (GSM baseband) shares memory at `0x30000000`; the ARM writes
 commands at `0x30000000` and the DSP acknowledges in `0x30000002`. The
 emulator only acknowledges and raises the "booted" interrupt (line 21), so
 there is no radio.
+
+### Blocks without a model
+
+The emulator answers these with the value that was written last. Observed: what
+the firmware writes and reads, in the cases of `tools/drivers.py`. Inferred:
+what it means, from the code, since no real device answered.
+
+- **UARTs** `0x83000000` (IRQ 18), `0x84000000` (19): data `+0x00` out, `+0x04`
+  in, `+0x0c` bytes in the FIFOs (low 8 bits in, the next 8 out), `+0x10`
+  interrupt enable, `+0x14` clear, `+0x18` frame, `+0x1c` flow control and DMA,
+  `+0x20` levels, `+0x24` and `+0x28` 26 MHz divided by the speed, `+0x2c`
+  masked status (`0x0402a3a6`, `0x0402a2b8`).
+- **SIM** `0x89000000` (IRQ 17): status `+0x08`, enable `+0x10`, clear `+0x14`,
+  power and pads `+0x18` (`0x04006f46`).
+- **USB** `0x90000000` (IRQ 37): status `+0x18`, clear `+0x1c`, with bit 3 for a
+  reset of the bus (`0x04008928`). An endpoint has registers of its own, the
+  first at `+0x40`.
+- **Card slots** `0x20700000` (IRQ 40), as a standard SD host: command `+0x0c`,
+  software reset `+0x2c`, status `+0x30`, enables `+0x34` and `+0x38`; which
+  slot interrupts, `+0x1fc` (`0x04080b8a`).
+- **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
+  `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
+  (`0x0002191e`, `0x000218dc`).
+- **EICs** `0x8a001080` (IRQ 0) and `0x8a0010a0` (IRQ 11): 8 lines each
+  (`0x0403e456`, `0x0403e2e8`).
+- **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,
+  bit 31 a hit; kinds `+0x04`, range `+0x08` and `+0x0c`, value `+0x10` to
+  `+0x1c`, address and value of the hit `+0x20` and `+0x24` (`0x0001aea0`,
+  `0x0001ae1c`).
+- **Alarm of the ms counter** (FIQ 24): time `0x81003000`, enable and clear
+  `0x81003008` (`0x00022c96`, `0x00022c48`).
+- **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more
+  word behind it, the answer at `+0x14`. 0xffff is a failed check of the DSP's,
+  5 and 0x6a how long the chip may sleep (`0x04009934`).
+- **FM tuner** `0x88002000`, with its analogue part through `0x8d000000`
+  (`0x0401731c`, `0x04019312`).
 
 ## Boot requirements
 

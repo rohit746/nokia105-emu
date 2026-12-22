@@ -341,6 +341,8 @@ builds anyway.
 map, every modelled peripheral, and the firmware addresses behind them.
 [docs/BOOT.md](docs/BOOT.md) follows the phone from reset to its first task, and
 [docs/MESSAGES.md](docs/MESSAGES.md) maps the messages between its tasks.
+[docs/DRIVERS.md](docs/DRIVERS.md) goes through the drivers, the interrupt
+handlers and the IDs in the firmware's log.
 
 ## Layout
 
@@ -374,6 +376,7 @@ map, every modelled peripheral, and the firmware addresses behind them.
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
+| `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |

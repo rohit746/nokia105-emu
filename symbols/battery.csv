@@ -1,22 +1,75 @@
 address,kind,name,module,level,evidence
-0x0001b18e,thumb,adc0_measure,battery,L1,"observed: reads channel 0 twelve times through 0x00017a64, drops the extremes and converts in floating point"
-0x0001b3da,thumb,battery_level,battery,L1,observed: interpolates in one of three tables of 12 pairs of 16-bit numbers; inferred: voltage to level
+0x0001b0f4,thumb,charge_stop,battery,L3,"void (reason): turns the charger off, notes the reason, clears the averages and tells the phone, by a switch, what happened: full, unplugged or a fault; observed: tools/drivers.py charge: writes 0x82001550, 0x81000008 and 0x8100000c first, reads 0x82001550 and 0x81000008"
+0x0001b148,thumb,charger_kind,battery,L3,"int (void): which of six kinds of charger is there, by how the current falls between the limits at 0x042fc004; observed: tools/drivers.py tour: returns 0x3"
+0x0001b18e,thumb,adc0_measure,battery,L3,"float (void): reads channel 0 twelve times, drops the least and the most, and turns the mean into a temperature by a formula in floating point; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x41d50712"
+0x0001b256,thumb,charge_signal,battery,L2,"void (signal, value): sends a signal to the task CHGMNG_SRV; observed: tools/drivers.py tour: runs"
+0x0001b284,thumb,charge_tick,battery,L3,"void (void): a timer's function: sends it signal 2, a check of the charge; observed: tools/drivers.py charge: calls 0x0001b256"
+0x0001b28a,thumb,battery_adc_to_mv,battery,L3,"int (raw): a reading of channel 2 in mV, by the two points of the calibration; observed: tools/drivers.py tour: returns 0xf3c"
+0x0001b2ac,thumb,charge_current_apply,battery,L3,"void (kind): sets the charging current by the kind of charger and of its port; observed: tools/drivers.py tour: writes 0x82001554, reads 0x82001554"
+0x0001b300,thumb,charge_start,battery,L3,"void (void): sets the current and the end of the charge, switches the charger on, starts the timer of 500 ms and clears the counters; observed: tools/drivers.py charge: writes 0x82001554, 0x82001558 and 0x82001354 first, reads 0x82001554 and 0x82001558"
+0x0001b39a,thumb,charge_state_switch,battery,L3,"void (what, reason): a switch between starting, stopping and pausing a charge; observed: tools/drivers.py charge: writes 0x82001550, 0x82001554 and 0x82001558 first, reads 0x82001550 and 0x82001554"
+0x0001b3da,thumb,battery_level,battery,L3,"int (mv, state, reset): the level for a voltage, from one of three curves of 12 points, by whether it charges and with which charger, going between two points in a straight line; the level only moves one way while that lasts; observed: tools/drivers.py tour: returns 0x42"
 0x0001b494,label,,battery,L0,"observed: in 0x0001b3da, copies the table it takes for a second argument of 2 or 3 unless another function gives 2 or 3"
-0x0001b58a,thumb,charger_mv,battery,L1,"observed: converts a reading, multiplies by 1000 and divides by 74"
-0x0001b59e,thumb,battery_read_raw,battery,L1,observed: reads channel 2 seven times through 0x00017a64 and returns the median
-0x0001b61a,thumb,battery_check,battery,L1,"observed: calls 0x0001bece, compares with 984 and an upper limit, and calls 0x080034b8 outside them"
+0x0001b522,thumb,battery_average_add,battery,L2,void (mv): adds a voltage to the ring at 0x0432d174 and keeps its mean; observed: tools/drivers.py tour: runs
+0x0001b568,thumb,adc_small_to_mv,battery,L3,"int (raw): a reading on the small scale in mV, by the calibration from the fuses; observed: tools/drivers.py tour: returns 0x1"
+0x0001b58a,thumb,charger_mv,battery,L3,"int (raw): a reading of channel 3 as the charger's voltage: 0x0001b568 times 1000/74; observed: tools/drivers.py tour: returns 0xd, calls 0x0001b568"
+0x0001b59e,thumb,battery_read_raw,battery,L3,"int (void): reads channel 2 seven times and returns the median; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0xa08"
+0x0001b5e4,thumb,temperature_average_add,battery,L2,void (value): adds a value of channel 0 to a ring of five and keeps its mean; observed: tools/drivers.py tour: runs
+0x0001b61a,thumb,battery_check,battery,L3,"void (void): every check without a charge: takes channel 0's mean and warns through 0x080034b8 when it is out of its limits, and every fourth time the battery's voltage, for its level; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304"
 0x0001b636,label,,battery,L0,"observed: in 0x0001b61a, loads the upper limit"
-0x0001b760,thumb,charge_check,battery,L1,"observed: compares 0x0001bf0a with a limit, asks 0x000212ac, 0x000212b6, 0x000212c0 and 0x000212a2"
-0x0001ba56,thumb,charge_thread,battery,L1,"observed: calls 0x000212ac, then reaches a message switch at 0x0001baa6; inferred: the charge manager's thread"
+0x0001b730,thumb,charge_current_average_add,battery,L2,void (value): adds a value to a ring of eight and keeps its mean; observed: tools/drivers.py charge: runs
+0x0001b760,thumb,charge_check,battery,L3,"void (void): every 500 ms of a charge: the charger's voltage, four times under 4300 mV for unplugged, channel 0's limits, the fault bits, and ten times bit 4 for full; then the current and the battery's level; observed: tools/drivers.py charge: writes 0x82001354, 0x82001304 and 0x82001300 first, reads 0x82001354 and 0x82001304"
+0x0001ba48,thumb,charge_check_signal,battery,L3,"int (void): sends the task signal 1, a check without a charge; what a timer calls; observed: tools/drivers.py tour: returns 0x0, calls 0x0001b256"
+0x0001ba56,thumb,charge_thread,battery,L3,"void (void): the task CHGMNG_SRV: waits 1.5 s, looks for a charger, and goes on for good in a switch over its signals: a check, a charge's check, the charger in or out; observed: tools/drivers.py tour: writes 0x8200147c, 0x82001354 and 0x82001304 first, reads 0x8200147c and 0x8200155c"
 0x0001baa6,label,,battery,L0,"observed: in 0x0001ba56, the call of the switch helper"
-0x0001bdfe,thumb,charger_changed,battery,L1,"observed: passes message 4 on when 0x000212ac returns 0, else 3 or 6"
-0x0001bece,thumb,adc0_value,battery,L1,observed: calls 0x0001b18e and converts the result
-0x0001bf0a,thumb,charger_read_mv,battery,L1,observed: reads channel 3 through 0x00017a64 and passes the result to 0x0001b58a
-0x0001bf1a,thumb,battery_read_mv,battery,L1,observed: calls 0x0001b59e and a conversion; inferred: in mV
-0x000210da,thumb,charger_off,battery,L1,observed: sets bit 0 of 0x82001550
-0x000212a2,thumb,charger_done,battery,L1,"observed: reads bit 4 of 0x8200155c; inferred: charge done, as 0x0001b760 counts ten of it"
-0x000212ac,thumb,charger_present,battery,L1,"observed: reads bit 2 of 0x8200155c; inferred: charger present, as 0x0001bdfe reports it gone for 0"
-0x000212b6,thumb,charger_fault_1,battery,L1,"observed: reads bit 1 of 0x8200155c; inferred: a fault, as 0x0001b760 stops charging"
-0x000212c0,thumb,charger_fault_0,battery,L1,"observed: reads bit 0 of 0x8200155c; inferred: a fault, as 0x0001b760 stops charging"
-0x040008e8,thumb,charger_input,battery,L1,observed: calls 0x0001bdfe through a veneer; 0x04016a68 gives it as callback of input 7
-0x080034b8,thumb,adc0_warning,battery,L1,"observed: uses message 0x400003f0 or the next, and a 3000 ms timer"
+0x0001bb12,thumb,charge_request,battery,L2,"void (what, reason): starts a charge, or stops it, for a phone that only charges; inferred: from its code"
+0x0001bb4a,thumb,charge_nothing,battery,L2,void (void): does nothing; inferred: from its code
+0x0001bb4c,thumb,charge_table_make,battery,L2,"void (void): fills the table of what each kind of charger gets, at 0x0432d244, from the settings; observed: tools/drivers.py tour: runs"
+0x0001bbc2,thumb,battery_curves_set,battery,L2,"void (*discharging, *charging): copies the two tables of 12 points, voltage and level; observed: tools/drivers.py tour: runs"
+0x0001bc02,thumb,charge_open,battery,L3,"int (void): takes the settings, sets voltages and currents, makes the timer CHGTIMER and the task CHGMNG_SRV, and shows the battery its first check; observed: tools/drivers.py tour: writes 0x82001558, 0x82001354 and 0x82001304 first, reads 0x82001558 and 0x82001354, returns 0x0"
+0x0001bd42,thumb,charge_close,battery,L3,"void (void): stops the timer, the checks and the charging, before the phone goes off; observed: tools/drivers.py power: writes 0x82001550, reads 0x82001550"
+0x0001bd6a,thumb,charge_limits_set,battery,L2,void (*limits): copies 6 bytes of settings; observed: tools/drivers.py tour: runs
+0x0001bd82,thumb,charge_voltages_set,battery,L2,void (*voltages): copies 14 bytes of settings; observed: tools/drivers.py tour: runs
+0x0001bd9a,thumb,battery_limits_set,battery,L2,void (*limits): copies 8 bytes: from which voltage on the battery is low and empty; observed: tools/drivers.py tour: runs
+0x0001bdb0,thumb,battery_limits_get,battery,L2,void (*out): those 8 bytes; observed: tools/drivers.py power: runs
+0x0001bdbc,thumb,charge_trim_set,battery,L3,"void (value): keeps the trim of the charging voltage and writes it (0x00021120); observed: tools/drivers.py tour: writes 0x82001550, reads 0x82001550"
+0x0001bdde,thumb,charge_port_set,battery,L3,"void (kind): the kind of port the charger has, for the current; 450 mA while the battery is under 3200 mV; observed: tools/drivers.py tour: writes 0x82001554, reads 0x82001554"
+0x0001bdfe,thumb,charger_changed,battery,L3,"void (void): what the charger's input calls: asks 0x000212ac and sends the task signal 4 for gone, else sets 450 mA and sends 3 or, in a phone that only charges, 6; observed: tools/drivers.py charge: writes 0x82001554, reads 0x8200155c and 0x82001554"
+0x0001be46,thumb,battery_read_raw_now,battery,L2,int (void): 0x0001b59e; inferred: from its code
+0x0001be4e,thumb,charger_is_present,battery,L3,"int (void): 0x000212ac; observed: tools/drivers.py tour: reads 0x8200155c, returns 0x0"
+0x0001be5e,thumb,battery_status_get,battery,L3,"void *(void): measures the charger's voltage, takes the level and returns a copy of what is known of the battery; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns an address"
+0x0001bea0,thumb,battery_empty_set,battery,L2,void (mv): the voltage at which the phone switches itself off; observed: tools/drivers.py tour: runs
+0x0001beae,thumb,battery_note_none,battery,L3,int (void): 0; observed: tools/drivers.py power: returns 0x0
+0x0001beb2,thumb,charge_current_average_reset,battery,L2,void (value): fills the ring of eight with one value; observed: tools/drivers.py charge: runs
+0x0001bece,thumb,adc0_value,battery,L3,"int (void): 0x0001b18e plus 996, whole; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x3ff"
+0x0001bee0,thumb,temperature_average_reset,battery,L2,void (value): fills the ring of five with one value; observed: tools/drivers.py tour: runs
+0x0001befe,thumb,charge_current_measure,battery,L3,"int (void): 0x0001bfc4 and 0x0001c00a; observed: tools/drivers.py charge: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x8e"
+0x0001bf0a,thumb,charger_read_mv,battery,L3,"int (void): the charger's voltage from channel 3; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0xd"
+0x0001bf1a,thumb,battery_read_mv,battery,L3,"int (void): the battery's voltage from channel 2; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0xf3c"
+0x0001bf26,thumb,battery_kind_find,battery,L3,"int (void): reads channel 0 sixteen times on the small scale, and by that takes the tables of one of three batteries; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x1"
+0x0001bfc4,thumb,charge_current_read_raw,battery,L3,"int (void): reads channel 4 seven times and returns the median; observed: tools/drivers.py charge: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x0"
+0x0001c00a,thumb,charge_current_ma,battery,L3,"int (raw): that as mA, by the current that was set; observed: tools/drivers.py charge: returns 0x8e, calls 0x0001b28a and 0x0002133a"
+0x000210c4,thumb,charger_bit1_set,battery,L3,"void (void): sets bit 1 of 0x82001558; observed: tools/drivers.py tour: writes 0x82001558, reads 0x82001558"
+0x000210da,thumb,charger_off,battery,L3,"void (void): sets bit 0 of 0x82001550, which stops the charging; observed: tools/drivers.py tour: writes 0x82001550, reads 0x82001550"
+0x000210f2,thumb,charger_on,battery,L3,"void (void): clears bit 0 of 0x82001550; observed: tools/drivers.py tour: writes 0x82001550, reads 0x82001550"
+0x0002110a,thumb,charger_bit0_set,battery,L3,"void (void): sets bit 0 of 0x82001558; observed: tools/drivers.py tour: writes 0x82001558, reads 0x82001558"
+0x00021120,thumb,charger_voltage_trim,battery,L3,"void (value): bits 6 to 11 of 0x82001550, up to 0x3f; observed: tools/drivers.py tour: writes 0x82001550, reads 0x82001550"
+0x00021148,thumb,charger_end_voltage_set,battery,L3,"void (mv): 4200 mV to 4500 mV in steps of 100, in bits 4 and 5 of 0x82001550; observed: tools/drivers.py tour: writes 0x82001550, reads 0x82001550"
+0x00021186,thumb,charger_restart_voltage_set,battery,L3,"void (mv): from 4250 mV on in steps of 25, in bits 6 to 9 of 0x82001554; observed: tools/drivers.py tour: writes 0x82001554, reads 0x82001554"
+0x000211c6,thumb,charger_overvoltage_set,battery,L3,"void (mv): from 5600 mV on in steps of 100, in the low 6 bits of 0x82001554; observed: tools/drivers.py tour: writes 0x82001554, reads 0x82001554"
+0x00021206,thumb,charger_current_set,battery,L3,"void (ma): from 300 mA on in steps of 50, in bits 10 to 14 of 0x82001554; keeps it for 0x0002133a; observed: tools/drivers.py tour: writes 0x82001554, reads 0x82001554"
+0x0002124e,thumb,charger_end_current_set,battery,L3,"void (ma): the current that ends a charge, as one of four shares of the charging current, in bits 2 and 3 of 0x82001558; observed: tools/drivers.py charge: writes 0x82001558, reads 0x82001554 and 0x82001558"
+0x000212a2,thumb,charger_done,battery,L3,"int (void): bit 4 of 0x8200155c: the battery is full, as 0x0001b760 counts ten of it; observed: tools/drivers.py charge: reads 0x8200155c, returns 0x0"
+0x000212ac,thumb,charger_present,battery,L3,"int (void): bit 2 of 0x8200155c: the charger is there; observed: tools/drivers.py tour: reads 0x8200155c, returns 0x0"
+0x000212b6,thumb,charger_fault_1,battery,L3,"int (void): bit 1 of 0x8200155c, a fault that stops the charge in 0x0001b760; observed: tools/drivers.py charge: reads 0x8200155c, returns 0x0"
+0x000212c0,thumb,charger_fault_0,battery,L3,"int (void): bit 0 of 0x8200155c, a fault that stops the charge in 0x0001b760; observed: tools/drivers.py charge: reads 0x8200155c, returns 0x0"
+0x0002133a,thumb,charger_current_get,battery,L3,"int (void): the current last set, in mA; observed: tools/drivers.py charge: returns 0x5aa"
+0x00021340,thumb,charger_status,battery,L3,"int (mask): bits of 0x8200155c; observed: tools/drivers.py tour: reads 0x8200155c, returns 0x0"
+0x040008d2,thumb,charger_hook_set,battery,L2,void (function): who else is told when the charger's input changes: the USB's driver; observed: tools/drivers.py tour: runs
+0x040008dc,thumb,charger_hook_run,battery,L3,"void (level): calls it; observed: tools/drivers.py charge: writes 0x8000100c, 0x20502080 and 0x8200147c, reads 0x8200147c"
+0x040008e8,thumb,charger_input,battery,L3,"void (line, level): what the charger's EIC line calls: tells the battery's driver and the hook, and waits for the other level; observed: tools/drivers.py charge: writes 0x8000100c, 0x20502080 and 0x8200147c first, reads 0x8200155c and 0x8200147c"
+0x04000908,thumb,battery_input,battery,L2,"void (line, level): what the battery's EIC line calls: sends the task CHGMNG_SRV signal 7 when the battery goes, and waits for the other level; inferred: from its code"
+0x042fc004,label,charger_kind_limits,battery,L1,observed: 0x0001b148 compares with the halfwords from it on
+0x0432d174,label,charge_voltages,battery,L1,observed: 0x0001b522 keeps the ring there
+0x0432d244,label,charge_table,battery,L1,"observed: 6 records of 12 bytes: current, voltage and trim; 0x0001bb4c fills it"
+0x080034b8,thumb,adc0_warning,battery,L2,"void (which): shows message 0x400003f0 or the next, and starts a timer of 3000 ms for 0x080033de, which switches the phone off; inferred: from its code"

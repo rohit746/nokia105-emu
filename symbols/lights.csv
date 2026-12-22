@@ -1,0 +1,38 @@
+address,kind,name,module,level,evidence
+0x0001536c,thumb,lights_voltage_average,lights,L3,"void (void): adds the battery's voltage, in steps of 10 mV, to a ring of five and keeps their mean at 0x0430c298, for lights that depend on it; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304"
+0x000153be,thumb,light_set,lights,L3,"void (light, percent): checks the light, up to 5, and the percentage, scales it to the light's levels (0x00015486) and calls the light's function; does nothing if it is the same as before; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
+0x00015422,thumb,lights_refresh,lights,L3,"int (void): what a timer calls: on every eighth call, takes the voltage again and sets the lights that depend on it anew; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x0"
+0x00015458,thumb,lights_open,lights,L3,"void (void): takes the table of lights and starts the refreshing; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304"
+0x00015476,thumb,lights_open_late,lights,L3,"void (void): calls 0x0001809c, which does nothing on this phone; observed: tools/drivers.py tour: calls 0x0001809c"
+0x0001547e,thumb,light_steps_config,lights,L3,"void (light, *setting): 0x0001809e; observed: tools/drivers.py tour: calls 0x0001809e"
+0x00015486,thumb,light_level_scale,lights,L3,"int (light, percent): a percentage as one of the light's levels, corrected for the battery's voltage where the light has a table for that; observed: tools/drivers.py tour: returns 0x0"
+0x00017e34,thumb,light_fade,lights,L3,"void (*step): moves the field of a register to a level step by step, sleeping between the steps; observed: tools/drivers.py tour: writes 0x82001540, 0x81000008 and 0x8100000c first, reads 0x82001540 and 0x81000008"
+0x00017e90,thumb,keypad_light_set,lights,L3,"void (level): fades the keypad's light to a level in bits 12 to 15 of 0x82001540; 0 sets bit 11, which is off; observed: tools/drivers.py tour: writes 0x82001540, 0x81000008 and 0x8100000c first, reads 0x82001540 and 0x81000008"
+0x00017f0c,thumb,light_3_set,lights,L3,"void (level): the same for the light in bits 0 to 7 of 0x82001544, with bit 8 as off; observed: tools/drivers.py power: writes 0x82001544, reads 0x82001544"
+0x00017f86,thumb,lights_nothing_1,lights,L2,void (void): does nothing; inferred: from its code
+0x00017f88,thumb,screen_light_level,lights,L3,"void (level): fades the screen's light to a level in bits 1 to 4 of 0x8200153c, or notes the level there while the light is off; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
+0x00017ff0,thumb,screen_light_switch,lights,L3,"void (on): bit 0 of 0x8200153c is off: fades down and sets it, or clears it and fades up to the level it had; observed: tools/drivers.py tour: reads 0x8200153c, calls 0x000180bc"
+0x0001807e,thumb,lights_nothing_2,lights,L2,void (void): does nothing; inferred: from its code
+0x00018082,thumb,lights_get,lights,L3,void *(void): the table of the lights at 0x042f9d78; observed: tools/drivers.py tour: returns an address
+0x00018086,thumb,screen_light_is_on,lights,L3,"int (void): 1 while bit 0 of 0x8200153c is clear; observed: tools/drivers.py tour: reads 0x8200153c, returns 0x1"
+0x0001809c,thumb,lights_open_nothing,lights,L2,void (void): does nothing; observed: tools/drivers.py tour: runs
+0x0001809e,thumb,light_steps_set,lights,L3,"void (light, *setting): notes the size and time of a light's steps; observed: tools/drivers.py tour: calls 0x000180bc"
+0x000180bc,thumb,light_find,lights,L3,"void *(light): the record of one of the six lights, or 0xffff; observed: tools/drivers.py tour: returns an address"
+0x04000c06,thumb,lcd_light_set,lights,L3,"void (on): the screen's light: for on, after 20 ms at the level of the settings; notes for the sleep that it is on; observed: tools/drivers.py tour: reads 0x8200153c, calls 0x000148de, 0x000153be and 0x040007b8 first"
+0x04000c40,thumb,keypad_light_output_set,lights,L2,"void (on): output 4, the keypad's light; inferred: from its code"
+0x04000c4c,thumb,lights_all_set,lights,L2,void (on): the screen's light and output 6; inferred: from its code
+0x04000c5e,thumb,torch_set,lights,L3,"void (on): output 10, the torch, and keeps it for 0x04000c70; observed: tools/drivers.py day: writes 0x8a000000, reads 0x8a000004 and 0x8a000008"
+0x04000c70,thumb,torch_is_on,lights,L3,int (void): what was set last; observed: tools/drivers.py tour: returns 0x0
+0x04000cac,thumb,torch_output_set,lights,L2,void (on): output 10; inferred: from its code
+0x04015258,thumb,light_by_pwm,lights,L2,"void (percent): one way to drive a light: a PWM output, inverted if the phone has it so (0x000221c0); inferred: from its code"
+0x0401528c,thumb,light_by_pulses_32,lights,L2,"void (percent): another: up to 32 pulses on the pin, which a driver chip counts; inferred: from its code"
+0x040152e4,thumb,light_by_pulses_16,lights,L2,void (percent): another: 16 steps by pulses with a time for each; inferred: from its code
+0x040153be,thumb,light_by_pulses_16_late,lights,L2,void (percent): the same for a chip that wants a longer first pulse; inferred: from its code
+0x0401546a,thumb,light_by_pulses_10,lights,L2,void (percent): another: pulses for the difference between two of 10 levels; inferred: from its code
+0x04015586,thumb,light_level_set,lights,L3,"void (percent): scales a brightness to the middle and the highest of the phone's settings and calls one of the functions at 0x04098b18; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
+0x04016a04,thumb,output_light_0_set,lights,L3,"int (on): the light 0 at 100 or 0: one of the outputs of 0x040007b8; observed: tools/drivers.py tour: reads 0x8200153c, returns 0x0"
+0x04016a1a,thumb,output_light_2_set,lights,L3,"int (on): the light 2 at 60 or 0; observed: tools/drivers.py tour: writes 0x82001540, 0x81000008 and 0x8100000c first, reads 0x82001540 and 0x81000008, returns 0x0"
+0x04016a30,thumb,output_light_3_set,lights,L3,"int (on): the light 3 at 70 or 0; observed: tools/drivers.py power: writes 0x82001544, reads 0x82001544, returns 0x0"
+0x04098b18,label,light_ways,lights,L1,"observed: six functions, one for each way to drive a light; the first two are the same"
+0x042f9d78,label,lights_table,lights,L1,observed: 6 records of 0x18 bytes; 0x00018082 returns it
+0x0430c298,label,lights_voltage,lights,L1,observed: 0x0001536c keeps the mean there

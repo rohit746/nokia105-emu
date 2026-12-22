@@ -1,0 +1,7 @@
+address,kind,name,module,level,evidence
+0x000218dc,thumb,gea_deferred,gea,L3,"void (void): the deferred part of line 23: takes the result out of the ciphering block, one word at +0x34 or two at +0x28 and +0x2c by the kind of work at 0x043027d4, and starts the next piece with bit 5 of +0x00, or sets the event at 0x043027e0 after the last; observed: tools/drivers.py gea: reads 0x8d101034"
+0x0002191e,thumb,gea_isr,gea,L3,"uint (void): line 23: writes 0 to +0x20 of the ciphering block at 0x8d101000, which clears its interrupt, and returns 0xe05a05a5 for the deferred part 0x000218dc; the firmware never turns the line on; observed: tools/drivers.py gea: writes 0x8d101020, returns 0xe05a05a5"
+0x0002192a,thumb,gea_open,gea,L3,"void (void): makes the mutex and the event of the ciphering driver, registers line 23 and finds the clock ""GEA""; it does not turn the line on; observed: tools/drivers.py tour: calls 0x00011518, 0x00011608 and 0x000165a4 first"
+0x043027d0,label,gea_state,gea,L1,"observed: pieces left, the kind, where the result goes, the block's address, the event, the clock and the mutex; 0x000218dc and 0x0002192a work on it"
+0x043027d4,label,gea_kind,gea,L1,observed: 0x000218dc compares it with 1 and 2
+0x043027e0,label,gea_event,gea,L1,"observed: 0x0002192a makes the event, 0x000218dc sets it"

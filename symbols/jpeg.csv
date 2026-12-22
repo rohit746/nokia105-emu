@@ -1,16 +1,106 @@
 address,kind,name,module,level,evidence
-0x04059354,arm,jpeg_convert_done,jpeg,L1,observed: 0x04059800 passes it on as a callback; inferred: the end of a conversion
-0x04059800,arm,jpeg_convert_start,jpeg,L1,observed: writes 0x14001 and 0x14009 to 0x20200064 in a run
-0x040677e4,arm,jpeg_isr,jpeg,L1,"observed: reads +0x20 of the block, tests 0x460, writes +0x28; line 38"
-0x0407a94c,arm,ycc_to_rgb565,jpeg,L1,observed: converts Y and interleaved CbCr to RGB565 with dithering
-0x080fe308,thumb,jpeg_convert_software,jpeg,L1,observed: by format calls 0x080fe558 or another converter
-0x080fe558,thumb,jpeg_convert_rgb565,jpeg,L1,observed: calls 0x0407a94c or one of two others through veneers
-0x080fe908,thumb,jpeg_decode_setup,jpeg,L1,"observed: calls 0x082817a2 and 0x08105ac0, the tables, in a run"
-0x080fea56,thumb,jpeg_decode_bands,jpeg,L1,"observed: per band writes 0x2021180c, 0x20211810 and 0x20211818, reads 0x20211808"
+0x04058f38,arm,convert_open,jpeg,L3,"int (void): takes the picture block (0x040675b0), resets the converter with bits 1 and 2 of 0x20502040 and switches its clock on; observed: tools/drivers.py tour: writes 0x20200000, 0x20501040 and 0x20502040 first, reads 0x20200000 and 0x20502080, returns 0x0"
+0x04058fc0,arm,convert_callback_set,jpeg,L3,int (function): keeps the function for the end of a conversion; observed: tools/drivers.py tour: returns 0x0
+0x04058fdc,arm,convert_begin,jpeg,L3,"int (kind, *settings): takes the picture block and clears the state of a conversion; observed: tools/drivers.py tour: writes 0x20200000 and 0x20501080, reads 0x20200000 and 0x20501080, returns 0x0"
+0x040590f4,arm,convert_release,jpeg,L3,int (void): gives the picture block back; observed: tools/drivers.py tour: returns 0x0
+0x04059138,arm,convert_reset,jpeg,L3,"int (kind): pulses bits 1 and 2 of 0x20501040, the converter's reset; 0x10 for no kind; observed: tools/drivers.py tour: writes 0x20501040 and 0x20502040, returns 0x0"
+0x0405916c,arm,convert_scale_bits_1,jpeg,L2,"int (*word, factor): the two bits of a factor for one chip; inferred: from its code"
+0x04059194,arm,convert_scale_bits_2,jpeg,L2,"int (*word, factor): the same for another chip, with 0x20500160; inferred: from its code"
+0x040591e0,arm,convert_scale_bits_3,jpeg,L2,"int (*word, factor, kind): the same with bits of 0x20500160 for a factor of 8 and more; inferred: from its code"
+0x0405926c,arm,convert_scale_bits_4,jpeg,L2,"int (*word, factor): the same for a third kind of chip; inferred: from its code"
+0x040592d4,arm,convert_clock_bits,jpeg,L3,"int (*word, kind): the low 3 bits of a word by the rate of the bus, which must be 104 MHz; observed: tools/drivers.py tour: writes 0x8d200040, reads 0x8b00004c and 0x8d200040, returns 0x0"
+0x04059328,arm,convert_enable_bits,jpeg,L2,"int (*registers): writes bits 0, 12, 16 and 28 to +0x0c; inferred: from its code"
+0x04059354,arm,jpeg_convert_done,jpeg,L3,"void (*registers): the function that 0x040676e0 calls for the end of a conversion: ends it, resets the converter, gives the block back and calls whoever waits; observed: tools/drivers.py tour: writes 0x8000100c, calls 0x04067564, 0x00011562 and 0x0001674a first"
+0x04059800,arm,jpeg_convert_start,jpeg,L3,"void (*settings): writes the settings to the converter, registers 0x04059354 and starts it with 0x14001 and 0x14009 to 0x20200064; observed: tools/drivers.py tour: writes 0x20200040, 0x20200044 and 0x20200048 first, reads 0x20200040 and 0x20200044"
+0x04059b80,arm,convert_state_next,jpeg,L2,"int (void): goes on from the state of the converter, by a switch over eight; inferred: from its code"
+0x0405aa2c,arm,convert_done_2,jpeg,L2,"void (void): what line 38 calls when the converter is done with a kind of work: sets its state back (0x04059b80), calls the function kept at +0xa4 of 0x043687d4 with 0 and gives the block back; inferred: from its code"
+0x0405aa74,arm,convert_done_1,jpeg,L2,"void (void): what line 38 calls when the converter is done with a kind of work: sets its state back (0x04059b80), calls the function kept at +0xa0 of 0x043687d4 with 0 and gives the block back; inferred: from its code"
+0x0405aabc,arm,convert_done_3,jpeg,L2,"void (void): what line 38 calls when the converter is done with a kind of work: sets its state back (0x04059b80), calls the function kept at +0xa8 of 0x043687d4 with 0 and gives the block back; inferred: from its code"
+0x0405ab04,arm,convert_done_4,jpeg,L2,"void (void): what line 38 calls when the converter is done with a kind of work: sets its state back (0x04059b80), calls the function kept at +0xac of 0x043687d4 with 0 and gives the block back; inferred: from its code"
+0x0405ab4c,arm,convert_failed,jpeg,L2,void (*registers): what the block's deferred part calls for an error: resets the converter and calls whoever waits with 0; inferred: from its code
+0x04067564,arm,ivsp_release,jpeg,L3,"int (owner): turns line 38 off, lets the bus sleep and gives the picture block back; 0xff if it isn't the owner's; observed: tools/drivers.py tour: writes 0x8000100c, returns 0x0"
+0x040675b0,arm,ivsp_take,jpeg,L3,"int (owner, ms): waits for the picture block, notes who has it, keeps the bus awake, and clears its control word and its interrupts at 0x20200000; observed: tools/drivers.py tour: writes 0x20200000, reads 0x20200000, returns 0x0"
+0x04067684,arm,ivsp_take_or_release,jpeg,L3,"int (owner, take, ms): one or the other; observed: tools/drivers.py tour: writes 0x20200000 and 0x8000100c, reads 0x20200000, returns 0x0"
+0x040676e0,arm,jpeg_deferred,jpeg,L3,"void (runs, argument): the deferred part of line 38: takes the status out of a ring and calls the function kept for each interrupt that was there; observed: tools/drivers.py tour: writes 0x8000100c, calls 0x04059354"
+0x040677e4,arm,jpeg_isr,jpeg,L3,"uint (void): line 38: turns the line off, reads the status at 0x20200020, clears it through 0x20200028, notes an error for bits 5, 6 and 10, turns the line on again, and returns 0xe05a05a5 with the status in a ring for the deferred part 0x040676e0; observed: tools/drivers.py tour: writes 0x8000100c, 0x20200028 and 0x8000102c first, reads 0x20200020 and 0x20200028, returns 0xe05a05a5"
+0x040678e4,arm,ivsp_callback_set,jpeg,L3,"int (which, function): keeps the function for one of 17 interrupts; the first time, registers line 38 with its handler and turns it on; observed: tools/drivers.py tour: writes 0x8000100c, 0x8000102c and 0x80001008 first, reads 0x80001008, returns 0x0"
+0x04067974,arm,ivsp_callback_forget,jpeg,L3,"int (which): forgets the function for an interrupt of the picture block; observed: tools/drivers.py tour: writes 0x8000100c, 0x8000102c and 0x80001008, reads 0x80001008, returns 0x0"
+0x04079c40,arm,jpeg_thread_signal,jpeg,L2,"void (signal, argument): logs and sends a signal to the task T_JPEG; inferred: from its code"
+0x04079c94,arm,jpeg_thread_open,jpeg,L3,int (void): makes that task and its event the first time; observed: tools/drivers.py tour: returns 0x0
+0x04079d6c,arm,jpeg_thread_close,jpeg,L3,"int (void): asks the task to end and waits 20 s at most; observed: tools/drivers.py ""settings wallpaper"": returns 0x0"
+0x04079e04,arm,jpeg_decode_run,jpeg,L3,"int (*settings): has the task decode a picture and waits for it, 20 s at most; observed: tools/drivers.py ""settings wallpaper"": returns 0x17, calls 0x04079d6c"
+0x04079ea8,arm,jpeg_encode_run,jpeg,L2,int (*settings): the same for making one; inferred: from its code
+0x04079f50,arm,jpeg_thumbnail_run,jpeg,L2,int (*settings): the same for a small picture; inferred: from its code
+0x04079ff4,arm,jpeg_thread_is_open,jpeg,L2,int (void): whether the task is there; inferred: from its code
+0x0407a00c,arm,jpeg_decode_start,jpeg,L2,int (void): has the task decode without waiting; inferred: from its code
+0x0407a368,arm,jpeg_rectangle_fit,jpeg,L2,"int (**out, **planes, width, height, *rectangle): whether the arguments of a converter can be used, and cuts the rectangle to the picture; an empty one becomes the whole picture; inferred: from its code"
+0x0407a550,arm,ycc_to_rgb565_2,jpeg,L2,"int (**out, **planes, width, height, *rectangle, ...): another of the converters beside 0x0407a94c; inferred: from its code"
+0x0407a94c,arm,ycc_to_rgb565,jpeg,L2,"int (**out, **planes, width, height, *rectangle, ...): converts a rectangle of Y and interleaved CbCr to RGB565 with dithering; 0 when its arguments don't fit (0x0407a368); inferred: from its code"
+0x0407af84,arm,ycc_to_rgb565_3,jpeg,L2,"int (**out, **planes, width, height, *rectangle, ...): another of the converters beside 0x0407a94c; inferred: from its code"
+0x0407b888,arm,gray_to_rgb565,jpeg,L2,"int (**out, **planes, width, height, *rectangle, ...): the converter for a picture with Y only; inferred: from its code"
+0x0407f868,arm,jpeg_state_6_set,jpeg,L2,void (value): the byte at +0x6 of the state at 0x04308278; inferred: from its code
+0x0407f874,arm,jpeg_state_8_set,jpeg,L2,"void (value): the halfword at +0x8 of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f880,arm,jpeg_state_10_set,jpeg,L2,"void (value): the word at +0x10 of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f88c,arm,jpeg_state_c_set,jpeg,L2,"void (value): the word at +0xc of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f898,arm,jpeg_state_4_set,jpeg,L2,"void (value): the byte at +0x4 of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f8a4,arm,jpeg_state_5_set,jpeg,L2,void (value): the byte at +0x5 of the state at 0x04308278; inferred: from its code
+0x0407f8b0,arm,jpeg_state_0_set,jpeg,L2,"void (value): the byte at +0x0 of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f8bc,arm,jpeg_state_3_set,jpeg,L2,"void (value): the byte at +0x3 of the state at 0x04308278; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f8c8,arm,jpeg_state_0_get,jpeg,L2,uint (void): the first byte of that state; inferred: from its code
+0x0407f8d4,arm,jpeg_state_1_set,jpeg,L2,"void (on): the byte at +0x1 of the state at 0x04308278, 0 or 1; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f8e8,arm,jpeg_state_2_set,jpeg,L2,"void (on): the byte at +0x2 of the state at 0x04308278, 0 or 1; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x0407f8fc,arm,jpeg_on_bit_7,jpeg,L2,"void (void): what 0x040676e0 calls for bit 7 of line 38's status: tells T_JPEG with signal 5 or 6, by bit 12 of 0x20210000 and what it still has to do; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f930,arm,jpeg_on_bit_9,jpeg,L2,"void (void): what 0x040676e0 calls for bit 9, in the same way with signal 2, 5 or 6; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f990,arm,jpeg_on_bit_8,jpeg,L2,"void (void): what 0x040676e0 calls for bit 8: with signal 3, when the state at 0x04308278 asks for it; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f9b4,arm,jpeg_on_bit_8_slices,jpeg,L2,"void (void): what 0x040676e0 calls for bit 8 of a picture that is made in slices: with signal 6 or 3; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f9e0,arm,jpeg_on_bit_12,jpeg,L2,"void (void): what 0x040676e0 calls for bit 12: with signal 9; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f9ec,arm,jpeg_on_bit_13,jpeg,L2,"void (void): what 0x040676e0 calls for bit 13: with signal 0xa; 0x0407f9f8 hands it over; inferred: from its code, which goes on in 0x04079c40"
+0x0407f9f8,arm,jpeg_callbacks_set,jpeg,L3,"int (void): hands over the functions that line 38 calls while a picture is decoded, 0x0407f8fc to 0x0407f9ec, and turns the line on; observed: tools/drivers.py tour: writes 0x8000100c, 0x8000102c and 0x80001008 first, returns 0x0, calls 0x040678e4"
+0x04308278,label,jpeg_thread_state,jpeg,L1,observed: the state of the picture that T_JPEG works on; 0x0407f8fc to 0x0407f9ec look at it
+0x043687d4,label,convert_state,jpeg,L1,"observed: the state of the converter; 0x04059b80 goes on from it, and the functions to call are at +0xa0 to +0xb8"
+0x080fe308,thumb,jpeg_convert_software,jpeg,L2,"void (*job, *result): for the two formats that it knows, 8 and 0xb at +0x24, a converter in software, 0x080fe558 for the first; inferred: from its code"
+0x080fe558,thumb,jpeg_convert_rgb565,jpeg,L2,"void (*job, *size): gives the planes and the rectangle of a job to a converter by the sampling at +0xc, 0x0407a94c or one of two others; inferred: from its code"
+0x080fe814,thumb,vlc_start,jpeg,L2,"void (which): clears bits 30 and 31 of 0x20210400 and sets one of them: the decoder, or its other direction; inferred: from its code"
+0x080fe82e,thumb,vlc_stop,jpeg,L2,void (which): clears that bit; inferred: from its code
+0x080fe844,thumb,mbio_buffer_done,jpeg,L2,void (which): sets a bit of 0x20211810: one of the two output buffers is read; inferred: from its code
+0x080fe852,thumb,dcam_wait_idle,jpeg,L3,"int (void): waits until bit 0 of 0x20200068 is clear, 2 million reads at most; 0 when it isn't; observed: tools/drivers.py tour: reads 0x20200068, returns 0x1"
+0x080fe908,thumb,jpeg_decode_setup,jpeg,L3,"int (*job): sets the block up for a picture: the header, then the block's registers (0x08105b94, 0x08105c22), the Huffman symbols (0x082817a2) and the quantisation tables (0x08105ac0); observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x20200024 and 0x8d200040, returns 0x0"
+0x080fe98e,thumb,jpeg_decode_part_start,jpeg,L3,"int (what, *size, ...): sets the decoder up for a picture that comes in pieces; observed: tools/drivers.py ""settings wallpaper"": writes 0x20200064, 0x20210004 and 0x20210400 first, reads 0x20200064 and 0x20210418, returns 0x0"
+0x080fea16,thumb,jpeg_decode_part_end,jpeg,L2,"void (*bytes, ...): waits for bit 2 of 0x20211810 and keeps where the decoder stopped, 0x20210870 and the two words behind it; inferred: from its code"
+0x080fea56,thumb,jpeg_decode_bands,jpeg,L3,"int (rows, *settings, *out): has the block decode band by band: sets how many blocks a band has at 0x2021180c, starts it, and waits for each buffer by 0x20211808; -1 for an error of the stream; observed: tools/drivers.py tour: writes 0x20210004, 0x20210400 and 0x20210870 first, reads 0x20210418 and 0x81000008, returns 0x0"
 0x080feb6a,label,,jpeg,L0,"observed: in 0x080fea56, its loop over the bands, for 0x20211810"
 0x080fec86,label,,jpeg,L0,"observed: in 0x080fea56, near its end"
-0x08105ac0,thumb,jpeg_quant_load,jpeg,L1,"observed: fills 0x20200300 in a run, through the order at 0x082cb126"
+0x080fedba,thumb,jpeg_encode_rows,jpeg,L2,"int (width, height): lets the block encode the next rows and waits for them; inferred: from its code"
+0x080fee2a,thumb,jpeg_encode_header,jpeg,L2,int (void): writes the markers of a JPEG file through the bit stream at 0x20210408; inferred: from its code
+0x080fee7a,thumb,jpeg_encode_end,jpeg,L2,"int (void): waits for the encoder, writes the end marker and waits for the block; inferred: from its code"
+0x080feec4,thumb,jpeg_encode_size,jpeg,L2,int (void): ends a piece and works out how many bytes the bit stream wrote; inferred: from its code
+0x08105ac0,thumb,jpeg_quant_load,jpeg,L3,"int (void): writes the quantisation tables, one for a grey picture and two for others, to 0x20200300 in the order at 0x082cb126; observed: tools/drivers.py tour: writes 0x20200000, 0x20200300 and 0x20200304 first, reads 0x20200000, returns 0x0"
 0x08105b02,label,,jpeg,L0,"observed: in 0x08105ac0, the start of the loop over the tables"
-0x08110b20,thumb,register_poll,jpeg,L1,"observed: waits for (register & mask) == value, up to a count; 0x08105ac0 and 0x080fea56 call it"
-0x082817a2,thumb,jpeg_huffman_load,jpeg,L1,"observed: writes 0x19 to 0x20200000, then the symbols to 0x20202000, in a run"
+0x08105b94,thumb,jpeg_dcam_setup,jpeg,L3,"void (void): the clock of the picture block, then where the decoder writes: the addresses of its buffers from 0x20200040 on; observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x20200024 and 0x8d200040"
+0x08105c22,thumb,jpeg_vlc_setup,jpeg,L3,"void (void): the size of the picture at 0x2020000c, the length of the stream, the number of blocks, the kind of sampling, and the start of the bit stream; observed: tools/drivers.py tour: writes 0x2020000c, 0x20210404 and 0x20210400 first"
+0x08106750,thumb,jpeg_encode_dcam_setup,jpeg,L2,void (void): the same as 0x08105b94 for encoding; inferred: from its code
+0x08106816,thumb,jpeg_encode_vlc_setup,jpeg,L2,void (void): the same as 0x08105c22 for encoding; inferred: from its code
+0x08106856,thumb,jpeg_encode_quant_load,jpeg,L2,"void (void): the quantisation tables for a quality, to 0x20200300; inferred: from its code"
+0x0810a5a8,thumb,bsm_byte_put,jpeg,L2,"void (byte): waits for room in the bit stream, bit 0 of 0x20210420, and writes 8 bits; inferred: from its code"
+0x0810a5cc,thumb,bsm_half_put,jpeg,L2,void (value): the same with 16 bits; inferred: from its code
+0x08110b20,thumb,register_poll,jpeg,L3,"int (*register, mask, value, count): reads a register until the bits of the mask have the value, 0, or as often as said, 1; observed: tools/drivers.py tour: reads 0x20210418 and 0x20200000, returns 0x0"
+0x0827ed54,thumb,bsm_bits_skip,jpeg,L3,"int (bits): moves on in the bit stream and returns what was there; observed: tools/drivers.py ""settings wallpaper"": returns 0x0"
+0x0827ed94,thumb,jpeg_decode_part_setup,jpeg,L3,"int (*state, rows): how much of the picture the next piece decodes; observed: tools/drivers.py ""settings wallpaper"": writes 0x20210004, 0x20210400 and 0x20211810 first, reads 0x20210418, returns 0x0"
+0x0827ef30,thumb,jpeg_stream_position,jpeg,L2,"int (what): where in the file the decoder stopped, from the bit stream's position; inferred: from its code"
+0x08281734,thumb,jpeg_clock_on,jpeg,L3,"void (void): the camera block's clock at 104 MHz, bits 0 to 2 of 0x8d200040, on through 0x20501080, and a reset with bit 3 of 0x20501040; observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x8d200040 and 0x8b00004c"
+0x08281766,thumb,bsm_stuffing_skip,jpeg,L2,"void (count): lets the bit stream pass that many words and keeps a mark for each; observed: tools/drivers.py ""settings wallpaper"": runs"
+0x082817a2,thumb,jpeg_huffman_load,jpeg,L3,"void (*words, count): opens the tables with 0x19 to 0x20200000, waits for bit 7 there, writes them to 0x20202000 and closes them with 9; observed: tools/drivers.py tour: writes 0x20200000, 0x20202000 and 0x20202004 first, reads 0x20200000"
+0x082817e6,thumb,jpeg_off,jpeg,L3,"void (void): stops the decoder and its output, switches the block's clock off and resets it; observed: tools/drivers.py tour: writes 0x20210400, 0x20211818 and 0x81000008 first, reads 0x20210400 and 0x81000008"
+0x0828d8e4,thumb,jpeg_huffman_base_put,jpeg,L2,"void (*table, colour): the first code of each length to 0x2021088c or 0x202108cc on; inferred: from its code"
+0x0828d90a,thumb,jpeg_huffman_index_put,jpeg,L2,"void (*table, colour): the place of each length's symbols to 0x2021090c or 0x2021094c on; inferred: from its code"
+0x0828d93a,thumb,jpeg_huffman_valid_put,jpeg,L2,"void (void): which lengths there are, to 0x20210884 and 0x20210888; inferred: from its code"
+0x0828d98c,thumb,jpeg_huffman_setup,jpeg,L3,"void (void): all of that, from the picture's own tables or the usual ones; observed: tools/drivers.py tour: writes 0x20210884, 0x20210888 and 0x2021088c first"
+0x0828dce0,thumb,mbio_encode_start,jpeg,L2,"void (blocks): tells the output side how many blocks to take, 0x2021180c, and starts it; inferred: from its code"
+0x0828dd38,thumb,jpeg_restart_put,jpeg,L2,void (void): writes the next restart marker; inferred: from its code
+0x0828dd74,thumb,jpeg_app0_put,jpeg,L2,int (void): writes the JFIF header; inferred: from its code
+0x0828dde6,thumb,jpeg_frame_put,jpeg,L2,int (void): writes the frame's header: size and sampling; inferred: from its code
+0x0828de6c,thumb,jpeg_scan_put,jpeg,L2,int (void): writes the scan's header; inferred: from its code
+0x0828dee4,thumb,jpeg_quant_put,jpeg,L2,int (void): writes the quantisation tables; inferred: from its code
+0x0828df8a,thumb,jpeg_huffman_put,jpeg,L2,"int (kind, *lengths, *symbols): writes a Huffman table; inferred: from its code"
+0x0828e0b2,thumb,jpeg_restart_interval_put,jpeg,L2,"int (void): writes the restart interval, if there is one; inferred: from its code"
 0x082cb126,label,jpeg_bitrev6,jpeg,L1,"observed: 64 bytes, entry i is i with its 6 bits reversed"

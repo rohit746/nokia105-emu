@@ -1,11 +1,32 @@
 address,kind,name,module,level,evidence
-0x00016c54,thumb,rtc_event_put,rtc,L1,observed: stores its argument in a ring kept at 0x042f9c5c; 0x00016cbe passes 0x72 to 0x74
-0x00016cbe,thumb,rtc_isr,rtc,L1,"observed: reads 0x820011b4 and 0x820011b0, writes the bits back to 0x820011b8"
-0x00016e12,thumb,rtc_wait_set,rtc,L1,"observed: waits for bits 8-11 or 12-15 of the word at 0x042f9c5c to clear, and calls the assertion after 100 tries"
-0x00016e74,thumb,rtc_set_time,rtc,L1,observed: writes four checked fields to 0x82001190..9c
+0x00016c54,thumb,rtc_event_put,rtc,L2,"void (event): stores an event in a ring kept at 0x042f9c5c, unless it is full; observed: tools/drivers.py day: runs"
+0x00016c7e,thumb,rtc_deferred,rtc,L3,"void (void): the deferred part of line 66: hands each event of the ring to the callback that 0x04025d06 is (0x0001154c); observed: tools/drivers.py day: calls 0x0001154c, 0x000114e2 and 0x00011608 first"
+0x00016cbe,thumb,rtc_isr,rtc,L3,"uint (void): line 66: reads 0x820011b4 and the enables 0x820011b0, puts event 0x73 for bit 3, the day, 0x74 for bit 1, the minute, and 0x72 for bit 4, the alarm, whose enable it clears, forgets the updates that are done, bits 8 to 15, clears the bits through 0x820011b8, and asks for its deferred part, 0x00016c7e, if there was an event; observed: tools/drivers.py tour: writes 0x820011b8, reads 0x820011b4 and 0x820011b0, returns 0x0"
+0x00016e12,thumb,rtc_wait_set,rtc,L3,"int (what, wait): 0 when no update of the time (what 0) or of the alarm (what 1) is on its way, bits 8 to 11 or 12 to 15 at 0x042f9c5c; 1 for one that is, or waits for it, 100 times 20 ms at most, and then an assertion; observed: tools/drivers.py tour: returns 0x0"
+0x00016e74,thumb,rtc_set_time,rtc,L2,"int (time, day): checks seconds, minutes, hours and days, takes the minute's interrupt off, writes them to 0x82001190 to 0x8200119c and notes four updates to wait for; 0x71 for a wrong time; inferred: from its code"
 0x00016ee2,label,,rtc,L0,"observed: in 0x00016e74, starts the first of its four writes, to 0x82001190"
-0x00017028,thumb,rtc_set_alarm,rtc,L1,observed: writes four checked fields to 0x820011a0..ac
-0x00017146,thumb,,rtc,L0,observed: starts with a push and is called once in a run through a veneer; waits through 0x00016e12 and clears bit 4 of 0x820011b0
-0x0001727c,thumb,rtc_kept_time,rtc,L1,"observed: 0 if the chip id is 0x1161a000 and the high byte of 0x820011d0 is not 0xbb, else 1"
-0x04004d6a,thumb,rtc_boot_check,rtc,L1,"observed: calls 0x0001727c through a veneer, and takes another path when that returns 0; inferred: there the clock is reset"
+0x00016f4a,thumb,rtc_get_time,rtc,L3,"void (*time): seconds, minutes, hours and days from 0x82001180 to 0x8200118c, or those last set while an update is on its way; observed: tools/drivers.py tour: reads 0x82001180, 0x82001184 and 0x82001188, calls 0x00016e12"
+0x00016faa,thumb,rtc_set_day,rtc,L2,int (day): writes the days to 0x8200119c alone; 0x71 for a wrong day; inferred: from its code
+0x00017028,thumb,rtc_set_alarm,rtc,L3,"int (time, day): checks the fields, takes the alarm's interrupt off, writes them to 0x820011a0 to 0x820011ac, enables it again and marks the alarm as set with 0xa5 in the low byte of a spare register, which the chip decides; 0x71 for a wrong time; observed: tools/drivers.py day: writes 0x820011b0, 0x820011a0 and 0x820011a4 first, reads 0x820011b0 and 0x820011d0, returns 0x0"
+0x00017146,thumb,rtc_clear_alarm,rtc,L3,"void (void): takes the alarm's interrupt off, marks the alarm as not set with 0xa4 in that spare register, and sets it to a day long past; observed: tools/drivers.py tour: writes 0x820011b0, 0x820011d4 and 0x820011a0 first, reads 0x820011b0 and 0x820011d0"
+0x00017204,thumb,rtc_alarm_irq_clear,rtc,L2,"void (void): clears bit 4, the alarm, in the RTC's status through 0x820011b8 and waits until it is gone, ten reads at most; inferred: from its code"
+0x00017254,thumb,rtc_mark_kept,rtc,L3,"void (void): puts 0xbb in the high byte of the spare register 0x820011d0, for the next start; what 0x0001727c looks at; observed: tools/drivers.py power: writes 0x820011d4, reads 0x820011d0"
+0x0001727c,thumb,rtc_kept_time,rtc,L3,"int (void): 0 if the chip is the one with the number 0x1161a000 and the high byte of 0x820011d0 is not 0xbb: the RTC has lost its time; else 1; observed: tools/drivers.py tour: reads 0x820011d0, returns 0x1"
+0x0001729e,thumb,rtc_delay,rtc,L2,"void (ms): sleeps in a thread, else counts the ms in a loop; inferred: from its code"
+0x04004a98,thumb,rtc_date_of,rtc,L3,"int (*out, days): the date for a number of days, or the default for one that is too big; observed: tools/drivers.py tour: returns 0x0"
+0x04004b2a,thumb,rtc_days_of,rtc,L3,uint (date): the days since the start of the year 2000 for a date; observed: tools/drivers.py tour: returns 0xb69e
+0x04004cfa,thumb,rtc_date_reset,rtc,L2,"void (void): sets the clock to 1 January of the year that was stored last, or to the default date; inferred: from its code"
+0x04004d6a,thumb,rtc_boot_check,rtc,L3,"void (void): at boot: compares the clock with the time that was stored last and with whether it was kept (0x0001727c), and sets it to a default time when they don't fit; observed: tools/drivers.py tour: reads 0x82001180, 0x82001184 and 0x82001188, calls 0x00016f4a, 0x040c3834 and 0x040c526a first"
+0x04004e12,thumb,rtc_was_reset,rtc,L3,int (void): 1 once after the clock was set back; observed: tools/drivers.py tour: returns 0x0
+0x04004e26,thumb,rtc_date_get,rtc,L3,"int (*out): the day, month, year and day of the week, from the days of 0x00016f4a; sets the date back when the clock lost it; observed: tools/drivers.py tour: reads 0x82001180, 0x82001184 and 0x82001188, returns 0x0"
+0x04004e88,thumb,rtc_clock_get,rtc,L3,"int (*out): the seconds, minutes and hours; sets the date back when they make no sense; observed: tools/drivers.py tour: reads 0x82001180, 0x82001184 and 0x82001188, returns 0x0"
+0x04004ef8,thumb,rtc_clock_ms_get,rtc,L2,"int (*out): the time with ms, counted between two seconds with the ms counter; inferred: from its code"
+0x04004f96,thumb,rtc_seconds_get,rtc,L2,uint (void): the seconds since the start of the year 2000; inferred: from its code
+0x04004fd2,thumb,rtc_alarm_forget,rtc,L3,"void (void): forgets that alarm and clears it in the clock; observed: tools/drivers.py tour: writes 0x820011b0, 0x820011d4 and 0x820011a0 first, reads 0x820011b0 and 0x820011d0"
+0x04004ff4,thumb,rtc_alarm_set_at,rtc,L3,"int (time, date): sets the alarm for a date and a time to come; 4 or 5, and none, for others; observed: tools/drivers.py day: writes 0x820011b0, 0x820011a0 and 0x820011a4 first, reads 0x82001180 and 0x82001184, returns 0x0"
+0x040050f8,thumb,rtc_is_alarm_start,rtc,L2,int (void): whether the phone was started within 8 s after its alarm; inferred: from its code
+0x04005150,thumb,rtc_calendar_get,rtc,L2,"void (*out): date and time as nine numbers, with the day of the year; inferred: from its code"
+0x040051c0,thumb,rtc_weekday_of,rtc,L2,int (date): the day of the week; inferred: from its code
+0x04025d06,thumb,rtc_event,rtc,L3,"void (*event): line 66's callback: sends the RTC's task a signal for an alarm, a minute or a day; observed: tools/drivers.py day: for event 0x74 sends signal 0x902 to thread 9 with 0x00019340"
+0x04025fce,thumb,rtc_alarm_store,rtc,L2,void (seconds): stores when the alarm is to come; observed: tools/drivers.py tour: runs
 0x042f9c5c,label,rtc_state,rtc,L1,"observed: the literal 0x00016c54, 0x00016cbe and 0x00016e12 work on"

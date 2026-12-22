@@ -1,17 +1,17 @@
 {
-  "source": "64df920495dd4392",
+  "source": "3e4079a84a4e6a46",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25559,
-  "executed": 6727,
+  "functions": 25570,
+  "executed": 6728,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 189,
-    "L1": 135,
-    "L2": 407,
-    "L3": 249
+    "L0": 152,
+    "L1": 51,
+    "L2": 1336,
+    "L3": 1383
   },
   "strays": [],
   "dsp_words": 26334,
@@ -20,14 +20,14 @@
       "size": 186596,
       "code": 105544,
       "data": 81052,
-      "functions": 1782,
-      "executed": 1036
+      "functions": 1787,
+      "executed": 1037
     },
     "kern": {
       "size": 771604,
       "code": 589330,
       "data": 182274,
-      "functions": 6222,
+      "functions": 6228,
       "executed": 2378
     },
     "kern_data": {
@@ -40,7 +40,7 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18930,
+      "data": 18714,
       "functions": 0,
       "executed": 0
     },
@@ -54,7 +54,7 @@
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 319227,
+      "data": 319059,
       "functions": 0,
       "executed": 0
     },
@@ -80,7 +80,7 @@
     ],
     "AHB global registers": [
       17,
-      71
+      72
     ],
     "APB global registers": [
       46,
@@ -104,7 +104,7 @@
     ],
     "JPEG decoder": [
       49,
-      31
+      33
     ],
     "Keypad": [
       8,
@@ -132,7 +132,7 @@
     ],
     "System counter": [
       3,
-      7
+      8
     ],
     "Timers": [
       7,
@@ -180,7 +180,7 @@
     ],
     "Unidentified 0x8b002000": [
       2,
-      48
+      50
     ],
     "Unidentified 0x8c000000": [
       16,
@@ -189,6 +189,10 @@
     "Unidentified 0x8d000000": [
       1,
       4
+    ],
+    "Unidentified 0x8d101000": [
+      5,
+      2
     ],
     "Unidentified 0x8d200000": [
       19,
@@ -207,10 +211,10 @@
       12
     ]
   },
-  "decompiler_sample": 1106,
-  "decompiled": 1106,
+  "decompiler_sample": 1109,
+  "decompiled": 1109,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 63,
+  "decompiled_warnings": 87,
   "indirect_calls": 1827,
   "errors": 9,
   "error_kinds": {
@@ -240,7 +244,7 @@
       },
       "global": {
         "kern": 45,
-        "ps": 2,
+        "ps": 3,
         "user": 146
       },
       "parameter": {
@@ -268,7 +272,7 @@
         "user": 20
       },
       "loose": {
-        "ps": 2,
+        "ps": 1,
         "user": 1
       },
       "other": {
@@ -281,8 +285,8 @@
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 346,
-      "loose": 3,
+      "global": 347,
+      "loose": 2,
       "parameter": 702,
       "returned": 121,
       "several": 4,
@@ -431,17 +435,16 @@
           "executed": 0
         }
       },
-      "errors": 4,
+      "errors": 3,
       "error_kinds": {
         "data": 1,
         "mode": 1,
-        "undecodable": 2
+        "undecodable": 1
       },
-      "errors_cleared": 0,
+      "errors_cleared": 1,
       "errors_explained": {
         "after_call": 2,
-        "image": 1,
-        "loose": 1
+        "image": 1
       },
       "errors_open": 0
     }

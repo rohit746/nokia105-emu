@@ -93,8 +93,6 @@ address,kind,name,module,level,evidence
 0x00016be0,thumb,gpio_defaults_init,boot,L3,"void (void): goes through the table of GPIO lines, 12 bytes an entry, and makes each an output with its value or an input; observed: tools/boot.py --calls: writes the GPIO registers from 0x8a000104 on"
 0x00016d5c,thumb,rtc_init,boot,L3,"int (void): the clock ""RTC"", clears its interrupts, and registers a handler for line 0x42; observed: tools/boot.py --calls: writes 0x820011b0 and returns 0"
 0x00017248,thumb,rtc_irq_bits_get,boot,L2,uint (void): the PMIC's 0x820011b4; inferred: from its code
-0x000174fa,thumb,i2c_open,boot,L3,int (bus): sets up one of 6 buses once; observed: tools/boot.py --calls: returns 0 for bus 0
-0x00017622,thumb,i2c_control,boot,L3,"int (bus, command, value): sets a parameter of an open bus; observed: tools/boot.py --calls: writes 0x81000028 of bus 1 and returns 0"
 0x0001ad38,thumb,os_words_reset,boot,L3,void (void): fills 100 words with one value and clears two; observed: tools/boot.py --calls: runs once in 0x00018fc6
 0x0001ad54,thumb,fault_flag_set,boot,L3,void (flag): whether a fault starts the phone again; kept for 0x00011e76; observed: tools/boot.py --calls: runs with 0
 0x0001ad72,thumb,diag_channels_copy,boot,L3,void (void): copies 400 bytes of what 0x0400c5d4 read; observed: tools/boot.py --calls: runs once
@@ -158,7 +156,6 @@ address,kind,name,module,level,evidence
 0x040159dc,thumb,devices_init,boot,L3,"void (void): battery and serial services, tones and the memory card's part; observed: tools/boot.py --calls: runs once, for 350,000 blocks"
 0x04015a7c,thumb,dsp_driver_open,boot,L3,int (int): marks the audio driver as open and registers a handler; observed: tools/boot.py --calls: returns 0
 0x04016af8,thumb,service_threads_start,boot,L3,"void (void): creates T_CM, T_DIAG, T_KPDSVR, T_AUDIO, T_EFS, T_TIMESVR, T_P_APP and T_FFS; observed: tools/boot.py --calls: creates the eight"
-0x04019312,thumb,audio_codec_init,boot,L3,"void (void): the analog audio part: its clocks, offsets and power; observed: tools/boot.py --calls: writes 0x8b0000a8, 0x8b0002c8 and 0x8b0002e4 among others"
 0x04025c24,thumb,page_idle_timer_start,boot,L3,"int (void): creates the timer ""DoIdleOnPage""; observed: tools/boot.py --calls: returns 1"
 0x04025e94,thumb,build_date_2,boot,L3,char *(void): a date as text; observed: tools/boot.py --calls: runs once
 0x04025ea4,thumb,production_settings_load,boot,L3,"void (void): NV item 0x16, 300 bytes, over defaults, with the ports' modes and rates and whether the phone may start without the key; observed: tools/boot.py --calls: runs once, after 0x0400c5d4"

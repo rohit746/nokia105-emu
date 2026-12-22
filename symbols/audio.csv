@@ -1,19 +1,345 @@
 address,kind,name,module,level,evidence
-0x000224c8,thumb,,audio,L0,observed: writes the low 4 bits of +0x0c of the block that 0x04302ca0 points to
+0x0002083c,thumb,audio_owner_set,audio,L3,"void (arm): bits 9 and 10 of 0x8b0001c4; with both set the codec's data comes from the ARM's side; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
+0x00020852,thumb,audio_owner_arm,audio,L3,"int (void): takes the codec for the ARM and logs it; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4, returns 0x0"
+0x00020866,thumb,audio_analog_set,audio,L3,"void (on): switches the analogue control block and the codec's part of the PMIC on or off, and sets up what follows from it; observed: tools/drivers.py day: writes 0x82001380, 0x82001390 and 0x820013ac first, reads 0x82001380 and 0x82001390"
+0x00020890,thumb,audio_ramp_start,audio,L3,"void (a, b): 0x000223c0, then 0x0402b80e; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000 first, reads 0x8a002000 and 0x8200139c"
+0x000208a4,thumb,audio_ramp_stop,audio,L2,"void (a, b): 0x000223dc, then 0x0402b310; inferred: from its code"
+0x000208b8,thumb,audio_analog_wake,audio,L3,"void (void): 0x0002233e with 1; observed: tools/drivers.py day: writes 0x8a002014, reads 0x8a002014"
+0x000208c2,thumb,audio_reset,audio,L3,"void (void): resets the codec: pulses bit 21 of 0x8b001068 and 0x8b002068, and bit 6 of the PMIC's 0x82001414; observed: tools/drivers.py day: writes 0x8b001068, 0x82001414 and 0x8b002068, reads 0x82001414"
+0x000208fe,thumb,audio_clock_set,audio,L3,"void (on): bits 7 and 1 of 0x8200140c; observed: tools/drivers.py day: writes 0x8200140c, reads 0x8200140c"
+0x00020948,thumb,audio_apb_set,audio,L3,"void (on): switches the codec's clock on through 0x8b0010a8, or off through 0x8b0020a8, bit 28, with bit 0 of 0x8200140c; observed: tools/drivers.py day: writes 0x8b0020a8, 0x8200140c and 0x8b0010a8, reads 0x8200140c"
+0x00020982,thumb,audio_earpiece_mute_set,audio,L3,"void (mute): the earpiece: mutes it (0x0402b8dc) or switches it on (0x0402b888); observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x00020996,thumb,audio_amplifier_set,audio,L2,"void (on, which): 0x0403777c; inferred: from its code"
+0x0002099e,thumb,audio_speaker_mute_set,audio,L3,"void (mute): the loudspeaker: mutes it (0x0402bc72), or switches it and its amplifier on (0x0402bc18, 0x0403777c); observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x000209ba,thumb,audio_headphone_note,audio,L3,"int (void): whether 0x04037790 gives 1, which it never does; observed: tools/drivers.py day: returns 0x0, calls 0x04037790"
+0x000209ca,thumb,audio_headphone_note_level,audio,L2,"int (void): what 0x04037790 leaves, or 0; inferred: from its code"
+0x000209de,thumb,audio_amplifier_quiet,audio,L2,void (on): 0x0403778e; inferred: from its code
+0x000209e6,thumb,audio_speaker_quiet,audio,L2,void (on): 0x0403e01c; inferred: from its code
+0x000209ee,thumb,audio_owner_is_arm,audio,L3,"int (void): 1 when bit 9 or 10 of 0x8b0001c4 is set; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x1"
+0x000209fc,thumb,codec_detect_ready,audio,L3,"int (void): 0, or -1 when 0x0402b5f4 finds the finding of a headset not ready; observed: tools/drivers.py day: returns 0x0, calls 0x0402b5f4"
+0x00020a0e,thumb,headset_detect_set,audio,L3,"void (on): 0x0402b6f4; observed: tools/drivers.py tour: writes 0x820013a8, 0x82001380 and 0x820013a0 first, reads 0x820013a8 and 0x82001380"
+0x00020a16,thumb,headset_microphone_test,audio,L2,int (void): 0x0402b738; inferred: from its code
+0x00020e14,thumb,vbc_eq_enable,audio,L3,"void (on): 0x0403d210; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x00020e1c,thumb,vbc_alc_enable,audio,L3,"void (on): 0x0403d22c; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x00020e24,thumb,vbc_filter_set,audio,L3,"void (which, coefficients ...): 0x0403d248; observed: tools/drivers.py day: writes 0x8200313c, 0x82003144 and 0x8200314c first, calls 0x0403d248"
+0x00020e40,thumb,vbc_filter_gain_set,audio,L3,"void (which, value): 0x0403d2d0; observed: tools/drivers.py day: writes 0x8200311c, 0x82003100 and 0x820031a8, calls 0x0403d2d0"
+0x00020e48,thumb,vbc_filter_clear,audio,L3,"void (which): 0x0403d30c; observed: tools/drivers.py day: reads 0x82003138, 0x8200311c and 0x82003100, calls 0x0403d30c"
+0x00020e50,thumb,vbc_volume_set,audio,L3,"void (value): 0x0403d34c; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x00020e58,thumb,vbc_volume_step_set,audio,L3,"void (mode): 0x0403d368; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x00020e60,thumb,vbc_volume_enable,audio,L3,"void (on): 0x0403d390; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x00020e68,thumb,vbc_alc_set,audio,L3,"void (*settings): 0x0403d3ac; observed: tools/drivers.py day: writes 0x8200304c, 0x82003050 and 0x82003054 first, calls 0x0403d3ac"
+0x00020e7a,thumb,vbc_alc_mode_set,audio,L3,"void (a, b): 0x0403d3f8, which does nothing; observed: tools/drivers.py day: calls 0x0403d3f8"
+0x00020e8a,thumb,vbc_side_tone_enable,audio,L3,"void (channel, on): 0x0403d3fc; observed: tools/drivers.py day: writes 0x8200307c and 0x82003044, reads 0x8200307c and 0x82003044"
+0x00020e96,thumb,vbc_side_tone_set,audio,L3,"void (channel, value): 0x0403d450; observed: tools/drivers.py day: writes 0x82003078 and 0x82003044, reads 0x82003078 and 0x82003044"
+0x000222cc,thumb,audio_channel_bits_set,audio,L3,"void (on, which, *register, left, right): the bits of the left channel, the right one or both; observed: tools/drivers.py day: writes 0x8a002000, reads 0x8a002000"
+0x00022316,thumb,audio_field_set,audio,L3,"void (which, *register, value, mask, shift, ...): a field for playing or for recording; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
+0x0002233e,thumb,audio_analog_bit3,audio,L3,"void (on): bit 3 of the control block's +0x14, 0x8a002014; observed: tools/drivers.py day: writes 0x8a002014, reads 0x8a002014"
+0x0002234e,thumb,audio_analog_wake_up,audio,L3,"void (void): writes 0x100 to 0x8a002010 and 8 to 0x8a002014, and sets that bit; observed: tools/drivers.py day: writes 0x8a002010 and 0x8a002014, reads 0x8a002014"
+0x00022360,thumb,audio_ramp_step_set,audio,L3,"void (value): bits 10 to 13 of 0x8a00200c; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
+0x00022384,thumb,audio_ramp_time_set,audio,L3,"void (value): bits 4 to 9 of 0x8a00200c; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
+0x000223a8,thumb,audio_analog_open,audio,L3,"void (on): for on, sets the ramp's time to 0x1a and its step to 0, and wakes the block; observed: tools/drivers.py day: writes 0x8a00200c, 0x8a002010 and 0x8a002014, reads 0x8a00200c and 0x8a002014"
+0x000223c0,thumb,audio_dac_channels_on,audio,L3,"void (on, which): writes 0x9999 to 0x8a002038 and 1 to 0x8a00203c, and sets the bits of the channels in 0x8a002000; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000, reads 0x8a002000"
+0x000223dc,thumb,audio_adc_channels_on,audio,L2,"void (on, which): the bits of the recording channels in 0x8a002000; inferred: from its code"
+0x000223ee,thumb,audio_adc_rate_round,audio,L2,"int (rate, *index): the nearest multiple of 4000 Hz, and which; inferred: from its code"
+0x00022416,thumb,audio_adc_rate_set,audio,L2,void (rate): the low 4 bits of 0x8a002018; inferred: from its code
+0x00022434,thumb,audio_dac_rate_round,audio,L3,"int (rate, *index): the nearest of the sampling rates from 8,000 to 96,000 Hz, and its number; observed: tools/drivers.py day: returns 0x7d00"
+0x000224c8,thumb,audio_dac_rate_set,audio,L3,"void (rate): the low 4 bits of 0x8a00200c; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
 0x000224d0,label,,audio,L0,"observed: in 0x000224c8, loads the pointer"
-0x000225c2,thumb,,audio,L0,observed: sets or clears the bits of a mask in a register
+0x000224e6,thumb,audio_ramp_enable,audio,L3,"void (on): bit 15 of 0x8a00200c; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
+0x000224f8,thumb,audio_ramp_state,audio,L3,"int (void): the low 2 bits of 0x8a002020; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x0"
+0x00022504,thumb,audio_ramp_go,audio,L3,"int (up): turns the ramp on and sets its direction, bit 14 of 0x8a00200c; 1 if that is a change; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c, returns 0x0"
+0x0002253a,thumb,audio_ramp_is_done,audio,L3,"int (up): whether the state is the one that the direction ends in; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x1"
+0x0002255c,thumb,audio_headset_irq,audio,L2,uint (void): bit 4 of 0x8a002020; inferred: from its code
+0x00022568,thumb,audio_ramp_irq,audio,L3,"uint (void): bit 5 of 0x8a002020, which ends the wait for the ramp; observed: tools/drivers.py day: reads 0x8a002020, returns 0x20"
+0x00022574,thumb,audio_irq_clear_0,audio,L3,"void (void): sets bit 0 of 0x8a002024; observed: tools/drivers.py day: writes 0x8a002024, reads 0x8a002024"
+0x00022586,thumb,audio_irq_clear_1,audio,L3,"void (void): sets bit 1 of 0x8a002024; observed: tools/drivers.py day: writes 0x8a002024, reads 0x8a002024"
+0x00022598,thumb,audio_irq_enable_0,audio,L3,"void (on): bit 0 of 0x8a002028; observed: tools/drivers.py day: writes 0x8a002028, reads 0x8a002028"
+0x000225a8,thumb,audio_irq_enable_1,audio,L3,"void (on): bit 1 of 0x8a002028; observed: tools/drivers.py day: writes 0x8a002028, reads 0x8a002028"
+0x000225b8,thumb,audio_ramp_registers_pass,audio,L2,"void (void): counts through the block's registers, which this build doesn't print; inferred: from its code"
+0x000225c2,thumb,register_bits,audio,L3,"void (on, *register, mask): sets or clears bits; observed: tools/drivers.py day: writes 0x8a00200c and 0x8a002014, reads 0x8a00200c and 0x8a002014"
 0x000225d2,label,,audio,L0,"observed: in 0x000225c2, its return"
-0x0402b476,thumb,codec_power_on,audio,L1,"observed: writes 0x6006 and 0xe006 to 0x820013d4, waits for bits 12 and 10"
-0x0402b538,thumb,codec_power_on_2,audio,L1,"observed: sets bits 8, 5 and 7 of 0x820013d4, waits for bits 4 and 3"
-0x04066e66,thumb,audio_power_step_13,audio,L1,"observed: runs, entry 13 of the table at 0x040a59d8"
-0x04066ffc,thumb,audio_analog_deferred,audio,L1,observed: runs; 0x0406739e registers it for line 16
+0x00022d14,thumb,audio_hal_choose,audio,L3,"void (*ops): 0x04079998, unless a note says no; observed: tools/drivers.py tour: calls 0x04079998"
+0x00022d28,thumb,codec_hal_choose,audio,L3,"void (*ops): 0x0403df38, unless a note says no; observed: tools/drivers.py tour: calls 0x0403df38"
+0x00022d3c,thumb,codec_ready_tell,audio,L3,"void (on): 0x0403df5e; observed: tools/drivers.py day: writes 0x8a00200c, 0x820013a4 and 0x82001398 first, reads 0x8a00200c and 0x820013a4"
+0x00022d44,thumb,codec_volumes_table_open,audio,L3,"int (void): keeps the table of volumes at 0x04305af0; observed: tools/drivers.py tour: returns 0x0, calls 0x0403df3c"
+0x00022d54,thumb,codec_volume_request,audio,L3,"int (*request): finds which outputs a volume is for and hands it to each (0x00022db0); observed: tools/drivers.py day: returns 0x0, calls 0x00022db0"
+0x00022db0,thumb,codec_volume_apply,audio,L3,"int (*request, output): turns a volume into the output's own steps and calls its function; observed: tools/drivers.py day: returns 0x0, calls 0x0403dda4 and 0x0403de06"
+0x0400082c,thumb,amplifier_shared_set,audio,L2,"void (which, on): two amplifiers on one pin: keeps who needs it, and switches outputs 0x1f, 0x20 and 0x21 by that; inferred: from its code"
+0x04000c8c,thumb,amplifier_set,audio,L3,"void (on): output 0x1f, the loudspeaker's amplifier, or its two sharing one pin (0x0400082c); observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x04000d0e,thumb,amplifier_is_shared,audio,L3,"int (void): whether outputs 0x1f and 0x20 are the same pin; observed: tools/drivers.py day: returns 0x0, calls 0x04000788"
+0x0402b1f0,thumb,codec_bits_set,audio,L3,"void (on, register, mask): sets or clears bits of a register of the PMIC; observed: tools/drivers.py tour: writes 0x82001380 and 0x820013a8, reads 0x82001380 and 0x820013a8"
+0x0402b21c,thumb,codec_channel_bits_set,audio,L3,"void (on, which, register, left, right): the same for the left channel, the right one or both; observed: tools/drivers.py day: writes 0x8200139c and 0x820012b0, reads 0x8200139c and 0x820012b0"
+0x0402b296,thumb,codec_bias_set,audio,L3,"void (on): bit 15 of 0x82001380; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
+0x0402b2a0,thumb,codec_micbias_set,audio,L3,"void (on): bits 7, 8 and 10 of 0x82001380; observed: tools/drivers.py tour: writes 0x82001380, reads 0x82001380"
+0x0402b2c8,thumb,codec_supply_set,audio,L3,"void (on): bits 11, 12 and 13 of 0x82001390, and its low 4 bits at 0xd; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390"
+0x0402b310,thumb,codec_adc_reset,audio,L2,"void (on): bit 11 of 0x82001394, then 0x0402be8e; inferred: from its code"
+0x0402b326,thumb,codec_dac_current_set,audio,L3,"void (value): bits 0 to 2 and 3 to 5 of 0x82001398; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
+0x0402b362,thumb,codec_headphone_ramp_left,audio,L3,"void (up): one of bits 9 and 10 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x0402b394,thumb,codec_headphone_ramp_right,audio,L3,"void (up): one of bits 7 and 8 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x0402b3c4,thumb,codec_micbias_user_set,audio,L3,"void (on, who): keeps who needs the microphone's supply and switches it for the first and the last; observed: tools/drivers.py tour: writes 0x82001380 and 0x820013a0, reads 0x82001380 and 0x820013a0"
+0x0402b3fc,thumb,codec_speaker_gain_set,audio,L3,"void (value): bits 12 and 13 of 0x820013a4; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402b422,thumb,codec_earpiece_gain_set,audio,L3,"void (value): bits 8 to 11 of 0x820013a4; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402b448,thumb,codec_clocks_set,audio,L3,"void (on): the low 5 bits of the register at +0x38 of the codec's second block; observed: tools/drivers.py day: writes 0x820012b8, reads 0x820012b8"
+0x0402b476,thumb,codec_power_on,audio,L3,"void (void): unless it is done: keeps the codec's 18 registers, writes 0x6006 and 0xe006 to 0x820013d4, waits for bits 12 and 10 in steps of 10 ms, and writes the registers back; observed: tools/drivers.py day: writes 0x820013ac, 0x820013bc and 0x82001380 first, reads 0x820013d4 and 0x820013ac"
+0x0402b52e,thumb,codec_common_set,audio,L3,"void (on): bit 12 of 0x82001380; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
+0x0402b538,thumb,codec_power_on_2,audio,L3,"void (void): the headphones' offset: sets bits 8, 5 and 7 of 0x820013d4 in steps, waits for its bits 4 and 3, without an end, and puts the supplies back; observed: tools/drivers.py day: writes 0x82001380, 0x820013d4 and 0x81000008 first, reads 0x820013d4 and 0x82001394"
+0x0402b5f4,thumb,headset_detect_ready,audio,L3,int (void): 0; observed: tools/drivers.py day: returns 0x0
+0x0402b5fc,thumb,headset_kind_find,audio,L3,"void (void): reads ADC channel 6 with the microphone's supply on until it is steady, and by that tells a headset with a microphone from headphones; observed: tools/drivers.py headset: writes 0x820013a8, 0x82001354 and 0x82001304 first, reads 0x820013a8 and 0x82001354"
+0x0402b6f4,thumb,headset_detect_power,audio,L3,"void (on): the supplies that finding out needs, on and then the finding, or off; observed: tools/drivers.py tour: writes 0x820013a8, 0x82001380 and 0x820013a0 first, reads 0x820013a8 and 0x82001380"
+0x0402b738,thumb,headset_has_microphone,audio,L2,int (void): finds out again; 1 for a headset with one; inferred: from its code
+0x0402b752,thumb,codec_clock_dac_set,audio,L3,"void (on): bit 5 of 0x820013ac; observed: tools/drivers.py day: writes 0x820013ac, reads 0x820013ac"
+0x0402b764,thumb,codec_open,audio,L3,"void (on): for on, the supplies, the calibration (0x0402b476) and the clocks in turn; for off, all of it back; observed: tools/drivers.py day: writes 0x82001380, 0x82001390 and 0x820013ac first, reads 0x82001380 and 0x82001390"
+0x0402b7fc,thumb,codec_speaker_supply_set,audio,L3,"void (on): bit 7 of 0x82001390; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390"
+0x0402b80e,thumb,codec_dac_set,audio,L3,"void (on, which): bits 12 and 11 of 0x8200139c, and 0x0402bee2; observed: tools/drivers.py day: writes 0x8200139c and 0x820013a0, reads 0x8200139c and 0x820013a0"
+0x0402b832,thumb,codec_dac_open,audio,L3,"void (on, which): the channels of the converter, its current and the paths; observed: tools/drivers.py day: writes 0x820013a0, 0x820012b0 and 0x82001398 first, reads 0x820013a0 and 0x820012b0"
+0x0402b862,thumb,codec_speaker_supply_2_set,audio,L3,"void (on): bit 8 of 0x82001390; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390"
+0x0402b876,thumb,codec_earpiece_mute_set,audio,L2,void (on): bit 7 of 0x820013a0; inferred: from its code
+0x0402b888,thumb,codec_earpiece_set,audio,L2,"void (on): the earpiece's amplifier: bits 1 and 5 of 0x8200139c, bit 2 of 0x820013a0 and 0x0402b876; inferred: from its code"
+0x0402b8cc,thumb,codec_earpiece_gain_put,audio,L3,"void (value): 0x0402b422; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402b8d4,thumb,codec_earpiece_gain_step,audio,L2,void (value): 0x0402b422; inferred: from its code
+0x0402b8dc,thumb,codec_earpiece_silent,audio,L3,"void (void): 0x0402b422 with 15; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402b8e6,thumb,codec_earpiece_gain_get,audio,L2,int (void): bits 8 to 11 of 0x820013a4; inferred: from its code
+0x0402b8fa,thumb,codec_headphone_timing,audio,L3,"void (void): how fast the headphones' amplifier comes up: fields of 0x820013bc and 0x820013c0; observed: tools/drivers.py day: writes 0x820013c0, 0x820013bc and 0x820013c4, reads 0x820013c0 and 0x820013bc"
+0x0402ba8c,thumb,codec_headphone_set,audio,L3,"void (on): the headphones' amplifier: with the timing, the offset and a ramp of 10 ms, so that it doesn't click; or off; observed: tools/drivers.py day: writes 0x8200139c, 0x820013c0 and 0x820013bc first, reads 0x8200139c and 0x820013c0"
+0x0402bb68,thumb,codec_headphone_mix_set,audio,L3,"void (on): bits 9 and 8 of 0x820013a0; observed: tools/drivers.py day: writes 0x820013a0, reads 0x820013a0"
+0x0402bb8a,thumb,codec_headphone_gain_set,audio,L3,"void (which, value): 4 bits for each side in 0x820013a4; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402bbe6,thumb,codec_headphone_gain_get,audio,L2,int (which): those bits; inferred: from its code
+0x0402bc18,thumb,codec_speaker_set,audio,L3,"void (on): the loudspeaker's amplifier: bits 13 and 0 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x0402bc3a,thumb,codec_speaker_mix_set,audio,L3,"void (on): bits 11 and 5 of 0x820013a0 in turn; observed: tools/drivers.py day: writes 0x820013a0, reads 0x820013a0"
+0x0402bc5c,thumb,codec_speaker_gain_put,audio,L3,"void (value): 0x0402b3fc; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0402bc64,thumb,codec_speaker_gain_step,audio,L2,"void (which, value): 0x0402b3fc; inferred: from its code"
+0x0402bc72,thumb,codec_speaker_silent,audio,L3,"void (void): 0x0402b3fc with 15, which it refuses; observed: tools/drivers.py day: calls 0x0402b3fc"
+0x0402bc7c,thumb,codec_adc_set,audio,L2,"void (on, which): the recording side: its channels, supplies and reset; inferred: from its code"
+0x0402bce2,thumb,codec_microphone_gain_set,audio,L3,"void (which, value): 0x0402beb0 for the left channel; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
+0x0402bcf8,thumb,codec_microphone_gain_step,audio,L2,"void (which, value): 0x0402beb0; inferred: from its code"
+0x0402bd04,thumb,codec_headset_microphone_set,audio,L2,"void (on): the headset's microphone, if a headset has one; observed: tools/drivers.py day: runs"
+0x0402bd3c,thumb,codec_microphone_set,audio,L3,"void (on): the phone's microphone: its supply, after a reset of the recording side; observed: tools/drivers.py day: writes 0x82001380 and 0x820013a0, reads 0x82001380 and 0x820013a0"
+0x0402bd60,thumb,codec_output_word,audio,L2,void *(which): the word of notes for the left or the right side; inferred: from its code
+0x0402bd7a,thumb,codec_note_adc_get,audio,L2,"int (void): the note, bits 0 to 3 of 0x0432dd10, that the recording side is to be closed; inferred: from its code"
+0x0402bd86,thumb,codec_note_headphone_get,audio,L2,int (void): the same in bits 12 to 15 for the headphones; inferred: from its code
+0x0402bd92,thumb,codec_note_earpiece_get,audio,L2,int (void): in bits 8 to 11 for the earpiece; inferred: from its code
+0x0402bd9e,thumb,codec_note_speaker_get,audio,L2,int (void): in bits 4 to 7 for the loudspeaker; inferred: from its code
+0x0402bdaa,thumb,codec_note_adc_clear,audio,L2,void (void): clears the first; inferred: from its code
+0x0402bdb8,thumb,codec_note_headphone_clear,audio,L2,void (void): clears the second; observed: tools/drivers.py day: runs
+0x0402bdc8,thumb,codec_note_earpiece_clear,audio,L2,void (void): clears the third; inferred: from its code
+0x0402bdd8,thumb,codec_note_speaker_clear,audio,L2,void (void): clears the fourth; observed: tools/drivers.py day: runs
+0x0402bdea,thumb,codec_registers_pass,audio,L2,"void (void): counts through the codec's registers, which this build doesn't print; observed: tools/drivers.py day: runs"
+0x0402bdfc,thumb,headset_adc_read,audio,L2,"int (void): the mean of 16 readings of ADC channel 6, for the calibration tool; inferred: from its code"
+0x0402be52,thumb,codec_sleep_set,audio,L3,"void (awake): bit 13 of 0x82001380, set for 0; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
+0x0402be6c,thumb,codec_buffer_set,audio,L3,"void (on): bit 11 of 0x82001380; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
+0x0402be7c,thumb,codec_adc_supply_set,audio,L2,void (on): bit 10 of 0x82001390; inferred: from its code
+0x0402be8e,thumb,codec_adc_reset_pulse,audio,L3,"void (void): bit 10 of 0x82001394 on and off; observed: tools/drivers.py tour: writes 0x82001394, reads 0x82001394"
+0x0402beb0,thumb,codec_microphone_gain_write,audio,L3,"void (value): bits 6 to 8 of 0x82001398; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
+0x0402bed2,thumb,codec_output_common_set,audio,L3,"void (on): bit 2 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x0402bee2,thumb,codec_dac_mix_set,audio,L3,"void (on): bit 12 of 0x820013a0; observed: tools/drivers.py day: writes 0x820013a0, reads 0x820013a0"
+0x0402bef4,thumb,codec_speaker_mix_left,audio,L3,"void (on): bit 11 of 0x820013a0; observed: tools/drivers.py day: writes 0x820013a0, reads 0x820013a0"
+0x0402bf06,thumb,codec_speaker_mix_right,audio,L3,"void (on): bit 5 of 0x820013a0; observed: tools/drivers.py day: writes 0x820013a0, reads 0x820013a0"
+0x0402bf16,thumb,codec_microphone_path_set,audio,L3,"void (on): bit 1 of 0x820013a0; observed: tools/drivers.py tour: writes 0x820013a0, reads 0x820013a0"
+0x0402bf26,thumb,codec_headset_path_set,audio,L3,"void (on): bit 0 of 0x820013a0; observed: tools/drivers.py tour: writes 0x820013a0, reads 0x820013a0"
+0x0402bf36,thumb,codec_offset_bit9_set,audio,L3,"void (on): bit 9 of 0x820013d4; observed: tools/drivers.py day: writes 0x820013d4, reads 0x820013d4"
+0x0402bf48,thumb,codec_is_calibrated,audio,L3,"int (void): whether bits 12 and 10 of 0x820013d4 are both set; observed: tools/drivers.py day: reads 0x820013d4, returns 0x0"
+0x0402bf74,thumb,headset_sense_set,audio,L3,"void (on): bit 11 of 0x820013a8; observed: tools/drivers.py tour: writes 0x820013a8, reads 0x820013a8"
+0x0402bf86,thumb,headset_sense_power_set,audio,L3,"void (on): bit 6 of 0x820013a8, clear for on; observed: tools/drivers.py tour: writes 0x820013a8, reads 0x820013a8"
+0x0402bfa0,thumb,headset_sense_input_set,audio,L3,"void (on): bit 10 of 0x820013a8; observed: tools/drivers.py headset: writes 0x820013a8, reads 0x820013a8"
+0x0403777c,thumb,amplifier_switch,audio,L3,"void (on, which): for 0, the loudspeaker's amplifier (0x04000c8c); nothing for others; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
+0x0403778e,thumb,amplifier_quiet,audio,L2,void (on): does nothing on this phone; inferred: from its code
+0x04037790,thumb,audio_note_get,audio,L3,"int (*out): 0, and 0 in what it points to: a setting this phone doesn't have; observed: tools/drivers.py day: returns 0x0"
+0x0403d210,thumb,vbc_eq_enable_write,audio,L3,"void (on): bit 10 of 0x82003048; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x0403d22c,thumb,vbc_alc_enable_write,audio,L3,"void (on): bit 9 of 0x82003048; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x0403d248,thumb,vbc_filter_write,audio,L3,"void (which, ...): the coefficients of one of the codec's filters, to registers from 0x82003100 on, by a switch; observed: tools/drivers.py day: writes 0x8200313c, 0x82003144 and 0x8200314c first"
+0x0403d2d0,thumb,vbc_filter_gain_write,audio,L3,"void (which, value): the same for a filter's strength; observed: tools/drivers.py day: writes 0x8200311c, 0x82003100 and 0x820031a8"
+0x0403d30c,thumb,vbc_filter_zero,audio,L3,"void (which): writes 0 to a filter's registers; observed: tools/drivers.py day: reads 0x82003138, 0x8200311c and 0x82003100"
+0x0403d34c,thumb,vbc_volume_write,audio,L3,"void (value): the low 8 bits of 0x82003048; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x0403d368,thumb,vbc_volume_mode_write,audio,L3,"void (mode): bit 8 of 0x82003048, clear for 0x10; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x0403d390,thumb,vbc_volume_enable_write,audio,L3,"void (on): bit 11 of 0x82003048; observed: tools/drivers.py day: writes 0x82003048, reads 0x82003048"
+0x0403d3ac,thumb,vbc_alc_write,audio,L3,"void (*settings): 14 numbers to 0x8200304c on; observed: tools/drivers.py day: writes 0x8200304c, 0x82003050 and 0x82003054 first"
+0x0403d3f8,thumb,vbc_alc_mode_write,audio,L2,"void (a, b): does nothing; observed: tools/drivers.py day: runs"
+0x0403d3fc,thumb,vbc_side_tone_enable_write,audio,L3,"void (channel, on): a bit of the channel's word: bit 7 of 0x82003044 for the first, bit 12 of 0x82003078 and 0x8200307c for others; observed: tools/drivers.py day: writes 0x8200307c and 0x82003044, reads 0x8200307c and 0x82003044"
+0x0403d450,thumb,vbc_side_tone_write,audio,L3,"void (channel, value): a strength up to 0x78 to the same words; observed: tools/drivers.py day: writes 0x82003078 and 0x82003044, reads 0x82003078 and 0x82003044"
+0x0403d4b8,thumb,codec_gains_put,audio,L3,"void (which): writes the volumes kept at 0x04360094 to the codec; observed: tools/drivers.py day: writes 0x820013a4 and 0x82001398, reads 0x820013a4 and 0x82001398"
+0x0403d518,thumb,codec_streams_need,audio,L3,"int (streams, stop): what each stream needs of the codec, by the table at 0x0409a6e8; observed: tools/drivers.py day: returns 0x0, calls 0x04065eb6, 0x04065e72 and 0x04067160"
+0x0403d592,thumb,codec_gain_unlock,audio,L2,void (void): gives back the mutex that 0x0403d86e takes; observed: tools/drivers.py day: runs
+0x0403d5ac,thumb,codec_paths_close,audio,L2,"void (void): once the volumes are down, switches off the amplifiers that nobody uses; inferred: from its code"
+0x0403d684,thumb,codec_gain_signal,audio,L2,void (signal): sends a signal to the task PGA_ADJ_TASK; inferred: from its code
+0x0403d6b0,thumb,codec_gain_timer,audio,L2,void (void): a timer's function: the next step of a volume; inferred: from its code
+0x0403d6c4,thumb,codec_speaker_gain_next,audio,L2,int (which): moves the loudspeaker's volume one step to where it should be; 1 until it is there; inferred: from its code
+0x0403d752,thumb,codec_headphone_gain_next,audio,L2,int (which): the same for the headphones; inferred: from its code
+0x0403d7e0,thumb,codec_microphone_gain_next,audio,L2,int (which): the same for the microphone; inferred: from its code
+0x0403d86e,thumb,codec_gain_lock,audio,L2,"void (void): takes the volumes' mutex, in a thread; observed: tools/drivers.py day: runs"
+0x0403d974,thumb,codec_gain_thread_open,audio,L2,void (void): makes the task PGA_ADJ_TASK (0x0403d89a) once; observed: tools/drivers.py tour: runs
+0x0403d9b2,thumb,codec_hal_open,audio,L3,"int (*ops): clears the state at 0x04360094, makes both tasks of the codec and takes the codec for the ARM; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4, returns 0x0"
+0x0403d9f8,thumb,codec_hal_start,audio,L3,"int (streams, rate): notes which streams run and with what rate, and wakes the codec's task; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
+0x0403da46,thumb,codec_hal_stop,audio,L3,"int (streams): the reverse; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
+0x0403db54,thumb,codec_hal_microphone,audio,L2,"int (*request): which microphone, on or off; inferred: from its code"
+0x0403dc2e,thumb,codec_headset_check,audio,L3,"void (void): 0x000209fc, when the settings ask for it; observed: tools/drivers.py day: calls 0x000209fc"
+0x0403dc42,thumb,codec_hal_detect_settings,audio,L3,int (*request): keeps the settings for finding a headset; observed: tools/drivers.py day: returns 0x0
+0x0403dcbe,thumb,codec_hal_control,audio,L3,"int (what, argument): a switch over what the layer above can ask: paths, volumes, muting; observed: tools/drivers.py ""app settings"": reads 0x8b0001c4, returns 0x0"
+0x0403dda4,thumb,codec_hal_speaker_volume,audio,L3,"int (*request): keeps the loudspeaker's volume and writes it when the codec runs; observed: tools/drivers.py day: returns 0x0, calls 0x04065e3a"
+0x0403de06,thumb,codec_hal_headphone_volume,audio,L3,"int (*request): the same for the headphones; observed: tools/drivers.py day: returns 0x0, calls 0x04065e3a"
+0x0403de78,thumb,codec_hal_earpiece_volume,audio,L2,int (*request): the same for the earpiece; inferred: from its code
+0x0403deca,thumb,codec_hal_microphone_volume,audio,L2,int (*request): the same for the microphone; inferred: from its code
+0x0403df38,thumb,codec_hal_ops_get,audio,L3,"void *(void): the codec's functions for the layer above, at 0x0409a738; observed: tools/drivers.py tour: returns an address"
+0x0403df3c,thumb,codec_volumes_table_get,audio,L3,void *(void): the table at 0x0409a748; observed: tools/drivers.py tour: returns an address
+0x0403df42,thumb,codec_rates_put,audio,L3,"void (void): writes the kept sampling rates for playing and recording; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
+0x0403df5e,thumb,codec_ready,audio,L3,"void (on): when the codec has come up: rates, volumes and paths; logs it; observed: tools/drivers.py day: writes 0x8a00200c, 0x820013a4 and 0x82001398 first, reads 0x8a00200c and 0x820013a4"
+0x0403dfa2,thumb,amplifier_mode_set,audio,L3,"int (which, on): sets the loudspeaker's amplifier up by its settings and switches it; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c, returns 0x0"
+0x0403e002,thumb,codec_detect_apply,audio,L3,"void (void): applies those settings, unless the codec is on; observed: tools/drivers.py day: calls 0x04065e56"
+0x0403e01c,thumb,codec_speaker_quiet,audio,L2,void (on): mutes the loudspeaker when nobody asked for it; inferred: from its code
+0x0403e048,thumb,codec_paths_put,audio,L3,"void (void): switches every path as kept; observed: tools/drivers.py day: writes 0x820013a4, 0x8200139c and 0x82001380 first, reads 0x820013a4 and 0x8200139c"
+0x0403e0ac,thumb,amplifier_defaults,audio,L3,int (void): the first settings of the loudspeaker's amplifier; observed: tools/drivers.py tour: returns 0x0
+0x0403e0ca,thumb,codec_gains_step,audio,L2,"void (void): one step of all volumes that aren't there yet, again after a while, else 0x0403d5ac; inferred: from its code"
+0x0403e128,thumb,codec_mute_set,audio,L2,int (request): mutes or opens the loudspeaker; inferred: from its code
+0x0403e19c,thumb,codec_earpiece_gain_next,audio,L2,int (which): moves the earpiece's gain one step towards the one that is wanted; 1 until it is there; inferred: from its code
+0x0406548c,thumb,pcm_setup,audio,L2,"int (*settings): resets the serial sound port at 0x8f000000 and writes who gives the clock, the format, the width and the speed; inferred: from its code"
+0x04065556,thumb,pcm_send_done,audio,L2,"void (void): what the sending DMA channel calls: goes on with the next piece, or with silence; inferred: from its code"
+0x040655de,thumb,pcm_receive_done,audio,L2,void (void): what the receiving channel calls: goes on with the next piece; inferred: from its code
+0x04065664,thumb,pcm_open,audio,L3,"void (void): finds the clock ""PCM"", turns line 39 and the interrupts off and clears the state at 0x0438bc4c; observed: tools/drivers.py tour: writes 0x8000100c and 0x8f000018, reads 0x8f000018"
+0x040656ac,thumb,pcm_start,audio,L2,"int (*settings, function): checks the settings, switches the clock on, sets the port up and takes two DMA channels; inferred: from its code"
+0x04065796,thumb,pcm_stop,audio,L2,"int (void): stops both channels, turns the port off and gives everything back; inferred: from its code"
+0x040657f6,thumb,pcm_send_next,audio,L2,"int (data, bytes): what to send next; inferred: from its code"
+0x04065824,thumb,pcm_receive_next,audio,L2,"int (data, bytes): where to put what comes next; inferred: from its code"
+0x04065850,thumb,pcm_send_enable,audio,L3,"void (on): bit 3 of 0x8f000018; observed: tools/drivers.py tour: writes 0x8f000018, reads 0x8f000018"
+0x04065866,thumb,pcm_receive_enable,audio,L3,"void (on): bit 0 of 0x8f000018; observed: tools/drivers.py tour: writes 0x8f000018, reads 0x8f000018"
+0x0406589c,thumb,pcm_width_set,audio,L2,void (*settings): bits 4 and 5 of 0x8f000008; inferred: from its code
+0x040658e8,thumb,pcm_state_clear,audio,L3,int (*state): clears three words; observed: tools/drivers.py tour: returns 0x0
+0x04065906,thumb,pcm_clock_set,audio,L2,void (on): the clock's object on or off; inferred: from its code
+0x0406591c,thumb,pcm_dma_set,audio,L2,void (on): bit 14 of 0x8f000008; inferred: from its code
+0x04065934,thumb,pcm_send_dma_setup,audio,L2,void (void): the sending channel: from memory to 0x8f000000; inferred: from its code
+0x0406597c,thumb,pcm_receive_dma_setup,audio,L2,void (void): the receiving channel: from 0x8f000002 to memory; inferred: from its code
+0x04065e04,thumb,codec_state_signal,audio,L3,"void (void): logs it and wakes the task SPRD_CODEC_TASK, if the codec is the ARM's; observed: tools/drivers.py day: reads 0x8b0001c4, calls 0x000209ee"
+0x04065e3a,thumb,codec_is_ready,audio,L3,int (void): whether the state is 4; observed: tools/drivers.py day: returns 0x0
+0x04065e56,thumb,codec_is_on,audio,L3,int (void): whether the state is 3 or more; observed: tools/drivers.py tour: returns 0x0
+0x04065e72,thumb,codec_wishes_merge,audio,L2,"void (*to, *from): adds wishes; on and off together cancel out; observed: tools/drivers.py day: runs"
+0x04065eb6,thumb,codec_target_add,audio,L3,"void (use, off): adds what a use of the codec needs to what the task should bring about; observed: tools/drivers.py day: calls 0x04065e72 and 0x04067160"
+0x04065f82,thumb,codec_streams_note,audio,L2,"void (streams, stop): keeps which streams run; observed: tools/drivers.py day: runs"
+0x04066030,thumb,codec_event_set,audio,L2,"void (set, flags): sets or clears flags of the task's event; observed: tools/drivers.py day: runs"
+0x0406604e,thumb,codec_event_test,audio,L3,int (flags): whether one is set; observed: tools/drivers.py day: returns 0x0
+0x04066074,thumb,codec_target_take,audio,L3,"void (void): takes the wishes that came together and leaves out what is there already; observed: tools/drivers.py day: calls 0x0406604e, 0x04065e72 and 0x040671e8 first"
+0x0406612e,thumb,codec_state_set,audio,L2,"void (state): logs the old state and the new one, up to 13, and keeps it; observed: tools/drivers.py day: runs"
+0x04066170,thumb,codec_step_0,audio,L3,"int (void): entry 0 of the table at 0x040a59d8: goes on when something is to be switched on; observed: tools/drivers.py day: returns 0x1, calls 0x040672d2 and 0x0406612e"
+0x04066198,thumb,codec_state_end,audio,L3,"void (keep): stops the timer, clears what is done and tells the layer above; observed: tools/drivers.py day: writes 0x8a00200c, 0x820013a4 and 0x82001398 first, reads 0x8a00200c and 0x820013a4"
+0x040661c6,thumb,codec_wait,audio,L3,"int (ms): lets the timer wake the task after a time; 1 for none; observed: tools/drivers.py day: writes 0x81000008, 0x8100000c and 0x81000000, reads 0x81000008 and 0x8100000c, returns 0x0"
+0x0406620c,thumb,codec_step_1,audio,L3,"int (void): entry 1: powers the codec up, with its analogue block, a reset and the rates, or down when nothing is needed; observed: tools/drivers.py day: writes 0x8a002014, 0x8a00200c and 0x8a002010 first, reads 0x8a002014 and 0x8a00200c, returns 0x1"
+0x0406629e,thumb,codec_step_2,audio,L3,"int (void): entry 2: chooses the way: recording, playing, or back; observed: tools/drivers.py day: writes 0x8200140c, reads 0x8200140c, returns 0x1"
+0x040662c8,thumb,codec_owner_tell,audio,L2,void (on): notes whether the outputs are ready and tells the layer above; observed: tools/drivers.py day: runs
+0x040662f0,thumb,codec_step_4,audio,L3,"int (void): entry 4, everything is as it should be: looks for the next wish; observed: tools/drivers.py day: writes 0x8a00200c, 0x820013a4 and 0x82001398 first, reads 0x8a00200c and 0x820013a4, returns 0x1"
+0x040664ae,thumb,codec_step_3,audio,L3,"int (void): entry 3: logs what is to be done and starts it; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
+0x04066604,thumb,codec_step_adc_open,audio,L2,int (void): the recording side's converter on or off; inferred: from its code
+0x0406666e,thumb,codec_step_adc_channels,audio,L2,int (void): its channels; inferred: from its code
+0x040666d2,thumb,codec_step_silence,audio,L3,"int (void): mutes all outputs before a change; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4, returns 0x1"
+0x04066716,thumb,codec_step_speaker_supply,audio,L3,"int (void): the loudspeaker's supply, on or off; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390, returns 0x1"
+0x0406674e,thumb,codec_dac_step,audio,L3,"int (void): the playing side's converter: its clock, channels and current; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000 first, reads 0x8a002000 and 0x8200139c, returns 0x1"
+0x0406680a,thumb,codec_ramp_step,audio,L3,"int (void): starts the ramp and waits for it, 250 ms at most; observed: tools/drivers.py day: returns 0xffa5, calls 0x040672d2"
+0x040668f8,thumb,codec_step_dac_on,audio,L3,"int (void): both, for playing; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000 first, reads 0x8a002000 and 0x8200139c, returns 0x1"
+0x0406698e,thumb,codec_step_dac_off,audio,L3,"int (void): the reverse; observed: tools/drivers.py day: returns 0x1, calls 0x040672d2 and 0x0406612e"
+0x04066a98,thumb,codec_headphone_step,audio,L3,"int (void): the headphones' amplifier and what goes to it; observed: tools/drivers.py day: writes 0x820013a0, 0x8200139c and 0x820013c0 first, reads 0x820013a0 and 0x8200139c, returns 0x1"
+0x04066b3c,thumb,codec_step_headphone,audio,L3,"int (void): the headphones on or off, with the waits that takes; observed: tools/drivers.py day: writes 0x820013c0, 0x820013bc and 0x820013c4 first, reads 0x820013c0 and 0x820013bc, returns 0x0"
+0x04066ce4,thumb,codec_speaker_step,audio,L3,"int (void): the loudspeaker's amplifier and what goes to it; observed: tools/drivers.py day: writes 0x820013a0 and 0x8200139c, reads 0x820013a0 and 0x8200139c, returns 0x1"
+0x04066d66,thumb,codec_step_speaker,audio,L3,"int (void): the loudspeaker and the earpiece on or off; observed: tools/drivers.py day: writes 0x820013a0 and 0x8200139c, reads 0x820013a0 and 0x8200139c, returns 0x1"
+0x04066e4e,thumb,codec_ramp_timer,audio,L2,void (void): a timer's function: the ramp took too long: goes on without it; inferred: from its code
+0x04066e66,thumb,audio_power_step_13,audio,L3,"int (void): the ramp of the outputs: starts it, turns line 16 on, waits 600 ms at most, and ends it; observed: tools/drivers.py day: writes 0x8a00200c, 0x8000002c and 0x80000008 first, reads 0x8a00200c and 0x80000008, returns 0x1"
+0x04066ffc,thumb,audio_analog_deferred,audio,L3,"void (runs, argument): the deferred part of line 16: takes what the handler saw out of a ring, clears that interrupt in 0x8a002024 and, for the ramp, wakes the codec's task; observed: tools/drivers.py day: writes 0x8a002024, reads 0x8a002024 and 0x8b0001c4"
+0x04067040,thumb,audio_analog_isr,audio,L3,"uint (void): line 16: puts 1 for the ramp, bit 5 of 0x8a002020, or 2 for bit 4 in a ring, turns the line and both interrupts off, and returns 0xe05a05a5 for the deferred part 0x04066ffc; observed: tools/drivers.py day: writes 0x8000000c and 0x8a002028, reads 0x8a002020 and 0x8a002028, returns 0xe05a05a5"
 0x040670fa,label,,audio,L0,"observed: runs, a loop that calls through the table at 0x040a59d8 until a handler returns 0"
-0x0406739e,thumb,audio_power_init,audio,L1,observed: registers 0x04066ffc as the deferred handler of line 16
-0x0407999c,thumb,audio_dma_source,audio,L1,observed: chooses between a caller's buffer and 0x04390d00 by bit 12 of the word at 0x04390f80 + 0x0c
-0x0407f452,thumb,vbc_fifo_sizes,audio,L1,"observed: writes size - 1, at most 160, to bits 8-15 and 0-7 of 0x82003010"
-0x0407f492,thumb,vbc_fifo_silence,audio,L1,observed: writes 0 to 0x82003000 and 0x82003004 as often as asked
+0x04067124,thumb,codec_thread_open,audio,L2,void (void): makes the task SPRD_CODEC_TASK (0x04067098) once; observed: tools/drivers.py tour: runs
+0x04067160,thumb,codec_wish_copy,audio,L2,"void (*to, *from): copies the two rates of a wish; observed: tools/drivers.py day: runs"
+0x04067172,thumb,codec_wish_close,audio,L2,void (*wish): a wish to close everything as one for each part; observed: tools/drivers.py day: runs
+0x040671e8,thumb,codec_wish_drop_done,audio,L2,void (*wish): takes out what is as wished already; observed: tools/drivers.py day: runs
+0x040672b4,thumb,codec_timer_stop,audio,L3,"void (void): stops the wait of the ramp, if it runs; observed: tools/drivers.py day: calls 0x0406604e"
+0x040672d2,thumb,codec_wish_is,audio,L3,"int (*wish, value): whether they are equal; observed: tools/drivers.py day: returns 0x0"
+0x040672e0,thumb,codec_state_clear,audio,L2,void (void): clears 0x5c bytes of the state; observed: tools/drivers.py tour: runs
+0x040672f0,thumb,codec_timer,audio,L3,"void (void): a timer's function: ends a wait and wakes the task; observed: tools/drivers.py day: reads 0x8b0001c4, calls 0x04066030, 0x04065e04 and 0x000209ee"
+0x04067308,thumb,codec_outputs_mute,audio,L3,"void (void): the lowest volume for every output; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
+0x0406731e,thumb,codec_headphone_mute,audio,L2,void (void): notes that the headphones are muted; observed: tools/drivers.py day: runs
+0x04067338,thumb,codec_earpiece_step,audio,L3,int (void): the earpiece on or off; observed: tools/drivers.py day: returns 0xffa5
+0x04067380,thumb,audio_ramp_irq_on,audio,L3,"void (void): turns line 16 on, clears both interrupts of the analogue block and enables them; observed: tools/drivers.py day: writes 0x8000002c, 0x80000008 and 0x8a002024 first, reads 0x80000008 and 0x8a002024"
+0x0406739e,thumb,audio_power_init,audio,L3,"void (void): clears the codec's state, makes its timer and its event, and registers line 16 with its handler and its deferred part; observed: tools/drivers.py tour: calls 0x040672e0, 0x00011518 and 0x00011608 first"
+0x04078f68,thumb,audio_ring_left,audio,L3,"uint (*ring, full): how much is in a ring of samples; observed: tools/drivers.py day: returns 0xa00"
+0x04078f8c,thumb,audio_ring_run,audio,L3,"uint (*ring, room): how much lies in one piece; observed: tools/drivers.py day: returns 0x500"
+0x04078fce,thumb,audio_transfer_enable,audio,L3,"int (void): switches the codec's side on, if the stream is set up; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018, returns 0x0"
+0x04078ff6,thumb,audio_transfer_start,audio,L3,"int (stream, channel, *left): sets the DMA channel of one side up for the next piece and starts it; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c, returns 0x0"
+0x0407906c,thumb,audio_play_start,audio,L3,"int (void): starts the DMA of both sides and the codec, and tells the layer above; observed: tools/drivers.py day: writes 0x82003010, 0x20101108 and 0x20101110 first, reads 0x82003010 and 0x20101108, returns 0x0"
+0x040790b0,thumb,audio_play_when_full,audio,L3,"int (void): starts playing once the ring is filled as far as the settings say; observed: tools/drivers.py day: writes 0x82003010, 0x20101108 and 0x20101110 first, reads 0x82003010 and 0x20101108, returns 0x0"
+0x040790e0,thumb,audio_play_done,audio,L3,"void (void): when both sides' pieces are through: logs it, moves the ring on, asks for more and starts the next; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c"
+0x0407914c,thumb,audio_play_done_left,audio,L3,"void (void): what the left side's DMA channel calls: notes it, and 0x040790e0 when the right one is done too; observed: tools/drivers.py day: calls 0x040790e0"
+0x04079156,thumb,audio_play_done_right,audio,L3,"void (void): the same for the right side; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c"
+0x0407915e,thumb,audio_record_done,audio,L2,void (void): when both sides' pieces of a recording are there; inferred: from its code
+0x040791cc,thumb,audio_record_done_left,audio,L2,void (void): what the left recording channel calls; inferred: from its code
+0x040791d6,thumb,audio_record_done_right,audio,L2,void (void): the same for the right side; inferred: from its code
+0x040791de,thumb,audio_dma_open,audio,L3,"int (void): takes four DMA channels, for both sides of playing and recording, ties them to the codec's requests at 0x20102028 to 0x20102034, and gives them their functions; observed: tools/drivers.py day: writes 0x2010202c, 0x20102028 and 0x2010110c first, reads 0x2010110c and 0x2010114c, returns 0x0"
+0x04079254,thumb,audio_dma_close,audio,L3,"int (void): stops them and gives them back; observed: tools/drivers.py day: writes 0x20101180, 0x20101188 and 0x201011c0 first, reads 0x20101180 and 0x20101188, returns 0x0"
+0x040792ee,thumb,audio_stream_prepare,audio,L3,"int (streams, on, own): the state's bits of each stream and the codec's side of it; observed: tools/drivers.py day: writes 0x8b0001c4 and 0x82003018, reads 0x8b0001c4 and 0x82003018, returns 0x0"
+0x04079400,thumb,audio_route_set,audio,L2,"int (streams, on): special ways through the codec: digital, looped, for calls; inferred: from its code"
+0x040794ca,thumb,audio_streams_set,audio,L3,"int (streams, on): checks and notes which streams run, and what each of them needs; observed: tools/drivers.py day: writes 0x8b0001c4 and 0x82003018, reads 0x8b0001c4 and 0x82003018, returns 0x0"
+0x04079556,thumb,audio_hal_open,audio,L3,"int (void): clears the state at 0x04390f80, finds the clock ""AUDIO"", sets the codec's clocks up and prepares the settings of four DMA channels; observed: tools/drivers.py tour: writes 0x8d2000b8, 0x8d2000bc and 0x8b0002d8 first, reads 0x8d2000b8 and 0x8d2000bc, returns 0x0"
+0x040795f0,thumb,audio_hal_start,audio,L3,"int (streams): notes the streams; the first time keeps the chip awake, resets the codec's FIFOs, switches the clock on and takes the channels; observed: tools/drivers.py day: writes 0x8b0001c4, 0x82003018 and 0x82003010 first, reads 0x8b0001c4 and 0x82003018, returns 0x0"
+0x04079642,thumb,audio_hal_stop,audio,L3,"int (streams): the reverse; observed: tools/drivers.py day: writes 0x8b0001c4, 0x82003018 and 0x20101180 first, reads 0x8b0001c4 and 0x82003018, returns 0x0"
+0x040796b6,thumb,audio_ring_fit,audio,L2,void (stream): how large the DMA's pieces are for a ring; observed: tools/drivers.py day: runs
+0x0407971c,thumb,audio_hal_control,audio,L2,"void (what, argument): a switch over what the layer above can ask; observed: tools/drivers.py tour: runs"
+0x040797be,thumb,audio_buffer_set,audio,L3,"int (stream, left, right, bytes): a stream's ring; observed: tools/drivers.py day: returns 0x0, calls 0x040796b6"
+0x0407981c,thumb,audio_play_buffer_set,audio,L3,"int (left, right, bytes): the ring to play from; observed: tools/drivers.py day: returns 0x0, calls 0x040797be"
+0x04079826,thumb,audio_play_written,audio,L3,"int (position): how far the ring is filled; may start the playing; observed: tools/drivers.py day: writes 0x82003010, 0x20101108 and 0x20101110 first, reads 0x82003010 and 0x20101108, returns 0x0"
+0x0407984e,thumb,audio_play_position,audio,L2,int (*out): how far it was played; inferred: from its code
+0x0407985e,thumb,audio_play_resume,audio,L2,void (void): starts again after a stop; inferred: from its code
+0x04079882,thumb,audio_record_buffer_set,audio,L2,"int (left, right, bytes): the ring to record into; inferred: from its code"
+0x0407988c,thumb,audio_record_taken,audio,L2,int (position): how far it was read; inferred: from its code
+0x040798a4,thumb,audio_record_position,audio,L2,int (*out): how far it was filled; inferred: from its code
+0x040798b4,thumb,audio_record_start,audio,L2,int (void): starts the DMA of both sides for recording; inferred: from its code
+0x040798f4,thumb,audio_play_callback_set,audio,L3,int (function): who fills the ring; observed: tools/drivers.py tour: returns 0x0
+0x040798fe,thumb,audio_record_callback_set,audio,L3,int (function): who empties it; observed: tools/drivers.py tour: returns 0x0
+0x04079908,thumb,audio_codec_ready,audio,L3,"int (on): what the codec's driver calls when it has come up or goes down: starts or stops what waits for it; observed: tools/drivers.py day: returns 0x0, calls 0x04079b06"
+0x04079986,thumb,audio_eq_set,audio,L3,"int (on, rate): 0x0407f764; observed: tools/drivers.py day: writes 0x8200308c, 0x82003090 and 0x82003094 first, reads 0x82003088, returns 0x0"
+0x04079990,thumb,audio_eq_custom_set,audio,L3,"void (*settings): 0x0407f78a; observed: tools/drivers.py day: writes 0x8200308c, 0x82003090 and 0x82003094 first, calls 0x0407f78a"
+0x04079998,thumb,audio_hal_ops_get,audio,L3,void *(void): the functions for the layer above at 0x040a61b0; observed: tools/drivers.py tour: returns an address
+0x0407999c,thumb,audio_dma_source,audio,L3,"int (*settings, channel, *left): where the next piece to play comes from: the ring, or the silence at 0x04390d00 when the codec isn't ready or the ring is empty; sets the channel up and starts it; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c, returns 0x0"
+0x04079a1e,thumb,audio_dma_target,audio,L2,"int (*settings, channel, *left): where the next recorded piece goes: the ring, or a place nobody reads; inferred: from its code"
+0x04079a94,thumb,audio_transfer_start_both,audio,L3,"int (stream, first): starts the next piece of one side, or of both when the sound is stereo; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c, returns 0x0"
+0x04079abe,thumb,audio_play_dma_stop,audio,L3,"void (void): stops both channels of playing; observed: tools/drivers.py day: writes 0x20101180, 0x20101188 and 0x201011c0 first, reads 0x20101180 and 0x20101188"
+0x04079ada,thumb,audio_record_dma_stop,audio,L3,"void (void): stops both channels of recording; observed: tools/drivers.py day: writes 0x20101100, 0x20101108 and 0x20101140 first, reads 0x20101100 and 0x20101108"
+0x04079af2,thumb,audio_play_is_off,audio,L3,int (void): whether neither side of playing runs; observed: tools/drivers.py day: returns 0x0
+0x04079b06,thumb,audio_record_is_off,audio,L3,int (void): whether neither side of recording runs; observed: tools/drivers.py day: returns 0x1
+0x04079b1a,thumb,audio_is_off,audio,L3,"int (void): whether nothing runs; observed: tools/drivers.py day: returns 0x0, calls 0x04079b06 and 0x04079af2"
+0x04079b34,thumb,audio_streams_allowed,audio,L3,"int (streams, on): 0 if these may run beside what runs; observed: tools/drivers.py day: returns 0x0"
+0x04079b88,thumb,audio_play_piece,audio,L3,"int (*address, *bytes, channel): the next piece of the ring that is filled; observed: tools/drivers.py day: returns 0x0, calls 0x04078f8c"
+0x04079bc0,thumb,audio_record_piece,audio,L2,"int (*address, *bytes, channel): the next piece of the ring that is free; inferred: from its code"
+0x04079bf8,thumb,audio_channel_stop,audio,L3,"int (channel): 0x00015c6a with 0; -1 for no channel; observed: tools/drivers.py day: writes 0x20101100, 0x20101108 and 0x201011c0 first, reads 0x20101100 and 0x20101108, returns 0x0"
+0x0407f344,thumb,audio_dac_bus_set,audio,L3,"void (on, which): bits 5 and 6 of 0x8b0001c4: the codec's playing side belongs to the ARM; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
+0x0407f38e,thumb,audio_adc_bus_set,audio,L3,"void (on, which): bits 3 and 4 of 0x8b0001c4, the same for recording; observed: tools/drivers.py day: writes 0x8b0001c4, reads 0x8b0001c4"
+0x0407f3d8,thumb,vbc_dac_dma_set,audio,L3,"void (on, which): bits 14 and 13 of 0x82003018; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
+0x0407f40e,thumb,vbc_adc_dma_set,audio,L2,"void (on, which): bits 12 and 11 of 0x82003018; inferred: from its code"
+0x0407f444,thumb,vbc_mode_set,audio,L3,"void (arm): 0x0407f7b2; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
+0x0407f452,thumb,vbc_fifo_sizes,audio,L3,"int (play, record): how many samples a request of the DMA is for, less one, up to 160, to bits 8 to 15 and 0 to 7 of 0x82003010; observed: tools/drivers.py tour: writes 0x82003010, reads 0x82003010, returns 0x0"
+0x0407f492,thumb,vbc_fifo_silence,audio,L3,void (samples): writes 0 to 0x82003000 and 0x82003004 that many times; observed: tools/drivers.py tour: writes 0x82003004 and 0x82003000
+0x0407f4a8,thumb,vbc_fifo_reset,audio,L3,"void (void): with interrupts off, fills the FIFOs of both sides with 160 zeros by hand, bits 9 and 10 of 0x82003018; observed: tools/drivers.py tour: writes 0x8b0001c4, 0x82003018 and 0x82003010 first, reads 0x8b0001c4 and 0x82003018"
+0x0407f50e,thumb,vbc_open,audio,L3,"void (void): sources and dividers of the codec's clocks, 0x8d2000b8 and 0x8d2000bc, a reset, and the FIFOs; observed: tools/drivers.py tour: writes 0x8d2000b8, 0x8d2000bc and 0x8b0002d8 first, reads 0x8d2000b8 and 0x8d2000bc"
+0x0407f550,thumb,vbc_reset,audio,L3,void (void): pulses bit 18 of 0x8b001068 and 0x8b002068; observed: tools/drivers.py day: writes 0x8b001068 and 0x8b002068
+0x0407f566,thumb,vbc_start,audio,L3,"void (void): sets bit 8 of 0x8b0001c4 and resets the FIFOs; observed: tools/drivers.py day: writes 0x8b0001c4, 0x82003018 and 0x82003010 first, reads 0x8b0001c4 and 0x82003018"
+0x0407f582,thumb,vbc_disable,audio,L3,"void (void): clears bit 15 of 0x82003018; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
+0x0407f592,thumb,vbc_close,audio,L3,"void (void): switches it off, resets it, and gives both sides back; observed: tools/drivers.py day: writes 0x82003018, 0x8b0001c4 and 0x82003010 first, reads 0x82003018 and 0x8b0001c4"
+0x0407f5b8,thumb,vbc_enable,audio,L3,"void (void): sets bit 15 of 0x82003018; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
+0x0407f5c8,thumb,vbc_digital_mode_set,audio,L2,void (mode): the low 2 bits of 0x8200303c; inferred: from its code
+0x0407f5dc,thumb,vbc_input_set,audio,L2,"void (kind, which): bits 0 to 3 of 0x82003040; inferred: from its code"
+0x0407f614,thumb,vbc_loop_set,audio,L2,"void (on, which): bits 5 and 4 of 0x82003080; inferred: from its code"
+0x0407f648,thumb,vbc_dma_play_settings,audio,L3,"int (*settings, channel): a DMA channel's settings from memory to 0x82003000 or 0x82003004, 320 bytes a request; observed: tools/drivers.py tour: returns 0x0"
+0x0407f68c,thumb,vbc_dma_record_settings,audio,L3,"int (*settings, channel): the same from 0x82003008 or 0x8200300c to memory; observed: tools/drivers.py tour: returns 0x0"
+0x0407f6d0,thumb,vbc_dma_play_start,audio,L3,"int (*settings, channel): sets the channel up and starts it with a function for its end; -1 for a size that isn't whole pieces; observed: tools/drivers.py day: writes 0x20101108, 0x20101110 and 0x20101114 first, reads 0x20101108 and 0x2010110c, returns 0x0"
+0x0407f70e,thumb,vbc_dma_record_start,audio,L2,"int (*settings, channel): the same for recording; inferred: from its code"
+0x0407f764,thumb,vbc_eq_set,audio,L3,"void (on, rate): the filter's numbers for a rate, its strength, and bit 8 of 0x82003088; observed: tools/drivers.py day: writes 0x8200308c, 0x82003090 and 0x82003094 first, reads 0x82003088"
+0x0407f78a,thumb,vbc_eq_custom_set,audio,L3,"void (*numbers): nine numbers to 0x8200308c to 0x820030ac; observed: tools/drivers.py day: writes 0x8200308c, 0x82003090 and 0x82003094 first"
+0x0407f7b2,thumb,vbc_arm_mode_write,audio,L3,"void (on): bit 2 of 0x8b0001c4; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
+0x0407f7c6,thumb,vbc_bits_set,audio,L3,"void (on, *register, mask): sets or clears bits; observed: tools/drivers.py tour: writes 0x82003018, reads 0x82003018"
+0x0407f7d8,thumb,vbc_eq_enable_bit,audio,L3,"void (on): bit 8 of 0x82003088; observed: tools/drivers.py day: writes 0x82003088, reads 0x82003088"
+0x0407f7f0,thumb,vbc_eq_numbers_put,audio,L3,"void (rate): the filter's numbers for 32,000, 48,000 Hz or another rate; observed: tools/drivers.py day: writes 0x8200308c, 0x82003090 and 0x82003094 first"
+0x0409a6e8,label,codec_streams,audio,L1,observed: pairs of streams and what they need; 0x0403d518 goes through them
+0x0409a738,label,codec_hal_ops,audio,L1,observed: 0x0403df38 returns it
+0x0409a748,label,codec_volumes,audio,L1,observed: 0x0403df3c returns it
 0x040a59d8,label,audio_power_steps,audio,L1,"observed: 14 pointers to Thumb code, called from the loop at 0x040670fa"
+0x040a61b0,label,audio_hal_ops,audio,L1,observed: 0x04079998 returns it
 0x04302ca0,label,audio_analog_base,audio,L1,observed: holds 0x8a002000 in a run; 0x000224c8 reads it
+0x04305af0,label,codec_volumes_now,audio,L1,observed: 0x00022d44 writes it
+0x0432dd10,label,codec_close_notes,audio,L1,observed: 0x0402bdaa to 0x0402bdd8 clear its fields
+0x04360094,label,codec_hal,audio,L1,"observed: 0x0403d9b2 clears it; volumes at +0x14, what to reach at +0xb8"
+0x0438bc4c,label,pcm_state,audio,L1,observed: 0x04065664 clears it
 0x04390d00,label,audio_silence,audio,L1,observed: the source 0x0407999c sets when bit 12 of 0x04390f80 + 0x0c is clear
 0x04390f80,label,audio_hal,audio,L1,observed: starts with the text AUDIO_HAL in a run
-0x0822bf20,thumb,audio_mix,audio,L1,observed: adds 16-bit samples of a list of sources and clamps the sum
+0x0822bf20,thumb,audio_mix,audio,L2,"void (*sources, *out, *out, ...): adds the 16-bit samples of a list of sources, each the number of one of 16, and clamps the sum; leaves a source without enough of them out; observed: tools/drivers.py day: runs"
