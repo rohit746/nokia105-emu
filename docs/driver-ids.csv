@@ -458,6 +458,7 @@ rtc,0x04004e88,rtc_clock_get,assert,,0x04004ee8 0x04004ef0
 rtc,0x04004ef8,rtc_clock_ms_get,assert,,0x04004f8e
 rtc,0x04004ff4,rtc_alarm_set_at,assert,,0x040050de 0x040050f0
 rtc,0x04025d06,rtc_event,assert,,0x04025d14
+sdio,0x04025b14,scm_open,assert,,0x04025b20
 sdio,0x0408016c,sdio_state_get,assert,,0x04080178
 sdio,0x04080182,sdio_width_set,assert,,0x04080196 0x040801b6
 sdio,0x040801c0,sdio_high_speed_set,assert,,0x040801d4 0x040801e4
@@ -636,5 +637,7 @@ usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43bd,0x04008b42
 usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43be,0x04008bbe
 usb,0x0400902a,usb_hardware_open,assert,,0x0400904a
 usb,0x04015c4c,product_text_get,assert,,0x04015c56 0x04015c6e
+usb,0x040254ae,usb_speed_user_open,assert,,0x040254c4
+usb,0x040254ca,usb_speed_set,assert,,0x040254d2 0x040254ea
 usb,0x0402aed2,usbcal_open,assert,,0x0402aee0
 usb,0x0402b098,usbcal_attach,assert,,0x0402b0ce

@@ -12,11 +12,7 @@ address,kind,name,module,level,evidence
 0x0401144a,thumb,item_layout_add,theme,L3,"uint (window, *first, *second): the same as 0x04011388 for a layout with its two sets of places; observed: tools/drivers.py tour --module theme: returns 0x8000"
 0x04011548,thumb,item_layouts_remove,theme,L2,void (window): frees the layouts that a window added; observed: tools/drivers.py tour --module theme: runs
 0x040115a2,thumb,item_style_copy,theme,L2,"int (style, *to): copies the 64 bytes of a style; 0 when there is none; inferred: from its code"
-0x040971a8,label,item_layouts,theme,L1,observed: two pointers for each of 36 layouts; 0x04011186 reads it
-0x040972c8,label,item_styles,theme,L1,observed: 41 records of 64 bytes; 0x04011146 reads it
-0x04097d08,label,item_style_flags,theme,L1,observed: a word for each of 41 styles; 0x04011100 reads it
-0x04097dac,label,theme_colors,theme,L1,observed: 11 halfwords; 0x040110ec reads it
-0x0403407a,thumb,theme_menu_grid_get,theme,L3,"int (window, *out, style): the cells of a menu with icons, for its styles 3 and 9; 0 for others; observed: tools/drivers.py ""app messages"" --module theme: returns 0x1, calls 0x04034392 and 0x04034f84"
+0x0403407a,thumb,theme_menu_grid_get,theme,L3,"int (window, *out, style): the cells of a menu with icons, for its styles 3 and 9; 0 for others; observed: tools/drivers.py ""app messages"" --module theme: returns 0x1"
 0x040340a8,thumb,theme_home_nothing_1,theme,L2,"void (void): does nothing; the home screen calls it when it opens; observed: tools/drivers.py ""app messages"" --module theme: runs"
 0x040340aa,thumb,theme_home_nothing_2,theme,L2,"void (void): does nothing; the home screen calls it when it loses the focus; observed: tools/drivers.py ""app messages"" --module theme: runs"
 0x0403412c,thumb,theme_progress_colour,theme,L2,"void (kind, *out): how the bar of a progress box is filled, for kind 0: a colour, 0x632c; observed: tools/drivers.py ""app messages"" --module theme: runs"
@@ -68,3 +64,7 @@ address,kind,name,module,level,evidence
 0x040350ba,thumb,theme_title,theme,L3,"int (*out): the defaults of a title; observed: tools/drivers.py ""app messages"" --module theme: returns 0x1"
 0x0403511c,thumb,theme_title_id,theme,L3,"uint (void): 0xe1: the id that titles get; observed: tools/drivers.py ""app messages"" --module theme: returns 0xe1"
 0x04035124,thumb,theme_list_nothing,theme,L2,"void (window, three words): does nothing; a list calls it after it was painted; inferred: from its code"
+0x040971a8,label,item_layouts,theme,L1,observed: two pointers for each of 36 layouts; 0x04011186 reads it
+0x040972c8,label,item_styles,theme,L1,observed: 41 records of 64 bytes; 0x04011146 reads it
+0x04097d08,label,item_style_flags,theme,L1,observed: a word for each of 41 styles; 0x04011100 reads it
+0x04097dac,label,theme_colors,theme,L1,observed: 11 halfwords; 0x040110ec reads it

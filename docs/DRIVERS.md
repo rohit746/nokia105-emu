@@ -246,7 +246,7 @@ The IDs of the drivers in kind 0x70. `*` is a value:
 **Assertions.** A check that fails calls `0x000120f0`, which has no message, or
 `0x00013b08`, with a message, a file and a line ("Assertions and faults" in
 HARDWARE.md). The first has no number either: what tells one from another is
-the address of the call, which the emulator reports. The file lists 778 such
+the address of the call, which the emulator reports. The file lists 782 such
 calls in the drivers. Only two of the drivers' assertions have a text:
 
 | Module | ID | When |
