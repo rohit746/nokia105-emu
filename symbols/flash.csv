@@ -36,6 +36,7 @@ address,kind,name,module,level,evidence
 0x0002298c,label,,flash,L0,observed: reads the kernel's container's size
 0x00022992,label,,flash,L0,observed: the first read of the kernel's descriptor at 0x00379c6c
 0x000229bc,label,,flash,L0,observed: the last read of the kernel's descriptor at 0x00379c6c
+0x00022c40,thumb,flash_speed_config_get,flash,L3,void *(void): the settings for the speeds of the bus: the lowest and highest and a list by purpose; observed: tools/drivers.py tour: returns a number
 0x0002d7b8,label,ps_constants,flash,L1,inferred: the C library's locale data; the firmware's table copies from its end on
 0x0002d8e4,label,kern_data,flash,L1,observed: 0x000109ec copies it to 0x040c0800
 0x000333ec,label,kern_data2,flash,L1,"observed: 0x00010990 decodes it to 0x042f8b08, in the linker's compression"
@@ -62,19 +63,143 @@ address,kind,name,module,level,evidence
 0x0400f69a,label,,flash,L0,observed: calls 0x0800ae94 to check the comparison status stored by 0x0800ae2c
 0x0405ef4c,label,,flash,L0,"observed: reads the sector at 0x00390000 whole, 0x00397c00 among it, through 0x040c3834"
 0x0409b0d4,label,kern_lzma_stream,flash,L1,"observed: 0x0002269c decodes 25,275 bytes from here to 0x04242300"
+0x040c0eb0,thumb,flash_page_write,flash,L3,"int (*chip, address, *data, size, command): enables writing, sends the command with the address and up to a page of data, and waits; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x0"
+0x040c0f44,thumb,flash_reset,flash,L3,"int (*chip): sends the chip 0x66 and 0x99, which reset it, and waits 30 us by the fast timer; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c0fcc,thumb,flash_reset_any_mode,flash,L3,"void (*chip): the same reset with one line and with four, as the chip may be in either; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000"
+0x040c1088,thumb,flash_write_enable_forget,flash,L2,"void (*chip): forgets that writing is enabled, and disables it; inferred: from its code"
+0x040c1096,thumb,flash_program_page,flash,L3,"int (*chip, address, *data, size): 0x040c0eb0 with the page command; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x0"
+0x040c10a6,thumb,flash_suspend_75,flash,L2,"int (*chip): sends 0x75, the pause of one maker; inferred: from its code"
+0x040c10be,thumb,flash_resume_7a,flash,L2,"int (*chip): sends 0x7a, its way to go on; inferred: from its code"
+0x040c10d6,thumb,flash_erase_all,flash,L2,"int (*chip): enables writing, sends 0xc7, and waits up to 125 s; inferred: from its code"
+0x040c1100,thumb,flash_copy,flash,L2,"int (*chip, *from, size, *to): copies bytes from the flash as memory; inferred: from its code"
+0x040c111a,thumb,flash_ops_default,flash,L2,void (*chip): gives a chip the usual functions where it has none of its own; observed: tools/drivers.py tour: runs
+0x040c1180,thumb,flash_chip_probe,flash,L3,"int (*id, *chip): lets the function for a maker recognise the chip and take its settings; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns an address"
+0x040c124c,thumb,flash_ms,flash,L3,"uint (void): the ms counter 0x8100300c, for code that runs while the flash can't be read; observed: tools/drivers.py tour: returns 0x32"
+0x040c128c,thumb,flash_read_setup_a,flash,L2,"void (*chip): chip family a: sets reading as memory up, command 0x0b, with the family's dummy cycles; inferred: from its code"
+0x040c12a2,thumb,flash_read_setup_quad_a,flash,L2,"void (*chip): chip family a: the same with command 0x6b, over four lines; inferred: from its code"
+0x040c12bc,thumb,flash_program_quad_a,flash,L2,"int (*chip, address, *data, size): chip family a: programs a page over four lines, command 0x32 (0x040c0eb0); inferred: from its code"
+0x040c133a,thumb,flash_erase_range_a,flash,L2,"int (*chip, address, size): chip family a: erases whole sectors with the biggest command that fits, 0xd8, 0x52 or 0x20; -1 for a range not of 4 KB; inferred: from its code"
+0x040c1486,thumb,flash_protect_range_a,flash,L2,"int (*chip, address, size): chip family a: finds the bits for a protected range in the family's table and writes them to the status registers; inferred: from its code"
+0x040c15b6,thumb,flash_unprotect_a,flash,L2,"int (*chip, ...): chip family a: clears the protection bits of the status registers; inferred: from its code"
+0x040c1602,thumb,flash_probe_a,flash,L2,"void *(*chip, *id): chip family a: whether the chip's number is in the family's table of 7; then its size, its functions and its mode of reading; inferred: from its code"
+0x040c177c,thumb,flash_suspend_b0,flash,L2,"int (*chip): sends 0xb0, the pause of family b; inferred: from its code"
+0x040c1794,thumb,flash_resume_30,flash,L2,"int (*chip): sends 0x30, its way to go on; inferred: from its code"
+0x040c17ac,thumb,flash_erase_range_b,flash,L2,"int (*chip, address, size): chip family b: erases whole sectors with the biggest command that fits, 0xd8, 0x52 or 0x20; -1 for a range not of 4 KB; inferred: from its code"
+0x040c18f8,thumb,flash_read_setup_b,flash,L2,"void (*chip): chip family b: sets reading as memory up, command 0xeb, with the family's dummy cycles; inferred: from its code"
+0x040c191e,thumb,flash_protect_range_b,flash,L2,"int (*chip, address, size): chip family b: finds the bits for a protected range in the family's table and writes them to the status registers; inferred: from its code"
+0x040c1a2c,thumb,flash_unprotect_b,flash,L2,"int (*chip, ...): chip family b: clears the protection bits of the status registers; inferred: from its code"
+0x040c1a9e,thumb,flash_probe_b,flash,L2,"void *(*chip, *id): chip family b: whether the chip's number is in the family's table of 8; then its size, its functions and its mode of reading; inferred: from its code"
+0x040c1c0c,thumb,flash_read_setup_c,flash,L3,"void (*chip): chip family c: sets reading as memory up, command 0xeb, with the family's dummy cycles; an assertion unless the chip takes commands over four lines; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000"
+0x040c1c36,thumb,flash_program_quad_c,flash,L2,"int (*chip, address, *data, size): chip family c: programs a page over four lines, command 0x32 (0x040c0eb0); inferred: from its code"
+0x040c1c4e,thumb,flash_read_setup_quad_c,flash,L2,void (*chip): chip family c: the same command for a chip in its usual mode; inferred: from its code
+0x040c1d0a,thumb,flash_erase_range_c,flash,L3,"int (*chip, address, size): chip family c: erases whole sectors with the biggest command that fits, 0xd8, 0x52 or 0x20; -1 for a range not of 4 KB; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x0"
+0x040c1e56,thumb,flash_protect_range_c,flash,L3,"int (*chip, address, size): chip family c: finds the bits for a protected range in the table for the chip's size and writes them to the status registers; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x0"
+0x040c207c,thumb,flash_unprotect_c,flash,L2,"int (*chip, bits): chip family c: clears the protection bits, keeping the bit for four lines; inferred: from its code"
+0x040c2136,thumb,flash_probe_c,flash,L3,"void *(*chip, *id): chip family c: whether the chip is one of the family; then its size, its functions and its mode of reading; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns an address"
+0x040c2328,thumb,flash_read_setup_d,flash,L2,"void (*chip): chip family d: sets reading as memory up, command 0xeb, with the family's dummy cycles; an assertion unless the chip takes commands over four lines; inferred: from its code"
+0x040c2352,thumb,flash_program_quad_d,flash,L2,"int (*chip, address, *data, size): chip family d: programs a page over four lines, command 0x32 (0x040c0eb0); inferred: from its code"
+0x040c236a,thumb,flash_read_setup_quad_d,flash,L2,void (*chip): chip family d: the same command for a chip in its usual mode; inferred: from its code
+0x040c2428,thumb,flash_erase_range_d,flash,L2,"int (*chip, address, size): chip family d: erases whole sectors with the biggest command that fits, 0xd8, 0x52 or 0x20; -1 for a range not of 4 KB; inferred: from its code"
+0x040c2574,thumb,flash_protect_range_d,flash,L2,"int (*chip, address, size): chip family d: finds the bits for a protected range in the table for the chip's size and writes them to the status registers; inferred: from its code"
+0x040c279a,thumb,flash_unprotect_d,flash,L2,"int (*chip, bits): chip family d: clears the protection bits, keeping the bit for four lines; inferred: from its code"
+0x040c2854,thumb,flash_probe_d,flash,L2,"void *(*chip, *id): chip family d: whether the chip is one of the family; then its size, its functions and its mode of reading; inferred: from its code"
+0x040c29f0,thumb,flash_read_setup_e,flash,L2,"void (*chip): chip family e: sets reading as memory up, command 0xeb, with the family's dummy cycles; an assertion unless the chip takes commands over four lines; inferred: from its code"
+0x040c2a1a,thumb,flash_program_quad_e,flash,L2,"int (*chip, address, *data, size): chip family e: programs a page over four lines, command 0x32 (0x040c0eb0); inferred: from its code"
+0x040c2a32,thumb,flash_read_setup_quad_e,flash,L2,void (*chip): chip family e: the same command for a chip in its usual mode; inferred: from its code
+0x040c2aee,thumb,flash_erase_range_e,flash,L2,"int (*chip, address, size): chip family e: erases whole sectors with the biggest command that fits, 0xd8, 0x52 or 0x20; -1 for a range not of 4 KB; inferred: from its code"
+0x040c2c3a,thumb,flash_protect_range_e,flash,L2,"int (*chip, address, size): chip family e: finds the bits for a protected range in the table for the chip's size and writes them to the status registers; inferred: from its code"
+0x040c2d42,thumb,flash_unprotect_e,flash,L2,"int (*chip, bits): chip family e: clears the protection bits, keeping the bit for four lines; inferred: from its code"
+0x040c2e08,thumb,flash_probe_e,flash,L2,"void *(*chip, *id): chip family e: whether the chip is one of the family; then its size, its functions and its mode of reading; inferred: from its code"
+0x040c3382,thumb,flash_sizes_get,flash,L2,"void (*sector, *sectors, *reserved): the size of a sector of the running NV area, how many it has and how many are kept free, from 0x042fc2d0; observed: tools/drivers.py tour: runs"
+0x040c3394,thumb,flash_sector_of,flash,L3,uint (address): the sector of the running NV area an address is in; observed: tools/drivers.py tour: returns 0xc
+0x040c340a,thumb,flash_sector_address,flash,L3,uint (sector): where a sector of the running NV area is; -1 for none; observed: tools/drivers.py tour: returns a number
+0x040c3422,thumb,flash_sum_get,flash,L3,"uint16 (*from, halfwords): a checksum of a range of the flash, which starts from its address; observed: tools/drivers.py tour: returns 0xa2c6, calls 0x040c524e and 0x040c525a"
+0x040c3556,thumb,flash_is_blank,flash,L3,"int (*from, *end): whether every halfword of a range has the same given value, that of erased flash; observed: tools/drivers.py tour: returns 0x0, calls 0x040c524e and 0x040c525a"
 0x040c3654,label,,flash,L0,observed: scans the sectors of the running NV at 0x00398000
-0x040c3834,thumb,,flash,L0,observed: reads the flash; 0x080f96bc and 0x0405ef4c read the parameter sector and the product information through it
+0x040c3680,thumb,flash_halfwords_read,flash,L3,"void (*from, *to, halfwords): copies halfwords through the chip's functions; observed: tools/drivers.py tour: calls 0x040c524e and 0x040c525a"
+0x040c37c2,thumb,flash_word_read,flash,L3,"uint (address): a halfword of the flash, through the function of the chip; an assertion for a range that 0x042fc2d0 lacks; observed: tools/drivers.py tour: returns 0x55aa, calls 0x040c5266"
+0x040c3834,thumb,flash_range_read,flash,L3,"int (address, *data, size): reads the flash through the driver of the chip, at +8 of its functions; an assertion for a range that isn't one of those kept at 0x042fc2d0; observed: tools/drivers.py tour: returns 0x1, calls 0x040c526a"
+0x040c3902,thumb,flash_count_above,flash,L3,"uint16 (*from, *end, value): how many halfwords from the start on are above a value; observed: tools/drivers.py tour: returns 0x1b1c"
 0x040c39e6,label,,flash,L0,observed: scans the sectors of the running NV at 0x00398000
-0x040c3b4e,thumb,,flash,L0,"observed: runs; inferred: writes the flash, the parameter sector among it"
-0x040c3fd2,thumb,,flash,L0,"observed: runs; inferred: writes the flash, the parameter sector among it"
-0x040c40b6,thumb,,flash,L0,"observed: returns 0x00388000, from +0x34 of the layout at 0x000107c4"
+0x040c3a14,thumb,flash_range_unprotect,flash,L2,void (address): takes the protection away up to an address of one of the ranges at 0x042fc2d0 (0x040c527e); inferred: from its code
+0x040c3a86,thumb,flash_unlock,flash,L2,void (void): gives the mutex of the flash back; observed: tools/drivers.py tour: runs
+0x040c3aac,thumb,flash_lock,flash,L2,"void (void): takes the mutex of the flash, when no interrupt runs; observed: tools/drivers.py tour: runs"
+0x040c3acc,thumb,flash_word_write,flash,L3,"int (address, value): programs a halfword, under the lock of the flash; the same assertion; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c3b4e,thumb,flash_range_write,flash,L3,"int (address, *data, size): the same for programming, at +0x10 of the chip's functions, with an entry in the log before and after it; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c3c44,thumb,flash_program,flash,L3,"int (address, *data, size): writes to the flash, after checking that the place may be written; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c3e48,thumb,flash_program_other,flash,L2,"int (address, *data, size): the same for the areas that a normal write mustn't touch; inferred: from its code"
+0x040c3fbc,thumb,flash_suspend,flash,L3,void (void): calls the chip's function that pauses an erase; observed: tools/drivers.py tour: calls 0x040c52d0
+0x040c3fd2,thumb,flash_erase_start,flash,L3,"int (address): checks the place and starts to erase a sector; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4072,thumb,flash_resume,flash,L2,void (void): calls the chip's function that goes on with it; inferred: from its code
+0x040c4088,thumb,flash_word_48_get,flash,L3,"uint (void): the size of the flash, for the map of memory; observed: tools/drivers.py tour: returns a number"
+0x040c408e,thumb,nv_area_get,flash,L2,"void (*start, *end): the running NV's area; observed: tools/drivers.py tour: runs"
+0x040c40b0,thumb,flash_word_3c_get,flash,L3,uint (void): where the fixed NV is; observed: tools/drivers.py tour: returns a number
+0x040c40b6,thumb,param_sector_get,flash,L3,uint (void): the parameters' sector; observed: tools/drivers.py tour: returns a number
+0x040c40bc,thumb,flash_layout_kind,flash,L3,int (void): which layout the chip has; observed: tools/drivers.py tour: returns 0x0
+0x040c40c2,thumb,flash_flag_set,flash,L2,void (void): notes 1 at +0x44 of the layout; inferred: from its code
+0x040c40d2,thumb,flash_area_end,flash,L3,"uint (address): where the area that begins at an address ends: the next one, less one; observed: tools/drivers.py tour: returns a number"
+0x040c4126,thumb,fixed_nv_size,flash,L2,uint (void): the size of the fixed NV's area less one; inferred: from its code
+0x040c4138,thumb,flash_protect_restore,flash,L2,void (void): protects the areas again that a write had opened; inferred: from its code
 0x040c418a,label,,flash,L0,observed: reads the layout at 0x000107c4 that the chip table names
 0x040c41b2,label,,flash,L0,"observed: reads +0x20 of the layout at 0x000107c4, 0x00397c00"
 0x040c4200,label,,flash,L0,observed: reads the MMI container's offset at +0x0c of 0x0001084c
-0x040c486c,thumb,,flash,L0,observed: looks the flash chip up in the table at 0x00010464
+0x040c421a,thumb,flash_protect,flash,L3,"int (*layout): protects the flash up to the running NV against writing; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c424c,thumb,sfc_command_config,flash,L3,"void (0, read, wire, order): bits 0 to 4 of 0x20a00000: how a command goes out; observed: tools/drivers.py tour: writes 0x20a00000, reads 0x20a00000"
+0x040c4282,thumb,sfc_start,flash,L3,"void (void): sets bit 0 of 0x20a00004; observed: tools/drivers.py tour: writes 0x20a00004, reads 0x20a00004"
+0x040c4290,thumb,sfc_buffers_clear,flash,L3,"void (0): writes 0 to the twelve words from 0x20a00040 on; observed: tools/drivers.py tour: writes 0x20a00040, 0x20a00044 and 0x20a00048 first"
+0x040c42b4,thumb,sfc_types_clear,flash,L3,"void (0): sets bit 0 of 0x20a00008; observed: tools/drivers.py tour: writes 0x20a00008, reads 0x20a00008"
+0x040c42c6,thumb,sfc_irq_clear,flash,L3,"void (0): sets bit 0 of 0x20a0000c; observed: tools/drivers.py tour: writes 0x20a0000c, reads 0x20a0000c"
+0x040c42d8,thumb,sfc_status,flash,L3,"uint (void): 0x20a00010; bit 1 is an end, bit 0 no command; observed: tools/drivers.py tour: reads 0x20a00010, returns 0x3"
+0x040c42e0,thumb,sfc_select,flash,L3,"void (0, value): 0x20a0001c; observed: tools/drivers.py tour: writes 0x20a0001c"
+0x040c42ec,thumb,sfc_clock_set,flash,L3,void (value): 0x20a00020; observed: tools/drivers.py tour: writes 0x20a00020
+0x040c42f4,thumb,sfc_buffer_put,flash,L3,"void (0, which, word): one of the buffers from 0x20a00040 on; observed: tools/drivers.py tour: writes 0x20a00040, reads 0x20a00040"
+0x040c436e,thumb,sfc_buffer_get,flash,L3,"uint (0, which): one of them; observed: tools/drivers.py tour: reads 0x20a0005c, returns 0xef401600"
+0x040c43c0,thumb,sfc_type_put,flash,L3,"void (0, which, wires, bytes, kind, ...): what a buffer means, in a word from 0x20a00070 on: command, address or data, how many bytes and on how many wires; observed: tools/drivers.py tour: writes 0x20a00070 and 0x20a00074, reads 0x20a00070 and 0x20a00074"
+0x040c46ec,thumb,sfc_data_first,flash,L3,"int (0): the first buffer for what is read, by how many there are: 4 to 7; observed: tools/drivers.py tour: reads 0x20a00000, returns 0x7"
+0x040c471c,thumb,sfc_send,flash,L3,"void (0, *part, last): puts the next part of a command into a buffer and, with the last, starts and waits for its end; observed: tools/drivers.py tour: writes 0x20a00040 and 0x20a00070, reads 0x20a00040 and 0x20a00070"
+0x040c4782,thumb,sfc_receive,flash,L3,"void (0, *part, last): the same for a part that is read; observed: tools/drivers.py tour: writes 0x20a0005c and 0x20a00074, reads 0x20a0005c and 0x20a00074"
+0x040c47e8,thumb,sfc_received,flash,L3,"void (0, *out, words): takes what was read; observed: tools/drivers.py tour: reads 0x20a00000 and 0x20a0005c, calls 0x040c46ec and 0x040c436e"
+0x040c4836,thumb,sfc_reset,flash,L3,"void (0): clears the buffers and starts from the first; observed: tools/drivers.py tour: writes 0x20a00040, 0x20a00044 and 0x20a00048 first, reads 0x20a00008 and 0x20a00000"
+0x040c4854,thumb,sfc_go,flash,L3,"void (0): clears the end, starts, and waits for bit 1 of the status; observed: tools/drivers.py tour: writes 0x20a0000c and 0x20a00004, reads 0x20a0000c and 0x20a00004"
+0x040c486c,thumb,flash_chip_find,flash,L3,"void *(maker, kind, size): the chip's record in the table at 0x00010464, or 0; observed: tools/drivers.py tour: returns a number"
 0x040c489c,label,,flash,L0,observed: holds 0x00010464; 0x040c486c reads it
-0x040c5016,thumb,,flash,L0,observed: writes a halfword of the running NV at 0x00398000 and reads it back
+0x040c48c0,thumb,flash_status_read,flash,L3,"uint (*chip): both status bytes, by the commands 5 and 0x35; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x200"
+0x040c4914,thumb,sfc_read_mode_set,flash,L3,"void (0, command, dummy, wires): sets the controller up to read the flash as memory; observed: tools/drivers.py tour: writes 0x20a00008, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000"
+0x040c496c,thumb,flash_read_mode,flash,L3,"void (chip): the same with the chip's own command, after 30 us; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000"
+0x040c4a1c,thumb,flash_wait_resumed,flash,L2,"void (*chip): waits until the chip no longer says that it is paused, 2 s at most, and then an assertion; inferred: from its code"
+0x040c4a60,thumb,sfc_wait_idle,flash,L3,"void (0): waits for bit 0 of the status, 2 s at most, and then an assertion; observed: tools/drivers.py tour: reads 0x20a00010, calls 0x040c5374 and 0x040c42d8"
+0x040c4a92,thumb,flash_resume_send,flash,L2,"int (chip): sends the chip's command to go on, and waits 30 us; inferred: from its code"
+0x040c4b0e,thumb,flash_suspend_send,flash,L2,"int (chip): sends the chip's command to pause, waits 30 us and for the pause; inferred: from its code"
+0x040c4b94,thumb,flash_wait_ready,flash,L3,"int (*chip, ms): waits until the chip is no longer busy, bit 0 of its status; when an interrupt wants to run it pauses the erase and lets it; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4cd2,thumb,flash_quad_check,flash,L3,"int (chip, ...): for one maker, reads whether the chip uses four wires and sets it; observed: tools/drivers.py tour: writes 0x20a00008, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4d9a,thumb,flash_id_read,flash,L3,"int (chip, *maker, *kind, *size): sends 0x9f and takes the three bytes; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00008 and 0x20a00040 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4e20,thumb,flash_chip_open,flash,L3,"int (chip, ...): the chip's state: resets it, reads its number, finds its record, its functions and its pins, and sets the reading up; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4f62,thumb,flash_close,flash,L2,void (chip): marks the chip as not open; inferred: from its code
+0x040c4f6a,thumb,flash_nothing_3,flash,L2,void (void): does nothing: a function of the chip's driver that this one doesn't need; observed: tools/drivers.py tour: runs
+0x040c4f6c,thumb,flash_id_get,flash,L2,"int (chip, *maker, *kind, *size): the number read at the start; inferred: from its code"
+0x040c4f88,thumb,flash_program_check,flash,L3,"int (address, *data, size, ...): writes up to 4 bytes and reads them back; an assertion if they differ; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c4fc8,thumb,flash_program_check_32,flash,L3,"int (address, *data, size): the same for up to 32; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c5016,thumb,flash_word_program,flash,L3,"int (address, value): changes one 16-bit word, when only bits have to be cleared; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c50d0,thumb,flash_suspend_now,flash,L2,"void (chip): pauses an erase or a write that runs, by the note at 0x042f8b70, so that an interrupt can read the flash; inferred: from its code"
+0x040c510e,thumb,flash_resume_now,flash,L2,"void (chip): goes on with it, with interrupts off and the caches emptied; inferred: from its code"
+0x040c518e,thumb,flash_program_split,flash,L3,"int (address, *data, size, ...): writes in pieces of 32 bytes that don't cross a page; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c524e,thumb,flash_state_get,flash,L3,"uint (void): what runs, erase, write or pause, from two words that check each other; observed: tools/drivers.py tour: returns 0x0"
+0x040c525a,thumb,flash_state_get_2,flash,L3,uint (void): the same code; observed: tools/drivers.py tour: returns 0x0
+0x040c5266,thumb,flash_half_read,flash,L3,uint16 (*address): the halfword there: the flash is read as memory; observed: tools/drivers.py tour: returns 0x55aa
+0x040c526a,thumb,flash_read,flash,L3,"int (*from, *to, size): copies bytes; observed: tools/drivers.py tour: returns 0x1"
+0x040c527e,thumb,flash_unprotect,flash,L2,void (end): takes the protection away; inferred: from its code
+0x040c5298,thumb,flash_nothing_2,flash,L2,void (void): does nothing: a function of the chip's driver that this one doesn't need; inferred: from its code
+0x040c529a,thumb,flash_protect_set,flash,L3,"int (start, end): tells the chip which area to protect; an assertion when it doesn't take it; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c52d0,thumb,flash_is_busy,flash,L3,int (void): 0 while something runs or is paused; observed: tools/drivers.py tour: returns 0x1
+0x040c5300,thumb,flash_erase_begin,flash,L3,"int (address): with interrupts off, empties the caches and starts the erase of a sector; observed: tools/drivers.py tour: writes 0x20a00020, 0x20a00040 and 0x20a00044 first, reads 0x20a00008 and 0x20a00000, returns 0x1"
+0x040c5372,thumb,flash_nothing_1,flash,L2,void (void): does nothing: a function of the chip's driver that this one doesn't need; observed: tools/drivers.py tour: runs
+0x040c5374,thumb,flash_ms_2,flash,L3,uint (void): the same code as 0x040c124c; observed: tools/drivers.py tour: returns 0x32
+0x040c5384,thumb,timer_1_and_2_start,flash,L2,"int (void): starts the slow and the fast timer, for waits while the flash can't be read; inferred: from its code"
+0x040c5408,thumb,timer_1_get,flash,L2,"uint (void): the slow timer's count, read until two reads agree; inferred: from its code"
+0x040c541a,thumb,flash_pause_wait,flash,L2,int (us): waits by the fast timer and looks for interrupts in between; inferred: from its code
 0x04242300,label,,flash,L0,"observed: 0x0002269c decodes 105,376 bytes here from 0x0409b0d4"
+0x042f8b70,label,flash_state,flash,L1,observed: 0x040c50d0 finds the place of the two words of the state through it
+0x042fc2d0,label,flash_areas,flash,L1,"observed: the ranges of the flash that 0x040c3834 and 0x040c3b4e allow, and at +0x68 the functions of the chip's driver"
 0x0437bc4c,label,,flash,L0,observed: 64 KB RAM buffer into which 0x080c9940 copies the first 64 KB of flash
 0x043b0000,label,,flash,L0,observed: 0x0002269c decodes rsrc's pages to frames from here on
 0x0800ada8,thumb,,flash,L0,inferred: reads 0x20 bytes from 0x00000058 through 0x081ed5cc and compares four 8-byte blocks against the NV items loaded by 0x0800adec

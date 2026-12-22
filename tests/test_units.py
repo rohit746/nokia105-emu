@@ -8,6 +8,7 @@ import argparse
 import collections
 import concurrent.futures
 import contextlib
+import csv
 import datetime
 import functools
 import hashlib
@@ -44,6 +45,8 @@ import citations  # noqa: E402
 import coverage  # noqa: E402
 import dsp_extract  # noqa: E402
 import flashmap  # noqa: E402
+import driver_ids  # noqa: E402
+import drivers  # noqa: E402
 import gaps  # noqa: E402
 import gaps_report  # noqa: E402
 import emu  # noqa: E402
@@ -2161,6 +2164,182 @@ class Firmware:
     def bl(at, target):
         offset = target - at - 4
         return 0xf000 | offset >> 12 & 0x7ff, 0xf800 | offset >> 1 & 0x7ff
+
+
+class Drivers(MachineCase):
+    """tools/drivers.py: what the functions of the drivers do in a run."""
+    OUTER, INNER, WAIT, DONE = 0x00010500, 0x00010600, drivers.BORROWED, 0x04300000
+
+    def program(self, *firmware, vector=(), **code):
+        """A boot ROM and a flash that run firmware, in ARM code, past the
+        first stage, which calls OUTER too; code: address -> instructions."""
+        rom = [*poke(0x40000020, 0xe5810000), *poke(0x40000024, 0xe3a0f000),    # str r0, [r1]; mov pc, #0
+               0xe3a00000, 0xe59f1004, 0xe59f2004, 0xe12fff12, emu.REMAP_REG, 0x40000020]
+        flash = bytearray(b"\xff" * 0x400000)
+        parts = {0: [0xea00000e], drivers.FIQ_VECTOR: vector,                   # b 0x40
+                 0x40: [0xe3a0d642, self.bl(0x44, self.OUTER), 0xe51ff004, emu.FIRST_STAGE_END],
+                 emu.FIRST_STAGE_END: [0xe3a0d642, *firmware, *LOOP_WFI],       # mov sp, #0x04200000
+                 # push {lr}; bl INNER; pop {pc}
+                 self.OUTER: [0xe92d4000, self.bl(self.OUTER + 4, self.INNER), 0xe8bd8000],
+                 self.INNER: [*poke(0x8a000100, 5), 0xe3a00007, 0xe12fff1e],     # mov r0, #7; bx lr
+                 self.WAIT: [0x47704770]}                                       # bx lr, in Thumb code
+        for at, words in {**parts, **{int(k[1:], 16): v for k, v in code.items()}}.items():
+            flash[at:at + 4 * len(words)] = struct.pack(f"<{len(words)}I", *words)
+        args = self.args(rom, "--max-blocks", str(20 * MS))
+        (args.dump / "flash.bin").write_bytes(flash)
+        return args
+
+    @staticmethod
+    def bl(at, to):
+        return 0xeb000000 | (to - at - 8 >> 2) & 0xffffff
+
+    def run_case(self, args, case, functions=()):
+        """A run with that function as its case."""
+        with mock.patch.object(drivers.CaseRun, "case_test", case, create=True), contextlib.redirect_stdout(io.StringIO()):
+            m = self.closing(drivers.CaseRun(args, {a: drivers.Function(a, f"f{a:x}") for a in functions}, "test"))
+            m.run()
+        self.assertFalse(m.failed, m.stop_reason)
+        return m
+
+    def test_follows_functions(self):
+        start = emu.FIRST_STAGE_END + 4
+        args = self.program(self.bl(start, self.OUTER), self.bl(start + 4, self.OUTER))
+        functions = {a: drivers.Function(a, name) for a, name in ((self.OUTER, "outer"), (self.INNER, "inner"))}
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = self.closing(drivers.DriverRun(args, functions))
+            m.run()
+        outer, inner = functions.values()
+        self.assertEqual((outer.runs, inner.runs), (2, 2))      # not the first stage's call
+        self.assertEqual([(c.result, c.touched) for f in (outer, inner) for c in f.calls], [(7, {"W8a000100": 5})] * 4)
+        self.assertEqual((outer.calls[0].calls, inner.calls[0].calls), ({self.INNER: "inner"}, {}))
+        self.assertRegex(outer.text(), r"^0x00010500 outer x2\(.*\) -> 0x7 W8a000100=5 calls inner$")
+
+    def test_borrows_a_thread(self):
+        """A call of a case is made with its arguments, by a thread that goes
+        on as if nothing had been."""
+        add = 0x00010800
+        call = [0xe3a00055, 0xe59fc000, 0xea000000, self.WAIT | 1,  # r0 = 0x55; ip = WAIT
+                0xe1a0e00f, 0xe12fff1c, 0xe59f1000, 0xea000000, self.DONE, 0xe5810000]   # call it; keep r0
+        results = []
+        m = self.run_case(self.program(*call, x10800=[0x47703001]),     # adds r0, #1; bx lr
+                          lambda m: (m.call(add, 7, then=results.append), m.call(add, 9, then=results.append)), [add])
+        self.assertEqual((results, self.word(m, self.DONE)), ([8, 10], 0x55))
+        self.assertEqual([c.result for c in m.functions[add].calls], [8, 10])
+
+    def test_fiq(self):
+        """It comes when its line asks, is enabled and the CPU takes FIQs, once
+        if the handler ends it."""
+        clear, handler = 0x81003008, 0x00010700
+        enable = [*poke(0x80000000 + drivers.FIQ_ENABLE, 1 << 24), 0xe321f01f]      # msr cpsr_c, #0x1f
+        count = [0xe59f0004, 0xe5901000, 0xea000000, self.DONE, 0xe2811001, 0xe5801000,
+                 *poke(clear, 9), 0xe25ef004]                           # one more at DONE; subs pc, lr, #4
+
+        def case(m):
+            m.on_write(clear, lambda _: m.fiq(24, False))
+            m.at(2, m.fiq, 24)
+        vector = [self.bl(drivers.FIQ_VECTOR, handler) & ~(1 << 24)]
+        for what, firmware, times in (("taken", enable, 1), ("not enabled", enable[-1:], 0), ("masked", enable[:-1], 0)):
+            with self.subTest(what):
+                m = self.run_case(self.program(*poke(self.DONE, 0), *firmware, *SPIN, vector=vector, x10700=count), case)
+                self.assertEqual(self.word(m, self.DONE), times)
+
+    def test_watched(self):
+        """The named functions of the modules asked for, and the tasks of those."""
+        task = next(iter(drivers.TASKS))
+        rows = [ledger.Row("0x00000010", "thumb", "a", "gpio", "L2", "x"), ledger.Row("0x00000020", "label", "b", "gpio", "L1", "x"),
+                ledger.Row("0x00000030", "thumb", "", "gpio", "L0", "x"), ledger.Row("boot1:0x00000040", "arm", "c", "gpio", "L2", "x"),
+                ledger.Row("0x00000050", "thumb", "d", "mmi", "L2", "x"), ledger.Row(f"0x{task:08x}", "thumb", "e", "tasks", "L2", "x"),
+                ledger.Row("0x00000060", "thumb", "f", "tasks", "L2", "x")]
+        self.assertEqual(drivers.watched(rows), {0x10: "a", task: "e"})
+        self.assertEqual(drivers.watched(rows, {"gpio"}), {0x10: "a"})
+
+    def test_handlers(self):
+        """The records of the tables that are in use, without the Thumb bit."""
+        m = mock.Mock()
+        tables = {drivers.IRQ_TABLE: drivers.RECORD.pack(17, 0, 1 << 17, 0x1001, 0x2001, 0x3001),
+                  drivers.IRQ_TABLE + drivers.RECORD.size: drivers.RECORD.pack(1, 0, 2, 0, 0, 0x3001),
+                  drivers.FIQ_TABLE: drivers.RECORD.pack(24, 0, 1 << 24, 0x5001, 0, 0x3001),
+                  drivers.DEFERRED_TABLE: drivers.DEFERRED.pack(0x4001, 0, 0, 0, 0)}
+        m.uc.mem_read = lambda a, n: tables.get(a, bytes(n))
+        self.assertEqual(drivers.handlers(m), [("IRQ", 17, 0x1000, 0x2000, 0x4000), ("FIQ", 24, 0x5000, 0, 0)])
+
+
+class DriverIds(unittest.TestCase):
+    """tools/driver_ids.py: who raises which ID."""
+    BASE, LOG = 0x04003000, 0x0400451a
+
+    @staticmethod
+    def bl(at, to, blx=False):
+        """A Thumb bl, or a blx to ARM code, as two halfwords."""
+        off = to - (at + 4 & ~3 if blx else at + 4)
+        return [0xf000 | off >> 12 & 0x7ff, (0xe800 if blx else 0xf800) | off >> 1 & 0x7ff]
+
+    def lines(self, code, *names):
+        """The table for code at BASE, whose functions are at names."""
+        part = segments.Segment("kern", self.BASE, segments.PF_R | segments.PF_X, code)
+        rows = [ledger.Row(f"0x{at:08x}", kind, name, module, "L2", "x") for at, kind, name, module in names]
+        return driver_ids.table([part], rows, {"gpio"})
+
+    def test_thumb(self):
+        base, veneer = self.BASE, self.BASE + 0x40
+        code = [0xb510, 0x2405,                 # push {r4, lr}; movs r4, #5
+                0x1c20, 0x2101,                 # adds r0, r4, #0; movs r1, #1
+                *self.bl(base + 8, self.LOG),
+                0x2800, 0xd000, 0x2407,         # cmp r0, #0; beq past the next one; movs r4, #7
+                0x2103, 0x1c20,                 # movs r1, #3; adds r0, r4, #0: 5 or 7
+                *self.bl(base + 0x16, self.LOG),
+                *self.bl(base + 0x1a, veneer, blx=True),
+                0xbd10]                         # pop {r4, pc}
+        code = struct.pack(f"<{len(code)}H", *code).ljust(0x40, b"\0")
+        code += struct.pack("<2I", 0xe51ff004, faults.ASSERT_WITHOUT_TEXT | 1)
+        thing = "gpio", f"0x{base:08x}", "thing_open"
+        logged = [(*thing, "log", "* 0x3", f"0x{base + 0x16:08x}"), (*thing, "log", "0x5 0x1", f"0x{base + 8:08x}")]
+        self.assertEqual(self.lines(code, (base, "thumb", "thing_open", "gpio")),
+                         [(*thing, "assert", "", f"0x{base + 0x1a:08x}"), *logged])
+        # an assertion is listed for drivers only, the log for all
+        self.assertEqual([line[3] for line in self.lines(code, (base, "thumb", "thing_open", "mmi"))], ["log", "log"])
+        self.assertEqual([line[0] for line in self.lines(code)], ["", ""])
+
+    def test_switch(self):
+        """The cases are where the table behind the call of the helper says."""
+        helper = driver_ids.SWITCH & ~1
+        base = helper - 0x1000
+        code = [0xb500, 0x2009, *self.bl(base + 4, helper),
+                4 << 8 | 1, 4,                  # one case, 4 halfwords from here, and what else at the same
+                0xffff, 0xffff,
+                0x2106, *self.bl(base + 0x12, self.LOG), 0xbd00]
+        code = struct.pack(f"<{len(code)}H", *code)
+        known = driver_ids.constants(faults.Code(lambda at, n: code[at - base:][:n] if at >= base else b""), base)
+        self.assertEqual(known[base + 0x12][:2], (None, 6))
+        self.assertNotIn(base + 0xc, known)
+
+    def test_arm(self):
+        base = self.BASE
+        off = self.LOG - (base + 0x18)
+        code = [0xe92d4000, 0xe59f000c, 0xe3a01002,             # push {lr}; ldr r0, [pc, #12]; mov r1, #2
+                0x03a01003,                                     # moveq r1, #3: 2 or 3
+                0xfa000000 | (off & 2) << 23 | off >> 2 & 0xffffff, 0xe8bd8000, 0x20090506]     # blx; pop {pc}
+        found = self.lines(struct.pack("<7I", *code), (base, "arm", "picture", "jpeg"))
+        self.assertEqual(found, [("jpeg", f"0x{base:08x}", "picture", "log", "0x20090506 *", f"0x{base + 0x10:08x}")])
+
+    def test_compare(self):
+        """What a run raises against the file: another ID, another kind and an
+        entry of an unknown place are problems; an assertion of others isn't."""
+        listed = {0x10: ("log", "0x5 *"), 0x20: ("log", "* 0x3"), 0x30: ("trace", "0x30"), 0x40: ("assert", "")}
+        self.assertEqual(driver_ids.compare(listed, {(0x10, "log", 5), (0x20, "log", 9), (0x30, "trace", 0x30),
+                                                     (0x40, "assert", 1), (0x50, "assert", 1)}, "x"), [])
+        for seen in (0x10, "log", 6), (0x30, "trace", 0x40), (0x40, "log", 0), (0x50, "log", 5):
+            with self.subTest(seen):
+                self.assertEqual(len(driver_ids.compare(listed, {seen}, "x")), 1)
+
+    def test_file(self):
+        """docs/driver-ids.csv has the ledger's names."""
+        rows = {row.address: row for row in ledger.load()}
+        with open(driver_ids.FILE, newline="", encoding="utf-8") as file:
+            for line in csv.DictReader(file):
+                row = rows.get(line["function"])
+                self.assertEqual((line["module"], line["name"]), (
+                    drivers.TASKS.get(int(row.address, 16), row.module), row.name) if row else ("", ""), line["function"])
 
 
 class Faults(MachineCase):

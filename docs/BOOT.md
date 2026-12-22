@@ -277,7 +277,7 @@ module's matter, not the boot path's.
 | Block | What |
 |---|---|
 | 473,484 | the phase (`0x040041a2`), a header for a debugger (`0x0400439c`) |
-| 474,108 | `0x0001ed34`: interrupts and their threads (`0x00011458`), supplies (`0x0001f2b0`, `0x0001f5d2`, `0x0001f3fa`, `0x04015558`), analog bits (`0x0001f922`), clocks (`0x000158c0`), RTC (`0x00016d5c`), I2C (`0x000174fa`, `0x00017622`), DMA (`0x00015b50`), paging (`0x00014458`), external interrupts (`0x00020a9a`) |
+| 474,108 | `0x0001ed34`: interrupts and their threads (`0x00011458`), supplies (`0x0001f2b0`, `0x0001f5d2`, `0x0001f3fa`, `0x04015558`), analog bits (`0x0001f922`), clocks (`0x000158c0`), RTC (`0x00016d5c`), timer 0 (`0x000174fa`, `0x00017622`), DMA (`0x00015b50`), paging (`0x00014458`), external interrupts (`0x00020a9a`) |
 | 1,393,171 | tables and handlers (`0x0402704c`, `0x04003ff8`), the flash's partitions (`0x0402c008`) |
 | 1,393,517 | the NV store (`0x04032966`), 2.4 million blocks, a third of the boot |
 | 3,767,374 | from NV: diagnostic settings (`0x0400c5d4`), production settings (`0x04025ea4`), the ADC's calibration (`0x040158a0`) |
@@ -287,7 +287,7 @@ module's matter, not the boot path's.
 | 5,216,234 | `0x0001ed80`: GPIO interrupts, USB, the cipher block, clock changes, the charger |
 | 5,316,267 | the image thread (`0x0801398e`), the LCD (`0x04001724`), the image library (`0x0800bf26`) |
 | 5,327,888 | battery, serial and other devices (`0x040159dc`), the check of the identity's copies, for secure boot only (`0x0800ae2c`), the DSP's code, for NAND flash only (`0x04002eda`) |
-| 5,752,643 | audio (`0x04019312`, `0x04015a7c`, `0x0800aa52`) |
+| 5,752,643 | the calibration of the FM tuner (`0x04019312`), the driver of the DSP (`0x04015a7c`), audio (`0x0800aa52`) |
 | 7,009,620 | the timer for idle pages (`0x04025c24`), eight service threads (`0x04016af8`), the file system's tables (`0x081a3422`) |
 | 7,046,267 | versions and dates (`0x04002dee`, `0x040325b0`, `0x04025e94`), the NV data's version, which has to be the firmware's (`0x0402d4dc`, `0x0402d4ea`), image formats (`0x0800bd0a`, `0x0800be8e`), the LCD's watch thread (`0x08184cf4`) |
 

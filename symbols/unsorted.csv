@@ -6,7 +6,6 @@ address,kind,name,module,level,evidence
 0x00010836,label,,unsorted,L0,"observed: data, most of it 0xff, up to the function at 0x000108cc; as code it would call into the middle of 0x00011790 and 0x0001185a"
 0x00010ef0,label,,unsorted,L0,inferred: selects two ID and name records
 0x00010fb8,label,,unsorted,L0,inferred: selects a second set of ID and name records
-0x00011572,thumb,,unsorted,L0,observed: starts with a push; 0x000272d8 calls it
 0x00011732,label,,unsorted,L0,inferred: loads the base adjusted by 72 to pass a NUL-terminated format string
 0x00011790,thumb,,unsorted,L0,observed: starts with a push
 0x0001185a,thumb,,unsorted,L0,observed: starts with a push
@@ -20,7 +19,6 @@ address,kind,name,module,level,evidence
 0x000144e0,label,,unsorted,L0,inferred: The address calculations at 0x000144e0 also multiply by three then eight
 0x00014e36,label,,unsorted,L0,inferred: The caller at 0x00014e36 reads base and length and steps by sixteen
 0x00014e4e,label,,unsorted,L0,inferred: advances the pointer by sixteen before testing the count
-0x00015272,thumb,,unsorted,L0,"observed: called with a PMIC register's address, which it reads through 0x82000008 and 0x8200000c"
 0x000152a4,label,,unsorted,L0,"observed: in 0x00015272, calls 0x000120f0 when bit 21 of 0x82000004 stays 0 for more than 60 ms"
 0x000152ce,label,,unsorted,L0,"observed: in 0x00015272, calls 0x0001acce"
 0x00015432,label,,unsorted,L0,"inferred: The loop at 0x00015432 steps by 24, reading the pointer at twelve"
@@ -30,9 +28,7 @@ address,kind,name,module,level,evidence
 0x000154f2,label,,unsorted,L0,"inferred: 0x00015496 loads the pointer, 0x000154bc limits the search to ten, and 0x000154f2 reads the percentage at five"
 0x00015648,label,,unsorted,L0,inferred: The first nonzero byte agrees with the string pointer at offset four of the directory loaded at 0x00015648
 0x00016b5e,label,,unsorted,L0,inferred: The separate search at 0x00016b5e reaches the first all-ones key after 106 pairs
-0x00017768,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x00017abe,label,,unsorted,L0,"observed: in 0x00017a64, calls 0x00015272 for 0x8200135c until bit 0 is set"
-0x00018082,thumb,,unsorted,L0,inferred: 0x00018082 supplies the directory saved at 0x00015462
 0x00018408,label,,unsorted,L0,inferred: The loop at 0x00018408 advances by 24 bytes
 0x0001aa80,label,,unsorted,L0,"observed: in 0x0001aa10, calls 0x00013b08 when the kernel refuses the semaphore"
 0x0001ac52,label,,unsorted,L0,"observed: in 0x0001ac40, calls the function of a thread"
@@ -45,26 +41,19 @@ address,kind,name,module,level,evidence
 0x0001c0e4,label,,unsorted,L0,inferred: scales the range index by twelve
 0x0001c0fc,label,,unsorted,L0,inferred: reads the last word of the range
 0x0001c99a,label,,unsorted,L0,inferred: shared return through the link register
-0x0001cacc,thumb,,unsorted,L0,"inferred: Thumb address stored at 0x0002c400, two bounded delay loops fall through to the branch at 0x0001caf0"
-0x0001caf0,thumb,,unsorted,L0,inferred: branch to the common exit after the second delay loop
-0x0001cb34,thumb,,unsorted,L0,inferred: corresponding store to another register bank
-0x0001cb3e,thumb,,unsorted,L0,"inferred: paired store selected by the Thumb pointer at 0x0002bbb4, branches to the common return at 0x0001c99a"
 0x0001e7de,label,,unsorted,L0,inferred: scales a configuration index by twelve
 0x0001e7f4,label,,unsorted,L0,inferred: reads the third word of a configuration record
 0x0001e7fe,label,,unsorted,L0,inferred: The selected configuration value at 0x0001e7f4 and fallback at 0x0001e7fe both reach the same word store
 0x0001ebcc,label,,unsorted,L0,inferred: scales the configuration index by four
 0x0001ecfc,label,,unsorted,L0,inferred: returns eight records after writing their count
 0x0001ed04,label,,unsorted,L0,inferred: returns one word eight bytes before the shared base
-0x0001f17c,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x0001f2a4,label,,unsorted,L0,inferred: computes the record displacement before testing the ID
-0x0001f6fe,thumb,,unsorted,L0,"observed: sets or clears bit 25 of 0x8b000274, waits for bits 10-14 of 0x8b000278"
 0x0001f720,label,,unsorted,L0,observed: in 0x0001f6fe
 0x0001f928,label,,unsorted,L0,inferred: destination for the configuration pointer from 0x000222c4
 0x00020080,label,,unsorted,L0,inferred: first group of 24-byte records ending at ID 6
 0x000200d0,label,,unsorted,L0,inferred: second group at offset 144 with terminal ID 18
 0x00020130,label,,unsorted,L0,inferred: loads the saved configuration pointer and advances to the callback at offset 864
 0x0002015a,label,,unsorted,L0,inferred: calls the configuration callback for the selected power state
-0x0002035a,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x00017768; returns 0"
 0x00020830,thumb,,unsorted,L0,inferred: returns the buffer for slot zero
 0x00020a4a,label,,unsorted,L0,inferred: steps by 16 through the EIC records returned with a count of five
 0x00020d1c,label,,unsorted,L0,inferred: returns a single twelve-byte record
@@ -78,11 +67,7 @@ address,kind,name,module,level,evidence
 0x000218a8,label,,unsorted,L0,inferred: reads the second flag after the clock limits
 0x000219f4,label,,unsorted,L0,inferred: six channel records with a stride of 16
 0x00021d20,label,,unsorted,L0,inferred: same channel records as 0x000219f4 with a field at offset 12
-0x00021dec,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0001f17c; only returns"
-0x000221a8,thumb,,unsorted,L0,inferred: returns the base of 24-byte records checked for ID 46
-0x000222c4,thumb,,unsorted,L0,inferred: returns a power configuration pointer used at 0x00020080 and 0x000200d0
 0x00022624,label,,unsorted,L0,inferred: returns 0x0002d108 after storing a count of five
-0x00022c40,thumb,,unsorted,L0,inferred: returns the descriptor for clock levels and their limits
 0x00022ec0,thumb,,unsorted,L0,inferred: The Thumb entry at 0x000273d2 clears the stack limit and passes its incoming link as the argument to 0x00022ec0 at 0x000273d8
 0x00022eca,label,,unsorted,L0,inferred: That routine calls the assertion at 0x00022eca
 0x00023316,label,,unsorted,L0,inferred: Add the PC at 0x0002331a to the displacement from 0x00023316
@@ -165,10 +150,7 @@ address,kind,name,module,level,evidence
 0x040049d6,label,,unsorted,L0,inferred: adds a month length indexed from one
 0x0400518e,label,,unsorted,L0,inferred: loads the base for two rows of cumulative month offsets
 0x040051b2,label,,unsorted,L0,inferred: loads the number of days preceding the month
-0x04005204,thumb,,unsorted,L0,inferred: loads two-word records and returns the second word if the first equals the index
 0x0400523a,label,,unsorted,L0,inferred: permits only unsigned indices below nine for the ID lookup
-0x04007af4,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x04009008; only returns"
-0x04009008,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x0400b374,thumb,,unsorted,L0,"inferred: returns 0 when r2 is 0, else calls 0x00024ac0 through the veneer at 0x04087af4"
 0x0400c038,thumb,,unsorted,L0,observed: returned from all 98 of its calls through 0x0810ef08 that ran
 0x0400c67a,thumb,,unsorted,L0,observed: called by 0x00011e76 through a veneer; returns a byte
@@ -199,11 +181,8 @@ address,kind,name,module,level,evidence
 0x040166e2,label,,unsorted,L0,inferred: scales the index by 44 to find the header pointer and then the callback vector
 0x04016716,label,,unsorted,L0,inferred: compares the configuration index with the returned count
 0x04016a64,thumb,,unsorted,L0,inferred: The getter at 0x04016a64 is called at 0x04000baa
-0x04018476,thumb,,unsorted,L0,"observed: waits for bit 28 of 0x880020e0, returns the low byte of 0x880020d0"
 0x040184ae,label,,unsorted,L0,"observed: in 0x04018476, starts the block through 0x88002130"
-0x04018894,thumb,,unsorted,L0,"observed: waits for bit 24 of 0x880020e0, takes its low 12 bits"
 0x040188dc,label,,unsorted,L0,"observed: in 0x04018894, loads the address of the block"
-0x040191d6,thumb,,unsorted,L0,"observed: waits for bit 0 of 0x88002038 and bit 16 of 0x880020cc, reads 0x880020d8 and 0x880020dc"
 0x040191fc,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x88002038"
 0x0401925c,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x880020cc"
 0x04019912,label,,unsorted,L0,inferred: rejects drawing widths above five
@@ -225,14 +204,13 @@ address,kind,name,module,level,evidence
 0x0402704e,label,,unsorted,L0,inferred: calls the getter and installs its result in slot zero
 0x04027072,label,,unsorted,L0,inferred: sets a copy length of 48
 0x04027082,thumb,,unsorted,L0,inferred: loads a slot by index
+0x040271c0,label,,unsorted,L0,observed: three functions of the calibration tool
 0x0402905c,thumb,,unsorted,L0,"inferred: returns the word at offset 8 of what 0x04029e8e returns, or 0"
 0x0402961a,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
 0x04029648,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x081ac038
 0x040296d6,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
 0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
 0x04029e8e,thumb,,unsorted,L0,"inferred: called by 0x0402905c, which reads offset 8 of what it returns"
-0x0402aac6,thumb,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
-0x0402aafc,thumb,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
 0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
@@ -265,7 +243,6 @@ address,kind,name,module,level,evidence
 0x0403a508,arm,,unsorted,L0,inferred: returns a name and type followed by callbacks
 0x0403b1dc,label,,unsorted,L0,inferred: a computed call through a table of 9 entries; symbols/bounds.csv
 0x0403b48c,arm,,unsorted,L0,inferred: returns a second name and type followed by callbacks
-0x0403df3c,thumb,,unsorted,L0,inferred: returns the mask and handler vector at displacement sixteen
 0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x040416fa,label,,unsorted,L0,"observed: in 0x040416f4, after it makes its stack frame; 0x04042702 jumps here with a bl and expects that frame"
 0x04041c70,label,,unsorted,L0,"observed: in 0x040416f4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
@@ -321,14 +298,12 @@ address,kind,name,module,level,evidence
 0x04076e7e,label,,unsorted,L0,"inferred: 0x04076e7e uses four key and value pairs, reading the word at four on a match."
 0x04078ca2,label,,unsorted,L0,inferred: searches the eight consecutive IDs at stride 20 and reads the word at offset 16
 0x04078cca,label,,unsorted,L0,"inferred: searches the same IDs and reads fields at offsets 4, 8 and 12"
-0x04079990,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x0403ee78; starts with a push and returns"
 0x0407a660,label,,unsorted,L0,inferred: loads a halfword table indexed by the low two bits
 0x0407aa78,label,,unsorted,L0,inferred: selects one of four halfwords
 0x0407ae38,label,,unsorted,L0,inferred: selects a halfword by the low bit
 0x0407ce28,label,,unsorted,L0,inferred: uses a byte permutation for an eight by eight block
 0x0407fa94,label,,unsorted,L0,inferred: two independent ARM word loads 408 and 332 bytes before this slot resolve to it
 0x0407fd9c,label,,unsorted,L0,inferred: reads a halfword indexed by the combined alpha of two pixels
-0x0408021e,thumb,,unsorted,L0,"observed: sets bit 0 of +0x2c of a block and waits for bit 1, or clears it"
 0x04080242,label,,unsorted,L0,"observed: in 0x0408021e, the write and the wait"
 0x040803e4,label,,unsorted,L0,observed: code that sets bit 26 of +0x2c of a block and waits until it is clear
 0x0408043c,label,,unsorted,L0,observed: code that waits until bit 24 of +0x2c of a block is clear
@@ -365,6 +340,7 @@ address,kind,name,module,level,evidence
 0x0408e550,label,,unsorted,L0,inferred: loads the corresponding fixed point ratios
 0x0408ef48,label,,unsorted,L0,inferred: selects the divided rate by the same index at offset 92
 0x04096d04,label,,unsorted,L0,inferred: 4 pointers at stride 4 select consecutive terminated names
+0x0409a6bc,label,,unsorted,L0,observed: seven functions of the calibration tool's channel
 0x040a6140,label,,unsorted,L0,inferred: The key at 0x040a6140 repeats the final word key in the 82-entry lookup at 0x0405d3b2
 0x040a6c8a,label,,unsorted,L0,inferred: 128 halfword window from 0x0408b4c0
 0x040a6d8a,label,,unsorted,L0,inferred: 256 halfword window selected after 0x0408b4c0

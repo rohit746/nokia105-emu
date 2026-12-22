@@ -1,6 +1,55 @@
 address,kind,name,module,level,evidence
+0x00010ffc,thumb,dsp_alive,dsp,L3,"int (void): asks the DSP through the shared memory and an interrupt and says after 30 ms whether it answered with 1; for an assertion; observed: tools/drivers.py dsp-assert: writes 0x30000fe4, 0x30000fe0 and 0x8b000160, reads 0x8b000160 and 0x30000fe4, returns 0x0"
+0x00011068,thumb,dsp_memory_open,dsp,L2,"int (void): sets bits 18 to 21 of 0x8b0001a0, so that a memory dump can read the DSP's memories; inferred: from its code"
+0x0001107a,thumb,dsp_memory_close,dsp,L2,int (void): puts bits in 0x8b0001a0 back after that dump; inferred: from its code
+0x00014b5c,thumb,dsp_memory_dump,dsp,L2,"int (void): has the DSP copy its memory to the shared memory, 0x400 words at a time, 24 times, and sends each block out as a frame; the size sent, or 0 if the DSP doesn't answer; inferred: from its code"
+0x00015c94,thumb,dsp_reset_set,dsp,L3,"void (on): 0x0001dbf0; observed: tools/drivers.py tour: writes 0x8b002068 and 0x8b001068, calls 0x0001dbf0"
+0x00015c9c,thumb,dsp_clock_set,dsp,L3,"void (number): 0x0001dc02; observed: tools/drivers.py tour: writes 0x8b0001c0, reads 0x8b0001c0"
+0x00015ca4,thumb,dsp_irq_raise,dsp,L3,"void (which): 0x0001dc16 for one of four; observed: tools/drivers.py tour: writes 0x8b000160, calls 0x0001dc16"
+0x00015cbc,thumb,dsp_irq_ack,dsp,L3,"void (which): 0x0001dc24 for one of four; observed: tools/drivers.py tour: writes 0x8b000160, calls 0x0001dc24"
+0x00015cd4,thumb,dsp_control_bit19,dsp,L2,void (on): 0x0001dc3a; inferred: from its code
+0x00015cdc,thumb,dsp_control_low,dsp,L3,"void (bits): 0x0001dc52; observed: tools/drivers.py tour: writes 0x8b0001a0, reads 0x8b0001a0"
+0x00015ce4,thumb,dsp_control_bit16,dsp,L3,"void (on): 0x0001dc66; observed: tools/drivers.py tour: writes 0x8b0001a0, reads 0x8b0001a0"
 0x00016868,thumb,dsp_start_word_clear,dsp,L3,"void (void): writes 0 to 0x30000fda, in the memory shared with the DSP; observed: tools/boot.py --calls: the write"
-0x0001dc24,thumb,dsp_irq_clear,dsp,L1,observed: writes bit 2 or 3 to 0x8b000160
-0x04009644,thumb,dsp_send_block,dsp,L1,"observed: copies a block to +8 of its state's pointer, waits for acknowledge bits at +2 and for bit 2 of 0x8b000140; 0x0400975e calls it"
+0x000168d2,thumb,dsp_message_note,dsp,L3,"void (value): goes to the internal SRAM's code at 0x400000c0; observed: tools/drivers.py tour: reads 0x81000024 and 0x30000fda, calls 0x400000c0"
+0x000168f0,thumb,dsp_fiq_clear,dsp,L3,"void (void): writes 8 to 0x8b000160, which ends the DSP's FIQ; observed: tools/drivers.py dsp: writes 0x8b000160"
+0x0001ac58,thumb,shared_copy,dsp,L3,"void *(to, from, bytes): copies by 16-bit words, which the memory shared with the DSP needs; an assertion for an odd address; observed: tools/drivers.py tour: returns an address"
+0x0001ac96,thumb,shared_fill,dsp,L3,"void *(to, word, bytes): fills by 16-bit words; an assertion for an odd address; observed: tools/drivers.py tour: writes 0x30000000, 0x30000002 and 0x30000004 first, returns 0x30000000"
+0x0001c084,thumb,dsp_shared_size,dsp,L3,"uint (void): 0x1000, the size of the memory shared with the DSP; observed: tools/drivers.py tour: returns 0x1000"
+0x0001c08a,thumb,dsp_shared_address,dsp,L3,void *(void): 0x30000000; observed: tools/drivers.py tour: returns 0x30000000
+0x0001dbf0,thumb,dsp_reset_line,dsp,L3,"void (on): writes bit 16 to 0x8b001068, which holds the DSP in reset, or to 0x8b002068, which lets it go; observed: tools/drivers.py tour: writes 0x8b002068 and 0x8b001068"
+0x0001dc02,thumb,dsp_clock_bits,dsp,L3,"void (number): bits 3 to 7 of 0x8b0001c0; observed: tools/drivers.py tour: writes 0x8b0001c0, reads 0x8b0001c0"
+0x0001dc16,thumb,dsp_irq_send,dsp,L3,"void (which): for 0 writes bit 0 to 0x8b000160, an interrupt for the DSP; observed: tools/drivers.py tour: writes 0x8b000160"
+0x0001dc24,thumb,dsp_irq_clear,dsp,L3,"void (which): writes bit 2 for 0 or bit 3 for 1 to 0x8b000160, which ends the DSP's interrupt; observed: tools/drivers.py tour: writes 0x8b000160"
+0x0001dc3a,thumb,dsp_control_19,dsp,L2,void (on): bit 19 of 0x8b0001a0; inferred: from its code
+0x0001dc52,thumb,dsp_control_bits,dsp,L3,"void (bits): the low 16 bits of 0x8b0001a0; observed: tools/drivers.py tour: writes 0x8b0001a0, reads 0x8b0001a0"
+0x0001dc66,thumb,dsp_control_16,dsp,L3,"void (on): bit 16 of 0x8b0001a0; observed: tools/drivers.py tour: writes 0x8b0001a0, reads 0x8b0001a0"
+0x04009644,thumb,dsp_send_block,dsp,L3,"void (*words, at, count, last): writes the place and the size to the shared memory, copies the words to +8, says so with 3 at +0, and waits for the DSP's answer at +2 and for bit 2 of 0x8b000140; observed: tools/drivers.py tour: writes 0x30000004, 0x30000006 and 0x30000008 first, reads 0x30000004 and 0x30000006"
 0x0400973c,label,,dsp,L0,"observed: in 0x04009644, loads 0x8b000140 for the wait on its bit 2"
-0x0400975e,thumb,dsp_upload,dsp,L1,observed: sends r1 16-bit words from r0 in blocks of 1024 through 0x04009644
+0x0400975e,thumb,dsp_upload,dsp,L3,"void (*words, count): waits for the DSP and sends it a program in blocks of 1,024 words; observed: tools/drivers.py tour: writes 0x30000004, 0x30000006 and 0x30000008 first, reads 0x30000002 and 0x30000004"
+0x04009820,thumb,dsp_start_offset,dsp,L3,"int (void): 0xa800, or 0xa000 on two kinds of chip: where the DSP starts; observed: tools/drivers.py tour: returns 0xa800"
+0x04009884,thumb,dsp_boot_isr,dsp,L3,"void (void): line 21 while the DSP starts: notes it at 0x042f9e8c and ends both of the DSP's interrupts; observed: tools/drivers.py tour: writes 0x8b000160, calls 0x00015cbc and 0x0001dc24"
+0x0400989a,thumb,dsp_boot,dsp,L3,"void (*program, words): resets the DSP, clears the shared memory, starts it from its ROM, sends it its program and starts it again with that; observed: tools/drivers.py tour: writes 0x8b001068, 0x30000000 and 0x30000002 first, reads 0x30000000 and 0x8b0001c0"
+0x04009918,thumb,dsp_irq_now,dsp,L3,"void (void): interrupts the DSP, with interrupts off meanwhile; observed: tools/drivers.py tour: writes 0x8b000160, calls 0x00015ca4"
+0x0400992a,thumb,dsp_irq_0_ack,dsp,L3,"void (void): ends the DSP's interrupt 0; observed: tools/drivers.py tour: writes 0x8b000160, calls 0x00015cbc and 0x0001dc24"
+0x04009934,thumb,dsp_fiq,dsp,L3,"void (void): line 21 as a FIQ, a word of the DSP's at +0x10 of 0x30000fe0: 0xffff for an assertion of its own, whose number it raises as one here, with the text ""DSP Assert ID""; 5 and 0x6a about how long the chip may sleep, for 0x400000c0; then answers with 1 at +0x14; observed: tools/drivers.py dsp: writes 0x8b000160, 0x81000040 and 0x8100004c first, reads 0x30000ff0 and 0x30000ff2"
+0x040099a6,thumb,dsp_fiq_open,dsp,L3,"void (void): registers 0x04009934 as line 21's FIQ and clears the words it goes by; observed: tools/drivers.py tour: writes 0x30000fe0, 0x30000fe2 and 0x30000fe4 first, calls 0x000115cc, 0x0001ac96 and 0x0001161e first"
+0x040099f8,thumb,dsp_irq_open,dsp,L3,"void (handler): registers a handler for line 21, turns it on as an IRQ and as a FIQ, and calls 0x040099a6; observed: tools/drivers.py tour: writes 0x80000008, 0x80000028 and 0x30000fe0 first, reads 0x80000008 and 0x80000028"
+0x04009a84,thumb,dsp_nothing,dsp,L2,void (void): does nothing; inferred: from its code
+0x04009a86,thumb,dsp_kind,dsp,L2,int (void): 2; inferred: from its code
+0x04009a8a,thumb,dsp_hook_set,dsp,L2,void (function): keeps a function at 0x042f9e98; observed: tools/drivers.py tour: runs
+0x04009a90,thumb,dsp_hook_run,dsp,L2,"void (void): calls it, if there is one; inferred: from its code"
+0x04009a9c,thumb,dsp_chip_is_5_3,dsp,L2,int (void): whether the chip is the third of the kind 5; inferred: from its code
+0x04009ab0,thumb,dsp_rom_start,dsp,L3,"void (void): holds the DSP in reset, sets its clock and where it starts, bits of 0x8b0001a0, writes 1 to the shared memory, lets it go and turns line 21 on; observed: tools/drivers.py tour: writes 0x8b001068, 0x8b0001c0 and 0x8b0001a0 first, reads 0x8b0001c0 and 0x8b0001a0"
+0x04009b08,thumb,dsp_shared_clear,dsp,L3,"void (void): clears 0x2000 bytes at 0x30000000; observed: tools/drivers.py tour: writes 0x30000000, 0x30000002 and 0x30000004 first, calls 0x0001ac96"
+0x0402fa64,thumb,dsp_program_start,dsp,L3,"void (void): unpacks the DSP's program and starts the DSP with it (0x0400989a); observed: tools/drivers.py tour: writes 0x20e0000c, 0x20e00014 and 0x20e00010 first, reads 0x20e00004 and 0x20e00008"
+0x0404a8a8,thumb,dsp_message_isr,dsp,L3,"void (void): line 21 once the phone runs: what the DSP has to say, by the words in the shared memory: hands each message to the part of layer 1 or of the sound that waits for it, and ends the interrupt; observed: tools/drivers.py tour: writes 0x8b000160, reads 0x3000023e and 0x300003e0"
+0x04067448,thumb,dsp_audio_start,dsp,L2,"int (*settings, a, b, c): tells the DSP to play samples from the memory both share; inferred: from its code"
+0x040674b4,thumb,dsp_audio_write,dsp,L2,"int (*piece): puts a piece of samples there, with bit 19 of 0x8b0001a0 set meanwhile; inferred: from its code"
+0x040674fa,thumb,dsp_audio_read,dsp,L2,int (*piece): takes a piece of samples out in the same way; inferred: from its code
+0x04067550,thumb,dsp_audio_place_get,dsp,L2,"void (*out): where that memory is and how large; observed: tools/drivers.py ""app settings"": runs"
+0x042f9e8c,label,dsp_state,dsp,L1,"observed: 0x040099a6 to 0x04009ab0 work on it; at +8 the address of the words for the FIQ, at +0x10 that of the shared memory"
+0x042f9e98,label,dsp_hook,dsp,L1,observed: 0x04009a8a writes it
+0x08244a8e,thumb,dsp_memory_write,dsp,L2,"void (*data, a, b, c, bytes): opens the DSP's memory at 0x40019000 to the ARM with bit 19 of 0x8b0001a0, writes a request and its samples there, and closes it; inferred: from its code"
+0x08244b62,thumb,dsp_memory_read,dsp,L2,"void (*left, *right, bytes, channels): takes the samples the DSP left at 0x40019e00 in the same way; inferred: from its code"
+0x400000c0,thumb,dsp_wait_or_sleep,dsp,L3,"void (value): with -1 waits until the DSP has written an answer to a word of the shared memory, 0x56 ticks at most; with another value sets the timer 0 of the 26 MHz kind and waits for it; logs each step. It is in internal SRAM, so that the flash can sleep; observed: tools/drivers.py tour: reads 0x81000024 and 0x30000fda"

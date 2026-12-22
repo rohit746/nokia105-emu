@@ -41,15 +41,18 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x00093b04: "the size of bss (tools/tracks.py)",
            0x000f1f05: "what the keypad driver writes (keypad.py)",
            0x00100000: "a size",
+           0x00112233: "an ID in the log (docs/DRIVERS.md)",
+           0x08096000: "the same", 0x08096001: "the same", 0x08096003: "the same", 0x08096004: "the same",
            0x400003f0: "a message's id (adi.py)",
            0x400003f1: "a message's id (adi.py)",
            0x40004000: "where DUMPING.md loads the dumping tool's program"}
 # its addresses are made up, so only one after a memory's name counts
 MADE_UP = "tests/test_units.py"
 # what tools/tracks.py measures and writes: the computed calls it found, not
-# citations; and the errors Ghidra notes, which it checks. tools/messages.py check
+# citations; the errors Ghidra notes, which it checks; and the calls of the log
+# and of the assertions that tools/driver_ids.py finds. tools/messages.py check
 # compares every address in the two tables of messages with the firmware
-MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/messages.csv", "docs/queues.csv"}
+MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end

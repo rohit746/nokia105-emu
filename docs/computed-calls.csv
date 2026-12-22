@@ -75,7 +75,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x00021cd6,ps,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by a word from its stack times a constant",0x04360054
 0x00021cec,ps,field,reason,0,global,"the word at an offset from the word at memory at a fixed address, indexed by a word from its stack times a constant",0x04360054
 0x000227cc,ps,other,reason,0,parameter,the word at an offset from unknown (an address of many parts),
-0x00022c56,ps,loose,reason,0,loose,,
+0x00022c56,ps,global,reason,0,global,the word at memory at a fixed address,0x04305acc
 0x00022e36,ps,table,targets,2,,,
 0x000232f8,ps,field,targets,1,,,
 0x00023310,ps,field,targets,1,,,

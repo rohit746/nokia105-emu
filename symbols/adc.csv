@@ -1,8 +1,14 @@
 address,kind,name,module,level,evidence
-0x00017a64,thumb,adc_read,adc,L1,"observed: sets channel and scale, waits for bit 0 of 0x8200135c, returns 12 bits of 0x8200134c"
-0x0001bdca,thumb,adc_calibration_set,adc,L1,observed: copies 32 bytes of its argument to 0x042fbf44
-0x0001df08,thumb,adc_calibration_battery,adc,L1,observed: takes bits 28-21 and 20-13 of one eFuse word; 0x04015728 calls it
-0x0001df66,thumb,adc_calibration_small,adc,L1,"observed: takes bits 12-5 and 29-22 of two eFuse words, the first at least 46; 0x04015728 calls it"
-0x00021692,thumb,efuse_select,adc,L1,"observed: writes its argument to both halves of 0x82002008, keeping the other bits"
-0x04015728,thumb,adc_calibration_build,adc,L1,"observed: passes the record it fills to 0x0001bdca; docs/HARDWARE.md, Battery and charger"
+0x0001799c,thumb,adc_go,adc,L3,"void (void): sets bit 1 of 0x82001300, which starts a conversion; observed: tools/drivers.py tour: writes 0x82001300, reads 0x82001300"
+0x000179b2,thumb,adc_open,adc,L2,"int (void): makes the ADC's lock, sets bit 0 of 0x82001300 and writes 0xe0 to 0x82001348; inferred: from its code"
+0x000179f4,thumb,adc_channel_set,adc,L3,"void (channel): writes a channel, up to 0x12, to bits 0 to 4 of 0x82001304; observed: tools/drivers.py tour: writes 0x82001304, reads 0x82001304"
+0x00017a28,thumb,adc_scale_set,adc,L3,"void (scale): bit 5 of 0x82001304: clear for 1, set for 0; and sets bit 6; observed: tools/drivers.py tour: writes 0x82001304, reads 0x82001304"
+0x00017a64,thumb,adc_read,adc,L3,"int (channel, scale): with interrupts off, sets both, starts a conversion, waits for bit 0 of 0x8200135c and returns the 12 bits of 0x8200134c; after 2 ms it sets the ADC up again and starts over; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x0"
+0x0001bdca,thumb,adc_calibration_set,adc,L2,void (*calibration): copies 32 bytes to 0x042fbf44; observed: tools/drivers.py tour: runs
+0x0001df08,thumb,adc_calibration_battery,adc,L3,"int (*numbers): the scale of the battery's voltage from bits 28 to 21 and 20 to 13 of block 5 of the eFuse, two numbers; 0, and zeros, when it can't be read; 0x04015728 calls it; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
+0x0001df66,thumb,adc_calibration_small,adc,L3,"int (*numbers): the small scale from bits 12 to 5 of block 5 of the eFuse, which have to be at least 46, and bits 29 to 22 of block 6; 0, and zeros, without them; 0x04015728 calls it; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
+0x0401570c,thumb,adc_small_mv,adc,L2,int (raw): a reading in mV by the calibration that the calibration tool stored; inferred: from its code
+0x04015728,thumb,adc_calibration_build,adc,L3,"void (*settings): takes the phone's calibration, or the fuses' (0x0001df08, 0x0001df66), and hands the battery's driver its tables, limits and scales; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c"
+0x0401598c,thumb,adc_calibration_item_get,adc,L3,int (which): one of eight numbers of the stored calibration; observed: tools/drivers.py tour: returns 0xfc
+0x040159a6,thumb,adc_calibration_item_set,adc,L2,"int (which, value): changes one and stores it in the NV; inferred: from its code"
 0x042fbf44,label,adc_calibration,adc,L1,observed: 0x0001bdca copies 32 bytes here for 0x04015728

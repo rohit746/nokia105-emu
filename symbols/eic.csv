@@ -1,16 +1,45 @@
 address,kind,name,module,level,evidence
+0x00020a38,thumb,eic_input_line,eic,L3,"int (input): the line of an input within its controller, by the sizes in the table at 0x0002d108; observed: tools/drivers.py tour: returns 0x1, calls 0x00022620"
+0x00020a6a,thumb,eic_input_controller,eic,L3,"void *(input): the record of the controller that has an input; observed: tools/drivers.py tour: returns a number, calls 0x00022620"
+0x00020aae,thumb,eic_input_level,eic,L3,"int (input): makes the line show its data and returns its level; observed: tools/drivers.py tour: writes 0x82001204, reads 0x82001204 and 0x82001200, returns 0x1"
+0x00020ad4,thumb,eic_input_sense_set,eic,L3,"void (input, sense): a switch over what interrupts: a level or an edge; observed: tools/drivers.py tour: writes 0x82001214 and 0x8a001014, reads 0x82001214 and 0x8a001014"
+0x00020b0c,thumb,eic_input_irq_set,eic,L2,"void (input, on): turns the interrupt of an input on or off; inferred: from its code"
+0x00020b2a,thumb,eic_input_debounce_set,eic,L3,"void (input, sense, time): the sense and the time of the debounce; observed: tools/drivers.py tour: writes 0x82001214, 0x82001240 and 0x82001248 first, reads 0x82001214 and 0x82001240"
+0x00020b52,thumb,eic_input_open,eic,L3,"int (input, sense, callback, time, argument): sets the sense, the time and the callback of an input, turns its interrupt on and triggers it; observed: tools/drivers.py tour: writes 0x82001214, 0x82001240 and 0x82001218 first, reads 0x82001214 and 0x82001240, returns 0x1"
+0x00020bba,thumb,eic_input_open_latched,eic,L3,"int (input, sense, callback, argument): the same for an input without a debounce; observed: tools/drivers.py eic: writes 0x8a001090, 0x8a001094 and 0x8a001080, reads 0x8a001090 and 0x8a001094, returns 0x1"
+0x00022620,thumb,eic_controllers_get,eic,L3,void *(*count): the five controllers at 0x0002d108; observed: tools/drivers.py tour: returns a number
 0x0002d108,label,eic_controllers,eic,L1,"observed: 16-byte records: 0x8a001000 with 16 lines, 0x82001200 with 16, then three of 8"
-0x04000996,thumb,headset_input,eic,L1,observed: writes 0x0430a620; 0x04016a68 gives it as callback of input 0x11
-0x04000a8c,thumb,input_watch,eic,L1,observed: looks input r0 up in 0x0430a060 and sets its line's level and callback
+0x04000802,thumb,input_level_set,eic,L3,"void (input, level): which level of an input interrupts next, for a pin or a line of the EIC; observed: tools/drivers.py tour: writes 0x82001214, reads 0x82001214"
+0x04000924,thumb,headset_button_input,eic,L2,"void (line, level): what the headset's button calls: a second after the headset went in, passes the button on as a key, and waits for the other level; inferred: from its code"
+0x04000996,thumb,headset_input,eic,L3,"void (line, level): what the headset's EIC line calls: writes to 0x0430a620 whether a headset is in, tells the layer above with 0x81 or 0x80, watches its button, and waits for the other level; observed: tools/drivers.py headset: writes 0x8a001014, 0x820013a8 and 0x82001380 first, reads 0x8a001014 and 0x820013a8"
+0x04000a8c,thumb,input_watch,eic,L3,"int (input, function, ...): starts to watch one of the inputs, a pin or a line of an EIC, for the level that it doesn't have now, with a function and a debounce; the phone goes off when the battery's input 8 is not there; observed: tools/drivers.py tour: writes 0x82001204, 0x82001214 and 0x82001240 first, reads 0x82001204 and 0x82001200, returns 0x1"
 0x04000b5a,label,,eic,L0,"observed: in 0x04000a8c, compares the input with 8 before a call of 0x00010df6"
-0x04016a68,thumb,inputs_init,eic,L1,"observed: calls 0x04000a8c for inputs 0x11, 0x12, 7, 8 and 0xd"
-0x0403e1f6,thumb,eic_line_enable,eic,L1,"observed: sets or clears one bit at +0x18 of a controller of the first type, +0x00 of the others"
-0x0403e26c,thumb,eic_line_level,eic,L1,observed: returns one bit of +0x00 of a controller
-0x0403e2b2,thumb,eic_line_pending,eic,L1,"observed: returns one bit of +0x20 of a controller of the first type, +0x08 of the others"
-0x0403e3d2,thumb,eic_digital_lines,eic,L1,observed: calls the callback of each pending line of 0x8a001000
-0x0403e444,thumb,eic_digital_isr,eic,L1,observed: calls 0x0403e3d2; 0x0403e520 registers it for line 11
-0x0403e4b0,thumb,eic_pmic_isr,eic,L1,"observed: runs, goes through the lines of 0x82001200; 0x0403e520 registers it for line 69"
-0x0403e520,thumb,eic_init,eic,L1,observed: registers 0x0403e4b0 for line 69 and 0x0403e444 for line 11
+0x04000c82,thumb,headset_is_in,eic,L3,int (void): the byte at 0x0430a620; observed: tools/drivers.py tour: returns 0x0
+0x04016a68,thumb,inputs_init,eic,L3,"void (void): fills the table of the inputs (0x04000ba6) and watches five of them, each with its function (0x04000a8c): 0x11 and 0x12, the headset and its button, 7, the charger, 8, the battery, and 0xd, the power key; observed: tools/drivers.py tour: writes 0x8a001004, 0x8a001014 and 0x8a001044 first, reads 0x8a001004 and 0x8a001000"
+0x0403e1e4,thumb,eic_reset,eic,L3,"void (void): resets both controllers through their clocks; observed: tools/drivers.py tour: writes 0x8b001068, 0x8b002068 and 0x82001414, reads 0x82001414"
+0x0403e1f6,thumb,eic_line_enable,eic,L3,"void (*controller, line, on): a line's bit at +0x18 of a controller of the first kind, +0x00 of the others; observed: tools/drivers.py tour: writes 0x82001218 and 0x8a001018, reads 0x82001218 and 0x8a001018"
+0x0403e238,thumb,eic_line_clear,eic,L3,"void (*controller, line): sets a line's bit at +0x24, or +0x0c of the other kinds; observed: tools/drivers.py tour: writes 0x82001224, reads 0x82001224"
+0x0403e26c,thumb,eic_line_level,eic,L3,"int (*controller, line): a line's bit at +0x00; an assertion for the other kinds, which have no level; observed: tools/drivers.py tour: reads 0x82001200, returns 0x1"
+0x0403e292,thumb,eic_line_show,eic,L3,"void (*controller, line): sets a line's bit at +0x04, so that its level can be read; observed: tools/drivers.py tour: writes 0x82001204, reads 0x82001204"
+0x0403e2b2,thumb,eic_line_pending,eic,L3,"int (*controller, line): a line's bit at +0x20, or +0x08 of the other kinds; observed: tools/drivers.py tour: reads 0x82001220, returns 0x0"
+0x0403e2e8,thumb,eic_latched_lines,eic,L3,"int (void): for each of the 8 lines of 0x8a0010a0 that interrupts: turns it off, calls its function, clears it and turns it on again; observed: tools/drivers.py headset: reads 0x8a0010a8 and 0x8a0010c8, returns 0x0"
+0x0403e3b6,thumb,eic_line_trigger,eic,L3,"void (*controller, line): sets a line's bit at +0x28, which makes the debounce look again; observed: tools/drivers.py tour: writes 0x82001228 and 0x8a001028, reads 0x82001228 and 0x8a001028"
+0x0403e3d2,thumb,eic_digital_lines,eic,L3,"int (void): the same for the lines of 0x8a001000, whose function gets the line and its level, and which are triggered again; observed: tools/drivers.py headset: writes 0x8a001018, 0x8a001004 and 0x8a001014 first, reads 0x8a001020 and 0x8a001018, returns 0x0"
+0x0403e444,thumb,eic_digital_isr,eic,L3,"int (void): line 11: goes through the lines of 0x8a001000 (0x0403e3d2) and of 0x8a0010a0 (0x0403e2e8); observed: tools/drivers.py headset: writes 0x8a001018, 0x8a001004 and 0x8a001014 first, reads 0x8a001020 and 0x8a001018, returns 0x0"
+0x0403e456,thumb,eic_special_isr,eic,L3,"int (void): line 0: for each of the 8 lines of 0x8a001080 that interrupts: turns it off, calls its function with 0, an assertion without one, clears it and turns it on again; observed: tools/drivers.py eic: writes 0x8a001080 and 0x8a00108c, reads 0x8a001088 and 0x8a001080, returns 0x0"
+0x0403e4b0,thumb,eic_pmic_isr,eic,L3,"int (void): line 69: goes through the 16 lines of the PMIC's controller at 0x82001200 as 0x0403e3d2 does: turns a pending line off, shows and reads its level, calls its function with both, clears it, turns it on and triggers it; observed: tools/drivers.py tour: writes 0x82001218, 0x82001204 and 0x82001214 first, reads 0x82001220 and 0x82001218, returns 0x0"
+0x0403e520,thumb,eic_init,eic,L3,"void (void): switches the clocks ""EIC_D"" and ""EIC_A"" on, registers and turns on lines 69, 0 and 11 with their handlers, and resets both controllers; observed: tools/drivers.py tour: writes 0x8b0010a8, 0x82001410 and 0x82001408 first, reads 0x82001410 and 0x82001408"
+0x0403e580,thumb,eic_line_debounce_enable,eic,L3,"void (*controller, line, on): bit 14 of the line's word from +0x40 on; observed: tools/drivers.py tour: writes 0x82001240, 0x82001248 and 0x8a001044, reads 0x82001240 and 0x82001248"
+0x0403e5ae,thumb,eic_line_sense,eic,L3,"void (*controller, line, sense): what interrupts: the level at +0x14 of the first kind, both words of the others, by a switch; observed: tools/drivers.py tour: writes 0x82001214 and 0x8a001014, reads 0x82001214 and 0x8a001014"
+0x0403e6a8,thumb,eic_line_debounce_set,eic,L3,"void (*controller, line, time): the low 12 bits of the line's word from +0x40 on; observed: tools/drivers.py tour: writes 0x82001240, 0x82001248 and 0x8a001044, reads 0x82001240 and 0x82001248"
+0x0403e6d2,thumb,eic_line_latch_sense,eic,L3,"void (*controller, line, level): a line's bit at +0x14 of the second kind; observed: tools/drivers.py eic: writes 0x8a001094, reads 0x8a001094"
+0x0403e6fc,thumb,eic_callback_set,eic,L2,"void (line, function): keeps the function of a line of the first controller, unless it has one; observed: tools/drivers.py tour: runs"
+0x0403e718,thumb,eic_pmic_callback_set,eic,L2,"void (line, function): the same for a line of the PMIC's; observed: tools/drivers.py tour: runs"
+0x0403e736,thumb,eic_latched_callback_set,eic,L2,"void (line, function): the same for a line of 0x8a001080; observed: tools/drivers.py eic: runs"
+0x0403e754,thumb,eic_read,eic,L3,"uint (register): a load, or 0x00015272 for a register of the PMIC; observed: tools/drivers.py tour: reads 0x82001200, returns 0x102"
+0x0403e76c,thumb,eic_keep_bits,eic,L3,"void (register, mask): keeps only the bits of a mask; observed: tools/drivers.py tour: writes 0x82001248, 0x8a001044 and 0x8a001014, reads 0x82001248 and 0x8a001044"
+0x0403e794,thumb,eic_set_bits,eic,L3,"void (register, bits): sets bits; observed: tools/drivers.py tour: writes 0x82001204, reads 0x82001204"
+0x0403e7be,thumb,eic_controller_find,eic,L3,"void *(address): the record of a controller by its address, or 0; observed: tools/drivers.py tour: returns a number, calls 0x00022620"
 0x04098b48,label,input_config,eic,L1,"observed: 16-byte records: id, type, active level, line; 0x0430a060 holds those of 7, 8 and 0x11 in a run"
 0x0430a060,label,inputs,eic,L1,"observed: 16-byte records by input id, copied from 0x04098b48"
 0x0430a620,label,headset_state,eic,L1,observed: 0x04000996 writes it; inferred: what the status bar shows

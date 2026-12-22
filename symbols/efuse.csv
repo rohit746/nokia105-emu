@@ -1,0 +1,29 @@
+address,kind,name,module,level,evidence
+0x0001dc8c,thumb,efuse_on,efuse,L3,"void (void): switches the supply of the fuses on (0x000214b0); observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c"
+0x0001dc96,thumb,efuse_off,efuse,L3,"void (void): switches the supply of the fuses off (0x000214b0); observed: tools/drivers.py tour: writes 0x82002010, 0x8b0020a8 and 0x82001438 first, reads 0x82002010 and 0x82001438"
+0x0001dca0,thumb,efuse_block_is_free,efuse,L2,int (block): whether a block can still be written; 6 for a wrong block; inferred: from its code
+0x0001dcb8,thumb,efuse_block_read,efuse,L3,"int (block, *out): reads a block after a check; 8 for no place, 6 for a wrong block; observed: tools/drivers.py tour: writes 0x82002008 and 0x8200200c, reads 0x82002008 and 0x82002014, returns 0x0"
+0x0001dcdc,thumb,efuse_block_write,efuse,L2,"int (block, value): writes a block unless it is protected, 0xf; inferred: from its code"
+0x0001dd02,thumb,efuse_blocks_write,efuse,L2,"int (*values): writes a range of blocks, if none of them is protected; inferred: from its code"
+0x0001dd4a,thumb,efuse_blocks_read,efuse,L2,int (*out): reads blocks 1 and 2 one after another; 0 if both came; inferred: from its code
+0x0001dd80,thumb,efuse_key_write,efuse,L2,"int (*values): the same with the supply on, for blocks whose bit 31 is clear; 0xf otherwise; inferred: from its code"
+0x0001ddd2,thumb,efuse_key_is_open,efuse,L2,"int (void): 0 when bit 31 of each of those blocks is set, else 1; inferred: from its code"
+0x0001de12,thumb,efuse_trim_12_get,efuse,L3,"int (*out): bits 6 to 11 of the block for number 0x12; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
+0x0001de58,thumb,efuse_trim_13_get,efuse,L3,"int (*out): bits 0 to 5 of the block for number 0x13; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
+0x0001de9e,thumb,efuse_headset_scale_get,efuse,L3,"int (*numbers): two numbers for the ADC of the headset, as 0x0001df66, from the block for number 0xb; observed: tools/drivers.py headset: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x0"
+0x0001dfea,thumb,efuse_trim_9_get,efuse,L3,"int (*out): bits 0 to 4 of the block for number 9; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
+0x0001e030,thumb,efuse_trim_15_get,efuse,L3,"int (*out): bits 18 to 22 of the block for number 0x15; 0 for none; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x0"
+0x0001e078,thumb,efuse_trim_10_get,efuse,L3,"int (*out): bits 13 to 17 of the block for number 0x10; 0 for none; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x0"
+0x0001e0c0,thumb,efuse_trim_14_get,efuse,L3,"int (*out): bits of the block for number 0x14 from bit 7 on; 0 for none; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x0"
+0x0002137c,thumb,efuse_protect_set,efuse,L2,"void (block, on): bits of 0x82002010 that open a block for writing or close it, by a switch over the blocks; inferred: from its code"
+0x0002144e,thumb,efuse_clock_set,efuse,L2,"void (kind): a switch that writes how the fuses are read, to 0x82002010; observed: tools/drivers.py tour: runs"
+0x0002149a,thumb,efuse_reset,efuse,L3,void (void): pulses bit 22 of 0x8b001068 and 0x8b002068; observed: tools/drivers.py tour: writes 0x8b001068 and 0x8b002068
+0x000214b0,thumb,efuse_power,efuse,L3,"void (on): supply 0x1e at 2,500 mV, the clock through bit 27 of 0x8b0010a8, a reset and bits 28, 29 and 31 of 0x82002010, then 2 ms; or all of it back; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c"
+0x00021540,thumb,efuse_block_valid,efuse,L3,int (block): 1 below 16; observed: tools/drivers.py tour: returns 0x1
+0x0002154c,thumb,efuse_status,efuse,L3,"int (which): bit 0, 1, 2 or 5 of 0x82002014: busy with writing, reading or a reset, or protected; observed: tools/drivers.py tour: reads 0x82002014, returns 0x0"
+0x0002157e,thumb,efuse_block_check,efuse,L2,"int (block): reads a block, 3 ms at most: 0xe if its bit 31 is clear, still open, else 0xf; inferred: from its code"
+0x000215c6,thumb,efuse_read,efuse,L3,"int (block, *out): selects a block, starts reading with 2 to 0x8200200c, waits 3 ms at most and gives 0x82002000; 1 if it doesn't come; observed: tools/drivers.py tour: writes 0x82002008 and 0x8200200c, reads 0x82002008 and 0x82002014, returns 0x0"
+0x00021610,thumb,efuse_write,efuse,L2,"int (block, value): burns a value into a block of fuses: opens it with 0x8810 at 0x82002020, starts, waits 4 ms at most and reads it back; 0 when it is there; inferred: from its code"
+0x00021692,thumb,efuse_select,efuse,L3,"void (block): writes its number to both halves of 0x82002008; observed: tools/drivers.py tour: writes 0x82002008, reads 0x82002008"
+0x000216a4,thumb,efuse_start,efuse,L3,"void (what): writes 1, 2, 4 or bit 31 to 0x8200200c: write, read, compare or reset; observed: tools/drivers.py tour: writes 0x8200200c"
+0x000216cc,thumb,efuse_block_failed,efuse,L2,"int (block): the block's bit of 0x82002018, by a switch over the blocks; inferred: from its code"

@@ -5,7 +5,7 @@ bootrom,0x00002cf0,repeated,cleared,"tools/tracks.py: CODE_MODE disassembles boo
 iram,0x00003b10,data,explained,after_call,the same as in ps.bin: after the Thumb bl at 0x00003b0c
 iram,0x00003b30,mode,explained,after_call,the same as in ps.bin: after the bl at 0x00003b2c
 iram,0x00004d24,undecodable,explained,image,"observed in the project: the bl at 0x00007ba8, in what the first stage copies to boot1:0x40003000, goes to 0x00004d24, inside the first stage's table at 0x00004ccc"
-iram,0x0001cd66,undecodable,explained,loose,the same as in ps.bin: after the computed jump at 0x00010980 that Ghidra gave a target at 0x0001cd5a
+iram,0x0001cd66,undecodable,cleared,"symbols/clock.csv has the functions around it, from 0x0001cd44 on","the same as in ps.bin: previously loose ARM code started at 0x0001cd5a from the computed jump at 0x00010980"
 ps.bin,0x00001b54,mode,explained,mixed,"observed in the project: the Thumb b at 0x00002012, inside the ARM function 0x00001f20, goes to the ARM function 0x00001b54"
 ps.bin,0x00001b70,mode,explained,loose,"observed in the project: the Thumb b at 0x0000202e is in no function, among the first stage's ARM code, and nothing in the project refers to it"
 ps.bin,0x00001e3a,undecodable,cleared,"tools/gaps.py since #106: clears wrong-mode loose code under the sound ARM flow of 0x00001da8","previously loose Thumb code started where the data words at 0x0811d9b8 and 0x0811d9c8 point"
