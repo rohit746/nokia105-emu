@@ -1,8 +1,779 @@
 address,kind,name,module,level,evidence
+0x0402cc54,thumb,l1_result_timer_create,layer1,L2,void (void): creates once the timer of 8 s at 0x042fc398 that runs 0x04054970; inferred: from its code
+0x0402cc72,thumb,l1_sweep_mode_set,layer1,L2,"void (mode): writes to 0x042fc390 whose power sweep it is: 1 the first, which layer 1 does by itself, 2 that one is done, 0 one that was asked for; inferred: from its code"
+0x0402cc84,thumb,l1_start_send,layer1,L2,"void (value): sends layer 1 its own start: 0x0c01, then 0x0c03, a power sweep, with the value from NV item 0xd; sets the mode of the sweep to 1; inferred: from its code"
+0x0402ccd0,thumb,l1_sleep_count_set,layer1,L2,"void (count): keeps a number up to 4, the one NV item 0x1f gives at the start, at 0x042fc372; 0x0404a8a8 takes one off for each message 0x1a of the DSP; inferred: from its code"
+0x0402cce2,thumb,l1_idle_check_open,layer1,L2,"void (void): sets the counters at 0x042fc38a and 0x042fc38c and puts 0x0402d474 into the list of 0x0402d68c; observed: runs; inferred: the rest, from its code"
+0x0402cd08,thumb,l1_parts_init,layer1,L2,"void (void): sets up every part of layer 1: the shared memory, the state, the cells, the lists, the channel, for the task and for the calibration; observed: runs; inferred: the rest, from its code"
+0x0402cf52,thumb,layer1_thread_start_2,layer1,L2,"int (void): creates the thread T_P_LAYER1 as 0x0402cf18 does, when the application starts without the rest of the protocols; 0; inferred: from its code"
+0x0402cfac,thumb,l1_signal_keep,layer1,L2,int (void): 2: 0x0c03 in state 0 is kept until the state changes; inferred: from its code
+0x0402cfb4,thumb,l1_state_reset,layer1,L2,"void (void): goes to state 0: stops the timer at 0x042fc394, clears the state, sets up the cells, the channel and the lists again and sends the DSP command 0x27; inferred: from its code"
+0x0402cff8,thumb,l1_idle_work_set,layer1,L2,"void (bits): keeps at 0x042fc37e what the idle state has to do: 1 paging, 2 synchronisation bursts of neighbours, 4 system information, 0x10 cell broadcast; inferred: from its code"
+0x0402d004,thumb,l1_idle_work_get,layer1,L2,uint (void): reads the bits of 0x0402cff8; inferred: from its code
+0x0402d00a,thumb,l1_access_state_get,layer1,L2,"uint (void): the halfword at 0x042fc380: 0 while the first access burst of a request has still to be queued, 1 after that; inferred: from its code"
+0x0402d010,thumb,l1_access_state_set,layer1,L2,void (state): writes the halfword at 0x042fc380 of 0x0402d00a; inferred: from its code
+0x0402d022,thumb,l1_common_reading_get,layer1,L2,uint (void): reads the halfword at 0x042fc382 of 0x0402d028; inferred: from its code
+0x0402d028,thumb,l1_common_reading_set,layer1,L2,"void (value): writes to 0x042fc382 how state 6 reads the common channel: the low byte 1 for the SIM's own paging after a channel was released, 2 for every block; the high byte is the SIM's bit; inferred: from its code"
+0x0402d0a0,thumb,l1_channel_kind_set,layer1,L2,"void (kind): writes the kind of dedicated channel to 0x042fc384, below 8; inferred: from its code"
+0x0402d0b2,thumb,l1_channel_kind_get,layer1,L2,"uint (void): reads the kind of the dedicated channel at 0x042fc384: 1 SDCCH, 2 full and 6 half rate traffic channel; 3, 4 and 7 the same during a handover; 5 none yet, while a starting time is awaited; 0 none; inferred: from its code"
+0x0402d0b8,thumb,l1_channel_kind_before_set,layer1,L2,"void (kind): writes the halfword at 0x042fc386, the kind of channel before a change, below 8; inferred: from its code"
+0x0402d0ca,thumb,l1_channel_kind_before_get,layer1,L2,uint (void): reads the halfword at 0x042fc386 of 0x0402d0b8; inferred: from its code
+0x0402d0f6,thumb,l1_paging_call_count,layer1,L2,"void (void): for 0x0402d6fc: after as many calls as 0x042fc3a8 says, sends the DSP command 0x27 (0x04048216) and starts counting again; nothing seen puts it into the list; inferred: from its code"
+0x0402d116,thumb,l1_idle_timer_expired,layer1,L2,"void (void): the timer at 0x042fc394 ran out: counts at 0x042fc38c up to the limit, and in the states 4 and 6 sends layer 1 0x0c65; inferred: from its code"
+0x0402d170,thumb,l1_idle_timer_start,layer1,L2,"void (kind): starts that timer once, every 2 s for kind 0, 1 s for 1; kind 0 also sets the marks at 0x042fc3a5; inferred: from its code"
+0x0402d1c2,thumb,l1_idle_timer_stop,layer1,L2,void (void): deletes the timer at 0x042fc394 and clears its marks; inferred: from its code
+0x0402d1e8,thumb,l1_paging_call_stop,layer1,L2,"void (void): takes 0x0402d0f6 out of the list of 0x0402d68c, if 0x042fc375 says that it is in; inferred: from its code"
+0x0402d202,thumb,l1_common_after_sweep_set,layer1,L2,"void (value): writes to 0x042fc388 where a sweep in state 5 leads: 0 to state 4; 1, with the SIM's bit in the high byte, to state 6 and every block; inferred: from its code"
+0x0402d218,thumb,l1_common_after_sweep_get,layer1,L2,uint (void): reads the halfword at 0x042fc388 of 0x0402d202; inferred: from its code
+0x0402d21e,thumb,l1_own_info_again_set,layer1,L2,void (on): writes the byte at 0x042fc370: whether 0x0402d236 also has the serving cell's system information read again; only 0 seen; inferred: from its code
+0x0402d224,thumb,l1_sweep_mode_get,layer1,L2,uint (void): reads the word at 0x042fc390 of 0x0402cc72; inferred: from its code
+0x0402d236,thumb,l1_idle_check,layer1,L2,"int (*signal): 0x0c65 in the states 4 to 6: tells the kept system information when +0x11 is set, else reports the measurements that are there, and marks the neighbours to decode every so often; 0; inferred: from its code"
+0x0402d2b2,thumb,l1_best_mark_is_wanted,layer1,L2,int (void): 0: whether 0x0404bcbe is to mark the search for one of the strongest neighbours in the frame; inferred: from its code
+0x0402d2b6,thumb,l1_result_timer_start,layer1,L2,void (void): starts the timer of 8 s at 0x042fc398 unless it runs; inferred: from its code
+0x0402d2d8,thumb,l1_result_timer_stop,layer1,L2,void (void): stops the timer of 8 s at 0x042fc398 if it runs; inferred: from its code
+0x0402d2ee,thumb,l1_is_dedicated,layer1,L2,"int (void): whether layer 1 is in state 8, on a channel of its own; inferred: from its code"
+0x0402d2fe,thumb,l1_start_waits_get,layer1,L2,uint (void): reads the byte at 0x042fc373 of 0x0402d304; inferred: from its code
+0x0402d304,thumb,l1_start_waits_set,layer1,L2,"void (on): writes the byte at 0x042fc373: a start was asked for while the DSP sleeps, and 0x040546e6 does it when that ends; inferred: from its code"
+0x0402d30a,thumb,l1_start_value_set,layer1,L2,"void (value): keeps a byte of the start signal at 0x042fc374, which 0x04048126 goes by; inferred: from its code"
+0x0402d310,thumb,l1_start_value_get,layer1,L2,uint (void): reads the byte at 0x042fc374 of 0x0402d30a; inferred: from its code
+0x0402d316,thumb,l1_dsp_stop,layer1,L2,"void (void): stops the DSP that slept in state 0, for a new start: ends its frames, tells it to stop, waits for its answer, resets the state, sends command 0x2f with 0 and clears the note against deep sleep; inferred: from its code"
+0x0402d35c,thumb,l1_hook_stopped,layer1,L2,void (void): does nothing; called when layer 1 starts and when it stops; inferred: from its code
+0x0402d35e,thumb,l1_sleep_limit_get,layer1,L2,"uint (void): the byte at 0x042fc371, from NV item 0x1f, up to 4; 0x0404a8a8 starts its count with it; inferred: from its code"
+0x0402d364,thumb,l1_sleep_count_get,layer1,L2,"uint (void): the byte at 0x042fc372, what is left of that count; inferred: from its code"
+0x0402d36a,thumb,l1_state_set,layer1,L2,"int (state): writes layer 1's state to 0x042fc378: 0 to 8, or up to 9 for the calibration; 1, or 0 when it is that already; inferred: from its code"
+0x0402d392,thumb,l1_state_get,layer1,L2,uint (void): reads layer 1's state; inferred: from its code
+0x0402d398,thumb,l1_levels_use_get,layer1,L2,"uint (void): whose measurements the DSP brings in this state: 1 a power sweep's, in 2 and 5; 2 the neighbours', in 4, 6 and 8; 0 nobody's; inferred: from its code"
+0x0402d3b8,thumb,l1_hook_dsp_ready,layer1,L2,void (void): does nothing; called when the DSP says that it is ready; inferred: from its code
+0x0402d3ba,thumb,l1_speech_timer_stop,layer1,L2,void (void): stops the timer at 0x042fc39c if it runs; inferred: from its code
+0x0402d3de,thumb,l1_no_sim_yet,layer1,L2,"int (void): whether the count at 0x042fc36d, which 0x04047a80 raises with each request for a SIM, is still 0; inferred: from its code"
+0x0402d3ee,thumb,l1_setting_get,layer1,L2,"uint (void): the byte at 0x042fc36c, from byte 4 of NV item 0x13; inferred: from its code"
+0x0402d3f4,thumb,l1_state_init,layer1,L2,"void (void): sets the task's state at 0x042fc36c to its start and works out from the fixed NV data how often 0x0402d0f6 acts; observed: runs; inferred: the rest, from its code"
+0x0402d474,thumb,l1_idle_check_tick,layer1,L2,"void (void): for 0x0402d6fc: every second time counts at 0x042fc38c up to the limit, and in the states 4 and 6 sends layer 1 0x0c65, unless it is in state 5; inferred: from its code"
+0x0402d51e,thumb,l1_question_by_try,layer1,L2,"int (thread): notes which thread waits for an answer of the DSP at 0x04302f18, if none does (0x5d); 1, or 0 when one waits already; for the applications; inferred: from its code"
+0x0402d686,thumb,l1_paging_call_ticks,layer1,L2,"uint (void): the halfword at 0x042fc3c2: how many ticks lie between two rounds of 0x0402d6fc; observed: runs; inferred: the rest, from its code"
+0x0402d68c,thumb,l1_paging_call_add,layer1,L2,"int (function): puts a function into one of 20 places at 0x04330058; they are called when a paging block has woken the phone anyway; 1, or 0 if it is in already or none is free; observed: runs; inferred: the rest, from its code"
+0x0402d6d0,thumb,l1_paging_call_remove,layer1,L2,"int (function): takes a function out of the places of 0x0402d68c; 1, or 0 if it wasn't there; inferred: from its code"
+0x0402d6fc,thumb,l1_paging_calls_run,layer1,L2,"void (void): after a paging block: calls each of them with the ticks since the last round, if 0x0402d686 have passed or would have before the next block; inferred: from its code"
+0x0402d88c,thumb,l1_power_level_limit,layer1,L2,"uint (void): the halfword at 0x042fc3c6, 0xff unless the byte at 0x042fc3bd says that it was set; inferred: from its code"
+0x0402d89c,thumb,l1_monitor_command,layer1,L2,void (value): DSP command 0x38; given to 0x04037906 when layer 1 starts; inferred: from its code
+0x0402d8a4,thumb,l1_transmit_state_note,layer1,L2,"void (on): calls the function at 0x042fc3c8 when the state changes, and keeps the state at 0x042fc3be; inferred: from its code"
+0x0402d99c,thumb,l1_monitor_message,layer1,L2,"int (kind, value, *a, *b): puts two pieces of 130 bytes together for 0x040379dc, which does nothing in this build; 0; inferred: from its code"
+0x0402da02,thumb,l1_paging_filter_off,layer1,L2,uint (void): the byte at 0x042fc3c0: whether empty paging blocks are handed up too; inferred: from its code
+0x0402daf2,thumb,l1_frames_free,layer1,L2,"uint (void): how many more frames fit in the ring of 26, two kept free; inferred: from its code"
+0x0402dc58,thumb,l1_cipher_time_set,layer1,L2,"void (frame): marks the frame three ahead of the DSP, or the last one queued, with bit 8 of its second word, and writes its number, whole and by 26, 51 and 1326, to +0x3f0 of the shared memory: from it on a new cipher setting counts; inferred: from its code"
+0x0402dcda,thumb,l1_frame_wake_set_quiet,layer1,L2,"void (void): marks the last frame queued with 0x8800, so that it wakes the CPU; while a change of channel is planned (0x04050990) only if none of the last four has the bit 0x800; inferred: from its code"
+0x0402dd34,thumb,l1_frame_mark_8400,layer1,L2,void (void): marks the last frame queued with 0x8400; inferred: from its code
+0x0402dd52,thumb,l1_frame_queue,layer1,L2,"void (*frame, *gains): puts a frame, 0x16 bytes and 6 bytes of gains, into the ring that the DSP works off, one entry for each frame of 4.6 ms; inferred: from its code"
+0x0402ddba,thumb,l1_frames_wake_hook,layer1,L2,uint (void): the frame number; its answer isn't used; inferred: from its code
+0x0402ddc0,thumb,l1_frames_wake_set,layer1,L2,"void (before): marks the frame that many before the last with 0x8200, so that the DSP asks for more then; sends layer 1 0x0c3d at once if it is past; inferred: from its code"
+0x0402de56,thumb,l1_frames_end_set,layer1,L2,"void (before): marks the frame that many before the last with 0xc000, so that a change of channel follows it; sends layer 1 0x0c42 at once if it is past; inferred: from its code"
+0x0402df8a,thumb,l1_work_end,layer1,L2,"void (void): takes one off the count at 0x042fc3dc of parts that work with the DSP, and with the last calls 0x00010fe4, which does nothing in this build; observed: runs; inferred: the rest, from its code"
+0x0402dfba,thumb,l1_work_begin,layer1,L2,"void (void): adds one to the count at 0x042fc3dc of parts that work with the DSP, and with the first calls 0x00010fe4, which does nothing in this build; observed: runs; inferred: the rest, from its code"
+0x0402e13a,thumb,l1_frame_number_dsp,layer1,L2,"uint (void): the number of the frame that the DSP is at, from its place in the ring; observed: runs; inferred: the rest, from its code"
+0x0402e1d8,thumb,l1_frame_number_set,layer1,L2,"void (number): writes the number for the next frame to queue, at 0x042fc3fc; numbers go up to 2715647; inferred: from its code"
+0x0402e1de,thumb,l1_frame_number_get,layer1,L2,"uint (void): reads the number for the next frame to queue, at 0x042fc3fc; inferred: from its code"
+0x0402e1e4,thumb,l1_frame_number_kept_set,layer1,L2,"void (number): writes a second one at 0x042fc400, which 0x0402e6be goes back to; inferred: from its code"
+0x0402e1ea,thumb,l1_frame_number_kept_get,layer1,L2,uint (void): reads the frame number kept at 0x042fc400; inferred: from its code
+0x0402e1f0,thumb,l1_frame_number_add,layer1,L2,void (frames): adds frames to the number; inferred: from its code
+0x0402e206,thumb,l1_frame_number_of,layer1,L2,uint (index): the number of the frame at a place of the ring; inferred: from its code
+0x0402e248,thumb,l1_frame_number_of_set,layer1,L2,"void (index, number): writes the number of the frame at a place of the ring; inferred: from its code"
+0x0402e2ba,thumb,l1_frames_cut,layer1,L2,"void (keep): takes back the frames that are queued beyond the next few, so that a new request starts soon: puts the counts and the cells' states back, adds the marks and sends layer 1 0x0c3d and 0x0c42 when their frames were among them; inferred: from its code"
+0x0402e6be,thumb,l1_frames_restart,layer1,L2,"int (sleep, slept, kind): after the DSP slept: starts the ring at its place again and corrects the frame number by the difference of planned and real frames; 1 if both are the same; inferred: from its code"
+0x0402e778,thumb,l1_wake_is_pending,layer1,L2,"uint (void): the byte at 0x042fc3e0: whether the DSP was told to break off a long sleep (0x0402e77e) and hasn't said yet how long it slept, with 0x0c48; no frames are queued until then; inferred: from its code"
+0x0402e77e,thumb,l1_sleep_cancel,layer1,L2,"int (reason): wakes the DSP from a long sleep with command 0x1f and takes the frames after it back; 1, or 0 when there is no such sleep; inferred: from its code"
+0x0402e93a,thumb,l1_amr_frame_mark,layer1,L2,"void (what): marks the next frame but the idle one for a change of the AMR settings: bit 12, and bit 13 or 14 for the kinds 1 and 0x10; inferred: from its code"
+0x0402e9d8,thumb,l1_frames_skipped,layer1,L2,int (void): goes through the frames that the DSP slept over: puts the counts and the cells' states back and sends 0x0c42 where one was marked; whether a frame that asks for more was among them; inferred: from its code
+0x0402ebac,thumb,l1_hook_channel_change,layer1,L2,void (void): does nothing; 0x04053848 calls it; inferred: from its code
+0x0402ebae,thumb,l1_frames_hop_again,layer1,L2,"void (void): works out the channels again for all frames that are queued, after the hopping sequence changed; inferred: from its code"
+0x0402ec4a,thumb,l1_frames_shift,layer1,L2,"void (offset): adds an offset to the numbers of the queued frames when another cell's time is taken, and to the access bursts' own list; observed: runs; inferred: the rest, from its code"
+0x0402ef32,thumb,l1_access_frames_cancel,layer1,L2,"int (void): turns the next access burst that is queued into an empty frame; 1, or 0 when there was none; inferred: from its code"
+0x0402efec,thumb,l1_channel_mode_write,layer1,L2,"void (mode): writes the mode of the traffic channel, speech or data by its codec, to +0x3e8 of the shared memory; the frame marked with bit 12 is the first it counts for; inferred: from its code"
+0x0402f012,thumb,l1_wake_wait_get,layer1,L2,uint (void): the halfword at 0x042fc3e4: after how many frames of a sleep 0x0404b3d6 puts one that asks for more; inferred: from its code
+0x0402f018,thumb,l1_wake_wait_set,layer1,L2,void (frames): writes the halfword at 0x042fc3e4 of 0x0402f012; only 0 seen; inferred: from its code
+0x0402f086,thumb,l1_sweep_frames_cancel,layer1,L2,"void (void): turns the frames of kind 0xb that are queued, for the power sweep, into empty ones; inferred: from its code"
+0x0402f0d0,thumb,l1_last_frame_no_receive,layer1,L2,"void (void): writes 0xffff to +0x10 of the last frame queued, if the DSP isn't at it; inferred: from its code"
+0x0402f322,thumb,l1_frames_queued,layer1,L2,uint (void): how many frames are queued; inferred: from its code
+0x0402f3f8,thumb,l1_frame_ring_end,layer1,L2,"uint (void): the place of the last frame queued, +0x23c of the shared memory; inferred: from its code"
+0x0402f406,thumb,l1_frame_ring_start,layer1,L2,"uint (void): the place of the frame that the DSP is at, +0x23e; inferred: from its code"
+0x0402f414,thumb,l1_cell_sims_give,layer1,L2,"void (*bits): copies 16 bytes, which cells belong to which SIM, to +0xf88 of the shared memory; inferred: from its code"
 0x04037906,thumb,l1_start_hook,layer1,L2,void (void): does nothing; called when layer 1 starts; inferred: from its code
 0x040379d8,thumb,l1_monitor_is_wanted,layer1,L2,int (void): 0: whether layer 1 hands on what two of its functions were given; inferred: from its code
 0x040379dc,thumb,l1_monitor_hook,layer1,L2,void (void): does nothing; layer 1 calls it; inferred: from its code
 0x04042f44,thumb,l1_calibration_reset,layer1,L2,int (void): goes back to the start of a calibration in layer 1 and gives the DSP a command; 0; inferred: from its code
 0x04042f60,thumb,l1_calibration_value,layer1,L2,"void *(what, index, band): where a number of the radio's calibration lies in the settings at 0x04302f40: a table for each of four bands, and an offset for what is asked; 0 for unknown ones; inferred: from its code"
+0x04045758,thumb,l1_cell_report_mark,layer1,L2,"void (cell, state, count): notes for one of 32 cells whether T_P_RRA waits for its code: 1 for yes, with how many tries, and the cell's bit at 0x04302ef4; inferred: from its code"
+0x04045786,thumb,l1_cell_info_wish_clear,layer1,L2,"void (cell): no system information is wanted from the cell any more: clears its wish of 0x04045fd4 and its bit at 0x04302f00, and for the serving cell the blocks at 0x04302f08; inferred: from its code"
+0x040457cc,thumb,l1_cell_clear,layer1,L2,"void (cell): empties one of the 32 records of cells at 0x043617a4, 0xb4 bytes each; tells T_P_RRA if its system information was being read; observed: runs; inferred: the rest, from its code"
+0x04045844,thumb,l1_cell_state_set,layer1,L2,"void (cell, state): sets a cell's state: 1 free, 2 its frequency burst is wanted, 4 it is being searched, 8 its time is known, 0x10 the same for one of the strongest, whose burst is read again and again, 0x20 that is under way, 0x40 it was missed, 0x80 known but not among the strongest any more, 0x100 serving; keeps the sets of cells at 0x04302efc and 0x04302f04 to it; inferred: from its code"
+0x040458ca,thumb,l1_channel_sims_get,layer1,L2,"uint (channel): for which SIMs a channel is in the list of neighbours, or 0; inferred: from its code"
+0x040458e6,thumb,l1_cell_weaker_take,layer1,L2,"void (*best, cell): of two cells keeps the one that hasn't been among the strongest for longer, or of equals the weaker, for the choice of a record to reuse; inferred: from its code"
+0x04045916,thumb,l1_cell_is_reported,layer1,L2,int (cell): whether T_P_RRA still waits for the cell's code; forgets it after 0x1f4 ticks (0x04057454); inferred: from its code
+0x0404595a,thumb,l1_cell_is_serving,layer1,L2,"int (cell, any): whether it is the serving cell: of either SIM with any, else of the other one only; inferred: from its code"
+0x0404599e,thumb,l1_cell_add,layer1,L2,"int (channel, wanted, count): makes a record for a channel, in the place of a free one or the one that is needed least, and wants its frequency burst; 1, or 0 without a place; inferred: from its code"
+0x04045bd0,thumb,l1_cell_frame,layer1,L2,"uint (frame, cell): a frame number in the cell's own time; inferred: from its code"
+0x04045be8,thumb,l1_paging_block_frame,layer1,L2,"uint (sim): the first frame of the SIM's paging block, counted from the start of the paging period; inferred: from its code"
+0x04045c2a,thumb,l1_serving_blocks_get,layer1,L2,"uint (void): the system information blocks of the serving cell that are wanted, a bit each, at 0x04302f08; inferred: from its code"
+0x04045c30,thumb,l1_serving_block_done,layer1,L2,"void (frame): clears the bit of the block that a frame belongs to: the normal ones in the frame 5 of 51, the extended ones 8 bits up in frame 9; inferred: from its code"
+0x04045c56,thumb,l1_handover_from_clear,layer1,L2,"void (void): forgets the cell of before a handover, at 0x04302ee8; observed: runs; inferred: the rest, from its code"
+0x04045c64,thumb,l1_lost_channel_set,layer1,L2,"void (channel): keeps the channel of a serving cell that was lost, at 0x04302ef0; inferred: from its code"
+0x04045c6a,thumb,l1_info_ring_clear,layer1,L2,"void (void): empties the ring of requests at 0x04362ea4 for system information that is kept; observed: runs; inferred: the rest, from its code"
+0x04045c78,thumb,l1_cells_init,layer1,L2,"void (void): empties all records of cells, both serving ones and the one kept for a handover, and the sets; observed: runs; inferred: the rest, from its code"
+0x04045cf8,thumb,l1_cell_search_again,layer1,L2,"void (cell): puts a cell whose frequency burst is being searched, state 4, back to wanting it, state 2; inferred: from its code"
+0x04045d24,thumb,l1_cell_sims_get,layer1,L2,uint (cell): for which SIMs the cell is a neighbour; 0 for a wrong number; inferred: from its code
+0x04045d3a,thumb,l1_cell_channel_get,layer1,L2,uint (cell): the cell's channel; 0xffff for a wrong number; inferred: from its code
+0x04045d4c,thumb,l1_cell_errors_get,layer1,L2,"uint (cell): the count at +0x2a of the cell's record, 10 more for each block that came broken and 10 less for each good one; inferred: from its code"
+0x04045d66,thumb,l1_cell_errors_set,layer1,L2,"void (cell, count): writes the count at +0x2a of the cell's record; inferred: from its code"
+0x04045d7e,thumb,l1_cell_state_get,layer1,L2,uint (cell): the cell's state; inferred: from its code
+0x04045d8a,thumb,l1_cell_is_best,layer1,L2,uint (cell): whether the cell is one of the strongest neighbours that 0x04046e4a chose; inferred: from its code
+0x04045da0,thumb,l1_cell_report_waits,layer1,L2,int (cell): whether T_P_RRA has waited for the cell for no more than 0x2710 ticks; forgets the wish after that; inferred: from its code
+0x04045dc6,thumb,l1_cell_time_is_old,layer1,L2,int (cell): whether the cell was last heard more than 0x3a98 ticks ago; a handover to such a cell reads its synchronisation first; inferred: from its code
+0x04045de6,thumb,l1_cell_report_get,layer1,L2,uint (cell): what 0x04045758 noted for the cell; inferred: from its code
+0x04045dfa,thumb,l1_cell_search_want,layer1,L2,"void (cell): puts a cell that isn't a serving one into the set whose synchronisation is to be read, 0x04302efc; inferred: from its code"
+0x04045e20,thumb,l1_sim_cells_search_want,layer1,L2,void (sim): does so for all known neighbours of a SIM; inferred: from its code
+0x04045e60,thumb,l1_cell_find,layer1,L2,"uint (channel): the number of the cell with this channel, or 0xff; inferred: from its code"
+0x04045e8c,thumb,l1_cell_to_search,layer1,L2,"uint (void): the cell whose frequency burst to search next: one that T_P_RRA waits for, or one that is strong in the lists of both SIMs; 0xff for none; inferred: from its code"
+0x04045fd4,thumb,l1_cell_info_wish_set,layer1,L2,"void (cell, *wish): notes which blocks of the cell's system information are wanted, 12 bytes, or none for kind 9; inferred: from its code"
+0x04046008,thumb,l1_cell_info_wish_kind,layer1,L2,"uint (cell): the byte +6 of the wish of 0x04045fd4, or 0; inferred: from its code"
+0x04046024,thumb,l1_cell_info_wish_get,layer1,L2,"void (cell, *out): copies the 12 bytes of the wish of 0x04045fd4 out; inferred: from its code"
+0x04046046,thumb,l1_cell_misses_set,layer1,L2,"void (cell, count): writes how often the cell's synchronisation burst was missed, +0x18 of the record; inferred: from its code"
+0x0404605e,thumb,l1_cell_misses_add,layer1,L2,uint (cell): adds one to how often the cell's synchronisation burst was missed; the new count; inferred: from its code
+0x0404607e,thumb,l1_cell_frames_get,layer1,L2,uint (cell): how many frames the cell is ahead of the frame number here; inferred: from its code
+0x04046098,thumb,l1_cell_frames_up,layer1,L2,"void (cell): one more frame that the cell is ahead, when its bursts move over a frame's end; inferred: from its code"
+0x040460be,thumb,l1_cell_frames_down,layer1,L2,void (cell): one frame less that the cell is ahead; inferred: from its code
+0x040460e4,thumb,l1_cell_code_get,layer1,L2,"uint (cell): the cell's code (BSIC), 0xff when unknown; inferred: from its code"
+0x04046100,thumb,l1_cell_code_put,layer1,L2,"void (cell, code): writes the cell's code (BSIC), at +0x20 of the record; inferred: from its code"
+0x0404611a,thumb,l1_cells_bits_shift,layer1,L2,"int (cell): counts the time inside the frame, +8 of the records, of all cells from this one on; 0; inferred: from its code"
+0x0404614e,thumb,l1_handover_timing_set,layer1,L2,"void (void): after a handover works out the timing advance by its kind, from the difference between both cells, from the command or none, and sets it when the bursts are to have it; inferred: from its code"
+0x0404621c,thumb,l1_cell_bits_get,layer1,L2,"int (cell): how much later than here the cell's frames start, in quarter bits; inferred: from its code"
+0x0404622a,thumb,l1_next_work_choose,layer1,L2,"int (info, paging, cell): chooses between reading system information and a paging block by which comes first and is wanted; notes 1 or 2 at 0x0436162c; its frames from now; inferred: from its code"
+0x04046270,thumb,l1_cells_frames_shift,layer1,L2,"int (cell): takes a cell's time as the time here: shifts the frame number, that of the queued frames and the offsets of the other cells; 0; inferred: from its code"
+0x040462e4,thumb,l1_serving_cell_set,layer1,L2,"uint (*request, sim): takes the cell of a request as the SIM's serving cell and works out its paging: period, block and group, and how many bad blocks mean that the cell is lost; its number; inferred: from its code"
+0x04046474,thumb,l1_cell_time_note,layer1,L2,void (cell): notes when the cell was last heard; inferred: from its code
+0x04046492,thumb,l1_cell_sync_set,layer1,L2,"void (cell, code, frames, bits): writes the cell's code and time after a synchronisation burst; inferred: from its code"
+0x04046502,thumb,l1_info_frames_until,layer1,L2,"uint (frame, cell): how many frames until the next block of system information that is wanted from the cell, of 8 normal and 8 extended ones; 0x7fff for none; inferred: from its code"
+0x04046586,thumb,l1_info_next,layer1,L2,"int (cell, frame, *kind): the frames until the next wanted block of the cell's system information (0x04046502), in the cell's own time; inferred: from its code"
+0x040465d2,thumb,l1_soonest_find,layer1,L2,"uint (*frames, *weights, count): the place of the smallest number, among those less than 4 apart that with the larger weight; 0xff for none; inferred: from its code"
+0x04046626,thumb,l1_info_choose,layer1,L2,"int (*cell, frame, *kind): the cell whose wanted system information comes next, the serving cell's own included; the frames until then; inferred: from its code"
+0x040466de,thumb,l1_sync_frames_until,layer1,L2,"int (frame, *cell): the cell whose wanted synchronisation burst comes next; the frames until then, 0x7fff for none; inferred: from its code"
+0x04046766,thumb,l1_paging_any_frames_until,layer1,L2,"int (frame, sim): the frames until the next block of the common channel of any group, for a cell that has only the first or all of them; inferred: from its code"
+0x040467a0,thumb,l1_paging_frames_until,layer1,L2,"int (frame, sim): the frames until the SIM's own paging block, or the next of any for the reading of all blocks; inferred: from its code"
+0x04046818,thumb,l1_broadcast_frames_until,layer1,L2,"int (frame, *kind, sim): the frames until the next block of the cell broadcast that the SIM wants; inferred: from its code"
+0x040468f0,thumb,l1_broadcast_choose,layer1,L2,"int (frame, *kind, *sim): the SIM whose cell broadcast comes first, and the frames until then; inferred: from its code"
+0x04046980,thumb,l1_idle_work_update,layer1,L2,void (void): in the states 4 to 6 works out from the sets of cells what the idle state has to do (0x0402cff8); inferred: from its code
+0x040469c4,thumb,l1_broadcast_on_set,layer1,L2,"void (on): notes at 0x04302ee5 whether cell broadcast is read, and does that; inferred: from its code"
+0x040469ca,thumb,l1_broadcast_on_get,layer1,L2,uint (void): reads the note; inferred: from its code
+0x040469d0,thumb,l1_handover_cell_take,layer1,L2,"int (*request): for a handover keeps the serving cell at 0x04361630 and takes the new one, whose time must be known; 1, or 0 if its code isn't the one of the request; inferred: from its code"
+0x04046aae,thumb,l1_handover_cell_back,layer1,L2,void (void): goes back to the cell kept there after a handover failed; inferred: from its code
+0x04046b26,thumb,l1_cell_sync_note_get,layer1,L2,"uint (cell): reads the byte +0xad of the cell's record, of 0x040473da; neighbours that have it, and are among the strongest, are read first; inferred: from its code"
+0x04046b3c,thumb,l1_sync_cell_choose,layer1,L2,"uint (frame): on a channel of its own: the neighbour whose synchronisation burst falls into this free frame, the strongest neighbours and those not read for longest first; 0xff for none; inferred: from its code"
+0x04046c68,thumb,l1_sync_is_wanted,layer1,L2,int (void): whether any cell is in the set at 0x04302efc; inferred: from its code
+0x04046c74,thumb,l1_sync_round_clear,layer1,L2,void (void): sets the serving SIM's count of free frames used to 0; inferred: from its code
+0x04046c8c,thumb,l1_sync_round_start,layer1,L2,void (sim): wants the synchronisation of all known neighbours of the SIM again and clears the count; inferred: from its code
+0x04046cde,thumb,l1_sync_round_count,layer1,L2,"void (void): counts a free frame, starts a new round after 0x53 of them, and adds one to the age of each neighbour; inferred: from its code"
+0x04046d42,thumb,l1_sync_round_count_2,layer1,L2,"void (void): counts a free frame as 0x04046cde, without starting a new round; inferred: from its code"
+0x04046d98,thumb,l1_cells_sort,layer1,L2,"void (first, end): sorts part of the list at 0x04362e24 by the level, the strongest first; inferred: from its code"
+0x04046dee,thumb,l1_best_counts_limit,layer1,L2,"void (max_other, *own, *other): shares the six places in a measurement report between neighbours of the serving cell's band and others; inferred: from its code"
+0x04046e22,thumb,l1_channel_is_serving,layer1,L2,int (channel): whether a SIM's serving cell has this channel; inferred: from its code
+0x04046e4a,thumb,l1_best_cells_choose,layer1,L2,"void (void): fills the list at 0x04362e24 with the strongest known neighbours: six, with places kept for other bands as the network asks, or six for each SIM; inferred: from its code"
+0x040470fc,thumb,l1_best_cells_count,layer1,L2,uint (void): how many cells are in the list at 0x04362e24; inferred: from its code
+0x04047102,thumb,l1_bit_set,layer1,L2,"void (*bits, n, size): sets a bit of a bit field; inferred: from its code"
+0x04047124,thumb,l1_bit_get,layer1,L2,"int (*bits, n, size): whether a bit is set; inferred: from its code"
+0x04047148,thumb,l1_cells_refresh,layer1,L2,"void (void): goes through the records of cells: marks which known ones are among the strongest (state 0x10) and which not any more (0x80), has those searched again whose burst was missed, and adds the strongest channels of the SIMs' lists that have no record yet; inferred: from its code"
+0x0404724e,thumb,l1_serving_info_want,layer1,L2,void (void): wants all eight normal blocks of the serving cell's system information; inferred: from its code
+0x0404725c,thumb,l1_neighbours_sync_want,layer1,L2,void (void): wants the synchronisation of every known neighbour; inferred: from its code
+0x04047294,thumb,l1_lost_cell_search,layer1,L2,"void (void): wants the frequency burst of the channel kept at 0x04302ef0, if a record has it and it is in the list of neighbours; inferred: from its code"
+0x040472da,thumb,l1_info_cells_get,layer1,L2,uint (void): the set at 0x04302f00 of cells whose system information is wanted; inferred: from its code
+0x040472e0,thumb,l1_channel_cell_note,layer1,L2,void (void): notes the serving cell and its channel at 0x04302ee6 before a dedicated channel; inferred: from its code
+0x040472fc,thumb,l1_channel_cell_changed,layer1,L2,int (void): whether the serving cell is another one since; inferred: from its code
+0x04047328,thumb,l1_frame_is_paging,layer1,L2,"int (frame, sim): whether a frame belongs to the SIM's own paging block; inferred: from its code"
+0x04047352,thumb,l1_best_cell_sims,layer1,L2,uint (index): for which SIMs the n-th of the strongest neighbours counts; inferred: from its code
+0x0404736a,thumb,l1_cells_sims_update,layer1,L2,"void (void): writes anew into every record for which SIMs it is a neighbour, and gives the DSP the table of all 32 (0x0402f414); inferred: from its code"
+0x040473d4,thumb,l1_flag_ee4_get,layer1,L2,"uint (void): the byte at 0x04302ee4, which nothing seen here sets; inferred: from its code"
+0x040473da,thumb,l1_cell_sync_note_set,layer1,L2,"void (cell, value): writes the byte +0xad of the cell's record: a number that the DSP gives with a synchronisation burst or its failure; inferred: from its code"
+0x040473ec,thumb,l1_cell_channel_get_2,layer1,L2,"uint (cell): the cell's channel, with an assertion for a wrong number; inferred: from its code"
+0x04047402,thumb,l1_handover_from_get,layer1,L2,"uint (void): the number of the cell before the handover, at 0x04302ee9; inferred: from its code"
+0x0404740a,thumb,l1_sync_round_get,layer1,L2,uint (void): the count of free frames of 0x04046cde; inferred: from its code
+0x04047420,thumb,l1_sims_cells_release,layer1,L2,"void (sims): when SIMs stop: takes them out of all cells' records, empties those nobody needs and forgets the SIMs' serving cells; inferred: from its code"
+0x040474b0,thumb,l1_cell_is_handover_from,layer1,L2,int (cell): whether it is the cell of before a handover that 0x04302ee8 still counts for; inferred: from its code
+0x040474c6,thumb,l1_best_cell_report,layer1,L2,"void (*report, place, index): writes a neighbour's channel, code, level and time into a report; inferred: from its code"
+0x04047514,thumb,l1_info_is_kept_kind,layer1,L2,"int (*block, which): whether a block is the system information of type 1 to 4 for which 0 to 3, by its message type 0x19 to 0x1c; inferred: from its code"
+0x04047562,thumb,l1_cell_time_is_known,layer1,L2,"int (cell): whether the cell's state is 8, 0x10, 0x80 or 0x100; inferred: from its code"
+0x040475b2,thumb,l1_serving_cell_is_same,layer1,L2,"int (*request, sim): whether the SIM's serving cell and its paging are already those of a request; inferred: from its code"
+0x04047606,thumb,l1_cell_time_is_unknown,layer1,L2,"int (cell): whether its state is 1, 2, 0x20 or 0x40; inferred: from its code"
+0x04047628,thumb,l1_cell_info_forget,layer1,L2,void (cell): forgets which blocks of system information are kept for the cell; inferred: from its code
+0x0404763c,thumb,l1_cell_info_keep,layer1,L2,"void (*block, bad, frame, cell): keeps a block of system information of the types 1 to 4 in the cell's record, by its place in the 51 frames, or forgets it when it came broken; inferred: from its code"
+0x040476ca,thumb,l1_cell_info_is_new,layer1,L2,"int (cell, which): whether such a block is kept and younger than 0x3a98 ticks; forgets an older one; inferred: from its code"
+0x04047726,thumb,l1_cell_is_known,layer1,L2,"int (cell): whether the cell's state is one of 8 to 0x100 but 0x40, that is its time is known; inferred: from its code"
+0x04047744,thumb,l1_cell_info_get,layer1,L2,"int (cell, which, *out): copies such a block, 23 bytes; 1, or 0 when there is none; inferred: from its code"
+0x04047796,thumb,l1_info_ring_is_empty,layer1,L2,int (void): whether no request for kept system information waits; inferred: from its code
+0x040477aa,thumb,l1_info_timer_expired,layer1,L2,"void (void): the timer at 0x04302ef8: sends layer 1 0x0c65 with 1 at +0x11, to answer the next request; inferred: from its code"
+0x040477ce,thumb,l1_info_timer_start,layer1,L2,void (void): starts that timer for 0xc8 ms unless it runs; inferred: from its code
+0x040477f4,thumb,l1_info_ring_answer,layer1,L2,"void (void): takes a request from the ring and sends T_P_RRA the blocks it asks for from the cell's record, as if they had just come; starts the timer when more wait; inferred: from its code"
+0x04047886,thumb,l1_info_ring_add,layer1,L2,"void (cell, blocks, channel, code): puts a request into the ring of 32 at 0x04362ea4; inferred: from its code"
+0x040478d4,thumb,l1_info_timer_create,layer1,L2,void (void): creates the timer at 0x04302ef8 once; inferred: from its code
+0x040478f0,thumb,l1_info_timer_stop,layer1,L2,void (void): stops the timer at 0x04302ef8 if it runs; inferred: from its code
+0x0404790a,thumb,l1_paging_choose,layer1,L2,uint (void): the SIM whose paging block comes first (0x040465d2 with 0x04361622); inferred: from its code
+0x04047918,thumb,l1_paging_frames_update,layer1,L2,"void (frame): works out for both SIMs the frames until their next paging block, 0xffff for one without a cell; inferred: from its code"
+0x04047980,thumb,l1_paging_frames_get,layer1,L2,"uint (sim): the frames until the SIM's next paging block, as 0x04047918 worked them out; inferred: from its code"
+0x0404798c,thumb,l1_other_sim_has_cell,layer1,L2,int (sims): whether a SIM that isn't in the set still has a serving cell; inferred: from its code
+0x040479c2,thumb,l1_paging_missed_count,layer1,L2,"void (info): adds one for a SIM whose paging block is lost because the other SIM's, or a block of system information after so many frames, is read at the same time; 0x0404790a prefers it then; inferred: from its code"
+0x04047a52,thumb,l1_cell_sims_get_2,layer1,L2,uint (cell): as 0x04045d24; inferred: from its code
+0x04047a68,thumb,l1_cell_info_is_wanted,layer1,L2,int (cell): whether the cell is in the set at 0x04302f00; inferred: from its code
+0x04047a80,thumb,l1_sim_from_bits,layer1,L2,"uint (sims): the number of the first SIM in a set, 0 or 1; also adds it to the count at 0x042fc36d; inferred: from its code"
+0x04047abc,thumb,l1_cell_channel_get_3,layer1,L2,uint (cell): as 0x040473ec; inferred: from its code
+0x04047ad2,thumb,l1_report_cells_get,layer1,L2,uint (void): the set at 0x04302ef4 of cells whose code T_P_RRA waits for; inferred: from its code
+0x04047ad8,thumb,l1_sims_is_serving,layer1,L2,int (sims): whether the set is just the SIM that is served now; inferred: from its code
+0x04047aee,thumb,l1_info_frame_round,layer1,L2,uint (frame): moves a frame number by one if it lies one beside the last frame of its block; inferred: from its code
+0x04047b34,thumb,l1_cells_code_doubt,layer1,L2,"void (void): marks all known cells at +0x28, so that the next synchronisation burst can bring another code; inferred: from its code"
+0x04047b5c,thumb,l1_cell_code_doubt_clear,layer1,L2,"void (cell): clears the mark at +0x28 of the cell's record, of 0x04047b34; inferred: from its code"
+0x04047b7e,thumb,l1_cell_code_doubt_get,layer1,L2,"uint (cell): reads the mark at +0x28 of the cell's record, of 0x04047b34; inferred: from its code"
+0x04047b98,thumb,l1_cells_misses_clear,layer1,L2,void (void): sets the misses of all cells in state 2 to 0; inferred: from its code
+0x04047bbe,thumb,l1_cell_retry_set,layer1,L2,"void (cell, on): notes at +0xae of the record that the frequency burst was missed and the search is to be done another way; inferred: from its code"
+0x04047bda,thumb,l1_cell_retry_get,layer1,L2,uint (cell): reads the note of 0x04047bbe; inferred: from its code
+0x04047bf4,thumb,l1_cell_retry_value_set,layer1,L2,"void (cell, value): writes the halfword at +0xb0 that goes with it, 0xffff for none; inferred: from its code"
+0x04047c12,thumb,l1_cell_retry_value_get,layer1,L2,uint (cell): reads the halfword of 0x04047bf4; inferred: from its code
+0x04047c2c,thumb,l1_frame_starts_block,layer1,L2,"uint (frame): whether the frame is the first of a block of the 51, 2, 6, 12, 16 and so on, by the table at 0x0409adc4; inferred: from its code"
+0x04047c42,thumb,l1_serving_info_frames_until,layer1,L2,"int (frame): the frames until the next wanted block of the serving cell's system information, normal or extended; inferred: from its code"
+0x04047cf4,thumb,l1_cell_search_better,layer1,L2,"void (*candidate, *best): takes a candidate whose count of tries is larger, or with the same one its level; inferred: from its code"
+0x04047d2e,thumb,l1_channel_in_serving_band,layer1,L2,int (channel): whether a channel lies in the band of the serving cell; inferred: from its code
+0x040483f4,thumb,l1_report_init,layer1,L2,"int (void): clears the state at 0x04302f10 of what layer 1 reports; no application waits for an answer (0x5d); 0; observed: runs; inferred: the rest, from its code"
+0x04048408,thumb,l1_handover_report_set,layer1,L2,void (on): notes at 0x04302f10 that the end of a handover is to be reported; inferred: from its code
+0x0404840e,thumb,l1_access_sent,layer1,L2,"int (*signal): 0x0c41 in state 7: the DSP sent an access burst: tells T_P_RRA with 0x1e1a which one and in which frame, split by 1326, 51 and 26; 0; inferred: from its code"
+0x04048470,thumb,l1_access_failed_report,layer1,L2,int (void): 0x1e1a with 0xff for the frame: no access burst was sent; then stops the phone with a message; 0; inferred: from its code
+0x040484a2,thumb,l1_handover_report,layer1,L2,"void (ok): 0x1e22: the end of a handover, with the difference in time between both cells; inferred: from its code"
+0x0404851c,thumb,l1_handover_accessed,layer1,L2,"int (_): 0x0c41 in state 8: after the last access burst of a handover without an answer from the new cell, connects the data link and reports; 0; inferred: from its code"
+0x04048544,thumb,l1_cell_lost_report,layer1,L2,"void (channel, kind, sims): 0x1e26: a cell's blocks can't be read any more, or its code changed; inferred: from its code"
+0x0404857e,thumb,l1_sweep_report,layer1,L2,void (sims): 0x1e13: the channels found by the power sweep with their levels; inferred: from its code
+0x040485ca,thumb,l1_sweep_report_2,layer1,L2,"void (sims, value): 0x1e13 as 0x0404857e, with a number of the caller's; inferred: from its code"
+0x04048608,thumb,l1_cell_code_report,layer1,L2,"void (channel, code): 0x1e18: the code of a cell that T_P_RRA asked for; inferred: from its code"
+0x0404863e,thumb,l1_cell_code_end_report,layer1,L2,"void (channel, code): 0x1e19: no more tries for a cell's code, with the last code or 0xff; inferred: from its code"
+0x04048674,thumb,l1_cell_code_failed_report,layer1,L2,void (channel): 0x1e19 without a code; inferred: from its code
+0x040486a6,thumb,l1_info_report,layer1,L2,"void (kind, channel, *block, bad, frame): 0x1e16: a block of a cell's system information, 23 bytes, with the frame it began in; inferred: from its code"
+0x04048704,thumb,l1_common_block_report,layer1,L2,"void (kind, paging, frame, *received): 0x1e27: a block of the common channel, with its cell and how good it was; inferred: from its code"
+0x04048774,thumb,l1_paging_block_report,layer1,L2,"void (kind, paging, frame, *received): 0x1e27 as 0x04048704, but drops an empty paging block unless 0x0402da02 wants all; inferred: from its code"
+0x04048850,thumb,l1_broadcast_block_report,layer1,L2,"void (*block, sim): 0x1305: a block of the cell broadcast; a schedule message, 0x2f, goes to 0x04053bcc as well; inferred: from its code"
+0x040488a8,thumb,l1_assigned_report,layer1,L2,void (void): 0x1e1b: the channel of an immediate assignment is there; inferred: from its code
+0x040488c6,thumb,l1_channel_assigned_report,layer1,L2,void (void): 0x1e1c: the channel of an assignment is there; inferred: from its code
+0x040488e6,thumb,l1_channel_back_report,layer1,L2,void (void): 0x1e1d: back on the old channel; inferred: from its code
+0x04048906,thumb,l1_camped_report,layer1,L2,"void (value, a, b): 0x1e14: the SIM is on the cell that was asked for; inferred: from its code"
+0x04048932,thumb,l1_neighbours_report,layer1,L2,"void (void): 0x1e17 with the strongest neighbours (0x040568b2), unless there are none and 0x042fc36e says to be silent; inferred: from its code"
+0x04048976,thumb,l1_idle_measurements_report,layer1,L2,"void (void): the reports of the neighbours, 0x04048932, and of the serving cell, 0x04048d28; inferred: from its code"
+0x04048982,thumb,l1_cipher_set_report,layer1,L2,void (void): 0x1e1e: ciphering is set; inferred: from its code
+0x040489a2,thumb,l1_question_by_set,layer1,L2,void (thread): keeps at 0x04302f18 which thread waits for an answer of the DSP; inferred: from its code
+0x040489a8,thumb,l1_answer_a205_send,layer1,L2,"void (value): sends the thread that waits for the DSP's answer, by 0x04302f18, 0xa205 with a value, and forgets it; inferred: from its code"
+0x040489d6,thumb,l1_answer_a203_send,layer1,L2,"void (value): sends the thread that waits for the DSP's answer, by 0x04302f18, 0xa203 with a value, and forgets it; inferred: from its code"
+0x04048a06,thumb,l1_question_answered,layer1,L2,"int (*signal): 0x0c4c: the DSP's answer to 0x040582ba: a number for 0xa203, two halves of one for 0xa205, or the bytes of another kind for 0xa207; 0; inferred: from its code"
+0x04048ab2,thumb,l1_dedicated_report,layer1,L2,"void (*signal): 0x1e25: the measurement report on a channel of its own: the strongest neighbours, level and quality of the serving cell over all frames and over those that are always sent, timing advance, power and the codec's counts; without silence both are the same; inferred: from its code"
+0x04048b88,thumb,l1_mode_set_report,layer1,L2,void (void): 0x1e20: the channel's mode is changed; inferred: from its code
+0x04048ba8,thumb,l1_handover_back_report,layer1,L2,void (void): 0x1e23: back on the old cell after a handover that failed; inferred: from its code
+0x04048bc8,thumb,l1_loop_report,layer1,L2,"void (opened): 0x1f05 to T_P_SCT: the test loop is being closed, 0, or was opened, 1; inferred: from its code"
+0x04048bf6,thumb,l1_paging_counts_send,layer1,L2,void (void): sends a thread that waits 0xa206 with how many paging blocks there were and how many came broken; inferred: from its code
+0x04048d28,thumb,l1_serving_report,layer1,L2,"void (void): 0x1e24: the serving cell's channel, code and level and the count of bad paging blocks; inferred: from its code"
+0x04048db4,thumb,l1_slow_block_take,layer1,L2,"void (*received): a block of the slow channel (SACCH): takes the power and the timing advance that the network ordered from its first bytes, counts bad ones up to the limit of the radio link and reports 0x1e26 at 0, and hands the block to the data link; inferred: from its code"
+0x04048e72,thumb,l1_fast_block_take,layer1,L2,"void (*received): a good block of a traffic channel to the data link, as kind 3 (0x04053d84); inferred: from its code"
+0x04048e9e,thumb,l1_fast_block_take_2,layer1,L2,"void (*received): a good block that came as kind 0x10 or 0x11 to the data link, as kind 2; inferred: from its code"
+0x04048eca,thumb,l1_amr_config_take,layer1,L2,"void (frame, *bits): a RATSCCH message with a new set of AMR codecs: takes the codecs, the one to start with and up to three limits from its bits; they count from three frames later on; inferred: from its code"
+0x04048fd6,thumb,swap_bytes_to,layer1,L2,"void (*to, *from, bytes): copies halfwords with their bytes swapped; inferred: from its code"
+0x04048ff8,thumb,l1_amr_message_take,layer1,L2,"void (*received): a RATSCCH block, with which the network changes the AMR settings during a call: the phase of the codec's mode, the set of codecs or the limits; notes at 0x04302f28 what to answer; inferred: from its code"
+0x040490d4,thumb,l1_signalling_block_take,layer1,L2,"void (*received): a good block that came as kind 5 to the data link, as kind 1; inferred: from its code"
+0x04049100,thumb,l1_cell_time_take,layer1,L2,"int (cell_before, cell, code, frame, at, order, bits, note): works out by how many frames a cell differs from the time here, from its synchronisation burst with the number of its frame, and writes that and the code into the record; 0 for a cell that needs none; inferred: from its code"
+0x040491ec,thumb,l1_sync_take_idle,layer1,L2,"void (*received): a synchronisation burst in the idle states: checks the code against the known one, writes the cell's time and code, sets its state to 8 or 0x10 and tells T_P_RRA if it waits; inferred: from its code"
+0x040493d8,thumb,l1_sync_take_dedicated,layer1,L2,"void (*received): a synchronisation burst on a channel of its own: as 0x040491ec, but cells with a colour code that the network doesn't allow are dropped, and a handover that waits for this cell goes on; inferred: from its code"
+0x0404969e,thumb,l1_info_take,layer1,L2,"void (*received): a block of system information in the states 5 and 6: tells T_P_RRA, keeps it in the cell's record and counts good and bad ones; inferred: from its code"
+0x040497a8,thumb,l1_info_take_camping,layer1,L2,"void (*received): a block of system information in state 3, while a cell is read for the first time: as 0x0404969e; inferred: from its code"
+0x040498b2,thumb,l1_info_take_idle,layer1,L2,"void (*received): the same as 0x0404969e in the states 4 and 5, only when system information is read; updates what the idle state has to do; inferred: from its code"
+0x040499d2,thumb,l1_common_take_all,layer1,L2,void (*received): a block of the common channel when all are read: reports it and lets the count of bad paging blocks go down by 4 or up by 1; 0x1e26 when the cell is lost; inferred: from its code
+0x04049aa8,thumb,l1_broken_count,layer1,L2,"void (*received, paging): adds a received block to the statistics at 0x0432f12c, by its coding and errors; inferred: from its code"
+0x04049b0a,thumb,l1_common_take,layer1,L2,"void (*received): a block of the common channel in state 6 for each SIM it is for: the same count, for its own paging blocks only; inferred: from its code"
+0x04049c50,thumb,l1_paging_lost_set,layer1,L2,"void (lost): writes the byte at 0x04302f24, whether the serving cell was lost; nothing seen reads it; inferred: from its code"
+0x04049c56,thumb,l1_paging_take,layer1,L2,"void (*received): a paging block for each SIM it is for: the count of bad ones (first the search for neighbours, then 0x1e26 when the cell is lost), reports it unless it is empty, and gives the idle functions their time (0x0402d6fc); inferred: from its code"
+0x04049e36,thumb,l1_paging_take_2,layer1,L2,void (*received): 0x04049c56; inferred: from its code
+0x04049e38,thumb,l1_slow_block_wanted,layer1,L2,int (_): 0x0c3e: the DSP wants the next block for the slow channel: gets it from the data link and gives it to the DSP; 0; inferred: from its code
+0x04049e52,thumb,l1_amr_state_clear,layer1,L2,"void (void): forgets the changes of the AMR settings that wait at 0x04362f68 and those of the codec, and sets the phase to 2; observed: runs; inferred: the rest, from its code"
+0x04049e88,thumb,l1_amr_phase_keep,layer1,L2,void (void): keeps the phase of the codec's mode at 0x04302f30; inferred: from its code
+0x04049e92,thumb,l1_amr_phase_back,layer1,L2,void (void): takes the phase that 0x04049e88 kept back; inferred: from its code
+0x04049ebc,thumb,l1_amr_phase_default,layer1,L2,"void (void): sets the phase to 2, the usual one; inferred: from its code"
+0x04049ec4,thumb,l1_amr_config_set,layer1,L2,"void (phase, codecs, limits, start, set, limit_1, limit_2, limit_3): writes the AMR settings to 0x04362f68 and 0x04362f7c: how many codecs and limits, the codec to start with, their set and the limits; inferred: from its code"
+0x04049ee4,thumb,l1_amr_config_get,layer1,L2,"void (*out, *phase): the settings as they will be, with the changes that wait; inferred: from its code"
+0x04049f42,thumb,l1_amr_frame_bits,layer1,L2,"void (frame, *descriptor): for AMR marks in a frame, by its place in 26, whether it carries the codec that is used or the one that is asked for, bits 5 and 12 of +0xa; inferred: from its code"
+0x04049fee,thumb,l1_amr_wait_find,layer1,L2,"void *(void): the change of AMR settings whose time was taken, of three, or 0; inferred: from its code"
+0x0404a01e,thumb,l1_amr_wait_blocks,layer1,L2,"uint (frame, *wait): how many blocks of speech have passed since a change was taken; inferred: from its code"
+0x0404a070,thumb,l1_fast_block_wanted,layer1,L2,"int (*signal): 0x0c3f: the DSP wants the next block of a traffic channel: takes one of the data link in place of speech, lets a change of the AMR settings count after 11 blocks, and sends the answers to such changes; 0; inferred: from its code"
+0x0404a270,thumb,l1_signalling_block_wanted,layer1,L2,"int (_): 0x0c40: the next block for an SDCCH, from the data link; 0; inferred: from its code"
+0x0404a292,thumb,l1_channel_frames_done,layer1,L2,"int (_): 0x0c42 in state 8: the last frame before a change is over: reports what 0x040575b6 says was going on: assignment, change of cell or the way back; 0; inferred: from its code"
+0x0404a350,thumb,l1_broadcast_take,layer1,L2,"void (*received): a good block of the cell broadcast, for each SIM that wants it; inferred: from its code"
+0x0404a3c8,thumb,l1_amr_config_take_all,layer1,L2,"void (*settings, phase): sets the AMR settings from those of a channel; inferred: from its code"
+0x0404a3f6,thumb,l1_handover_access_send,layer1,L2,void (void): gives the DSP the access burst of a handover: the new cell's code and the reference from the command; inferred: from its code
+0x0404a438,thumb,l1_amr_answer_bits,layer1,L2,"void *(which): the bits of the answer to a RATSCCH message: 1 done, 2 unknown, 3 a mistake; 0 for others; inferred: from its code"
+0x0404a458,thumb,l1_amr_time_note,layer1,L2,"void (sent, frame, *wait): notes for a change when it was taken, or when the answer went out; inferred: from its code"
+0x0404a476,thumb,l1_amr_limits_take,layer1,L2,"void (frame, *bits): a RATSCCH message with new limits: takes three from its bits; inferred: from its code"
+0x0404a4ca,thumb,l1_amr_answer_blocks,layer1,L2,"uint (frame, *wait): how many blocks have passed since the answer to a change went out; inferred: from its code"
+0x0404a538,thumb,l1_nv_init,layer1,L2,"void (void): keeps the addresses of the first two fixed NV items and takes from them the three standard gains, or 0, 15 and 30 when they can't be, and how the receive path is chosen (0x04302f3a); observed: runs; inferred: the rest, from its code"
+0x0404a5a2,thumb,l1_nv_common,layer1,L2,"void *(void): the address of the first of them, at 0x04302f48; inferred: from its code"
+0x0404a5ac,thumb,l1_nv_calibration,layer1,L2,"void *(void): the calibration settings at 0x04302f40, or those of the NV data from +2 on; observed: runs; inferred: the rest, from its code"
+0x0404a618,thumb,l1_paging_call_nv,layer1,L2,"uint (void): a halfword of the first fixed NV item, +0x314, from which 0x0402d3f4 works out how many rounds 0x0402d0f6 waits; observed: runs; inferred: the rest, from its code"
+0x0404a6a4,thumb,l1_start_setting_get,layer1,L2,"uint (void): a byte of NV item 0xd, at most 0xc, 2 without the item; inferred: from its code"
+0x0404a6ce,thumb,l1_sleep_setting_get,layer1,L2,"uint (void): a byte of NV item 0x1f, 0 if it is above 4 or missing; inferred: from its code"
+0x0404ad3c,thumb,l1_hook_init,layer1,L2,"void (void): does nothing; one of the parts that 0x0402cd08 sets up; observed: runs; inferred: the rest, from its code"
+0x0404ae20,thumb,l1_frame_clear,layer1,L2,"void (*frame): empties a frame: 12 bytes 0, 10 bytes 0xff for its channels; inferred: from its code"
+0x0404ae44,thumb,l1_gains_clear,layer1,L2,void (*gains): fills the 6 bytes behind it with 0xff; inferred: from its code
+0x0404ae5a,thumb,l1_measure_frame,layer1,L2,"void (*number, count, *channels): queues a frame of kind 0xb that measures the level of up to six channels, each with its gain, and goes on to the next frame number; inferred: from its code"
+0x0404afc2,thumb,l1_paging_measure_frames,layer1,L2,"void (*number, count, kind): queues the four frames of a paging block and lets each but the last measure up to five channels beside it; inferred: from its code"
+0x0404b1e0,thumb,l1_empty_frames,layer1,L2,"void (*number, count): queues empty frames; inferred: from its code"
+0x0404b246,thumb,l1_empty_frames_cell,layer1,L2,"void (*number, count): queues empty frames with the serving cell noted in each; inferred: from its code"
+0x0404b2e8,thumb,l1_wake_frame,layer1,L2,void (*number): queues an empty frame that has the DSP ask for more; inferred: from its code
+0x0404b346,thumb,l1_sleep_frames,layer1,L2,"void (*number, count): queues one frame of kind 1 in which the DSP sleeps over that many, or empty frames when they are few; inferred: from its code"
+0x0404b3d6,thumb,l1_sleep_frames_wake,layer1,L2,"void (*number, count): queues a sleep over that many frames, at most 0x3e7, with a frame of 0x0404b2e8 in between where 0x0402f012 says one; inferred: from its code"
+0x0404b444,thumb,l1_first_sleep_frame,layer1,L2,"void (*number, count): queues the long sleep that layer 1 starts with; inferred: from its code"
+0x0404b4be,thumb,l1_access_frame,layer1,L2,"void (*number, access): queues a frame of kind 6 with an access burst on the serving cell and gives the DSP the burst's byte and the cell's code; inferred: from its code"
+0x0404b5ce,thumb,l1_broadcast_frames,layer1,L2,"void (*number, sim): queues the four frames of a cell broadcast block, on its channel or its hopping sequence; inferred: from its code"
+0x0404b6bc,thumb,l1_frame_measure_add,layer1,L2,"uint (*frame, *gains, *count, limit): adds the next channels to measure to a frame that has room; how many; inferred: from its code"
+0x0404b7f0,thumb,l1_paging_frames,layer1,L2,"void (*number, kind, *count, dedicated): queues the four frames of a paging block for the SIMs whose blocks fall together, with channels to measure beside them; inferred: from its code"
+0x0404b9e8,thumb,l1_access_into_frame,layer1,L2,"void (*frame, access): turns a frame that reads a paging block into one that also sends an access burst, kind 7; inferred: from its code"
+0x0404baba,thumb,l1_common_frames,layer1,L2,"uint (*number, kind, *count, *access): queues the four frames of a block of the common channel and puts the access burst into the one it is due in; 1 if it was among them; inferred: from its code"
+0x0404bcbe,thumb,l1_search_frame,layer1,L2,"void (cell, *number, kind, frames): queues the search for a cell's frequency burst, kind 9 with 13 frames, or the reading of its synchronisation burst, kind 0xa; inferred: from its code"
+0x0404be7a,thumb,l1_search_frame_channel,layer1,L2,"void (channel, cell, gain, mark, *number, kind, frames): queues a search as 0x0404bcbe for a channel and a gain that are given, for the calibration; 13 or 26 frames; inferred: from its code"
+0x0404bfa0,thumb,l1_info_frames,layer1,L2,"void (cell, *number): queues the four frames that read a block of a cell's system information; inferred: from its code"
+0x0404c0d0,thumb,l1_schedule_half_rate,layer1,L2,"void (*channel): fills the schedule at 0x04363204, a word for each of 104 frames, and the frames to copy for a half rate traffic channel, with its slow blocks and idle frames; inferred: from its code"
+0x0404c390,thumb,l1_schedule_sdcch_8,layer1,L2,"void (*channel): fills the schedule at 0x04363204 for one of 8 SDCCH in a slot of their own, over 102 frames; inferred: from its code"
+0x0404c786,thumb,l1_schedule_sdcch_4,layer1,L2,"void (*channel): fills the schedule for one of 4 SDCCH beside the common channel, over 102 frames; inferred: from its code"
+0x0404cb6c,thumb,l1_schedule_full_rate,layer1,L2,"void (*channel): fills the schedule for a full rate traffic channel, over 104 frames; inferred: from its code"
+0x0404ce44,thumb,l1_schedule_make,layer1,L2,"void (*channel): empties the schedule and fills it by the channel's kind: 0 half rate, 1 full rate, 2 an SDCCH of 4, 3 one of 8; inferred: from its code"
+0x0404ce8c,thumb,l1_schedule_set,layer1,L2,"int (void): does that for the channel at 0x04057660, whose band sets the power levels, and clears the marks for the first frames; 0; inferred: from its code"
+0x0404ced2,thumb,l1_schedule_frames_until,layer1,L2,"uint (frame, sub_channel, kind): the frames until an SDCCH's next block, sent or received; 0 for the traffic channels; inferred: from its code"
+0x0404cf78,thumb,l1_schedule_frames_until_2,layer1,L2,"uint (frame): the frames until the next block of the SDCCH that is set, sent or received (0x0404ced2); inferred: from its code"
+0x0404cf94,thumb,l1_schedule_set_calibration,layer1,L2,"void (*channel): fills the schedule for a full rate channel, for the calibration's test; inferred: from its code"
+0x0404cf9c,thumb,l1_broadcast_frame_set,layer1,L2,"int (*channel, sim): makes the frame to copy for the SIM's cell broadcast channel, among the 4 or the 8 SDCCH, and the number of its block; 0; inferred: from its code"
+0x0404d072,thumb,l1_paging_frame_set,layer1,L2,"void (sim): makes the frame to copy for the SIM's paging blocks: channel, slot and training sequence of its cell; inferred: from its code"
+0x0404d134,thumb,l1_dedicated_measure_add,layer1,L2,"int (*frame, *gains): adds up to three channels to measure to a frame of a channel of its own; whether there was one; inferred: from its code"
+0x0404d200,thumb,l1_sdcch_frame_both_wake,layer1,L2,"void (*number, place): queues a frame of kind 2 of an SDCCH that has the DSP ask for more and gives its result, for the last frame of a block; channel by the hopping sequence; inferred: from its code"
+0x0404d2ea,thumb,l1_sdcch_empty_frame_8400,layer1,L2,"void (*number): queues a frame of kind 0xb with nothing but channels to measure, with the mark 0x8400; inferred: from its code"
+0x0404d35a,thumb,l1_sdcch_empty_frame_9000,layer1,L2,"void (*number, place): queues a frame with nothing but channels to measure, with the mark 0x9000; at the place of 0x04302f5c also ends the measurements and starts new ones; inferred: from its code"
+0x0404d3e8,thumb,l1_sdcch_empty_frame,layer1,L2,"void (*number, place): queues a frame with nothing but channels to measure, without a mark; at the place of 0x04302f5c as 0x0404d35a; inferred: from its code"
+0x0404d46c,thumb,l1_sdcch_sync_frame,layer1,L2,"void (cell, *number, place): queues the reading of a neighbour's synchronisation burst in a free frame; inferred: from its code"
+0x0404d560,thumb,l1_sdcch_frame_both,layer1,L2,"void (*number, place): queues a frame that receives and sends, where the two blocks of an SDCCH overlap; inferred: from its code"
+0x0404d6c8,thumb,l1_sdcch_frame_send,layer1,L2,"void (*number, place): queues a frame that sends a burst of an SDCCH's block, with its power; inferred: from its code"
+0x0404d826,thumb,l1_sdcch_frame_send_slow,layer1,L2,"void (*number, place): queues a frame that sends a burst of an SDCCH's slow channel, with its power; inferred: from its code"
+0x0404d990,thumb,l1_sdcch_frame_receive,layer1,L2,"void (*number, place): queues a frame that receives a burst of an SDCCH's block; inferred: from its code"
+0x0404da6a,thumb,l1_sdcch_frame_receive_slow,layer1,L2,"void (*number, place): queues a frame that receives a burst of an SDCCH's slow channel; inferred: from its code"
+0x0404db68,thumb,l1_sdcch_align,layer1,L2,"void (*number, *place): at the start skips the rest of a block that began before, with empty frames; inferred: from its code"
+0x0404dc04,thumb,l1_sdcch_frame,layer1,L2,"int (*number, *place, cell, frames, search): queues the next frame of an SDCCH by the schedule; in the free ones reads neighbours' synchronisation bursts, or with search and enough frames left searches the cell's frequency burst; 1 when that was queued; inferred: from its code"
+0x0404dd68,thumb,l1_sdcch_align_handover,layer1,L2,"void (*number, *place): as 0x0404db68 for the first frames after a handover; inferred: from its code"
+0x0404ddde,thumb,l1_traffic_search_frame,layer1,L2,"void (*number, cell, kind, place): in the idle frame of a traffic channel queues the reading of a synchronisation burst, 0xa, or the search for a frequency burst, 0xc; inferred: from its code"
+0x0404ded6,thumb,l1_traffic_idle_frame,layer1,L2,"void (*number, place): queues the idle frame of a traffic channel; at the place of 0x04302f5e ends the measurements; inferred: from its code"
+0x0404df50,thumb,l1_traffic_frame_last,layer1,L2,"void (*frame, *gains, *number, burst, place): fills a frame of a traffic channel as 0x0404e0b2, for the one before the idle frame, without channels to measure; inferred: from its code"
+0x0404e0b2,thumb,l1_traffic_frame,layer1,L2,"void (*frame, *gains, *number, burst, place, place_13): fills a frame that receives and sends a burst of a traffic channel: channel by the hopping sequence, power, AMR and channels to measure; inferred: from its code"
+0x0404e240,thumb,l1_traffic_block_idle,layer1,L2,"void (*number, place): queues the last block before the idle frame, and there reads a neighbour's synchronisation burst or searches a frequency burst, as 0x04057fd2 chooses; inferred: from its code"
+0x0404e31e,thumb,l1_traffic_block_slow,layer1,L2,"void (*number, place): queues the last block before a frame of the slow channel, and that frame; inferred: from its code"
+0x0404e480,thumb,l1_traffic_blocks_13,layer1,L2,"void (*number, place): queues 13 frames of a full rate channel: two blocks, then one with the slow or the idle frame; inferred: from its code"
+0x0404e4f8,thumb,l1_traffic_block,layer1,L2,"void (*number, place): queues the four frames of a block; inferred: from its code"
+0x0404e552,thumb,l1_traffic_slow_frame,layer1,L2,"void (*number, place): queues a frame with a burst of the traffic channel's slow channel; inferred: from its code"
+0x0404e6b4,thumb,l1_traffic_frame_one,layer1,L2,"void (*number, place): queues a single frame of a traffic channel, to come to the start of a block; inferred: from its code"
+0x0404e816,thumb,l1_traffic_frame_by_schedule,layer1,L2,"void (*number, place): queues one frame by the schedule: speech, slow channel or idle; inferred: from its code"
+0x0404e878,thumb,l1_traffic_frames,layer1,L2,"void (*number, place): queues the frames of a full rate channel up to the end of its 13, single ones and whole blocks, or 13 from the start; inferred: from its code"
+0x0404e988,thumb,l1_handover_traffic_frame,layer1,L2,"void (*number, place): queues a frame of a traffic channel that sends the access burst of a handover: kind 8 for the four frames of a whole block, 6 for single ones before it; inferred: from its code"
+0x0404eb82,thumb,l1_handover_sdcch_frame_both,layer1,L2,"void (*number, place): queues a frame of an SDCCH that receives and sends the access burst of a handover, kind 7; inferred: from its code"
+0x0404ecf8,thumb,l1_handover_sdcch_frame,layer1,L2,"void (*number, place): queues a frame of an SDCCH that sends the access burst of a handover, kind 6; inferred: from its code"
+0x0404ee26,thumb,l1_handover_sdcch_next,layer1,L2,"int (*number, *place): queues the next frame of an SDCCH during a handover; 1 when four access bursts were sent; inferred: from its code"
+0x0404ef04,thumb,l1_handover_traffic_next,layer1,L2,"int (*number, place): queues the next frame of a traffic channel during a handover; 1 when four access bursts were sent; inferred: from its code"
+0x0404efe0,thumb,l1_half_rate_frame,layer1,L2,"void (*number, place): queues the next frame of a half rate channel by the schedule, with marks for the frames that end a block; inferred: from its code"
+0x0404f11e,thumb,l1_channel_is_hopping,layer1,L2,uint (void): the byte at 0x04302f53: whether the channel that is set hops; inferred: from its code
+0x0404f126,thumb,l1_first_frame_set,layer1,L2,void (on): writes the byte at 0x04302f55: the next frame that sends takes over a new transmit power and timing advance at once; inferred: from its code
+0x0404f12e,thumb,l1_traffic_idle_place,layer1,L2,"uint (void): the place of the idle frame in the 104 of a traffic channel, from 0x04302f5e; inferred: from its code"
+0x0404f13a,thumb,l1_schedule_restart_set,layer1,L2,void (on): writes the byte at 0x04302f52: the next frames have to come to the start of a block first; inferred: from its code
+0x0404f142,thumb,l1_schedule_kind,layer1,L2,uint (place): what the schedule at 0x04363204 says for a frame: its lowest four bits; inferred: from its code
+0x0404f14e,thumb,calibration_measure_or_send_frames,layer1,L2,"void (channel, band, gain, kind): for an application's test: queues four frames that transmit (kind 1, 2 and 6) or measure (3) on a channel; inferred: from its code"
+0x0404f286,thumb,l1_sdcch_frame_is_busy,layer1,L2,"int (frame): whether an SDCCH has a burst in this frame, by the schedule of 102; inferred: from its code"
+0x0404f2b4,thumb,l1_traffic_block_marked,layer1,L2,"void (*number, place, place_13): queues the four frames of a block of a traffic channel; in the blocks at 0x34 and 0x38 of 104 marks them with bit 13, without AMR; inferred: from its code"
+0x0404f368,thumb,l1_half_rate_idle,layer1,L2,"void (*number, place): the idle frame of a half rate channel: empty, or it reads a neighbour's synchronisation burst, or searches a frequency burst; inferred: from its code"
+0x0404f3f2,thumb,l1_half_rate_free_frame,layer1,L2,"void (*number, place): queues a free frame of a half rate channel, with channels to measure; inferred: from its code"
+0x0404f48c,thumb,l1_traffic_state_clear,layer1,L2,int (void): clears the notes at 0x04302f8c about the frames of a dedicated channel; 0; inferred: from its code
+0x0404f49c,thumb,l1_access_waits_set,layer1,L2,"void (sim): works out at 0x04302f92 the frames until the next system information, the next block of the common channel and the SIM's own paging block, for the time of access; inferred: from its code"
+0x0404f4d4,thumb,l1_access_waits_step,layer1,L2,"void (*waits, frame, frames, sim): takes the frames that were queued off those three, or works them out again; inferred: from its code"
+0x0404f524,thumb,l1_info_frames_after,layer1,L2,"void (*number, cell, wait): sleeps until a cell's block of system information and queues its frames; inferred: from its code"
+0x0404f556,thumb,l1_paging_frames_after,layer1,L2,"void (*number, wait): sleeps until the SIM's paging block and queues its frames, with as many channels to measure as 0x04056994 says; inferred: from its code"
+0x0404f586,thumb,l1_sweep_frames,layer1,L2,"void (count, *number): fills up to so many frames with a power sweep, six channels in each (0x04055ea0), and the rest with empty ones; inferred: from its code"
+0x0404f5d4,thumb,l1_idle_frames,layer1,L2,"void (*number): the plan of the idle state: takes the next of paging block, system information and cell broadcast, and uses the time before it for a sweep, synchronisation bursts or the search for a frequency burst; inferred: from its code"
+0x0404f808,thumb,l1_frame_state_1,layer1,L2,int (void): 0x0c3d in state 1: queues four empty frames and asks for more two before their end; 0; inferred: from its code
+0x0404f82e,thumb,l1_frame_state_0_sleep,layer1,L2,int (void): in state 0 queues a sleep of 0x1ff frames and four empty ones; 0; inferred: from its code
+0x0404f85c,thumb,l1_frame_state_0,layer1,L2,"int (_): 0x0c3d in state 0: the sleep, or the frames of an application's test (0x0405841e) that measures or transmits; 0; inferred: from its code"
+0x0404f93e,thumb,l1_frame_state_2,layer1,L2,"int (void): 0x0c3d in state 2: queues the frames of the power sweep; when it is done reports it and goes on to state 1 or 3, or leaves layer 1 at rest until the start is asked for; 0; inferred: from its code"
+0x0404fa2c,thumb,l1_frame_state_3,layer1,L2,"int (void): 0x0c3d in state 3: searches the frequency burst of the next cell that is wanted, or reads its system information, whichever comes first; 0; inferred: from its code"
+0x0404fab8,thumb,l1_frame_state_4,layer1,L2,"int (void): 0x0c3d in state 4, idle: 0x0404f5d4, or only a mark when the DSP is told to sleep; 0; inferred: from its code"
+0x0404fb2a,thumb,l1_frame_state_5,layer1,L2,"int (void): 0x0c3d in state 5, idle with a power sweep: queues the sweep's frames up to the next paging block or system information, reports the sweep when it is done and goes back to state 4 or 6; 0; inferred: from its code"
+0x0404fd9e,thumb,l1_frame_state_6,layer1,L2,"int (void): 0x0c3d in state 6: queues every block of the common channel, or the first after a channel was released, with the system information and the cell broadcast in between; 0; inferred: from its code"
+0x0404ff54,thumb,l1_access_frames_wait,layer1,L2,"void (void): in state 7 with 0x042fc380 at 1: frames before the next access burst, or a block of the common channel beside it; inferred: from its code"
+0x04050032,thumb,l1_access_frames,layer1,L2,"void (void): in state 7 with 0x042fc380 at 0: queues the access burst at its frame, or a block of the common channel in which it falls, and works out the next slot for it; inferred: from its code"
+0x040501e2,thumb,l1_frame_state_7,layer1,L2,"int (void): 0x0c3d in state 7, access: one of these two; 0; inferred: from its code"
+0x0405021a,thumb,l1_handover_traffic_frames,layer1,L2,"void (count): queues so many frames on the new traffic channel of a handover: access bursts first, then, when four were sent or none is needed, the channel itself; inferred: from its code"
+0x040502ea,thumb,l1_handover_sdcch_frames,layer1,L2,void (count): as 0x0405021a on an SDCCH; inferred: from its code
+0x04050392,thumb,l1_half_rate_frames,layer1,L2,void (count): queues up to 13 frames of a half rate channel; at the start waits for the idle frame's place; inferred: from its code
+0x04050402,thumb,l1_full_rate_frames,layer1,L2,"void (count): queues so many frames of a full rate channel, whole rounds of 13 where it can; inferred: from its code"
+0x04050476,thumb,l1_sdcch_frames,layer1,L2,"void (count, cell, whole): queues so many frames of an SDCCH, with a search for the cell's frequency burst when there is one; without whole goes on to the end of a block; stops where the channel is to change; inferred: from its code"
+0x0405055a,thumb,l1_dedicated_frames_change,layer1,L2,"void (count): queues the last frames of the old channel, then changes over: takes the new channel, its schedule, power, timing advance, ciphering and AMR settings, for an assignment, a handover or a new hopping sequence; inferred: from its code"
+0x0405082a,thumb,l1_frame_state_8,layer1,L2,"int (void): 0x0c3d in state 8: queues the frames of the dedicated channel by its kind, or 0x0405055a when the starting time is near; 0; inferred: from its code"
+0x0405096e,thumb,l1_traffic_align_set,layer1,L2,void (needed): writes the byte at 0x04302f8d: whether the frames of a traffic channel have to come to the start of 13 first; inferred: from its code
+0x04050974,thumb,l1_traffic_align_get,layer1,L2,uint (void): reads the byte at 0x04302f8d of 0x0405096e; inferred: from its code
+0x0405097a,thumb,l1_change_is_planned_set,layer1,L2,void (on): notes at 0x04302f8e that the channel changes at a starting time; inferred: from its code
+0x0405098a,thumb,l1_change_wake_set,layer1,L2,"void (on): writes the byte at 0x04302f90, for which 0x0402dcda marks fewer frames; inferred: from its code"
+0x04050990,thumb,l1_change_wake_get,layer1,L2,uint (void): reads the byte at 0x04302f90 of 0x0405098a; inferred: from its code
+0x04050996,thumb,l1_sync_was_read_get,layer1,L2,uint (void): the byte at 0x04302f91: whether the frame before read a synchronisation burst; the next can't; inferred: from its code
+0x0405099c,thumb,l1_sync_was_read_set,layer1,L2,void (on): writes the byte at 0x04302f91 of 0x04050996; inferred: from its code
+0x040509a2,thumb,l1_handover_search_frame,layer1,L2,int (cell): queues at once the search for the frequency burst of a cell that a handover goes to; 1; inferred: from its code
+0x040509e8,thumb,l1_dedicated_empty_frames,layer1,L2,"int (count): queues empty frames, while a new channel's starting time is awaited; 1; inferred: from its code"
+0x040511fc,thumb,l1_channel_number_make,layer1,L2,"uint (arfcn, band): the firmware's own number for a channel: 0 to 124 as they are, then behind each other 512 to 885, 975 to 1023, 128 to 251, 512 to 810 for the bands 3 to 5, 7 and 9, and 940 to 975; 0xffff for none; inferred: from its code"
+0x0405125e,thumb,l1_channel_number_arfcn,layer1,L2,uint (channel): the channel's number in GSM from the firmware's own number of 0x040511fc; inferred: from its code
+0x040512c8,thumb,l1_channel_band,layer1,L2,"uint (channel): the band of one of the firmware's own channel numbers: 0 for 900 MHz, 1 for 1800, 3 for 1900, 4 for 850; inferred: from its code"
+0x04051320,thumb,l1_hopping_channel,layer1,L2,"uint (*channels, offset, sequence, frame): the channel of a frame by the hopping sequence of GSM 05.02, from the list, the MAIO and the HSN, with the 114 numbers at 0x0409af48; inferred: from its code"
+0x040513d0,thumb,l1_amr_config_unpack,layer1,L2,"void (*out, *element): turns a multi-rate configuration of the network into the form for the DSP: up to four codecs, the one to start with, by a rule when it isn't given, and up to three limits; inferred: from its code"
+0x0405148c,thumb,l1_requests_init,layer1,L2,"void (void): clears the channel's mode at 0x042fc3b4 and the notes at 0x04302fc4; observed: runs; inferred: the rest, from its code"
+0x040514a8,thumb,l1_requests_init_2,layer1,L2,"void (void): 0x0405148c; observed: runs; inferred: the rest, from its code"
+0x040514aa,thumb,l1_start,layer1,L2,"int (*signal): 0x0c01 in state 0: wakes the DSP, by a stop and a start if it sleeps (0x0402d316), and gets ready for the power sweep; 0; inferred: from its code"
+0x04051506,thumb,l1_start_sweeping,layer1,L2,"int (void): 0x0c01 in state 2: 2, to keep it, while the first sweep runs, else 1; inferred: from its code"
+0x04051518,thumb,l1_go_to_rest,layer1,L2,"int (_): sends the DSP command 0x2f with 1, stops the timers, goes to state 0 and clears the note against deep sleep; 0; inferred: from its code"
+0x04051542,thumb,l1_stop,layer1,L2,"int (*signal): 0x0c18: a SIM, or both, need layer 1 no more: takes the SIM out of the cells and lists; with both goes to rest, else goes to the state that the other needs; 0; inferred: from its code"
+0x04051618,thumb,l1_paging_params,layer1,L2,int (*signal): 0x0c02: sends the DSP the levels of the bands (0x040588b0); 0; inferred: from its code
+0x0405162c,thumb,l1_sweep_cancel,layer1,L2,int (void): 0x0c19 in most states: answers with an empty report 0x1e13; 0; inferred: from its code
+0x04051638,thumb,l1_sweep_idle,layer1,L2,"int (*signal): 0x0c19 in state 4: measures the channels of a list, or goes to state 5 for a whole power sweep; a sweep that is under way is answered at once; 0; inferred: from its code"
+0x040516b0,thumb,l1_sweep_idle_6,layer1,L2,"int (*signal): 0x0c19 in state 6: as 0x04051638, and notes that it goes back there; 0; inferred: from its code"
+0x0405173c,thumb,l1_cell_code_want,layer1,L2,"int (cell, count): T_P_RRA wants a cell's code: reports it if it is known well enough, else searches the cell; 1 when it searches; inferred: from its code"
+0x040517d6,thumb,l1_codes_want,layer1,L2,int (*signal): 0x0c08 in the states 1 and 3: does that for up to six channels and goes to state 3; 0x1e19 for one without a place; 0; inferred: from its code
+0x04051884,thumb,l1_info_want,layer1,L2,"int (kind, *request): sets which blocks of a cell's system information are wanted; those that were kept lately are answered from the store; 1 when some are new; inferred: from its code"
+0x040519ae,thumb,l1_info_decode,layer1,L2,int (*signal): 0x0c06 in the states 1 and 3: does that for up to six cells and goes to state 3; 0; inferred: from its code
+0x04051a1a,thumb,l1_camp,layer1,L2,"int (*signal): 0x0c04 in the states 1 and 3: takes a cell as the SIM's own, with its paging and its cell broadcast, tells the DSP, answers with 0x1e14 and goes to state 4, or 6 when all blocks are to be read; 0x1e14 with 1 and 0x1e26 for a cell that isn't known; 0; inferred: from its code"
+0x04051bfa,thumb,l1_sweep,layer1,L2,"int (*signal): 0x0c03 in the states 1, 4 and 6: starts a power sweep of all channels of the bands, of a list, or of one channel for the calibration, and goes to state 2; reports the last one if it is new; 0; inferred: from its code"
+0x04051cfa,thumb,l1_sweep_sweeping,layer1,L2,"int (*signal): 0x0c03 in state 2: 2, to keep it, during the first sweep; starts again when a computer calibrates the phone; else 1; inferred: from its code"
+0x04051d20,thumb,l1_info_stop,layer1,L2,int (*signal): 0x0c07 in state 3: a cell's system information isn't wanted any more; back to state 1; 0; inferred: from its code
+0x04051d4e,thumb,l1_camp_idle,layer1,L2,"int (*signal): 0x0c04 in the states 4 and 5: as 0x04051a1a, without a break when the cell and its paging stay the same; 0; inferred: from its code"
+0x04051fcc,thumb,l1_neighbours_set,layer1,L2,int (*signal): 0x0c05: the list of neighbours to measure for a SIM (0x04054ece); 0; inferred: from its code
+0x04052004,thumb,l1_info_decode_dedicated,layer1,L2,"int (*signal): 0x0c06 in state 8: as 0x040519ae, without a change of state; 0; inferred: from its code"
+0x0405203c,thumb,l1_info_decode_idle,layer1,L2,"int (*signal): 0x0c06 in state 4: as 0x04052004, and plans the frames again when something is new; 0; inferred: from its code"
+0x040520a2,thumb,l1_info_decode_sweeping,layer1,L2,"int (*signal): 0x0c06 in state 5: ends the sweep first, reports it and goes to state 4, unless all blocks are read; 0; inferred: from its code"
+0x040520ca,thumb,l1_info_stop_idle,layer1,L2,int (*signal): 0x0c07 in the states 4 to 6: a cell's system information isn't wanted any more; 0; inferred: from its code
+0x040520e8,thumb,l1_codes_refuse,layer1,L2,int (*signal): 0x0c08 in the states 6 to 8: answers with 0x1e19 and 3 for each channel; 0; inferred: from its code
+0x04052122,thumb,l1_codes_want_idle,layer1,L2,"int (*signal): 0x0c08 in the states 4 and 5: as 0x040517d6, without a change of state; 0; inferred: from its code"
+0x040521d8,thumb,l1_paging_kind_idle,layer1,L2,"int (*signal): 0x0c09 in state 4: which paging blocks to read for a SIM: its own, 1 the next but one, or 2 all, which leads to state 6; 0; inferred: from its code"
+0x04052290,thumb,l1_access_start,layer1,L2,"int (*signal): 0x0c0a in state 4: starts the access bursts: keeps the burst's byte and the slot, works out its frame and goes to state 7; 0; inferred: from its code"
+0x0405233a,thumb,l1_access_start_sweeping,layer1,L2,int (*signal): 0x0c0a in state 5: reports the sweep first; 0; inferred: from its code
+0x04052354,thumb,l1_access_start_all,layer1,L2,int (*signal): 0x0c0a in state 6: as 0x04052290; 0; inferred: from its code
+0x040523cc,thumb,l1_paging_kind_sweeping,layer1,L2,"int (*signal): 0x0c09 in state 5: as 0x040521d8, but reading all is noted for the end of the sweep; 0; inferred: from its code"
+0x0405248a,thumb,l1_camp_all,layer1,L2,int (*signal): 0x0c04 in state 6: as 0x04051d4e; 0; inferred: from its code
+0x040526a0,thumb,l1_info_decode_access,layer1,L2,"int (*signal): 0x0c06 in state 7: as 0x04052004 for kind 0, nothing for others; stops the idle timer; 0; inferred: from its code"
+0x040526ee,thumb,l1_info_decode_all,layer1,L2,int (*signal): 0x0c06 in state 6: as 0x0405203c; 0; inferred: from its code
+0x04052748,thumb,l1_paging_kind_all,layer1,L2,"int (*signal): 0x0c09 in state 6: goes back to state 4 when the SIM wants only its own blocks again, and tells the DSP with command 0x25; 0; inferred: from its code"
+0x040527fe,thumb,l1_neighbours_set_access,layer1,L2,"int (*signal): 0x0c05 in state 7: as 0x04051fcc, and reports the strongest neighbours after a change of cell; 0; inferred: from its code"
+0x04052836,thumb,l1_paging_kind_access,layer1,L2,"int (*signal): 0x0c09 in state 7: as 0x040521d8, for the serving SIM, without a change of state; 0; inferred: from its code"
+0x040528a4,thumb,l1_access_again,layer1,L2,"int (*signal): 0x0c0a in state 7: the next access burst, so many slots after the last; reports a failure if its frame is past; 0; inferred: from its code"
+0x04052906,thumb,l1_access_stop,layer1,L2,int (void): 0x0c0b in state 7: takes the queued access burst back; 0; inferred: from its code
+0x04052914,thumb,l1_access_end,layer1,L2,"int (_): 0x0c1a in state 7: no channel was given: back to state 6, to read all blocks, with the neighbours measured from scratch; 0; inferred: from its code"
+0x040529b4,thumb,l1_camp_dedicated,layer1,L2,"int (*signal): 0x0c04 in the states 7 and 8: as 0x04051a1a, and leaves the dedicated channel or the access; 0; inferred: from its code"
+0x04052bc4,thumb,l1_assign_immediate,layer1,L2,"int (*signal): 0x0c0c: an immediate assignment: takes the channel, at once or at its starting time, its power, timing advance, hopping and measurement options, connects the data link, answers with 0x1e1b and goes to state 8; 0; inferred: from its code"
+0x04052dea,thumb,l1_assign,layer1,L2,"int (*signal): 0x0c0d: an assignment to another channel of the cell, at once or at its starting time: channel, hopping, ciphering, mode with the AMR settings; answers with 0x1e1c; 0; inferred: from its code"
+0x0405313a,thumb,l1_reconnect,layer1,L2,"int (void): 0x0c0e: back to the channel before after an assignment that failed, with its ciphering, power and AMR settings; answers with 0x1e1d; 0; inferred: from its code"
+0x040531ce,thumb,l1_cipher_set,layer1,L2,"int (*signal): 0x0c0f: ciphering: keeps on, algorithm and key for the channel, gives them to the DSP and answers with 0x1e1e; 0; inferred: from its code"
+0x040531f2,thumb,l1_frequencies_change,layer1,L2,"int (*signal): 0x0c10: a new hopping sequence for the channel, at once, at its starting time, or for the one that is planned; 0; inferred: from its code"
+0x040532de,thumb,l1_mode_change,layer1,L2,"int (*signal): 0x0c11: a new mode for the channel, with the AMR settings, and answers with 0x1e20; 0; inferred: from its code"
+0x0405332a,thumb,l1_handover,layer1,L2,"int (*signal): 0x0c12: a handover: checks the request, searches the new cell first if its time isn't known, keeps the old channel, takes the new one now or at its starting time and sends the access bursts; 0x1e22 with 0 when it can't; 0; inferred: from its code"
+0x04053790,thumb,l1_handover_back,layer1,L2,int (void): 0x0c13: back to the old cell and channel after a handover that failed; 0; inferred: from its code
+0x04053848,thumb,l1_release,layer1,L2,"int (void): 0x0c1a in state 8: the dedicated channel is released: ends everything that belongs to it and goes to state 6, where the first paging blocks are read; 0; inferred: from its code"
+0x04053984,thumb,l1_timing_advance_set,layer1,L2,int (*signal): 0x0c14: takes a new timing advance and plans the frames again; 0; inferred: from its code
+0x040539f0,thumb,l1_cell_options_set,layer1,L2,"int (*signal): 0x0c15: the options of the cell for the channel: allowed colour codes, the limit of the radio link, power control and silence in pauses; 0; inferred: from its code"
+0x04053a24,thumb,l1_neighbours_set_dedicated,layer1,L2,"int (*signal): 0x0c17: the list of neighbours to measure in state 8, and how many places other bands have in the report; 0; inferred: from its code"
+0x04053a7a,thumb,l1_loop_close,layer1,L2,"int (*signal): 0x0c37: 0x04053cf8 on a traffic channel, nothing on others; 0; inferred: from its code"
+0x04053a9c,thumb,l1_broadcast_start,layer1,L2,int (*signal): 0x0c33: a SIM wants cell broadcast: notes it at 0x0436161d and starts it when its cell has a channel for it; 0; inferred: from its code
+0x04053ae6,thumb,l1_broadcast_start_2,layer1,L2,int (*signal): 0x0c33 in the states 0 to 3: 0x04053a9c; 0; inferred: from its code
+0x04053ae8,thumb,l1_broadcast_stop,layer1,L2,int (*signal): 0x0c34: a SIM wants cell broadcast no more; 0; inferred: from its code
+0x04053b22,thumb,l1_broadcast_schedule_set,layer1,L2,"int (*signal): 0x0c35: the range of blocks, 1 to 48, that a schedule message covers and which of them are wanted (0x040580e2); 0; inferred: from its code"
+0x04053b7e,thumb,l1_broadcast_more_set,layer1,L2,"void (sim, on): notes whether the next blocks of a message follow, at +0x48 of the SIM's record; inferred: from its code"
+0x04053b9a,thumb,l1_broadcast_more_get,layer1,L2,uint (sim): reads the note of 0x04053b7e; inferred: from its code
+0x04053ba8,thumb,l1_broadcast_more_is_old,layer1,L2,"int (sim, frame): whether that was noted 0x198 frames ago or more; inferred: from its code"
+0x04053bcc,thumb,l1_broadcast_next,layer1,L2,"int (*signal): 0x0c36, or a schedule message: reads the next block too; 0; inferred: from its code"
+0x04053c32,thumb,l1_neighbours_quiet,layer1,L2,int (*signal): 0x0c22 in state 4: clears 0x042fc370 if the signal's channel is that of the serving cell's request; 0; inferred: from its code
+0x04053c5a,thumb,l1_broadcast_init,layer1,L2,"int (void): clears which SIMs want cell broadcast and which have a channel for it; 0; observed: runs; inferred: the rest, from its code"
+0x04053c64,thumb,l1_same_carrier_get,layer1,L2,uint (void): the byte at 0x04302fc6: the handover goes to a channel on the new cell's own first carrier; inferred: from its code
+0x04053c6a,thumb,l1_quality_report_switch,layer1,L2,int (*signal): 0x0c23: switches four more numbers of the DSP for the measurement report on or off (0x0405718c); 0; inferred: from its code
+0x04053c76,thumb,l1_paging_kind_note,layer1,L2,"int (*signal): 0x0c24: how closely a SIM's paging blocks and the neighbours are followed, 1 to 4, by the signal's 0 to 3; 0; inferred: from its code"
+0x04053cf8,thumb,l1_loop_set,layer1,L2,"void (*signal): closes a test loop on the traffic channel after a while (0x04057db4), or opens it at once; tells T_P_SCT; inferred: from its code"
+0x04053d84,thumb,l1_data_link_block_send,layer1,L2,"void (kind, sub_kind, bytes, *block, frame): sends the data link 0x1b01: a received block, at most 23 bytes, and its frame; inferred: from its code"
+0x04053dca,thumb,l1_data_link_connect_send,layer1,L2,"void (kind): sends the data link 0x1b03: there is a channel: 1 SDCCH, 2 half rate, 3 full rate; inferred: from its code"
+0x04053f70,thumb,l1_ignore_0c5b,layer1,L2,int (_): 0: 0x0c5b means nothing in this build; inferred: from its code
+0x04053f74,thumb,l1_ignore_0c64,layer1,L2,int (_): 0: nor does 0x0c64; inferred: from its code
+0x0405410c,thumb,l1_dsp_started,layer1,L2,"int (_): 0x0c39: the DSP is ready: sets the frame number to 0, queues four empty frames, starts the DSP on them and goes to state 1; 0; inferred: from its code"
+0x0405413a,thumb,l1_block_drop,layer1,L2,int (_): 0x0c3a in the states 1 and 2: throws the received block away; 0; inferred: from its code
+0x04054144,thumb,l1_blocks_camping,layer1,L2,int (_): 0x0c3a in state 3: takes the received blocks: synchronisation bursts and system information; 0; inferred: from its code
+0x04054172,thumb,l1_blocks_idle,layer1,L2,"int (_): 0x0c3a in state 4: takes the received blocks: synchronisation bursts, system information, cell broadcast and paging blocks; 0; inferred: from its code"
+0x040541b6,thumb,l1_blocks_sweeping,layer1,L2,"int (_): 0x0c3a in state 5: takes synchronisation bursts, system information and paging blocks; 0; inferred: from its code"
+0x040541ee,thumb,l1_blocks_all,layer1,L2,"int (_): 0x0c3a in state 6: takes synchronisation bursts, system information, cell broadcast and every block of the common channel; 0; inferred: from its code"
+0x0405423a,thumb,l1_blocks_access,layer1,L2,"int (_): 0x0c3a in state 7: takes synchronisation bursts, system information, paging blocks and all others of the common channel; 0; inferred: from its code"
+0x0405427e,thumb,l1_block_dedicated,layer1,L2,"int (_): 0x0c3a in state 8: one received block: of the slow or a fast channel, an SDCCH, a synchronisation burst, a RATSCCH message, or a paging block; 0; inferred: from its code"
+0x040542f0,thumb,l1_neighbour_levels_take,layer1,L2,int (_): takes the measurements that the DSP left and adds each to its neighbour (0x04055af2); 0x0c43 in most states; 0; inferred: from its code
+0x04054322,thumb,l1_dedicated_measured,layer1,L2,"int (*signal): 0x0c3c in state 8: the measurements of a period of the slow channel are over: works out the levels, chooses the strongest neighbours, looks after the records of cells and sends the report; 0; inferred: from its code"
+0x04054352,thumb,l1_quality_skip,layer1,L2,int (_): 0x0c3c in the states 3 and 7: throws the measurements away; 0; inferred: from its code
+0x04054364,thumb,l1_sweep_levels_take,layer1,L2,"int (_): 0x0c43 in the states 0, 2 and 5: takes the measurements for the power sweep (0x04055626) and sees whether it is done; 0; inferred: from its code"
+0x040543ae,thumb,l1_path_levels_take,layer1,L2,int (_): 0x0c44 in the states 4 to 8: takes the DSP's levels for the two receive paths and adds each (0x0405550a); 0; inferred: from its code
+0x04054402,thumb,l1_path_levels_skip,layer1,L2,int (void): 0x0c44 in the other states: throws them away; 0; inferred: from its code
+0x0405445e,thumb,l1_search_failed,layer1,L2,"int (*signal): 0x0c47 in the states 3 to 7: a burst of a cell was not found: tries the other way, wants the search again, or gives the cell up and reports it with 0x1e19; 0; inferred: from its code"
+0x04054588,thumb,l1_search_failed_dedicated,layer1,L2,int (*signal): 0x0c47 in state 8: as 0x0405445e; also ends a handover that waits for this cell; 0; inferred: from its code
+0x0405469e,thumb,l1_slept_dedicated,layer1,L2,int (*signal): 0x0c48 in state 8: after a sleep of the DSP that ended early: corrects the time (0x0402e6be) and queues new frames unless it was as planned; 0; inferred: from its code
+0x040546b6,thumb,l1_slept_sweeping,layer1,L2,int (*signal): 0x0c48 in state 5: as 0x0405469e; 0; inferred: from its code
+0x040546ce,thumb,l1_slept_ready,layer1,L2,int (*signal): 0x0c48 in state 1: as 0x0405469e; 0; inferred: from its code
+0x040546e6,thumb,l1_slept_rest,layer1,L2,"int (*signal): 0x0c48 in state 0: corrects the time as 0x0405469e, stops layer 1 for a start that waits, or sleeps on; 0; inferred: from its code"
+0x0405473e,thumb,l1_slept_sweep,layer1,L2,int (*signal): 0x0c48 in state 2: as 0x0405469e; 0; inferred: from its code
+0x0405476c,thumb,l1_slept_camping,layer1,L2,int (*signal): 0x0c48 in state 3: as 0x0405469e; 0; inferred: from its code
+0x04054784,thumb,l1_slept_access,layer1,L2,"int (*signal): 0x0c48 in state 7: as 0x0405469e, and works out the slot for the access burst again; 0; inferred: from its code"
+0x040547ca,thumb,l1_slept_idle,layer1,L2,int (*signal): 0x0c48 in state 4: as 0x0405469e; 0; inferred: from its code
+0x040547e2,thumb,l1_slept_all,layer1,L2,int (*signal): 0x0c48 in state 6: as 0x0405469e; 0; inferred: from its code
+0x040547fa,thumb,l1_cells_frames_correct,layer1,L2,"void (up, down): adds a frame to the cells in one set of 32 bits and takes one from those in another; inferred: from its code"
+0x04054836,thumb,l1_cells_time_moved,layer1,L2,int (*signal): 0x0c49: the DSP took a cell's time as its own: shifts the frame numbers to it and corrects the cells that the signal names; 0; inferred: from its code
+0x040548be,thumb,l1_sleep_end_wrong,layer1,L2,int (void): 0x0c51 in the states 0 to 3 and 5: stops the phone: there was nothing to sleep over; inferred: from its code
+0x040548c8,thumb,l1_sleep_end_access,layer1,L2,int (void): 0x0c51 in state 7: the DSP slept through four frames: goes on after them (0x0402e9d8) and queues new ones if they are needed; 0; inferred: from its code
+0x040548e8,thumb,l1_sleep_end_idle,layer1,L2,int (void): 0x0c51 in state 4: as 0x040548c8; 0; inferred: from its code
+0x04054908,thumb,l1_sleep_end_all,layer1,L2,int (void): 0x0c51 in state 6: as 0x040548c8; 0; inferred: from its code
+0x04054928,thumb,l1_sleep_end_dedicated,layer1,L2,"int (void): 0x0c51 in state 8: as 0x040548c8, and comes to the start of a block again; 0; inferred: from its code"
+0x04054970,thumb,l1_neighbour_notes_clear,layer1,L2,"void (void): forgets the 64 neighbours at 0x043663d8 that were taken off a list, and their levels; also runs when the timer of 8 s expires; observed: runs; inferred: the rest, from its code"
+0x040549a4,thumb,l1_levels_clear,layer1,L2,"void (void): clears the level and the count of every channel, 971 records of 6 bytes at 0x0436379a, and the state of the sweep; keeps the gains; observed: runs; inferred: the rest, from its code"
+0x040549da,thumb,l1_measure_init,layer1,L2,"void (void): empties the list of neighbours at 0x04364ed0, each SIM's part of it, the levels, the gains' notes and the shares of the bands; observed: runs; inferred: the rest, from its code"
+0x04054a14,thumb,l1_measure_reset,layer1,L2,"void (void): as 0x040549da, but of the list only the 16 bytes at 0x04365cd0, among them how many there are; inferred: from its code"
+0x04054a32,thumb,l1_neighbours_union,layer1,L2,"void (void): makes one list at 0x043661d4 of the neighbours of both SIMs, each once; inferred: from its code"
+0x04054ac0,thumb,l1_sim_neighbours_make,layer1,L2,"void (sim): makes the SIM's list of places in the table of neighbours, then the common one; inferred: from its code"
+0x04054c9e,thumb,l1_measure_rate_set,layer1,L2,"void (idle): from the number of neighbours works out how many to measure in each paging block, by how the network and the phone's rest allow it, or in every frame of a dedicated channel; inferred: from its code"
+0x04054cd2,thumb,l1_neighbour_find,layer1,L2,"uint (channel): the channel's place in the table of 128 neighbours, by the index at 0x04365d82; 0xff for none; inferred: from its code"
+0x04054cfe,thumb,l1_neighbour_notes_take,layer1,L2,void (void): gives neighbours that came back to a list the levels that were kept of them; inferred: from its code
+0x04054d84,thumb,l1_neighbour_notes_drop,layer1,L2,"void (void): forgets the notes at 0x043663d8 of those neighbours that didn't come back to a list, and their levels; inferred: from its code"
+0x04054dc2,thumb,l1_neighbour_add,layer1,L2,"uint (channel, sim): puts a channel into the first free place of the table, for a SIM; the place; inferred: from its code"
+0x04054e38,thumb,l1_neighbour_remove,layer1,L2,void (place): empties a place; inferred: from its code
+0x04054e84,thumb,l1_neighbour_note,layer1,L2,"int (channel, *neighbour): keeps the levels of a neighbour that leaves the table in one of the 64 notes; 0, or 1 when none is free; inferred: from its code"
+0x04054ece,thumb,l1_neighbours_put,layer1,L2,"void (*channels, *bands, sims, idle): a new list of neighbours for a SIM, up to 64: takes the old ones out with a note of their levels, adds the new ones, and works out the rate to measure; inferred: from its code"
+0x04055102,thumb,l1_sims_neighbours_remove,layer1,L2,void (sims): when SIMs stop: takes their neighbours out of the table and makes the common list again; without any marks the table as empty; inferred: from its code
+0x040551c4,thumb,l1_sweep_bands_set,layer1,L2,"void (bands): sets the first and the last channel of a power sweep for a choice of bands, 0 to 12, at 0x04364e62; inferred: from its code"
+0x0405521e,thumb,l1_sweep_marks_clear,layer1,L2,int (void): forgets that a sweep is done and which channels are to be measured again; 0; inferred: from its code
+0x04055228,thumb,l1_neighbours_levels_clear,layer1,L2,void (*neighbours): forgets the levels of all neighbours but the serving cells; inferred: from its code
+0x04055272,thumb,l1_sweep_result_make,layer1,L2,"void (*levels, *bands, sims): writes the mean level of each of the 971 channels into a report, at most 0x3f, or 0xff for all without a SIM, and the bands; sets each channel's gain by its level; inferred: from its code"
+0x04055326,thumb,l1_remeasure_next,layer1,L2,int (*out): the next of the channels that have to be measured again with another gain; 0 when there is none; inferred: from its code
+0x0405538e,thumb,l1_neighbour_next,layer1,L2,"int (*out): the next neighbour to measure in turn, with its gain; skips a serving cell and, in state 8, those that aren't this SIM's; 1 when the list begins again; inferred: from its code"
+0x04055466,thumb,l1_measure_next_idle,layer1,L2,"int (*out): a channel for a frame of the common channel: one to measure again, else the next neighbour but the serving cell; 1; inferred: from its code"
+0x040554b0,thumb,l1_measure_next_dedicated,layer1,L2,"int (*out): a channel for a frame of a dedicated channel: one to measure again, else the next neighbour; 1; inferred: from its code"
+0x040554c8,thumb,l1_measure_is_due,layer1,L2,"int (void): whether this frame of a dedicated channel measures neighbours, by the rate of 0x04054c9e; inferred: from its code"
+0x0405550a,thumb,l1_path_level_add,layer1,L2,void (*measured): adds a level to the mean of a channel for one of two receive paths; the bits 14 and 15 of the channel say which and whether the path has just changed; inferred: from its code
+0x04055626,thumb,l1_sweep_level_add,layer1,L2,"void (*measured): takes a measurement of the power sweep: kind 1 adds to the channel's level; 2 and 3 mean that it was too weak or too strong for the gain, and note the channel to be measured again with another one; inferred: from its code"
+0x04055752,thumb,l1_list_sweep_put,layer1,L2,"void (*state): writes the state of a sweep over a list of neighbours, 6 bytes, to 0x0436359c; inferred: from its code"
+0x04055766,thumb,l1_list_sweep_report,layer1,L2,"void (void): 0x1e2d: the levels of the neighbours, a list for each SIM; inferred: from its code"
+0x0405582e,thumb,l1_neighbour_means_idle,layer1,L2,"void (void): works out each neighbour's level as the mean of its last five measurements, or of those there are, and its gain; a weak one that was given up is taken up again when it is 5 stronger; inferred: from its code"
+0x04055954,thumb,l1_has_neighbours,layer1,L2,int (void): whether there is any neighbour to measure; inferred: from its code
+0x04055970,thumb,l1_list_sweep_get,layer1,L2,void (*out): reads the state of 0x04055752; inferred: from its code
+0x04055984,thumb,l1_list_sweep_count,layer1,L2,void (channel): a neighbour was measured: when the first one has come round three times the sweep over the list is done: works out the levels and reports them with 0x1e13 or 0x1e2d; inferred: from its code
+0x04055a76,thumb,l1_rest_sample_add,layer1,L2,"void (paging, level, quality): adds a value to one of two rings of ten, by which 0x0405674e tells whether the phone rests; inferred: from its code"
+0x04055ace,thumb,l1_channel_is_own,layer1,L2,int (channel): whether the serving cell has this channel; inferred: from its code
+0x04055af2,thumb,l1_neighbour_level_add,layer1,L2,"void (*measured): takes a measurement of a neighbour: kind 1 goes into its last five and its sum, 2 and 3 have it measured again with another gain; inferred: from its code"
+0x04055c52,thumb,l1_strongest_marks_clear,layer1,L2,"void (dedicated): begins the choice of the strongest neighbours: forgets which are taken, and the other SIM's when dedicated; the serving cell counts as taken; inferred: from its code"
+0x04055ccc,thumb,l1_channel_gain,layer1,L2,"uint (channel): the gain to receive a channel with, from its last level, at most 0x2d; inferred: from its code"
+0x04055d0e,thumb,l1_remeasure_channels,layer1,L2,"int (count, *out): fills six places of a frame with channels that have to be measured again; 1 when none is left; inferred: from its code"
+0x04055d9a,thumb,l1_sweep_channel_next,layer1,L2,"int (*channel): the next channel of the sweep, over the gaps between the bands; 1 when it begins again; inferred: from its code"
+0x04055ea0,thumb,l1_sweep_channels,layer1,L2,"int (count, *out): the channels and gains for a frame that measures up to six: those to measure again, else the next of the list or of the bands; 1 at the end of a round; inferred: from its code"
+0x04055f10,thumb,l1_strongest_get,layer1,L2,"uint (sim, place): a channel of the SIM's ten strongest neighbours, at 0x04365d5a; inferred: from its code"
+0x04055f34,thumb,l1_sweep_level_get,layer1,L2,"uint (channel): a channel's mean level in the power sweep, or 0; inferred: from its code"
+0x04055f60,thumb,l1_channel_level_get,layer1,L2,"uint (channel): its level for a report: the neighbour's, or the sweep's when it isn't one; inferred: from its code"
+0x04055fe0,thumb,l1_strongest_set_make,layer1,L2,void (void): marks the strongest neighbours of both SIMs in the bit field at 0x04365ce0; inferred: from its code
+0x0405603c,thumb,l1_channels_sort,layer1,L2,"void (*list, *out, count): writes the channels of a list of pairs of channel and level, the strongest first; inferred: from its code"
+0x040560d2,thumb,l1_weakest_place,layer1,L2,"uint (list): the place of the weakest of ten in one of the lists at 0x0436361c, or of a free one; inferred: from its code"
+0x04056108,thumb,l1_strongest_fill,layer1,L2,"void (dedicated): fills the ten places of each SIM, or of the serving one, with the strongest neighbours that aren't in yet, and sorts them; inferred: from its code"
+0x040561fe,thumb,l1_strongest_keep,layer1,L2,"void (dedicated): keeps those of before that are still neighbours, aren't waited for and have a level of 2 or more; inferred: from its code"
+0x040562f8,thumb,l1_strongest_share,layer1,L2,"void (min_other, *own, *other): shares the ten places between the serving cell's band and the others; inferred: from its code"
+0x0405632c,thumb,l1_strongest_fill_bands,layer1,L2,"void (min_other): the choice for a network that wants neighbours of other bands: ten of the own band, ten of the others, of each as many as 0x040562f8 gives; inferred: from its code"
+0x04056514,thumb,l1_strongest_keep_bands,layer1,L2,"void (void): keeps the strongest neighbours of before for the own band and for the others, as 0x040561fe; inferred: from its code"
+0x0405663e,thumb,l1_strongest_choose_dedicated,layer1,L2,void (void): chooses the serving SIM's ten strongest neighbours on a dedicated channel; inferred: from its code
+0x040566e8,thumb,l1_strongest_choose_idle,layer1,L2,void (void): chooses those of both SIMs in the idle states; inferred: from its code
+0x04056730,thumb,l1_sim_is_serving,layer1,L2,int (sim): whether it is the SIM at 0x0436161c; inferred: from its code
+0x04056740,thumb,l1_rest_clear,layer1,L2,void (void): forgets the samples at 0x04363564 by which rest is told; inferred: from its code
+0x0405674e,thumb,l1_rest_check,layer1,L2,"void (void): works out mean and spread of the last ten levels and paging blocks: a strong cell that hardly changes means that the phone rests, and fewer neighbours are measured; inferred: from its code"
+0x04056846,thumb,l1_neighbour_means_dedicated,layer1,L2,"void (void): works out each neighbour's level from all measurements of the last period, and its gain; inferred: from its code"
+0x040568b2,thumb,l1_cells_report_fill,layer1,L2,"void (*counts, *cells): fills a report with up to six neighbours and the serving cell of each SIM: channel, code, level and time; inferred: from its code"
+0x04056994,thumb,l1_paging_measure_count,layer1,L2,"uint (void): how many channels to measure beside this paging block, at most six; inferred: from its code"
+0x040569d2,thumb,l1_paging_measure_count_set,layer1,L2,"void (*neighbours): sets how many channels are measured beside a paging block by the number of neighbours, 1 to 6; inferred: from its code"
+0x04056a1c,thumb,l1_serving_gain,layer1,L2,uint (void): the gain for the serving cell's channel; inferred: from its code
+0x04056a3a,thumb,l1_sweep_time_limit,layer1,L2,"uint (void): 0xbb8 ticks for a sweep, 0x1388 while a computer calibrates the phone; inferred: from its code"
+0x04056a4c,thumb,l1_sweep_is_done,layer1,L2,int (void): whether the sweep is done or its time is over; inferred: from its code
+0x04056a70,thumb,l1_sweep_is_new,layer1,L2,int (void): whether the last sweep is no older than 0x3a98 ticks; inferred: from its code
+0x04056a88,thumb,l1_sweep_end_note,layer1,L2,void (void): notes at 0x04302ff4 when the power sweep ended; inferred: from its code
+0x04056a94,thumb,l1_sweep_begin,layer1,L2,void (bands): begins a sweep over all channels of the bands; inferred: from its code
+0x04056ab6,thumb,l1_sweep_begin_channel,layer1,L2,"void (channel, band): begins a power sweep over a single channel; inferred: from its code"
+0x04056b26,thumb,l1_sweep_begin_list,layer1,L2,void (void): begins a power sweep over the list of neighbours; inferred: from its code
+0x04056b3a,thumb,l1_neighbour_forbidden_set,layer1,L2,"void (channel, forbidden): notes at +7 of a neighbour whether its colour code isn't allowed; inferred: from its code"
+0x04056b54,thumb,l1_hook_options,layer1,L2,void (void): does nothing; called when the options of the cell change; inferred: from its code
+0x04056b56,thumb,l1_neighbour_search_failed,layer1,L2,"void (channel): counts at +4 how often its frequency burst wasn't found and has it wait: five periods the first two times, then for good; inferred: from its code"
+0x04056b8c,thumb,l1_neighbours_retry,layer1,L2,"void (void): takes up those again that were given up, for the serving SIM; inferred: from its code"
+0x04056bd8,thumb,l1_neighbour_wait_set,layer1,L2,"void (channel, periods): has a neighbour wait before its bursts are searched again; inferred: from its code"
+0x04056bf8,thumb,l1_neighbour_waits_step,layer1,L2,void (void): takes one off every wait; inferred: from its code
+0x04056c32,thumb,l1_channel_is_carrier,layer1,L2,"int (channel): whether a channel is known to be the first carrier of a cell, a serving one or a neighbour, or belongs to a hopping list of such; with power control these bursts don't count for the level; inferred: from its code"
+0x04056c76,thumb,l1_statistics_get,layer1,L2,"void (*out): copies the counts at 0x0432f12c, 0x8c bytes, for the engineering screens, after working out two differences; inferred: from its code"
+0x04056c9e,thumb,l1_sweep_done_check,layer1,L2,void (void): notes that the sweep is done when every channel was measured three times; inferred: from its code
+0x04056d26,thumb,l1_strongest_count,layer1,L2,uint (sim): how many of the SIM's ten places are taken; inferred: from its code
+0x04056d3a,thumb,l1_strongest_prune,layer1,L2,void (void): takes channels that aren't neighbours of the SIM any more out of its ten strongest; inferred: from its code
+0x04056dd6,thumb,l1_neighbours_split_bands,layer1,L2,"void (void): splits the serving SIM's neighbours into those of the serving cell's band and others, at 0x04363698, when the network wants both; inferred: from its code"
+0x04056e9c,thumb,l1_channel_is_strongest,layer1,L2,int (channel): whether the channel is in the bit field of 0x04055fe0; inferred: from its code
+0x04056ec6,thumb,l1_strongest_clear,layer1,L2,void (sims): empties the SIMs' ten places; inferred: from its code
+0x04056f44,thumb,l1_channel_gain_kept,layer1,L2,"void (channel, *gain): the gain at +4 of a channel's record, or the first of the three standard ones; inferred: from its code"
+0x04056f5a,thumb,l1_channel_level_dbm,layer1,L2,"int (channel, *level): the mean of a channel's measurements in dBm, the sixteenth less 110; 0 when there is none; inferred: from its code"
+0x04056fb0,thumb,l1_sweep_is_list_set,layer1,L2,void (on): writes the byte at 0x04364e60: the sweep covers the list of neighbours only; inferred: from its code
+0x04056fb6,thumb,l1_sweep_is_list_get,layer1,L2,uint (void): reads the byte at 0x04364e60 of 0x04056fb0; inferred: from its code
+0x04056fbc,thumb,l1_list_sweep_is_on,layer1,L2,uint (void): the byte at 0x0436359c: whether a sweep over the list runs beside the idle state; inferred: from its code
+0x04056fc2,thumb,l1_list_sweep_set,layer1,L2,"void (on, whole): starts or ends that; whole says whether it is reported with 0x1e13 or 0x1e2d; inferred: from its code"
+0x04056fe6,thumb,l1_list_sweep_restart,layer1,L2,void (void): begins the count of a sweep over the list again if one runs; inferred: from its code
+0x04057006,thumb,l1_strongest_count_2,layer1,L2,uint (sim): as 0x04056d26; inferred: from its code
+0x04057018,thumb,l1_search_sim_next,layer1,L2,"uint (void): the other SIM at each call, 0 or 1, for the search of neighbours; inferred: from its code"
+0x04057032,thumb,l1_band_lists_clear,layer1,L2,void (void): empties the lists of 0x04056dd6 and those of the strongest by band; inferred: from its code
+0x0405705c,thumb,l1_measured_check,layer1,L2,"void (void): on a traffic channel, after every third period with a new list, goes through the list to see which neighbours were measured, but does nothing with it; then forgets that; inferred: from its code"
+0x040570c0,thumb,l1_levels_message,layer1,L2,"void (a, b, c, d): message 0x25: four measurements, a channel and a level each, into the ring of 30 at 0x043635a8; inferred: from its code"
+0x04057122,thumb,l1_levels_ring_take,layer1,L2,"void (void): empties that ring: as levels of the sweep in the states 2 and 5, of neighbours in 4, 6 and 8, or for nothing; inferred: from its code"
+0x0405718c,thumb,l1_quality_numbers_switch,layer1,L2,"void (on): sends DSP command 0x40, and notes at 0x043635e8 whether the four numbers of message 0x28 are wanted; inferred: from its code"
+0x0405719c,thumb,l1_quality_numbers_message,layer1,L2,"void (a, b, c, d): message 0x28: keeps them if they are wanted; inferred: from its code"
+0x040571b6,thumb,l1_quality_numbers_are_there,layer1,L2,int (void): whether the four numbers of 0x0405719c are wanted and have come; inferred: from its code
+0x040571cc,thumb,l1_quality_number_1,layer1,L2,"uint (void): the first of the four numbers of 0x0405719c, or 0; inferred: from its code"
+0x040571e2,thumb,l1_quality_number_2,layer1,L2,"uint (void): the second of the four numbers of 0x0405719c, or 0; inferred: from its code"
+0x040571f8,thumb,l1_quality_number_3,layer1,L2,"uint (void): the third of the four numbers of 0x0405719c, or 0; inferred: from its code"
+0x0405720e,thumb,l1_quality_number_4,layer1,L2,"uint (void): the fourth of the four numbers of 0x0405719c, or 0; inferred: from its code"
+0x04057224,thumb,l1_quality_numbers_clear,layer1,L2,"int (void): the four numbers of 0x0405719c aren't wanted and haven't come; 0; observed: runs; inferred: the rest, from its code"
+0x04057230,thumb,l1_neighbour_index_clear,layer1,L2,"void (void): fills the index at 0x04365d82, a byte for each of 971 channels, with 0xff; observed: runs; inferred: the rest, from its code"
+0x0405723e,thumb,l1_serving_neighbour_add,layer1,L2,"void (sim): makes the SIM's serving cell a neighbour too, so that its level is measured, and notes whether it was one before; inferred: from its code"
+0x040572bc,thumb,l1_neighbours_turn,layer1,L2,int (*place): goes to the next place of the common list; 1 when it begins again; inferred: from its code
+0x040572d8,thumb,l1_sweep_channels_new,layer1,L2,"int (count, *out): the next channels of the sweep, up to six, that were measured less than three times, with their gains; 1 when the bands begin again; inferred: from its code"
+0x040573a4,thumb,l1_strongest_set_clear,layer1,L2,void (void): empties the bit field at 0x04365ce0; inferred: from its code
+0x040573bc,thumb,l1_ticks,layer1,L2,uint (void): os_ticks; inferred: from its code
+0x040573c4,thumb,l1_hook_paging_params,layer1,L2,void (value): does nothing; gets the first byte of 0x0c02; inferred: from its code
+0x040573c6,thumb,l1_link_limit_set,layer1,L2,"void (blocks): the limit of the radio link, how many bad blocks of the slow channel in a row mean that it is lost, at 0x04302ffa; inferred: from its code"
+0x040573cc,thumb,l1_link_limit_get,layer1,L2,uint (void): reads the limit of the radio link at 0x04302ffa; inferred: from its code
+0x040573d2,thumb,l1_link_count_set,layer1,L2,"void (blocks): writes how many bad blocks are left until the radio link is lost, at 0x04302ffb; inferred: from its code"
+0x040573d8,thumb,l1_link_count_get,layer1,L2,uint (void): reads the count at 0x04302ffb; inferred: from its code
+0x040573de,thumb,l1_colours_keep,layer1,L2,void (void): keeps the allowed colour codes for the way back from a handover; inferred: from its code
+0x040573e6,thumb,l1_colours_back,layer1,L2,void (void): takes the allowed colour codes that 0x040573de kept back; inferred: from its code
+0x040573ee,thumb,l1_colours_set,layer1,L2,"void (bits): sets which network colour codes of neighbours are allowed, a bit for each of 8, at 0x04302ffc; inferred: from its code"
+0x040573f4,thumb,l1_colours_get,layer1,L2,uint (void): reads the allowed colour codes at 0x04302ffc; inferred: from its code
+0x040573fa,thumb,l1_bands_report_set,layer1,L2,"void (*wish): takes two bytes of the network's wish: whether, and how many, neighbours of other bands belong into a report; below 4; inferred: from its code"
+0x04057416,thumb,l1_bands_report_clear,layer1,L2,"int (void): the network doesn't want neighbours of other bands: clears the two bytes of 0x040573fa; 0; observed: runs; inferred: the rest, from its code"
+0x04057422,thumb,l1_bands_report_get,layer1,L2,void (*out): reads the two bytes of 0x040573fa; inferred: from its code
+0x04057430,thumb,l1_handover_request,layer1,L2,"void *(void): 0x04366bd4: the cell of the handover that is under way: its code, channel, kind, reference and timing; inferred: from its code"
+0x04057434,thumb,l1_handover_kind,layer1,L2,"uint (void): the kind of the handover, at +4 of 0x04366bd4: 0 to a cell that isn't synchronised, 1 to 3 to one whose timing advance is known or can be worked out; inferred: from its code"
+0x0405743a,thumb,l1_handover_reference,layer1,L2,"uint (void): the reference of the handover, at +0xc of 0x04366bd4, which the access bursts carry; inferred: from its code"
+0x04057440,thumb,l1_handover_channel,layer1,L2,"uint (void): the channel of the new cell, at +2 of 0x04366bd4; inferred: from its code"
+0x04057446,thumb,l1_handover_request_keep,layer1,L2,void (*request): keeps the 16 bytes about the new cell at 0x04366bd4; inferred: from its code
+0x04057454,thumb,l1_ticks_since,layer1,L2,uint (ticks): how many ticks have passed since then; inferred: from its code
+0x04057468,thumb,l1_sub_channel_get,layer1,L2,"uint (void): the number of the SDCCH, or of the half of a slot, of the channel in use; inferred: from its code"
+0x04057470,thumb,l1_silence_set,layer1,L2,"void (mode): writes the network's rule for silence in pauses, 0 to 3, at 0x0430300c; inferred: from its code"
+0x04057476,thumb,l1_silence_get,layer1,L2,uint (void): reads the rule at 0x0430300c of 0x04057470; inferred: from its code
+0x0405747c,thumb,l1_silence_keep,layer1,L2,void (mode): keeps the rule for silence at 0x04303010 for the way back from a handover; inferred: from its code
+0x04057482,thumb,l1_silence_kept,layer1,L2,uint (void): reads the rule kept at 0x04303010; inferred: from its code
+0x04057488,thumb,l1_channel_clear,layer1,L2,"void (which): empties one of four records of a channel, 0xc4 bytes each, whose addresses are at 0x04366ef4: 0 the one before, 1 that in use, 2 the next, 3 one with a new hopping sequence; inferred: from its code"
+0x040574a4,thumb,l1_channel_put,layer1,L2,"void (*channel, which): writes the first 12 bytes of a channel's record: kind, number, slot, training sequence, hopping and channel; inferred: from its code"
+0x040574c2,thumb,l1_channel_start_set,layer1,L2,"void (frame, which): writes a channel's starting time, at +0x90 of its record, and at +0x8e that it has one; inferred: from its code"
+0x040574e4,thumb,l1_channel_start_get,layer1,L2,"uint (which): reads a channel's starting time, or 2715648 for none; inferred: from its code"
+0x04057506,thumb,l1_channel_swap_before,layer1,L2,void (void): changes the record in use with the one before; inferred: from its code
+0x04057512,thumb,l1_channel_swap_next,layer1,L2,void (void): changes the record in use with the next one; inferred: from its code
+0x0405751e,thumb,l1_channel_cipher_set,layer1,L2,"void (*setting, which): writes 8 bytes about ciphering, at +0x98 of a channel's record; inferred: from its code"
+0x04057546,thumb,l1_channel_cipher_get,layer1,L2,"int (*out, which): copies the 8 bytes about ciphering of a channel's record; 0 when there are none; inferred: from its code"
+0x04057570,thumb,l1_channel_hopping_set,layer1,L2,"void (*channels, which, band): writes the list of channels to hop over, at +0xc of a channel's record, as the firmware's own numbers; inferred: from its code"
+0x040575b0,thumb,l1_change_kind_set,layer1,L2,"void (kind): writes what is going on to 0x04303018: 0 a new hopping sequence, 1 and 2 an immediate assignment, 3 and 4 an assignment, 5 and 6 a handover, with 1, 3 and 5 on another channel until the starting time, 7 the way back; inferred: from its code"
+0x040575b6,thumb,l1_change_kind_get,layer1,L2,"uint (void): reads what is going on at 0x04303018, of 0x040575b0; inferred: from its code"
+0x040575bc,thumb,l1_channels_init,layer1,L2,"void (void): empties the four records and sets their addresses; observed: runs; inferred: the rest, from its code"
+0x040575f0,thumb,l1_channel_hopping_plan,layer1,L2,"int (*channel, *channels, frame, band): plans a new hopping sequence for a starting time, in record 3, and how many frames are left; 1; inferred: from its code"
+0x04057660,thumb,l1_channel_get,layer1,L2,"void (*out, which): copies a whole record; inferred: from its code"
+0x0405767e,thumb,l1_sync_frame,layer1,L2,"uint (*bits): the frame number from the 4 bytes of a synchronisation burst: T1, T2 and T3; inferred: from its code"
+0x040576c0,thumb,l1_channel_of_frame,layer1,L2,"uint (frame): the channel for a frame, by the hopping sequence if there is one; takes over a planned sequence when its time has come; inferred: from its code"
+0x0405772c,thumb,l1_path_level_index,layer1,L2,"uint (value): the place of a value among the 32 limits at 0x0409b030, the largest first; inferred: from its code"
+0x04057746,thumb,l1_path_level_step,layer1,L2,"uint (value): a quarter of the place that 0x0405772c finds: the smaller, the worse; inferred: from its code"
+0x04057750,thumb,l1_path_other_try,layer1,L2,"int (place, step): whether to try the other receive path for a channel: 2 when it is in the worst three steps, got worse or was used 200 times, unless a try is under way; else 0; inferred: from its code"
+0x04057782,thumb,l1_path_choose,layer1,L2,"uint (channel, *old, *path): the receive path for a channel: the one whose mean is smaller, or the other for a try; its place among 184 at 0x04366fb8, 0xb8 for none, and one that wasn't used for long; inferred: from its code"
+0x04057886,thumb,l1_path_better,layer1,L2,"uint (channel): the channel's place, after taking the path whose mean is smaller, if the other's is above 0x64; 0xb8 for none; inferred: from its code"
+0x040578ee,thumb,l1_paths_clear,layer1,L2,"void (void): forgets all levels of the receive paths, 0x1424 bytes at 0x04366fb8; inferred: from its code"
+0x040578fc,thumb,l1_path_place_old,layer1,L2,"uint (void): the place whose channel was used most often, to give it to another channel; inferred: from its code"
+0x0405792c,thumb,l1_monitor_place,layer1,L2,uint (arfcn): the place of a channel in the list for the monitor at 0x0436861e; inferred: from its code
+0x04057952,thumb,l1_monitor_hopping,layer1,L2,"void (on, band, _, *channels, _, *paths): hands a hopping list and its receive paths to 0x0402d99c, if somebody wants them; nobody does in this build; inferred: from its code"
+0x04057982,thumb,l1_receive_path_dedicated,layer1,L2,"uint (channel): the receive path for a frame of a dedicated channel: fixed by the setting at 0x04302f3a, 0 or 1, or chosen for each channel when it is 2; inferred: from its code"
+0x04057a62,thumb,l1_receive_path_idle,layer1,L2,"uint (channel): the receive path for a frame of the other states, as 0x04057982 without a try of the other path; inferred: from its code"
+0x04057abe,thumb,l1_frames_passed,layer1,L2,"void (frames): counts frames that were slept over off the time to a planned hopping sequence, and takes it over when it is due; inferred: from its code"
+0x04057b18,thumb,l1_speech_mode_set,layer1,L2,"void (void): works out the number for the DSP at 0x042fc3b4 from the channel's kind and mode: 7, 1, 2, 4 for full rate signalling, speech, better speech and AMR, 8, 6 and 5 for half rate, 0 for an SDCCH; and marks the next frame for it; inferred: from its code"
+0x04057b74,thumb,l1_data_link_kind,layer1,L2,"uint (void): the kind of channel in use for the data link: 3 full rate, 2 half rate, 1 SDCCH; inferred: from its code"
+0x04057b90,thumb,l1_kind_handover_set,layer1,L2,"uint (void): sets the kind of the dedicated channel during a handover: 7 half rate, 4 full rate, 3 SDCCH, and keeps the one before; inferred: from its code"
+0x04057bce,thumb,l1_kind_channel_set,layer1,L2,"uint (void): sets the kind for the channel in use: 6 half rate, 2 full rate, 1 SDCCH; inferred: from its code"
+0x04057c2a,thumb,l1_frames_until_start,layer1,L2,"uint (start, offset): the frames until a starting time in the cell's own time; 0 without one, or when it is past; inferred: from its code"
+0x04057c52,thumb,l1_channel_power_set,layer1,L2,"void (level, which): writes the level to transmit with, at +0xa0 of a record; inferred: from its code"
+0x04057c6c,thumb,l1_channel_power_get,layer1,L2,uint (which): reads the level at +0xa0 of a channel's record; inferred: from its code
+0x04057c78,thumb,l1_channel_advance_set,layer1,L2,"void (advance, which): writes the timing advance at +0xa1 of a channel's record; inferred: from its code"
+0x04057c92,thumb,l1_channel_advance_get,layer1,L2,uint (which): reads the timing advance at +0xa1 of a channel's record; inferred: from its code
+0x04057c9e,thumb,l1_channel_mode_set,layer1,L2,"void (mode, which): writes the channel's mode, at +0xa4: 0 signalling, 1 and 2 speech, 3 AMR; inferred: from its code"
+0x04057cb8,thumb,l1_channel_mode_get,layer1,L2,uint (which): reads the mode at +0xa4 of a channel's record; inferred: from its code
+0x04057cc4,thumb,l1_channel_amr_phase_set,layer1,L2,"void (phase, which): writes the phase of the AMR codec's mode, at +0xc0 of a channel's record; inferred: from its code"
+0x04057cde,thumb,l1_channel_amr_phase_get,layer1,L2,uint (which): reads the phase at +0xc0 of a channel's record; inferred: from its code
+0x04057cf6,thumb,l1_channel_amr_set,layer1,L2,"void (*settings, which): writes 24 bytes of AMR settings, at +0xa8 of a channel's record; inferred: from its code"
+0x04057d1a,thumb,l1_channel_amr_get,layer1,L2,"void (*out, which): copies the 24 bytes of AMR settings of a channel's record; inferred: from its code"
+0x04057d3e,thumb,l1_channel_is_same,layer1,L2,"int (which, *channel): whether a record has this kind, number, slot and training sequence; inferred: from its code"
+0x04057d6c,thumb,l1_channel_next_is_same,layer1,L2,"int (void): whether the next channel and the one in use have the same kind, number, slot and training sequence; inferred: from its code"
+0x04057d9a,thumb,l1_loop_kind_get,layer1,L2,"uint (void): the kind of the test loop, at 0x04366f0c; inferred: from its code"
+0x04057da2,thumb,l1_loop_keep,layer1,L2,"void (*loop): keeps when a test loop was asked for, on or off, and its kind at 0x04366f04; inferred: from its code"
+0x04057db4,thumb,l1_loop_when_due,layer1,L2,"void (void): sends the DSP the test loop that 0x04057da2 keeps, 0xfa ticks after it; for kind 7 keeps the phase of the AMR codec's mode and takes the usual one; inferred: from its code"
+0x04057dfa,thumb,l1_access_clear,layer1,L2,"void (void): forgets the access burst at 0x04366f10; observed: runs; inferred: the rest, from its code"
+0x04057e0c,thumb,l1_access_frame_next,layer1,L2,"uint (frame, slots): the frame of an access burst so many slots later: any frame, or one of the 27 of 51 in a cell whose common channel shares its slot with SDCCHs; inferred: from its code"
+0x04057e84,thumb,l1_access_put,layer1,L2,"void (*access): writes the 16 bytes about the next access burst: its frame, byte, slots and whether it waits; inferred: from its code"
+0x04057e94,thumb,l1_access_get,layer1,L2,void (*out): copies the 16 bytes about the next access burst from 0x04366f10; inferred: from its code
+0x04057ea0,thumb,l1_access_cancel,layer1,L2,void (void): notes at 0x04366f10 that no access burst waits; inferred: from its code
+0x04057eba,thumb,l1_channel_state_reset,layer1,L2,"void (void): clears all that belongs to channel, access, handover and radio link; inferred: from its code"
+0x04057f02,thumb,l1_channel_state_init,layer1,L2,"void (void): as 0x04057eba at the start, with the records of the cell broadcast and of the receive paths; observed: runs; inferred: the rest, from its code"
+0x04057f88,thumb,l1_bands_set,layer1,L2,"void (bands): writes the bands that the phone uses to 0x04303004, a number from 0 to 12; inferred: from its code"
+0x04057f8e,thumb,l1_bands_get,layer1,L2,"uint (void): reads the bands that the phone uses, at 0x04303004; inferred: from its code"
+0x04057f94,thumb,l1_band_dsp,layer1,L2,"uint (band): the band's number for the DSP: 1 for 1800, 2 for 1900, 3 for 850, 0 for 900 MHz; inferred: from its code"
+0x04057fb4,thumb,l1_sync_step_set,layer1,L2,"void (step): writes what the free frames of a dedicated channel do, at 0x04303024: 0 nothing, 1 read synchronisation bursts, 2 and 3 search a frequency burst; inferred: from its code"
+0x04057fd2,thumb,l1_sync_step_next,layer1,L2,"uint (*number, *cell): what the next idle frame of a traffic channel does, and for which cell: these steps; a search is over after 13 frames; inferred: from its code"
+0x04058084,thumb,l1_idle_measured,layer1,L2,"void (void): the regular work with the measurements of the idle states: means, rest, the strongest neighbours, the records of cells, both reports and the counts of paging blocks; inferred: from its code"
+0x040580c2,thumb,l1_loop_is_on_set,layer1,L2,void (on): notes at 0x04302fff that a test loop is wanted; inferred: from its code
+0x040580c8,thumb,l1_loop_is_on_get,layer1,L2,uint (void): reads the note at 0x04302fff of 0x040580c2; inferred: from its code
+0x040580ce,thumb,l1_loop_is_sent_set,layer1,L2,void (sent): notes at 0x04303000 that the DSP has the test loop; inferred: from its code
+0x040580d4,thumb,l1_loop_is_sent_get,layer1,L2,uint (void): reads the note at 0x04303000 of 0x040580ce; inferred: from its code
+0x040580da,thumb,l1_searched_cell_get,layer1,L2,"uint (void): the cell whose frequency burst is searched, at 0x04303029; inferred: from its code"
+0x040580e2,thumb,l1_broadcast_record_set,layer1,L2,"void (sim, *schedule): keeps which blocks of the cell broadcast are wanted, 0x34 bytes, and the frame from which they count; inferred: from its code"
+0x0405816a,thumb,l1_broadcast_schedule_next,layer1,L2,"int (frame, *wait, sim): with a schedule: whether a block is wanted, and the frames until it; ends the schedule after its last block; inferred: from its code"
+0x04058326,thumb,l1_silence_is_allowed,layer1,L2,"int (void): whether the phone may be silent in pauses of speech, by the rule of 0x04057470 for the channel's kind; for DSP command 0xd; inferred: from its code"
+0x04058358,thumb,l1_neighbours_report_now,layer1,L2,void (void): chooses the strongest neighbours and reports them; inferred: from its code
+0x04058364,thumb,l1_channel_mode_now,layer1,L2,uint (void): the mode of the channel in use; inferred: from its code
+0x040583a2,thumb,l1_traffic_is_new,layer1,L2,int (void): whether the channel is a traffic channel and the one before was none or an SDCCH; inferred: from its code
+0x040583d6,thumb,l1_test_set,layer1,L2,"void (on, kind, channel, band, level): keeps an application's test that transmits or measures at 0x0436858c and starts the DSP's frames for it; inferred: from its code"
+0x0405841e,thumb,l1_test_get,layer1,L2,"int (*kind, *channel, *band, *level): reads the test at 0x0436858c of 0x040583d6; whether there is one; inferred: from its code"
+0x04058436,thumb,l1_handover_waits_set,layer1,L2,"void (on): notes at 0x043683dc that a handover waits for the new cell's burst, and since when; inferred: from its code"
+0x04058448,thumb,l1_handover_waits_check,layer1,L2,"void (void): gives such a handover up after a second, with an assertion's message and 0x1e22 with 0; inferred: from its code"
+0x04058478,thumb,l1_handover_signal_keep,layer1,L2,"void (*signal): keeps the signal of 0x1a8 bytes meanwhile, at 0x043683e4; inferred: from its code"
+0x0405848a,thumb,l1_handover_signal_get,layer1,L2,"void *(void): 0x043683e4, the signal that 0x04058478 kept; inferred: from its code"
+0x04058490,thumb,l1_handover_waits_for,layer1,L2,int (channel): whether a handover waits for this channel; inferred: from its code
+0x04058558,thumb,l1_level_from_neighbours,layer1,L2,"int (*level): the serving cell's level as a neighbour, for a channel on its first carrier that doesn't hop; 0 when it is there; inferred: from its code"
+0x04058594,thumb,l1_clock_for_channel,layer1,L2,"int (arfcn, band): chooses one of three clocks of the CPU, so that it doesn't disturb the channel; 0xffff takes the normal one; 0 while the calibration runs, else 1; inferred: from its code"
+0x04058688,thumb,l1_monitor_channel_set,layer1,L2,"void (on, band, hopping, *channels, arfcn): keeps the channels of a new dedicated channel for the monitor and hands them over; inferred: from its code"
+0x0405871e,thumb,l1_hopping_is_carriers,layer1,L2,"void (hopping, *channels, band): notes at 0x04302ff8 whether a hopping list has just two channels, both first carriers; inferred: from its code"
+0x04058762,thumb,l1_hopping_is_carriers_get,layer1,L2,int (channel): whether the note of 0x0405871e is set and the channel isn't a serving cell's; inferred: from its code
+0x0405877e,thumb,l1_search_plan,layer1,L2,"void (wanted): in free frames of a dedicated channel decides whether to search a new cell's frequency burst, and starts a new round for the known ones when it is time; inferred: from its code"
+0x0405884e,thumb,l1_channel_begin_set,layer1,L2,"void (frame): keeps at 0x043686b4 in which frame the channel began, 2715648 for none; inferred: from its code"
+0x04058854,thumb,l1_power_init,layer1,L2,"void (void): clears the state of transmit power and timing advance; observed: runs; inferred: the rest, from its code"
+0x04058874,thumb,l1_power_from_dbm,layer1,L2,"uint (band, dbm): the number of the power level: 21 less half of the dBm in the bands 0 and 4, 15 less half in 1 and 3; inferred: from its code"
+0x040588b0,thumb,l1_power_limits_set,layer1,L2,"void (*params): works out the strongest level for each of four bands from the bytes +0x11 to +0x14, in dBm, and gives them to the DSP with command 0x1d; inferred: from its code"
+0x04058914,thumb,l1_power_limit_get,layer1,L2,"uint (band): the number of the strongest level allowed in a band, of 0x040588b0; inferred: from its code"
+0x04058946,thumb,l1_power_limit_product,layer1,L2,"uint (band): the strongest level of a band from a table at 0x0430303b, for a product with limits of its own; inferred: from its code"
+0x0405897a,thumb,l1_power_and_advance_order,layer1,L2,"void (advance, level): takes what the network ordered in the slow channel; 0x0402d88c can put another level in its place; inferred: from its code"
+0x0405899c,thumb,l1_advance_apply,layer1,L2,"int (*place): writes a new timing advance to the shared memory, into one of two places in turn; 1 when it changed; inferred: from its code"
+0x040589dc,thumb,l1_power_level_clip,layer1,L2,uint (level): keeps a level between the band's weakest and the strongest allowed; inferred: from its code
+0x04058a00,thumb,l1_power_reported_set,layer1,L2,"void (level): keeps the level of the last period, for the slow channel's first byte; inferred: from its code"
+0x04058a06,thumb,l1_power_apply,layer1,L2,"int (*place): writes the next transmit level to the shared memory, into one of two places in turn: at once after a new channel, else one step at a time; 1 when it changed; inferred: from its code"
+0x04058aa0,thumb,l1_power_apply_traffic,layer1,L2,"int (*place, band): as 0x04058a06 for the frames that send on a traffic channel or both ways on an SDCCH, with the product's limits; inferred: from its code"
+0x04058b8e,thumb,l1_power_apply_access,layer1,L2,"int (*place, band): as 0x04058a06 for access bursts, with the product's limits for these; inferred: from its code"
+0x04058c70,thumb,l1_power_start_set,layer1,L2,"int (level): sets the level of a new channel, which counts at once; 1; inferred: from its code"
+0x04058c7e,thumb,l1_power_get,layer1,L2,uint (void): the level in use; inferred: from its code
+0x04058c84,thumb,l1_power_reported_get,layer1,L2,uint (void): reads the level that 0x04058a00 kept; inferred: from its code
+0x04058c8a,thumb,l1_advance_set,layer1,L2,"void (advance): sets the timing advance, at most 63, to count at once; inferred: from its code"
+0x04058c9c,thumb,l1_advance_get,layer1,L2,uint (void): the timing advance in use; inferred: from its code
+0x04058ca2,thumb,l1_advance_ordered_get,layer1,L2,"uint (void): the timing advance that the network ordered last, at 0x0430302d; inferred: from its code"
+0x04058caa,thumb,l1_advance_at_once_set,layer1,L2,"void (on): writes the byte at 0x0430303a, for which 0x0405899c acts at once; inferred: from its code"
+0x04058cb0,thumb,l1_power_at_once_set,layer1,L2,"void (on): writes the byte at 0x043686af, for which the next transmit level counts at once; inferred: from its code"
+0x04058cb6,thumb,l1_power_control_set,layer1,L2,"void (on): writes at 0x0430302c whether the network controls the power of its bursts, so that those of a first carrier don't count for the level; inferred: from its code"
+0x04058cbe,thumb,l1_power_control_get,layer1,L2,uint (void): reads the byte at 0x0430302c of 0x04058cb6; inferred: from its code
+0x04058cc6,thumb,l1_power_band_set,layer1,L2,"void (band): sets the strongest, the weakest and the special levels for a band; inferred: from its code"
+0x04058cfe,thumb,l1_power_control_off,layer1,L2,"void (on): 0 switches the network's say about the phone's level off, for the calibration; inferred: from its code"
+0x04058d0a,thumb,l1_channel_begin_get,layer1,L2,uint (void): reads the frame at 0x043686b4 that 0x0405884e kept; inferred: from its code
+0x04058d10,thumb,l1_power_step,layer1,L2,"uint (wanted, now): the next level on the way to the one wanted: one step, no stronger than allowed; inferred: from its code"
+0x04058d34,thumb,l1_hook_init_2,layer1,L2,"void (void): does nothing; one of the parts that 0x0402cd08 sets up; observed: runs; inferred: the rest, from its code"
 0x04079c30,thumb,l1_cell_frame_offset,layer1,L2,"uint (channel, band): how many frames another cell is ahead, from layer 1's record of that channel: turns the channel into layer 1's own number, finds it among the 32 records and takes the word there; an assertion and 0 for one it hasn't got; inferred: from its code"
 0x04302f40,label,l1_calibration_settings,layer1,L1,observed: a pointer to the radio's calibration; 0x04042f60 reads it

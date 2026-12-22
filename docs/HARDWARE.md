@@ -2166,6 +2166,27 @@ commands at `0x30000000` and the DSP acknowledges in `0x30000002`. The
 emulator only acknowledges and raises the "booted" interrupt (line 21), so
 there is no radio.
 
+Once it runs, both talk through rings in that memory. All but the messages are
+inferred, from the functions of layer 1 that use them:
+
+| From | Entries | Written, read | What | Function |
+|---|---|---|---|---|
+| `+0x000` | 26 of 22 bytes | `+0x23c`, `+0x23e` | a frame of 4.6 ms: what to receive, send or measure | `0x0402dd52` |
+| `+0x240` | 4 of 62 bytes | `+0x338`, `+0x33a` | blocks to transmit | `0x0402dece` |
+| `+0x33c` | 8 of 10 bytes | `+0x38c`, `+0x38e` | commands: a number and four halfwords | `0x0402dfee` |
+| `+0x390` | 8 of 10 bytes | `+0x3e0`, `+0x3e2` | messages of the DSP | `0x0402e168` |
+| `+0x40c` | 6 of 72 bytes | `+0x5bc`, `+0x5be` | received blocks | `0x0402e0da` |
+| `+0x5c0` | 30 of 8 bytes | `+0x6b0`, `+0x6b2` | measured levels | `0x0402db60` |
+| `+0xfa0` | 7 of 4 bytes | `+0xfbc`, `+0xfbe` | levels of the two receive paths | `0x0402dbe0` |
+
+Behind them, from `+0x6f6`, samples, tables and the DSP's patch change places.
+`+0xeea` has 6 more bytes for each of the 26 frames. The lowest five bits of a
+frame say its kind: 0 nothing, 1 sleep over many frames, 2 receive, 3 receive and
+send, 5 send, 6 to 8 an access burst, 9 search a frequency burst for 13 frames,
+0xa read a synchronisation burst, 0xb measure up to six channels; 0xe and 0xf are
+the calibration's. The functions that send a command name its number in the
+ledger.
+
 ### Blocks without a model
 
 The emulator answers these with the value that was written last. Observed: what

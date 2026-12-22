@@ -23,5 +23,6 @@ address,kind,name,module,level,evidence
 0x04037764,thumb,adc_channel_read,adc,L2,"int (channel): a reading of a channel below 16, else -1; inferred: from its code"
 0x04037958,thumb,adc_channel_1,adc,L2,int (void): 1: the channel that 0x040376fc reads; inferred: from its code
 0x0403795c,thumb,adc_channel_2,adc,L2,int (void): 1: the channel that 0x04037728 reads; inferred: from its code
+0x0404a628,thumb,adc_calibration_nv_get,adc,L2,"void (*a, *b, unknown, version): copies four words of the converter's calibration from the second fixed NV item, or a given value where they aren't set or the version is too old; observed: runs; inferred: the rest, from its code"
 0x042fbf44,label,adc_calibration,adc,L1,observed: 0x0001bdca copies 32 bytes here for 0x04015728
 0x04301380,label,adc_scales,adc,L1,observed: four numbers and a reading; 0x040376fc reads it

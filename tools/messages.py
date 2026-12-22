@@ -81,7 +81,7 @@ TABLES = {"Q_P_MN": Table(0x0829ab2c, 305, 0x0829aff0),
           "Q_P_DL": Table(0x082a8264, 13),
           "Q_P_SCT": Table(0x043039c4, 5),
           "Q_P_LAYER1": Table(0x0c01, 105, 0x04099150, 9),
-          "Q_P_CALIBRATION": Table(0x0409a780, 35, 0x0409a7c8, 1, 2)}
+          "Q_P_CALIBRATION": Table(0x0409a780, 35, 0x0409a7c8, 10, 2)}
 # the handlers of T_P_MN that look a signal up again, by the state of what it is about
 BY_STATE = {0x081f49f4: Table(0x0811c878, 52, 0x0811c948, 9),       # the network
             0x080706fc: Table(0x082a7934, 43, 0x082a79e0, 8),       # a call, asked by a task

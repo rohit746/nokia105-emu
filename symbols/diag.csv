@@ -31,5 +31,6 @@ address,kind,name,module,level,evidence
 0x0400c60c,thumb,diag_channels_get_all,diag,L2,"int (to): copies the 400 bytes of the log's channels from 0x04318590; 0, or 0xff; observed: runs; inferred: the rest, from its code"
 0x0400c626,thumb,diag_channels_store,diag,L2,"int (from): takes 400 bytes for the log's channels and writes them to the NV; 0, or 0xff; inferred: from its code"
 0x0400c65a,thumb,diag_log_mode_set,diag,L2,"int (mode): keeps 1 or 0x35 behind the channels, whether the log is on, and writes both to the NV; 0, or 0xff; inferred: from its code"
+0x0402cac2,thumb,diag_product_data_none,diag,L2,"void (**data, *length): 0 for both: 0x040033ba has nothing to add there; inferred: from its code"
 0x0403bd00,thumb,diag_packet_route,diag,L2,"int (packet, size): what T_CM does with a packet from the serial port: gives it to T_DIAG if its command is below 0x65 and the queue has room, or, for 0x68, its text to the AT commands; 0, 5 for a wrong size, 9 for a full queue; inferred: from its code"
 0x0403be52,thumb,diag_packet_acknowledge,diag,L2,"void (number): answers a packet with 8 bytes, its number first; inferred: from its code"

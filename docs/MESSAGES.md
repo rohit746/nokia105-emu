@@ -100,7 +100,19 @@ link's 0x1241 to 0x124a become 0x1e2f to 0x1e38 for T_P_RRC (inferred but for
 
 Most of these tasks find the function for a signal in a table (`tools/messages.py`,
 `TABLES`). T_P_MN looks most signals up twice, the second time by the state of
-the call, the network or the SMS store (`BY_STATE`). Layer 1 has 9 states.
+the call, the network or the SMS store (`BY_STATE`). Layer 1 and the calibration
+have a function for each signal and state.
+
+**Layer 1's nine states** (inferred; the state is at `0x042fc378`):
+0 at rest, 1 started, 2 the first power sweep, 3 reading cells before one is
+chosen, 4 idle, 5 idle with a power sweep, 6 idle and reading every block of the
+common channel, 7 random access, 8 on a channel of its own. When the DSP needs
+more frames it raises an interrupt (`0x0404a8a8`), which becomes `dsp_frames_ind`,
+0x0c3d, and the state's function queues the next ones. While a computer
+calibrates the phone, T_P_CALIBRATION runs in layer 1's place, with the same
+thread id and ten states of its own: 0 at rest, 1 started, 2 a power sweep, 3 a
+cell's system information, 4 access bursts, 5 receiving, 6 transmitting, 7 the
+AFC, 8 the test without a call, 9 a list of measurements.
 
 **The second SIM.** Eight queues end in `_2`. Their tasks run the same functions
 as the first SIM's and take the same signals. No run creates them. The set-up
@@ -149,9 +161,9 @@ Q_CM. `queues.csv` says so in `takes`.
   signal does. For call control the GSM message that causes it settles the name,
   for the SIM toolkit the command's type (`0x08138514`), and for supplementary
   services the operation's code.
-- **Ending in the signal's number:** only its group is known. That is 436 of the
-  1,276 pairs of queue and signal: most of them events of the network, SMS and
-  the SIM toolkit, layer 1's messages from the DSP, and calibration.
+- **Ending in the signal's number:** only its group is known. That is 387 of the
+  1,285 pairs of queue and signal: most of them events of the network, SMS and
+  the SIM toolkit.
 - **`any`:** T_DIAG hands on whatever number a diagnostic tool on the serial port
   sends, to T_P_RRC, T_P_SIM or T_KPDSVR, and T_CM sends T_DIAG packets that
   aren't given a number.
@@ -192,7 +204,7 @@ all that are known, and those the runs show.
 | `Q_P_APP` | T_P_APP | 218 | 26 | CHGMNG_SRV, MMIPB_PB_TASK, System Timer Thread, T_AUDIO, T_KPDSVR, T_P_MN, T_TIMESVR | T_P_APP, T_P_APP_FILE_TASK, T_P_LAYER1, T_USBSERVICE_HANDLER, T_USB_VBUS_HANDLER, caller |
 | `Q_P_APP_FILE_TASK` | T_P_APP_FILE_TASK | 18 |  |  | T_P_APP |
 | `Q_P_ATC` | T_P_ATC | 118 | 13 | T_P_MN | System Timer Thread, caller |
-| `Q_P_CALIBRATION` | T_P_CALIBRATION | 25 |  |  | T_DIAG, T_P_LAYER1, T_P_RRC |
+| `Q_P_CALIBRATION` | T_P_CALIBRATION | 34 |  |  | T_DIAG, T_P_LAYER1, T_P_RRC |
 | `Q_P_CC` | T_P_CC | 87 | 3 | T_P_MN, set-up | System Timer Thread, T_P_processMM |
 | `Q_P_CC_2` | T_P_CC_2: as Q_P_CC |  |  |  |  |
 | `Q_P_DL` | T_P_DL | 13 | 1 | T_P_RRA | System Timer Thread, T_P_LAYER1 |
