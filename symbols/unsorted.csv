@@ -193,19 +193,12 @@ address,kind,name,module,level,evidence
 0x0401d1f0,label,,unsorted,L0,"inferred: The dialling character sets at 0x0401d1f0 include two four-halfword alternatives at twelve and 28, each repeating the three dial keys in order or with a separator"
 0x0401d20a,label,,unsorted,L0,inferred: The copy at 0x0401d20a adds 36 for the following alternatives
 0x040207f2,label,,unsorted,L0,inferred: table of 87 dispatch ranges with a pair of halfword bounds and a pointer
-0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
 0x04027034,label,,unsorted,L0,inferred: selects slot zero
 0x0402704e,label,,unsorted,L0,inferred: calls the getter and installs its result in slot zero
 0x04027072,label,,unsorted,L0,inferred: sets a copy length of 48
-0x04027082,thumb,,unsorted,L0,inferred: loads a slot by index
 0x040271c0,label,,unsorted,L0,observed: three functions of the calibration tool
-0x0402905c,thumb,,unsorted,L0,"inferred: returns the word at offset 8 of what 0x04029e8e returns, or 0"
-0x0402961a,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
-0x04029648,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x081ac038
-0x040296d6,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
 0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
-0x04029e8e,thumb,,unsorted,L0,"inferred: called by 0x0402905c, which reads offset 8 of what it returns"
 0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
 0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
@@ -220,7 +213,6 @@ address,kind,name,module,level,evidence
 0x04030c88,label,,unsorted,L0,inferred: reads the second callback at record offset eight
 0x040313fa,label,,unsorted,L0,"observed: in 0x040313f0, calls the entry of a thread"
 0x040321cc,label,,unsorted,L0,inferred: selects the first bank of bit masks
-0x040340ac,thumb,,unsorted,L0,"inferred: reads a 28-byte menu-group descriptor returned by 0x08000a22: item pointer at +0 and u16 count at +0x18, stride 0x28"
 0x040341be,label,,unsorted,L0,inferred: passes index 54 to the resource word lookup
 0x04035054,label,,unsorted,L0,inferred: loads the upper of two groups of three twelve-byte records
 0x0403794a,label,,unsorted,L0,inferred: forms a byte offset with a 12-byte stride

@@ -72,6 +72,19 @@ address,kind,name,module,level,evidence
 0x0400956c,thumb,usb_driver_open,usb,L3,"int (void): fills the tables, registers line 37, makes the task T_SX_UDC_SRV, asks to be told of the charger's input and shows the phone to the computer; observed: tools/drivers.py tour: writes 0x90000000, 0x90000028 and 0x90000014 first, reads 0x90000000, returns 0x0"
 0x04009608,thumb,usb_dma_stop_all,usb,L3,int (void): pauses the DMA channels of endpoints 2 to 5; observed: tools/drivers.py charge: returns 0x1
 0x04015c4c,thumb,product_text_get,usb,L2,"void (*to, size): copies a text from the flash's product data, at 10 bytes in, when the byte at 4 is a digit, else clears it; for the USB mass storage; inferred: from its code"
+0x04025450,thumb,usb_attach_timeout,usb,L2,"void (void): the function of a timer after a cable went in: stops the timer; without a USB connection takes the kind of the port, or 3 with no charger, for the charger, switches the supply of USB off and allows sleep; with a connection reports kind 3; observed: tools/drivers.py ""app messages"": runs"
+0x040254ae,thumb,usb_speed_user_open,usb,L2,"void (void): gets a number for ""usb"" once, with which it asks for the speed of the bus; observed: tools/drivers.py ""app messages"": runs"
+0x040254ca,thumb,usb_speed_set,usb,L2,void (which): asks for a bus speed for USB: 0 to 2 are the purposes 0xd to 0xf; inferred: from its code
+0x040255fa,thumb,vbus_task_create,usb,L2,"void (void): makes the semaphore ""USB VBUS semaphore"" and the task T_USB_VBUS_HANDLER; observed: tools/drivers.py ""app messages"": runs"
+0x04025698,arm,usb_ep0_send_stub,usb,L2,"int (buffer, length): ARM code that goes on at 0x0402578e; inferred: from its code"
+0x040256a0,thumb,usb_gadget_complete,usb,L2,"void (endpoint, *request): the function that every request calls when it is done: tells the interface's callback which direction ended, with 16 times the interface and 1 for endpoint 0, 2 for in, 3 for out or 4 for interrupt, and the buffer and its length; inferred: from its code"
+0x04025710,thumb,usb_interface_callback_set,usb,L2,"int (interface id, callback, flags): keeps an interface's callback and flags and returns its number, 0 to 3, or -1; inferred: from its code"
+0x04025760,thumb,usb_out_cancel,usb,L2,int (interface): takes back the request that waits for data from the host; without one calls the callback as for an empty one; inferred: from its code
+0x0402578e,thumb,usb_ep0_send,usb,L2,"int (buffer, length): queues the request of endpoint 0 with a buffer; ARM code calls it with a blx, and its bne goes on at 0x0402579a, past the checks it makes before its push; inferred: from its code"
+0x040257b6,thumb,usb_out_queue,usb,L2,"int (interface, buffer, length): queues the request for data from the host, unless it is in use; 1 if it did; inferred: from its code"
+0x040257f8,thumb,usb_in_queue,usb,L2,"void (interface, buffer, length): queues the request for data to the host, unless it is in use; inferred: from its code"
+0x04025832,thumb,usb_requests_free,usb,L2,void (void): frees the requests of endpoint 0 and of the four interfaces and clears the table at 0x0432b988; inferred: from its code
+0x0402588a,thumb,usb_interfaces_open,usb,L2,"void *(driver, gadget): reads the driver's configuration descriptor, finds an endpoint by name for each one in it and makes a request for it; the table, or 0 when one is missing; inferred: from its code"
 0x040263cc,thumb,usb_wait,usb,L3,"void (void): starts USB and waits for 10 bytes from a calibration tool: 30 s in all, 15 s without a host; without a charger or with the power key down, which it looks at first and every 512 ms, it ends at once; observed: tools/boot.py --calls: the held power key ends it, and starting and stopping USB take 300 ms"
 0x0402a924,arm,usbcal_nothing_from_arm,usb,L2,"void (void): the way from ARM code to 0x0402a9e8, which does nothing; inferred: from its code"
 0x0402a92c,thumb,usb_supply_bit_set,usb,L3,"void (on): bit 0 of 0x8200147c, clear for on; observed: tools/drivers.py tour: writes 0x8200147c, reads 0x8200147c"
@@ -99,5 +112,7 @@ address,kind,name,module,level,evidence
 0x0402b098,thumb,usbcal_attach,usb,L2,void (void): goes on with a USB that is up already; inferred: from its code
 0x0402b104,thumb,usbcal_endpoint_3_take,usb,L2,void (void): puts what came at endpoint 3 into the ring; inferred: from its code
 0x0402b18c,thumb,usbcal_endpoint_5_take,usb,L2,void (void): the same for endpoint 5; inferred: from its code
+0x04039fbc,arm,usb_serial_transfer_done,usb,L2,"void (which, *buffer, length): what the gadget calls for the serial ports when a transfer is done: tells the port that sending is done, or hands it what came and asks for more; inferred: from its code"
 0x042f9cb0,label,usb_state,usb,L1,"observed: 0x04008928 works on it: the clock, the task at +0x20, the device at +0x24"
 0x042f9ce0,label,usb_timed_out,usb,L1,"observed: 0x04008c5a returns it, 0x04008e0e sets it"
+0x0432b988,label,usb_interfaces,usb,L1,"the gadget's endpoint 0 with its request, and four interfaces of 32 bytes; inferred: 0x0402588a fills it"

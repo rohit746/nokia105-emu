@@ -27,6 +27,11 @@ address,kind,name,module,level,evidence
 0x040050f8,thumb,rtc_is_alarm_start,rtc,L2,int (void): whether the phone was started within 8 s after its alarm; inferred: from its code
 0x04005150,thumb,rtc_calendar_get,rtc,L2,"void (*out): date and time as nine numbers, with the day of the year; inferred: from its code"
 0x040051c0,thumb,rtc_weekday_of,rtc,L2,int (date): the day of the week; inferred: from its code
+0x04025c68,thumb,rtc_drift_correct,rtc,L2,"void (reset): once the error noted by 0x04025e12 is 30 s or more, sets the clock right and keeps the rest; stores the state; with a reset forgets it all; inferred: from its code"
 0x04025d06,thumb,rtc_event,rtc,L3,"void (*event): line 66's callback: sends the RTC's task a signal for an alarm, a minute or a day; observed: tools/drivers.py day: for event 0x74 sends signal 0x902 to thread 9 with 0x00019340"
+0x04025e12,thumb,rtc_drift_note,rtc,L2,void (measurement): compares the RTC's clock with that of the network: from the seconds since the last time and the measured length adds up by how much the RTC is wrong; inferred: from its code
+0x04025fc6,thumb,rtc_alarm_stored_get,rtc,L2,"uint (void): when the alarm is to come, as 0x04025fce stored it; inferred: from its code"
 0x04025fce,thumb,rtc_alarm_store,rtc,L2,void (seconds): stores when the alarm is to come; observed: tools/drivers.py tour: runs
+0x04025fee,thumb,rtc_drift_load,rtc,L2,"int (*state): the four words that 0x04025c68 works with, from the settings; observed: tools/drivers.py ""app messages"": runs"
+0x04025ffc,thumb,rtc_drift_store,rtc,L2,"void (state, four words): keeps them in the settings, NV item 0x16; inferred: from its code"
 0x042f9c5c,label,rtc_state,rtc,L1,"observed: the literal 0x00016c54, 0x00016cbe and 0x00016e12 work on"

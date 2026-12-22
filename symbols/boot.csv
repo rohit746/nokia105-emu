@@ -164,11 +164,40 @@ address,kind,name,module,level,evidence
 0x04025c24,thumb,page_idle_timer_start,boot,L3,"int (void): creates the timer ""DoIdleOnPage""; observed: tools/boot.py --calls: returns 1"
 0x04025e94,thumb,build_date_2,boot,L3,char *(void): a date as text; observed: tools/boot.py --calls: runs once
 0x04025ea4,thumb,production_settings_load,boot,L3,"void (void): NV item 0x16, 300 bytes, over defaults, with the ports' modes and rates and whether the phone may start without the key; observed: tools/boot.py --calls: runs once, after 0x0400c5d4"
+0x04025f0e,thumb,settings_first_uart,boot,L3,"int (void): 0 when the byte at 13 of the settings is 1, else 1: the answer of 0x040260e6 when no tool gave one; observed: tools/drivers.py ""app messages"" --module boot: returns 0x1"
 0x04025f1e,thumb,serial_mode_get_1,boot,L3,"int (void): the mode of port 1, from the settings unless it was overridden; observed: tools/boot.py --calls: returns 0xff"
+0x04025f2e,thumb,serial_mode_override,boot,L2,void (mode): the mode that 0x04025f1e gives instead of that in the settings; inferred: from its code
 0x04025f34,thumb,serial_mode_get_0,boot,L3,"int (void): the mode of port 0, from the settings; observed: tools/boot.py --calls: returns 0xff"
+0x04025f3c,thumb,serial_rate_1_get,boot,L3,"uint (void): the rate of port 1, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
+0x04025f42,thumb,serial_rate_1_set,boot,L2,"void (rate): keeps it, in NV item 0x16; inferred: from its code"
+0x04025f58,thumb,serial_rate_0_get,boot,L3,"uint (void): the rate of port 0, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
+0x04025f5e,thumb,serial_rate_0_set,boot,L2,void (rate): keeps it; inferred: from its code
 0x04025f74,thumb,settings_byte_12,boot,L3,"int (void): the byte at 12 of the settings; if it is 0, a start for no reason switches the phone off again; observed: tools/boot.py --calls: returns 0"
+0x04025f7a,thumb,settings_byte_12_set,boot,L2,void (value): keeps the byte that 0x04025f74 gives; inferred: from its code
+0x04025f90,thumb,settings_byte_16,boot,L3,"int (void): the byte at 16 of the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x1"
 0x04025f96,thumb,settings_byte_17,boot,L3,"int (void): the byte at 17 of the settings, which 0x04003050 gives to 0x0001ad54; observed: tools/boot.py --calls: returns 0"
+0x04025f9c,thumb,settings_byte_17_set,boot,L2,void (value): keeps the byte that 0x04025f96 gives; inferred: from its code
+0x04025fb2,thumb,settings_byte_11b_low,boot,L2,int (void): the low 4 bits of the byte at 0x11b of the settings; inferred: from its code
+0x04025fbc,thumb,settings_byte_11f_low,boot,L2,int (void): the low 4 bits of the byte at 0x11f of the settings; inferred: from its code
+0x04025fe6,thumb,settings_word_88,boot,L2,"uint (void): the word at 0x88 of the settings; observed: tools/drivers.py ""app messages"" --module boot: runs"
+0x040260d0,thumb,dsp_option_get,boot,L2,"int (void): the byte set by 0x040260e0, or 0x04025f90 while it is 0xff; the DSP's FIQ is opened with it; what it switches isn't known; observed: tools/drivers.py ""app messages"" --module boot: runs"
+0x040260e0,thumb,dsp_option_set,boot,L2,"void (value): that byte; a test command sets it to 1; observed: tools/drivers.py ""app messages"" --module boot: runs"
+0x040260e6,thumb,tool_uart_is_first,boot,L3,"int (void): whether the first UART (1) or the second (0) is the one that 0x04025ea4 keeps the status register of: as 0x04026102 set it, else as the settings say; observed: tools/drivers.py ""app messages"" --module boot: returns 0x1, calls 0x04025f0e"
+0x04026102,thumb,tool_uart_set,boot,L2,void (first): keeps the answer of 0x040260e6; inferred: from its code
+0x04026116,thumb,calibration_port_set,boot,L2,"void (port): notes where the calibration tool is: 0 the UART, 1 USB; inferred: from its code"
+0x04026124,thumb,calibration_port_get,boot,L2,int (void): that port; inferred: from its code
+0x0402612a,thumb,calibration_flag_35_set,boot,L2,void (value): a mode that the reason for the start sets; inferred: from its code
+0x04026130,thumb,calibration_flag_35_get,boot,L2,int (void): the same; inferred: from its code
 0x04026136,thumb,calibration_mode_get,boot,L3,int (void): 0 unless a calibration tool answered; observed: tools/boot.py --calls: returns 0
+0x0402613c,thumb,calibration_flag_34_set,boot,L2,void (value): a mode that the reason for the start sets; inferred: from its code
+0x04026142,thumb,calibration_flag_32_set,boot,L2,"void (value): a mode that the reason for the start sets, for a tool's commands 5 and 8; inferred: from its code"
+0x04026148,thumb,calibration_flag_32_get,boot,L2,"int (void): the same; observed: tools/drivers.py ""app messages"" --module boot: runs"
+0x0402614e,thumb,calibration_flag_33_set,boot,L2,"void (value): a mode that the reason for the start sets, for a tool's commands 6 and 9; inferred: from its code"
+0x04026154,thumb,calibration_flag_33_get,boot,L2,int (void): the same; inferred: from its code
+0x0402615a,thumb,calibration_flag_31_set,boot,L2,"void (value): a mode that the reason for the start sets, for a tool's commands 1 and 7; inferred: from its code"
+0x04026160,thumb,calibration_flag_31_get,boot,L2,"int (void): the same; observed: tools/drivers.py ""app messages"" --module boot: runs"
+0x04026166,thumb,calibration_hello_read,boot,L2,"void (*bytes, count): takes the tool's first frame, 10 bytes between two 0x7e: the low 4 bits of its last byte say how the phone is to start, bit 7 which UART is meant (0x04026102); inferred: from its code"
+0x04026244,thumb,calibration_mode_by_reason,boot,L2,"void (reason): sets the mode that the tool would have asked for, 7 to 9, for the start reasons 0xf to 0x11; inferred: from its code"
 0x04026264,thumb,debug_uart_hello,boot,L3,"void (void): sends 0x7e, eight bytes and 0x7e; observed: tools/boot.py --calls: writes 0x7e, then the frame, to 0x83000000"
 0x0402629a,thumb,debug_uart_init,boot,L3,"void (void): sets up the first UART, empties it and sends a frame of 8 bytes; observed: tools/boot.py --calls: runs once, first in 0x040032f4"
 0x04026346,thumb,calibration_host_find,boot,L3,"void (void): waits up to 500 ms for 10 bytes from a calibration tool on the UART; observed: tools/boot.py --calls: finds the UART empty and, as 500 ms have passed since 0x0402629a, returns at once"
