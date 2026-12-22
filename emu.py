@@ -39,6 +39,7 @@ import battery  # noqa: E402
 import calls  # noqa: E402
 import dsp  # noqa: E402
 import eic  # noqa: E402
+import faults  # noqa: E402
 import irq  # noqa: E402
 import jpeg_hw  # noqa: E402
 import keypad  # noqa: E402
@@ -171,6 +172,7 @@ KNOWN_REGS = {
 
 EIC_POWER_KEY = 1 << 1
 EIC_BATTERY = 1 << 8  # inferred, see Machine.eic_inputs
+EXC_STORM = 1000        # the same exception this often in a row ends the run
 POWERED_OFF = "powered off"     # stop reason when the phone switches itself off
 
 ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
@@ -207,6 +209,8 @@ class Machine:
         # the native block hook (blockclock.c, or tracehook.c with --calls /
         # Recorder) unless per-block Python work is asked for (--slow, -v, --trace-blocks)
         self.fast = not (args.slow or args.verbose or args.trace_blocks != NO_BLOCKS)
+        for _, addr, _ in args.force:
+            self.check_force(addr)
         # where computed branches go, with --calls
         self.calls = calls.CallLog(lambda address, size: arm_exc.read_mapped(self.uc, address, size)) \
             if getattr(args, "calls", None) else None
@@ -245,6 +249,10 @@ class Machine:
         self.kernel = None
         self.kernel_names = threadx.Names(self.flash)
         self.listings = []
+        # why the phone hangs (faults.py)
+        self.waits = faults.WaitWatch()
+        self.waiting = None     # what stop_waiting() was called with
+        self.explain = faults.Explainer(faults.Code(self.read_code), ROOT / "symbols", args.out / "fault.txt")
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
         self.dsp = dsp.Dsp(self)
@@ -298,10 +306,13 @@ class Machine:
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.lights, self.battery, self.jpeg,
                       self.spi1, self.lcdc, self.adi, stubs.Stubs(self))
+        for at_ms, addr, value in args.force:
+            self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))
         self.exc_log = open(args.out / "exceptions.log", "w")
         self.exc = arm_exc.ExceptionEntry(self.uc, log=print)
         # the latest exception and how many times in a row it has repeated
         self.last_exc, self.exc_repeats = None, 0
+        self.last_fault = None      # the faults.Fault of the latest that wasn't an SWI
         if self.fast:
             if self.calls is not None or self._record_blocks:
                 self._install_trace()
@@ -311,6 +322,8 @@ class Machine:
                 self.uc.hook_add(UC_HOOK_CODE, self._guard(self._on_break), begin=addr, end=addr)
         else:
             self.uc.hook_add(UC_HOOK_BLOCK, self._guard(self._on_block))
+        # a block hook, unlike a code hook, leaves the blocks and so the clock as they are
+        self.uc.hook_add(UC_HOOK_BLOCK, self._guard(self._on_assert), begin=faults.ASSERT, end=faults.ASSERT)
         self.update_deadline()
         self.uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._guard(self._on_unmapped, False))
         self.uc.hook_add(UC_HOOK_INTR, self._guard(self._on_intr))
@@ -651,6 +664,98 @@ class Machine:
         (self.args.out / "threadx.txt").write_text(
             "\n".join([*self.listings, *missed, "At the end of the run:\n" + self.kernel.text()]))
 
+    # why the phone hangs (faults.py)
+
+    def check_force(self, addr):
+        ram = any(base <= addr < base + size for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)))
+        register = any(base <= addr < base + size for base, size in MMIO_REGIONS)
+        # pages whose reads don't come to Python
+        native = self.fast and (addr & ~0xfff == COUNTER_PAGE
+                                or not self.args.trace_limit and addr & ~0xfff == sfc.SFC_BASE)
+        if addr & 3 or native or not (ram or register):
+            raise SystemExit(f"--force: 0x{addr:08x} isn't a word of the RAM or a peripheral register that can be forced")
+
+    def force(self, addr, value):
+        """--force: store value in the RAM once, or have a peripheral register
+        read as value from now on."""
+        print(f"[block {self.nblocks}] forced: 0x{addr:08x} = 0x{value:x}")
+        if any(base <= addr < base + size for base, size in MMIO_REGIONS):
+            readers = self.adi.readers if addr in faults.PMIC else self.read_handlers
+            readers[addr] = lambda: value
+        else:
+            self.uc.mem_write(addr, struct.pack("<I", value))
+
+    def read_code(self, addr, size):
+        """The code at addr, or as much of it as there is; paged code comes
+        from the flash, so that it needn't be in the RAM."""
+        if not self.rom_at_zero and (addr < self.flash_size or threadx.USER <= addr < FLASH_BASE):
+            return self.kernel_names.read(addr, size)
+        return arm_exc.read_mapped(self.uc, addr, size)
+
+    def where(self, pc):
+        """What a report starts from: the kernel, the time and the CPU at pc."""
+        return self.look(self.nblocks), self.nblocks, self.cpu(pc)
+
+    def cpu(self, pc):
+        thumb = int(bool(self.reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_T))
+        return faults.Cpu(pc & ~1 | thumb, self.reg(arm.UC_ARM_REG_SP), self.reg(arm.UC_ARM_REG_LR))
+
+    def program_prefix(self):
+        """What the ledger puts before an address of the program at 0."""
+        return "bootrom:" if self.rom_at_zero else ""
+
+    def _on_assert(self, uc, addr, size, _):
+        # the boot ROM has other code at that address
+        if self.rom_at_zero or not self.explain.wanted(self.nblocks, uc.reg_read(arm.UC_ARM_REG_SP)):
+            return
+        self.explain.assertion(*self.where(addr), *(self.reg(getattr(arm, f"UC_ARM_REG_R{i}")) for i in range(3)),
+                               self.last_fault)
+
+    def explain_stop(self, reason, pc=None, cpu=None):
+        """End the run where the phone got stuck, and report it: at pc, or
+        with the CPU as it was at some time before."""
+        if self.stop_reason is None:
+            look, block, now = self.where(self._pc() if pc is None else pc)
+            reason = self.explain.stopped(look, block, cpu or now, reason, self.program_prefix())
+        self.stop(reason)
+
+    def watch_wait(self, addr, value):
+        """A sampled read of a peripheral register."""
+        register, value = self.behind_adi(addr, value)
+        loop = self.waits.sample(self.nblocks, faults.Read(register, value, self._pc(),
+                                                           self.uc.reg_read(arm.UC_ARM_REG_SP)))
+        if loop:
+            self.stop_waiting(faults.waited_for(loop), (self.nblocks - self.waits.start) // BLOCKS_PER_MS)
+
+    def behind_adi(self, addr, value):
+        """The PMIC register and value that a read of the ADI's data register is about."""
+        if addr == adi.RD_DATA:
+            return adi.ANA_BASE + (value >> 16 & 0xfff), value & 0xffff
+        return addr, value
+
+    def stop_waiting(self, registers, ms):
+        """The phone waits for these registers. While one is read, pc is only
+        where the block starts, though the block may have moved sp since: so
+        stop, and have loop() report where that was."""
+        if self.waiting is None:
+            self.waiting = registers, ms
+        self.uc.emu_stop()
+
+    def explain_wait(self):
+        if self.stop_reason is None:
+            self.stop(self.explain.wait(*self.where(self._pc()), *self.waiting, self.program_prefix()))
+
+    def explain_end(self):
+        """The run is over: report the wait it ended in, if it did. Whether
+        that would have ended too can't be told."""
+        loop = self.waits.unfinished(self.nblocks) if self.waiting is None and self.stop_reason != POWERED_OFF else None
+        if loop:
+            ms = (self.nblocks - self.waits.start) // BLOCKS_PER_MS
+            self.explain.wait(*self.where(self._pc()), faults.waited_for(loop), ms, self.program_prefix(), ended=True)
+
+    def stop_spinning(self, addr, times):
+        self.explain_stop(f"spinning: block {addr:08x} re-entered itself {times} times", addr)
+
     def switch(self, name, plugged):
         """Plug the headset or the charger in or out."""
         if name == "charger":
@@ -781,11 +886,13 @@ class Machine:
         self.polls[addr] = (count, value)
         if count == self.args.poll_limit:
             self.stop_polling(addr, value)
+        elif self.clock.nblocks >= self.waits.next:
+            self.watch_wait(addr, value)
         return value
 
     def stop_polling(self, addr, value):
-        self.stop(f"polling loop: pc {self._pc():08x} read {addr:08x} "
-                  f"{self.args.poll_limit} times (value {value:#x})")
+        """One register read again and again, with nothing written between."""
+        self.stop_waiting([self.behind_adi(addr, value)], None)
 
     def _mmio_write(self, uc, offset, size, value, base):
         addr = base + offset
@@ -864,8 +971,7 @@ class Machine:
         if blocks and blocks[-1] == addr:
             self.spin += 1
             if self.spin == args.poll_limit:
-                self.stop(f"spinning: block {addr:08x} re-entered itself "
-                          f"{self.spin} times")
+                self.stop_spinning(addr, self.spin)
             return
         self.spin = 0
         blocks.append(addr)
@@ -899,8 +1005,7 @@ class Machine:
         """Work for the native hook's stops (blockclock.c); returns where to
         resume."""
         if reason & STOP_SPIN:
-            self.stop(f"spinning: block {self.clock.last_addr:08x} re-entered itself "
-                      f"{self.clock.spin} times")
+            self.stop_spinning(self.clock.last_addr, self.clock.spin)
             return pc
         only_a_look = self.only_a_look(reason)
         self.take_looks(self.nblocks)
@@ -958,14 +1063,17 @@ class Machine:
             print(f"automap: {kind} {addr:08x} at pc {self._pc():08x}, mapping RAM page {page:08x}")
             uc.mem_map(page, 0x1000)
             return True
-        self.stop(f"unmapped {kind} of {size} bytes at {addr:08x}")
+        self.explain_stop(f"unmapped {kind} of {size} bytes at {addr:08x}")
         return False
 
     def _on_intr(self, uc, intno, _):
         pc = self._pc()
+        # the exception's mode has registers of its own, so read before it is entered
+        cpu = self.cpu(pc)
+        registers = tuple(self.reg(getattr(arm, f"UC_ARM_REG_R{i}")) for i in range(13))
         what = self.exc.deliver(intno)
         if what is None:
-            self.stop(f"CPU exception {intno} ({ARM_EXCEPTIONS.get(intno, '?')}) at {pc:08x}")
+            self.explain_stop(f"CPU exception {intno} ({ARM_EXCEPTIONS.get(intno, '?')}) at {pc:08x}")
             return
         self.exc_log.write(f"{self.nblocks:10d} {what}\n")
         # A storm is the same exception back to back with nothing in between.
@@ -973,11 +1081,12 @@ class Machine:
         # code and resources get evicted and faulted in again.
         if intno == arm_exc.EXC_SWI:
             return
+        self.last_fault = faults.Fault(what, cpu, registers)
         key = (intno, what)
         self.exc_repeats = self.exc_repeats + 1 if key == self.last_exc else 1
         self.last_exc = key
-        if self.exc_repeats == 1000:
-            self.stop(f"exception storm: {what} repeated 1000 times in a row")
+        if self.exc_repeats == EXC_STORM:
+            self.explain_stop(f"exception storm: {what} repeated {EXC_STORM} times in a row", cpu=cpu)
 
     def stop(self, reason):
         if self.stop_reason is None:
@@ -1014,8 +1123,9 @@ class Machine:
             try:
                 self.uc.emu_start(pc, 0xffffffff)
             except UcError as e:
-                if self.stop_reason is None:
-                    self.stop_reason = f"unicorn error: {e}"
+                self.explain_stop(f"unicorn error: {e}")
+            if self.waiting:
+                self.explain_wait()
             if self.stop_reason is not None:
                 break
             if self._trace is not None and self._trace.oom:
@@ -1032,8 +1142,9 @@ class Machine:
             if not self.after_wfi(pc & ~1):
                 self.stop_reason = f"emulation returned at {pc & ~1:08x} for no known reason"
                 break
+            self.waits.slept()
             if not self.wake_from_wfi():
-                self.stop_reason = f"wait for interrupt at {pc & ~1:08x} with nothing scheduled to wake it"
+                self.explain_stop(f"wait for interrupt at {pc & ~1:08x} with nothing scheduled to wake it")
             if self.stop_reason is not None:
                 break
 
@@ -1043,6 +1154,7 @@ class Machine:
         steps = [self._flush_trace]
         if not getattr(self, "_skip_outputs", False):
             steps += [self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv)]
+            steps.append(self.explain_end)
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
                   self.g2d_log.close, self.vbc.close, self.unmodelled_log.close]
         if not getattr(self, "_skip_outputs", False):
@@ -1077,6 +1189,7 @@ class Machine:
         args.headset = self.eic.headset
         args.keys = []
         args.tasks = []
+        args.force = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out)
         machine.realtime = self.realtime
         machine.fast_boot = getattr(args, "fast_boot", False)

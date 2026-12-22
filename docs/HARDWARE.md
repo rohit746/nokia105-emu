@@ -1851,6 +1851,60 @@ bins and pieces): a piece has its size at +4, with bit 1 set while in use.
 A small request goes to a heap, which gets another inside it (Child MSpace)
 once full, a large one to System Space (`0x0400b9f4`).
 
+## Assertions and faults
+
+`symbols/fault.csv` names what follows; `faults.py` reports it.
+
+**One end for all** (observed). Every failed check and every CPU fault the
+firmware can't serve ends in `0x00011e76`, with a message, a source file, a
+line and one more text in r0 to r3, each of which can be 0. Two functions
+call it:
+
+- `0x00013b08`, for the checks that have a message, file and line. There are
+  about 100 calls of it: the kernel's wrappers and the memory functions, which
+  add ThreadX's error, and a few protocol tasks.
+- `0x000120f0`, which zeroes all of them. About 5,400 calls: only the call
+  itself says what went wrong.
+
+It holds off interrupts, says and keeps what it was given, and with
+`0x042f9004` at 1, as in this phone, stays at `0x00012022`, a branch to itself.
+Otherwise it offers a menu over the serial port (**inferred**, from the text).
+If something in it fails in turn, it starts again inside itself: with
+`0x82000004` stuck at 0 it did so 7,000 times, and the run ended in aborts that
+didn't stop.
+
+**CPU faults** (observed). The vectors of `0x00010400` store the registers at
+`0x04308ffc` and, with `0x00026f18`, sp, lr and SPSR of every CPU mode from
+`0x04309044` on, then jump to a function for each kind, `0x00013b12` to
+`0x00013b5e`, that calls `0x00013b08` with a message for the kind and a line
+of its own file. So the file and line of a CPU fault say nothing about where
+it was. The two aborts try to page the address in first: `0x0001847c` calls `0x000120f0` for an
+instruction outside the paged memories, and no message says that it was a jump
+to a wrong address.
+
+**Waits.** The drivers wait for the hardware in loops, some of them without a
+limit: with bit 0 of `0x8200135c` stuck at 0, the charger's task stays in
+`0x00017a64` for ever (observed). Such a loop is recognised by what the
+peripherals are asked meanwhile. The CPU doesn't sleep, and nearly all reads
+are the same few registers, by the same instructions at the same depth of the
+stack, with the same values. In forced waits they were 97 to 99 % of the reads
+(sampled); in runs that work never more than 42 %, over at most 2.1 s
+without sleep. But a wait can have a time limit: started by the charger, the
+phone waits 15 s for a PC on its USB port (`0x040263cc`), just as busy with one
+register, and is awake for 17 s. So the emulator stops at 75 % over 30 s, and
+reports a wait of 3 s or more that the run ends in without calling it endless.
+The CPU's registers don't tell a loop: the read of a PMIC register
+(`0x00015272`) leaves the time in them. What isn't recognised is a task that sleeps between two reads, as
+`0x0402b476` does, because a task that looks after something for ever does
+the same.
+
+**Calls.** The code keeps no frame pointer. `faults.py` finds the nearest push
+of lr before a place, works out from the instructions between them where on
+the stack the return address is, and takes it only if a call is right before
+where it goes. The function that call names is the frame's. When a frame can't be
+worked out this way, the next return address up the stack is taken, and
+marked `?` unless its call names the right function.
+
 ## Peripherals
 
 | Block | Address | IRQ | Module |

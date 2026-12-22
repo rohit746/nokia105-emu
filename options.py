@@ -49,6 +49,20 @@ def moments(text):
     return times
 
 
+def parse_force(spec):
+    """--force MS:ADDR=VALUE,... -> [(ms, address, value)]"""
+    forced = []
+    for item in filter(None, spec.split(",")):
+        ms, colon, rest = item.partition(":")
+        addr, equals, value = rest.partition("=")
+        if not colon or not equals:
+            raise argparse.ArgumentTypeError(f"expected MS:ADDR=VALUE, got {item!r}")
+        forced.append((number(ms), number(addr), number(value)))
+        if forced[-1][0] < 0 or not 0 <= forced[-1][2] < 1 << 32:
+            raise argparse.ArgumentTypeError(f"out of range: {item!r}")
+    return forced
+
+
 def adc_reading(text):
     """CH=RAW -> (ch, raw)"""
     channel, sep, raw = text.partition("=")
@@ -126,6 +140,10 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--tasks", type=moments, default=[], metavar="MS,...",
                    help="list the kernel's tasks, queues, timers and pools (threadx.py) at these emulated "
                         "times; OUT/threadx.txt has them, and what they were at the end")
+    p.add_argument("--force", type=parse_force, default=[], metavar="MS:ADDR=VALUE,...",
+                   help="at emulated time MS store the word VALUE in the RAM at ADDR, or have the peripheral "
+                        "register ADDR read as VALUE from then on: makes the phone fail, to see what "
+                        "OUT/fault.txt (faults.py) says about it")
     p.add_argument("--state", type=Path, default=None, metavar="FILE",
                    help="keep the phone's flash (settings, contacts, messages) in FILE: "
                         "boot from it if it exists, save changes to it at the end")
