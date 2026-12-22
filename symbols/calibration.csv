@@ -52,6 +52,131 @@ address,kind,name,module,level,evidence
 0x0402719a,thumb,diag_battery_register,calibration,L2,"void (void): sets the slots 0x10 and 0x11 and gives the diagnostic port the function for type 0x62; observed: tools/drivers.py ""app messages"" --module calibration: runs"
 0x040271cc,thumb,usb_calibration_nothing,calibration,L2,int (void): 0; inferred: from its code
 0x040271d0,thumb,usb_calibration_state,calibration,L2,int (void): a byte of the state of the calibration port; inferred: from its code
+0x0402c4ec,thumb,calibration_result_send,calibration,L2,"void (command, result, count): answers a request that wrote something: 14 bytes with the request's own header from 0x042fc364, to the diagnostic port; then forgets the request at 0x042fc358; inferred: from its code"
+0x0402c550,thumb,calibration_data_send,calibration,L2,"void (command, result, *data, count): answers a request that read something: as 0x0402c4ec, with the data after the 14 bytes; inferred: from its code"
+0x0402c5c8,thumb,calibration_item_place,calibration,L2,"void *(item, index, band): where an item lies in the copy of NV item 2 whose address is at 0x042fc35c: common ones at its start, those of the bands 0, 1, 3 and 4 from +0x80, +0x618, +0xbb0 and +0x1148; 0 for unknown ones; inferred: from its code"
+0x0402c784,thumb,calibration_item_request,calibration,L2,"void (*packet): reads NV item 2 once, then answers with a part of it, or changes a part of the copy; item 0x20 writes the whole copy back; inferred: from its code"
+0x0402c876,thumb,calibration_list_request,calibration,L2,"void (*packet, _): sends T_P_CALIBRATION the signal 0x0c7d with six numbers of the packet and its list: entries of 32, 40 or 24 bytes by the first number, 0 to 2; inferred: from its code"
+0x0402c90c,thumb,calibration_packet,calibration,L2,"int (_, _, *packet): packet type 0x20 of the diagnostic port: keeps its header and numbers at 0x042fc358, then answers itself, or for mode 0 asks T_P_CALIBRATION with 0x0c6a to write or 0x0c6b to read; 1; inferred: from its code"
+0x0402ca4c,thumb,calibration_packet_register,calibration,L2,"void (void): gives the diagnostic port 0x0402c90c for packet type 0x20; observed: runs; inferred: the rest, from its code"
+0x0402ca58,thumb,calibration_answer_take,calibration,L2,"void (*signal): T_DIAG's part for layer 1: sends what the signals 0x0100, 0x0101, 0x0c7c and 0x0c7e carry to the computer, and frees the signal; inferred: from its code"
+0x0402caca,thumb,calibration_test_request,calibration,L2,"void (*values): sends T_P_CALIBRATION the signal 0x0c7b with seven numbers from the packet for command 0x28, the test without a call; clears the two last fields; inferred: from its code"
+0x0402cb14,thumb,calibration_identity_request,calibration,L2,"void (command, *packet): reads or writes 8 bytes: NV item 0x179 for command 0x23, item 5 for 0x1e; the answer has 0x1e either way; inferred: from its code"
+0x0402cb72,thumb,calibration_words_send,calibration,L2,"void (*signal): 0x0c7e as a packet: its number, a count and that many words, which it frees; inferred: from its code"
+0x0402cbf6,thumb,calibration_test_result_send,calibration,L2,void (*signal): 0x0c7c as a packet of 16 bytes: the result and three numbers; inferred: from its code
+0x0402cf8a,thumb,calibration_signal_find,calibration,L2,"int (number, *numbers, count, *index): finds a signal among halfwords and says where; 1, or 0 when it isn't there; inferred: from its code"
+0x0402d0d0,thumb,calibration_is_running,calibration,L2,"uint (void): the byte at 0x042fc36f: whether T_P_CALIBRATION runs instead of layer 1; observed: runs; inferred: the rest, from its code"
+0x0402d0d6,thumb,calibration_is_running_set,calibration,L2,void (on): writes the byte at 0x042fc36f of 0x0402d0d0; inferred: from its code
+0x0402d0dc,thumb,calibration_test_has_traffic,calibration,L2,int (void): whether the calibration runs and its test has a traffic channel (0x0404421a); inferred: from its code
+0x0402d546,thumb,calibration_receive_test,calibration,L2,"void (on, channel): for the factory's test over the diagnostic port: sends layer 1 0x1201 and 0x1202, then T_P_CALIBRATION 0x0c82 with a channel, or 0x0c83 to stop; inferred: from its code"
+0x0402d5d0,thumb,calibration_transmit_test,calibration,L2,"void (on): for the factory's test: sends layer 1 0x1201 and 0x1202, then T_P_CALIBRATION 0x0c85 with a level from the shared memory, or 0x0c86 to stop; inferred: from its code"
+0x0402d67e,thumb,calibration_thread_start_2,calibration,L2,"void (void): 0x04043a8a, which creates T_P_CALIBRATION; inferred: from its code"
+0x0402d87c,thumb,calibration_channel_level_get,calibration,L2,"int (channel, band, *level): the level of a channel in the last sweep, in dBm (0x04056f5a); 0 when there is none; for a command over the serial port; inferred: from its code"
+0x0404310e,thumb,calibration_item_size,calibration,L2,"uint (item): the bytes of a calibration item, all its entries together: 0x1784 for item 0, 2 to 0x280 for the others; 0 for unknown ones; inferred: from its code"
+0x040431b6,thumb,calibration_read,calibration,L2,"int (*signal): 0x0c6b: answers with 0x0100, the address of the item and its size cut to the item's end; 0x13, 0x14, 0x19 and 0x1a are values that were measured, and 0x48 is asked of the DSP (0x0402d8f2); 0; inferred: from its code"
+0x040432a2,thumb,calibration_write,calibration,L2,"void (*signal, *answer): copies the data of 0x0c6a into an item of the settings and sends the DSP the changed settings (0x0402f218); notes in the answer how many bytes and whether it worked; inferred: from its code"
+0x04043314,thumb,calibration_switch,calibration,L2,"void (on): sends T_P_LAYER1 0x0c6c for on, or 0x0c6d; inferred: from its code"
+0x04043348,thumb,calibration_write_or_do,calibration,L2,"int (*signal): 0x0c6a: writes an item, or acts for the numbers above 0x12: the gain word, the value for the AFC, on and off, start a burst with a channel, power and slots, start a measurement; answers with 0x0101; 0; inferred: from its code"
+0x04043452,thumb,calibration_read_in_list,calibration,L2,"int (*signal): 0x0c6b while a list is measured (state 9): as 0x040431b6, only for items of the settings; stops for the measured ones; 0; inferred: from its code"
+0x040434e4,thumb,calibration_write_in_list,calibration,L2,"int (*signal): 0x0c6a in state 9: as 0x04043348, only for items of the settings; 0; inferred: from its code"
+0x0404353a,thumb,calibration_measure_frames,calibration,L2,"void (channel, gain): queues four frames of kind 2, the bursts of a block, with the channel in the band at 0x04360618 and the gain, whose lowest bit goes to another field; inferred: from its code"
+0x04043612,thumb,calibration_measure_again,calibration,L2,"int (_): 0x0c3d in state 5: works out the gain from the level at 0x0436061e and what the DSP is set to, and queues the next four measurements (0x0404353a); 0; inferred: from its code"
+0x0404364a,thumb,calibration_transmit_start,calibration,L2,"int (_): 0x0c74: sets the slots and the power level, gives the DSP the power ramp of the band, starts the frames and goes to state 6; 0; inferred: from its code"
+0x040436d4,thumb,calibration_sweep_start,calibration,L2,"void (channel, count): sends 0x0c71, a power sweep with one channel, to layer 1's queue; inferred: from its code"
+0x04043700,thumb,calibration_transmit_again,calibration,L2,int (_): 0x0c3d in state 6: queues the next four bursts with the channel at 0x0436061c (0x040451d4); 0; inferred: from its code
+0x04043720,thumb,calibration_transmit_stop,calibration,L2,int (_): 0x0c75 in state 6: ends the frames and goes back to state 1; 0; inferred: from its code
+0x04043736,thumb,calibration_receive_start,calibration,L2,"int (_): 0x0c72: forgets the last measurements, writes the ramp or gain for the band into the DSP's tables, starts the frames and goes to state 5; 0; inferred: from its code"
+0x0404380e,thumb,calibration_receive_stop,calibration,L2,int (_): 0x0c73 in state 5: ends the frames and goes back to state 1; 0; inferred: from its code
+0x04043824,thumb,calibration_receive_stop_2,calibration,L2,int (_): 0x0c75 in state 5: the same as 0x0404380e; inferred: from its code
+0x0404383a,thumb,calibration_result_add,calibration,L2,"void (*result): adds a measurement to the sums at 0x04302eac and 0x04302ec0 until there are as many as 0x04360628 says, then puts their means at 0x04302eae and 0x04302eb0; inferred: from its code"
+0x04043880,thumb,calibration_results_take,calibration,L2,int (_): 0x0c43 in state 5: takes the measurements that the DSP left (0x0402db60) and adds each; 0; inferred: from its code
+0x040438ae,thumb,calibration_bcch_start,calibration,L2,int (*signal): 0x0c6e: hands it to layer 1's handler for BCCH decoding; 0; inferred: from its code
+0x040438b8,thumb,calibration_access_start,calibration,L2,"int (*signal): 0x0c76: keeps 0x18 bytes at 0x04360630 and goes to state 4, access bursts; 0; inferred: from its code"
+0x040438d0,thumb,calibration_access_frames,calibration,L2,"void (channel, access, wake): queues two frames of kind 6 for access bursts with the code of the known cell, and gives the DSP a burst's byte for each (0x0404ad3e); inferred: from its code"
+0x040439d6,thumb,calibration_access_again,calibration,L2,int (_): 0x0c3d in state 4: queues the next access bursts with what 0x040438b8 kept; 0; inferred: from its code
+0x040439ea,thumb,calibration_access_sent,calibration,L2,int (*signal): 0x0c41 in state 4: tells T_P_RRA with 0x1e1a that a burst went out; 0; inferred: from its code
+0x04043a10,thumb,calibration_afc_step,calibration,L2,"int (*signal): 0x0c78: by its first number sets two halves of a word (0x0402d66e), or goes to state 7 and starts one of two functions in the DSP (0x0402d666); 0; inferred: from its code"
+0x04043a74,thumb,calibration_leave,calibration,L2,"int (_): 0x0c6d: ends the idle timer's part, stops the DSP's frames and goes to state 0; 0; inferred: from its code"
+0x04043a8a,thumb,calibration_thread_start,calibration,L2,void (void): creates the thread T_P_CALIBRATION and notes at 0x042fc36f that the phone is calibrated instead of run; inferred: from its code
+0x04043aca,thumb,calibration_test_settings_set,calibration,L2,int (*settings): keeps 0x28 bytes for the test without a call; 1 if their word at +0x18 is 2; inferred: from its code
+0x04043b04,thumb,calibration_level_byte,calibration,L2,"uint (band, index): entry of one of three tables of 5 bytes, at 0x0409a770 for the bands 0 and 4, 0x0409a775 for 1 and 0x0409a77a for 3; 30 where it is 0; inferred: from its code"
+0x04043b84,thumb,calibration_level_index,calibration,L2,"uint (band): the band's byte from the third fixed NV item, +0x33 to +0x36 for the bands 0, 1, 3 and 4; 1 for others; inferred: from its code"
+0x04043bb8,thumb,calibration_test_result,calibration,L2,int (result): sends T_DIAG 0x0c7c with a result and zeros; 1; inferred: from its code
+0x04043bea,thumb,calibration_test_settings_get,calibration,L2,"int (*out): copies the 0x18 bytes of the settings from their +0x10, or clears them; whether there are any; inferred: from its code"
+0x04043c18,thumb,calibration_test_is_traffic,calibration,L2,"int (void): whether the test without a call is in its state 4 and its kind is 2, 4 or 5; inferred: from its code"
+0x04043c42,thumb,calibration_test_request_do,calibration,L2,"int (*signal, *result): what 0x0c7b asks: start, traffic channel, change of level, other cell, bit errors so far, stop; 1 when the caller has to answer with the result, 0 when all went well or the answer is sent; inferred: from its code"
+0x04043d66,thumb,calibration_test_begin,calibration,L2,"int (*signal): 0x0c7b in the states 0 and 1: 0x04043c42, and answers with its result if it failed; 0; inferred: from its code"
+0x04043d8a,thumb,calibration_test_end,calibration,L2,"int (result): sends the result, forgets the test's state, goes to state 0 and stops the DSP's frames; 1; inferred: from its code"
+0x04043dc0,thumb,calibration_test_change,calibration,L2,"int (*signal): 0x0c7b in state 8: 0x04043c42; a failure ends the test (0x04043d8a), with a result of 0 answers and goes on; 0; inferred: from its code"
+0x04043de4,thumb,calibration_test_sync_frames,calibration,L2,"int (channel, band): queues the search for the channel's bursts over 26 frames (0x0404be7a) and four empty frames, and clears the two marks of what was found; 1; inferred: from its code"
+0x04043e2c,thumb,calibration_test_level_frames,calibration,L2,"int (channel, band): queues frames that measure the level of the channel; 1; inferred: from its code"
+0x04043ea6,thumb,calibration_test_gain_set,calibration,L2,"int (_): works out the gain at 0x04302edf from the mean level, at most 0x2d; 0 when there was no measurement; inferred: from its code"
+0x04043f04,thumb,calibration_test_level_add,calibration,L2,"void (*result): by the result's kind adds a level to the mean for 0x04043ea6, or notes the lowest bit of the gain; inferred: from its code"
+0x04043fc2,thumb,calibration_test_levels_take,calibration,L2,uint (void): takes the measurements that the DSP left and hands those of the test's channel to 0x04043f04; how many were for it; inferred: from its code
+0x0404402c,thumb,calibration_test_step,calibration,L2,"int (void): one step of the test before the traffic channel: measure the level, search the synchronisation, tune, say that it is ready, idle; 1; inferred: from its code"
+0x04044116,thumb,calibration_test_frame,calibration,L2,"int (_): 0x0c3d in state 8: with a traffic channel queues its frames, after a change of cell opens the new one, else 0x0404402c; ends the test when asked; 0; inferred: from its code"
+0x0404421a,thumb,calibration_test_is_traffic_2,calibration,L2,int (void): 0x04043c18; inferred: from its code
+0x04044222,thumb,calibration_test_sync,calibration,L2,"int (_): 0x0c3a in state 8: takes the synchronisation burst: the first sets the time (0x04045548), a second that agrees confirms it; the test ends with result 3 if it doesn't; 0; inferred: from its code"
+0x040442c2,thumb,calibration_test_sync_missed,calibration,L2,"int (_): 0x0c47 in state 8: searches again, and ends the test with result 3 after five times or if there was one already; 0; inferred: from its code"
+0x040442f8,thumb,calibration_test_quality,calibration,L2,"int (*signal): 0x0c3c in state 8: keeps the level and the quality of the traffic channel, where 0x040431b6 reads them; 0; inferred: from its code"
+0x04044318,thumb,calibration_test_levels,calibration,L2,"int (_): 0x0c43 in state 8: while the level is measured, takes the results and sets the gain; else throws them away; 0; inferred: from its code"
+0x04044340,thumb,calibration_first_frame,calibration,L2,"int (_): 0x0c3d in state 1: with settings for a test goes to state 8 and queues four empty frames, else does as layer 1 does in this state (0x0404f808); 0; inferred: from its code"
+0x0404438c,thumb,calibration_ignore_0c3e,calibration,L2,"int (_): 0: 0x0c3e in state 8, nothing to do; inferred: from its code"
+0x04044390,thumb,calibration_ignore_0c3f,calibration,L2,"int (_): 0: 0x0c3f in state 8, nothing to do; inferred: from its code"
+0x04044394,thumb,calibration_list_keep,calibration,L2,"int (*signal): keeps the list of 0x0c7d and its numbers in one of three records: 0x043605a4 for transmitting, 0x043605b8 for receiving, 0x043605cc for the third kind, and frees the one before; 0 for an unknown kind; inferred: from its code"
+0x040443f4,thumb,calibration_list_ramp_send,calibration,L2,"int (is_0, is_1, is_3, is_4): gives the DSP the power ramps of the band that is marked, one of four; 1; inferred: from its code"
+0x0404442e,thumb,calibration_list_prepare,calibration,L2,"int (kind): writes the values that the list has for each channel into the settings and gives the DSP the band's; 0, or 2 for a band that isn't there; inferred: from its code"
+0x040445e8,thumb,calibration_list_results,calibration,L2,"int (_): 0x0c43 in state 9: throws the results away but for the receiving list, whose results it keeps at 0x04360e04, 6 bytes each, at most 200; 0; inferred: from its code"
+0x04044642,thumb,calibration_list_answer,calibration,L2,"int (error, step): sends T_DIAG 0x0c7e: an error, or after the steps 8 and 9 a word for each measurement; 0; inferred: from its code"
+0x04044714,thumb,calibration_lists_clear,calibration,L2,"void (void): forgets the three lists, their results and what the DSP still has; inferred: from its code"
+0x04044782,thumb,calibration_list_start,calibration,L2,"int (*signal): 0x0c7d: with kind 0 to 2 keeps a list, with 3 to 5 runs the transmitting, receiving or third list in state 9; 0; inferred: from its code"
+0x04044872,thumb,calibration_list_ignore,calibration,L2,int (*signal): 0x0c7d in the states 8 and 9: refuses nothing and does nothing; 0; inferred: from its code
+0x04044880,thumb,calibration_list_sync_channel,calibration,L2,"int (*channel, *gain, *band): the first channel of the receiving list, its gain and band; 0 without a list; inferred: from its code"
+0x040448a6,thumb,calibration_list_3_frames,calibration,L2,"int (void): queues one frame of kind 2 for the next entry of the third list, with its channel, its slots and their gains; 1 after the last; inferred: from its code"
+0x04044a28,thumb,calibration_list_receive_frames,calibration,L2,int (void): queues up to four frames of kind 0xe for the next entries of the receiving list and notes what each measures at 0x043606fc; 1 after the last; inferred: from its code
+0x04044c5c,thumb,calibration_list_transmit_frames,calibration,L2,"int (void): queues up to four frames of kind 0xf for the next entries of the transmitting list, with the channel, the slots and the power of each; 1 after the last; inferred: from its code"
+0x04044dfc,thumb,calibration_list_frame,calibration,L2,"int (_): 0x0c3d in state 9: queues the next frames of the list that runs, searches the synchronisation before a receiving list, and at the end answers and goes back to state 1; 0; inferred: from its code"
+0x04044ee6,thumb,calibration_list_time_set,calibration,L2,int (*burst): sets the frame number from the synchronisation burst that was found; 0 for a bad one; inferred: from its code
+0x04044f58,thumb,calibration_list_receive_first,calibration,L2,int (*index): points to the second entry of the receiving list; the first was for the synchronisation; 1; inferred: from its code
+0x04044f7a,thumb,calibration_list_receive_begin,calibration,L2,"int (void): goes to the receiving list's second entry (0x04044f58), clears the notes at 0x043606fc and starts the frames for the list; 1; inferred: from its code"
+0x04044fae,thumb,calibration_list_sync,calibration,L2,"int (_): 0x0c3a in state 9: takes the synchronisation burst: the first sets the time and opens the channel for the second, which starts the receiving list; 0; inferred: from its code"
+0x04045034,thumb,calibration_list_sync_missed,calibration,L2,"int (_): 0x0c47 in state 9: counts the tries left for the synchronisation burst and searches again, or gives up with error 4; 0; inferred: from its code"
+0x04045084,thumb,calibration_list_value,calibration,L2,int (*signal): 0x0c7f in the states 8 and 9: notes a value of the DSP for the next entry of the third list; 0; inferred: from its code
+0x040450bc,thumb,calibration_table_word_keep,calibration,L2,"void (*value, *answer): writes item 0x48 into the settings and puts its address and size into an answer; inferred: from its code"
+0x040450ec,thumb,calibration_table_word_keep_2,calibration,L2,"void (*value): writes item 0x48 into the copy of NV item 2 (0x0402c5c8), if there is one; inferred: from its code"
+0x04045108,thumb,calibration_table_word_answer,calibration,L2,"void (kind, _, result, value): the DSP's answer to its command 0x3a: for kind 4 sends T_DIAG 0x0100 with item 0x48, after keeping the value if the result is 0; inferred: from its code"
+0x0404515a,thumb,calibration_test_step_set,calibration,L2,"void (step): writes the step of the test without a call, 0 to 4, to 0x04302ec8; inferred: from its code"
+0x04045180,thumb,calibration_test_is_set_up,calibration,L2,int (void): whether there are settings for the test without a call; inferred: from its code
+0x0404518c,thumb,calibration_access_switch,calibration,L2,"void (on): sends layer 1's queue 0x0c76 with the channel and the levels for access bursts, or 0x0c77 to stop; inferred: from its code"
+0x040451d4,thumb,calibration_transmit_frames,calibration,L2,"void (channel, new_level): queues four frames of kind 5, the bursts of a block, on a channel and asks for more in time; new_level goes into the first, as where a level was changed; inferred: from its code"
+0x0404528e,thumb,calibration_test_wish_set,calibration,L2,"int (what): writes what the test is to do next, 1 to 7, into its settings; 1; inferred: from its code"
+0x040452b2,thumb,calibration_test_levels_send,calibration,L2,"void (void): gives the DSP a level for each of the four bands (0x040588b0), from the NV data and 0x04043b04; inferred: from its code"
+0x04045326,thumb,calibration_test_level_set,calibration,L2,"void (level): sets the level to transmit with, switches the power control of the network off; inferred: from its code"
+0x04045346,thumb,calibration_test_channel_open,calibration,L2,"int (void): opens the traffic channel of the test's settings: its frames, how it is looped back, its level; 1; inferred: from its code"
+0x040453cc,thumb,calibration_test_gain_get,calibration,L2,"uint (void): the gain that 0x04043ea6 worked out, 1 when it is 0; inferred: from its code"
+0x040453dc,thumb,calibration_test_sync_again,calibration,L2,"int (void): queues empty frames up to the next synchronisation burst of the 51, then the search for it; 1; inferred: from its code"
+0x04045488,thumb,calibration_test_tune,calibration,L2,"int (cell, band): takes the cell found as the serving one, sets the band's levels and gives the DSP the cell and the gain; 1; inferred: from its code"
+0x040454de,thumb,calibration_test_sync_agrees,calibration,L2,int (*burst): whether a second synchronisation burst has the frame number expected and the same code; 0 also for a bad one; inferred: from its code
+0x04045548,thumb,calibration_test_sync_first,calibration,L2,void (*burst): keeps the first burst's code and time at 0x04360648 and sets the frame number by it; inferred: from its code
+0x040455c6,thumb,calibration_list_kind_is_known,calibration,L2,"int (kind): whether a list's kind is 0, 1 or 2; inferred: from its code"
+0x040455da,thumb,calibration_list_band_1_check,calibration,L2,"int (*entry): 0 if the entry's band is 0, 1, 3 or 4, else 2; for entries that transmit; inferred: from its code"
+0x040455f4,thumb,calibration_list_band_2_check,calibration,L2,"int (*entry): as 0x040455da, for entries that receive; inferred: from its code"
+0x0404560e,thumb,calibration_list_finish,calibration,L2,"void (error, step, stop): answers for the list (0x04044642), forgets where it was and goes back to state 1; with stop does first what layer 1 does in that state; inferred: from its code"
+0x04045630,thumb,calibration_list_sync_frames,calibration,L2,"int (void): queues the frames that read a synchronisation burst of the first entry's channel, kind 0xa, and goes to step 6; 1; inferred: from its code"
+0x040456b8,thumb,calibration_list_search_frames,calibration,L2,"int (void): queues the 13 frames that search the frequency burst of that channel, kind 9, and goes to step 3; 1; inferred: from its code"
+0x0404a5ba,thumb,calibration_settings_copy,calibration,L2,void (void): makes copies of the settings and of the 0x30 bytes behind them for the calibration to change; inferred: from its code
+0x0404a67c,thumb,production_block_get,calibration,L2,"void (*out, size): copies 0x30 bytes at +0x1754 of the second fixed NV item; inferred: from its code"
+0x0404a6f2,thumb,calibration_word_store,calibration,L2,"int (value): writes the last word, +0x1780, of NV item 2; 1, or 0 when it can't; inferred: from its code"
+0x0404a740,thumb,production_block_store,calibration,L2,"int (*bytes, size): writes the 0x30 bytes at +0x1754 of NV item 2; inferred: from its code"
+0x0404a7a0,thumb,production_block_prepare,calibration,L2,"void *(*bytes, size, *item_size): a copy of NV item 2 with these bytes changed, for the caller to write; 0 without memory; inferred: from its code"
+0x0404a7ec,thumb,calibration_word_load,calibration,L2,"uint (void): reads the last word of NV item 2; observed: runs; inferred: the rest, from its code"
+0x0404a818,thumb,calibration_afc_store,calibration,L2,int (value): writes the halfword at +0x16 of NV item 2; for the applications; inferred: from its code
+0x0404a860,thumb,calibration_word_is_set,calibration,L2,int (void): whether the last word of NV item 2 isn't 0; 1 too when the item can't be read; inferred: from its code
+0x0405442a,thumb,calibration_search_failed,calibration,L2,"int (*signal): 0x0c47 in state 3 of the calibration: reports the cell without a code, frees its record and goes back to state 1; 0; inferred: from its code"
+0x04055608,thumb,calibration_is_wanted,calibration,L2,int (void): whether any of three flags of the start mode says that a computer calibrates the phone; inferred: from its code
+0x040587f0,thumb,calibration_slots_reset,calibration,L2,void (void): sets frame and half at 0x04303035 so that the first list entry begins at 0; inferred: from its code
+0x040587fc,thumb,calibration_slot_levels_put,calibration,L2,"int (*levels): goes to the next of the four frames, and after the last to the other half, and writes four levels there (0x0402e28c); 1; inferred: from its code"
+0x0405882e,thumb,calibration_slot_get,calibration,L2,"void (*half, *frame): reads half and frame at 0x04303035 of 0x040587fc; inferred: from its code"
 0x042fbe58,label,identity_functions,calibration,L1,for each part of a request the function that writes it and the one that reads it; inferred: 0x04026ab0 and 0x04026b46 call them
 0x0432ceb0,label,serial_tables,calibration,L1,32 addresses of tables; inferred: 0x04027082 reads them
 0x0432cf30,label,diag_battery_functions,calibration,L1,"18 functions, two of them set; inferred: 0x0402716e calls them"

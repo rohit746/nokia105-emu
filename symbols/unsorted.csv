@@ -206,14 +206,10 @@ address,kind,name,module,level,evidence
 0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
 0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
-0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
-0x0402d36a,thumb,,unsorted,L0,"inferred: stores r0 as the halfword at 0x042fc378, then checks it below 10 or 9"
-0x0402d392,thumb,,unsorted,L0,inferred: returns the halfword at 0x042fc378
 0x0402d536,label,,unsorted,L0,inferred: reads the size at offset 32 and pointer at offset 28
 0x0402df36,label,,unsorted,L0,inferred: looks up the byte count for paired byte reads
 0x0402df64,label,,unsorted,L0,inferred: limits the copy loop to half the byte count
 0x0402f852,label,,unsorted,L0,inferred: loads header with compressed data pointer and stored length
-0x0402fa7a,thumb,,unsorted,L0,inferred: returns the base for the buffer pointer and size
 0x04030bd8,label,,unsorted,L0,inferred: scales the index by three words to read the ID
 0x04030c88,label,,unsorted,L0,inferred: reads the second callback at record offset eight
 0x040313fa,label,,unsorted,L0,"observed: in 0x040313f0, calls the entry of a thread"
@@ -247,9 +243,6 @@ address,kind,name,module,level,evidence
 0x0404ceec,label,,unsorted,L0,"inferred: The lookup at 0x0404ceec uses four mode-two banks at displacements minus four, zero, four and eight"
 0x0404cf10,label,,unsorted,L0,"inferred: 0x0404cf10 selects mode-three banks at displacements sixteen, 24, 32 and 40"
 0x0404f0a2,label,,unsorted,L0,inferred: indexes a flag map by the incoming remainder
-0x0404f586,thumb,,unsorted,L0,inferred: 0x000168e8 calls it or is called by it
-0x0404f93e,thumb,,unsorted,L0,inferred: 0x000168e8 calls it or is called by it
-0x0404fb2a,thumb,,unsorted,L0,inferred: 0x000168e8 calls it or is called by it
 0x040503ae,label,,unsorted,L0,inferred: divides by 104 and saves the remainder
 0x040503ce,label,,unsorted,L0,inferred: passes the remainder modulo 104 as the second argument
 0x040503ec,label,,unsorted,L0,inferred: passes the same remainder on the alternate path
@@ -324,10 +317,19 @@ address,kind,name,module,level,evidence
 0x04096618,label,,unsorted,L0,"inferred: 0x040000f4 uses what is there, by the code"
 0x04096d04,label,,unsorted,L0,inferred: 4 pointers at stride 4 select consecutive terminated names
 0x04096dbc,label,,unsorted,L0,"inferred: 0x04004984 uses what is there, by the code"
+0x0409a018,label,,unsorted,L0,inferred: the sizes in bytes of the blocks to transmit; 0x0402dece reads it
+0x0409a29c,label,,unsorted,L0,inferred: the table of functions that 0x04030270 unpacks a line of a picture with
 0x0409a64c,label,,unsorted,L0,"inferred: 0x0403a314 and 0x0403a458 use what is there, by the code"
 0x0409a670,label,,unsorted,L0,"inferred: 0x0403ab24 uses what is there, by the code"
 0x0409a6b4,label,,unsorted,L0,"inferred: 0x0403b22c and 0x0403b30c use what is there, by the code"
 0x0409a6bc,label,,unsorted,L0,observed: seven functions of the calibration tool's channel
+0x0409a770,label,,unsorted,L0,inferred: 5 levels for the bands 0 and 4; 0x04043b04 reads them
+0x0409a775,label,,unsorted,L0,inferred: 5 levels for band 1; 0x04043b04 reads them
+0x0409a77a,label,,unsorted,L0,inferred: 5 levels for band 3; 0x04043b04 reads them
+0x0409adc4,label,,unsorted,L0,"inferred: a byte for each of 51 frames, by which 0x04047c2c knows the first of a block"
+0x0409af48,label,,unsorted,L0,inferred: 114 numbers of the hopping sequence; 0x04051320 reads them
+0x0409b030,label,,unsorted,L0,"inferred: 32 limits of the receive paths, the largest first; 0x0405772c goes through them"
+0x0409b0b0,label,,unsorted,L0,inferred: a header with the address and the size of the DSP's program in the firmware
 0x040a591c,label,,unsorted,L0,"inferred: 0x04064f94 uses what is there, by the code"
 0x040a5940,label,,unsorted,L0,"inferred: 0x04064e00 and 0x04064fd0 use what is there, by the code"
 0x040a6140,label,,unsorted,L0,inferred: The key at 0x040a6140 repeats the final word key in the 82-entry lookup at 0x0405d3b2
@@ -386,10 +388,59 @@ address,kind,name,module,level,evidence
 0x042fbf07,label,,unsorted,L0,"inferred: 0x0001b044 uses what is there, by the code"
 0x042fbf1a,label,,unsorted,L0,"inferred: 0x040042b4 uses what is there, by the code"
 0x042fc094,label,,unsorted,L0,"inferred: 0x0001e312 uses what is there, by the code"
+0x042fc340,label,,unsorted,L0,inferred: the list of functions that 0x0402c038 calls for a storage object that is taken out
+0x042fc358,label,,unsorted,L0,inferred: the address of the request of the diagnostic port that is worked on; 0x0402c90c writes it
+0x042fc35c,label,,unsorted,L0,"inferred: the address of a copy of NV item 2, in which 0x0402c5c8 finds an item"
+0x042fc364,label,,unsorted,L0,"inferred: the 8 bytes of that request's header, for its answer"
+0x042fc36c,label,,unsorted,L0,inferred: the start of layer 1's own bytes: a setting from NV item 0x13
+0x042fc36d,label,,unsorted,L0,inferred: a count that 0x04047a80 raises with the SIMs' requests
+0x042fc36e,label,,unsorted,L0,"inferred: a byte that 0x0402d236 sets while it reports: no neighbours, no report"
+0x042fc36f,label,,unsorted,L0,inferred: a byte: whether T_P_CALIBRATION runs instead of layer 1
+0x042fc370,label,,unsorted,L0,inferred: a byte: whether 0x0402d236 reads the serving cell's system information again too
+0x042fc371,label,,unsorted,L0,"inferred: a byte from NV item 0x1f, up to 4, for the count at 0x042fc372"
+0x042fc372,label,,unsorted,L0,inferred: a byte: what 0x0404a8a8 has left to count of the DSP's messages 0x1a
+0x042fc373,label,,unsorted,L0,inferred: a byte: a start waits until the DSP's sleep is over
+0x042fc374,label,,unsorted,L0,inferred: a byte of the start signal 0x0c01
+0x042fc375,label,,unsorted,L0,inferred: a byte: whether 0x0402d0f6 is among the functions that a paging block calls
 0x042fc378,label,,unsorted,L0,inferred: a halfword in RAM that 0x0402d36a stores and 0x0402d392 returns
+0x042fc37e,label,,unsorted,L0,"inferred: a halfword: what the idle state has to do, a bit each"
+0x042fc380,label,,unsorted,L0,inferred: a halfword: whether the first access burst was queued already
+0x042fc382,label,,unsorted,L0,"inferred: a halfword: how state 6 reads the common channel, and for which SIM"
+0x042fc384,label,,unsorted,L0,inferred: a halfword: the kind of the dedicated channel
+0x042fc386,label,,unsorted,L0,inferred: a halfword: the kind of the channel before
+0x042fc388,label,,unsorted,L0,inferred: a halfword: where the sweep in state 5 leads
+0x042fc38a,label,,unsorted,L0,inferred: a halfword: the limit of the count at 0x042fc38c
+0x042fc38c,label,,unsorted,L0,inferred: a halfword: how often the idle state was looked after since the neighbours were last read
+0x042fc390,label,,unsorted,L0,inferred: a word: whose power sweep it is
+0x042fc394,label,,unsorted,L0,inferred: the timer of the idle measurements; 0x0402d170 makes it
+0x042fc398,label,,unsorted,L0,inferred: the timer of 8 s that 0x0402cc54 makes
+0x042fc39c,label,,unsorted,L0,inferred: the timer that 0x0402d3ba stops when speech is switched
+0x042fc3a5,label,,unsorted,L0,inferred: a byte: whether the timer at 0x042fc394 is the one of 2 s
+0x042fc3a8,label,,unsorted,L0,inferred: a word: after how many calls 0x0402d0f6 sends the DSP a command
+0x042fc3b4,label,,unsorted,L0,inferred: a word: the mode of the traffic channel in the DSP's numbers; 0x04057b18 writes it
+0x042fc3bd,label,,unsorted,L0,inferred: a byte: whether 0x042fc3c6 holds a level
+0x042fc3be,label,,unsorted,L0,inferred: a byte: the state that 0x0402d8a4 was told last
+0x042fc3bf,label,,unsorted,L0,inferred: a byte: whether the DSP's answer about a table is awaited
+0x042fc3c0,label,,unsorted,L0,inferred: a byte: whether empty paging blocks are handed up too
+0x042fc3c2,label,,unsorted,L0,inferred: a halfword: the ticks between two rounds of 0x0402d6fc
+0x042fc3c6,label,,unsorted,L0,inferred: a halfword: a transmit level that takes the place of the network's
+0x042fc3c8,label,,unsorted,L0,inferred: the address of a function for 0x0402d8a4; nothing seen sets it
+0x042fc3d8,label,,unsorted,L0,inferred: the address of the function for the DSP's answer 0x0c4a
+0x042fc3dc,label,,unsorted,L0,inferred: a byte: how many parts work with the DSP; 0x0402dfba and 0x0402df8a count
+0x042fc3dd,label,,unsorted,L0,inferred: a byte that goes with the DSP's command 0 for a table: 1 for the bands 0 and 1
+0x042fc3e0,label,,unsorted,L0,inferred: a byte: the DSP was told to break off a long sleep and hasn't answered yet
+0x042fc3e4,label,,unsorted,L0,inferred: a halfword: after how many frames of a sleep the DSP asks for more
+0x042fc3e8,label,,unsorted,L0,inferred: the address of the memory shared with the DSP
+0x042fc3ec,label,,unsorted,L0,"inferred: the address of the samples in that memory, +0x6f6"
+0x042fc3fc,label,,unsorted,L0,inferred: a word: the number of the next frame to queue
+0x042fc400,label,,unsorted,L0,inferred: a word: the frame number kept while a sleep is broken off
+0x042fc404,label,,unsorted,L0,inferred: a word: when the DSP's last message came
+0x042fc410,label,,unsorted,L0,inferred: the address of the memory with the DSP's unpacked program
 0x042fc420,label,,unsorted,L0,"inferred: 0x04030090 uses what is there, by the code"
+0x042fc424,label,,unsorted,L0,inferred: a word that 0x0402fb3c keeps for drawing pictures
 0x042fc430,label,,unsorted,L0,"inferred: 0x04030090 uses what is there, by the code"
 0x042fc434,label,,unsorted,L0,"inferred: 0x04030090 uses what is there, by the code"
+0x042fc43c,label,,unsorted,L0,inferred: a word: whether 0x0402fb3c keeps its value
 0x042fc590,label,,unsorted,L0,"inferred: 0x04032a6e uses what is there, by the code"
 0x042fc598,label,,unsorted,L0,"inferred: 0x04033a50 uses what is there, by the code"
 0x042fc5a8,label,,unsorted,L0,"inferred: 0x0403374e uses what is there, by the code"
@@ -403,6 +454,76 @@ address,kind,name,module,level,evidence
 0x043025b4,label,,unsorted,L0,"inferred: 0x0403abac uses what is there, by the code"
 0x043025c0,label,,unsorted,L0,"inferred: 0x0403b58c uses what is there, by the code"
 0x043025c4,label,,unsorted,L0,"inferred: 0x0403b6d4 uses what is there, by the code"
+0x04302eac,label,,unsorted,L0,inferred: a halfword: the sum of the first number of the calibration's measurements
+0x04302eae,label,,unsorted,L0,inferred: a halfword: its mean
+0x04302eb0,label,,unsorted,L0,inferred: a halfword: the mean of the second number of the calibration's measurements
+0x04302ec0,label,,unsorted,L0,inferred: a word: the sum of the second number of the calibration's measurements
+0x04302ec8,label,,unsorted,L0,"inferred: a word: the step of the test without a call, 0 to 4"
+0x04302edf,label,,unsorted,L0,"inferred: a byte: the gain of the test without a call, and its lowest bit"
+0x04302ee4,label,,unsorted,L0,inferred: a byte that 0x040473d4 reads and nothing seen sets
+0x04302ee5,label,,unsorted,L0,inferred: a byte: whether cell broadcast is read
+0x04302ee6,label,,unsorted,L0,inferred: a byte: the serving cell before a dedicated channel; its channel lies 4 bytes on
+0x04302ee8,label,,unsorted,L0,inferred: a byte: how long the cell of before a handover still counts
+0x04302ee9,label,,unsorted,L0,inferred: a byte: the number of that cell
+0x04302ef0,label,,unsorted,L0,"inferred: a word: the channel of a serving cell that was lost, 0xffff for none"
+0x04302ef4,label,,unsorted,L0,inferred: a set of 32 cells: whose code T_P_RRA waits for
+0x04302ef8,label,,unsorted,L0,inferred: the timer for the answers from system information that is kept
+0x04302efc,label,,unsorted,L0,inferred: a set of 32 cells: whose synchronisation burst is to be read
+0x04302f00,label,,unsorted,L0,inferred: a set of 32 cells: whose system information is wanted
+0x04302f04,label,,unsorted,L0,inferred: a set of 32 cells: whose frequency burst is to be searched
+0x04302f08,label,,unsorted,L0,inferred: a halfword or more: which blocks of the serving cell's system information are wanted
+0x04302f0c,label,,unsorted,L0,"inferred: the DSP's notes about speech: whether the voice part is loaded, speech down and up"
+0x04302f0f,label,,unsorted,L0,"inferred: a byte: how often the DSP was stopped, for command 0x1b"
+0x04302f10,label,,unsorted,L0,inferred: a byte: whether the end of a handover is to be reported
+0x04302f18,label,,unsorted,L0,"inferred: a word: the thread that waits for an answer of the DSP, 0x5d for none"
+0x04302f24,label,,unsorted,L0,inferred: a byte: the serving cell was lost; nothing seen reads it
+0x04302f28,label,,unsorted,L0,inferred: a word: what to answer to a RATSCCH message
+0x04302f30,label,,unsorted,L0,inferred: a word: the phase of the AMR codec's mode that is kept
+0x04302f3a,label,,unsorted,L0,"inferred: a halfword: how the receive path is chosen, two bits of the first fixed NV item"
+0x04302f48,label,,unsorted,L0,"inferred: the address of the first fixed NV item, for layer 1"
+0x04302f52,label,,unsorted,L0,inferred: a byte: the next frames have to come to the start of a block first
+0x04302f53,label,,unsorted,L0,inferred: a byte: whether the channel that is set hops
+0x04302f55,label,,unsorted,L0,inferred: a byte: the next frame that sends takes over power and timing advance
+0x04302f5c,label,,unsorted,L0,inferred: a halfword: the place among 102 frames at which an SDCCH's measurements end
+0x04302f5e,label,,unsorted,L0,inferred: a halfword: the place of the idle frame among the 104 of a traffic channel
+0x04302f8c,label,,unsorted,L0,inferred: the start of 4 bytes and more about the frames of a dedicated channel
+0x04302f8d,label,,unsorted,L0,inferred: a byte: the frames of a traffic channel have to come to the start of a round
+0x04302f8e,label,,unsorted,L0,inferred: a byte: the channel changes at a starting time
+0x04302f90,label,,unsorted,L0,inferred: a byte: 0x0402dcda marks fewer frames
+0x04302f91,label,,unsorted,L0,inferred: a byte: whether the frame before read a synchronisation burst
+0x04302f92,label,,unsorted,L0,"inferred: three halfwords: the frames until system information, the common channel's next block and the paging block, during access"
+0x04302f98,label,,unsorted,L0,inferred: a byte: whether the DSP is copying a piece of memory
+0x04302f99,label,,unsorted,L0,inferred: a byte: speech isn't to be switched off for other sounds
+0x04302f9a,label,,unsorted,L0,inferred: a byte: 0x04050b8c sends the numbers of 0x04050b4e again
+0x04302fa0,label,,unsorted,L0,inferred: the address of a function for the end of a play; nothing seen sets it
+0x04302fa8,label,,unsorted,L0,inferred: the address of a function for the DSP's message 0x20; nothing seen sets it
+0x04302fac,label,,unsorted,L0,inferred: the address of the function that gets the speech from the network
+0x04302fb0,label,,unsorted,L0,inferred: the address of the function that gets the speech to the network
+0x04302fb8,label,,unsorted,L0,"inferred: a word: the AMR mode of a recording, 0 to 7"
+0x04302fbc,label,,unsorted,L0,inferred: the address of the function for the DSP's message 0x21
+0x04302fc4,label,,unsorted,L0,inferred: the start of bytes about requests: a first block of the common channel during access
+0x04302fc6,label,,unsorted,L0,inferred: a byte: the handover goes to a channel on the new cell's first carrier
+0x04302fd0,label,,unsorted,L0,"inferred: the state of the loop from the microphone to the loudspeaker: off, its size, both places and its memory"
+0x04302ff4,label,,unsorted,L0,inferred: a word: when the power sweep ended
+0x04302ff8,label,,unsorted,L0,"inferred: a byte: whether a hopping list has just two channels, both first carriers"
+0x04302ff9,label,,unsorted,L0,inferred: a byte that is set after the DSP's messages are handled
+0x04302ffa,label,,unsorted,L0,inferred: a byte: the limit of the radio link
+0x04302ffb,label,,unsorted,L0,inferred: a byte: how many bad blocks are left until the radio link is lost
+0x04302ffc,label,,unsorted,L0,inferred: a byte: the network colour codes of neighbours that are allowed
+0x04302fff,label,,unsorted,L0,inferred: a byte: a test loop is wanted
+0x04303000,label,,unsorted,L0,inferred: a byte: the DSP has the test loop
+0x04303004,label,,unsorted,L0,"inferred: a word: the bands that the phone uses, 0 to 12"
+0x0430300c,label,,unsorted,L0,inferred: a word: the network's rule for silence in pauses of speech
+0x04303010,label,,unsorted,L0,"inferred: a word: that rule, kept during a handover"
+0x04303018,label,,unsorted,L0,inferred: a word: which change of channel is going on; 0x040575b0 writes it
+0x0430301c,label,,unsorted,L0,"inferred: 8 bytes: whether the DSP told its version, and three numbers of it"
+0x04303024,label,,unsorted,L0,inferred: a word: what the free frames of a dedicated channel do
+0x04303029,label,,unsorted,L0,inferred: a byte: the cell whose frequency burst is searched in them
+0x0430302c,label,,unsorted,L0,inferred: a byte: whether the network controls the power of its bursts
+0x0430302d,label,,unsorted,L0,inferred: a byte: the timing advance that the network ordered last
+0x04303035,label,,unsorted,L0,inferred: two bytes: which half and frame of the table of 0x0402e28c the calibration wrote last
+0x0430303a,label,,unsorted,L0,inferred: a byte: the next timing advance counts at once
+0x0430303b,label,,unsorted,L0,inferred: 4 bytes: the strongest levels of a product with limits of its own
 0x04304294,label,,unsorted,L0,inferred: 10 pointers at stride 8 select consecutive terminated names
 0x043042e4,label,,unsorted,L0,inferred: 6 pointers at stride 4 select consecutive terminated names
 0x04304a14,label,,unsorted,L0,inferred: count for the word lookup in initialized RAM
@@ -428,10 +549,67 @@ address,kind,name,module,level,evidence
 0x04318840,label,,unsorted,L0,"inferred: 0x0400deb4 uses what is there, by the code"
 0x0432d104,label,,unsorted,L0,"inferred: 0x0001b04a uses what is there, by the code"
 0x0432d620,label,,unsorted,L0,"inferred: 0x0001e64a uses what is there, by the code"
+0x0432f12c,label,,unsorted,L0,"inferred: 0x8c bytes of counts of layer 1, for the engineering screens"
+0x04330058,label,,unsorted,L0,inferred: 20 places for functions that a paging block calls
+0x043300a8,label,,unsorted,L0,inferred: 10 bytes: the DSP's last answer about a table
+0x04330134,label,,unsorted,L0,inferred: a word: the size of the DSP's patch
+0x04330138,label,,unsorted,L0,inferred: the address of the DSP's patch
+0x04330140,label,,unsorted,L0,inferred: six tables of chips and which program of the DSP they take; 0x0402f7b8 fills them
 0x04358bcc,label,,unsorted,L0,"inferred: 0x0403aa8c uses what is there, by the code"
 0x04358c14,label,,unsorted,L0,"inferred: 0x04063fc8 and 0x04063fcc use what is there, by the code"
 0x04358c74,label,,unsorted,L0,"inferred: 0x0403b566 uses what is there, by the code"
 0x043591b8,label,,unsorted,L0,"inferred: 0x0403b774 uses what is there, by the code"
+0x043605a4,label,,unsorted,L0,inferred: the record of the calibration's transmitting list
+0x043605b8,label,,unsorted,L0,inferred: the record of the calibration's receiving list
+0x043605cc,label,,unsorted,L0,inferred: the record of the calibration's third list
+0x04360618,label,,unsorted,L0,inferred: a word: the band that the calibration measures in
+0x0436061c,label,,unsorted,L0,inferred: a halfword: the channel of the calibration
+0x0436061e,label,,unsorted,L0,"inferred: a halfword: the level of the calibration, 0xffff for none"
+0x04360628,label,,unsorted,L0,inferred: a halfword: how many measurements the calibration takes the mean of
+0x04360630,label,,unsorted,L0,inferred: 0x18 bytes about the calibration's access bursts
+0x04360648,label,,unsorted,L0,inferred: the record of the cell of the test without a call
+0x043606fc,label,,unsorted,L0,inferred: 50 records of 0x24 bytes: what each entry of the receiving list measures
+0x04360e04,label,,unsorted,L0,"inferred: 200 results of the receiving list, 6 bytes each"
+0x0436161c,label,,unsorted,L0,"inferred: a byte: the SIM whose cell layer 1 follows, 0xff for none"
+0x0436161d,label,,unsorted,L0,inferred: a byte: the SIMs that want cell broadcast
+0x04361622,label,,unsorted,L0,inferred: two halfwords: how often each SIM's paging block was lost to the other's
+0x0436162c,label,,unsorted,L0,"inferred: a word: whether paging, 1, or system information, 2, comes next"
+0x04361630,label,,unsorted,L0,inferred: the serving cell's record as it was before a handover
+0x043617a4,label,,unsorted,L0,"inferred: 32 records of cells, 0xb4 bytes each"
+0x04362e24,label,,unsorted,L0,"inferred: 32 addresses: the strongest known neighbours, in order"
+0x04362ea4,label,,unsorted,L0,inferred: the ring of 32 requests for system information that is kept
+0x04362f68,label,,unsorted,L0,"inferred: the phase of the AMR codec's mode, and the changes of it that wait"
+0x04362f7c,label,,unsorted,L0,inferred: 0x18 bytes: the AMR settings in use
+0x04362fa8,label,,unsorted,L0,"inferred: the table of settings for sound, 0x25c bytes"
+0x04363204,label,,unsorted,L0,"inferred: a word for each frame of a channel's schedule, up to 104"
+0x04363564,label,,unsorted,L0,inferred: the start of what tells whether the phone rests: two rings of ten values
+0x0436359c,label,,unsorted,L0,inferred: 6 bytes: the state of a sweep over the list of neighbours
+0x043635a8,label,,unsorted,L0,inferred: a ring of 30 measurements from the DSP's message 0x25
+0x043635e8,label,,unsorted,L0,inferred: a byte: whether the numbers of the DSP's message 0x28 are wanted; they lie behind it
+0x0436361c,label,,unsorted,L0,inferred: three lists of the ten strongest neighbours with their levels
+0x04363698,label,,unsorted,L0,"inferred: the serving SIM's neighbours, by the serving cell's band and others"
+0x0436379a,label,,unsorted,L0,"inferred: 971 records of 6 bytes: level, count and gain of each channel"
+0x04364e60,label,,unsorted,L0,inferred: a byte: the power sweep covers the list of neighbours only
+0x04364e62,label,,unsorted,L0,"inferred: three halfwords: the next, the first and the last channel of a power sweep"
+0x04364ed0,label,,unsorted,L0,inferred: 128 records of 0x1c bytes: the neighbours
+0x04365cd0,label,,unsorted,L0,"inferred: the 16 bytes behind them, among them how many there are"
+0x04365ce0,label,,unsorted,L0,inferred: a bit for each channel: whether it is among the strongest
+0x04365d5a,label,,unsorted,L0,inferred: the ten strongest neighbours of each SIM
+0x04365d82,label,,unsorted,L0,inferred: a byte for each of 971 channels: its place among the neighbours
+0x043661d4,label,,unsorted,L0,inferred: the neighbours of both SIMs in one list
+0x043663d8,label,,unsorted,L0,inferred: 64 notes of 0x1c bytes about neighbours that left the list
+0x04366bd4,label,,unsorted,L0,inferred: 16 bytes: the cell of the handover that is under way
+0x04366ef4,label,,unsorted,L0,inferred: the addresses of the four records of a channel
+0x04366f04,label,,unsorted,L0,inferred: when a test loop was asked for; on or off and its kind follow
+0x04366f0c,label,,unsorted,L0,inferred: a word: the kind of the test loop
+0x04366f10,label,,unsorted,L0,inferred: 16 bytes about the next access burst
+0x04366fb8,label,,unsorted,L0,inferred: 184 records of 0x1c bytes: a channel's levels on both receive paths
+0x043683dc,label,,unsorted,L0,inferred: a byte: a handover waits for the new cell's synchronisation burst
+0x043683e4,label,,unsorted,L0,inferred: 0x1a8 bytes: the signal of that handover
+0x0436858c,label,,unsorted,L0,"inferred: the test of an application that transmits or measures: whether there is one, kind, channel, band, level"
+0x0436861e,label,,unsorted,L0,inferred: the channels that layer 1 hands to the monitor
+0x043686af,label,,unsorted,L0,inferred: a byte: the next transmit level counts at once
+0x043686b4,label,,unsorted,L0,inferred: a word: the frame in which the dedicated channel began
 0x043699a8,label,,unsorted,L0,inferred: structures in RAM that 0x0807091a reads the row of its table from
 0x0436b1e4,label,,unsorted,L0,"inferred: words in RAM, 32 bytes apart, that 0x081f9896 reads the row of its table from"
 0x04375380,label,,unsorted,L0,"inferred: 0x0406351e uses what is there, by the code"
