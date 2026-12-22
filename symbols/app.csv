@@ -1,0 +1,82 @@
+address,kind,name,module,level,evidence
+0x0400e30a,thumb,window_message_post,app,L2,"void (window, message, *data, size): sends T_P_APP the signal 0xe109 with a copy of the data, for 0x040107a4 to hand it to the window; inferred: from its code"
+0x0400e34c,thumb,app_wake_post,app,L2,"void (void): sends T_P_APP the signal 0xffff, which carries nothing but the application's number, 0x15; inferred: from its code"
+0x0400f04e,thumb,deadloop_expired,app,L2,void (void): the function of the timer of 0x0400f05e: an assertion when the word at 0x042f9f2c is not 0; inferred: from its code
+0x0400f05e,thumb,deadloop_timer_start,app,L2,"void (ms): makes the timer that calls 0x0400f04e once, unless there is one; inferred: from its code"
+0x0400f07a,thumb,deadloop_timer_stop,app,L2,void (void): deletes that timer; inferred: from its code
+0x0400f08e,thumb,deadloop_note,app,L2,"void (a, b): keeps the words that 0x0400f04e looks at, 0x042f9f2c and the next; inferred: from its code"
+0x0400f094,thumb,drive_space_kb,app,L2,"uint (drive): a number of bytes that the file system gives for a drive, in KB; inferred: from its code"
+0x0400f0c2,thumb,browser_agent_text,app,L2,char *(void): the text with which a browser of this phone names itself; inferred: from its code
+0x0400f0c6,thumb,browser_profile_text,app,L2,char *(void): the address of the phone's description for web servers; inferred: from its code
+0x0400f2e0,thumb,key_event_direction,app,L2,"int (event): 1 for the keys up, # and louder going down (0xfa01, 0xfa13, 0xfa19) or held (0xfe01, 0xfe13, 0xfe19), 0 for down, * and quieter, -1 for all others; inferred: from its code"
+0x0400f340,thumb,app_speed_hold,app,L3,int (what): asks for the bus speed in the name of T_P_APP (0x0001e62e); 1; observed: tools/drivers.py tour --module app: returns 0x1
+0x0400f354,thumb,app_speed_let_go,app,L3,int (void): takes that request back (0x0001e642); 1; observed: tools/drivers.py tour --module app: returns 0x1
+0x0400f54a,thumb,app_start,app,L3,"void (void): sets up what the applications need first: the state of the keys and the display (0x04010544), the messages between windows, the timers, the table of handles (0x0403ce16), the screen and the windows; observed: tools/drivers.py tour --module app: calls 0x04010544"
+0x0400f57a,thumb,app_modules_init,app,L2,void (void): calls the set-up function of each application in turn; observed: tools/drivers.py tour --module app: runs
+0x0400f5fe,thumb,app_speed_user_get,app,L3,"uint (void): the user number with which T_P_APP asks for the bus speed, from 0x042fa084; observed: tools/drivers.py ""app calls"" --module app: returns 0x46524553"
+0x0400f604,thumb,app_speed_update,app,L2,"void (void): asks for more bus speed while the applications let more than one key count at a time, and takes it back after; observed: tools/drivers.py tour --module app: runs"
+0x0400f8e2,thumb,app_watch_restart,app,L2,"void (void): starts T_P_APP's time in the watchdog's list anew (0x0403c126, 0x0403c12a); inferred: from its code"
+0x0400f902,thumb,app_modules_register,app,L2,void (void): calls the function of each application that makes its windows and menus known; observed: tools/drivers.py tour --module app: runs
+0x0400f998,thumb,display_is_on,app,L3,"int (void): 1 when the display's state at 0x042fa090 is 0, lit, or 1, dimmed; 0 when it is off; observed: tools/drivers.py tour --module app: returns 0x1"
+0x0400f9ac,thumb,display_clock_timer_start,app,L2,"void (void): starts timer 13 of the applications, whose function is 0x04010a12, with the time of the automatic key lock or else that of the light, when 0x0401056a allows it; observed: tools/drivers.py tour --module app: runs"
+0x0400f9ec,thumb,key_lock_timer_start,app,L2,"void (void): starts timer 10 of the applications, whose function is 0x04010898, with the time that the settings have for the automatic key lock; observed: tools/drivers.py tour --module app: runs"
+0x0400fa16,thumb,display_clock_timer_stop,app,L2,void (void): stops timer 13; observed: tools/drivers.py day --module app: runs
+0x0400fa20,thumb,key_lock_timer_stop,app,L2,void (void): stops timer 10; observed: tools/drivers.py day --module app: runs
+0x0400fa2a,thumb,display_may_sleep,app,L3,"int (void): 1 in the modes 0, 3 and 4 at 0x042fa090+0x14, 0 in the modes 1 and 2; observed: tools/drivers.py tour --module app: returns 0x1"
+0x0400fa4a,thumb,light_timer_start,app,L3,"void (void): starts timer 4, the light's, whose function is 0x0401066c: with the setting's time while lit, 5 s while dimmed, 12 s when the phone is only on to charge; not when the display may not sleep or the setting is always on; observed: tools/drivers.py tour --module app: calls 0x0400fa2a"
+0x0400fac8,thumb,keypad_light_timer_start,app,L2,"void (void): starts timer 6 with the time that the settings have for the keypad's light, unless it is 0; observed: tools/drivers.py tour --module app: runs"
+0x0400faf4,thumb,keypad_light_on,app,L3,"void (on): switches the keypad's light (0x04000bfa), and for on starts its timer; observed: tools/drivers.py tour --module app: calls 0x0400fac8"
+0x0400fb0e,thumb,display_off_note,app,L2,void (off): keeps whether the display is off at 0x042fa090+2; the two functions it calls do nothing; observed: tools/drivers.py day --module app: runs
+0x0400fb26,thumb,display_panel_sleep,app,L2,"void (sleep): lets the panel sleep or wakes it (0x04001edc), and stops or starts the clock of window 0x29 when that is open; observed: tools/drivers.py day --module app: runs"
+0x0400fb58,thumb,light_timer_restart,app,L2,"void (void): starts timer 4 with the setting's time, or 12 s when the phone is only on to charge; observed: tools/drivers.py tour --module app: runs"
+0x0400fba0,thumb,display_wake,app,L3,"void (void): lights the display: from off wakes the panel, draws the windows again and waits 20 ms before the light; from dimmed sets the light back; then starts the light's timer; how much of this depends on the mode at 0x042fa090+0x14; observed: tools/drivers.py tour --module app: calls 0x0400fb58"
+0x0400fce2,thumb,display_and_keypad_wake,app,L3,"void (void): 0x0400fba0, then the keypad's light when its setting is on, or automatic and the hour is not from 6 to 17; observed: tools/drivers.py tour --module app: calls 0x0400fba0 and 0x0400faf4"
+0x0400fd1e,thumb,key_event_display,app,L3,"int (event, key, *pass): what a key does to the display before the windows get it: wakes it, or with the keys locked only for some keys, a headset and a charger; 1 when the event ends here; observed: tools/drivers.py tour --module app: returns 0x0, calls 0x0400f998, 0x0400fce2 and 0x0400fa4a"
+0x0400fe4a,thumb,key_event_before,app,L3,"int (event, key): sees every key event first: the display (0x0400fd1e), the headset (0x04010af0), the timers of the key lock and the dial tones of a call; 0 keeps the event from the windows; observed: tools/drivers.py tour --module app: returns 0x1, calls 0x0400f998, 0x0400fd1e and 0x04010af0 first"
+0x0401000e,thumb,key_event_tone,app,L3,"void (event, key): plays the tone of a key, unless an application has switched it off (0x040109b0), a window of the key lock is open or the display is off; observed: tools/drivers.py tour --module app: calls 0x0400f998"
+0x040100e4,thumb,headset_button_event,app,L3,"int (event, key, *pass): key 0x1f, the headset's button: hands its going up and being held to the sounds that come out of the headset, and in a call to the call's window; 1 when it was that key; observed: tools/drivers.py tour --module app: returns 0x0"
+0x0401014c,thumb,volume_changed,app,L2,void (*level): what the volume window calls when the level changes: sets it for the applications' sounds; inferred: from its code
+0x04010162,thumb,volume_changed_playing,app,L2,void (*level): the same while something plays: sets the player's level and keeps it in the settings; inferred: from its code
+0x04010184,thumb,volume_key_event,app,L3,"int (event, key, *pass): the keys 0x19 and 0x1a, louder and quieter: silences a ringing phone, or changes the volume of the call, the player or the applications and opens the volume window; 1 when the event ends here; observed: tools/drivers.py tour --module app: returns 0x0, calls 0x0400f998"
+0x040102fe,thumb,key_event_system,app,L3,"int (event, key): the keys that no window gets: volume (0x04010184) and the headset's button (0x040100e4); 0 when one was taken; observed: tools/drivers.py tour --module app: returns 0x1, calls 0x04010184 and 0x040100e4"
+0x0401032c,thumb,end_key_pressed,app,L3,"void (void): the red key: ends what a call waits for, and with no call closes every window up to the home screen; observed: tools/drivers.py tour --module app: calls 0x040105dc"
+0x04010454,thumb,headset_plug_timer,app,L2,void (void): the function of the timer of a second that 0x04010464 starts when a headset goes in: stops it and forgets its number; inferred: from its code
+0x04010464,thumb,key_event_after,app,L2,"void (event): what a key event does once the windows have had it: the red key closes them (0x0401032c), held it switches the phone off or shuts the running application down; a headset that goes in or out lights the display; observed: tools/drivers.py tour --module app: runs"
+0x04010544,thumb,display_state_init,app,L2,"void (on): the display's state at 0x042fa090: lit or off, the mode that never sleeps, no timers; observed: tools/drivers.py tour --module app: runs"
+0x0401055e,thumb,display_wake_if,app,L2,void (on): 0x0400fce2 when on; inferred: from its code
+0x0401056a,thumb,key_lock_allow,app,L3,"void (allow): lets the applications' key lock and its clock start by themselves, and starts or stops the timers 10 and 13; not while a call goes on; observed: tools/drivers.py tour --module app: calls 0x0400f9ec and 0x0400f9ac"
+0x0401059a,thumb,display_sleep_allow,app,L3,"void (allow): sets the mode at 0x042fa090+0x14 to 0 or 1, unless it is 2, starts the light's timer when allowed, then does 0x0401056a; observed: tools/drivers.py tour --module app: calls 0x0400fa4a and 0x0401056a"
+0x040105c0,thumb,light_timer_stop,app,L2,void (void): stops timer 4; inferred: from its code
+0x040105ca,thumb,display_nothing_1,app,L2,void (void): does nothing; inferred: from its code
+0x040105cc,thumb,keypad_light_timer_stop,app,L2,void (void): stops timer 6; observed: tools/drivers.py day --module app: runs
+0x040105d6,thumb,display_nothing_2,app,L2,void (void): does nothing; inferred: from its code
+0x040105d8,thumb,app_return_0,app,L3,int (timer): 0; stands where a timer's function is asked for; observed: tools/drivers.py tour --module app: returns 0x0
+0x040105dc,thumb,app_return_1,app,L3,int (void): 1; observed: tools/drivers.py tour --module app: returns 0x1
+0x040105e0,thumb,display_off,app,L3,"void (lock): switches the light off, notes the state 2, and with lock set, no key lock yet and nothing going on locks the keys, else lets the panel sleep; tells the window in front with the message 0xf042; observed: tools/drivers.py day --module app: calls 0x0400fb26 and 0x0400fb0e"
+0x0401066c,thumb,light_expired,app,L3,"int (void): the function of timer 4: dims the display, and the next time switches it off; not while a key is held, a call goes on or the settings keep it lit; 1; observed: tools/drivers.py day --module app: returns 0x1, calls 0x0400fa2a, 0x04010b5e and 0x0400fa4a"
+0x04010700,thumb,key_translate,app,L3,"uint (key): replaces a key's number by the other of the 12 pairs at 0x04097183, or leaves it; observed: tools/drivers.py tour --module app: returns 0x18 and 0x1b"
+0x04010720,thumb,key_from_code,app,L3,"uint (code): the applications' number of a key code of the keypad: its place among the 105 bytes at 0x0409711a, then 0x04010700; observed: tools/drivers.py tour --module app: returns 0x18 and 0x1b, calls 0x04010700"
+0x04010758,thumb,display_off_now,app,L3,"void (void): switches the display off without a look at the mode, and tells the window in front with the message 0xf042; observed: tools/drivers.py power --module app: calls 0x0400fb26"
+0x04010794,thumb,light_timer_restart_2,app,L3,void (void): 0x0400fb58; observed: tools/drivers.py day --module app: calls 0x0400fb58
+0x0401079c,thumb,display_is_on_2,app,L3,"int (void): 0x0400f998; observed: tools/drivers.py charge --module app: returns 0x1, calls 0x0400f998"
+0x040107a4,thumb,system_message,app,L2,"void (message, *data): the signals 0xe101 to 0xe112 that no window takes: hands each to the application it is for, and 0xe109 to the window that 0x0400e30a names; inferred: from its code"
+0x0401085a,thumb,display_off_locked,app,L2,"void (void): stops the timers 6, 10 and 13, switches the keypad's light off, and the display with the key lock (0x040105e0 with 1), unless the window 0x26 or 0x2c is on top; inferred: from its code"
+0x04010898,thumb,key_lock_expired,app,L2,"int (void): the function of timer 10: locks the keys, or switches the display off when that is not wanted; 1; inferred: from its code"
+0x040108e8,thumb,display_state_get,app,L3,"int (void): 0 lit, 1 dimmed, 2 off; observed: tools/drivers.py tour --module app: returns 0x0"
+0x040108ee,thumb,name_list_find,app,L2,"void *(*list, *name): the node with this name in a ring, or 0; observed: tools/drivers.py ""app snake"" --module app: runs"
+0x04010920,thumb,name_list_change,app,L3,"void *(*list, *name, remove): adds a copy of a name to a ring of names, if it isn't there, or takes it out; the ring's first node, 0 when empty; observed: tools/drivers.py ""app snake"" --module app: calls 0x040108ee"
+0x040109b0,thumb,key_tone_off_by,app,L3,"void (*name, end): an application that wants no key tones, or no longer: the names at 0x042fa090+8; observed: tools/drivers.py ""app snake"" --module app: calls 0x04010920"
+0x040109c2,thumb,name_list_2_change,app,L2,"void (*name, end): the same for the names at 0x042fa090+0xc; inferred: from its code"
+0x040109d4,thumb,key_tone_off_both,app,L2,"void (*name, end): both lists; inferred: from its code"
+0x040109e8,thumb,app_is_idle,app,L2,int (void): 1 when none of the three applications asked is busy; inferred: from its code
+0x04010a12,thumb,display_clock_expired,app,L3,"int (void): the function of timer 13: opens the clock of the locked phone when the settings want it, else switches the display off; 1; observed: tools/drivers.py day --module app: returns 0x1, calls 0x040105e0"
+0x04010a58,thumb,key_event_allowed,app,L3,"int (event, key): whether the windows get a key event: with the display off or the keys locked only some do; observed: tools/drivers.py tour --module app: returns 0x1, calls 0x0400f998"
+0x04010af0,thumb,headset_plug_event,app,L3,"int (event, key, *pass): key 0x20, down for a headset that goes in and up for one that goes out: has the sounds choose their route again, tells the applications that play, and draws the window in front again; 1 when it was that key; observed: tools/drivers.py tour --module app: returns 0x0"
+0x04010b48,thumb,display_stay_dimmed,app,L2,"void (on): sets the mode at 0x042fa090+0x14 to 4, in which the display is only dimmed at first, or to 0; not in the modes 1 and 2; inferred: from its code"
+0x04010b5e,thumb,key_is_held,app,L3,"int (void): whether a key is down now, among the up to three that are followed; the display then stays lit; observed: tools/drivers.py day --module app: returns 0x0"
+0x0403cf5e,thumb,memory_is_low,app,L3,"int (limit, size): whether less than 20% (0) or 5% (1) of the common memory would be free after taking size bytes; 0 for other limits; observed: tools/drivers.py tour --module app: returns 0x0"
+0x0409711a,label,key_codes,app,L1,"observed: 105 bytes, the key code of each key number; 0x04010720 looks through it"
+0x04097183,label,key_pairs,app,L1,observed: 12 pairs of key numbers; 0x04010700 reads it
+0x042f9f2c,label,deadloop_words,app,L1,observed: two words; 0x0400f08e writes them
+0x042fa084,label,app_speed_state,app,L1,"observed: whether T_P_APP asks for speed, its user number and its record of the watch; 0x0400f604 uses it"
+0x042fa090,label,display_state,app,L1,"observed: +1 whether the key lock may start, +0x10 lit, dimmed or off, +0x14 the mode; 0x04010544 sets it"

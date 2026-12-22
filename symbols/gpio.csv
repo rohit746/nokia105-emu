@@ -54,12 +54,18 @@ address,kind,name,module,level,evidence
 0x04000cb8,thumb,output_91_set,gpio,L3,"void (on): output 0x5b; observed: tools/drivers.py ""app radio"": writes 0x8a000000, reads 0x8a000004 and 0x8a000008"
 0x04000cc4,thumb,output_0_pulse,gpio,L3,"void (void): output 0 low for 1 ms, then high and an input; observed: tools/drivers.py tour: calls 0x04000cf2 and 0x040007b8"
 0x04000cf2,thumb,output_direction_set,gpio,L3,"void (output, out): whether an output's pin is one; observed: tools/drivers.py tour: calls 0x04000788"
+0x04015fc4,thumb,expander_read,gpio,L2,"void (chip, register, *to, size): reads registers of a chip with more inputs over I2C at 100 kHz; inferred: from its code"
+0x0401600c,thumb,expander_write,gpio,L2,"void (chip, *data, size): writes to such a chip, the register first; inferred: from its code"
 0x04016050,thumb,expander_table_open,gpio,L2,"void (void): finds the table of the chip with more inputs, notes that there is none, or clears its 48 records; observed: tools/drivers.py tour: runs"
 0x04016136,thumb,expander_poll,gpio,L2,"void (what): a timer's function: reads three pairs of bytes from a chip with more inputs, and calls the function of each input that changed; an assertion for more than 48; inferred: from its code"
 0x04016216,thumb,expander_open,gpio,L2,"void (void): sets that chip up by the records and makes the timer GPIO_EXT_INT_DESHAKING, which calls 0x04016136; observed: tools/drivers.py tour: runs"
+0x0401633c,thumb,expander_direction_set,gpio,L2,"int (pin, input): makes one of 48 pins an input or an output in the chip's register 6, unless it is that already; 0, or 0xff without the chip; inferred: from its code"
 0x04016446,thumb,expander_output_set,gpio,L2,"int (output, on): sets one of its outputs; 0xff without the chip; inferred: from its code"
 0x0401650a,thumb,expander_input_get,gpio,L2,int (input): the level of one of its inputs; 0 without the chip; inferred: from its code
 0x0401659c,thumb,expander_input_open,gpio,L2,"int (input, output, level, function): takes one of its 48 pins as an input or an output; 0xff without the chip; inferred: from its code"
+0x04016644,thumb,expander_inputs_read,gpio,L2,"void (chip, *to): the first two registers, the levels of its 16 inputs; inferred: from its code"
 0x04016a46,thumb,strap_is_set,gpio,L2,int (void): whether the pins that 0x00010fe6 reads are set; inferred: from its code
+0x04037824,thumb,output_9_on,gpio,L2,"void (void): switches output 9 on, for the calibration tool; inferred: from its code"
+0x04037920,thumb,expander_count,gpio,L3,int (void): 0: chips with more inputs that the phone has; observed: tools/drivers.py tour: returns 0x0
 0x042fc09c,label,gpio_lines,gpio,L1,observed: the line 10 and the handler 0x000160b6; 0x0001ed0a returns it
 0x0430c2b8,label,gpio_records,gpio,L1,"observed: ten records of 0x30 bytes: messages, the time and the timer of the debounce, the pin at +0x20, a function at +0x24; 0x000160b6 goes through them"

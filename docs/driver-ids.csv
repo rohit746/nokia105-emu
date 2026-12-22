@@ -79,6 +79,7 @@ module,function,name,kind,id,calls
 adc,0x000179b2,adc_open,assert,,0x000179c0
 adc,0x000179f4,adc_channel_set,assert,,0x000179fc
 adc,0x04015728,adc_calibration_build,assert,,0x0401581e
+adc,0x04015892,calibration_assert,assert,,0x04015894
 adc,0x0401598c,adc_calibration_item_get,assert,,0x04015998
 adc,0x040159a6,adc_calibration_item_set,assert,,0x040159b4 0x040159d0
 adi,0x00015272,adi_read,assert,,0x0001527e 0x000152a4 0x000152ca 0x000152e0
@@ -89,7 +90,10 @@ adi,0x000152f2,adi_write,log,0x15170003 *,0x0001531a
 adi,0x000152f2,adi_write,log,0x15170005 *,0x0001533e
 audio,0x00020852,audio_owner_arm,log,0xbb030000 0x7ea5a5a5,0x0002085e
 audio,0x00020e68,vbc_alc_set,assert,,0x00020e6e
+audio,0x04015a9c,audio_mode_load,assert,,0x04015ad0
+audio,0x04015b54,audio_mode_change,assert,,0x04015b90 0x04015c3c
 audio,0x0403df5e,codec_ready,log,* 0x7ea5a5a5,0x0403df9c
+audio,0x0403ebd4,audio_streams_start,assert,,0x0403ec5a 0x0403eca0
 audio,0x0406548c,pcm_setup,assert,,0x04065494 0x040654d0 0x040654ec
 audio,0x04065556,pcm_send_done,assert,,0x04065590 0x040655a2 0x040655ac 0x040655b6
 audio,0x040655de,pcm_receive_done,assert,,0x04065616 0x04065628 0x04065632 0x0406563c
@@ -273,6 +277,12 @@ flash,0x040c529a,flash_protect_set,assert,,0x040c52c2
 flash,0x0800ae62,,assert,,0x0800ae88
 flash,0x081ed5cc,,assert,,0x081ed608
 flash,0x081ed626,,assert,,0x081ed662
+fm,0x040379f0,fm_test_scan,assert,,0x04037a04
+fm,0x04037afe,fm_test_tune,assert,,0x04037b12 0x04037b20
+fm,0x04037bd2,fm_test_switch,assert,,0x04037c62
+fm,0x04037c8a,fm_test_command,assert,,0x04037cf0
+fm,0x04037d3c,fm_test_registers_write,assert,,0x04037d84 0x04037d94
+fm,0x04037dd8,fm_test_registers_read,assert,,0x04037e1c 0x04037e56
 gea,0x0002192a,gea_open,assert,,0x00021940 0x0002194a 0x00021960 0x0002198e
 gpio,0x00015dcc,gpio_none_timer,assert,,0x00015dd6
 gpio,0x00015eae,gpio_output_set,assert,,0x00015ebc 0x00015ed2 0x00015ee0
@@ -294,13 +304,14 @@ gpio,0x04000788,input_find,assert,,0x04000792
 gpio,0x04000ba6,inputs_table_init,assert,,0x04000be2 0x04000bea
 gpio,0x04016050,expander_table_open,assert,,0x04016096 0x040160b8 0x040160fe
 gpio,0x04016136,expander_poll,assert,,0x040161b8
+gpio,0x0401633c,expander_direction_set,assert,,0x0401635e 0x04016366
 gpio,0x04016446,expander_output_set,assert,,0x04016478 0x04016482
 gpio,0x0401650a,expander_input_get,assert,,0x04016534 0x0401653c 0x04016556
 gpio,0x0401659c,expander_input_open,assert,,0x040165c6 0x040165ce
 i2c,0x000219d8,i2c_open,assert,,0x000219e4 0x000219ee 0x00021a10
 i2c,0x00021a80,i2c_close,assert,,0x00021a88
-i2c,0x00021ae8,i2c_write,assert,,0x00021af2 0x00021afc 0x00021b06 0x00021b16 0x00021b58 0x00021b8e 0x00021c02
-i2c,0x00021c0a,i2c_read,assert,,0x00021c14 0x00021c1e 0x00021c28 0x00021c38 0x00021c7a 0x00021cc2 0x00021d14
+i2c,0x00021ae8,i2c_read,assert,,0x00021af2 0x00021afc 0x00021b06 0x00021b16 0x00021b58 0x00021b8e 0x00021c02
+i2c,0x00021c0a,i2c_write,assert,,0x00021c14 0x00021c1e 0x00021c28 0x00021c38 0x00021c7a 0x00021cc2 0x00021d14
 i2c,0x00021d1c,i2c_bus_open,assert,,0x00021d46
 i2c,0x04076e7c,i2c_registers_get,assert,,0x04076e9e
 i2c,0x04076ea6,i2c_bus_setup,assert,,0x04076ee2 0x04076f18
@@ -417,6 +428,7 @@ pmic,0x0001f2ce,supply_find,assert,,0x0001f2de 0x0001f302
 pmic,0x0001f342,supply_on,assert,,0x0001f354 0x0001f36c
 pmic,0x0001f394,supply_off,assert,,0x0001f39e
 pmic,0x0001f3d8,supply_is_on,assert,,0x0001f3e2
+pmic,0x04037924,supplies_first_set,assert,,0x0403792e
 power,0x0001f6fe,psram_power_switch,assert,,0x0001f768 0x0001f7be
 power,0x0001f6fe,psram_power_switch,log,0xeaea0001 *,0x0001f764
 power,0x0001f6fe,psram_power_switch,log,0xeaea0002 *,0x0001f7ba
@@ -623,5 +635,6 @@ usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43bc,0x04008b38
 usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43bd,0x04008b42
 usb,0x04008b24,task_sx_udc_srv_entry,log,* 0x9c43be,0x04008bbe
 usb,0x0400902a,usb_hardware_open,assert,,0x0400904a
+usb,0x04015c4c,product_text_get,assert,,0x04015c56 0x04015c6e
 usb,0x0402aed2,usbcal_open,assert,,0x0402aee0
 usb,0x0402b098,usbcal_attach,assert,,0x0402b0ce

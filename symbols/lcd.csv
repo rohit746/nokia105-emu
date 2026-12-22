@@ -57,10 +57,18 @@ address,kind,name,module,level,evidence
 0x040028f8,arm,lcd_id_read,lcd,L3,"int (void): has the panel's driver read its ID, under the lock; observed: tools/drivers.py tour: writes 0x69000004, 0x6900004c and 0x69000008 first, reads 0x8200153c and 0x6900004c, returns 0x0"
 0x04002974,arm,lcd_init_raw,lcd,L2,"int (void): sets the display up as 0x04001724 does, without the OS: for an assertion; inferred: from its code"
 0x04002c8c,arm,lcd_layer_address_set,lcd,L2,"int (panel, layer, address): the address of the first OSD layer's picture; inferred: from its code"
+0x0401562c,thumb,logo_draw,lcd,L3,"void (lcd, position, *picture, *size): works out which part of a picture fits on the panel at a position and puts it into the panel's buffer; observed: tools/drivers.py tour: calls 0x04016882 and 0x040379a6"
+0x04015e64,thumb,logo_show,lcd,L3,"void (lcd): shows the picture that the phone starts with: finds it in the resources (0x04015f14), decodes it, puts it on the panel and sends the whole screen; observed: tools/drivers.py tour: writes 0x69000008, 0x69000054 and 0x6900000c first, reads 0x6900004c, 0x69000034 and 0x69000054 first, calls 0x04015f14, 0x0401562c and 0x04016882 first"
+0x04015f14,thumb,logo_find,lcd,L2,"void *(which, *picture): address and size of one of two start pictures, from the head of the resources; 0 when there is none; observed: tools/drivers.py tour: runs"
 0x04016668,thumb,panel_find,lcd,L3,"int (panel, ...): tries the panels that the phone can have: opens the bus of each and compares the number it gives; which one, or 0xffff; observed: tools/drivers.py tour: writes 0x20501080, 0x69000014 and 0x69000040 first, reads 0x8200153c and 0x8b00004c, returns 0x0"
 0x0401671e,thumb,panel_choose,lcd,L3,"int (void): which panel the phone has: from the stored calibration, or by asking (0x04016668), and keeps it; observed: tools/drivers.py tour: writes 0x20501080, 0x69000014 and 0x69000040 first, reads 0x8200153c and 0x8b00004c, returns 0x1"
 0x040167c2,thumb,panel_get,lcd,L3,"void *(which): the record of the chosen panel; 0 for none; observed: tools/drivers.py tour: writes 0x20501080, 0x69000014 and 0x69000040 first, reads 0x8200153c and 0x8b00004c, returns an address"
+0x04016802,thumb,panel_id_get,lcd,L2,"uint (lcd): the number of the panel that was found, 0xffff for none; inferred: from its code"
+0x04016842,thumb,panel_light_levels,lcd,L3,"void *(lcd): where the panel's record has its settings for the light, at +0x18; 0 without a panel; observed: tools/drivers.py tour: calls 0x0403797c"
 0x04016882,thumb,panel_size_get,lcd,L3,"int (panel, *width, *height): 128 and 160 for the first; observed: tools/drivers.py tour: returns 0x0"
+0x040168a8,thumb,panel_name_get,lcd,L2,char *(lcd): the name that the panel's driver gives; inferred: from its code
+0x040168f6,thumb,panel_find_by_voltage,lcd,L2,"ushort (lcd): tells the panel by the mean of ten readings of an ADC channel against the limits in the records; 0 when none fits, 0xffff without records; inferred: from its code"
+0x04016984,thumb,lcd_wait_ms,lcd,L2,"void (ms): waits, asleep in a thread, else in a loop; inferred: from its code"
 0x040209e0,arm,lcdc_state_clear,lcd,L2,void (void): clears a byte of the controller's state; observed: tools/drivers.py tour: runs
 0x040209f0,arm,lcdc_setup,lcd,L3,"int (panel): writes everything of a refresh to the controller, from its state at 0x0432b734: the layers, the background, how it sends to the panel, and starts the bus; observed: tools/drivers.py tour: writes 0x20d00010, 0x20d00000 and 0x20d00004 first, reads 0x20d00000 and 0x20d00004, returns 0x0"
 0x040211c8,arm,lcdc_layer_set,lcd,L3,"int (layer, *settings): keeps a layer's settings for the next refresh; observed: tools/drivers.py tour: returns 0x0"
@@ -144,6 +152,14 @@ address,kind,name,module,level,evidence
 0x04023198,arm,lcdc_capture_bit16_write,lcd,L2,void (on): bit 16 of 0x20d000e0; inferred: from its code
 0x040231b8,arm,lcdc_clock_open,lcd,L3,"int (void): finds the clock ""LCDC"", switches it on, resets the controller and sets bit 0 of 0x20d00000; observed: tools/drivers.py tour: writes 0x20501040, 0x20502040 and 0x20d00000 first, reads 0x20d00000, returns 0x0"
 0x04023208,arm,lcdc_unlock,lcd,L2,void (void): gives the LCD controller's semaphore back when a thread runs; observed: tools/drivers.py tour: runs
+0x0403797c,thumb,panels_get,lcd,L2,"void *(lcd, *count): the records of the six panels that the phone may have, at 0x04301400; none for the second display; observed: tools/drivers.py tour: runs"
+0x04037994,thumb,lcd_layers_count,lcd,L3,int (lcd): 0: areas of memory that the phone keeps for a panel's picture; observed: tools/drivers.py tour: returns 0x0
+0x0403799a,thumb,lcd_layers_address,lcd,L3,int (lcd): 0: where the first is; observed: tools/drivers.py tour: returns 0x0
+0x040379a0,thumb,lcd_layer_size,lcd,L2,"int (lcd, which): 0: how big one is; inferred: from its code"
+0x040379a6,thumb,lcd_formats_get,lcd,L3,"int (**table): 9: the entries of the table at 0x0409a274, 12 bytes each; observed: tools/drivers.py tour: returns 0x9"
+0x040379b0,thumb,copy_functions_get,lcd,L3,"int (**table): 6: the entries of the table at 0x0409a2e0, 16 bytes each: the functions that copy a picture, by its format; observed: tools/drivers.py tour: returns 0x6"
+0x040379bc,thumb,turn_functions_get,lcd,L3,"int (**table): 3: the entries of the table at 0x0409a340, 12 bytes each: functions that fetch a picture's lines while it is drawn; observed: tools/drivers.py tour: returns 0x3"
+0x040379c8,thumb,turn_functions_get_2,lcd,L2,int (**table): 3: the same for the table at 0x0409a364 and another way to draw; inferred: from its code
 0x04060c9c,thumb,yh7735_ctc_id_read,lcd,L3,"uint (void): of the panel ""YH7735+CTC"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; observed: tools/drivers.py tour: writes 0x69000004, 0x6900004c and 0x69000008 first, reads 0x6900004c and 0x69000034, returns 0x83760f"
 0x04060d70,thumb,yh7735_ctc_setup,lcd,L3,"void (void): of the panel ""YH7735+CTC"": resets it and sends its commands, from 0x11, awake, to 0x29, on; observed: tools/drivers.py day: writes 0x8b000224, 0x81000008 and 0x8100000c first, reads 0x8b000224 and 0x81000008"
 0x04061014,thumb,yh7735_ctc_open,lcd,L2,"int (void): the first function of the panel ""YH7735+CTC"": 0x04060d70; inferred: from its code"
@@ -246,9 +262,14 @@ address,kind,name,module,level,evidence
 0x04092ef0,thumb,yh7735v3_ctc_window_send,lcd,L2,"void (left, top, right, bottom): of the panel ""YH7735V3+CTC"": sends the rectangle by the direction it is set to, a switch; inferred: from its code"
 0x04092f78,thumb,yh7735_ctc_window_send,lcd,L3,"void (left, top, right, bottom): of the panel ""YH7735+CTC"": sends the rectangle by the direction it is set to, a switch; observed: tools/drivers.py tour: writes 0x69000008, 0x69000054 and 0x6900000c first, reads 0x6900004c and 0x69000034"
 0x04093000,thumb,yh7735_ivo_window_send,lcd,L2,"void (left, top, right, bottom): of the panel ""YH7735+IVO"": sends the rectangle by the direction it is set to, a switch; inferred: from its code"
+0x0409a274,label,lcd_formats,lcd,L1,observed: 9 entries of 12 bytes; 0x040379a6 returns it
+0x0409a2e0,label,copy_functions,lcd,L1,observed: 6 entries of 16 bytes; 0x040379b0 returns it
+0x0409a340,label,turn_functions,lcd,L1,observed: 3 entries of 12 bytes; 0x040379bc returns it
+0x0409a364,label,turn_functions_2,lcd,L1,observed: 3 entries of 12 bytes; 0x040379c8 returns it
 0x040a53e8,label,panel_functions,lcd,L1,"observed: the functions of the first of six panels, 0x7c bytes for each"
 0x0415fb00,label,framebuffer,lcd,L1,"observed: 0x20d00054, the address of OSD layer 1, holds a quarter of it in a run"
 0x042f8fd8,label,lcd_hook,lcd,L1,observed: 0x040027f4 writes it
+0x04301400,label,panels,lcd,L1,observed: six records of 44 bytes; 0x0403797c returns it
 0x0432b734,label,lcdc_state,lcd,L1,observed: 0x040209f0 takes a refresh from it
 0x0432b8a2,label,lcdc_busy,lcd,L1,observed: 0x040215e0 writes it
 0x0432b8a4,label,lcdc_word,lcd,L1,observed: 0x040215ec writes it

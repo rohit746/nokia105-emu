@@ -9,6 +9,16 @@ address,kind,name,module,level,evidence
 0x0001df66,thumb,adc_calibration_small,adc,L3,"int (*numbers): the small scale from bits 12 to 5 of block 5 of the eFuse, which have to be at least 46, and bits 29 to 22 of block 6; 0, and zeros, without them; 0x04015728 calls it; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c, returns 0x1"
 0x0401570c,thumb,adc_small_mv,adc,L2,int (raw): a reading in mV by the calibration that the calibration tool stored; inferred: from its code
 0x04015728,thumb,adc_calibration_build,adc,L3,"void (*settings): takes the phone's calibration, or the fuses' (0x0001df08, 0x0001df66), and hands the battery's driver its tables, limits and scales; observed: tools/drivers.py tour: writes 0x82001438, 0x8200143c and 0x820014c4 first, reads 0x82001438 and 0x8200143c"
+0x04015892,thumb,calibration_assert,adc,L2,void (void): an assertion; a function pointer for the calibration tool; inferred: from its code
 0x0401598c,thumb,adc_calibration_item_get,adc,L3,int (which): one of eight numbers of the stored calibration; observed: tools/drivers.py tour: returns 0xfc
 0x040159a6,thumb,adc_calibration_item_set,adc,L2,"int (which, value): changes one and stores it in the NV; inferred: from its code"
+0x04015e56,thumb,battery_calibration_reload,adc,L2,void (void): loads the ADC's calibration again and builds the battery's from it; inferred: from its code
+0x040376e4,thumb,adc_1_scaled,adc,L2,uint (void): a reading of ADC channel 1 times the first word at 0x04301380 and divided by the next; inferred: from its code
+0x040376fc,thumb,adc_1_linear,adc,L2,"int (void): a reading of the channel of 0x04037958, 1, times the third number at 0x04301380 plus the fourth; inferred: from its code"
+0x04037728,thumb,adc_1_note,adc,L2,"uint (void): a reading of the channel of 0x0403795c, 1, kept in the fifth word at 0x04301380; inferred: from its code"
+0x04037742,thumb,adc_0_divided,adc,L2,"int (void): a reading of ADC channel 0, times the third number at 0x04301380 and divided by the fourth; inferred: from its code"
+0x04037764,thumb,adc_channel_read,adc,L2,"int (channel): a reading of a channel below 16, else -1; inferred: from its code"
+0x04037958,thumb,adc_channel_1,adc,L2,int (void): 1: the channel that 0x040376fc reads; inferred: from its code
+0x0403795c,thumb,adc_channel_2,adc,L2,int (void): 1: the channel that 0x04037728 reads; inferred: from its code
 0x042fbf44,label,adc_calibration,adc,L1,observed: 0x0001bdca copies 32 bytes here for 0x04015728
+0x04301380,label,adc_scales,adc,L1,observed: four numbers and a reading; 0x040376fc reads it

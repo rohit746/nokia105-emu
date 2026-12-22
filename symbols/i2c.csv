@@ -1,8 +1,8 @@
 address,kind,name,module,level,evidence
 0x000219d8,thumb,i2c_open,i2c,L2,"int (*settings): takes one of 8 places for a device on an I2C bus, from the table at 0x0002d27c, and sets the bus up for the first; its number, or -1 for none; inferred: from its code"
 0x00021a80,thumb,i2c_close,i2c,L2,"int (device): gives the place back, and the bus's mutex with the last; inferred: from its code"
-0x00021ae8,thumb,i2c_write,i2c,L2,"int (device, register, *data, size): sends bytes to a register of a device, under the bus's mutex; an assertion for no data; inferred: from its code"
-0x00021c0a,thumb,i2c_read,i2c,L2,"int (device, register, *data, size): reads bytes from a register of a device, under the bus's mutex; an assertion for no data; inferred: from its code"
+0x00021ae8,thumb,i2c_read,i2c,L2,"int (device, register, *data, size): writes the number of the register to a device, starts again for reading and takes the bytes, under the bus's mutex; an assertion for no data; inferred: from its code"
+0x00021c0a,thumb,i2c_write,i2c,L2,"int (device, register, *data, size): writes the number of the register, if the device wants one, and then the bytes, both by the bus's same function, under its mutex; an assertion for no data; inferred: from its code"
 0x00021d1c,thumb,i2c_bus_open,i2c,L2,"int (bus, speed, mode): keeps a bus's settings and makes its mutex; inferred: from its code"
 0x0002d27c,label,i2c_devices,i2c,L1,observed: 16-byte entries; 0x000219d8 takes a bus and its functions from them
 0x0002d2dc,label,i2c_buses,i2c,L1,observed: 4 pairs of a number and an address; 0x04076e7c looks through them
