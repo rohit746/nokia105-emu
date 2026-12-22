@@ -102,10 +102,10 @@ Q_KPDSVR,0202,key_up,T_DIAG,inferred,0x04003a0c,0x0403bf04
 Q_KPDSVR,0202,key_up,hisr2,observed,0x0403bed2,0x0403bf04
 Q_KPDSVR,0202,key_up,interrupt,observed,0x0403bed2,0x0403bf04
 Q_KPDSVR,0205,lcd_clear,-,inferred,,0x0403bf04
-Q_LVVE,0000,tx_open,caller,inferred,0x08243f94,0x08243a98
-Q_LVVE,0001,tx_process,caller,inferred,0x0824402c,0x08243a98
-Q_LVVE,0002,rx_process,caller,inferred,0x08244124,0x08243a98
-Q_LVVE,0003,req_3,caller,inferred,0x0824408c,0x08243a98
+Q_LVVE,0000,open,caller,inferred,0x08243f94,0x08243a98
+Q_LVVE,0001,settings_set,caller,inferred,0x0824402c,0x08243a98
+Q_LVVE,0002,tx_process,caller,inferred,0x08244124,0x08243a98
+Q_LVVE,0003,rx_process,caller,inferred,0x0824408c,0x08243a98
 Q_LVVE,0004,close,caller,inferred,0x08244156,0x08243a98
 Q_MMIPB_PB_TASK,0001,contacts_load,T_P_APP,observed,0x0808e046,0x0808ded4
 Q_MMIPB_PB_TASK,0002,contact_read,caller,inferred,0x0808e046,0x0808ded4
