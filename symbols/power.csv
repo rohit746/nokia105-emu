@@ -1,4 +1,14 @@
 address,kind,name,module,level,evidence
+0x00002910,arm,boot1_watchdog_stop,power,L2,"void (void): clears the interrupt of the PMIC's watchdog (0x00002d68), stops it by 0x00002bcc and waits for the next ms; inferred: from its code"
+0x00002950,arm,boot1_watchdog_start,power,L2,"void (ticks): sets the PMIC's watchdog to a number of its 32 kHz ticks and starts it, in the mode it is in, then waits 2 ms; inferred: from its code"
+0x00002990,arm,boot1_watchdog_clear,power,L2,int (void): jumps to 0x00002d68; inferred: from its code
+0x00002994,arm,boot1_watchdog_20_s,power,L2,"void (void): starts the PMIC's watchdog with 0x9ffff ticks of 32 kHz, 20 s; inferred: from its code"
+0x000029c0,arm,boot1_watchdog_now,power,L2,"void (void): starts the PMIC's watchdog with 0x50 ticks of 32 kHz, 2.4 ms; inferred: from its code"
+0x000029ec,arm,boot1_watchdog_set_ms,power,L2,"void (ms): loads the PMIC's watchdog with that many ms, without starting or stopping it; inferred: from its code"
+0x00002bcc,arm,boot1_watchdog_config,power,L2,"int (*{command, mode, value}): unlocks the PMIC's watchdog with 0xe551 in 0x82001060; for mode 0 sets bits 0 and 3 of 0x82001048, for 1 sets bit 0 and clears bit 3, for others leaves them; loads the value into 0x82001044 and 0x82001040 unless the command is 0; stops it for command 0 or starts it for 1, by bit 1 of 0x82001048; and locks it with 0x1aae; returns 0; inferred: from its code"
+0x00002d68,arm,boot1_watchdog_interrupt_clear,power,L2,int (void): writes 1 to the watchdog's 0x8200104c between unlocking and locking it and waits until 0x82001050 says that it is done; returns 0; inferred: from its code
+0x00002dcc,arm,boot1_restart,power,L2,"void (void): writes the reset note 0x12 to the PMIC, sets bit 2 of 0x82001408 and 0x82001410, loads the watchdog, copies four words from boot1:0x0423188c to boot1:0x40002000 and has the watchdog restart the phone 2.4 ms later (0x000029c0); never returns; inferred: from its code"
+0x00010d40,thumb,pmic_bits_set,power,L2,"void (register, bits): sets bits of a PMIC register, before the driver of the ADI is open, by 0x00010b56 and 0x00010b42; observed: runs; inferred: the rest, from its code"
 0x00010d5c,thumb,power_cut,power,L3,"void (int): sets the PMIC's clock sources and calibrates; with 0 it then writes 0x6e7f to 0x82001588, waits for the answer and cuts the power with bits 0x1f of 0x82001418; observed: tools/boot.py --calls: called with 1 by 0x00010e88 and returns, without those two writes"
 0x00010dd0,label,,power,L0,"observed: in 0x00010d5c, starts the write of 0x6e7f to 0x82001588"
 0x00010df6,thumb,power_off,power,L3,"void (void): marks the clock as kept, turns every interrupt off and cuts the power with 0x00010d5c; never returns; observed: tools/drivers.py power: writes 0x820011d4, 0x8000002c and 0x8000102c first, reads 0x820011d0 and 0x8200151c"
@@ -47,6 +57,7 @@ address,kind,name,module,level,evidence
 0x00020038,thumb,sleep_note_20,power,L2,"void (idle): bit 20 of the word at 0x042fc0e8 in the same way; observed: tools/drivers.py ""app radio"": runs"
 0x0002004e,thumb,sleep_blockers,power,L3,"int (void): what keeps the chip awake: 2 for an AHB device, 1 for an APB device, 3 for both, 0 for none, by the drivers' notes and by registers that a table names; observed: tools/drivers.py tour: returns 0x1, calls 0x000222c4"
 0x0002012c,thumb,sleep_wait,power,L2,"void (how): calls the function in internal SRAM that waits for an interrupt, by what may be off; observed: tools/drivers.py tour: runs"
+0x00020d18,thumb,iram_areas_get,power,L2,"void *(*count): the ranges of internal SRAM, one; inferred: from its code"
 0x000222c4,thumb,sleep_checks_get,power,L3,void *(void): the table at 0x0002cda4 of registers that tell whether a device is busy; observed: tools/drivers.py tour: returns a number
 0x0002ca3c,label,iram_areas,power,L1,observed: 0x00020d1c and the functions after it return places in it
 0x0002cda4,label,sleep_checks,power,L1,"observed: 0x18-byte entries of a register, a mask and a value; 0x0002004e compares them"
@@ -55,6 +66,8 @@ address,kind,name,module,level,evidence
 0x040169ce,thumb,sleep_hook_2,power,L2,void (void): does nothing; the sleep calls it; inferred: from its code
 0x040169d0,thumb,sleep_hook_3,power,L2,void (void): does nothing; the sleep calls it; observed: tools/drivers.py tour: runs
 0x040169dc,thumb,devices_close,power,L3,"void (void): before switching off: ends charging, switches output 9, the screen's light and the keypad's light off; would restart the phone if 0x0001beae gave 3, which it never does; observed: tools/drivers.py power: writes 0x82001550, 0x82001544 and 0x8200153c first, reads 0x82001550, 0x82001544 and 0x8200153c first"
+0x040048f0,thumb,iram_owners_print,power,L2,"void (void): prints who holds a piece of internal SRAM, from the list at 0x042f9070; inferred: from its code"
+0x04004948,thumb,ranges_overlap,power,L2,"int (start, size, start_2, size_2): 1 if the two ranges have an address in common; inferred: from its code"
 0x042f9bd0,label,sleep_not_allowed,power,L1,observed: 0x000168da compares it with 0
 0x042fc0dc,label,sleep_state,power,L1,observed: 0x0001fe68 to 0x00020038 work on it
 0x042fc0e0,label,sleep_notes_apb,power,L1,observed: a bit for each APB device that needs its clock; 0x0001fe68 returns it

@@ -1,5 +1,18 @@
 address,kind,name,module,level,evidence
+0x00000004,arm,undefined_vector_flash,paging,L2,"void (void): the flash's vector for an undefined instruction, one of the seven after 0x00000000; jumps to the firmware's at 0x00010404; inferred: from its code"
+0x00000008,arm,swi_vector_flash,paging,L2,void (void): the flash's vector for a software interrupt; jumps to 0x00010408; inferred: from its code
+0x0000000c,arm,prefetch_abort_vector_flash,paging,L2,"void (void): the flash's vector for a prefetch abort; jumps to 0x0001040c; observed: runs; inferred: the rest, from its code"
+0x00000010,arm,data_abort_vector_flash,paging,L2,"void (void): the flash's vector for a data abort; jumps to 0x00010410; observed: runs; inferred: the rest, from its code"
+0x00000014,arm,unused_vector_flash,paging,L2,void (void): the flash's vector that the CPU doesn't use; jumps to 0x00010414; inferred: from its code
+0x00004954,arm,boot1_dcache_clean_all,paging,L2,"uint (value): cleans and empties the whole data cache, then the TLB; returns r0; inferred: from its code"
+0x00010404,arm,undefined_vector_firmware,paging,L2,"void (void): the firmware's own vector for an undefined instruction, one of the seven after 0x00010400; jumps to 0x00026fb4; inferred: from its code"
+0x00010408,arm,swi_vector_firmware,paging,L2,void (void): the firmware's own vector for a software interrupt; jumps to 0x00027028; inferred: from its code
+0x0001040c,arm,prefetch_abort_vector_firmware,paging,L2,"void (void): the firmware's own vector for a prefetch abort; jumps to 0x00027070; observed: runs; inferred: the rest, from its code"
+0x00010410,arm,data_abort_vector_firmware,paging,L2,"void (void): the firmware's own vector for a data abort; jumps to 0x00027168; observed: runs; inferred: the rest, from its code"
+0x00010414,arm,unused_vector_firmware,paging,L2,void (void): the firmware's own vector that the CPU doesn't use; jumps to 0x0002728c; inferred: from its code
 0x00010a50,thumb,memory_regions_get,paging,L3,"void (**table, *count): the 6 regions of 0x00028ab4; observed: tools/boot.py --calls: gives 6"
+0x00010a6c,thumb,psram_address,paging,L2,"uint (void): 0x04000000, where the PSRAM starts; observed: runs; inferred: the rest, from its code"
+0x00010a72,thumb,psram_size,paging,L2,"uint (void): 0x400000, the size of the PSRAM; observed: runs; inferred: the rest, from its code"
 0x00013cb4,arm,page_entry_make,paging,L3,"uint (frame, rights, cache bits, kind): the entry of a 64 KB, 4 KB or 1 KB page; observed: tools/boot.py --calls: returns 0 for kind 0"
 0x00013d58,arm,page_entry_repeats,paging,L3,"int (value, kind): 16 or 1 in a table of 4 KB pages, 64, 4 or 1 in one of 1 KB pages; observed: tools/boot.py --calls: returns 1"
 0x00013dc0,arm,page_tables_place,paging,L3,"void (address, size): where the first-level table is and, 16 KB further on, the second-level ones, and where they end; observed: tools/boot.py --calls: called with 0x043c0000 and 0xb000"
@@ -14,13 +27,18 @@ address,kind,name,module,level,evidence
 0x000141a4,arm,range_map,paging,L3,"void (range): address, page number, size and attribute index; whole megabytes as sections, the rest by 0x0001410c; observed: tools/boot.py --calls: its first range is 0x10000000"
 0x000142b4,arm,memory_map_build,paging,L3,"void (void): maps every device range, then every region by its type: fixed ones at once, paged ones by 0x000186b0; then sets the two fault handlers; observed: tools/boot.py --calls: calls 0x000141a4 for the ranges, 0x00018660 for both paged regions and 0x000186b0"
 0x00014458,arm,paging_init,paging,L3,"void (void): turns the MMU off, finishes the attributes at 0x042f8be4, clears the 4,096 entries of a new table, fills it with 0x000142b4 and turns the MMU on; observed: tools/boot.py --calls: runs once, for 130,000 blocks; tools/boot.py --map at 0x040313f0 shows its map"
+0x00014618,arm,caches_on,paging,L2,"void (instructions, data): turns on the caches asked for, with IRQs and FIQs held off; observed: runs; inferred: the rest, from its code"
+0x00014648,arm,caches_off,paging,L2,"void (instructions, data): empties and turns off the caches asked for that are on, with IRQs and FIQs held off; observed: runs; inferred: the rest, from its code"
 0x000146a4,arm,dcache_flush_all,paging,L3,void (void): cleans and empties the data cache with interrupts off; observed: tools/boot.py --calls: runs after the kernel is unpacked
+0x000146c4,arm,dcache_range,paging,L2,"void (address, size, kind): brings the data cache and memory together for a range, kind 0 clean and empty, 1 clean, 2 empty; the whole cache when it is more than 4 KB; observed: runs; inferred: the rest, from its code"
 0x00014718,arm,page_entry_of,paging,L3,"void *(table, offset, kind): the address of the entry for an offset in the megabyte; observed: tools/boot.py --calls: returns the entry of the page of 0x081eec0e"
 0x00014740,arm,page_table_of,paging,L3,void *(entry): the address of the second-level table in a first-level entry; observed: tools/boot.py --calls: takes the kind's bits off the address
 0x00014770,arm,fault_handler_set,paging,L3,"int (kind, function): 0 for instructions, 1 for data; observed: tools/boot.py --calls: called with 0 and 0x0001865c"
+0x000147b4,arm,mmu_restart,paging,L2,"void (void): sets the page table that 0x042f8bc8 names and turns the MMU on, with IRQs and FIQs held off; inferred: from its code"
 0x000180f8,arm,device_ranges_get,paging,L3,void *(*count): the 8 ranges of registers and other memory at 0x042f9e08; observed: tools/boot.py --calls: gives 8 and returns 0x042f9e08
 0x00018118,arm,page_frame_take,paging,L3,"void *(page, frame, *found, state): puts the frame that leaves the ring in the kept list and gives back one from that list: the one that still holds the page, or the oldest; observed: tools/boot.py --calls: gives back a frame for another page once the ring is full"
 0x00018240,arm,page_directory_load,paging,L3,"int (state): goes through the container in the flash and keeps, for each paged region, where its pages' streams start; observed: tools/boot.py --calls: returns 1"
+0x000183e8,arm,paged_regions_list,paging,L2,"void (void): writes the start and size of each paged region of 0x00028ab4 to 0x04317080 and loads where their streams are (0x00018240); observed: runs; inferred: the rest, from its code"
 0x0001847c,arm,page_in,paging,L3,"int (address): takes the oldest frame of the ring, brings the page in, maps it read-only and returns 1; stops the phone for an address in no paged region; observed: tools/boot.py --calls: for 0x081eec0e returns 1 after 176 blocks"
 0x0001865c,arm,page_fault_handler,paging,L3,a branch to 0x0001847c; observed: tools/boot.py --calls: runs for every page fault of the run
 0x00018660,arm,paged_region_add,paging,L3,"void (region): copies address, size, frames, their size and the page's size to the next state block at 0x04316030; observed: tools/boot.py --calls: runs for 0x08000000 and 0x08500000"
@@ -38,11 +56,34 @@ address,kind,name,module,level,evidence
 0x0002728c,arm,unused_vector,paging,L2,the vector the CPU doesn't use: as 0x00026fb4; inferred: from its code
 0x000272d8,arm,fiq_vector,paging,L2,the fast-interrupt vector: saves the registers and calls 0x00011572; inferred: from its code
 0x0002864c,arm,cpu_control_get,paging,L3,uint (void): the CPU's control register; observed: tools/boot.py --calls: returns it without the bits for the MMU and the caches
+0x00028654,arm,dcache_clean_empty_all,paging,L2,"uint (value): cleans and empties the whole data cache and waits for the writes; keeps r0; observed: runs; inferred: the rest, from its code"
+0x0002866c,arm,icache_is_on,paging,L2,uint (void): bit 12 of the CPU's control register; inferred: from its code
+0x0002867c,arm,dcache_is_on,paging,L2,"uint (void): bit 2 of the CPU's control register; observed: runs; inferred: the rest, from its code"
 0x0002868c,arm,page_table_base_set,paging,L3,void (address): the CPU's table address; observed: tools/boot.py --calls: called with 0x043c0000
+0x00028694,arm,mmu_is_on,paging,L2,uint (void): bit 0 of the CPU's control register; inferred: from its code
+0x000286a8,arm,caches_tlb_drop,paging,L2,"uint (value): empties both caches, without a write of what they hold, and the TLB; keeps r0; inferred: from its code"
 0x000286bc,arm,mmu_enable,paging,L3,"void (void): TLB emptied, the domains' rights 0xffffffcd, then MMU and caches on; observed: tools/boot.py --calls: the MMU is on afterwards"
+0x00028714,arm,mmu_caches_on,paging,L2,"void (void): sets the bits 0x127f of the CPU's control register: MMU, both caches, alignment check and protection, with interrupts held off; inferred: from its code"
 0x00028754,arm,mmu_disable,paging,L3,"void (void): MMU and caches off, data cache cleaned, TLB emptied; observed: tools/boot.py --calls: runs before each of the two tables is made"
+0x000287b0,arm,dcache_clean_empty_all_masked,paging,L2,"void (void): 0x00028654 with interrupts held off; the paging in internal SRAM calls it; observed: runs; inferred: the rest, from its code"
+0x0002880c,arm,icache_drop,paging,L2,uint (value): empties the instruction cache and its TLB; keeps r0; inferred: from its code
+0x00028834,arm,icache_off,paging,L2,uint (value): turns the instruction cache off and empties it; keeps r0; inferred: from its code
+0x00028864,arm,dcache_off,paging,L2,"uint (value): turns the data cache and the write buffer off and empties the cache; keeps r0; observed: runs; inferred: the rest, from its code"
+0x000288b4,arm,dcache_on,paging,L2,"uint (value): turns the MMU, the alignment check, the data cache and the write buffer on; keeps r0; observed: runs; inferred: the rest, from its code"
+0x000288c8,arm,domains_set,paging,L2,"void (rights): sets bits of the domains' rights, with interrupts held off; the mask it clears first comes from the CPSR, which looks like a mistake; inferred: from its code"
 0x000288fc,arm,dcache_clean_line,paging,L3,"void (address): the data cache's line, to memory; observed: tools/boot.py --calls: called with entries of the table at 0x043c0000"
 0x0002890c,arm,write_buffer_drain,paging,L3,int (void): waits until all writes are done; observed: tools/boot.py --calls: runs after each page is decoded
+0x00028918,arm,alignment_check_on,paging,L2,"void (void): sets bit 1 of the CPU's control register, so that an unaligned access faults; observed: runs; inferred: the rest, from its code"
+0x00028944,arm,alignment_check_off,paging,L2,"void (void): clears bit 1 of the CPU's control register; the first step of an assertion; observed: runs; inferred: the rest, from its code"
+0x00028970,arm,rom_protection_on,paging,L2,void (void): sets bit 9 of the CPU's control register; inferred: from its code
+0x000289fc,arm,dcache_range_do,paging,L2,"void (address, size, kind): goes through a range by lines of 32 bytes, kind 0 cleans and empties, 1 cleans, 2 empties but cleans the lines at its ends first; observed: runs; inferred: the rest, from its code"
+0x00028a10,arm,dcache_range_keep,paging,L2,"void (address, size, kind): 0x000289fc, with r0 to r2 kept; observed: runs; inferred: the rest, from its code"
+0x00028a1c,arm,caches_code_changed,paging,L2,"void (void): cleans the data cache and empties the instruction cache, with interrupts held off; inferred: from its code"
+0x00028a40,arm,dcache_flush_masked,paging,L2,void (void): 0x00028654 and 0x000287f0 with interrupts held off; inferred: from its code
+0x00028a64,arm,domains_checked,paging,L2,"uint (value): the domains' rights 0xffffffcd: domains 0 and 2 obey the page tables' permissions, the others don't; keeps r0; observed: runs; inferred: the rest, from its code"
+0x00028a74,arm,domains_open,paging,L2,"uint (value): the domains' rights 0xffffffff, so that nothing is protected; the first step of an assertion; keeps r0; observed: runs; inferred: the rest, from its code"
+0x00028a84,arm,vectors_high,paging,L2,uint (value): sets bit 13 of the CPU's control register: the vectors at 0xffff0000; keeps r0; inferred: from its code
+0x00028a98,arm,vectors_low,paging,L2,uint (value): clears bit 13 of the CPU's control register: the vectors at 0x00000000; keeps r0; inferred: from its code
 0x00028ab4,label,memory_regions,paging,L1,"inferred: 6 entries of 0x18 bytes, which 0x00010a50 gives out: address, size, physical address, type, and for a paged region the size of its frames and of a page"
 0x0002a340,label,page_rights_filling,paging,L1,inferred: the access bits that 0x0001847c gives a page while it is decoded: 3 for all four parts
 0x0002a350,label,page_rights_ready,paging,L1,"inferred: the access bits that 0x0001847c gives a page that is ready: 0, read-only, for all four parts"

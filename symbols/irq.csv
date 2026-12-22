@@ -1,4 +1,8 @@
 address,kind,name,module,level,evidence
+0x00000018,arm,irq_vector_flash,irq,L2,"void (void): the flash's vector for an IRQ; jumps to 0x00010418; observed: runs; inferred: the rest, from its code"
+0x0000001c,arm,fiq_vector_flash,irq,L2,void (void): the flash's vector for a FIQ; jumps to 0x0001041c; inferred: from its code
+0x00010418,arm,irq_vector_firmware,irq,L2,"void (void): the firmware's own vector for an IRQ; jumps to 0x00026ed4; observed: runs; inferred: the rest, from its code"
+0x0001041c,arm,fiq_vector_firmware,irq,L2,void (void): the firmware's own vector for a FIQ; jumps to 0x000272d8; inferred: from its code
 0x00011464,thumb,irq_dispatch,irq,L3,"void (void): logs both status words, calls the handler of the first line of the IRQ table that is pending, else the table's default, and queues the deferred part when the handler returns 0xe05a05a5; one line at a time, the rest come again; with none pending it goes to 0x00015f8a; observed: tools/drivers.py tour: writes 0x8b000160, reads 0x80000000 and 0x80001000"
 0x000114c2,label,irq_handler_call,irq,L1,"observed: in 0x00011464, the call of a line's handler; tools/drivers.py watches it"
 0x000114e2,thumb,irq_callback_run,irq,L3,"int (line, argument, table): calls the callback a driver gave for the line, at +0x10 of its record in the table; 0xf without an argument, 2 without a callback; observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008, returns 0x0"
@@ -22,7 +26,9 @@ address,kind,name,module,level,evidence
 0x0001161e,thumb,irq_record_set,irq,L3,"int (line, handler, table): puts a handler in the record of a line; 0xf without one, 0xe if the line already has one; observed: tools/drivers.py tour: returns 0x0, calls 0x00011608"
 0x00011646,thumb,irq_record_clear,irq,L3,"int (line, table): takes the handler out of the record of a line; 1 if there was none; observed: tools/drivers.py tour: returns 0x1, calls 0x00011608"
 0x00011666,thumb,irq_record_callback_set,irq,L3,"int (line, callback, table): puts a callback at +0x10 of the record of a line; observed: tools/drivers.py tour: returns 0x0, calls 0x00011608"
+0x000116a4,thumb,irq_enabled_low_get,irq,L2,"uint (void): 0x00016858: which of the first 32 interrupts are on; 0x040046b4 asks; observed: runs; inferred: the rest, from its code"
 0x00015f8a,thumb,irq_none_pending,irq,L3,"void (void): an interrupt without a line, which the GPIO's makes: starts a timer of 3 ms, whose function 0x00015dcc turns line 10 on again, and turns line 10 off; observed: tools/drivers.py none: writes 0x81000008, 0x8100000c and 0x81000000 first, reads 0x81000008 and 0x8100000c"
+0x000162f0,thumb,interrupt_thread_create,irq,L2,"void (name, number, entry, priority, queue_length): makes one of the up to four threads that serve interrupts, id 0x51 to 0x54, with a queue and a semaphore whose names have the number and a stack of 0x800 bytes; observed: runs; inferred: the rest, from its code"
 0x000163c2,thumb,irq_thread_wait,irq,L3,"void (thread): waits for that semaphore; observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008"
 0x000163f2,thumb,irq_thread_wake,irq,L2,"void (thread): puts the semaphore that the thread of deferred interrupts with that number, 0x51 to 0x54, waits for; observed: tools/drivers.py tour: runs"
 0x0001641c,thumb,irq_deferred_run,irq,L3,"void (**list): takes each entry off a list and calls its deferred part with how often it was queued and its argument; observed: tools/drivers.py tour: writes 0x8000100c, 0x20d00110 and 0x20501040 first, reads 0x20d00110 and 0x20d00000"
@@ -44,7 +50,9 @@ address,kind,name,module,level,evidence
 0x00016822,thumb,fiq_log,irq,L3,"void (void): logs the word at 0x04309170 with 0x8b0001c4, read when a FIQ comes; observed: tools/drivers.py timers: reads 0x8b0001c4"
 0x00016858,thumb,irq_enabled_low,irq,L3,"uint (void): the enable word of lines 0 to 31; observed: tools/drivers.py tour: reads 0x80000008, returns 0x80400e51"
 0x00016860,thumb,irq_names_get,irq,L3,char ** (void): the table of the lines' names at 0x0002a1b0; observed: tools/drivers.py tour: returns a number
+0x00026ed8,thumb,irq_dispatch_and_return,irq,L2,"void (void): what an IRQ jumps to once the context is saved: 0x00011464, then 0x04080fa0; never returns; observed: runs; inferred: the rest, from its code"
 0x0002a1b0,label,irq_names,irq,L1,"observed: pointers to strings; inferred: the names of the interrupt lines, in order"
+0x04004980,thumb,fiq_nothing,irq,L2,void (line): does nothing; 0x00011572 calls it before the handler of a FIQ; inferred: from its code
 0x042f90d8,label,irq_status_registers,irq,L1,"observed: holds 0x80000000, 0x80001000 and 0x82001020; 0x0001666e reads through it"
 0x042f90f0,label,irq_table,irq,L1,"observed: 24-byte records that 0x00011464 looks through: id, bank, bit mask, handlers"
 0x042f9660,label,fiq_table,irq,L1,"observed: 0x3a records as at 0x042f90f0, for FIQs; 0x00011572 looks through it"

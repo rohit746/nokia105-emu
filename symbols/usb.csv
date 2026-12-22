@@ -4,6 +4,9 @@ address,kind,name,module,level,evidence
 0x00020da8,thumb,usb_timer_stop,usb,L2,void (endpoint): stops it; inferred: from its code
 0x00020dc8,thumb,usb_timers_delete,usb,L2,void (void): stops and deletes all six; observed: tools/drivers.py usb: runs
 0x00020e12,thumb,usb_timers_nothing,usb,L2,void (void): does nothing; inferred: from its code
+0x00022ed8,thumb,swap_bytes,usb,L2,"uint (word): the word with its four bytes turned around, for the commands of a USB disk; inferred: from its code"
+0x00022ef2,thumb,word_to_little,usb,L2,"uint (word): keeps a word, as the CPU's order is the one of a USB disk's commands; inferred: from its code"
+0x00022ef4,thumb,word_from_little,usb,L2,"uint (word): keeps a word, as 0x00022ef2; inferred: from its code"
 0x04007afc,thumb,usb_supply_set,usb,L3,"void (on): supply 14; observed: tools/drivers.py tour: writes 0x8200147c, reads 0x8200147c"
 0x04007b12,thumb,usb_request_error,usb,L2,void (kind): a switch over the errors of an endpoint; only counts them; inferred: from its code
 0x04007b36,thumb,usb_fifo_read,usb,L2,"int (to, words, endpoint): takes words out of an endpoint's FIFO, at 0x90080000 on, with their bytes turned around; inferred: from its code"
@@ -56,6 +59,7 @@ address,kind,name,module,level,evidence
 0x04009330,thumb,usb_is_plugged,usb,L3,"int (void): 0x040093e0; observed: tools/drivers.py charge: returns 0x1, calls 0x040093e0"
 0x04009338,thumb,usb_is_connected,usb,L3,"int (void): 0x04009540; observed: tools/drivers.py tour: returns 0x0, calls 0x04009540"
 0x04009340,thumb,usb_pull_up_set,usb,L3,"void (on): 0x0400954c; observed: tools/drivers.py usb: writes 0x90000000, reads 0x90000000"
+0x04009348,thumb,usb_connect_2,usb,L2,void (void): jumps to 0x04009008; inferred: from its code
 0x0400934a,thumb,usb_word_turn,usb,L2,uint (word): turns the four bytes around; inferred: from its code
 0x04009366,thumb,usb_list_add,usb,L2,"void (*node, *list): puts a node at the end of a list; observed: tools/drivers.py tour: runs"
 0x04009372,thumb,usb_list_is_empty,usb,L3,int (*list): 1 when nothing is in it; observed: tools/drivers.py usb: returns 0x1
@@ -113,6 +117,96 @@ address,kind,name,module,level,evidence
 0x0402b104,thumb,usbcal_endpoint_3_take,usb,L2,void (void): puts what came at endpoint 3 into the ring; inferred: from its code
 0x0402b18c,thumb,usbcal_endpoint_5_take,usb,L2,void (void): the same for endpoint 5; inferred: from its code
 0x04039fbc,arm,usb_serial_transfer_done,usb,L2,"void (which, *buffer, length): what the gadget calls for the serial ports when a transfer is done: tells the port that sending is done, or hands it what came and asks for more; inferred: from its code"
+0x0403a0ac,arm,usb_serial_endpoints_set,usb,L2,"int (mode): writes which endpoints each of the two ports uses, for one of three modes; 0; inferred: from its code"
+0x0403a124,arm,usb_serial_ports_switch,usb,L2,"void (mode): notes which devices serve the ports for AT and the log, closes one of them or both and opens them again over USB: 1 the first, 2 both, 3 the first alone; inferred: from its code"
+0x0403a288,arm,usb_serial_log_switch,usb,L2,"void (state, on): when the serial mode of USB starts or ends: opens the log on its UART again, or moves the ports to USB if the log is on; inferred: from its code"
+0x0403a314,arm,usb_serial_init,usb,L2,"int (*{..., state}): entry of the table at 0x0409a64c: takes its USB ports, makes T_UCOM_MAIN_HANDLER and sends it the signal 0; 0; inferred: from its code"
+0x0403a458,arm,usb_serial_exit,usb,L2,void (void): entry of the table at 0x0409a64c: sends T_UCOM_MAIN_HANDLER the signal 1 and forgets the ports; inferred: from its code
+0x0403a4a4,arm,usb_serial_suspend_nothing,usb,L2,void (void): entry of the table at 0x0409a64c: does nothing; inferred: from its code
+0x0403a4a8,arm,usb_serial_request,usb,L2,"int (_, *request): entry of the table at 0x0409a64c: gives a request of the computer to the function registered for its kind (0x04064030); 0; inferred: from its code"
+0x0403a500,arm,usb_serial_resume_nothing,usb,L2,void (void): entry of the table at 0x0409a64c: does nothing; inferred: from its code
+0x0403a504,arm,usb_serial_reset_nothing,usb,L2,void (void): entry of the table at 0x0409a64c: does nothing; inferred: from its code
+0x0403a508,arm,usb_serial_class_get,usb,L2,"void *(void): 0x0409a64c, the table of the USB serial port, UCOM; observed: runs; inferred: the rest, from its code"
+0x0403a510,arm,usb_port_open,usb,L2,"int (port, *settings, notify): the USB port as a serial device: clears its state, keeps the function for what happens and calls it with 2; 0, or 3 if it is open; inferred: from its code"
+0x0403a5a4,arm,usb_port_close,usb,L2,"int (port): closes it and calls the function with 3; 0, or 4 if it isn't open; inferred: from its code"
+0x0403a638,arm,usb_port_read,usb,L2,"int (port, to, size): takes up to 64 bytes of what came; how many, or 1 if it isn't open; inferred: from its code"
+0x0403a710,arm,usb_port_write,usb,L2,"int (port, from, size): sends data, all of it from where it lies on endpoint 4 and else up to 64 bytes from a buffer; how many, 0 without a computer, 1 if it isn't open; inferred: from its code"
+0x0403a828,arm,usb_port_send_enable,usb,L2,"void (port, on): starts to send with an empty packet, so that the end of it asks for the next data; inferred: from its code"
+0x0403a8e4,arm,usb_port_receive_enable,usb,L2,"void (port, on): gives what came to the port's function and lets the next packet come once all is taken; inferred: from its code"
+0x0403a9a0,arm,usb_port_fifo_size,usb,L2,"int (void): 0x40, for how much a port has or takes at once; inferred: from its code"
+0x0403a9a8,arm,usb_port_getc,usb,L2,"int (port): a byte without interrupts (0x0402af0c), or -1; after an assertion; inferred: from its code"
+0x0403a9d0,arm,usb_port_putc,usb,L2,"void (port, byte): sends a byte without interrupts (0x0402af9e), after it took the USB over at the first call; after an assertion; inferred: from its code"
+0x0403aa64,arm,usb_port_put_escaped,usb,L2,"void (port, from, size): 0x0402afd8; inferred: from its code"
+0x0403aa70,arm,usb_port_flush,usb,L2,void (port): 0x0402b060; inferred: from its code
+0x0403aa8c,arm,usb_port_by_endpoint,usb,L2,"void *(endpoint): the state of the port, 0x24 bytes at 0x04358bcc on, that uses an endpoint; inferred: from its code"
+0x0403aad0,arm,usb_serial_mode_is_2,usb,L2,"int (void): 1 for a mode of the serial ports above 1 but 3, so with two ports; inferred: from its code"
+0x0403aaf0,arm,usb_serial_product_get,usb,L2,"int (void): the byte at 0x04302580, which chooses the names that the phone gives the computer; inferred: from its code"
+0x0403aafc,arm,usb_serial_product_set,usb,L2,void (value): sets the byte of 0x0403aaf0; inferred: from its code
+0x0403ab08,arm,usb_serial_single_get,usb,L2,"int (void): the byte at 0x04302582, 1 for the mode with one port alone; inferred: from its code"
+0x0403ab14,arm,usb_serial_mode_get,usb,L2,"int (void): the mode of the serial ports, at 0x04302588; inferred: from its code"
+0x0403ab24,arm,usb_port_functions_get,usb,L2,"void *(void): 0x0409a670, the functions of the USB port as a serial device; observed: runs; inferred: the rest, from its code"
+0x0403ab38,arm,usb_serial_configured,usb,L2,int (void): when the computer has chosen a configuration: clears the counts of the first port if it runs; 0; inferred: from its code
+0x0403abac,arm,disk_volumes_find,usb,L2,"void (void): what the phone's USB disk is made of: writes its serial number from the product's data, or else from the time, and takes every volume of the list at 0x043025b4 that is there, with its sectors; inferred: from its code"
+0x0403adb4,arm,disk_volume_hide,usb,L2,"int (name, hidden): sets whether a volume of the list isn't shown to the computer; 1; inferred: from its code"
+0x0403ae90,arm,disk_volume_is_hidden,usb,L2,int (name): whether 0x0403adb4 hid a volume; inferred: from its code
+0x0403af68,arm,disk_buffer_open,usb,L2,"int (void): the 0x100 bytes for the disk's short answers, cleared; 0 without memory; inferred: from its code"
+0x0403afa8,arm,disk_buffer_close,usb,L2,void (void): frees the memory of 0x0403af68; inferred: from its code
+0x0403b22c,arm,disk_init,usb,L2,"int (void): entry of the table at 0x0409a6b4: shows the phone to the computer, takes a USB port, makes T_UBOT_MAIN_HANDLER and sends it the signal 0; 0; inferred: from its code"
+0x0403b30c,arm,disk_exit,usb,L2,"void (void): entry of the table at 0x0409a6b4: writes out what is kept (0x040640ec), closes the volumes and sends T_UBOT_MAIN_HANDLER the signal 1; inferred: from its code"
+0x0403b39c,arm,disk_suspend_nothing,usb,L2,void (void): entry of the table at 0x0409a6b4: does nothing; inferred: from its code
+0x0403b3a0,arm,disk_request,usb,L2,"int (_, *request): entry of the table at 0x0409a6b4: answers the disk's requests 0xfe, how many volumes, and 0xff, a reset, and those for descriptors (0x04064220); inferred: from its code"
+0x0403b484,arm,disk_resume_nothing,usb,L2,void (void): entry of the table at 0x0409a6b4: does nothing; inferred: from its code
+0x0403b488,arm,disk_reset_nothing,usb,L2,void (void): entry of the table at 0x0409a6b4: does nothing; inferred: from its code
+0x0403b48c,arm,disk_class_get,usb,L2,"void *(void): 0x0409a6b4, the table of the USB disk, UBOT; observed: runs; inferred: the rest, from its code"
+0x0403b564,thumb,usb_service_nothing,usb,L2,void (void): does nothing; the callback of service 4; inferred: from its code
+0x0403b566,thumb,usb_class_set,usb,L2,"int (index, *class): keeps the table of a kind of USB device at 0x04358c74; 1, or 0 without one; observed: runs; inferred: the rest, from its code"
+0x0403b578,thumb,usb_service_open,usb,L2,"int (void): registers service 4 with 0x12 events and goes on with 0x040255fa; 0; observed: runs; inferred: the rest, from its code"
+0x0403b58c,thumb,usb_service_thread_make,usb,L2,"int (void): makes T_USBSERVICE_HANDLER and keeps its id at 0x043025c0; 0; observed: runs; inferred: the rest, from its code"
+0x0403b5bc,thumb,usb_service_tell,usb,L2,"void (kind, on): tells the subscribers of service 4 that a kind of USB device started or ended: 0x404 to 0x40f, or 0x411; inferred: from its code"
+0x0403b6d4,thumb,usb_class_now,usb,L2,"int (void): the word at 0x043025c4, the kind of USB device asked for last; inferred: from its code"
+0x0403b6da,thumb,usb_class_start,usb,L2,"int (kind): notes the kind, starts a timer of 15 s that watches the start and sends T_USBSERVICE_HANDLER the signal 0xf000 with the kind; 1; observed: runs; inferred: the rest, from its code"
+0x0403b734,thumb,usb_class_stop,usb,L2,int (kind): sends T_USBSERVICE_HANDLER the signal 0xf00 with the kind; 1; inferred: from its code
+0x04063bd8,arm,usb_serial_descriptors,usb,L2,"void *(void): 0x04304ef8, the two configurations for two ports and one; inferred: from its code"
+0x04063be0,arm,usb_serial_configuration_get,usb,L2,"int (*{kind or address}): entry of the table at 0x0409a64c: the configuration for the mode and the speed of the ports; returns 0x37, its size; inferred: from its code"
+0x04063ce4,arm,usb_serial_descriptor_send,usb,L2,"int (_, value, index, length): answers the computer's request for a descriptor of the serial port: device, configuration and names, by the mode; 0; inferred: from its code"
+0x04063e84,arm,usb_serial_line_answer,usb,L2,"int (type, value, index, length): sends the line's settings at 0x04304f1c when the computer reads them; 0; inferred: from its code"
+0x04063e98,arm,usb_serial_line_request,usb,L2,"void (type, value, index, length): sets or reads the line's settings, and starts a port when the computer opens it (value 1) or stops it (0); inferred: from its code"
+0x04063fc4,arm,usb_serial_request_nothing_1,usb,L2,void (void): does nothing; for a request that needs no answer; inferred: from its code
+0x04063fc8,arm,usb_serial_request_nothing_2,usb,L2,void (void): does nothing; marks a free entry of the table at 0x04358c14; inferred: from its code
+0x04063fcc,arm,usb_serial_request_set,usb,L2,"int (type, receiver, request, function): registers the function for a kind of request in the table of 12 at 0x04358c14; 1, or 0 if it is full; inferred: from its code"
+0x04064030,arm,usb_serial_request_find,usb,L2,"void *(type, receiver, request): the function that 0x04063fcc registered, or 0; inferred: from its code"
+0x04064090,arm,usb_port_packet_send,usb,L2,"int (port, from, size): sends a packet on the port's endpoint (0x040257f8); 0; inferred: from its code"
+0x040640ec,arm,disk_cache_close,usb,L2,"int (void): writes the changed sectors that are kept in memory to their volumes and frees them; 1, or 0 if there were none; inferred: from its code"
+0x04064220,arm,disk_descriptor_send,usb,L2,"int (type, value, index, length): answers the computer's request for a descriptor of the disk: device, configuration and names, from the table that 0x04060c58 gives; 0; inferred: from its code"
+0x04064314,arm,disk_volume_count_send,usb,L2,"int (type, value, index, length): sends the byte at 0x04304f28, how many volumes the disk has, less one; 0; inferred: from its code"
+0x04064320,arm,disk_reset_request_nothing,usb,L2,void (void): does nothing; for the computer's request to start again; inferred: from its code
+0x04064324,arm,disk_answer_set,usb,L2,"int (from, size): copies an answer into the buffer that is sent, taking a larger one if it has to; 1, or 0 without memory; inferred: from its code"
+0x040643b8,arm,disk_sectors_read,usb,L2,"int (void): reads the sectors that the computer's command asks for, from the ones kept in memory or from the volume, 32 at a time; 1, or 0; inferred: from its code"
+0x04064784,arm,disk_transfer_clear,usb,L2,int (void): forgets how much is to be sent or received; 1; inferred: from its code
+0x040647a4,arm,disk_answer_send,usb,L2,"int (state): sends the buffer to the computer, 32 KB at a time, and waits as long as it is plugged in; 1, or 0; inferred: from its code"
+0x04064894,arm,disk_command_take,usb,L2,"int (to, size): copies the command that came, if it is complete; its size, or 0; inferred: from its code"
+0x040648f0,arm,disk_receive_start,usb,L2,"int (state, size, to): lets the next data from the computer come; 1; inferred: from its code"
+0x04064924,arm,disk_sectors_write,usb,L2,"int (size): receives the data of the computer's command to write, 32 KB at a time, and puts it into the sectors kept in memory or on the volume; the size, or 0; inferred: from its code"
+0x04064cd0,arm,disk_volume_changed_nothing,usb,L2,int (volume): 1; called before an answer for a volume; inferred: from its code
+0x04064cd8,arm,disk_cache_open,usb,L2,"int (index, volume, sectors, all, size): memory for the sectors of a volume that are kept: the whole volume, or as many as fit; 1, or 0; inferred: from its code"
+0x04064e00,arm,disk_read,usb,L2,"int (void): the command 0x28 of the table at 0x040a5940: 0x040643b8; 0, 3 for an error, 5 if the volume isn't there; inferred: from its code"
+0x04064e44,arm,disk_write,usb,L2,"int (void): the command 0x2a: 0, or 5 if the volume isn't there; the data comes after it; inferred: from its code"
+0x04064e6c,arm,disk_verify,usb,L2,"int (void): the command 0x2f: 0, or 5 if the volume isn't there; inferred: from its code"
+0x04064ea0,arm,disk_start_stop,usb,L2,"int (void): the command 0x1b: 0, or 5 if the volume isn't there; inferred: from its code"
+0x04064ed4,arm,disk_removal_lock,usb,L2,"int (void): the command 0x1e: 0, or 5 if the volume isn't there; inferred: from its code"
+0x04064f08,arm,disk_capacity,usb,L2,"int (void): the command 0x25: answers with the last sector and a sector's size, high byte first; 0, or 5 if the volume isn't there; inferred: from its code"
+0x04064f94,arm,disk_state_command_wait,usb,L2,"int (void): state 0 of the table at 0x040a591c: lets the next command of 0x1f bytes come; 1 when it is there, else the state as it is; inferred: from its code"
+0x04064fd0,arm,disk_state_command,usb,L2,"int (void): state 1: checks the command's mark USBC, calls the function for it from the table at 0x040a5940 and says how to go on: 2 with data to the computer, 3 with data from it, 6 for an error; inferred: from its code"
+0x04065098,arm,disk_state_send,usb,L2,int (void): state 2: sends the data; 4; inferred: from its code
+0x040650c4,arm,disk_state_receive,usb,L2,"int (void): state 3: takes the data of a command 0x2a; 4, or 6 for an error; inferred: from its code"
+0x04065108,arm,disk_volume_ready,usb,L2,"int (void): whether the volume that the command names is there, at 0x043793f0 on; inferred: from its code"
+0x04065120,arm,disk_state_good,usb,L2,"int (void): state 4: answers with the mark USBS, the command's number and 0, clears the command and has the task go on by the signal 2; 0; inferred: from its code"
+0x040651b4,arm,disk_state_failed,usb,L2,int (void): state 6: as 0x04065120 with 1 and how much is missing; 0; inferred: from its code
+0x04065250,arm,disk_state_7,usb,L2,int (void): state 7: stays in it; inferred: from its code
+0x0406525c,arm,disk_state_5,usb,L2,int (void): state 5: stays in it; inferred: from its code
+0x04065268,arm,disk_state_8,usb,L2,int (void): state 8: stays in it; inferred: from its code
+0x0406528c,arm,disk_command_clear,usb,L2,void (void): clears the 0x1f bytes of the command at 0x04379494; inferred: from its code
+0x0406529c,arm,disk_status_clear,usb,L2,void (void): clears the 0xd bytes of the status at 0x043794b8; inferred: from its code
 0x042f9cb0,label,usb_state,usb,L1,"observed: 0x04008928 works on it: the clock, the task at +0x20, the device at +0x24"
 0x042f9ce0,label,usb_timed_out,usb,L1,"observed: 0x04008c5a returns it, 0x04008e0e sets it"
 0x0432b988,label,usb_interfaces,usb,L1,"the gadget's endpoint 0 with its request, and four interfaces of 32 bytes; inferred: 0x0402588a fills it"

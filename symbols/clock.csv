@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x00003498,arm,boot1_cpu_clock_hz,clock,L2,"uint (void): the CPU's clock from the source in the low two bits of 0x8b00004c: 26, 104 or 208 MHz; inferred: from its code"
+0x000034cc,arm,boot1_bus_clock_hz,clock,L2,"uint (void): the bus's clock: half the CPU's (0x00003498), or 104 MHz if bit 2 of 0x8b00004c is set; inferred: from its code"
 0x00010c74,thumb,ahb_clock_hz,clock,L3,"uint (void): the rate of the CPU's clock from the low two bits of 0x8b00004c: 26 MHz, 104 MHz or 208 MHz; observed: tools/drivers.py tour: reads 0x8b00004c, returns 0xc65d400"
 0x00010c96,thumb,bus_clock_hz,clock,L3,"uint (void): 104 MHz if bit 2 of 0x8b00004c is set, else half of 0x00010c74's; observed: tools/drivers.py tour: reads 0x8b00004c, returns 0x632ea00"
 0x00010cac,thumb,crystal_hz,clock,L3,"uint (void): 26,000,000; observed: tools/drivers.py tour: returns 0x18cba80"
@@ -22,6 +24,7 @@ address,kind,name,module,level,evidence
 0x00015ac8,thumb,clock_unlock,clock,L2,void (mutex): gives the clocks' mutex back; observed: tools/drivers.py tour: runs
 0x00015ad8,thumb,clock_add,clock,L3,"int (table, *clock): makes an object of 0x2c bytes for a clock and puts it in the table of names, unless the name is there; observed: tools/drivers.py tour: returns 0x0, calls 0x0001d45e and 0x0001d38e"
 0x00017b00,thumb,crystal_32k_switch,clock,L3,"void (which, on): switches one of two parts of the 32 kHz clock: bit 0 of 0x8200151c or bit 5 of 0x82001418; observed: tools/drivers.py tour: writes 0x8200151c, reads 0x8200151c"
+0x00017b64,thumb,clock_32k_nothing,clock,L2,"void (void): does nothing; called by 0x00017ddc; observed: runs; inferred: the rest, from its code"
 0x00017b66,thumb,clock_32k_source_set,clock,L3,"void (internal): sets bit 0 of 0x82001408, bit 2 of 0x8200140c and bit 8 of 0x82001534, 3 ms apart, or clears them; observed: tools/drivers.py tour: writes 0x82001408, 0x8200140c and 0x82001534, reads 0x82001408 and 0x8200140c"
 0x00017bf6,thumb,clock_cal_start,clock,L3,"void (cycles): writes how many slow cycles to count to 0x82001088 and 0x82001084, 3 to 0x820010a4 and 1 to 0x82001080, which starts it, and waits 20 ms; observed: tools/drivers.py tour: writes 0x82001088, 0x82001084 and 0x820010a4 first, calls 0x000152f2 and 0x00017daa"
 0x00017c4c,thumb,clock_cal_wait,clock,L3,"uint (void): waits for bit 0 of 0x820010a8 and returns 0x82001090:0x8200108c, how many fast cycles that took; observed: tools/drivers.py tour: reads 0x820010a8, 0x82001090 and 0x8200108c, returns 0xc65d40"
@@ -179,17 +182,29 @@ address,kind,name,module,level,evidence
 0x0001d38e,thumb,name_table_add,clock,L3,"int (table, name, object): puts an object under a copy of its name; 0 without memory; observed: tools/drivers.py tour: returns 0x1"
 0x0001d3fa,thumb,name_table_remove,clock,L2,"void *(table, name): takes an object out and returns it; inferred: from its code"
 0x0001d45e,thumb,name_table_find,clock,L3,"void *(table, name): the object with the name, or 0; observed: tools/drivers.py tour: returns 0x0"
+0x0001d4a8,thumb,name_table_hash,clock,L2,"int (table, name): a number below the table's size from a name; observed: runs; inferred: the rest, from its code"
+0x0001e16c,thumb,speed_list_find,clock,L2,"void *(list, handle): the entry of a user in the ring of requests for a bus speed, or 0; observed: runs; inferred: the rest, from its code"
+0x0001e1cc,thumb,speed_list_highest,clock,L2,"uint (list): the highest speed that anyone asks for; observed: runs; inferred: the rest, from its code"
+0x0001e218,thumb,speed_handle_take,clock,L2,"int (name): a handle for a user of the bus speed, 0x46524551 on, of 32; -1 if all are taken; a name that is there stops the phone; observed: runs; inferred: the rest, from its code"
+0x0001e274,thumb,speed_handle_give,clock,L2,"void (handle): gives a handle of 0x0001e218 back; observed: runs; inferred: the rest, from its code"
 0x0001e2a8,thumb,speed_change_allow,clock,L3,"int (user, from): sets a user's bit in the event FREQ_CHNG_EVENT: it no longer minds a change; observed: tools/drivers.py tour: returns 0x0"
 0x0001e2dc,thumb,speed_change_hold,clock,L3,"int (user, from): clears that bit: a change has to wait for this user; observed: tools/drivers.py tour: returns 0x0"
+0x0001e312,thumb,speed_change_ask,clock,L2,"int (handle, *speed): takes one of the 32 bits of the event flags at 0x042fc094, has T_P_CHNG_FREQ change the speed by the signal 0xf000 and waits for the bit; 1, or 0; inferred: from its code"
+0x0001e478,thumb,speed_list_request,clock,L2,"void (handle, speed): notes the speed a user asks for (0x0001e64a), and changes it if that is now the highest; observed: runs; inferred: the rest, from its code"
 0x0001e52e,thumb,speed_service_open,clock,L3,void (void): makes the mutex and the events of the bus speeds and clears the 32 users; observed: tools/drivers.py tour: calls 0x000217ba
 0x0001e61c,thumb,speed_table_give,clock,L3,"void (*table): 0x0002177c, with an assertion for none; observed: tools/drivers.py tour: calls 0x0002177c"
 0x0001e62e,thumb,speed_request,clock,L3,"void (user, what): asks for the bus speed for a purpose (0x000217d6): the bus runs at the highest that any user asks for; observed: tools/drivers.py tour: calls 0x000217d6, 0x0002178c and 0x00021848"
 0x0001e642,thumb,speed_release,clock,L3,void (user): takes a user's request back and lowers the speed to what the others ask for; observed: tools/drivers.py tour: calls 0x00021848
+0x0001e64a,thumb,speed_list_add,clock,L2,"void (list, handle, speed): puts a user's entry of the table at 0x0432d620 into the ring; observed: runs; inferred: the rest, from its code"
+0x0001e6b8,thumb,speed_list_release,clock,L2,"void (handle): takes a user out of the ring and changes to the highest speed that is left; observed: runs; inferred: the rest, from its code"
 0x0002177c,thumb,speed_table_set,clock,L2,void (*table): keeps the phone's table of bus speeds at 0x043027cc; observed: tools/drivers.py tour: runs
 0x0002178c,thumb,speed_is_known,clock,L3,"int (speed): whether a bus speed is between the lowest and the highest of the settings (0x00022c40); observed: tools/drivers.py tour: returns 0x1, calls 0x00022c40"
 0x000217ba,thumb,speed_lowest,clock,L3,"int (void): the lowest bus speed of the settings; observed: tools/drivers.py tour: returns 0x2, calls 0x00022c40"
 0x000217d6,thumb,speed_for,clock,L3,"int (what): the bus speed for a purpose: below 0x1000 from a list of the settings, else from the phone's table; observed: tools/drivers.py tour: returns 0x5, calls 0x00022c40 and 0x0002178c"
 0x00021848,thumb,speed_change,clock,L3,"void (user, speed, function): switches the bus to a speed, and gives the panel's bus its timing (0x04002500), before the clock gets faster or after it got slower, and calls the function then; observed: tools/drivers.py tour: calls 0x00022c40 and 0x0002178c"
+0x00022e70,thumb,flash_speed_nothing,clock,L2,void (value): does nothing; 0x00027c94 calls it with the value for the flash; inferred: from its code
+0x00027c94,thumb,flash_speed_follow,clock,L2,"void (*speed): the flash's setting for a new bus speed, from the table that 0x00022c40 gives; goes to 0x00022e70, which does nothing with it; inferred: from its code"
 0x0002acd4,label,clock_sources,clock,L1,"observed: 43 entries of 0x50 bytes: name, rate at +0x20, parent at +0x24, on at the start at +0x44, functions on and off at +0x48 and +0x4c; 0x0001d31a returns it"
 0x0002ba44,label,clock_clocks,clock,L1,"observed: 41 entries of 0x60 bytes: name, source's rate at +0x20, parent at +0x24, divider at +0x44, on at the start at +0x48, functions on, off, source, divider and reset from +0x4c on; 0x0001d31a returns it"
+0x04000708,thumb,speed_handle_ui,clock,L2,int (void): 0x0400f5fe: the user interface's handle for the bus speed; inferred: from its code
 0x043027cc,label,speed_table,clock,L1,observed: the phone's table of bus speeds; 0x0002177c writes it

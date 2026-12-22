@@ -8,6 +8,7 @@ address,kind,name,module,level,evidence
 0x000208c2,thumb,audio_reset,audio,L3,"void (void): resets the codec: pulses bit 21 of 0x8b001068 and 0x8b002068, and bit 6 of the PMIC's 0x82001414; observed: tools/drivers.py day: writes 0x8b001068, 0x82001414 and 0x8b002068, reads 0x82001414"
 0x000208fe,thumb,audio_clock_set,audio,L3,"void (on): bits 7 and 1 of 0x8200140c; observed: tools/drivers.py day: writes 0x8200140c, reads 0x8200140c"
 0x00020948,thumb,audio_apb_set,audio,L3,"void (on): switches the codec's clock on through 0x8b0010a8, or off through 0x8b0020a8, bit 28, with bit 0 of 0x8200140c; observed: tools/drivers.py day: writes 0x8b0020a8, 0x8200140c and 0x8b0010a8, reads 0x8200140c"
+0x00020980,thumb,codec_changed_nothing,audio,L2,"void (void): does nothing; the codec's driver calls it after a change; observed: runs; inferred: the rest, from its code"
 0x00020982,thumb,audio_earpiece_mute_set,audio,L3,"void (mute): the earpiece: mutes it (0x0402b8dc) or switches it on (0x0402b888); observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
 0x00020996,thumb,audio_amplifier_set,audio,L2,"void (on, which): 0x0403777c; inferred: from its code"
 0x0002099e,thumb,audio_speaker_mute_set,audio,L3,"void (mute): the loudspeaker: mutes it (0x0402bc72), or switches it and its amplifier on (0x0402bc18, 0x0403777c); observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
@@ -49,6 +50,7 @@ address,kind,name,module,level,evidence
 0x000224f8,thumb,audio_ramp_state,audio,L3,"int (void): the low 2 bits of 0x8a002020; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x0"
 0x00022504,thumb,audio_ramp_go,audio,L3,"int (up): turns the ramp on and sets its direction, bit 14 of 0x8a00200c; 1 if that is a change; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c, returns 0x0"
 0x0002253a,thumb,audio_ramp_is_done,audio,L3,"int (up): whether the state is the one that the direction ends in; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x1"
+0x0002255a,thumb,audio_step_13_nothing,audio,L2,void (void): does nothing; a step of the audio power-up; inferred: from its code
 0x0002255c,thumb,audio_headset_irq,audio,L2,uint (void): bit 4 of 0x8a002020; inferred: from its code
 0x00022568,thumb,audio_ramp_irq,audio,L3,"uint (void): bit 5 of 0x8a002020, which ends the wait for the ramp; observed: tools/drivers.py day: reads 0x8a002020, returns 0x20"
 0x00022574,thumb,audio_irq_clear_0,audio,L3,"void (void): sets bit 0 of 0x8a002024; observed: tools/drivers.py day: writes 0x8a002024, reads 0x8a002024"
@@ -64,6 +66,8 @@ address,kind,name,module,level,evidence
 0x00022d44,thumb,codec_volumes_table_open,audio,L3,"int (void): keeps the table of volumes at 0x04305af0; observed: tools/drivers.py tour: returns 0x0, calls 0x0403df3c"
 0x00022d54,thumb,codec_volume_request,audio,L3,"int (*request): finds which outputs a volume is for and hands it to each (0x00022db0); observed: tools/drivers.py day: returns 0x0, calls 0x00022db0"
 0x00022db0,thumb,codec_volume_apply,audio,L3,"int (*request, output): turns a volume into the output's own steps and calls its function; observed: tools/drivers.py day: returns 0x0, calls 0x0403dda4 and 0x0403de06"
+0x04000744,thumb,vibration_start,audio,L2,void (ms): starts the vibration by 0x0818f272 with importance 200 and keeps its handle at 0x042f8cd0; inferred: from its code
+0x0400075c,thumb,vibration_stop,audio,L2,void (void): stops the vibration that 0x04000744 started; inferred: from its code
 0x0400082c,thumb,amplifier_shared_set,audio,L2,"void (which, on): two amplifiers on one pin: keeps who needs it, and switches outputs 0x1f, 0x20 and 0x21 by that; inferred: from its code"
 0x04000c8c,thumb,amplifier_set,audio,L3,"void (on): output 0x1f, the loudspeaker's amplifier, or its two sharing one pin (0x0400082c); observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
 0x04000d0e,thumb,amplifier_is_shared,audio,L3,"int (void): whether outputs 0x1f and 0x20 are the same pin; observed: tools/drivers.py day: returns 0x0, calls 0x04000788"
