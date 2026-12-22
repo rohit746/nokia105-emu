@@ -43,6 +43,7 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x00100000: "a size",
            0x00112233: "an ID in the log (docs/DRIVERS.md)",
            0x08096000: "the same", 0x08096001: "the same", 0x08096003: "the same", 0x08096004: "the same",
+           0x10011001: "the mark of a picture's buffer that is locked (0x04059d18)",
            0x400003f0: "a message's id (adi.py)",
            0x400003f1: "a message's id (adi.py)",
            0x40004000: "where DUMPING.md loads the dumping tool's program"}

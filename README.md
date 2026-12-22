@@ -362,6 +362,8 @@ map, every modelled peripheral, and the firmware addresses behind them.
 [docs/MESSAGES.md](docs/MESSAGES.md) maps the messages between its tasks.
 [docs/DRIVERS.md](docs/DRIVERS.md) goes through the drivers, the interrupt
 handlers and the IDs in the firmware's log.
+[docs/DECODERS.md](docs/DECODERS.md) has the firmware's image formats and what
+its voice library does in a call.
 
 ## Layout
 

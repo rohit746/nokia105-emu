@@ -299,14 +299,10 @@ address,kind,name,module,level,evidence
 0x04081080,label,,unsorted,L0,inferred: The pointer at 0x04081080 is within the same 32-byte range as the four surrounding literal loads
 0x04081144,label,,unsorted,L0,"observed: in 0x04081118, the jump through r3 that returns to 0x0408114c"
 0x0408114c,label,,unsorted,L0,"observed: in 0x04081118, where the jump at 0x04081144 returns to"
-0x04081344,arm,,unsorted,L0,"observed: runs, reached through the veneer at 0x0829788c; jumps through a register when that is not 0"
-0x0408135c,label,,unsorted,L0,inferred: returns after three ARM instructions before the longer delimited marker
-0x04081408,label,,unsorted,L0,inferred: repeats the same three ARM instructions before the shorter delimited marker
 0x04082238,label,,unsorted,L0,inferred: 0x04082238 selects a full word in the parallel routine
 0x04082ccc,label,,unsorted,L0,inferred: six words per butterfly from the stage table selected at 0x0408a390
 0x04082ff0,label,,unsorted,L0,inferred: six words per butterfly from the stage table selected at 0x0408a378
 0x04083390,label,,unsorted,L0,inferred: 0x04083390 selects a signed halfword for multiplication
-0x040843e0,arm,,unsorted,L0,"inferred: ARMv5TE FIR filter whose add pc, pc, r1 at 0x040844a8 indexes the 16 word offsets at 0x040849fc"
 0x040844a8,label,,unsorted,L0,"inferred: in 0x040843e0, add pc, pc, r1 jumping into the unrolled filter loop through the 16 word offsets at 0x040849fc"
 0x040849fc,label,,unsorted,L0,inferred: 16 signed word offsets relative to 0x040844a8 + 8 for the jump table in 0x040843e0
 0x040850c0,label,,unsorted,L0,inferred: consumes pairs of rotation coefficients starting at byte eight
@@ -612,6 +608,8 @@ address,kind,name,module,level,evidence
 0x080c6236,label,,unsorted,L0,inferred: loads the first halfword at the same stride
 0x080c8360,label,,unsorted,L0,inferred: selects a halfword power of two by index
 0x080c938c,label,,unsorted,L0,inferred: selects 230 pairs of keys and resource words
+0x080cbf90,thumb,,unsorted,L0,inferred: 0x0406ced0 calls it through a stub to read the header of a JPEG
+0x080cc558,thumb,,unsorted,L0,inferred: 0x0406cf90 calls it through a stub to decode a JPEG
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080d9a90,label,,unsorted,L0,inferred: The padding length used at 0x080d9a90 is 56 less the residue for residues below 56 and 120 less it otherwise
 0x080e39b4,arm,,unsorted,L0,inferred: handles the direction control classes before the first table pass
@@ -1044,6 +1042,7 @@ address,kind,name,module,level,evidence
 0x0828fd82,label,,unsorted,L0,inferred: selects an eight-byte result at displacement minus sixteen
 0x0828fdae,label,,unsorted,L0,inferred: stores a result pointer and length nine
 0x0828fddc,label,,unsorted,L0,inferred: stores a result pointer and length eight
+0x08291098,arm,,unsorted,L0,inferred: starts with a push and ends with a jump to 0x04081344
 0x08291324,label,,unsorted,L0,inferred: loads eight halfwords selected by the shifted input masked with 14
 0x08291354,label,,unsorted,L0,inferred: extracts bits 16 through 23 for the shared coefficient index
 0x0829135c,label,,unsorted,L0,inferred: loads the first positive coefficient bank
