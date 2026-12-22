@@ -1,0 +1,139 @@
+address,kind,name,module,level,evidence
+0x04013894,thumb,sound_forget,sound,L3,"int (*sound): takes a sound out of the 50 places at 0x0431e814 and counts one less; 1, or 0 when it isn't there; observed: tools/drivers.py day --module sound: returns 0x1"
+0x040138ce,thumb,sound_id_of,sound,L3,"uint (*sound): the number that a sound has in that table, 0 for none; observed: tools/drivers.py ""app settings"" --module sound: returns 0x1000000 and 0x1010000"
+0x0401390a,thumb,sound_notify,sound,L3,"int (*sound, event, argument): calls the function that a sound's owner gave with one of six events and the sound's number; 2 is interrupted, 3 goes on again, 5 is news from the driver; observed: tools/drivers.py ""app settings"" --module sound: returns 0x1, calls 0x040138ce"
+0x04013942,thumb,sound_call_and_media,sound,L3,"int (void): whether a call (type 0x11) and a file, a buffer or the radio (1, 2, 12) are both among the sounds that play; observed: tools/drivers.py day --module sound: returns 0x0, calls 0x04037298, 0x0403768c and 0x04037268 first"
+0x04013994,thumb,sound_call_take,sound,L3,"void *(*sound): when 0x04013942 holds and the sound is one of those three: takes the call's sound off the list of those that play, and returns it; else 0; observed: tools/drivers.py ""call dial"" --module sound: calls 0x04013942"
+0x040139fa,thumb,sound_may_join,sound,L3,"int (*source): whether a sound of this type may play beside those that do, by the masks of types at 0x040989c4; not beside one of its own type; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x04037268, 0x04037288 and 0x0403768c"
+0x04013aa0,thumb,sound_admit,sound,L3,"int (*request, *source, unused): how a new sound may start: 1 nothing plays, 2 instead of what plays, by its priority, 4 on the list of those that give way, 5 beside what plays, 0 not at all; not with 50 sounds or an unknown type; observed: tools/drivers.py day --module sound: returns 0x1 and 0x5, calls 0x04037298, 0x04037268 and 0x040139fa first"
+0x04013b92,thumb,sound_may_return,sound,L2,"int (*sound): whether a suspended or interrupted sound may play again: nothing plays, it may join, or its priority is high enough; inferred: from its code"
+0x04013bd0,thumb,sound_type_get,sound,L2,"uint (id): the type of a sound's source, 0 when there is no such sound; inferred: from its code"
+0x04013bde,thumb,sound_is_long,sound,L3,"int (*sound): whether a sound counts for the listening time, by its type: files, the radio, a call and others, not a sound in memory (2), a recording (6) or a tone (15); observed: tools/drivers.py day --module sound: returns 0x0"
+0x04013c08,thumb,sound_is_playing,sound,L2,"int (*sound): whether a sound is in the state 1, playing; 0x04013c16 asks it for every sound; inferred: from its code"
+0x04013c16,thumb,sound_any_playing,sound,L3,"int (void): whether a sound on the first list is playing; 0x04037358 with 0x04013c08; observed: tools/drivers.py ""app settings"" --module sound: returns 0x0, calls 0x04037358"
+0x04013c26,thumb,sound_counts_and_any_plays,sound,L2,int (id): whether this sound counts for the listening time (0x04013bde) and any sound is playing; inferred: from its code
+0x04013c44,thumb,sound_has_route,sound,L3,"int (*sound): whether the sound chooses where it comes out, by its type; some only while no call goes on or by a flag of their own; observed: tools/drivers.py day --module sound: returns 0x1 and 0x0"
+0x04013c94,thumb,sound_may_use_bluetooth,sound,L2,"int (*sound): whether its type may go to a Bluetooth headset; nothing goes there, as 0x040374a8 finds none; inferred: from its code"
+0x04013cc0,thumb,sound_route_choose,sound,L3,"int (*sound): where a sound should come out: as set by hand, else the first possible of those it allows: 1 Bluetooth, 2 the headset when one is in (0x04037496), 4 headset and loudspeaker, 8 the loudspeaker, 0x10, 0x20; observed: tools/drivers.py ""app clock"" --module sound: returns 0x8, calls 0x04037496"
+0x04013d7e,thumb,sound_route_set,sound,L3,"void (*sound, route): switches the audio driver to a route and sets the equalizer again; with a headset, brings a volume above 6 down to 6 when the setting asks for it, and tells the window in front; observed: tools/drivers.py day --module sound: calls 0x04036c0c, 0x040367be and 0x04036cb0 first"
+0x04013e5e,thumb,sound_route_update,sound,L2,"void (*sound): chooses the route again for a sound that plays, and switches; called for each sound when a headset goes in or out; inferred: from its code"
+0x04013e94,thumb,sound_volume_set_kind,sound,L3,"int (kind, volume): sets the volume of every sound of kind 1 and of the one that plays; 0 for other kinds; observed: tools/drivers.py ""app calculator"" --module sound: returns 0x1"
+0x04013f00,thumb,sound_driver_find,sound,L3,"uint (type): the driver's handle of the first sound with this type, 0 for none; observed: tools/drivers.py day --module sound: returns 0x0"
+0x04013f30,thumb,sound_prepare,sound,L3,"void (*sound): sets the equalizer, the volume and the route before a sound starts; observed: tools/drivers.py day --module sound: calls 0x04036eb2, 0x04036c38 and 0x04013c44 first"
+0x04013ff0,thumb,sound_pause,sound,L2,"int (*sound, unused, keep): pauses a sound that plays (state 2 when the driver can), stops the timers of its repeats, and looks at the listening time again; 1 when it worked; inferred: from its code"
+0x0401406e,thumb,sound_stop,sound,L3,"int (*sound): stops a sound, its timers and what was planned to come after it; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x04036a04 and 0x04013bde"
+0x04014148,thumb,sound_interrupt,sound,L3,"void (*sound): makes room for another sound: ends one that wants to be freed when done, pauses the others and tells their owners (event 2); observed: tools/drivers.py ""call dial"" --module sound: calls 0x0401390a"
+0x040141b4,thumb,sound_return,sound,L2,"int (*sound): brings a suspended or interrupted sound back to those that play, when 0x04013b92 allows it, and interrupts the others for it; inferred: from its code"
+0x04014230,thumb,sound_give_way,sound,L2,"void (*sound): ends and frees a sound with the mark at +0x113, that it gives way to others; inferred: from its code"
+0x04014284,thumb,sound_resume,sound,L2,"int (*sound): goes on with a paused sound after setting route and volume, or starts it; one with the mark at +0x113 only when nothing plays, others end such sounds first; 1 when it plays; inferred: from its code"
+0x04014338,thumb,sound_go_on,sound,L3,"void (*sound): what 0x040143fc calls for each sound that was interrupted, when the last one before it ends: back to state 0, on again, and event 3 for its owner; observed: tools/drivers.py ""call dial"" --module sound: calls 0x0401522e and 0x0401390a"
+0x04014354,thumb,sound_source_change,sound,L2,"int (*sound, *source): gives a sound that is stopped another source of the same type: closes the driver's handle and opens a new one; 1 when it worked; inferred: from its code"
+0x040143fc,thumb,sound_free,sound,L3,"int (*sound): ends a sound: stops it, closes the driver's handle, takes it off its list, lets the interrupted ones go on when it was the last, and frees its record; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x040374d8, 0x0401406e and 0x0403664a first"
+0x040144d2,thumb,sound_repeat_pause_over,sound,L2,"void (timer, *sound): the function of the timer between two repeats: hands the driver's event 6 to 0x040144fa; inferred: from its code"
+0x040144fa,thumb,sound_driver_event,sound,L3,"void (handle, *event): what the driver says of a sound: 1 done: starts the next repeat, at once or after a pause; 5 and 6 the parts of such a pause; when nothing is left, tells the owner and frees the sound if it wants that; observed: tools/drivers.py ""app settings"" --module sound: calls 0x0401390a, 0x040138ce and 0x040143fc"
+0x0401460a,thumb,sound_driver_event_2,sound,L3,"void (handle, *event): jumps to 0x040144fa; observed: tools/drivers.py ""app settings"" --module sound: calls 0x040144fa"
+0x0401460c,thumb,sound_length_over,sound,L2,void (timer): the function of the timer that limits how long one repeat plays: finds the sound by the timer's number and hands it the event 5; inferred: from its code
+0x04014660,thumb,sound_create,sound,L3,"uint (*request, *source): makes a sound: asks 0x04013aa0 whether it may play, opens the source with the driver, fills a record of 320 bytes and puts it on the list of those that play or of those that give way; its number, 0 when it can't; observed: tools/drivers.py day --module sound: returns 0x1000000 and 0x1010001, calls 0x040374d8, 0x04037298 and 0x04013aa0 first"
+0x04014856,thumb,sound_activate,sound,L2,"int (*sound): 0x040141b4 under the service's mutex, then goes on if it had played; the first of the functions at 0x040989ac; inferred: from its code"
+0x04014882,thumb,sound_suspend,sound,L2,int (*sound): pauses a sound and puts it on the list of the suspended ones; 1 when it worked; inferred: from its code
+0x040148e0,thumb,sound_priority_set,sound,L2,"int (*sound, priority): sets the sound's priority, the halfword at +0x20; inferred: from its code"
+0x040148ea,thumb,sound_owner_set,sound,L2,"int (*sound, function): sets the function that 0x0401390a calls; inferred: from its code"
+0x040148fc,thumb,sound_play,sound,L3,"int (*sound, *command): starts a sound, from the position in the command for command 2, after setting route, volume and equalizer; which sounds may is as in 0x04014284; starts the timer of a limited length; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x04015220, 0x04013c44 and 0x04013cc0 first"
+0x040149ec,thumb,sound_command,sound,L3,"int (*sound, *command, *answer): does one of 35 commands with a sound: play, pause, go on, stop, position, source, information, equalizer, volume, route, repeats and flags; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x040374d8, 0x040148fc and 0x040374f4 first"
+0x04014ca4,thumb,sound_headset_key,sound,L2,"int (*sound, event): hands a key of the headset to a sound that comes out there, as event 9; inferred: from its code"
+0x04014cd6,thumb,sound_service,sound,L3,"uchar (*command, *answer): the audio service's entry: 1 makes a sound, 5 finds one by its number, 6 asks or sets what belongs to no sound: volume, route, equalizer, mute, names, the driver's events; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x040374d8, 0x040374f4 and 0x04014660 first"
+0x04014f44,thumb,sound_service_init,sound,L3,"int (void): makes the four lists and the mutex, and makes the service known under its name; observed: tools/drivers.py tour --module sound: returns 0x1, calls 0x040371c8 and 0x040374cc"
+0x04014f9c,thumb,sound_service_dump,sound,L2,void (void): writes every sound's state into the log; inferred: from its code
+0x04015196,thumb,sound_id_new,sound,L3,"uint (*sound): puts a sound into the table at 0x0431e814 and makes its number of the place, a counter and the service's own number; 0 when it is full; observed: tools/drivers.py day --module sound: returns 0x1000000 and 0x1010001"
+0x040151da,thumb,sound_find,sound,L2,"void *(id): the sound with this number, or 0; observed: tools/drivers.py day --module sound: runs"
+0x04015202,thumb,sound_notify_owner,sound,L2,"void (*sound, what, argument): 0x0401390a for event 5 with two words; inferred: from its code"
+0x04015220,thumb,sounds_give_way,sound,L3,void (void): 0x04014230 for every sound on the list of those that give way; observed: tools/drivers.py day --module sound: calls 0x04037312
+0x0401522e,thumb,sound_resume_if_played,sound,L2,"void (*sound): goes on with a sound (0x04014284) that was playing; observed: tools/drivers.py ""call dial"" --module sound: runs"
+0x040362a0,thumb,sound_driver_message,sound,L2,"void (handle, event, data): what the audio driver calls: sends T_P_APP the signal 0xa20d with the handle and the result when a sound has ended (0xa622); observed: tools/drivers.py ""app settings"" --module sound: runs"
+0x040362ce,thumb,sound_codec_by_kind,sound,L2,uint (kind): the driver's decoder for a kind of file (0x0400ea06); observed: tools/drivers.py day --module sound: runs
+0x04036300,thumb,sound_output_by_kind,sound,L2,"uint (unused, kind): the driver's output for a kind of file: one for midi, wav, mp3 and wma, another for the rest; observed: tools/drivers.py day --module sound: runs"
+0x04036320,thumb,sound_kind_by_codec,sound,L2,"int (codec): the kind of file that a decoder of the driver reads, 11 for unknown ones; inferred: from its code"
+0x04036360,thumb,sound_record_open,sound,L2,"uint (*source): opens the driver for recording, to a file or to memory, with a buffer of 153,600 bytes, and sets the format; the handle, or 0; inferred: from its code"
+0x0403641e,thumb,sound_source_4,sound,L2,"int (a, b, c, kind, index, *buffer, room): picks a word from one of two tables for the kinds 1 and 4 and drops it: sources of type 4 don't open; 0; inferred: from its code"
+0x04036480,thumb,sound_source_5,sound,L2,"int (a, b, c, kind, index, *buffer, room, d): the same for type 5; 0; inferred: from its code"
+0x040364e4,thumb,sound_source_open,sound,L3,"uint (*source, how, *buffer, size): opens a source with the audio driver by its type: file, buffer, part of a file, recording, call, radio, tone and others; the driver's handle, or 0; observed: tools/drivers.py day --module sound: calls 0x04036fc0"
+0x0403660c,thumb,sound_links_close,sound,L3,"int (void): stops and closes the two streams of 0x0403672e and frees their buffers; 0 when there were none; observed: tools/drivers.py ""call dial"" --module sound: returns 0x0"
+0x0403664a,thumb,sound_source_close,sound,L3,"int (handle, *source): closes the driver's handle, frees a recording's buffer and ends the streams of type 10; 1 when it worked; observed: tools/drivers.py ""call dial"" --module sound: returns 0x1, calls 0x0403660c"
+0x04036726,thumb,sound_command_none_1,sound,L2,int (void): 0: a command that isn't there; inferred: from its code
+0x0403672a,thumb,sound_command_none_2,sound,L2,int (void): 0: the same; inferred: from its code
+0x0403672e,thumb,sound_links_open,sound,L2,"int (void): makes two streams with 2,560 bytes each, one that plays and one that records, and starts them; 1 when both run; inferred: from its code"
+0x040367be,thumb,sound_route_get,sound,L3,"int (unused, *route): the driver's route in the bits of 0x04013cc0; 1, or 0 when it can't be read; observed: tools/drivers.py day --module sound: returns 0x1"
+0x040367fe,thumb,sound_source_start,sound,L3,"int (handle, *source, position, bluetooth): starts a sound in the driver by its type, shared modes through a command of the driver's; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1"
+0x04036974,thumb,sound_source_start_at,sound,L2,"int (handle, *source, position): starts from a position: some types by the driver's own function, others as 0x040367fe; inferred: from its code"
+0x040369da,thumb,sound_source_pause,sound,L2,"int (handle, *source): pauses it, the radio by stopping; 1 when it worked or there is nothing to pause; inferred: from its code"
+0x04036a04,thumb,sound_source_stop,sound,L3,"int (handle, *source): stops it, with what types 10, 11 and 15 need besides; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1"
+0x04036a64,thumb,sound_source_resume,sound,L2,"int (handle, *source): goes on with it, the radio by starting; 1 when it worked; inferred: from its code"
+0x04036a90,thumb,sound_command_none_3,sound,L2,int (void): 0: a command that isn't there; inferred: from its code
+0x04036a94,thumb,sound_command_none_4,sound,L2,int (void): 0: the same; inferred: from its code
+0x04036a98,thumb,sound_position_set,sound,L2,"int (handle, position): moves to a position; 1 when it worked; inferred: from its code"
+0x04036aae,thumb,sound_information_get,sound,L2,"int (handle, *to): what the driver knows of a sound's file: length, rates and its texts; 1 when it worked; inferred: from its code"
+0x04036b08,thumb,sound_progress_get,sound,L2,"int (handle, *to): four words on how far a sound has played; 1 when it worked; inferred: from its code"
+0x04036b6c,thumb,sound_record_time_get,sound,L2,"int (handle, *time): how long a recording is; 1 when it worked; inferred: from its code"
+0x04036b98,thumb,sound_record_size_get,sound,L2,"int (handle, *size): how big its file is; 1 when it worked; inferred: from its code"
+0x04036bc4,thumb,sound_decoder_set,sound,L2,"int (handle, value): hands the sound's decoder a number, for its function at +0x30; 1 when it worked; inferred: from its code"
+0x04036bda,thumb,sound_equalizer_set,sound,L3,"int (unused, which): one of six settings of the driver's equalizer, 0 for none; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1"
+0x04036c0c,thumb,sound_equalizer_get,sound,L3,"int (void): the setting that is on, as 0x04036bda takes it; observed: tools/drivers.py day --module sound: returns 0x0"
+0x04036c38,thumb,sound_volume_set,sound,L3,"int (handle, volume): the volume, up to 15, and mutes the driver for 0 or lets it sound again; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1"
+0x04036c8e,thumb,sound_volume_get,sound,L2,"int (unused, *volume): the driver's volume; 1 when it could be read; inferred: from its code"
+0x04036cb0,thumb,sound_route_change,sound,L3,"int (handle, *source, route): switches the driver to a route, and the output of a file, a buffer or part of a file to the one that fits; 1 when it worked; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x04036300"
+0x04036d9a,thumb,sound_state_get,sound,L2,"int (unused, *to): route and volume of the driver; 1 when both could be read; inferred: from its code"
+0x04036ddc,thumb,sound_words_set,sound,L2,"int (handle, *settings): hands the driver a word and two pointers; 1 when it worked; inferred: from its code"
+0x04036dfe,thumb,sound_command_18,sound,L2,int (handle): a function of the driver without arguments; 1 when it worked; inferred: from its code
+0x04036e14,thumb,sound_command_1a,sound,L2,int (handle): the same for another; inferred: from its code
+0x04036e2a,thumb,sound_voice_link_set,sound,L2,"int (handle, on): starts or stops a sound together with the driver's processing of the voice; 1 when it worked; inferred: from its code"
+0x04036e48,thumb,sound_mute_set,sound,L2,"int (unused, on): mutes the driver, always when the phone's settings keep it silent; 1 when it worked; inferred: from its code"
+0x04036e7e,thumb,sound_mute_get,sound,L2,"int (unused, *on): whether the driver is mute; 1; inferred: from its code"
+0x04036e9e,thumb,sound_driver_flag_set,sound,L2,"int (unused, on): hands the driver a flag; 1 when it worked; inferred: from its code"
+0x04036eb2,thumb,sound_equalizer_none,sound,L3,int (void): 0: nothing to set; observed: tools/drivers.py day --module sound: returns 0x0
+0x04036eb6,thumb,sound_rate_set,sound,L3,"int (handle): tells the driver a rate of 32,000; 1; observed: tools/drivers.py day --module sound: returns 0x1"
+0x04036ec4,thumb,sound_voice_level_get,sound,L2,"int (handle, *level): how loud the voice is that is recorded; 1 when it could be read; inferred: from its code"
+0x04036ef6,thumb,sound_driver_event_take,sound,L3,"void (*message): makes an event of 0x040144fa out of a message of the audio driver: the sound ended, well, with an error or at its end; observed: tools/drivers.py ""app settings"" --module sound: calls 0x0401460a"
+0x04036f5e,thumb,sound_kind_by_codec_2,sound,L2,int (codec): 0x04036320; inferred: from its code
+0x04036fc0,thumb,sound_buffer_open,sound,L3,"uint (how, kind, *data, size, *buffer, room): opens a sound in memory: the decoder and the output by its kind, and the other output when the driver finds another kind; the handle, or 0; observed: tools/drivers.py day --module sound: calls 0x040362ce and 0x04036300"
+0x04037024,thumb,sound_file_open,sound,L2,"uint (how, kind, *path, *buffer, room): the same for a file; inferred: from its code"
+0x04037082,thumb,sound_other_open,sound,L2,"uint (how, kind, a, b, *buffer, room, c): opens a source of the third kind, which has three words of its own, as 0x04036fc0; the handle, or 0; inferred: from its code"
+0x040370ea,thumb,sound_file_open_shared,sound,L2,"uint (unused, kind, *path, *buffer, room): opens a file that plays beside another sound; inferred: from its code"
+0x0403713a,thumb,sound_buffer_open_shared,sound,L2,"uint (unused, kind, *data, size, *buffer, room): the same for a sound in memory; inferred: from its code"
+0x040371b8,thumb,sound_is_node,sound,L3,"int (*node, *sound): whether a list's node holds this sound; for looking through a list; observed: tools/drivers.py day --module sound: returns 0x0 and 0x1"
+0x040371c8,thumb,sound_lists_init,sound,L3,int (void): makes the four empty lists of 0x0403768c; 1 when there was memory; observed: tools/drivers.py tour --module sound: returns 0x1
+0x04037214,thumb,sound_list_add_first,sound,L3,"int (list, *sound): puts a sound at the front of one of the four lists; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x0403768c"
+0x0403723e,thumb,sound_list_add_last,sound,L3,"int (list, *sound): puts it at the end; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x0403768c"
+0x04037268,thumb,sound_list_first,sound,L3,"void *(list): the first sound of a list, and starts a walk through it; observed: tools/drivers.py day --module sound: calls 0x0403768c"
+0x04037288,thumb,sound_list_next,sound,L2,"void *(void): the next sound of that walk, 0 at the end; observed: tools/drivers.py day --module sound: runs"
+0x04037298,thumb,sound_list_count,sound,L3,"int (list): how many sounds a list has; observed: tools/drivers.py day --module sound: returns 0x0, calls 0x0403768c"
+0x040372ae,thumb,sound_list_remove,sound,L3,"int (list, *sound): takes a sound off a list; 0 when it isn't on it; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x0403768c and 0x040371b8"
+0x040372de,thumb,sound_list_replace,sound,L3,"int (*list): frees the list of those that play when it is empty and puts another in its place; 0 when there is none to put; observed: tools/drivers.py day --module sound: returns 0x0, calls 0x0403768c"
+0x04037312,thumb,sound_list_each,sound,L3,"int (list, function, argument): calls a function for every sound of a list, which may take sounds off it; observed: tools/drivers.py day --module sound: returns 0x1, calls 0x0403768c"
+0x04037358,thumb,sound_list_ask,sound,L3,"int (list, function, a, b): calls it for every sound and returns the first answer that isn't 0; observed: tools/drivers.py ""app settings"" --module sound: returns 0x0, calls 0x0403768c"
+0x04037394,thumb,sound_list_push,sound,L3,"void (void): keeps the list of those that play among up to 50 interrupted ones, before 0x04356fc8, and starts an empty one; observed: tools/drivers.py ""call dial"" --module sound: calls 0x0403768c and 0x04037298"
+0x040373ce,thumb,sound_list_pop,sound,L2,void *(void): the last interrupted list that has a sound; frees the empty ones before it; observed: tools/drivers.py day --module sound: runs
+0x0403740a,thumb,sound_interrupted_remove,sound,L2,"int (*sound): takes a sound off whichever interrupted list has it, and closes the gap when that list is empty; 1 when it was found; inferred: from its code"
+0x04037496,thumb,sound_headset_is_in,sound,L3,"int (void): 1 when a headset is in (0x04000c82); observed: tools/drivers.py ""app clock"" --module sound: returns 0x0"
+0x040374a8,thumb,sound_bluetooth_is_there,sound,L2,int (void): 0; inferred: from its code
+0x040374ac,thumb,sound_timer_start,sound,L2,"uchar (ms, function, argument): starts a timer of the applications; its number; inferred: from its code"
+0x040374be,thumb,sound_timer_stop,sound,L2,"void (timer): stops it, unless the number is 0; inferred: from its code"
+0x040374ca,thumb,sound_call_mix_set,sound,L2,void (on): does nothing; inferred: from its code
+0x040374cc,thumb,sound_mutex_create,sound,L2,void *(void): the service's mutex; observed: tools/drivers.py tour --module sound: runs
+0x040374d8,thumb,sound_lock,sound,L2,void (*mutex): takes the mutex; outside of a thread without waiting; observed: tools/drivers.py day --module sound: runs
+0x040374f4,thumb,sound_unlock,sound,L2,void (*mutex): gives it back; observed: tools/drivers.py day --module sound: runs
+0x040374fc,thumb,sound_is_loud,sound,L2,"int (id, headset): whether a sound comes out of the headset at volume 7 or more, or for 0 the media are as loud; with headset set also that a headset is in; inferred: from its code"
+0x04037544,thumb,listening_time_is_over,sound,L3,"int (void): whether 71,990,000 ms, just under 20 hours, have passed since the time that 0x04037680 notes, or none was noted; observed: tools/drivers.py ""app calculator"" --module sound: returns 0x1"
+0x04037562,thumb,listening_time_expired,sound,L2,void (timer): the function of the timer of 0x0403758e: after 20 hours of loud listening sets the volume to 5 and tells the main window (0xe24); inferred: from its code
+0x0403758e,thumb,listening_timer_start,sound,L3,"int (void): makes the timer of 20 hours, 72,000,000 ms, whose function is 0x04037562, and holds it until something loud plays; 1 when it worked; observed: tools/drivers.py tour --module sound: returns 0x1"
+0x040375e4,thumb,listening_timer_run,sound,L2,int (id): lets the timer run when the sound is loud; inferred: from its code
+0x04037600,thumb,listening_timer_restart,sound,L3,"void (void): starts that timer anew; observed: tools/drivers.py ""call dial"" --module sound: calls 0x0403758e"
+0x04037610,thumb,listening_timer_run_for,sound,L2,int (id): 0x040375e4 for a sound that comes out of the headset; inferred: from its code
+0x04037628,thumb,listening_timer_update,sound,L2,"int (id): after a change of volume or route: starts the listening time anew when nothing loud plays, or lets it go on; whether there is a timer; inferred: from its code"
+0x04037680,thumb,listening_time_note,sound,L2,void (void): notes the time from which 0x04037544 counts; inferred: from its code
+0x0403768c,thumb,sound_list_get,sound,L2,"void *(which): one of the four lists at 0x04301128: 0 sounds that play, 1 none are put on it, 2 those that give way to any other, 3 suspended ones; observed: tools/drivers.py day --module sound: runs"
+0x040376b2,thumb,sound_list_has_node,sound,L3,"int (*node, *list): whether a node is in a list; observed: tools/drivers.py ""call dial"" --module sound: returns 0x1"
+0x040989ac,label,sound_functions,sound,L1,"observed: six functions of a sound, first 0x04014856; 0x04014660 puts it into each record"
+0x040989c4,label,sound_joinable,sound,L1,observed: masks of the types that may play together; 0x040139fa reads it
+0x04301128,label,sound_state,sound,L1,"observed: +4 to +0x10 the four lists, +0x18 the time of the last warning; 0x0403768c reads it"
+0x0431e814,label,sounds,sound,L1,"observed: 50 numbers, then 50 pointers from +0xc8 on; 0x04015196 fills it"
+0x04356fc8,label,sound_interrupted_lists,sound,L1,"observed: the 50 pointers before it, and at +8 how many; 0x04037394 fills them"

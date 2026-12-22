@@ -41,6 +41,10 @@ address,kind,name,module,level,evidence
 0x0403c012,thumb,watchdog_check,timer,L2,"void (void): goes through a list of times that tasks have to keep, and raises an assertion for one that is over; observed: tools/drivers.py tour: runs"
 0x0403c046,thumb,watchdog_feed,timer,L3,"void (void): every 3 s: gives the watchdog 8 s more, and notes when; observed: tools/drivers.py tour: writes 0x82001060, 0x82001044 and 0x82001040, calls 0x0001796e"
 0x0403c06e,thumb,watchdog_open,timer,L3,"void (void): stops the watchdog, and for a normal start sets it, the alarm of the ms counter and what feeds both; observed: tools/drivers.py tour: writes 0x82001060, 0x8200104c and 0x82001048 first, reads 0x82001568 and 0x82001050"
+0x0403c0cc,thumb,watchdog_time_add,timer,L2,"void *(*name, ms): puts a time that a task has to keep into the list of 0x0403c012, unless the name is there already: name, time and links at 0x0430273c; the record, or 0; observed: tools/drivers.py tour: runs"
+0x0403c126,thumb,watchdog_time_set,timer,L2,"void (*record, on): whether that time runs now; observed: tools/drivers.py tour: runs"
+0x0403c12a,thumb,watchdog_time_start,timer,L2,void (*record): notes the time from which it runs; observed: tools/drivers.py tour: runs
 0x042f9ca8,label,timer_ops_now,timer,L1,observed: 0x00017484 calls the timers' functions through it
 0x042fc110,label,timer_ops,timer,L1,observed: 7 functions; 0x0002035e returns it
 0x042fc12c,label,timer_configs,timer,L1,observed: 0x20 bytes for each of 6 timers; 0x00020370 returns a place in it
+0x0430273c,label,watchdog_times,timer,L1,observed: the ring of records of 0x0403c0cc

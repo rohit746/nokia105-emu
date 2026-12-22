@@ -96,6 +96,19 @@ address,kind,name,module,level,evidence
 0x04019334,thumb,fm_state_set,fm,L2,"void (state): keeps the tuner's state at 0x042fb800; observed: tools/drivers.py ""app radio"": runs"
 0x04019340,thumb,fm_sleep,fm,L2,"void (ms): sleeps in a thread, else counts; inferred: from its code"
 0x04019364,thumb,fm_registers_load,fm,L3,"int (void): writes the tuner's table of 47 registers and its filter; observed: tools/drivers.py tour: writes 0x88002000, 0x88002004 and 0x8800200c first, reads 0x88002060 and 0x88002010, returns 0x1"
+0x040379e0,thumb,fm_drivers_get,fm,L2,"void *(void): the table at 0x04301508 of the tuners that the phone could have; observed: tools/drivers.py ""app calculator"": runs"
+0x040379e4,thumb,fm_drivers_count,fm,L3,"int (void): 2: how many; observed: tools/drivers.py ""app calculator"": returns 0x2"
+0x040379e8,thumb,fm_hook_1,fm,L2,"void (on): does nothing; called when the tuner is opened and closed; observed: tools/drivers.py ""app calculator"": runs"
+0x040379ea,thumb,fm_hook_2,fm,L2,"void (on): does nothing; the same; observed: tools/drivers.py ""app calculator"": runs"
+0x040379f0,thumb,fm_test_scan,fm,L2,"void (**answer, *size, *command): for the calibration tool: looks for the next station from a frequency, up or down, and answers with it, its strength and the tuner's status registers; plays it when one was found; inferred: from its code"
+0x04037afe,thumb,fm_test_tune,fm,L2,"void (**answer, *size, *command): for the calibration tool: tunes to a frequency and answers with its strength, whether it is a station, and the status registers; inferred: from its code"
+0x04037bd0,thumb,fm_test_nothing,fm,L2,void (void): does nothing; 0x04037bd2 gives it to the audio driver as its function; inferred: from its code
+0x04037bd2,thumb,fm_test_switch,fm,L2,"void (**answer, *size, *command): for the calibration tool: switches the radio on, with its sound, or off, and answers with the result; inferred: from its code"
+0x04037c8a,thumb,fm_test_command,fm,L2,"int (**answer, *size, *command): what the calibration tool asks of the radio, by the byte at +7: on or off, volume, mute, tune, scan, and registers to read and write; 1; inferred: from its code"
+0x04037d30,thumb,fm_test_register,fm,L2,"void (void): puts 0x04037c8a into the table of the diagnostic port's functions, as 0x41; observed: tools/drivers.py tour: runs"
+0x04037d3c,thumb,fm_test_registers_write,fm,L2,"void (**answer, *size, *command): writes halfwords from the command to consecutive registers from an address on, and answers with the command's head; inferred: from its code"
+0x04037dd8,thumb,fm_test_registers_read,fm,L2,"void (**answer, *size, *command): reads the low halves of consecutive registers from an address on into the answer; inferred: from its code"
+0x04037e9a,thumb,bytes_word_get,fm,L2,"uint (*bytes): a word from four bytes, the low one first; inferred: from its code"
 0x042fb7f8,label,fm_state,fm,L1,observed: the functions from 0x0401731c to 0x04019334 work on it; the state of 0x04019334 at +8
 0x042fb800,label,fm_state_now,fm,L1,observed: 0x04019334 writes it
 0x042fb808,label,fm_flag,fm,L1,observed: 0x04017496 writes it
@@ -106,3 +119,4 @@ address,kind,name,module,level,evidence
 0x042fb920,label,fm_status_18_word,fm,L1,observed: 0x04018216 returns it
 0x042fb928,label,fm_status_20_word,fm,L1,observed: 0x04018274 returns its low byte
 0x042fb930,label,fm_status_28_word,fm,L1,observed: 0x04018294 returns its high half
+0x04301508,label,fm_drivers,fm,L1,observed: 0x040379e0 returns it

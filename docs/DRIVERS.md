@@ -127,7 +127,7 @@ state. All entry points are in `symbols/<module>.csv`.
 | `fm` | FM tuner | `0x0401731c` opens, `0x0401743a` plays a channel | `0x042fb7f8`, `0x042fb908` |
 | `gea` | ciphering for GPRS | `0x0002192a` opens; no user | `0x043027d0` |
 | `gpio` | pins | `0x00015de8` opens, `0x0001619a` takes an input, `0x040007b8` sets an output | `0x0430c2b8` |
-| `i2c` | I2C bus; no run uses it | `0x000219d8` opens, `0x00021c0a` reads | `0x0002d27c`, `0x0002d2dc` |
+| `i2c` | I2C bus; no run uses it | `0x000219d8` opens, `0x00021ae8` reads | `0x0002d27c`, `0x0002d2dc` |
 | `irq` | interrupt controller and its threads | above | above |
 | `jpeg` | JPEG and image conversion | `0x0407a00c` starts a picture, `0x04058f38` opens the converter | |
 | `keypad` | key matrix | `0x0001efd8` opens | `0x042fc0a4` |
@@ -160,6 +160,33 @@ them, also those of the hardware that this phone doesn't have:
 `0x0403777c` and the functions beside it are there for amplifiers, a headphone
 and settings that this phone doesn't have, so some of them do nothing. The
 ledger says which.
+
+## From an application to the audio driver
+
+Three layers lie between an application and the audio driver. Each has a module
+in the ledger.
+
+- **`sound`**, the audio service, runs in the caller's thread. An application
+  makes a sound with a priority and a source: a file, memory, a recording, a
+  call, the radio (`0x04014660`). `0x04013aa0` decides whether it plays at once,
+  beside what plays, or not at all. Of 50 sounds each is in one of four lists
+  (`0x0403768c`): those that play, those that give way to any other, suspended
+  ones, and a list that nothing is put on. A list that is interrupted is kept
+  and comes back later (`0x04037394`, `0x040373ce`). A route is chosen for each (`0x04013cc0`): the headset, the
+  loudspeaker or both. The service also counts how long somebody listens
+  loudly with a headset, and lowers the volume after 20 hours (`0x04037562`).
+- **`player`** is what T_AUDIO does for it. The driver's functions of the first
+  layer send T_AUDIO a signal, and it opens (`0x0403f7ea` for memory), starts
+  (`0x0404003a`), pauses and stops a sound. A sound has a decoder with its own
+  tasks, steps that work on the samples, and an output with a ring that the
+  decoder fills. When the ring runs low, the decoder's tasks get a higher
+  priority (`0x0403ff46`, `0x0404167a`).
+- **the audio HAL** in the module `audio`, `0x0403e920` to `0x0403eeca`, counts
+  the users of each stream (`0x0403ea62`) and calls the audio driver and the
+  codec's through their tables, `0x040a61b0` and `0x0409a738`. AUDIO_HAL_TASK
+  takes what the codec and the charger report.
+
+An alarm in the scenario `day` goes through all of it (observed).
 
 ## The log and the assertions
 
@@ -219,7 +246,7 @@ The IDs of the drivers in kind 0x70. `*` is a value:
 **Assertions.** A check that fails calls `0x000120f0`, which has no message, or
 `0x00013b08`, with a message, a file and a line ("Assertions and faults" in
 HARDWARE.md). The first has no number either: what tells one from another is
-the address of the call, which the emulator reports. The file lists 758 such
+the address of the call, which the emulator reports. The file lists 778 such
 calls in the drivers. Only two of the drivers' assertions have a text:
 
 | Module | ID | When |

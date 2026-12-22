@@ -29,10 +29,15 @@ address,kind,name,module,level,evidence
 0x040152e4,thumb,light_by_pulses_16,lights,L2,void (percent): another: 16 steps by pulses with a time for each; inferred: from its code
 0x040153be,thumb,light_by_pulses_16_late,lights,L2,void (percent): the same for a chip that wants a longer first pulse; inferred: from its code
 0x0401546a,thumb,light_by_pulses_10,lights,L2,void (percent): another: pulses for the difference between two of 10 levels; inferred: from its code
+0x0401554c,thumb,light_0_set,lights,L3,"void (percent): 0x000153be for light 1; stands in the table before 0x04098b48; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
 0x04015586,thumb,light_level_set,lights,L3,"void (percent): scales a brightness to the middle and the highest of the phone's settings and calls one of the functions at 0x04098b18; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
+0x04015602,thumb,wait_ms_busy,lights,L2,void (ms): counts milliseconds in a loop; inferred: from its code
 0x04016a04,thumb,output_light_0_set,lights,L3,"int (on): the light 0 at 100 or 0: one of the outputs of 0x040007b8; observed: tools/drivers.py tour: reads 0x8200153c, returns 0x0"
 0x04016a1a,thumb,output_light_2_set,lights,L3,"int (on): the light 2 at 60 or 0; observed: tools/drivers.py tour: writes 0x82001540, 0x81000008 and 0x8100000c first, reads 0x82001540 and 0x81000008, returns 0x0"
 0x04016a30,thumb,output_light_3_set,lights,L3,"int (on): the light 3 at 70 or 0; observed: tools/drivers.py power: writes 0x82001544, reads 0x82001544, returns 0x0"
+0x040377a4,thumb,outputs_all_off,lights,L2,"void (void): switches the keypad's light, the screen's, the amplifier and output 9 off, for the calibration tool; inferred: from its code"
+0x040377c0,thumb,lights_all_test,lights,L2,"void (on): all lights on at full power, or off, for the calibration tool; inferred: from its code"
+0x040377f0,thumb,outputs_sleep_test,lights,L2,"void (void): lets the panels sleep and switches lights, amplifier and output 9 off, for the calibration tool; inferred: from its code"
 0x04098b18,label,light_ways,lights,L1,"observed: six functions, one for each way to drive a light; the first two are the same"
 0x042f9d78,label,lights_table,lights,L1,observed: 6 records of 0x18 bytes; 0x00018082 returns it
 0x0430c298,label,lights_voltage,lights,L1,observed: 0x0001536c keeps the mean there

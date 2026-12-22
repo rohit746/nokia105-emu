@@ -167,18 +167,15 @@ address,kind,name,module,level,evidence
 0x0401124a,label,,unsorted,L0,inferred: The loads at 0x0401124a and 0x04011250 select either byte of a pair
 0x04011250,label,,unsorted,L0,inferred: The loads at 0x0401124a and 0x04011250 select either byte of a pair
 0x0401337e,label,,unsorted,L0,inferred: 0x0401337e passes a vector through two calls to the routine that stores it at 0x08255e70
-0x04013472,thumb,,unsorted,L0,"observed: runs, jumped to through a register by 0x08255698; the code before ends in a jump"
 0x04013500,label,,unsorted,L0,inferred: The separate lookup at 0x04013500 adds 44 before indexing another array
 0x040155b0,label,,unsorted,L0,"inferred: The check at 0x040155b0 accepts indices below eleven, otherwise calling the assertion handler"
 0x040155f4,label,,unsorted,L0,inferred: 0x040155f4 indexes the same eleven word slots and checks for a null callback
 0x04015f0c,label,,unsorted,L0,"observed: data, two words that code before it loads, up to the function at 0x04015f14"
-0x04015f14,thumb,,unsorted,L0,observed: called in a run; starts with a push
 0x0401667a,label,,unsorted,L0,inferred: requests the directory and its count
 0x0401668a,label,,unsorted,L0,inferred: sets a copy length of 24 bytes
 0x040166aa,label,,unsorted,L0,inferred: copies the configuration through the pointer at header offset 20
 0x040166e2,label,,unsorted,L0,inferred: scales the index by 44 to find the header pointer and then the callback vector
 0x04016716,label,,unsorted,L0,inferred: compares the configuration index with the returned count
-0x04016a64,thumb,,unsorted,L0,inferred: The getter at 0x04016a64 is called at 0x04000baa
 0x040184ae,label,,unsorted,L0,"observed: in 0x04018476, starts the block through 0x88002130"
 0x040188dc,label,,unsorted,L0,"observed: in 0x04018894, loads the address of the block"
 0x040191fc,label,,unsorted,L0,"observed: in 0x040191d6, the read of 0x88002038"
@@ -230,10 +227,6 @@ address,kind,name,module,level,evidence
 0x04037950,label,,unsorted,L0,inferred: stops on ID 47 in the first word
 0x04037986,label,,unsorted,L0,inferred: sets the directory count to six
 0x0403798a,label,,unsorted,L0,inferred: returns the directory pointer for the six configurations
-0x040379a6,thumb,,unsorted,L0,inferred: returns nine ID and callback records
-0x040379b0,thumb,,unsorted,L0,inferred: returns six records at literal displacement 108
-0x040379bc,thumb,,unsorted,L0,inferred: returns three records at literal displacement 204
-0x040379c8,thumb,,unsorted,L0,inferred: returns three records at literal displacement 240
 0x04037ebc,label,,unsorted,L0,inferred: sets the search bound to 20
 0x04037ec8,label,,unsorted,L0,"inferred: loads the base of the allocation records, stride 16"
 0x04037ef0,label,,unsorted,L0,inferred: reads the method vector from record offset 12
@@ -241,7 +234,6 @@ address,kind,name,module,level,evidence
 0x0403a508,arm,,unsorted,L0,inferred: returns a name and type followed by callbacks
 0x0403b1dc,label,,unsorted,L0,inferred: a computed call through a table of 9 entries; symbols/bounds.csv
 0x0403b48c,arm,,unsorted,L0,inferred: returns a second name and type followed by callbacks
-0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x040416fa,label,,unsorted,L0,"observed: in 0x040416f4, after it makes its stack frame; 0x04042702 jumps here with a bl and expects that frame"
 0x04041c70,label,,unsorted,L0,"observed: in 0x040416f4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x04042702,label,,unsorted,L0,"observed: in 0x040416f4, a bl to 0x040416fa that doesn't come back: what follows is another function"

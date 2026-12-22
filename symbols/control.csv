@@ -1,0 +1,15 @@
+address,kind,name,module,level,evidence
+0x04037eb0,thumb,control_new,control,L3,"int (type, **control): makes a control of a type from 0x3e8 on: finds the type among the 20 at 0x0409a388, takes zeroed memory of its size and puts in its functions, type and one user; 0, or 3 and no control for an unknown type; observed: tools/drivers.py tour --module control: returns 0x0"
+0x04037f08,thumb,control_query,control,L2,"int (*control, type, **as): hands out the control when it is asked for by its own type or by 1, with one more user; else 1; inferred: from its code"
+0x04037f2e,thumb,control_user_add,control,L2,int (*control): counts one more user; inferred: from its code
+0x04037f38,thumb,control_user_remove,control,L3,"int (*control): counts one less, and with the last closes the control by its fifth function and frees it; how many are left; observed: tools/drivers.py tour --module control: returns 0x0"
+0x04037f64,thumb,control_type_get,control,L3,uint (*control): its type; observed: tools/drivers.py tour --module control: returns 0x3e9
+0x04037f68,thumb,control_handle_set,control,L2,"void (*control, handle): keeps its handle; observed: tools/drivers.py tour --module control: runs"
+0x04037f6c,thumb,control_handle_get,control,L3,uint (*control): its handle; observed: tools/drivers.py tour --module control: returns 0x1050006
+0x04037f70,thumb,control_flag_set,control,L2,"void (*control, flags, on): sets or clears flags of a control, and has the window look after its active control again when the flag 0x80 changes; observed: tools/drivers.py tour --module control: runs"
+0x04037fa8,thumb,control_has_flags,control,L3,"int (*control, flags): whether all the flags are set; observed: tools/drivers.py tour --module control: returns 0x0"
+0x04037fb6,thumb,control_rect_set,control,L2,"int (*control, *rect): copies a rectangle into the control, at +0x14; 1, or 0 for null; inferred: from its code"
+0x04037fd0,thumb,control_rect_get,control,L3,"int (*control, *rect): copies it back out; 0; observed: tools/drivers.py ""app calculator"" --module control: returns 0x0"
+0x04037fee,thumb,control_background_set,control,L2,"void (*control, *background): keeps two words at +0x24; observed: tools/drivers.py tour --module control: runs"
+0x04037ffe,thumb,control_background_get,control,L2,"int (*control, *background): copies them; 0 for null; inferred: from its code"
+0x0409a388,label,control_types,control,L1,"observed: 20 entries of 16 bytes: type, name, size and functions; 0x04037eb0 reads it"

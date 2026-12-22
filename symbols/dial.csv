@@ -1,0 +1,9 @@
+address,kind,name,module,level,evidence
+0x04036036,thumb,dial_window_open_key,dial,L3,"void (key, has_key): opens the dial window, with a key typed when has_key is set, without a text; observed: tools/drivers.py ""call dial"" --module dial: calls 0x040360a8"
+0x0403603c,thumb,dial_window_open_empty,dial,L2,void (void): opens it without a key or a text; inferred: from its code
+0x04036042,thumb,dial_options_window,dial,L3,"int (window, message, key, data): the function of window 7: what is chosen in its menu with select or the left softkey is done with the number of the dial window; two other messages close it or give the menu the focus; observed: tools/drivers.py ""call dial"" --module dial: returns 0x1 and 0x0"
+0x04036096,thumb,dial_window_notify,dial,L2,"void (void): sends window 6 the message 0xc10; observed: tools/drivers.py ""call dial"" --module dial: runs"
+0x040360a8,thumb,dial_button_make,dial,L2,"void (window, control, *rects, image): makes a button in a window at its two rectangles, upright and on its side, with an image; observed: tools/drivers.py ""app messages"" --module dial: runs"
+0x04036138,thumb,dial_call_start,dial,L2,"void (control): takes the number out of a control and starts a call to it (2), or shows a message when it is empty; inferred: from its code"
+0x04036196,thumb,dial_options_open,dial,L2,"void (*title): opens window 7, a menu above the softkeys, with the typed number as its title, or a fixed text in its place; observed: tools/drivers.py ""app messages"" --module dial: runs"
+0x0403621a,thumb,dial_tone_index,dial,L2,"int (character): the place of 0 to 9, * and # among the 16 pairs of tones, four in a row; 16 for others; inferred: from its code"

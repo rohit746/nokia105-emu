@@ -1,0 +1,18 @@
+address,kind,name,module,level,evidence
+0x040110ec,thumb,theme_color_get,theme,L2,ushort (which): one of the 11 colours at 0x04097dac; inferred: from its code
+0x04011100,thumb,item_style_has,theme,L3,"int (style, flags): whether a list item's style has all the flags: of the 41 fixed ones by the table at 0x04097d08, of those a window added by its record; observed: tools/drivers.py tour --module theme: returns 0x0"
+0x04011146,thumb,item_style_get,theme,L2,void *(style): the 64 bytes that say what a list item shows: a fixed one at 0x040972c8 or one that a window added (bit 15); 0 when that is gone; observed: tools/drivers.py tour --module theme: runs
+0x04011186,thumb,item_layout_get,theme,L2,"void *(layout, state): where a list item's parts go, 66 bytes: a layout has one for the states 0 and 2 and another for the rest; the 36 fixed ones are at 0x040971a8; observed: tools/drivers.py tour --module theme: runs"
+0x040111e0,thumb,item_grows,theme,L3,"int (style): whether an item's height changes when it is chosen: compares the first halfword of its two layouts; observed: tools/drivers.py tour --module theme: returns 0x0, calls 0x04011146 and 0x04011186"
+0x0401120a,thumb,list_text_style,theme,L2,"void (kind, state, *style): the colour and the font of the text of a list, for kinds below 5; the font from the table before 0x040971a8; observed: tools/drivers.py tour --module theme: runs"
+0x0401125e,thumb,list_theme_fill,theme,L3,"int (*theme): fills the 312 bytes that say how a list looks: rectangle, images, colours and fonts; 1; observed: tools/drivers.py tour --module theme: returns 0x1"
+0x04011382,thumb,theme_no_image,theme,L2,"uint (void): 0x40000000, the number that stands for no image; inferred: from its code"
+0x04011388,thumb,item_style_add,theme,L3,"uint (window, *style, flags): adds a style of a window's own, or finds the same one again; its number with bit 15 set; observed: tools/drivers.py tour --module theme: returns 0x8000"
+0x04011416,thumb,item_styles_remove,theme,L2,void (window): frees the styles that a window added; observed: tools/drivers.py tour --module theme: runs
+0x0401144a,thumb,item_layout_add,theme,L3,"uint (window, *first, *second): the same as 0x04011388 for a layout with its two sets of places; observed: tools/drivers.py tour --module theme: returns 0x8000"
+0x04011548,thumb,item_layouts_remove,theme,L2,void (window): frees the layouts that a window added; observed: tools/drivers.py tour --module theme: runs
+0x040115a2,thumb,item_style_copy,theme,L2,"int (style, *to): copies the 64 bytes of a style; 0 when there is none; inferred: from its code"
+0x040971a8,label,item_layouts,theme,L1,observed: two pointers for each of 36 layouts; 0x04011186 reads it
+0x040972c8,label,item_styles,theme,L1,observed: 41 records of 64 bytes; 0x04011146 reads it
+0x04097d08,label,item_style_flags,theme,L1,observed: a word for each of 41 styles; 0x04011100 reads it
+0x04097dac,label,theme_colors,theme,L1,observed: 11 halfwords; 0x040110ec reads it
