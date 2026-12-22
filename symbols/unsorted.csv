@@ -263,10 +263,8 @@ address,kind,name,module,level,evidence
 0x0405d3b2,label,,unsorted,L0,inferred: The key at 0x040a6140 repeats the final word key in the 82-entry lookup at 0x0405d3b2
 0x0405d3ba,label,,unsorted,L0,inferred: 0x0405d3ba reads a word every eight bytes and 0x0405d3d4 bounds the index
 0x0405d3d4,label,,unsorted,L0,inferred: 0x0405d3ba reads a word every eight bytes and 0x0405d3d4 bounds the index
-0x0405f1a6,thumb,,unsorted,L0,inferred: 0x040325c8 and 0x04032762 call it or are called by it
 0x0405f818,label,,unsorted,L0,inferred: loads the base of 495 records with sixteen-byte stride
 0x04060568,label,,unsorted,L0,inferred: loads the base of 534 key and value pairs
-0x04060c58,thumb,,unsorted,L0,inferred: 0x04064220 calls it or is called by it
 0x04065028,label,,unsorted,L0,inferred: 0x04065028 supplies eighteen eight-byte entries
 0x04065034,label,,unsorted,L0,inferred: The key load at 0x04065034 shifts by three
 0x04065048,label,,unsorted,L0,inferred: The word at offset four is checked for null at 0x04065048 before calling it
@@ -612,6 +610,9 @@ address,kind,name,module,level,evidence
 0x080cc558,thumb,,unsorted,L0,inferred: 0x0406cf90 calls it through a stub to decode a JPEG
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080d9a90,label,,unsorted,L0,inferred: The padding length used at 0x080d9a90 is 56 less the residue for residues below 56 and 120 less it otherwise
+0x080e2970,thumb,,unsorted,L0,inferred: 0x04073ed2 calls it
+0x080e323e,thumb,,unsorted,L0,inferred: 0x0407240c and 0x040724e8 call it
+0x080e3556,thumb,,unsorted,L0,inferred: 0x040724e8 calls it
 0x080e39b4,arm,,unsorted,L0,inferred: handles the direction control classes before the first table pass
 0x080e4044,label,,unsorted,L0,inferred: first byte map indexed by the result of 0x080f7060
 0x080e41c4,label,,unsorted,L0,inferred: first bidirectional text action table with ten halfwords per state
@@ -649,6 +650,7 @@ address,kind,name,module,level,evidence
 0x080f236e,label,,unsorted,L0,inferred: dispatches by the numerator to a coefficient bank
 0x080f238a,label,,unsorted,L0,inferred: 0x080f238a selects the identity triple for a numerator of one
 0x080f24a2,label,,unsorted,L0,inferred: searches the fixed-point thresholds and selects a ratio
+0x080f65f4,thumb,,unsorted,L0,inferred: 0x040716a4 calls it
 0x080f7060,arm,,unsorted,L0,inferred: looks up a character class by binary search with two direct-mapped caches
 0x080f790c,label,,unsorted,L0,"inferred: the call of 0x0810264c, which passes its own r8"
 0x080f8678,arm,,unsorted,L0,inferred: binary-searches the 70-entry 4-byte index table at 0x082c7ee4 for a halfword offset into count-prefixed 4-byte subtables at 0x082c7ff8
@@ -789,6 +791,7 @@ address,kind,name,module,level,evidence
 0x0818f846,label,,unsorted,L0,inferred: compares the two-byte key index with the register count
 0x0818f874,label,,unsorted,L0,inferred: loads the base for eight-byte records starting at displacement 32
 0x0818f8aa,label,,unsorted,L0,inferred: compares the single-byte key index with the saved count
+0x08190482,thumb,,unsorted,L0,inferred: 0x0405f8f0 calls it
 0x08191b50,thumb,,unsorted,L0,inferred: The seven words at 0x08018fbe use the remainder modulo seven returned by 0x08191b50.
 0x08191b64,thumb,,unsorted,L0,inferred: 0x04000732 and 0x04033f32 call it or are called by it
 0x0819234c,label,,unsorted,L0,"observed: data, words that code before it loads (5 of these loads ran), up to the function at 0x08192368"
@@ -832,6 +835,7 @@ address,kind,name,module,level,evidence
 0x081c54ec,label,,unsorted,L0,inferred: The switch at 0x081c54ec guards thirteen halfwords
 0x081cc6a2,label,,unsorted,L0,inferred: scans the eight-byte entries of 0x042fd404 by key and returns the matching pointer
 0x081cc6d0,label,,unsorted,L0,inferred: searches the returned array in steps of 84 bytes with zero as the terminal key
+0x081d4ee4,thumb,,unsorted,L0,inferred: 0x0405f8c0 calls it
 0x081d67de,label,,unsorted,L0,inferred: The registration at 0x081d67de covers the first halfword before the following window stream.
 0x081d7bb4,thumb,,unsorted,L0,"inferred: returns a stored setting that it reads with 0x08000b32, when that is below 1"
 0x081d7bf6,label,,unsorted,L0,inferred: loads the single menu item with a forty-byte stride
@@ -879,9 +883,22 @@ address,kind,name,module,level,evidence
 0x081f3a20,label,,unsorted,L0,inferred: 0x081f3978 and 0x081f3a20 supply two-byte alpha strips at consecutive two-byte displacements
 0x081f9896,label,,unsorted,L0,inferred: a computed call through a table of 17 words a row; symbols/bounds.csv
 0x08200290,label,,unsorted,L0,inferred: selects the base for power levels by band
+0x08200358,thumb,,unsorted,L0,inferred: 0x04076142 and 0x0406f050 call it
 0x08200782,label,,unsorted,L0,inferred: selects the first of three banks of sixteen access parameters
 0x08200a04,label,,unsorted,L0,inferred: sets the divisor to 51 for the byte index
 0x08200a10,label,,unsorted,L0,inferred: indexes bytes at displacement 48 by the remainder modulo 51
+0x08200b46,thumb,,unsorted,L0,inferred: 0x0406f97e and 0x04071546 call it
+0x08200d64,thumb,,unsorted,L0,inferred: 0x0405ea44 and 0x04075a98 call it
+0x08200e52,thumb,,unsorted,L0,inferred: 0x04074262 and 0x0407573c call it
+0x0820153e,thumb,,unsorted,L0,inferred: 0x04075e94 and 0x040728e6 call it
+0x0820161e,thumb,,unsorted,L0,inferred: 0x04075e94 and 0x04072942 call it
+0x082016f4,thumb,,unsorted,L0,inferred: 0x04075cd4 and 0x0406e564 call it
+0x082017f6,thumb,,unsorted,L0,inferred: 0x0405dcf6 calls it
+0x08201a16,thumb,,unsorted,L0,inferred: 0x04074780 calls it
+0x08201c0c,thumb,,unsorted,L0,inferred: 0x040708e6 and 0x04070974 call it
+0x08201c72,thumb,,unsorted,L0,inferred: 0x0405d9ce and 0x0406e67e call it
+0x08201fa0,thumb,,unsorted,L0,inferred: 0x0405e4a4 and 0x040713ec call it
+0x08202396,thumb,,unsorted,L0,inferred: 0x0405e64e calls it
 0x0820669e,label,,unsorted,L0,inferred: loads the default and ordinary three-word records for selectors 1 through 12 and 18 through 20
 0x082066ba,label,,unsorted,L0,inferred: redirects selectors 13 through 17 to five three-word records at byte offset 252
 0x0820671a,label,,unsorted,L0,inferred: obtains the directory count before scaling by 24
@@ -947,14 +964,24 @@ address,kind,name,module,level,evidence
 0x08249926,label,,unsorted,L0,inferred: Multipliers at 0x08247fc6 and 0x08249926 give strides of 24 and 36
 0x08249938,label,,unsorted,L0,"inferred: The lookups at 0x08247fc0 and 0x08249920 both stop at sixteen, checked at 0x08247fea and 0x08249938"
 0x0824995c,label,,unsorted,L0,inferred: The latter also reads the last word at 0x0824995c
+0x0824af64,thumb,,unsorted,L0,inferred: 0x0405e64e calls it
 0x0824b0fe,label,,unsorted,L0,inferred: The single-bit reader resets the same position at eight at 0x0824b0fe
 0x0824b11e,thumb,,unsorted,L0,"inferred: The position comes from 0x0824b11e, which saves the low three bits at 0x0824b198"
 0x0824b198,label,,unsorted,L0,"inferred: The position comes from 0x0824b11e, which saves the low three bits at 0x0824b198"
+0x0824c200,thumb,,unsorted,L0,inferred: 0x0406deb0 and 0x04071c86 call it
+0x0824c64e,thumb,,unsorted,L0,inferred: 0x04070dfa and 0x040749d2 call it
+0x0824d9fa,thumb,,unsorted,L0,inferred: 0x0406e67e and 0x0406e87a call it
+0x0824ddfa,thumb,,unsorted,L0,inferred: 0x0406d95a and 0x0406da34 call it
+0x0824ea28,thumb,,unsorted,L0,inferred: 0x0406e19e calls it
+0x0824f49c,thumb,,unsorted,L0,inferred: 0x0405ea44 and 0x04071104 call it
+0x0824f520,thumb,,unsorted,L0,inferred: 0x040726ae calls it
+0x0824f692,thumb,,unsorted,L0,inferred: 0x040762de and 0x0407362c call it
 0x08250988,label,,unsorted,L0,"inferred: 0x082350de uses the low two bits for a halfword lookup, and 0x08250988 uses the high two bits of a byte."
 0x08250db6,label,,unsorted,L0,inferred: 0x08250db6 uses a bit position as a byte index
 0x0825133a,thumb,,unsorted,L0,"inferred: pushes lr, and 0x0825161c ends in a branch to it"
 0x082514bc,thumb,,unsorted,L0,"inferred: pushes lr, and 0x0825161c ends in a branch to it"
 0x0825161c,thumb,,unsorted,L0,"inferred: called with a bl; ends in a branch to 0x0825133a, one to 0x082514bc or a return"
+0x082525fc,thumb,,unsorted,L0,inferred: 0x0406d95a and 0x0406dab8 call it
 0x0825348a,label,,unsorted,L0,"inferred: 0x0825348a searches eight 32-byte rows, each with a key and a terminated name in the remaining 28 bytes"
 0x08255454,label,,unsorted,L0,inferred: loads signed halfword indices only for unsigned arguments below 61
 0x082555c8,label,,unsorted,L0,inferred: selects one of 21 result words after the unsigned range check
@@ -991,6 +1018,10 @@ address,kind,name,module,level,evidence
 0x082688e4,thumb,,unsorted,L0,observed: starts with a push
 0x08269dc0,label,,unsorted,L0,"observed: in 0x082688e4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x0826a046,label,,unsorted,L0,"observed: in 0x082688e4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
+0x08270aa0,thumb,,unsorted,L0,inferred: 0x04074b0c calls it
+0x08270ad6,thumb,,unsorted,L0,inferred: 0x04070dfa and 0x04074a40 call it
+0x0827177c,thumb,,unsorted,L0,inferred: 0x04070fae calls it
+0x08271914,thumb,,unsorted,L0,inferred: 0x0407021e calls it
 0x08273e3c,label,,unsorted,L0,inferred: loads the MPEG bitrate table indexed by version group and layer and bitrate code
 0x08273e62,label,,unsorted,L0,inferred: loads three sample rates per MPEG version code
 0x08273e7c,label,,unsorted,L0,inferred: loads samples per frame for two version groups and three layers

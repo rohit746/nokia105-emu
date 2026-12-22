@@ -6,6 +6,7 @@ address,kind,name,module,level,evidence
 0x00021d1c,thumb,i2c_bus_open,i2c,L2,"int (bus, speed, mode): keeps a bus's settings and makes its mutex; inferred: from its code"
 0x0002d27c,label,i2c_devices,i2c,L1,observed: 16-byte entries; 0x000219d8 takes a bus and its functions from them
 0x0002d2dc,label,i2c_buses,i2c,L1,observed: 4 pairs of a number and an address; 0x04076e7c looks through them
+0x0002d2fc,label,i2c_soft_pins,i2c,L1,observed: 4 entries of 12 bytes: a bus and the inputs of its data and clock; 0x04077320 reads it
 0x04076e7c,thumb,i2c_registers_get,i2c,L2,"void *(bus): the address of a bus, from the table at 0x0002d2dc; inferred: from its code"
 0x04076ea6,thumb,i2c_bus_setup,i2c,L2,"int (bus, speed, pins): resets an I2C block, sets its speed, chooses its pins in 0x8b0001e0 and switches it on; inferred: from its code"
 0x04076f2e,thumb,i2c_byte_send,i2c,L2,"int (bus, byte, start, stop): sends a byte on the bus and waits for the answer, each for a time at most; inferred: from its code"
@@ -14,6 +15,12 @@ address,kind,name,module,level,evidence
 0x0407721e,thumb,i2c_stop,i2c,L2,"int (bus): writes 0x10 to +0x04, the stop, and waits for it; inferred: from its code"
 0x04077288,thumb,i2c_ack_send,i2c,L2,int (void): 0: the block does it by itself; inferred: from its code
 0x0407728c,thumb,i2c_ack_wait,i2c,L2,int (void): 0: the block does it by itself; inferred: from its code
+0x04077290,thumb,i2c_speed_set,i2c,L2,"int (bus, hz): the divider for a speed, from the crystal's clock, to +0x08 and +0x0c, a fixed one for 400,000, and how long to wait for the bus; 0; inferred: from its code"
+0x04077320,thumb,i2c_soft_pins_get,i2c,L2,"int (bus, *data, *clock): the numbers of the two pins of a bus that is done by hand, from the table at 0x0002d2fc; 0, or 1 and an assertion for an unknown one; inferred: from its code"
+0x0407737a,thumb,i2c_soft_stop_put,i2c,L2,"void (data, clock): the bus by hand: a stop: data low, clock high, data high; inferred: from its code"
+0x040773b2,thumb,i2c_soft_byte_put,i2c,L2,"void (*byte, data, clock): the bus by hand: sends eight bits, the highest first, and lets data go high; inferred: from its code"
+0x0407741e,thumb,i2c_soft_ack_take,i2c,L2,"int (data, clock): the bus by hand: one clock while the other side answers: 1 if it held data low, an acknowledge; inferred: from its code"
+0x04077478,thumb,i2c_soft_ack_put,i2c,L2,"void (data, clock): the bus by hand: an acknowledge: one clock with data low, and data back to an input; inferred: from its code"
 0x040774c8,thumb,i2c_soft_open,i2c,L2,int (bus): the same bus done by hand: takes two pins and lets them go high; inferred: from its code
 0x040774fa,thumb,i2c_soft_start,i2c,L2,"int (bus, address, read, wait): the bus by hand: a start, the address, and the answer if asked; inferred: from its code"
 0x04077542,thumb,i2c_soft_bytes_send,i2c,L2,"int (bus, *data, size, wait, restart): the bus by hand: sends bytes, then a stop or another start; inferred: from its code"
@@ -21,3 +28,8 @@ address,kind,name,module,level,evidence
 0x0407760a,thumb,i2c_soft_stop,i2c,L2,int (bus): the bus by hand: a stop; inferred: from its code
 0x04077620,thumb,i2c_soft_ack_send,i2c,L2,int (bus): the bus by hand: an acknowledge; inferred: from its code
 0x04077636,thumb,i2c_soft_ack_wait,i2c,L2,int (bus): the bus by hand: waits for the other side's acknowledge; inferred: from its code
+0x0407764c,thumb,i2c_soft_data_set,i2c,L2,"void (data, level): makes the data pin an output with that level; inferred: from its code"
+0x04077664,thumb,i2c_soft_clock_set,i2c,L2,"void (clock, level): the level of the clock pin; inferred: from its code"
+0x04077670,thumb,i2c_soft_data_get,i2c,L2,int (data): makes the data pin an input and reads it; inferred: from its code
+0x04077682,thumb,i2c_soft_byte_take,i2c,L2,"uint (data, clock): the bus by hand: receives eight bits, the highest first; inferred: from its code"
+0x040776e8,thumb,i2c_soft_nack_put,i2c,L2,"void (data, clock): the bus by hand: no acknowledge: one clock with data high; inferred: from its code"
