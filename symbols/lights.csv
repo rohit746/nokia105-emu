@@ -13,6 +13,7 @@ address,kind,name,module,level,evidence
 0x00017f88,thumb,screen_light_level,lights,L3,"void (level): fades the screen's light to a level in bits 1 to 4 of 0x8200153c, or notes the level there while the light is off; observed: tools/drivers.py tour: writes 0x8200153c, reads 0x8200153c"
 0x00017ff0,thumb,screen_light_switch,lights,L3,"void (on): bit 0 of 0x8200153c is off: fades down and sets it, or clears it and fades up to the level it had; observed: tools/drivers.py tour: reads 0x8200153c, calls 0x000180bc"
 0x0001807e,thumb,lights_nothing_2,lights,L2,void (void): does nothing; inferred: from its code
+0x00018080,thumb,lights_open_nothing_2,lights,L2,"void (void): does nothing; called where the lights are opened; observed: runs; inferred: the rest, from its code"
 0x00018082,thumb,lights_get,lights,L3,void *(void): the table of the lights at 0x042f9d78; observed: tools/drivers.py tour: returns an address
 0x00018086,thumb,screen_light_is_on,lights,L3,"int (void): 1 while bit 0 of 0x8200153c is clear; observed: tools/drivers.py tour: reads 0x8200153c, returns 0x1"
 0x0001809c,thumb,lights_open_nothing,lights,L2,void (void): does nothing; observed: tools/drivers.py tour: runs

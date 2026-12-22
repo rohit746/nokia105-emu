@@ -172,6 +172,13 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   `0x0819234c`, which begin like a push. As code they made functions, which
   called more. The 4-byte literal at `0x080d2970` is also marked so Ghidra does
   not extend it into an 8-byte string over the Thumb code behind it (inferred).
+- **The end of the table of T_P_RRA** (inferred). The table at `0x0811d8a8` has
+  a word for each signal, by its low byte. The code that reads it,
+  `0x08088c5e`, shows an index of no more than 0x4a. The 14 words from
+  `0x0811d9d4` on belong to it too: they go on counting where the one before
+  ends, from 0x1e39 to 0x1e46, and the next thing in use starts right behind
+  them. Ghidra found them only while it took such numbers for addresses in
+  the first stage.
 
 - **Runtime interworking** (inferred). The displacement in
   `0x00025158` added to the PC at `0x00025138` selects Thumb
@@ -1762,10 +1769,17 @@ Nothing else of the firmware runs, and the inputs are made up.
   of two copies is `__aeabi_memcpy` and which `__aeabi_memcpy4` is read from
   their code (**inferred**): only the first aligns its destination.
 
-Thin wrappers of the firmware's own that behave like these (a `memset` that
-returns 0 for no bytes, at `0x0400c038`) are not the library's, and keep no
-name here. The veneers that lead to a helper are Ghidra's thunks of it and
-show its name.
+Thin wrappers of the firmware's own that behave like these are not the
+library's, and don't get its names: `memset_or_none` at `0x0400c038` returns
+0 for no bytes, and `memcpy_or_none` at `0x0400b374` does the same for a copy.
+The veneers that lead to a helper are Ghidra's thunks of it and show its name.
+
+The rest of the library, in `symbols/clib.csv`, was read in the code and not
+run on inputs (**inferred**): formatting, scanning, numbers as text, random
+numbers, sorting, files. These have names of ours that say what they do, so `format_text` at `0x00023db0` and not `sprintf`; the row says which
+function of the library does as much. Its files lead nowhere: opening one
+gives handle 0, writing drops every character (`0x00022e72`) and exit is an
+assertion (`0x00022e74`).
 
 ## ThreadX
 
@@ -1873,7 +1887,11 @@ call it:
 
 It holds off interrupts, says and keeps what it was given, and with
 `0x042f9004` at 1, as in this phone, stays at `0x00012022`, a branch to itself.
-Otherwise it offers a menu over the serial port (**inferred**, from the text).
+Otherwise it offers a menu over the serial port (**inferred**): the table at
+`0x00028c40` has 72 bytes for each command, the text that begins with its key,
+the function and whether it may run by itself. The commands print the threads,
+stacks, calls and kernel objects, read and write memory, and send all memory
+as one file (`0x00014c96`).
 If something in it fails in turn, it starts again inside itself: with
 `0x82000004` stuck at 0 it did so 7,000 times, and the run ended in aborts that
 didn't stop.
@@ -2067,6 +2085,24 @@ within a few milliseconds). The flash model applies those writes to its
 in-memory image; `--state FILE` saves that image 2 s after the firmware
 last wrote it, and again at the end of a run, and boots from it next time,
 with `FILE.source` holding the SHA-256 of the dump it came from.
+
+**How an item is stored** (inferred, from the code; the emulator's runs go
+through it). An item has a number and up to 0x4fff bytes. A record is a header
+of four halfwords and the data, padded to a halfword: the number, or 0 once it
+is deleted, a checksum, the number again, and the size. The number and the
+checksum are written last (`0x04032e06`), so a record that was cut off doesn't
+count. A sector ends with three halfwords: at -6 a mark while it is being
+cleaned, at -4 how often it was erased, at -2 0x55aa. A change adds a record
+and deletes the old one (`0x040339a2`). When no sector has room, the one with
+the most waste is cleaned: its records move to a spare sector and back
+(`0x04033174`), and the mark lets the next start finish that after a power cut
+(`0x040336b6`). T_EFS does the same step by step between requests
+(`0x04033bbc`).
+
+In front of it is a cache in RAM (`0x0400dd12`): a write goes there and wakes
+T_EFS, which writes it to the flash. Items 1 to 4 and 6 to 8 are read from the fixed
+NV in place (`0x0400d808`); the others are copied from there to the running
+NV when they are missing or the fixed NV is a new one (`0x0400ddae`).
 
 ### Battery and charger
 

@@ -1,5 +1,5 @@
 {
-  "source": "40eb95631a04b60c",
+  "source": "3505f09bd80f25ee",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -8,9 +8,9 @@
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 135,
-    "L1": 51,
-    "L2": 3676,
+    "L0": 153,
+    "L1": 48,
+    "L2": 4575,
     "L3": 1918
   },
   "strays": [],
@@ -18,8 +18,8 @@
   "segments": {
     "ps": {
       "size": 186596,
-      "code": 105544,
-      "data": 81052,
+      "code": 105556,
+      "data": 81040,
       "functions": 1788,
       "executed": 1037
     },
@@ -54,7 +54,7 @@
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 319059,
+      "data": 315971,
       "functions": 0,
       "executed": 0
     },
@@ -215,18 +215,17 @@
   "decompiled": 1109,
   "decompiled_bad_data": 0,
   "decompiled_warnings": 67,
-  "indirect_calls": 1827,
-  "errors": 9,
+  "indirect_calls": 1828,
+  "errors": 8,
   "error_kinds": {
     "data": 1,
-    "mode": 6,
+    "mode": 5,
     "undecodable": 2
   },
-  "errors_cleared": 17,
+  "errors_cleared": 19,
   "errors_explained": {
     "after_call": 2,
-    "loose": 5,
-    "mixed": 2
+    "loose": 6
   },
   "errors_open": 0,
   "computed_calls": {
@@ -272,7 +271,7 @@
         "user": 20
       },
       "loose": {
-        "ps": 1,
+        "ps": 2,
         "user": 1
       },
       "other": {
@@ -286,7 +285,7 @@
       "combined": 4,
       "elsewhere": 3,
       "global": 347,
-      "loose": 2,
+      "loose": 3,
       "parameter": 702,
       "returned": 121,
       "several": 4,

@@ -7,6 +7,7 @@ address,kind,name,module,level,evidence
 0x00020b2a,thumb,eic_input_debounce_set,eic,L3,"void (input, sense, time): the sense and the time of the debounce; observed: tools/drivers.py tour: writes 0x82001214, 0x82001240 and 0x82001248 first, reads 0x82001214 and 0x82001240"
 0x00020b52,thumb,eic_input_open,eic,L3,"int (input, sense, callback, time, argument): sets the sense, the time and the callback of an input, turns its interrupt on and triggers it; observed: tools/drivers.py tour: writes 0x82001214, 0x82001240 and 0x82001218 first, reads 0x82001214 and 0x82001240, returns 0x1"
 0x00020bba,thumb,eic_input_open_latched,eic,L3,"int (input, sense, callback, argument): the same for an input without a debounce; observed: tools/drivers.py eic: writes 0x8a001090, 0x8a001094 and 0x8a001080, reads 0x8a001090 and 0x8a001094, returns 0x1"
+0x00020e10,thumb,input_changed_nothing,eic,L2,void (void): does nothing; called where the headset's inputs change; inferred: from its code
 0x00022620,thumb,eic_controllers_get,eic,L3,void *(*count): the five controllers at 0x0002d108; observed: tools/drivers.py tour: returns a number
 0x0002d108,label,eic_controllers,eic,L1,"observed: 16-byte records: 0x8a001000 with 16 lines, 0x82001200 with 16, then three of 8"
 0x04000802,thumb,input_level_set,eic,L3,"void (input, level): which level of an input interrupts next, for a pin or a line of the EIC; observed: tools/drivers.py tour: writes 0x82001214, reads 0x82001214"

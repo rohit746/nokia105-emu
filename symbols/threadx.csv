@@ -1,5 +1,8 @@
 address,kind,name,module,level,evidence
+0x00018962,thumb,threads_first,threadx,L2,"void *(void): the first thread of the kernel's ring, from 0x042f8c7c; inferred: from its code"
+0x00026cb0,thumb,_tx_initialize_low_level_thumb,threadx,L2,"void (void): switches to ARM for 0x00026cb4; observed: runs; inferred: the rest, from its code"
 0x00026cb4,arm,_tx_initialize_low_level,threadx,L2,"observed: runs; initialize_low_level(): gives the FIQ, IRQ and system modes their stacks out of the memory at 0x0439cbc8 and stores where free memory starts at 0x042f8cb8"
+0x00027358,thumb,_tx_interrupt_control_thumb,threadx,L2,"uint (mask): switches to ARM for 0x0002735c; observed: runs; inferred: the rest, from its code"
 0x0002735c,arm,_tx_interrupt_control,threadx,L2,"observed: runs; interrupt_control(mask): sets the I and F bits of the CPSR to those in r0, 0x80 to hold off IRQs, and returns those there were"
 0x04000000,thumb,_tx_thread_initialize,threadx,L2,"observed: runs; thread_initialize(): clears the current and the next thread, the priority maps and lists, the count of threads and the locks, and fills the table of lowest set bits at 0x04309aa4"
 0x0400006c,thumb,_tx_timer_initialize,threadx,L2,"observed: runs; timer_initialize(): empties the two lists of timers and creates the thread of the timers, 0x04309fa4, with entry 0x04009c6c"

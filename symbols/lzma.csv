@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x00020ea4,arm,lzma_init_early,lzma,L2,"void (void): jumps to 0x00022850; observed: runs; inferred: the rest, from its code"
+0x00020ea8,arm,lzma_errors_get,lzma,L2,uint (void): jumps to 0x00022740; inferred: from its code
 0x00020eac,arm,lzma_run,lzma,L3,"int (*produced, job): gives the job to the engine, starts it and waits; 1 if the engine reports no error; observed: tools/boot.py --calls: writes 0x20e0000c to 0x20e00024, starts the engine and returns 1"
 0x00020f90,arm,lzma_page_decode,lzma,L3,"int (*produced, job): 0x00020eac; if 0x040c4d96 says so, which here returns 0, a stream that starts 0x1c into a cache line is copied to an aligned buffer first, and the engine's errors are checked; observed: tools/boot.py --calls: calls 0x00020eac with the stream itself and returns 1"
 0x0002262c,arm,lzma_windowed,lzma,L3,"void (on): bit 2 of 0x20e00000: the output is part of a larger page, kept in a window; observed: tools/boot.py --calls: with 0 for the kernel's stream, with 1 for a page of 1 KB"

@@ -1,4 +1,18 @@
 address,kind,name,module,level,evidence
+0x040000f4,thumb,theme_number_get,theme,L2,"uint (which): a number of the theme: the resource whose id the table at 0x04096618 has, for the window in front (0x04027366), read by 0x0401321a; 0xffff for 0; observed: runs; inferred: the rest, from its code"
+0x0400011e,thumb,list_defaults,theme,L2,"int (to): fills 0x44 bytes with the defaults of a list, which 0x0819de10 takes: colours, picture ids and places; 0 without a place; inferred: from its code"
+0x04000190,thumb,picture_drawing_allowed,theme,L2,"int (void): 0x0400f998: 1 while the word at 0x042fa0a0 is 0 or 1; without it 0x0401c1ec draws no picture; observed: runs; inferred: the rest, from its code"
+0x040001aa,thumb,picture_id_valid,theme,L2,"int (id): 1 if the low 16 bits of a picture's id aren't 0; observed: runs; inferred: the rest, from its code"
+0x040001b4,thumb,picture_draw_whole,theme,L2,"void (id, window): draws a picture into a window at its corner by 0x0401c18e, unless the id is bit 30 alone; observed: runs; inferred: the rest, from its code"
+0x040001e4,thumb,picture_id_nothing,theme,L2,"uint (void): bit 30 alone, the id for no picture; observed: runs; inferred: the rest, from its code"
+0x040001fe,thumb,item_mark_asked,theme,L2,"int (window, a, b): 0x0400df0a; observed: runs; inferred: the rest, from its code"
+0x04000206,thumb,theme_color_grey,theme,L2,"uint (void): 0x8410, a grey in RGB565; inferred: from its code"
+0x0400020a,thumb,item_marks_window_closed,theme,L2,"void (window): asks for its handle (0x040293a4) and forgets the window's marks (0x0400df40); observed: runs; inferred: the rest, from its code"
+0x04000684,thumb,default_number_10,theme,L2,"int (void): 10, a field of the defaults that 0x04033ec2 and 0x04033ef2 write; observed: runs; inferred: the rest, from its code"
+0x04000698,thumb,picture_2b_draw,theme,L2,"void (*rect, window, target): draws the picture 0x2b into a rectangle by 0x0401c18e; inferred: from its code"
+0x040006b6,thumb,fill_default_set,theme,L2,"int (*fill): writes 2 and three zeros, how a control's ground is filled when nothing says otherwise; observed: runs; inferred: the rest, from its code"
+0x040006dc,thumb,picture_id_default_ground,theme,L2,"uint (void): bit 30 and 0x1d, the picture for a ground that 0x0402941a doesn't mark as the window's own; inferred: from its code"
+0x04000726,thumb,default_number_0,theme,L2,"int (void): the word at 0x042f8ccc, which nothing writes, so 0; a field of the defaults at 0x040344bc and 0x04034788; observed: runs; inferred: the rest, from its code"
 0x040110ec,thumb,theme_color_get,theme,L2,ushort (which): one of the 11 colours at 0x04097dac; inferred: from its code
 0x04011100,thumb,item_style_has,theme,L3,"int (style, flags): whether a list item's style has all the flags: of the 41 fixed ones by the table at 0x04097d08, of those a window added by its record; observed: tools/drivers.py tour --module theme: returns 0x0"
 0x04011146,thumb,item_style_get,theme,L2,void *(style): the 64 bytes that say what a list item shows: a fixed one at 0x040972c8 or one that a window added (bit 15); 0 when that is gone; observed: tools/drivers.py tour --module theme: runs
@@ -12,6 +26,13 @@ address,kind,name,module,level,evidence
 0x0401144a,thumb,item_layout_add,theme,L3,"uint (window, *first, *second): the same as 0x04011388 for a layout with its two sets of places; observed: tools/drivers.py tour --module theme: returns 0x8000"
 0x04011548,thumb,item_layouts_remove,theme,L2,void (window): frees the layouts that a window added; observed: tools/drivers.py tour --module theme: runs
 0x040115a2,thumb,item_style_copy,theme,L2,"int (style, *to): copies the 64 bytes of a style; 0 when there is none; inferred: from its code"
+0x0403287e,thumb,theme_read_nothing,theme,L2,int (void): 1; the way to read a theme that isn't there; inferred: from its code
+0x04033d78,thumb,image_flag,theme,L2,"int (void): the byte at 0x0430079c, which 0x04033dfa sets; one of the functions that 0x04033d82 gives a control for pictures; inferred: from its code"
+0x04033d7e,thumb,image_always,theme,L2,int (void): 1; one of the functions that 0x04033d82 gives a control for pictures; inferred: from its code
+0x04033d82,thumb,image_defaults,theme,L2,"void (to): the defaults of a control for pictures: up to 640 by 480, 2 and 3 steps, a grey border and nine functions; observed: runs; inferred: the rest, from its code"
+0x04033dfa,thumb,image_flag_set,theme,L2,void (on): sets the byte of 0x04033d78; 0x081ab4f2 does so while it opens a window; inferred: from its code
+0x04033f48,thumb,grid_layout_plain,theme,L2,"int (window, to): how a menu of pictures is divided, 3 by 3 or, for a wide screen, 2 by 4, from the window's width; 1, or 0 without a place; inferred: from its code"
+0x04033fca,thumb,grid_layout_main,theme,L2,"int (window, to): as 0x04033f48 for the main menu, with its own borders and title; observed: runs; inferred: the rest, from its code"
 0x0403407a,thumb,theme_menu_grid_get,theme,L3,"int (window, *out, style): the cells of a menu with icons, for its styles 3 and 9; 0 for others; observed: tools/drivers.py ""app messages"" --module theme: returns 0x1"
 0x040340a8,thumb,theme_home_nothing_1,theme,L2,"void (void): does nothing; the home screen calls it when it opens; observed: tools/drivers.py ""app messages"" --module theme: runs"
 0x040340aa,thumb,theme_home_nothing_2,theme,L2,"void (void): does nothing; the home screen calls it when it loses the focus; observed: tools/drivers.py ""app messages"" --module theme: runs"

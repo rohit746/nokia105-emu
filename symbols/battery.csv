@@ -1,4 +1,7 @@
 address,kind,name,module,level,evidence
+0x0001b044,thumb,charge_byte_7_get,battery,L2,int (void): the byte at 0x042fbf07; the calibration's command 0x040270b6 waits until it isn't 0 before it starts the charger; inferred: from its code
+0x0001b04a,thumb,charge_notify,battery,L2,"void (event, value): tells the subscribers of service 5 (0x04032328); if nobody takes one, keeps up to 9 events at 0x0432d104 and tells them first the next time; observed: runs; inferred: the rest, from its code"
+0x0001b0bc,thumb,charge_voltages_fill,battery,L2,"void (voltage, count): fills the table of the last voltages with one, so that their mean starts there; observed: runs; inferred: the rest, from its code"
 0x0001b0f4,thumb,charge_stop,battery,L3,"void (reason): turns the charger off, notes the reason, clears the averages and tells the phone, by a switch, what happened: full, unplugged or a fault; observed: tools/drivers.py charge: writes 0x82001550, 0x81000008 and 0x8100000c first, reads 0x82001550 and 0x81000008"
 0x0001b148,thumb,charger_kind,battery,L3,"int (void): which of six kinds of charger is there, by how the current falls between the limits at 0x042fc004; observed: tools/drivers.py tour: returns 0x3"
 0x0001b18e,thumb,adc0_measure,battery,L3,"float (void): reads channel 0 twelve times, drops the least and the most, and turns the mean into a temperature by a formula in floating point; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, returns 0x41d50712"

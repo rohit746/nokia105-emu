@@ -1,7 +1,11 @@
 address,kind,name,module,level,evidence
-0x000148c6,thumb,os_hw_timer_start,os,L1,"observed: runs; start(ms, function): has the function called once r0 ms are over, by the hardware timer of the kernel"
-0x000148d6,thumb,os_hw_ms,os,L1,"observed: runs; ms(): the ms counter of the chip, 0x8100300c, read until two reads agree"
+0x00010440,arm,registers_push_at,os,L2,"uint (top): stores the registers, the caller's sp and lr and the CPSR below an address, as a stack would hold them, and returns where they start; inferred: from its code"
+0x00014814,thumb,seconds_hw,os,L2,uint (void): the chip's ms counter by 1000; inferred: from its code
+0x000148c6,thumb,os_hw_timer_start,os,L2,"void (ms, function): has the function called once, after that many ms, by the hardware timer 0 of 0x00020168; observed: runs; inferred: the rest, from its code"
+0x000148d6,thumb,os_hw_ms,os,L2,"uint (void): the ms counter of the chip, 0x8100300c, read until two reads agree (0x000201c8); observed: runs; inferred: the rest, from its code"
+0x000165c8,thumb,os_wait_nothing,os,L2,"void (void): does nothing; called before the services that can wait; observed: runs; inferred: the rest, from its code"
 0x00018968,thumb,os_error_find,os,L2,"observed: runs; find(status): the record of 40 bytes, of 35, whose first word is the status r0 of a kernel service: the error of this layer is at +4 and its text at +8; or 0"
+0x00018984,thumb,thread_list_free,os,L2,"int (thread_id): frees the list at +0x11c of a thread's block, all of its entries and its head; 0, or 0xff without one; inferred: from its code"
 0x000189ce,thumb,os_thread_delete,os,L2,"observed: runs; delete(thread_id): ends a thread (0x04032060), deletes its event flags, queue and thread, and frees its block; returns 0xff for no such thread"
 0x00018be0,thumb,os_timer_delete,os,L2,observed: runs; delete(timer): deletes a timer (0x04031e94) and frees its memory; returns 3 for null
 0x00018c68,thumb,os_signal_receive,os,L2,observed: runs; receive(thread_id): waits without limit for a message in the queue of the thread (0x04031b94) and returns it: the address of a signal
@@ -27,6 +31,7 @@ address,kind,name,module,level,evidence
 0x00019af6,thumb,os_thread_exit,os,L2,"observed: no scenario runs it; exit(): asks the thread RTOS_Manage with a signal to delete the calling thread, and suspends it"
 0x00019b2a,thumb,os_thread_change_priority,os,L2,"observed: runs; change_priority(thread_id, priority, old_priority): 0x04031fe8 for the thread of that id; returns 0xff for no such thread"
 0x00019bcc,thumb,os_stack_error_notify,os,L2,observed: runs; stack_error_notify(function): stores r0 at +0x18 of 0x042f9ee8 and has the kernel (0x04032180) call a function of this layer for a broken stack
+0x00019bda,thumb,os_thread_info,os,L2,"int (thread_id, name, queue_name, *state, *priority, *preempts): copies a thread's name and its queue's and gives its state, its priority and whether its threshold is the same; 0, or 0xff for no such thread; observed: runs; inferred: the rest, from its code"
 0x00019d4c,thumb,os_thread_next,os,L2,"observed: no scenario runs it; next(first, block): the block of the first thread when r0 is not 0, else that of the thread after r1, or 0 after the last"
 0x00019d76,thumb,os_in_thread,os,L2,"observed: runs; in_thread(): 1 when a thread runs that is not the one of the timers, outside interrupts, else 0"
 0x00019da8,thumb,os_sleep,os,L2,observed: runs; sleep(ms): 0x04031428 in a thread; elsewhere counts the ms in a loop
@@ -42,6 +47,7 @@ address,kind,name,module,level,evidence
 0x0001a320,thumb,os_timer_activate,os,L2,observed: runs; activate(timer): starts a timer that is stopped (0x04031d20)
 0x0001a440,thumb,os_timer_deactivate,os,L2,observed: runs; deactivate(timer): 0x04031ddc
 0x0001a4c2,thumb,os_timer_is_active,os,L2,"observed: runs; is_active(timer): whether it is started, from 0x04031ed8"
+0x0001a55a,thumb,os_timer_delete_later,os,L2,"void (timer): asks RTOS_Manage, id 100, by the signal 0xfff2 to delete a timer; inferred: from its code"
 0x0001a582,thumb,os_timer_info,os,L2,"observed: no scenario runs it; info(timer, name, active, remaining, period): 0x04031ed8, with the name copied"
 0x0001a628,thumb,os_application_define,os,L2,observed: runs; goes on to the function in kern that sets up the application and its threads; the kernel calls it once it is set up itself (0x040000c4)
 0x0001a630,thumb,os_start,os,L2,"observed: runs; start(): goes on to the kernel, 0x040000c4, and does not come back"
@@ -53,43 +59,99 @@ address,kind,name,module,level,evidence
 0x0001a950,thumb,os_semaphore_get,os,L2,"observed: runs; get(semaphore, wait): 0x04031c7c; not getting it is no error to report"
 0x0001aa10,thumb,os_semaphore_put,os,L2,observed: runs; put(semaphore): 0x04031d04
 0x0001aa88,thumb,os_semaphore_info,os,L2,"observed: runs; info(semaphore, name, count, suspended_count): 0x04031cc0, with the name copied"
+0x0001aaf0,thumb,os_in_interrupt,os,L2,"int (void): 1 in an interrupt or in the thread of the timers, where nothing may wait; else 0; inferred: from its code"
+0x0001ab1c,thumb,os_state_set,os,L2,"void (void): sets the state of the OS layer at 0x042f9ee8 to 1, for an assertion or a sleep by hand; inferred: from its code"
 0x0001ab24,thumb,os_kernel_timer_start,os,L2,"observed: runs; start(ms): has 0x04081114 called in r0 ms, 1 for 0, through 0x000148c6; nothing for 0xffffffff"
 0x0001ab38,thumb,os_kernel_time,os,L2,observed: runs; kernel_time(): the time that the deadlines of the kernel are in: the ms counter of the chip plus the word at 0x042f8cb4
 0x0001ab46,thumb,os_kernel_time_rebase,os,L2,observed: no scenario runs it; rebase(now): takes r0 off the deadline of every started timer and off the word at 0x042f8cb4
 0x0001ab74,thumb,os_signal_init,os,L2,"observed: runs; signal_init(signal, signal_id, size, sender): clears it and fills in its header: id at +0, size at +2, sender at +0xc"
 0x0001ab9a,thumb,os_manage_create,os,L2,"observed: runs; creates the thread RTOS_Manage, id 100, with a stack of 0x400 bytes and entry 0x00018d02"
 0x0001ac40,thumb,os_thread_shell,os,L2,observed: runs; the entry of every thread of this layer: calls the function in the three words at r0 with the other two as arguments
+0x0001acc6,thumb,os_seconds,os,L2,uint (void): the chip's ms counter by 1000 (0x00014814); inferred: from its code
 0x0001acce,thumb,os_ticks,os,L2,"observed: runs; ticks(): the ms counter of the chip, through 0x000148d6"
+0x0001acd6,thumb,os_time_get,os,L2,"int (*{ms, seconds}): the time since the start, with the overflows of the ms counter counted at 0x042f9f0c; 0, or 3 for no place; observed: runs; inferred: the rest, from its code"
+0x00027378,thumb,cpsr_irq_control_thumb,os,L2,"uint (mask): switches to ARM for 0x0002737c; observed: runs; inferred: the rest, from its code"
 0x0002737c,arm,cpsr_irq_control,os,L2,observed: runs; irq_control(mask): sets the I bit of the CPSR to that in r0 and returns the bits there were
+0x00027398,thumb,cpsr_fiq_control_thumb,os,L2,"uint (mask): switches to ARM for 0x0002739c; observed: runs; inferred: the rest, from its code"
 0x0002739c,arm,cpsr_fiq_control,os,L2,observed: runs; fiq_control(mask): sets the F bit of the CPSR to that in r0 and returns the bits there were
+0x000273b8,thumb,cpsr_fiq_masked_thumb,os,L2,"uint (void): switches to ARM for 0x000273bc; observed: runs; inferred: the rest, from its code"
 0x000273bc,arm,cpsr_fiq_masked,os,L2,"observed: runs; fiq_masked(): 0x40 when FIQs are held off, else 0"
 0x0400446c,thumb,trace_note,os,L2,"void (kind, value): an entry of another kind in the ring at 0x042f9054, as for the start and the end of an interrupt; observed: tools/drivers.py tour: runs"
 0x040044c6,thumb,trace_mark,os,L2,"void (kind): as 0x0400446c without a value, for the start and the end of a sleep; observed: tools/drivers.py tour: runs"
 0x0400451a,thumb,trace_log,os,L3,"void (first, second): an entry of kind 0x70 in the ring at 0x042f9054 with two words of the caller's: the firmware's log; nothing when the settings turn it off (0x0400c648); observed: tools/drivers.py tour: calls 0x0400c648"
+0x0400457c,thumb,trace_ring_send,os,L2,"void (void): sends the ring of the switches between threads, 16 KB at 0x0430abf0, on the debug port as one packet; command c of the assertion menu; inferred: from its code"
 0x040046b4,thumb,trace_idle,os,L2,"observed: runs; notes in the ring at 0x042f9054, of 320 records of 16 bytes, that no thread runs; the scheduler 0x0408116c calls it first"
 0x04004714,thumb,trace_switch,os,L2,"observed: runs; trace_switch(thread): notes in the ring at 0x042f9054 which thread gets the CPU, and returns r0; the scheduler 0x0408116c calls it"
 0x04006d74,thumb,idle_hook,os,L2,observed: runs; does nothing; the scheduler 0x0408116c calls it while no thread is ready
+0x04009edc,thumb,heap_params_init,os,L2,"int (void): sets the allocator's constants at 0x043170cc once: the magic word 0x48414548, pages of 0x1000 and 0x2000 bytes; returns 1; observed: runs; inferred: the rest, from its code"
+0x04009f02,thumb,heap_check_top,os,L2,"void (state, piece): stops the phone unless the last, free piece of a heap ends where its memory does and its size is the one noted; observed: runs; inferred: the rest, from its code"
+0x04009f84,thumb,heap_check_used,os,L2,"void (state, piece): stops the phone unless a piece in use fits to its neighbours; observed: runs; inferred: the rest, from its code"
+0x04009fdc,thumb,heap_check_free,os,L2,"void (state, piece): stops the phone unless a free piece fits to its neighbours and its links lead back to it; observed: runs; inferred: the rest, from its code"
+0x0400a084,thumb,heap_check_allocated,os,L2,"void (state, memory, size): 0x04009f84 for a piece just handed out, and that it is large enough but not too large; observed: runs; inferred: the rest, from its code"
+0x0400a0c6,thumb,heap_check_tree,os,L2,"void (state, tree): checks a tree of large free pieces and those below it: sizes, links and order; inferred: from its code"
+0x0400a28a,thumb,heap_find_free,os,L2,"int (state, piece): 1 if a piece is in the list or tree for its size; inferred: from its code"
+0x0400a368,thumb,heap_check_all,os,L2,"void (state): checks a whole heap: its 32 lists, 32 trees, the last piece and that all pieces are as many bytes as noted; inferred: from its code"
+0x0400a43a,thumb,heap_alloc_large,os,L2,"void *(state, size): takes the smallest free piece that fits from the trees and splits it; 0 if the noted piece is better or there is none; observed: runs; inferred: the rest, from its code"
+0x0400a7e6,thumb,heap_alloc_small,os,L2,"void *(state, size): takes a small piece from the smallest one in the trees, and keeps the rest as the noted piece; observed: runs; inferred: the rest, from its code"
+0x0400aa10,thumb,heap_state_init,os,L2,"void *(memory, size): makes a heap's state of 0x1e0 bytes at the start of a memory, one free piece of the rest, and the marks MTOP and MEND; observed: runs; inferred: the rest, from its code"
 0x0400aad8,thumb,mspace_create,os,L2,"observed: runs; create(memory, size, options): makes a memory of more than 0x208 bytes the first segment of an allocator and returns its state, at the start of it; or 0"
+0x0400ab4e,thumb,heap_state_check_release,os,L2,int (state): 0; stops the phone if the state isn't one or a part of the heap would have to go back to a system that isn't there; inferred: from its code
 0x0400ab82,thumb,mspace_alloc,os,L2,"observed: runs; alloc(state, size): size and 4 bytes, rounded up to 8 and to 16 at least, from the free pieces or the top of the allocator, with IRQs held off; asserts that the state is one"
 0x0400ae66,thumb,mspace_free,os,L2,"observed: runs; free(state, memory): gives a piece back to the allocator that the word after it names, whatever r0 says, with IRQs held off; returns 0xff for null, 3 for a piece that is free and 2 for no allocator"
+0x0400b374,thumb,memcpy_or_none,os,L2,"void *(to, from, size): copies by 0x00024ac0; 0 for a size of 0; observed: runs; inferred: the rest, from its code"
 0x0400b386,thumb,heap_create,os,L2,"observed: runs; create(name, memory, size, options): a heap, with a header of 0x44 bytes before its allocator (0x0400aad8), linked at 0x042f9ed0"
 0x0400b40e,thumb,heap_create_child,os,L2,"observed: no scenario runs it; create(parent, name, memory, size, options): a heap as 0x0400b386 makes it, linked at +0x34 of its parent instead"
+0x0400b486,thumb,heap_is_empty,os,L2,"int (heap): 0 if nothing in the heap is in use (0x0400c4f6), else 0xff; inferred: from its code"
+0x0400b4a8,thumb,heap_child_remove,os,L2,"int (heap, force): takes a heap that is inside another out of its list if it is empty or force is set; 0, or 0xff; observed: runs; inferred: the rest, from its code"
 0x0400b4f6,thumb,heap_alloc,os,L2,"observed: runs; alloc(heap, size): r1 bytes from a heap (0x0400ab82), with the heap in the word before them; or 0"
 0x0400b518,thumb,heap_free,os,L2,"observed: runs; free(heap, memory): gives memory back to its heap (0x0400ae66)"
+0x0400b53a,thumb,heap_print,os,L2,"int (heap, text, size): checks a heap and prints it and those inside it, piece by piece with the sums, on the debug port; 0, or 0xff without a buffer; inferred: from its code"
+0x0400b8ec,thumb,heaps_print,os,L2,"int (text, size): prints all heaps of the list at 0x042f9ed0; 0, or 0xff if one has a wrong magic word; inferred: from its code"
 0x0400b91a,thumb,heap_alloc_growing,os,L2,"observed: runs; alloc(heap, size): r1 bytes from a heap or one inside it; when they are full, adds a heap named Child MSpace inside it, in a thread only"
 0x0400b9f4,thumb,mem_alloc_from,os,L2,"observed: runs; alloc(memory_ptr, size, where): from the byte pool 0x043170e4 and then 0x0431712c, or from a heap for a small size, as r2 says; stores the address at r0 and returns the status"
 0x0400ba70,thumb,mem_alloc_counted,os,L2,"observed: runs; alloc(memory_ptr, size, where): 0x0400b9f4 with IRQs held off, and with the size in the word before the memory"
 0x0400baaa,thumb,mem_alloc_or_assert,os,L2,"observed: runs; alloc(size, where, file, line): 0x0400ba70, or an assertion that names the caller when there is no memory"
 0x0400bb6e,thumb,mem_alloc,os,L2,"observed: runs; alloc(size): 0x0400baaa from the App Space, with no name of the caller"
+0x0400bb76,thumb,heap_free_and_remove,os,L2,"int (heap, memory): frees memory of a heap with interrupts held off, and gives the heap back if it is one inside another and now empty; observed: runs; inferred: the rest, from its code"
 0x0400bd3e,thumb,mem_free,os,L2,observed: runs; free(memory): to the byte pool or heap that the word 8 bytes before it names
 0x0400bdf2,thumb,mem_pool_available,os,L2,"observed: runs; available(where): the bytes free in one of the two byte pools, else 0"
+0x0400be0c,thumb,mem_alloc_app_try,os,L2,"void *(size, file, line): memory from System Space without an assertion if there is none; T_P_APP, id 0x15, gets none for more than 16 KB when the pool is short; observed: runs; inferred: the rest, from its code"
+0x0400be5a,thumb,mem_alloc_app,os,L2,"void *(size): 0x0400be0c without the caller's name; observed: runs; inferred: the rest, from its code"
+0x0400be60,thumb,mem_users_ask_to_free,os,L2,"int (void): calls the function of everyone in the list at 0x042f9ee0 to free memory, under the mutex SCI_BLKMEM; 0; inferred: from its code"
 0x0400beca,thumb,mem_init,os,L2,"observed: runs; init(): makes the byte pools Static Space, 0x043170e4, and System Space, 0x0431712c, and the heaps Base Space, App Space and ISR  Space"
+0x0400bf74,thumb,mem_alloc_or_assert_named,os,L2,"void *(size, file, line): memory from the App Space; without any it stops the phone with the caller's file, line and size; observed: runs; inferred: the rest, from its code"
+0x0400c038,thumb,memset_or_none,os,L2,"void *(to, value, size): sets by 0x00024ad0; 0 for a size of 0; observed: runs; inferred: the rest, from its code"
+0x0400c04a,thumb,mem_alloc_zeroed_or_assert,os,L2,"void *(size, kind, file, line): as 0x0400bf74 from the heap or pool of the kind, cleared; observed: runs; inferred: the rest, from its code"
+0x0400c064,thumb,mem_alloc_app_zeroed_try,os,L2,"void *(size, file, line): 0x0400be0c, cleared; observed: runs; inferred: the rest, from its code"
+0x0400c07e,thumb,mem_pool_size,os,L2,"uint (kind): the size of a byte pool: 0x22222222 is Static Space, 0x44444444 System Space, others 0; observed: runs; inferred: the rest, from its code"
+0x0400c098,thumb,mem_check_nothing_2,os,L2,void (void): does nothing; for a diagnostic command; inferred: from its code
+0x0400c09a,thumb,mem_check_nothing_1,os,L2,void (void): does nothing; for a diagnostic command; inferred: from its code
+0x0400c09c,thumb,mem_allocations_print,os,L2,void (void): does nothing; command 4 of the assertion menu; inferred: from its code
+0x0400c09e,thumb,mem_pools_print_nothing,os,L2,void (void): does nothing; the first part of command 5 of the assertion menu; inferred: from its code
+0x0400c0a0,thumb,mem_pools_print,os,L2,"void (void): prints the byte pools Static Space and System Space with up to 300 pieces, then the heaps (0x0400b8ec); inferred: from its code"
 0x0400c2d2,thumb,mem_alloc_static,os,L2,observed: runs; alloc(size): 0x0400baaa from the Static Space
 0x0400c2e0,thumb,mem_alloc_base,os,L2,observed: runs; alloc(size): 0x0400baaa from the Base Space
+0x0400c2ee,thumb,mem_alloc_zeroed_app,os,L2,"void *(size): cleared memory from the App Space; stops the phone without any; observed: runs; inferred: the rest, from its code"
 0x0400c2f6,thumb,mem_alloc_zeroed,os,L2,"observed: runs; alloc(size): 0x0400baaa, cleared"
+0x0400c2fe,thumb,mem_alloc_app_zeroed,os,L2,"void *(size): 0x0400c064 without the caller's name; observed: runs; inferred: the rest, from its code"
+0x0400c304,thumb,mem_alloc_app_or_assert,os,L2,"void *(size): 0x0400bf74 without the caller's name; observed: runs; inferred: the rest, from its code"
+0x0400c30a,thumb,list_remove,os,L2,"void (*{next, before}): takes an entry out of a ring and links it to itself; inferred: from its code"
+0x0400c31c,thumb,heap_check_address,os,L2,"void (state, piece): stops the phone unless a piece is aligned to 8 and not below the heap; observed: runs; inferred: the rest, from its code"
+0x0400c33e,thumb,heap_check_mapped,os,L2,"void (state, piece): the checks of a piece with memory of its own, which this allocator never makes; inferred: from its code"
+0x0400c3b4,thumb,heap_check_list,os,L2,"void (state, index): checks the list of small free pieces of one size; inferred: from its code"
+0x0400c432,thumb,heap_count_check,os,L2,"uint (state): goes through all pieces of a heap, checks each, and returns their bytes; inferred: from its code"
+0x0400c4f6,thumb,heap_check_empty,os,L2,"int (state): 0 if the piece after the state is the last one, free up to the end marks, else 0xff; interrupts are held off meanwhile; inferred: from its code"
 0x0400c648,thumb,trace_setting_get,os,L3,int (*on): puts the byte of the stored settings that turns the log on there; 0xff for no place to put it; observed: tools/drivers.py tour: returns 0x0
+0x0400c68c,thumb,app_pool_alloc_best,os,L2,"void *(pool, size): takes the free piece of an application's byte pool that fits best, joining neighbours on the way; from the end for a request above the pool's limit at +0x44; inferred: from its code"
+0x0400c900,thumb,app_pool_alloc_first,os,L2,"void *(pool, size): takes the first free piece of an application's byte pool that fits; inferred: from its code"
+0x0400ca48,thumb,app_pool_free,os,L2,"int (memory): gives a piece back to its pool in order of address and joins it with its neighbours; 0, or 3 for memory that isn't one; inferred: from its code"
+0x0400cb52,thumb,app_pool_alloc,os,L2,"int (pool, *out, size, kind): 0x0400c68c for kind 0xbbbbbbbb, else 0x0400c900; 0, 2 for no pool, 3 for no place, 0x10 for no memory; inferred: from its code"
 0x0400cb94,thumb,app_pool_create,os,L2,"observed: runs; create(name, memory, size, options): a pool for one application, of up to two byte pools with a mutex each, linked at 0x042f9f1c"
 0x0400cd3c,thumb,app_pool_delete,os,L2,"observed: no scenario runs it; delete(pool, force): deletes the byte pools and mutexes of an application pool; without r1, returns 0xff when some of its memory is in use"
+0x0400d200,thumb,app_mem_alloc,os,L2,"void *(size, pool): memory from an application's own pools, the one of small pieces of fixed sizes first; from the heap in an interrupt; stops the phone at an error, 0 when they are full; inferred: from its code"
+0x0400d206,thumb,app_mem_free,os,L2,"int (memory): gives memory of 0x0400d200 back, after a check of the byte behind it, or to the heap if no application's pool holds it; inferred: from its code"
+0x0400d46c,thumb,app_pools_print,os,L2,void (void): does nothing; the last part of command 5 of the assertion menu; inferred: from its code
+0x0400d46e,thumb,app_pool_find,os,L2,"void *(memory): the application's pools that hold an address, from the list at 0x042f9f1c, or 0; inferred: from its code"
 0x040928a8,thumb,os_thread_find,os,L2,"observed: runs; find(thread_id): the block of a thread: from the table at 0x04317e44 for an id up to 100, else at the id less 0x1000"
 0x042f9054,label,trace_ring,os,L1,observed: the address of the records and the next one to write; 0x040046b4 and 0x04004714 fill them
 0x042f9ebc,label,mem_state,os,L1,"observed: 0x0400beca stores the App, Base and ISR heaps at +8, +0xc and +0x10; the list of heaps is at +0x14"

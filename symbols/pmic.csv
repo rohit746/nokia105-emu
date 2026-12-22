@@ -1,6 +1,8 @@
 address,kind,name,module,level,evidence
 0x00010b6c,thumb,pmic_reset_control_off,pmic,L2,"void (void): clears bit 1 of the PMIC's 0x82001578, what 0x00010b84 sets; inferred: from its code"
 0x00010b9a,thumb,power_key_irq_off,pmic,L2,"void (void): clears bit 1, the power key, of the PMIC's EIC enable, 0x82001218; inferred: from its code"
+0x00011092,thumb,pmic_id_get,pmic,L2,"uint (void): the word at 0x042f8b90, the PMIC's ID; 0x00017028 knows 0x11310001 and 0x1161a000; observed: runs; inferred: the rest, from its code"
+0x00015012,thumb,pmic_reset_control_set,pmic,L2,void (off): the PMIC's reset by itself: off by 0x00010b6c for a value; then on by 0x00010b84; inferred: from its code
 0x0001f0c6,thumb,power_key_pressed,pmic,L3,"int (void): the EIC's input 0x11, read twice with 2 ms in between; 1 while the power key is down; observed: tools/drivers.py tour: writes 0x82001204, reads 0x82001204 and 0x82001200, returns 0x1"
 0x0001f264,thumb,supply_bits_init,pmic,L3,"void (void): goes through a table that ends with 0x2e and sets or clears the bits it names in registers of the PMIC; observed: tools/drivers.py tour: writes 0x820014e0 and 0x82001544, reads 0x820014e0 and 0x82001544"
 0x0001f2ce,thumb,supply_find,pmic,L3,"void *(supply): the record of a supply, whose register and power-down bit it holds; an assertion for none; observed: tools/drivers.py tour: returns an address"
@@ -18,6 +20,7 @@ address,kind,name,module,level,evidence
 0x000221b2,thumb,supply_ranges_count,pmic,L3,int (void): 15; observed: tools/drivers.py tour: returns 0xf
 0x0002cc58,label,supply_bits,pmic,L1,observed: 0x18-byte entries of a register of the PMIC and bits; 0x0001f264 goes through them
 0x04037924,thumb,supplies_first_set,pmic,L3,"void (void): switches each supply of the table at 0x040a56d0 on or off, as the phone starts; observed: tools/drivers.py tour: writes 0x82001460, 0x82001484 and 0x82001438, reads 0x82001460, 0x82001484 and 0x82001438"
+0x040638cc,thumb,supplies_start_table,pmic,L2,"void *(void): 0x040a56d0, which supplies 0x04037924 switches on or off at the start: 12 bytes each, up to one with 0x2f; observed: runs; inferred: the rest, from its code"
 0x040a56d0,label,supplies_first,pmic,L1,observed: entries of 12 bytes: a supply and whether it is on; 0x04037924 reads it
 0x043027ec,label,supplies,pmic,L1,observed: 0x000221a4 returns it
 0x043028dc,label,supply_ranges,pmic,L1,observed: 15 records of 0x40 bytes; 0x000221ac returns it

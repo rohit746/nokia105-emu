@@ -4,6 +4,12 @@ address,kind,name,module,level,evidence
 0x00014870,thumb,debug_put_escaped,uart,L2,"void (*data, size): sends bytes there, with 0x7d and 0x7e escaped; inferred: from its code"
 0x00014894,thumb,debug_flush,uart,L2,void (void): waits until all is out; inferred: from its code
 0x000148ac,thumb,debug_port_open,uart,L2,"void (void): opens the USB for that, unless a serial port is there; inferred: from its code"
+0x0001492c,thumb,log_text_send,uart,L2,"void (text, size): sends a text on the debug port as a packet of the log: 0x7e, the 8 bytes at 0x0002a0f8, the text as it is and 0x7e; inferred: from its code"
+0x0001495e,thumb,log_end_send,uart,L2,"void (where): sends the packet that ends the log of an assertion, with the 8 bytes at 0x0002a100, if where is 0; inferred: from its code"
+0x0001503e,thumb,log_byte_send,uart,L2,"void (byte): sends a byte of a packet, 0x7e and 0x7d as 0x7d and the byte with bit 5 turned; inferred: from its code"
+0x00015060,thumb,log_word_send,uart,L2,"void (word): sends a word, the high byte first, by 0x0001503e; inferred: from its code"
+0x00015076,thumb,log_dump_header_send,uart,L2,"void (number, size): sends the 8 bytes at the start of a packet of a dump: its number and how many bytes follow; inferred: from its code"
+0x00015140,thumb,log_halfword_send,uart,L2,"void (value): sends a halfword, the high byte first, by 0x0001503e; inferred: from its code"
 0x0001690c,thumb,uart_frame_crc,uart,L2,"uint (data, size): the CRC-16 of the download frames, polynomial 0x1021; inferred: from its code"
 0x0001693e,thumb,uart_frame_send,uart,L2,"void (data, size): adds the CRC and sends a frame between two 0x7e, with 0x7e and 0x7d escaped; inferred: from its code"
 0x00016982,thumb,uart_frame_receive,uart,L2,"void (data, limit, *size): waits for a frame and takes its escapes out; a frame too long or with a wrong CRC is answered with 0x8b and an assertion; inferred: from its code"
@@ -55,6 +61,7 @@ address,kind,name,module,level,evidence
 0x040058fc,thumb,serial_log_piece_done,uart,L2,void (*piece): gives a sent piece of the log back; inferred: from its code
 0x0400598a,thumb,serial_dma_channel,uart,L2,"int (port): a port's DMA channel, taken the first time; inferred: from its code"
 0x040059b0,thumb,serial_dma_done,uart,L2,"void (void): what the log's DMA channel calls at the end: gives the piece back, stops the channel and sends the next; inferred: from its code"
+0x04005a36,thumb,serial_log_next,uart,L2,"int (*{data, size, kind}): the next piece to send: from the queue of the log at 0x0431437c, or from the other at 0x04314414 while 0x042f9bd5 is set; 0 if there is none; inferred: from its code"
 0x04005ac2,thumb,serial_log_send_next,uart,L2,"void (void): takes the next piece of the log and starts sending it, by DMA or in the USB; inferred: from its code"
 0x04005ba4,thumb,serial_log_event,uart,L3,"uint (port, event): what the device of the second serial port calls: puts what came into the ring for the log's task, or goes on sending; observed: tools/drivers.py usb: returns 0x0"
 0x04006000,thumb,serial_close,uart,L3,"void (port): stops a serial port, its timers and its DMA, and closes the device; observed: tools/drivers.py usb: calls 0x04005204 and 0x04005ba4"
@@ -69,6 +76,7 @@ address,kind,name,module,level,evidence
 0x040066d2,thumb,at_ring_clear,uart,L2,void (void): forgets what came for the AT commands; inferred: from its code
 0x040066ea,thumb,at_line_find,uart,L2,"int (*done, limit): how many bytes of a whole line are in the ring; inferred: from its code"
 0x04006792,thumb,at_write,uart,L3,"void (text, size): sends an answer to an AT command, or puts it in the channel that the mode asks for; observed: tools/drivers.py power: calls 0x04006622, 0x04005358 and 0x04006602 first"
+0x04006872,thumb,at_write_2,uart,L2,"void (data, size): jumps to 0x04006792; observed: runs; inferred: the rest, from its code"
 0x04006874,thumb,at_end_chars_set,uart,L2,"void (first, second): the characters that end a line; observed: tools/drivers.py tour: runs"
 0x0400687c,thumb,at_echo_set,uart,L2,void (on): whether the phone sends back what is typed; observed: tools/drivers.py tour: runs
 0x04006882,thumb,at_callback_set,uart,L2,void (function): who is told that a line came; observed: tools/drivers.py tour: runs
@@ -79,6 +87,7 @@ address,kind,name,module,level,evidence
 0x040069aa,thumb,serial_putc,uart,L2,"void (port, byte): a byte straight to the device; inferred: from its code"
 0x040069d8,thumb,serial_put_escaped,uart,L2,"void (port, data, size): bytes straight to the device, with 0x7d and 0x7e escaped; inferred: from its code"
 0x04006a5c,thumb,serial_flush,uart,L2,void (port): waits until the device has sent all; inferred: from its code
+0x04006a88,thumb,debug_port_nothing,uart,L2,void (void): does nothing; 0x000148ac calls it before it opens the debug port; inferred: from its code
 0x04006a8a,thumb,uart_rate_set,uart,L3,"void (port, baud): 0x0402a25e; observed: tools/drivers.py tour: writes 0x8b0010a8, 0x83000010 and 0x83000018 first, calls 0x0402a25e"
 0x04006a92,thumb,at_buffered_set,uart,L2,void (on): keeps a flag at 0x042fbe29; inferred: from its code
 0x04006a98,thumb,serial_unescape,uart,L2,int (*byte): follows the 0x7e and 0x7d of the frames from a computer; inferred: from its code

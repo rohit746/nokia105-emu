@@ -1,21 +1,101 @@
 address,kind,name,module,level,evidence
+0x00010a98,thumb,stack_address_valid,fault,L2,int (address): 1 for an address where a stack can be: the PSRAM up to 0x043b0000 or the first 8 KB of internal SRAM; inferred: from its code
+0x00010abe,thumb,memory_address_valid,fault,L2,"int (address): 1 for an address in the flash or below 0x00a80000, the PSRAM up to 0x043b0000, the paged code up to 0x08900000, or the starts of the flash's second window and of internal SRAM; for code that a stack points to; inferred: from its code"
+0x00010fe4,thumb,assert_start_nothing,fault,L2,"void (on): does nothing; called where an assertion begins (0x00011e76) and by two functions of kern; observed: runs; inferred: the rest, from its code"
+0x00011062,thumb,assert_menu_nothing,fault,L2,void (void): does nothing; called before the menu of 0x00011e76; inferred: from its code
+0x00011064,thumb,assert_kept_address,fault,L2,"void *(void): 0x0430932c, memory that a restart leaves alone, where 0x00011d7c keeps the last assertion: a mark, its number, the length and the text; inferred: from its code"
+0x000116ac,thumb,assert_print,fault,L2,"void (format, ...): formats up to 799 bytes at 0x0430972c and sends them on the debug port (0x0001492c); inferred: from its code"
+0x000116d2,thumb,assert_registers_print,fault,L2,"void (void): prints the registers as they were before the assertion, from 0x04308ffc on, and sp, lr and SPSR of each CPU mode; command 2 of the menu; inferred: from its code"
+0x00011790,thumb,assert_thread_print,fault,L2,"void (void): prints whether an interrupt was being served, and of the thread that ran its id, name, block, last error, stack and queue; inferred: from its code"
+0x0001185a,thumb,assert_message_print,fault,L2,"void (message, file, line, more): prints the version, the file, line and text of the assertion or the address of the CPU fault, and writes them in one line on the LCD; inferred: from its code"
+0x000119b0,thumb,assert_number_next,fault,L2,"uint (void): the number for the next assertion to keep: one more than the newest in the NV items 0x19a to 0x19e, or than the oldest if they are more than 4 apart; inferred: from its code"
 0x00011d7c,thumb,assert_record,fault,L2,"void (file, line, message): makes the text of an assertion, with the file's name, the line, the task and the date, and keeps it; inferred: from its code and the format at 0x00029e34; 0x00011e76 calls it when 0x0400c67a gives something, and no forced assertion had it run"
 0x00011e76,thumb,assert_fail,fault,L3,"void (message, file, line, more): every assertion and CPU fault ends here: it holds off interrupts, shows and keeps what it was given, and stays at 0x00012022 or shows a menu; observed: runs in a run where --force breaks the semaphore at 0x042bb2b0 (--keys 10500:select), with the message at r0 and threadx_os.c at r1"
 0x00012022,label,assert_end,fault,L1,"a branch to itself, where the phone stays after an assertion; observed: runs in a run where --force makes an assertion fail"
 0x000120f0,thumb,assert_fail_no_text,fault,L3,"void (void): 0x00011e76 with 0 for everything; about 5,400 calls; observed: runs in a run where --force makes 0x82000004 read 0 from 10 s on: 0x000152a4 calls it"
+0x00012262,thumb,assert_number_parse,fault,L2,"int (*out, text): reads a number after 0x, 0d, 0o or 0b, in either case, or a decimal one; 0, or 0xff if it isn't one; inferred: from its code"
+0x00012310,thumb,assert_range_check,fault,L2,"int (address, size): 0 if the range lies in one of the memories or register blocks that the menu may read, else 0xff; inferred: from its code"
+0x00012378,thumb,stack_frame_next,fault,L2,"int (**sp, **pc, **entry): goes from a return address back to the push its function starts with, counts what that and the sub sp before it took off the stack, and steps to the caller; 0, 0x21 at the bottom, 0xff when lost; Thumb only; inferred: from its code"
+0x000124ac,thumb,thread_calls_print,fault,L2,"int (thread): prints the calls on the stack of a thread that isn't running, by 0x00012378 from the registers that its switch saved; 0, or 0xff without a thread; inferred: from its code"
+0x0001252e,thumb,calls_print,fault,L2,void (void): prints the calls from the stack pointer at 0x042f8bac and the address at 0x042f8bb0 on; inferred: from its code
+0x0001259c,thumb,name_pad,fault,L2,"void (name, to): copies a name and fills it with spaces, or cuts it, to 15 characters; inferred: from its code"
+0x000125de,thumb,assert_print_to,fault,L2,"void (where, format, ...): formats up to 800 bytes and sends them on the debug port if where is 0; else they go nowhere; inferred: from its code"
+0x00012610,thumb,menu_dump_range,fault,L2,"void (void): command b of the assertion menu: asks for an address and a size, checks them (0x00012310) and sends the memory (0x00014eac); inferred: from its code"
+0x000127c8,thumb,threads_print,fault,L2,"void (where): prints a line for each thread: id, name, block, where it was, priority and state; command 6 of the menu; inferred: from its code"
+0x0001289e,thumb,stacks_print,fault,L2,"void (where): prints for each thread the size of its stack, the most it ever used, by what is left of its filling, and where it is; command 7 of the menu; inferred: from its code"
+0x00012950,thumb,assert_calls_print,fault,L2,"void (void): prints the calls that led to the assertion: those of the interrupt, if it was in one, and those of the thread; inferred: from its code"
+0x00012a30,thumb,all_calls_print,fault,L2,"void (void): 0x00012950, then the calls of every other thread; command 8 of the menu; inferred: from its code"
+0x00012a56,thumb,events_print,fault,L2,"void (void): prints the event flags of the kernel's ring at 0x042f9ea4, their value and who waits; command d of the menu; inferred: from its code"
+0x00012ade,thumb,mutexes_print,fault,L2,"void (void): prints the mutexes of the ring at 0x042f9eac, their owner and who waits; command e of the menu; inferred: from its code"
+0x00012efa,thumb,timers_print,fault,L2,"void (void): prints the timers, all of the ring at 0x042f8ca8 and the started ones at 0x042f8cb0; command l of the menu; inferred: from its code"
+0x00013070,thumb,semaphores_print,fault,L2,"void (void): prints the semaphores of the ring at 0x042f9eb4, their count and who waits; command g of the menu; inferred: from its code"
+0x000130e8,thumb,memory_print,fault,L2,"void (void): asks for a format, an address and a size and prints the memory there as words or halfwords; never returns; command 9 of the menu; inferred: from its code"
+0x000131fc,thumb,memory_write,fault,L2,"uint (void): asks for a format, an address, a size and a value and fills the memory with it; command n of the menu; inferred: from its code"
+0x0001365e,thumb,menu_help,fault,L2,"void (void): prints the assertion menu, the texts of the table at 0x042f8bc0; command 0; inferred: from its code"
+0x00013696,thumb,menu_assert,fault,L2,"void (message, file, line, more): command 1 of the menu: 0x0001185a, the text at 0x042f8bc4 and 0x00011790; inferred: from its code"
+0x000136b8,thumb,menu_registers,fault,L2,void (void): command 2 of the menu at 0x00028c40: 0x000116d2; inferred: from its code
+0x000136c0,thumb,menu_dump_all,fault,L2,"void (message, file, line): command 3 of the menu: the assertion, the registers and all memory (0x00014c96); inferred: from its code"
+0x000136d0,thumb,menu_allocations,fault,L2,void (void): command 4 of the menu: 0x0400c09c; inferred: from its code
+0x000136d8,thumb,menu_pools,fault,L2,"void (void): command 5 of the menu: the memory pools, by 0x0400c09e, 0x0400c0a0 and 0x0400d46c; inferred: from its code"
+0x000136e8,thumb,menu_threads,fault,L2,void (void): command 6 of the menu: 0x000127c8 for the debug port; inferred: from its code
+0x000136f2,thumb,menu_stacks,fault,L2,void (void): command 7 of the menu: 0x0001289e for the debug port; inferred: from its code
+0x000136fc,thumb,menu_calls,fault,L2,void (void): command 8 of the menu: 0x00012a30; inferred: from its code
+0x00013704,thumb,menu_memory_read,fault,L2,void (void): command 9 of the menu: 0x000130e8; inferred: from its code
+0x0001370c,thumb,menu_memory_write,fault,L2,void (void): command n of the menu: 0x000131fc; inferred: from its code
+0x00013714,thumb,menu_nothing_a,fault,L2,"void (void): command a of the menu, the threads' use of the CPU: does nothing; inferred: from its code"
+0x00013716,thumb,menu_dump_range_command,fault,L2,void (void): command b of the menu: 0x00012610; inferred: from its code
+0x0001371e,thumb,menu_switches,fault,L2,"void (void): command c of the menu: sends the record of the switches between threads, by 0x0400457c; inferred: from its code"
+0x00013726,thumb,menu_events,fault,L2,void (void): command d of the menu: 0x00012a56; inferred: from its code
+0x0001372e,thumb,menu_mutexes,fault,L2,void (void): command e of the menu: 0x00012ade; inferred: from its code
+0x00013736,thumb,menu_semaphores,fault,L2,void (void): command g of the menu: 0x00013070; inferred: from its code
+0x0001373e,thumb,menu_files,fault,L2,void (void): command h of the menu: 0x00013b8e; inferred: from its code
+0x00013746,thumb,menu_versions,fault,L2,void (void): command v of the menu: prints every version text that the firmware has; inferred: from its code
+0x00013776,thumb,menu_reset,fault,L2,void (void): command z of the menu: restarts the phone by 0x00014924; inferred: from its code
+0x0001377e,thumb,menu_timers,fault,L2,void (void): command l of the menu: 0x00012efa; inferred: from its code
+0x00013786,thumb,menu_nothing_i,fault,L2,"void (void): command i of the menu, the byte pools: does nothing; inferred: from its code"
+0x00013788,thumb,menu_nothing_k,fault,L2,"void (void): command k of the menu, the calls of the protocol stack: does nothing; inferred: from its code"
+0x0001378a,thumb,menu_nothing_j,fault,L2,"void (void): command j of the menu, the queues of the protocol tasks: does nothing; inferred: from its code"
+0x0001378c,thumb,menu_everything,fault,L2,"void (message, file, line): command t of the menu: all of the other commands that print, one after the other, and the packet that ends the log; inferred: from its code"
+0x000137e6,thumb,menu_iram,fault,L2,"void (void): command w of the menu: who has the internal SRAM, by 0x040048f0; inferred: from its code"
+0x00013842,thumb,assert_started,fault,L2,"int (void): the byte at 0x042f8b9b, 1 once an assertion went past its first steps; 0x0400451a logs nothing then; inferred: from its code"
+0x00013848,thumb,assert_dsp_alive,fault,L2,"int (void): the byte at 0x042f8b9a, whether the DSP still answered when the assertion came; inferred: from its code"
+0x0001384e,thumb,assert_in_menu,fault,L2,"int (void): the word at 0x042f8ba0, 1 once the assertion's menu runs; the card's driver then waits in a loop instead of for events; observed: runs; inferred: the rest, from its code"
+0x00013860,thumb,watchdog_reset_mark,fault,L2,void (void): writes the mark 0x5a5a of a watchdog's reset where the last assertion is kept (0x00011064); inferred: from its code
+0x0001386c,thumb,assert_kept_save,fault,L2,"void (void): if an assertion was kept in memory over the restart (mark 0xa5a5), writes its text to the NV; inferred: from its code"
+0x000138e8,thumb,watchdog_reset_save,fault,L2,"void (void): if the mark 0x5a5a says that the watchdog restarted the phone, writes a text with the version and the date to the NV; inferred: from its code"
 0x00013b08,thumb,assert_fail_text,fault,L3,"void (message, file, line): 0x00011e76 for the checks that have a text, about 100 calls; observed: runs in a run where --force breaks the semaphore at 0x042bb2b0: 0x0001aa80 calls it"
 0x00013b12,thumb,fault_undefined,fault,L2,"void (void): the assertion for an undefined instruction, message 0x00013bd4; inferred: from its code; 0x00026fb4 jumps here"
 0x00013b22,thumb,fault_swi,fault,L2,"void (void): the assertion for a software interrupt, message 0x00013bf4; inferred: from its code; 0x00027028 jumps here"
 0x00013b36,thumb,fault_prefetch_abort,fault,L2,"void (void): the assertion for a prefetch abort, message 0x00013c0c; inferred: from its code; 0x00027070 jumps here"
 0x00013b4a,thumb,fault_data_abort,fault,L3,"void (void): the assertion for a data abort, message 0x00013c2c; observed: runs in a run where --force breaks the queue at 0x040e33a0: runs after the abort at 0x0405ce88"
 0x00013b5e,thumb,fault_reserved,fault,L2,"void (void): the assertion for the vector the CPU doesn't use, message 0x00013c48; inferred: from its code; 0x0002728c jumps here"
+0x00013b6e,thumb,assert_line_read,fault,L2,void (to): reads up to 20 characters from the debug port until a new line; inferred: from its code
+0x00013b8e,thumb,files_print,fault,L2,void (void): prints the state of the file system: gives 0x080009aa the buffer and 0x0001492c; inferred: from its code
 0x00013bd4,label,fault_undefined_text,fault,L1,observed: a string; 0x00013b12 gives it to the assertion
 0x00013bf4,label,fault_swi_text,fault,L1,observed: a string; 0x00013b22 gives it to the assertion
 0x00013c0c,label,fault_prefetch_abort_text,fault,L1,observed: a string; 0x00013b36 gives it to the assertion
 0x00013c2c,label,fault_data_abort_text,fault,L1,observed: a string; 0x00013b4a gives it to the assertion
 0x00013c48,label,fault_reserved_text,fault,L1,observed: a string; 0x00013b5e gives it to the assertion
+0x00013c98,arm,registers_get,fault,L2,"void (*sp, *lr, *pc): the caller's stack pointer and return address, and where this function is; inferred: from its code"
+0x0001491c,thumb,assert_trace,fault,L2,"void (id, value): 0x0400451a, for the steps of an assertion; inferred: from its code"
+0x00014924,thumb,assert_reset,fault,L2,"void (void): restarts the phone, by 0x040042e6; inferred: from its code"
+0x00014988,thumb,dump_thread_send,fault,L2,"int (thread): sends the address of a thread and its name, filled up to 32 bytes; returns 0x24, the bytes sent; inferred: from its code"
+0x000149b6,thumb,dump_memory_send,fault,L2,"void (from, size): sends memory in numbered packets of up to 16 KB; the number goes on at 0x042f9040; inferred: from its code"
+0x00014a3c,thumb,dump_registers_send,fault,L2,"int (void): sends the hardware registers of the ranges at 0x0002ca78, with their sizes before them; returns how many bytes; inferred: from its code"
+0x00014c96,thumb,dump_all,fault,L2,"void (void): sends everything as one file: PSRAM, the threads' names, the memory shared with the DSP, the DSP's own, internal SRAM and the registers, and prints where in the file each is; inferred: from its code"
+0x00014eac,thumb,dump_range,fault,L2,"void (from, size): sends a range of memory in packets of 16 KB, with an end packet; inferred: from its code"
+0x00014f3e,thumb,code_address_valid,fault,L2,int (address): 0x00010abe; inferred: from its code
+0x00014f46,thumb,stack_address_valid_ask,fault,L2,int (address): 0x00010a98; inferred: from its code
+0x00015024,thumb,dump_register_read,fault,L2,"uint (address): reads a register, through the ADI if it is the PMIC's; inferred: from its code"
+0x00015092,thumb,dump_shared_send,fault,L2,"void (void): sends the memory shared with the DSP, by halfwords, in packets of 16 KB; inferred: from its code"
+0x00022ebc,arm,assert_no_text_arm,fault,L2,void (void): jumps to 0x000120f0 for ARM code; never returns; inferred: from its code
+0x00022ec0,thumb,stack_overflow,fault,L2,"void (address): reads which thread runs and stops the phone, when the compiler's check of a stack fails; never returns; inferred: from its code"
+0x00026ef0,arm,assert_registers_keep,fault,L2,"void (void): keeps all registers as they are at 0x04308ffc, and sp, lr and SPSR of every CPU mode by 0x00026f18, for an assertion; inferred: from its code"
 0x00026f18,arm,fault_banked_save,fault,L3,"void (void): keeps sp, lr and SPSR of each CPU mode from 0x04309044 on; observed: runs in a run where --force breaks the queue at 0x040e33a0: runs before 0x00013b4a"
 0x00029e34,label,assert_format,fault,L1,observed: a format string; 0x00011d7c makes the text of an assertion with it
+0x04000770,thumb,menu_mmi,fault,L2,void (void): command r of the assertion menu: prints the windows (0x04029bca) and the sounds that play (0x04014f9c); inferred: from its code
+0x04002ed4,thumb,assert_stay,fault,L2,"int (void): the word at 0x042f9004: 1, as in this phone, has an assertion stay at 0x00012022 instead of offering its menu; inferred: from its code"
+0x0400c67a,thumb,assert_keep_on,fault,L2,"int (void): the byte at 0x04318721, behind the log's channels in the NV: whether 0x00011e76 keeps the text of an assertion; inferred: from its code"
 0x042f8b98,label,assert_state,fault,L1,"inferred: from the code of 0x00011e76 and 0x00013b12 to 0x00013b5e, which keep there what kind of fault it was, how often 0x00011e76 ran and its last argument"
 0x04308ffc,label,fault_registers,fault,L1,"observed: the registers at a CPU fault: r0 to r12, sp, lr and pc, then SPSR and CPSR; 0x00026fb4, 0x00027028, 0x00027070, 0x00027168 and 0x0002728c store them"
 0x04309044,label,fault_banked_registers,fault,L1,"observed: sp, lr and SPSR of the CPU modes, 12 bytes each; 0x00026f18 stores them"

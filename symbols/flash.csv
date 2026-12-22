@@ -10,6 +10,10 @@ address,kind,name,module,level,evidence
 0x00000824,label,boot1_scatter_offsets,flash,L1,observed: 0x000007f0 reads the offsets of the table at 0x00004ccc from here
 0x000013d0,label,,flash,L0,observed: copies the 0x200 bytes at 0x00010200
 0x000013f0,label,,flash,L0,inferred: passes 0x000002dc and 0x00010400 to 0x00004834
+0x00001814,arm,boot1_block_size_valid,flash,L2,int (size): 1 if it is a power of two from 0x400 to 0x80000000; inferred: from its code
+0x00001840,arm,boot1_chip_table_find,flash,L2,"void *(*count, *stride, *offset): looks in the 0x1000 bytes from 0x00010464 on for the firmware's table of flash chips, by records whose description has block sizes and starts that fit together; returns 0x00010464 and how the table is laid out, or 0 and a count of 0; inferred: from its code"
+0x00001ac0,arm,boot1_chip_entry_find,flash,L2,"void *(maker, type, size, *index, *offset): the entry of a flash chip in the table that 0x00001840 finds, or 0; the index is -1 without one; inferred: from its code"
+0x00001b54,arm,boot1_chip_description,flash,L2,"void *(void): what the firmware's own table of chips says of the flash that is there: the description of its entry (0x00001ac0), or 0; inferred: from its code"
 0x00003288,label,,flash,L0,observed: the first read of 0x00000058 through a null base
 0x000032c8,label,,flash,L0,observed: the last read of 0x00000058 through a null base
 0x00004d5c,label,boot1_constants,flash,L1,inferred: the C library's character classes; the first stage's table copies from its end on
@@ -25,6 +29,9 @@ address,kind,name,module,level,evidence
 0x00010464,label,chip_table,flash,L1,observed: 0x040c486c looks the flash chip up in it; 0x040c489c holds its address
 0x0001084c,label,image_header,flash,L1,observed: 0x000228d6 and 0x040c4200 read the offsets of the containers in it; 0x00014804 holds its address
 0x00010988,label,segments_offsets,flash,L1,observed: 0x00010954 reads the offsets of the table at 0x0002d748 from here
+0x00010a66,thumb,resources_address,flash,L2,"void *(void): 0x08500000, where the resources are mapped; observed: runs; inferred: the rest, from its code"
+0x00010c68,thumb,flash_is_nand,flash,L2,"int (void): 0; with another value 0x04002eda would load the DSP's code from a NAND flash, 0x040159dc and 0x00027c94 would act for one too; observed: runs; inferred: the rest, from its code"
+0x000147e0,thumb,flash_header_address,flash,L2,"void *(void): 0x0001084c, where the flash's layout starts; observed: runs; inferred: the rest, from its code"
 0x00014804,label,,flash,L0,"observed: holds 0x0001084c, the image header's address"
 0x000182a4,label,,flash,L0,observed: copies the MMI container's header at 0x00038380
 0x000182dc,label,,flash,L0,observed: copies each of the descriptors at 0x0030e0d0
@@ -36,6 +43,7 @@ address,kind,name,module,level,evidence
 0x00022992,label,,flash,L0,observed: the first read of the kernel's descriptor at 0x00379c6c
 0x000229bc,label,,flash,L0,observed: the last read of the kernel's descriptor at 0x00379c6c
 0x00022c40,thumb,flash_speed_config_get,flash,L3,void *(void): the settings for the speeds of the bus: the lowest and highest and a list by purpose; observed: tools/drivers.py tour: returns a number
+0x00028408,thumb,stream_mark_check,flash,L2,"int (stream, mark): 0 if a stream of the flash has the four letters that its number asks for, 0x494d4147 for stream 0; 4 for others, 1 for a number above 28; observed: runs; inferred: the rest, from its code"
 0x0002d7b8,label,ps_constants,flash,L1,inferred: the C library's locale data; the firmware's table copies from its end on
 0x0002d8e4,label,kern_data,flash,L1,observed: 0x000109ec copies it to 0x040c0800
 0x000333ec,label,kern_data2,flash,L1,"observed: 0x00010990 decodes it to 0x042f8b08, in the linker's compression"
@@ -57,8 +65,8 @@ address,kind,name,module,level,evidence
 0x00390000,label,fixed_nv,flash,L1,observed: at +0x1c of the layout at 0x000107c4; 0x0400d88e walks its items
 0x00397c00,label,product_info,flash,L1,"observed: at +0x20 of the layout at 0x000107c4, which 0x040c41b2 reads; 0x0405ef4c reads it with the sector at 0x00390000"
 0x0400322c,label,,flash,L0,observed: calls 0x0800ae2c at boot
+0x0400d742,thumb,flash_layout_kind_2,flash,L2,"int (void): the kind of the flash's layout, by 0x040c40bc; observed: runs; inferred: the rest, from its code"
 0x0400d88e,label,,flash,L0,observed: walks the items of the fixed NV at 0x00390000
-0x0400d9b6,thumb,,flash,L0,"observed: reads an NV item by id; 0x0807d88a calls it for IMEIs and inferred: 0x0800adec calls it for items 5, 377, 390 and 484"
 0x0400f69a,label,,flash,L0,observed: calls 0x0800ae94 to check the comparison status stored by 0x0800ae2c
 0x04015e46,thumb,flash_id_of_first,flash,L2,"int (*a, *b, *c): 0x040c4f6c for the first flash; inferred: from its code"
 0x0402bfb8,thumb,storage_object_release,flash,L2,"int (*object): takes one from an object's count of users, and with the last calls its closing function, deletes its mutex, frees it and releases the object it is built on; how many users are left; inferred: from its code"
