@@ -23,9 +23,9 @@ address,kind,name,module,level,evidence
 0x040380d4,thumb,control_background_set,control,L3,"int (*object, *four words): what is painted behind the control; observed: tools/drivers.py ""app messages"" --module control: returns 0x1"
 0x040380ee,thumb,control_font_set_none,control,L2,"int (void): 0: the control has no font to set; observed: tools/drivers.py ""app pay"" --module control: runs"
 0x040380f2,thumb,control_font_get_none,control,L2,"int (void): 0: the control has no font; observed: tools/drivers.py ""app pay"" --module control: runs"
-0x040380f6,thumb,control_op_19_none,control,L2,int (void): 0: the control doesn't have the function at 0x64 of the table; inferred: from its code
-0x040380fa,thumb,control_op_1a_none,control,L2,int (void): 0: the control doesn't have the function at 0x68 of the table; observed: tools/drivers.py day --module control: runs
-0x040380fe,thumb,control_op_1b_none,control,L2,int (void): 0: the control doesn't have the function at 0x6c of the table; inferred: from its code
+0x040380f6,thumb,control_scroll_bar_allow_none,control,L2,"int (void): 0: the control doesn't have the function at 0x64 of the table, which an edit box has at 0x0401ff36; inferred: from its code"
+0x040380fa,thumb,control_lines_wrap_none,control,L2,"int (void): 0: the same for 0x68, which an edit box has at 0x0401ff40; observed: tools/drivers.py day --module control: runs"
+0x040380fe,thumb,control_ends_wrap_none,control,L2,"int (void): 0: the same for 0x6c, which an edit box has at 0x0401ff4e; inferred: from its code"
 0x04038102,thumb,control_height_none,control,L2,int (void): 0: the control can't say how high it wants to be; inferred: from its code
 0x04038106,thumb,control_shown_rectangle_none,control,L2,int (void): 0: the control has no rectangle of its own for what shows; inferred: from its code
 0x0403810a,thumb,control_shown_rectangle_set_none,control,L2,int (void): 0: it can't be set; inferred: from its code

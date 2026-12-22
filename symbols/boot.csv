@@ -168,10 +168,10 @@ address,kind,name,module,level,evidence
 0x04025f1e,thumb,serial_mode_get_1,boot,L3,"int (void): the mode of port 1, from the settings unless it was overridden; observed: tools/boot.py --calls: returns 0xff"
 0x04025f2e,thumb,serial_mode_override,boot,L2,void (mode): the mode that 0x04025f1e gives instead of that in the settings; inferred: from its code
 0x04025f34,thumb,serial_mode_get_0,boot,L3,"int (void): the mode of port 0, from the settings; observed: tools/boot.py --calls: returns 0xff"
-0x04025f3c,thumb,serial_rate_0_get,boot,L3,"uint (void): the rate of port 0, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
-0x04025f42,thumb,serial_rate_0_set,boot,L2,"void (rate): keeps it, in NV item 0x16; inferred: from its code"
-0x04025f58,thumb,serial_rate_1_get,boot,L3,"uint (void): the rate of port 1, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
-0x04025f5e,thumb,serial_rate_1_set,boot,L2,void (rate): keeps it; inferred: from its code
+0x04025f3c,thumb,serial_rate_1_get,boot,L3,"uint (void): the rate of port 1, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
+0x04025f42,thumb,serial_rate_1_set,boot,L2,"void (rate): keeps it, in NV item 0x16; inferred: from its code"
+0x04025f58,thumb,serial_rate_0_get,boot,L3,"uint (void): the rate of port 0, from the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x71"
+0x04025f5e,thumb,serial_rate_0_set,boot,L2,void (rate): keeps it; inferred: from its code
 0x04025f74,thumb,settings_byte_12,boot,L3,"int (void): the byte at 12 of the settings; if it is 0, a start for no reason switches the phone off again; observed: tools/boot.py --calls: returns 0"
 0x04025f7a,thumb,settings_byte_12_set,boot,L2,void (value): keeps the byte that 0x04025f74 gives; inferred: from its code
 0x04025f90,thumb,settings_byte_16,boot,L3,"int (void): the byte at 16 of the settings; observed: tools/drivers.py ""app messages"" --module boot: returns 0x1"

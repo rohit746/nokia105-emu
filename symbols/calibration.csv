@@ -13,7 +13,7 @@ address,kind,name,module,level,evidence
 0x040265dc,thumb,calibration_request_get,calibration,L2,"uint (*out): the tool's next request: the one kept from the start, if there is one, else the next frame; inferred: from its code"
 0x0402662a,thumb,calibration_getc,calibration,L2,"int (port): a byte from the tool, or -1; inferred: from its code"
 0x04026658,thumb,identity_1_write,calibration,L2,"bool (*bytes, 8): writes NV item 5, the identity for the first SIM, into the image of the NV area and into the EFS; notes that something changed; inferred: from its code"
-0x04026684,thumb,identity_1_read,calibration,L2,"int (*out, room): reads it from the image; 8, or 0 if it isn't there; inferred: from its code"
+0x04026684,thumb,identity_1_read,calibration,L2,"int (*out, room): reads it from the image; 8, or 0 if that fails; inferred: from its code"
 0x040266ac,thumb,identity_2_write,calibration,L2,"bool (*bytes, 8): the same for item 0x179, the second SIM's; inferred: from its code"
 0x040266da,thumb,identity_2_read,calibration,L2,"int (*out, room): reads it; inferred: from its code"
 0x04026704,thumb,identity_3_write,calibration,L2,"bool (*bytes, 8): the same for item 0x186, the third SIM's; inferred: from its code"

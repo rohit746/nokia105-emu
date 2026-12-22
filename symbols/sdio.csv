@@ -1,8 +1,8 @@
 address,kind,name,module,level,evidence
 0x04025b14,thumb,scm_open,sdio,L2,"int (void): starts the task SCM_TASK, which looks after memory cards, and raises an assertion if that fails; observed: tools/drivers.py ""app messages"": runs"
 0x04025b28,thumb,scm_state_get,sdio,L2,"int (slot): a card slot's state, by the function under it in the same service; inferred: from its code"
-0x04025b30,thumb,scm_card_in_note,sdio,L2,"void (slot): sets the event flag ""a card went in"" of a slot; inferred: from its code"
-0x04025b3a,thumb,scm_card_out_note,sdio,L2,"void (slot): sets the event flag ""a card went out"" of a slot; inferred: from its code"
+0x04025b30,thumb,scm_card_flag_1_set,sdio,L2,"void (slot): sets the first of a slot's two event flags, by which the card task is told that a card came or went; inferred: from its code"
+0x04025b3a,thumb,scm_card_flag_2_set,sdio,L2,void (slot): sets the second of the two; inferred: from its code
 0x04025b44,thumb,scm_card_operate,sdio,L2,"int (slot, what, *arguments): reads, writes, erases or asks about a card, and powers it up first if needed; inferred: from its code"
 0x0408016c,thumb,sdio_state_get,sdio,L2,"uint (*port): the word at +0x24, the state of the lines; inferred: from its code"
 0x04080182,thumb,sdio_width_set,sdio,L3,"void (*port, which): bits 1 and 5 of +0x28: neither, bit 1 or bit 5, for 1, 4 or 8 lines; observed: tools/drivers.py tour: writes 0x20700028, reads 0x20700028"

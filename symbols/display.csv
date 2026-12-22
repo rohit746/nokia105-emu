@@ -3,8 +3,8 @@ address,kind,name,module,level,evidence
 0x04022e2c,arm,lcd_refresh_start_stub,display,L2,"void (*window, callback, panel): goes to 0x0001f1f4; observed: tools/drivers.py ""app messages"" --module display: runs"
 0x04022e44,arm,lcdc_always_0,display,L2,"int (void): 0, which a refresh of the LCD controller asks for; observed: tools/drivers.py ""app messages"" --module display: runs"
 0x04022e94,arm,lcdc_open_nothing,display,L2,"void (void): does nothing; the LCD controller calls it when it opens; observed: tools/drivers.py ""app messages"" --module display: runs"
-0x04023270,thumb,display_lock,display,L3,"void (display): in a thread, waits for the semaphore of the LCD controller and notes who has it; observed: tools/drivers.py ""app messages"" --module display: calls 0x04024db8"
-0x040232c4,thumb,display_refresh_skip_set,display,L2,"int (display, on): lets 0x04024164 set the layers up without sending the picture; inferred: from its code"
+0x04023270,arm,display_lock,display,L3,"void (display): in a thread, waits for the semaphore of the LCD controller and notes who has it; observed: tools/drivers.py ""app messages"" --module display: calls 0x04024db8"
+0x040232c4,arm,display_refresh_skip_set,display,L2,"int (display, on): lets 0x04024164 set the layers up without sending the picture; inferred: from its code"
 0x04023304,arm,display_locked_set,display,L2,void (value): the first byte of the state: whether 0x04023208 gives the semaphore back; inferred: from its code
 0x04023318,arm,display_mode_is_1,display,L2,bool (display): whether the word at 0xa4 of the state is 1; with 1 or 2 pictures are copied into buffers of their own; inferred: from its code
 0x04023358,arm,display_mode_get,display,L2,"uint (display): that word, without the lock; inferred: from its code"
@@ -33,7 +33,7 @@ address,kind,name,module,level,evidence
 0x04034da0,thumb,display_changes_free,display,L2,"void (*first): frees a list of rectangles; observed: tools/drivers.py ""app messages"" --module display: runs"
 0x04034db2,thumb,display_statistics,display,L2,"void (void): works out the pictures per second and the free memory, when a test setting asks for them; observed: tools/drivers.py ""app messages"" --module display: runs"
 0x04034e16,thumb,display_rectangles_join,display,L2,"int (*out, a left top, a right bottom, b left top, b right bottom): the rectangle around two that overlap or whose edges are less than 40 lines apart; 0 for others; observed: tools/drivers.py ""app messages"" --module display: runs"
-0x0403992c,thumb,display_rectangle_to_panel,display,L3,"int (display, *size and rectangle and direction, *out): a rectangle of the turned screen in the panel's coordinates, with the direction there; observed: tools/drivers.py ""app messages"" --module display: returns 0x0, calls 0x04024db8 and 0x04024b9c"
+0x0403992c,arm,display_rectangle_to_panel,display,L3,"int (display, *size and rectangle and direction, *out): a rectangle of the turned screen in the panel's coordinates, with the direction there; observed: tools/drivers.py ""app messages"" --module display: returns 0x0, calls 0x04024db8 and 0x04024b9c"
 0x04039b38,arm,display_show,display,L3,"int (display, **layers, count, *rectangle): checks up to 4 layers, cuts what each shows to its size, and shows them by 0x04024164; observed: tools/drivers.py ""app messages"" --module display: returns 0x0, calls 0x04024db8 and 0x04024164"
-0x04039d14,thumb,display_layer_off,display,L2,"int (display, layer): switches a layer off; 2 for one over 3; observed: tools/drivers.py ""app messages"" --module display: runs"
+0x04039d14,arm,display_layer_off,display,L2,"int (display, layer): switches a layer off; 2 for one over 3; observed: tools/drivers.py ""app messages"" --module display: runs"
 0x0432b8a8,label,display_state,display,L1,"the state of the displays: whether locked, the semaphore, sizes, buffers and mode; observed: 0x04024dc0 fills it"
