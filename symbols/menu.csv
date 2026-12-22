@@ -1,6 +1,4 @@
 address,kind,name,module,level,evidence
-0x040340ac,thumb,menu_item_find,menu,L3,"item *(group, id): an item of 0x28 bytes in a menu group: reads the group's 28-byte descriptor from 0x08000a22: the items' address at 0 and their number at 0x18; observed: tools/drivers.py ""app messages"" --module menu: returns an address"
-0x040340e0,thumb,menu_item_describe,menu,L3,"void (group, id, *out): the group, the id, the item's address and 1, or 4 if there is no such item; observed: tools/drivers.py ""app messages"" --module menu: calls 0x040340ac"
 0x04000712,thumb,menu_item_nothing,menu,L2,"void (item, on): does nothing; 0x0800869a calls it for the item that a menu is on; inferred: from its code"
 0x04000714,thumb,menu_item_calls_off,menu,L2,"int (void): 0, for which 0x0800869a does nothing; observed: runs; inferred: the rest, from its code"
 0x04000732,thumb,menu_setting_is_4,menu,L2,"int (void): 1 if the word that 0x08191b64 gives is 4; observed: runs; inferred: the rest, from its code"
@@ -11,3 +9,5 @@ address,kind,name,module,level,evidence
 0x04033ec2,thumb,menu_text_place_defaults,menu,L2,"void (to): where a menu's texts are: 12 and 16 at the sides, 10, and a time of 500; observed: runs; inferred: the rest, from its code"
 0x04033ef2,thumb,menu_popup_defaults,menu,L2,"void (to): the defaults of a menu that pops up: two numbers of the theme, 0xf0, and its spaces; observed: runs; inferred: the rest, from its code"
 0x04033f32,thumb,menu_icon_shift,menu,L2,"int (void): 7 if the word that 0x08191b64 gives is 5, else 0: how far the pictures of a menu move; observed: runs; inferred: the rest, from its code"
+0x040340ac,thumb,menu_item_find,menu,L3,"item *(group, id): an item of 0x28 bytes in a menu group: reads the group's 28-byte descriptor from 0x08000a22: the items' address at 0 and their number at 0x18; observed: tools/drivers.py ""app messages"" --module menu: returns an address"
+0x040340e0,thumb,menu_item_describe,menu,L3,"void (group, id, *out): the group, the id, the item's address and 1, or 4 if there is no such item; observed: tools/drivers.py ""app messages"" --module menu: calls 0x040340ac"

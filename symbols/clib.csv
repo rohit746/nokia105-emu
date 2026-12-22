@@ -38,10 +38,10 @@ address,kind,name,module,level,evidence
 0x00004608,thumb,exit_functions_boot1,clib,L2,"int (void): would call what is registered for the exit; there is nothing, and it returns 0; inferred: from its code"
 0x00004620,arm,c_start_nothing_1_boot1,clib,L2,"uint64 (void): returns -1 and -3 in r0 and r1, which 0x00003ac8 drops; observed: runs; inferred: the rest, from its code"
 0x0000462c,arm,c_start_nothing_2_boot1,clib,L2,"uint (value): does nothing and keeps r0; 0x00003ac8 calls it before main; observed: runs; inferred: the rest, from its code"
-0x0000463c,thumb,call_r0_boot1,clib,L2,"void (...): jumps to the address in r0, which makes a Thumb call of a pointer; inferred: from its code"
-0x0000463e,thumb,call_r1_boot1,clib,L2,"void (...): jumps to the address in r1; observed: runs; inferred: the rest, from its code"
-0x00004640,thumb,call_r2_boot1,clib,L2,"void (...): jumps to the address in r2; observed: runs; inferred: the rest, from its code"
-0x00004642,thumb,call_r3_boot1,clib,L2,"void (...): jumps to the address in r3; observed: runs; inferred: the rest, from its code"
+0x0000463c,thumb,call_r0_boot1,clib,L2,"int (...): jumps to the address in r0, which makes a Thumb call of a pointer, and returns what that does; inferred: from its code"
+0x0000463e,thumb,call_r1_boot1,clib,L2,"int (...): jumps to the address in r1, as 0x0000463c; observed: runs; inferred: the rest, from its code"
+0x00004640,thumb,call_r2_boot1,clib,L2,"int (...): jumps to the address in r2, as 0x0000463c; observed: runs; inferred: the rest, from its code"
+0x00004642,thumb,call_r3_boot1,clib,L2,"int (...): jumps to the address in r3, as 0x0000463c; observed: runs; inferred: the rest, from its code"
 0x000046b0,thumb,locale_state_thumb_boot1,clib,L2,void *(void): switches to ARM for 0x000046b4; inferred: from its code
 0x000046b4,arm,locale_state_boot1,clib,L2,"void *(void): the address of the second word of the C library's state, boot1:0x042363e4, where the locale is; inferred: from its code"
 0x000046cc,arm,heap_start_word_boot1,clib,L2,"void *(void): returns boot1:0x042363d0, the word with the end of the heap; observed: runs; inferred: the rest, from its code"
@@ -61,7 +61,7 @@ address,kind,name,module,level,evidence
 0x00004a1c,arm,c_errno_clear_boot1,clib,L2,"void (void): clears the word that 0x00004704 gives; observed: runs; inferred: the rest, from its code"
 0x00010998,thumb,segment_decompress_loop,clib,L2,"void (from, to, size, end): the loop of 0x00010990: a byte's low 3 bits say how many bytes to copy, bit 3 whether the high 4 count bytes repeated from an offset back or zeros, until to reaches the end; observed: runs; inferred: the rest, from its code"
 0x00010a40,arm,c_init_nothing_arm,clib,L2,"void (void): switches to Thumb for 0x00026744, which does nothing; observed: runs; inferred: the rest, from its code"
-0x00022e72,thumb,file_put_nothing,clib,L2,"void (character, file): does nothing: there are no files behind the C library's print; inferred: from its code"
+0x00022e72,thumb,file_put_nothing,clib,L2,"int (character, file): keeps r0, so returns the character, and does nothing: there are no files behind the C library's print; inferred: from its code"
 0x00022e74,thumb,c_exit_assert,clib,L2,void (code): the end of the C library: an assertion; never returns; inferred: from its code
 0x00022e7c,thumb,debugger_put_nothing,clib,L2,void (character): does nothing; where the C library's own errors go; inferred: from its code
 0x00022e7e,thumb,c_alloc,clib,L2,"void *(size): the C library's memory: 0x0400bb6e, for its files; inferred: from its code"
@@ -134,7 +134,7 @@ address,kind,name,module,level,evidence
 0x00024a60,thumb,c_exit,clib,L2,"void (code): the C library's exit, after main returned; never returns; inferred: from its code"
 0x00024af0,thumb,wide_text_find,clib,L2,"ushort *(text, what): where a text of 16-bit characters holds another, or 0; inferred: from its code"
 0x0002504c,arm,word_read,clib,L2,uint (from): a word from any address; inferred: from its code
-0x0002506c,arm,word_write,clib,L2,"void (value, to): stores a word at any address, by bytes; inferred: from its code"
+0x0002506c,arm,word_write,clib,L2,"uint (value, to): stores a word at any address, by bytes, and returns it; inferred: from its code"
 0x000250c0,thumb,text_append_bounded,clib,L2,"void (to, from, count): puts up to count characters of a text after another, and a 0; as strncat but for what it returns; inferred: from its code"
 0x0002515c,arm,c_exit_all,clib,L2,void (code): closes the files (0x000266e0) and ends in 0x00025174; never returns; inferred: from its code
 0x00025174,arm,c_exit_end,clib,L2,void (code): 0x00022e74 from ARM; never returns; inferred: from its code

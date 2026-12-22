@@ -1,4 +1,5 @@
 address,kind,name,module,level,evidence
+0x00014fc4,thumb,production_flag_0_clear,calibration,L2,int (void): 0x0402609a with 0: clears bit 0 of a word of the NV that 0x04026024 reads; returns 0; inferred: from its code
 0x04026014,thumb,calibration_word_set,calibration,L2,"bool (value): writes the last word of the calibration data, NV item 2; inferred: from its code"
 0x0402601c,thumb,calibration_word_get,calibration,L2,"uint (void): the last word of the calibration data, NV item 2; observed: tools/drivers.py engineering --module calibration: runs"
 0x04026024,thumb,production_flags_get,calibration,L2,"uint (void): a word of flags in the calibration data, NV item 2; bit 0 allows a factory's tools; inferred: from its code"
@@ -54,4 +55,3 @@ address,kind,name,module,level,evidence
 0x042fbe58,label,identity_functions,calibration,L1,for each part of a request the function that writes it and the one that reads it; inferred: 0x04026ab0 and 0x04026b46 call them
 0x0432ceb0,label,serial_tables,calibration,L1,32 addresses of tables; inferred: 0x04027082 reads them
 0x0432cf30,label,diag_battery_functions,calibration,L1,"18 functions, two of them set; inferred: 0x0402716e calls them"
-0x00014fc4,thumb,production_flag_0_clear,calibration,L2,int (void): 0x0402609a with 0: clears bit 0 of a word of the NV that 0x04026024 reads; returns 0; inferred: from its code

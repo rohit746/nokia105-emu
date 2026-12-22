@@ -172,6 +172,13 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   `0x0819234c`, which begin like a push. As code they made functions, which
   called more. The 4-byte literal at `0x080d2970` is also marked so Ghidra does
   not extend it into an 8-byte string over the Thumb code behind it (inferred).
+- **The end of the table of T_P_RRA** (inferred). The table at `0x0811d8a8` has
+  a word for each signal, by its low byte. The code that reads it,
+  `0x08088c5e`, shows an index of no more than 0x4a. The 14 words from
+  `0x0811d9d4` on belong to it too: they go on counting where the one before
+  ends, from 0x1e39 to 0x1e46, and the next thing in use starts right behind
+  them. Ghidra found them only while it took such numbers for addresses in
+  the first stage.
 
 - **Runtime interworking** (inferred). The displacement in
   `0x00025158` added to the PC at `0x00025138` selects Thumb

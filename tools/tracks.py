@@ -77,7 +77,7 @@ CODE_MODE = {"bootrom:0x000027ac": 0, "0x0002514c": 0, "0x000273d2": 1}
 # These particular Thumb calls have no continuation in the caller's mode.
 # Do not apply a non-returning attribute to every call of either destination.
 TERMINAL_CALLS = {0x00025154: 0x00024a60, 0x000273d8: 0x00022ec0}
-DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0819234c: 0x1c}
+DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0811d9d4: 0x38, 0x0819234c: 0x1c}
 # ARM relative jump table in 0x040843e0: add pc, pc, r1 at 0x040844a8 indexes 16 signed word offsets at 0x040849fc
 ARM_SWITCHES = ((0x040844a8, 0x040849fc, 64),)
 # where a function goes on after a conditional branch, past the checks it makes

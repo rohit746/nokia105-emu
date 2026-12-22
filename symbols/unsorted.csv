@@ -157,16 +157,11 @@ address,kind,name,module,level,evidence
 0x0400518e,label,,unsorted,L0,inferred: loads the base for two rows of cumulative month offsets
 0x040051b2,label,,unsorted,L0,inferred: loads the number of days preceding the month
 0x0400523a,label,,unsorted,L0,inferred: permits only unsigned indices below nine for the ID lookup
-0x0400e2fe,thumb,,unsorted,L0,inferred: 0x040006ea calls it or is called by it
-0x0400e304,thumb,,unsorted,L0,inferred: 0x040006f2 calls it or is called by it
-0x0400e34c,thumb,,unsorted,L0,inferred: 0x040006e2 calls it or is called by it
 0x0400e454,label,,unsorted,L0,inferred: The check at 0x0400e454 rejects indices at or above 13
 0x0400e472,label,,unsorted,L0,inferred: 0x0400e472 loads the corresponding pointer at four times the index
 0x0400ecc0,label,,unsorted,L0,"inferred: Both call the same appender, which reads a halfword at 0x0400ecc0 and writes it at 0x0400ecc6 through the zero terminator"
 0x0400ecc6,label,,unsorted,L0,"inferred: Both call the same appender, which reads a halfword at 0x0400ecc0 and writes it at 0x0400ecc6 through the zero terminator"
-0x0400f5fe,thumb,,unsorted,L0,inferred: 0x04000708 calls it or is called by it
 0x0400f908,label,,unsorted,L0,inferred: loads the module zero menu group base for registration via a veneer
-0x0400f998,thumb,,unsorted,L0,inferred: 0x04000190 calls it or is called by it
 0x04010702,label,,unsorted,L0,inferred: The base loaded at 0x04010702 has twelve pairs
 0x04010706,label,,unsorted,L0,inferred: The count at 0x04010706 and shift at 0x04010708 bound the first column
 0x04010708,label,,unsorted,L0,inferred: The count at 0x04010706 and shift at 0x04010708 bound the first column
@@ -176,12 +171,8 @@ address,kind,name,module,level,evidence
 0x0401123c,label,,unsorted,L0,inferred: Subtract twelve from the literal at 0x0401123c
 0x0401124a,label,,unsorted,L0,inferred: The loads at 0x0401124a and 0x04011250 select either byte of a pair
 0x04011250,label,,unsorted,L0,inferred: The loads at 0x0401124a and 0x04011250 select either byte of a pair
-0x04012dc4,thumb,,unsorted,L0,inferred: 0x04000662 calls it or is called by it
-0x0401321a,thumb,,unsorted,L0,inferred: 0x040000f4 calls it or is called by it
-0x04013224,thumb,,unsorted,L0,inferred: 0x0400065a calls it or is called by it
 0x0401337e,label,,unsorted,L0,inferred: 0x0401337e passes a vector through two calls to the routine that stores it at 0x08255e70
 0x04013500,label,,unsorted,L0,inferred: The separate lookup at 0x04013500 adds 44 before indexing another array
-0x04014f9c,thumb,,unsorted,L0,inferred: 0x04000770 calls it or is called by it
 0x040155b0,label,,unsorted,L0,"inferred: The check at 0x040155b0 accepts indices below eleven, otherwise calling the assertion handler"
 0x040155f4,label,,unsorted,L0,inferred: 0x040155f4 indexes the same eleven word slots and checks for a null callback
 0x04015f0c,label,,unsorted,L0,"observed: data, two words that code before it loads, up to the function at 0x04015f14"
@@ -204,41 +195,15 @@ address,kind,name,module,level,evidence
 0x04019fba,label,,unsorted,L0,inferred: uses the same 49-byte mask stride and clamp as 0x04019e72
 0x0401a0d2,label,,unsorted,L0,inferred: checks the same upper limit of five for the second mask path
 0x0401a0d8,label,,unsorted,L0,inferred: loads the same mask pointer array for the second drawing path
-0x0401c18e,thumb,,unsorted,L0,inferred: 0x040001b4 and 0x04000698 call it or are called by it
-0x0401c1ec,thumb,,unsorted,L0,inferred: 0x04000190 calls it or is called by it
 0x0401d1f0,label,,unsorted,L0,"inferred: The dialling character sets at 0x0401d1f0 include two four-halfword alternatives at twelve and 28, each repeating the three dial keys in order or with a separator"
 0x0401d20a,label,,unsorted,L0,inferred: The copy at 0x0401d20a adds 36 for the following alternatives
 0x040207f2,label,,unsorted,L0,inferred: table of 87 dispatch ranges with a pair of halfword bounds and a pointer
-0x040255fa,thumb,,unsorted,L0,inferred: 0x0403b578 calls it or is called by it
-0x0402578e,thumb,,unsorted,L0,"inferred: ARM code calls it with a blx; when neither argument is 0 its bne goes on at 0x0402579a, past the checks it makes before its push"
 0x0402579a,label,,unsorted,L0,"inferred: in 0x0402578e, where its bne goes; no call or word leads here"
-0x040257f8,thumb,,unsorted,L0,inferred: 0x04064090 calls it or is called by it
-0x04025b44,thumb,,unsorted,L0,inferred: 0x040638b4 calls it or is called by it
-0x04025f9c,thumb,,unsorted,L0,inferred: 0x0001ad64 calls it or is called by it
-0x04026024,thumb,,unsorted,L0,inferred: 0x00014fc4 calls it or is called by it
-0x0402609a,thumb,,unsorted,L0,inferred: 0x00014fc4 calls it or is called by it
 0x04027034,label,,unsorted,L0,inferred: selects slot zero
 0x0402704e,label,,unsorted,L0,inferred: calls the getter and installs its result in slot zero
 0x04027072,label,,unsorted,L0,inferred: sets a copy length of 48
 0x040271c0,label,,unsorted,L0,observed: three functions of the calibration tool
 0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
-0x04027082,thumb,,unsorted,L0,inferred: loads a slot by index
-0x040270b6,thumb,,unsorted,L0,inferred: 0x0001b044 calls it or is called by it
-0x040271c0,label,,unsorted,L0,observed: three functions of the calibration tool
-0x040271cc,thumb,,unsorted,L0,inferred: 0x00014f4e calls it or is called by it
-0x04027366,thumb,,unsorted,L0,inferred: 0x040000f4 calls it or is called by it
-0x04027c5e,thumb,,unsorted,L0,inferred: 0x0400072c calls it or is called by it
-0x04027d54,thumb,,unsorted,L0,inferred: 0x040006f2 calls it or is called by it
-0x0402905c,thumb,,unsorted,L0,"inferred: returns the word at offset 8 of what 0x04029e8e returns, or 0"
-0x040293a4,thumb,,unsorted,L0,inferred: 0x0400020a calls it or is called by it
-0x0402941a,thumb,,unsorted,L0,inferred: 0x040006dc calls it or is called by it
-0x0402961a,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
-0x04029648,thumb,,unsorted,L0,inferred: receives a tagged window table in r0 and passes it to 0x081ac038
-0x040296d6,thumb,,unsorted,L0,inferred: receives a tagged window table in r1 and passes it to 0x081ac038
-0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
-0x04029bca,thumb,,unsorted,L0,inferred: 0x04000770 calls it or is called by it
-0x04029d1a,thumb,,unsorted,L0,inferred: 0x0400072c calls it or is called by it
-0x04029e8e,thumb,,unsorted,L0,"inferred: called by 0x0402905c, which reads offset 8 of what it returns"
 0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
 0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
 0x0402cf8a,thumb,,unsorted,L0,"inferred: looks for r0 among r2 halfwords at r1, writes the index it finds where r3 points and returns 1, else returns 0"
@@ -254,10 +219,7 @@ address,kind,name,module,level,evidence
 0x040313fa,label,,unsorted,L0,"observed: in 0x040313f0, calls the entry of a thread"
 0x040321cc,label,,unsorted,L0,inferred: selects the first bank of bit masks
 0x040341be,label,,unsorted,L0,inferred: passes index 54 to the resource word lookup
-0x040344bc,thumb,,unsorted,L0,inferred: 0x04000726 calls it or is called by it
-0x04034788,thumb,,unsorted,L0,inferred: 0x04000726 calls it or is called by it
 0x04035054,label,,unsorted,L0,inferred: loads the upper of two groups of three twelve-byte records
-0x04037924,thumb,,unsorted,L0,inferred: 0x040638cc calls it or is called by it
 0x0403794a,label,,unsorted,L0,inferred: forms a byte offset with a 12-byte stride
 0x04037950,label,,unsorted,L0,inferred: stops on ID 47 in the first word
 0x04037986,label,,unsorted,L0,inferred: sets the directory count to six
@@ -266,10 +228,7 @@ address,kind,name,module,level,evidence
 0x04037ec8,label,,unsorted,L0,"inferred: loads the base of the allocation records, stride 16"
 0x04037ef0,label,,unsorted,L0,inferred: reads the method vector from record offset 12
 0x04037f24,label,,unsorted,L0,inferred: loads the second method through the installed vector
-0x040391aa,thumb,,unsorted,L0,inferred: 0x0400019c and 0x040001a2 call it or are called by it
 0x0403b1dc,label,,unsorted,L0,inferred: a computed call through a table of 9 entries; symbols/bounds.csv
-0x0403b48c,arm,,unsorted,L0,inferred: returns a second name and type followed by callbacks
-0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
 0x040416fa,label,,unsorted,L0,"observed: in 0x040416f4, after it makes its stack frame; 0x04042702 jumps here with a bl and expects that frame"
 0x04041c70,label,,unsorted,L0,"observed: in 0x040416f4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x04042702,label,,unsorted,L0,"observed: in 0x040416f4, a bl to 0x040416fa that doesn't come back: what follows is another function"
@@ -375,7 +334,6 @@ address,kind,name,module,level,evidence
 0x0409a670,label,,unsorted,L0,"inferred: 0x0403ab24 uses what is there, by the code"
 0x0409a6b4,label,,unsorted,L0,"inferred: 0x0403b22c and 0x0403b30c use what is there, by the code"
 0x0409a6bc,label,,unsorted,L0,observed: seven functions of the calibration tool's channel
-0x040a56d0,label,,unsorted,L0,"inferred: 0x040638cc uses what is there, by the code"
 0x040a591c,label,,unsorted,L0,"inferred: 0x04064f94 uses what is there, by the code"
 0x040a5940,label,,unsorted,L0,"inferred: 0x04064e00 and 0x04064fd0 use what is there, by the code"
 0x040a6140,label,,unsorted,L0,inferred: The key at 0x040a6140 repeats the final word key in the 82-entry lookup at 0x0405d3b2
@@ -751,6 +709,7 @@ address,kind,name,module,level,evidence
 0x081182d4,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x081bcf48
 0x08119b70,label,,unsorted,L0,inferred: The three words at 0x08119b70 have the outer IDs of the triple at 0x0800513e and repeat the first ID in the centre
 0x0811bebc,label,,unsorted,L0,inferred: The same ID occurs in the copy at 0x0811bebc
+0x0811d9d4,label,,unsorted,L0,"inferred: the 14 words from 0x1e39 to 0x1e46 that end the table at 0x0811d8a8, past the index that 0x08088c5e shows"
 0x0811e474,label,,unsorted,L0,inferred: style 11 group with eight items whose IDs and titles confirm the registration
 0x0812040c,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x08092028
 0x08120428,label,,unsorted,L0,inferred: The two identical word pairs at 0x08120428 match sixteen bytes at offset 200 from 0x000221a8 and independently at offset 584 from 0x000222c4
