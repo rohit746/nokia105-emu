@@ -38,6 +38,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
+import below_l2  # noqa: E402
 import boot  # noqa: E402
 import buildcache  # noqa: E402
 import calls  # noqa: E402
@@ -70,6 +71,7 @@ import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
 import threadx  # noqa: E402
 import tracks  # noqa: E402
+import veneers  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
 # ARM instructions the programs below are made of
@@ -4757,6 +4759,11 @@ class Elf(TempDir):
         self.assertEqual({name: flags for name, _, flags, _ in mkelf.SEGMENTS},
                          {"ps": 5, "kern": 5, "kern_data": 5, "kern_data2": 6, "user": 5, "rsrc": 4, "iram0": 5, "iram2": 5})
 
+    def test_veneers_have_no_symbol(self):
+        """So that a tool shows the name of the function they go to."""
+        veneer = ledger.Row("0x00001008", "arm", "veneer_00001008_to_00001000", ledger.VENEER, "L2", "inferred: here")
+        self.assertEqual(self.build(rows=[*self.ROWS, veneer])[2], self.build()[2])
+
     def test_symbols(self):
         _, sections, symbols = self.build()
         local, function = mkelf.STT_NOTYPE, mkelf.STB_GLOBAL << 4 | mkelf.STT_FUNC
@@ -4986,6 +4993,14 @@ class Ledger(unittest.TestCase):
         self.assertIn("0 names", self.run_tool("apply"))
         self.assertEqual(set(ledger.load(self.dir)), after)
 
+    def test_veneers_keep_the_name_of_where_they_go_in_ghidra(self):
+        """Neither command moves the names of tools/veneers.py."""
+        rows = [self.INIT, ledger.Row("0x04001040", "arm", "veneer_04001040_to_08000000", ledger.VENEER, "L2", "inferred: here")]
+        state = {r.address: ledger.State(r.kind, None, None) for r in rows}
+        self.assertEqual(ledger.plan_apply(rows, state), ({self.INIT.address: ("uart", "uart_init")}, []))
+        after, found = ledger.plan_export(rows, {rows[1].address: state[rows[1].address]})
+        self.assertEqual((after, found), (rows, []))
+
     def test_export_keeps_names_the_project_has_not_seen(self):
         """A pull renamed one row and removed another."""
         self.applied()
@@ -5105,12 +5120,169 @@ class Citations(TempDir):
     def test_made_up_addresses(self):
         self.assertEqual(self.addresses("@4001234 kern @4001238", citations.MADE_UP), ["0x04001238"])
 
+    def test_checked_files_are_not_read(self):
+        """tools/veneers.py check compares the addresses in its rows with the
+        firmware, so they need no rows of their own."""
+        self.assertNotIn("symbols/veneer.csv", {c.file for c in citations.in_repository()})
+        self.assertTrue((citations.ROOT / "symbols" / "veneer.csv").is_file())
+
     def test_every_exception_is_needed(self):
         numbers = {int(m["digits"].replace("_", ""), 16) for name in subprocess.run(
             ["git", "-C", str(citations.ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.split()
             if not name.startswith("tools/citations") and (citations.ROOT / name).is_file()
             for m in citations.CITATION.finditer((citations.ROOT / name).read_bytes().decode(errors="replace"))}
         self.assertEqual(set(citations.NUMBERS) - numbers, set())
+
+
+class Veneers(unittest.TestCase):
+    """tools/veneers.py, with a made-up firmware."""
+    RX = segments.PF_R | segments.PF_X
+    KERN, USER, IRAM = 0x04000000, 0x08000000, 0x40000000
+    IMAGE = 0x5000                  # what the first stage copies to run elsewhere
+
+    def setUp(self):
+        ps, kern = bytearray(0x6000), bytearray(0x44)
+        struct.pack_into("<4I", ps, tracks.BOOT_TABLE, self.IMAGE, self.IRAM, 0x100, tracks.COPY)
+        for at, target in {0x100: self.IRAM + 0x10, 0x5010: 0x101, 0x5800: self.IRAM + 0x21}.items():
+            struct.pack_into("<2I", ps, at, tracks.VENEER, target)
+        for at, target in {0x10: self.USER | 1, 0x18: 0x200}.items():
+            struct.pack_into("<2I", kern, at, tracks.VENEER, target)
+        struct.pack_into("<I", kern, 0x22, tracks.VENEER)           # not aligned
+        struct.pack_into("<I", kern, 0x40, tracks.VENEER)           # nothing behind it
+        user = struct.pack("<2I", tracks.VENEER, 0x201).ljust(0x40, b"\0")
+        flash = segments.Segment("ps", 0, self.RX, bytes(ps))
+        self.parts = [flash, segments.Segment("kern", self.KERN, self.RX, bytes(kern)),
+                      segments.Segment("user", self.USER, self.RX, user)]
+        iram = segments.Segment("iram0", self.IRAM, self.RX, bytes(0x40))
+        self.programs = [segments.Program("boot1", [flash._replace(name="flash", data=flash.data[:0x4e6c]), iram], ["flash"], []),
+                         segments.Program("iram", [flash, iram], ["ps"], [])]
+
+    def made(self):
+        return [veneers.row(at, veneers.goes_to(at, word, self.parts, self.programs), word & 1)
+                for at, word in veneers.find(self.parts).items()]
+
+    def test_find(self):
+        """Those of ps and kern: aligned, with a target, and not in an image."""
+        self.assertEqual(veneers.find(self.parts), {0x100: self.IRAM + 0x10, 0x5800: self.IRAM + 0x21,
+                                                    self.KERN + 0x10: self.USER | 1, self.KERN + 0x18: 0x200})
+
+    def test_rows(self):
+        """The target's program and mode are those the jump finds."""
+        rows = self.made()
+        self.assertEqual([(r.name, r.evidence.split(" and ")[0]) for r in rows],
+                         [("veneer_00000100_to_40000010", "jumps to boot1:0x40000010 (ARM)"),
+                          ("veneer_00005800_to_40000020", "jumps to iram:0x40000020 (Thumb)"),
+                          ("veneer_04000010_to_08000000", "jumps to 0x08000000 (Thumb)"),
+                          ("veneer_04000018_to_00000200", "jumps to 0x00000200 (ARM)")])
+        self.assertEqual({(r.kind, r.module, r.level) for r in rows}, {("arm", ledger.VENEER, "L2")})
+        self.assertEqual(ledger.problems([("", r) for r in rows]), [])
+
+    def test_a_target_without_code(self):
+        for word in 0x20000000, self.USER + 2:          # no memory; ARM code that isn't aligned
+            with self.assertRaisesRegex(SystemExit, "0x04000010 goes to"):
+                veneers.goes_to(self.KERN + 0x10, word, self.parts, self.programs)
+
+    def test_plan(self):
+        """A row below L2 or a label is replaced, one at L2 elsewhere stays, a
+        row of a veneer that isn't there goes, and naming a target changes
+        nothing."""
+        made = self.made()
+        other = ledger.Row("0x08000000", "thumb", "", "unsorted", "L0", "")
+        settled = ledger.Row(made[0].address, "arm", "to_kernel", "boot", "L3", "observed: here")
+        rows = [settled, ledger.Row(made[1].address, "label", "place", "boot", "L2", "inferred: here"),
+                ledger.Row(made[2].address, "arm", "", "unsorted", "L0", "a veneer"), other,
+                veneers.row(self.KERN + 0x20, "0x08000000", 1)]
+        wanted = veneers.plan(rows, made)
+        self.assertEqual(wanted, [settled, *made[1:], other])
+        self.assertEqual(veneers.plan(wanted, made), wanted)
+        self.assertEqual(veneers.differences(wanted, wanted), [])
+        named = [r._replace(name="app_start", module="app", level="L1") if r == other else r for r in wanted]
+        self.assertEqual([r for r in veneers.plan(named, made) if r.module == ledger.VENEER], made[1:])
+
+    def test_differences(self):
+        made = self.made()
+        wrong = made[1]._replace(name="veneer_00005800_to_40000024")
+        gone = veneers.row(self.KERN + 0x20, "0x08000000", 1)
+        rows = [made[0], wrong, gone, made[3]]
+        found = veneers.differences(rows, veneers.plan(rows, made))
+        self.assertEqual([line.partition(" ")[0].rstrip(":") for line in found], [wrong.address, made[2].address, gone.address])
+        for line, says in zip(found, ("the row doesn't say what the firmware has", "without a row at L2", "is no veneer")):
+            self.assertIn(says, line)
+
+    def test_committed_rows(self):
+        """Without the firmware: each row is one the tool makes."""
+        rows = [r for r in ledger.load() if r.module == ledger.VENEER]
+        self.assertGreater(len(rows), 1000)
+        for r in rows:
+            target, mode = r.evidence.removeprefix("jumps to ").split(" ")[:2]
+            self.assertEqual(r, veneers.row(r.key[1], target, mode == "(Thumb)"))
+
+
+class BelowL2(TempDir):
+    """tools/below_l2.py, on the build and the ledger of Tracks."""
+    PARTS = [Tracks.PS, Tracks.KERN, Tracks.KERN_DATA, Tracks.USER]
+    KERN = 0x04000000
+
+    def functions(self, *ranges, rows=Tracks.ROWS):
+        return below_l2.functions(tracks.parse_stats(Tracks.STATS), Tracks.BLOCKS, rows, self.PARTS,
+                                  [below_l2.asked(r, self.PARTS) for r in ranges])
+
+    def test_ranges(self):
+        for text, want in {"kern": (self.KERN, self.KERN + 0x100), "0x04000010-0x0400001F": (self.KERN + 0x10, self.KERN + 0x20),
+                           "0x04000010-": (self.KERN + 0x10, self.KERN + 0x100), "0x10-0x10": (0x10, 0x11)}.items():
+            self.assertEqual(below_l2.asked(text, self.PARTS), want, text)
+        for text in "kernel", "04000010-04000020", "0x04000020-0x04000010", "0x05000000-":
+            with self.assertRaises(SystemExit, msg=text):
+                below_l2.asked(text, self.PARTS)
+
+    def test_functions(self):
+        """Every function that starts in a range, once, with the size of all
+        parts of its body; at L2 or better, and not as a label, it isn't below."""
+        found = self.functions("ps", "kern", "0x04000000-0x04000000")
+        self.assertEqual([(f.address, f.size, f.segment, f.ran, f.below) for f in found],
+                         [(0x10, 16, "ps", True, False), (self.KERN, 32, "kern", True, True),
+                          (self.KERN + 0x20, 16, "kern", False, True)])
+        self.assertEqual([f.address for f in self.functions("0x04000001-0x04000020")], [self.KERN + 0x20])
+        self.assertEqual([line.split() for line in below_l2.lines(found)],
+                         [["0x04000000", "32", "ran", "L0", "unsorted"], ["0x04000020", "16", "-", "label", "uart", "place"]])
+        for kind, level, below in ("arm", "L1", True), ("arm", "L2", False), ("label", "L2", True):
+            rows = [ledger.Row("0x04000020", kind, "place", "uart", level, "inferred: here")]
+            self.assertEqual(self.functions("0x04000020-", rows=rows)[0].below, below, (kind, level))
+        self.assertIn("no row", next(below_l2.lines(self.functions("0x04000020-", rows=[]))))
+
+    def test_counts(self):
+        lines = [line.split() for line in below_l2.counts(self.functions("ps", "kern")).splitlines()]
+        self.assertEqual(lines[1:], [["ps", "1", "0", "0", "0"], ["kern", "2", "2", "48", "1"], ["all", "3", "2", "48", "1"]])
+        self.assertEqual(below_l2.counts([]).splitlines()[1].split(), ["all", "0", "0", "0", "0"])
+
+    def test_strays(self):
+        stats = tracks.parse_stats(Tracks.STATS)
+        self.assertEqual([r.name for r in below_l2.strays(stats, Tracks.ROWS, [(self.KERN, self.KERN + 0x100)])], ["stray"])
+        self.assertEqual(below_l2.strays(stats, Tracks.ROWS, [(0, 0x40)]), [])
+
+    def test_the_build(self):
+        """That of these inputs; without one the newest, and it says so."""
+        text = "count\terrors\t{}\n".format
+        key, ghidra = mock.Mock(return_value="now"), mock.Mock(return_value=self.dir)
+        with mock.patch.object(buildcache, "folder", lambda: self.dir), mock.patch.object(buildcache, "program_key", key), \
+                mock.patch.object(headless, "ghidra_home", ghidra):
+            def errors():
+                stats, same = below_l2.build(Tracks.BOOT, ([], [], []), self.dir)
+                return stats.counts["errors"], same
+            with self.assertRaisesRegex(SystemExit, "make tracks"):
+                errors()
+            for n, name in enumerate(("now", "old", "new")):
+                buildcache.save_program(ledger.MAIN, name, text(n), 2)
+                os.utime(self.dir / f"prog-{ledger.MAIN}-{name}.json", (n, n))
+            buildcache.save_program("boot1", "newest", text(9), 2)
+            self.assertEqual(errors(), (0, True))
+            os.utime(self.dir / f"prog-{ledger.MAIN}-now.json", (0, 0))     # reading it made it the newest
+            key.return_value = "other"
+            self.assertEqual(errors(), (2, False))
+            ghidra.side_effect = SystemExit("set GHIDRA_HOME")
+            self.assertEqual(errors(), (2, False))
+            (self.dir / f"prog-{ledger.MAIN}-new.json").write_text("{")     # can't be read: the one before it
+            self.assertEqual(errors(), (1, False))
 
 
 class Gaps(unittest.TestCase):

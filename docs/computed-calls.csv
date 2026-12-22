@@ -246,8 +246,8 @@ address,segment,kind,status,targets,reason,detail,at
 0x040256de,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by unknown (lsrs) times 32",0x0432b9b0
 0x040256f4,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by unknown (lsrs) times 32",0x0432b9b0
 0x0402570c,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by unknown (lsrs) times 32",0x0432b9b0
-0x04025776,kern,field,reason,0,global,"the word at an offset from the word at an offset from the word at memory at a fixed address, indexed by unknown (and) times 32",0x0432b9a8
-0x04025788,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by unknown (and) times 32",0x0432b9b0
+0x04025776,kern,field,reason,0,global,"the word at an offset from the word at an offset from the word at memory at a fixed address, indexed by r0 as the callers pass it times 32",0x0432b9a8
+0x04025788,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by r0 as the callers pass it times 32",0x0432b9b0
 0x040257b0,kern,field,reason,0,global,the word at an offset from the word at an offset from the word at memory at a fixed address,0x0432b988
 0x040257ee,kern,field,reason,0,global,"the word at an offset from the word at an offset from the word at memory at a fixed address, indexed by r0 as the callers pass it times 32",0x0432b9a8
 0x04025842,kern,field,reason,0,global,the word at an offset from the word at an offset from the word at memory at a fixed address,0x0432b988

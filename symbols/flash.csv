@@ -12,7 +12,6 @@ address,kind,name,module,level,evidence
 0x000013f0,label,,flash,L0,inferred: passes 0x000002dc and 0x00010400 to 0x00004834
 0x00003288,label,,flash,L0,observed: the first read of 0x00000058 through a null base
 0x000032c8,label,,flash,L0,observed: the last read of 0x00000058 through a null base
-0x00004834,label,,flash,L0,inferred: a check that 0x000013f0 gives the key at 0x000002dc and the image; no run calls it
 0x00004d5c,label,boot1_constants,flash,L1,inferred: the C library's character classes; the first stage's table copies from its end on
 0x00004e6c,label,boot1_psram,flash,L1,observed: 0x00000888 copies it to boot1:0x04230450
 0x00006280,label,boot1_psram_data,flash,L1,observed: 0x00000888 copies it to boot1:0x04231864

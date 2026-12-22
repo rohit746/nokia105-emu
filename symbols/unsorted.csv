@@ -127,8 +127,6 @@ address,kind,name,module,level,evidence
 0x00027500,label,,unsorted,L0,inferred: reads a reciprocal seed indexed by the top byte of the normalized divisor
 0x0002797c,label,,unsorted,L0,inferred: calls division after checking that the high bit of the divisor is set
 0x000279b0,label,,unsorted,L0,inferred: also requires a normalized divisor at the call to division
-0x00027d10,arm,,unsorted,L0,observed: a veneer to 0x040c3310
-0x00028400,arm,,unsorted,L0,"observed: runs, a veneer to 0x0408108c"
 0x000285c4,label,,unsorted,L0,inferred: displacement to numeric locale name
 0x000285c8,label,,unsorted,L0,inferred: forms the numeric locale name address
 0x00028614,label,,unsorted,L0,inferred: displacement to classification locale name
@@ -325,8 +323,6 @@ address,kind,name,module,level,evidence
 0x040857f8,label,,unsorted,L0,"inferred: The pool word at 0x04085830 is the negation of the literal at 0x040857f8, and its half is loaded at 0x040857b0"
 0x04085830,label,,unsorted,L0,"inferred: The pool word at 0x04085830 is the negation of the literal at 0x040857f8, and its half is loaded at 0x040857b0"
 0x04086668,label,,unsorted,L0,inferred: halfword window loads in the multiply loop
-0x04087af4,arm,,unsorted,L0,inferred: a veneer to 0x00024ac0
-0x04087ba4,arm,,unsorted,L0,observed: a veneer to 0x000249ec
 0x0408a378,label,,unsorted,L0,inferred: selects the odd-exponent transform coefficients
 0x0408a390,label,,unsorted,L0,inferred: selects the even-exponent transform coefficients
 0x0408a668,label,,unsorted,L0,inferred: loads multipliers indexed by the remainder modulo three
@@ -833,6 +829,9 @@ address,kind,name,module,level,evidence
 0x0824b198,label,,unsorted,L0,"inferred: The position comes from 0x0824b11e, which saves the low three bits at 0x0824b198"
 0x08250988,label,,unsorted,L0,"inferred: 0x082350de uses the low two bits for a halfword lookup, and 0x08250988 uses the high two bits of a byte."
 0x08250db6,label,,unsorted,L0,inferred: 0x08250db6 uses a bit position as a byte index
+0x0825133a,thumb,,unsorted,L0,"inferred: pushes lr, and 0x0825161c ends in a branch to it"
+0x082514bc,thumb,,unsorted,L0,"inferred: pushes lr, and 0x0825161c ends in a branch to it"
+0x0825161c,thumb,,unsorted,L0,"inferred: called with a bl; ends in a branch to 0x0825133a, one to 0x082514bc or a return"
 0x0825348a,label,,unsorted,L0,"inferred: 0x0825348a searches eight 32-byte rows, each with a key and a terminated name in the remaining 28 bytes"
 0x08255454,label,,unsorted,L0,inferred: loads signed halfword indices only for unsigned arguments below 61
 0x082555c8,label,,unsorted,L0,inferred: selects one of 21 result words after the unsigned range check

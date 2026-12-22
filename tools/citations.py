@@ -51,8 +51,10 @@ MADE_UP = "tests/test_units.py"
 # what tools/tracks.py measures and writes: the computed calls it found, not
 # citations; the errors Ghidra notes, which it checks; and the calls of the log
 # and of the assertions that tools/driver_ids.py finds. tools/messages.py check
-# compares every address in the two tables of messages with the firmware
-MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv"}
+# compares every address in the two tables of messages with the firmware, and
+# tools/veneers.py check every one in the ledger's veneers
+MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv",
+            "symbols/veneer.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end

@@ -109,7 +109,11 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   (`EXTRA`) called starts a function of the main program too, though what they
   execute is neither counted as executed nor a seed of the analysis.
 - **Veneers**: an ARM `ldr pc, [pc, #-4]` (0xe51ff004) and the address it goes to.
-  Those that ran are functions, however they were reached.
+  Those that ran are functions, however they were reached, and so are the 1,507
+  of ps and kern, which are all in the ledger (`symbols/veneer.csv`): 910 go to
+  user, 563 to ps, kern and kern_data, 31 from the first stage's flash to its own
+  memory and 3 to the firmware's internal SRAM. Another 26 lie in what the first
+  stage copies to run elsewhere, and are `boot1`'s.
 - **Switches** (observed at every table that ran; inferred for the others, whose
   code is the same). A Thumb `blx` to `0x040c3310`, mostly through the veneers
   `0x00027d10` and `0x0810efc0`, has a table behind it: a byte n, n offsets for
