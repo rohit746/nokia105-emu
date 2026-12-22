@@ -1,0 +1,16 @@
+address,kind,name,module,level,evidence
+0x04035128,thumb,dialer_box_create,dialer,L2,"void (window): the edit box for the number, id 0x98, in three fonts, and what is under it, id 0x9b; observed: tools/drivers.py ""app messages"" --module dialer: runs"
+0x0403527e,thumb,dialer_call,dialer,L2,"void (control, SIM): calls the number in the box: 1 is the mailbox and 2 to 9 a quick call when they stand alone; observed: tools/drivers.py ""call dial"" --module dialer: runs"
+0x04035390,thumb,dialer_call_asking,dialer,L2,"void (control): opens the list with the ways to call the number, window 7; observed: tools/drivers.py ""app messages"" --module dialer: runs"
+0x040353e2,thumb,dialer_ways_close,dialer,L2,"void (void): closes window 7; observed: tools/drivers.py ""call dial"" --module dialer: runs"
+0x040353ec,thumb,dialer_close,dialer,L2,void (void): closes window 6; inferred: from its code
+0x040353f6,thumb,dialer_code_try,dialer,L2,"int (*text): runs one of the phone's own codes, if the text is one, and closes the windows; it starts with * or #; observed: tools/drivers.py engineering --module dialer: runs"
+0x0403546e,thumb,dialer_pin_code_try,dialer,L2,"int (*text): sends **04, **05, **042 and **052, by which a PIN is changed or unblocked, to the network if they are right and end with #; observed: tools/drivers.py ""call dial"" --module dialer: runs"
+0x04035526,thumb,dialer_sim_entry_show,dialer,L2,"int (SIM, number): puts the phone number of an entry of the SIM's phone book into the box, or says that there is none; inferred: from its code"
+0x0403561a,thumb,dialer_sim_entry_try,dialer,L2,"int (*text): a number of 1 to 3 digits and # shows that entry of the SIM; observed: tools/drivers.py ""call dial"" --module dialer: runs"
+0x0403571c,thumb,dialer_imei_code_try,dialer,L2,"int (*text): whether the text is *#06#; observed: tools/drivers.py ""call dial"" --module dialer: runs"
+0x04035768,thumb,dialer_key_tone_stop,dialer,L3,"int (void): ends the tone of a key; 1; observed: tools/drivers.py ""call dial"" --module dialer: returns 0x1"
+0x04035774,thumb,dialer_key_tone_start,dialer,L2,"int (key): during a call plays the tone of a key; observed: tools/drivers.py ""app messages"" --module dialer: runs"
+0x040357e6,thumb,dialer_window,dialer,L3,"int (window, message, argument): the window's function: keeps the soft keys as the number needs them, tries the codes after a #, calls, and keeps the number while the window is away; observed: tools/drivers.py ""call dial"" --module dialer: returns 0x1, calls 0x04035774"
+0x04035dda,thumb,dialer_state_changed,dialer,L2,"void (state): called when something it was registered for changes (0 to 2): posts 0xc0f to the window if it has the focus; observed: tools/drivers.py ""app messages"" --module dialer: runs"
+0x04035e00,thumb,dialer_open,dialer,L2,"void (key, by key, *text, with text): opens the window with its box, texts and soft keys, or brings it to the front; the key that opened it, or a text, goes into the box; observed: tools/drivers.py ""app messages"" --module dialer: runs"

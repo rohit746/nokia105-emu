@@ -13,3 +13,30 @@ address,kind,name,module,level,evidence
 0x04037fee,thumb,control_background_set,control,L2,"void (*control, *background): keeps two words at +0x24; observed: tools/drivers.py tour --module control: runs"
 0x04037ffe,thumb,control_background_get,control,L2,"int (*control, *background): copies them; 0 for null; inferred: from its code"
 0x0409a388,label,control_types,control,L1,"observed: 20 entries of 16 bytes: type, name, size and functions; 0x04037eb0 reads it"
+0x04038016,thumb,control_state_set,control,L2,"int (*object, bits, on): sets or clears bits of the state at 0x10; bit 0 gives or takes the focus; tells the control with 0xf110; inferred: from its code"
+0x04038086,thumb,control_state_get,control,L2,uint (*object): the state; inferred: from its code
+0x0403808a,thumb,control_has_state,control,L2,"int (*object, bits): whether all of these bits are set; inferred: from its code"
+0x0403809c,thumb,control_paint_post,control,L2,"void (*object): posts 0xf036 to the control, which paints it; inferred: from its code"
+0x040380bc,thumb,control_focus_take,control,L2,"int (*object, on): 0x04038016 with bit 0: takes or gives away the focus; inferred: from its code"
+0x040380c2,thumb,control_object_is_focused,control,L2,int (*object): whether the control has its window's focus; inferred: from its code
+0x040380d0,thumb,control_border_set_none,control,L2,int (void): 0: the control has no border to set; inferred: from its code
+0x040380d4,thumb,control_background_set,control,L3,"int (*object, *four words): what is painted behind the control; observed: tools/drivers.py ""app messages"" --module control: returns 0x1"
+0x040380ee,thumb,control_font_set_none,control,L2,"int (void): 0: the control has no font to set; observed: tools/drivers.py ""app pay"" --module control: runs"
+0x040380f2,thumb,control_font_get_none,control,L2,"int (void): 0: the control has no font; observed: tools/drivers.py ""app pay"" --module control: runs"
+0x040380f6,thumb,control_op_19_none,control,L2,int (void): 0: the control doesn't have the function at 0x64 of the table; inferred: from its code
+0x040380fa,thumb,control_op_1a_none,control,L2,int (void): 0: the control doesn't have the function at 0x68 of the table; observed: tools/drivers.py day --module control: runs
+0x040380fe,thumb,control_op_1b_none,control,L2,int (void): 0: the control doesn't have the function at 0x6c of the table; inferred: from its code
+0x04038102,thumb,control_height_none,control,L2,int (void): 0: the control can't say how high it wants to be; inferred: from its code
+0x04038106,thumb,control_shown_rectangle_none,control,L2,int (void): 0: the control has no rectangle of its own for what shows; inferred: from its code
+0x0403810a,thumb,control_shown_rectangle_set_none,control,L2,int (void): 0: it can't be set; inferred: from its code
+0x0403810e,thumb,control_cursor_rectangle_none,control,L2,int (void): 0: the control has no cursor; inferred: from its code
+0x04038112,thumb,control_ends_get_none,control,L2,int (void): 0: the control has no first and last line; inferred: from its code
+0x04038116,thumb,control_both_rectangles_get,control,L3,"int (*object, *two rectangles): the rectangles for both directions of the screen, at 0x2c; observed: tools/drivers.py ""app messages"" --module control: returns 0x1"
+0x04038136,thumb,control_both_rectangles_set,control,L3,"int (*object, *two rectangles): the same; observed: tools/drivers.py ""app messages"" --module control: returns 0x1"
+0x04038150,thumb,control_parent_send,control,L3,"int (control, message, argument): gives a message to the control around it or to its window; observed: tools/drivers.py ""app messages"" --module control: returns 0x1, calls 0x04038218 and 0x04038172"
+0x04038172,thumb,control_notify,control,L3,"int (control, message): 0x04038150 with the control's handle and id and the message as the argument; observed: tools/drivers.py ""app messages"" --module control: returns 0x1, calls 0x04038150"
+0x0403819a,thumb,control_parent_post,control,L3,"int (control, message, *argument, size): the same as 0x04038150 through the queue; observed: tools/drivers.py ""app messages"" --module control: returns 0x1, calls 0x04038218"
+0x040381c0,thumb,control_notify_post,control,L3,"int (control, message): 0x04038172 through the queue; observed: tools/drivers.py ""app messages"" --module control: returns 0x1, calls 0x0403819a and 0x04038218"
+0x040381ea,thumb,control_type_name,control,L2,"char *(type): the name of a type of control, 0x3e8 to 0x3fe, from the table at 0x0409a388: an edit box, a list, a soft key bar and so on; inferred: from its code"
+0x04038218,thumb,control_container_get,control,L3,"handle (control): the control around it, or its window; observed: tools/drivers.py ""app messages"" --module control: returns 0x1000001"
+0x0409a388,label,control_types,control,L1,"the 20 types of controls: number, name, size of the object and its table of functions; observed: the runs create most of them through 0x04028ad0"
