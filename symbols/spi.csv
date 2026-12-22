@@ -12,10 +12,13 @@ address,kind,name,module,level,evidence
 0x000220de,thumb,spi_wait_sent,spi,L3,"void (void): waits for bit 8 of 0x69000028, 200 reads at most, clears it through 0x69000024, and waits until 0x69000034 says that all is out and nothing runs; observed: tools/drivers.py tour: writes 0x69000024, reads 0x69000028 and 0x69000024"
 0x0002210a,thumb,spi_exchange,spi,L3,"uint (data, words, dummy): sends a word and returns the one that came for it; observed: tools/drivers.py tour: writes 0x69000054, 0x69000058 and 0x6900005c first, reads 0x69000054 and 0x69000058, returns 0xda83"
 0x00028544,thumb,spi_port_find,spi,L3,"int (*port): the record of an SPI port, with its address, for its driver; observed: tools/drivers.py tour: returns 0x0"
+0x0002d368,label,spi_pins,spi,L1,observed: entries of 20 bytes: a pin and at 0x10 its register; 0x04078ca0 reads it
 0x040659dc,thumb,spi_device_open,spi,L3,int (device): makes the mutex of an SPI device and opens its port the first time; observed: tools/drivers.py tour: returns 0x0
 0x04065a42,thumb,spi_open,spi,L3,"int (*settings): keeps a port's settings and calls its function that opens it; observed: tools/drivers.py tour: writes 0x20501080, 0x69000014 and 0x69000040 first, reads 0x69000008 and 0x6900000c, returns 0x0"
 0x04065ab6,thumb,spi_send,spi,L3,"void (port, *data, words, dummy): checks, and calls the port's function that sends; observed: tools/drivers.py tour: writes 0x6900000c, 0x69000054 and 0x69000058 first, reads 0x6900004c and 0x69000034"
 0x04065b04,thumb,spi_control,spi,L3,"void (port, what, *argument): a switch over what a port can be asked: select, data line, width, speed, mode; observed: tools/drivers.py tour: writes 0x69000008, 0x6900000c and 0x6900004c, reads 0x6900004c and 0x69000034"
+0x04077738,thumb,words_swap,spi,L2,"void (*data, bytes): turns the four bytes of each word around; inferred: from its code"
+0x0407775a,thumb,spi_levels_put,spi,L2,"int (port, *levels): when the FIFOs ask for more: four numbers of a byte each, two for +0x40 and two for +0x14, also kept in the port's record; 0; observed: runs; inferred: the rest, from its code"
 0x04077780,thumb,spi_width_get,spi,L2,"int (port): how many bits a word has, bits 2 to 6 of the setting for +0x08; 32 for 0; inferred: from its code"
 0x04077792,thumb,spi_fifo_put,spi,L2,"int (port, *data, bytes, irq): puts data into the FIFO by the width of a word, waiting for room unless an interrupt asked; inferred: from its code"
 0x04077914,thumb,spi_fifo_take,spi,L2,"int (port, *data, bytes, irq): takes data out of the FIFO in the same way; inferred: from its code"
@@ -43,6 +46,7 @@ address,kind,name,module,level,evidence
 0x04078bc4,thumb,spi_speed_now,spi,L2,"uint (port): the clock of the port divided by its divider, +0x04; inferred: from its code"
 0x04078be0,thumb,spi_chip_select,spi,L3,"int (port, which, on): bits 8 to 11 of +0x08, low for the chip that is chosen; observed: tools/drivers.py tour: writes 0x69000008, reads 0x6900004c and 0x69000034, returns 0x0"
 0x04078c3e,thumb,spi_word_width_set,spi,L3,"int (port, bits): bits 2 to 6 of +0x08, for 7 to 12, 16 or 32; an assertion for others; observed: tools/drivers.py tour: writes 0x69000008, reads 0x6900004c and 0x69000034, returns 0x0"
+0x04078ca0,thumb,spi_pin_register_get,spi,L2,"uint (gpio): the pin register of a chip select, from the entries of 20 bytes at 0x0002d368 up to the one with 8; -1 for another pin; inferred: from its code"
 0x04078cc6,thumb,spi_pin_function_set,spi,L2,"int (port, gpio): what the pin of a chip select is: the port's or a plain one, bits 4 and 5 of its pin register; inferred: from its code"
 0x04078d0a,thumb,spi_pin_select,spi,L2,"int (port, gpio, level): uses that pin by hand; inferred: from its code"
 0x04078d4e,thumb,spi_nothing,spi,L3,int (void): 0: a function that a port doesn't need; observed: tools/drivers.py tour: returns 0x0

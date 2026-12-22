@@ -107,6 +107,34 @@ as the first SIM's and take the same signals. No run creates them. The set-up
 sends the second SIM's tasks their first signal all the same: with no such
 thread the id is 0, which is T_CM, so six signals lie in Q_CM for good (observed).
 
+## How radio resources works
+
+T_P_RRC keeps everything about one SIM in one context, 0x5b44 bytes on its
+stack (`0x04303c04`). A function gets each signal with that context, by the state
+at its start, and answers 0 when it is done, 1 when the signal means nothing in
+this state and 2 when it has to wait: then the task sets it aside and tries again
+after the next one (`0x0405d358`). All of this is inferred from the code: no run
+has a network.
+
+| State | What | Substates, by the firmware's own names |
+|---|---|---|
+| 0 | off | |
+| 1 | looking for a cell | POWER_SWEEP, WAIT_BSIC_BCCH_DECODE, WAIT_L1_RESYN, WAIT_BCCH_CAMP, NO_CELL |
+| 2 | idle | NORM_IDLE_MODE, WAIT_BCCH_CAMP_RESEL |
+| 3 | a connection | 18, from CHAN_REQ to NORM_DEDICATED_MODE and back to WAIT_BCCH_CAMP_IN_REL |
+| 4 | packets | 11, from PACKET_CHAN_REQ on; nothing but its first is ever set |
+
+- **Finding a cell:** measure all channels (0x1203), find the BSIC of the
+  strongest six (0x1208), read who they are (0x1206), camp on the one that suits
+  (0x1204). `0x0406e19e` takes each next step.
+- **In idle** `0x04070fae` compares seven cells every second, and a search for
+  other networks (`0x0406fdfa`) runs beside that.
+- **A connection:** CHANNEL REQUEST (0x120a), the first channel (0x120c), the
+  link (0x1224). An assignment or a handover holds the link back first (0x1226)
+  and goes back to the old channel when the new one fails.
+- **One radio for two SIMs:** when T_P_RRA gives it to one of them it tells the
+  other's T_P_RRC (0x1e2e), which stops reading cells and goes on later.
+
 ## Queues that nobody reads
 
 Fifteen tasks have a queue because every task gets one, and wait for something
@@ -121,7 +149,7 @@ Q_CM. `queues.csv` says so in `takes`.
   signal does. For call control the GSM message that causes it settles the name,
   for the SIM toolkit the command's type (`0x08138514`), and for supplementary
   services the operation's code.
-- **Ending in the signal's number:** only its group is known. That is 449 of the
+- **Ending in the signal's number:** only its group is known. That is 436 of the
   1,276 pairs of queue and signal: most of them events of the network, SMS and
   the SIM toolkit, layer 1's messages from the DSP, and calibration.
 - **`any`:** T_DIAG hands on whatever number a diagnostic tool on the serial port

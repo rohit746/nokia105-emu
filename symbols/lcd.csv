@@ -184,6 +184,7 @@ address,kind,name,module,level,evidence
 0x0406131a,thumb,yh7735_ctc_nothing,lcd,L2,"void (void): of the panel ""YH7735+CTC"": does nothing; inferred: from its code"
 0x0406131c,thumb,yh7735_ctc_restore,lcd,L2,"void (void): of the panel ""YH7735+CTC"": 0x04060d70 again, for a panel that failed the check; inferred: from its code"
 0x04061324,thumb,yh7735_ctc_name_get,lcd,L2,"char *(void): the name of the panel ""YH7735+CTC""; inferred: from its code"
+0x04061328,thumb,yh7735_ctc_data,lcd,L2,"void (value): sends a byte of data to LCD 0 (0x040027c0), for the panel ""YH7735+CTC""; observed: runs; inferred: the rest, from its code"
 0x0406134c,thumb,yh7735v3_ctc_id_read,lcd,L2,"uint (void): of the panel ""YH7735V3+CTC"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; inferred: from its code"
 0x04061420,thumb,yh7735v3_ctc_setup,lcd,L2,"void (void): of the panel ""YH7735V3+CTC"": resets it and sends its commands, from 0x11, awake, to 0x29, on; inferred: from its code"
 0x040616c4,thumb,yh7735v3_ctc_open,lcd,L2,"int (void): the first function of the panel ""YH7735V3+CTC"": 0x04061420; inferred: from its code"
@@ -200,6 +201,7 @@ address,kind,name,module,level,evidence
 0x040619ca,thumb,yh7735v3_ctc_nothing,lcd,L2,"void (void): of the panel ""YH7735V3+CTC"": does nothing; inferred: from its code"
 0x040619cc,thumb,yh7735v3_ctc_restore,lcd,L2,"void (void): of the panel ""YH7735V3+CTC"": 0x04061420 again, for a panel that failed the check; inferred: from its code"
 0x040619d4,thumb,yh7735v3_ctc_name_get,lcd,L2,"char *(void): the name of the panel ""YH7735V3+CTC""; inferred: from its code"
+0x040619d8,thumb,yh7735v3_ctc_data,lcd,L2,"void (value): sends a byte of data to LCD 0 (0x040027c0), for the panel ""YH7735V3+CTC""; inferred: from its code"
 0x04061a00,thumb,sl7735v3_ivo_id_read,lcd,L2,"uint (void): of the panel ""SL7735V3+IVO"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; inferred: from its code"
 0x04061ad4,thumb,sl7735v3_ivo_setup,lcd,L2,"void (void): of the panel ""SL7735V3+IVO"": resets it and sends its commands, from 0x11, awake, to 0x29, on; inferred: from its code"
 0x04061d58,thumb,sl7735v3_ivo_open,lcd,L2,"int (void): the first function of the panel ""SL7735V3+IVO"": 0x04061ad4; inferred: from its code"
@@ -216,6 +218,7 @@ address,kind,name,module,level,evidence
 0x04062058,thumb,sl7735v3_ivo_nothing,lcd,L2,"void (void): of the panel ""SL7735V3+IVO"": does nothing; inferred: from its code"
 0x0406205a,thumb,sl7735v3_ivo_restore,lcd,L2,"void (void): of the panel ""SL7735V3+IVO"": 0x04061ad4 again, for a panel that failed the check; inferred: from its code"
 0x04062062,thumb,sl7735v3_ivo_name_get,lcd,L2,"char *(void): the name of the panel ""SL7735V3+IVO""; inferred: from its code"
+0x04062066,thumb,sl7735v3_ivo_data,lcd,L2,"void (value): sends a byte of data to LCD 0 (0x040027c0), for the panel ""SL7735V3+IVO""; inferred: from its code"
 0x0406208c,thumb,yh7735_ivo_id_read,lcd,L2,"uint (void): of the panel ""YH7735+IVO"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; inferred: from its code"
 0x04062160,thumb,yh7735_ivo_setup,lcd,L2,"void (void): of the panel ""YH7735+IVO"": resets it and sends its commands, from 0x11, awake, to 0x29, on; inferred: from its code"
 0x040623e4,thumb,yh7735_ivo_open,lcd,L2,"int (void): the first function of the panel ""YH7735+IVO"": 0x04062160; inferred: from its code"
@@ -232,6 +235,7 @@ address,kind,name,module,level,evidence
 0x040626e8,thumb,yh7735_ivo_nothing,lcd,L2,"void (void): of the panel ""YH7735+IVO"": does nothing; inferred: from its code"
 0x040626ea,thumb,yh7735_ivo_restore,lcd,L2,"void (void): of the panel ""YH7735+IVO"": 0x04062160 again, for a panel that failed the check; inferred: from its code"
 0x040626f2,thumb,yh7735_ivo_name_get,lcd,L2,"char *(void): the name of the panel ""YH7735+IVO""; inferred: from its code"
+0x040626f6,thumb,yh7735_ivo_data,lcd,L2,"void (value): sends a byte of data to LCD 0 (0x040027c0), for the panel ""YH7735+IVO""; inferred: from its code"
 0x04062718,thumb,sl7735_hsd_id_read,lcd,L2,"uint (void): of the panel ""SL7735+HSD"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; inferred: from its code"
 0x040627ec,thumb,sl7735_hsd_setup,lcd,L2,"void (void): of the panel ""SL7735+HSD"": resets it and sends its commands, from 0x11, awake, to 0x29, on; inferred: from its code"
 0x04062a70,thumb,sl7735_hsd_open,lcd,L2,"int (void): the first function of the panel ""SL7735+HSD"": 0x040627ec; inferred: from its code"
@@ -248,6 +252,7 @@ address,kind,name,module,level,evidence
 0x04062d70,thumb,sl7735_hsd_nothing,lcd,L2,"void (void): of the panel ""SL7735+HSD"": does nothing; inferred: from its code"
 0x04062d72,thumb,sl7735_hsd_restore,lcd,L2,"void (void): of the panel ""SL7735+HSD"": 0x040627ec again, for a panel that failed the check; inferred: from its code"
 0x04062d7a,thumb,sl7735_hsd_name_get,lcd,L2,"char *(void): the name of the panel ""SL7735+HSD""; inferred: from its code"
+0x04062d7e,thumb,sl7735_hsd_data,lcd,L2,"void (value): sends a byte of data to LCD 0 (0x040027c0), for the panel ""SL7735+HSD""; inferred: from its code"
 0x04062da0,thumb,sl7735_ivo_id_read,lcd,L2,"uint (void): of the panel ""SL7735+IVO"": reads its number with 0xda, 0xdb and 0xdc over a slow bus and adds the level of pin 3; inferred: from its code"
 0x04062e74,thumb,sl7735_ivo_setup,lcd,L2,"void (void): of the panel ""SL7735+IVO"": resets it and sends its commands, from 0x11, awake, to 0x29, on; inferred: from its code"
 0x040630f8,thumb,sl7735_ivo_open,lcd,L2,"int (void): the first function of the panel ""SL7735+IVO"": 0x04062e74; inferred: from its code"
@@ -268,6 +273,12 @@ address,kind,name,module,level,evidence
 0x040638d4,arm,lcd_layers_show,lcd,L2,"int (lcd, *copy, *layers): puts layers on the display, a picture turned or scaled into one, or both one after the other; waits until the last such job is done; 0, or 4 or 7 for what can't be; observed: runs; inferred: the rest, from its code"
 0x04063adc,arm,lcd_info_get_idle,lcd,L2,"int (lcd, *out): waits until no job of the display runs and gives 0x04001638; observed: runs; inferred: the rest, from its code"
 0x04063b0c,arm,lcd_copy_keep,lcd,L2,"int (lcd, *state, *copy): copies what is asked of a turned picture into the state, up to its count of layers; 0, or 4 for a layer that is off; inferred: from its code"
+0x040766e8,arm,lcd_job_get,lcd,L2,"void *(void): 0x04390714, what the task T_LCD is to draw; observed: runs; inferred: the rest, from its code"
+0x040766f0,arm,lcd_job_wait,lcd,L2,"uint (void): waits until T_LCD has done what it was given, flag 4 of its event, for 2,000 ms at most, and clears the flag; what 0x00019114 returns; observed: runs; inferred: the rest, from its code"
+0x04076728,arm,lcd_idle_wait,lcd,L2,"uint (void): waits, without a limit, until T_LCD draws nothing, flag 1 of the same event; observed: runs; inferred: the rest, from its code"
+0x040769b8,arm,lcd_task_lock,lcd,L2,"uint (void): lets no other thread use the display, by the semaphore ""LCD API SEMAPHORE""; the first time makes it, the task's semaphore, the event LCD_SYNC and the task T_LCD, one priority above the caller; 0 at once outside a thread; observed: runs; inferred: the rest, from its code"
+0x04076b5c,arm,lcd_task_unlock,lcd,L2,"uint (void): gives that semaphore back; 0 outside a thread; observed: runs; inferred: the rest, from its code"
+0x04076b88,arm,lcd_job_start,lcd,L2,"uint (void): wakes T_LCD by ""LCD TASK SEMAPHORE""; 0 outside a thread; observed: runs; inferred: the rest, from its code"
 0x0407d1b4,arm,rectangle_clip,lcd,L2,"int (*{left, top, right, bottom}, width, height): cuts a rectangle to a picture's size; a right or bottom of 0 becomes the picture's; 0, or 2 when nothing is left; inferred: from its code"
 0x0407d248,arm,layer_part_find,lcd,L2,"int (*{layer, left, top, right, bottom}, *rectangle): the part of a layer that lies in a rectangle of the screen, its left side rounded down to 4 bytes; 0, or 2 for none; inferred: from its code"
 0x0407d378,arm,layers_draw_565,lcd,L2,"int (panel, *target, *parts, *rectangle, count): puts layers together by the CPU into a target of 16 or 32 bits: copies or converts the first, in memory of its own when the target has 16 bits, and draws the others over it by their formats 0, 3 and 9; 0, 1 for a format it can't do, 2, or 4 without memory; inferred: from its code"
@@ -296,6 +307,8 @@ address,kind,name,module,level,evidence
 0x0415fb00,label,framebuffer,lcd,L1,"observed: 0x20d00054, the address of OSD layer 1, holds a quarter of it in a run"
 0x042f8fd8,label,lcd_hook,lcd,L1,observed: 0x040027f4 writes it
 0x04301400,label,panels,lcd,L1,observed: six records of 44 bytes; 0x0403797c returns it
+0x043067a8,label,lcd_task_state,lcd,L1,"observed: the event, the semaphore and the thread of T_LCD; 0x040769b8 makes them"
 0x0432b734,label,lcdc_state,lcd,L1,observed: 0x040209f0 takes a refresh from it
 0x0432b8a2,label,lcdc_busy,lcd,L1,observed: 0x040215e0 writes it
 0x0432b8a4,label,lcdc_word,lcd,L1,observed: 0x040215ec writes it
+0x04390714,label,lcd_job,lcd,L1,"observed: what T_LCD is to draw, and at 0x448 its semaphore; 0x040766e8 returns it"

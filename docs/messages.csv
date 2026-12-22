@@ -594,7 +594,7 @@ Q_P_DL,1b0c,DL_SAPI0_T200_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808
 Q_P_DL,1b0d,DL_SAPI3_T200_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808694e
 Q_P_LAYER1,0c01,l1_start_req,T_P_LAYER1,inferred,0x0402cc9e,0x040514aa;0x04051506
 Q_P_LAYER1,0c01,l1_start_req,T_P_RRA,observed,0x08088c52,0x040514aa;0x04051506
-Q_P_LAYER1,0c02,l1_paging_params_req,T_P_RRA,observed,0x080891ba,0x04051618
+Q_P_LAYER1,0c02,l1_power_limits_req,T_P_RRA,observed,0x080891ba,0x04051618
 Q_P_LAYER1,0c03,power_sweep_req,T_P_LAYER1,inferred,0x0402ccc4,0x0402cfac;0x04051bfa;0x04051cfa
 Q_P_LAYER1,0c03,power_sweep_req,T_P_RRA,observed,0x08088ba2,0x0402cfac;0x04051bfa;0x04051cfa
 Q_P_LAYER1,0c04,bcch_camp_req,T_P_RRA,inferred,0x08088034;0x08088318;0x08088468;0x08088860;0x080890e8,0x04051a1a;0x04051d4e;0x0405248a;0x040529b4
@@ -602,7 +602,7 @@ Q_P_LAYER1,0c05,idle_neighbour_list_req,T_P_RRA,inferred,0x080891ba,0x04051fcc;0
 Q_P_LAYER1,0c06,bcch_decode_req,T_P_RRA,inferred,0x080891ba,0x040519ae;0x04052004;0x0405203c;0x040520a2;0x040526a0;0x040526ee
 Q_P_LAYER1,0c07,l1_0c07,T_P_RRA,inferred,0x080891ba,0x04051d20;0x040520ca
 Q_P_LAYER1,0c08,bsic_decode_req,T_P_RRA,inferred,0x080891ba,0x040517d6;0x040520e8;0x04052122
-Q_P_LAYER1,0c09,l1_0c09,T_P_RRA,inferred,0x08088494,0x040521d8;0x040523cc;0x04052748;0x04052836
+Q_P_LAYER1,0c09,page_mode_req,T_P_RRA,inferred,0x08088494,0x040521d8;0x040523cc;0x04052748;0x04052836
 Q_P_LAYER1,0c0a,rach_start_req,T_P_RRA,inferred,0x0808837a,0x04052290;0x0405233a;0x04052354;0x040528a4
 Q_P_LAYER1,0c0b,rach_stop_req,T_P_RRA,inferred,0x0808954a,0x04052906
 Q_P_LAYER1,0c0c,immediate_assign_req,T_P_RRA,inferred,0x080891ba,0x04052bc4
@@ -618,8 +618,8 @@ Q_P_LAYER1,0c15,dedicated_cell_options_req,T_P_RRA,inferred,0x080891ba,0x040539f
 Q_P_LAYER1,0c16,l1_0c16,T_P_RRA,inferred,0x080891ba,
 Q_P_LAYER1,0c17,dedicated_neighbour_list_req,T_P_RRA,inferred,0x080891ba,0x04053a24
 Q_P_LAYER1,0c18,l1_stop_req,T_P_RRA,observed,0x08088058,0x04051542
-Q_P_LAYER1,0c19,l1_0c19,T_P_RRA,inferred,0x080873c6;0x08088b78,0x0405162c;0x04051638;0x040516b0
-Q_P_LAYER1,0c1a,l1_0c1a,T_P_RRA,inferred,0x0808811a,0x04052914;0x04053848
+Q_P_LAYER1,0c19,idle_power_sweep_req,T_P_RRA,inferred,0x080873c6;0x08088b78,0x0405162c;0x04051638;0x040516b0
+Q_P_LAYER1,0c1a,l1_back_req,T_P_RRA,inferred,0x0808811a,0x04052914;0x04053848
 Q_P_LAYER1,0c1e,l1_0c1e,T_P_RRA,inferred,0x080891ba,
 Q_P_LAYER1,0c1f,l1_0c1f,T_P_RRA,inferred,0x080891ba,
 Q_P_LAYER1,0c20,l1_0c20,T_P_RRA,inferred,0x080891ba,
@@ -678,7 +678,7 @@ Q_P_LAYER1,0c67,dsp_command_13,T_P_LAYER1,inferred,0x0405103a;0x04051098,0x04054
 Q_P_LAYER1,0c68,dsp_command_37,T_P_LAYER1,inferred,0x040510ca;0x040510f8;0x04051136;0x04051164,0x040540ec
 Q_P_LAYER1,0c69,dsp_command_3b,T_P_APP,observed,0x0402d994,0x040540f8
 Q_P_LAYER1,1201,l1_start_req,T_P_RRC,inferred,0x0402d564;0x0402d5f2,
-Q_P_LAYER1,1202,l1_paging_params_req,T_P_RRC,inferred,0x0402d58e;0x0402d61c,
+Q_P_LAYER1,1202,l1_power_limits_req,T_P_RRC,inferred,0x0402d58e;0x0402d61c,
 Q_P_LAYER1,1301,tch_loop_ind,T_P_SCT,inferred,0x08085704,
 Q_P_MN,1102,stk_command_ind,T_P_SIM,inferred,0x080643ca,0x081fc21e
 Q_P_MN,1103,stk_envelope_cnf,T_P_SIM,inferred,0x080644ca,0x081fc21e
@@ -953,13 +953,13 @@ Q_P_NVSMS,1429,sms_store_status_req,T_P_MN,observed,0x08081358,0x0808136c
 Q_P_NVSMS,142b,sms_store_142b,T_P_MN,inferred,0x08081430,0x08081436
 Q_P_NVSMS,142c,sms_store_142c,T_P_MN,inferred,0x08081528,0x0808152e
 Q_P_RRA,1201,l1_start_req,T_P_RRC,observed,0x04075c3a,0x08088c5e
-Q_P_RRA,1202,l1_paging_params_req,T_P_RRC,observed,0x04075c7a,0x08088c5e
+Q_P_RRA,1202,l1_power_limits_req,T_P_RRC,observed,0x04075c7a,0x08088c5e
 Q_P_RRA,1203,power_sweep_req,T_P_RRC,observed,0x04075cce,0x08088c5e
 Q_P_RRA,1204,bcch_camp_req,T_P_RRC,inferred,0x04075d28,0x08088c5e
 Q_P_RRA,1205,idle_neighbour_list_req,T_P_RRC,inferred,0x04075d70,0x08088c5e
 Q_P_RRA,1206,bcch_decode_req,T_P_RRC,inferred,0x04075dda,0x08088c5e
 Q_P_RRA,1208,bsic_decode_req,T_P_RRC,inferred,0x04075e0c,0x08088c5e
-Q_P_RRA,1209,l1_1209,T_P_RRC,inferred,0x04075e3a,0x08088c5e
+Q_P_RRA,1209,page_mode_req,T_P_RRC,inferred,0x04075e3a,0x08088c5e
 Q_P_RRA,120a,rach_start_req,T_P_RRC,inferred,0x04075e6c,0x08088c5e
 Q_P_RRA,120b,rach_stop_req,T_P_RRC,inferred,0x04075e8e,0x08088c5e
 Q_P_RRA,120c,immediate_assign_req,T_P_RRC,inferred,0x04075f1c,0x08088c5e
@@ -975,8 +975,8 @@ Q_P_RRA,1215,dedicated_cell_options_req,T_P_RRC,inferred,0x0407613c,0x08088c5e
 Q_P_RRA,1216,l1_1216,T_P_RRC,inferred,0x0407616c,0x08088c5e
 Q_P_RRA,1217,dedicated_neighbour_list_req,T_P_RRC,inferred,0x040761d8,0x08088c5e
 Q_P_RRA,1218,l1_stop_req,T_P_RRC,observed,0x04076222,0x08088c5e
-Q_P_RRA,1219,l1_1219,T_P_RRC,inferred,0x04076256,0x08088c5e
-Q_P_RRA,121a,l1_121a,T_P_RRC,observed,0x0407628a,0x08088c5e
+Q_P_RRA,1219,idle_power_sweep_req,T_P_RRC,inferred,0x04076256,0x08088c5e
+Q_P_RRA,121a,l1_back_req,T_P_RRC,observed,0x0407628a,0x08088c5e
 Q_P_RRA,1222,l1_1222,T_P_RRC,inferred,0x040762d8,0x08088c5e
 Q_P_RRA,1223,l1_1223,T_P_RRC,inferred,0x04076302,0x08088c5e
 Q_P_RRA,1224,dl_est_req,T_P_RRC,inferred,0x0407635c,0x08088c5e
@@ -995,7 +995,7 @@ Q_P_RRA,1245,dl_suspend_cnf,T_P_DL,inferred,0x08253696,0x08088c5e
 Q_P_RRA,1246,l1_1246,T_P_DL,inferred,0x08254056,0x08088c5e
 Q_P_RRA,1247,dl_data_ind,T_P_DL,inferred,0x0825409e,0x08088c5e
 Q_P_RRA,1248,dl_unitdata_ind,T_P_DL,inferred,0x08253b26,0x08088c5e
-Q_P_RRA,1249,l1_1249,T_P_DL,inferred,0x08253670,0x08088c5e
+Q_P_RRA,1249,dl_sms_failed_ind,T_P_DL,inferred,0x08253670,0x08088c5e
 Q_P_RRA,124a,dl_error_ind,T_P_DL,inferred,0x08253910,0x08088c5e
 Q_P_RRA,125a,BSIC_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
 Q_P_RRA,125b,BSIC_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
@@ -1042,7 +1042,7 @@ Q_P_RRC,1e06,rr_1e06,-,inferred,,0x0405d7d2
 Q_P_RRC,1e07,rr_plmn_list_req,T_P_processMM,inferred,0x08248eb4,0x0405d7d6
 Q_P_RRC,1e08,rr_identity_update,T_P_processMM,observed,0x08248efc,0x0405d88a
 Q_P_RRC,1e09,rr_sim_data_update,T_P_processMM,observed,0x08248fac,0x0405d91e
-Q_P_RRC,1e0a,rr_1e0a,T_P_processMM,inferred,0x08248fdc,0x0405d9ce
+Q_P_RRC,1e0a,rr_equivalent_plmns_update,T_P_processMM,inferred,0x08248fdc,0x0405d9ce
 Q_P_RRC,1e10,rr_status_req,-,inferred,,0x0405d9e8
 Q_P_RRC,1e11,rr_1e11,T_P_MN,inferred,0x0806fca4,0x0405d9f6
 Q_P_RRC,1e12,rr_routing_req,set-up,observed,0x0806ff12,0x0405da0e
@@ -1058,7 +1058,7 @@ Q_P_RRC,1e1b,immediate_assign_cnf,T_P_RRA,inferred,0x080891ba,0x0405dc78
 Q_P_RRC,1e1c,channel_assign_cnf,T_P_RRA,inferred,0x080891ba,0x0405dc96
 Q_P_RRC,1e1d,channel_reconnect_cnf,T_P_RRA,inferred,0x080891ba,0x0405dcb6
 Q_P_RRC,1e1e,cipher_setting_cnf,T_P_RRA,inferred,0x080891ba,0x0405dcd6
-Q_P_RRC,1e1f,rr_1e1f,T_P_RRA,inferred,0x080891ba,0x0405dcf6
+Q_P_RRC,1e1f,frequency_redefinition_cnf,T_P_RRA,inferred,0x080891ba,0x0405dcf6
 Q_P_RRC,1e20,channel_mode_cnf,T_P_RRA,inferred,0x080891ba,0x0405dd20
 Q_P_RRC,1e21,rr_1e21,T_P_RRA,inferred,0x080891ba,0x0405dd40
 Q_P_RRC,1e22,handover_cnf,T_P_RRA,inferred,0x080891ba,0x0405dd44
@@ -1073,7 +1073,7 @@ Q_P_RRC,1e2a,rr_1e2a,-,inferred,,0x0405df7e
 Q_P_RRC,1e2b,rr_1e2b,-,inferred,,0x0405df82
 Q_P_RRC,1e2c,rr_1e2c,-,inferred,,0x0405df86
 Q_P_RRC,1e2d,power_sweep_list_ind,T_P_RRA,inferred,0x080870a2;0x0808712e,0x0405e026
-Q_P_RRC,1e2e,rr_1e2e,T_P_RRA,inferred,0x0808835e,0x0405e09e
+Q_P_RRC,1e2e,radio_taken_ind,T_P_RRA,inferred,0x0808835e,0x0405e09e
 Q_P_RRC,1e2f,dl_est_cnf,T_P_RRA,inferred,0x080891ba,0x0405e0e8
 Q_P_RRC,1e30,dl_est_ind,T_P_RRA,inferred,0x080891ba,0x0405e13e
 Q_P_RRC,1e31,dl_rel_cnf,T_P_RRA,inferred,0x080891ba,0x0405e15e
@@ -1082,7 +1082,7 @@ Q_P_RRC,1e33,dl_suspend_cnf,T_P_RRA,inferred,0x080891ba,0x0405e1e2
 Q_P_RRC,1e34,rr_1e34,T_P_RRA,inferred,0x080891ba,0x0405e210
 Q_P_RRC,1e35,dl_data_ind,T_P_RRA,inferred,0x080891ba,0x0405e214
 Q_P_RRC,1e36,dl_unitdata_ind,T_P_RRA,inferred,0x080891ba,0x0405e234
-Q_P_RRC,1e37,rr_1e37,T_P_RRA,inferred,0x080891ba,0x0405e262
+Q_P_RRC,1e37,dl_sms_failed_ind,T_P_RRA,inferred,0x080891ba,0x0405e262
 Q_P_RRC,1e38,dl_error_ind,T_P_RRA,inferred,0x080891ba,0x0405e2be
 Q_P_RRC,1e47,RR_T3174_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e306
 Q_P_RRC,1e48,RR_T3158_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e30a
@@ -1222,12 +1222,12 @@ Q_P_processMM,5604,rr_sync_ind,T_P_RRC,inferred,0x04075a34,0x08086228
 Q_P_processMM,5605,rr_data_ind,T_P_RRC,inferred,0x04075a68,0x08086276
 Q_P_processMM,5606,rr_est_fail_ind,T_P_RRC,inferred,0x04075a92,0x0808629a
 Q_P_processMM,5607,rr_cell_selected_ind,T_P_RRC,inferred,0x04075af0,0x080862dc
-Q_P_processMM,5608,mm_5608,T_P_RRC,inferred,0x04075b12,0x0808633c
+Q_P_processMM,5608,rr_home_cell_seen_ind,T_P_RRC,inferred,0x04075b12,0x0808633c
 Q_P_processMM,5609,mm_5609,-,inferred,,0x08086340
 Q_P_processMM,560a,rr_plmn_list_ind,T_P_RRC,inferred,0x04075b48,0x08086344
 Q_P_processMM,560b,mm_560b,-,inferred,,0x08086396
 Q_P_processMM,560c,mm_560c,-,inferred,,0x0808639a
-Q_P_processMM,560d,mm_560d,T_P_RRC,inferred,0x04075b78,0x080863ba
+Q_P_processMM,560d,rr_sms_failed_ind,T_P_RRC,inferred,0x04075b78,0x080863ba
 Q_P_processMM,560e,mm_est_req,T_P_CC,observed,0x082486fa,0x08085f36
 Q_P_processMM,560e,mm_est_req,T_P_SMC,inferred,0x080dcd26,0x08085f36
 Q_P_processMM,560e,mm_est_req,T_P_SS,inferred,0x0824880a,0x08085f36

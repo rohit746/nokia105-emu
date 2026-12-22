@@ -4,4 +4,5 @@ address,kind,name,module,level,evidence
 0x040379dc,thumb,l1_monitor_hook,layer1,L2,void (void): does nothing; layer 1 calls it; inferred: from its code
 0x04042f44,thumb,l1_calibration_reset,layer1,L2,int (void): goes back to the start of a calibration in layer 1 and gives the DSP a command; 0; inferred: from its code
 0x04042f60,thumb,l1_calibration_value,layer1,L2,"void *(what, index, band): where a number of the radio's calibration lies in the settings at 0x04302f40: a table for each of four bands, and an offset for what is asked; 0 for unknown ones; inferred: from its code"
+0x04079c30,thumb,l1_cell_frame_offset,layer1,L2,"uint (channel, band): how many frames another cell is ahead, from layer 1's record of that channel: turns the channel into layer 1's own number, finds it among the 32 records and takes the word there; an assertion and 0 for one it hasn't got; inferred: from its code"
 0x04302f40,label,l1_calibration_settings,layer1,L1,observed: a pointer to the radio's calibration; 0x04042f60 reads it
