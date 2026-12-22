@@ -1,16 +1,16 @@
 {
-  "source": "ac065ec717cae5e2",
+  "source": "64df920495dd4392",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25557,
+  "functions": 25559,
   "executed": 6727,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 192,
-    "L1": 88,
-    "L2": 292,
+    "L0": 189,
+    "L1": 135,
+    "L2": 407,
     "L3": 249
   },
   "strays": [],
@@ -27,7 +27,7 @@
       "size": 771604,
       "code": 589330,
       "data": 182274,
-      "functions": 6221,
+      "functions": 6222,
       "executed": 2378
     },
     "kern_data": {
@@ -48,7 +48,7 @@
       "size": 2935028,
       "code": 2307520,
       "data": 627508,
-      "functions": 17345,
+      "functions": 17346,
       "executed": 3191
     },
     "rsrc": {

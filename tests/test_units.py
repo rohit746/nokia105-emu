@@ -55,6 +55,7 @@ import keypad  # noqa: E402
 import lcd  # noqa: E402
 import ledger  # noqa: E402
 import lzma_engine  # noqa: E402
+import messages  # noqa: E402
 import mkelf  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
@@ -1589,6 +1590,55 @@ class BootPath(MachineCase):
                          for case in ("normal", "strap"))
         self.assertEqual(normal ^ strap, 2)
         self.assertEqual(strap & 2, 0)
+
+
+class Tracer(MachineCase):
+    """tools/messages.py watching stubs that stand for the kernel's functions."""
+
+    RETURN = 0xe12fff1e             # bx lr
+    SIGNAL_SEND = 0x04002000
+    QUEUE, SIGNAL, THREAD, MESSAGE = 0x04003000, 0x04003100, 0x04003200, 0x04003300
+    NAMES = {0x04003400: b"inbox", 0x04003420: b"worker"}
+
+    @staticmethod
+    def call(function, **registers):
+        """Loads registers and calls a function, all from literals."""
+        code = []
+        for name, value in registers.items():
+            code += [0xe59f0000 | (13 if name == "sp" else int(name[1:])) << 12, 0xea000000, value]     # ldr; b over it
+        return [*code, 0xe1a0e00f, 0xe59ff000, 0xea000000, function]                # mov lr, pc; ldr pc; b over it
+
+    def trace(self, program, state=0):
+        with mock.patch.object(messages, "SIGNAL_SEND", self.SIGNAL_SEND), contextlib.redirect_stdout(io.StringIO()):
+            m = self.closing(messages.Tracer(self.args([*program, *LOOP_WFI], "--max-blocks", "100")))
+        for address, words in {self.SIGNAL_SEND: [self.RETURN], messages.QUEUE_CREATE: [self.RETURN],
+                               messages.QUEUE_SEND: [self.RETURN],
+                               messages.QUEUE_RECEIVE: [0xe1a00002, self.RETURN],       # mov r0, r2: the status asked for
+                               self.QUEUE: [threadx.QUEUE_ID, 0x04003400], self.MESSAGE: [self.SIGNAL],
+                               self.SIGNAL: [0x00101234], self.THREAD + 0x28: [0x04003420],
+                               threadx.CURRENT: [self.THREAD], threadx.SYSTEM_STATE: [state]}.items():
+            m.uc.mem_write(address, struct.pack(f"<{len(words)}I", *words))
+        for address, name in self.NAMES.items():
+            m.uc.mem_write(address, name + b"\0")
+        return self.run_machine(m)
+
+    def test_a_message_goes_in_and_out(self):
+        sending = self.call(self.SIGNAL_SEND)
+        m = self.trace([*sending, *self.call(messages.QUEUE_SEND, r0=self.QUEUE, r1=self.MESSAGE),
+                        *self.call(messages.QUEUE_RECEIVE, r0=self.QUEUE, r1=self.MESSAGE, r2=0, sp=0x04008000),
+                        *self.call(messages.QUEUE_RECEIVE, r0=self.QUEUE, r1=self.MESSAGE, r2=10)])
+        self.assertEqual(m.sent, {("inbox", 0x1234, "worker", 4): 1}, "from the call of the function that sends signals")
+        self.assertEqual(m.received, {("inbox", 0x1234, "worker"): 1}, "an empty queue gives nothing")
+
+    def test_who_sends(self):
+        send = [*self.call(self.SIGNAL_SEND), *self.call(messages.QUEUE_SEND, r0=self.QUEUE, r1=self.MESSAGE)]
+        for state, sender in ((1, messages.INTERRUPT), (threadx.INITIALIZING, messages.SETUP)):
+            self.assertEqual(list(self.trace(send, state).sent), [("inbox", 0x1234, sender, 4)])
+
+    def test_queues(self):
+        m = self.trace([*poke(0x04008000, 80),
+                        *self.call(messages.QUEUE_CREATE, r1=0x04003400, r2=2, sp=0x04008000)])
+        self.assertEqual(m.queues, {"inbox": 10})
 
 
 class Machines(MachineCase):
@@ -3171,6 +3221,101 @@ count\terrors\t8
         (self.dir / "errors.csv").write_text("address\n")
         with self.assertRaisesRegex(SystemExit, "first line"):
             tracks.load_errors(self.dir / "errors.csv")
+
+
+class Messages(unittest.TestCase):
+    """tools/messages.py, on made-up code, and the tables it checks."""
+
+    QUEUE = messages.QueueRow("q", "t", "", "4", messages.OBSERVED, "0x00000100", "0x00000200", "signals")
+    MESSAGE = messages.Message("q", "0001", "go", "u", messages.OBSERVED, "0x00000300", "0x00000200")
+
+    def problems(self, queues, rows):
+        return list(messages.problems_in(queues, rows, {0x200}))
+
+    def test_the_tables(self):
+        queues, rows = messages.read(messages.QUEUES, messages.QueueRow), messages.read(messages.MESSAGES, messages.Message)
+        known = {int(r.address, 16) for r in ledger.load() if ":" not in r.address}
+        self.assertEqual(list(messages.problems_in(queues, rows, known)), [])
+        self.assertIn(messages.table(queues, rows), (ROOT / "docs" / "MESSAGES.md").read_text(), "run tools/messages.py table")
+
+    def test_what_is_wrong_in_the_files(self):
+        q, m = self.QUEUE, self.MESSAGE
+        self.assertEqual(self.problems([q], [m]), [])
+        self.assertEqual(self.problems([q], [m, m._replace(signal="0000")]), ["messages.csv isn't sorted"])
+        self.assertIn("messages.csv has ('q', '0001', 'u', 'observed') twice", self.problems([q], [m, m]))
+        self.assertEqual(self.problems([q], [m._replace(seen="seen")]), ["messages.csv: ('q', '0001', 'u', 'seen') is 'seen'"])
+        self.assertEqual(self.problems([q], [m._replace(queue="p")]), ["p 0001: queues.csv doesn't have the queue"])
+        self.assertEqual(self.problems([q], [m._replace(signal="1")]), ["q 1 is no signal"])
+        self.assertEqual(self.problems([q], [m._replace(name="")]), ["q 0001 has no name"])
+        self.assertEqual(self.problems([q], [m, m._replace(name="stop", sender="v")]), ["q 0001 has several names: go, stop"])
+        self.assertEqual(self.problems([q], [m._replace(sent_at="")]), ["q 0001: a sender and a call belong together"])
+        self.assertEqual(self.problems([q], [m._replace(sender="-", sent_at="")]), [])
+        self.assertEqual(self.problems([q], [m._replace(handler="0x00000400")]), ["q 0001: 0x00000400 has no row in the ledger"])
+        self.assertEqual(self.problems([q, q._replace(queue="q_2", entry="0x00000200", takes="as q")], [m]), [])
+        self.assertEqual(self.problems([q._replace(entry="0x00000200"), q._replace(queue="q_2", takes="as p")], [m]),
+                         ["q_2 is no queue as p: their tasks run different functions"])
+
+    def test_where_files_and_runs_differ(self):
+        def problems(sent=(("q", 1, "u", 0x300),), received=(("q", 1, "t"),), there=(("q", 4),), rows=(self.MESSAGE,)):
+            return list(messages.problems_with_runs([self.QUEUE], rows, collections.Counter(sent),
+                                                    collections.Counter(received), dict(there)))
+        self.assertEqual(problems(), [])
+        self.assertEqual(problems(sent=[("q", 2, "u", 0x300), ("q", 1, "u", 0x300)]),
+                         ["q 0002 u was seen, but has no row that says so"])
+        self.assertEqual(problems(sent=[]), ["q 0001 u is marked observed, but wasn't seen"])
+        self.assertEqual(problems(rows=[self.MESSAGE._replace(seen=messages.INFERRED)]),
+                         ["q 0001 u was seen, but has no row that says so"])
+        self.assertEqual(problems(sent=[("q", 1, "u", 0x304)]), ["q 0001 u was sent from 0x00000304"])
+        self.assertEqual(problems(received=[("q", 1, "v")]), ["q 0001 was taken by v, not t"])
+        self.assertEqual(problems(there=[("q", 5)]), ["queue q has room for 5, not 4"])
+        self.assertEqual(problems(there=[("q", 4), ("p", 1)]), ["queue p of the runs isn't in queues.csv"])
+        self.assertEqual(problems(there=[]), ["queue q is observed: it is not in the runs"])
+
+    def code(self, *words, at=0x04000000):
+        return [segments.Segment("kern", at, segments.PF_R | segments.PF_X, struct.pack(f"<{len(words)}I", *words))]
+
+    def test_the_calls_of_a_function(self):
+        """From Thumb and ARM code, straight and through a veneer."""
+        at = 0x04000000
+        parts = self.code(0xf80ef000,           # 00: bl 0x20
+                          0xe806f000,           # 04: blx 0x14
+                          0xeb000001,           # 08: bl 0x14
+                          0xea000000,           # 0c: b 0x14
+                          0,
+                          tracks.VENEER, at + 0x20 | 1,     # 14: goes on to 0x20
+                          0, 0x4770)
+        self.assertEqual(messages.calls_of(parts, [at + 0x20]), {at, at + 4, at + 8, at + 0xc})
+        self.assertEqual(messages.calls_of(parts, [at + 0x40]), set())
+
+    def test_the_tables_of_handlers(self):
+        at, a, b = 0x04000000, 0x08000101, 0x08000201
+        nothing = min(messages.NO_HANDLER - {0}) | 1
+        pairs = messages.table_handlers(self.code(0x5101, a, 0x5102, nothing, 0, 0), messages.Table(at, 3))
+        self.assertEqual(pairs, {0x5101: [a & ~1], 0x5102: []})
+        by_state = messages.table_handlers(self.code(0x1301, 0x1302, a, nothing, b, b), messages.Table(at, 2, at + 8, 2))
+        self.assertEqual(by_state, {0x1301: [a & ~1, b & ~1], 0x1302: [b & ~1]})
+        halves = messages.table_handlers(self.code(0x0c6b0c6a, a, b), messages.Table(at, 2, at + 4, width=2))
+        self.assertEqual(halves, {0xc6a: [a & ~1], 0xc6b: [b & ~1]})
+        in_a_row = messages.table_handlers(self.code(a, b), messages.Table(0xc01, 2, at))
+        self.assertEqual(in_a_row, {0xc01: [a & ~1], 0xc02: [b & ~1]})
+
+    def test_a_table_and_its_rows(self):
+        with mock.patch.object(messages, "TABLES", {"q": messages.Table(0x04000000, 2)}), \
+                mock.patch.object(messages, "BY_STATE", {}), \
+                mock.patch.object(messages, "calls_of", lambda parts, functions: set(functions) & {messages.SIGNAL_SEND}), \
+                mock.patch.object(messages, "UNUSED", set()):
+            parts = self.code(0x5101, 0x08000101, 0x5102, 0x08000201)
+            row = self.MESSAGE._replace(signal="5101", sent_at=f"0x{messages.SIGNAL_SEND:08x}", handler="0x08000100")
+            queue = self.QUEUE._replace(created_at="")
+            self.assertEqual(list(messages.problems_with_firmware([queue], [row], parts)), ["q 5102 has a handler, but no row"])
+            other = row._replace(signal="5102")
+            self.assertEqual(list(messages.problems_with_firmware([queue], [row, other], parts)),
+                             ["q 5102: its handlers are 0x08000200"])
+            silent = [m._replace(sender="-", sent_at="", handler=h) for m, h in ((row, "0x08000100"), (other, "0x08000200"))]
+            self.assertEqual(list(messages.problems_with_firmware([queue], silent, parts)),
+                             [f"0x{messages.SIGNAL_SEND:08x} sends, but no row has it"])
+            self.assertEqual(list(messages.problems_with_firmware([self.QUEUE], [row, other._replace(handler="0x08000200")], parts)),
+                             ["0x00000100 is in a row, but nothing there creates a queue"])
 
 
 class Runtime(unittest.TestCase):

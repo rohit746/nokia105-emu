@@ -1839,7 +1839,8 @@ id is its block's address plus 0x1000; the id; the thread at +8; its queue at
 +0xc4 and event flags at +0xfc. Threads talk by signals: `0x00019340` puts
 the address of one, id first, into the queue of the thread with that id, and
 `0x00018c68` waits for the next. A thread can't delete itself, so
-RTOS_Manage (id 100) does that for it.
+RTOS_Manage (id 100) does that for it. docs/MESSAGES.md maps the signals: who sends
+which to whom.
 
 **Memory.** `0x0400beca` makes two byte pools, Static Space (`0x043170e4`)
 and System Space (`0x0431712c`), and three heaps, Base, App and ISR. A heap

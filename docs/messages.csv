@@ -1,0 +1,1319 @@
+queue,signal,name,sender,seen,sent_at,handler
+Chng Freq Queue,f000,clock_change_req,caller,inferred,0x0001e3bc,0x0001e3f8
+Q_ASSI_WAV,0100,start,T_WAV,inferred,0x08202990,0x0820329c
+Q_ASSI_WAV,0101,stop,T_ASSI_WAV,inferred,0x08202ad8,0x0820329c
+Q_ASSI_WAV,0101,stop,T_WAV,inferred,0x08202ad8,0x0820329c
+Q_ASSI_WAV,0102,read_ahead,T_ASSI_WAV,inferred,0x08202afa,0x0820329c
+Q_ASSI_WAV,0102,read_ahead,caller,inferred,0x08202afa,0x0820329c
+Q_ASSI_WAV,0103,buffer_done,caller,inferred,0x08202b14,0x0820329c
+Q_AUDIO,a601,play_req,T_P_APP,observed,0x081edf56,0x040416f4
+Q_AUDIO,a601,play_req,caller,inferred,0x081edfd6,0x040416f4
+Q_AUDIO,a604,stop_req,T_P_APP,observed,0x081ee028,0x040416f4
+Q_AUDIO,a607,pause_req,caller,inferred,0x081ee0a6,0x040416f4
+Q_AUDIO,a60a,resume_req,caller,inferred,0x081ee120,0x040416f4
+Q_AUDIO,a60d,seek_req,caller,inferred,0x081ee188,0x040416f4
+Q_AUDIO,a610,audio_a610,caller,inferred,0x081ee204,0x040416f4
+Q_AUDIO,a613,audio_a613,-,inferred,,0x040416f4
+Q_AUDIO,a616,audio_a616,-,inferred,,0x040416f4
+Q_AUDIO,a621,audio_a621,T_WAV,inferred,0x04041672,0x040416f4
+Q_AUDIO,a624,finished_ind,T_MIDI,observed,0x040415a8,0x040416f4
+Q_AUDIO,a624,finished_ind,T_WAV,observed,0x040415a8,0x040416f4
+Q_AUDIO,a625,close_req,T_P_APP,observed,0x081edeee,0x040416f4
+Q_AUDIO,a63e,audio_a63e,caller,inferred,0x081edc8e,0x040416f4
+Q_AUDIO,a641,audio_a641,T_P_APP,observed,0x081edd86,0x040416f4
+Q_AUDIO,a644,audio_a644,caller,inferred,0x081ede80,0x040416f4
+Q_AUDIO,a647,audio_a647,caller,inferred,0x081ee392,0x040416f4
+Q_AUDIO,a64a,audio_a64a,caller,inferred,0x081ee4b2,0x040416f4
+Q_AUDIO,a64d,audio_a64d,T_P_APP,observed,0x081ee594,0x040416f4
+Q_AUDIO,a650,audio_a650,-,inferred,,0x040416f4
+Q_AUDIO,a657,audio_a657,caller,inferred,0x0403ff8e;0x080c9eec,0x040416f4
+Q_AUDIO,a658,audio_a658,-,inferred,,0x040416f4
+Q_AUDIO,a659,paused_ind,caller,inferred,0x0404162a,0x040416f4
+Q_AUDIO,a65c,set_device_req,T_P_APP,observed,0x081ee64a,0x040416f4
+Q_AUDIO,a65f,set_volume_req,T_P_APP,observed,0x081ee71e,0x040416f4
+Q_AUDIO,a65f,set_volume_req,caller,inferred,0x081ee6b8,0x040416f4
+Q_AUDIO,a660,set_handle_volume_req,caller,inferred,0x081ee78e,0x040416f4
+Q_AUDIO,a661,audio_a661,T_P_APP,observed,0x081ee7f6,0x040416f4
+Q_AUDIO,a662,audio_a662,caller,inferred,0x081ee872,0x040416f4
+Q_AUDIO,a663,audio_a663,caller,inferred,0x081ee8ce,0x040416f4
+Q_AUDIO,a664,audio_a664,T_P_APP,observed,0x081ee922,0x040416f4
+Q_AUDIO,a665,audio_a665,-,inferred,,0x040416f4
+Q_AUDIO,a666,audio_a666,-,inferred,,0x040416f4
+Q_AUDIO,a667,audio_a667,caller,inferred,0x0403ff40;0x04042800;0x080ca014,0x040416f4
+Q_AUDIO,a668,audio_a668,-,inferred,,0x040416f4
+Q_AUDIO,a669,audio_a669,caller,inferred,0x0806c948,0x040416f4
+Q_AUDIO,a66a,audio_a66a,-,inferred,,0x040416f4
+Q_AUDIO,a66b,audio_a66b,caller,inferred,0x081ee982,0x040416f4
+Q_AUDIO,a66c,get_info_req,caller,inferred,0x081ee258,0x040416f4
+Q_AUDIO,a66d,audio_a66d,caller,inferred,0x040403e2,0x040416f4
+Q_AUDIO_HAL_TASK,0004,codec_powered,SPRD_CODEC_TASK,observed,0x0403ee52,0x0403e886
+Q_AUDIO_HAL_TASK,0008,charge_event,CHGMNG_SRV,observed,0x0403e814,0x0403e886
+Q_AUD_DSP,0000,init,caller,inferred,0x080854d8,0x08084c3c
+Q_AUD_DSP,0001,process,caller,inferred,0x080854d8,0x08084c3c
+Q_AUD_DSP,0002,req_2,caller,inferred,0x080854d8,0x08084c3c
+Q_AUD_DSP,0003,req_3,caller,inferred,0x080854d8,0x08084c3c
+Q_AUD_DSP,0004,req_4,caller,inferred,0x080854d8,0x08084c3c
+Q_CHGMNG_SRV,0001,battery_check,System Timer Thread,observed,0x0001b27e,0x0001ba56
+Q_CHGMNG_SRV,0002,charge_check,System Timer Thread,observed,0x0001b27e,0x0001ba56
+Q_CHGMNG_SRV,0003,charger_in,interrupt,observed,0x0001b27e,0x0001ba56
+Q_CHGMNG_SRV,0004,charger_out,interrupt,observed,0x0001b27e,0x0001ba56
+Q_CHGMNG_SRV,0006,charger_in_fault_mode,caller,inferred,0x0001b27e,0x0001ba56
+Q_CHGMNG_SRV,0007,battery_removed,caller,inferred,0x0001b27e,0x0001ba56
+Q_CM,1e12,rr_routing_req,set-up,observed,0x0806ff12,
+Q_CM,4101,smr_routing_req,set-up,observed,0x0806fe2a,
+Q_CM,420a,smc_routing_req,set-up,observed,0x0806fe7a,
+Q_CM,4d06,ss_routing_req,set-up,observed,0x0806fec4,
+Q_CM,5109,cc_routing_req,set-up,observed,0x0806fde0,
+Q_CM,5624,mm_routing_req,set-up,observed,0x0806ff9e,
+Q_DIAG,*,any,T_CM,inferred,0x0403bd6a,0x04003f46
+Q_DIAG,0100,trace_0100,T_P_LAYER1,inferred,0x0404329a;0x040434dc;0x04045154,0x04003f46
+Q_DIAG,0101,trace_0101,T_P_LAYER1,inferred,0x04043442;0x0404352a,0x04003f46
+Q_DIAG,0c7c,trace_0c7c,T_P_LAYER1,inferred,0x04043be2;0x04043d44,0x04003f46
+Q_DIAG,0c7e,trace_0c7e,T_P_LAYER1,inferred,0x0404470c,0x04003f46
+Q_EFS,0000,commit,MMIPB_PB_TASK,observed,0x04032c30,0x040329d4
+Q_EFS,0000,commit,T_P_APP,observed,0x04032c30,0x040329d4
+Q_EFS,0000,commit,T_P_NVSMS,observed,0x04032c30,0x040329d4
+Q_EFS,0000,commit,T_TIMESVR,observed,0x04032c30,0x040329d4
+Q_IMGPROC_SCALE,0000,scale,caller,inferred,0x08280b0e,0x08280972
+Q_ISP,0000,command,T_JPEG,observed,0x0800f64c,0x080137b2
+Q_ISP,0000,command,T_P_APP,observed,0x0800f64c,0x080137b2
+Q_ISP,0004,command_4,T_P_APP,observed,0x0800f64c,0x080137b2
+Q_ISP,5a00,command_owning_data,T_P_APP,observed,0x0800f64c,0x080137b2
+Q_ISP,5a04,command_4_owning_data,hisr1,observed,0x0800f64c,0x080137b2
+Q_JPEG,0000,decode_start,T_JPEG_DECODER,observed,0x04079e58,0x0407a0b8
+Q_JPEG,0000,decode_start,caller,inferred,0x04079fa4;0x0407a054,0x0407a0b8
+Q_JPEG,0001,encode_start,caller,inferred,0x04079f00,0x0407a0b8
+Q_JPEG,0002,decode_done,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,0003,encode_done,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,0005,slice_5,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,0006,slice_6,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,0007,slice_7,-,inferred,,0x0407a0b8
+Q_JPEG,0008,slice_8,-,inferred,,0x0407a0b8
+Q_JPEG,0009,stop,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,000a,error,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,000b,exit,T_JPEG_DECODER,observed,0x04079dd0,0x0407a0b8
+Q_JPEG_DECODER,0000,decode,T_IMG_DEC,observed,0x081f1558,0x081f1390
+Q_JPEG_DECODER,0001,thumbnail_decode,caller,inferred,0x081f1558,0x081f1390
+Q_KPDSVR,*,any,T_DIAG,inferred,0x04003f24,0x0403bf04
+Q_KPDSVR,0201,key_down,T_DIAG,inferred,0x040039ec;0x04003a0c,0x0403bf04
+Q_KPDSVR,0201,key_down,hisr2,observed,0x0403bed2,0x0403bf04
+Q_KPDSVR,0201,key_down,interrupt,observed,0x0403bed2,0x0403bf04
+Q_KPDSVR,0202,key_up,T_DIAG,inferred,0x04003a0c,0x0403bf04
+Q_KPDSVR,0202,key_up,hisr2,observed,0x0403bed2,0x0403bf04
+Q_KPDSVR,0202,key_up,interrupt,observed,0x0403bed2,0x0403bf04
+Q_KPDSVR,0205,lcd_clear,-,inferred,,0x0403bf04
+Q_LVVE,0000,tx_open,caller,inferred,0x08243f94,0x08243a98
+Q_LVVE,0001,tx_process,caller,inferred,0x0824402c,0x08243a98
+Q_LVVE,0002,rx_process,caller,inferred,0x08244124,0x08243a98
+Q_LVVE,0003,req_3,caller,inferred,0x0824408c,0x08243a98
+Q_LVVE,0004,close,caller,inferred,0x08244156,0x08243a98
+Q_MMIPB_PB_TASK,0001,contacts_load,T_P_APP,observed,0x0808e046,0x0808ded4
+Q_MMIPB_PB_TASK,0002,contact_read,caller,inferred,0x0808e046,0x0808ded4
+Q_MMIPB_PB_TASK,0003,contact_write,T_P_APP,observed,0x0808e046,0x0808ded4
+Q_MMIPB_PB_TASK,0004,contact_delete,caller,inferred,0x0808e046,0x0808ded4
+Q_PGA_ADJ_TASK,0001,gain_adjust_start,-,inferred,,0x0403d89a
+Q_PGA_ADJ_TASK,0002,gain_adjust_step,caller,inferred,0x0403d6aa,0x0403d89a
+Q_P_APP,0201,key_down,T_KPDSVR,observed,0x08014236,0x0400f63c
+Q_P_APP,0202,key_up,T_KPDSVR,observed,0x08014236,0x0400f63c
+Q_P_APP,0604,contact_read_done,MMIPB_PB_TASK,inferred,0x0808dece,0x0400f63c
+Q_P_APP,0605,contact_write_done,MMIPB_PB_TASK,observed,0x0808dece,0x0400f63c
+Q_P_APP,0606,contact_delete_done,MMIPB_PB_TASK,inferred,0x0808dece,0x0400f63c
+Q_P_APP,0607,contacts_loaded,MMIPB_PB_TASK,observed,0x0808dece,0x0400f63c
+Q_P_APP,0711,event_0711,T_P_APP,inferred,0x08017ae0,0x0400f63c
+Q_P_APP,0902,minute_tick,T_TIMESVR,observed,0x04025d7c,0x0400f63c
+Q_P_APP,0903,time_event_3,T_TIMESVR,inferred,0x04025d7c,0x0400f63c
+Q_P_APP,0905,alarm_ind,T_TIMESVR,observed,0x04025d7c,0x0400f63c
+Q_P_APP,a101,network_status_ind,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a102,network_a102,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a103,network_a103,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a104,network_a104,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a10b,network_a10b,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a10c,network_a10c,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a10d,sim_status_ind,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a10e,network_a10e,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a111,network_a111,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a112,network_a112,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a113,phone_off_cnf,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a114,network_a114,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a116,network_a116,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a117,network_a117,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a119,network_a119,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a11a,network_a11a,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a11b,network_a11b,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a11d,network_a11d,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a11e,network_a11e,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a11f,network_a11f,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a120,network_a120,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a121,network_a121,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a122,network_a122,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a124,network_on_cnf,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a125,network_off_cnf,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a126,sim_on_cnf,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a127,network_a127,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a128,sim_deactivate_cnf,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a12b,network_a12b,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a12f,network_a12f,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a130,network_a130,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a131,network_a131,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a132,network_a132,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a133,phonebook_a133,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a134,phonebook_a134,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a135,network_a135,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a136,phonebook_a136,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a137,phonebook_a137,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a138,phonebook_a138,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a139,phonebook_a139,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a13a,network_a13a,T_P_MN,observed,0x081f9206,0x0400f63c
+Q_P_APP,a13b,network_a13b,T_P_MN,inferred,0x081f9206,0x0400f63c
+Q_P_APP,a13c,phonebook_a13c,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a13d,phonebook_a13d,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a13e,phonebook_a13e,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a140,phonebook_write_cnf,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a141,phonebook_changed_ind,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a142,phonebook_delete_cnf,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a143,phonebook_a143,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a144,phonebook_a144,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a151,phonebook_a151,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a152,phonebook_a152,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a153,phonebook_a153,T_P_MN,inferred,0x0807dcdc,0x0400f63c
+Q_P_APP,a156,call_a156,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a157,call_started_ind,T_P_MN,observed,0x080706e2,0x0400f63c
+Q_P_APP,a158,call_alerting_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a159,call_connected_in_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a15a,call_connected_out_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a15b,call_ended_ind,T_P_MN,observed,0x080706e2,0x0400f63c
+Q_P_APP,a15c,call_error_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a15d,call_incoming_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a15e,dtmf_start_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a15f,dtmf_stop_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a160,call_hold_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a161,call_a161,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a162,call_hold_started_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a163,call_retrieve_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a164,call_a164,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a165,call_retrieve_started_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a166,conference_build_started_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a167,conference_split_started_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a168,call_a168,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a16b,call_a16b,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a16d,call_modify_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a16e,call_modify_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a16f,call_a16f,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a170,conference_build_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a171,call_a171,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a172,conference_split_cnf,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a175,call_a175,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a176,call_cause_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a178,call_setup_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a179,call_a179,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a17a,call_a17a,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a17b,call_end_started_ind,T_P_MN,observed,0x080706e2,0x0400f63c
+Q_P_APP,a17c,call_a17c,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a17d,call_a17d,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a17e,call_accept_started_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a17f,call_disconnect_ind,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a180,call_a180,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,a19d,sms_ready_ind,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a19e,sms_a19e,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a0,sms_read_cnf,T_P_MN,observed,0x0807484e,0x0400f63c
+Q_P_APP,a1a1,sms_a1a1,T_P_MN,observed,0x0807484e,0x0400f63c
+Q_P_APP,a1a2,sms_a1a2,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a3,sms_a1a3,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a4,sms_a1a4,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a5,sms_a1a5,T_P_MN,observed,0x0807484e,0x0400f63c
+Q_P_APP,a1a6,sms_a1a6,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a7,sms_a1a7,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a8,sms_a1a8,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1a9,sms_a1a9,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1aa,sms_a1aa,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1ab,sms_a1ab,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1ac,sms_a1ac,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1ae,sms_a1ae,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1af,sms_a1af,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b0,sms_a1b0,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b1,sms_a1b1,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b2,sms_a1b2,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b3,sms_a1b3,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b4,sms_a1b4,T_P_MN,inferred,0x0807484e,0x0400f63c
+Q_P_APP,a1b7,cbs_a1b7,T_P_MN,inferred,0x081f97b4,0x0400f63c
+Q_P_APP,a1b8,cbs_a1b8,T_P_MN,inferred,0x081f97b4,0x0400f63c
+Q_P_APP,a1b9,cbs_a1b9,T_P_MN,inferred,0x081f97b4,0x0400f63c
+Q_P_APP,a1ba,cbs_a1ba,T_P_MN,inferred,0x081f97b4,0x0400f63c
+Q_P_APP,a1bc,cbs_a1bc,T_P_MN,inferred,0x081f97b4,0x0400f63c
+Q_P_APP,a1c0,ss_password_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c1,ussd_request_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c2,ussd_notify_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c3,ss_a1c3,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c4,ss_register_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c5,ss_erase_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c6,ss_activate_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c7,ss_deactivate_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c8,ss_interrogate_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1c9,ss_password_started_ind,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1ca,ss_a1ca,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1cb,ss_register_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1cc,ss_erase_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1cd,ss_activate_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1ce,ss_deactivate_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1cf,ss_interrogate_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1d0,ss_password_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1d1,ss_a1d1,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1d2,ussd_cnf,T_P_MN,inferred,0x081fc1f4,0x0400f63c
+Q_P_APP,a1d5,stk_setup_event_list_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1d7,stk_refresh_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1d8,stk_display_text_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1d9,stk_get_inkey_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1da,stk_get_input_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1db,stk_play_tone_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1dc,stk_setup_menu_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1dd,stk_select_item_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e0,stk_setup_idle_text_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e1,stk_language_notification_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e2,stk_send_sms_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e3,stk_a1e3,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e4,stk_a1e4,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e5,stk_a1e5,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e6,stk_send_ss_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e7,stk_send_ussd_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e8,stk_a1e8,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1e9,stk_a1e9,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1ea,stk_setup_call_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1eb,stk_send_dtmf_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1ed,stk_a1ed,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f0,stk_local_info_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f1,stk_more_time_ind,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f2,stk_a1f2,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f3,stk_a1f3,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f4,stk_a1f4,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f5,stk_a1f5,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f6,stk_a1f6,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f7,stk_a1f7,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f8,stk_a1f8,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1f9,stk_a1f9,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1fd,stk_a1fd,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1fe,stk_a1fe,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a1ff,stk_a1ff,T_P_MN,inferred,0x081fca38,0x0400f63c
+Q_P_APP,a203,event_a203,T_P_LAYER1,inferred,0x040489fc,0x0400f63c
+Q_P_APP,a205,event_a205,T_P_LAYER1,inferred,0x040489cc,0x0400f63c
+Q_P_APP,a206,event_a206,T_P_LAYER1,inferred,0x04048c20,0x0400f63c
+Q_P_APP,a207,event_a207,T_P_LAYER1,inferred,0x04048aaa,0x0400f63c
+Q_P_APP,a20d,playback_finished_ind,T_AUDIO,observed,0x08014236,0x0400f63c
+Q_P_APP,a401,battery_level_ind,CHGMNG_SRV,observed,0x0400f4dc,0x0400f63c
+Q_P_APP,a402,charging_started_ind,CHGMNG_SRV,observed,0x0400f4dc,0x0400f63c
+Q_P_APP,a403,event_a403,CHGMNG_SRV,inferred,0x0400f4dc,0x0400f63c
+Q_P_APP,a404,battery_low_ind,CHGMNG_SRV,observed,0x0400f4dc,0x0400f63c
+Q_P_APP,a405,event_a405,CHGMNG_SRV,inferred,0x0400f4dc,0x0400f63c
+Q_P_APP,a406,battery_full_ind,CHGMNG_SRV,observed,0x0400f4dc,0x0400f63c
+Q_P_APP,a407,charger_out_ind,CHGMNG_SRV,observed,0x0400f4dc,0x0400f63c
+Q_P_APP,a408,event_a408,CHGMNG_SRV,inferred,0x0400f4dc,0x0400f63c
+Q_P_APP,a409,battery_removed_ind,CHGMNG_SRV,inferred,0x0400f4dc,0x0400f63c
+Q_P_APP,a501,usb_host_connected,T_USB_VBUS_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a502,usb_unplugged,T_USB_VBUS_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a503,usb_event_410,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a504,usb_failed,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a505,usb_function_1_started,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a506,usb_function_1_stopped,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a507,usb_function_2_started,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a508,usb_function_2_stopped,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a509,usb_function_3_started,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a50a,usb_function_3_stopped,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a50b,usb_function_4_started,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,a50c,usb_function_4_stopped,T_USBSERVICE_HANDLER,inferred,0x0400f492,0x0400f63c
+Q_P_APP,b202,event_b202,T_P_MN,inferred,0x080706e2,0x0400f63c
+Q_P_APP,d501,event_d501,caller,inferred,0x08014236,0x0400f63c
+Q_P_APP,e101,file_copy_progress,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e105,file_search_done,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e109,event_e109,caller,inferred,0x08014236,0x0400f63c
+Q_P_APP,e10b,file_copy_ready_ind,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e10c,mmi_timer,System Timer Thread,observed,0x08014236,0x0400f63c
+Q_P_APP,e10f,file_rename_error_ind,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e110,file_rename_done_ind,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e111,file_rename_failed_ind,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,e112,file_delete_done,T_P_APP_FILE_TASK,inferred,0x0808b928,0x0400f63c
+Q_P_APP,ffff,event_ffff,caller,inferred,0x08014236,0x0400f63c
+Q_P_APP_FILE_TASK,0001,copy_start,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0002,copy_cancel,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0003,copy_free,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0004,copy_open,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0005,copy_step,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0006,copy_next,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0007,copy_7,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,0008,search_start,T_P_APP,inferred,0x0808bacc,0x0808cac0
+Q_P_APP_FILE_TASK,0009,search_step,T_P_APP,inferred,0x0808bacc,0x0808cac0
+Q_P_APP_FILE_TASK,000a,search_restart,T_P_APP,inferred,0x0808bacc,0x0808cac0
+Q_P_APP_FILE_TASK,000b,search_done,T_P_APP,inferred,0x0808bacc,0x0808cac0
+Q_P_APP_FILE_TASK,000c,search_cancel,T_P_APP,inferred,0x0808bacc,0x0808cac0
+Q_P_APP_FILE_TASK,000d,device_scan,T_P_APP,inferred,0x0808bf28,0x0808cac0
+Q_P_APP_FILE_TASK,000e,rename_start,-,inferred,,0x0808cac0
+Q_P_APP_FILE_TASK,000f,rename_step,T_P_APP,inferred,0x0808b95e,0x0808cac0
+Q_P_APP_FILE_TASK,0010,rename_free,T_P_APP,inferred,0x0808b95e,0x0808cac0
+Q_P_APP_FILE_TASK,0011,rename_cancel,T_P_APP,inferred,0x0808b95e,0x0808cac0
+Q_P_APP_FILE_TASK,0012,delete_all,-,inferred,,0x0808cac0
+Q_P_ATC,1355,sim_status_ind,-,inferred,,0x081eac62
+Q_P_ATC,1801,at_command_ind,caller,inferred,0x081e9a56,0x081eac62
+Q_P_ATC,1802,T_ATC_CALL_EXP_IND,System Timer Thread,inferred,0x0405d234,0x081eac62
+Q_P_ATC,1815,event_1815,caller,inferred,0x080bea26,0x081eac62
+Q_P_ATC,a101,network_status_ind,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a102,network_a102,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a103,network_a103,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a104,network_a104,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a10b,network_a10b,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a10c,network_a10c,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a10d,sim_status_ind,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a10e,network_a10e,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a111,network_a111,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a112,network_a112,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a113,phone_off_cnf,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a114,network_a114,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a116,network_a116,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a117,network_a117,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a119,network_a119,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a11a,network_a11a,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a11b,network_a11b,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a11d,network_a11d,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a11e,network_a11e,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a11f,network_a11f,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a120,network_a120,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a121,network_a121,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a122,network_a122,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a124,network_on_cnf,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a125,network_off_cnf,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a126,sim_on_cnf,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a127,network_a127,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a128,sim_deactivate_cnf,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a12f,network_a12f,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a130,network_a130,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a131,network_a131,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a132,network_a132,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a135,network_a135,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a13a,network_a13a,T_P_MN,observed,0x081f9206,0x081eac62
+Q_P_ATC,a13b,network_a13b,T_P_MN,inferred,0x081f9206,0x081eac62
+Q_P_ATC,a156,call_a156,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a157,call_started_ind,T_P_MN,observed,0x080706e2,0x081eac62
+Q_P_ATC,a158,call_alerting_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a159,call_connected_in_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a15a,call_connected_out_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a15b,call_ended_ind,T_P_MN,observed,0x080706e2,0x081eac62
+Q_P_ATC,a15c,call_error_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a15d,call_incoming_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a15e,dtmf_start_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a15f,dtmf_stop_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a160,call_hold_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a161,call_a161,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a162,call_hold_started_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a163,call_retrieve_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a164,call_a164,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a165,call_retrieve_started_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a166,conference_build_started_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a167,conference_split_started_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a168,call_a168,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a16b,call_a16b,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a16d,call_modify_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a16e,call_modify_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a16f,call_a16f,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a170,conference_build_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a171,call_a171,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a172,conference_split_cnf,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a175,call_a175,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a176,call_cause_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a178,call_setup_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a179,call_a179,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a17a,call_a17a,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a17b,call_end_started_ind,T_P_MN,observed,0x080706e2,0x081eac62
+Q_P_ATC,a17c,call_a17c,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a17d,call_a17d,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a17e,call_accept_started_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a17f,call_disconnect_ind,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a180,call_a180,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_ATC,a19d,sms_ready_ind,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a19e,sms_a19e,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a0,sms_read_cnf,T_P_MN,observed,0x0807484e,0x081eac62
+Q_P_ATC,a1a1,sms_a1a1,T_P_MN,observed,0x0807484e,0x081eac62
+Q_P_ATC,a1a2,sms_a1a2,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a3,sms_a1a3,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a4,sms_a1a4,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a5,sms_a1a5,T_P_MN,observed,0x0807484e,0x081eac62
+Q_P_ATC,a1a6,sms_a1a6,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a7,sms_a1a7,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a8,sms_a1a8,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1a9,sms_a1a9,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1aa,sms_a1aa,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1ab,sms_a1ab,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1ac,sms_a1ac,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1ae,sms_a1ae,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1af,sms_a1af,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1b0,sms_a1b0,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1b1,sms_a1b1,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1b2,sms_a1b2,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1b3,sms_a1b3,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1b4,sms_a1b4,T_P_MN,inferred,0x0807484e,0x081eac62
+Q_P_ATC,a1c0,ss_password_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c1,ussd_request_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c2,ussd_notify_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c3,ss_a1c3,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c4,ss_register_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c5,ss_erase_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c6,ss_activate_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c7,ss_deactivate_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c8,ss_interrogate_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1c9,ss_password_started_ind,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1ca,ss_a1ca,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1cb,ss_register_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1cc,ss_erase_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1cd,ss_activate_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1ce,ss_deactivate_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1cf,ss_interrogate_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1d0,ss_password_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1d1,ss_a1d1,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,a1d2,ussd_cnf,T_P_MN,inferred,0x081fc1f4,0x081eac62
+Q_P_ATC,b202,event_b202,T_P_MN,inferred,0x080706e2,0x081eac62
+Q_P_CALIBRATION,0c39,calibration_0c39,-,inferred,,0x04042f44
+Q_P_CALIBRATION,0c3a,calibration_0c3a,-,inferred,,0x0402e08e
+Q_P_CALIBRATION,0c45,calibration_0c45,-,inferred,,0x0405440c
+Q_P_CALIBRATION,0c52,dsp_command_2b,-,inferred,,0x04053f78
+Q_P_CALIBRATION,0c69,dsp_command_3b,-,inferred,,0x040540f8
+Q_P_CALIBRATION,0c6a,calibration_0c6a,T_DIAG,inferred,0x0402ca36,0x04043348
+Q_P_CALIBRATION,0c6b,calibration_0c6b,T_DIAG,inferred,0x0402ca36,0x040431b6
+Q_P_CALIBRATION,0c6c,calibration_0c6c,T_P_LAYER1,inferred,0x04043342,0x040514aa
+Q_P_CALIBRATION,0c6d,calibration_0c6d,T_P_LAYER1,inferred,0x04043342,0x04043a74
+Q_P_CALIBRATION,0c71,calibration_0c71,T_P_LAYER1,inferred,0x040436fa,
+Q_P_CALIBRATION,0c72,calibration_0c72,T_P_LAYER1,inferred,0x04043430,
+Q_P_CALIBRATION,0c73,calibration_0c73,T_P_LAYER1,inferred,0x04043430,
+Q_P_CALIBRATION,0c74,calibration_0c74,T_P_LAYER1,inferred,0x04043430,
+Q_P_CALIBRATION,0c75,calibration_0c75,T_P_LAYER1,inferred,0x04043430,
+Q_P_CALIBRATION,0c76,calibration_0c76,T_P_LAYER1,inferred,0x040451ce,
+Q_P_CALIBRATION,0c77,calibration_0c77,T_P_LAYER1,inferred,0x040451ce,
+Q_P_CALIBRATION,0c78,calibration_0c78,-,inferred,,0x04043a10
+Q_P_CALIBRATION,0c7a,calibration_0c7a,-,inferred,,0x04053dee
+Q_P_CALIBRATION,0c7b,calibration_0c7b,T_DIAG,inferred,0x0402cb0e,0x04043d66
+Q_P_CALIBRATION,0c7d,calibration_0c7d,T_DIAG,inferred,0x0402c8f2,
+Q_P_CALIBRATION,0c7f,calibration_0c7f,T_P_LAYER1,inferred,0x0404ad12,
+Q_P_CALIBRATION,0c82,calibration_0c82,T_P_RRC,inferred,0x0402d5ca,
+Q_P_CALIBRATION,0c83,calibration_0c83,T_P_RRC,inferred,0x0402d5ca,
+Q_P_CALIBRATION,0c85,calibration_0c85,T_P_RRC,inferred,0x0402d660,
+Q_P_CALIBRATION,0c86,calibration_0c86,T_P_RRC,inferred,0x0402d660,
+Q_P_CC,5101,mm_est_ind,T_P_processMM,inferred,0x08249402,0x081ff2ce
+Q_P_CC,5102,mm_est_cnf,T_P_processMM,inferred,0x082494ca,0x081ff380
+Q_P_CC,5103,mm_rel_ind,T_P_processMM,inferred,0x0824957a,0x081ff3a0
+Q_P_CC,5104,mm_data_ind,T_P_processMM,inferred,0x08249680,0x081ff3fa
+Q_P_CC,5105,mm_reest_cnf,T_P_processMM,inferred,0x08249760,0x081ff4a8
+Q_P_CC,5106,mm_error_ind,T_P_processMM,inferred,0x0824978a,0x081ff44e
+Q_P_CC,5108,mm_sync_ind,T_P_processMM,inferred,0x08249874,0x081ff418
+Q_P_CC,5109,cc_routing_req,set-up,observed,0x0806fde0,0x081ff068
+Q_P_CC,510a,cc_setup_req,T_P_MN,observed,0x08239b3e,0x081ff076
+Q_P_CC,510b,cc_connect_req,T_P_MN,inferred,0x08239da4,0x081ff096
+Q_P_CC,510c,cc_reject_req,T_P_MN,inferred,0x08239a4c,0x081ff0c8
+Q_P_CC,510d,cc_call_confirmed_req,T_P_MN,inferred,0x08239c6a,0x081ff0e8
+Q_P_CC,510e,cc_alerting_req,T_P_MN,inferred,0x08239d3c,0x081ff11a
+Q_P_CC,510f,cc_510f,-,inferred,,0x081ff14c
+Q_P_CC,5110,cc_disconnect_req,T_P_MN,observed,0x08239cda,0x081ff16c
+Q_P_CC,5111,cc_release_req,T_P_MN,inferred,0x08239be0,0x081ff18c
+Q_P_CC,5112,cc_facility_req,T_P_MN,inferred,0x08239f52,0x081ff1ac
+Q_P_CC,5113,cc_start_dtmf_req,T_P_MN,inferred,0x08239f94,0x081ff1cc
+Q_P_CC,5114,cc_stop_dtmf_req,T_P_MN,inferred,0x08239fd2,0x081ff1ec
+Q_P_CC,5115,cc_modify_req,T_P_MN,inferred,0x08239e7e,0x081ff20c
+Q_P_CC,5116,cc_modify_rsp,T_P_MN,inferred,0x08239ee8,0x081ff22c
+Q_P_CC,5117,cc_hold_req,T_P_MN,inferred,0x08239de2,0x081ff24c
+Q_P_CC,5118,cc_retrieve_req,T_P_MN,inferred,0x08239e2e,0x081ff27c
+Q_P_CC,5119,cc_status_info,T_P_MN,inferred,0x0823a028,0x081ff2ae
+Q_P_CC,511f,IDX0__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5120,IDX0__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5121,IDX0__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5122,IDX0__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5123,IDX0__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5124,IDX0__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5125,IDX0__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5126,IDX0__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5129,IDX0__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512a,IDX1__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512b,IDX1__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512c,IDX1__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512d,IDX1__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512e,IDX1__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,512f,IDX1__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5130,IDX1__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5131,IDX1__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5134,IDX1__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5135,IDX2__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5136,IDX2__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5137,IDX2__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5138,IDX2__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5139,IDX2__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,513a,IDX2__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,513b,IDX2__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,513c,IDX2__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,513f,IDX2__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5140,IDX3__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5141,IDX3__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5142,IDX3__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5143,IDX3__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5144,IDX3__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5145,IDX3__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5146,IDX3__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5147,IDX3__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514a,IDX3__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514b,IDX4__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514c,IDX4__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514d,IDX4__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514e,IDX4__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,514f,IDX4__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5150,IDX4__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5151,IDX4__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5152,IDX4__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5155,IDX4__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5156,IDX5__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5157,IDX5__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5158,IDX5__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5159,IDX5__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,515a,IDX5__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,515b,IDX5__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,515c,IDX5__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,515d,IDX5__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5160,IDX5__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5161,IDX6__T303_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5162,IDX6__T305_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5163,IDX6__T308_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5164,IDX6__T310_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5165,IDX6__T313_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5166,IDX6__T323_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5167,IDX6__T336_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,5168,IDX6__T337_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_CC,516b,IDX6__THOLD_OR_RETRIEVE_EXP_IND,System Timer Thread,inferred,0x0405d234,
+Q_P_DL,1b01,ph_block_ind,T_P_LAYER1,inferred,0x04053dc2,0x08086c96
+Q_P_DL,1b02,dl_1b02,T_P_LAYER1,inferred,0x08255408,0x08086c40
+Q_P_DL,1b03,ph_connect_ind,T_P_LAYER1,inferred,0x04053de8,0x08086972
+Q_P_DL,1b04,dl_est_req,T_P_RRA,inferred,0x080891ba,0x080869f2
+Q_P_DL,1b05,dl_rel_req,T_P_RRA,inferred,0x080891ba,0x08086a60
+Q_P_DL,1b06,dl_suspend_req,T_P_RRA,inferred,0x080891ba,0x08086aae
+Q_P_DL,1b07,dl_resume_req,T_P_RRA,inferred,0x080891ba,0x08086af2
+Q_P_DL,1b08,dl_reconnect_req,T_P_RRA,inferred,0x080891ba,0x08086b1e
+Q_P_DL,1b09,dl_data_req,T_P_RRA,inferred,0x080891ba,0x08086b4a
+Q_P_DL,1b0a,dl_unitdata_req,T_P_RRA,inferred,0x080891ba,0x08086b90
+Q_P_DL,1b0b,dl_reset_req,T_P_RRA,observed,0x080891ba,0x08086bfe
+Q_P_DL,1b0c,DL_SAPI0_T200_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808694e
+Q_P_DL,1b0d,DL_SAPI3_T200_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808694e
+Q_P_LAYER1,0c01,l1_start_req,T_P_LAYER1,inferred,0x0402cc9e,0x040514aa;0x04051506
+Q_P_LAYER1,0c01,l1_start_req,T_P_RRA,observed,0x08088c52,0x040514aa;0x04051506
+Q_P_LAYER1,0c02,l1_paging_params_req,T_P_RRA,observed,0x080891ba,0x04051618
+Q_P_LAYER1,0c03,power_sweep_req,T_P_LAYER1,inferred,0x0402ccc4,0x0402cfac;0x04051bfa;0x04051cfa
+Q_P_LAYER1,0c03,power_sweep_req,T_P_RRA,observed,0x08088ba2,0x0402cfac;0x04051bfa;0x04051cfa
+Q_P_LAYER1,0c04,bcch_camp_req,T_P_RRA,inferred,0x08088034;0x08088318;0x08088468;0x08088860;0x080890e8,0x04051a1a;0x04051d4e;0x0405248a;0x040529b4
+Q_P_LAYER1,0c05,idle_neighbour_list_req,T_P_RRA,inferred,0x080891ba,0x04051fcc;0x040527fe
+Q_P_LAYER1,0c06,bcch_decode_req,T_P_RRA,inferred,0x080891ba,0x040519ae;0x04052004;0x0405203c;0x040520a2;0x040526a0;0x040526ee
+Q_P_LAYER1,0c07,l1_0c07,T_P_RRA,inferred,0x080891ba,0x04051d20;0x040520ca
+Q_P_LAYER1,0c08,bsic_decode_req,T_P_RRA,inferred,0x080891ba,0x040517d6;0x040520e8;0x04052122
+Q_P_LAYER1,0c09,l1_0c09,T_P_RRA,inferred,0x08088494,0x040521d8;0x040523cc;0x04052748;0x04052836
+Q_P_LAYER1,0c0a,rach_start_req,T_P_RRA,inferred,0x0808837a,0x04052290;0x0405233a;0x04052354;0x040528a4
+Q_P_LAYER1,0c0b,rach_stop_req,T_P_RRA,inferred,0x0808954a,0x04052906
+Q_P_LAYER1,0c0c,immediate_assign_req,T_P_RRA,inferred,0x080891ba,0x04052bc4
+Q_P_LAYER1,0c0d,channel_assign_req,T_P_RRA,inferred,0x080891ba,0x04052dea
+Q_P_LAYER1,0c0e,channel_reconnect_req,T_P_RRA,inferred,0x080891ba,0x0405313a
+Q_P_LAYER1,0c0f,cipher_setting_req,T_P_RRA,inferred,0x080891ba,0x040531ce
+Q_P_LAYER1,0c10,frequency_redefinition_req,T_P_RRA,inferred,0x080891ba,0x040531f2
+Q_P_LAYER1,0c11,channel_mode_req,T_P_RRA,inferred,0x080891ba,0x040532de
+Q_P_LAYER1,0c12,handover_req,T_P_RRA,inferred,0x080891ba,0x0405332a
+Q_P_LAYER1,0c13,handover_reconnect_req,T_P_RRA,inferred,0x080891ba,0x04053790
+Q_P_LAYER1,0c14,timing_advance_req,T_P_RRA,inferred,0x080891ba,0x04053984
+Q_P_LAYER1,0c15,dedicated_cell_options_req,T_P_RRA,inferred,0x080891ba,0x040539f0
+Q_P_LAYER1,0c16,l1_0c16,T_P_RRA,inferred,0x080891ba,
+Q_P_LAYER1,0c17,dedicated_neighbour_list_req,T_P_RRA,inferred,0x080891ba,0x04053a24
+Q_P_LAYER1,0c18,l1_stop_req,T_P_RRA,observed,0x08088058,0x04051542
+Q_P_LAYER1,0c19,l1_0c19,T_P_RRA,inferred,0x080873c6;0x08088b78,0x0405162c;0x04051638;0x040516b0
+Q_P_LAYER1,0c1a,l1_0c1a,T_P_RRA,inferred,0x0808811a,0x04052914;0x04053848
+Q_P_LAYER1,0c1e,l1_0c1e,T_P_RRA,inferred,0x080891ba,
+Q_P_LAYER1,0c1f,l1_0c1f,T_P_RRA,inferred,0x080891ba,
+Q_P_LAYER1,0c20,l1_0c20,T_P_RRA,inferred,0x080891ba,
+Q_P_LAYER1,0c21,l1_0c21,T_P_RRA,inferred,0x080891ba,
+Q_P_LAYER1,0c22,l1_0c22,T_P_RRA,inferred,0x080891ba,0x04053c32
+Q_P_LAYER1,0c23,l1_0c23,T_P_RRA,inferred,0x080891ba,0x04053c6a
+Q_P_LAYER1,0c24,l1_0c24,T_P_RRA,inferred,0x080891ba,0x04053c76
+Q_P_LAYER1,0c33,cbs_start_req,T_P_RRA,inferred,0x08087262;0x080886b0,0x04053a9c;0x04053ae6
+Q_P_LAYER1,0c34,cbs_stop_req,T_P_RRA,inferred,0x08087262;0x08087ece;0x0808871c,0x04053ae8
+Q_P_LAYER1,0c35,cbs_channel_req,T_P_RRA,inferred,0x08087262,0x04053b22
+Q_P_LAYER1,0c36,cbs_block_req,T_P_RRA,inferred,0x08087262,0x04053bcc
+Q_P_LAYER1,0c37,tch_loop_close,T_P_SCT,inferred,0x0808572e,0x04053a7a
+Q_P_LAYER1,0c38,tch_loop_open,T_P_SCT,inferred,0x08085704,
+Q_P_LAYER1,0c39,l1_0c39,T_P_LAYER1,inferred,0x0404ad12,0x0405410c
+Q_P_LAYER1,0c3a,dsp_ind_0c3a,T_P_LAYER1,inferred,0x0404ad12,0x0402e08e;0x0405413a;0x04054144;0x04054172;0x040541b6;0x040541ee;0x0405423a;0x0405427e
+Q_P_LAYER1,0c3b,dsp_ind_0c3b,T_P_LAYER1,inferred,0x0404ad12,
+Q_P_LAYER1,0c3c,dsp_ind_0c3c,T_P_LAYER1,inferred,0x0404ad12,0x04054322;0x04054352
+Q_P_LAYER1,0c3d,dsp_ind_0c3d,T_P_LAYER1,inferred,0x0402de4c;0x0402e364;0x0402e6b2;0x0404ad12;0x0404fc6e,0x0404f808;0x0404f85c;0x0404f93e;0x0404fa2c;0x0404fab8;0x0404fb2a;0x0404fd9e;0x040501e2;0x0405082a
+Q_P_LAYER1,0c3e,dsp_ind_0c3e,T_P_LAYER1,inferred,0x0404a8f4,0x04049e38
+Q_P_LAYER1,0c3f,dsp_ind_0c3f,T_P_LAYER1,inferred,0x0404a95e,0x0404a070
+Q_P_LAYER1,0c40,dsp_ind_0c40,T_P_LAYER1,inferred,0x0404a920,0x0404a270
+Q_P_LAYER1,0c41,dsp_ind_0c41,T_P_LAYER1,inferred,0x0404a99c,0x0404840e;0x0404851c
+Q_P_LAYER1,0c42,dsp_ind_0c42,T_P_LAYER1,inferred,0x0402dec8;0x0402e506;0x0402eb4a;0x0404a9c8,0x0404a292
+Q_P_LAYER1,0c43,dsp_ind_0c43,T_P_LAYER1,inferred,0x0404ad12,0x0402db30;0x040542f0;0x04054364
+Q_P_LAYER1,0c44,dsp_ind_0c44,T_P_LAYER1,inferred,0x0404ad12,0x040543ae;0x04054402
+Q_P_LAYER1,0c45,dsp_ind_0c45,-,inferred,,0x0405440c
+Q_P_LAYER1,0c46,dsp_ind_0c46,T_P_LAYER1,inferred,0x0404ad12,
+Q_P_LAYER1,0c47,dsp_ind_0c47,T_P_LAYER1,inferred,0x0404ad12,0x0405445e;0x04054588
+Q_P_LAYER1,0c48,dsp_ind_0c48,T_P_LAYER1,inferred,0x0404ad12,0x0405469e;0x040546b6;0x040546ce;0x040546e6;0x0405473e;0x0405476c;0x04054784;0x040547ca;0x040547e2
+Q_P_LAYER1,0c49,dsp_ind_0c49,T_P_LAYER1,inferred,0x0404ad12,0x04054836
+Q_P_LAYER1,0c4a,dsp_ind_0c4a,T_P_LAYER1,inferred,0x0404ad12,0x040548a6
+Q_P_LAYER1,0c4b,dsp_ind_0c4b,T_P_LAYER1,inferred,0x0404ad12,0x0405488a
+Q_P_LAYER1,0c4c,dsp_ind_0c4c,T_P_LAYER1,inferred,0x0404ad12,0x04048a06
+Q_P_LAYER1,0c51,dsp_ind_0c51,T_P_LAYER1,inferred,0x0404ad12,0x040548be;0x040548c8;0x040548e8;0x04054908;0x04054928
+Q_P_LAYER1,0c52,dsp_command_2b,T_P_LAYER1,inferred,0x04050daa;0x04050dfe,0x04053f78
+Q_P_LAYER1,0c53,dsp_command_09,-,inferred,,0x04053f54
+Q_P_LAYER1,0c54,dsp_command_07,caller,inferred,0x04050af8,0x04053dee
+Q_P_LAYER1,0c55,l1_0c55,caller,inferred,0x04050b2c;0x04050bc4,0x04053e26
+Q_P_LAYER1,0c56,dsp_command_0b,caller,inferred,0x04050a54,0x04053e48
+Q_P_LAYER1,0c57,dsp_command_0a,T_P_LAYER1,inferred,0x04050f7a,0x04053eda
+Q_P_LAYER1,0c58,dsp_command_14_2e,T_P_LAYER1,inferred,0x04050b74;0x04050fa6,0x04053f2e
+Q_P_LAYER1,0c59,dsp_command_12,caller,inferred,0x04050ac4,0x04053e9e;0x04053eb8
+Q_P_LAYER1,0c5a,dsp_command_0f,caller,inferred,0x04050a9a,0x04053e6c
+Q_P_LAYER1,0c5b,l1_0c5b,-,inferred,,0x04053f70
+Q_P_LAYER1,0c5c,dsp_command_2f,-,inferred,,0x04053f8a
+Q_P_LAYER1,0c5d,dsp_command_08,caller,inferred,0x04050c0e,0x04053efa
+Q_P_LAYER1,0c5e,l1_0c5e,caller,inferred,0x04050cba,0x04053f96
+Q_P_LAYER1,0c5f,dsp_command_2e,caller,inferred,0x04050cea,0x04054030
+Q_P_LAYER1,0c60,dsp_command_26,-,inferred,,0x0405403e
+Q_P_LAYER1,0c61,dsp_command_1c,T_P_LAYER1,inferred,0x04050e52;0x04050e90,0x04054056
+Q_P_LAYER1,0c62,dsp_data_write,caller,inferred,0x04050eee,0x04054074
+Q_P_LAYER1,0c64,l1_0c64,-,inferred,,0x04053f74
+Q_P_LAYER1,0c65,l1_0c65,T_P_LAYER1,inferred,0x0402d16a;0x0402d4c8;0x040477c8,0x0402d236
+Q_P_LAYER1,0c66,dsp_command_raw,T_P_LAYER1,inferred,0x0405100a,0x0405408c
+Q_P_LAYER1,0c67,dsp_command_13,T_P_LAYER1,inferred,0x0405103a;0x04051098,0x040540ae
+Q_P_LAYER1,0c68,dsp_command_37,T_P_LAYER1,inferred,0x040510ca;0x040510f8;0x04051136;0x04051164,0x040540ec
+Q_P_LAYER1,0c69,dsp_command_3b,T_P_APP,observed,0x0402d994,0x040540f8
+Q_P_LAYER1,1201,l1_start_req,T_P_RRC,inferred,0x0402d564;0x0402d5f2,
+Q_P_LAYER1,1202,l1_paging_params_req,T_P_RRC,inferred,0x0402d58e;0x0402d61c,
+Q_P_LAYER1,1301,tch_loop_ind,T_P_SCT,inferred,0x08085704,
+Q_P_MN,1102,stk_command_ind,T_P_SIM,inferred,0x080643ca,0x081fc21e
+Q_P_MN,1103,stk_envelope_cnf,T_P_SIM,inferred,0x080644ca,0x081fc21e
+Q_P_MN,1104,stk_setup_event_list_rsp,T_P_MN,inferred,0x0807b488,0x081fc21e
+Q_P_MN,1105,stk_display_text_rsp,T_P_MN,inferred,0x0807b448,0x081fc21e
+Q_P_MN,1106,stk_get_inkey_rsp,T_P_MN,inferred,0x0807b3fc,0x081fc21e
+Q_P_MN,1107,stk_get_input_rsp,T_P_MN,inferred,0x0807b3b6,0x081fc21e
+Q_P_MN,1108,stk_play_tone_rsp,T_P_MN,inferred,0x0807b370,0x081fc21e
+Q_P_MN,1109,stk_setup_menu_rsp,T_P_MN,inferred,0x0807b330,0x081fc21e
+Q_P_MN,110a,stk_select_item_rsp,T_P_MN,inferred,0x0807b2f0,0x081fc21e
+Q_P_MN,110b,stk_local_info_rsp,T_P_MN,inferred,0x0807b2b0,0x081fc21e
+Q_P_MN,110c,stk_local_info_language_rsp,T_P_MN,inferred,0x0807b272,0x081fc21e
+Q_P_MN,110d,stk_setup_idle_text_rsp,T_P_MN,inferred,0x0807b1f4,0x081fc21e
+Q_P_MN,110e,stk_menu_selection,T_P_MN,inferred,0x0807b1b4;0x080ce4da,0x081fc21e
+Q_P_MN,110f,stk_110f,T_P_MN,inferred,0x0807b16c;0x080ce4da,0x081fc21e
+Q_P_MN,1110,stk_1110,T_P_MN,inferred,0x0807b126;0x080ce4da,0x081fc21e
+Q_P_MN,1111,stk_language_event,T_P_MN,inferred,0x0807b0e8;0x080ce4da,0x081fc21e
+Q_P_MN,1112,stk_1112,T_P_MN,inferred,0x0807b09c,0x081fc21e
+Q_P_MN,1113,stk_sms_download,T_P_MN,inferred,0x0807b05e;0x080ce4da,0x081fc21e
+Q_P_MN,1114,stk_cbs_download,T_P_MN,inferred,0x0807b01a;0x080ce4da,0x081fc21e
+Q_P_MN,1115,stk_sms_control,T_P_MN,inferred,0x0807afc4;0x080ce4da,0x081fc21e
+Q_P_MN,1116,stk_1116,T_P_MN,inferred,0x0807af84,0x081fc21e
+Q_P_MN,1117,stk_1117,T_P_MN,inferred,0x0807af3e,0x081fc21e
+Q_P_MN,1118,stk_ss_control,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,1119,stk_ussd_control,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,111a,stk_111a,T_P_MN,inferred,0x0807aeb4,0x081fc21e
+Q_P_MN,111b,stk_send_dtmf_rsp,T_P_MN,inferred,0x0807ae6e,0x081fc21e
+Q_P_MN,111c,stk_call_control,T_P_MN,inferred,0x0807ae2e;0x080ce4da,0x081fc21e
+Q_P_MN,111d,stk_incoming_call_event,T_P_MN,inferred,0x0807ade8;0x080ce4da,0x081fc21e
+Q_P_MN,111e,stk_call_connected_event,T_P_MN,inferred,0x0807ad9c;0x0807aefa;0x080ce4da,0x081fc21e
+Q_P_MN,111f,stk_call_disconnected_event,T_P_MN,inferred,0x0807ad32;0x080ce4da,0x081fc21e
+Q_P_MN,1120,stk_local_info_location_rsp,T_P_MN,inferred,0x0807ac9a,0x081fc21e
+Q_P_MN,1121,stk_location_event,T_P_MN,inferred,0x0807ace6;0x080ce4da,0x081fc21e
+Q_P_MN,1122,stk_local_info_imei_rsp,T_P_MN,inferred,0x0807b232,0x081fc21e
+Q_P_MN,1123,stk_local_info_measurements_rsp,T_P_MN,inferred,0x0807ac5c,0x081fc21e
+Q_P_MN,1124,stk_local_info_timing_advance_rsp,T_P_MN,inferred,0x0807ac1c,0x081fc21e
+Q_P_MN,1125,stk_1125,T_P_SIM,inferred,0x08063426,0x081fc21e
+Q_P_MN,1126,stk_1126,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,1126,stk_1126,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,1127,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,1127,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,1128,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,1128,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,1129,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,1129,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,112a,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,112a,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,112b,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,112b,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,112c,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,112c,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,112d,Timer_Manager_Timer,System Timer Thread,inferred,0x0405d234,0x081fc21e
+Q_P_MN,112d,Timer_Manager_Timer,T_P_MN,inferred,0x080ce4da,0x081fc21e
+Q_P_MN,112e,stk_112e,-,inferred,,0x081fc21e
+Q_P_MN,112f,stk_112f,-,inferred,,0x081fc21e
+Q_P_MN,1130,stk_1130,T_P_SIM,observed,0x08065dd2,0x081fc21e
+Q_P_MN,1131,stk_1131,T_P_SIM,inferred,0x08064550,0x081fc21e
+Q_P_MN,1132,stk_refresh_rsp,T_P_MN,inferred,0x0807b51e,0x081fc21e
+Q_P_MN,1133,stk_1133,-,inferred,,0x081fc21e
+Q_P_MN,1134,stk_1134,-,inferred,,0x081fc21e
+Q_P_MN,1135,stk_1135,-,inferred,,0x081fc21e
+Q_P_MN,1136,stk_1136,-,inferred,,0x081fc21e
+Q_P_MN,113c,stk_113c,-,inferred,,0x081fc21e
+Q_P_MN,113d,stk_113d,-,inferred,,0x081fc21e
+Q_P_MN,113e,stk_113e,-,inferred,,0x081fc21e
+Q_P_MN,113f,stk_113f,-,inferred,,0x081fc21e
+Q_P_MN,1140,stk_1140,-,inferred,,0x081fc21e
+Q_P_MN,1141,stk_1141,-,inferred,,0x081fc21e
+Q_P_MN,1142,stk_1142,-,inferred,,0x081fc21e
+Q_P_MN,1143,stk_1143,-,inferred,,0x081fc21e
+Q_P_MN,1144,stk_1144,T_P_SIM,inferred,0x08064454,0x081fc21e
+Q_P_MN,126e,cbs_126e,-,inferred,,0x08079ab0
+Q_P_MN,126f,cbs_block_ind,T_P_RRA,inferred,0x080893c2,0x08079a88
+Q_P_MN,1301,tch_loop_ind,-,inferred,,0x081f7b5e
+Q_P_MN,1302,rr_status_ind,T_P_RRC,inferred,0x04075bb2,
+Q_P_MN,1303,rr_signal_ind,T_P_RRC,inferred,0x04075c12,0x081f5d4e
+Q_P_MN,1306,ss_register_ind,T_P_SS,inferred,0x08248842,0x081f9ffe;0x081fa788
+Q_P_MN,1307,ss_facility_ind,T_P_SS,inferred,0x08248878,0x081fae5c
+Q_P_MN,1308,ss_release_ind,T_P_SS,inferred,0x082488c8,0x081fb110
+Q_P_MN,1309,cc_setup_ind,T_P_CC,inferred,0x0824827a,0x08071d9a
+Q_P_MN,130a,cc_connect_ind,T_P_CC,inferred,0x082482b4,0x080717be
+Q_P_MN,130b,cc_connect_ack_ind,T_P_CC,inferred,0x082482de,0x08072162
+Q_P_MN,130c,cc_failure_ind,T_P_CC,inferred,0x08248314,0x08071680;0x0807171e
+Q_P_MN,130d,cc_call_proceeding_ind,T_P_CC,inferred,0x082483ec,0x080714de
+Q_P_MN,130e,cc_progress_ind,T_P_CC,inferred,0x082483b4,0x0807187a
+Q_P_MN,130f,cc_alerting_ind,T_P_CC,inferred,0x08248424,0x0807176e
+Q_P_MN,1310,cc_notify_ind,T_P_CC,inferred,0x08248456,
+Q_P_MN,1311,cc_disconnect_ind,T_P_CC,inferred,0x0824848e,0x08071b02
+Q_P_MN,1312,cc_release_ind,T_P_CC,observed,0x0824834c,0x080722c0
+Q_P_MN,1313,call_1313,T_P_CC,inferred,0x0824837c,0x080723ac
+Q_P_MN,1314,cc_facility_ind,T_P_CC,inferred,0x082484ca,0x080727fc
+Q_P_MN,1315,cc_start_dtmf_cnf,T_P_CC,inferred,0x08248502,0x08072b56
+Q_P_MN,1316,cc_stop_dtmf_cnf,T_P_CC,inferred,0x0824852c,0x08072bb2
+Q_P_MN,1317,cc_modify_cnf,T_P_CC,inferred,0x08248564,0x08072d68
+Q_P_MN,1318,cc_modify_ind,T_P_CC,inferred,0x0824859c,0x08072da2
+Q_P_MN,1319,cc_sync_ind,T_P_CC,inferred,0x082485cc,
+Q_P_MN,131a,cc_hold_cnf,T_P_CC,inferred,0x08248604,0x08072ad2
+Q_P_MN,131b,cc_retrieve_cnf,T_P_CC,inferred,0x0824863c,0x08072b14
+Q_P_MN,131c,cc_status_enquiry_ind,T_P_CC,inferred,0x0824866a,0x08072812
+Q_P_MN,131d,cc_user_information_ind,T_P_CC,inferred,0x0824869e,
+Q_P_MN,131e,cc_congestion_ind,T_P_CC,inferred,0x082486d2,
+Q_P_MN,132e,mm_location_ind,T_P_processMM,inferred,0x08249012,0x081f7100
+Q_P_MN,132f,mm_detached_ind,T_P_processMM,observed,0x0824903c,0x081f66d0;0x081f66f2;0x081f78cc;0x081f8122
+Q_P_MN,1330,mm_failure_ind,T_P_processMM,inferred,0x08249082,0x081f71ea
+Q_P_MN,1331,mm_plmn_list_ind,T_P_processMM,inferred,0x082490bc,0x081f60cc;0x081f6156
+Q_P_MN,1332,mm_registration_ind,T_P_processMM,inferred,0x08249132,0x081f6616;0x081f6674;0x081f6aec;0x081f75d6;0x081f7650;0x081f76be
+Q_P_MN,1333,network_1333,T_P_processMM,inferred,0x082491ee,0x081f7380;0x081f73a6
+Q_P_MN,1334,network_1334,T_P_processMM,inferred,0x082491b0,0x081f8c42
+Q_P_MN,1335,network_1335,T_P_processMM,inferred,0x0824916e,0x081f8c54
+Q_P_MN,133e,network_133e,caller,inferred,0x081a31e2,0x081f632a
+Q_P_MN,133f,sim_file_read_cnf,T_P_SIM,inferred,0x08062ddc,0x0807f096
+Q_P_MN,1340,sim_1340,T_P_SIM,inferred,0x08062e5e,0x0807f096
+Q_P_MN,1341,sim_file_write_cnf,T_P_SIM,inferred,0x080631e2,0x0807f096
+Q_P_MN,1342,sim_1342,T_P_SIM,inferred,0x08063258,0x0807f096
+Q_P_MN,1343,sim_1343,-,inferred,,0x0807f096
+Q_P_MN,1345,sim_ready_ind,T_P_SIM,inferred,0x08063b5a,0x081f6822;0x081f6ff2;0x081f7ea6
+Q_P_MN,1346,network_1346,-,inferred,,0x081f7e62
+Q_P_MN,134a,sim_134a,-,inferred,,0x0807f096
+Q_P_MN,134b,phonebook_write_cnf,T_P_SIM,inferred,0x080c50d4,0x0807f096
+Q_P_MN,134c,phonebook_read_cnf,T_P_SIM,inferred,0x080c4b28,0x0807f096
+Q_P_MN,134d,phonebook_delete_cnf,T_P_SIM,inferred,0x080c5496,0x0807f096
+Q_P_MN,134e,sim_134e,T_P_SIM,inferred,0x080c527c,0x0807f096
+Q_P_MN,1350,phonebook_info_cnf,T_P_SIM,inferred,0x080c5672,0x0807f096
+Q_P_MN,1353,sim_pin_cnf,T_P_SIM,inferred,0x08064052,0x081f6cdc;0x081f7082;0x081f8262;0x081f82e2
+Q_P_MN,1355,sim_status_ind,T_P_SIM,observed,0x08066430;0x080667cc;0x0806684e;0x08066862,0x081f639e;0x081f7cd2
+Q_P_MN,1356,sim_absent_ind,T_P_SIM,inferred,0x08066178;0x08066216;0x08066cc4,0x081f6ba4;0x081f6c1a;0x081f7da8
+Q_P_MN,1357,network_1357,-,inferred,,0x081f7ae6;0x081f8190
+Q_P_MN,1358,network_1358,-,inferred,,0x081f7b22;0x081f81b6
+Q_P_MN,1359,sim_1359,T_P_SIM,inferred,0x0806434c,0x0807f096
+Q_P_MN,135a,sim_sms_info_cnf,T_P_SIM,inferred,0x080c3aac,0x08074c14
+Q_P_MN,135b,sim_sms_params_read_cnf,T_P_SIM,inferred,0x080c3a14,0x08074fd2
+Q_P_MN,135c,sim_sms_read_cnf,T_P_SIM,inferred,0x080c3b60,0x08075f06
+Q_P_MN,135d,sim_sms_write_cnf,T_P_SIM,inferred,0x080c3cb6,0x080762c0
+Q_P_MN,135f,sim_sms_overwrite_cnf,T_P_SIM,inferred,0x080c3eb4,0x08076318
+Q_P_MN,1360,sim_sms_status_set_cnf,T_P_SIM,inferred,0x080c4062,0x08076462
+Q_P_MN,1363,sim_sms_status_read_cnf,T_P_SIM,inferred,0x080c40f4,0x08074a98
+Q_P_MN,1364,sim_sms_status_write_cnf,T_P_SIM,inferred,0x080c419c,0x080765a6
+Q_P_MN,1365,sim_sms_params_write_cnf,T_P_SIM,inferred,0x080c4268,0x080765c4
+Q_P_MN,137e,network_137e,-,inferred,,0x081f7ae2
+Q_P_MN,137f,network_137f,-,inferred,,0x081f7ae2
+Q_P_MN,138c,sim_138c,-,inferred,,0x0807f096
+Q_P_MN,138d,call_138d,-,inferred,,0x080709e2
+Q_P_MN,138f,sim_138f,-,inferred,,0x0807f096
+Q_P_MN,1390,sim_1390,-,inferred,,0x0807f096
+Q_P_MN,1391,sim_1391,-,inferred,,0x0807f096
+Q_P_MN,1393,sim_1393,T_P_SIM,inferred,0x08063330,0x0807f096
+Q_P_MN,1395,sim_removed_ind,T_P_SIM,inferred,0x0806759c,0x081f7924;0x081f816a
+Q_P_MN,1396,network_1396,-,inferred,,0x081f6386;0x081f6498;0x081f7e0e;0x081f8354
+Q_P_MN,1397,network_1397,-,inferred,,0x081f7a46;0x081f81fc
+Q_P_MN,1398,sim_1398,-,inferred,,0x0807f096
+Q_P_MN,1399,sim_1399,-,inferred,,0x0807f096
+Q_P_MN,139a,network_139a,-,inferred,,0x081f8358
+Q_P_MN,139b,network_139b,T_P_SIM,inferred,0x08064806,0x081f858a
+Q_P_MN,139c,network_139c,T_P_SIM,inferred,0x080648c2,0x081f8698
+Q_P_MN,139d,network_139d,T_P_SIM,inferred,0x08064b02,0x081f86ce
+Q_P_MN,139e,network_139e,T_P_SIM,inferred,0x08064c72,0x081f8884
+Q_P_MN,139f,sim_139f,T_P_SIM,inferred,0x0806505e,0x0807f096
+Q_P_MN,13a0,sim_pin_state_ind,T_P_SIM,inferred,0x08066372,0x081f8d50
+Q_P_MN,13a1,network_13a1,T_P_SIM,inferred,0x08064e06,0x081f8926
+Q_P_MN,13a2,network_13a2,T_P_SIM,inferred,0x08064f82,0x081f8a0c
+Q_P_MN,13a3,sms_13a3,T_P_MN,inferred,0x080ce2a0,0x08076616
+Q_P_MN,13a4,sim_13a4,-,inferred,,0x0807f096
+Q_P_MN,13a5,network_13a5,T_P_SIM,inferred,0x08231b50,0x081f8342
+Q_P_MN,13a6,sim_13a6,-,inferred,,0x0807f096
+Q_P_MN,13a7,sim_13a7,-,inferred,,0x0807f096
+Q_P_MN,13a8,sim_13a8,-,inferred,,0x0807f096
+Q_P_MN,13a9,sim_13a9,-,inferred,,0x0807f096
+Q_P_MN,13aa,sim_13aa,T_P_SIM,inferred,0x0806529e,0x0807f096
+Q_P_MN,13ab,sim_13ab,T_P_SIM,inferred,0x080655f6,0x0807f096
+Q_P_MN,13ac,sim_13ac,-,inferred,,0x0807f096
+Q_P_MN,13ad,sim_13ad,-,inferred,,0x0807f096
+Q_P_MN,13ae,sim_13ae,-,inferred,,0x0807f096
+Q_P_MN,13af,sim_13af,-,inferred,,0x0807f096
+Q_P_MN,13b0,sim_13b0,-,inferred,,0x0807f096
+Q_P_MN,13b1,sim_13b1,-,inferred,,0x0807f096
+Q_P_MN,13b2,sim_off_ind,T_P_SIM,observed,0x08065db4,0x081f8d5e
+Q_P_MN,13b3,call_13b3,-,inferred,,0x080709e2
+Q_P_MN,13b4,MN_MPTY_EXP_IND,System Timer Thread,inferred,0x0405d234,0x080709e2
+Q_P_MN,13b5,call_13b5,-,inferred,,0x080709e2
+Q_P_MN,13b6,call_13b6,-,inferred,,0x080709e2
+Q_P_MN,13b7,call_13b7,-,inferred,,0x080709e2
+Q_P_MN,13b8,call_13b8,-,inferred,,0x080709e2
+Q_P_MN,13b9,call_13b9,-,inferred,,0x080709e2
+Q_P_MN,13ba,call_13ba,-,inferred,,0x080709e2
+Q_P_MN,13bb,call_13bb,-,inferred,,0x080709e2
+Q_P_MN,13bc,call_13bc,-,inferred,,0x080709e2
+Q_P_MN,13bd,call_13bd,-,inferred,,0x080709e2
+Q_P_MN,13be,call_13be,-,inferred,,0x080709e2
+Q_P_MN,13bf,call_13bf,-,inferred,,0x080709e2
+Q_P_MN,13c0,call_13c0,-,inferred,,0x080709e2
+Q_P_MN,13c1,call_13c1,-,inferred,,0x080709e2
+Q_P_MN,13c2,call_13c2,-,inferred,,0x080709e2
+Q_P_MN,13c3,call_13c3,-,inferred,,0x080709e2
+Q_P_MN,13c4,MN_SS_TIMER_EXP_IND,System Timer Thread,inferred,0x0405d234,0x081fb518
+Q_P_MN,13c5,MN_SS_RETRY_TIMER_EXP_IND,System Timer Thread,inferred,0x0405d234,0x081fbb08
+Q_P_MN,13c6,plmn_list_req,caller,inferred,0x081a20ec,0x081f7404;0x081f7420
+Q_P_MN,13c7,plmn_select_req,caller,inferred,0x081a20aa,0x081f7460;0x081f7482
+Q_P_MN,13c8,plmn_list_stop,caller,inferred,0x081a2128,0x081f73d4
+Q_P_MN,13ca,pin_enter_req,caller,inferred,0x081a21c8,0x081f68c8;0x081f7e1a;0x081f8d08
+Q_P_MN,13cb,pin_operation_req,T_P_MN,inferred,0x081a22ae,0x081f673c;0x081f6910;0x081f7f34
+Q_P_MN,13cc,phone_off_req,T_P_APP,observed,0x081a2204,0x081f621a;0x081f6392;0x081f81dc
+Q_P_MN,13ce,network_13ce,caller,inferred,0x081f627a,0x081f77e4;0x081f785c;0x081f789a
+Q_P_MN,13d2,network_13d2,T_P_MN,inferred,0x081a2582,0x081f7930;0x081f795a;0x081f7984
+Q_P_MN,13d3,network_13d3,T_P_MN,inferred,0x081a25d2,0x081f79b8;0x081f7a18
+Q_P_MN,13d4,network_13d4,-,inferred,,0x081f79b8;0x081f79d6
+Q_P_MN,13d5,network_on_req,T_P_APP,observed,0x081a2740,0x081f7c0a;0x081f7f9e;0x081f80ec
+Q_P_MN,13d6,network_off_req,caller,inferred,0x081a277c,0x081f80e0;0x081f80f8
+Q_P_MN,13d8,sim_on_req,T_P_APP,observed,0x081a27bc,0x081f7b7c;0x081f7c7e;0x081f8106
+Q_P_MN,13d9,sim_deactivate_req,-,inferred,,0x081f7bfc;0x081f7c9a;0x081f7cc4
+Q_P_MN,13da,call_start_req,T_P_APP,observed,0x08239504,0x0807132c;0x08073012
+Q_P_MN,13da,call_start_req,caller,inferred,0x08239310,0x0807132c;0x08073012
+Q_P_MN,13db,call_alerting_req,caller,inferred,0x0823955c,0x080720a8
+Q_P_MN,13dc,call_end_req,T_P_APP,observed,0x082391ac,0x08071998;0x08071ac2
+Q_P_MN,13dd,call_accept_req,caller,inferred,0x082395c6,0x080720e4
+Q_P_MN,13de,dtmf_start_req,caller,inferred,0x08239736,0x08071ade;0x080729b2
+Q_P_MN,13df,dtmf_stop_req,caller,inferred,0x0823978e,0x08071af2;0x08072a68
+Q_P_MN,13e0,call_hold_req,caller,inferred,0x0823963a,0x0807283e;0x080728b4
+Q_P_MN,13e1,call_retrieve_req,caller,inferred,0x08239686,0x08072928;0x0807293e
+Q_P_MN,13e2,call_swap_req,caller,inferred,0x082396da,0x08072e9a;0x08072ec0
+Q_P_MN,13e3,call_modify_req,-,inferred,,0x08072d0e;0x08072d22
+Q_P_MN,13e4,call_modify_rsp,-,inferred,,0x08072e36
+Q_P_MN,13e5,conference_build_req,caller,inferred,0x082397e2,0x08072bf8;0x08072c0a
+Q_P_MN,13e6,conference_split_req,caller,inferred,0x0823982e,0x08072c86;0x08072c98
+Q_P_MN,13ea,sms_read_req,T_P_APP,observed,0x08073e70,0x0807669e
+Q_P_MN,13eb,sms_13eb,-,inferred,,0x08076840;0x08076918
+Q_P_MN,13ed,sms_status_write_req,T_P_APP,observed,0x08073eea,0x080768ae
+Q_P_MN,13ef,sms_send_req,caller,inferred,0x08073608,0x08077e64;0x08077fd8
+Q_P_MN,13f0,sms_13f0,-,inferred,,0x08077f42;0x08077fd8
+Q_P_MN,13f1,sms_write_req,T_P_APP,observed,0x0807354c,0x08076d40
+Q_P_MN,13f2,sms_overwrite_req,caller,inferred,0x08073d3e,0x08076f24
+Q_P_MN,13f4,sms_13f4,caller,inferred,0x080740ec,0x08078014
+Q_P_MN,13f5,sms_13f5,-,inferred,,0x080781c6;0x08078260
+Q_P_MN,13f6,sms_13f6,caller,inferred,0x08074334,0x080790ea
+Q_P_MN,13f7,sms_13f7,-,inferred,,0x080791e4
+Q_P_MN,13f8,cbs_settings_req,caller,inferred,0x0823a130,0x080799e2
+Q_P_MN,13f9,cbs_switch_req,T_P_APP,observed,0x0823a0a6,0x08079acc
+Q_P_MN,13fa,cbs_13fa,caller,inferred,0x0823a19e,0x08079b34
+Q_P_MN,13fb,cbs_13fb,-,inferred,,0x08079bb8
+Q_P_MN,13fe,ss_register_req,caller,inferred,0x0823c868,0x081fa108;0x081feefe
+Q_P_MN,13ff,ss_erase_req,caller,inferred,0x0823c728,0x081fa1da;0x081feefe
+Q_P_MN,1400,ss_activate_req,caller,inferred,0x0823c644,0x081fa2b0;0x081feefe
+Q_P_MN,1401,ss_deactivate_req,caller,inferred,0x0823c524,0x081fa386;0x081feefe
+Q_P_MN,1402,ss_interrogate_req,caller,inferred,0x0823c41a,0x081fa45c;0x081feefe
+Q_P_MN,1403,ss_password_register_req,caller,inferred,0x0823c33c,0x081fa560;0x081feefe
+Q_P_MN,1404,ss_cancel_req,caller,inferred,0x0823cece,0x081fb370
+Q_P_MN,1405,ss_password_rsp,caller,inferred,0x0823cfa8,0x081fb3d8
+Q_P_MN,1406,ussd_req,caller,inferred,0x0823c9c2;0x0823cde4,0x081fa632;0x081feefe
+Q_P_MN,1407,ussd_rsp,caller,inferred,0x0823ce46;0x0823ce92,0x081fa764;0x081fb41c
+Q_P_MN,1408,ss_1408,-,inferred,,0x081fb4b4
+Q_P_MN,1415,sms_store_ready_ind,T_P_NVSMS,observed,0x08081060,0x08078d74
+Q_P_MN,1416,sms_store_read_cnf,T_P_NVSMS,observed,0x0808109c,0x08076768
+Q_P_MN,1417,sms_store_write_cnf,T_P_NVSMS,observed,0x08081170,0x08076eee
+Q_P_MN,1418,sms_store_overwrite_cnf,T_P_NVSMS,inferred,0x08081200,0x08077010
+Q_P_MN,141a,sms_store_status_cnf,T_P_NVSMS,observed,0x0808139e,0x080786a8
+Q_P_MN,141c,sms_141c,T_P_NVSMS,inferred,0x080814d6,0x08078622
+Q_P_MN,141d,sms_141d,T_P_NVSMS,inferred,0x080815c6,0x08078534
+Q_P_MN,141f,sms_141f,-,inferred,,0x08078706
+Q_P_MN,1420,sms_deliver_ind,T_P_SMR,inferred,0x0826f92e,0x08077c70
+Q_P_MN,1421,sms_result_ind,T_P_SMR,inferred,0x080dd2a0;0x080f62ce;0x0826f608,0x08078308
+Q_P_MN,1422,network_1422,-,inferred,,0x081f8d7c;0x081f8d80
+Q_P_MN,1423,network_1423,-,inferred,,0x081f8d84
+Q_P_MN,166d,stk_terminal_response_req,T_P_MN,inferred,0x080ce174,
+Q_P_MN,a1ec,stk_a1ec,T_P_MN,inferred,0x080ce174,0x080713ba
+Q_P_MN,a1f3,stk_a1f3,T_P_MN,inferred,0x080cdba6;0x080cdfea;0x080ce1da;0x080ce1fe;0x080ce534;0x080ce596;0x080ce5f8,0x081fc21e
+Q_P_MN,a1f3,stk_a1f3,T_P_SIM,inferred,0x08064440;0x080644f4;0x080bf312,0x081fc21e
+Q_P_NVSMS,1424,sms_store_init_req,T_P_APP,observed,0x080813c6,0x08081038
+Q_P_NVSMS,1424,sms_store_init_req,T_P_MN,observed,0x080813c6,0x08081038
+Q_P_NVSMS,1425,sms_store_read_req,T_P_MN,observed,0x0808123e,0x08081068
+Q_P_NVSMS,1426,sms_store_write_req,T_P_MN,observed,0x08081284,0x080810e6
+Q_P_NVSMS,1427,sms_store_overwrite_req,T_P_MN,inferred,0x080812dc,0x08081178
+Q_P_NVSMS,1429,sms_store_status_req,T_P_MN,observed,0x08081358,0x0808136c
+Q_P_NVSMS,142b,sms_store_142b,T_P_MN,inferred,0x08081430,0x08081436
+Q_P_NVSMS,142c,sms_store_142c,T_P_MN,inferred,0x08081528,0x0808152e
+Q_P_RRA,1201,l1_start_req,T_P_RRC,observed,0x04075c3a,0x08088c5e
+Q_P_RRA,1202,l1_paging_params_req,T_P_RRC,observed,0x04075c7a,0x08088c5e
+Q_P_RRA,1203,power_sweep_req,T_P_RRC,observed,0x04075cce,0x08088c5e
+Q_P_RRA,1204,bcch_camp_req,T_P_RRC,inferred,0x04075d28,0x08088c5e
+Q_P_RRA,1205,idle_neighbour_list_req,T_P_RRC,inferred,0x04075d70,0x08088c5e
+Q_P_RRA,1206,bcch_decode_req,T_P_RRC,inferred,0x04075dda,0x08088c5e
+Q_P_RRA,1208,bsic_decode_req,T_P_RRC,inferred,0x04075e0c,0x08088c5e
+Q_P_RRA,1209,l1_1209,T_P_RRC,inferred,0x04075e3a,0x08088c5e
+Q_P_RRA,120a,rach_start_req,T_P_RRC,inferred,0x04075e6c,0x08088c5e
+Q_P_RRA,120b,rach_stop_req,T_P_RRC,inferred,0x04075e8e,0x08088c5e
+Q_P_RRA,120c,immediate_assign_req,T_P_RRC,inferred,0x04075f1c,0x08088c5e
+Q_P_RRA,120d,channel_assign_req,T_P_RRC,inferred,0x04075f5e,0x08088c5e
+Q_P_RRA,120e,channel_reconnect_req,T_P_RRC,inferred,0x04075f80,0x08088c5e
+Q_P_RRA,120f,cipher_setting_req,T_P_RRC,inferred,0x04075ffa,0x08088c5e
+Q_P_RRA,1210,frequency_redefinition_req,T_P_RRC,inferred,0x04076056,0x08088c5e
+Q_P_RRA,1211,channel_mode_req,T_P_RRC,inferred,0x04075fba,0x08088c5e
+Q_P_RRA,1212,handover_req,T_P_RRC,inferred,0x040760a6,0x08088c5e
+Q_P_RRA,1213,handover_reconnect_req,T_P_RRC,inferred,0x040760c8,0x08088c5e
+Q_P_RRA,1214,timing_advance_req,T_P_RRC,inferred,0x040760ee,0x08088c5e
+Q_P_RRA,1215,dedicated_cell_options_req,T_P_RRC,inferred,0x0407613c,0x08088c5e
+Q_P_RRA,1216,l1_1216,T_P_RRC,inferred,0x0407616c,0x08088c5e
+Q_P_RRA,1217,dedicated_neighbour_list_req,T_P_RRC,inferred,0x040761d8,0x08088c5e
+Q_P_RRA,1218,l1_stop_req,T_P_RRC,observed,0x04076222,0x08088c5e
+Q_P_RRA,1219,l1_1219,T_P_RRC,inferred,0x04076256,0x08088c5e
+Q_P_RRA,121a,l1_121a,T_P_RRC,observed,0x0407628a,0x08088c5e
+Q_P_RRA,1222,l1_1222,T_P_RRC,inferred,0x040762d8,0x08088c5e
+Q_P_RRA,1223,l1_1223,T_P_RRC,inferred,0x04076302,0x08088c5e
+Q_P_RRA,1224,dl_est_req,T_P_RRC,inferred,0x0407635c,0x08088c5e
+Q_P_RRA,1225,dl_rel_req,T_P_RRC,inferred,0x04076398,0x08088c5e
+Q_P_RRA,1226,dl_suspend_req,T_P_RRC,inferred,0x040763c4,0x08088c5e
+Q_P_RRA,1227,dl_resume_req,T_P_RRC,inferred,0x0407640c,0x08088c5e
+Q_P_RRA,1228,dl_reconnect_req,T_P_RRC,inferred,0x04076454,0x08088c5e
+Q_P_RRA,1229,dl_data_req,T_P_RRC,inferred,0x040764b0,0x08088c5e
+Q_P_RRA,122a,dl_unitdata_req,T_P_RRC,inferred,0x040764fa,0x08088c5e
+Q_P_RRA,122b,dl_reset_req,T_P_RRC,observed,0x04076524,0x08088c5e
+Q_P_RRA,1241,dl_est_cnf,T_P_DL,inferred,0x08253d1e,0x08088c5e
+Q_P_RRA,1242,dl_est_ind,T_P_DL,inferred,0x08253b58,0x08088c5e
+Q_P_RRA,1243,dl_rel_cnf,T_P_DL,inferred,0x082535d0,0x08088c5e
+Q_P_RRA,1244,dl_rel_ind,T_P_DL,inferred,0x08253a34,0x08088c5e
+Q_P_RRA,1245,dl_suspend_cnf,T_P_DL,inferred,0x08253696,0x08088c5e
+Q_P_RRA,1246,l1_1246,T_P_DL,inferred,0x08254056,0x08088c5e
+Q_P_RRA,1247,dl_data_ind,T_P_DL,inferred,0x0825409e,0x08088c5e
+Q_P_RRA,1248,dl_unitdata_ind,T_P_DL,inferred,0x08253b26,0x08088c5e
+Q_P_RRA,1249,l1_1249,T_P_DL,inferred,0x08253670,0x08088c5e
+Q_P_RRA,124a,dl_error_ind,T_P_DL,inferred,0x08253910,0x08088c5e
+Q_P_RRA,125a,BSIC_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,125b,BSIC_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,125e,RACH_DELAY_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,125f,RACH_DELAY_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1262,POWER_SWEEP_RESULT_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1263,POWER_SWEEP_RESULT_EXP_FOR_ARFCN,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1264,RF_SCAN_PROTECT_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1265,RACH_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1266,RACH_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,126a,cbs_start_req,T_P_MN,inferred,0x08079a66,0x08088c5e
+Q_P_RRA,126b,cbs_stop_req,T_P_MN,inferred,0x08079b24,0x08088c5e
+Q_P_RRA,126c,cbs_channel_req,T_P_MN,inferred,0x08079db8,0x08088c5e
+Q_P_RRA,126d,cbs_block_req,T_P_MN,inferred,0x08079c60,0x08088c5e
+Q_P_RRA,1270,REEST_PROTECT_EXP,System Timer Thread,inferred,0x0405d234,0x08088c5e
+Q_P_RRA,1271,l1_1271,T_P_RRC,inferred,0x0407654a,0x08088c5e
+Q_P_RRA,1305,cbs_l1_block_ind,T_P_LAYER1,inferred,0x040488a2,0x08088c5e
+Q_P_RRA,1e13,power_sweep_cnf,T_P_LAYER1,inferred,0x040485c4;0x04048602,0x08088c5e
+Q_P_RRA,1e14,bcch_camp_cnf,T_P_LAYER1,inferred,0x0404892c,0x08088c5e
+Q_P_RRA,1e16,bcch_block_ind,T_P_LAYER1,inferred,0x040486fc,0x08088c5e
+Q_P_RRA,1e17,idle_neighbour_meas_ind,T_P_LAYER1,inferred,0x04048970,0x08088c5e
+Q_P_RRA,1e18,bsic_decode_ind,T_P_LAYER1,inferred,0x04048638,0x08088c5e
+Q_P_RRA,1e19,bsic_decode_end_ind,T_P_LAYER1,inferred,0x0404866e;0x040486a0,0x08088c5e
+Q_P_RRA,1e1a,rach_sent_ind,T_P_LAYER1,inferred,0x04043a08;0x04048466;0x04048490,0x08088c5e
+Q_P_RRA,1e1b,immediate_assign_cnf,T_P_LAYER1,inferred,0x040488c0,0x08088c5e
+Q_P_RRA,1e1c,channel_assign_cnf,T_P_LAYER1,inferred,0x040488e0,0x08088c5e
+Q_P_RRA,1e1d,channel_reconnect_cnf,T_P_LAYER1,inferred,0x04048900,0x08088c5e
+Q_P_RRA,1e1e,cipher_setting_cnf,T_P_LAYER1,inferred,0x0404899c,0x08088c5e
+Q_P_RRA,1e20,channel_mode_cnf,T_P_LAYER1,inferred,0x04048ba2,0x08088c5e
+Q_P_RRA,1e22,handover_cnf,T_P_LAYER1,inferred,0x04048512,0x08088c5e
+Q_P_RRA,1e23,handover_reconnect_cnf,T_P_LAYER1,inferred,0x04048bc2,0x08088c5e
+Q_P_RRA,1e24,serving_cell_meas_ind,T_P_LAYER1,inferred,0x04048d8a,0x08088c5e
+Q_P_RRA,1e25,dedicated_meas_ind,T_P_LAYER1,inferred,0x04048b82,0x08088c5e
+Q_P_RRA,1e26,bcch_loss_ind,T_P_LAYER1,inferred,0x04048578,0x08088c5e
+Q_P_RRA,1e27,ccch_block_ind,T_P_LAYER1,inferred,0x04048766;0x040487e2,0x08088c5e
+Q_P_RRA,1e2d,power_sweep_list_ind,T_P_LAYER1,inferred,0x04055828,0x08088c5e
+Q_P_RRC,*,any,T_DIAG,inferred,0x04003f24,
+Q_P_RRC,1e01,rr_est_req,T_P_processMM,inferred,0x08248db4,0x0405d442
+Q_P_RRC,1e02,rr_data_req,T_P_processMM,inferred,0x08248dea,0x0405d522
+Q_P_RRC,1e03,rr_abort_req,T_P_processMM,inferred,0x08248e10,0x0405d582
+Q_P_RRC,1e04,rr_activate_req,T_P_processMM,observed,0x08248e6e,0x0405d65c
+Q_P_RRC,1e05,rr_deactivate_req,T_P_processMM,observed,0x08248e92,0x0405d76a
+Q_P_RRC,1e06,rr_1e06,-,inferred,,0x0405d7d2
+Q_P_RRC,1e07,rr_plmn_list_req,T_P_processMM,inferred,0x08248eb4,0x0405d7d6
+Q_P_RRC,1e08,rr_identity_update,T_P_processMM,observed,0x08248efc,0x0405d88a
+Q_P_RRC,1e09,rr_sim_data_update,T_P_processMM,observed,0x08248fac,0x0405d91e
+Q_P_RRC,1e0a,rr_1e0a,T_P_processMM,inferred,0x08248fdc,0x0405d9ce
+Q_P_RRC,1e10,rr_status_req,-,inferred,,0x0405d9e8
+Q_P_RRC,1e11,rr_1e11,T_P_MN,inferred,0x0806fca4,0x0405d9f6
+Q_P_RRC,1e12,rr_routing_req,set-up,observed,0x0806ff12,0x0405da0e
+Q_P_RRC,1e13,power_sweep_cnf,T_P_RRA,inferred,0x080872f6;0x08087354;0x08087d98;0x08088a74,0x0405da20
+Q_P_RRC,1e14,bcch_camp_cnf,T_P_RRA,inferred,0x080887e8,0x0405da66
+Q_P_RRC,1e15,rr_1e15,-,inferred,,0x0405dab8
+Q_P_RRC,1e16,bcch_block_ind,T_P_RRA,inferred,0x080879f4;0x08087a72;0x08087af0,0x0405dabc
+Q_P_RRC,1e17,idle_neighbour_meas_ind,T_P_RRA,inferred,0x08087462;0x080875a4,0x0405db3e
+Q_P_RRC,1e18,bsic_decode_ind,T_P_RRA,inferred,0x08087c46,0x0405dbb0
+Q_P_RRC,1e19,bsic_decode_end_ind,T_P_RRA,inferred,0x08087b92,0x0405dc04
+Q_P_RRC,1e1a,rach_sent_ind,T_P_RRA,inferred,0x080872b6;0x080891ba,0x0405dc58
+Q_P_RRC,1e1b,immediate_assign_cnf,T_P_RRA,inferred,0x080891ba,0x0405dc78
+Q_P_RRC,1e1c,channel_assign_cnf,T_P_RRA,inferred,0x080891ba,0x0405dc96
+Q_P_RRC,1e1d,channel_reconnect_cnf,T_P_RRA,inferred,0x080891ba,0x0405dcb6
+Q_P_RRC,1e1e,cipher_setting_cnf,T_P_RRA,inferred,0x080891ba,0x0405dcd6
+Q_P_RRC,1e1f,rr_1e1f,T_P_RRA,inferred,0x080891ba,0x0405dcf6
+Q_P_RRC,1e20,channel_mode_cnf,T_P_RRA,inferred,0x080891ba,0x0405dd20
+Q_P_RRC,1e21,rr_1e21,T_P_RRA,inferred,0x080891ba,0x0405dd40
+Q_P_RRC,1e22,handover_cnf,T_P_RRA,inferred,0x080891ba,0x0405dd44
+Q_P_RRC,1e23,handover_reconnect_cnf,T_P_RRA,inferred,0x080891ba,0x0405dd64
+Q_P_RRC,1e24,serving_cell_meas_ind,T_P_RRA,inferred,0x08087650,0x0405dd84
+Q_P_RRC,1e25,dedicated_meas_ind,T_P_RRA,inferred,0x0808774a,0x0405ddd6
+Q_P_RRC,1e26,bcch_loss_ind,T_P_RRA,inferred,0x0808784a;0x080881cc,0x0405de52
+Q_P_RRC,1e27,ccch_block_ind,T_P_RRA,inferred,0x0808791a,0x0405ded8
+Q_P_RRC,1e28,rr_1e28,-,inferred,,0x0405df76
+Q_P_RRC,1e29,rr_1e29,-,inferred,,0x0405df7a
+Q_P_RRC,1e2a,rr_1e2a,-,inferred,,0x0405df7e
+Q_P_RRC,1e2b,rr_1e2b,-,inferred,,0x0405df82
+Q_P_RRC,1e2c,rr_1e2c,-,inferred,,0x0405df86
+Q_P_RRC,1e2d,power_sweep_list_ind,T_P_RRA,inferred,0x080870a2;0x0808712e,0x0405e026
+Q_P_RRC,1e2e,rr_1e2e,T_P_RRA,inferred,0x0808835e,0x0405e09e
+Q_P_RRC,1e2f,dl_est_cnf,T_P_RRA,inferred,0x080891ba,0x0405e0e8
+Q_P_RRC,1e30,dl_est_ind,T_P_RRA,inferred,0x080891ba,0x0405e13e
+Q_P_RRC,1e31,dl_rel_cnf,T_P_RRA,inferred,0x080891ba,0x0405e15e
+Q_P_RRC,1e32,dl_rel_ind,T_P_RRA,inferred,0x080891ba,0x0405e18c
+Q_P_RRC,1e33,dl_suspend_cnf,T_P_RRA,inferred,0x080891ba,0x0405e1e2
+Q_P_RRC,1e34,rr_1e34,T_P_RRA,inferred,0x080891ba,0x0405e210
+Q_P_RRC,1e35,dl_data_ind,T_P_RRA,inferred,0x080891ba,0x0405e214
+Q_P_RRC,1e36,dl_unitdata_ind,T_P_RRA,inferred,0x080891ba,0x0405e234
+Q_P_RRC,1e37,rr_1e37,T_P_RRA,inferred,0x080891ba,0x0405e262
+Q_P_RRC,1e38,dl_error_ind,T_P_RRA,inferred,0x080891ba,0x0405e2be
+Q_P_RRC,1e47,RR_T3174_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e306
+Q_P_RRC,1e48,RR_T3158_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e30a
+Q_P_RRC,1e49,RR_NON_DRX_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e30e
+Q_P_RRC,1e4a,RR_T3126_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e312
+Q_P_RRC,1e4b,RR_T3122_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e334
+Q_P_RRC,1e4c,RR_T3124_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e338
+Q_P_RRC,1e4d,RR_T3110_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e35a
+Q_P_RRC,1e4e,RR_T3146_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e37c
+Q_P_RRC,1e4f,RR_T3142_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e380
+Q_P_RRC,1e50,RR_T3134_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e384
+Q_P_RRC,1e51,RR_T3210_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e388
+Q_P_RRC,1e52,RR_T3208_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e38c
+Q_P_RRC,1e53,RR_RESTART_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e390
+Q_P_RRC,1e54,RR_PLMN_DET_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e3ce
+Q_P_RRC,1e55,RR_2MFRAME_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e408
+Q_P_RRC,1e56,RR_RESEL_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e420
+Q_P_RRC,1e57,RR_UPDATE_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e442
+Q_P_RRC,1e58,RR_DELAY_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e464
+Q_P_RRC,1e59,RR_SI13_DECODE_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e4a4
+Q_P_RRC,1e59,RR_SI13_DECODE_EXP_IND,caller,inferred,0x08200756,0x0405e4a4
+Q_P_RRC,1e5a,RR_CHECK_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e4ca
+Q_P_RRC,1e5b,RR_SCAN_PLMN_CHECK_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e50a
+Q_P_RRC,1e5c,RR_FAST_PLMN_CHECK_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e52c
+Q_P_RRC,1e5d,RR_C1_LOW_PWRSWEEP_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e558
+Q_P_RRC,1e5e,RR_PLMN_CON_BCCH_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e58e
+Q_P_RRC,1e5f,RR_TRAFFIC_PERIOD_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e59c
+Q_P_RRC,1e60,RR_SEARCH_ONLY_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e5d8
+Q_P_RRC,1e61,RR_PCCO_DELAY_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e5f6
+Q_P_RRC,1e62,RR_PCCN_SEND_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e5fa
+Q_P_RRC,1e63,RR_SCELL_SI_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e5fe
+Q_P_RRC,1e64,RR_OVERRIDE_PROTECT_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e620
+Q_P_RRC,1e65,RR_PLMN_LIST_VALID_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0405e624
+Q_P_SCT,1f01,test_routing_req,T_P_processMM,inferred,0x082493ce,0x080856b0
+Q_P_SCT,1f02,test_1f02,-,inferred,,0x080856c2
+Q_P_SCT,1f03,test_command_ind,T_P_processMM,inferred,0x082493a0,0x080856d4
+Q_P_SCT,1f04,test_1f04,-,inferred,,0x08085754
+Q_P_SCT,1f05,test_loop_cnf,T_P_LAYER1,inferred,0x04048bf0,0x08085758
+Q_P_SIM,*,any,T_DIAG,inferred,0x04003f24,0x08065b6a
+Q_P_SIM,1101,sim_1101,T_P_MN,inferred,0x0823e2b2,0x08065b6a
+Q_P_SIM,1601,sim_power_on_req,T_P_ATC,inferred,0x0806742a,0x08065d62
+Q_P_SIM,1601,sim_power_on_req,T_P_MN,observed,0x0806f96a,0x08065d62
+Q_P_SIM,1602,sim_file_read_req,T_P_APP,observed,0x0807f960,0x08062d4a
+Q_P_SIM,1603,sim_1603,T_P_MN,inferred,0x0807fa02,0x08062de6
+Q_P_SIM,1604,sim_file_write_req,T_P_MN,inferred,0x0807f9ba,0x08063148
+Q_P_SIM,1605,sim_1605,-,inferred,,0x080631ec
+Q_P_SIM,1608,sim_start_req,T_P_MN,inferred,0x0806f92e,0x08065b6a
+Q_P_SIM,160d,phonebook_write_req,T_P_MN,inferred,0x0807f81c,0x080c4dce
+Q_P_SIM,160e,phonebook_read_req,T_P_MN,inferred,0x0807f862,0x080c47f2
+Q_P_SIM,160f,phonebook_delete_req,T_P_MN,inferred,0x0807f8a6,0x080c5284
+Q_P_SIM,1610,sim_1610,-,inferred,,0x080c50e0
+Q_P_SIM,1612,phonebook_info_req,T_P_MN,inferred,0x0807f922,0x080c559a
+Q_P_SIM,1613,sim_1613,-,inferred,,0x080c567e
+Q_P_SIM,1615,sim_pin_req,T_P_MN,inferred,0x0806fd1a,0x08063f56
+Q_P_SIM,1617,sim_1617,T_P_SIM,inferred,0x0806588c,0x08065b6a
+Q_P_SIM,1618,sim_driver_end_ind,T_P_SIM,inferred,0x0806588c;0x0806590e,0x08065b6a
+Q_P_SIM,161a,sim_driver_reset_ind,System Timer Thread,observed,0x0806588c,0x08065b6a
+Q_P_SIM,161b,sim_161b,T_P_MN,inferred,0x0807f8e4,0x08064084
+Q_P_SIM,161c,sim_sms_info_req,T_P_MN,inferred,0x0807fa38,0x080c3a1a
+Q_P_SIM,161d,sim_sms_params_read_req,T_P_MN,inferred,0x0807fb84,0x080c397c
+Q_P_SIM,161e,sim_sms_read_req,T_P_MN,inferred,0x0807fa72,0x080c3ab2
+Q_P_SIM,161f,sim_sms_write_req,T_P_MN,inferred,0x0807fac0,0x080c3b8e
+Q_P_SIM,1621,sim_sms_overwrite_req,T_P_MN,inferred,0x0807fb0c,0x080c3cca
+Q_P_SIM,1622,sim_sms_status_set_req,T_P_MN,inferred,0x0807fb4a,0x080c3ebc
+Q_P_SIM,1623,sim_1623,-,inferred,,0x080c406a
+Q_P_SIM,1625,sim_sms_status_read_req,T_P_MN,inferred,0x0807fc0e,0x080c406c
+Q_P_SIM,1626,sim_sms_status_write_req,T_P_MN,inferred,0x0807fc4c,0x080c4108
+Q_P_SIM,1627,sim_sms_params_write_req,T_P_MN,inferred,0x0807fbca,0x080c41a2
+Q_P_SIM,1654,sim_poll_timer,T_P_SIM,inferred,0x080658e4,0x080c660c
+Q_P_SIM,1656,sim_1656,-,inferred,,0x08063262
+Q_P_SIM,1657,sim_1657,T_P_SIM,inferred,0x080bf31e,0x0806436c
+Q_P_SIM,165a,sim_deactivate_req,T_P_MN,observed,0x0806f9a0,0x08065d62
+Q_P_SIM,165c,sim_165c,T_P_SIM,inferred,0x0806593e,0x08066c2a
+Q_P_SIM,165e,sim_165e,T_P_MN,inferred,0x0807fcf4,0x08064682
+Q_P_SIM,165f,sim_165f,T_P_MN,inferred,0x0807fcf4,0x08064810
+Q_P_SIM,1660,sim_1660,T_P_MN,inferred,0x0807fcf4,0x08064910
+Q_P_SIM,1661,sim_1661,T_P_MN,inferred,0x0807fcf4,0x08064b0c
+Q_P_SIM,1662,sim_1662,T_P_MN,inferred,0x0807fd80,0x08066a18
+Q_P_SIM,1663,sim_1663,T_P_MN,inferred,0x0807feaa,0x08064f96
+Q_P_SIM,1664,sim_1664,T_P_MN,inferred,0x0807fcf4,0x08064cb6
+Q_P_SIM,1665,sim_1665,T_P_MN,inferred,0x0807fcf4,0x08064e0e
+Q_P_SIM,1667,sim_poll_mode_req,T_P_MN,observed,0x0807fc86,0x08065e9a
+Q_P_SIM,166b,stk_166b,-,inferred,,0x080644fa
+Q_P_SIM,166c,stk_envelope_req,T_P_MN,inferred,0x080cc9cc;0x080ccab0;0x080ccbbc;0x080ccdd8;0x080ccf6a;0x080cd0e8;0x080cd232;0x080cd392;0x080cd4b6;0x080cd5f8;0x080cd75c;0x080cd834;0x080cd910;0x080cda1c;0x080cdb20,0x0806445a
+Q_P_SIM,166d,stk_terminal_response_req,T_P_MN,inferred,0x080cede0;0x080d1724;0x080d1aa8;0x0823eb90;0x0823eeea,0x080643d0
+Q_P_SIM,166d,stk_terminal_response_req,caller,inferred,0x0823ec2a;0x0823eca8;0x0823edc4;0x0823f04e,0x080643d0
+Q_P_SIM,1670,sim_reset_timer,T_P_SIM,inferred,0x080658b4,0x08065b6a
+Q_P_SIM,1673,sim_1673,T_P_MN,inferred,0x0807fee8,0x080650e2
+Q_P_SIM,1674,sim_1674,T_P_MN,inferred,0x0807ff3c,0x080652a6
+Q_P_SIM,1675,sim_1675,T_P_processMM,inferred,0x0824920e,0x082315dc
+Q_P_SIM,1676,sim_auth_req,T_P_processMM,inferred,0x08249268,0x0823175e
+Q_P_SIM,1677,sim_1677,-,inferred,,0x08231aac
+Q_P_SIM,1678,sim_cipher_key_write_req,T_P_processMM,inferred,0x082492a6,0x08231aba
+Q_P_SIM,1679,sim_location_write_req,T_P_processMM,inferred,0x082492fa,0x08231ae4
+Q_P_SIM,167a,sim_167a,T_P_processMM,inferred,0x08249362,0x08231b58
+Q_P_SMC,4201,mm_est_ind,T_P_processMM,inferred,0x0824946a,0x081ffb64
+Q_P_SMC,4202,mm_est_cnf,T_P_processMM,inferred,0x08249532,0x081ffb64
+Q_P_SMC,4203,mm_rel_ind,T_P_processMM,inferred,0x082495e6,0x081ffb64
+Q_P_SMC,4204,mm_data_ind,T_P_processMM,inferred,0x082496ec,0x081ffb64
+Q_P_SMC,4205,mm_error_ind,T_P_processMM,inferred,0x082497de,0x081ffb64
+Q_P_SMC,4206,smc_4206,T_P_processMM,inferred,0x0824989a,0x081ffb64
+Q_P_SMC,420a,smc_routing_req,set-up,observed,0x0806fe7a,0x081ffb64
+Q_P_SMC,420b,smc_est_req,T_P_SMR,inferred,0x0826f4e0;0x0826f6a4,0x081ffb64
+Q_P_SMC,420c,smc_data_req,T_P_SMR,inferred,0x080f6340;0x0826f98e,0x081ffb64
+Q_P_SMC,420d,smc_420d,T_P_SMR,inferred,0x080f629c,0x081ffb64
+Q_P_SMC,420e,smc_rel_req,T_P_SMR,inferred,0x080f62fe;0x0826f8b2,0x081ffb64
+Q_P_SMC,420f,smc_420f,T_P_SMR,inferred,0x0826f862,0x081ffb64
+Q_P_SMC,4210,SMC_MO_TC1M,System Timer Thread,inferred,0x0405d234,0x081ffb64
+Q_P_SMC,4211,SMC_MT_TC1M,System Timer Thread,inferred,0x0405d234,0x081ffb64
+Q_P_SMC,4212,SMC_MO_TCCM,System Timer Thread,inferred,0x0405d234,0x081ffb64
+Q_P_SMC,4213,SMC_MO_TCCM_CMMS,System Timer Thread,inferred,0x0405d234,0x081ffb64
+Q_P_SMR,4101,smr_routing_req,set-up,observed,0x0806fe2a,0x081ffc2c
+Q_P_SMR,4102,smr_send_req,T_P_MN,inferred,0x080cc716,0x081ffc2c
+Q_P_SMR,4103,smr_memory_available_req,T_P_MN,inferred,0x080cc7f2,0x081ffc2c
+Q_P_SMR,4104,smr_deliver_rsp,T_P_MN,inferred,0x080cc75e;0x080cc7b2;0x080cc854,0x081ffc2c
+Q_P_SMR,4105,smr_4105,T_P_MN,inferred,0x080cc88e,0x081ffc2c
+Q_P_SMR,4106,SMR_MO_TR1M,System Timer Thread,inferred,0x0405d234,0x081ffc2c
+Q_P_SMR,4107,SMR_MO_TRAM,System Timer Thread,inferred,0x0405d234,0x081ffc2c
+Q_P_SMR,4108,SMR_MT_TR2M,System Timer Thread,inferred,0x0405d234,0x081ffc2c
+Q_P_SMR,4109,smr_4109,T_P_SMC,inferred,0x080dd0be,0x081ffc2c
+Q_P_SMR,410a,smr_410a,T_P_SMC,inferred,0x080dccf8,0x081ffc2c
+Q_P_SMR,410b,smr_410b,T_P_SMC,inferred,0x080dccb4,0x081ffc2c
+Q_P_SMR,410c,smr_410c,T_P_SMR,inferred,0x080f6262,0x081ffc2c
+Q_P_SS,4d01,mm_est_ind,T_P_processMM,inferred,0x08249436,0x081ff7f6
+Q_P_SS,4d02,mm_est_cnf,T_P_processMM,inferred,0x082494fe,0x081ff7f6
+Q_P_SS,4d03,mm_rel_ind,T_P_processMM,inferred,0x082495be,0x081ff7f6
+Q_P_SS,4d04,mm_data_ind,T_P_processMM,inferred,0x082496b6,0x081ff7f6
+Q_P_SS,4d05,mm_error_ind,T_P_processMM,inferred,0x082497b4,0x081ff7f6
+Q_P_SS,4d06,ss_routing_req,set-up,observed,0x0806fec4,0x081ff7f6
+Q_P_SS,4d07,ss_register_req,T_P_MN,inferred,0x0823e198,0x081ff7f6
+Q_P_SS,4d08,ss_facility_req,T_P_MN,inferred,0x0823e1fa,0x081ff7f6
+Q_P_SS,4d09,ss_release_req,T_P_MN,inferred,0x0823e278,0x081ff7f6
+Q_P_processMM,5601,rr_est_ind,T_P_RRC,inferred,0x040759ba,0x08086156
+Q_P_processMM,5602,rr_est_cnf,T_P_RRC,inferred,0x040759e4,0x080861bc
+Q_P_processMM,5603,rr_rel_ind,T_P_RRC,inferred,0x04075a0a,0x080861f0
+Q_P_processMM,5604,rr_sync_ind,T_P_RRC,inferred,0x04075a34,0x08086228
+Q_P_processMM,5605,rr_data_ind,T_P_RRC,inferred,0x04075a68,0x08086276
+Q_P_processMM,5606,rr_est_fail_ind,T_P_RRC,inferred,0x04075a92,0x0808629a
+Q_P_processMM,5607,rr_cell_selected_ind,T_P_RRC,inferred,0x04075af0,0x080862dc
+Q_P_processMM,5608,mm_5608,T_P_RRC,inferred,0x04075b12,0x0808633c
+Q_P_processMM,5609,mm_5609,-,inferred,,0x08086340
+Q_P_processMM,560a,rr_plmn_list_ind,T_P_RRC,inferred,0x04075b48,0x08086344
+Q_P_processMM,560b,mm_560b,-,inferred,,0x08086396
+Q_P_processMM,560c,mm_560c,-,inferred,,0x0808639a
+Q_P_processMM,560d,mm_560d,T_P_RRC,inferred,0x04075b78,0x080863ba
+Q_P_processMM,560e,mm_est_req,T_P_CC,observed,0x082486fa,0x08085f36
+Q_P_processMM,560e,mm_est_req,T_P_SMC,inferred,0x080dcd26,0x08085f36
+Q_P_processMM,560e,mm_est_req,T_P_SS,inferred,0x0824880a,0x08085f36
+Q_P_processMM,560f,mm_rel_req,T_P_CC,observed,0x0824877c,0x08085fa6
+Q_P_processMM,560f,mm_rel_req,T_P_SMC,inferred,0x080dcd50,0x08085fa6
+Q_P_processMM,560f,mm_rel_req,T_P_SS,inferred,0x082487e0,0x08085fa6
+Q_P_processMM,5610,mm_data_req,T_P_CC,inferred,0x08248730,0x08085fe0
+Q_P_processMM,5610,mm_data_req,T_P_SMC,inferred,0x080dcda4;0x080dcdf0;0x080dce5a,0x08085fe0
+Q_P_processMM,5610,mm_data_req,T_P_SS,inferred,0x082487ba,0x08085fe0
+Q_P_processMM,5611,mm_reest_req,T_P_CC,inferred,0x08248756,0x08086008
+Q_P_processMM,5612,mm_5612,-,inferred,,0x08086042
+Q_P_processMM,561a,mm_561a,-,inferred,,0x08085a3a
+Q_P_processMM,561b,mm_detach_req,T_P_MN,observed,0x0806fbfa,0x08085a3e
+Q_P_processMM,561c,mm_plmn_list_req,T_P_MN,inferred,0x0806fc30,0x08085ac4
+Q_P_processMM,561d,mm_registration_req,T_P_MN,observed,0x0806fad6,0x08085adc
+Q_P_processMM,561e,mm_plmn_list_stop,T_P_MN,inferred,0x0806fc66,0x08085cd6
+Q_P_processMM,561f,mm_identity_update,T_P_MN,observed,0x0806f9f2,0x08085cee
+Q_P_processMM,5620,mm_location_update,T_P_MN,inferred,0x0806fbc0,0x08085d26
+Q_P_processMM,5621,mm_cipher_key_update,T_P_MN,inferred,0x0806ffee,0x08085ea6
+Q_P_processMM,5622,mm_plmn_data_update,T_P_MN,observed,0x0806fd60,0x08085ed4
+Q_P_processMM,5623,mm_deactivate_req,T_P_MN,observed,0x0806fd96,0x08085ef6
+Q_P_processMM,5624,mm_routing_req,set-up,observed,0x0806ff9e,0x08085f14
+Q_P_processMM,5625,sim_cipher_key_ind,T_P_SIM,inferred,0x0823162e,0x0808605e
+Q_P_processMM,5626,sim_auth_cnf,T_P_SIM,inferred,0x08231a42,0x080860da
+Q_P_processMM,5627,test_data_req,T_P_SCT,inferred,0x0808578c,0x080863e4
+Q_P_processMM,5628,T3210_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086414
+Q_P_processMM,5629,T3211_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086438
+Q_P_processMM,562a,T3212_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086472
+Q_P_processMM,562b,T3213_EXP_IND,System Timer Thread,inferred,0x0405d234,0x080864bc
+Q_P_processMM,562c,T3220_EXP_IND,System Timer Thread,inferred,0x0405d234,0x080864f6
+Q_P_processMM,562d,T3230_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808651a
+Q_P_processMM,562e,T3240_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808653e
+Q_P_processMM,562f,THPLMN_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086590
+Q_P_processMM,5630,TACC_REJ_EXP_IND,System Timer Thread,inferred,0x0405d234,0x0808659e
+Q_P_processMM,5631,TACC_BAR_EXP_IND,System Timer Thread,inferred,0x0405d234,0x080865bc
+Q_P_processMM,5632,THPLMN_REG_EXP_IND,System Timer Thread,inferred,0x0405d234,0x080865fe
+Q_P_processMM,5633,TLIMIT_SEARCH_PLMN_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086618
+Q_P_processMM,5634,TLU_ACC_RETRY_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086626
+Q_P_processMM,5635,TNETWORK_FAIL_WAIT_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086660
+Q_P_processMM,5638,T3214_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086686
+Q_P_processMM,5639,T3216_EXP_IND,System Timer Thread,inferred,0x0405d234,0x08086694
+Q_SPRD_CODEC_TASK,0001,codec_power_update,System Timer Thread,observed,0x04065e34,0x04067098
+Q_SPRD_CODEC_TASK,0001,codec_power_update,T_AUDIO,observed,0x04065e34,0x04067098
+Q_SPRD_CODEC_TASK,0001,codec_power_update,T_P_APP,observed,0x04065e34,0x04067098
+Q_SPRD_CODEC_TASK,0001,codec_power_update,hisr2,observed,0x04065e34,0x04067098
+Q_SX_UDC_SRV,0001,endpoint_irq_1,interrupt,inferred,0x04008922,0x04008b24
+Q_SX_UDC_SRV,0002,endpoint_irq_2,interrupt,inferred,0x04008922,0x04008b24
+Q_SX_UDC_SRV,0003,endpoint_irq_3,interrupt,inferred,0x04008922,0x04008b24
+Q_SX_UDC_SRV,0004,endpoint_irq_4,interrupt,inferred,0x04008922,0x04008b24
+Q_SX_UDC_SRV,0005,endpoint_irq_5,interrupt,inferred,0x04008922,0x04008b24
+Q_SX_UDC_SRV,0006,bus_irq,interrupt,inferred,0x04008922,0x04008b24
+Q_TIMESVR,0902,minute_tick,hisr2,observed,0x04025d38,0x04025d82
+Q_TIMESVR,0903,time_event_3,T_TIMESVR,inferred,0x04025d38,0x04025d82
+Q_TIMESVR,0904,time_event_4,T_TIMESVR,inferred,0x04025d38,0x04025d82
+Q_TIMESVR,0905,alarm_ind,hisr2,observed,0x04025d38,0x04025d82
+Q_UBOT,0000,open,caller,inferred,0x0403b2c0,0x0403b050
+Q_UBOT,0001,close,caller,inferred,0x0403b04c;0x0403b398,0x0403b050
+Q_UBOT,0002,transfer,caller,inferred,0x0403b444;0x040651a8;0x04065244,0x0403b050
+Q_UCOM,0000,open,caller,inferred,0x0403a3f0,0x04039d3c
+Q_UCOM,0001,close,caller,inferred,0x0403a48c,0x04039d3c
+Q_USB,0f01,usb_function_1_stop,caller,inferred,0x0403b758,0x0403b498
+Q_USB,0f02,usb_function_2_stop,caller,inferred,0x0403b758,0x0403b498
+Q_USB,0f04,usb_function_4_stop,caller,inferred,0x0403b758,0x0403b498
+Q_USB,f001,usb_function_1_start,caller,inferred,0x0403b72c,0x0403b498
+Q_USB,f002,usb_function_2_start,caller,inferred,0x0403b72c,0x0403b498
+Q_USB,f004,usb_function_4_start,caller,inferred,0x0403b72c,0x0403b498
+Q_VBUS,0000,plugged_in,caller,inferred,0x040080ae,0x040254fa
+Q_VBUS,0000,plugged_in,interrupt,observed,0x04008054,0x040254fa
+Q_VBUS,0001,plugged_out,caller,inferred,0x04008054,0x040254fa
+Q_VBUS,0001,plugged_out,interrupt,observed,0x040080ae,0x040254fa
+Q_VBUS,0002,host_seen,T_SX_UDC_SRV,inferred,0x04008bac,0x040254fa
+Q_WAV,0000,start,T_AUDIO,observed,0x08202b14,0x082036e2
+Q_WAV,0001,finish,T_WAV,observed,0x08202b14,0x082036e2
+Q_WAV,0002,pause,T_AUDIO,inferred,0x08202b14,0x082036e2
+Q_WAV,0003,resume,T_AUDIO,inferred,0x08202b14,0x082036e2
+Q_WAV,0004,seek,T_AUDIO,inferred,0x08202b14,0x082036e2
+Q_WAV,0005,close,T_AUDIO,inferred,0x08202b14,0x082036e2
+Q_WAV,0006,read_file,T_WAV,observed,0x08202b14,0x082036e2
+Q_WAV,0007,fill_buffer,T_WAV,observed,0x08202aba,0x082036e2
+Q_esd_TASK,0001,panel_check,System Timer Thread,observed,0x08185d4a,0x08184cb6
+Q_esd_TASK,0002,panel_recover,caller,inferred,0x08185d4a,0x08184cb6
+RECORD_DEBUG_DATA_QUEUE,0000,data_ready,caller,inferred,0x0822c996,0x0822c174
+RTOS_Manage_Queue,fff1,thread_delete,caller,inferred,0x00019b16,0x00018d02
+RTOS_Manage_Queue,fff2,timer_delete,caller,inferred,0x0001a57c,0x00018d02
+T_BMP_DEC_QUEUE,0000,decode_step,caller,inferred,0x0806f534,0x0806f47c
+T_GIF_DEC_QUEUE,0000,decode_frame,caller,inferred,0x081f1f7e,0x081f1a02
+T_IMG_DEC_QUEUE,0000,decode_step,T_P_APP,observed,0x0806ea92,0x0806e9bc
+T_IMG_DEC_QUEUE,0000,decode_step,caller,inferred,0x0806e74c,0x0806e9bc
+VOICE_DOWNLINK_QUEUE,0000,frame_ready,caller,inferred,0x081fe9f0,0x081fdf76

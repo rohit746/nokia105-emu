@@ -20,6 +20,7 @@ address,kind,name,module,level,evidence
 0x000193dc,thumb,os_signal_peek,os,L2,"observed: runs; peek(thread_id): takes the next signal from the queue of a thread without waiting, or returns 0"
 0x00019492,thumb,os_thread_create_dynamic_static_space,os,L2,"observed: runs; create(name, queue_name, entry, a, b, stack_size, queue_length, priority, threshold_set, start): as 0x0001970a, with the memory from 0x0400c2d2"
 0x0001970a,thumb,os_thread_create_dynamic,os,L2,"observed: runs; create(name, queue_name, entry, a, b, stack_size, queue_length, priority, threshold_set, start): a thread with its block, queue and stack in one piece of memory from 0x0400bb6e; its id is the address of the block plus 0x1000, and 0xffffffff is returned when there is no memory"
+0x00019958,thumb,os_thread_current,os,L2,"observed: runs; current(): the id of the running thread, from its block; the sender that most signals name"
 0x00019986,thumb,os_thread_suspend,os,L2,observed: runs; suspend(thread_id): 0x04032028 for the thread of that id
 0x00019a14,thumb,os_thread_resume,os,L2,observed: runs; resume(thread_id): 0x04031fcc for the thread of that id
 0x00019a64,thumb,os_thread_terminate,os,L2,observed: runs; terminate(thread_id): 0x04032060 for the thread of that id; returns 0xff for no such thread

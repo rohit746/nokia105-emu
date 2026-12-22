@@ -263,12 +263,10 @@ address,kind,name,module,level,evidence
 0x04037ef0,label,,unsorted,L0,inferred: reads the method vector from record offset 12
 0x04037f24,label,,unsorted,L0,inferred: loads the second method through the installed vector
 0x0403a508,arm,,unsorted,L0,inferred: returns a name and type followed by callbacks
-0x0403b050,arm,,unsorted,L0,"inferred: calls the entries of a table of 9 by the word at 0x043794b4, storing what each returns there"
 0x0403b1dc,label,,unsorted,L0,inferred: a computed call through a table of 9 entries; symbols/bounds.csv
 0x0403b48c,arm,,unsorted,L0,inferred: returns a second name and type followed by callbacks
 0x0403df3c,thumb,,unsorted,L0,inferred: returns the mask and handler vector at displacement sixteen
 0x0403ee78,thumb,,unsorted,L0,observed: called in a run; ends in a jump through a register
-0x040416f4,thumb,,unsorted,L0,"observed: starts with a push, called in a run"
 0x040416fa,label,,unsorted,L0,"observed: in 0x040416f4, after it makes its stack frame; 0x04042702 jumps here with a bl and expects that frame"
 0x04041c70,label,,unsorted,L0,"observed: in 0x040416f4, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x04042702,label,,unsorted,L0,"observed: in 0x040416f4, a bl to 0x040416fa that doesn't come back: what follows is another function"
@@ -367,8 +365,6 @@ address,kind,name,module,level,evidence
 0x0408e550,label,,unsorted,L0,inferred: loads the corresponding fixed point ratios
 0x0408ef48,label,,unsorted,L0,inferred: selects the divided rate by the same index at offset 92
 0x04096d04,label,,unsorted,L0,inferred: 4 pointers at stride 4 select consecutive terminated names
-0x04099150,label,,unsorted,L0,"inferred: a table of words, 105 a row, that 0x0402ceaa calls by"
-0x0409a7c8,label,,unsorted,L0,"inferred: a table of words, 35 a row, that 0x04042ede calls by"
 0x040a6140,label,,unsorted,L0,inferred: The key at 0x040a6140 repeats the final word key in the 82-entry lookup at 0x0405d3b2
 0x040a6c8a,label,,unsorted,L0,inferred: 128 halfword window from 0x0408b4c0
 0x040a6d8a,label,,unsorted,L0,inferred: 256 halfword window selected after 0x0408b4c0
@@ -624,7 +620,6 @@ address,kind,name,module,level,evidence
 0x081182d4,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x081bcf48
 0x08119b70,label,,unsorted,L0,inferred: The three words at 0x08119b70 have the outer IDs of the triple at 0x0800513e and repeat the first ID in the centre
 0x0811bebc,label,,unsorted,L0,inferred: The same ID occurs in the copy at 0x0811bebc
-0x0811d758,label,,unsorted,L0,"inferred: a table of words, 17 a row, that 0x081f9896 calls by"
 0x0811e474,label,,unsorted,L0,inferred: style 11 group with eight items whose IDs and titles confirm the registration
 0x0812040c,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x08092028
 0x08120428,label,,unsorted,L0,inferred: The two identical word pairs at 0x08120428 match sixteen bytes at offset 200 from 0x000221a8 and independently at offset 584 from 0x000222c4
@@ -788,7 +783,6 @@ address,kind,name,module,level,evidence
 0x081f39a0,label,,unsorted,L0,inferred: loads alpha samples for a four by four plane
 0x081f3a20,label,,unsorted,L0,inferred: 0x081f3978 and 0x081f3a20 supply two-byte alpha strips at consecutive two-byte displacements
 0x081f9896,label,,unsorted,L0,inferred: a computed call through a table of 17 words a row; symbols/bounds.csv
-0x081fef06,thumb,,unsorted,L0,"inferred: looks for r0 among r2 words at r1, writes the index it finds where r3 points and returns 1, else returns 0"
 0x08200290,label,,unsorted,L0,inferred: selects the base for power levels by band
 0x08200782,label,,unsorted,L0,inferred: selects the first of three banks of sixteen access parameters
 0x08200a04,label,,unsorted,L0,inferred: sets the divisor to 51 for the byte index
@@ -969,7 +963,6 @@ address,kind,name,module,level,evidence
 0x0829c928,label,,unsorted,L0,inferred: 21-entry 8-byte tag word-count table for window-table tags 0xe000..0xe014 read by 0x081ac038
 0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
 0x082a4a78,label,,unsorted,L0,inferred: tagged window beginning with ID and flag before the handler
-0x082a79e0,label,,unsorted,L0,"inferred: a table of words, 43 a row, that 0x0807091a calls by"
 0x082a85f7,label,,unsorted,L0,inferred: packed pairs of solar-term days indexed by year and month at 0x08206cb8
 0x082bb478,label,,unsorted,L0,inferred: 16-byte record matches the complete load at 0x080c42aa
 0x082c3f8c,label,,unsorted,L0,inferred: 22-entry 8-byte tag word-count table for window-table tags 0xf100..0xf115 read by 0x081ac038
