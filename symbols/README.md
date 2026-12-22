@@ -51,6 +51,19 @@ a line whose call isn't such a table call, whose reason says nothing of where
 an index begins, or whose bound the code already proves or doesn't give the
 call as its targets.
 
+## Veneers
+
+`veneer.csv` is a module that a tool writes: `tools/veneers.py write` makes a row
+at L2 for every jump stub of ps and kern from the firmware, and `check` (`make
+veneers`, part of `make test`) compares them. Don't edit it. A name has the
+veneer's address and its target's, `veneer_00027d10_to_040c3310`, never the
+target's name, so naming a function doesn't change the file. The signature is
+that of the function it goes to. A veneer can have a row at L2 or better in
+another module instead.
+
+Ghidra gives a veneer the name of the function it goes to, which says more in a
+listing, so `apply` and `mkelf.py` leave these names out.
+
 ## Cited addresses
 
 Every firmware address cited in this repository, in documentation, comments,
@@ -58,6 +71,10 @@ code and the ledger's own evidence, has a row. `python3 tools/citations.py`
 lists those that have none, `--all` lists every one, and `make unit` fails on
 them. A row for a cited address needs no more than `unsorted` at L0. A citation
 is no evidence: say what was seen at the address.
+
+`veneer.csv` is the exception: its evidence cites where each veneer goes, and
+`tools/veneers.py check` compares every one with the firmware, so the targets
+need no rows for it.
 
 A hexadecimal number is a firmware address when it lies in a memory that holds
 the firmware's code or data. Everything else is a register or a constant.

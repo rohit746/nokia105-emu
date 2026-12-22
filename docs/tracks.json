@@ -1,16 +1,16 @@
 {
-  "source": "3e4079a84a4e6a46",
+  "source": "5ab22751c2233b1d",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25570,
+  "functions": 25579,
   "executed": 6728,
   "blocks": 42515,
   "blocks_outside": 0,
   "levels": {
-    "L0": 152,
+    "L0": 151,
     "L1": 51,
-    "L2": 1336,
+    "L2": 2842,
     "L3": 1383
   },
   "strays": [],
@@ -20,14 +20,14 @@
       "size": 186596,
       "code": 105544,
       "data": 81052,
-      "functions": 1787,
+      "functions": 1788,
       "executed": 1037
     },
     "kern": {
       "size": 771604,
       "code": 589330,
       "data": 182274,
-      "functions": 6228,
+      "functions": 6235,
       "executed": 2378
     },
     "kern_data": {
@@ -48,7 +48,7 @@
       "size": 2935028,
       "code": 2307520,
       "data": 627508,
-      "functions": 17346,
+      "functions": 17347,
       "executed": 3191
     },
     "rsrc": {
@@ -214,7 +214,7 @@
   "decompiler_sample": 1109,
   "decompiled": 1109,
   "decompiled_bad_data": 0,
-  "decompiled_warnings": 87,
+  "decompiled_warnings": 74,
   "indirect_calls": 1827,
   "errors": 9,
   "error_kinds": {

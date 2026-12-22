@@ -65,7 +65,8 @@ def split_vectors(segments):
 
 def symbol_table(segments, rows):
     """(symbols, names, how many are local) of the ledger's rows. Labels are
-    local: Ghidra takes a global symbol for a place to disassemble."""
+    local: Ghidra takes a global symbol for a place to disassemble. Veneers
+    are left out."""
     strings, tables = Strings(), {STB_LOCAL: [bytes(SYM_SIZE)], STB_GLOBAL: []}
 
     def add(name, value, bind, kind):
@@ -73,6 +74,8 @@ def symbol_table(segments, rows):
         tables[bind].append(struct.pack(SYM, strings.put(name), value, 0, bind << 4 | kind, 0, section))
 
     for row in rows:
+        if row.module == ledger.VENEER:     # a tool shows the name of where it goes, unless it has one
+            continue
         _, address = row.key
         if row.kind == "label":
             if row.name:

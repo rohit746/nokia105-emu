@@ -29,6 +29,7 @@ SYMBOLS = ROOT / "symbols"
 PROJECT = ROOT / "analysis" / "ghidra" / "nokia.gpr"
 MAIN = "ps.bin"             # the Ghidra program of the addresses without a prefix
 UNSORTED = "unsorted"       # names without a module yet: no namespace in Ghidra
+VENEER = "veneer"           # tools/veneers.py's rows: Ghidra shows the name of where each goes instead
 
 ADDRESS = re.compile(r"(?:([a-z][a-z0-9_]*):)?0x([0-9a-f]{8})")
 MODULE = re.compile(r"[a-z][a-z0-9_]*")
@@ -57,6 +58,11 @@ class Row(NamedTuple):
     def key(self):
         m = ADDRESS.fullmatch(self.address)
         return m[1] or "", int(m[2], 16)
+
+    @property
+    def symbol(self):
+        """(module, name) as Ghidra should have it, or None."""
+        return (self.module, self.name) if self.name and self.module != VENEER else None
 
 
 class State(NamedTuple):
@@ -283,7 +289,7 @@ def agrees(there, symbol):
 def plan_apply(rows, state, force=False):
     """(changes, problems): the symbol each address in Ghidra should get, None
     to take its name away."""
-    want = {r.address: (r.module, r.name) for r in rows if r.name}
+    want = {r.address: r.symbol for r in rows if r.symbol}
     changes, found = {}, []
     for address in sorted({*want, *(a for a, s in state.items() if s.base)}):
         there, symbol = state[address], want.get(address)
@@ -301,7 +307,7 @@ def plan_export(rows, state):
     ledger, found = {r.address: r for r in rows}, []
     for address, there in sorted(state.items()):
         row = ledger.get(address)
-        have = (row.module, row.name) if row and row.name else None
+        have = row.symbol if row else None
         if there.now == there.base or agrees(there, have):
             continue
         if have != there.base:

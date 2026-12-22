@@ -22,9 +22,10 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# checks the unit tests, then the regression scenarios while measuring the
-# progress page's numbers in the same run, so commit docs/progress.json
-test: unit
+# checks the unit tests, the ledger's veneers against your dump, then the
+# regression scenarios while measuring the progress page's numbers in the same
+# run, so commit docs/progress.json
+test: unit veneers
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -48,6 +49,10 @@ tracks: all
 messages: all
 	$(PYTHON) -I tools/messages.py check
 
+# symbols/veneer.csv against the firmware
+veneers: all
+	$(PYTHON) -I tools/veneers.py check
+
 # the Ghidra project with the ledger's names, the ELF and the numbers, from your
 # dump and the ledger; a project that is already in OUT is not overwritten. All
 # three hold Ghidra's lock (tools/headless.py), so no other run comes in between
@@ -63,4 +68,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages veneers rebuild test-update

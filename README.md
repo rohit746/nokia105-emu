@@ -309,6 +309,25 @@ Unicorn. A run whose inputs are all the same reuses them; a change that only aff
 main program reuses the scenarios and boot programs; `TRACKS_CACHE=0` runs and
 builds anyway.
 
+### What is left below L2
+
+    .venv/bin/python -I tools/below_l2.py                        # ps and kern
+    .venv/bin/python -I tools/below_l2.py ps 0x8000-0xbfff ...   # segments and ranges
+    .venv/bin/python -I tools/below_l2.py --counts kern          # only the counts
+
+lists the functions that have no row at L2 or L3 in the ledger: address, bytes,
+whether a scenario executes them (`ran`) and what their row has, then the counts
+for each segment. A range goes from its first address to its last; without the
+last (`0x8000-`) it goes to the end of the segment.
+
+It takes the functions from the build that `make tracks` keeps, and the levels
+from `symbols/` as it is now: a new row counts in the next list, in a second and
+without Ghidra. A change of the ledger is a change of the build's inputs, though,
+so after one the functions are those of the newest build any worktree kept, and a
+note says so. That is enough to work with. To prove that nothing is left in a
+range, set `GHIDRA_HOME`, run `make tracks` and then the list: it must say 0
+below L2 without a note.
+
 ## How it works
 
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
@@ -372,6 +391,8 @@ handlers and the IDs in the firmware's log.
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
+| `tools/below_l2.py` | the functions below L2 in address ranges, and how many each segment has |
+| `tools/veneers.py` | writes `symbols/veneer.csv`, the jump stubs of ps and kern, and checks it against the firmware (`make veneers`) |
 | `tools/gaps_report.py` | what Code discovery has yet to classify, by segment and kind |
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
