@@ -40,7 +40,7 @@ import regress  # noqa: E402
 import segments  # noqa: E402
 import threadx  # noqa: E402
 import tracks  # noqa: E402
-from unicorn import UC_HOOK_CODE  # noqa: E402
+from unicorn import UC_HOOK_BLOCK  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
 QUEUES, MESSAGES = ROOT / "docs" / "queues.csv", ROOT / "docs" / "messages.csv"
@@ -126,15 +126,17 @@ class Tracer(emu.Machine):
         self.sent = collections.Counter()       # (queue, signal, sender, call) -> how often
         self.received = collections.Counter()   # (queue, signal, receiver) -> how often
         self.queues = {}                        # name -> capacity
-        self.calls = {}                         # thread -> the call of SIGNAL_SEND it is in
-        self.waiting = {}                       # (stack pointer, return address) -> queue, where the message goes
+        self.signal_calls = {}                  # thread -> the call of SIGNAL_SEND it is in
+        self.takings = {}                       # (stack pointer, return address) -> queue, where the message goes
         self.returns = set()
         for address, seen in ((SIGNAL_SEND, self.on_signal), (QUEUE_CREATE, self.on_create), (QUEUE_SEND, self.on_send),
                               (QUEUE_RECEIVE, self.on_receive)):
             self.watch(address, seen)
 
     def watch(self, address, seen):
-        self.uc.hook_add(UC_HOOK_CODE, self._guard(lambda uc, address, size, user: seen(address)),
+        """Calls seen whenever a block starts at address. A block hook, unlike a
+        code hook, leaves the blocks and so the clock as they are."""
+        self.uc.hook_add(UC_HOOK_BLOCK, self._guard(lambda uc, address, size, user: seen(address)),
                          begin=address, end=address)
 
     def word(self, address):
@@ -161,7 +163,7 @@ class Tracer(emu.Machine):
         return self.word(self.word(pointer)) & 0xffff
 
     def on_signal(self, address):
-        self.calls[self.word(threadx.CURRENT)] = (self.reg(arm.UC_ARM_REG_LR) & ~1) - 4
+        self.signal_calls[self.word(threadx.CURRENT)] = (self.reg(arm.UC_ARM_REG_LR) & ~1) - 4
 
     def on_create(self, address):
         name, words, size = self.reg(arm.UC_ARM_REG_R1), self.reg(arm.UC_ARM_REG_R2), self.word(self.reg(arm.UC_ARM_REG_SP))
@@ -169,18 +171,18 @@ class Tracer(emu.Machine):
 
     def on_send(self, address):
         queue, signal = self.reg(arm.UC_ARM_REG_R0), self.signal(self.reg(arm.UC_ARM_REG_R1))
-        call = self.calls.pop(self.word(threadx.CURRENT), None)
+        call = self.signal_calls.pop(self.word(threadx.CURRENT), None)
         self.sent[self.queue(queue), signal, self.thread(), call] += 1
 
     def on_receive(self, address):
         back = self.reg(arm.UC_ARM_REG_LR) & ~1
-        self.waiting[self.reg(arm.UC_ARM_REG_SP), back] = self.reg(arm.UC_ARM_REG_R0), self.reg(arm.UC_ARM_REG_R1)
+        self.takings[self.reg(arm.UC_ARM_REG_SP), back] = self.reg(arm.UC_ARM_REG_R0), self.reg(arm.UC_ARM_REG_R1)
         if back not in self.returns:
             self.returns.add(back)
             self.watch(back, self.on_received)
 
     def on_received(self, address):
-        call = self.waiting.pop((self.reg(arm.UC_ARM_REG_SP), address), None)
+        call = self.takings.pop((self.reg(arm.UC_ARM_REG_SP), address), None)
         if call and not self.reg(arm.UC_ARM_REG_R0):        # status 0: there was a message
             self.received[self.queue(call[0]), self.signal(call[1]), self.thread()] += 1
 
