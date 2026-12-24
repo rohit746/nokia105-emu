@@ -95,7 +95,8 @@ BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
           (0x8a002000, 0x1000, "Audio analogue"),
           (0x8b000000, 0x1000, "APB global registers"),
           (0x8c000000, 0x1000, "Pin mux"),
-          (0x90000000, 0x100000, "USB")]
+          (0x90000000, 0x100000, "USB"),
+          (0x98000000, 0x1000, "Image rotator")]
 BLOCK_STARTS = [start for start, _, _ in BLOCKS]
 
 # The firmware's names for the interrupt lines (flash 0x2a1b0)

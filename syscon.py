@@ -80,6 +80,7 @@ class Syscon:
             self.m.jpeg.on_reset(value)
             self.m.sdio.on_reset(value)
             self.m.usb.on_reset(value)
+            self.m.rotator.on_reset(value)
         if register == RESETS_APB and on:
             self.on_reset(value)
 

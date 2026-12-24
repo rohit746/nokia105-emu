@@ -29,20 +29,33 @@ address,kind,name,module,level,evidence
 0x0001db60,thumb,dma_channel_block_done,dma,L2,"int (channel): 1 if a whole block is through, bit 10 of +0x0c, which it clears; else 0; inferred: from its code"
 0x0001db8c,thumb,dma_channel_moved,dma,L2,"int (channel): how much was moved since it was last asked, by the count at +0x1c; inferred: from its code"
 0x0001dbb6,thumb,dma_event_put,dma,L2,"void (channel, bits): puts an interrupt in the ring for the deferred part; observed: tools/drivers.py day: runs"
-0x00022ad4,thumb,dma_link_irq_on,dma,L2,void (on): turns the interrupt of the channel at 0x04305ab8 on; inferred: from its code
-0x00022ae4,thumb,dma_link_irq_off,dma,L2,void (void): turns all interrupts of that channel off; inferred: from its code
-0x00022af4,thumb,dma_link_reset,dma,L2,"void (void): pulses bit 12 of 0x20501040 and 0x20502040, the reset of the image rotator; inferred: from its code"
-0x00022b0a,thumb,dma_link_start,dma,L2,"void (void): resets the rotator, takes a DMA channel and points it at a list of transfers that the rotator writes at 0x98000420; inferred: from its code"
-0x00022b54,thumb,dma_link_stop,dma,L2,void (void): stops that channel and gives it back; inferred: from its code
-0x00022b72,thumb,rotator_mode_set,dma,L2,void (value): writes 0x98000400; inferred: from its code
-0x00022b7c,thumb,rotator_source_set,dma,L2,void (address): 0x98000404; inferred: from its code
-0x00022b86,thumb,rotator_size_set,dma,L2,void (*size): width and height to 0x98000408; inferred: from its code
-0x00022bae,thumb,rotator_target_set,dma,L2,"void (*settings): address, line and offset to 0x98000410 and 0x98000414; inferred: from its code"
-0x00022bdc,thumb,rotator_format_set,dma,L2,void (format): bits 24 and 25 of 0x98000408; inferred: from its code
-0x00022bf2,thumb,rotator_angle_set,dma,L2,void (angle): bits 1 and 2 of 0x9800040c; inferred: from its code
-0x00022c06,thumb,rotator_kind_set,dma,L2,void (kind): bit 0 of 0x9800040c; inferred: from its code
-0x00022c1a,thumb,rotator_start,dma,L2,void (void): bit 3 of 0x9800040c; inferred: from its code
+0x00022ad4,thumb,dma_link_irq_on,dma,L3,"void (on): turns the interrupt of the channel at 0x04305ab8 on; observed: tools/drivers.py ""settings wallpaper"": writes 0x2010148c, calls 0x00015c04"
+0x00022ae4,thumb,dma_link_irq_off,dma,L3,"void (void): turns all interrupts of that channel off; observed: tools/drivers.py ""settings wallpaper"": writes 0x2010148c, calls 0x00015c04"
+0x00022af4,thumb,dma_link_reset,dma,L3,"void (void): pulses bit 12 of 0x20501040 and 0x20502040, the reset of the image rotator; observed: tools/drivers.py ""settings wallpaper"": writes 0x20501040 and 0x20502040"
+0x00022b0a,thumb,dma_link_start,dma,L3,"void (void): resets the rotator, takes a DMA channel and points it at a list of transfers that the rotator writes at 0x98000420; observed: tools/drivers.py ""settings wallpaper"": writes 0x20501080, 0x20501040, 0x20502040 and 0x201014b0, calls 0x00022af4, 0x00015c62 and 0x0001d98a"
+0x00022b54,thumb,dma_link_stop,dma,L3,"void (void): stops that channel and gives it back; observed: tools/drivers.py ""settings wallpaper"": writes 0x20101488 and 0x20102068, calls 0x00015b9e and 0x00015b96"
+0x00022b72,thumb,rotator_source_set,dma,L3,"void (address): 0x98000400, the picture that is read: 0x080848ee cleans the cache for it; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000400"
+0x00022b7c,thumb,rotator_target_set,dma,L3,"void (address): 0x98000404, where the turned one goes: 0x080848ee empties the cache for it; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000404"
+0x00022b86,thumb,rotator_size_set,dma,L3,"void (*size): width to bits 12 to 23 of 0x98000408, height to bits 0 to 11; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000408"
+0x00022bae,thumb,rotator_source_part_set,dma,L3,"void (*{line, x, y}): how many dots a line of the source has to 0x98000410, and where the part to turn starts to 0x98000414, x in bits 0 to 11 and y in 12 to 23; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000414 and 0x98000410"
+0x00022bdc,thumb,rotator_format_set,dma,L3,"void (format): bits 24 and 25 of 0x98000408: 0, 1 or 2 for 1, 2 or 4 bytes a dot; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000408"
+0x00022bf2,thumb,rotator_angle_set,dma,L3,"void (angle): bits 1 and 2 of 0x9800040c: 0 is 90, 1 is 270 and 2 is 180 degrees clockwise (0x080ba1b2), 3 mirrors; observed: tools/drivers.py ""settings wallpaper"": writes 0x9800040c"
+0x00022c06,thumb,rotator_pairs_set,dma,L3,"void (on): bit 0 of 0x9800040c: the picture is the colour of a 4:2:2 one that turns by 90 or 270 degrees (0x08084ae4); observed: tools/drivers.py ""settings wallpaper"": writes 0x9800040c"
+0x00022c1a,thumb,rotator_start,dma,L3,"void (void): bit 3 of 0x9800040c; observed: tools/drivers.py ""settings wallpaper"": writes 0x9800040c"
 0x04078f52,thumb,dma_request_channel_set,dma,L3,"void (channel, request): writes a channel's number to 0x20102000 plus 4 for each request: which channel a device's request starts; observed: tools/drivers.py tour: writes 0x20102054 and 0x20102050"
 0x042f90b4,label,dma_busy_flag,dma,L1,observed: 0x00015b90 returns it
 0x042f90b8,label,dma_busy_count_now,dma,L1,observed: 0x00015b58 counts in it
+0x04303980,label,rotator_event,dma,L1,observed: 0x080848ee makes it and keeps it there
 0x04305ab8,label,rotator_dma_channel,dma,L1,observed: 0x00022b0a keeps the channel there
+0x0436f7c8,label,rotator_state,dma,L1,observed: 0x08084a66 fills it and 0x080848b8 reads it
+0x0800f300,thumb,picture_planes_turn,dma,L2,"int (*source, *target, width, height, angle, format): turns a picture of up to three planes with 0x080848ee; one with Cb and Cr apart is three pictures; inferred: from its code"
+0x08084874,thumb,rotator_event_wait,dma,L3,"int (bits, ms): waits for the event at 0x04303980, 0 or not 0 when the time ran out; observed: tools/drivers.py ""settings wallpaper"": returns 0x0"
+0x0808489e,thumb,rotator_done,dma,L2,"void (void): the function for the end of the rotator's list: sets that event; observed: tools/drivers.py ""settings wallpaper"": runs; inferred: the rest, from its code"
+0x080848b8,thumb,rotator_registers_write,dma,L3,"void (void): writes the block's registers from the state at 0x0436f7c8 and starts it; observed: tools/drivers.py ""settings wallpaper"": writes 0x98000400 to 0x98000414, calls the eight functions from 0x00022b72 on"
+0x080848ee,thumb,rotator_picture_turn,dma,L3,"int (*{width, height, format, angle, source, colour, -, target, colour}): turns a picture with the image rotator, one plane after the other, and waits up to 5 s for each; 0, or 0xff when the time ran out; observed: tools/drivers.py ""settings wallpaper"": returns 0x0, calls 0x08084a66, 0x00022b0a, 0x00022ad4, 0x080848b8, 0x08084874, 0x00022ae4 and 0x00022b54"
+0x08084a42,thumb,rotator_cache_range,dma,L2,"int (address, size, kind): 0x000146c4 for a plane: 1 cleans the cache for the source, 2 empties it for the target; observed: tools/drivers.py ""settings wallpaper"": runs; inferred: the rest, from its code"
+0x08084a66,thumb,rotator_settings_keep,dma,L2,"int (*settings): copies them to the state at 0x0436f7c8 and finds how many bytes a dot has and whether there is a plane of colour; observed: tools/drivers.py ""settings wallpaper"": runs; inferred: the rest, from its code"
+0x08084ae4,thumb,rotator_colour_next,dma,L2,"int (void): changes that state for the plane of colour: half the width in pairs of 2 bytes, half the height for 4:2:0 or a quarter turn of 4:2:2, with bit 0 of 0x9800040c only for the latter; inferred: from its code"
+0x080ba0ce,thumb,picture_view_turn,dma,L3,"int (*view, turn): turns the picture that is shown into memory of its own, by 90, 180 or 270 degrees or mirrored for 1 to 4, with 0x08264c8c; observed: tools/drivers.py ""settings wallpaper"": returns 0x0, calls 0x08264c8c"
+0x080ba1b2,thumb,picture_view_degrees,dma,L3,"int (*changed, *degrees, width, height, *turn): the number of a turn for 90, 180 or 270 degrees, or the degrees for the number; 4 has none; observed: tools/drivers.py ""settings wallpaper"": returns 0x1"
+0x08264c8c,arm,picture_turn,dma,L3,"int (*picture, *result): checks the format, that the sizes are even or multiples of 4, the alignment and the room, then turns it with 0x080848ee; width and height change places for a quarter turn; observed: tools/drivers.py ""settings wallpaper"": returns 0x0, calls 0x080848ee"

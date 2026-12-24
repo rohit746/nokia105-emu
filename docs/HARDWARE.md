@@ -1942,6 +1942,7 @@ marked `?` unless its call names the right function.
 | LZMA decompressor | `0x20e00000` | 45, never raised (below) | `lzma_engine.py` |
 | SD host controller | `0x20700000` | 40 | `sdio.py`, `sdcard.py` (a test card) |
 | JPEG decoder + colour converter | `0x20200000`, `0x20210000` | 38 | `jpeg_hw.py` |
+| Image rotator | `0x98000400` | the DMA's, 31 | `rotator.py` |
 | LCD controller | `0x20d00000` | 22 | `lcd.py` |
 | SPI1 (LCD panel bus) | `0x69000000` | 26, never on | `lcd.py` |
 | Keypad | `0x87000000` | 12 | `keypad.py` |
@@ -2335,7 +2336,7 @@ controller's addresses):
 
 The columns "Line" to "A request moves" are inferred, the last is observed in the five
 scenarios. The case `dma` of `tools/drivers.py` has the firmware's own code start UART 1's,
-SPI1's and the USB's sending and the rotator's list, `sim-dma` both of the SIM's, and
+SPI1's and the USB's sending and turn a picture, `sim-dma` both of the SIM's, and
 `usb-disk` endpoints 1 and 2 of the USB. All end as the drivers want it (observed in the emulator).
 
 What the code shows of the hardware (inferred, unless noted):
@@ -2353,9 +2354,8 @@ What the code shows of the hardware (inferred, unless noted):
 - **Nothing copies memory to memory.** All callers tie a line, and no code writes a 1 to
   `+0x04`, which starts a transfer by software in Linux's driver. The model can do it.
 - **One list.** `0x00022b0a` gives a channel the address `0x98000420`, in the rotator's own
-  registers, for a list of transfers, and bit 3 of `+0x0c` interrupts at its end. That
-  interrupt is what the picture's code waits up to 5 s for: `0x00022ad4` sets the function. No code
-  writes such a list, so its form in the model, `+0x10` to `+0x3c` of a channel in
+  registers, for a list of transfers, and bit 3 of `+0x0c` interrupts at its end ("Image
+  rotator"). No code writes such a list, so its form in the model, `+0x10` to `+0x3c` of a channel in
   that order, with bit 19 of `+0x18` for the last, is Linux's and not shown by the firmware.
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
@@ -2367,6 +2367,53 @@ receives: such a channel waits, and `unmodelled.log` has a line for it. Not mode
 channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
 (`+0x28`, `+0x2c`), whose switch in `+0x18` the driver never sets; the steps after a fragment or a block
 (`+0x34` to `+0x3c`), which no caller uses; and how long a transfer takes.
+
+### Image rotator (`0x98000400`)
+
+Turns a picture that lies in memory by a quarter or half, or mirrors it. `rotator.py`
+models it. It has no interrupt: a DMA channel moves the dots, and the end of its list
+is the end of the picture. The registers are **inferred** from the code that writes them;
+that the firmware writes them, in this order, is observed when a wallpaper is rotated.
+
+| Register | Bits | | Written by |
+|---|---|---|---|
+| `0x98000400` | all | address of the source | `0x00022b72` |
+| `0x98000404` | all | address of the target | `0x00022b7c` |
+| `0x98000408` | 0-11 | height of the part to turn, in dots | `0x00022b86` |
+| | 12-23 | its width | `0x00022b86` |
+| | 24, 25 | bytes of a dot: 0 one, 1 two, 2 four | `0x00022bdc` |
+| `0x9800040c` | 0 | the picture is the colour of a 4:2:2 one, see below | `0x00022c06` |
+| | 1, 2 | angle: 0 is 90 degrees clockwise, 1 is 270, 2 is 180, 3 mirrors | `0x00022bf2` |
+| | 3 | starts | `0x00022c1a` |
+| `0x98000410` | all | dots in a line of the whole source | `0x00022bae` |
+| `0x98000414` | 0-11, 12-23 | x and y of the part to turn; the firmware always writes 0 | `0x00022bae` |
+| `0x98000420` on | | the transfers, for the channel to read | nothing |
+
+- **Source and target**: `0x080848ee` cleans the cache for the first address before the start
+  and empties it for the second at the end (`0x08084a42`).
+- **Bytes of a dot**: `0x08084a66` has 0 for the Y of 4:2:2 and 4:2:0 and for grey, 1 for RGB565 and 2 for the two formats
+  of four bytes. The plane of colour goes as a second picture, with pairs of Cb and Cr
+  as dots of two bytes (`0x08084ae4`).
+- **Angle**: `0x080ba1b2` has the same numbers in degrees, and `0x040236e0` turns a layer dot by dot where
+  `0x04023370` would use the block, with the first line of the source going down at the right for
+  what is 0 here. The menu calls 0 "Rotate right" and 1 "Rotate left" (observed). The fourth is
+  neither of them, and `0x08264c8c` doesn't swap width and height for it; that it swaps left and
+  right, and not top and bottom, is a guess. The menu doesn't offer it.
+- **4:2:2**: a quarter turn makes two columns of dots that share a colour into two lines that share
+  it, so the block has to thin the colour out one way and double it the other. For that alone
+  `0x08084ae4` sets bit 0, and halves the height. The model leaves every second line out; whether the
+  phone does or takes the mean isn't known. Only a camera or a layer of that kind would need it.
+- **Its order**: `0x00022b0a` turns the clock on, bit 15 of `0x20501080`, resets the block with bit 12
+  of `0x20501040`, and sets a channel up for request line 26 with the list at `0x98000420`. `0x00022ad4`
+  sets the function for the list's end, `0x080848b8` writes the registers and starts, and
+  `0x08084874` waits up to 5 s. All of it again for the colour. No code clears the start bit,
+  and the next picture writes `0x9800040c` twice before it starts, so the reset has to clear it.
+
+How the block divides a picture into transfers isn't shown by any code. The model gives one for
+each line of the target, all at `0x98000420` and all for one request; the picture is the same however it is done. The list
+of registers that a crash dump has (`0x0002ca78`) ends at `0x9800043c`, 8 words after that address, while the model
+gives the 12 words that a channel has. So the phone's transfers may be shorter; no code can tell.
+How long the phone takes isn't known either: here it is one block.
 
 ### Sound
 
@@ -2817,8 +2864,8 @@ The bits, by the names of the table (inferred, from the functions in it, unless 
 Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x0002149a`),
 the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
-(`0x0001dbf0`). Of the resets only those of the picture block, the card slot, the USB, the keypad
-and the digital EIC do something in the emulator.
+(`0x0001dbf0`). Of the resets only those of the picture block, the image rotator, the card slot,
+the USB, the keypad and the digital EIC do something in the emulator.
 
 **Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
 from its code; observed where the runs say so):

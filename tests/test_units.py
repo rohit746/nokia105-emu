@@ -74,6 +74,7 @@ import mkelf  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
 import progress  # noqa: E402
+import rotator  # noqa: E402
 import runtime  # noqa: E402
 import savedphone  # noqa: E402
 import sdcard  # noqa: E402
@@ -750,6 +751,158 @@ class DmaController(MachineCase):
             self.assertTrue(any(f"DMA channel {ch} " in note and wanted in note for note in self.m.unmodelled_seen), wanted)
 
 
+class ImageRotator(MachineCase):
+    """Pictures of our own, turned as the firmware's driver has it done
+    (0x080848ee), by the rotator and the DMA controller of a machine that
+    doesn't run."""
+    FROM, TO, CHANNEL = 0x04010000, 0x04020000, 18
+    # by angle: how a list of lines looks afterwards
+    TURNED = {rotator.RIGHT: lambda rows: [list(row) for row in zip(*rows[::-1])],
+              rotator.LEFT: lambda rows: [list(row) for row in zip(*rows)][::-1],
+              rotator.HALF: lambda rows: [row[::-1] for row in rows[::-1]],
+              rotator.MIRROR: lambda rows: [row[::-1] for row in rows]}
+
+    def setUp(self):
+        super().setUp()
+        self.m = self.machine([0])
+        self.random = random.Random(167)
+
+    def write(self, address, value):
+        self.m.uc.mem_write(address, value.to_bytes(4, "little"))
+
+    def read(self, address):
+        return int.from_bytes(self.m.uc.mem_read(address, 4), "little")
+
+    def channel(self, off):
+        return dma.CH_BASE + self.CHANNEL * dma.CH_STRIDE + off
+
+    def picture(self, width, height, dot):
+        rows = [[self.random.randbytes(dot) for _ in range(width)] for _ in range(height)]
+        self.m.uc.mem_write(self.FROM, self.flat(rows))
+        return rows
+
+    def flat(self, rows):
+        return b"".join(b"".join(row) for row in rows)
+
+    def link(self):
+        """0x00022b0a and 0x00022ad4."""
+        self.write(0x20501040, rotator.RESET)
+        self.write(0x20502040, rotator.RESET)
+        self.write(self.channel(dma.INTC), dma.INT_LIST | dma.INT_ALL << dma.INT_CLR_SHIFT)
+        self.write(self.channel(dma.LIST), 0x98000420)
+        self.write(dma.ROUTES + 4 * dma.ROTATOR, self.CHANNEL + 1)
+        self.write(self.channel(dma.CFG), dma.CFG_LIST | dma.CFG_EN)
+
+    def start(self, width, height, form, angle, pairs=0, line=None, x=0, y=0):
+        """0x080848b8: one register after the other, some in two steps."""
+        self.write(0x98000400, self.FROM)
+        self.write(0x98000404, self.TO)
+        self.write(0x98000408, width << 12 | height)
+        self.write(0x98000410, line or width)
+        self.write(0x98000414, y << 12 | x)
+        self.write(0x98000408, self.read(0x98000408) | form << 24)
+        for bits in (angle << 1, pairs, 1 << 3):
+            self.write(0x9800040c, self.read(0x9800040c) | bits)
+
+    def pass_blocks(self, n=3):
+        for _ in range(n):
+            self.m.nblocks += 1
+            self.m.run_events()
+
+    def ended(self):
+        return self.read(dma.DMA_INT_STS) == 1 << self.CHANNEL
+
+    def turned(self, size):
+        """What is at the target, with some of what is behind it."""
+        return bytes(self.m.uc.mem_read(self.TO, size + 8))
+
+    def test_formats_and_angles(self):
+        for form, angle in ((form, angle) for form in range(3) for angle in range(4)):
+            with self.subTest(form=form, angle=angle):
+                self.m.uc.mem_write(self.TO, b"\xa5" * 0x1000)
+                rows = self.picture(12, 7, 1 << form)
+                self.link()
+                self.start(12, 7, form, angle)
+                self.pass_blocks()
+                self.assertTrue(self.ended())
+                self.assertEqual(self.turned(84 << form), self.flat(self.TURNED[angle](rows)) + b"\xa5" * 8)
+
+    def test_a_part_of_a_picture(self):
+        rows = self.picture(16, 12, 2)
+        part = [row[3:3 + 8] for row in rows[5:5 + 6]]
+        for angle, turn in self.TURNED.items():
+            with self.subTest(angle):
+                self.link()
+                self.start(8, 6, 1, angle, line=16, x=3, y=5)
+                self.pass_blocks()
+                self.assertEqual(self.turned(96)[:96], self.flat(turn(part)))
+
+    def test_the_colour_of_422(self):
+        """As 0x08084ae4 has it: half the height in the register, all lines in memory."""
+        rows = self.picture(6, 8, 2)
+        for angle in (rotator.RIGHT, rotator.LEFT):
+            with self.subTest(angle):
+                self.m.uc.mem_write(self.TO, b"\xa5" * 0x200)
+                self.link()
+                self.start(6, 4, 1, angle, pairs=1)
+                self.pass_blocks()
+                wanted = [row for row in self.TURNED[angle](rows[::2]) for _ in range(2)]
+                self.assertEqual(self.turned(96), self.flat(wanted) + b"\xa5" * 8)
+
+    def test_nothing_moves_before_the_start(self):
+        """The driver sets the function for the end after it has the channel on
+        (0x00022ad4): an interrupt before that is an assertion. The bits that the
+        last picture left have to be gone, too."""
+        for _ in range(2):
+            self.picture(4, 4, 2)
+            self.m.uc.mem_write(self.TO, bytes(64))
+            self.link()
+            self.pass_blocks()
+            self.assertEqual([self.read(rotator.BASE + off) for off in range(0, 0x18, 4)], [0] * 6)
+            self.write(0x9800040c, rotator.LEFT << 1)
+            self.pass_blocks()
+            self.assertFalse(self.ended())
+            self.assertEqual(self.turned(24), bytes(32))
+            self.start(4, 4, 1, rotator.LEFT)
+            self.pass_blocks()
+            self.assertTrue(self.ended())
+            self.assertEqual(self.read(self.channel(dma.CFG)) & dma.CFG_EN, 0)
+            self.assertFalse(self.m.dma.lines[dma.ROTATOR])
+
+    def test_a_reset_forgets_the_picture(self):
+        self.picture(4, 4, 2)
+        self.start(4, 4, 1, rotator.HALF)       # with no channel to take it
+        self.assertTrue(self.m.dma.lines[dma.ROTATOR])
+        self.write(0x20501040, 1 << 3)          # another block's
+        self.assertTrue(self.m.dma.lines[dma.ROTATOR])
+        self.link()
+        self.pass_blocks()
+        self.assertFalse(self.ended())
+        self.assertFalse(self.m.dma.lines[dma.ROTATOR])
+
+    def test_what_is_not_known_is_noted(self):
+        for n, (width, height, form, angle, pairs) in enumerate((
+                (4, 4, 3, 0, 0), (0, 4, 1, 0, 0), (4, 0, 1, 0, 0), (4, 4, 1, rotator.HALF, 1), (4, 4, 1, rotator.MIRROR, 1))):
+            with self.subTest(n):
+                self.link()
+                self.start(width, height, form, angle, pairs)
+                self.pass_blocks()
+                self.assertFalse(self.ended())
+                self.assertEqual(sum("image rotator" in what for what in self.m.unmodelled_seen), n + 1)
+
+    def test_the_largest_picture_fits_the_steps(self):
+        side, dot = 4095, 4
+        last_line, last_dot = 4094 * side * dot, 4094 * dot
+        for angle, first, end in ((rotator.RIGHT, last_line, 0), (rotator.LEFT, last_dot, last_line + last_dot),
+                                  (rotator.HALF, last_line + last_dot, last_line), (rotator.MIRROR, last_dot, 0)):
+            with self.subTest(angle):
+                found = rotator.transfers(0, self.TO, side << 12 | side | 2 << 24, angle << 1, side, 0)
+                source, _, _, length, _, steps, *_ = found[0]
+                self.assertEqual((source, source + dma.signed(steps & 0xffff) * 4094), (first, end))
+                self.assertEqual((len(found), length, dma.signed(steps >> 16)), (side, side * dot, dot))
+        self.assertIsNone(rotator.transfers(0, self.TO, 4 << 12 | 4 | 2 << 24, 0, 0x2000, 0))
+
+
 class SoundCodec(unittest.TestCase):
     def setUp(self):
         self.m, self.lines = FakeMachine(), []
@@ -1098,7 +1251,7 @@ class GlobalRegisters(unittest.TestCase):
 
     def setUp(self):
         self.m = FakeMachine()
-        self.m.jpeg, self.m.sdio = mock.Mock(), mock.Mock()
+        self.m.jpeg, self.m.sdio, self.m.rotator = mock.Mock(), mock.Mock(), mock.Mock()
         self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
         self.m.battery = mock.Mock(plugged=False)
         self.m.usb = mock.Mock(host=None)
@@ -1132,6 +1285,7 @@ class GlobalRegisters(unittest.TestCase):
         self.m.jpeg.on_reset.assert_called_once_with(6)
         self.m.sdio.on_reset.assert_called_once_with(6)
         self.m.usb.on_reset.assert_called_once_with(6)
+        self.m.rotator.on_reset.assert_called_once_with(6)
 
     def test_reset_reaches_the_keypad_and_the_eic(self):
         """Both ways to write it: the boot ROM's and the firmware's."""
@@ -4205,7 +4359,6 @@ class Machines(MachineCase):
             self.assertIn("block budget", self.polls(addr, reading=status).stop_reason)
 
     def test_image_rotator_is_no_empty_address(self):
-        """Its driver reads and writes registers, and gives up after 5 s."""
         m = self.run_machine(self.machine([0xe59f0004, 0xe5901000, 0xeafffffe, 0x98000404],     # ldr r0; ldr r1, [r0]; b .
                                           "--max-blocks", "100"))
         self.assertIn("block budget", m.stop_reason)
