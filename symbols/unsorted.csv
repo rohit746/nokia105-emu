@@ -960,7 +960,6 @@ address,kind,name,module,level,evidence
 0x0818d19c,label,,unsorted,L0,inferred: 0x0818d19c tests the index and 0x0818d18e loads the second word on a match
 0x0818e3ea,label,,unsorted,L0,inferred: 0x0818e3ea loads three words
 0x0818ee66,label,,unsorted,L0,inferred: The three words read at displacement twelve from the literal at 0x0818ee66 repeat at 0x0829a554 and 0x0829a560
-0x0818f272,thumb,,unsorted,L0,inferred: 0x04000744 calls it or is called by it
 0x0818f69a,label,,unsorted,L0,inferred: 0x0818f69a reads the first of four word-aligned tokens each containing two printable characters and two zeros
 0x0818f6d8,thumb,,unsorted,L0,inferred: 0x0400066a and 0x04000676 call it or are called by it
 0x0818f75c,label,,unsorted,L0,inferred: sets the single-byte key search limit to 20

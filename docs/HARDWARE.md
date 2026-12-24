@@ -1953,8 +1953,8 @@ marked `?` unless its call names the right function.
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
 | SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
-| Voice-band codec (DAC FIFOs) | `0x82003000` | | `audio.py` |
-| Audio control (the ramp) | `0x8a002000` | 16 | `audio.py` |
+| Voice-band codec | `0x82003000` | | `audio.py` (FIFOs), `codec.py` (gains, filters, vibration) |
+| Audio control (the DAC's rate, the ramp) | `0x8a002000` | 16 | `audio.py` |
 | Global registers: resets, clocks, sleep | `0x20500000`, `0x8b000000` | | `syscon.py` |
 
 The blocks with no device model are under "Blocks without a model".
@@ -2272,7 +2272,7 @@ What the code shows of the hardware (inferred, unless noted):
   that order, with bit 19 of `+0x18` for the last, is Linux's and not shown by the firmware.
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
-them, and the SIM, for each byte that came and when it has none left to send. A UART and an SPI port take what they are sent at once. Nothing holds up
+them and bits 13 and 14 of `0x82003018`, and the SIM, for each byte that came and when it has none left to send. A UART and an SPI port take what they are sent at once. Nothing holds up
 the lines of the PCM port, the USB, recording, and what an SPI port
 receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
 channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
@@ -2283,18 +2283,84 @@ channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer w
 
 The MMI synthesises ringtones on the ARM (thread `T_MIDI`, 22050 Hz) into a
 FIFO; a mixer (user `0x822bf20`) and the kernel's audio HAL (descriptor
-`AUDIO_HAL` at RAM `0x4390f80`) turn that into 48 kHz stereo in a ring
+`AUDIO_HAL` at RAM `0x4390f80`) turn that into stereo at the rate of the DAC in a ring
 buffer, and the DMA channels 6 and 5 copy blocks of 160 samples from the ring to the
-voice-band codec's DAC FIFOs at `0x82003000` (left) and `0x82003004`
-(right). The DAC runs at 32 kHz: measured from the pitch of Nokia Tune,
-which plays exactly 1.5x sharp at 48 kHz (no register selecting the rate
-was found; the firmware resamples its 22.05 kHz synthesiser output in
-software). "DMA controller" has the channels.
+voice-band codec's DAC FIFOs at `0x82003000` and `0x82003004`. "DMA controller" has the
+channels.
 
-Bits 5 and 6 of `0x8b0001c4` give the two DAC FIFOs to the ARM (`0x0407f344`) and
+**The DAC's rate** is the low 4 bits of `0x8a00200c`, in the analogue control block and not
+in the codec: `0x000224c8` writes there what `0x00022434` finds for a rate (observed).
+0 to 10 stand for 96,000, 48,000, 44,100, 32,000, 24,000, 22,050, 16,000, 12,000, 11,025,
+9,600 and 8,000 samples a second. Each sound brings its own: the alarm and the ringtones
+play at 32 kHz, keypad tones at 22.05 kHz (observed). That 3 is 32 kHz agrees with what was
+measured before: at that rate Nokia Tune is in tune. Until the firmware writes a rate the
+emulator takes 32 kHz; only silence plays then. `0x00022416` sets the rate for
+recording, in steps of 4,000, in `0x8a002018`.
+
+**The codec's registers**, at `0x82003000`:
+
+| Register | |
+|---|---|
+| `+0x00`, `+0x04` | FIFOs of DAC 0 and DAC 1 |
+| `+0x08`, `+0x0c` | the same for recording |
+| `+0x10` | samples per request to the DMA, less one: bits 8 to 15 for playing, 0 to 7 for recording (`0x0407f452`) |
+| `+0x18` | bit 15 the codec is on; bits 13 and 14 DAC 0 and DAC 1 ask the DMA, 11 and 12 the same for recording; bits 9 and 10 let the ARM fill the FIFOs by hand (`0x0407f4a8`) |
+| `+0x3c`, `+0x40` | where the sound comes from: bit 0 of the first is the radio (`0x040177f6`); 2 bits a DAC in the second (`0x0407f5dc`), 0 for the FIFOs |
+| `+0x44` | digital gain: 7 bits and a switch for DAC 0 in the low byte, for DAC 1 in the next (`0x0403d450`, `0x0403d3fc`) |
+| `+0x48` | bit 10 the filters are on, 9 clears what they remember, 11 the level control is on; bits 0 to 8 a setting of unknown meaning (`0x0403d34c`, `0x0403d368`) |
+| `+0x4c` to `+0x74` | the 11 numbers of the level control (`0x0403d3ac`) |
+| `+0x78`, `+0x7c` | side tone, what the microphone hears: gain in bits 4 to 10, bit 12 its switch |
+| `+0x80` | bits 4 and 5 loop the recording side (`0x0407f614`) |
+| `+0x88` | bit 8 the vibration (below) |
+| `+0x8c` to `+0xac` | its tone |
+| `+0x100` to `+0x1a8` | the filters |
+
+The settings from `+0x44` on come from the audio mode, a record in the phone's NV memory for
+each way the sound can come out, and are written anew for each sound (observed), by
+`0x08234f90` and what it calls. So what the codec's reset undoes (bit 18 of `0x8b001068`,
+at the end of each sound) doesn't matter: a run with 76 resets read nothing between a
+reset and the next sound but to change some of its bits, and wrote every one of them again
+before that sound; the vibration's are written when it is used.
+
+**The filters** are six stages of 0x1c bytes, each a gain and a biquad, and a gain after the
+last. In a gain 0x1000 is 1, in a biquad 0x4000: that is what the design writes for a
+filter that does nothing (`0x080ef574`). For the samples *x* and the results *y*
+
+    y[n] = (r4 x[n] + rc x[n-1] + r14 x[n-2] + r10 y[n-1] + r18 y[n-2]) / r8
+
+with the registers named by their place after the stage's gain. Observed: what is
+written where. Inferred, from the code: the order, as each gain is designed with the biquad
+after it (it is doubled when the numbers of that are halved to fit in 16 bits); the signs, as
+`0x080caf60` turns those of the last two, and all filters of the runs are stable with them and
+some aren't without. For a change of settings the firmware brings the gains down to 0 in
+ten steps of 1 ms, writes the numbers with bit 9 of `+0x48` set, and brings the gains up again.
+With the filters off, sound still plays though all seven gains are 0, so they don't count
+then (`0x08234f90`).
+
+**The digital gain** goes from 0 to 0x78. How loud a step is, the firmware doesn't say outright. The
+emulator takes +18 dB at 0 and 0.75 dB less for each step (inferred): the gains of the filters'
+bands go from -72.0 to +18.0 dB (`0x080ef574`), which is 120 such steps, and Linux's driver for
+this codec, which is under the GPL, starts with 0x18, which would be 0 dB.
+
+**The vibration.** No control of a motor was found. For the vibration the phone plays a sound of
+type 15 (`0x0818f272`) and has the codec add a low tone of its own (bit 8 of `+0x88`; observed), which
+is for the loudspeaker to shake the phone (inferred). The first four numbers are -sin and cos of the tone's
+step per sample, 32 bits each in two registers, the upper half first: the firmware has 175 Hz for
+44.1 kHz and 180 Hz for 48 kHz (`0x0407f7f0`); the two squares add up to 1 within 1 in 10^9. At
+32 kHz the audio mode has its own (`0x081e94b2`). The other five are of unknown use, perhaps the
+strength. The emulator writes "vibration on" and "vibration off" to its log, and
+doesn't play the tone. The alarm vibrates a second in two (observed).
+
+**Left out**, as nothing in the firmware says what the numbers do: the level control, bits 0 to
+8 of `+0x48`, and how the hardware rounds. Those registers read back what was
+written, and [registers/audio.csv](../registers/audio.csv) has the proof.
+
+Bits 5 and 6 of `0x8b0001c4` give DAC 0 and DAC 1 to the ARM (`0x0407f344`) and
 bits 9 and 10 have the codec play the ARM's side (`0x0002083c`); otherwise they are the DSP's. In the runs all
 four are set whenever the DMA feeds the FIFOs (observed). The model takes nothing for a
-FIFO that isn't the ARM's, and is silent while the codec plays the DSP's side. That bit 6 is the left one is inferred.
+FIFO that isn't the ARM's or, from the DMA, doesn't ask for samples, and is silent while the codec is off or plays
+the DSP's side. Which bit is whose follows from `0x0407f648`, which gives the same two sides their
+FIFOs. That `0x82003000` is the left one is inferred.
 
 The power-up also waits on an analogue control block at `0x8a002000`
 (IRQ 16): after starting a ramp through bit 14 of `+0x0c`, the state
@@ -2451,10 +2517,8 @@ write any register (`0x04003716`). The model interrupts all the same: the case
 `gpio` of `tools/drivers.py` has the firmware take two pins, and its handler, its
 deferred part and its debounce get their interrupts.
 
-The factory menu's vibrator test switches the audio path on and off once a
-second (the same PMIC and AUD writes as any sound) and writes the codec
-registers `0x82003088`..`ac`, but nothing else; with Vibrating alert on,
-the alarm does not even do that. No vibration motor control was found.
+The factory menu's vibrator test switches the audio path and the codec's vibration on and
+off once a second ("Sound").
 
 ### I2C (`0x86000000`, `0x86001000`)
 
@@ -2641,7 +2705,7 @@ The bits, by the names of the table (inferred, from the functions in it, unless 
 | | | | | AUDIO, the codec | 28 | 21 (`0x000208c2`) |
 
 Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x0002149a`),
-the voice-band codec's FIFOs reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
+the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
 (`0x0001dbf0`). Of the resets only those of the picture block do something in the
 emulator.

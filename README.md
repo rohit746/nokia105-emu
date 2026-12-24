@@ -91,8 +91,8 @@ Doesn't work (yet):
   `--sim-card` puts a small test card in, on which the phone finds no subscriber.
 - Call audio and FM radio are silent.
 - No camera or USB. The charger is always a wall charger, never a PC.
-- No vibration. The phone's own vibrator test only powers the audio path up
-  and down, and no register that drives a motor was found.
+- No vibration. The codec makes a low tone for it, whose strength isn't known;
+  the log only says when it is on.
 - Only tested with firmware `MOCOR_20C_6531E_W23.19.4` from a TA-1423.
   Other SC6531E phones will need changes.
 
@@ -391,7 +391,8 @@ its voice library does in a call.
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
-| `audio.py` | voice-band codec: sound output |
+| `audio.py` | the voice-band codec's FIFOs: sound output |
+| `codec.py` | the codec's gains and filters, and the vibration |
 | `gpio.py` | the pins and their interrupts |
 | `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
 | `lights.py` | screen and keypad backlights, torch |

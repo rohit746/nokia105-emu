@@ -6,19 +6,22 @@ buffers, and the DMA controller (dma.py) feeds them to the VBC's DAC FIFOs, a
 
 VBC (0x82003000, the "ARM_VB" voice-band codec of older Spreadtrum chips):
   +0x00 DAC 0 FIFO (left), +0x04 DAC 1 FIFO (right), one 16-bit sample per
-  write; +0x10 FIFO sizes (kern 0x407f452: DAC size - 1 in bits 8-15, at
-  most 160); +0x40.. gain and filter settings (not modelled). Before
-  starting the DMA the driver primes both FIFOs with silence (kern
-  0x407f492).
-The DAC plays 32000 samples a second. This was measured, not read from a
-register: played at 48 kHz, every note of Nokia Tune came out exactly 1.5x
-sharp (E6 at 1978 Hz instead of 1318.5, the whole tune 2.4 s instead of
-3.6 s), and at 32 kHz they are in tune. The firmware resamples its 22.05 kHz
-MIDI output in software instead of reprogramming the DAC, which suggests
-the rate is fixed; no register selecting it was found.
+  write; +0x10 how many samples a request to the DMA is for (kern 0x407f452:
+  less one, at most 160, the DACs' in bits 8-15); +0x18 bit 15 the codec is on,
+  bits 13 and 14 DAC 0 and DAC 1 ask the DMA for samples (kern 0x407f3d8). Before
+  starting the DMA the driver primes both FIFOs with silence (kern 0x407f492).
+  The gains, filters and the vibration are in codec.py.
+The DAC's rate is the low 4 bits of 0x8a00200c, in the analogue block below (0x000224c8):
+0 to 10 for 96,000 to 8,000 a second, by 0x00022434. Ringtones and alarms play at
+32 kHz, keypad tones at 22.05 kHz (observed). That code 3 is 32 kHz was measured
+too: played at 48 kHz, every note of Nokia Tune came out exactly 1.5x sharp (E6 at
+1978 Hz instead of 1318.5, the whole tune 2.4 s instead of 3.6 s). Until the firmware
+has set a rate, 32 kHz is taken: only silence plays then. The recording is always at
+32 kHz; what plays at another rate is interpolated.
 
 Who the codec works for is in 0x8b0001c4, one of the chip's global registers:
-  bits 5, 6   DAC 1 and DAC 0 belong to the ARM, else to the DSP (0x0407f344)
+  bits 5, 6   DAC 0 and DAC 1 belong to the ARM, else to the DSP (0x0407f344; which
+              is which by 0x0407f648, that gives the same two sides their FIFOs)
   bits 9, 10  what the codec plays comes from the ARM's side (0x0002083c)
 The FIFO of a DAC that isn't the ARM's takes nothing from it and asks the DMA
 for nothing, and sound from the ARM's side is only heard while the codec plays
@@ -60,6 +63,7 @@ import wave
 from array import array
 from functools import partial
 
+import codec
 import dma
 
 AUD_CTL = 0x8a002000
@@ -70,17 +74,21 @@ AUD_RAMP_MS = 20
 
 VBC_BASE = 0x82003000
 VBC_DA = (VBC_BASE + 0x00, VBC_BASE + 0x04)
+VBC_SIZE, VBC_CTL = VBC_BASE + 0x10, VBC_BASE + 0x18
+VBC_DMA, VBC_ON = (1 << 13, 1 << 14), 1 << 15
 OUT_AMPS, OUT_MIX, OUT_GAIN = 0x8200139c, 0x820013a0, 0x820013a4
 OUT_DAC = 1 << 11 | 1 << 12
 OUTPUTS = ((1 << 0 | 1 << 13, 1 << 5 | 1 << 11),        # loudspeaker: amplifier, mixer
            (1 << 3 | 1 << 4, 1 << 8 | 1 << 9))          # headphones
 EARPIECE_AMP, EARPIECE_MIX, EARPIECE_GAIN, EARPIECE_MUTED = 1 << 1 | 1 << 5, 1 << 2, 0xf00, 0xf00
 ROUTE = 0x8b0001c4
-ROUTE_DAC = (1 << 6, 1 << 5)
+ROUTE_DAC = (1 << 5, 1 << 6)
 ROUTE_CODEC = 1 << 9 | 1 << 10
 DAC_LINES = dma.PLAY_0, dma.PLAY_1      # the DMA's request lines
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
+DAC_RATE = 0x8a00200c
+DAC_RATES = (96000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 9600, 8000)
 # a longer silence between sounds is shortened to this in the WAV file (a
 # night of it would be 4 GB), which also has a limit: past it sound only
 # plays
@@ -102,6 +110,8 @@ class Vbc:
         self.written = 0            # frames before this index are written out
         self.pending = array("h")   # stereo frames from `written` on
         self.end = [0, 0]
+        self.resamplers = [Resampler(), Resampler()]
+        self.codec = codec.Codec(machine, log=lambda line: print(f"[block {machine.nblocks}] {line}"))
         self.loud_until = 0         # where the last non-silent samples end
         self.samples = 0            # samples received, both DACs
         self.wav = None
@@ -110,7 +120,7 @@ class Vbc:
 
     def registers(self):
         writes = {a: partial(self.on_fifo_write, ch) for ch, a in enumerate(VBC_DA)}
-        return {}, writes | {ROUTE: self.on_route}
+        return {}, writes | self.codec.registers()[1] | {ROUTE: self.on_route, VBC_CTL: self.on_route}
 
     def connect(self, controller):
         """Have the DMA controller feed the DACs: each takes all of a transfer
@@ -121,18 +131,31 @@ class Vbc:
 
     def on_route(self, value):
         for ch, line in enumerate(DAC_LINES):
-            self.m.dma.request(line, self.is_arms(ch))
+            self.m.dma.request(line, self.takes_dma(ch))
 
     def is_arms(self, ch):
         """Whether DAC ch belongs to the ARM."""
         return bool(self.m.regs.get(ROUTE, 0) & ROUTE_DAC[ch])
 
+    def takes_dma(self, ch):
+        """Whether DAC ch asks the DMA for samples."""
+        return self.is_arms(ch) and bool(self.m.regs.get(VBC_CTL, 0) & VBC_DMA[ch])
+
+    def rate(self):
+        """Samples a second that the DACs play."""
+        code = self.m.regs.get(DAC_RATE)
+        return OUT_RATE if code is None else DAC_RATES[min(code & 0xf, len(DAC_RATES) - 1)]
+
+    def request(self):
+        """How many samples the FIFO asks for, before it runs dry."""
+        return (self.m.regs.get(VBC_SIZE, (FIFO_SAMPLES - 1) << 8) >> 8 & 0xff) + 1
+
     def now(self):
         return self.m.nblocks * OUT_RATE // (1000 * self.m.blocks_per_ms)
 
     def audible(self):
-        """Whether the codec plays the ARM's side, and passes it on to an output."""
-        if not self.m.regs.get(ROUTE, 0) & ROUTE_CODEC:
+        """Whether the codec is on, plays the ARM's side and passes it on to an output."""
+        if not self.m.regs.get(ROUTE, 0) & ROUTE_CODEC or not self.m.regs.get(VBC_CTL, 0) & VBC_ON:
             return False
         amps, mix, gain = (self.m.regs.get(a, 0) for a in (OUT_AMPS, OUT_MIX, OUT_GAIN))
         return bool(amps & OUT_DAC) and (
@@ -142,10 +165,12 @@ class Vbc:
     def push(self, ch, samples):
         """Queue samples on DAC ch. Returns the block time at which the last
         one enters the FIFO, i.e. when a DMA block feeding them completes."""
-        if not self.audible():
-            samples = [0] * len(samples)
+        samples = self.codec.play(ch, samples) if self.audible() else [0] * len(samples)
+        rate = self.rate()
         self.flush()
+        self.samples += len(samples)
         start = max(self.end[ch], self.now())
+        samples = self.resamplers[ch].frames(samples, rate, fresh=start > self.end[ch])
         stop = start + len(samples)
         need = 2 * (stop - self.written) - len(self.pending)
         if need > 0:
@@ -155,8 +180,7 @@ class Vbc:
         self.end[ch] = stop
         if any(samples):
             self.loud_until = max(self.loud_until, stop)
-        self.samples += len(samples)
-        return (stop - FIFO_SAMPLES) * 1000 * self.m.blocks_per_ms // OUT_RATE
+        return (stop - self.request() * OUT_RATE // rate) * 1000 * self.m.blocks_per_ms // OUT_RATE
 
     def sounding(self, margin_ms=200):
         """Whether something audible is playing now or ended within
@@ -228,6 +252,31 @@ class Vbc:
             self.wav.close()
         if self.player:
             self.player.close()
+
+
+class Resampler:
+    """Turns the samples of a DAC into frames at OUT_RATE, by interpolation."""
+
+    def __init__(self):
+        self.rate = OUT_RATE
+        self.before = 0         # the last sample
+        self.at = 0             # where the next frame is after it, in parts of OUT_RATE of a sample
+
+    def frames(self, samples, rate, fresh):
+        """fresh: nothing plays before these samples."""
+        if rate != self.rate or fresh:
+            self.rate, self.before, self.at = rate, 0, 0
+        if rate == OUT_RATE:
+            return samples
+        samples = [self.before, *samples]
+        end = (len(samples) - 1) * OUT_RATE
+        frames = []
+        for at in range(self.at, end, rate):
+            i, part = divmod(at, OUT_RATE)
+            frames.append(samples[i] + (samples[i + 1] - samples[i]) * part // OUT_RATE)
+        self.at += len(frames) * rate - end
+        self.before = samples[-1]
+        return frames
 
 
 class LivePlayer:
