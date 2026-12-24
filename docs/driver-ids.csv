@@ -153,6 +153,9 @@ dma,0x0001d4c8,dma_channel_ack,assert,,0x0001d4dc
 dma,0x0001d70a,dma_channel_free,assert,,0x0001d714 0x0001d726
 dma,0x0001d98a,dma_channel_setup,assert,,0x0001d9b2 0x0001d9be 0x0001da02 0x0001da20 0x0001da3e 0x0001da7e 0x0001dab0 0x0001daba
 dma,0x0001db8c,dma_channel_moved,assert,,0x0001dbae
+dma,0x08084874,rotator_event_wait,assert,,0x08084896
+dma,0x0808489e,rotator_done,assert,,0x080848b2
+dma,0x080848ee,rotator_picture_turn,assert,,0x0808490a 0x08084916 0x0808492a 0x080849a6 0x08084a2c 0x08084a3a
 dsp,0x0001ac58,shared_copy,assert,,0x0001ac64 0x0001ac6c 0x0001ac74
 dsp,0x0001ac96,shared_fill,assert,,0x0001aca2 0x0001acaa
 dsp,0x04009820,dsp_start_offset,assert,,0x0400987c
@@ -667,8 +670,8 @@ uart,0x00020706,uart_port_baud_set,assert,,0x00020716
 uart,0x0002072e,uart_port_send_irq_set,assert,,0x0002073e
 uart,0x00020754,uart_port_receive_irq_set,assert,,0x00020764
 uart,0x0002077a,uart_port_send_room,assert,,0x00020788
-uart,0x000207ce,uart_wake_line_set,assert,,0x000207de
-uart,0x000207ee,uart_wake_line_get,assert,,0x000207fc
+uart,0x000207ce,uart_wake_set,assert,,0x000207de
+uart,0x000207ee,uart_wake_get,assert,,0x000207fc
 uart,0x04005204,serial_port_number,assert,,0x04005218
 uart,0x04005222,serial_send_irq_set,assert,,0x0400522c
 uart,0x0400524e,serial_receive_irq_set,assert,,0x04005258

@@ -34,9 +34,9 @@ the code. `tools/drivers.py` is the run:
 It follows the functions of these modules in a scenario of `tests/regress.py`,
 an extra run of `tools/coverage.py` or one of its own cases. A case plays a
 device that the emulator doesn't model: it sets the registers that the handler
-looks at, raises the line, and lets the firmware's own code do the rest. In `gpio`
-and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
-use pins and timers that it doesn't use by itself; in `sim`, `sim-retry` and `sim-dma` it only puts
+looks at, raises the line, and lets the firmware's own code do the rest. In `eic`, `gpio`
+and `timers` the models raise lines 0, 6, 9 and 10, and the case only has the firmware
+use inputs, pins and timers that it doesn't use by itself; in `sim`, `sim-retry` and `sim-dma` it only puts
 a test card in. `dma` has it send through the second serial port, the panel's bus and the
 USB, and turn a picture; `usb` and `usb-disk` plug the simulated computer in
 ([HARDWARE.md](HARDWARE.md), "USB") and have it talk to the phone. So a
@@ -71,7 +71,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 0 | `0x0403e456`, lines of the EIC `0x8a001080` | | | `eic` |
 | 4, 6, 9 | `0x00017484`, timers 0, 2 and 5 | | | `tour`, `timers` |
 | 10 | `0x000160b6`, GPIO | `0x00015cfc` | `0x0403be68`, keys | `gpio` |
-| 11 | `0x0403e444`, lines of the EICs `0x8a001000` and `0x8a0010a0` | | | `headset` |
+| 11 | `0x0403e444`, lines of the EICs `0x8a001000`, `0x8a0010a0` and `0x8a0010c0` | | | `headset` |
 | 12 | `0x0001ef54`, keypad | `0x0001ef3a` | `0x0403be68`, keys | `tour` |
 | 16 | `0x04067040`, the ramp of the audio output | `0x04066ffc` | | `day` |
 | 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim`, `sim-retry`, `sim-dma` |
@@ -96,13 +96,16 @@ Lines 66 and 69 are the RTC and the EIC of the PMIC, which share line 36.
 Lines 18 and 19 are registered only when a UART is opened, and the phone's
 serial ports are the USB's. FIQ 27 is registered at the end of what the DSP's
 thread does first, to watch a word of the shared memory (inferred, from
-`0x0402cd44`): no run gets there without a DSP. The cases `uart` and
+`0x0402cd44`): no run gets there without a DSP. The cases `uart`, `eic` and
 `bus-monitor` open them. The firmware registers all the others itself, by the
 time the home screen is there.
 
 What the runs showed about lines that this firmware has a handler for and
 doesn't use:
 
+- **Line 0** is turned on, but none of its inputs is. They would wake the chip for
+  a UART, and the only code that opens one says no to that ([HARDWARE.md](HARDWARE.md),
+  "Digital EIC").
 - **FIQ 5** is registered with timer 1 and never turned on.
 - **Line 9** is turned on, but nothing starts timer 5 ([HARDWARE.md](HARDWARE.md),
   "Timers").

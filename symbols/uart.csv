@@ -36,8 +36,8 @@ address,kind,name,module,level,evidence
 0x0002077a,thumb,uart_port_send_room,uart,L2,int (port): how many bytes the sending FIFO can take; inferred: from its code
 0x000207c4,thumb,uart_word_get,uart,L3,int (void): a word of the ports' settings; observed: tools/drivers.py usb: returns 0x30
 0x000207cc,thumb,uart_nothing,uart,L2,void (void): does nothing; observed: tools/drivers.py tour: runs
-0x000207ce,thumb,uart_wake_line_set,uart,L2,"void (port, line): keeps the EIC line that wakes the chip for a port; observed: tools/drivers.py uart: runs"
-0x000207ee,thumb,uart_wake_line_get,uart,L2,int (port): that line; inferred: from its code
+0x000207ce,thumb,uart_wake_set,uart,L2,"void (port, on): keeps whether a line of the EIC wakes the chip for a port; observed: tools/drivers.py eic: runs"
+0x000207ee,thumb,uart_wake_get,uart,L3,int (port): whether one does; observed: tools/drivers.py eic: returns 0x1
 0x00028580,thumb,uart0_get,uart,L2,"int (void): waits for a byte in the first UART, by the count in 0x8300000c, and reads it from 0x83000004; inferred: from its code"
 0x00028592,thumb,uart0_put,uart,L2,"void (byte): waits until everything is sent, writes a byte to 0x83000000 and waits until it is out; inferred: from its code"
 0x040051d4,thumb,uart_sleep_timer,uart,L2,void (void): 5 s after the last byte: the ports in use no longer keep the chip awake; inferred: from its code
@@ -109,10 +109,10 @@ address,kind,name,module,level,evidence
 0x0402a2b8,thumb,uart_deferred,uart,L3,"void (void): the deferred part of a UART's line: reads the port's interrupts at +0x08, clears them, calls the port's function for what came, for room to send and for a wake-up, and turns the line on again; observed: tools/drivers.py uart: writes 0x84000014, 0x8000002c and 0x80000008 first, reads 0x8400002c and 0x84000008"
 0x0402a34a,thumb,uart_0_isr,uart,L3,"uint (void): the first UART's line: turns it off and asks for the deferred part; registered when the port is opened, which the phone doesn't do by itself; observed: tools/drivers.py uart: writes 0x8000000c, returns 0xe05a05a5"
 0x0402a35e,thumb,uart_1_isr,uart,L3,"uint (void): the same for the second UART; observed: tools/drivers.py uart: writes 0x8000000c, returns 0xe05a05a5"
-0x0402a372,thumb,uart_1_wake,uart,L2,int (line): what the EIC calls for the second UART's receiving line in the sleep: keeps the chip awake; inferred: from its code
-0x0402a38a,thumb,uart_0_wake_2,uart,L3,int (line): 0: what the EIC calls for the other line that may wake the first UART; observed: tools/drivers.py eic: returns 0x0
-0x0402a38e,thumb,uart_0_wake,uart,L2,int (line): what the EIC calls for the first UART's receiving line in the sleep: keeps the chip awake; inferred: from its code
-0x0402a3a6,thumb,uart_setup,uart,L3,"int (port, *settings): the clock, the pin that wakes the chip, the frame, the levels of the FIFOs, the flow control and the speed; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, reads 0x84000010 and 0x83000010, returns 0x0"
+0x0402a372,thumb,uart_1_wake,uart,L3,"int (line): what the EIC calls for line 2 of 0x8a001080, which wakes the chip for the second UART: keeps the chip awake; observed: tools/drivers.py eic: returns 0x0, calls 0x000207ee and 0x0001ff8e"
+0x0402a38a,thumb,uart_0_wake_2,uart,L3,"int (line): 0: what the EIC calls for line 1 of 0x8a001080, the other that may wake the chip for the first UART; observed: tools/drivers.py eic: returns 0x0"
+0x0402a38e,thumb,uart_0_wake,uart,L3,"int (line): what the EIC calls for line 0 of 0x8a001080, which wakes the chip for the first UART: keeps the chip awake; observed: tools/drivers.py eic: returns 0x0, calls 0x000207ee and 0x0001ff8e"
+0x0402a3a6,thumb,uart_setup,uart,L3,"int (port, *settings): the clock, the line of the EIC that wakes the chip (0x00020bba) if the settings have 1 at +0x1c, the frame, the levels of the FIFOs, the flow control and the speed; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, reads 0x84000010 and 0x83000010, returns 0x0"
 0x0402a48e,thumb,uart_close,uart,L2,"int (port): switches the clock and the interrupts off, and the pins that wake; inferred: from its code"
 0x0402a4d0,thumb,uart_read,uart,L2,"int (port, *data, size): takes what the FIFO holds, by the count at +0x0c, for a while at most; inferred: from its code"
 0x0402a554,thumb,uart_write,uart,L2,"int (port, *data, size, wait): fills the FIFO; with wait, goes on until all of it is in; inferred: from its code"

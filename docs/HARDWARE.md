@@ -1947,6 +1947,7 @@ marked `?` unless its call names the right function.
 | SPI1 (LCD panel bus) | `0x69000000` | 26, never on | `lcd.py` |
 | Keypad | `0x87000000` | 12 | `keypad.py` |
 | Digital EIC (debounced inputs) | `0x8a001000` | 11 | `eic.py` |
+| Its lines that wake the chip for a UART | `0x8a001080` | 0, never raised ("Digital EIC") | `eic.py` |
 | ADI bus to the PMIC | `0x82000000` | | `adi.py` |
 | PMIC (SC1161): RTC, EIC, ADC | `0x82001000` (via ADI) | 36 | `pmic.py`, `adi.py` |
 | PMIC's watchdog | `0x82001040` (via ADI) | | `watchdog.py` |
@@ -2124,6 +2125,47 @@ The kernel's input table (RAM `0x430a060`, 16 bytes per logical input:
 id, type, active level, line, callback) maps logical inputs to EIC lines;
 the line numbering is the controller list at flash `0x2d108`
 (`0x8a001000` lines 0-15, PMIC EIC 16-31, then three 8-line groups).
+
+**Line 0**, "SPECIAL" in the firmware's table of names, belongs to the first of those groups, at
+`0x8a001080`, inputs 0x20 to 0x27. Its 8 lines have no debounce:
+
+| Register | | Evidence |
+|---|---|---|
+| `+0x00` | a bit turns a line on | `0x0403e1f6` |
+| `+0x04` | raw status; the firmware never reads it | Linux |
+| `+0x08`, `+0x0c` | masked status, and 1 to clear | `0x0403e2b2`, `0x0403e238` |
+| `+0x10` | the level that interrupts: 0 for high, 1 for low | `0x0403e5ae`; which is which also from Linux |
+| `+0x14` | a mode, left at 0 by its only user | `0x0403e6d2` |
+
+Linux's public driver for later chips,
+[gpio-eic-sprd.c](https://github.com/torvalds/linux/blob/master/drivers/gpio/gpio-eic-sprd.c), has the
+same registers for what it calls the latch EIC. The layout that `0x0403e5ae` uses for the groups at
+`0x8a0010a0` and `0x8a0010c0` is that of its async and sync EIC.
+
+The lines (from the code, `0x0402a3a6`, the only one that opens any, by `0x00020bba`):
+
+| Line | Input | For | What it calls |
+|---|---|---|---|
+| 0 | 0x20 | UART 0, with 1 at `+0x20` of the settings | `0x0402a38e` notes that UART 0 keeps the chip awake |
+| 1 | 0x21 | UART 0, with 4 there | `0x0402a38a` does nothing |
+| 2 | 0x22 | UART 1, with 1 there | `0x0402a372`, as for line 0 |
+| 3 to 7 | 0x23 to 0x27 | nothing | |
+
+All three wait for the low level. That lines 0 and 2 are the ones the UARTs receive on, which a start bit
+pulls low, is inferred; what line 1 is, isn't known.
+
+Line 0 never comes in this firmware (inferred, from a search of all programs), though `0x0403e520` turns
+it on. An input is only opened if the UART's settings have 1 at `+0x1c`. A UART is opened through
+the table at `0x0002ca0c` (`0x000203f6`), which only `0x04005c7e` uses (`0x0402705e`), and that writes 0
+there, whatever opens the port. The other way to turn a line on, `0x00020b52`, gets its inputs from the
+table at `0x04098b48`, and the five in use are all below 0x20. `0x00020b0c`, which turns one on or off, is only
+called to turn these off (`0x0402a48e`). Nothing opens an input of
+the two other groups, 0x28 to 0x37, either; one that interrupted would stop the phone, as `0x0403e2e8` asks for
+its level, and `0x0403e292` has an assertion for that.
+Observed: in the scenarios, the extra runs of `tools/coverage.py` and the other cases of
+`tools/drivers.py` nothing reads or writes `0x8a001080` to `0x8a0010dc` but `0x0403e2e8`, which looks at the
+status of the other two groups when a headset comes or goes. The model has the 8 lines all the same: the case
+`eic` has the firmware open both UARTs with 1 at `+0x1c`, and its handler gets line 0 for each of the three.
 
 ### Keypad (`0x87000000`)
 
@@ -3111,8 +3153,8 @@ what it means, from the code, since no real device answered.
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
   (`0x0002191e`, `0x000218dc`).
-- **EICs** `0x8a001080` (IRQ 0) and `0x8a0010a0` (IRQ 11): 8 lines each
-  (`0x0403e456`, `0x0403e2e8`).
+- **EICs** `0x8a0010a0` and `0x8a0010c0` (IRQ 11): 8 lines each
+  (`0x0403e2e8`), of which nothing opens one ("Digital EIC").
 - **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,
   bit 31 a hit; kinds `+0x04`, range `+0x08` and `+0x0c`, value `+0x10` to
   `+0x1c`, address and value of the hit `+0x20` and `+0x24` (`0x0001aea0`,

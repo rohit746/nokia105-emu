@@ -2570,6 +2570,69 @@ class HeadsetInput(unittest.TestCase):
         self.assertEqual(m.regs[e.base + eic.IE], 0)
 
 
+class WakeInputs(unittest.TestCase):
+    """The EIC at 0x8a001080: line 0 of the interrupt controller."""
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.eic = eic.DigitalEic(self.m, headset=False)
+        self.reads, self.writes = self.eic.registers()
+
+    def write(self, off, value):
+        self.m.regs[eic.LATCH_BASE + off] = value
+        self.writes[eic.LATCH_BASE + off](value)
+
+    def read(self, off):
+        return self.reads[eic.LATCH_BASE + off]()
+
+    def open(self, lines):
+        """As 0x00020bba does for a UART."""
+        self.write(eic.LATCH_LOW, lines)
+        self.write(eic.LATCH_IE, lines)
+
+    def test_a_start_bit_interrupts_until_it_is_cleared(self):
+        self.open(eic.UART_0)
+        self.assertFalse(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.eic.wake.set_level(eic.UART_0, False)
+        self.eic.wake.set_level(eic.UART_0, True)
+        self.assertTrue(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.assertEqual((self.read(eic.LATCH_RIS), self.read(eic.LATCH_MIS)), (1, 1))
+        # as the handler does (0x0403e456): off, clear, on again
+        self.write(eic.LATCH_IE, 0)
+        self.assertFalse(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.assertEqual((self.read(eic.LATCH_RIS), self.read(eic.LATCH_MIS)), (1, 0))
+        self.write(eic.LATCH_CLR, eic.UART_0)
+        self.write(eic.LATCH_IE, eic.UART_0)
+        self.assertFalse(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.assertEqual(self.read(eic.LATCH_CLR), 0)
+
+    def test_a_level_that_stays_interrupts_again(self):
+        self.open(eic.UART_1)
+        self.eic.wake.set_level(eic.UART_1, False)
+        self.write(eic.LATCH_CLR, eic.UART_1)
+        self.assertTrue(self.m.lines[eic.LATCH_IRQ_LINE])
+
+    def test_a_line_that_is_off_does_nothing(self):
+        """As all are in this phone, whose firmware opens none."""
+        self.open(eic.UART_1)
+        self.eic.wake.set_level(eic.UART_0 | eic.UART_0_OTHER, False)
+        self.assertFalse(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.assertEqual(self.read(eic.LATCH_RIS), 0)
+
+    def test_the_other_polarity(self):
+        self.write(eic.LATCH_LOW, 0)
+        self.write(eic.LATCH_IE, 1 << 7)
+        self.assertEqual(self.read(eic.LATCH_MIS), 1 << 7)
+
+    def test_the_chip_resets_it_with_the_other(self):
+        self.open(eic.UART_0)
+        self.eic.wake.set_level(eic.UART_0, False)
+        self.eic.reset()
+        self.assertFalse(self.m.lines[eic.LATCH_IRQ_LINE])
+        self.assertEqual([self.m.regs[eic.LATCH_BASE + off] for off in (eic.LATCH_IE, eic.LATCH_LOW)], [0, 0])
+        self.assertEqual(self.read(eic.LATCH_RIS), 0)
+
+
 class Regress(TempDir):
     """tests/regress.py on runs that went wrong."""
 

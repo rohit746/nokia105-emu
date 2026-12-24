@@ -40,6 +40,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import coverage  # noqa: E402
+import eic  # noqa: E402
 import emu  # noqa: E402
 import irq  # noqa: E402
 import ledger  # noqa: E402
@@ -93,7 +94,7 @@ KEPT = tuple(getattr(arm, f"UC_ARM_REG_{name}") for name in (*(f"R{n}" for n in 
 
 CASES = {
     "headset": "a headset goes in and out: line 11",
-    "eic": "line 0 of the EIC at 0x8a001080 interrupts: line 0",
+    "eic": "the UARTs are opened as nothing opens them, to wake the chip, and closed: line 0",
     "gpio": "two pins change, one of them with a debounce: line 10",
     "sim": "a test card is in the SIM slot: line 17",
     "sim-retry": "one that uses the inverse convention, and is silent after its first command: line 17",
@@ -320,8 +321,17 @@ class CaseRun(DriverRun):
         self.at(READY + 2_000, self.switch, "headset", False)
 
     def case_eic(self):
-        self.call(0x00020bba, 0x20, 1, 1, HARMLESS | 1, then=lambda _: self.schedule(
-            MS, lambda: self.pending(0x8a001088, 0x8a00108c, 1, 0)))
+        def start_bit(line, _):     # shorter than the handler takes to look
+            self.eic.wake.set_level(line, False)
+            self.eic.wake.set_level(line, True)
+
+        def start(memory):          # the settings of case_uart, with 1 for waking the chip, and which line
+            for port, which, line in (0, 1, eic.UART_0), (1, 1, eic.UART_1), (0, 4, eic.UART_0_OTHER):
+                self.uc.mem_write(memory, struct.pack("<2H8I", 1, 1, 115_200, 0, 0, 3, 1, 0, 1, which))
+                self.call(0x000203f6, port, memory, HARMLESS | 1, then=partial(start_bit, line))
+                self.call(0x000204fc, port)
+                memory += 0x24
+        self.call(0x0400bb6e, 3 * 0x24, then=start)
 
     def case_gpio(self):
         quick, slow = GPIO_PINS     # the first by its rising edge, the other by both
