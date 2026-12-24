@@ -94,6 +94,7 @@ CASES = {
     "gpio": "two pins change, one of them with a debounce: line 10",
     "sim": "a test card is in the SIM slot: line 17",
     "sim-retry": "one that uses the inverse convention, and is silent after its first command: line 17",
+    "sim-dma": "one that offers a faster rate, for which the driver uses the DMA: lines 17 and 31",
     "sdio": "the card slot answers, as one without a card: line 40",
     "usb": "the charger goes in and a computer resets the bus: line 37",
     "gea": "the ciphering block is done: line 23",
@@ -343,6 +344,9 @@ class CaseRun(DriverRun):
 
     def case_sim(self):
         self.sim.insert(simcard.TestCard())
+
+    def case_sim_dma(self):
+        self.sim.insert(simcard.TestCard(fast=True))
 
     def case_sim_retry(self):
         # it reads as another byte first, so the driver has to turn its reading of

@@ -1017,6 +1017,8 @@ class SimInterface(unittest.TestCase):
 
     def setUp(self):
         self.m = FakeMachine()
+        self.lines = {}
+        self.m.dma = mock.Mock(request=self.lines.__setitem__)
         self.sim = sim.Sim(self.m)
         self.reads, self.writes = self.sim.registers()
 
@@ -1061,6 +1063,29 @@ class SimInterface(unittest.TestCase):
     def send(self, data):
         for byte in data:
             self.write(sim.SEND, byte)
+
+    def test_dma_lines(self):
+        """Bits 8 and 9 of +0x24 have it ask: for each byte that came, and for
+        more to send once all is out."""
+        self.insert()
+        self.start()
+        self.m.pass_ms(50)
+        self.assertTrue(self.read(sim.COUNTS))
+        self.assertEqual(self.lines, {dma.SIM_RECEIVE: False, dma.SIM_SEND: False})
+        self.change(sim.WAITS, on=1 << 8)
+        self.assertEqual(self.lines, {dma.SIM_RECEIVE: True, dma.SIM_SEND: False})
+        while self.read(sim.COUNTS):
+            self.assertTrue(self.lines[dma.SIM_RECEIVE])
+            self.read(sim.RECEIVE)
+        self.assertFalse(self.lines[dma.SIM_RECEIVE])
+        self.change(sim.WAITS, on=1 << 9, off=1 << 8)
+        self.assertTrue(self.lines[dma.SIM_SEND])
+        self.send(b"\xa0\xa4")
+        self.assertFalse(self.lines[dma.SIM_SEND])
+        self.m.pass_ms(4)
+        self.assertTrue(self.lines[dma.SIM_SEND])
+        self.change(sim.WAITS, off=1 << 9)
+        self.assertFalse(self.lines[dma.SIM_SEND])
 
     def test_no_card(self):
         """Nothing comes, and nothing is waited for."""
@@ -1232,6 +1257,11 @@ class SimCard(MachineCase):
     """The test card of simcard.py, and when it is in the phone."""
 
     def test_answers(self):
+        fast = simcard.TestCard(fast=True)
+        self.assertEqual(fast.reset(), b"\x3b\x14\x94TEST")
+        wish = b"\xff\x10\x94\x7b"
+        self.assertEqual(b"".join(map(fast.receive, wish)), wish)       # agreed
+        self.assertEqual(b"".join(map(fast.receive, b"\xa0\xff\0\0\0")), b"\x6d\0")
         card = simcard.TestCard()
         self.assertEqual(card.reset(), simcard.ANSWER_TO_RESET)
 

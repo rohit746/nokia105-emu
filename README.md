@@ -179,7 +179,7 @@ Example, headless: boot, open the menu and save the screens:
 At the end of a run `out/report.txt` lists the final registers, interrupt
 counts and every peripheral register touched; `out/psram.bin` and
 `out/iram.bin` are RAM dumps, and `out/unmodelled.log` lists hardware the
-firmware used that isn't emulated (DMA to anything but the DAC).
+firmware used that isn't emulated (a DMA transfer that no device asks for).
 `out/threadx.txt` lists what the phone's kernel was doing at the end, and at
 each time given with `--tasks`: every task with its state, what it waits
 for and how much of its stack it ever used, and the queues, semaphores,

@@ -2238,7 +2238,7 @@ controller's addresses):
 | 0, 1 | UART 0: sending, receiving | `0x00020384` for the log; nothing ties the receiving side | what fits in the FIFO | |
 | 2, 3 | UART 1, the same | the same | the same | |
 | 4, 5 | PCM port: to `0x8f000000`, from `0x8f000002` | `0x040656ac` | 32 bytes first, then as many as its FIFO's levels say | |
-| 6, 7 | SIM: to `0x89000000`, from `0x89000004` | `0x04007830` | all to send; 1 byte to receive | tied to channels 3 and 4, never started |
+| 6, 7 | SIM: to `0x89000000`, from `0x89000004` | `0x04007830` | the next 16 bytes at most to send; 1 byte to receive | tied to channels 3 and 4, never started |
 | 8, 9 | codec: recording from `0x82003008`, `0x8200300c` (`0x04079556`) | `0x040791de` | 320 bytes | tied to channels 8 and 7, never started |
 | 10, 11 | codec: playing to `0x82003000`, `0x82003004` | `0x040791de` | 320 bytes | channels 6 and 5 play every sound |
 | 12 to 17 | USB: endpoints 0 to 5; the driver uses 2 and 4 to send, 3 and 5 to receive | `0x04007b74` | 32 or 64 bytes | |
@@ -2248,8 +2248,8 @@ controller's addresses):
 
 The columns "Line" to "A request moves" are inferred, the last is observed in the five
 scenarios. The case `dma` of `tools/drivers.py` has the firmware's own code start UART 1's,
-SPI1's and the USB's sending and the rotator's list, and all four end as the drivers
-want it (observed in the emulator).
+SPI1's and the USB's sending and the rotator's list, and `sim-dma` both of the SIM's. All end
+as the drivers want it (observed in the emulator).
 
 What the code shows of the hardware (inferred, unless noted):
 
@@ -2272,8 +2272,8 @@ What the code shows of the hardware (inferred, unless noted):
   that order, with bit 19 of `+0x18` for the last, is Linux's and not shown by the firmware.
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
-them. A UART and an SPI port take what they are sent at once. Nothing holds up
-the lines of the PCM port, the USB, the SIM, recording, and what an SPI port
+them, and the SIM, for each byte that came and when it has none left to send. A UART and an SPI port take what they are sent at once. Nothing holds up
+the lines of the PCM port, the USB, recording, and what an SPI port
 receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
 channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
 (`+0x28`, `+0x2c`), whose switch in `+0x18` the driver never sets; the steps after a fragment or a block
@@ -2741,8 +2741,10 @@ by byte through the FIFOs.
 
 **The DMA.** With a card that offers a faster rate in its answer to reset, the driver
 agrees to it and then sends and receives through two DMA channels, which bits 9 and 8 of
-`+0x24` have the block ask for data (inferred: `0x080c7da2`, `0x040078c0`,
-`0x0400790c`). A card that offers none never gets there.
+`+0x24` have the block ask for data (`0x080c7da2`, `0x040078c0`, `0x0400790c`). A
+card that offers none never gets there. Observed, `tools/drivers.py sim-dma`, with a test card
+that offers 512 periods of its clock for 8 bits: the driver agrees, a bit then lasts 512 periods of 26 MHz, and
+each command and answer goes through channels 3 and 4. When the real block asks is not known.
 
 **The second SIM.** The chip has one block for two cards. The driver ties it to one of
 them with bits 2 and 3 of `0x8b0001e0`, and keeps `+0x18` for each (`0x080c661a`,

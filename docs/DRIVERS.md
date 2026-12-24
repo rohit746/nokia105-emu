@@ -36,7 +36,7 @@ an extra run of `tools/coverage.py` or one of its own cases. A case plays a
 device that the emulator doesn't model: it sets the registers that the handler
 looks at, raises the line, and lets the firmware's own code do the rest. In `gpio`
 and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
-use pins and timers that it doesn't use by itself; in `sim` and `sim-retry` it only puts
+use pins and timers that it doesn't use by itself; in `sim`, `sim-retry` and `sim-dma` it only puts
 a test card in. `dma` has it send through the second serial port, the panel's bus and the
 USB, and start the image rotator's list. So a
 case shows what the firmware does with those values. That the real device gives
@@ -73,12 +73,12 @@ for a FIQ. It turns the line off, so it comes once.
 | 11 | `0x0403e444`, lines of the EICs `0x8a001000` and `0x8a0010a0` | | | `headset` |
 | 12 | `0x0001ef54`, keypad | `0x0001ef3a` | `0x0403be68`, keys | `tour` |
 | 16 | `0x04067040`, the ramp of the audio output | `0x04066ffc` | | `day` |
-| 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim`, `sim-retry` |
+| 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim`, `sim-retry`, `sim-dma` |
 | 18, 19 | `0x0402a34a`, `0x0402a35e`, the UARTs | `0x0402a2b8` | | `uart` |
 | 21 | `0x04009884` while the DSP starts, then `0x0404a8a8` | | | `tour` |
 | 22 | `0x04021fe8`, LCD controller | `0x04021f5c` | | `tour` |
 | 23 | `0x0002191e`, ciphering block | `0x000218dc` | | `gea` |
-| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma` |
+| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma`, `sim-dma` |
 | 37 | `0x04008928`, USB | | | `usb` |
 | 38 | `0x040677e4`, JPEG and image conversion | `0x040676e0` | | `tour` |
 | 40 | `0x04080b8a`, card slot | `0x04080c62` | | `sdio` |

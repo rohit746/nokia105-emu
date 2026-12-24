@@ -20,6 +20,9 @@ off, which the driver follows step by step:
   +0x24 bits 0 to 7  which waits run      bits 8, 9  receive, send through the DMA
   +0x3c bytes that make bit 0 of +0x08 come, bits 8 to 15 the same for bit 1
   +0x40 bytes that came, bits 8 to 14 bytes that wait to be sent
+The DMA carries the bytes when a card has agreed to a faster rate: one for each
+that came, and the next 16 at most when all before are sent (kern 0x40078c0,
+0x400790c, user 0x80c76fc). When the real block asks for those isn't known.
 Each FIFO has 64 bytes (kern 0x40074fe). registers/sim.csv has the other registers.
 
 Card: anything with these three, given to Sim.insert(). A byte is an int, and
@@ -35,10 +38,7 @@ Not in the model, as nothing shows what they do or how they look to the driver:
   - parity: every byte comes right, and bits 2 and 3 of +0x08 never come;
   - bits 7 and 8 of +0x08: the driver's handler only clears them (kern 0x4006f46),
     but for bit 7 with bit 8 of +0x18 set, which is a card taken out. Nothing
-    sets that bit;
-  - the DMA (bits 8 and 9 of +0x24). The driver uses it only with a card that has
-    agreed to a faster rate, so a card must not offer one: no TA1 in its answer
-    to reset, or 0x11.
+    sets that bit.
 How long the block waits for a silent card isn't known. Here it is the longest
 wait that ISO 7816-3 gives a card that asks for no other, 960 * 10 bits. The
 firmware has a timer for the same (user 0x80c7da2), 10 ms longer.
@@ -47,6 +47,8 @@ A phone with two cards has one block for both and turns it to one of them with
 bits 2 and 3 of 0x8b0001e0 (kern 0x4007970).
 """
 import collections
+
+import dma
 
 SIM_BASE = 0x89000000
 SEND, RECEIVE, STATUS, ENABLE, CLEAR, CONTROL, CLOCK, BIT_TIME, WAITS, LEVELS, COUNTS = (
@@ -57,6 +59,7 @@ CODING, CODING_DIRECT = 3, 3
 EMPTY_RECEIVED, EMPTY_SENT = 1 << 4, 1 << 5
 RUN, WAIT = 1 << 6, 1 << 10
 CLOCK_ON = 1 << 11
+BY_DMA = {dma.SIM_RECEIVE: 1 << 8, dma.SIM_SEND: 1 << 9}
 FIFO_BYTES = 64
 SOURCE_HZ = 26_000_000
 BYTE_BITS = 12          # start, 8 bits, parity and a pause of 2
@@ -185,6 +188,7 @@ class Sim:
         return bool(self.card and self.reg(CONTROL) & WAIT and self.reg(WAITS) & 0xff)
 
     def on_waits(self):
+        self.ask_dma()
         if self.waits() != bool(self.waiting):
             self.restart_wait()
 
@@ -243,5 +247,10 @@ class Sim:
         self.on_contacts()
         self.update()
 
+    def ask_dma(self):
+        for line, wanted in ((dma.SIM_RECEIVE, self.received), (dma.SIM_SEND, not self.sending)):
+            self.m.dma.request(line, bool(wanted and self.reg(WAITS) & BY_DMA[line]))
+
     def update(self):
+        self.ask_dma()
         self.m.intc.set_line(IRQ_LINE, self.status() & self.reg(ENABLE))
