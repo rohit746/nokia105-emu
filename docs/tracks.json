@@ -1,17 +1,17 @@
 {
-  "source": "7dc1ba9a868135bf",
+  "source": "5fe9c4e8716507f4",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25590,
+  "functions": 25591,
   "executed": 6739,
-  "blocks": 42697,
+  "blocks": 42714,
   "blocks_outside": 0,
   "levels": {
     "L0": 167,
     "L1": 48,
-    "L2": 6383,
-    "L3": 2055
+    "L2": 6379,
+    "L3": 2063
   },
   "strays": [],
   "dsp_words": 26334,
@@ -27,7 +27,7 @@
       "size": 771604,
       "code": 589330,
       "data": 182274,
-      "functions": 6246,
+      "functions": 6247,
       "executed": 2384
     },
     "kern_data": {
@@ -97,6 +97,10 @@
     "DMA controller": [
       15,
       9
+    ],
+    "FM tuner": [
+      38,
+      29
     ],
     "GPIO": [
       2,
@@ -174,10 +178,6 @@
       3,
       1
     ],
-    "Unidentified 0x88002000": [
-      37,
-      24
-    ],
     "Unidentified 0x8b001000": [
       2,
       48
@@ -185,10 +185,6 @@
     "Unidentified 0x8b002000": [
       2,
       50
-    ],
-    "Unidentified 0x8d000000": [
-      1,
-      4
     ],
     "Unidentified 0x8d101000": [
       5,
@@ -213,8 +209,8 @@
   },
   "decompiler_sample": 1109,
   "decompiled": 1109,
-  "decompiled_bad_data": 0,
-  "decompiled_warnings": 77,
+  "decompiled_bad_data": 1,
+  "decompiled_warnings": 65,
   "indirect_calls": 1828,
   "errors": 8,
   "error_kinds": {
@@ -280,21 +276,21 @@
         "user": 8
       }
     },
-    "targets": 496,
+    "targets": 503,
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
-      "global": 347,
+      "global": 344,
       "loose": 3,
       "parameter": 701,
-      "returned": 121,
+      "returned": 117,
       "several": 3,
       "stack": 150
     },
     "open": {},
     "runs": {
       "elsewhere": 4,
-      "made": 1005
+      "made": 1023
     }
   },
   "named": 4194304,

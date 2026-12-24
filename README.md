@@ -12,7 +12,7 @@ The CPU is emulated with [Unicorn](https://www.unicorn-engine.org/); the
 chip's peripherals are reimplemented in Python from what the firmware
 expects of them: interrupt controller, timers, SPI flash, hardware LZMA,
 LCD controller and panel, the JPEG decoder and colour converter, the image
-rotator, keypad, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
+rotator, the FM tuner, keypad, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
 codec, backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and
 voice-band codec that play sound, and
 enough of the DSP mailbox to get past start-up.
@@ -64,6 +64,10 @@ Works:
   TA-1423 used here was, stays quiet until you switch to General (Menu →
   Settings → Profiles → General → Activate), and keypad tones play only if
   their level (Settings → Tone settings → Keypad tones) is above zero.
+- FM radio: the Radio app searches the band, finds stations, tunes and stops. The four
+  stations are made up, at 89.1, 93.0, 98.5 and 105.3 MHz, and each plays a tone of its
+  own. The headset's cord is the antenna (`h` or `--headset`): without it only the strongest
+  comes in.
 - The phone keeps its settings (profile, ringtone, keypad and ringing
   volume, alarms, contacts, messages): the live window keeps the phone's
   flash in `state/flash.bin` and boots from it next time. It saves a couple
@@ -90,9 +94,9 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No network or radio: the DSP is only a stub. Without a SIM either, it is "No SIM card";
+- No network: the DSP is only a stub. Without a SIM either, it is "No SIM card";
   `--sim-card` puts a small test card in, on which the phone finds no subscriber.
-- Call audio and FM radio are silent.
+- Call audio is silent.
 - No camera.
 - No vibration. The codec makes a low tone for it, whose strength isn't known;
   the log only says when it is on.
@@ -396,6 +400,7 @@ its voice library does in a call.
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |
 | `rotator.py` | the image rotator: turns pictures |
+| `tuner.py` | the FM tuner, and the stations it finds |
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
 | `audio.py` | the voice-band codec's FIFOs: sound output |
 | `codec.py` | the codec's gains and filters, and the vibration |
@@ -408,7 +413,7 @@ its voice library does in a call.
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
 | `dsp.py` | DSP mailbox stub |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
-| `stubs.py` | unidentified blocks that only have to look ready |
+| `stubs.py` | for unidentified blocks that only have to look ready: none is left |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
 | `tests/test_units.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |

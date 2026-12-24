@@ -83,6 +83,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 37 | `0x04008928`, USB | | | `usb`, `usb-disk` |
 | 38 | `0x040677e4`, JPEG and image conversion | `0x040676e0` | | `tour` |
 | 40 | `0x04080b8a`, card slot | `0x04080c62` | | `tour`, `sdio` |
+| 44 | `0x04017540`, FM tuner | | | `app radio` |
 | 45 | `0x000227f8`, LZMA | | | `lzma` |
 | 66 | `0x00016cbe`, RTC | `0x00016c7e` | `0x04025d06` | `tour` |
 | 69 | `0x0403e4b0`, lines of the PMIC's EIC | | | `tour` |
@@ -94,7 +95,7 @@ for a FIQ. It turns the line off, so it comes once.
 
 Lines 66 and 69 are the RTC and the EIC of the PMIC, which share line 36.
 Lines 18 and 19 are registered only when a UART is opened, and the phone's
-serial ports are the USB's. FIQ 27 is registered at the end of what the DSP's
+serial ports are the USB's. Line 44 is registered while the radio is on. FIQ 27 is registered at the end of what the DSP's
 thread does first, to watch a word of the shared memory (inferred, from
 `0x0402cd44`): no run gets there without a DSP. The cases `uart`, `eic` and
 `bus-monitor` open them. The firmware registers all the others itself, by the

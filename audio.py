@@ -37,6 +37,9 @@ the timer's own callback for it. +0x24 is write-1-to-clear. Without the
 interrupt every sound starts 600 ms late; the emulator raises it 20 ms
 after it is enabled (the real ramp time is not known).
 
+A DAC takes its samples from its FIFO or, with 1 in its two bits of +0x40, from the FM
+tuner (kern 0x407f5dc), which bit 0 of +0x3c connects (kern 0x40177f6): no DMA then.
+
 Behind the DACs are the codec's amplifiers, in the PMIC (0x82001380.., kern
 0x402b1f0..0x402bfa0). An output sounds while a DAC channel is on (bits 11, 12
 of 0x8200139c), its amplifier is on, and it is mixed in:
@@ -79,6 +82,9 @@ VBC_BASE = 0x82003000
 VBC_DA = (VBC_BASE + 0x00, VBC_BASE + 0x04)
 VBC_SIZE, VBC_CTL = VBC_BASE + 0x10, VBC_BASE + 0x18
 VBC_DMA, VBC_ON = (1 << 13, 1 << 14), 1 << 15
+VBC_RADIO, VBC_INPUTS = VBC_BASE + 0x3c, VBC_BASE + 0x40
+RADIO_ON, INPUT_RADIO = 1 << 0, 1           # 2 bits a DAC, DAC 0 in the low ones
+RADIO_LEAD_MS = 20                          # its sound is queued this far ahead
 OUT_AMPS, OUT_MIX, OUT_GAIN = 0x8200139c, 0x820013a0, 0x820013a4
 OUT_DAC = 1 << 11 | 1 << 12
 OUTPUTS = ((1 << 0 | 1 << 13, 1 << 5 | 1 << 11),        # loudspeaker: amplifier, mixer
@@ -187,6 +193,21 @@ class Vbc:
         if any(samples):
             self.loud_until = max(self.loud_until, stop)
         return (stop - self.request() * OUT_RATE // rate) * 1000 * self.m.blocks_per_ms // OUT_RATE
+
+    def play_radio(self, wave):
+        """Queue what the tuner plays next on the DACs that take it: wave(count, rate)
+        gives its next samples. Returns whether any does and is heard."""
+        inputs = self.m.regs.get(VBC_INPUTS, 0)
+        dacs = [ch for ch in range(len(VBC_DA)) if inputs >> 2 * ch & 3 == INPUT_RADIO and self.dac_on(ch)]
+        if not dacs or not self.m.regs.get(VBC_RADIO, 0) & RADIO_ON or not self.audible():
+            return False
+        now, rate = self.now(), self.rate()
+        frames = now + RADIO_LEAD_MS * OUT_RATE // 1000 - max(now, min(self.end[ch] for ch in dacs))
+        if frames > 0:
+            samples = wave(frames * rate // OUT_RATE, rate)
+            for ch in dacs:
+                self.push(ch, samples)
+        return True
 
     def sounding(self, margin_ms=200):
         """Whether something audible is playing now or ended within

@@ -16,8 +16,8 @@ its own bit and writes it back, which would switch off every clock that is on if
 that read gave them; for the one that sets, either would do.
 
 Of the resets, those of the picture block (0x04058f38), the card slot
-(0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e) and the digital EIC (bit 20,
-0x0001cd86) reach a model. With the keypad's each stage of the boot finds a key
+(0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e), the digital EIC (bit 20,
+0x0001cd86) and the FM tuner (bit 23, 0x040175f8) reach a model. With the keypad's each stage of the boot finds a key
 that is held anew.
 
 Memory's analogue part (0x0001f6fe): bit 25 of 0x8b000274 has it sleep, and
@@ -35,6 +35,8 @@ which wins against the pull. So they read 0 with a computer plugged in (usb.py),
 they do with an empty socket, for which that isn't known from a phone.
 """
 from functools import partial
+
+import tuner
 
 RESETS_AHB, GATES_AHB = 0x20500040, 0x20500080
 RESETS_APB, GATES_APB = 0x8b000068, 0x8b0000a8
@@ -89,6 +91,8 @@ class Syscon:
             self.m.keypad.reset()
         if value & RESET_EIC:
             self.m.eic.reset()
+        if value & tuner.RESET_APB:
+            self.m.tuner.reset()
 
     def on_memory_power(self, value):
         state = ASLEEP if value & MEMORY_SLEEP else AWAKE

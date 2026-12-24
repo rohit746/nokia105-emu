@@ -80,3 +80,6 @@ address,kind,name,module,level,evidence
 0x042f9f2c,label,deadloop_words,app,L1,observed: two words; 0x0400f08e writes them
 0x042fa084,label,app_speed_state,app,L1,"observed: whether T_P_APP asks for speed, its user number and its record of the watch; 0x0400f604 uses it"
 0x042fa090,label,display_state,app,L1,"observed: +1 whether the key lock may start, +0x10 lit, dimmed or off, +0x14 the mode; 0x04010544 sets it"
+0x0803cc60,thumb,fm_observe_text,app,L2,"int (*text, size): what the engineering menu shows as ""Fm Observe State"": a label and a number for each of eleven values of the FM tuner's driver; inferred: from its code"
+0x081d5ed2,thumb,radio_output_switch,app,L2,"int (void): takes the radio's sound to the loudspeaker or back, between 0x04018356 and 0x040183a6; inferred: from its code"
+0x081d604e,thumb,radio_search_step,app,L2,"int (n): a step of the search for all stations: from the last one found, or from below the band for n 0, on to the next by 0x0401746c; 1 when there was one, 2 when it is done, as the frequency came out no higher than the last; inferred: from its code"

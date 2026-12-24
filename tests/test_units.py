@@ -85,12 +85,14 @@ import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
 import storage  # noqa: E402
+import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
 import usb  # noqa: E402
 import usbhost  # noqa: E402
 import watchdog  # noqa: E402
 import tracks  # noqa: E402
+import tuner  # noqa: E402
 import veneers  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
@@ -903,6 +905,204 @@ class ImageRotator(MachineCase):
         self.assertIsNone(rotator.transfers(0, self.TO, 4 << 12 | 4 | 2 << 24, 0, 0x2000, 0))
 
 
+class FmTuner(TempDir):
+    """tuner.py, driven as the firmware's driver does it."""
+
+    def setUp(self):
+        super().setUp()
+        self.m, self.lines = FakeMachine(), []
+        self.m.eic = mock.Mock(headset=True)
+        self.m.vbc = mock.Mock(play_radio=mock.Mock(return_value=False))
+        self.tuner = tuner.Tuner(self.m, log=self.lines.append)
+        self.reads, self.writes = self.tuner.registers()
+        self.write(tuner.CLOCK, tuner.CLOCK_ON)
+        self.write(tuner.BAND, 87500)
+        self.write(tuner.SPACE, 100 << 24 | 108000)
+        self.write(tuner.ANALOG, tuner.SUPPLY << 16 | 0x5000)
+
+    def write(self, address, value):
+        self.m.regs[address] = value
+        if address in self.writes:
+            self.writes[address](value)
+
+    def read(self, address):
+        return self.reads[address]() if address in self.reads else self.m.regs.get(address, 0)
+
+    def start(self, mode, khz, up=True):
+        """0x040178d6 and 0x04017a4a, up to their wait."""
+        self.write(tuner.RUN, 0)
+        self.write(tuner.CONTROL, tuner.UP if up else 0)
+        self.write(tuner.MODE, mode)
+        self.write(tuner.CHANNEL, 0x80 << 20 | khz)
+        self.write(tuner.INT_ON, 1)
+        self.write(tuner.RUN, tuner.RUNS)
+
+    def result(self):
+        """Lets it end: (kHz, whether there is a station, dBm, how far off)."""
+        self.assertFalse(self.m.lines.get(44))
+        self.m.pass_ms(2000)
+        self.assertEqual((self.read(tuner.INT), self.m.lines[44]), (1, True))
+        self.write(tuner.INT_ON, 0)             # as 0x04017540
+        self.assertFalse(self.m.lines[44])
+        self.write(tuner.INT_CLEAR, 1)
+        self.assertEqual(self.read(tuner.INT), 0)
+        return (self.read(tuner.FREQUENCY), not self.read(tuner.STRENGTH) & 1 << 16, self.read(tuner.POWER) - 0x200,
+                self.read(tuner.OFFSET))
+
+    def test_tunes(self):
+        for station in tuner.STATIONS:
+            self.start(2, station.khz)
+            self.assertEqual(self.result(), (station.khz, True, station.dbm, 0))
+            self.start(2, station.khz + 100)
+            self.assertEqual(self.result(), (station.khz + 100, False, tuner.NOISE_DBM, tuner.FAR_OFF))
+
+    def test_searches_all_round_the_band(self):
+        there = [station.khz for station in tuner.STATIONS]
+        for up, wanted in ((True, [*there, there[0]]), (False, [*reversed(there), there[-1]])):
+            khz, found = 87400 if up else 108100, []
+            for _ in wanted:
+                self.start(1, khz + (100 if up else -100), up)
+                khz, station, *_ = self.result()
+                self.assertTrue(station)
+                found.append(khz)
+            self.assertEqual(found, wanted)
+
+    def test_counts_the_channels(self):
+        self.start(1, 87500)
+        self.m.pass_ms(16 * tuner.CHANNEL_MS - 1)
+        self.assertEqual(self.read(tuner.INT), 0)
+        self.m.pass_ms(1)
+        self.assertEqual((self.read(tuner.INT), self.read(tuner.SEARCHED)), (1, 17))        # 87.5 to 89.1 MHz
+
+    def test_finds_nothing(self):
+        """Then it has been round the band once, and is where it came from."""
+        with mock.patch.object(tuner, "STATIONS", ()):
+            for khz, up, end in ((95000, True, 94900), (95000, False, 95100), (87500, True, 108000), (108100, True, 108000)):
+                self.start(1, khz, up)
+                self.assertEqual(self.result()[:2], (end, False))
+                self.assertEqual(self.read(tuner.SEARCHED), 206)
+
+    def test_a_band_that_makes_no_sense_is_said(self):
+        self.write(tuner.SPACE, 108000)
+        self.start(1, 90000)
+        self.assertEqual(self.result()[:2], (90000, False))
+        self.assertEqual(len(self.m.notes), 1)
+
+    def test_the_cord_is_the_antenna(self):
+        self.m.eic.headset = False
+        self.start(1, 87500)
+        self.assertEqual(self.result()[:3], (93000, True, -78))
+        self.start(1, 93100)
+        self.assertEqual(self.result()[:2], (93000, True))
+
+    def test_stopped_before_it_is_done(self):
+        for stop in (lambda: self.write(tuner.RUN, 0), lambda: self.write(tuner.CONTROL, tuner.RESET), self.tuner.reset):
+            self.start(1, 87500)
+            self.m.pass_ms(1)
+            stop()
+            self.m.pass_ms(2000)
+            self.assertEqual((self.read(tuner.INT), self.m.events), (0, []))
+
+    def test_reset(self):
+        self.start(2, 93000)
+        self.m.pass_ms(100)
+        self.write(tuner.ANALOG, 0x10 << 16 | 0x155)
+        self.write(tuner.CONTROL, tuner.RESET)
+        self.assertEqual([self.read(a) for a in (tuner.RUN, tuner.INT_ON, tuner.INT, tuner.FREQUENCY)], [0] * 4)
+        self.assertFalse(self.m.lines[44])
+        self.write(tuner.ANALOG, tuner.ANALOG_READ | 0x10 << 16)
+        self.assertEqual(self.read(tuner.ANALOG), 0x155)        # what the calibration found stays
+
+    def analog(self, number, value=None):
+        if value is not None:
+            self.write(tuner.ANALOG, number << 16 | value)
+        self.write(tuner.ANALOG, 1 << 31 | number << 16)
+        return self.read(tuner.ANALOG) & 0xffff
+
+    def test_analog_registers(self):
+        self.assertEqual(self.analog(0x41, 0x8020), 0x8020)
+        self.assertEqual(self.analog(0x37, 0x5540), 0x5540)
+        self.assertEqual((self.analog(0x41), self.analog(0x42)), (0x8020, 0))
+
+    def test_filter_calibration(self):
+        """0x04018618."""
+        def measure(on, setting):
+            self.write(tuner.FILTER, 0x6400 if on else 0)
+            self.analog(0x1e, setting << 2)
+            self.write(tuner.MEASURE, 0)
+            self.assertFalse(self.read(tuner.GAIN_RESULT) >> 28 & 1)
+            self.write(tuner.MEASURE, 0x31)
+            self.assertTrue(self.read(tuner.GAIN_RESULT) >> 28 & 1)
+            return self.read(tuner.FILTER_RESULT) & 0xff
+        setting = 0x20
+        wanted = measure(True, setting) - 8
+        for step in 16, 8, 4, 2, 1:
+            found = measure(False, setting)
+            setting += step * ((found > wanted) - (found < wanted))
+        self.assertEqual(measure(False, setting), wanted)
+
+    def test_gain_calibration(self):
+        """Each path jumps past 0x800 at a setting of its own: 0x04018894."""
+        for shift, half, below, above in ((9, 0, 5, 6), (2, 12, 0x44, 0x43)):
+            for setting, high in ((below, False), (above, True)):
+                self.analog(0x10, setting << shift)
+                self.write(tuner.MEASURE, 0x101)
+                result = self.read(tuner.GAIN_RESULT)
+                self.assertTrue(result >> 24 & 1)
+                self.assertEqual((result >> half & 0xfff) >= 0x800, high)
+
+    def test_image_calibration(self):
+        """Two paths that are alike, in the four numbers that 0x0401903a gets."""
+        self.write(tuner.IMAGE_START, 0)
+        self.assertFalse(self.read(tuner.IMAGE_DONE) >> 16 & 1)
+        self.write(tuner.IMAGE_START, 1 << 31)
+        self.assertTrue(self.read(tuner.IMAGE_DONE) >> 16 & 1)
+        self.assertEqual((self.read(tuner.TONE), self.read(tuner.IMAGE)), (0x2000, 0))
+
+    def test_plays_while_it_is_let(self):
+        vbc = self.m.vbc = audio.Vbc(self.m, self.dir / "audio.wav")
+        self.m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.OUTPUTS[1][0], audio.OUT_MIX: audio.OUTPUTS[1][1],
+                        audio.ROUTE: audio.ROUTE_CODEC, audio.VBC_CTL: audio.VBC_ON, audio.AUD_CTL: sum(audio.AUD_DAC),
+                        audio.VBC_RADIO: 1, audio.VBC_INPUTS: 1 | 1 << 2}
+        heard = bytearray()
+        vbc.record = heard.extend
+
+        def loudest(ms=100):
+            self.m.pass_ms(50)                  # what was queued before
+            vbc.flush()
+            heard.clear()
+            self.m.pass_ms(ms)
+            vbc.flush()
+            return max(map(abs, array("h", heard)), default=0)
+        self.start(2, 93000)
+        self.assertGreater(loudest(), 1000)
+        left, right = array("h", heard)[::2], array("h", heard)[1::2]
+        self.assertEqual((left, len(left)), (right, 3200))
+        self.assertAlmostEqual(sum(a < 0 <= b for a, b in zip(left, left[1:])), 44, delta=1)     # 440 Hz
+        self.assertLess(max(abs(a - 2 * b + c) for a, b, c in zip(left, left[1:], left[2:])), 100, "a click")
+        self.assertEqual(self.lines, ["radio plays 93.0 MHz"])
+        for register, off in ((tuner.SOUND, tuner.SILENT), (audio.VBC_RADIO, 0), (audio.VBC_INPUTS, 0), (audio.OUT_AMPS, 0),
+                              (audio.AUD_CTL, 0)):
+            with self.subTest(hex(register)):
+                before = self.m.regs.get(register, 0)
+                self.m.regs[register] = off
+                self.assertEqual(loudest(), 0)
+                self.m.regs[register] = before
+                self.assertGreater(loudest(), 1000)
+        self.start(2, 93100)
+        self.assertEqual(loudest(), 0)
+        self.start(2, 89100)
+        self.assertGreater(loudest(), 1000)
+        self.m.eic.headset = False              # pulled out: now it is too weak
+        self.assertEqual((loudest(), self.read(tuner.POWER) - 0x200), (0, tuner.NOISE_DBM))
+        for off in (lambda: self.write(tuner.CLOCK, 0), lambda: self.write(tuner.ANALOG, tuner.SUPPLY << 16)):
+            self.write(tuner.CLOCK, tuner.CLOCK_ON)
+            self.start(2, 93000)
+            self.assertGreater(loudest(), 1000)
+            off()
+            self.assertEqual((loudest(), self.m.events), (0, []))
+
+
 class SoundCodec(unittest.TestCase):
     def setUp(self):
         self.m, self.lines = FakeMachine(), []
@@ -1287,13 +1487,14 @@ class GlobalRegisters(unittest.TestCase):
         self.m.usb.on_reset.assert_called_once_with(6)
         self.m.rotator.on_reset.assert_called_once_with(6)
 
-    def test_reset_reaches_the_keypad_and_the_eic(self):
+    def test_reset_reaches_the_keypad_the_eic_and_the_tuner(self):
         """Both ways to write it: the boot ROM's and the firmware's."""
         for register in (0x8b000068, 0x8b001068):
-            for bits in (1, 1 << 20, 1 << 20 | 1, 6):
-                self.m.keypad, self.m.eic = mock.Mock(), mock.Mock()
+            for bits in (1, 1 << 20, 1 << 23, 1 << 20 | 1, 6):
+                self.m.keypad, self.m.eic, self.m.tuner = mock.Mock(), mock.Mock(), mock.Mock()
                 self.write(register, bits)
-                self.assertEqual((self.m.keypad.reset.called, self.m.eic.reset.called), (bool(bits & 1), bool(bits >> 20)))
+                self.assertEqual((self.m.keypad.reset.called, self.m.eic.reset.called, self.m.tuner.reset.called),
+                                 (bool(bits & 1), bool(bits >> 20 & 1), bool(bits >> 23)))
                 self.write(0x8b002068, bits)
 
     def test_memory_power(self):
@@ -5280,7 +5481,7 @@ class CallChains(unittest.TestCase):
 
 class Progress(MachineCase):
     KEYPAD_CLEAR, ADI_READ, ADI_DATA = 0x87000010, 0x82000008, 0x8200000c
-    STORAGE, STUB, RESULT = 0x8c000000, 0x88002038, 0x40000100
+    STORAGE, STUB, RESULT = 0x8c000000, 0x8c000010, 0x40000100
 
     def measure(self, *programs):
         program = [word for p in programs for word in p] + LOOP_WFI
@@ -5291,6 +5492,7 @@ class Progress(MachineCase):
         # these programs use real registers: a row added for one changes nothing here
         self.proven = []
         self.enterContext(mock.patch.object(storage, "read", lambda: self.proven))
+        self.enterContext(mock.patch.object(stubs.Stubs, "registers", lambda _: ({self.STUB: lambda: 1}, {})))
 
     def merged(self, *programs):
         with mock.patch.object(progress, "source_digest", lambda: "x"):
