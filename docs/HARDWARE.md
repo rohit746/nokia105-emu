@@ -2940,7 +2940,7 @@ disk's and the boot ROM's with the phone made to start them. Inferred from the c
 disk, kind 4, and what the second serial port is for (`0x0403a124`). The case `usb` of `tools/drivers.py` has the computer
 open both ports; the first answers `AT` with six bytes. `usb-disk` starts the disk by its own
 function and asks what it is, whether it is ready and why not. A command that fails is
-answered with the bytes of the status's mark in the wrong order (`0x040651b4`), which a computer
+answered with the bytes of the status's mark and of its length in the wrong order (`0x040651b4`), which a computer
 may take for an error of the device. The boot ROM's download answers the tool's first byte.
 
 The phone connects twice: the first reset of the bus only tells it that a computer and not a
