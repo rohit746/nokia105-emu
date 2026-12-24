@@ -37,7 +37,8 @@ device that the emulator doesn't model: it sets the registers that the handler
 looks at, raises the line, and lets the firmware's own code do the rest. In `gpio`
 and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
 use pins and timers that it doesn't use by itself; in `sim` and `sim-retry` it only puts
-a test card in. So a
+a test card in. `dma` has it send through the second serial port, the panel's bus and the
+USB, and start the image rotator's list. So a
 case shows what the firmware does with those values. That the real device gives
 the same ones is inferred.
 
@@ -77,7 +78,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 21 | `0x04009884` while the DSP starts, then `0x0404a8a8` | | | `tour` |
 | 22 | `0x04021fe8`, LCD controller | `0x04021f5c` | | `tour` |
 | 23 | `0x0002191e`, ciphering block | `0x000218dc` | | `gea` |
-| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day` |
+| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma` |
 | 37 | `0x04008928`, USB | | | `usb` |
 | 38 | `0x040677e4`, JPEG and image conversion | `0x040676e0` | | `tour` |
 | 40 | `0x04080b8a`, card slot | `0x04080c62` | | `sdio` |

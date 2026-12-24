@@ -391,11 +391,12 @@ its voice library does in a call.
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
-| `audio.py` | DMA controller and voice-band codec: sound output |
+| `audio.py` | voice-band codec: sound output |
 | `gpio.py` | the pins and their interrupts |
 | `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
+| `dma.py` | DMA controller: channels, request lines and lists of transfers |
 | `dsp.py` | DSP mailbox stub |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `stubs.py` | unidentified blocks that only have to look ready |

@@ -40,6 +40,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import coverage  # noqa: E402
+import dma  # noqa: E402
 import emu  # noqa: E402
 import irq  # noqa: E402
 import ledger  # noqa: E402
@@ -103,6 +104,7 @@ CASES = {
     "dsp-assert": "the DSP reports an assertion of its own: FIQ 21",
     "uart": "both serial ports are opened, and a byte comes: lines 18 and 19",
     "bus-monitor": "an address that the bus monitor watches is written: FIQ 27",
+    "dma": "the drivers that no run has using the DMA send by it, and a rotated picture is fetched: line 31",
     "none": "an interrupt whose line is gone when the firmware looks",
     "unhandled": "a line and a FIQ without a handler interrupt",
 }
@@ -437,6 +439,29 @@ class CaseRun(DriverRun):
             self.uc.mem_write(memory, struct.pack("<4I", GEA, GEA + 4, 0, 0))
             self.call(0x0001552c, 1, memory, HARMLESS | 1, then=hit)
         self.call(0x0400bb6e, 0x10, then=start)
+
+    def case_dma(self):
+        """The second serial port, the panel's bus and the USB each send 64
+        bytes, and the rotator's list, which stands in its own registers, moves
+        them to the place behind."""
+        list_at = 0x98000420
+
+        def start(memory):
+            self.uc.mem_write(memory, bytes(range(1, 65)) + bytes(64) + struct.pack("<2H8I", 1, 1, 115_200, 0, 0, 3, 1, 0, 0, 0))
+            self.call(0x000203f6, 1, memory + 0x80, HARMLESS | 1)
+            self.call(0x0400598a, 1, then=partial(serial, memory))
+
+        def serial(memory, channel):
+            self.call(0x00015c04, channel, 2, HARMLESS | 1)
+            self.call(0x000205e4, 1, memory, 64, channel)
+            self.call(0x04078432, 1, memory, 64)
+            self.call(0x04007d5e, memory, 64, then=lambda _: self.dma.request(dma.USB_ENDPOINT_0 + 2, True))
+            words = (memory, memory + 64, dma.LIST_END | dma.THE_LIST << 20 | 64, 64, 64, 1 << 16 | 1, 0, 0, 0, 0, 0, 0)
+            self.regs.update({list_at + 4 * n: word for n, word in enumerate(words)})
+            self.call(0x00022b0a)
+            self.call(0x00022ad4, HARMLESS | 1, then=lambda _: self.dma.request(dma.ROTATOR, True))
+            self.at(READY, self.call, 0x00022b54)
+        self.call(0x0400bb6e, 0x100, then=start)
 
     def case_none(self):
         self.at(READY, self.line, 10)

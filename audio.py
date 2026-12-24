@@ -1,24 +1,8 @@
-"""Sound: the DMA controller, the voice-band codec (VBC) and audio output.
+"""Sound: the voice-band codec (VBC) and audio output.
 
 The MMI mixes its sounds (ringtones, tones) on the ARM into 16-bit PCM
-buffers, and the DMA controller feeds them to the VBC's DAC FIFOs:
-
-DMA controller (0x20100000, INTC line 31; register layout as in Linux's
-sprd-dma driver; firmware driver flash 0x1d4c8..0x1da9a):
-  global +0x10   channels with a pending interrupt (ISR flash 0x1d55c)
-  channel n at 0x20101000 + 0x40 * n:
-    +0x00 pause: bit 0 request, bit 16 paused (polled by flash 0x1d7ac)
-    +0x08 config: bit 0 enable
-    +0x0c interrupts: enable bits 0-3 (fragment, block, transaction, list),
-          masked status 8-11, raw status 16-19, write-1 clear 24-27
-    +0x10 source, +0x14 destination
-    +0x18 bits 0-16 fragment length, 20-21 fixed address, 28-31 widths
-    +0x1c block length
-  The audio channels move one 320-byte block (160 samples) from a PSRAM
-  buffer to a FIFO and raise the block interrupt. The hardware clears the
-  enable bit when the block is done: after each block the driver rewrites
-  +0x08 twice with the value it reads (flash 0x1d770, 0x1d794) before the
-  write that restarts the channel (flash 0x1d884).
+buffers, and the DMA controller (dma.py) feeds them to the VBC's DAC FIFOs, a
+320-byte block (160 samples) at a time.
 
 VBC (0x82003000, the "ARM_VB" voice-band codec of older Spreadtrum chips):
   +0x00 DAC 0 FIFO (left), +0x04 DAC 1 FIFO (right), one 16-bit sample per
@@ -76,17 +60,7 @@ import wave
 from array import array
 from functools import partial
 
-DMA_BASE = 0x20100000
-DMA_INT_STS = DMA_BASE + 0x10
-CH_BASE = DMA_BASE + 0x1000
-CH_STRIDE = 0x40
-CHANNELS = 32
-PAUSE, REQ, CFG, INTC, SRC, DST, FRAG, BLK = 0x00, 0x04, 0x08, 0x0c, 0x10, 0x14, 0x18, 0x1c
-PAUSE_REQ, PAUSE_DONE = 1 << 0, 1 << 16
-CFG_EN = 1 << 0
-INT_FRAG, INT_BLK, INT_TRSC = 1 << 0, 1 << 1, 1 << 2
-INT_STS_SHIFT, INT_RAW_SHIFT, INT_CLR_SHIFT = 8, 16, 24
-IRQ_LINE = 31
+import dma
 
 AUD_CTL = 0x8a002000
 AUD_STS, AUD_CLR, AUD_EN = AUD_CTL + 0x20, AUD_CTL + 0x24, AUD_CTL + 0x28
@@ -104,6 +78,7 @@ EARPIECE_AMP, EARPIECE_MIX, EARPIECE_GAIN, EARPIECE_MUTED = 1 << 1 | 1 << 5, 1 <
 ROUTE = 0x8b0001c4
 ROUTE_DAC = (1 << 6, 1 << 5)
 ROUTE_CODEC = 1 << 9 | 1 << 10
+DAC_LINES = dma.PLAY_0, dma.PLAY_1      # the DMA's request lines
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
 # a longer silence between sounds is shortened to this in the WAV file (a
@@ -134,7 +109,19 @@ class Vbc:
         self.player = None
 
     def registers(self):
-        return {}, {a: partial(self.on_fifo_write, ch) for ch, a in enumerate(VBC_DA)}
+        writes = {a: partial(self.on_fifo_write, ch) for ch, a in enumerate(VBC_DA)}
+        return {}, writes | {ROUTE: self.on_route}
+
+    def connect(self, controller):
+        """Have the DMA controller feed the DACs: each takes all of a transfer
+        at once, and says when its last sample is in the FIFO."""
+        for ch, line in enumerate(DAC_LINES):
+            controller.feeds[line] = lambda data, ch=ch: self.push(ch, array("h", data))
+        self.on_route(self.m.regs.get(ROUTE, 0))
+
+    def on_route(self, value):
+        for ch, line in enumerate(DAC_LINES):
+            self.m.dma.request(line, self.is_arms(ch))
 
     def is_arms(self, ch):
         """Whether DAC ch belongs to the ARM."""
@@ -299,91 +286,6 @@ class LivePlayer:
             self.proc.wait(timeout=2)
         except subprocess.TimeoutExpired:
             self.proc.terminate()
-
-
-class Dma:
-    def __init__(self, machine, vbc):
-        self.m = machine
-        self.vbc = vbc
-        self.raw = [0] * CHANNELS       # raw interrupt bits per channel
-        self.generation = [0] * CHANNELS  # bumped when a channel stops
-        self.busy = [False] * CHANNELS
-        self.waiting = set()            # channels whose DAC isn't the ARM's
-        self.blocks = 0
-
-    def reg(self, ch, off):
-        return self.m.regs.get(CH_BASE + CH_STRIDE * ch + off, 0)
-
-    def registers(self):
-        reads, writes = {DMA_INT_STS: self.read_status}, {ROUTE: self.on_route}
-        for ch in range(CHANNELS):
-            base = CH_BASE + CH_STRIDE * ch
-            reads[base + PAUSE] = partial(self.read_pause, ch)
-            reads[base + INTC] = partial(self.read_intc, ch)
-            writes[base + CFG] = partial(self.on_cfg, ch)
-            writes[base + INTC] = partial(self.on_intc, ch)
-        return reads, writes
-
-    def read_pause(self, ch):
-        v = self.reg(ch, PAUSE)
-        return v | PAUSE_DONE if v & PAUSE_REQ else v & ~PAUSE_DONE
-
-    def read_intc(self, ch):
-        enable = self.reg(ch, INTC) & 0x1f
-        raw = self.raw[ch]
-        return enable | (raw & enable) << INT_STS_SHIFT | raw << INT_RAW_SHIFT
-
-    def read_status(self):
-        bits = 0
-        for ch in range(CHANNELS):
-            if self.raw[ch] & self.reg(ch, INTC) & 0x1f:
-                bits |= 1 << ch
-        return bits
-
-    def on_intc(self, ch, value):
-        self.raw[ch] &= ~(value >> INT_CLR_SHIFT & 0x1f)
-        self.m.regs[CH_BASE + CH_STRIDE * ch + INTC] = value & 0x1f
-        self.update_line()
-
-    def update_line(self):
-        self.m.intc.set_line(IRQ_LINE, self.read_status())
-
-    def on_route(self, value):
-        for ch in sorted(self.waiting):
-            self.on_cfg(ch, self.reg(ch, CFG))
-
-    def on_cfg(self, ch, value):
-        self.waiting.discard(ch)
-        if not value & CFG_EN or self.reg(ch, PAUSE) & PAUSE_REQ:
-            if self.busy[ch]:           # stopped: drop its pending completion
-                self.busy[ch] = False
-                self.generation[ch] += 1
-            return
-        if self.busy[ch]:
-            return                      # already running
-        dst = self.reg(ch, DST)
-        if dst not in VBC_DA:
-            # only audio transfers are modelled
-            self.m.unmodelled(f"DMA channel {ch} from {self.reg(ch, SRC):08x} to {dst:08x}")
-            return
-        if not self.vbc.is_arms(VBC_DA.index(dst)):
-            self.waiting.add(ch)
-            return
-        length = self.reg(ch, BLK) & 0x1ffff or self.reg(ch, FRAG) & 0x1ffff
-        data = bytes(self.m.uc.mem_read(self.reg(ch, SRC), length))
-        due = self.vbc.push(VBC_DA.index(dst), array("h", data))
-        self.blocks += 1
-        self.busy[ch] = True
-        gen = self.generation[ch]
-        self.m.schedule(max(1, due - self.m.nblocks), lambda: self.block_done(ch, gen))
-
-    def block_done(self, ch, gen):
-        if gen != self.generation[ch]:
-            return
-        self.busy[ch] = False
-        self.m.regs[CH_BASE + CH_STRIDE * ch + CFG] &= ~CFG_EN
-        self.raw[ch] |= INT_FRAG | INT_BLK | INT_TRSC
-        self.update_line()
 
 
 class AudCtl:

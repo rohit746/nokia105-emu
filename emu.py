@@ -37,6 +37,7 @@ import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
 import calls  # noqa: E402
+import dma  # noqa: E402
 import dsp  # noqa: E402
 import eic  # noqa: E402
 import faults  # noqa: E402
@@ -269,7 +270,8 @@ class Machine:
         self.schedule(args.power_key_ms * BLOCKS_PER_MS, self.pmic.update)
         self.eic = eic.DigitalEic(self, args.headset)
         self.vbc = audio.Vbc(self, args.out / "audio.wav")
-        self.dma = audio.Dma(self, self.vbc)
+        self.dma = dma.Dma(self)
+        self.vbc.connect(self.dma)
         self.aud = audio.AudCtl(self)
         self.keypad = keypad.Keypad(self, args.dump / "unpacked" / "keymap.bin",
                                     log=lambda line: print(f"[block {self.nblocks}] {line}"))
