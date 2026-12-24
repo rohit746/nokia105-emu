@@ -4083,9 +4083,9 @@ class Messages(unittest.TestCase):
                          ["q_2 is no queue as p: their tasks run different functions"])
 
     def test_where_files_and_runs_differ(self):
-        def problems(sent=(("q", 1, "u", 0x300),), received=(("q", 1, "t"),), there=(("q", 4),), rows=(self.MESSAGE,)):
+        def problems(sent=(("q", 1, "u", 0x300),), received=(("q", 1, "t"),), there=(("q", 4),), rows=(self.MESSAGE,), **calls):
             return list(messages.problems_with_runs([self.QUEUE], rows, collections.Counter(sent),
-                                                    collections.Counter(received), dict(there)))
+                                                    collections.Counter(received), dict(there), **calls))
         self.assertEqual(problems(), [])
         self.assertEqual(problems(sent=[("q", 2, "u", 0x300), ("q", 1, "u", 0x300)]),
                          ["q 0002 u was seen, but has no row that says so"])
@@ -4093,6 +4093,10 @@ class Messages(unittest.TestCase):
         self.assertEqual(problems(rows=[self.MESSAGE._replace(seen=messages.INFERRED)]),
                          ["q 0001 u was seen, but has no row that says so"])
         self.assertEqual(problems(sent=[("q", 1, "u", 0x304)]), ["q 0001 u was sent from 0x00000304"])
+        # behind a jump the run sees the call of the function that jumps, but another call that sends is still wrong
+        self.assertEqual(problems(sent=[("q", 1, "u", 0x304)], calls={0x300, 0x308}, jumps={0x300}), [])
+        self.assertEqual(problems(sent=[("q", 1, "u", 0x308)], calls={0x300, 0x308}, jumps={0x300}),
+                         ["q 0001 u was sent from 0x00000308"])
         self.assertEqual(problems(received=[("q", 1, "v")]), ["q 0001 was taken by v, not t"])
         self.assertEqual(problems(there=[("q", 5)]), ["queue q has room for 5, not 4"])
         self.assertEqual(problems(there=[("q", 4), ("p", 1)]), ["queue p of the runs isn't in queues.csv"])
@@ -4113,6 +4117,7 @@ class Messages(unittest.TestCase):
                           0, 0x4770)
         self.assertEqual(messages.calls_of(parts, [at + 0x20]), {at, at + 4, at + 8, at + 0xc})
         self.assertEqual(messages.calls_of(parts, [at + 0x40]), set())
+        self.assertEqual(messages.jumps(parts, messages.calls_of(parts, [at + 0x20])), {at + 0xc})
 
     def test_the_tables_of_handlers(self):
         at, a, b = 0x04000000, 0x08000101, 0x08000201
