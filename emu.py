@@ -52,6 +52,7 @@ import savedphone  # noqa: E402
 import sfc  # noqa: E402
 import stubs  # noqa: E402
 import threadx  # noqa: E402
+import watchdog  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
 CLOCK_LIB = ROOT / ("libblockclock.dylib" if sys.platform == "darwin" else "libblockclock.so")
@@ -176,6 +177,7 @@ EIC_POWER_KEY = 1 << 1
 EIC_BATTERY = 1 << 8  # inferred, see Machine.eic_inputs
 EXC_STORM = 1000        # the same exception this often in a row ends the run
 POWERED_OFF = "powered off"     # stop reason when the phone switches itself off
+RESTARTED = "restarted by the watchdog"     # and when the PMIC's watchdog restarts it
 
 ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
                   4: "data abort", 5: "IRQ", 6: "FIQ", 7: "BKPT"}
@@ -221,6 +223,7 @@ class Machine:
         self.next_progress = PROGRESS_BLOCKS
         self.next_pace = None
         self.stop_reason = None
+        self.restarted = False  # the run ended with a restart by the watchdog
         self.failed = False     # the run ended on a Python error
         args.out.mkdir(parents=True, exist_ok=True)
         self.trace = open(args.out / "mmio_trace.log", "w")
@@ -304,11 +307,12 @@ class Machine:
         self.spi1 = lcd.Spi1(self, self.panel)
         self.lcdc = lcd.Lcdc(self, self.spi1, args.out / "frames")
         self.adi = adi.Adi(self, args.adc)
-        for device in (self.pmic, self.battery):
+        self.watchdog = watchdog.Watchdog(self)
+        for device in (self.pmic, self.battery, self.watchdog):
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.jpeg,
-                      self.spi1, self.lcdc, self.adi, stubs.Stubs(self))
+                      self.spi1, self.lcdc, self.adi, self.watchdog, stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))
         self.exc_log = open(args.out / "exceptions.log", "w")
@@ -585,8 +589,16 @@ class Machine:
         self.set_remap(bool(value & 1))
 
     def schedule(self, delay_blocks, callback):
-        self.events.append((self.nblocks + delay_blocks, callback))
+        """Have callback called then; gives the event, for cancel()."""
+        event = self.nblocks + delay_blocks, callback
+        self.events.append(event)
         self.events.sort(key=lambda e: e[0])
+        self.update_deadline()
+        return event
+
+    def cancel(self, event):
+        """Take back what schedule() gave, unless it has happened."""
+        self.events = [e for e in self.events if e is not event]
         self.update_deadline()
 
     def run_events(self):
@@ -1102,6 +1114,14 @@ class Machine:
         print(f"[block {self.nblocks}] power off")
         self.stop(POWERED_OFF)
 
+    def restart(self):
+        """The PMIC's watchdog ran out: this run ends, and the phone boots
+        again (successor()). The firmware also restarts this way after an
+        assertion, which then is the reason."""
+        print(f"[block {self.nblocks}] the watchdog restarts the phone")
+        self.restarted = True
+        self.stop(f"{RESTARTED}, after {self.explain.reports[-1].title}" if self.explain.reports else RESTARTED)
+
     # run and report
 
     def run(self):
@@ -1182,7 +1202,8 @@ class Machine:
         """The machine that boots when the phone is switched on again after
         off_for seconds: from the saved phone, with the clock, the battery
         and what is plugged in carried on (charger overrides that for the
-        charger). Scripted keys are not played again, and the output goes
+        charger), and what the PMIC and, after a restart by the watchdog, the
+        RAM keep. Scripted keys are not played again, and the output goes
         to its own directory, out/boot2 and so on."""
         args = copy.copy(self.args)
         args.rtc_time = self.pmic.clock() + datetime.timedelta(seconds=off_for)
@@ -1194,6 +1215,10 @@ class Machine:
         args.tasks = []
         args.force = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out)
+        machine.regs.update(self.pmic.kept(self.restarted))
+        if self.restarted:       # the RAM never lost its power, and the firmware runs code it left there
+            for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)):
+                machine.uc.mem_write(base, bytes(self.uc.mem_read(base, size)))
         machine.realtime = self.realtime
         machine.fast_boot = getattr(args, "fast_boot", False)
         machine.vbc.live = self.vbc.live

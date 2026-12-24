@@ -43,6 +43,17 @@ the timer's own callback for it. +0x24 is write-1-to-clear. Without the
 interrupt every sound starts 600 ms late; the emulator raises it 20 ms
 after it is enabled (the real ramp time is not known).
 
+Behind the DACs are the codec's amplifiers, in the PMIC (0x82001380.., kern
+0x402b1f0..0x402bfa0). An output sounds while a DAC channel is on (bits 11, 12
+of 0x8200139c), its amplifier is on, and it is mixed in:
+  loudspeaker  amplifier bits 0, 13 of 0x8200139c, mixer bits 5, 11 of 0x820013a0
+  headphones   3, 4 and 8, 9
+  earpiece     1, 5 and 2, unless its gain, bits 8-11 of 0x820013a4, is 15:
+               that is how the firmware mutes it (kern 0x402b8dc)
+What the DACs get while no output sounds is replaced by silence. The other
+steps of the gains in 0x820013a4 are not applied: how loud each is, the
+firmware doesn't say.
+
 Each FIFO is modelled as a timeline: samples queue up behind the ones
 already waiting and play at the sample rate. A DMA block completes when
 its last sample would enter the 160-sample FIFO, which paces the guest's
@@ -78,6 +89,11 @@ AUD_RAMP_MS = 20
 
 VBC_BASE = 0x82003000
 VBC_DA = (VBC_BASE + 0x00, VBC_BASE + 0x04)
+OUT_AMPS, OUT_MIX, OUT_GAIN = 0x8200139c, 0x820013a0, 0x820013a4
+OUT_DAC = 1 << 11 | 1 << 12
+OUTPUTS = ((1 << 0 | 1 << 13, 1 << 5 | 1 << 11),        # loudspeaker: amplifier, mixer
+           (1 << 3 | 1 << 4, 1 << 8 | 1 << 9))          # headphones
+EARPIECE_AMP, EARPIECE_MIX, EARPIECE_GAIN, EARPIECE_MUTED = 1 << 1 | 1 << 5, 1 << 2, 0xf00, 0xf00
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
 # a longer silence between sounds is shortened to this in the WAV file (a
@@ -113,9 +129,18 @@ class Vbc:
     def now(self):
         return self.m.nblocks * OUT_RATE // (1000 * self.m.blocks_per_ms)
 
+    def audible(self):
+        """Whether the codec passes what the DACs play on to an output."""
+        amps, mix, gain = (self.m.regs.get(a, 0) for a in (OUT_AMPS, OUT_MIX, OUT_GAIN))
+        return bool(amps & OUT_DAC) and (
+            any(amps & amp and mix & mixer for amp, mixer in OUTPUTS)
+            or bool(amps & EARPIECE_AMP and mix & EARPIECE_MIX) and gain & EARPIECE_GAIN != EARPIECE_MUTED)
+
     def push(self, ch, samples):
         """Queue samples on DAC ch. Returns the block time at which the last
         one enters the FIFO, i.e. when a DMA block feeding them completes."""
+        if not self.audible():
+            samples = [0] * len(samples)
         self.flush()
         start = max(self.end[ch], self.now())
         stop = start + len(samples)

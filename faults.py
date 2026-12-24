@@ -48,7 +48,8 @@ BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x12000, "JPEG d
           (0x8a002000, 0x1000, "audio control"), (0x8b000000, 0x1000, "global registers"),
           (0x90000000, 0x100000, "USB controller"), (0x98000000, 0x1000, "image rotator")]
 REGISTERS = {0x20a00010: "status", 0x82000004: "FIFO status", 0x8200000c: "data read",
-             0x82001020: "interrupt sources", 0x82001094: "32 kHz calibration busy",
+             0x82001020: "interrupt sources",
+             0x82001050: "watchdog interrupt", 0x82001094: "32 kHz calibration busy",
              0x820010a8: "32 kHz calibration done", 0x820011b0: "RTC interrupt enable",
              0x820011b4: "RTC interrupt status", 0x82001200: "EIC inputs", 0x8200134c: "ADC result",
              0x8200135c: "ADC done", 0x820013d4: "audio codec power", 0x8200155c: "charger status",

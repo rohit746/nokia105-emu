@@ -188,7 +188,9 @@ in the run ([how it is read](docs/HARDWARE.md#threadx)). If the phone hung,
 longer than five minutes are shortened in `out/audio.wav`. If the emulator
 stops on an error of its own, the traceback is in `out/errors.log`, the
 phone is saved as usual, and holding the red key in the live window
-restarts it. Each time the phone is switched on again in the live window,
+restarts it. When the PMIC's watchdog restarts the phone, after an assertion or
+a hang, the run ends with that as the reason, and in the live window the phone
+boots again by itself. Each time the phone boots again in the live window,
 its output goes to its own directory, `out/boot2` and so on.
 
 ### When the phone hangs
@@ -212,12 +214,10 @@ stick at 0, 10 s after reset:
 the run ended in a wait for register 0x8200135c (PMIC: ADC done)
   at         15000 ms, block 60000000
   register   0x8200135c (PMIC: ADC done), always 0x0
-  waited     4246 ms
+  waited     4329 ms
   task       CHGMNG_SRV (id 40d8e4c, priority 68)
   calls, the innermost first:
-    0x000148d6 in os_hw_ms (0x000148d6)
-    0x0001acd0 in os_ticks (0x0001acce)
-    0x000152ce in function 0x00015272
+    0x000152d2 in adi_read (0x00015272)
     0x00017abe in adc_read (0x00017a64)
     0x0001b19c in adc0_measure (0x0001b18e)
     0x0001bed0 in adc0_value (0x0001bece)
@@ -227,7 +227,8 @@ the run ended in a wait for register 0x8200135c (PMIC: ADC done)
     0x040313fa in _tx_thread_shell_entry (0x040313f0)
 ```
 
-Without `--max-blocks` the run goes on until the wait counts as endless.
+Without `--max-blocks` the run goes on until the wait counts as endless, or the
+watchdog restarts the phone because the wait holds up what feeds it.
 `--force 10000:0x42bb2b0=0 --keys 10500:select` spoils a semaphore of the
 display's, and the next key press fails an assertion;
 `--force 10000:0x40e33c4=0xf0000000 --keys 10500:select` gives a queue a bad
