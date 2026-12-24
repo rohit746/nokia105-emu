@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import lzma
+import math
 import os
 import random
 import shlex
@@ -45,6 +46,7 @@ import boot  # noqa: E402
 import buildcache  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
+import codec  # noqa: E402
 import coverage  # noqa: E402
 import dma  # noqa: E402
 import dsp_extract  # noqa: E402
@@ -342,7 +344,7 @@ class Sound(TempDir):
     def vbc(self, route=audio.ROUTE_CODEC | sum(audio.ROUTE_DAC)):
         m = FakeMachine()
         m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.OUTPUTS[0][0], audio.OUT_MIX: audio.OUTPUTS[0][1]}
-        m.regs[audio.ROUTE] = route
+        m.regs |= {audio.ROUTE: route, audio.VBC_CTL: audio.VBC_ON | sum(audio.VBC_DMA)}
         return m, audio.Vbc(m, self.dir / "audio.wav")
 
     def frames(self):
@@ -461,6 +463,51 @@ class Sound(TempDir):
         put(dma.CH_BASE + 4 * dma.CH_STRIDE + dma.CFG, 0)   # and the other while it plays
         m.pass_ms(20)
         self.assertEqual(m.dma.read_intc(4), 0)
+
+    def test_dma_waits_until_the_fifo_asks(self):
+        m, vbc = self.vbc()
+        m.dma = dma.Dma(m)
+        vbc.connect(m.dma)
+        write = vbc.registers()[1][0x82003018]
+        for value, asks in ((0xe000, [True, True]), (0xa000, [True, False]), (0xc000, [False, True]),
+                            (0x8000, [False, False])):
+            m.regs[0x82003018] = value
+            write(value)
+            self.assertEqual([m.dma.lines[line] for line in audio.DAC_LINES], asks)
+
+    def test_nothing_is_heard_while_the_codec_is_off(self):
+        m, vbc = self.vbc()
+        m.regs[0x82003018] &= ~(1 << 15)
+        self.assertFalse(vbc.audible())
+
+    def test_rate_of_the_dac(self):
+        m, vbc = self.vbc()
+        self.assertEqual(vbc.rate(), 32000)     # the firmware hasn't set one yet
+        for code, rate in enumerate((96000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 9600, 8000)):
+            m.regs[0x8a00200c] = 0xc1a0 | code
+            self.assertEqual(vbc.rate(), rate)
+
+    def test_another_rate_is_recorded_at_the_same_pitch_and_length(self):
+        for code, rate in ((1, 48000), (3, 32000), (5, 22050), (10, 8000)):
+            with self.subTest(rate):
+                m, vbc = self.vbc()
+                m.regs[0x8a00200c] = code
+                tone = [round(8000 * math.sin(2 * math.pi * 500 * n / rate)) for n in range(rate // 160 * 160)]
+                for at in range(0, len(tone), 160):
+                    due = vbc.push(0, tone[at:at + 160])
+                # the last block is through 160 samples before the end
+                self.assertAlmostEqual(due / MS, 1000 * (len(tone) - 160) / rate, delta=0.1)
+                m.nblocks = 1000 * MS
+                vbc.close()
+                frames = self.frames()
+                played = len(tone) * 32000 // rate
+                wanted = [8000 * math.sin(2 * math.pi * 500 * (n / 32000 - (rate != 32000) / rate)) for n in range(played)]
+                self.assertLess(max(abs(a - b) for a, b in zip(frames[8:played - 8], wanted[8:])), 200)
+
+    def test_size_of_a_request(self):
+        m, vbc = self.vbc()
+        m.regs[0x82003010] = 0x4f9f         # 80 samples for playing
+        self.assertEqual(vbc.push(0, [0] * 160), 80 * 1000 * MS // 32000)
 
 
 class DmaController(MachineCase):
@@ -682,6 +729,72 @@ class DmaController(MachineCase):
         self.pass_blocks()
         for ch, wanted in ((0, "no line tied"), (1, "request line 4"), (2, "f0000000")):
             self.assertTrue(any(f"DMA channel {ch} " in note and wanted in note for note in self.m.unmodelled_seen), wanted)
+
+
+class SoundCodec(unittest.TestCase):
+    def setUp(self):
+        self.m, self.lines = FakeMachine(), []
+        self.codec = codec.Codec(self.m, log=self.lines.append)
+        for stage in range(7):
+            self.write(0x82003100 + 0x1c * stage, 0x1000)
+        for stage in range(6):
+            self.biquad(stage, 0x4000, 0, 0, 0, 0)
+
+    def write(self, addr, value):
+        self.m.regs[addr] = value
+        self.codec.registers()[1][addr](value)
+
+    def biquad(self, stage, b0, b1, b2, a1, a2):
+        """As 0x0403d248 writes it."""
+        base = 0x82003104 + 0x1c * stage
+        for offset, value in ((0, b0), (8, b1), (16, b2), (4, 0x4000), (12, a1), (20, a2)):
+            self.write(base + offset, value & 0xffffffff)
+
+    def test_only_the_filters_that_are_on(self):
+        self.write(0x82003100, 0)
+        self.assertEqual(self.codec.play(0, [100, -100]), [100, -100])
+        self.write(0x82003048, 1 << 10)
+        self.assertEqual(self.codec.play(0, [100, -100]), [0, 0])
+
+    def test_gains_multiply(self):
+        self.write(0x82003048, 1 << 10)
+        self.write(0x82003100, 0x2000)
+        self.write(0x82003138, 0x0800)
+        self.write(0x820031a8, 0x3000)
+        self.assertEqual(self.codec.play(0, [100, -7]), [300, -21])
+        self.assertEqual(self.codec.play(1, [20000, -20000]), [0x7fff, -0x8000])
+
+    def test_biquad(self):
+        self.write(0x82003048, 1 << 10)
+        self.biquad(0, 0x4000, 0x2000, 0x1000, 0, 0)
+        self.biquad(5, 0x4000, 0, 0, 0x2000, -0x1000)
+        x, y = [1000, 0, 0, 0, 0, 0], []
+        for n in range(6):
+            v = [1000, 500, 250, 0, 0, 0][n]
+            y.append(v + (y[-1] / 2 if n else 0) - (y[-2] / 4 if n > 1 else 0))
+        # in two pieces, and each DAC remembers its own
+        self.assertEqual(self.codec.play(0, x[:2]) + self.codec.play(1, [0, 0]) + self.codec.play(0, x[2:]),
+                         [round(y[0]), round(y[1]), 0, 0, *map(round, y[2:])])
+
+    def test_clearing_what_the_filters_remember(self):
+        self.write(0x82003048, 1 << 10)
+        self.biquad(0, 0x4000, 0, 0, 0x3f00, 0)
+        self.assertTrue(any(self.codec.play(0, [1000]) and self.codec.play(0, [0, 0])))
+        self.write(0x82003048, 1 << 10 | 1 << 9)
+        self.write(0x82003048, 1 << 10)
+        self.assertEqual(self.codec.play(0, [0, 0]), [0, 0])
+
+    def test_digital_gain(self):
+        for value, dac_0, dac_1 in ((0x0000, 1000, 1000), (0x9800, 1000, 1000), (0x0080, 7943, 1000),
+                                    (0xa098, 1000, 501), (0xf898, 1000, 0)):
+            with self.subTest(hex(value)):
+                self.write(0x82003044, value)
+                self.assertEqual([self.codec.play(ch, [1000]) for ch in (0, 1)], [[dac_0], [dac_1]])
+
+    def test_vibration(self):
+        for value in (0x80, 0x180, 0x180, 0x80, 0x80):
+            self.write(0x82003088, value)
+        self.assertEqual(self.lines, ["vibration on", "vibration off"])
 
 
 class Flash(unittest.TestCase):

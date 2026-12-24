@@ -47,7 +47,7 @@ address,kind,name,module,level,evidence
 0x04042c0e,thumb,player_step_works,player,L3,"uchar (*player, step): what 0x0403f230 noted for a step; observed: tools/drivers.py day --module player: returns 0x1"
 0x04042c50,thumb,player_step_mark_set,player,L3,"int (*player, step, mark): keeps a byte for a step; 0, or 0xff when it isn't in the list; observed: tools/drivers.py day --module player: returns 0x0"
 0x04042c8e,thumb,player_step_mark_get,player,L3,"int (*player, step, *mark): reads it back; observed: tools/drivers.py day --module player: returns 0x0"
-0x04042cd6,thumb,player_outputs_wake,player,L3,"int (keep): calls a function of every output with the argument, and for 0 waits 100 ms; observed: tools/drivers.py day --module player: returns 0x0"
+0x04042cd6,thumb,player_outputs_vibrate,player,L3,"int (on): switches the vibration of every output (0x082343a8), and for 0 waits 100 ms; observed: tools/drivers.py day --module player: returns 0x0"
 0x04081314,arm,synth_tick_function_set,player,L2,"void *(function): sets the function that the MIDI synthesizer calls after each step (0x04081344), at 0x04308f5c, and counts it at 0x04308f60; the one before; observed: tools/drivers.py day --module player: runs"
 0x0408132c,arm,synth_tick_function_restore,player,L2,void (function): sets it back to the one before and counts down; inferred: from its code
 0x04081344,arm,synth_tick_call,player,L2,"void (void): jumps to the function set by 0x04081314, if there is one: 0x08291098 does so at the end of a step, and 0x0828b2ac then sets an event; observed: tools/drivers.py day --module player: runs"
