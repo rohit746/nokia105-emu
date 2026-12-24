@@ -87,7 +87,8 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No SIM, network or radio: the DSP is only a stub, so "No SIM card".
+- No network or radio: the DSP is only a stub. Without a SIM either, it is "No SIM card";
+  `--sim-card` puts a small test card in, on which the phone finds no subscriber.
 - Call audio and FM radio are silent.
 - No camera or USB. The charger is always a wall charger, never a PC.
 - No vibration. The phone's own vibrator test only powers the audio path up
@@ -152,6 +153,7 @@ same options and saves every new screen to `out/frames/`.
 | `--dump DIR` | directory with `flash.bin` and `bootrom.bin` (default `$NOKIA_DUMP`, `./dump` or `../dump`) |
 | `--rtc-time 2026-10-27T10:09:00` | RTC time at power-on (default: now) |
 | `--headset` | boot with a headset plugged in |
+| `--sim-card` | boot with a test card with made-up data in the SIM slot ([what for](docs/HARDWARE.md#sim-interface-0x89000000)) |
 | `--mute` | don't play sound in the live window (still saved to `out/audio.wav`) |
 | `--fresh` | live window: start again from the dump (the previous `state/flash.bin` is kept as `.old`) |
 | `--state FILE` | keep the phone's flash in FILE (the live window uses `state/flash.bin`; headless runs start from the dump unless given this) |
@@ -391,6 +393,7 @@ its voice library does in a call.
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
 | `audio.py` | DMA controller and voice-band codec: sound output |
 | `gpio.py` | the pins and their interrupts |
+| `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dsp.py` | DSP mailbox stub |

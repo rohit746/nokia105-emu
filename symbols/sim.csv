@@ -1,53 +1,53 @@
 address,kind,name,module,level,evidence
-0x04006d78,thumb,sim_event_put,sim,L2,"void (card, event): puts an event in the ring for the deferred part of line 17; observed: tools/drivers.py sim: runs"
-0x04006da8,thumb,sim_receive_byte,sim,L2,"uint (card): the byte at +0x04 of the SIM block, 0x89000000 for the first card; inferred: from its code"
-0x04006db4,thumb,sim_receive_to_ring,sim,L2,"void (card, count): moves bytes from the block to a ring of 64; an assertion when it is full; inferred: from its code"
-0x04006e02,thumb,sim_ring_get,sim,L2,int (card): the next byte of the ring; an assertion when it is empty; inferred: from its code
-0x04006e46,thumb,sim_ring_count,sim,L2,int (card): how many bytes are in it; inferred: from its code
+0x04006d78,thumb,sim_event_put,sim,L3,"void (card, event): puts an event in the ring for the deferred part of line 17; observed: tools/drivers.py sim: runs once for each interrupt, with event 1 for bytes that came"
+0x04006da8,thumb,sim_receive_byte,sim,L3,"uint (card): the byte at +0x04 of the SIM block, 0x89000000 for the first card; observed: tools/drivers.py sim: reads 0x89000004, returns 0x3b, the first byte of the test card's answer to reset"
+0x04006db4,thumb,sim_receive_to_ring,sim,L3,"void (card, count): moves bytes from the block to a ring of 64; an assertion when it is full; observed: tools/drivers.py sim: reads 0x89000004, calls 0x04006da8"
+0x04006e02,thumb,sim_ring_get,sim,L3,int (card): the next byte of the ring; an assertion when it is empty; observed: tools/drivers.py sim: returns 0x3b
+0x04006e46,thumb,sim_ring_count,sim,L3,int (card): how many bytes are in it; observed: tools/drivers.py sim: returns 0x1
 0x04006e74,thumb,sim_ring_clear,sim,L2,void (card): empties the ring; inferred: from its code
-0x04006e92,thumb,sim_event_send,sim,L3,"void (card, event): hands an event to line 17's callback, 0x080c86a8; observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008"
-0x04006eb8,thumb,sim_deferred,sim,L3,"void (void): the deferred part of line 17: goes through the ring of events (0x04007a7e); observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008"
-0x04006ef4,thumb,sim_receive_count,sim,L2,"int (card): the low 7 bits of +0x40, the bytes that came; inferred: from its code"
-0x04006f04,thumb,sim_irq_1_off,sim,L2,void (card): clears bit 1 of +0x10; inferred: from its code
+0x04006e92,thumb,sim_event_send,sim,L3,"void (card, event): hands an event to line 17's callback, 0x080c86a8; observed: tools/drivers.py sim: calls 0x080c86a8"
+0x04006eb8,thumb,sim_deferred,sim,L3,"void (void): the deferred part of line 17: goes through the ring of events (0x04007a7e); observed: tools/drivers.py sim: writes 0x89000010, calls 0x04007a7e"
+0x04006ef4,thumb,sim_receive_count,sim,L3,"int (card): the low 7 bits of +0x40, the bytes that came; observed: tools/drivers.py sim: reads 0x89000040, returns 0x1"
+0x04006f04,thumb,sim_irq_1_off,sim,L3,"void (card): clears bit 1 of +0x10; observed: tools/drivers.py sim: writes 0x89000010, reads 0x89000010"
 0x04006f16,thumb,sim_irq_3_off,sim,L2,void (card): clears bit 3 of +0x10; inferred: from its code
 0x04006f28,thumb,sim_irq_receive_off,sim,L2,void (card): clears bits 0 and 9 of +0x10; inferred: from its code
-0x04006f46,thumb,sim_isr,sim,L3,"uint (void): line 17: takes the card whose interrupts, +0x08, are there, and for each of them that is enabled at +0x10 puts an event in the ring, takes the bytes that came, or turns the interrupt off, clears it through +0x14, and asks for the deferred part; an assertion for an interrupt of neither card; observed: tools/drivers.py sim: writes 0x89000014, reads 0x80000000 and 0x89000008, returns 0xe05a05a5"
+0x04006f46,thumb,sim_isr,sim,L3,"uint (void): line 17: takes the card whose interrupts, +0x08, are there, and for each of them that is enabled at +0x10 puts an event in the ring, takes the bytes that came, or turns the interrupt off, clears it through +0x14, and asks for the deferred part; an assertion for an interrupt of neither card; observed: tools/drivers.py sim: writes 0x89000014, reads 0x80000000, 0x89000008, 0x89000040 and 0x89000004, returns 0xe05a05a5"
 0x0400716c,thumb,sim_open,sim,L3,"int (card, callback): finds the clock ""SIM0"", registers line 17 with its handler, deferred part and callback, and keeps the block's address, 0x89000000; another card, on another chip, isn't there; observed: tools/drivers.py tour: writes 0x8b0010a8, returns 0x0"
-0x04007224,thumb,sim_irq_1_on,sim,L2,void (card): sets bit 1 of +0x10; inferred: from its code
+0x04007224,thumb,sim_irq_1_on,sim,L3,"void (card): sets bit 1 of +0x10; observed: tools/drivers.py sim: writes 0x89000010, reads 0x89000010"
 0x04007236,thumb,sim_irq_receive_on,sim,L3,"void (card): sets bits 0 and 9 of +0x10; observed: tools/drivers.py tour: writes 0x89000010, reads 0x89000010"
 0x04007254,thumb,sim_irqs_off,sim,L3,void (card): writes 0 to +0x10; observed: tools/drivers.py tour: writes 0x89000010
-0x04007262,thumb,sim_reset_bit_set,sim,L2,"void (card): sets bit 11 of +0x1c, which the card's contact follows; inferred: from its code"
-0x04007276,thumb,sim_reset_bit_clear,sim,L3,"void (card): clears it; observed: tools/drivers.py tour: writes 0x8900001c, reads 0x8900001c"
-0x0400728a,thumb,sim_reset_bit_get,sim,L3,"int (card): that bit; observed: tools/drivers.py tour: reads 0x8900001c, returns 0x0"
-0x040072a0,thumb,sim_send_byte,sim,L2,"void (card, byte): writes a byte to +0x00; inferred: from its code"
-0x040072ac,thumb,sim_receiver_off,sim,L2,void (card): sets bit 10 of +0x18; inferred: from its code
-0x040072c0,thumb,sim_receiver_on,sim,L3,"void (card): clears bit 10 of +0x18; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
-0x040072d4,thumb,sim_send_fifo_clear,sim,L2,void (card): pulses bit 5 of +0x18; inferred: from its code
+0x04007262,thumb,sim_clock_on,sim,L3,"void (card): sets bit 11 of +0x1c: the card's clock runs; observed: tools/drivers.py sim: writes 0x8900001c before each command, reads 0x8900001c; inferred: that it is the clock, as 0x080c932c waits 2 ms after it and it goes off after the reset contact (0x080c66f2) and when the card has had nothing to do (0x080c660c)"
+0x04007276,thumb,sim_clock_off,sim,L3,"void (card): clears it; observed: tools/drivers.py tour: writes 0x8900001c, reads 0x8900001c"
+0x0400728a,thumb,sim_clock_is_on,sim,L3,"int (card): that bit; observed: tools/drivers.py tour: reads 0x8900001c, returns 0x0"
+0x040072a0,thumb,sim_send_byte,sim,L3,"void (card, byte): writes a byte to +0x00; observed: tools/drivers.py sim: writes 0x89000000"
+0x040072ac,thumb,sim_wait_on,sim,L3,"void (card): sets bit 10 of +0x18: a wait for the card, which ends with interrupt bit 4 when it stays silent; observed: tools/drivers.py sim: writes 0x89000018 after bytes for the card, reads 0x89000018; inferred: what the bit means, as the card's bytes come with it set too, and 0x080c78e4 takes that interrupt for a silent card"
+0x040072c0,thumb,sim_wait_off,sim,L3,"void (card): clears it; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
+0x040072d4,thumb,sim_send_fifo_clear,sim,L3,"void (card): pulses bit 5 of +0x18; observed: tools/drivers.py sim: writes 0x89000018, reads 0x89000018"
 0x040072fc,thumb,sim_receive_fifo_clear,sim,L3,"void (card): pulses bit 4 of +0x18; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
-0x04007324,thumb,sim_receive_level_set,sim,L2,"void (card, bytes): the low 8 bits of +0x3c, from how many bytes on it interrupts; inferred: from its code"
+0x04007324,thumb,sim_receive_level_set,sim,L3,"void (card, bytes): the low 8 bits of +0x3c, from how many bytes on it interrupts; observed: tools/drivers.py sim: writes 0x8900003c, reads 0x8900003c"
 0x0400733a,thumb,sim_timer_off,sim,L3,"void (card): clears bit 9 of +0x18; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
-0x0400734e,thumb,sim_send_count,sim,L2,"int (card): bits 8 to 14 of +0x40, the bytes that wait to be sent; inferred: from its code"
-0x0400735e,thumb,sim_wait_clear,sim,L2,void (card): clears the low 8 bits of +0x24; inferred: from its code
-0x04007370,thumb,sim_power_set,sim,L3,"void (card, on): bit 6 of +0x18, the card's supply; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
-0x0400738a,thumb,sim_power_get,sim,L2,int (card): that bit; inferred: from its code
-0x040073a0,thumb,sim_coding_toggle,sim,L2,"void (card): turns bits 0 and 1 of +0x18 around: the order and the sense of the bits, which the card's first byte decides; inferred: from its code"
-0x040073b2,thumb,sim_parity_toggle,sim,L3,"void (card): turns bit 2 of +0x18 around; observed: tools/drivers.py sim: writes 0x89000018, reads 0x89000018"
-0x040073c4,thumb,sim_guard_set,sim,L3,"void (card, value): writes +0x20 and +0x34; observed: tools/drivers.py tour: writes 0x89000020 and 0x89000034"
-0x040073d4,thumb,sim_setup,sim,L3,"int (card): the levels, the sense of the bits, the clock's divider from 26 MHz for 3.25 MHz or less, and 372 clocks a bit; observed: tools/drivers.py tour: writes 0x8900003c, 0x8900001c and 0x89000020 first, reads 0x8900003c and 0x8900001c, returns 0x2"
-0x04007466,thumb,sim_pad_set,sim,L3,"void (card, on): bit 1, 2 or 3 of 0x8b000220; observed: tools/drivers.py tour: writes 0x8b000220, reads 0x8b000220"
+0x0400734e,thumb,sim_send_count,sim,L3,"int (card): bits 8 to 14 of +0x40, the bytes that wait to be sent; observed: tools/drivers.py sim: reads 0x89000040, returns 0x0"
+0x0400735e,thumb,sim_wait_clear,sim,L3,"void (card): clears the low 8 bits of +0x24, once the answer to reset is there; observed: tools/drivers.py sim: writes 0x89000024, reads 0x89000024"
+0x04007370,thumb,sim_reset_set,sim,L3,"void (card, run): bit 6 of +0x18, the card's reset contact: 1 lets the card run; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018; inferred: that it is the reset, as it goes up 20 ms after the clock starts, the answer is expected from then on (0x080c659c), and it goes down first when the card is switched off (0x080c66f2)"
+0x0400738a,thumb,sim_reset_get,sim,L3,"int (card): that bit; observed: tools/drivers.py sim: reads 0x89000018, returns 0x1"
+0x040073a0,thumb,sim_coding_toggle,sim,L3,"void (card): turns bits 0 and 1 of +0x18 around: the order and the sense of the bits, which the card's first byte decides; observed: tools/drivers.py sim-retry: writes 0x89000018, reads 0x89000018"
+0x040073b2,thumb,sim_parity_toggle,sim,L2,void (card): turns bit 2 of +0x18 around: the parity (0x080c689e tries it after other ways to start a card failed); inferred: from its code
+0x040073c4,thumb,sim_bit_time_set,sim,L3,"void (card, periods): how long a bit lasts, in periods of 26 MHz: writes +0x20 and +0x34; observed: tools/drivers.py tour: writes 0x89000020 and 0x89000034; inferred: the unit, from 0x040073d4, which gives it 372 times what it divides the clock by"
+0x040073d4,thumb,sim_setup,sim,L3,"int (card): the levels, a clock that stands still, its divider from 26 MHz for 3.25 MHz, and 372 clocks a bit; observed: tools/drivers.py tour: writes 0x8900003c, 0x8900001c and 0x89000020 first, reads 0x8900003c and 0x8900001c, returns 0x2"
+0x04007466,thumb,sim_clock_stop_level_set,sim,L3,"void (card, high): bit 1, 2 or 3 of 0x8b000220: how the card's clock stands while it is stopped; observed: tools/drivers.py tour: writes 0x8b000220, reads 0x8b000220; inferred: what it is for, as 0x080c7da2 takes it from the clock stop indicator in the card's answer to reset"
 0x0400749e,thumb,sim_voltage_set,sim,L3,"void (card, kind): supply 10 or 11 at 1,800 or 3,000 mV; observed: tools/drivers.py tour: writes 0x82001444, reads 0x82001444 and 0x82001448"
 0x040074e6,thumb,sim_control_get,sim,L3,"uint (card): +0x18; observed: tools/drivers.py tour: reads 0x89000018, returns 0x2683"
 0x040074f2,thumb,sim_control_set,sim,L3,"void (card, value): writes +0x18; observed: tools/drivers.py tour: writes 0x89000018"
-0x040074fe,thumb,sim_fifo_size,sim,L2,int (void): 0x40; inferred: from its code
+0x040074fe,thumb,sim_fifo_size,sim,L3,int (void): 0x40; observed: tools/drivers.py sim: returns 0x40
 0x04007502,thumb,sim_control_bit8,sim,L2,int (card): bit 8 of +0x18; inferred: from its code
 0x04007518,thumb,sim_block_reset,sim,L3,"void (card): waits for nothing, clears all interrupts through +0x14, and sets the times of a new exchange, +0x24 and +0x2c; observed: tools/drivers.py tour: writes 0x89000014, 0x89000024 and 0x8900002c first, reads 0x89000040 and 0x8900003c"
-0x040075a0,thumb,sim_activate,sim,L3,"void (card): turns the interrupts 0x19c on and lets the block power the card up, with bits 9, 10 and 7 of +0x18; observed: tools/drivers.py tour: writes 0x89000010, 0x89000018 and 0x8900001c, reads 0x89000018 and 0x8900001c"
-0x04007616,thumb,sim_reactivate,sim,L2,uint (card): clears both FIFOs and starts the card again without cutting its power; inferred: from its code
+0x040075a0,thumb,sim_activate,sim,L3,"void (card): turns the interrupts 0x19c on, starts the waits and the card's clock with bits 9, 10 and 7 of +0x18 and bit 11 of +0x1c, and lets the contacts go with bit 15 of +0x18; observed: tools/drivers.py tour: writes 0x89000010, 0x89000018 and 0x8900001c, reads 0x89000018 and 0x8900001c"
+0x04007616,thumb,sim_exchange_start,sim,L3,"uint (card): before a command: clears both FIFOs and starts the waits; the bytes that still wait to be sent; observed: tools/drivers.py sim: writes 0x89000018, 0x8900003c, 0x89000024 and 0x8900002c, reads 0x89000018, 0x8900003c and 0x89000040, returns 0x0"
 0x0400766c,thumb,sim_present,sim,L3,int (void): 1: there is no contact that tells; observed: tools/drivers.py tour: returns 0x1
 0x04007670,thumb,sim_start,sim,L3,"int (card): switches the clock on, sets the block up (0x040073d4), clears and masks its interrupts and turns line 17 on; observed: tools/drivers.py tour: writes 0x8900003c, 0x8900001c and 0x89000020 first, reads 0x8900003c and 0x8900001c, returns 0x2"
-0x04007706,thumb,sim_deactivate,sim,L2,"void (card): takes the supply, the clock and the reset away from the card in turn, through +0x18 and +0x1c, and switches the supply off; inferred: from its code"
+0x04007706,thumb,sim_deactivate,sim,L2,"void (card): holds the card in reset, stops its clock and holds its contacts low in turn, through +0x18 and +0x1c, and switches the supply off; inferred: from its code"
 0x0400778e,thumb,sim_close,sim,L2,"void (card): turns the block's interrupts off, takes the card's power away, stops its two DMA channels, turns line 17 off and switches the clock off; inferred: from its code"
-0x0400780c,thumb,sim_wait_stop,sim,L2,"void (card): puts +0x2c back, and clears bits 9 and 10 of +0x18 and +0x24; inferred: from its code"
+0x0400780c,thumb,sim_wait_stop,sim,L3,"void (card): puts +0x2c back, and clears bits 9 and 10 of +0x18 and +0x24; observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, reads 0x89000018"
 0x04007830,thumb,sim_dma_open,sim,L3,"void (card, send_done, receive_done, *send, *receive): takes two DMA channels, ties them to the SIM's requests at 0x20102018 and 0x2010201c, and sets them up; observed: tools/drivers.py tour: writes 0x20102018, 0x2010201c and 0x2010108c first, reads 0x2010108c and 0x201010cc"
 0x04007882,thumb,sim_dma_send_set,sim,L2,"void (card, *settings): what the sending channel is to do next; inferred: from its code"
 0x040078a0,thumb,sim_dma_receive_set,sim,L2,"void (card, *settings): the same for receiving; inferred: from its code"
@@ -57,19 +57,27 @@ address,kind,name,module,level,evidence
 0x04007936,thumb,sim_dma_receive_stop,sim,L2,void (card): stops the channel and clears that bit; inferred: from its code
 0x0400795a,thumb,sim_dma_receive_count,sim,L2,int (card): the bytes that the receiving channel moved since it was last asked; inferred: from its code
 0x0400796e,thumb,sim_nothing_2,sim,L2,void (void): does nothing; inferred: from its code
-0x04007970,thumb,sim_pad_mode_set,sim,L3,"void (value): bits 2 and 3 of 0x8b0001e0; observed: tools/drivers.py tour: writes 0x8b0001e0, reads 0x8b0001e0"
+0x04007970,thumb,sim_pad_mode_set,sim,L3,"void (value): bits 2 and 3 of 0x8b0001e0, which of two cards the block is tied to (0x080c661a); observed: tools/drivers.py tour: writes 0x8b0001e0, reads 0x8b0001e0"
 0x04007980,thumb,sim_supply_on,sim,L3,"void (card): supply 10, or 11 for a second card, on; observed: tools/drivers.py tour: writes 0x82001448, reads 0x82001448"
 0x040079ee,thumb,sim_supply_off,sim,L3,"void (card): the same, off; observed: tools/drivers.py tour: writes 0x82001448 and 0x82001454, reads 0x82001448 and 0x82001454"
-0x04007a26,thumb,sim_clock_level_set,sim,L3,"void (card, off): bit 15 of +0x18, cleared for 1 and set for 0; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018"
+0x04007a26,thumb,sim_contacts_set,sim,L3,"void (card, on): bit 15 of +0x18, cleared for 1 and set for 0; observed: tools/drivers.py tour: writes 0x89000018, reads 0x89000018; inferred: that it holds the card's contacts low, as it is set last before the supply goes off"
 0x04007a42,thumb,sim_levels_get,sim,L2,uint (card): +0x3c and +0x40 together; inferred: from its code
 0x04007a6e,thumb,sim_close_all,sim,L2,"void (void): 0x0400778e for both, before an assertion prints; inferred: from its code"
-0x04007a7e,thumb,sim_event_handle,sim,L3,"void (card, event): a switch over what the handler noted: hands it to the layer above; observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008"
+0x04007a7e,thumb,sim_event_handle,sim,L3,"void (card, event): a switch over what the handler noted: hands it to the layer above; observed: tools/drivers.py sim: writes 0x89000010, reads 0x89000010, calls 0x04006e46 and 0x04006e92"
 0x04007af4,thumb,sim_nothing_3,sim,L2,void (void): does nothing; observed: tools/drivers.py tour: runs
 0x04007af6,thumb,sim_nothing_4,sim,L2,void (void): does nothing; observed: tools/drivers.py dsp-assert: runs
 0x04007af8,thumb,sim_nothing_1,sim,L2,int (void): 0; inferred: from its code
 0x042f9c80,label,sim_state,sim,L1,"observed: the ring of events, the clock, the DMA channels and, at +0x20, the two blocks' addresses; 0x04006f46 works on it"
-0x080c6536,thumb,sim_answer_wait_2,sim,L2,"void (void): a timer's function for the second card: sets bit 6 of +0x18 (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c70a4); inferred: from its code"
-0x080c659c,thumb,sim_answer_wait_1,sim,L3,"void (void): a timer's function for the first card: sets bit 6 of +0x18 (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c6ef2); observed: tools/drivers.py tour: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x89000010"
+0x080657ac,thumb,sim_result_send,sim,L3,"void (*result): sends T_P_SIM what the driver has: how the start of a card went, the answer to a command, or an error; observed: tools/drivers.py sim: runs once for each answer and each start of the test card"
+0x080c63fa,thumb,sim_answer_clear,sim,L3,"void (card): forgets the bytes that came; observed: tools/drivers.py sim: runs, returns 0x1"
+0x080c641c,thumb,sim_answer_send,sim,L3,"void (card): hands on the answer to a command, data and two bytes of status (0x080657ac), and stops the waits (0x0400780c); observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, calls 0x080657ac, 0x080c63fa and 0x0400780c"
+0x080c6536,thumb,sim_answer_wait_2,sim,L2,"void (void): a timer's function for the second card: lets the card run (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c70a4); inferred: from its code"
+0x080c659c,thumb,sim_answer_wait_1,sim,L3,"void (void): a timer's function for the first card: lets the card run (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c6ef2); observed: tools/drivers.py tour: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x89000010"
+0x080c65fa,thumb,sim_clock_stop_set,sim,L3,"void (card, high): 0x04007466 for the pins of that card; observed: tools/drivers.py tour: writes 0x8b000220, calls 0x04007466"
+0x080c661a,thumb,sim_card_select,sim,L3,"void (card): turns the block to one of two cards, if it had the other: stops the clock, puts that card's settings back into +0x18 and changes the pins (0x04007970); observed: tools/drivers.py tour: writes 0x8b0001e0 and 0x89000018, calls 0x0400728a, 0x04007970 and 0x040074f2, as nothing was chosen before; no run chooses the second card"
+0x080c66f2,thumb,sim_card_off,sim,L3,"void (card): stops all and switches a card off: reset down, clock off, contacts low, supply off, with a pause after each; observed: tools/drivers.py tour: writes 0x89000010, 0x89000018, 0x8b000220, 0x8900001c and 0x82001448, calls 0x04007370, 0x04007276 and others"
+0x080c689e,thumb,sim_card_start,sim,L3,"int (step, card, why): starts a card once its supply is on; why is 0 for the first time, else what to try another way: 1 the voltage, 2 the coding of the bits, 3 the parity; 0 when no tries are left; observed: tools/drivers.py sim-retry: returns 0x1, calls 0x04007518, 0x040073d4, 0x040075a0 and 0x040073a0"
+0x080c6b70,thumb,sim_start_result,sim,L3,"void (card, result): tells T_P_SIM how the start of a card went: 0 it works; observed: tools/drivers.py sim: runs with result 0, calls 0x080657ac; without a card (tour) the result is 3"
 0x080c6ef2,thumb,sim_answer_timeout_1,sim,L3,"void (what): a timer's function for the first card: its time is up: by what was waited for, tries again another way or gives up; observed: tools/drivers.py tour: writes 0x20e0000c, 0x20e00014 and 0x20e00010 first, reads 0x20e00004 and 0x20e00008"
 0x080c70a4,thumb,sim_answer_timeout_2,sim,L2,"void (what): a timer's function for the second card: its time is up: by what was waited for, tries again another way or gives up; inferred: from its code"
 0x080c7524,thumb,sim_receive_done_2,sim,L2,void (void): what the DMA calls when all came from the second card: stops the channel and the timer and hands the answer on; inferred: from its code
@@ -77,7 +85,18 @@ address,kind,name,module,level,evidence
 0x080c7688,thumb,sim_receive_done_1,sim,L2,void (void): what the DMA calls when all came from the first card: stops the channel and the timer and hands the answer on; inferred: from its code
 0x080c76fc,thumb,sim_send_done_1,sim,L2,"void (void): what the DMA calls when all is sent to the first card: stops the channel and sets it up for the answer, with a timer; inferred: from its code"
 0x080c77cc,thumb,sim_dma_settings_make,sim,L3,"void (card, send_done, receive_done, ...): the settings of the SIM's two DMA channels, from and to 0x89000000, and takes the channels; observed: tools/drivers.py tour: writes 0x20102018, 0x2010201c and 0x2010108c first, reads 0x2010108c and 0x201010cc"
-0x080c86a8,thumb,sim_event,sim,L3,"void (*event): line 17's callback: a switch over what the SIM's handler saw, which tells the task of the card; observed: tools/drivers.py sim: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x81000008"
+0x080c78e4,thumb,sim_card_silent,sim,L3,"void (card): interrupt bit 4: error 4 while a command waits, else another try 300 ms later; observed: tools/drivers.py sim-retry: calls 0x080c9166 with error 4, for the card that is silent after its first command"
+0x080c7a8c,thumb,sim_card_end,sim,L3,void (card): stops the timers and switches the card off (0x080c66f2); observed: tools/drivers.py tour: calls 0x080c66f2
+0x080c7ac0,thumb,sim_byte_wrong,sim,L2,"void (card): interrupt bit 2, a byte with a wrong parity: error 4 while a command waits, else another try 300 ms later; inferred: from its code"
+0x080c7d16,thumb,sim_send_more,sim,L3,"void (card): interrupt bit 1: puts what is left of a command, or as much as has place, into the FIFO; observed: tools/drivers.py sim: writes 0x89000000, 0x89000018 and 0x89000010, reads 0x89000040, calls 0x040072a0"
+0x080c7da2,thumb,sim_received_handle,sim,L3,"void (card): goes through the bytes that came: the answer to reset, the card's yes to a faster rate, or the answer to a command, until it is complete; observed: tools/drivers.py sim: runs with the 6 bytes of the test card's answer to reset, and with its answers to commands"
+0x080c844e,thumb,sim_bytes_take,sim,L3,"void (card): takes the bytes from the ring: the instruction sent back lets the data follow (0x080c7d16), 0x60 is a card that needs time, others are its answer (0x080c7da2); observed: tools/drivers.py sim: calls 0x04006e46, 0x04006e02 and 0x080c7da2"
+0x080c86a8,thumb,sim_event,sim,L3,"void (*event): line 17's callback: a switch over what the SIM's handler saw, which tells the task of the card; observed: tools/drivers.py sim: runs once for each event, calls 0x04006e46 and 0x04006e02"
 0x080c877c,thumb,sim_start_late_2,sim,L2,void (void): a timer's function: starts the second card (0x04007670); inferred: from its code
 0x080c87c0,thumb,sim_start_late_1,sim,L3,"void (void): a timer's function: starts the first card (0x04007670); observed: tools/drivers.py tour: writes 0x8900003c, 0x8900001c and 0x89000020 first, reads 0x8900003c and 0x8900001c"
 0x080c87f2,thumb,sim_driver_open,sim,L3,"int (card): the SIM's driver for its task: opens the block, line 17 and the DMA the first time, with 0x080c86a8 as its callback; observed: tools/drivers.py tour: writes 0x82001448, 0x82001454 and 0x8b0010a8 first, reads 0x82001448 and 0x82001454, returns 0x0"
+0x080c8bbe,thumb,sim_card_power,sim,L3,"void (step, card): switches a card's supply on, and has a timer start the block; observed: tools/drivers.py tour: writes 0x82001448, calls 0x0400749e and 0x04007980"
+0x080c8ca6,thumb,sim_command_send,sim,L3,"void (card, *command): starts the clock and sends a command's five bytes, through the FIFO, or the DMA with a card that agreed to a faster rate; observed: tools/drivers.py sim: runs for each of the six commands that the test card gets, calls 0x080c932c, 0x04007616 and 0x040072a0"
+0x080c9166,thumb,sim_error_send,sim,L3,"void (card, error): tells T_P_SIM of an error; observed: tools/drivers.py sim-retry: runs with error 4, calls 0x080657ac"
+0x080c9242,thumb,sim_byte_refused,sim,L2,"void (card): interrupt bit 3, the card refused a byte: error 3 while a command waits, and the card goes off; else another try; inferred: from its code"
+0x080c932c,thumb,sim_clock_on_wait,sim,L3,"void (card): starts the card's clock (0x04007262) and waits 2 ms; observed: tools/drivers.py sim: writes 0x8900001c, calls 0x04007262"

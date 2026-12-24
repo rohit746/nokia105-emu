@@ -36,7 +36,8 @@ an extra run of `tools/coverage.py` or one of its own cases. A case plays a
 device that the emulator doesn't model: it sets the registers that the handler
 looks at, raises the line, and lets the firmware's own code do the rest. In `gpio`
 and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
-use pins and timers that it doesn't use by itself. So a
+use pins and timers that it doesn't use by itself; in `sim` and `sim-retry` it only puts
+a test card in. So a
 case shows what the firmware does with those values. That the real device gives
 the same ones is inferred.
 
@@ -71,7 +72,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 11 | `0x0403e444`, lines of the EICs `0x8a001000` and `0x8a0010a0` | | | `headset` |
 | 12 | `0x0001ef54`, keypad | `0x0001ef3a` | `0x0403be68`, keys | `tour` |
 | 16 | `0x04067040`, the ramp of the audio output | `0x04066ffc` | | `day` |
-| 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim` |
+| 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim`, `sim-retry` |
 | 18, 19 | `0x0402a34a`, `0x0402a35e`, the UARTs | `0x0402a2b8` | | `uart` |
 | 21 | `0x04009884` while the DSP starts, then `0x0404a8a8` | | | `tour` |
 | 22 | `0x04021fe8`, LCD controller | `0x04021f5c` | | `tour` |
@@ -145,7 +146,7 @@ state. All entry points are in `symbols/<module>.csv`.
 | `pwm` | PWM output; no run uses it | `0x000221c0` | |
 | `rtc` | clock and alarm | `0x00016d5c` opens, `0x04004e26` gives the date, `0x04004e88` the time, `0x04004ff4` sets the alarm | |
 | `sdio` | card slot | `0x0827ceaa` opens, `0x0827d094` sends a command | `0x04395288`, `0x043979e0` |
-| `sim` | SIM slots | `0x080c87f2` opens, `0x04007670` starts a card | `0x042f9c80` |
+| `sim` | SIM slots | `0x080c87f2` opens, `0x080c8bbe` and `0x080c689e` start a card, `0x080c8ca6` sends a command | `0x042f9c80` |
 | `spi` | SPI, for the panel | `0x04065a42` opens, `0x04065ab6` sends | |
 | `timer` | timers, ms counter, watchdog | `0x000174fa` opens, `0x00020168` starts one, `0x00022c96` sets the alarm | `0x042f9ca8`, `0x042fc12c` |
 | `uart` | UARTs, serial ports, AT and log channels | `0x000203f6` opens a UART, `0x04005c7e` the ports | `0x042f9bd4` |
