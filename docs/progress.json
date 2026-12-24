@@ -1,15 +1,15 @@
 {
   "summary": {
     "registers": 1193,
-    "modelled": 552,
+    "modelled": 554,
     "stubbed": 4,
     "proven": 311,
-    "accesses": 5203906,
-    "modelled_accesses": 4445722,
+    "accesses": 5203909,
+    "modelled_accesses": 4445930,
     "interrupts": 17,
     "driven": 12
   },
-  "source": "cc0a372d6bdef9e4",
+  "source": "28c832e2887328c0",
   "scenarios": {
     "tour": "boot, then the main menu, Messages, Calendar and back home",
     "day": "General profile, Alarm1 set for 09:01, backlight timeout, the alarm rung and stopped, the torch on and off",
@@ -1076,11 +1076,11 @@
     "8b0001c0": [40, ""],
     "8b0001c4": [1826, "modelled"],
     "8b0001e0": [10, ""],
-    "8b000220": [196, ""],
+    "8b000220": [198, "modelled"],
     "8b000224": [22, ""],
     "8b000228": [10, ""],
     "8b00022c": [20, ""],
-    "8b000240": [9, ""],
+    "8b000240": [10, ""],
     "8b000268": [30, ""],
     "8b00026c": [40, ""],
     "8b000274": [45, ""],

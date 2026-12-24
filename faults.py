@@ -90,7 +90,7 @@ class WaitWatch:
 
     PERIOD = 8009           # blocks; a prime, so as not to run in step with a loop
     BURST = 32              # reads in a row: one alone would be the first after a pause
-    # started by the charger, the phone waits 15 s for a PC, and is awake for 17 s
+    # started by a cable that looks like a PC's, the phone waits 15 s for it, and is awake for 17 s
     WAIT_BLOCKS = 30_000 * 4000
     LONG_BLOCKS = 3000 * 4000   # worth a report when the run ends in the wait
     MIN_SAMPLES = 50

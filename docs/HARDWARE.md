@@ -1915,8 +1915,9 @@ are the same few registers, by the same instructions at the same depth of the
 stack, with the same values. In forced waits they were 97 to 99 % of the reads
 (sampled); in runs that work never more than 42 %, over at most 2.1 s
 without sleep. But a wait can have a time limit: started by the charger, the
-phone waits 15 s for a PC on its USB port (`0x040263cc`), just as busy with one
-register, and is awake for 17 s. So the emulator stops at 75 % over 30 s, and
+phone waits 15 s for a PC on its USB port (`0x040263cc`) if the data lines look like
+one, just as busy with one register, and is awake for 17 s (observed, before the
+lines had a model). So the emulator stops at 75 % over 30 s, and
 reports a wait of 3 s or more that the run ends in without calling it endless.
 The CPU's registers don't tell a loop: the read of a PMIC register
 (`0x00015272`) leaves the time in them. What isn't recognised is a task that sleeps between two reads, as
@@ -2336,9 +2337,10 @@ reading converts to 0 mV, and the charger is taken out within 2 s; the
 emulator's eFuse puts 1000 mV at raw 3276 and 100 mV at raw 328.
 
 Started by the charger (power key not held), the phone boots into
-charging-only mode, but first the kernel (kern `0x40263cc`) waits up to
-15 s for a PC on the USB/serial port, cut short only by the charger going
-or the power key.
+charging-only mode, with its first screen after 1.0 s (observed). If the USB
+lines look like a computer's port ("USB lines"), the kernel (kern `0x40263cc`)
+first waits up to 15 s for a PC there, cut short only by the charger going or
+the power key.
 
 ### GPIO and lights (`0x8a000000`)
 
@@ -2628,12 +2630,15 @@ bit 16 of `0x8b001068`, and has the PMIC's watchdog do the rest (inferred). The 
 mark in `0x8b000228` can't outlast that: `0x00026df0` stops at an assertion if it finds
 the firmware's own.
 
-**USB lines, open.** `0x000212ca` tells what is plugged in from the two data lines, bits 0
-and 1 of `0x8b000240`, while it drives them through `0x8b000220` (bit 0 makes them plain
-inputs; what bits 5 to 7 pull is inferred to be the lines). Neither has a model or a
-proof: the emulator always reads 0, which the firmware takes for a computer's port, also
-when a charger is plugged in (#43). `0x8b000220` also has a bit for each SIM's pads
-(`0x04007466`).
+**USB lines.** `0x000212ca` tells what is plugged in from the two data lines, bits 0 and 1
+of `0x8b000240`, while it drives them through `0x8b000220` (bit 0 makes them plain inputs;
+what bits 5 to 7 pull is inferred to be the lines). If bit 1 stays low at first, it is a
+computer's port (3). Otherwise it pulls them another way: equal lines are a charger (1),
+different ones something else (2). A wall charger joins the two lines, so in `syscon.py`
+both are high while the charger is in and the pads are plain inputs. The firmware then
+answers 1 (observed), and doesn't wait for a PC at the start. What an empty socket reads
+isn't known; the emulator gives 0. A computer isn't emulated (#43). `0x8b000220` also has a
+bit for each SIM's pads (`0x04007466`).
 
 ### Blocks without a model
 
