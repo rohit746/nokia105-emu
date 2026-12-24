@@ -1,5 +1,5 @@
 {
-  "source": "b2de1dea12eeaf58",
+  "source": "7dc1ba9a868135bf",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -10,8 +10,8 @@
   "levels": {
     "L0": 167,
     "L1": 48,
-    "L2": 6387,
-    "L3": 2051
+    "L2": 6383,
+    "L3": 2055
   },
   "strays": [],
   "dsp_words": 26334,

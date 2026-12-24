@@ -199,7 +199,7 @@ address,kind,name,module,level,evidence
 0x04004384,thumb,restart_function_set,boot,L2,"void (function): keeps a function at 0x042f903c, unless it is 0; inferred: from its code"
 0x0400439c,thumb,task_monitor_init,boot,L3,"void (void): writes the header ""TASKMONITORBEGIN"" and the names of what it records to a block for a debugger; observed: tools/boot.py --calls: runs once"
 0x04004770,thumb,iram_pools_init,boot,L3,"int (pools, count): the allocator for internal SRAM: a mutex, an event and a copy of the table; observed: tools/boot.py --calls: runs with one pool and returns 1"
-0x04005c7e,thumb,serial_open,boot,L3,"void *(port, mode, *rate): gives port 0 or 1 to one of the functions a serial port can have, 0xff for none; observed: tools/boot.py --calls: both ports get none"
+0x04005c7e,thumb,serial_open,boot,L3,"void *(port, mode, *rate): gives port 0 or 1 to one of the functions a serial port can have, 0xff for none; the settings that it makes for a UART have 0 at +0x1c, so no line of the EIC wakes the chip; observed: tools/boot.py --calls: both ports get none"
 0x040060ca,thumb,serial_rate_get,boot,L3,"int (port): the port's rate code from the settings, or 0x71; observed: tools/boot.py --calls: returns 0x71 for port 1"
 0x040065d8,thumb,serial_port_ready,boot,L3,void (port): marks port 1 as ready; observed: tools/boot.py --calls: runs with 1
 0x0400c5d4,thumb,diag_channels_load,boot,L3,"void (void): NV item 0x15, 500 bytes, over defaults; observed: tools/boot.py --calls: runs once, after 0x04032966"
