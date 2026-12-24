@@ -50,6 +50,7 @@ import lcd  # noqa: E402
 import lights  # noqa: E402
 import lzma_engine  # noqa: E402
 import pmic  # noqa: E402
+import rotator  # noqa: E402
 import savedphone  # noqa: E402
 import sdcard  # noqa: E402
 import sdio  # noqa: E402
@@ -170,7 +171,7 @@ MMIO_REGIONS = [
     (0x69000000, 0x00001000),  # SPI1, drives the LCD (fpdoom sys_data.spi = 0x69 << 24)
     (0x80000000, 0x10000000),  # APB peripherals (global regs at 0x8b000000)
     (0x90000000, 0x00100000),  # USB controller
-    (0x98000000, 0x00001000),  # image rotator (0x00022b72): not modelled, its driver gives up after 5 s
+    (0x98000000, 0x00001000),  # image rotator (0x00022b72)
 ]
 
 # Values from real hardware, taken from the custom FDL's chip detection.
@@ -322,6 +323,7 @@ class Machine:
         self.g2d_log = open(args.out / "g2d.log", "w")
         self.jpeg = jpeg_hw.JpegDecoder(self, log=lambda line: self.g2d_log.write(
             f"{self.nblocks:10d} {line}\n"))
+        self.rotator = rotator.Rotator(self, log=lambda line: self.g2d_log.write(f"{self.nblocks:10d} {line}\n"))
         self.panel = lcd.Panel(args.lcd_id, log=lambda line: self.lcd_log.write(
             f"{self.nblocks:10d} {line}\n"))
         self.spi1 = lcd.Spi1(self, self.panel)
@@ -333,7 +335,8 @@ class Machine:
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
-                      self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
+                      self.rotator, self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
+                      syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))

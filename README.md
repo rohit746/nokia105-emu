@@ -11,9 +11,10 @@ of the phone drawn around the screen, or from your keyboard.
 The CPU is emulated with [Unicorn](https://www.unicorn-engine.org/); the
 chip's peripherals are reimplemented in Python from what the firmware
 expects of them: interrupt controller, timers, SPI flash, hardware LZMA,
-LCD controller and panel, the JPEG decoder and colour converter, keypad,
-the PMIC (RTC and alarm, ADC, charger, external interrupts, audio codec,
-backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and voice-band codec that play sound, and
+LCD controller and panel, the JPEG decoder and colour converter, the image
+rotator, keypad, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
+codec, backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and
+voice-band codec that play sound, and
 enough of the DSP mailbox to get past start-up.
 
 **No firmware is included.** You need to dump your own phone; see
@@ -394,6 +395,7 @@ its voice library does in a call.
 | `sfc.py`, `sfcregs.c`, `lzma_engine.py`, `lzma_sprd.c` | SPI flash, LZMA engine |
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |
+| `rotator.py` | the image rotator: turns pictures |
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
 | `audio.py` | the voice-band codec's FIFOs: sound output |
 | `codec.py` | the codec's gains and filters, and the vibration |

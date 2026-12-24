@@ -35,8 +35,8 @@ was, as the driver's own way to resume needs it (flash 0x1d7ac): inferred.
 
 A list (bit 4 of +0x08) is a chain of transfers for a full channel. Each is
 loaded from the address in +0x30 into +0x10 to +0x3c, the next one's address with
-it. That is Linux's; the firmware has one list, which the image rotator would write
-(flash 0x22b0a), so its code doesn't show the form. It is loaded at the first
+it. That is Linux's; the firmware has one list, which the image rotator gives
+(flash 0x22b0a, rotator.py), so its code doesn't show the form. It is loaded at the first
 request, not when the channel is enabled: the rotator starts after its channel.
 
 Devices: request(line, on) holds a line high or low. While it is high, the

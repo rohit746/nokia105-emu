@@ -38,7 +38,7 @@ looks at, raises the line, and lets the firmware's own code do the rest. In `gpi
 and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
 use pins and timers that it doesn't use by itself; in `sim`, `sim-retry` and `sim-dma` it only puts
 a test card in. `dma` has it send through the second serial port, the panel's bus and the
-USB, and start the image rotator's list; `usb` and `usb-disk` plug the simulated computer in
+USB, and turn a picture; `usb` and `usb-disk` plug the simulated computer in
 ([HARDWARE.md](HARDWARE.md), "USB") and have it talk to the phone. So a
 case shows what the firmware does with those values. That the real device gives
 the same ones is inferred.
@@ -128,7 +128,7 @@ state. All entry points are in `symbols/<module>.csv`.
 | `battery` | charger and level | `0x0001bc02` opens, `0x0001be5e` gives the status | `0x0432d244`, currents and voltages |
 | `busmon` | watches an address | `0x0001552c` starts, `0x00015524` stops | |
 | `clock` | clock tree, as objects with a name; the speed of the bus | `0x00015692` finds a clock, `0x0001e62e` asks for a bus speed | `0x0002acd4` sources, `0x0002ba44` clocks |
-| `dma` | DMA channels, image rotator | `0x00015b50` opens, `0x00015b9e` starts a channel | `0x042f90b4`, whether one is busy |
+| `dma` | DMA channels, image rotator | `0x00015b50` opens, `0x00015b9e` starts a channel, `0x080848ee` turns a picture | `0x042f90b4`, whether one is busy; `0x0436f7c8`, the rotator's |
 | `dsp` | shared memory, start, sleep | `0x040099f8` opens, `0x0402fa64` starts its program | `0x042f9e8c` |
 | `efuse` | fuses | `0x000215c6` reads a block | |
 | `eic` | debounced inputs | `0x0403e520` opens, `0x00020bba` takes an input | `0x0002d108`, `0x0430a060` |
