@@ -34,7 +34,9 @@ the code. `tools/drivers.py` is the run:
 It follows the functions of these modules in a scenario of `tests/regress.py`,
 an extra run of `tools/coverage.py` or one of its own cases. A case plays a
 device that the emulator doesn't model: it sets the registers that the handler
-looks at, raises the line, and lets the firmware's own code do the rest. So a
+looks at, raises the line, and lets the firmware's own code do the rest. In `gpio`
+and `timers` the models raise lines 6, 9 and 10, and the case only has the firmware
+use pins and timers that it doesn't use by itself. So a
 case shows what the firmware does with those values. That the real device gives
 the same ones is inferred.
 
@@ -99,6 +101,10 @@ What the runs showed about lines that this firmware has a handler for and
 doesn't use:
 
 - **FIQ 5** is registered with timer 1 and never turned on.
+- **Line 9** is turned on, but nothing starts timer 5 ([HARDWARE.md](HARDWARE.md),
+  "Timers").
+- **Line 10** is turned on, but nothing lets a pin interrupt
+  ([HARDWARE.md](HARDWARE.md), "GPIO and lights").
 - **Line 23** is never turned on: nothing calls the ciphering driver but
   `0x0002192a`, which sets it up.
 - **Line 45** is never turned on: the decompressor is waited for in a loop.
@@ -127,7 +133,7 @@ state. All entry points are in `symbols/<module>.csv`.
 | `fm` | FM tuner | `0x0401731c` opens, `0x0401743a` plays a channel | `0x042fb7f8`, `0x042fb908` |
 | `gea` | ciphering for GPRS | `0x0002192a` opens; no user | `0x043027d0` |
 | `gpio` | pins | `0x00015de8` opens, `0x0001619a` takes an input, `0x040007b8` sets an output | `0x0430c2b8` |
-| `i2c` | I2C bus; no run uses it | `0x000219d8` opens, `0x00021ae8` reads | `0x0002d27c`, `0x0002d2dc` |
+| `i2c` | I2C bus; the phone doesn't use it | `0x000219d8` opens, `0x00021ae8` reads | `0x0002d27c`, `0x0002d2dc` |
 | `irq` | interrupt controller and its threads | above | above |
 | `jpeg` | JPEG and image conversion | `0x0407a00c` starts a picture, `0x04058f38` opens the converter | |
 | `keypad` | key matrix | `0x0001efd8` opens | `0x042fc0a4` |

@@ -52,6 +52,7 @@ import driver_ids  # noqa: E402
 import drivers  # noqa: E402
 import gaps  # noqa: E402
 import gaps_report  # noqa: E402
+import gpio  # noqa: E402
 import emu  # noqa: E402
 import faults  # noqa: E402
 import headless  # noqa: E402
@@ -61,6 +62,7 @@ import jpeg_hw  # noqa: E402
 import keypad  # noqa: E402
 import lcd  # noqa: E402
 import ledger  # noqa: E402
+import lights  # noqa: E402
 import lzma_engine  # noqa: E402
 import messages  # noqa: E402
 import mkelf  # noqa: E402
@@ -478,6 +480,122 @@ class Clocks(unittest.TestCase):
         self.assertTrue(m.lines[4])
         t.on_int(irq.INT_CLR)
         self.assertFalse(m.lines[4])
+
+    def test_every_timer_has_its_line(self):
+        for index in range(6):
+            m = FakeMachine()
+            t = irq.Timer(m, index)
+            t.on_int(irq.INT_EN)
+            t.on_ctl(irq.CTL_RUN)
+            self.assertEqual(m.lines, {4 + index: False})
+            t.tick()
+            self.assertEqual(m.lines, {4 + index: True})
+
+
+class PinsOfThePhone(MachineCase):
+    def test_a_program_drives_and_hears_them(self):
+        base = gpio.GPIO_BASE
+        m = self.machine([*poke(base + gpio.DMSK, 1), *poke(base + gpio.DIR, 1), *poke(base, 1),
+                          *poke(base + 0x80 + gpio.IS, 2), *poke(base + 0x80 + gpio.IEV, 2),
+                          *poke(base + 0x80 + gpio.IE, 2), *LOOP_WFI], "--max-blocks", str(20 * MS))
+        m.schedule(10 * MS, lambda: m.gpio.set_input(17, True))
+        self.run_machine(m)
+        self.assertTrue(m.lights.torch())
+        self.assertEqual(m.intc.raw[0], 1 << gpio.IRQ_LINE)
+
+
+class Pins(unittest.TestCase):
+    """gpio.py, used as the firmware does."""
+    HIGH, LOW, BOTH, RISING, FALLING = (1, 0, 1), (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, 0)
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.changes = []
+        self.gpio = self.m.gpio = gpio.Gpio(self.m, changed=lambda: self.changes.append(self.gpio.drives(0)))
+        self.reads, self.writes = self.gpio.registers()
+
+    def write(self, pin, off, on):
+        address, bit = gpio.GPIO_BASE + pin // 16 * 0x80 + off, 1 << pin % 16
+        old = self.read(pin, off, word=True)
+        self.m.regs[address] = old | bit if on else old & ~bit
+        self.writes[address](self.m.regs[address])
+
+    def read(self, pin, off, word=False):
+        address = gpio.GPIO_BASE + pin // 16 * 0x80 + off
+        value = self.reads[address]() if address in self.reads else self.m.regs.get(address, 0)
+        return value if word else value >> pin % 16 & 1
+
+    def listen(self, pin, how):
+        self.write(pin, gpio.DMSK, 1)
+        for off, on in zip((gpio.IS, gpio.IBE, gpio.IEV), how):
+            self.write(pin, off, on)
+        self.write(pin, gpio.IE, 1)
+
+    def pending(self, pin):
+        self.assertEqual(self.m.lines[gpio.IRQ_LINE], bool(self.read(pin, gpio.MIS)))
+        return self.m.lines[gpio.IRQ_LINE]
+
+    def test_levels(self):
+        self.gpio.set_input(75, True)
+        self.assertEqual(self.read(75, gpio.DATA), 0)       # its mask is off
+        self.write(75, gpio.DMSK, 1)
+        self.assertEqual(self.read(75, gpio.DATA), 1)
+        self.write(75, gpio.DIR, 1)
+        self.assertEqual(self.read(75, gpio.DATA), 0)       # what it drives, not what is outside
+        self.write(75, gpio.DATA, 1)
+        self.assertEqual(self.read(75, gpio.DATA, word=True), 1 << 11)
+        self.assertEqual(self.read(74, gpio.DATA), 0)
+
+    def test_a_masked_bit_keeps_its_level(self):
+        for off in (gpio.DMSK, gpio.DIR, gpio.DATA):
+            self.write(4, off, 1)
+        self.write(4, gpio.DMSK, 0)
+        self.write(4, gpio.DATA, 0)
+        self.assertTrue(self.gpio.drives(4))
+
+    def test_the_torch_is_pin_0(self):
+        lines = []
+        lamp = self.m.lights = lights.Lights(self.m, lines.append)
+        self.gpio.changed = lamp.on_write
+        self.write(0, gpio.DMSK, 1)
+        self.write(0, gpio.DATA, 1)
+        self.assertEqual(lines, [])                         # still an input
+        self.write(0, gpio.DIR, 1)
+        self.write(4, gpio.DIR, 1)
+        self.write(0, gpio.DATA, 0)
+        self.assertEqual(lines, ["torch on", "torch off"])
+
+    def test_edges(self):
+        for how, up, down in ((self.RISING, True, False), (self.FALLING, False, True), (self.BOTH, True, True)):
+            self.setUp()
+            self.listen(40, how)
+            self.assertFalse(self.pending(40))
+            for level, wanted in ((True, up), (False, down)):
+                self.gpio.set_input(40, level)
+                self.assertEqual(self.pending(40), wanted, (how, level))
+                self.write(40, gpio.IC, 1)
+                self.assertFalse(self.pending(40))
+
+    def test_levels_interrupt_while_they_last(self):
+        for how, level in ((self.HIGH, True), (self.LOW, False)):
+            self.setUp()
+            self.gpio.set_input(3, not level)
+            self.listen(3, how)
+            self.assertFalse(self.pending(3))
+            self.gpio.set_input(3, level)
+            self.write(3, gpio.IC, 1)
+            self.assertTrue(self.pending(3))
+            self.gpio.set_input(3, not level)
+            self.assertFalse(self.pending(3))
+
+    def test_a_disabled_pin_only_notes_it(self):
+        self.listen(17, self.RISING)
+        self.write(17, gpio.IE, 0)
+        self.gpio.set_input(17, True)
+        self.assertFalse(self.pending(17))
+        self.assertEqual(self.read(17, gpio.RIS), 1)
+        self.write(17, gpio.IE, 1)
+        self.assertTrue(self.pending(17))
 
 
 class Keys(unittest.TestCase):
