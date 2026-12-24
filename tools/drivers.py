@@ -46,6 +46,7 @@ import ledger  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
 import returns  # noqa: E402
+import simcard  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
@@ -75,7 +76,7 @@ READY = 9_000               # ms: the home screen is there
 CASE_MS = 14_000
 RTC = "2026-10-29T09:00:05"
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
-SIM, USB, SDIO, LZMA, GEA = 0x89000000, 0x90000000, 0x20700000, 0x20e00000, 0x8d101000
+USB, SDIO, LZMA, GEA = 0x90000000, 0x20700000, 0x20e00000, 0x8d101000
 UARTS, BUS_MONITOR = ((0x83000000, 18), (0x84000000, 19)), 0x20400000
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
@@ -90,7 +91,8 @@ CASES = {
     "headset": "a headset goes in and out: line 11",
     "eic": "line 0 of the EIC at 0x8a001080 interrupts: line 0",
     "gpio": "two pins change, one of them with a debounce: line 10",
-    "sim": "a card answers when the SIM's driver powers it up: line 17",
+    "sim": "a test card is in the SIM slot: line 17",
+    "sim-retry": "one that uses the inverse convention, and is silent after its first command: line 17",
     "sdio": "the card slot answers, as one without a card: line 40",
     "usb": "the charger goes in and a computer resets the bus: line 37",
     "gea": "the ciphering block is done: line 23",
@@ -338,13 +340,14 @@ class CaseRun(DriverRun):
         self.call(0x0001619a, slow, 1, 50, HARMLESS | 1, then=change(slow, 500))
 
     def case_sim(self):
-        status, enable = SIM + 0x08, SIM + 0x10
+        self.sim.insert(simcard.TestCard())
 
-        def enabled(value):
-            if value & 0x10 and not self.regs.get(status):
-                self.schedule(MS, lambda: self.pending(status, SIM + 0x14, 0x10, 17))
-                self.write_handlers.pop(enable)
-        self.on_write(enable, enabled)
+    def case_sim_retry(self):
+        # it reads as another byte first, so the driver has to turn its reading of
+        # the bits around; then it answers one command and no more
+        card, answer = simcard.TestCard(inverse=True), simcard.TestCard.answer
+        card.answer = lambda *command: answer(card, *command) if len(card.commands) == 1 else b""
+        self.sim.insert(card)
 
     def case_sdio(self):
         slots, status, enable, command = SDIO + 0x1fc, SDIO + 0x30, SDIO + 0x38, SDIO + 0x0c

@@ -1951,6 +1951,7 @@ marked `?` unless its call names the right function.
 | DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
 | DMA controller | `0x20100000` | 31 | `audio.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
+| SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
 | Voice-band codec (DAC FIFOs) | `0x82003000` | | `audio.py` |
 | Audio control (the ramp) | `0x8a002000` | 16 | `audio.py` |
@@ -2638,7 +2639,68 @@ different ones something else (2). A wall charger joins the two lines, so in `sy
 both are high while the charger is in and the pads are plain inputs. The firmware then
 answers 1 (observed), and doesn't wait for a PC at the start. What an empty socket reads
 isn't known; the emulator gives 0. A computer isn't emulated (#43). `0x8b000220` also has a
-bit for each SIM's pads (`0x04007466`).
+bit for each SIM: how its clock stands while it is stopped (`0x04007466`).
+
+### SIM interface (`0x89000000`)
+
+`sim.py` models it as far as the driver (`0x04006d78` to `0x04007a7e`, and
+`0x080c63fa` to `0x080c932c` above that) uses it, and is where a card plugs in, byte by
+byte. The registers are listed there, and those that need no model in
+[registers/sim.csv](../registers/sim.csv). There is no card unless `--sim-card` puts
+`simcard.py`'s in, whose data is made up.
+
+**What is what** (inferred, from the driver and ISO 7816-3, which its steps follow;
+observed: the steps themselves).
+
+| Step | Registers | What it is |
+|---|---|---|
+| on, 1 (`0x080c8bbe`) | supply 10 | the card's supply, 1.8 V and then 3 V |
+| on, 2 (`0x040075a0`) | bit 11 of `+0x1c`, bit 15 of `+0x18` off | the clock starts, 3.25 MHz, and the contacts are let go |
+| on, 3, 20 ms later (`0x080c659c`) | bit 6 of `+0x18` | the reset contact goes up; the answer has 300 ms to come |
+| idle (`0x080c660c`) | bit 11 of `+0x1c` off | the clock stops, and starts 2 ms before the next command |
+| off (`0x080c66f2`) | the same bits in the order reset, clock, contacts, supply | |
+
+A bit lasts `+0x20` periods of 26 MHz: 2976 at first, 372 clocks of the card. The driver
+takes the bytes of an answer with the interrupts of bit 0 (as many as `+0x3c` says) and
+bit 9 (inferred: fewer, and no more follow).
+
+**With the test card** (observed, `tools/drivers.py sim`): the driver takes its answer to
+reset, selects the file 3F00, which means a command, the card's byte that lets the data
+follow, two bytes of data and two of status, and reads the card's response of 22 bytes.
+Then it asks for the GSM directory, which that card hasn't, starts the card once more, asks
+again and gives up; the home screen is the same as without a card. All of this goes byte
+by byte through the FIFOs.
+
+**When something is wrong** (observed, `tools/drivers.py sim-retry`):
+
+- A card that uses the inverse convention sends 3F, which reads as 03. The driver waits
+  300 ms, turns bits 0 and 1 of `+0x18` around and starts the card again. That they start
+  as the direct convention is inferred: most cards use it.
+- For a card that is silent after a command, bit 4 of `+0x08` comes: the driver reports an
+  error, and T_P_SIM starts the card again, without end in the 14 s of the run.
+- Inferred only: a wrong parity (bit 2) and a byte that the card refuses (bit 3) have
+  the driver try another way too (`0x080c7ac0`, `0x080c9242`), up to a number of times. The
+  model never raises them.
+
+**The DMA.** With a card that offers a faster rate in its answer to reset, the driver
+agrees to it and then sends and receives through two DMA channels, which bits 9 and 8 of
+`+0x24` have the block ask for data (inferred: `0x080c7da2`, `0x040078c0`,
+`0x0400790c`). A card that offers none never gets there.
+
+**The second SIM.** The chip has one block for two cards. The driver ties it to one of
+them with bits 2 and 3 of `0x8b0001e0`, and keeps `+0x18` for each (`0x080c661a`,
+inferred). It takes this chip for one of that kind and switches the supply of both off at
+first, but then only ever uses the first card (observed): the second has a task of its
+own, T_P_SIM_2, which isn't made if NV item 0x1e7 says there is one SIM (inferred:
+`0x081a4110`), and no run makes it. So it isn't modelled. For that, `Sim.insert()` would
+take which card, and the model look at `0x8b0001e0`.
+
+**Not known:** how long the block itself waits for a silent card. The model waits 9,600
+bits, 1.1 s, as ISO 7816-3 has it; the driver's own timer for that is 10 ms longer
+(inferred, `0x080c7da2`). If the real block says much sooner that there is no card, the
+phone gives up faster than the emulator, which has the driver's 300 ms run out. Nor what
+bits 7 and 8 of `+0x08` are, which the driver only clears, or `+0x28`, `+0x30` and
+`+0x38`.
 
 ### Blocks without a model
 
@@ -2651,8 +2713,6 @@ what it means, from the code, since no real device answered.
   interrupt enable, `+0x14` clear, `+0x18` frame, `+0x1c` flow control and DMA,
   `+0x20` levels, `+0x24` and `+0x28` 26 MHz divided by the speed, `+0x2c`
   masked status (`0x0402a3a6`, `0x0402a2b8`).
-- **SIM** `0x89000000` (IRQ 17): status `+0x08`, enable `+0x10`, clear `+0x14`,
-  power and pads `+0x18` (`0x04006f46`).
 - **USB** `0x90000000` (IRQ 37): status `+0x18`, clear `+0x1c`, with bit 3 for a
   reset of the bus (`0x04008928`). An endpoint has registers of its own, the
   first at `+0x40`.

@@ -115,7 +115,8 @@ cell's system information, 4 access bursts, 5 receiving, 6 transmitting, 7 the
 AFC, 8 the test without a call, 9 a list of measurements.
 
 **The second SIM.** Eight queues end in `_2`. Their tasks run the same functions
-as the first SIM's and take the same signals. No run creates them. The set-up
+as the first SIM's and take the same signals. No run creates them, as an
+NV item says that there is one SIM (inferred, `0x081a4110`). The set-up
 sends the second SIM's tasks their first signal all the same: with no such
 thread the id is 0, which is T_CM, so six signals lie in Q_CM for good (observed).
 

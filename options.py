@@ -129,6 +129,9 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--rtc-time", type=datetime.datetime.fromisoformat, default=datetime.datetime.now(),
                    metavar="YYYY-MM-DDTHH:MM:SS", help="RTC time at power-on (default: host local time)")
     p.add_argument("--headset", action="store_true", help="start with a headset plugged in")
+    p.add_argument("--sim-card", action="store_true",
+                   help="start with a small test card with made-up data in the SIM slot (simcard.py): it answers "
+                        "the phone, but is no subscriber's card (default: no card)")
     p.add_argument("--slow", action="store_true",
                    help="per-block Python hook (tracks unique blocks; implied by -v and --trace-blocks)")
     p.add_argument("--calls", type=Path, default=None, metavar="FILE",

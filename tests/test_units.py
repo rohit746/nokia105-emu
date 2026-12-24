@@ -74,6 +74,8 @@ import savedphone  # noqa: E402
 import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
+import sim  # noqa: E402
+import simcard  # noqa: E402
 import storage  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
@@ -775,6 +777,248 @@ class Pins(unittest.TestCase):
         self.assertEqual(self.read(17, gpio.RIS), 1)
         self.write(17, gpio.IE, 1)
         self.assertTrue(self.pending(17))
+
+
+class SimInterface(unittest.TestCase):
+    """sim.py, with the registers written as the firmware's driver does
+    (kern 0x40073d4, 0x40075a0, 0x4007370, 0x4007236)."""
+    BIT_MS = 372 / 3250
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.sim = sim.Sim(self.m)
+        self.reads, self.writes = self.sim.registers()
+
+    def write(self, register, value):
+        self.m.regs[register] = value
+        if register in self.writes:
+            self.writes[register](value)
+
+    def read(self, register):
+        return self.reads[register]() if register in self.reads else self.m.regs.get(register, 0)
+
+    def change(self, register, on=0, off=0):
+        self.write(register, self.read(register) & ~off | on)
+
+    def start(self):
+        """Clock and reset contact of the card go up, 20 ms apart."""
+        self.write(sim.LEVELS, 1)
+        self.write(sim.CLOCK, 0x200)
+        self.write(sim.BIT_TIME, 372 * 8)
+        self.write(sim.WAITS, 0xa)
+        self.write(sim.CONTROL, 0x2603)
+        self.write(sim.ENABLE, 0x19c)
+        self.change(sim.CLOCK, on=sim.CLOCK_ON)
+        self.m.pass_ms(20)
+        self.change(sim.CONTROL, on=sim.RUN)
+        self.change(sim.ENABLE, on=sim.RECEIVED | sim.LEFT_OVER)
+
+    def insert(self, **options):
+        card = simcard.TestCard(**options)
+        self.sim.insert(card)
+        return card
+
+    def received(self, ms=50):
+        """What comes in that time, taken byte by byte as line 17 asks."""
+        got, end = b"", self.m.nblocks + ms * MS
+        while self.m.nblocks < end:
+            self.m.pass_ms(0.1)
+            while self.m.lines.get(sim.IRQ_LINE) and self.read(sim.STATUS) & (sim.RECEIVED | sim.LEFT_OVER):
+                got += bytes([self.read(sim.RECEIVE)])
+        return got
+
+    def send(self, data):
+        for byte in data:
+            self.write(sim.SEND, byte)
+
+    def test_no_card(self):
+        """Nothing comes, and nothing is waited for."""
+        self.start()
+        self.assertEqual(self.m.events, [])
+        self.m.pass_ms(5_000)
+        self.assertEqual((self.read(sim.STATUS), self.read(sim.COUNTS)), (sim.SENT, 0))
+        self.assertFalse(self.m.lines.get(sim.IRQ_LINE))
+
+    def test_answer_to_reset(self):
+        """It comes once the reset contact goes up with the clock on, a byte in
+        the time of 12 bits."""
+        card = self.insert()
+        self.start()
+        self.assertEqual(card.resets, 1)
+        self.m.pass_ms(1)
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+        self.m.pass_ms(1 + 12 * self.BIT_MS)
+        self.assertTrue(self.m.lines[sim.IRQ_LINE])
+        self.assertEqual((self.read(sim.STATUS) & sim.RECEIVED, self.read(sim.COUNTS)), (sim.RECEIVED, 1))
+        self.m.pass_ms(12 * self.BIT_MS)
+        self.assertEqual(self.read(sim.COUNTS), 2)
+        self.assertEqual(self.received(), simcard.ANSWER_TO_RESET)
+        self.assertEqual((self.read(sim.STATUS) & sim.RECEIVED, self.read(sim.COUNTS)), (0, 0))
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+
+    def test_reset_and_clock(self):
+        """Stopping the clock doesn't start the card again; its reset does."""
+        card = self.insert()
+        self.start()
+        self.received()
+        self.change(sim.CLOCK, off=sim.CLOCK_ON)
+        self.change(sim.CLOCK, on=sim.CLOCK_ON)
+        self.assertEqual((card.resets, self.received()), (1, b""))
+        self.change(sim.CONTROL, off=sim.RUN)
+        self.assertEqual(card.resets, 1)
+        self.change(sim.CONTROL, on=sim.RUN)
+        self.assertEqual((card.resets, self.received()), (2, simcard.ANSWER_TO_RESET))
+
+    def test_reset_ends_an_answer(self):
+        self.insert()
+        self.start()
+        self.m.pass_ms(3)
+        self.change(sim.CONTROL, on=sim.EMPTY_RECEIVED, off=sim.RUN)
+        self.change(sim.CONTROL, off=sim.EMPTY_RECEIVED)
+        self.assertEqual((self.received(), self.read(sim.COUNTS)), (b"", 0))
+
+    def test_command(self):
+        """A command with data for the card, and one with data from it: the
+        card's bytes and the phone's alternate."""
+        card = self.insert()
+        self.start()
+        self.received()
+        self.send(b"\xa0\xa4\0\0\x02")
+        self.assertEqual((self.read(sim.COUNTS), self.read(sim.STATUS) & sim.SENT), (5 << 8, 0))
+        self.m.pass_ms(5 * 12 * self.BIT_MS + 0.1)
+        self.assertEqual((self.read(sim.COUNTS), self.read(sim.STATUS) & sim.SENT), (0, sim.SENT))
+        self.assertEqual(self.received(), b"\xa4")
+        self.send(simcard.MASTER_FILE)
+        length = len(simcard.MASTER_FILE_STATUS)
+        self.assertEqual(self.received(), bytes([0x9f, length]))
+        self.send(bytes([0xa0, 0xc0, 0, 0, length]))
+        self.assertEqual(self.received(), b"\xc0" + simcard.MASTER_FILE_STATUS + b"\x90\0")
+        self.assertEqual([data for _, data in card.commands], [simcard.MASTER_FILE, b""])
+
+    def test_sent_interrupt(self):
+        """Line 17 asks for more once the last byte left, if that is enabled."""
+        self.insert()
+        self.start()
+        self.received()
+        self.send(b"\xa0\xa4")
+        self.change(sim.ENABLE, on=sim.SENT)
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+        self.m.pass_ms(2 * 12 * self.BIT_MS + 0.1)
+        self.assertTrue(self.m.lines[sim.IRQ_LINE])
+        self.change(sim.ENABLE, off=sim.SENT)
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+
+    def test_empty_fifos(self):
+        """What is emptied doesn't reach the card, or the phone."""
+        card = self.insert()
+        self.start()
+        self.m.pass_ms(5)
+        self.assertGreater(self.read(sim.COUNTS), 0)
+        self.change(sim.CONTROL, on=sim.EMPTY_RECEIVED)
+        self.assertEqual(self.read(sim.COUNTS), 0)
+        self.received()
+        self.send(b"\xa0\xa4\0\0\0")
+        self.change(sim.CONTROL, on=sim.EMPTY_SENT)
+        self.assertEqual(self.read(sim.COUNTS), 0)
+        self.m.pass_ms(50)
+        self.assertEqual((card.header, card.commands), (b"", []))
+
+    def test_level_and_left_over(self):
+        """Bit 0 waits for as many bytes as +0x3c says; for fewer, bit 9 comes
+        once no more follow, again until they are taken."""
+        self.insert()
+        self.start()
+        self.write(sim.LEVELS, 4)
+        self.m.pass_ms(1.3 + 3 * 12 * self.BIT_MS)
+        self.assertEqual((self.read(sim.COUNTS), self.m.lines[sim.IRQ_LINE]), (3, False))
+        self.m.pass_ms(12 * self.BIT_MS)
+        self.assertEqual((self.read(sim.STATUS) & sim.RECEIVED, self.m.lines[sim.IRQ_LINE]), (sim.RECEIVED, True))
+        for _ in range(4):
+            self.read(sim.RECEIVE)
+        self.m.pass_ms(7)
+        self.assertEqual(self.read(sim.STATUS) & (sim.RECEIVED | sim.LEFT_OVER), sim.LEFT_OVER)
+        self.write(sim.CLEAR, sim.LEFT_OVER)
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+        self.m.pass_ms(5)
+        self.assertTrue(self.m.lines[sim.IRQ_LINE])
+        self.assertEqual([self.read(sim.RECEIVE) for _ in range(2)], list(simcard.ANSWER_TO_RESET[4:]))
+        self.assertFalse(self.m.lines[sim.IRQ_LINE])
+
+    def test_full_fifo(self):
+        """64 bytes each way; what comes then is lost."""
+        card = self.insert()
+        card.reset = lambda: bytes(range(70))
+        self.start()
+        self.m.pass_ms(200)
+        self.assertEqual(self.read(sim.COUNTS), 64)
+        self.assertEqual([self.read(sim.RECEIVE) for _ in range(64)], list(range(64)))
+        self.send(bytes(70))
+        self.assertEqual(self.read(sim.COUNTS), 64 << 8)
+
+    def test_silent_card(self):
+        """Bit 4 comes 9,600 bits after the last byte, while bit 10 of +0x18 and
+        +0x24 have it wait."""
+        card = self.insert()
+        card.answer = lambda header, data: b""
+        self.start()
+        self.received()
+        command = b"\xa0\xf2\0\0\x16"
+        for waits, control, comes in ((0x33, sim.WAIT, True), (0, sim.WAIT, False), (0x33, 0, False)):
+            with self.subTest(waits=waits, control=control):
+                self.write(sim.WAITS, waits)
+                self.change(sim.CONTROL, on=control, off=sim.WAIT)
+                self.send(command)
+                self.m.pass_ms(5 * 12 * self.BIT_MS + 9_600 * self.BIT_MS - 1)
+                self.assertFalse(self.m.lines[sim.IRQ_LINE])
+                self.m.pass_ms(2)
+                self.assertEqual((bool(self.read(sim.STATUS) & sim.SILENT), self.m.lines[sim.IRQ_LINE]), (comes, comes))
+                self.write(sim.CLEAR, sim.SILENT)
+                self.assertFalse(self.m.lines[sim.IRQ_LINE])
+
+    def test_inverse_convention(self):
+        """Such a card's 3F reads as 03 until bits 0 and 1 of +0x18 are turned
+        around, and then it understands too."""
+        card = self.insert(inverse=True)
+        self.start()
+        self.assertEqual(self.received()[0], 0x03)
+        self.change(sim.CONTROL, off=sim.RUN | sim.CODING)
+        self.change(sim.CONTROL, on=sim.RUN)
+        self.assertEqual(self.received(), b"\x3f" + simcard.ANSWER_TO_RESET[1:])
+        self.send(b"\xa0\xa4\0\0\0")
+        self.assertEqual(self.received(), b"\x94\x04")
+        self.assertEqual(card.commands, [(b"\xa0\xa4\0\0\0", b"")])
+
+    def test_card_taken_out(self):
+        self.insert()
+        self.start()
+        self.received()
+        self.sim.insert(None)
+        self.send(b"\xa0\xa4\0\0\0")
+        self.assertEqual(self.received(), b"")
+
+
+class SimCard(MachineCase):
+    """The test card of simcard.py, and when it is in the phone."""
+
+    def test_answers(self):
+        card = simcard.TestCard()
+        self.assertEqual(card.reset(), simcard.ANSWER_TO_RESET)
+
+        def command(header, data=b""):
+            return b"".join(card.receive(byte) for byte in bytes(header) + data)
+        length = len(simcard.MASTER_FILE_STATUS)
+        self.assertEqual(command((0xa0, 0xa4, 0, 0, 2), b"\x7f\x20"), b"\xa4\x94\x04")
+        self.assertEqual(command((0xa0, 0xc0, 0, 0, 4)), b"\x67\0")
+        self.assertEqual(command((0xa0, 0xa4, 0, 0, 2), b"\x3f\0"), bytes([0xa4, 0x9f, length]))
+        self.assertEqual(command((0xa0, 0xf2, 0, 0, 2)), b"\xf2" + simcard.MASTER_FILE_STATUS[:2] + b"\x90\0")
+        self.assertEqual(command((0xa0, 0xb0, 0, 0, 1)), b"\x6d\0")
+        self.assertEqual(simcard.MASTER_FILE_STATUS[12], length - 13)       # as GSM 11.11 has it
+
+    def test_only_when_asked_for(self):
+        for options_, kind in (([], type(None)), (["--sim-card"], simcard.TestCard)):
+            with self.subTest(options_):
+                m = self.machine(LOOP_WFI, *options_)
+                self.assertIsInstance(m.sim.card, kind)
 
 
 class PowerChip(unittest.TestCase):
