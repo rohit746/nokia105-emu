@@ -1949,7 +1949,7 @@ marked `?` unless its call names the right function.
 | PMIC (SC1161): RTC, EIC, ADC | `0x82001000` (via ADI) | 36 | `pmic.py`, `adi.py` |
 | PMIC's watchdog | `0x82001040` (via ADI) | | `watchdog.py` |
 | DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
-| DMA controller | `0x20100000` | 31 | `audio.py` |
+| DMA controller | `0x20100000` | 31 | `dma.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
 | SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
@@ -2220,19 +2220,76 @@ What it leaves out, or has from no evidence:
   without a look.
 - What the decoder does with a picture that ends too early. The model says error.
 
+### DMA controller (`0x20100000`)
+
+`dma.py` models it, and its docstring has the registers. The layout is that of
+Linux's sprd-dma driver, as far as the firmware's (`0x0001d4c8` to `0x0001dbb6`) shows
+the same. Channel n, from 1 to 27, has its registers at `0x20100fc0 + 0x40 * n`
+(`0x0001d62c`).
+
+A channel moves data when a device's **request line** asks. Which channel a line
+starts is its word at `0x20102000 + 4 * line`: the channel's number, or 0. Each driver
+takes the first free channel and writes its number there. All that do (inferred from
+their code; the search covered all programs, and only the main one has the
+controller's addresses):
+
+| Line | Device | Tied by | A request moves | In the runs |
+|---|---|---|---|---|
+| 0, 1 | UART 0: sending, receiving | `0x00020384` for the log; nothing ties the receiving side | what fits in the FIFO | |
+| 2, 3 | UART 1, the same | the same | the same | |
+| 4, 5 | PCM port: to `0x8f000000`, from `0x8f000002` | `0x040656ac` | 32 bytes first, then as many as its FIFO's levels say | |
+| 6, 7 | SIM: to `0x89000000`, from `0x89000004` | `0x04007830` | the next 16 bytes at most to send; 1 byte to receive | tied to channels 3 and 4, never started |
+| 8, 9 | codec: recording from `0x82003008`, `0x8200300c` (`0x04079556`) | `0x040791de` | 320 bytes | tied to channels 8 and 7, never started |
+| 10, 11 | codec: playing to `0x82003000`, `0x82003004` | `0x040791de` | 320 bytes | channels 6 and 5 play every sound |
+| 12 to 17 | USB: endpoints 0 to 5; the driver uses 2 and 4 to send, 3 and 5 to receive | `0x04007b74` | 32 or 64 bytes | |
+| 18, 19 | SPI0: sending, receiving | `0x04077f50` | 16 words | |
+| 20, 21 | SPI1, the panel's bus, the same | `0x04077f50` | the same | tied to channels 1 and 2, never started |
+| 26 | image rotator | `0x00022b0a` | a list, see below | |
+
+The columns "Line" to "A request moves" are inferred, the last is observed in the five
+scenarios. The case `dma` of `tools/drivers.py` has the firmware's own code start UART 1's,
+SPI1's and the USB's sending and the rotator's list, and `sim-dma` both of the SIM's. All end
+as the drivers want it (observed in the emulator).
+
+What the code shows of the hardware (inferred, unless noted):
+
+- **Two kinds of channel.** 1 to 18 have eight registers, 19 to 27 have sixteen and other
+  fields in `+0x18` (`0x0001d62c`, `0x0001d6aa`, `0x0001d98a`). Only the rotator takes one of the second kind.
+- **The count is live.** `+0x1c` has the bytes that are left while a channel runs: the SIM's
+  driver asks how much came (`0x0400795a`, `0x0001db8c`).
+- **Interrupts show while they are off**: the SPI's driver turns all four off and then waits
+  for bit 10 of `+0x0c` (`0x0407861e`). So bits 8 to 11 are the raw state and 16 to 19 the masked
+  one, which no code reads. `0x20100010` has to be the masked one: the handler raises an assertion for a
+  channel without a callback (`0x0001d4c8`), as the SPI's are then.
+- **Bytes can change places** on the way (bits 26 and 27 of `+0x18`): the USB's and the SPI's
+  drivers turn the four bytes of a word around, or the two of a halfword.
+- **Nothing copies memory to memory.** All callers tie a line, and no code writes a 1 to
+  `+0x04`, which starts a transfer by software in Linux's driver. The model can do it.
+- **One list.** `0x00022b0a` gives a channel the address `0x98000420`, in the rotator's own
+  registers, for a list of transfers, and bit 3 of `+0x0c` interrupts at its end. That
+  interrupt is what the picture's code waits up to 5 s for: `0x00022ad4` sets the function. No code
+  writes such a list, so its form in the model, `+0x10` to `+0x3c` of a channel in
+  that order, with bit 19 of `+0x18` for the last, is Linux's and not shown by the firmware.
+
+The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
+them, and the SIM, for each byte that came and when it has none left to send. A UART and an SPI port take what they are sent at once. Nothing holds up
+the lines of the PCM port, the USB, recording, and what an SPI port
+receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
+channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
+(`+0x28`, `+0x2c`), whose switch in `+0x18` the driver never sets; the steps after a fragment or a block
+(`+0x34` to `+0x3c`), which no caller uses; and how long a transfer takes.
+
 ### Sound
 
 The MMI synthesises ringtones on the ARM (thread `T_MIDI`, 22050 Hz) into a
 FIFO; a mixer (user `0x822bf20`) and the kernel's audio HAL (descriptor
 `AUDIO_HAL` at RAM `0x4390f80`) turn that into 48 kHz stereo in a ring
-buffer, and DMA channels 4 and 5 copy 320-sample blocks from the ring to the
+buffer, and the DMA channels 6 and 5 copy blocks of 160 samples from the ring to the
 voice-band codec's DAC FIFOs at `0x82003000` (left) and `0x82003004`
 (right). The DAC runs at 32 kHz: measured from the pitch of Nokia Tune,
 which plays exactly 1.5x sharp at 48 kHz (no register selecting the rate
 was found; the firmware resamples its 22.05 kHz synthesiser output in
-software). The DMA controller's channels sit at `0x20101000 + 0x40 * n`
-(Linux sprd-dma layout); the hardware clears a channel's enable bit when a
-block is done, and IRQ 31 reports it.
+software). "DMA controller" has the channels.
 
 Bits 5 and 6 of `0x8b0001c4` give the two DAC FIFOs to the ARM (`0x0407f344`) and
 bits 9 and 10 have the codec play the ARM's side (`0x0002083c`); otherwise they are the DSP's. In the runs all
@@ -2684,8 +2741,10 @@ by byte through the FIFOs.
 
 **The DMA.** With a card that offers a faster rate in its answer to reset, the driver
 agrees to it and then sends and receives through two DMA channels, which bits 9 and 8 of
-`+0x24` have the block ask for data (inferred: `0x080c7da2`, `0x040078c0`,
-`0x0400790c`). A card that offers none never gets there.
+`+0x24` have the block ask for data (`0x080c7da2`, `0x040078c0`, `0x0400790c`). A
+card that offers none never gets there. Observed, `tools/drivers.py sim-dma`, with a test card
+that offers 512 periods of its clock for 8 bits: the driver agrees, a bit then lasts 512 periods of 26 MHz, and
+each command and answer goes through channels 3 and 4. When the real block asks is not known.
 
 **The second SIM.** The chip has one block for two cards. The driver ties it to one of
 them with bits 2 and 3 of `0x8b0001e0`, and keeps `+0x18` for each (`0x080c661a`,

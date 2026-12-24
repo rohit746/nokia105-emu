@@ -11,6 +11,7 @@ ends with two bytes of status. Or it sends the status at once.
 
 SELECT, STATUS, GET_RESPONSE = 0xa4, 0xf2, 0xc0
 TAKES_DATA = {SELECT}
+FAST = 0x94             # 512 periods for 8 bits: ISO 7816-3, TA1
 MASTER_FILE = b"\x3f\x00"
 # TS: direct convention; T0: no interface bytes, so 372 clocks a bit stay, and 4
 # bytes that say what the card is
@@ -21,8 +22,10 @@ MASTER_FILE_STATUS = bytes([0, 0, 0, 0, *MASTER_FILE, 1, 0, 0, 0, 0, 0, 9, 1, 0,
 
 
 class TestCard:
-    def __init__(self, inverse=False):
+    def __init__(self, inverse=False, fast=False):
         self.inverse = inverse
+        self.fast = fast            # it offers a faster rate, and the phone may ask for it first
+        self.asked = None
         self.commands = []          # those that came: (header, data)
         self.resets = 0
         self.header, self.data = b"", None
@@ -31,9 +34,17 @@ class TestCard:
     def reset(self):
         self.resets += 1
         self.header, self.data, self.response = b"", None, b""
-        return ANSWER_TO_RESET if not self.inverse else b"\x3f" + ANSWER_TO_RESET[1:]
+        answer = b"\x3f" + ANSWER_TO_RESET[1:] if self.inverse else ANSWER_TO_RESET
+        self.asked = b""
+        return answer if not self.fast else answer[:1] + bytes([answer[1] | 0x10, FAST]) + answer[2:]
 
     def receive(self, byte):
+        if self.fast and self.asked is not None and (self.asked or byte == 0xff):
+            self.asked += bytes([byte])     # FF, what, the rate and a sum: the same back is a yes
+            if len(self.asked) < 4:
+                return b""
+            asked, self.asked = self.asked, None
+            return asked
         if self.data is None:
             self.header += bytes([byte])
             if len(self.header) < 5:

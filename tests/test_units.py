@@ -46,6 +46,7 @@ import buildcache  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
 import coverage  # noqa: E402
+import dma  # noqa: E402
 import dsp_extract  # noqa: E402
 import flashmap  # noqa: E402
 import driver_ids  # noqa: E402
@@ -412,13 +413,6 @@ class Sound(TempDir):
         vbc.close()
         self.assertFalse((self.dir / "audio.wav").exists())
 
-    def test_other_dma_is_noted(self):
-        m, vbc = self.vbc()
-        dma = audio.Dma(m, vbc)
-        m.regs[audio.CH_BASE + audio.DST] = 0x89000000
-        dma.on_cfg(0, audio.CFG_EN)
-        self.assertEqual(m.notes, ["DMA channel 0 from 00000000 to 89000000"])
-
     def test_codec_plays_only_its_owners_side(self):
         left, right = audio.ROUTE_DAC
         for route, wanted in ((audio.ROUTE_CODEC | left | right, (1000, 2000)), (left | right, (0, 0)),
@@ -434,23 +428,260 @@ class Sound(TempDir):
                 vbc.flush()
                 self.assertEqual(list(array("h", heard[0]))[:2], [value or 0 for value in wanted])
 
+    def test_each_dac_has_its_own_request_line(self):
+        """0x04079556: line 11's channel writes to 0x82003004, 10's to 0x82003000."""
+        for line, target in ((10, 0x82003000), (11, 0x82003004)):
+            with self.subTest(line):
+                m, vbc = self.vbc()
+                m.dma = dma.Dma(m)
+                vbc.connect(m.dma)
+                m.dma.feeds[line](bytes(320))
+                self.assertEqual([bool(end) for end in vbc.end], [target == dac for dac in audio.VBC_DA])
+
     def test_dma_waits_until_the_dac_is_the_arms(self):
         m, vbc = self.vbc(audio.ROUTE_CODEC)
-        m.uc = mock.Mock(**{"mem_read.return_value": bytes(320)})
-        dma = audio.Dma(m, vbc)
-        for ch in (4, 5):
-            base = audio.CH_BASE + audio.CH_STRIDE * ch
-            m.regs.update({base + audio.SRC: 0x04000000, base + audio.DST: audio.VBC_DA[ch - 4], base + audio.BLK: 320,
-                           base + audio.CFG: audio.CFG_EN})
-            dma.on_cfg(ch, audio.CFG_EN)
-        self.assertEqual((vbc.samples, m.events), (0, []))
-        m.regs[base + audio.CFG] = 0        # one is stopped again
-        dma.on_cfg(ch, 0)
-        route = dma.registers()[1][audio.ROUTE]
-        m.regs[audio.ROUTE] |= sum(audio.ROUTE_DAC)
+        m.uc = mock.Mock(**{"mem_read.side_effect": lambda at, size: bytes(size)})
+        m.dma = dma.Dma(m)
+        vbc.connect(m.dma)
+        writes = m.dma.registers()[1] | vbc.registers()[1]
+
+        def put(address, value):
+            m.regs[address] = value
+            writes[address](value)
+        for ch, line in ((4, dma.PLAY_0), (5, dma.PLAY_1)):
+            base = dma.CH_BASE + dma.CH_STRIDE * ch
+            put(dma.ROUTES + 4 * line, ch + 1)
+            put(base + dma.BLK, 320)
+            put(base + dma.CFG, dma.CFG_EN)
+        self.assertEqual((vbc.samples, m.events, m.notes), (0, [], []))
+        put(base + dma.CFG, 0)              # one is stopped again
         for _ in range(2):                  # a second write doesn't start it again
-            route(m.regs[audio.ROUTE])
-        self.assertEqual((vbc.samples, dma.busy[4], dma.busy[5], len(m.events)), (160, True, False, 1))
+            put(audio.ROUTE, audio.ROUTE_CODEC | sum(audio.ROUTE_DAC))
+        self.assertEqual((vbc.samples, vbc.end[1], len(m.events)), (160, 0, 1))
+        put(dma.CH_BASE + 4 * dma.CH_STRIDE + dma.CFG, 0)   # and the other while it plays
+        m.pass_ms(20)
+        self.assertEqual(m.dma.read_intc(4), 0)
+
+
+class DmaController(MachineCase):
+    """Transfers of our own, set up as the firmware's driver does it, through
+    the bus of a machine that doesn't run."""
+    FROM, TO, NODES = 0x04001000, 0x04002000, 0x04003000
+    OUT, IN = 0x8f000000, 0x8f000002        # the PCM port's, which no model has
+    BYTES, HALVES, WORDS = ((n << 30 | n << 28) for n in range(3))
+    TO_DEVICE, FROM_DEVICE = dma.FIXED | dma.FIXED_DST, dma.FIXED
+    ALL = 1 << 24           # what a request moves
+    DATA = bytes(range(1, 65))
+
+    def setUp(self):
+        super().setUp()
+        self.m = self.machine([0])
+        self.m.uc.mem_write(self.FROM, self.DATA)
+
+    def write(self, address, value, size=4):
+        self.m.uc.mem_write(address, value.to_bytes(size, "little"))
+
+    def read(self, address, size=4):
+        return int.from_bytes(self.m.uc.mem_read(address, size), "little")
+
+    def at(self, ch, off):
+        return dma.CH_BASE + ch * dma.CH_STRIDE + off
+
+    def set_up(self, ch, source, target, frag, size, line=None):
+        if line is not None:
+            self.write(dma.ROUTES + 4 * line, ch + 1)
+        for off, value in ((dma.SRC, source), (dma.DST, target), (dma.FRAG, frag), (dma.BLK, size),
+                           (dma.CFG, dma.CFG_EN)):
+            self.write(self.at(ch, off), value)
+
+    def pass_blocks(self, n=1):
+        for _ in range(n):
+            self.m.nblocks += 1
+            self.m.run_events()
+
+    def moved(self, size=64):
+        return bytes(self.m.uc.mem_read(self.TO, size))
+
+    def test_memory_to_memory_by_software(self):
+        self.write(self.at(0, dma.INTC), dma.INT_BLK)
+        self.set_up(0, self.FROM, self.TO, self.WORDS | 16, 40)
+        self.pass_blocks(3)
+        self.assertEqual(self.moved(), bytes(64))       # nothing has asked
+        for done, wanted, left, status in ((16, 16, 24, 0), (32, 32, 8, 0), (40, 40, 0, 1)):
+            with self.subTest(done):
+                self.write(self.at(0, dma.REQ), dma.REQ_NOW)
+                self.pass_blocks(3)
+                self.assertEqual(self.moved(), self.DATA[:wanted] + bytes(64 - wanted))
+                self.assertEqual((self.read(self.at(0, dma.BLK)), self.read(dma.DMA_INT_STS)), (left, status))
+        self.assertEqual(self.read(self.at(0, dma.CFG)) & dma.CFG_EN, 0)
+        self.assertTrue(self.m.intc.raw[0] >> dma.IRQ_LINE & 1)
+        self.write(self.at(0, dma.INTC), dma.INT_ALL << dma.INT_CLR_SHIFT | dma.INT_BLK)
+        self.assertEqual((self.read(self.at(0, dma.INTC)), self.read(dma.DMA_INT_STS)), (dma.INT_BLK, 0))
+        self.assertFalse(self.m.intc.raw[0] >> dma.IRQ_LINE & 1)
+
+    def test_one_request_for_all(self):
+        self.set_up(0, self.FROM, self.TO, self.WORDS | self.ALL | 4, 64)
+        self.write(self.at(0, dma.REQ), dma.REQ_NOW)
+        self.pass_blocks()
+        self.assertEqual(self.moved(), self.DATA)
+
+    def test_the_end_shows_with_its_interrupts_off(self):
+        """The SPI's driver waits for bit 10 so."""
+        self.set_up(0, self.FROM, self.TO, self.WORDS | self.ALL, 8)
+        self.write(self.at(0, dma.REQ), dma.REQ_NOW)
+        self.assertEqual(self.read(self.at(0, dma.INTC)), 0)
+        self.pass_blocks()
+        self.assertEqual(self.read(self.at(0, dma.INTC)), 7 << dma.INT_RAW_SHIFT)
+        self.assertEqual(self.read(dma.DMA_INT_STS), 0)
+
+    def test_a_device_asks_for_each_fragment(self):
+        got, room = [], 3
+
+        def take(word):
+            got.append(word & 0xffff)
+            self.m.dma.request(dma.PCM_SEND, len(got) % room)     # its FIFO is full
+        self.m.write_handlers[self.OUT] = take
+        self.set_up(1, self.FROM, self.OUT, self.HALVES | self.TO_DEVICE | 2, 12, dma.PCM_SEND)
+        self.pass_blocks(3)
+        self.assertEqual(got, [])
+        words = list(struct.unpack("<6H", self.DATA[:12]))
+        for wanted in (3, 6):
+            self.m.dma.request(dma.PCM_SEND, True)
+            self.pass_blocks(9)
+            self.assertEqual((got, self.read(self.at(1, dma.BLK))), (words[:wanted], 12 - 2 * wanted))
+        self.assertEqual(self.read(self.at(1, dma.CFG)) & dma.CFG_EN, 0)
+
+    def test_from_a_device(self):
+        values = iter(range(0x11, 0x20))
+        self.m.read_handlers[self.IN & ~3] = lambda: next(values) << 16
+        self.set_up(1, self.IN, self.TO, self.BYTES | self.FROM_DEVICE | 1, 5, dma.PCM_RECEIVE)
+        self.m.dma.request(dma.PCM_RECEIVE, True)
+        self.pass_blocks(2)
+        self.assertEqual((self.moved(6), self.read(self.at(1, dma.BLK))), (b"\x11\x12" + bytes(4), 3))
+        self.pass_blocks(9)
+        self.assertEqual(self.moved(6), b"\x11\x12\x13\x14\x15\0")
+
+    def test_a_device_that_takes_all_gets_it_as_the_channel_reads_it(self):
+        got = []
+        self.m.dma.feeds[dma.PCM_SEND] = lambda data: got.append(data) or self.m.nblocks + 3
+        self.m.dma.request(dma.PCM_SEND, True)
+        swapped = self.HALVES | self.TO_DEVICE | dma.A_FRAGMENT << 24 | 2 << 26 | 2
+        fixed = self.HALVES | self.FROM_DEVICE | 2
+        for frag, wanted in ((swapped, b"\2\1\4\3"), (fixed, b"\1\2\1\2")):
+            with self.subTest(hex(frag)):
+                self.set_up(1, self.FROM, self.OUT, frag, 4, dma.PCM_SEND)
+                self.assertEqual(got.pop(), wanted)
+                self.pass_blocks(2)
+                self.assertTrue(self.read(self.at(1, dma.CFG)) & dma.CFG_EN)
+                self.pass_blocks()
+                self.assertFalse(self.read(self.at(1, dma.CFG)) & dma.CFG_EN)
+
+    def test_pause_and_go_on(self):
+        self.set_up(1, self.FROM, self.TO, self.BYTES | 1, 8, dma.PCM_SEND)
+        self.m.dma.request(dma.PCM_SEND, True)
+        self.pass_blocks(2)
+        self.write(self.at(1, dma.PAUSE), dma.PAUSE_REQ)        # as 0x0001d7ac stops one
+        self.assertTrue(self.read(self.at(1, dma.PAUSE)) & dma.PAUSE_DONE)
+        self.pass_blocks(2)
+        self.write(self.at(1, dma.CFG), 0)
+        self.write(self.at(1, dma.PAUSE), 0)
+        self.pass_blocks(2)
+        self.assertEqual((self.moved(8), self.read(self.at(1, dma.BLK))), (b"\1\2" + bytes(6), 6))
+        self.write(self.at(1, dma.CFG), dma.CFG_EN)
+        self.pass_blocks(9)
+        self.assertEqual(self.moved(8), self.DATA[:8])
+
+    def test_a_channel_that_is_given_back_does_nothing_more(self):
+        self.set_up(1, self.FROM, self.TO, self.BYTES | 1, 8, dma.PCM_SEND)
+        self.m.dma.request(dma.PCM_SEND, True)
+        self.pass_blocks(2)
+        for off in range(0, 0x20, 4):       # 0x0001d6aa
+            self.write(self.at(1, off), 0)
+        self.pass_blocks(4)
+        self.assertEqual((self.moved(8), self.m.dma.event[1]), (b"\1\2" + bytes(6), None))
+
+    def test_byte_order(self):
+        for order, wanted in ((0, b"\1\2\3\4"), (1, b"\4\3\2\1"), (2, b"\2\1\4\3"), (3, b"\3\4\1\2")):
+            with self.subTest(order):
+                self.set_up(0, self.FROM, self.TO, self.WORDS | self.ALL | order << 26, 4)
+                self.write(self.at(0, dma.REQ), dma.REQ_NOW)
+                self.pass_blocks()
+                self.assertEqual(self.moved(4), wanted)
+        self.assertEqual(dma.reorder(b"\1\2", 2), b"\2\1")
+
+    def test_a_uart_takes_what_it_is_sent(self):
+        got = []
+        self.m.write_handlers[0x84000000] = lambda word: got.append(word & 0xff)
+        self.set_up(1, self.FROM, 0x84000000, self.BYTES | self.TO_DEVICE | 4, 10, dma.UART1_SEND)
+        self.pass_blocks(3)
+        self.assertEqual(bytes(got), self.DATA[:10])
+
+    def node(self, n, source, target, size, last=False):
+        """A transfer of a list: memory to memory, in halves, 4 bytes a fragment."""
+        words = (source, target, dma.LIST_END * last | 1 << 26 | 1 << 24 | self.amount << 20 | 4, size, size,
+                 2 << 16 | 2, 0, 0, self.NODES + 0x40 * (n + 1), 0, 0, 0)
+        self.m.uc.mem_write(self.NODES + 0x40 * n, struct.pack("<12I", *words))
+
+    def start_list(self, ch=18):
+        """As the image rotator's driver does (0x00022b0a)."""
+        self.write(dma.ROUTES + 4 * dma.ROTATOR, ch + 1)
+        for off, value in ((dma.INTC, dma.INT_LIST), (dma.LIST, self.NODES), (dma.CFG, dma.CFG_LIST | dma.CFG_EN)):
+            self.write(self.at(ch, off), value)
+        self.pass_blocks()
+
+    def test_list(self):
+        for self.amount, needed in ((dma.THE_LIST, 1), (dma.ALL, 2), (dma.A_BLOCK, 2), (dma.A_FRAGMENT, 5)):
+            with self.subTest(self.amount):
+                self.m.uc.mem_write(self.TO, bytes(64))
+                self.node(0, self.FROM + 32, self.TO, 8)
+                self.node(1, self.FROM, self.TO + 8, 12, last=True)
+                self.start_list()
+                self.m.dma.request(dma.ROTATOR, False)
+                for n in range(needed):
+                    self.assertEqual(self.read(dma.DMA_INT_STS), 0)
+                    self.m.dma.request(dma.ROTATOR, True)
+                    self.m.dma.request(dma.ROTATOR, False)
+                    self.pass_blocks()
+                self.assertEqual(self.moved(24), self.DATA[32:40] + self.DATA[:12] + bytes(4))
+                self.assertEqual(self.read(dma.DMA_INT_STS), 1 << 18)
+                self.assertEqual(self.read(self.at(18, dma.CFG)), dma.CFG_LIST)
+                self.write(self.at(18, dma.INTC), dma.INT_ALL << dma.INT_CLR_SHIFT)
+
+    def test_a_list_that_a_device_writes(self):
+        """The rotator's stands in its own registers."""
+        self.amount = dma.THE_LIST
+        self.node(0, self.FROM, self.TO, 8, last=True)
+        words = struct.unpack("<12I", self.m.uc.mem_read(self.NODES, 48))
+        self.NODES = 0x98000420
+        for n, word in enumerate(words):
+            self.m.read_handlers[self.NODES + 4 * n] = lambda word=word: word
+        self.start_list()
+        self.m.dma.request(dma.ROTATOR, True)
+        self.pass_blocks()
+        self.assertEqual(self.moved(8), self.DATA[:8])
+
+    def test_a_standard_channel_has_no_list(self):
+        self.start_list(ch=3)
+        self.m.dma.request(dma.ROTATOR, True)
+        self.pass_blocks(3)
+        self.assertEqual(self.read(self.at(3, dma.CFG)) & dma.CFG_EN, 0)
+
+    def test_steps_of_a_full_channel(self):
+        ch = 20
+        for off, value in ((dma.SRC, self.FROM + 7), (dma.DST, self.TO), (dma.FRAG, dma.ALL << 20 | 1), (dma.BLK, 4),
+                           (dma.TOTAL, 4), (dma.STEP, 3 << 16 | 0x8000 | 2), (dma.CFG, dma.CFG_EN),
+                           (dma.REQ, dma.REQ_NOW)):
+            self.write(self.at(ch, off), value)
+        self.pass_blocks()
+        self.assertEqual(self.moved(12), b"\x08\0\0\x06\0\0\x04\0\0\x02\0\0")
+
+    def test_what_no_model_answers_is_noted(self):
+        self.set_up(0, self.FROM, self.OUT, self.BYTES | 1, 4)
+        self.set_up(1, self.FROM, self.OUT, self.BYTES | 1, 4, dma.PCM_SEND)
+        self.set_up(2, 0xf0000000, self.TO, self.BYTES | self.ALL, 4, dma.UART0_SEND)
+        self.pass_blocks()
+        for ch, wanted in ((0, "no line tied"), (1, "request line 4"), (2, "f0000000")):
+            self.assertTrue(any(f"DMA channel {ch} " in note and wanted in note for note in self.m.unmodelled_seen), wanted)
 
 
 class Flash(unittest.TestCase):
@@ -786,6 +1017,8 @@ class SimInterface(unittest.TestCase):
 
     def setUp(self):
         self.m = FakeMachine()
+        self.lines = {}
+        self.m.dma = mock.Mock(request=self.lines.__setitem__)
         self.sim = sim.Sim(self.m)
         self.reads, self.writes = self.sim.registers()
 
@@ -830,6 +1063,29 @@ class SimInterface(unittest.TestCase):
     def send(self, data):
         for byte in data:
             self.write(sim.SEND, byte)
+
+    def test_dma_lines(self):
+        """Bits 8 and 9 of +0x24 have it ask: for each byte that came, and for
+        more to send once all is out."""
+        self.insert()
+        self.start()
+        self.m.pass_ms(50)
+        self.assertTrue(self.read(sim.COUNTS))
+        self.assertEqual(self.lines, {dma.SIM_RECEIVE: False, dma.SIM_SEND: False})
+        self.change(sim.WAITS, on=1 << 8)
+        self.assertEqual(self.lines, {dma.SIM_RECEIVE: True, dma.SIM_SEND: False})
+        while self.read(sim.COUNTS):
+            self.assertTrue(self.lines[dma.SIM_RECEIVE])
+            self.read(sim.RECEIVE)
+        self.assertFalse(self.lines[dma.SIM_RECEIVE])
+        self.change(sim.WAITS, on=1 << 9, off=1 << 8)
+        self.assertTrue(self.lines[dma.SIM_SEND])
+        self.send(b"\xa0\xa4")
+        self.assertFalse(self.lines[dma.SIM_SEND])
+        self.m.pass_ms(4)
+        self.assertTrue(self.lines[dma.SIM_SEND])
+        self.change(sim.WAITS, off=1 << 9)
+        self.assertFalse(self.lines[dma.SIM_SEND])
 
     def test_no_card(self):
         """Nothing comes, and nothing is waited for."""
@@ -1001,6 +1257,11 @@ class SimCard(MachineCase):
     """The test card of simcard.py, and when it is in the phone."""
 
     def test_answers(self):
+        fast = simcard.TestCard(fast=True)
+        self.assertEqual(fast.reset(), b"\x3b\x14\x94TEST")
+        wish = b"\xff\x10\x94\x7b"
+        self.assertEqual(b"".join(map(fast.receive, wish)), wish)       # agreed
+        self.assertEqual(b"".join(map(fast.receive, b"\xa0\xff\0\0\0")), b"\x6d\0")
         card = simcard.TestCard()
         self.assertEqual(card.reset(), simcard.ANSWER_TO_RESET)
 
