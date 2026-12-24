@@ -1,28 +1,10 @@
 """Blocks whose purpose is unknown, or known but not emulated: they only
-answer the ready/done bits the firmware waits for."""
+answer the ready/done bits the firmware waits for. There is none left."""
 
 
 class Stubs:
     def __init__(self, machine):
         self.m = machine
 
-    def reg(self, addr):
-        return self.m.regs.get(addr, 0)
-
     def registers(self):
-        return {
-            # unidentified block at 0x88002000, perhaps the radio baseband
-            # ADC used for power-up calibration: started through 0x88002134,
-            # it signals done in 0x880020e0 (bit 28 for the 0x30 mode, kern
-            # 0x40184ae, result byte in 0x880020d0; bit 24 for the 0x100
-            # mode, kern 0x40188dc, 12-bit result in bits 0-11). Results are
-            # left at 0.
-            0x880020e0: lambda: self.reg(0x880020e0) | 1 << 28 | 1 << 24,
-            # same block, kern 0x40191fc: waits for bit 0 of 0x88002038
-            # after a start
-            0x88002038: lambda: self.reg(0x88002038) | 1,
-            # same block, kern 0x401925c: waits for bit 16 of 0x880020cc,
-            # then reads signed 16-bit pairs (I/Q offsets?) from 0x880020d8
-            # and 0x880020dc (left 0)
-            0x880020cc: lambda: self.reg(0x880020cc) | 1 << 16,
-        }, {}
+        return {}, {}

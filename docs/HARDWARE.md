@@ -1958,6 +1958,7 @@ marked `?` unless its call names the right function.
 | eFuse (ADC calibration) | `0x82002000` | | `efuse.py` |
 | Voice-band codec | `0x82003000` | | `audio.py` (FIFOs), `codec.py` (gains, filters, vibration) |
 | Audio control (the DAC's rate, the ramp) | `0x8a002000` | 16 | `audio.py` |
+| FM tuner | `0x88002000`, `0x8d000000` | 44 | `tuner.py` (with made-up stations) |
 | Global registers: resets, clocks, sleep | `0x20500000`, `0x8b000000` | | `syscon.py` |
 
 The blocks with no device model are under "Blocks without a model".
@@ -2483,7 +2484,7 @@ recording, in steps of 4,000, in `0x8a002018`.
 | `+0x08`, `+0x0c` | the same for recording |
 | `+0x10` | samples per request to the DMA, less one: bits 8 to 15 for playing, 0 to 7 for recording (`0x0407f452`) |
 | `+0x18` | bit 15 the codec is on; bits 13 and 14 DAC 0 and DAC 1 ask the DMA, 11 and 12 the same for recording; bits 9 and 10 let the ARM fill the FIFOs by hand (`0x0407f4a8`) |
-| `+0x3c`, `+0x40` | where the sound comes from: bit 0 of the first is the radio (`0x040177f6`); 2 bits a DAC in the second (`0x0407f5dc`), 0 for the FIFOs |
+| `+0x3c`, `+0x40` | where the sound comes from: bit 0 of the first is the radio (`0x040177f6`); 2 bits a DAC in the second (`0x0407f5dc`), 0 for the FIFOs and 1 for the radio |
 | `+0x44` | digital gain: 7 bits and a switch for DAC 0 in the low byte, for DAC 1 in the next (`0x0403d450`, `0x0403d3fc`) |
 | `+0x48` | bit 10 the filters are on, 9 clears what they remember, 11 the level control is on; bits 0 to 8 a setting of unknown meaning (`0x0403d34c`, `0x0403d368`) |
 | `+0x4c` to `+0x74` | the 11 numbers of the level control (`0x0403d3ac`) |
@@ -2569,6 +2570,82 @@ loudspeaker, the headphones and the earpiece, and plays silence without one.
 The gains in `0x820013a4` have 4 steps for the loudspeaker and 16 for the
 others. How loud a step is, the firmware doesn't say, so the emulator leaves
 them out, but for the earpiece's 15, which mutes it (kern `0x402b8dc`).
+
+### FM tuner (`0x88002000`, `0x8d000000`)
+
+`tuner.py` models the receiver as its driver (`0x0401731c` to `0x04019364`) uses it, with four made-up
+stations. What the driver writes and reads is **observed** with the radio application; what it means is
+**inferred** from the code, and for the status registers from the labels that the engineering menu
+("Fm Observe State") puts beside them (`0x0803cc60`).
+
+| Register | Bits | | |
+|---|---|---|---|
+| `0x88002000` | 13 | set and cleared again before the block is set up: its reset | `0x040177f6` |
+| | 19 | searches upwards | `0x04017a4a` |
+| | 22 | set while the status registers are read and while it tunes; not modelled | `0x040179be`, `0x040178d6` |
+| | 27-31 | which samples a test records; not modelled | `0x04017bd4` |
+| `0x88002004` | 31 | runs: what the mode says, then it plays | `0x04017888` |
+| `0x8800200c` | 0-16 | the frequency in kHz, or where a search starts | `0x040178d6` |
+| | 20-28 | how far off the receiver mixes the station, in kHz with a sign; not modelled | `0x040178d6` |
+| `0x88002018` | all | mode: 2 tunes, 1 searches | `0x040178d6`, `0x04017a4a` |
+| `0x8800201c` | 0-16 | lower end of the band, 87,500 kHz | `0x04017c86` |
+| `0x88002020` | 0-16, 24-31 | upper end, 108,000 kHz, and the step, 100 kHz | `0x04017c86` |
+| `0x88002030`, `+0x34`, `+0x38` | 0 | interrupt when done: on, clear, status | `0x04017540` |
+| `0x880020ac` | all | "Seek Cnt": how many channels a search looked at | `0x04018216` |
+| `0x880020b0` | 16 | no station there | `0x04017540` |
+| | 0-7 | "Rssi" | `0x0401827e` |
+| `0x880020b8` | all | "Freq Seek": the frequency, in kHz | `0x0401821c` |
+| `0x880020bc` | all | "Freq Offset": how far off the station is | `0x0401822a` |
+| `0x880020c0` | 0-8 | "Rf Rssi": the input's power in dBm, with a sign | `0x04018230` |
+| `0x88002170` | 21 | silence | `0x04017e90` |
+| `0x880020cc` to `0x880020e0`, `0x8800212c` to `0x88002134` | | calibration, see below | `0x04019312` |
+
+[registers/fm.csv](../registers/fm.csv) has the settings that need no model: 70 registers, most of them from
+one table (`0x042fb938`). All but a few always get the same numbers.
+
+- **The analogue part** has one word for all its registers, `0x8d000000`: the register's number in bits 16 to
+  30 and 16 bits to write (`0x040174cc`), or bit 31 instead, and then a read gives that register
+  (`0x040174e6`).
+- **The interrupt** is IRQ 44, a plain one: no FIQ and no other thread has a part in it. `0x040175f8` registers
+  the handler `0x04017540` and turns the line on when the radio is opened, `0x04017d5e` takes both back. The
+  handler notes at `0x042fb908` that the tuner is done and whether it found a station, and the thread that
+  asked waits for that in a loop without an end (`0x040178a4`).
+- **Tuning** (`0x040178d6`) goes to a frequency; **searching** (`0x04017a4a`) starts one channel after the one noted last
+  and lets the tuner go on by itself. Both ways to look for all stations (`0x04017aca`, `0x081d604e`) end when a
+  search comes out lower than it started, so at the end of the band the tuner has to go on at the other
+  end (inferred). That a search without a station ends after one round is the model's choice.
+- **How good a station is.** For one that a search across 104 MHz found, `0x04018064` wants more than 0x1b0, which is -80 dBm,
+  and an offset under 2,400. The model takes the -80 dBm for all of them.
+- **The antenna.** The application opens without a headset too, but asks for one "to get better performance"
+  (observed). The model takes 30 dB off without it, which leaves one station of four.
+- **Clocks.** `0x04017e90` moves the CPU or mixes the station from its other side where a harmonic of the phone's
+  own clocks would fall on it, at 89.7, 93.0 and 102.5 MHz among others.
+
+**Calibration.** `0x04019312` runs at every start, before the first task. It measures three things, each until a bit says that it is
+done, without a limit:
+
+1. A setting of the analogue register 0x1e, by halves, at which the low byte of `0x880020d0` is 8 less than in a first measurement
+   with another number in bits 8 to 15 of `0x88002130` (`0x04018618`): perhaps a filter's width. Bits 0, 4 and 5 of
+   `0x88002134` start it and bit 28 of `0x880020e0` ends it.
+2. For five gains, the settings of both paths in the analogue register 0x10 at which the two counts of `0x880020e0`
+   pass 0x800 (`0x04018894`, `0x04018b0e`). Bits 0 and 8 start it and bit 24 ends it. Of two measurements the
+   search keeps the further one, unless they are as far off as each other (`0x04018842`). Tried in the emulator: with counts that
+   follow the setting smoothly it ends far from the right one, with counts that jump from one extreme to the
+   other it finds it. So the block probably counts the output of a comparator.
+3. The difference of the two paths, from four numbers in `0x880020d8` and `0x880020dc` for a tone of the tuner's own at 83.2 MHz
+   (`0x040191d6`, `0x0401903a`). Bit 31 of `0x8800212c` starts it and bit 16 of `0x880020cc` ends it.
+
+The model's answers are made up so that the searches find something; what they find only goes to
+the analogue part and the filter. Its reset with bit 23 of `0x8b000068` (`0x040175f8`) can't undo the analogue
+registers, as nothing sets those from the calibration again (inferred).
+
+**Sound.** The tuner feeds the codec itself: bit 0 of `0x8200303c` connects it (`0x040177f6`) and `0x82003040` has both DACs take it
+instead of their FIFOs (`0x0407f5dc`), so no DMA runs while the radio plays (observed). The codec's gain and filters and the
+amplifiers are the same as for any sound. In the emulator each station plays a tone of its own.
+
+**Not known:** how long the tuner takes (the model: 4 ms for each channel that a search goes on to), what `0x880020a4` ("Agc sts"), `0x880020c4`,
+`0x880020c8` and `0x880020d4` ("Pwr30", "Pwr31") hold, which bit of `0x880020b0` is the "Pilot", and bit 16 of `0x88002000`,
+which only the calibration tool's functions read (`0x00022e54`): all of these read 0.
 
 ### Flash and saved state
 
@@ -2907,7 +2984,7 @@ Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x00
 the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
 (`0x0001dbf0`). Of the resets only those of the picture block, the image rotator, the card slot,
-the USB, the keypad and the digital EIC do something in the emulator.
+the USB, the keypad, the digital EIC and the FM tuner do something in the emulator.
 
 **Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
 from its code; observed where the runs say so):
@@ -3175,8 +3252,6 @@ what it means, from the code, since no real device answered.
 - **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more
   word behind it, the answer at `+0x14`. 0xffff is a failed check of the DSP's,
   5 and 0x6a how long the chip may sleep (`0x04009934`).
-- **FM tuner** `0x88002000`, with its analogue part through `0x8d000000`
-  (`0x0401731c`, `0x04019312`).
 
 ## Boot requirements
 

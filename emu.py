@@ -60,6 +60,7 @@ import simcard  # noqa: E402
 import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
+import tuner  # noqa: E402
 import usb  # noqa: E402
 import usbhost  # noqa: E402
 import watchdog  # noqa: E402
@@ -324,6 +325,7 @@ class Machine:
         self.jpeg = jpeg_hw.JpegDecoder(self, log=lambda line: self.g2d_log.write(
             f"{self.nblocks:10d} {line}\n"))
         self.rotator = rotator.Rotator(self, log=lambda line: self.g2d_log.write(f"{self.nblocks:10d} {line}\n"))
+        self.tuner = tuner.Tuner(self, log=lambda line: print(f"[block {self.nblocks}] {line}"))
         self.panel = lcd.Panel(args.lcd_id, log=lambda line: self.lcd_log.write(
             f"{self.nblocks:10d} {line}\n"))
         self.spi1 = lcd.Spi1(self, self.panel)
@@ -336,7 +338,7 @@ class Machine:
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
                       self.rotator, self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
-                      syscon.Syscon(self),
+                      self.tuner, syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))

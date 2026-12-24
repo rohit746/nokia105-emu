@@ -6,78 +6,79 @@ address,kind,name,module,level,evidence
 0x040173c0,thumb,fm_mute_open,fm,L2,"int (void): opens the tuner if it isn't, and calls its second function; inferred: from its code"
 0x040173ea,thumb,fm_stop_soft,fm,L2,"int (void): calls the fifth and the third function of the tuner: silence, then off; inferred: from its code"
 0x0401740c,thumb,fm_close,fm,L3,"int (void): powers the tuner down; observed: tools/drivers.py ""app settings"": returns 0x0, calls 0x040173b0"
-0x0401743a,thumb,fm_play_channel,fm,L3,"int (channel, ...): opens the tuner if it isn't, and calls its function to play a channel; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, its return isn't seen"
-0x0401746c,thumb,fm_scan_channel,fm,L3,"int (channel, up, ...): the same for looking for the next station; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, its return isn't seen"
+0x0401743a,thumb,fm_play_channel,fm,L3,"int (channel, ...): opens the tuner if it isn't, and calls its function to play a channel; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, returns 0x0"
+0x0401746c,thumb,fm_scan_channel,fm,L3,"int (channel, up, ...): the same for looking for the next station; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, returns 0x0"
 0x04017496,thumb,fm_flag_set,fm,L2,void (void): notes 1 at 0x042fb808; observed: tools/drivers.py tour: runs
 0x0401749e,thumb,fm_wait_long,fm,L2,"void (void): counts to 1,000; observed: tools/drivers.py tour: runs"
 0x040174ac,thumb,fm_wait_short,fm,L2,void (void): counts to 100; inferred: from its code
 0x040174b6,thumb,fm_read,fm,L3,"int (*register, *out): reads a register of the tuner at 0x88002000 and waits; observed: tools/drivers.py tour: reads 0x8d000000, returns 0x0"
 0x040174cc,thumb,fm_analog_write,fm,L3,"int (register, value): writes a register of the tuner's analogue part through 0x8d000000: its number in bits 16 to 30, 16 bits of value below; observed: tools/drivers.py tour: writes 0x8d000000, returns 0x1"
 0x040174e6,thumb,fm_analog_read,fm,L3,"int (register, *out): the same with bit 31 set, then takes the low 16 bits of 0x8d000000; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000, returns 0x1"
-0x04017518,thumb,fm_analog_set,fm,L3,"int (register, value): writes an analogue register and reads it back; 1 if it holds; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000, returns 0x0"
+0x04017518,thumb,fm_analog_set,fm,L3,"int (register, value): writes an analogue register and reads it back; 1 if it holds; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000, returns 0x1"
+0x04017540,thumb,fm_interrupt,fm,L3,"void (void): the handler of line 44, which 0x040175f8 registers: when bit 0 of 0x88002038 is set, notes at 0x042fb908 that the tuner is done and whether it found a station (bit 16 of 0x880020b0 is 0), and takes the interrupt back in 0x88002030 and 0x88002034; observed: tools/drivers.py --lines ""app radio"": line 44 called it 7 times"
 0x04017574,thumb,fm_registers_read_all,fm,L3,"void (void): reads every register of the tuner, which nobody uses; observed: tools/drivers.py ""app radio"": writes 0x8d000000, reads 0x88002000 and 0x88002004"
 0x040175a6,thumb,fm_analog_defaults,fm,L3,"void (void): seven analogue registers at their first values; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
 0x040175f8,thumb,fm_analog_open,fm,L3,"int (void): the tuner's clock in 0x8b0000a8, a pulse of its reset in 0x8b000068, and the analogue part's defaults and power; observed: tools/drivers.py ""app radio"": writes 0x8b0000a8, 0x8b000068 and 0x8d000000 first, reads 0x8b0000a8 and 0x8b000068, returns 0x0"
 0x0401767a,thumb,fm_table_write,fm,L3,"int (*pairs, count): writes a table of addresses and values; observed: tools/drivers.py tour: writes 0x88002000, 0x88002004 and 0x8800200c first, returns 0x1"
-0x0401769c,thumb,fm_filter_load,fm,L3,"void (void): loads the filter's coefficients to 0x88002400; observed: tools/drivers.py tour: writes 0x88002060, 0x88002010 and 0x88002400 first, reads 0x88002060 and 0x88002010"
+0x0401769c,thumb,fm_filter_load,fm,L3,"void (void): loads 13 pairs of words, gains and coefficients, to 0x88002400, with bit 0 of 0x88002010 set meanwhile; observed: tools/drivers.py tour: writes 0x88002060, 0x88002010 and 0x88002400 first, reads 0x88002060 and 0x88002010"
 0x0401776c,thumb,fm_test_pins_on,fm,L2,"void (void): takes four pins for the tuner's data, for a test; inferred: from its code"
 0x040177a0,thumb,fm_test_pins_off,fm,L2,void (void): gives them back; inferred: from its code
 0x040177c6,thumb,fm_correction_load,fm,L3,"void (void): writes what 0x040191d6 worked out to 0x8800212c; observed: tools/drivers.py ""app radio"": writes 0x8800212c, reads 0x8800212c"
 0x040177f6,thumb,fm_digital_open,fm,L3,"int (void): resets the tuner, writes its table and filter, and connects it to the codec, bit 0 of 0x8200303c; observed: tools/drivers.py ""app radio"": writes 0x88002000, 0x88002004 and 0x8800200c first, reads 0x88002000 and 0x88002060, returns 0x1"
-0x0401786a,thumb,fm_start,fm,L3,void (void): clears the note that the tuner is done and writes 1 to 0x88002030; observed: tools/drivers.py tour: writes 0x88002030
-0x0401787a,thumb,fm_stop,fm,L3,"void (void): the same with 0; observed: tools/drivers.py ""app radio"": writes 0x88002030"
+0x0401786a,thumb,fm_start,fm,L3,"void (void): clears the note that the tuner is done and lets it interrupt, 1 in 0x88002030; observed: tools/drivers.py tour: writes 0x88002030"
+0x0401787a,thumb,fm_stop,fm,L3,"void (void): clears the note too and keeps it from interrupting, 0 in 0x88002030; observed: tools/drivers.py ""app radio"": writes 0x88002030"
 0x04017888,thumb,fm_run,fm,L3,"void (void): sets bit 31 of 0x88002004; observed: tools/drivers.py tour: writes 0x88002004, reads 0x88002004"
-0x040178a4,thumb,fm_wait_done,fm,L2,"void (void): waits until 0x042fb908 is 1; the FIQ or a thread sets it; observed: tools/drivers.py ""app radio"": runs"
+0x040178a4,thumb,fm_wait_done,fm,L3,"void (void): waits until 0x042fb908 is 1, which 0x04017540 sets; observed: tools/drivers.py ""app radio"": returns 0x1"
 0x040178bc,thumb,fm_halt,fm,L3,"void (void): clears bit 31 of 0x88002004; observed: tools/drivers.py tour: writes 0x88002004, reads 0x88002004"
-0x040178d6,thumb,fm_tune,fm,L3,"void (khz, spacing): halts the tuner, writes the frequency and the spacing of the stations to 0x8800200c, and starts it; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x88002000 and 0x88002018 first, reads 0x88002004 and 0x88002000, its return isn't seen"
-0x04017944,thumb,fm_levels_set,fm,L3,"void (mono, soft, high_cut, noise, step): the tuner's limits for a weak station, 0x88002088 to 0x88002168; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c"
-0x040179b8,thumb,fm_level_get,fm,L2,uint (void): the strength noted last; inferred: from its code
-0x040179be,thumb,fm_status_read,fm,L2,"void (void): takes the frequency, the strength, the noise and the pilot from the tuner's status registers to 0x042fb908; inferred: from its code"
-0x04017a3e,thumb,fm_status_update,fm,L2,"uint (void): 0x040179be, then the strength; inferred: from its code"
-0x04017a4a,thumb,fm_seek,fm,L3,"void (up, spacing): lets the tuner look for the next station by itself, bit 14 of 0x88002000 for the way; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x88002030 and 0x88002000 first, reads 0x88002004 and 0x88002000, its return isn't seen"
+0x040178d6,thumb,fm_tune,fm,L3,"void (khz, side): halts the tuner, writes the frequency to 0x8800200c and starts it; side says how far off the receiver mixes the station, 0 to 3 for 100, 128, -100 and -128 kHz, in bits 20 to 28 of 0x8800200c and, as a part of 4 MHz, in 0x88002120; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x88002000 and 0x88002018 first, reads 0x88002004 and 0x88002000, calls 0x040178bc and 0x040178a4"
+0x04017944,thumb,fm_levels_set,fm,L3,"void (a, b, c, silent, d): settings of the sound, 0x88002088 to 0x88002170, always the same but bits 24 and 28 of 0x88002164 and bits 20 and 21 of 0x88002170: 21 is silence, which 0x04017e90 keeps until the station is there, and what the three others do isn't known; d isn't used; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c"
+0x040179b8,thumb,fm_level_get,fm,L3,"uint (void): the input's power noted last, as the register has it; observed: tools/drivers.py ""app torch"": returns 0x195"
+0x040179be,thumb,fm_status_read,fm,L3,"void (void): takes nine of the tuner's status registers to 0x042fb908, with bit 22 of 0x88002000 set meanwhile: 0x0803cc60 has the names of most; observed: tools/drivers.py ""app radio"": writes 0x88002000, reads 0x88002000, 0x880020ac and 0x880020b8 first"
+0x04017a3e,thumb,fm_status_update,fm,L3,"uint (void): 0x040179be, then the input's power; observed: tools/drivers.py ""app torch"": returns 0x195, calls 0x040179be and 0x040179b8"
+0x04017a4a,thumb,fm_seek,fm,L3,"void (up, side): lets the tuner look for the next station by itself, from 100 kHz further on than the noted frequency; bit 19 of 0x88002000 is the way, and side as in 0x040178d6; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x88002030 and 0x88002000 first, reads 0x88002004 and 0x88002000, calls 0x040178bc and 0x040178a4"
 0x04017aca,thumb,fm_seek_verified,fm,L2,"uint (*found, up, spacing, ...): looks for stations until one is really strong enough, measuring each again; inferred: from its code"
 0x04017bd4,thumb,fm_dump_capture,fm,L2,"void (to, size): for a test: has the tuner's samples written to memory; inferred: from its code"
 0x04017c86,thumb,fm_tuning_load,fm,L3,"int (void): takes the tuner's settings from the NV items 0x1a1 and 0x285 and writes those for the tuner; observed: tools/drivers.py ""app radio"": returns 0x1"
-0x04017d04,thumb,fm_ticks,fm,L2,void (void): measures how long a wait takes; inferred: from its code
+0x04017d04,thumb,fm_ticks,fm,L3,"void (void): measures how long a wait takes; observed: tools/drivers.py ""app radio"": returns 0x9ce9"
 0x04017d14,thumb,fm_power_up,fm,L3,"int (void): notes for the sleep that the tuner is on, and opens its analogue and digital part; observed: tools/drivers.py ""app radio"": writes 0x8d000000, 0x20500040 and 0x8b0000a8 first, reads 0x88002000 and 0x88002004, returns 0x0"
 0x04017d5c,thumb,fm_nothing_1,fm,L2,void (void): does nothing; inferred: from its code
-0x04017d5e,thumb,fm_power_down,fm,L2,"void (void): makes it silent, waits for that, switches both parts off and lets the chip sleep; inferred: from its code"
+0x04017d5e,thumb,fm_power_down,fm,L3,"void (void): makes it silent, waits for that, switches both parts off and lets the chip sleep; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, returns 0x1"
 0x04017e1a,thumb,fm_strength_at,fm,L2,int (channel): tunes to a frequency and takes its status; inferred: from its code
 0x04017e3e,thumb,fm_mute,fm,L2,"int (void): makes the tuner silent, and waits as long as the settings say; inferred: from its code"
-0x04017e90,thumb,fm_play,fm,L3,"int (channel): tunes to a frequency, in 100 or 10 kHz, moving the clock of the flash or the CPU aside when their harmonics would disturb it, and lets the sound out; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, its return isn't seen"
-0x04018064,thumb,fm_scan,fm,L3,"int (from, up, ..., *found): the same way to the next station, by 0x04017aca; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, its return isn't seen"
+0x04017e90,thumb,fm_play,fm,L3,"int (channel): tunes to a frequency, in 100 or 10 kHz, moving the clock of the flash or the CPU aside when their harmonics would disturb it, and lets the sound out; observed: tools/drivers.py ""app torch"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, returns 0x0"
+0x04018064,thumb,fm_scan,fm,L3,"int (from, up, ..., *found): the same way to the next station, by 0x04017aca; observed: tools/drivers.py ""app radio"": writes 0x88002004, 0x8800208c and 0x88002088 first, reads 0x88002004 and 0x8800208c, returns 0x0"
 0x0401819e,thumb,fm_nothing_2,fm,L2,int (void): 0: a function of the tuner's table that it doesn't need; inferred: from its code
 0x040181a2,thumb,fm_nothing_3,fm,L2,int (void): 0: a function of the tuner's table that it doesn't need; inferred: from its code
 0x040181a6,thumb,fm_nothing_4,fm,L2,int (void): 0: a function of the tuner's table that it doesn't need; inferred: from its code
 0x040181aa,thumb,fm_nothing_5,fm,L2,int (void): 0: a function of the tuner's table that it doesn't need; inferred: from its code
 0x040181ae,thumb,fm_debug_write,fm,L2,"int (register, value): writes a register of either part, for a test; inferred: from its code"
 0x040181ca,thumb,fm_debug_read,fm,L2,"int (register, *out): reads one; 0 and 1 give a number of the version; inferred: from its code"
-0x04018216,thumb,fm_status_18,fm,L2,uint (void): the word at 0x042fb920; inferred: from its code
+0x04018216,thumb,fm_searched_get,fm,L2,"uint (void): the word at 0x042fb920: how many channels a search looked at, ""Seek Cnt"" in 0x0803cc60; inferred: from its code"
 0x0401821c,thumb,fm_status_frequency,fm,L2,"uint (void): the frequency noted last, in 100 kHz; inferred: from its code"
-0x0401822a,thumb,fm_status_0c,fm,L2,uint (void): the word at 0x042fb914; inferred: from its code
-0x04018230,thumb,fm_level_now,fm,L2,int (void): 0x200 less the low 9 bits of 0x880020c0; inferred: from its code
-0x0401824c,thumb,fm_level_noted,fm,L2,int (void): the same of what was noted last; inferred: from its code
+0x0401822a,thumb,fm_offset_get,fm,L2,"uint (void): the word at 0x042fb914: how far off the station is, ""Freq Offset"" in 0x0803cc60; inferred: from its code"
+0x04018230,thumb,fm_level_now,fm,L2,"int (void): 0x200 less the low 9 bits of 0x880020c0, the input's power in -dBm; ""Rf Rssi"" in 0x0803cc60; inferred: from its code"
+0x0401824c,thumb,fm_level_noted,fm,L2,"int (void): the same of what was noted last, ""Inpwr"" in 0x0803cc60; inferred: from its code"
 0x04018258,thumb,fm_level_now_2,fm,L2,int (void): the same code as 0x04018230; inferred: from its code
-0x04018274,thumb,fm_status_20,fm,L2,uint (void): the low byte of the word at 0x042fb928; inferred: from its code
-0x0401827e,thumb,fm_status_10,fm,L2,uint (void): the word at 0x042fb918; inferred: from its code
-0x04018284,thumb,fm_status_now,fm,L2,uint (void): 0x880020a4; inferred: from its code
-0x04018294,thumb,fm_status_28_high,fm,L2,uint (void): the high half of the word at 0x042fb930; inferred: from its code
-0x0401829c,thumb,fm_status_28_low,fm,L2,uint (void): its low 13 bits; inferred: from its code
-0x040182a6,thumb,fm_status_flags,fm,L2,"uint (void): three flags of the word at 0x042fb918, one to a byte; inferred: from its code"
+0x04018274,thumb,fm_status_20,fm,L2,"uint (void): the low byte of the word at 0x042fb928, ""Fm Sts"" in 0x0803cc60; inferred: from its code"
+0x0401827e,thumb,fm_rssi_get,fm,L2,"uint (void): the word at 0x042fb918, ""Rssi"" in 0x0803cc60; inferred: from its code"
+0x04018284,thumb,fm_agc_status_now,fm,L2,"uint (void): 0x880020a4, ""Agc sts"" in 0x0803cc60; inferred: from its code"
+0x04018294,thumb,fm_status_28_high,fm,L2,"uint (void): the high half of the word at 0x042fb930, ""Pwr30"" in 0x0803cc60; inferred: from its code"
+0x0401829c,thumb,fm_status_28_low,fm,L2,"uint (void): its low 13 bits, ""Pwr31"" in 0x0803cc60; inferred: from its code"
+0x040182a6,thumb,fm_status_flags,fm,L2,"uint (void): bits 16, 17 and 18 to 19 of the word at 0x042fb918, each in a byte, ""Pilot"" in 0x0803cc60; inferred: from its code"
 0x040182ca,thumb,fm_antenna_short,fm,L2,int (void): switches the tuner to the inner antenna: a pin and bit 15 of two analogue registers; inferred: from its code
 0x04018310,thumb,fm_antenna_long,fm,L2,int (void): switches it to the headset's cord; inferred: from its code
 0x04018356,thumb,fm_sound_off,fm,L2,int (void): as 0x04017e3e; inferred: from its code
-0x040183a6,thumb,fm_sound_off_soft,fm,L2,int (void): the same with another limit; inferred: from its code
+0x040183a6,thumb,fm_sound_on,fm,L2,"int (void): the reverse of 0x04018356: lets the sound out again, and waits as long; 0x081d5ed2 calls both around a change of the output; inferred: from its code"
 0x040183f6,thumb,fm_debug_control,fm,L2,"int (what, argument): the tests: the pins, the antennas, bit 0 of the audio's clock and the samples; inferred: from its code"
-0x04018476,thumb,fm_offset_measure,fm,L3,"uint (on, offset): sets an offset in the analogue register 0x1e, lets the tuner measure and returns the low byte of 0x880020d0; observed: tools/drivers.py tour: writes 0x88002130, 0x8d000000 and 0x88002134, reads 0x88002130 and 0x8d000000, returns 0x0"
+0x04018476,thumb,fm_offset_measure,fm,L3,"uint (on, offset): sets an offset in the analogue register 0x1e, lets the tuner measure and returns the low byte of 0x880020d0; observed: tools/drivers.py tour: writes 0x88002130, 0x8d000000 and 0x88002134, reads 0x88002130 and 0x8d000000, returns 0xc8"
 0x04018530,thumb,fm_offset_prepare,fm,L3,"void (void): keeps four analogue registers and sets them for that measurement; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
 0x040185d2,thumb,fm_offset_restore,fm,L3,"void (void): puts them back; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
 0x04018618,thumb,fm_offset_calibrate,fm,L3,"void (void): finds the offset in six steps, by halves; observed: tools/drivers.py tour: writes 0x8d000000, 0x88002130 and 0x88002134, reads 0x8d000000 and 0x88002130"
 0x04018686,thumb,fm_image_prepare,fm,L3,"void (void): keeps ten analogue registers and sets them for the next measurement; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
 0x040187cc,thumb,fm_image_restore,fm,L3,"void (void): puts them back; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
-0x04018842,thumb,fm_nearer,fm,L3,"int (a, b, target): which of two values is nearer to a third; observed: tools/drivers.py tour: returns 0x0"
-0x04018894,thumb,fm_gain_i_calibrate,fm,L3,"void (void): finds a setting of the analogue register 0x10, bits 9 to 14, for each of five gains; observed: tools/drivers.py tour: writes 0x8d000000 and 0x88002134, reads 0x8d000000 and 0x88002134"
-0x04018b0e,thumb,fm_gain_q_calibrate,fm,L3,"void (void): the same for its bits 2 to 7; observed: tools/drivers.py tour: writes 0x8d000000 and 0x88002134, reads 0x8d000000 and 0x88002134"
+0x04018842,thumb,fm_nearer,fm,L3,"int (a, b, target): 1 if a is the nearer of the two to the target, else 0; its callers keep a, the later one, for 0, so they find the right setting only if what they measure jumps from one extreme to the other; observed: tools/drivers.py tour: returns 0x0"
+0x04018894,thumb,fm_gain_i_calibrate,fm,L3,"void (void): finds a setting of the analogue register 0x10, bits 9 to 15, for each of five gains, where the low 12 bits of 0x880020e0 pass 0x800: 6 bits by halves, and one for the sign; observed: tools/drivers.py tour: writes 0x8d000000 and 0x88002134, reads 0x8d000000 and 0x88002134"
+0x04018b0e,thumb,fm_gain_q_calibrate,fm,L3,"void (void): the same for its bits 2 to 8 and bits 12 to 23 of 0x880020e0; observed: tools/drivers.py tour: writes 0x8d000000 and 0x88002134, reads 0x8d000000 and 0x88002134"
 0x04018d9a,thumb,fm_gain_table_make,fm,L3,"void (void): makes the tuner's table of gains from both; observed: tools/drivers.py tour: writes 0x8d000000, reads 0x8d000000"
 0x04018e18,thumb,fm_gain_calibrate,fm,L3,"void (void): goes through these steps; observed: tools/drivers.py tour: writes 0x8d000000 and 0x88002134, reads 0x8d000000 and 0x88002134"
 0x04018e58,thumb,fm_square_root_start,fm,L2,"void (value, *digit, *rest): the first digit of a square root; observed: tools/drivers.py tour: runs"
@@ -94,7 +95,7 @@ address,kind,name,module,level,evidence
 0x040192da,thumb,fm_clock_off,fm,L3,"void (void): the reverse, with the analogue part's power; observed: tools/drivers.py tour: writes 0x8d000000, 0x8b0000a8 and 0x8b0002c8 first, reads 0x8d000000 and 0x8b0000a8"
 0x04019312,thumb,fm_calibrate,fm,L3,"void (void): the FM tuner's calibration at every start: its clock, its analogue defaults, the offset, the gains and the image, then its clock off again; notes that it was done; observed: tools/drivers.py tour: writes 0x8b0000a8, 0x8b0002c8 and 0x8b0002e4 first, reads 0x8b0000a8 and 0x8b0002c8"
 0x04019334,thumb,fm_state_set,fm,L2,"void (state): keeps the tuner's state at 0x042fb800; observed: tools/drivers.py ""app radio"": runs"
-0x04019340,thumb,fm_sleep,fm,L2,"void (ms): sleeps in a thread, else counts; inferred: from its code"
+0x04019340,thumb,fm_sleep,fm,L3,"void (ms): sleeps in a thread, else counts; observed: tools/drivers.py ""app radio"": writes 0x81000008, 0x8100000c and 0x81000000, reads 0x81000008 and 0x8100000c, returns 0x0"
 0x04019364,thumb,fm_registers_load,fm,L3,"int (void): writes the tuner's table of 47 registers and its filter; observed: tools/drivers.py tour: writes 0x88002000, 0x88002004 and 0x8800200c first, reads 0x88002060 and 0x88002010, returns 0x1"
 0x040379e0,thumb,fm_drivers_get,fm,L2,"void *(void): the table at 0x04301508 of the tuners that the phone could have; observed: tools/drivers.py ""app calculator"": runs"
 0x040379e4,thumb,fm_drivers_count,fm,L3,"int (void): 2: how many; observed: tools/drivers.py ""app calculator"": returns 0x2"
@@ -119,4 +120,5 @@ address,kind,name,module,level,evidence
 0x042fb920,label,fm_status_18_word,fm,L1,observed: 0x04018216 returns it
 0x042fb928,label,fm_status_20_word,fm,L1,observed: 0x04018274 returns its low byte
 0x042fb930,label,fm_status_28_word,fm,L1,observed: 0x04018294 returns its high half
+0x042fb938,label,fm_register_table,fm,L1,"observed: 47 pairs of a register and its value, which 0x04019364 gives to 0x0401767a"
 0x04301508,label,fm_drivers,fm,L1,observed: 0x040379e0 returns it
