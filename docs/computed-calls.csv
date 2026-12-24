@@ -51,7 +51,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x00017844,ps,field,reason,0,global,the word at an offset from the word at memory at a fixed address,0x042f9ca8
 0x0001ac52,ps,stack,targets,47,,,
 0x0001ae4c,ps,table,reason,0,global,"the word at memory at a fixed address, indexed by a step a loop advances it by times a constant",0x0432d098
-0x0001d626,ps,table,targets,2,,,
+0x0001d626,ps,table,targets,3,,,
 0x0001f1ee,ps,table,targets,1,,,
 0x0001f22e,ps,table,targets,1,,,
 0x0001f242,ps,table,targets,1,,,
@@ -269,7 +269,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0402760e,kern,field,targets,4,,,
 0x04027bfa,kern,field,targets,16,,,
 0x04027c3a,kern,field,targets,1,,,
-0x040286a4,kern,field,targets,83,,,
+0x040286a4,kern,field,targets,84,,,
 0x04028818,kern,field,reason,0,returned,the word at an offset from the word at an offset from what a call returned,
 0x04028a08,kern,field,targets,16,,,
 0x04028a20,kern,field,targets,3,,,
@@ -718,7 +718,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0808afb0,user,field,reason,0,parameter,the word at an offset from the word at an offset from r0 as the callers pass it,
 0x0809b89e,user,field,reason,0,returned,the word at an offset from the word at what a call returned,
 0x080a2024,user,stack,reason,0,stack,a word from its stack,
-0x080a27e0,user,stack,targets,26,,,
+0x080a27e0,user,stack,targets,27,,,
 0x080a2cfe,user,table,reason,0,parameter,"the word at an offset from the word at an offset from r0 as the callers pass it, indexed by one of: a constant; unknown (lsrs) times a constant",
 0x080a2d5e,user,table,reason,0,parameter,"the word at an offset from the word at an offset from r0 as the callers pass it, indexed by one of: a constant; unknown (lsrs) times a constant",
 0x080a2e60,user,mixed,targets,6,,,
