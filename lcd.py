@@ -57,8 +57,22 @@ class Panel:
         self.pixels = 0
         self.dirty = False
         self.te_on = False      # tearing-effect (frame sync) output enabled
+        # the firmware draws before it ever moves the reset line, so the panel runs from the start
+        self.held = False
+
+    def hold(self, held):
+        """The reset line: while it is held the panel takes nothing, and after
+        it the window is the whole screen again. What it showed stays."""
+        if held and not self.held:
+            self.log("lcd reset")
+            self.cmd, self.args, self.pending, self.te_on = None, [], None, False
+            self.x0, self.x1, self.y0, self.y1 = 0, WIDTH - 1, 0, HEIGHT - 1
+            self.x = self.y = 0
+        self.held = held
 
     def command(self, cmd):
+        if self.held:
+            return
         self.cmd, self.args, self.pending = cmd, [], None
         if cmd == RAMWR:
             self.x, self.y = self.x0, self.y0
@@ -67,6 +81,8 @@ class Panel:
         self.log(f"lcd cmd {cmd:02x}")
 
     def data(self, value, bits):
+        if self.held:
+            return
         if self.cmd == RAMWR:
             if bits >= 16:
                 self.pixel(value & 0xffff)
@@ -98,7 +114,7 @@ class Panel:
 
     def reply(self, cmd):
         i = READ_ID.get(cmd)
-        return self.id_bytes[i] if i is not None else 0
+        return self.id_bytes[i] if i is not None and not self.held else 0
 
     def stream(self, values):
         """Pixels arriving after RAMWR from the LCDC, a whole frame at a time."""

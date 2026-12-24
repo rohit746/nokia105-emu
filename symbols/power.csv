@@ -60,7 +60,8 @@ address,kind,name,module,level,evidence
 0x00020d18,thumb,iram_areas_get,power,L2,"void *(*count): the ranges of internal SRAM, one; inferred: from its code"
 0x000222c4,thumb,sleep_checks_get,power,L3,void *(void): the table at 0x0002cda4 of registers that tell whether a device is busy; observed: tools/drivers.py tour: returns a number
 0x0002ca3c,label,iram_areas,power,L1,observed: 0x00020d1c and the functions after it return places in it
-0x0002cda4,label,sleep_checks,power,L1,"observed: 0x18-byte entries of a register, a mask and a value; 0x0002004e compares them"
+0x0002cda4,label,sleep_checks,power,L1,"observed: 0x18-byte entries of a number, a register, a mask and a value: a list for the AHB devices, one for the APB devices at +0x90, which 0x0002004e compares and which are both empty here, a third at 0x0002cfe4, and at +0x360 the function that waits"
+0x0002cfe4,label,sleep_checks_unused,power,L1,"observed: the third list of 0x0002cda4, six conditions on 0x205000d0, 0x205000d4 and 0x8b000100; inferred: that no code reads it, as only 0x0001f922, 0x0002004e and 0x0002012c use the table, for its other parts"
 0x0400425e,thumb,power_down,power,L3,"void (what): the end of switching off: tells who asked to be told, closes the LCD and cuts the power (0x00010df6); never returns; observed: tools/drivers.py power: writes 0x82001354, 0x82001304 and 0x82001300 first, reads 0x82001354 and 0x82001304"
 0x040048f0,thumb,iram_owners_print,power,L2,"void (void): prints who holds a piece of internal SRAM, from the list at 0x042f9070; inferred: from its code"
 0x04004948,thumb,ranges_overlap,power,L2,"int (start, size, start_2, size_2): 1 if the two ranges have an address in common; inferred: from its code"
@@ -74,4 +75,6 @@ address,kind,name,module,level,evidence
 0x042fc0e4,label,sleep_notes_ahb,power,L1,observed: a bit for each AHB device that needs its clock; 0x0001fe6e returns it
 0x042fc0e8,label,sleep_notes_deep,power,L1,observed: a bit for each reason against deep sleep; 0x0001fe74 returns it
 0x080033de,thumb,power_off_begin,power,L2,"void (void): starts to switch the phone off, by the reason it was switched on for; 0x0400425e ends it; observed: tools/drivers.py power: runs"
+0x40000000,thumb,sleep_wfi,power,L3,"void (keep): jumps to ARM code that sets bits 3 and 4 of 0x205000d4 when keep is 0, cleans the data cache and waits for an interrupt; 0x0002012c calls it through the table at 0x0002cda4; observed: in the runs of tests/regress.py it writes 0x18 there before a deep sleep"
 0x400000a8,arm,program_start,power,L2,"void (address): clears the remap bit, so that memory is at address 0 again, and goes to a program that was loaded; inferred: from its code"
+iram:0x40000000,thumb,iram_sleep_wfi,power,L3,"void (keep): 0x40000000, in the program of the internal SRAM; observed: in the runs of tests/regress.py it writes 0x18 to 0x205000d4 before a deep sleep"

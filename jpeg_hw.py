@@ -41,7 +41,7 @@ INT_BAND = 1 << 9                   # a buffer with a band is full
 INT_STREAM_BAD = 1 << 13
 IRQ_LINE = 38
 # writing a bit resets a part of the chip (AHB global registers)
-RESET, RESET_CONVERTER, RESET_DECODER = 0x20501040, 3 << 1, 1 << 3
+RESET_CONVERTER, RESET_DECODER = 3 << 1, 1 << 3     # bits of 0x20501040 (syscon.py)
 
 # the decoder
 MODE, MODE_ENCODE = 0x20210000, 1 << 12
@@ -349,7 +349,6 @@ class JpegDecoder:
             BUSY: lambda: 0,    # what it does takes no time
             LINES: lambda: self.reg(LINES) & ~(0xfff << 16) | self.lines << 16,
         }, {
-            RESET: self.on_reset,
             STREAM_WORDS: self.on_stream_words,
             STREAM_SKIP: self.on_skip,
             START: self.on_start,
@@ -382,6 +381,7 @@ class JpegDecoder:
         self.m.intc.set_line(IRQ_LINE, self.int_raw & self.reg(INT_EN))
 
     def on_reset(self, value):
+        """The bits that 0x20501040 sets."""
         if value & RESET_CONVERTER:
             self.reset_converter()
             # the driver sets the bit for slices, but nothing else clears it (0x0405a394)
