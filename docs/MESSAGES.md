@@ -18,8 +18,8 @@ firmware. Only the number of a signal is ever read, never what it carries.
 **Inferred** means read in the code only. The numbers, the calls and the queues
 of inferred rows are exact as far as the code shows them; the sender is less
 certain. It is the task that the signal names as its sender, and a task can call
-a function that names another: in the runs 19 of 153 senders were not the one
-named. `caller` means that the signal names whichever thread called.
+a function that names another: when it was counted, 19 of 153 senders in the runs
+were not the one named. `caller` means that the signal names whichever thread called.
 The answers of the SIM toolkit (0x1104 to 0x1124) name T_P_MN, for one, though the
 applications ask for them.
 
@@ -193,7 +193,7 @@ all that are known, and those the runs show.
 | `Q_FFS` | T_FFS: nothing: waits on event flags |  |  |  |  |
 | `Q_IMGPROC_SCALE` | T_IMGPROC_SCALE | 1 |  |  | caller |
 | `Q_ISP` | TASK_ISP_SERVICE | 4 | 4 | T_JPEG, T_P_APP, hisr1 |  |
-| `Q_JPEG` | T_JPEG | 11 | 2 | T_JPEG_DECODER | caller, interrupt |
+| `Q_JPEG` | T_JPEG | 11 | 2 | T_JPEG_DECODER, hisr1 | caller, interrupt |
 | `Q_JPEG_DECODER` | T_JPEG_DECODER | 2 | 1 | T_IMG_DEC | caller |
 | `Q_KPDSVR` | T_KPDSVR | 4 | 2 | hisr2, interrupt | T_DIAG |
 | `Q_LCD` | T_LCD: nothing: waits on a semaphore |  |  |  |  |

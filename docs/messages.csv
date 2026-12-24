@@ -77,13 +77,15 @@ Q_EFS,0000,commit,T_TIMESVR,observed,0x04032c30,0x040329d4
 Q_IMGPROC_SCALE,0000,scale,caller,inferred,0x08280b0e,0x08280972
 Q_ISP,0000,command,T_JPEG,observed,0x0800f64c,0x080137b2
 Q_ISP,0000,command,T_P_APP,observed,0x0800f64c,0x080137b2
+Q_ISP,0004,command_4,T_JPEG,observed,0x0800f64c,0x080137b2
 Q_ISP,0004,command_4,T_P_APP,observed,0x0800f64c,0x080137b2
+Q_ISP,5a00,command_owning_data,T_JPEG,observed,0x0800f64c,0x080137b2
 Q_ISP,5a00,command_owning_data,T_P_APP,observed,0x0800f64c,0x080137b2
 Q_ISP,5a04,command_4_owning_data,hisr1,observed,0x0800f64c,0x080137b2
 Q_JPEG,0000,decode_start,T_JPEG_DECODER,observed,0x04079e58,0x0407a0b8
 Q_JPEG,0000,decode_start,caller,inferred,0x04079fa4;0x0407a054,0x0407a0b8
 Q_JPEG,0001,encode_start,caller,inferred,0x04079f00,0x0407a0b8
-Q_JPEG,0002,decode_done,interrupt,inferred,0x04079c90,0x0407a0b8
+Q_JPEG,0002,decode_done,hisr1,observed,0x04079c90,0x0407a0b8
 Q_JPEG,0003,encode_done,interrupt,inferred,0x04079c90,0x0407a0b8
 Q_JPEG,0005,slice_5,interrupt,inferred,0x04079c90,0x0407a0b8
 Q_JPEG,0006,slice_6,interrupt,inferred,0x04079c90,0x0407a0b8
@@ -91,7 +93,7 @@ Q_JPEG,0007,slice_7,-,inferred,,0x0407a0b8
 Q_JPEG,0008,slice_8,-,inferred,,0x0407a0b8
 Q_JPEG,0009,stop,interrupt,inferred,0x04079c90,0x0407a0b8
 Q_JPEG,000a,error,interrupt,inferred,0x04079c90,0x0407a0b8
-Q_JPEG,000b,exit,T_JPEG_DECODER,observed,0x04079dd0,0x0407a0b8
+Q_JPEG,000b,exit,T_JPEG_DECODER,inferred,0x04079dd0,0x0407a0b8
 Q_JPEG_DECODER,0000,decode,T_IMG_DEC,observed,0x081f1558,0x081f1390
 Q_JPEG_DECODER,0001,thumbnail_decode,caller,inferred,0x081f1558,0x081f1390
 Q_KPDSVR,*,any,T_DIAG,inferred,0x04003f24,0x0403bf04

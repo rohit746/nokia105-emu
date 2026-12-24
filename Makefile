@@ -22,10 +22,10 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# checks the unit tests, the ledger's veneers against your dump, then the
+# checks the unit tests, the ledger's veneers and the messages against your dump, then the
 # regression scenarios while measuring the progress page's numbers in the same
 # run, so commit docs/progress.json
-test: unit veneers
+test: unit veneers messages
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump

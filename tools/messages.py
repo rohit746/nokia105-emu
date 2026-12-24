@@ -244,6 +244,12 @@ def calls_of(parts, functions):
         {a for a, target in arm_branches(parts) if target in targets}
 
 
+def jumps(parts, calls):
+    """Those of some calls that are ARM branches without a link: the function ends
+    there, so what it goes on in returns to whoever called it."""
+    return {a for a, _ in arm_branches(parts) if a in calls and not word(parts, a) >> 24 & 1}
+
+
 def table_handlers(parts, table):
     """number -> its functions in a table, in every state, without those that do nothing."""
     found = {}
@@ -331,8 +337,10 @@ def problems_in(queues, messages, known):
             yield f"{q.queue} is no queue {q.takes}: their tasks run different functions"
 
 
-def problems_with_runs(queues, messages, sent, received, there):
-    """Where the files and the runs differ."""
+def problems_with_runs(queues, messages, sent, received, there, calls=frozenset(), jumps=frozenset()):
+    """Where the files and the runs differ. A run takes the call from the return
+    address. For one of the jumps that is a call of something else, so it is
+    enough that the row has a jump and that no other of the calls was seen."""
     listed = {q.queue: q for q in queues}
     for name, capacity in sorted(there.items()):
         if name not in listed:
@@ -350,8 +358,13 @@ def problems_with_runs(queues, messages, sent, received, there):
             yield f"{' '.join(key)} was seen, but has no row that says so"
         elif key not in seen:
             yield f"{' '.join(key)} is marked observed, but wasn't seen"
-        elif not seen[key] <= addresses(rows[key].sent_at):
-            yield f"{' '.join(key)} was sent from {', '.join(f'0x{a:08x}' for a in sorted(seen[key]))}"
+        else:
+            listed_calls = addresses(rows[key].sent_at)
+            wrong = seen[key] - listed_calls
+            if listed_calls & jumps:
+                wrong &= calls
+            if wrong:
+                yield f"{' '.join(key)} was sent from {', '.join(f'0x{a:08x}' for a in sorted(wrong))}"
     for queue, signal, receiver in sorted(received):
         if queue in listed and receiver != listed[queue].task:
             yield f"{queue} {signal:04x} was taken by {receiver}, not {listed[queue].task}"
@@ -394,7 +407,9 @@ def main():
         return
     queues, messages = read(QUEUES, QueueRow), read(MESSAGES, Message)
     known = {int(r.address, 16) for r in ledger.load() if ":" not in r.address}
-    ledger.stop_on([*problems_in(queues, messages, known), *problems_with_runs(queues, messages, sent, received, there),
+    calls = calls_of(parts, [SIGNAL_SEND])
+    ledger.stop_on([*problems_in(queues, messages, known),
+                    *problems_with_runs(queues, messages, sent, received, there, calls, jumps(parts, calls)),
                     *problems_with_firmware(queues, messages, parts)])
     print(f"{len(queues)} queues and {len(messages)} messages, {sum(m.seen == OBSERVED for m in messages)} of them observed, "
           "agree with the runs and the firmware")
