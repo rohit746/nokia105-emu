@@ -402,7 +402,7 @@ its voice library does in a call.
 | `sdio.py`, `sdcard.py` | the SD host controller, where a memory card plugs in; a made-up card |
 | `usb.py`, `usbhost.py` | the USB device controller, where a computer plugs in; a small simulated computer |
 | `lights.py` | screen and keypad backlights, torch |
-| `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
+| `battery.py`, `efuse.py` | battery and charger, and the fuses with the calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
 | `dsp.py` | DSP mailbox stub |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |

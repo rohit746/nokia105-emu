@@ -39,6 +39,7 @@ import battery  # noqa: E402
 import calls  # noqa: E402
 import dma  # noqa: E402
 import dsp  # noqa: E402
+import efuse  # noqa: E402
 import eic  # noqa: E402
 import faults  # noqa: E402
 import gpio  # noqa: E402
@@ -325,12 +326,13 @@ class Machine:
             f"{self.nblocks:10d} {line}\n"))
         self.spi1 = lcd.Spi1(self, self.panel)
         self.lcdc = lcd.Lcdc(self, self.spi1, args.out / "frames")
+        self.efuse = efuse.Efuse(self)
         self.adi = adi.Adi(self, args.adc)
         self.watchdog = watchdog.Watchdog(self)
         for device in (self.pmic, self.battery, self.watchdog):
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
-                      self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.jpeg,
+                      self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
                       self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:

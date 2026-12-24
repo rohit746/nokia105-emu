@@ -52,8 +52,9 @@ address,kind,name,module,level,evidence
 0x04078d4e,thumb,spi_nothing,spi,L3,int (void): 0: a function that a port doesn't need; observed: tools/drivers.py tour: returns 0x0
 0x04078d52,thumb,spi_mode_put,spi,L3,"void (port, mode): bits 3 to 5 of +0x4c after waiting, by a switch; observed: tools/drivers.py tour: writes 0x6900004c, reads 0x6900004c and 0x69000034"
 0x04078de4,thumb,spi_data_line_put,spi,L3,"int (port, data): bit 15 of +0x54; observed: tools/drivers.py tour: writes 0x69000054, reads 0x69000054, returns 0x0"
-0x04078e04,thumb,spi_speed_get,spi,L3,"int (port, *out): the word at +0x04; observed: tools/drivers.py tour: returns 0x0"
+0x04078e04,thumb,spi_address_get,spi,L3,"int (port, *out): the address of a port's registers, from its record; observed: tools/drivers.py tour: returns 0x0"
 0x04078e14,thumb,spi_direction_set,spi,L3,"int (port, what): bits 12 and 13 of +0x0c: receive, send or both; observed: tools/drivers.py tour: writes 0x6900000c, reads 0x6900004c and 0x69000034, returns 0x0"
 0x04078e78,thumb,spi_words_receive,spi,L2,"void (port, *out, words, dummy): sets the count and takes each word when it is there; inferred: from its code"
 0x04078ee0,thumb,spi_words_send,spi,L3,"int (port, *data, words, dummy): sets the count, starts sending, puts each word into the FIFO and waits until they are out; observed: tools/drivers.py tour: writes 0x6900000c, 0x69000054 and 0x69000058 first, reads 0x6900004c and 0x69000034, returns 0x0"
 0x04078f38,thumb,bytes_swap,spi,L2,"void (*data, bytes): turns each pair of bytes around; inferred: from its code"
+0x0430722c,label,spi_port_functions,spi,L1,"observed: 28 pointers to functions, from 0x04077f50 on; 0x04065ab6 and 0x04065b04 call a port's through it"

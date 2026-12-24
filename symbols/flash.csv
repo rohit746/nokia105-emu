@@ -181,8 +181,8 @@ address,kind,name,module,level,evidence
 0x040c42b4,thumb,sfc_types_clear,flash,L3,"void (0): sets bit 0 of 0x20a00008; observed: tools/drivers.py tour: writes 0x20a00008, reads 0x20a00008"
 0x040c42c6,thumb,sfc_irq_clear,flash,L3,"void (0): sets bit 0 of 0x20a0000c; observed: tools/drivers.py tour: writes 0x20a0000c, reads 0x20a0000c"
 0x040c42d8,thumb,sfc_status,flash,L3,"uint (void): 0x20a00010; bit 1 is an end, bit 0 no command; observed: tools/drivers.py tour: reads 0x20a00010, returns 0x3"
-0x040c42e0,thumb,sfc_select,flash,L3,"void (0, value): 0x20a0001c; observed: tools/drivers.py tour: writes 0x20a0001c"
-0x040c42ec,thumb,sfc_clock_set,flash,L3,void (value): 0x20a00020; observed: tools/drivers.py tour: writes 0x20a00020
+0x040c42e0,thumb,sfc_timing_set,flash,L3,"void (0, value): 0x20a0001c, the timing of the lines, as boot1:0x400049fc; observed: tools/drivers.py tour: writes 0x20a0001c"
+0x040c42ec,thumb,sfc_chip_select,flash,L3,void (chip): 0x20a00020: which of two flash chips the next commands are for: 0x040c4d9a writes the one whose ID it reads; the phone has one; observed: tools/drivers.py tour: writes 0x20a00020
 0x040c42f4,thumb,sfc_buffer_put,flash,L3,"void (0, which, word): one of the buffers from 0x20a00040 on; observed: tools/drivers.py tour: writes 0x20a00040, reads 0x20a00040"
 0x040c436e,thumb,sfc_buffer_get,flash,L3,"uint (0, which): one of them; observed: tools/drivers.py tour: reads 0x20a0005c, returns 0xef401600"
 0x040c43c0,thumb,sfc_type_put,flash,L3,"void (0, which, wires, bytes, kind, ...): what a buffer means, in a word from 0x20a00070 on: command, address or data, how many bytes and on how many wires; observed: tools/drivers.py tour: writes 0x20a00070 and 0x20a00074, reads 0x20a00070 and 0x20a00074"
