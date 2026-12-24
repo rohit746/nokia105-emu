@@ -1,17 +1,17 @@
 {
-  "source": "d0158fdb37d7fb15",
+  "source": "43414a17a138c3f2",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
   "functions": 25590,
   "executed": 6730,
-  "blocks": 42542,
+  "blocks": 42548,
   "blocks_outside": 0,
   "levels": {
     "L0": 177,
     "L1": 48,
-    "L2": 6403,
-    "L3": 1964
+    "L2": 6386,
+    "L3": 2000
   },
   "strays": [],
   "dsp_words": 26334,
