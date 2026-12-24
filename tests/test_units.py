@@ -75,6 +75,7 @@ import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
 import storage  # noqa: E402
+import syscon  # noqa: E402
 import threadx  # noqa: E402
 import watchdog  # noqa: E402
 import tracks  # noqa: E402
@@ -335,9 +336,10 @@ class SavedPhone(TempDir):
 
 
 class Sound(TempDir):
-    def vbc(self):
+    def vbc(self, route=audio.ROUTE_CODEC | sum(audio.ROUTE_DAC)):
         m = FakeMachine()
         m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.OUTPUTS[0][0], audio.OUT_MIX: audio.OUTPUTS[0][1]}
+        m.regs[audio.ROUTE] = route
         return m, audio.Vbc(m, self.dir / "audio.wav")
 
     def frames(self):
@@ -415,6 +417,39 @@ class Sound(TempDir):
         dma.on_cfg(0, audio.CFG_EN)
         self.assertEqual(m.notes, ["DMA channel 0 from 00000000 to 89000000"])
 
+    def test_codec_plays_only_its_owners_side(self):
+        left, right = audio.ROUTE_DAC
+        for route, wanted in ((audio.ROUTE_CODEC | left | right, (1000, 2000)), (left | right, (0, 0)),
+                              (audio.ROUTE_CODEC | left, (1000, None)), (audio.ROUTE_CODEC | right, (None, 2000))):
+            with self.subTest(hex(route)):
+                m, vbc = self.vbc(route)
+                heard = []
+                vbc.record = heard.append
+                for ch, value in enumerate((1000, 2000)):
+                    vbc.on_fifo_write(ch, value)
+                self.assertEqual([bool(end) for end in vbc.end], [value is not None for value in wanted])
+                m.nblocks = MS
+                vbc.flush()
+                self.assertEqual(list(array("h", heard[0]))[:2], [value or 0 for value in wanted])
+
+    def test_dma_waits_until_the_dac_is_the_arms(self):
+        m, vbc = self.vbc(audio.ROUTE_CODEC)
+        m.uc = mock.Mock(**{"mem_read.return_value": bytes(320)})
+        dma = audio.Dma(m, vbc)
+        for ch in (4, 5):
+            base = audio.CH_BASE + audio.CH_STRIDE * ch
+            m.regs.update({base + audio.SRC: 0x04000000, base + audio.DST: audio.VBC_DA[ch - 4], base + audio.BLK: 320,
+                           base + audio.CFG: audio.CFG_EN})
+            dma.on_cfg(ch, audio.CFG_EN)
+        self.assertEqual((vbc.samples, m.events), (0, []))
+        m.regs[base + audio.CFG] = 0        # one is stopped again
+        dma.on_cfg(ch, 0)
+        route = dma.registers()[1][audio.ROUTE]
+        m.regs[audio.ROUTE] |= sum(audio.ROUTE_DAC)
+        for _ in range(2):                  # a second write doesn't start it again
+            route(m.regs[audio.ROUTE])
+        self.assertEqual((vbc.samples, dma.busy[4], dma.busy[5], len(m.events)), (160, True, False, 1))
+
 
 class Flash(unittest.TestCase):
     def setUp(self):
@@ -474,6 +509,81 @@ class Screen(TempDir):
         at = 20 * lcd.WIDTH + 10
         self.assertEqual(list(panel.fb[at:at + 2]) + list(panel.fb[at + lcd.WIDTH:at + lcd.WIDTH + 2]),
                          [1, 2, 3, 4])
+
+    def test_reset_line(self):
+        panel = lcd.Panel(0x123456, log=lambda line: None)
+        for cmd, args in ((lcd.CASET, (0, 10, 0, 11)), (lcd.TEON, ()), (lcd.RAMWR, ())):
+            panel.command(cmd)
+            for b in args:
+                panel.data(b, 8)
+        panel.data(7, 16)
+        panel.hold(True)
+        self.assertEqual(panel.reply(0xda), 0)
+        for held, wanted in ((True, [0, 0]), (False, [1, 2])):
+            panel.hold(held)
+            panel.command(lcd.RAMWR)
+            for v in (1, 2):
+                panel.data(v, 16)
+            self.assertEqual(list(panel.fb[:2]), wanted)        # the window is the whole screen again
+        self.assertEqual((panel.fb[10], panel.te_on, panel.reply(0xda)), (7, False, 0x12))
+
+
+class GlobalRegisters(unittest.TestCase):
+    """syscon.py."""
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.m.jpeg = mock.Mock()
+        self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
+        self.reads, self.writes = syscon.Syscon(self.m).registers()
+
+    def write(self, address, value):
+        self.m.regs[address] = value
+        if address in self.writes:
+            self.writes[address](value)
+
+    def read(self, address):
+        return self.reads[address]() if address in self.reads else self.m.regs.get(address, 0)
+
+    def test_set_and_clear(self):
+        for register in (0x20500040, 0x20500080, 0x8b000068, 0x8b0000a8):
+            with self.subTest(hex(register)):
+                self.write(register, 0x100)
+                self.write(register + 0x1000, 0x80000006)
+                self.write(register + 0x1000, 0x4)
+                self.assertEqual(self.read(register), 0x80000106)
+                self.write(register + 0x2000, 0x80000002)
+                self.assertEqual(self.read(register), 0x104)
+                # 0x04058f38 adds a bit to what the last one reads: no other clock may go off
+                self.assertEqual((self.read(register + 0x1000), self.read(register + 0x2000)), (0, 0))
+
+    def test_reset_reaches_the_picture_block(self):
+        self.write(0x20501040, 6)
+        self.write(0x20502040, 6)
+        for address in (0x20501080, 0x8b001068):
+            self.write(address, 6)
+        self.m.jpeg.on_reset.assert_called_once_with(6)
+
+    def test_memory_power(self):
+        def state():
+            return self.read(0x8b000278) >> 10 & 0x1f
+        self.assertEqual(state(), 0)
+        self.write(0x8b000274, 1 << 25)     # as the firmware has it, without waits
+        self.assertEqual(state(), 7)
+        self.write(0x8b000274, 0)
+        self.assertEqual(state(), 0)
+        for value, wait, before, after in ((1 << 25 | 5 << 16 | 0xff07, 5, 0, 7), (5 << 16 | 2 << 8 | 1, 3, 7, 0)):
+            self.write(0x8b000274, value)
+            self.write(0x8b000274, value)   # the same again doesn't start it again
+            self.m.nblocks += wait * MS - 1
+            self.assertEqual(state(), before)
+            self.m.nblocks += 1
+            self.assertEqual(state(), after)
+
+    def test_panel_reset(self):
+        for value, held in ((1, False), (0, True), (1, False)):
+            self.write(0x8b000224, value)
+            self.assertEqual(self.m.panel.held, held)
 
 
 class Clocks(unittest.TestCase):
@@ -1845,6 +1955,7 @@ class PictureBlock(unittest.TestCase):
         self.logged = []
         self.block = jpeg_hw.JpegDecoder(self.m, self.logged.append)
         self.reads, self.writes = self.block.registers()
+        self.writes[0x20501040] = self.block.on_reset       # through syscon.py
 
     def write(self, address, value):
         self.m.regs[address] = value & 0xffffffff

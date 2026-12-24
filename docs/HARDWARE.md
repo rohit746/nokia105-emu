@@ -1953,6 +1953,7 @@ marked `?` unless its call names the right function.
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
 | Voice-band codec (DAC FIFOs) | `0x82003000` | | `audio.py` |
 | Audio control (the ramp) | `0x8a002000` | 16 | `audio.py` |
+| Global registers: resets, clocks, sleep | `0x20500000`, `0x8b000000` | | `syscon.py` |
 
 The blocks with no device model are under "Blocks without a model".
 
@@ -2231,6 +2232,11 @@ software). The DMA controller's channels sit at `0x20101000 + 0x40 * n`
 (Linux sprd-dma layout); the hardware clears a channel's enable bit when a
 block is done, and IRQ 31 reports it.
 
+Bits 5 and 6 of `0x8b0001c4` give the two DAC FIFOs to the ARM (`0x0407f344`) and
+bits 9 and 10 have the codec play the ARM's side (`0x0002083c`); otherwise they are the DSP's. In the runs all
+four are set whenever the DMA feeds the FIFOs (observed). The model takes nothing for a
+FIFO that isn't the ARM's, and is silent while the codec plays the DSP's side. That bit 6 is the left one is inferred.
+
 The power-up also waits on an analogue control block at `0x8a002000`
 (IRQ 16): after starting a ramp through bit 14 of `+0x0c`, the state
 machine enables the block's interrupts (`+0x28` bits 0-1) and arms a
@@ -2506,22 +2512,128 @@ send, 5 send, 6 to 8 an access burst, 9 search a frequency burst for 13 frames,
 the calibration's. The functions that send a command name its number in the
 ledger.
 
-### Clocks
+### Clocks, resets and sleep
 
-Registers without a device model; [registers/](../registers/README.md) has those
-that are proven to need none. The functions are in `symbols/clock.csv`.
+`syscon.py` models the resets, the gates, the memory's power and the panel's reset line,
+and `audio.py` who the codec works for. [registers/clock.csv](../registers/clock.csv)
+proves the others of `0x20500000` and `0x8b000000` to be storage, except the two of the
+USB lines (below). The functions are in `symbols/clock.csv` and `symbols/power.csv`. All
+four programs were searched, for the addresses, for tables of them, for constants built
+from parts and for functions that get one as an argument; the DSP's program was not.
 
-- The CPU's clock source is in bits 0 and 1 of `0x8b00004c`, and bit 2 sets the
-  bus to 104 MHz (observed: the firmware writes 3; inferred from `0x00010c74` and
-  `0x00010c96`: that is 208 MHz, with half of it for the bus).
-- The other clocks have a word each from `0x8d200000` on, with a source in the lowest
-  bits and for some a divider from bit 8 on, as `0x8d200038` for the clock CCIR
-  (inferred: `0x0001c190`, `0x0001c204`).
-- `0x20501080` switches the clocks of AHB blocks on, `0x20502080` off
-  (observed: `0x0001d27a`, `0x0001d24e`), and `0x0001fb20` reads from `0x20500080` before
-  the phone sleeps. Inferred: a write to `+0x1000` sets bits of the register at
-  `+0x0000`, one to `+0x2000` clears them, and `0x8b001000` and `0x8b002000` do that for
-  `0x8b000000`. The emulator doesn't do it: `0x20500080` stays 0 (observed).
+**Sources.** The table at `0x0002acd4` has 43, each with its rate and its parent. From the
+26 MHz crystal come two PLLs, APLL at 624 MHz and CPLL at 832 MHz, and from those the
+rates between 12 and 208 MHz that the blocks can take; the 32,768 Hz clock is separate.
+Only one source can be switched, ADIE_CLK_26M with bit 8 of `0x82001534`. For the radio
+`0x00010cb0` moves a PLL a little, through `0x8b0002f0` and `0x8b0002f4` (observed: that
+it runs; inferred: what it does).
+
+- The CPU's clock source is in bits 0 and 1 of `0x8b00004c`, and bit 2 sets the bus to 104
+  MHz (observed: the firmware writes 3; inferred from `0x00010c74` and `0x00010c96`: that
+  is 208 MHz, with half of it for the bus).
+- The other clocks have a word each from `0x8d200000` on, with a source in the lowest bits
+  and for some a divider from bit 8 on, as `0x8d200038` for the clock CCIR (inferred:
+  `0x0001c190`, `0x0001c204`).
+- The table at `0x0002ba44` has the 41 clocks, with the functions that switch, set and
+  reset each.
+
+**Resets and gates.** Four registers have two more each: 1s written 0x1000 further on set
+those bits, 0x2000 further on they clear them, and 0s change nothing. No other register of
+the two blocks is used that way, as nothing touches one at those distances.
+
+| | Bits | Set | Clear |
+|---|---|---|---|
+| AHB resets | `0x20500040` | `0x20501040` | `0x20502040` |
+| AHB clocks | `0x20500080` | `0x20501080` | `0x20502080` |
+| APB resets | `0x8b000068` | `0x8b001068` | `0x8b002068` |
+| APB clocks | `0x8b0000a8` | `0x8b0010a8` | `0x8b0020a8` |
+
+What a write means is inferred from each clock's functions. Observed, over the five
+scenarios and six other runs with the model: no driver touches the LCD controller, the
+SPI1, LZMA, DMA, card, USB, keypad, GPIO, EIC, SIM, eFuse or ADI blocks while its bit is
+clear, but for the LCD controller's last write as its clock goes off (`0x04022264`). The
+picture block's registers are still touched after its clock went off (`0x082817e6`). The
+clocks of the timers, the pins and the UARTs are used before they are first switched on,
+so those are on after power-on (inferred); the emulator starts with all bits 0, which no
+code looks at. Reading an address that clears gives 0 (inferred: `0x04058f38` reads
+`0x20502080`, adds its bit and writes it back, which would otherwise stop every clock that
+runs).
+
+The bits, by the names of the table (inferred, from the functions in it, unless noted):
+
+| Clock | AHB clock | AHB reset | | Clock | APB clock | APB reset |
+|---|---|---|---|---|---|---|
+| DMA | 0 | 0 | | TMR | 16, 22 | 13 |
+| DCAM: camera, JPEG, converter | 1 | 1 | | TMRBK, the second timers | 1, 30 | 24 |
+| CCIR, the camera's | bit 12 of `0x8b000040` | 2 | | SYSCOUNTER | 9, 21 | 12 |
+| VSP: the JPEG's decoder | none | 3 | | KEYPAD | 6, 19 | 0 |
+| BUSMONITOR0 | 2 | none | | GPIO_D | 7, 23 | 14 |
+| USB | 4 | 4 | | EIC_D | 25, 26 | 20 |
+| LCM | 6 | 6 | | SIM0 | 2 | 7 |
+| SFC, the flash | 7 | 7 | | I2C0, I2C1 | 3, 31 | 9, 25 |
+| EMC, the PSRAM | 8 | 5 | | UART0, UART1 | 10, 11 | 2, 3 |
+| SDIO0, the card | 9 | 8 | | PWM | 4 | the PMIC's `0x82001414` |
+| LCDC | 12 | 9 | | PIN | 15 | none |
+| SPI0 | 14 | 11 | | PCM | 14 | 1 |
+| ROTA, the rotator | 15 | 12 | | AUX0 | 17 | none |
+| LZMA | 16 | 13 | | ADI | 24 | 19 |
+| SPI1, the panel's bus | 19 | 15 | | GEA | 8 | 8 |
+| | | | | AUDIO, the codec | 28 | 21 (`0x000208c2`) |
+
+Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x0002149a`),
+the voice-band codec's FIFOs reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
+(`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
+(`0x0001dbf0`). Of the resets only those of the picture block do something in the
+emulator.
+
+**Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
+from its code; observed where the runs say so):
+
+1. It asks what keeps the chip awake (`0x0002004e`): the drivers' notes, a word for the
+   AHB and one for the APB devices. The table at `0x0002cda4` could name registers to look
+   at too, but both its lists are empty in this firmware; a third one, of six conditions
+   on `0x205000d0`, `0x205000d4` and `0x8b000100`, has no reader.
+2. It keeps what `0x8b0000a8` and `0x20500080` read, without bit 5 of each.
+3. If no APB device is needed it stops SIM0, I2C0, I2C1, PWM, GEA, both UARTs, PCM and PIN
+   (through `0x8b0020a8`), and if no AHB device is, all of the table but LCM, the flash
+   and the PSRAM (through `0x20502080`). Some notes choose other kinds of sleep that stop
+   the timers, the keypad, the GPIOs, the EIC, the ADI and the eFuse block too; no run got
+   there.
+4. It clears bits 3 to 8 of `0x8b0001c4`, so the codec's FIFOs are no longer the ARM's,
+   unless a driver noted bit 3 of `0x042fc0e8`.
+5. `0x0001f84c` says what the chip may switch off by itself: bits 21 and 22 of
+   `0x8b0002e4`, bits 0 to 8 of `0x8b000324` and bit 12 of `0x8b000330`. It undoes that
+   afterwards.
+6. The code in internal SRAM at `0x40000000` sets bits 3 and 4 of `0x205000d4` if no AHB
+   device is needed, and waits for an interrupt. Those bits make it a deep sleep
+   (inferred).
+7. It clears them, and sets the clocks it kept in step 2 through `0x8b0010a8` and
+   `0x20501080`.
+
+Without step 7 the phone would lose its clocks at the first sleep, which is how the set
+registers show what they do. Observed in the runs: in a deep sleep the clocks left are
+0x1c0 (AHB) and 0x47eb02c2 (APB), and only timers 0 and 1 run, which count at 32 kHz; so
+it makes no difference that the emulator lets the 26 MHz ones go on.
+
+At the start, `0x0001f6fe` lets the memory's analogue part sleep: bits 16 and 18 of
+`0x8b00022c`, then bit 25 of `0x8b000274`, and it waits until bits 10 to 14 of
+`0x8b000278` are 7. Waking it wants 0 there. `0x8b000274` also holds how long the hardware
+waits, which `0x0001f7c8` sets to 0.
+
+**Power-off and restart.** Switching off changes only two things here (observed): the LCD
+controller's clock goes off, and bit 0 of `0x8b000224` holds the panel in reset
+(`0x04001ba0`). The clocks stay on until the PMIC cuts the power ("Switching off"). A
+restart (`0x00010e0c`) tells the DSP with bit 1 of `0x8b000160`, holds it in reset with
+bit 16 of `0x8b001068`, and has the PMIC's watchdog do the rest (inferred). The running
+mark in `0x8b000228` can't outlast that: `0x00026df0` stops at an assertion if it finds
+the firmware's own.
+
+**USB lines, open.** `0x000212ca` tells what is plugged in from the two data lines, bits 0
+and 1 of `0x8b000240`, while it drives them through `0x8b000220` (bit 0 makes them plain
+inputs; what bits 5 to 7 pull is inferred to be the lines). Neither has a model or a
+proof: the emulator always reads 0, which the firmware takes for a computer's port, also
+when a charger is plugged in (#43). `0x8b000220` also has a bit for each SIM's pads
+(`0x04007466`).
 
 ### Blocks without a model
 

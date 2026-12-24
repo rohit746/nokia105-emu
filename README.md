@@ -395,6 +395,7 @@ its voice library does in a call.
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dsp.py` | DSP mailbox stub |
+| `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `stubs.py` | unidentified blocks that only have to look ready |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
 | `tests/test_units.py` | `make unit`: tests that need no dump |

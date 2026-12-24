@@ -51,6 +51,7 @@ import pmic  # noqa: E402
 import savedphone  # noqa: E402
 import sfc  # noqa: E402
 import stubs  # noqa: E402
+import syscon  # noqa: E402
 import threadx  # noqa: E402
 import watchdog  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
@@ -312,7 +313,8 @@ class Machine:
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.jpeg,
-                      self.spi1, self.lcdc, self.adi, self.watchdog, stubs.Stubs(self))
+                      self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
+                      stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))
         self.exc_log = open(args.out / "exceptions.log", "w")

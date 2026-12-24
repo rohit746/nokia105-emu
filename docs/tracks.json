@@ -1,5 +1,5 @@
 {
-  "source": "7cac403bb9a45845",
+  "source": "d0158fdb37d7fb15",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -8,10 +8,10 @@
   "blocks": 42542,
   "blocks_outside": 0,
   "levels": {
-    "L0": 178,
+    "L0": 177,
     "L1": 48,
-    "L2": 6402,
-    "L3": 1963
+    "L2": 6403,
+    "L3": 1964
   },
   "strays": [],
   "dsp_words": 26334,
@@ -412,10 +412,10 @@
       "blocks": 32,
       "blocks_outside": 0,
       "levels": {
-        "L0": 1,
+        "L0": 0,
         "L1": 0,
         "L2": 0,
-        "L3": 5
+        "L3": 6
       },
       "strays": [],
       "segments": {

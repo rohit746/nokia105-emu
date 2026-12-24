@@ -11,12 +11,6 @@ class Stubs:
 
     def registers(self):
         return {
-            # a hardware state machine (flash 0x1f720): setting bit 25 of
-            # 0x8b000274 must bring bits 10-14 of 0x8b000278 to 7, clearing
-            # it brings them to 0; timeouts raise errors 0xeaea0002 and
-            # 0xeaea0001
-            0x8b000278: lambda: (self.reg(0x8b000278) & ~(0x1f << 10)) | (
-                7 << 10 if self.reg(0x8b000274) & 1 << 25 else 0),
             # unidentified block at 0x88002000, perhaps the radio baseband
             # ADC used for power-up calibration: started through 0x88002134,
             # it signals done in 0x880020e0 (bit 28 for the 0x30 mode, kern

@@ -33,6 +33,13 @@ sharp (E6 at 1978 Hz instead of 1318.5, the whole tune 2.4 s instead of
 MIDI output in software instead of reprogramming the DAC, which suggests
 the rate is fixed; no register selecting it was found.
 
+Who the codec works for is in 0x8b0001c4, one of the chip's global registers:
+  bits 5, 6   DAC 1 and DAC 0 belong to the ARM, else to the DSP (0x0407f344)
+  bits 9, 10  what the codec plays comes from the ARM's side (0x0002083c)
+The FIFO of a DAC that isn't the ARM's takes nothing from it and asks the DMA
+for nothing, and sound from the ARM's side is only heard while the codec plays
+that side. The driver sets all four before it starts the DMA (observed).
+
 The audio power-up sequence also waits on a small analogue control block
 at 0x8a002000 (INTC line 16; pointer at RAM 0x4302ca0, helpers flash
 0x224d0..0x225d2): after a ramp it starts through bit 14 of +0x0c, the
@@ -94,6 +101,9 @@ OUT_DAC = 1 << 11 | 1 << 12
 OUTPUTS = ((1 << 0 | 1 << 13, 1 << 5 | 1 << 11),        # loudspeaker: amplifier, mixer
            (1 << 3 | 1 << 4, 1 << 8 | 1 << 9))          # headphones
 EARPIECE_AMP, EARPIECE_MIX, EARPIECE_GAIN, EARPIECE_MUTED = 1 << 1 | 1 << 5, 1 << 2, 0xf00, 0xf00
+ROUTE = 0x8b0001c4
+ROUTE_DAC = (1 << 6, 1 << 5)
+ROUTE_CODEC = 1 << 9 | 1 << 10
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
 # a longer silence between sounds is shortened to this in the WAV file (a
@@ -126,11 +136,17 @@ class Vbc:
     def registers(self):
         return {}, {a: partial(self.on_fifo_write, ch) for ch, a in enumerate(VBC_DA)}
 
+    def is_arms(self, ch):
+        """Whether DAC ch belongs to the ARM."""
+        return bool(self.m.regs.get(ROUTE, 0) & ROUTE_DAC[ch])
+
     def now(self):
         return self.m.nblocks * OUT_RATE // (1000 * self.m.blocks_per_ms)
 
     def audible(self):
-        """Whether the codec passes what the DACs play on to an output."""
+        """Whether the codec plays the ARM's side, and passes it on to an output."""
+        if not self.m.regs.get(ROUTE, 0) & ROUTE_CODEC:
+            return False
         amps, mix, gain = (self.m.regs.get(a, 0) for a in (OUT_AMPS, OUT_MIX, OUT_GAIN))
         return bool(amps & OUT_DAC) and (
             any(amps & amp and mix & mixer for amp, mixer in OUTPUTS)
@@ -161,6 +177,8 @@ class Vbc:
         return self.loud_until + margin_ms * OUT_RATE // 1000 > self.now()
 
     def on_fifo_write(self, ch, value):
+        if not self.is_arms(ch):
+            return
         sample = value & 0xffff
         self.push(ch, [sample - 0x10000 if sample & 0x8000 else sample])
 
@@ -290,13 +308,14 @@ class Dma:
         self.raw = [0] * CHANNELS       # raw interrupt bits per channel
         self.generation = [0] * CHANNELS  # bumped when a channel stops
         self.busy = [False] * CHANNELS
+        self.waiting = set()            # channels whose DAC isn't the ARM's
         self.blocks = 0
 
     def reg(self, ch, off):
         return self.m.regs.get(CH_BASE + CH_STRIDE * ch + off, 0)
 
     def registers(self):
-        reads, writes = {DMA_INT_STS: self.read_status}, {}
+        reads, writes = {DMA_INT_STS: self.read_status}, {ROUTE: self.on_route}
         for ch in range(CHANNELS):
             base = CH_BASE + CH_STRIDE * ch
             reads[base + PAUSE] = partial(self.read_pause, ch)
@@ -329,7 +348,12 @@ class Dma:
     def update_line(self):
         self.m.intc.set_line(IRQ_LINE, self.read_status())
 
+    def on_route(self, value):
+        for ch in sorted(self.waiting):
+            self.on_cfg(ch, self.reg(ch, CFG))
+
     def on_cfg(self, ch, value):
+        self.waiting.discard(ch)
         if not value & CFG_EN or self.reg(ch, PAUSE) & PAUSE_REQ:
             if self.busy[ch]:           # stopped: drop its pending completion
                 self.busy[ch] = False
@@ -341,6 +365,9 @@ class Dma:
         if dst not in VBC_DA:
             # only audio transfers are modelled
             self.m.unmodelled(f"DMA channel {ch} from {self.reg(ch, SRC):08x} to {dst:08x}")
+            return
+        if not self.vbc.is_arms(VBC_DA.index(dst)):
+            self.waiting.add(ch)
             return
         length = self.reg(ch, BLK) & 0x1ffff or self.reg(ch, FRAG) & 0x1ffff
         data = bytes(self.m.uc.mem_read(self.reg(ch, SRC), length))
