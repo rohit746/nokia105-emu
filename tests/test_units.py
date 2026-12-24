@@ -76,6 +76,7 @@ import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
 import storage  # noqa: E402
 import threadx  # noqa: E402
+import watchdog  # noqa: E402
 import tracks  # noqa: E402
 import veneers  # noqa: E402
 
@@ -121,6 +122,20 @@ class FakeMachine:
 
     def schedule(self, delay, callback):
         self.events.append((self.nblocks + delay, callback))
+        return self.events[-1]
+
+    def cancel(self, event):
+        self.events = [e for e in self.events if e is not event]
+
+    def pass_ms(self, ms):
+        """Let time pass, with what is scheduled for it."""
+        end = self.nblocks + ms * self.blocks_per_ms
+        while due := [e for e in self.events if e[0] <= end]:
+            event = min(due, key=lambda e: e[0])
+            self.events.remove(event)
+            self.nblocks = event[0]
+            event[1]()
+        self.nblocks = end
 
     def set_line(self, line, level):
         self.lines[line] = bool(level)
@@ -322,6 +337,7 @@ class SavedPhone(TempDir):
 class Sound(TempDir):
     def vbc(self):
         m = FakeMachine()
+        m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.OUTPUTS[0][0], audio.OUT_MIX: audio.OUTPUTS[0][1]}
         return m, audio.Vbc(m, self.dir / "audio.wav")
 
     def frames(self):
@@ -339,6 +355,23 @@ class Sound(TempDir):
         self.assertEqual(len(frames), 32000 + 320)
         self.assertEqual(list(frames[:161]), [1000] * 160 + [0])
         self.assertEqual(list(frames[31999:32161]), [0] + [2000] * 160 + [0])
+
+    def test_only_an_output_that_is_on_sounds(self):
+        m, vbc = self.vbc()
+        self.assertTrue(vbc.audible())
+        m.regs[audio.OUT_MIX] = 0
+        self.assertFalse(vbc.audible())
+        vbc.push(0, [1000] * 160)
+        m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.EARPIECE_AMP, audio.OUT_MIX: audio.EARPIECE_MIX}
+        vbc.push(0, [2000] * 160)
+        m.regs[audio.OUT_GAIN] = audio.EARPIECE_MUTED
+        vbc.push(0, [3000] * 160)
+        m.regs[audio.OUT_AMPS] = audio.EARPIECE_AMP     # no channel of the DAC
+        m.regs[audio.OUT_GAIN] = 0
+        self.assertFalse(vbc.audible())
+        m.nblocks = 15 * MS
+        vbc.close()
+        self.assertEqual(list(self.frames()), [0] * 160 + [2000] * 160 + [0] * 160)
 
     def test_long_silence_is_shortened_without_building_it(self):
         m, vbc = self.vbc()
@@ -466,6 +499,27 @@ class Clocks(unittest.TestCase):
                 if at == m.nblocks:
                     callback()
         self.assertTrue(p.rtc_status & pmic.RTC_INT_ALARM)
+
+    def test_alarm_mark(self):
+        """A write to the RTC's spare word is read at the other address."""
+        m = FakeMachine()
+        p = pmic.Pmic(m, datetime.datetime(2026, 1, 1))
+        p.registers()[1][pmic.RTC_SPARE_SET](0xbba5)
+        self.assertEqual(p.kept(False), {pmic.RTC_SPARE: 0xbba5})
+
+    def test_calibration(self):
+        """The flag is there once a measurement has started, until the
+        driver clears it, and an exact clock divides by 1."""
+        m = FakeMachine()
+        a = adi.Adi(m, {})
+        writes = a.registers()[1]
+        m.regs[adi.CAL_N_LO] = 0xffff
+        self.assertEqual(a.readers[adi.CAL_DONE](), 0)
+        writes[adi.CAL_START](1)
+        self.assertEqual(a.readers[adi.CAL_DONE](), 1)
+        self.assertEqual(a.cal_ticks(), 6_500_000)      # what 0x00017c90 divides for 65536 cycles
+        writes[adi.CAL_CLR](3)
+        self.assertEqual(a.readers[adi.CAL_DONE](), 0)
 
     def test_timer(self):
         m = FakeMachine()
@@ -596,6 +650,167 @@ class Pins(unittest.TestCase):
         self.assertEqual(self.read(17, gpio.RIS), 1)
         self.write(17, gpio.IE, 1)
         self.assertTrue(self.pending(17))
+
+
+class PowerChip(unittest.TestCase):
+    """The PMIC's EIC, interrupt sources, resets and power-off."""
+    IRQ = 1 << 5
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.p = pmic.Pmic(self.m, datetime.datetime(2026, 1, 1))
+        self.reads, self.writes = self.p.analog_reads(), self.p.registers()[1]
+        self.level = 0
+        self.m.eic_inputs = lambda: self.level
+
+    def write(self, addr, value):
+        self.m.regs[addr] = value
+        if addr in self.writes:
+            self.writes[addr](value)
+
+    def eic(self, off, value=None):
+        if value is None:
+            return self.reads[pmic.EIC_BASE + off]()
+        self.write(pmic.EIC_BASE + off, value)
+
+    def set_level(self, level):
+        self.level = level
+        self.p.update()
+
+    def open_line(self, line, ms):
+        """As the firmware's driver does (0x00020b52)."""
+        self.write(pmic.ANA_INT_EN, self.IRQ)
+        self.eic(pmic.EIC_IEV, 1 << line)
+        self.eic(pmic.EIC_TIME + 4 * line, ms | pmic.EIC_TIME_ON)
+        self.eic(pmic.EIC_IE, 1 << line)
+        self.eic(pmic.EIC_TRIG, 1 << line)
+
+    def test_a_level_has_to_last(self):
+        self.open_line(1, 50)
+        self.set_level(2)
+        self.m.pass_ms(49)
+        self.assertEqual(self.eic(pmic.EIC_MIS), 0)
+        self.set_level(0)
+        self.m.pass_ms(5)
+        self.set_level(2)
+        self.m.pass_ms(49)
+        self.assertEqual(self.eic(pmic.EIC_MIS), 0)
+        self.m.pass_ms(1)
+        self.assertEqual(self.eic(pmic.EIC_MIS), 2)
+        self.assertTrue(self.m.lines[pmic.ANA_IRQ_LINE])
+
+    def test_one_interrupt_for_a_trigger(self):
+        self.open_line(1, 0)
+        self.set_level(2)
+        self.eic(pmic.EIC_CLR, 2)
+        self.m.pass_ms(1000)
+        self.assertFalse(self.m.lines[pmic.ANA_IRQ_LINE])
+        self.eic(pmic.EIC_TRIG, 2)
+        self.assertTrue(self.m.lines[pmic.ANA_IRQ_LINE])
+        self.assertEqual(self.eic(pmic.EIC_TRIG), 0)
+
+    def test_only_shown_lines_have_a_level(self):
+        self.level = 0x102
+        self.assertEqual(self.eic(pmic.EIC_DATA), 0)
+        self.eic(pmic.EIC_MASK, 2)
+        self.assertEqual(self.eic(pmic.EIC_DATA), 2)
+
+    def test_sources_can_be_off(self):
+        self.open_line(1, 0)
+        self.set_level(2)
+        self.write(pmic.ANA_INT_EN, 0)
+        self.assertEqual(self.reads[pmic.ANA_INT_STS](), 0)
+        self.assertFalse(self.m.lines[pmic.ANA_IRQ_LINE])
+        self.write(pmic.ANA_INT_EN, self.IRQ)
+        self.assertEqual(self.reads[pmic.ANA_INT_STS](), self.IRQ)
+
+    def test_reset(self):
+        self.open_line(1, 50)
+        self.set_level(2)
+        self.write(pmic.BLOCK_RESET, pmic.RESET_EIC)
+        self.m.pass_ms(100)
+        self.assertEqual(self.eic(pmic.EIC_RIS), 0)
+        self.assertEqual(self.m.regs[pmic.EIC_BASE + pmic.EIC_IE], 0)
+
+    def test_reset_cause_is_cleared_through_another_register(self):
+        self.m.regs[pmic.RESET_CAUSE] = 1 << 7 | 1 << 11 | 1 << 12
+        self.write(pmic.RESET_CONTROL, 1 << 14)
+        self.assertEqual(self.reads[pmic.RESET_CAUSE](), 1 << 7 | 1 << 12)
+        self.write(pmic.RESET_CONTROL, 1 << 15)
+        self.assertEqual(self.reads[pmic.RESET_CAUSE](), 1 << 7)
+
+    def test_only_all_supplies_unlocked_switch_it_off(self):
+        off = []
+        self.m.power_off = lambda: off.append(1)
+        self.m.adi = adi.Adi(self.m, {})
+        self.write(pmic.POWER_DOWN, 0x1f)
+        self.write(adi.PWR_PROTECT, adi.PWR_KEY)
+        self.write(pmic.POWER_DOWN, 0x20)
+        self.write(pmic.POWER_DOWN, 0x04)
+        self.assertEqual(off, [])
+        self.write(pmic.POWER_DOWN, 0x3f)
+        self.assertEqual(off, [1])
+
+
+class WatchdogTimer(unittest.TestCase):
+    def setUp(self):
+        self.m = FakeMachine()
+        self.m.regs[pmic.ANA_INT_EN] = 0
+        self.restarts = []
+        self.m.restart = lambda: self.restarts.append(self.m.nblocks // MS)
+        self.w = watchdog.Watchdog(self.m)
+        self.reads, self.writes = self.w.analog_reads(), self.w.registers()[1]
+
+    def set(self, *pairs):
+        """Between unlocking and locking it, as the firmware's driver."""
+        for addr, value in ((watchdog.LOCK, watchdog.UNLOCK), *pairs, (watchdog.LOCK, 0x1aae)):
+            self.writes[addr](value)
+
+    def load(self, ticks):
+        self.set((watchdog.LOAD_HI, ticks >> 16), (watchdog.LOAD_LO, ticks & 0xffff))
+
+    def start(self, ticks, control=9):
+        self.set((watchdog.CTRL, control), (watchdog.IRQ_HI, 1), (watchdog.IRQ_LO, 0xffff))
+        self.load(ticks)
+        self.set((watchdog.CTRL, control | watchdog.CTRL_RUN))
+
+    def test_restarts_unless_fed(self):
+        self.start(8 * watchdog.HZ)
+        for _ in range(3):
+            self.m.pass_ms(3000)
+            self.load(8 * watchdog.HZ)
+        self.assertEqual(self.reads[watchdog.INT_RAW](), 0)
+        self.m.pass_ms(7999)
+        self.assertEqual(self.restarts, [])
+        self.assertEqual(self.reads[watchdog.INT_RAW](), 1)
+        self.m.pass_ms(1)
+        self.assertEqual(self.restarts, [17000])
+
+    def test_feeding_leaves_no_stale_events(self):
+        self.start(8 * watchdog.HZ)
+        self.load(8 * watchdog.HZ)
+        self.assertEqual(len(self.m.events), 2)
+
+    def test_clear_and_stop(self):
+        self.start(4 * watchdog.HZ)
+        self.m.pass_ms(1)
+        self.assertEqual(self.reads[watchdog.INT_RAW](), 1)
+        self.set((watchdog.INT_CLR, 1), (watchdog.CTRL, 9))
+        self.assertEqual(self.reads[watchdog.INT_RAW](), 0)
+        self.m.pass_ms(60_000)
+        self.assertEqual(self.restarts, [])
+
+    def test_locked(self):
+        self.start(watchdog.HZ)
+        self.writes[watchdog.CTRL](0)
+        self.m.pass_ms(1000)
+        self.assertEqual(self.restarts, [1000])
+
+    def test_without_restart(self):
+        self.start(watchdog.HZ, control=1)
+        self.m.pass_ms(5000)
+        self.assertEqual(self.restarts, [])
+        self.assertEqual(self.w.ticks(), 0)
 
 
 class Keys(unittest.TestCase):
@@ -1580,6 +1795,23 @@ class Analog(unittest.TestCase):
         m.regs[adi.ADC_CHANNEL] = 0x60
         self.assertEqual(a.adc_result(), 0x400)
 
+    def test_conversion(self):
+        m = FakeMachine()
+        a = adi.Adi(m, {})
+        writes, done = a.registers()[1], a.readers[adi.ADC_DONE]
+        writes[adi.ADC_CTRL](adi.ADC_START)         # not on
+        self.assertEqual(done(), 0)
+        writes[adi.ADC_CTRL](adi.ADC_ON | adi.ADC_START)
+        self.assertEqual(done(), 1)
+        writes[adi.ADC_CLR](1)
+        self.assertEqual(done(), 0)
+
+    def test_supplies_start_at_their_first_voltage(self):
+        m = FakeMachine()
+        a = adi.Adi(m, {})
+        m.regs[adi.RD_CMD] = 0x43c
+        self.assertEqual(a.read_data(), 0x43c << 16 | 0xa0)
+
     def test_codec(self):
         self.assertEqual(adi.codec_status(0x6006), 0x6006)
         self.assertEqual(adi.codec_status(0xe006) & 0x1400, 0x1400)
@@ -2456,6 +2688,21 @@ class Machines(MachineCase):
         self.assertEqual(again.pmic.clock(), datetime.datetime(2026, 1, 1, 0, 1, 1))
         self.assertEqual([x.args.out for x in (m, again, third)],
                          [self.dir / "out", self.dir / "out" / "boot2", self.dir / "out" / "boot3"])
+
+    def test_restarted_by_the_watchdog(self):
+        """The program starts it with 33 ticks and hangs. The next boot finds
+        the RAM and the marks, but the one that such a restart clears."""
+        rom = (poke(emu.IRAM_BASE, 0x1234) + poke(pmic.MARKS[0], 0x1f1f) + poke(pmic.MARKS[1], 0x1f1f)
+               + poke(watchdog.LOCK, watchdog.UNLOCK) + poke(watchdog.LOAD_LO, 33)
+               + poke(watchdog.CTRL, watchdog.CTRL_RUN | watchdog.CTRL_RESTART) + LOOP_WFI)
+        m = self.run_machine(self.machine(rom, "--max-blocks", str(1000 * MS)))
+        self.assertEqual(m.stop_reason, emu.RESTARTED)
+        self.assertTrue(m.restarted)
+        with contextlib.redirect_stdout(io.StringIO()):
+            again = self.closing(m.successor())
+        self.assertEqual(self.word(again, emu.IRAM_BASE), 0x1234)
+        self.assertEqual([again.regs.get(a, 0) for a in pmic.MARKS[:2]], [0x1f1f, 0])
+        self.assertEqual([self.closing(again.successor()).regs.get(a, 0) for a in pmic.MARKS[:2]], [0, 0])
 
     def test_out_is_created(self):
         self.machine(LOOP_WFI, "--out", str(self.dir / "a" / "b"))

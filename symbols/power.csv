@@ -13,7 +13,7 @@ address,kind,name,module,level,evidence
 0x00010dd0,label,,power,L0,"observed: in 0x00010d5c, starts the write of 0x6e7f to 0x82001588"
 0x00010df6,thumb,power_off,power,L3,"void (void): marks the clock as kept, turns every interrupt off and cuts the power with 0x00010d5c; never returns; observed: tools/drivers.py power: writes 0x820011d4, 0x8000002c and 0x8000102c first, reads 0x820011d0 and 0x8200151c"
 0x00010e0a,label,,power,L0,"observed: in 0x00010df6, a branch to itself"
-0x00010e0c,thumb,dsp_stop_for_reset,power,L3,"void (void): before a restart: tells the DSP to stop, waits 30 ms, starts the watchdog in reset mode, turns the FIQs off, waits 100 ms and stops both parts of the watchdog; observed: tools/drivers.py dsp-assert: writes 0x30000fe4, 0x30000fe0 and 0x8b000160 first, reads 0x82001048"
+0x00010e0c,thumb,dsp_stop_for_reset,power,L3,"void (void): before a restart: tells the DSP to stop, waits 30 ms, turns the interrupts off and starts the watchdog with 2.4 ms to go (0x00017950), which restarts the chip in the 100 ms that it then waits; observed: tools/drivers.py dsp-assert: writes 0x30000fe4, 0x30000fe0 and 0x8b000160 first, reads 0x82001048"
 0x00010e60,thumb,dsp_stop_for_download,power,L2,"void (void): stops the DSP and the watchdog and goes to the boot block's download loop at 0x000169e2, which never comes back; inferred: from its code"
 0x00010fe6,thumb,pin_strap_read,power,L2,int (void): sets bit 0 of 0x8b000220 and returns bit 1 of 0x8b000240; inferred: from its code
 0x00011032,thumb,assert_hardware_init,power,L3,"void (void): sets bit 2 of 0x8b0001c4, stops USB and sets two pins, before an assertion prints; observed: tools/drivers.py dsp-assert: writes 0x8000002c, 0x20400000 and 0x8c0001a8 first, reads 0x20400000"

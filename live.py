@@ -22,10 +22,10 @@ edge (up twice on the home screen toggles it).
 Holding the red key switches the phone off (Switch off!); holding it again
 switches it back on, booting from the saved phone with its clock carried
 on. Plugging the charger into a phone that is off starts it charging, as
-on the phone (hold the red key then to switch it on). If the emulator itself
+on the phone (hold the red key then to switch it on). When the phone hangs and
+its watchdog restarts it, it boots again by itself. If the emulator itself
 stops, on an error say, holding the red key restarts the phone the same way. Each
-time the phone is switched on again its output goes to out/boot2, out/boot3
-and so on.
+time the phone boots again its output goes to out/boot2, out/boot3 and so on.
 
 Screenshots (the screen at 3x, and the whole phone) and recordings (an
 animated GIF of the screen) go to out/shots/.
@@ -290,6 +290,8 @@ class Window:
             # switched off on the charger: the charger keeps it charging
             self.power_on(key=False)
             off = False
+        elif self.m.restarted and not self.closing:
+            self.power_on(key=False)        # by itself, as the phone does
         version = (self.m.lcdc.refreshes, self.m.panel.pixels, backlight, off)
         if version != self.shown:
             if self.shown is None or version[:2] != self.shown[:2]:

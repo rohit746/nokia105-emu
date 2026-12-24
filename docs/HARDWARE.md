@@ -1886,7 +1886,9 @@ call it:
   itself says what went wrong.
 
 It holds off interrupts, says and keeps what it was given, and with
-`0x042f9004` at 1, as in this phone, stays at `0x00012022`, a branch to itself.
+`0x042f9004` at 1, as in this phone, restarts it: `0x04004320` leaves a code for
+the next start and `0x00010e0c` starts the watchdog with 2.4 ms to go. The
+branch to itself at `0x00012022` behind that is never left.
 Otherwise it offers a menu over the serial port (**inferred**): the table at
 `0x00028c40` has 72 bytes for each command, the text that begins with its key,
 the function and whether it may run by itself. The commands print the threads,
@@ -1944,6 +1946,7 @@ marked `?` unless its call names the right function.
 | Digital EIC (debounced inputs) | `0x8a001000` | 11 | `eic.py` |
 | ADI bus to the PMIC | `0x82000000` | | `adi.py` |
 | PMIC (SC1161): RTC, EIC, ADC | `0x82001000` (via ADI) | 36 | `pmic.py`, `adi.py` |
+| PMIC's watchdog | `0x82001040` (via ADI) | | `watchdog.py` |
 | DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
 | DMA controller | `0x20100000` | 31 | `audio.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
@@ -1969,8 +1972,14 @@ Reads go through the ADI: write the register offset to `0x82000008`, read
 `0x8200000c` (offset << 16 | value).
 
 - Chip id `0x82001400`/`04` = `0xa000`/`0x1161`.
-- ADC `0x82001300`: channel register `+0x04` (channel | `0x20` scale | `0x40`),
-  result `+0x4c`, done `+0x5c` bit 0. Register value `0x62` is the battery
+- Interrupts: each source has a bit in `0x82001028` that lets it through
+  (flash `0x166d6`, `0x1674a`), and shows in `0x82001020`.
+- ADC `0x82001300`: bit 0 on, bit 1 starts; channel register `+0x04`
+  (channel | `0x20` scale | `0x40`), result `+0x4c`, done `+0x5c` bit 0, which
+  writing 1 to `+0x54` clears. Nothing switches it on before the first
+  conversion of a start, which so takes 2 ms until the driver gives up, sets
+  it up (flash `0x179b2`) and tries again (observed in the emulator; that it
+  doesn't convert while it is off is *inferred*). Register value `0x62` is the battery
   voltage (mV = 690 + 1.25 × raw, must be ≥ 3380 to boot); `0x60` is a
   periodic check (flash `0x1b636`) whose converted value must stay in
   985..1058, else the phone shows a warning and powers off after 3 s. It
@@ -1989,11 +1998,72 @@ Reads go through the ADI: write the register offset to `0x82000008`, read
   0 = off, bits 1-4 = level (Intensity 1-7, default 4); `0x82001540` is
   the keypad, bit 11 = off, bits 12-15 = level. Both step through their
   levels 10 ms apart when switched.
-  The high byte of spare register `0x820011d0` must be `0xbb` or boot
-  resets the clock to 2023-01-01 (flash `0x1727c`).
-- EIC `0x82001200`: data `+0x00`, polarity `+0x14`, enable `+0x18`, raw
-  `+0x1c`, masked `+0x20`. Inputs: bit 0 = charger, bit 1 = power key
-  (pressed = 1), bit 8 = battery present.
+- The RTC's spare word is read at `0x820011d0` and written at `0x820011d4`
+  (flash `0x17028`). Its high byte must be `0xbb` or boot resets the clock to
+  2023-01-01 (flash `0x1727c`); the low one is `0xa5` with an alarm set, `0xa4`
+  without.
+- EIC `0x82001200`: data `+0x00`, for the lines switched on in `+0x04`,
+  polarity `+0x14`, enable `+0x18`, raw `+0x1c`, masked `+0x20`, clear `+0x24`,
+  trigger `+0x28`, and from `+0x40` on a word for each line with how long it has
+  to keep its level (low 12 bits, ms; bit 14 on). A line interrupts once for
+  each trigger, when its level has been that of its polarity for that long; the
+  handler (kern `0x403e4b0`) triggers it again (*inferred* from the driver, and
+  from Linux's for later chips of the family). Inputs: bit 0 = charger, 200 ms,
+  bit 1 = power key (pressed = 1), 50 ms, bit 8 = battery present, 100 ms.
+- Watchdog `0x82001040`, at 32,768 Hz: time to load, low and high half `+0x00`
+  and `+0x04`; control `+0x08`, bit 0 interrupt, 1 runs, 3 restarts the chip at
+  0; clear `+0x0c`, interrupt `+0x10`; all behind a lock, `0xe551` in `+0x20`;
+  the count at which it interrupts `+0x2c` and `+0x30`, 4 s
+  (flash `0x20c00`, `0x20cc0`). It starts with 20 s (`0x17932`), and the watch
+  over the tasks gives it 8 s every 3 s (kern `0x403c046`). The firmware also
+  restarts the phone with it (`0x17950`).
+- After a restart by the watchdog, the PMIC keeps `0x82001568` and `0x82001570`
+  and clears `0x8200156c`: with all three at the running mark before, the
+  firmware takes just that for one (flash `0x111da`), and starts without the
+  power key. It also runs code that it left in the PSRAM, which so keeps its
+  contents (observed in the emulator: it crashes there with an empty one).
+  Other causes are bits 7, 11 and 12 of `0x82001574`; bits 14 and 15 of
+  `0x82001578` clear the last two (flash `0x110a8`, `0x110f2`, *inferred*).
+- Slow clock `0x82001080`: measures it against 3.25 MHz over a number of its
+  cycles and divides it down to 32,768 Hz (flash `0x17e0a`). The rate of the
+  fast clock is *inferred*: only with that one does an exact slow clock give the
+  divider 1 (`0x17c90`). The emulator has the result at once; the 65,536
+  cycles that the firmware asks for would be about 2 s.
+- Supplies, by number, from the tables at `0x43027ec` and `0x43028dc` (observed):
+  the power-down bit, and where the voltage is set, in steps of 10 mV (6.5 mV
+  for `0x0f`):
+
+  | Supply | Power-down | Voltage | At first |
+  |---|---|---|---|
+  | `0x06` | `0x82001418` bit 4 | `0x820014a8` | 1.10 V |
+  | `0x0a` | `0x82001448` bit 0 | `0x82001444` | 1.80 V |
+  | `0x0b` | `0x82001454` bit 0 | `0x82001450` | 1.80 V |
+  | `0x0e` (USB, kern `0x402a92c`) | `0x8200147c` bit 0 | `0x82001480` | 3.30 V |
+  | `0x0f` | `0x8200149c` bit 0 | `0x820014a0` | 1.80 V |
+  | `0x1d` | `0x82001460` bit 0 | `0x8200145c` | 3.00 V |
+  | `0x1e` (fuses, flash `0x214b0`) | `0x82001438` bit 0 | `0x8200143c` | 2.80 V |
+  | `0x1f` | `0x82001484` bit 0 | `0x82001488` | 1.80 V |
+  | `0x21` | `0x82001418` bit 2 | `0x82001498` | 1.80 V |
+  | `0x23` | `0x82001418` bit 1 | `0x82001468` | 2.80 V |
+  | `0x28` | `0x82001544` bit 8 | `0x82001544` low byte | 3.00 V |
+  | `0x29` | `0x82001418` bit 3 | `0x82001490` | 1.80 V |
+  | `0x2a` | `0x8200146c` bit 0 | `0x82001470` | 3.30 V |
+  | `0x2e` | `0x82001418` bit 5 | `0x82001478` | 1.80 V |
+
+  "At first" is what the driver takes for the present voltage before it has
+  set any, so what the register holds after power-on (*inferred*). It steps from
+  what it reads there to a new value, 0.5 ms a step (flash `0x1f3fa`): from 0
+  instead, the start took 84 ms longer.
+- `0x82001414` holds blocks in reset, a bit each: 1 RTC, 2 watchdog, 3 EIC,
+  4 PWM, 5 ADC, 6 codec. `0x82001408`, `0x8200140c` and `0x82001410` switch
+  their clocks. What a reset of the codec undoes is not known; no code would
+  notice.
+- Codec, `0x82001380` to `0x820013d4` and `0x820012b0`: supplies, paths, gains and
+  its calibration (kern `0x402b1f0` to `0x402bfa0`; "Sound").
+- Charger, `0x82001550` to `0x8200155c`: "Battery and charger".
+
+The registers that are plain storage, with what each is for, are in
+[`registers/pmic.csv`](../registers/pmic.csv).
 
 ### Timers (`0x81000000`, `0x81001000`)
 
@@ -2179,6 +2249,13 @@ and 3 with no timeout; without them `SPRD_CODEC_TASK` spins forever and,
 being of higher priority, starves the MMI. The mixer drops the samples when the active profile
 mutes ringtones (Silent). Keypad tones take the same path.
 
+What the DACs play is heard only through an amplifier that is on (bits of
+`0x8200139c`) and mixed in (bits of `0x820013a0`): `audio.py` has them for the
+loudspeaker, the headphones and the earpiece, and plays silence without one.
+The gains in `0x820013a4` have 4 steps for the loudspeaker and 16 for the
+others. How loud a step is, the firmware doesn't say, so the emulator leaves
+them out, but for the earpiece's 15, which mutes it (kern `0x402b8dc`).
+
 ### Flash and saved state
 
 [FLASH.md](FLASH.md) maps every byte of the flash, and the areas below.
@@ -2234,7 +2311,13 @@ when unplugged. While charging, a check every 500 ms (flash `0x1b760`):
 - stops on status bit 1 or 0 (flash `0x212b6`, `0x212c0`) as a fault
   (reason 5: "Not charging").
 
-Bit 0 of `0x82001550` switches charging off (flash `0x210da`).
+Bit 0 of `0x82001550` switches charging off (flash `0x210da`). Its bits 4 and 5
+are the voltage at the end of a charge, 6 to 11 a trim; `0x82001554` has the
+charging current from 300 mA on in steps of 50 mA in bits 10 to 14, the voltage
+to charge again from in 6 to 9, and the one that is too much in 0 to 5;
+`0x82001558` the current that ends a charge, as a share, in bits 2 and 3 (flash
+`0x21120` to `0x2124e`). The emulated battery charges at `--charge-minutes`
+whatever the current.
 
 The small scale has to be calibrated, from the eFuse (`0x82002000`: block
 number written to both halves of `+0x08`, data at `+0x00`). The kernel
@@ -2495,7 +2578,8 @@ then 3 s power-off timer), kernel `0x0400425e` (power down), flash
 Holding the red key opens the power menu, and holding on chooses Switch
 off!: the goodbye screen, then flash `0x10d5c` sets the power-down bit of
 each supply (`0x82001438`..`9c`), unlocks `0x82001588` with `0x6e7f` and
-writes `0x1f` to `0x82001418`, and spins at `0x10e0a`. Nothing else writes
-`0x82001418`, so the emulator takes that write as the chip cutting its
-power and ends the run. Switching on is a cold boot with the power key
+writes `0x1f` to `0x82001418`, and spins at `0x10e0a`. That register has the
+power-down bits of single supplies too (the table under "PMIC"), so the emulator
+takes all five at once, unlocked, as the chip cutting its power, and ends the
+run. Switching on is a cold boot with the power key
 held, from the flash as it was saved.

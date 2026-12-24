@@ -181,6 +181,11 @@ as the start mode. In the normal run all are 0 and nothing is written
 With a flag in memory set, 0x15 is written instead, which the next first stage
 takes for the request for download mode (`0x00011350`, inferred).
 
+The second is a restart by the PMIC's watchdog: the emulator's, which clears
+`0x8200156c` alone and keeps the RAM, gives the code 0xc, and the phone starts
+again without the power key (observed; `--force 10000:0x8200135c=0` in the live
+window). That the chip itself clears that word is inferred from the test.
+
 ## Memory map
 
 `tools/boot.py --map` prints it (observed). Before paging, both maps are 4,096
@@ -297,7 +302,7 @@ module's matter, not the boot path's.
 - What the hardware shows at reset. Bits 1 and 2 of `0x205000e0`, the fuses and
   the PMIC's registers are as the emulator sets them. Who sets bit 2 and
   `0x20500164` is unknown.
-- The meaning of the bits in `0x82001574`, and of the codes 0xc, 0x13 and 0x14.
+- The meaning of the bits in `0x82001574`, and of the codes 0x13 and 0x14.
 - The PSRAM's timings: the emulated chip gives 0 for its maker, so the first
   stage's table (`0x00002e70`) isn't used.
 - The ends of failures: no run has a wrong RSA signature, a kernel that doesn't

@@ -1,17 +1,17 @@
 {
-  "source": "f4e018d9933e2837",
+  "source": "7cac403bb9a45845",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
   "functions": 25590,
-  "executed": 6728,
-  "blocks": 42515,
+  "executed": 6730,
+  "blocks": 42542,
   "blocks_outside": 0,
   "levels": {
     "L0": 178,
     "L1": 48,
-    "L2": 6404,
-    "L3": 1961
+    "L2": 6402,
+    "L3": 1963
   },
   "strays": [],
   "dsp_words": 26334,
@@ -21,7 +21,7 @@
       "code": 105556,
       "data": 81040,
       "functions": 1788,
-      "executed": 1037
+      "executed": 1039
     },
     "kern": {
       "size": 771604,
@@ -294,7 +294,7 @@
     "open": {},
     "runs": {
       "elsewhere": 4,
-      "made": 997
+      "made": 999
     }
   },
   "named": 4194304,
