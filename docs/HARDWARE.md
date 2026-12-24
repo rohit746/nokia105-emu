@@ -2026,19 +2026,99 @@ to 2 s (kern `0x40220ec`), so the emulator always reports it.
 
 ### JPEG decoder (`0x20200000` / `0x20210000`)
 
-The firmware parses JPEG headers itself and programs the hardware with
-quantisation tables (`+0x300`, bit-reversed order), Huffman symbols
-(`0x20202000`), image size (`+0x0c`), output buffers (`+0x40`..`+0x4c`)
-and the entropy-coded scan (`+0x50`). Writing bit 31 of `0x20210400`
-starts the decode; output comes in bands of rows through
-`0x20211808`..`18`, with a one-hot output-pair select. The emulator
-rebuilds a baseline JPEG from that state and decodes it with Pillow.
+One block decodes JPEGs, makes them, and converts pictures: colours, a part of
+the picture, size. Interrupt line 38 (`0x040677e4`) is for all of it. All of this
+is **inferred** from the driver's code unless it says otherwise.
 
-The same block then converts the YCbCr result to RGB565, cropping and
-scaling (`ctrl` bit 1, source rectangle `+0x134`/`+0x138`, output size
-`+0x10`, output address `+0x50`, start `+0x64`), and signals completion
-with interrupt bit 4 on line 38. If that interrupt never comes, the MMI
-waits 3 s and converts in software.
+**The decoder.** The firmware reads the headers itself (`0x081064ca`) and gives the
+block the tables, the kind of sampling and the coded picture (`0x080fe908`):
+
+| Register | |
+|---|---|
+| `0x20200000` | bit 4 opens the tables, bit 7 says that they are open, bit 1 selects the converter |
+| `0x2020000c` | size of the picture that is written, in whole MCUs: width from bit 0, height from bit 16 |
+| `0x20200020`, `24`, `28` | interrupts: raw, enabled, write 1 to clear |
+| `0x20200040`, `44` | first pair of buffers, for Y and CbCr; `48`, `4c` the second |
+| `0x20200050`, `54` | the two buffers of the coded picture |
+| `0x20200300` | quantisation, luma and then chroma: 32 words of two entries, entry i for the coefficient whose number has the 6 bits of i in reverse (`0x08105ac0`) |
+| `0x20202000` | 162 words of Huffman symbols: AC luma in bits 0 to 7, AC chroma, DC luma, DC chroma (`0x0828da08`, `0x0828da46`) |
+| `0x20210000` | bit 12: make a JPEG rather than decode one (`0x0407f8fc`) |
+| `0x20210004` | MCUs in a row from bit 0, rows of them from bit 12, kind of sampling from bit 24 (`0x08105f36` has the numbers) |
+| `0x20210400` | words in a buffer of the coded picture; bit 31 goes on with the first, bit 30 with the second (`0x080fe814`) |
+| `0x20210404` | bit 31 forgets the coded picture; reads how many words were taken from the buffer |
+| `0x20210408` | bit 0 skips as many bits as bits 24 and up say (`0x0827ed54`) |
+| `0x20210418` | bit 31: ready; what it holds of the buffer already, below |
+| `0x20210800` | bit 0 decodes as many MCUs as `0x2021087c` says; bit 30 reads 1 after an error |
+| `0x20210870`, `74`, `78` | the DC predictors, given before a slice and read after it (`0x080fea16`) |
+| `0x20210880` | MCUs between restarts, `0x3ffff` for none |
+| `0x20210884`, `88` | which code lengths there are, DC and AC: length 1 in bit 15, luma in the high half (`0x0828d93a`) |
+| `0x2021088c`, `cc` | the last DC code of each length, luma and chroma, 16 words each (`0x0828d8e4`) |
+| `0x2021090c`, `4c` | the same for AC from bit 8 on, with the place of the symbols in bits 0 to 7 (`0x0828d90a`) |
+| `0x20211800` | bits 12 and 13: halve the picture so often |
+| `0x20211808` | the MCU that is next: column from bit 0, row from bit 16 |
+| `0x2021180c` | how many MCUs go into a buffer |
+| `0x20211810` | bits 0 and 1: the pairs of buffers that may be filled; bit 2 reads 1 when the picture is done |
+| `0x20211818` | bit 0: write the picture |
+
+The codes of a length follow those of the shorter ones as in any JPEG, so the last
+code of each length gives the whole table (`0x0828dae4`). The symbols of the AC
+codes are in the order of the codes. Those of the DC codes have a place for each
+length: length n has room for 2^n of them, but no more than 12, behind the shorter
+ones (`0x0828da08`).
+
+The decoder gives one pair of Cb and Cr for two dots of a line, whatever the picture
+has: for each line when an MCU has one row of blocks of Y, else for every second one
+(`0x08261894`). So 4:4:4 and 4:1:1 become 4:2:2. Grey pictures have no CbCr.
+
+The driver works in two ways. One waits in a loop for each band
+(`0x080fea56`), with interrupts off. The other (`0x0827ed94`, T_JPEG) gets
+interrupt 9 for a full buffer, 7 when the coded picture in a buffer is used up, so
+that it fills the other one, and 12 and 13 for the end of its work, of which only
+13 makes `0x04079e04` fail: the model has it for errors. When a picture doesn't fit its memory, it decodes slices
+of it: after each it reads the predictors and works out from `0x20210404` and
+`0x20210418` at which bit of the file the next one starts (`0x0827ef30`). It can't
+tell the decoder how far it is in an interval of restarts, so the decoder has to
+go by the markers there.
+
+**The converter** (`0x04059800`, settings in `0x0405a394`):
+
+| Register | |
+|---|---|
+| `0x20200008` | output in bits 0 and 1: 4:2:2, 4:2:0, RGB565, 32 bits; dithering in bit 2; input in bits 4 to 6: 4:2:2, 4:2:0, Y only, three planes, 32 bits, RGB565 |
+| `0x2020000c`, `10` | size of the input and of the output |
+| `0x20200040`, `44`, `48` | the planes of the input; `50`, `54` those of the output |
+| `0x20200064` | the order of the bytes, of the input in bits 0 and 1 and of the output in bits 2 and 3; the driver sets 2 for RGB565, 0 for 32 bits, else 1 |
+| `0x20200130` | bit 0 starts it, bit 1 without scaling, bit 2 for a slice, bit 3 takes a part of the picture, bits 4 to 6 halve it first |
+| `0x20200134`, `138` | where that part starts, and its size |
+| `0x2020013c` | the lines of a slice; from bit 16 on, how many lines it wrote since its reset |
+| `0x20200200`, `300` | coefficients of the scaler, which the model doesn't use |
+
+Interrupt 4 says that it is done. Slices of the input come one after the other, and
+the lines made of each go to the start of the output, from where the driver moves
+them (`0x080128b0`). It starts the next slice without a reset (`0x0801042a`), so the
+reset with bits 1 and 2 of `0x20501040` begins a new picture. The reset also has
+to clear bit 2 of `0x20200130`, as the driver never does.
+
+`0x04059800` copies the first 0x200 bytes of the block to `0x04368890`, where nothing
+reads them: that is why the runs touch registers that the driver has no use for.
+`registers/jpeg.csv` has those.
+
+**The model** takes the coded picture apart with the tables of the registers, puts
+the same coefficients into a JPEG of its own and has Pillow decode that. Pictures
+of our own went through the firmware's driver (`0x080cc3b4`) and came out right
+(**observed**): 4:2:0, 4:2:2, 4:4:4 and grey ones, tables made for the picture, restarts, coded pictures of several
+buffers, scaled ones, slices, and parts of a picture.
+
+What it leaves out, or has from no evidence:
+
+- Making a JPEG (bit 12 of `0x20210000`) isn't modelled.
+- The dithering of RGB565 and the filter of the scaler: the model uses none and a
+  bilinear one, so single dots differ from the phone's. It smooths CbCr a little,
+  too, as Pillow does.
+- How many lines each slice gives. The model gives those that it has everything for.
+- Which of the three predictors is for Y, Cb and Cr. The driver hands them on
+  without a look.
+- What the decoder does with a picture that ends too early. The model says error.
 
 ### Sound
 

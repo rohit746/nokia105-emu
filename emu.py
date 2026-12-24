@@ -159,6 +159,7 @@ MMIO_REGIONS = [
     (0x69000000, 0x00001000),  # SPI1, drives the LCD (fpdoom sys_data.spi = 0x69 << 24)
     (0x80000000, 0x10000000),  # APB peripherals (global regs at 0x8b000000)
     (0x90000000, 0x00100000),  # USB controller
+    (0x98000000, 0x00001000),  # image rotator (0x00022b72): not modelled, its driver gives up after 5 s
 ]
 
 # Values from real hardware, taken from the custom FDL's chip detection.

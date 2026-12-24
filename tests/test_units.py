@@ -33,6 +33,8 @@ from pathlib import Path
 from unittest import mock
 from xml.etree import ElementTree
 
+from PIL import Image, ImageChops, ImageStat
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import adi  # noqa: E402
@@ -55,6 +57,7 @@ import faults  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
 import irq  # noqa: E402
+import jpeg_hw  # noqa: E402
 import keypad  # noqa: E402
 import lcd  # noqa: E402
 import ledger  # noqa: E402
@@ -415,7 +418,6 @@ class Flash(unittest.TestCase):
 
 class Screen(TempDir):
     def test_png_colours(self):
-        from PIL import Image
         panel = lcd.Panel(0x123456, log=lambda line: None)
         panel.command(lcd.RAMWR)
         panel.stream(array("H", [0xf800, 0x07e0, 0x001f, 0xffff, 0x8410]))
@@ -1466,6 +1468,499 @@ class Analog(unittest.TestCase):
         self.assertEqual(adi.codec_status(0x1a0) & 0x18, 0x18)
 
 
+class PictureMachine(FakeMachine):
+    """With some memory, for the picture block."""
+    BASE = 0x04000000
+
+    def __init__(self):
+        super().__init__()
+        self.uc, self.memory = self, bytearray(0x200000)
+
+    def mem_read(self, address, size):
+        at = address - self.BASE
+        return bytes(self.memory[at:at + size])
+
+    def mem_write(self, address, data):
+        at = address - self.BASE
+        self.memory[at:at + len(data)] = data
+
+
+class PictureBlock(unittest.TestCase):
+    """jpeg_hw.py, used as the firmware's driver does, with pictures made here."""
+    Y, C, Y2, C2, SCAN, SCAN2, OUT = (PictureMachine.BASE + n * 0x40000 for n in range(7))
+    KINDS = {0x22: 0, 0x41: 1, 0x11: 2, 0x21: 3, 0x12: 5, 0x14: 6}
+
+    def setUp(self):
+        self.m = PictureMachine()
+        self.logged = []
+        self.block = jpeg_hw.JpegDecoder(self.m, self.logged.append)
+        self.reads, self.writes = self.block.registers()
+
+    def write(self, address, value):
+        self.m.regs[address] = value & 0xffffffff
+        if address in self.writes:
+            self.writes[address](value & 0xffffffff)
+
+    def read(self, address):
+        return self.reads[address]() if address in self.reads else self.m.regs.get(address, 0)
+
+    @staticmethod
+    def picture(width, height, seed=1):
+        """Soft noise, so that every coefficient occurs."""
+        dots = random.Random(seed).randbytes(width * height // 16 * 3)
+        return Image.frombytes("RGB", (width // 4, height // 4), dots).resize((width, height), Image.BICUBIC)
+
+    @staticmethod
+    def jpeg(image, **options):
+        out = io.BytesIO()
+        image.save(out, "JPEG", **options)
+        return out.getvalue()
+
+    @staticmethod
+    def segments(data):
+        """The segments of a JPEG as (marker, body), and where its scan starts."""
+        at, out = 2, []
+        while True:
+            marker, size = data[at + 1], int.from_bytes(data[at + 2:at + 4], "big")
+            out.append((marker, data[at + 4:at + 2 + size]))
+            at += 2 + size
+            if marker == 0xda:
+                return out, at
+
+    def tables(self, data):
+        """Read a JPEG as 0x081064ca does and write its tables as 0x080fe908
+        does. Gives the size, the kind of sampling and where the scan is."""
+        segments, scan = self.segments(data)
+        words, restart = [0] * 162, 0x3ffff
+        for marker, body in segments:
+            if marker == 0xc0:
+                height, width, components = struct.unpack(">HHB", body[1:6])
+                kind = 4 if components == 1 else self.KINDS[body[7]]
+            elif marker == 0xdd:
+                restart = int.from_bytes(body, "big")
+            elif marker == 0xdb:
+                for n in range(0, len(body), 65):
+                    table = [0] * 64
+                    for i, value in enumerate(body[n + 1:n + 65]):
+                        table[jpeg_hw.ZIGZAG[i]] = value
+                    for w in range(32):
+                        low, high = (table[int(f"{i:06b}"[::-1], 2)] for i in (2 * w, 2 * w + 1))
+                        self.write(0x20200300 + 0x80 * body[n] + 4 * w, high << 16 | low)
+            elif marker == 0xc4:
+                while body:
+                    ac, chroma = body[0] >> 4, body[0] & 15
+                    counts, body = body[1:17], body[17:]
+                    symbols, body = body[:sum(counts)], body[sum(counts):]
+                    valid = code = place = room = 0
+                    for length, count in enumerate(counts, 1):
+                        code <<= 1
+                        word = code
+                        if count:
+                            valid |= 1 << 16 - length
+                            word = code + count - 1
+                        base = (0x2021090c if ac else 0x2021088c) + 0x40 * chroma
+                        self.write(base + 4 * length - 4, word << 8 | place if ac else word)
+                        for i in range(count):
+                            words[place + i if ac else room + i] |= symbols[place + i] << 8 * chroma + 16 * (not ac)
+                        code, place, room = code + count, place + count, room + min(12, 1 << length)
+                    lengths = 0x20210888 if ac else 0x20210884
+                    self.write(lengths, self.read(lengths) & 0xffff << 16 * chroma | valid << 16 * (not chroma))
+        for i, word in enumerate(words):
+            self.write(0x20202000 + 4 * i, word)
+        self.write(0x20210880, restart)
+        return width, height, kind, scan
+
+    def start(self, data, rows=None, skip=0, predictors=(0, 0, 0), scale=0, at=None, band=None, words=None, free=1):
+        """Set the block up for a picture, or a slice of it, and start it as
+        0x0827ed94 does. Gives (MCUs in a row, rows, dots in a line, lines of a row)."""
+        self.write(0x20501040, 8)
+        self.write(0x20200000, 9)
+        width, height, kind, scan = self.tables(data)
+        h, v = jpeg_hw.SAMPLING[kind]
+        columns, rows = -(-width // (8 * h)), rows or -(-height // (8 * v))
+        for address, value in zip((0x20200040, 0x20200044, 0x20200048, 0x2020004c, 0x20200050, 0x20200054),
+                                  (self.Y, self.C, self.Y2, self.C2, self.SCAN, self.SCAN2)):
+            self.write(address, value)
+        self.write(0x2020000c, 8 * v * rows >> scale << 16 | 8 * h * columns >> scale)
+        self.write(0x20211800, scale << 12 | (scale > 0) << 8 | 2)
+        self.write(0x20210404, 1 << 31)
+        self.write(0x20210004, kind << 24 | rows << 12 | columns)
+        self.rest = data[scan if at is None else at:].ljust(0x4000, b"\xff")
+        words = words or len(self.rest) // 4
+        self.m.mem_write(self.SCAN, self.rest[:4 * words])
+        self.rest = self.rest[4 * words:]
+        self.write(0x20210400, 1 << 31 | words)
+        if skip:
+            self.write(0x20210408, skip << 24)
+            self.write(0x20210408, skip << 24 | 1)
+        self.write(0x20211810, free)
+        self.write(0x2021180c, band or columns * rows)
+        self.write(0x20211818, 1)
+        for address, value in zip((0x20210870, 0x20210874, 0x20210878), predictors):
+            self.write(address, value)
+        self.write(0x2021087c, columns * rows)
+        self.write(0x20210800, 1)
+        return columns, rows, 8 * h * columns >> scale, 8 * v >> scale
+
+    def luma(self, width, height, pair=0):
+        return self.m.mem_read((self.Y, self.Y2)[pair], width * height)
+
+    @staticmethod
+    def decoded(data):
+        """What Pillow makes of a JPEG, in the colours of the file."""
+        image = Image.open(io.BytesIO(data))
+        image.draft("YCbCr", image.size)
+        return image
+
+    def assert_decoded(self, data, size, lines_of_colour):
+        """The first pair of buffers has the picture, with so many lines of CbCr."""
+        width, height = size
+        y, *colours = self.decoded(data).split()
+        self.assertEqual(self.luma(*size), y.resize(size, Image.BOX).tobytes())
+        size = width // 2, lines_of_colour
+        pairs = Image.frombytes("LA", size, self.m.mem_read(self.C, 2 * size[0] * size[1]))
+        for got, wanted in zip(pairs.split(), colours, strict=True):
+            self.assert_like(got, wanted.resize(size, Image.BOX), 1.5)
+
+    def assert_like(self, got, wanted, mean):
+        self.assertEqual((got.size, got.mode), (wanted.size, wanted.mode))
+        found = max(ImageStat.Stat(ImageChops.difference(got, wanted)).mean)
+        self.assertLessEqual(found, mean, self.logged)
+
+    def test_tables_made_for_the_picture(self):
+        """Not those of Annex K: optimize makes the shortest codes for each picture."""
+        for mode, lines in (("4:2:0", 24), ("4:2:2", 48), ("4:4:4", 48)):
+            for restart in (0, 3):
+                with self.subTest(mode, restart=restart):
+                    data = self.jpeg(self.picture(64, 48), subsampling=mode, quality=92, optimize=True,
+                                     restart_marker_blocks=restart)
+                    self.start(data)
+                    self.assertTrue(self.read(0x20211810) & 4)
+                    self.assert_decoded(data, (64, 48), lines)
+
+    def test_grey(self):
+        data = self.jpeg(self.picture(48, 40).convert("L"), optimize=True)
+        self.start(data)
+        self.assertEqual(self.luma(48, 40), self.decoded(data).tobytes())
+        self.assertFalse(any(self.m.mem_read(self.C, 48 * 40)))
+
+    def test_rare_kinds_of_sampling(self):
+        """MCUs of one colour each, in a stream made here."""
+        colours = [(100, 110, 150), (160, 150, 120), (120, 128, 128), (130, 118, 140)]
+        head = self.jpeg(Image.new("RGB", (8, 8)))
+        codes = jpeg_hw.STD_DC_CODES
+        for kind, (h, v) in {1: (4, 1), 5: (1, 2), 6: (1, 4)}.items():
+            with self.subTest(kind=kind):
+                last, bits = [128] * 3, ""
+                for colour in colours:
+                    for c in [0] * (h * v) + [1, 2]:
+                        step = colour[c] - last[c]      # a DC of 8 / quantiser is one level
+                        last[c] = colour[c]
+                        size = abs(step).bit_length()
+                        bits += codes[c > 0][size] + (f"{step if step > 0 else step + (1 << size) - 1:0{size}b}" if size else "")
+                        bits += "00" if c else "1010"   # the end of a block
+                bits += "1" * (-len(bits) % 8)
+                stream = int(bits, 2).to_bytes(len(bits) // 8, "big").replace(b"\xff", b"\xff\x00") + b"\xff\xd9"
+                data = bytearray(head)
+                for n in range(2):      # quantisers of 8
+                    at = data.index(b"\xff\xdb\x00\x43" + bytes([n]))
+                    data[at + 5:at + 69] = bytes([8] * 64)
+                at = data.index(b"\xff\xc0")
+                data[at + 5:at + 9] = struct.pack(">HH", 16 * v, 16 * h)
+                data[at + 11] = h << 4 | v
+                columns, rows, width, lines = self.start(bytes(data[:self.segments(data)[1]]) + stream)
+                self.assertEqual((columns, rows, width, lines), (2, 2, 16 * h, 8 * v))
+                pairs = lines if v == 1 else lines // 2
+                for n, colour in enumerate(colours):
+                    x, y = n % 2 * 8 * h, n // 2
+                    self.assertAlmostEqual(self.m.mem_read(self.Y + (y * lines + 1) * width + x + 1, 1)[0], colour[0], delta=1)
+                    got = self.m.mem_read(self.C + (y * pairs + pairs // 2) * width + x + 4 * h, 2)
+                    for value, wanted in zip(got, colour[1:]):
+                        self.assertAlmostEqual(value, wanted, delta=3)
+
+    def test_bands_go_to_the_buffers_by_turns(self):
+        """As 0x080fea56 has them, which waits without interrupts. 0x0827ed94
+        asks for one MCU more than a band has."""
+        data = self.jpeg(self.picture(64, 48), subsampling="4:2:2")
+        whole = self.decoded(data).getchannel(0)
+        for more in (0, 1):
+            self.write(0x20200024, 0)
+            self.start(data, band=4 + more)
+            for band in range(6):
+                with self.subTest(more=more, band=band):
+                    pair = band % 2
+                    if band:
+                        self.write(0x20211810, 1 << pair)
+                    self.assertEqual(self.luma(64, 8, pair), whole.crop((0, 8 * band, 64, 8 * band + 8)).tobytes())
+                    self.assertEqual(self.read(0x20211808), band + 1 << 16)
+                    self.assertEqual(bool(self.read(0x20211810) & 4), band == 5)
+                    self.assertEqual(self.read(0x20200068), 0)
+            self.assertFalse(self.m.lines.get(38))
+
+    def test_both_buffers_free_at_once(self):
+        data = self.jpeg(self.picture(64, 32), subsampling="4:2:2")
+        self.start(data, band=8, free=3)
+        whole = self.decoded(data).getchannel(0)
+        for pair in (0, 1):
+            self.assertEqual(self.luma(64, 16, pair), whole.crop((0, 16 * pair, 64, 16 * pair + 16)).tobytes())
+        self.assertTrue(self.read(0x20211810) & 4)
+
+    def test_interrupts(self):
+        """The coded picture comes in two buffers by turns: 0x08262e86 fills
+        the one that is used up when interrupt 7 says so."""
+        data = self.jpeg(self.picture(64, 64), subsampling="4:2:0", quality=95)
+        self.write(0x20200024, 0xffff)
+        self.start(data, words=128)
+        buffer, turns = 0, 0
+        while self.read(0x20200020) == 1 << 7:
+            self.assertTrue(self.m.lines[38])
+            self.write(0x20200028, 1 << 7)
+            self.assertFalse(self.m.lines[38])
+            self.assertFalse(self.read(0x20211810) & 4)
+            buffer ^= 1
+            turns += 1
+            self.m.mem_write((self.SCAN, self.SCAN2)[buffer], self.rest[:512])
+            self.rest = self.rest[512:]
+            self.write(0x20210400, self.read(0x20210400) & 0x3fffffff)
+            self.write(0x20210400, self.read(0x20210400) | 1 << 31 - buffer)
+        self.assertGreater(turns, 2)
+        self.assertEqual(self.read(0x20200020), 1 << 9)
+        self.assertEqual(self.luma(64, 64), self.decoded(data).getchannel(0).tobytes())
+        self.write(0x20501040, 8)       # 0x082817e6 ends with a reset
+        self.assertEqual((self.read(0x20200020), self.m.lines[38]), (0, False))
+
+    def test_damaged_stream(self):
+        data = self.jpeg(self.picture(64, 48), subsampling="4:2:0")
+        at = self.segments(data)[1]
+        self.write(0x20200024, 0xffff)
+        for name, broken in (("no code", data[:at + 40] + b"\xfe\xff\x00\xff\x00\xff\x00" + data[at + 47:]),
+                             ("cut", data[:at + 100] + b"\xff\xd9")):
+            with self.subTest(name):
+                self.start(broken)
+                self.assertTrue(self.read(0x20210800) >> 30 & 1)
+                self.assertEqual(self.read(0x20200020), 1 << 13)
+                self.assertFalse(self.read(0x20211810) & 4)
+        self.start(data)
+        self.assertFalse(self.read(0x20210800) >> 30 & 1)
+        self.assertTrue(self.read(0x20211810) & 4)
+
+    def stream_position(self, buffer=None):
+        """Where the decoder is in the buffer, in bits, as 0x0827ef30 works it out."""
+        words, state = self.read(0x20210404) & 0xfffff, self.read(0x20210418)
+        self.assertEqual(state >> 4 & 1, buffer == self.SCAN2)
+        buffer = buffer or self.SCAN
+        left = 32 - (state >> 12 & 31)
+        whole = left + 7 >> 3
+        at = buffer + 4 * words - 1
+        for _ in range(4 * ((state & 15) + 2) + (state >> 8 & 3) + whole):
+            at -= 2 if self.m.mem_read(at - 1, 2) == b"\xff\x00" else 1
+        return 8 * (at + 1 + whole - buffer) - left
+
+    def test_slices_go_on_where_the_last_one_stopped(self):
+        for options in (dict(subsampling="4:2:0", quality=95), dict(subsampling="4:2:2", optimize=True, quality=95),
+                        dict(subsampling="4:2:2", restart_marker_rows=1), dict(subsampling="4:2:0", restart_marker_blocks=5)):
+            with self.subTest(options):
+                data = self.jpeg(self.picture(64, 96), **options)
+                whole = self.decoded(data).getchannel(0)
+                lines = 16 if options["subsampling"] == "4:2:0" else 8
+                scan = position = 8 * self.segments(data)[1]
+                predictors, y = (0, 0, 0), 0
+                for rows in (1, 2, 3):
+                    self.start(data, rows=rows, at=position // 8, skip=position % 8, predictors=predictors)
+                    self.assertTrue(self.read(0x20211810) & 4)
+                    self.assertEqual(self.luma(64, rows * lines),
+                                     whole.crop((0, y, 64, y + rows * lines)).tobytes())
+                    position = position // 8 * 8 + self.stream_position()
+                    predictors = [self.read(a) for a in (0x20210870, 0x20210874, 0x20210878)]
+                    y += rows * lines
+                self.assertGreater(position, scan)
+
+    def test_slice_ends_near_the_seam_of_two_buffers(self):
+        """Wherever the first buffer ends, also between 0xff and the 0 behind
+        it: this picture has them right behind the slice."""
+        data = self.jpeg(self.picture(64, 16, seed=314), subsampling="4:2:2", quality=97)
+        scan = self.segments(data)[1]
+        self.start(data, rows=1)
+        end = self.stream_position()
+        for words in range(max(1, end // 32 - 14), end // 32 + 3):
+            with self.subTest(words=words):
+                self.start(data, rows=1, words=words)
+                if not self.read(0x20211810) & 4:
+                    self.m.mem_write(self.SCAN2, self.rest[:400])
+                    self.write(0x20210400, 1 << 30 | 100)
+                    self.assertTrue(self.read(0x20211810) & 4)
+                    # the driver keeps the end of the buffer before, and puts it in front
+                    self.m.mem_write(self.SCAN2 - 160, data[scan:][:4 * words][-160:].rjust(160, b"\1"))
+                    self.assertEqual(self.stream_position(self.SCAN2) + 32 * words, end)
+                else:
+                    self.assertEqual(self.stream_position(), end)
+
+    def test_a_marker_out_of_place_is_an_error(self):
+        data = self.jpeg(self.picture(64, 48), subsampling="4:2:2", restart_marker_rows=1)
+        lost, interval = data.index(b"\xff\xd4"), data.index(b"\xff\xdd") + 5
+        for broken in (data[:lost] + data[lost + 2:], data[:interval] + b"\x08" + data[interval + 1:]):
+            self.start(broken)
+            self.assertTrue(self.read(0x20210800) >> 30 & 1)
+
+    def test_smaller_pictures(self):
+        data = self.jpeg(self.picture(64, 64), subsampling="4:2:0", quality=95)
+        for scale in (1, 2):
+            with self.subTest(scale=scale):
+                self.start(data, scale=scale)
+                self.assert_decoded(data, (64 >> scale, 64 >> scale), 32 >> scale)
+
+    def test_making_a_jpeg_is_noted(self):
+        self.write(0x20210000, 1 << 12)
+        self.start(self.jpeg(self.picture(16, 16)))
+        self.assertEqual(self.m.notes, ["the picture block makes a JPEG"])
+        self.assertFalse(self.read(0x20211810) & 4)
+
+    # the converter
+
+    def convert(self, given, wanted, size, out, part=None, slice_lines=0, reset=True, order=None):
+        """Set the converter up as 0x080102b6 or 0x0801042a do, and start it."""
+        if reset:
+            self.write(0x20501040, 6)
+        self.write(0x20200000, 0x82)
+        self.write(0x20200024, 0xffff)
+        self.write(0x20200008, given << 4 | wanted)
+        for address, (low, high) in ((0x2020000c, size), (0x20200010, out), (0x20200134, (part or (0, 0))[:2]),
+                                     (0x20200138, part[2:] if part else size)):
+            self.write(address, high << 16 | low)
+        for address, value in zip((0x20200040, 0x20200044, 0x20200048, 0x20200050, 0x20200054),
+                                  (self.Y, self.C, self.C2, self.OUT, self.OUT + 0x20000)):
+            self.write(address, value)
+        orders = {4: 0, 5: 2}
+        self.write(0x20200064, (orders.get(given, 1) | {2: 2, 3: 0}.get(wanted, 1) << 2) if order is None else order)
+        self.assertFalse(self.read(0x20200020))
+        control = self.read(0x20200130) & ~8 | 8 * bool(part)
+        if slice_lines:
+            control |= 4
+            self.write(0x2020013c, self.read(0x2020013c) & ~0xfff | slice_lines)
+        self.write(0x20200130, control)
+        self.assertFalse(self.read(0x20200020))
+        self.write(0x20200130, control | 1)
+
+    def result(self, size, mode="BGR;16"):
+        count = size[0] * size[1] * (4 if mode == "BGRX" else 2)
+        self.assertEqual(self.read(0x20200020), 1 << 4)
+        self.write(0x20200028, 1 << 4)
+        return Image.frombytes("RGB", size, self.m.mem_read(self.OUT, count), "raw", mode)
+
+    def put(self, image, given):
+        """An input for the converter."""
+        w, h = image.size
+        y, cb, cr = image.convert("YCbCr").split()
+        if given == 4:
+            self.m.mem_write(self.Y, image.tobytes("raw", "BGRX"))
+            return
+        if given == 5:
+            self.m.mem_write(self.Y, jpeg_hw.rgb565(image))
+            return
+        self.m.mem_write(self.Y, y.tobytes())
+        size = w // 2, h if given == 0 else h // 2
+        cb, cr = (c.resize(size, Image.BOX) for c in (cb, cr))
+        if given == 3:
+            self.m.mem_write(self.C, cb.tobytes())
+            self.m.mem_write(self.C2, cr.tobytes())
+        elif given != 2:
+            self.m.mem_write(self.C, Image.merge("LA", (cb, cr)).tobytes())
+
+    def test_formats(self):
+        image = Image.linear_gradient("L").resize((64, 48))
+        image = Image.merge("RGB", (image, image.rotate(180), Image.new("L", image.size, 90)))
+        for given in jpeg_hw.INPUTS:
+            for wanted in jpeg_hw.OUTPUTS:
+                with self.subTest(given=given, wanted=wanted):
+                    self.put(image, given)
+                    self.convert(given, wanted, image.size, image.size)
+                    expected = image.convert("L").convert("RGB") if given == 2 else image
+                    if wanted >= 2:
+                        got = self.result(image.size, "BGRX" if wanted == 3 else "BGR;16")
+                    else:
+                        size = 32, 48 if wanted == 0 else 24
+                        y = Image.frombytes("L", (64, 48), self.m.mem_read(self.OUT, 64 * 48))
+                        pairs = Image.frombytes("LA", size, self.m.mem_read(self.OUT + 0x20000, 2 * size[0] * size[1]))
+                        got = Image.merge("YCbCr", [y] + [c.resize((64, 48)) for c in pairs.split()]).convert("RGB")
+                    self.assert_like(got, expected, 8)
+                    self.assertEqual(self.read(0x2020013c) >> 16, 48)
+                    self.assertFalse(self.read(0x20200130) & 1)
+
+    def test_part_and_size(self):
+        image = self.picture(64, 48)
+        self.put(image, 5)
+        self.convert(5, 2, (64, 48), (24, 20), part=(8, 12, 24, 20))
+        self.assert_like(self.result((24, 20)), image.crop((8, 12, 32, 32)), 5)
+        self.convert(5, 2, (64, 48), (32, 24))
+        self.assert_like(self.result((32, 24)), image.resize((32, 24), Image.BILINEAR), 5)
+
+    def test_slices_give_what_the_whole_does(self):
+        image = self.picture(64, 60)
+        for part, out in ((None, (64, 60)), (None, (40, 24)), (None, (80, 90)), ((8, 10, 48, 44), (30, 33))):
+            with self.subTest(part=part, out=out):
+                self.put(image, 5)
+                self.convert(5, 2, image.size, out, part)
+                whole = self.result(out)
+                x, y, w, h = part or (0, 0, *image.size)
+                lines, given = Image.new("RGB", out), 0
+                for top in range(0, 60, 20):        # what the decoder has in its buffer
+                    skip = max(0, y - top)
+                    count = min(20, y + h - top) - skip
+                    self.put(image.crop((0, top, 64, top + 20)), 5)
+                    self.convert(5, 2, image.size, out, (x, skip, w, h), slice_lines=count, reset=top == 0)
+                    total = self.read(0x2020013c) >> 16
+                    self.assertGreater(total, given)
+                    lines.paste(self.result((out[0], total - given)), (0, given))
+                    given = total
+                self.assertEqual(given, out[1])
+                self.assert_like(lines, whole, 0.5)
+
+    def test_slices_in_half_the_lines_of_colour(self):
+        image = self.picture(64, 60)
+        self.put(image, 5)
+        self.convert(5, 1, image.size, (40, 24))
+        whole = self.m.mem_read(self.OUT, 40 * 24), self.m.mem_read(self.OUT + 0x20000, 40 * 12)
+        planes, given = [b"", b""], 0
+        for top in range(0, 60, 20):
+            self.write(0x20200028, 1 << 4)
+            self.put(image.crop((0, top, 64, top + 20)), 5)
+            self.convert(5, 1, image.size, (40, 24), slice_lines=20, reset=top == 0)
+            count, given = (self.read(0x2020013c) >> 16) - given, self.read(0x2020013c) >> 16
+            planes[0] += self.m.mem_read(self.OUT, 40 * count)
+            planes[1] += self.m.mem_read(self.OUT + 0x20000, 40 * (count // 2))
+        for got, wanted in zip(planes, whole):
+            self.assertEqual(len(got), len(wanted))
+            self.assertLessEqual(max(abs(a - b) for a, b in zip(got, wanted)), 2)
+        self.write(0x20200028, 1 << 4)
+        self.convert(5, 1, image.size, (40, 1))     # one line has no colours
+        self.assertEqual(self.read(0x20200020), 1 << 4)
+
+    def test_slices_too_small_for_a_line(self):
+        image = self.picture(64, 64)
+        given = []
+        for top in range(0, 64, 8):
+            self.put(image.crop((0, top, 64, top + 8)), 5)
+            self.convert(5, 2, (64, 64), (4, 4), slice_lines=8, reset=top == 0)
+            self.assertEqual(self.read(0x20200020), 1 << 4)
+            self.write(0x20200028, 1 << 4)
+            given.append(self.read(0x2020013c) >> 16)
+        self.assertEqual(given, [0, 1, 1, 2, 2, 3, 3, 4])
+
+    def test_the_reset_ends_slices(self):
+        """The driver sets the bit for slices and never clears it."""
+        image = self.picture(64, 48)
+        self.put(image, 5)
+        self.convert(5, 2, (64, 48), (64, 48), slice_lines=16)
+        self.assertLess(self.read(0x2020013c) >> 16, 48)
+        self.convert(5, 2, (64, 48), (64, 48))
+        self.assert_like(self.result((64, 48)), image, 5)
+
+    def test_unknown_format_is_noted(self):
+        self.convert(5, 2, (16, 16), (16, 16), order=0)
+        self.assertEqual(self.read(0x20200020), 0)
+        self.assertEqual(len(self.m.notes), 1)
+
+
 class Lzma(unittest.TestCase):
     def test_literals(self):
         """Spreadtrum's variant only differs in literals after a match, and
@@ -1748,6 +2243,12 @@ class Machines(MachineCase):
                          (python.stop_reason, python.stats[status][0]))
         for addr in (0x20200000, sfc.SFC_BASE + sfc.CMD):
             self.assertIn("block budget", self.polls(addr, reading=status).stop_reason)
+
+    def test_image_rotator_is_no_empty_address(self):
+        """Its driver reads and writes registers, and gives up after 5 s."""
+        m = self.run_machine(self.machine([0xe59f0004, 0xe5901000, 0xeafffffe, 0x98000404],     # ldr r0; ldr r1, [r0]; b .
+                                          "--max-blocks", "100"))
+        self.assertIn("block budget", m.stop_reason)
 
     def test_stuck_loop_stops(self):
         m = self.run_machine(self.machine([0xeafffffe], "--poll-limit", "1000"))     # b .
