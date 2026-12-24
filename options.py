@@ -132,6 +132,9 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--sim-card", action="store_true",
                    help="start with a small test card with made-up data in the SIM slot (simcard.py): it answers "
                         "the phone, but is no subscriber's card (default: no card)")
+    p.add_argument("--memory-card", action="store_true",
+                   help="start with an empty made-up memory card in the slot that the firmware looks for "
+                        "(sdcard.py), though this phone has none (default: no card)")
     p.add_argument("--slow", action="store_true",
                    help="per-block Python hook (tracks unique blocks; implied by -v and --trace-blocks)")
     p.add_argument("--calls", type=Path, default=None, metavar="FILE",

@@ -74,6 +74,8 @@ import pmic  # noqa: E402
 import progress  # noqa: E402
 import runtime  # noqa: E402
 import savedphone  # noqa: E402
+import sdcard  # noqa: E402
+import sdio  # noqa: E402
 import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
@@ -879,7 +881,7 @@ class GlobalRegisters(unittest.TestCase):
 
     def setUp(self):
         self.m = FakeMachine()
-        self.m.jpeg = mock.Mock()
+        self.m.jpeg, self.m.sdio = mock.Mock(), mock.Mock()
         self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
         self.m.battery = mock.Mock(plugged=False)
         self.reads, self.writes = syscon.Syscon(self.m).registers()
@@ -904,12 +906,13 @@ class GlobalRegisters(unittest.TestCase):
                 # 0x04058f38 adds a bit to what the last one reads: no other clock may go off
                 self.assertEqual((self.read(register + 0x1000), self.read(register + 0x2000)), (0, 0))
 
-    def test_reset_reaches_the_picture_block(self):
+    def test_reset_reaches_the_blocks_with_one(self):
         self.write(0x20501040, 6)
         self.write(0x20502040, 6)
         for address in (0x20501080, 0x8b001068):
             self.write(address, 6)
         self.m.jpeg.on_reset.assert_called_once_with(6)
+        self.m.sdio.on_reset.assert_called_once_with(6)
 
     def test_memory_power(self):
         def state():
@@ -1393,6 +1396,197 @@ class SimCard(MachineCase):
             with self.subTest(options_):
                 m = self.machine(LOOP_WFI, *options_)
                 self.assertIsInstance(m.sim.card, kind)
+
+
+class SdHost(unittest.TestCase):
+    """sdio.py, with the registers written as the firmware's driver does
+    (user 0x827d094, kern 0x4080466, 0x408053e), and the card of sdcard.py."""
+    READ_LIST, WRITE_LIST = 0x76, 0x72      # what the driver has for CMD18 and CMD25 (user 0x81529e8)
+    MEMORY = 0x04000000
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.memory = bytearray(0x4000)
+        self.m.uc = mock.Mock(mem_write=self.store)
+        self.m.read_span = lambda address, length: bytes(self.memory[address - self.MEMORY:][:length])
+        self.sdio = sdio.Sdio(self.m)
+        self.reads, self.writes = self.sdio.registers()
+
+    def store(self, address, data):
+        self.memory[address - self.MEMORY:address - self.MEMORY + len(data)] = data
+
+    def write(self, register, value):
+        self.m.regs[register] = value
+        if register in self.writes:
+            self.writes[register](value)
+
+    def read(self, register):
+        return self.reads[register]() if register in self.reads else self.m.regs.get(register, 0)
+
+    def line(self):
+        return self.m.lines.get(sdio.IRQ_LINE, False)
+
+    def clock(self, divider=1):
+        self.write(sdio.CLOCK, divider << 8 | sdio.CLOCK_ON | sdio.CLOCK_TO_CARD)
+
+    def send(self, number, argument=0, kind=sdio.SHORT, data=0, shown=0xffffffff, ms=1):
+        """A command, and what the status is a while later."""
+        self.write(sdio.STATUS, 0xffffffff)
+        self.write(sdio.SHOWN, shown)
+        self.write(sdio.RAISED, shown)
+        self.write(sdio.ARGUMENT, argument)
+        # the driver's bits for the data, turned into the register's (kern 0x408053e)
+        flags = sum(1 << to for bit, to in ((1, 5), (2, 4), (3, 2), (4, 1), (5, 0), (6, 21)) if data >> bit & 1)
+        self.write(sdio.COMMAND, number << 24 | kind << 16 | flags)
+        self.m.pass_ms(ms)
+        return self.read(sdio.STATUS)
+
+    def start(self):
+        """Brings the card to where it can be read, as user 0x80ec154 does."""
+        card = sdcard.TestCard()
+        self.sdio.insert(card)
+        self.clock()
+        self.send(0, kind=sdio.NO_ANSWER)
+        for _ in range(2):
+            self.send(55)
+            self.send(41, 0x40ff8000)
+        self.send(2, kind=sdio.LONG)
+        self.send(3)
+        self.address = self.read(sdio.ANSWER) & 0xffff0000
+        self.send(9, self.address, kind=sdio.LONG)
+        self.send(7, self.address, kind=sdio.SHORT_BUSY)
+        return card
+
+    def test_empty_slot(self):
+        """A command without an answer is done; for the others none comes."""
+        self.clock()
+        self.assertEqual(self.send(0, kind=sdio.NO_ANSWER), sdio.COMMAND_DONE)
+        self.assertEqual(self.send(8, 0x1aa), sdio.TIMEOUT | sdio.ERROR)
+
+    def test_the_wait_goes_by_the_cards_clock(self):
+        self.clock(0x40)                # 375 kHz, what the driver starts with
+        self.assertEqual(self.send(8, ms=0.29), 0)
+        self.m.pass_ms(0.02)            # 112 periods are 0.299 ms
+        self.assertEqual(self.read(sdio.STATUS), sdio.TIMEOUT | sdio.ERROR)
+
+    def test_line(self):
+        self.clock()
+        self.send(0, kind=sdio.NO_ANSWER)
+        self.assertTrue(self.line())
+        self.assertEqual(self.read(sdio.SLOTS), 1)
+        self.write(sdio.RAISED, 0)
+        self.assertFalse(self.line())
+        self.assertEqual(self.read(sdio.SLOTS), 0)
+        self.write(sdio.RAISED, 1)
+        self.assertTrue(self.line())
+        self.write(sdio.STATUS, sdio.COMMAND_DONE)
+        self.assertFalse(self.line())
+        self.assertEqual(self.read(sdio.STATUS), 0)
+        self.assertEqual(self.send(0, kind=sdio.NO_ANSWER, shown=sdio.TIMEOUT), 0)      # it isn't to show
+
+    def test_no_clock_no_command(self):
+        self.write(sdio.CLOCK, sdio.CLOCK_ON)
+        self.assertEqual(self.read(sdio.CLOCK), sdio.CLOCK_ON | sdio.CLOCK_STEADY)
+        self.assertEqual(self.send(0, kind=sdio.NO_ANSWER), 0)
+        self.write(sdio.CLOCK, 0)
+        self.assertEqual(self.read(sdio.CLOCK), 0)
+
+    def test_resets(self):
+        """Bits 24 to 26 clear themselves; one part's reset ends what it does
+        and leaves the settings, the whole one's doesn't."""
+        for reset, kept in ((sdio.RESET_COMMAND, True), (sdio.RESET_DATA, True), (sdio.RESET_ALL, False)):
+            with self.subTest(hex(reset)):
+                self.clock()
+                self.write(sdio.HOST, sdio.LINES_4)
+                self.send(8, ms=0)
+                self.write(sdio.CLOCK, self.read(sdio.CLOCK) | reset)
+                self.assertFalse(self.read(sdio.CLOCK) & reset)
+                self.m.pass_ms(1)
+                self.assertEqual(self.read(sdio.STATUS), 0)
+                self.assertEqual([bool(self.read(r)) for r in (sdio.CLOCK, sdio.HOST, sdio.SHOWN)], [kept] * 3)
+        self.clock()
+        self.send(0, kind=sdio.NO_ANSWER)
+        self.sdio.on_reset(1 << 9)          # another block's
+        self.assertTrue(self.line())
+        self.sdio.on_reset(sdio.AHB_RESET)
+        self.assertFalse(self.line())
+        self.assertEqual(self.read(sdio.CLOCK), 0)
+
+    def test_starting_a_card(self):
+        card = self.start()
+        self.assertEqual(card.commands, [0, 55, 41, 55, 41, 2, 3, 9, 7])
+        self.assertEqual(card.state, sdcard.SELECTED)
+        words = [self.read(sdio.ANSWER + 4 * n) for n in range(4)]      # of CMD9, but for the first
+        self.assertEqual(words[1:], [int.from_bytes(sdcard.CSD[n:n + 4], "big") for n in (7, 3)]
+                         + [int.from_bytes(sdcard.CSD[:3], "big")])
+        self.assertEqual(self.send(13, self.address), sdio.COMMAND_DONE)
+        self.assertEqual(self.read(sdio.ANSWER), sdcard.SELECTED << 9 | 1 << 8)
+        self.assertEqual(self.send(13, self.address + 0x10000), sdio.TIMEOUT | sdio.ERROR)     # another card's
+        self.assertEqual(self.send(1), sdio.TIMEOUT | sdio.ERROR)       # an MMC's
+
+    def test_data(self):
+        """Written and read back, with a stop of the DMA where +0x04 says."""
+        card = self.start()
+        wanted = bytes(random.Random(1).randbytes(4 * sdcard.SECTOR))
+        source, target, done = self.MEMORY + 0xc00, self.MEMORY + 0x2c00, sdio.COMMAND_DONE | sdio.DATA_DONE
+        self.store(source, wanted)
+        self.write(sdio.BLOCKS, 4 << 16 | sdcard.SECTOR)        # stops at each 4 KB
+        for number, flags, address in ((25, self.WRITE_LIST, source), (18, self.READ_LIST, target)):
+            self.write(sdio.ADDRESS, address)
+            self.assertEqual(self.send(number, 77, data=flags), sdio.COMMAND_DONE | sdio.DMA_STOPPED)
+            self.assertEqual(self.read(sdio.ADDRESS), address + 0x400)
+            self.write(sdio.ADDRESS, address + 0x400)
+            self.m.pass_ms(1)
+            self.assertEqual(self.read(sdio.STATUS), done | sdio.DMA_STOPPED)
+            self.assertEqual(self.send(12, kind=sdio.SHORT_BUSY), done)
+        self.assertEqual(self.memory[0x2c00:0x3400], wanted)
+        self.assertEqual(sorted(card.sectors), [77, 78, 79, 80])
+        self.write(sdio.BLOCKS, 7 << 12 | 2 << 16 | sdcard.SECTOR)
+        self.write(sdio.ADDRESS, target)
+        self.assertEqual(self.send(18, 80, data=self.READ_LIST | 1 << 3), done)
+        self.assertEqual(self.memory[0x2c00:0x3000], wanted[-sdcard.SECTOR:] + bytes(sdcard.SECTOR))
+        self.assertEqual((card.commands[-1], card.state), (12, sdcard.SELECTED))        # that bit has it sent
+        self.assertEqual(self.send(17, sdcard.SECTORS, data=0x64), sdio.TIMEOUT | sdio.ERROR)
+
+    def test_four_lines(self):
+        """Four lines take a quarter of the time for a sector."""
+        self.start()
+        self.write(sdio.BLOCKS, 7 << 12 | 1 << 16 | sdcard.SECTOR)
+        for lines, ms in ((0, 0.18), (sdio.LINES_4, 0.05)):        # 4210 and 1138 periods of 24 MHz
+            with self.subTest(lines):
+                self.write(sdio.HOST, lines)
+                self.write(sdio.ADDRESS, self.MEMORY)
+                self.assertFalse(self.send(17, data=0x64, ms=ms - 0.01) & sdio.DATA_DONE)
+                self.m.pass_ms(0.01)
+                self.assertTrue(self.read(sdio.STATUS) & sdio.DATA_DONE)
+
+    def test_speeds(self):
+        """The 64 bytes by which user 0x80ec892 chooses the fast mode."""
+        self.start()
+        self.write(sdio.BLOCKS, 7 << 12 | 1 << 16 | 64)
+        self.write(sdio.ADDRESS, self.MEMORY)
+        self.assertEqual(self.send(6, 0x80fffff1, data=0x64), sdio.COMMAND_DONE | sdio.DATA_DONE)
+        self.assertTrue(self.memory[13] & 2)
+        self.assertEqual(self.memory[16] & 0xf, sdcard.FAST)
+
+    def test_data_without_the_dma(self):
+        self.start()
+        self.write(sdio.BLOCKS, 1 << 16 | sdcard.SECTOR)
+        self.assertEqual(self.send(17, data=0x44), sdio.COMMAND_DONE)
+        self.assertEqual(self.m.notes, ["SD host: data without the DMA"])
+
+
+class MemoryCard(MachineCase):
+    def test_only_when_asked_for(self):
+        for options_, kind in (([], type(None)), (["--memory-card"], sdcard.TestCard)):
+            with self.subTest(options_):
+                m = self.machine(LOOP_WFI, *options_)
+                self.assertIsInstance(m.sdio.card, kind)
+
+    def test_reset_by_the_chip(self):
+        m = self.run_machine(self.machine([*poke(sdio.HOST, sdio.LINES_4), *poke(0x20501040, sdio.AHB_RESET), *LOOP_WFI],
+                                          "--max-blocks", str(MS)))
+        self.assertEqual(m.regs[sdio.HOST], 0)
 
 
 class PowerChip(unittest.TestCase):
@@ -3068,6 +3262,28 @@ class Lzma(unittest.TestCase):
         rc, _, out = lzma_engine.decode(bytes(32), 64)
         self.assertFalse(rc == 0 and len(out) == 64 and any(out))
 
+    def test_line(self):
+        """Line 45 needs one of the low bits of +0x08, which the firmware
+        leaves off; bits 8 to 12 clear it (flash 0x22788)."""
+        m = FakeMachine()
+        out = bytes(range(64))
+        m.uc, m.read_span = mock.Mock(), lambda *_: lzma.compress(out, format=lzma.FORMAT_ALONE)
+        engine = lzma_engine.LzmaEngine(m)
+        reads, writes = engine.registers()
+        status, start = lzma_engine.LZMA_BASE + lzma_engine.INT, lzma_engine.LZMA_BASE + lzma_engine.START
+        m.regs[lzma_engine.LZMA_BASE + lzma_engine.DST_LEN] = len(out)
+        for enabled in (0, 1):
+            with self.subTest(enabled):
+                m.regs[status] = 0x1f00 | enabled
+                writes[status](0x1f00 | enabled)
+                self.assertFalse(m.lines[lzma_engine.IRQ_LINE])
+                with contextlib.redirect_stdout(io.StringIO()):
+                    writes[start](lzma_engine.CTRL_START)
+                self.assertEqual(m.lines[lzma_engine.IRQ_LINE], bool(enabled))
+                self.assertEqual(reads[status](), 1 << 24 | enabled << 16 | enabled)
+        writes[status](reads[status]() | 0x100)
+        self.assertFalse(m.lines[lzma_engine.IRQ_LINE])
+
 
 class FakeMemory:
     """Physical memory and CP15 for arm_exc's page-table walks."""
@@ -4197,7 +4413,7 @@ class CallChains(unittest.TestCase):
 
 class Progress(MachineCase):
     KEYPAD_CLEAR, ADI_READ, ADI_DATA = 0x87000010, 0x82000008, 0x8200000c
-    STORAGE, STUB, RESULT = 0x8c000000, 0x2070002c, 0x40000100
+    STORAGE, STUB, RESULT = 0x8c000000, 0x88002038, 0x40000100
 
     def measure(self, *programs):
         program = [word for p in programs for word in p] + LOOP_WFI
@@ -7683,6 +7899,7 @@ class GapsEvidence(unittest.TestCase):
         def __init__(self, memory):
             self.regs, self.memory, self.nblocks, self.written = {}, memory, 0, {}
             self.uc = mock.Mock(mem_write=lambda at, data: self.written.update({at: bytes(data)}))
+            self.intc = mock.Mock()
 
         def read_span(self, address, length=None):
             start, data = next((a, d) for a, d in self.memory.items() if a <= address < a + len(d))

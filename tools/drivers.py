@@ -44,9 +44,11 @@ import dma  # noqa: E402
 import emu  # noqa: E402
 import irq  # noqa: E402
 import ledger  # noqa: E402
+import lzma_engine  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
 import returns  # noqa: E402
+import sdcard  # noqa: E402
 import simcard  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
@@ -76,8 +78,9 @@ BORROWED = 0x00018c68       # os_signal_receive: a thread that comes here makes 
 READY = 9_000               # ms: the home screen is there
 CASE_MS = 14_000
 RTC = "2026-10-29T09:00:05"
+CARD_OPERATE, CARD_STATE = 0x04025b44, 0x04025b28
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
-USB, SDIO, LZMA, GEA = 0x90000000, 0x20700000, 0x20e00000, 0x8d101000
+USB, LZMA, GEA = 0x90000000, 0x20e00000, 0x8d101000
 UARTS, BUS_MONITOR = ((0x83000000, 18), (0x84000000, 19)), 0x20400000
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
@@ -95,7 +98,7 @@ CASES = {
     "sim": "a test card is in the SIM slot: line 17",
     "sim-retry": "one that uses the inverse convention, and is silent after its first command: line 17",
     "sim-dma": "one that offers a faster rate, for which the driver uses the DMA: lines 17 and 31",
-    "sdio": "the card slot answers, as one without a card: line 40",
+    "sdio": "a test card is in the slot for memory cards; it is written and read: line 40",
     "usb": "the charger goes in and a computer resets the bus: line 37",
     "gea": "the ciphering block is done: line 23",
     "lzma": "the LZMA engine interrupts instead of being waited for: line 45",
@@ -356,14 +359,20 @@ class CaseRun(DriverRun):
         self.sim.insert(card)
 
     def case_sdio(self):
-        slots, status, enable, command = SDIO + 0x1fc, SDIO + 0x30, SDIO + 0x38, SDIO + 0x0c
+        self.sdio.insert(sdcard.TestCard())
+        write, read, size, sectors = 2, 1, 4, 3
 
-        def answer():               # the first command wants none; the others come back as timed out
-            self.regs[slots] = 1
-            self.pending(slots, slots, 1, 40)
-            self.regs[status] = 1 << 15 | 1 << 16 if self.regs[enable] >> 16 else 1
-        self.on_write(command, lambda _: self.schedule(MS, answer))
-        self.on_write(status, lambda _: self.line(40, False))
+        def start(memory):          # writes some sectors and reads them to the place behind
+            there = memory + 0x3f & ~0x1f
+            back, asked = there + sectors * sdcard.SECTOR, there + 2 * sectors * sdcard.SECTOR
+            self.uc.mem_write(there, bytes(range(256)) * 2 * sectors)
+            for what, buffer in ((write, there), (read, back)):
+                self.uc.mem_write(asked, struct.pack("<3I", 8, sectors, buffer))
+                asked += 12
+            for what, place in ((write, asked - 24), (read, asked - 12), (size, asked)):
+                self.call(CARD_OPERATE, 0, what, place)
+            self.call(CARD_STATE, 0)
+        self.at(READY, lambda: self.call(0x0400bb6e, 2 * sectors * sdcard.SECTOR + 0x100, then=start))
 
     def case_usb(self):
         self.at(READY, self.battery.plug, True)
@@ -385,10 +394,10 @@ class CaseRun(DriverRun):
         # at; without one in its own the handler raises an assertion
         def done(_):
             self.uc.mem_write(LZMA_CALLBACKS, struct.pack("<I", HARMLESS | 1))
-            self.regs[LZMA + 0x08] |= 1
-            self.lzma.raw |= 1 << 24
-            self.on_write(LZMA + 0x08, lambda value: value & 0x100 and self.line(45, False))
-            self.line(45)
+            self.regs[LZMA + 0x08] |= 1             # as 0x00022678 would, which no code asks for that
+            self.lzma.raw |= lzma_engine.INT_DONE
+            self.lzma.update_line()
+            self.clock.deadline = 0
         self.call(0x0001155a, 45, then=done)
 
     def case_timers(self):

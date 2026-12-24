@@ -70,6 +70,7 @@ class Syscon:
         self.m.regs[register] = old | value if on else old & ~value
         if register == RESETS_AHB and on:
             self.m.jpeg.on_reset(value)
+            self.m.sdio.on_reset(value)
 
     def on_memory_power(self, value):
         state = ASLEEP if value & MEMORY_SLEEP else AWAKE

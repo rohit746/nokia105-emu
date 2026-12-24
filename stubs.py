@@ -25,9 +25,4 @@ class Stubs:
             # then reads signed 16-bit pairs (I/Q offsets?) from 0x880020d8
             # and 0x880020dc (left 0)
             0x880020cc: lambda: self.reg(0x880020cc) | 1 << 16,
-            # unidentified block at 0x20700000: kern 0x40803e4..0x408043c
-            # set command bits 24-26 of +0x2c and wait for the hardware to
-            # clear them; kern 0x4080242 sets bit 0 (enable) and waits for
-            # bit 1 (ready)
-            0x2070002c: lambda: (self.reg(0x2070002c) & ~0x07000002) | (self.reg(0x2070002c) & 1) << 1,
         }, {}
