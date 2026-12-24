@@ -2931,7 +2931,7 @@ bytes (inferred: `0x04008c60`).
 | Function | The computer sees | Started when |
 |---|---|---|
 | Serial, kinds 2 and 4 (`0x0409a64c`) | `1782:3d00`, two interfaces of the maker's own class: the first is the port for AT commands (endpoints 1, 2), the second the one for the log (3, 4) | the computer resets the bus for the first time (`0x040254fa`): always, without a question. 4 is the same table, which the applications start when a log is wanted (`0x081d29b0`) |
-| Disk, kind 1 (`0x0409a6b4`) | `1782:4d01`, one interface of the class mass storage, for the volumes that are there: with none, as here, it says five and none is ready (`0x0403abac`) | by nothing in reach of the user: the only code that starts it is `0x081d2a4c`, for an entry that no code puts in the menu (`0x08037fdc`). It enumerates and answers commands when the case `usb-disk` starts it |
+| Disk, kind 1 (`0x0409a6b4`) | `1782:4d01`, one interface of the class mass storage, for the volumes that are there: with none, as here and with `--memory-card` too, it says five and none is ready (`0x0403abac`) | by nothing in reach of the user: the only code that starts it is `0x081d2a4c`, for an entry that no code puts in the menu (`0x08037fdc`). It enumerates and answers commands when the case `usb-disk` starts it |
 | Calibration tool (`0x0402aed2`) | `1782:4d00`, one interface of the maker's own class | the phone is started by the charger and the lines look like a computer's (`0x040263cc`): for up to 30 s, or 15 s if the computer opens nothing |
 | Download (`bootrom:0x000016ec`, `boot1:0x40000a80`) | the same `1782:4d00` | a boot key or strap, [BOOT.md](BOOT.md) |
 
