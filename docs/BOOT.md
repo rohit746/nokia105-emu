@@ -39,8 +39,8 @@ millisecond. In the normal run (observed):
 | 537,490 | `0x04003050` | drivers and services |
 | 986,595 | `0x00014458` | paging is set up |
 | 3,727,753 | `0x0001847c` | the first page is brought in |
-| 6,782,933 | `0x0400420c` | the protocols' threads are created |
-| 6,835,261 | `0x00016450` | the first task runs |
+| 6,783,082 | `0x0400420c` | the protocols' threads are created |
+| 6,835,410 | `0x00016450` | the first task runs |
 
 ## Boot ROM
 
@@ -258,7 +258,7 @@ again, clears the kernel's lists (`0x04009d88`), calls the application's set-up
 `0x040032f4` with the first free address, and goes to the scheduler,
 `0x04081168`. That never returns: it starts the ready thread of the highest
 priority in `0x040313f0`. The first is hisr0, which handles interrupts outside
-their handlers: its function `0x00016450` runs at block 6,835,261 and waits. The
+their handlers: its function `0x00016450` runs at block 6,835,410 and waits. The
 kernel's objects are in docs/HARDWARE.md, "ThreadX".
 
 The set-up runs before the scheduler, so nothing in it can wait for another
@@ -293,8 +293,8 @@ module's matter, not the boot path's.
 | 5,048,265 | the image thread (`0x0801398e`), the LCD (`0x04001724`), the image library (`0x0800bf26`) |
 | 5,059,886 | battery, serial and other devices (`0x040159dc`), the check of the identity's copies, for secure boot only (`0x0800ae2c`), the DSP's code, for NAND flash only (`0x04002eda`) |
 | 5,484,642 | the calibration of the FM tuner (`0x04019312`), the driver of the DSP (`0x04015a7c`), audio (`0x0800aa52`) |
-| 6,741,620 | the timer for idle pages (`0x04025c24`), eight service threads (`0x04016af8`), the file system's tables (`0x081a3422`) |
-| 6,778,271 | versions and dates (`0x04002dee`, `0x040325b0`, `0x04025e94`), the NV data's version, which has to be the firmware's (`0x0402d4dc`, `0x0402d4ea`), image formats (`0x0800bd0a`, `0x0800be8e`), the LCD's watch thread (`0x08184cf4`) |
+| 6,741,769 | the timer for idle pages (`0x04025c24`), eight service threads (`0x04016af8`), the file system's tables (`0x081a3422`) |
+| 6,778,420 | versions and dates (`0x04002dee`, `0x040325b0`, `0x04025e94`), the NV data's version, which has to be the firmware's (`0x0402d4dc`, `0x0402d4ea`), image formats (`0x0800bd0a`, `0x0800be8e`), the LCD's watch thread (`0x08184cf4`) |
 
 ## What is still inferred
 
