@@ -84,6 +84,8 @@ import simcard  # noqa: E402
 import storage  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
+import usb  # noqa: E402
+import usbhost  # noqa: E402
 import watchdog  # noqa: E402
 import tracks  # noqa: E402
 import veneers  # noqa: E402
@@ -188,7 +190,8 @@ class MachineCase(TempDir):
 
     def closing(self, m):
         """Close the logs of a machine that a test may not have run."""
-        for log in (m.trace, m.errors, m.unmodelled_log, m.flash_log, m.lcd_log, m.g2d_log, m.exc_log):
+        for log in (m.trace, m.errors, m.unmodelled_log, m.flash_log, m.lcd_log, m.g2d_log, m.exc_log,
+                    m.usb_log):
             self.addCleanup(log.close)
         return m
 
@@ -884,6 +887,7 @@ class GlobalRegisters(unittest.TestCase):
         self.m.jpeg, self.m.sdio = mock.Mock(), mock.Mock()
         self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
         self.m.battery = mock.Mock(plugged=False)
+        self.m.usb = mock.Mock(host=None)
         self.reads, self.writes = syscon.Syscon(self.m).registers()
 
     def write(self, address, value):
@@ -913,6 +917,7 @@ class GlobalRegisters(unittest.TestCase):
             self.write(address, 6)
         self.m.jpeg.on_reset.assert_called_once_with(6)
         self.m.sdio.on_reset.assert_called_once_with(6)
+        self.m.usb.on_reset.assert_called_once_with(6)
 
     def test_memory_power(self):
         def state():
@@ -941,6 +946,9 @@ class GlobalRegisters(unittest.TestCase):
         self.assertEqual(probe(), 3)
         self.m.battery.plugged = True
         self.assertEqual(probe(), 1)
+        self.m.usb.host = "a computer"    # each line has a resistor to ground there
+        self.assertEqual(probe(), 3)
+        self.m.usb.host = None
         self.write(0x8b000220, 0)       # not plain inputs: they are USB's
         self.assertEqual(self.read(0x8b000240), 0)
 
@@ -1367,6 +1375,328 @@ class SimInterface(unittest.TestCase):
         self.sim.insert(None)
         self.send(b"\xa0\xa4\0\0\0")
         self.assertEqual(self.received(), b"")
+
+
+class UsbRegisters(unittest.TestCase):
+    """Writes the registers of usb.py as the firmware's drivers do."""
+    EP0, IN1, OUT2, IN3, OUT4 = 0x90000040, 0x900000c0, 0x90000100, 0x90000140, 0x90000180
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.lines = {}
+        self.m.dma = mock.Mock(request=self.lines.__setitem__)
+        self.m.battery = mock.Mock(plugged=True)
+        self.usb = usb.Usb(self.m)
+        self.reads, self.writes = self.usb.registers()
+        self.host = mock.Mock()
+        self.usb.attach(self.host)
+
+    def write(self, register, value):
+        self.m.regs[register] = value
+        if register in self.writes:
+            self.writes[register](value)
+
+    def read(self, register):
+        return self.reads[register]() if register in self.reads else self.m.regs.get(register, 0)
+
+    def change(self, register, on=0, off=0):
+        self.write(register, self.read(register) & ~off | on)
+
+    def start(self):
+        """As bootrom:0x0000169c, with the endpoints as 0x04009406 has them."""
+        self.change(usb.CONTROL, on=1)
+        self.change(self.EP0 + 0x28, on=0x300)
+        for base in (self.IN1, self.OUT2, self.IN3, self.OUT4):
+            self.write(base, 0x40 << 12 | 1 << 25)
+            self.write(base + 8, 0x40)
+            self.write(base + 0xc, 0x200)
+        self.change(usb.PADS, on=0x20)
+
+    def fill(self, base, fifo, data, size=None):
+        """A packet to send, as 0x040080cc: how big, the FIFO, then bit 27."""
+        self.change(base, on=(len(data) if size is None else size) << 12, off=0x7ff << 12)
+        if size is None:
+            self.write(self.EP0 if base == 0x90000064 else base + 8, len(data))
+        self.change(usb.EMPTY, on=1 << fifo)
+        for at in range(0, len(data), 4):
+            self.write(usb.FIFOS[fifo], int.from_bytes(data[at:at + 4].ljust(4, b"\0"), "big"))
+        self.change(base, on=1 << 27)
+
+
+class UsbDevice(UsbRegisters):
+    """usb.py. The computer is the test."""
+
+    def test_when_the_computer_sees_the_phone(self):
+        self.start()
+        self.host.came.assert_called_once_with()
+        for register, bit in ((usb.CONTROL, 1), (usb.SUPPLY, 1), (usb.PADS, 0x20)):
+            with self.subTest(hex(register)):
+                self.host.reset_mock()
+                before = self.read(register)
+                self.write(register, before ^ bit)
+                self.host.gone.assert_called_once_with()
+                self.assertIsNone(self.usb.take(0, 0))
+                self.assertFalse(self.usb.request(0, bytes(8)))
+                self.write(register, before)
+                self.host.came.assert_called_once_with()
+        self.change(usb.CONTROL, on=2)      # the driver plays with this one, and the disk clears it
+        self.change(usb.CONTROL, off=2)
+        self.host.came.assert_called_once_with()
+        self.usb.attach(None)
+        self.assertFalse(self.usb.shown)
+
+    def test_block_reset(self):
+        self.start()
+        self.usb.bus_reset()
+        self.usb.on_reset(6)                # of other blocks
+        self.assertTrue(self.usb.shown)
+        self.usb.on_reset(0x10)
+        self.host.gone.assert_called_once_with()
+        self.assertEqual([self.read(r) for r in (usb.CONTROL, usb.STATUS, self.OUT4)], [0, 0, 0])
+
+    def test_bus_reset_interrupts(self):
+        self.start()
+        self.usb.bus_reset()
+        self.assertEqual((self.read(usb.STATUS), self.m.lines[37]), (8, False))
+        self.write(usb.ENABLE, 0x7f)
+        self.assertTrue(self.m.lines[37])
+        self.assertEqual(self.read(usb.CLEAR), 0)   # the handler sets its bit in what it reads there
+        self.write(usb.CLEAR, 8)
+        self.assertEqual((self.read(usb.STATUS), self.m.lines[37]), (0, False))
+
+    def test_request_and_answer(self):
+        """The eight bytes, the status of the endpoint, an answer of 18 bytes in
+        words, and the address, which the block takes by itself."""
+        self.start()
+        self.assertTrue(self.usb.request(0, bytes.fromhex("8006000100001200")))
+        self.assertEqual((self.read(self.EP0 + 0x1c), self.read(self.EP0 + 0x20)), (0x01000680, 0x00120000))
+        self.assertEqual((self.read(usb.STATUS), self.read(self.EP0 + 0x2c), self.m.lines[37]), (0x100, 0x100, True))
+        self.assertIsNone(self.usb.take(0, 0))
+        self.write(self.EP0 + 0x30, 0x3fff)
+        self.assertFalse(self.m.lines[37])
+        self.fill(self.EP0 + 0x24, 0, bytes(range(18)))
+        self.assertEqual(self.usb.take(0, 0), bytes(range(18)))
+        self.assertEqual(self.read(self.EP0 + 0x2c), 0x201)
+        self.assertIsNone(self.usb.take(0, 0))
+        self.usb.request(0, bytes.fromhex("0005070000000000"))
+        self.assertFalse(self.usb.acknowledged(0))      # not before the firmware has seen it
+        self.write(self.EP0 + 0x30, 0x3fff)
+        self.assertTrue(self.usb.acknowledged(0))
+        self.assertFalse(self.usb.request(0, bytes(8)))
+        self.assertTrue(self.usb.request(7, bytes(8)))
+        self.usb.bus_reset()
+        self.assertTrue(self.usb.request(0, bytes(8)))
+
+    def test_long_answer(self):
+        """As 0x040080cc has it: the length once, then packet by packet, each
+        after bit 0 says that the last is out."""
+        self.start()
+        self.write(self.EP0, 130)
+        data = bytes(range(130))
+        for at, size, status in ((0, 64, 1), (64, 64, 1), (128, 2, 0x201)):
+            self.fill(self.EP0 + 0x24, 0, data[at:at + size], size)
+            self.write(self.EP0 + 0x30, 0x3fff)
+            self.assertEqual(self.usb.take(0, 0), data[at:at + size])
+            self.assertEqual(self.read(self.EP0 + 0x2c), status)
+
+    def test_data_of_a_request(self):
+        self.start()
+        self.usb.request(0, bytes.fromhex("2120000000000700"))
+        self.assertTrue(self.usb.give(0, 0, b"1234567"))
+        self.assertEqual(self.read(self.EP0 + 0x2c), 0x301)
+        self.assertEqual([self.read(usb.FIFOS[1]) for _ in range(3)], [0x31323334, 0x35363700, 0])
+
+    def test_sending(self):
+        """The computer asks in vain first: that is when the driver sends (0x040084ce)."""
+        self.start()
+        self.assertIsNone(self.usb.take(0, 1))
+        self.assertEqual((self.read(self.IN1 + 0x10), self.read(usb.STATUS)), (1 << 13, 0))
+        self.change(self.IN1 + 0xc, on=1 << 13)
+        self.assertEqual((self.read(usb.STATUS), self.m.lines[37]), (0x200, True))
+        self.change(self.IN1 + 0x14, on=1 << 13)
+        self.fill(self.IN1, 2, b"hello")
+        self.assertEqual(self.usb.take(0, 1), b"hello")
+        self.assertEqual((self.read(self.IN1 + 0x10), self.read(self.IN1) >> 27 & 1), (0x201, 0))
+        self.fill(self.IN3, 4, b"")
+        self.assertEqual(self.usb.take(0, 3), b"")
+        self.assertIsNone(self.usb.take(0, 2))      # that one receives
+
+    def test_receiving(self):
+        """Nor does it take anything before the driver has seen that something
+        is to come (0x040085ca), and nothing after a transfer."""
+        self.start()
+        for base, endpoint, fifo, bit in ((self.OUT2, 2, 3, 10), (self.OUT4, 4, 5, 12)):
+            self.assertFalse(self.usb.give(0, endpoint, b"x"))
+            self.assertEqual(self.read(base + 0x10), 1 << 12)
+            self.write(base + 0x14, 1 << 12)
+            self.write(base + 8, 128)
+            self.change(base, on=1 << 28)
+            self.assertTrue(self.usb.give(0, endpoint, bytes(64)))
+            self.assertEqual((self.read(base + 0x10), self.read(base + 4), self.read(base) & 0x7ff), (1, 64, 64))
+            self.assertFalse(self.usb.give(0, endpoint, b"abcde"))      # the FIFO is full
+            for _ in range(16):
+                self.read(usb.FIFOS[fifo])
+            self.assertTrue(self.usb.give(0, endpoint, b"abcde"))
+            self.assertEqual((self.read(usb.STATUS), self.read(base + 4), self.read(base) & 0x7ff), (1 << bit, 69, 5))
+            self.assertEqual([self.read(usb.FIFOS[fifo]) for _ in range(2)], [0x61626364, 0x65000000])
+            self.assertFalse(self.usb.give(0, endpoint, b"x"))
+            self.change(base, on=1 << 28)
+            self.usb.give(0, endpoint, b"x")
+            self.assertEqual(self.read(base + 4), 1)
+            self.write(base + 0x14, 0x3fff)
+
+    def test_request_lines(self):
+        """Lines 12 to 17 of the DMA: room for 32 bytes, or something there."""
+        self.start()
+        self.assertEqual([self.lines[12 + n] for n in range(6)], [True, False] * 3)
+        for n, room in ((8, True), (1, False)):
+            for _ in range(n):
+                self.write(usb.FIFOS[2], 0)
+            self.assertEqual(self.lines[14], room)
+        self.write(usb.EMPTY, 1 << 2)
+        self.assertEqual((self.lines[14], self.read(usb.EMPTY)), (True, 0))
+        self.change(self.OUT4, on=1 << 28)
+        self.usb.give(0, 4, b"12345")
+        self.assertEqual((self.lines[15], self.lines[17]), (False, True))
+        self.read(usb.FIFOS[5])
+        self.assertTrue(self.lines[17])
+        self.read(usb.FIFOS[5])
+        self.assertFalse(self.lines[17])
+
+
+class UsbComputer(UsbRegisters):
+    """usbhost.py: a phone that knows only its registers, as the firmware's
+    interrupt handler sees them, against the simulated computer."""
+    CONFIGURATION = bytes.fromhex("0902200001010480320904000002080650040705810240000007050202400000")
+    TEXTS = {0: b"\x04\x03\x09\x04", 1: b"\x06\x03Q\0q\0", 2: b"\x06\x03Z\0z\0", 3: b"\x0a\x03S\0E\0C\0R\0"}
+
+    def setUp(self):
+        super().setUp()
+        self.log, self.asked, self.then = [], [], None
+        self.usb.attach(usbhost.Computer(self.m, self.usb, self.log.append, lambda computer: self.then(computer) if self.then else iter(())))
+
+    def answer(self, request):
+        kind, code, index, what = request[0], request[1], request[2], request[3]
+        if kind != 0x80 or code != 6:
+            return None
+        return {1: bytes.fromhex("120100020000004082170d3c0001010203") + b"\1", 2: self.CONFIGURATION, 3: self.TEXTS.get(index)}[what]
+
+    def serve(self, ms, answer=None):
+        """Lets time pass; line 37 has the phone look at endpoint 0."""
+        for _ in range(ms * 20):
+            self.m.pass_ms(0.05)
+            if self.m.lines.get(37) and self.read(self.EP0 + 0x2c) & 0x100:
+                request = b"".join(self.read(self.EP0 + off).to_bytes(4, "little") for off in (0x1c, 0x20))
+                self.write(self.EP0 + 0x30, 0x3fff)
+                self.asked.append(request)
+                data = (answer or self.answer)(request)
+                if data is not None:
+                    self.fill(self.EP0 + 0x24, 0, data[:request[6] | request[7] << 8])
+
+    def test_enumerates(self):
+        self.start()
+        self.serve(400)
+        self.assertEqual([request[:4].hex() for request in self.asked],
+                         ["80060001", "00050500", "80060001", "80060002", "80060002", "80060003", "80060103", "80060203", "00090100"])
+        self.assertEqual(self.usb.address, usbhost.ADDRESS)
+        self.assertEqual(self.usb.host.interfaces, [usbhost.Interface(0, 8, 1, 2)])
+        self.assertIn("device 1782:3c0d is configured: interface 0 class 08, endpoint 1 sends, 2 receives", self.log)
+        self.change(usb.SUPPLY, on=1)
+        self.assertEqual((self.log[-1], self.usb.host.interfaces), ("the phone is gone", []))
+        self.assertEqual(self.m.events, [])
+
+    def test_tells_no_texts(self):
+        """Not even the serial number's index is asked for."""
+        self.start()
+        self.serve(400)
+        self.assertNotIn(3, [request[2] for request in self.asked if request[3] == 3])
+        for text in ("Qq", "Zz"):
+            self.assertNotIn(text, "\n".join(self.log))
+
+    def test_silent_phone(self):
+        self.start()
+        self.serve(3 * 6000, answer=lambda request: None)
+        self.assertEqual((self.log.count("resets the bus"), self.log[-1][:7]), (3, "gave up"))
+        self.assertEqual(self.m.events, [])
+
+    def test_goes_on_with_data(self):
+        """More than a packet both ways."""
+        got = []
+
+        def then(computer):
+            yield from computer.send(2, bytes(100))
+            got.append((yield from computer.receive(1, 5)))
+        self.then = then
+        self.start()
+        self.write(self.OUT2 + 8, 100)
+        self.change(self.OUT2, on=1 << 28)
+        self.fill(self.IN1, 2, b"hello")
+        self.serve(400)
+        self.assertEqual(self.read(self.OUT2 + 4), 64)
+        for _ in range(16):
+            self.read(usb.FIFOS[3])
+        self.serve(1)
+        self.assertEqual((self.read(self.OUT2 + 4), got), (100, [b"hello"]))
+
+
+class UsbOfThePhone(MachineCase):
+    """The cable and the DMA, in a whole machine."""
+
+    def test_plugs_in(self):
+        m = self.machine(SPIN, "--computer")
+        self.assertTrue(m.battery.plugged and m.usb.host)
+        again = self.closing(m.successor())
+        self.assertTrue(again.battery.plugged and again.usb.host)
+        unplugged = self.closing(again.successor(charger=False))
+        self.assertFalse(unplugged.battery.plugged or unplugged.usb.host)
+        self.assertIsNone(self.machine(SPIN, "--charger").usb.host)
+
+    def test_keys(self):
+        m = self.run_machine(self.machine(SPIN, "--keys", "1:computer:2,5:charger:9", "--max-blocks", str(6 * MS)))
+        self.assertTrue(m.battery.plugged)
+        self.assertIsNone(m.usb.host)
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.switch("computer", True)
+        self.assertTrue(m.battery.plugged and m.usb.host)
+
+    def test_dma_moves_the_data(self):
+        """Channels as 0x04007d5e and 0x04007e38 set them up, for more than the FIFO holds."""
+        m = self.machine(SPIN)
+        out, back, size, data = 0x04010000, 0x04020000, 128, bytes(range(100))
+        poke = lambda address, value: m.uc.mem_write(address, struct.pack("<I", value))
+        m.uc.mem_write(out, data)
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.switch("computer", True)
+        m.usb.host.start(None)
+        poke(usb.PADS, 0x20)
+        poke(usb.CONTROL, 1)
+        m.usb.host.start(None)
+
+        def later(attempt):
+            for _ in range(200):
+                m.nblocks += 1
+                m.run_events()
+                if result := attempt():
+                    return result
+
+        def channel(n, line, source, target, fixed):
+            base = dma.CH_BASE + dma.CH_STRIDE * n
+            for off, value in ((dma.SRC, source), (dma.DST, target), (dma.FRAG, 32 << 1 if fixed == 1 else 32), (dma.BLK, size)):
+                poke(base + off, value)
+            m.regs[base + dma.FRAG] |= 2 << 30 | 2 << 28 | 1 << 26 | 1 << 20 | (fixed == 2) << 21
+            poke(dma.ROUTES + 4 * line, n + 1)
+            poke(base + dma.CFG, 1)
+        channel(3, 14, out, usb.FIFOS[2], 2)
+        poke(0x900000c8, len(data))
+        poke(0x900000c0, 64 << 12 | 1 << 27)
+        self.assertEqual(later(lambda: m.usb.take(0, 1)) + later(lambda: m.usb.take(0, 1)), data)
+        channel(4, 15, usb.FIFOS[3], back, 1)
+        poke(0x90000108, len(data))
+        poke(0x90000100, 64 << 12 | 1 << 28)
+        self.assertTrue(later(lambda: m.usb.give(0, 2, data[:64])) and later(lambda: m.usb.give(0, 2, data[64:])))
+        later(lambda: False)
+        self.assertEqual(bytes(m.uc.mem_read(back, size)), data.ljust(size, b"\0"))
+        self.assertEqual(m.regs[0x90000100] >> 28 & 1, 0)
 
 
 class SimCard(MachineCase):

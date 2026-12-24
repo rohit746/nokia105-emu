@@ -25,8 +25,9 @@ USB data lines (0x000212ca): bits 0 and 1 of 0x8b000240, while bit 0 of
 0x8b000220 makes their pads plain inputs. A wall charger joins the two, so they
 read the same, and high while the pads pull one up. Equal lines are a charger
 for the firmware, different ones something else, and bit 1 low at first a
-computer. The emulated charger is a wall charger. An empty socket reads 0,
-which isn't known from a phone.
+computer: it has a resistor of 15 kOhm to ground on each line (USB 2.0, 7.1.5),
+which wins against the pull. So they read 0 with a computer plugged in (usb.py), as
+they do with an empty socket, for which that isn't known from a phone.
 """
 from functools import partial
 
@@ -71,6 +72,7 @@ class Syscon:
         if register == RESETS_AHB and on:
             self.m.jpeg.on_reset(value)
             self.m.sdio.on_reset(value)
+            self.m.usb.on_reset(value)
 
     def on_memory_power(self, value):
         state = ASLEEP if value & MEMORY_SLEEP else AWAKE
@@ -85,7 +87,8 @@ class Syscon:
         return self.reg(MEMORY_STATE) & ~(0x1f << 10) | state << 10
 
     def usb_lines(self):
-        return JOINED if self.m.battery.plugged and self.reg(USB_PADS) & PLAIN_INPUTS else 0
+        charger = self.m.battery.plugged and not self.m.usb.host
+        return JOINED if charger and self.reg(USB_PADS) & PLAIN_INPUTS else 0
 
     def on_panel_reset(self, value):
         self.m.panel.hold(not value & PANEL_RUN)

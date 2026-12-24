@@ -2254,15 +2254,15 @@ controller's addresses):
 | 6, 7 | SIM: to `0x89000000`, from `0x89000004` | `0x04007830` | the next 16 bytes at most to send; 1 byte to receive | tied to channels 3 and 4, never started |
 | 8, 9 | codec: recording from `0x82003008`, `0x8200300c` (`0x04079556`) | `0x040791de` | 320 bytes | tied to channels 8 and 7, never started |
 | 10, 11 | codec: playing to `0x82003000`, `0x82003004` | `0x040791de` | 320 bytes | channels 6 and 5 play every sound |
-| 12 to 17 | USB: endpoints 0 to 5; the driver uses 2 and 4 to send, 3 and 5 to receive | `0x04007b74` | 32 or 64 bytes | |
+| 12 to 17 | USB: endpoints 0 to 5 as the driver counts them; it uses 2 and 4 to send, 3 and 5 to receive | `0x04007b74` | 32 or 64 bytes | |
 | 18, 19 | SPI0: sending, receiving | `0x04077f50` | 16 words | |
 | 20, 21 | SPI1, the panel's bus, the same | `0x04077f50` | the same | tied to channels 1 and 2, never started |
 | 26 | image rotator | `0x00022b0a` | a list, see below | |
 
 The columns "Line" to "A request moves" are inferred, the last is observed in the five
 scenarios. The case `dma` of `tools/drivers.py` has the firmware's own code start UART 1's,
-SPI1's and the USB's sending and the rotator's list, and `sim-dma` both of the SIM's. All end
-as the drivers want it (observed in the emulator).
+SPI1's and the USB's sending and the rotator's list, `sim-dma` both of the SIM's, and
+`usb-disk` endpoints 1 and 2 of the USB. All end as the drivers want it (observed in the emulator).
 
 What the code shows of the hardware (inferred, unless noted):
 
@@ -2285,8 +2285,9 @@ What the code shows of the hardware (inferred, unless noted):
   that order, with bit 19 of `+0x18` for the last, is Linux's and not shown by the firmware.
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
-them and bits 13 and 14 of `0x82003018`, and the SIM, for each byte that came and when it has none left to send. A UART and an SPI port take what they are sent at once. Nothing holds up
-the lines of the PCM port, the USB, recording, and what an SPI port
+them and bits 13 and 14 of `0x82003018`, the SIM, for each byte that came and when it has none left to send,
+and the USB, while a FIFO has room for 32 bytes or holds a packet. A UART and an SPI port take what they are sent at once. Nothing holds up
+the lines of the PCM port, recording, and what an SPI port
 receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
 channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
 (`+0x28`, `+0x2c`), whose switch in `+0x18` the driver never sets; the steps after a fragment or a block
@@ -2771,8 +2772,13 @@ what bits 5 to 7 pull is inferred to be the lines). If bit 1 stays low at first,
 computer's port (3). Otherwise it pulls them another way: equal lines are a charger (1),
 different ones something else (2). A wall charger joins the two lines, so in `syscon.py`
 both are high while the charger is in and the pads are plain inputs. The firmware then
-answers 1 (observed), and doesn't wait for a PC at the start. What an empty socket reads
-isn't known; the emulator gives 0. A computer isn't emulated (#43). `0x8b000220` also has a
+answers 1 (observed), and doesn't wait for a PC at the start. A computer has a resistor to
+ground on each line (USB 2.0, 7.1.5), against which the phone's pull does nothing, so both read 0
+with the simulated one plugged in: the firmware answers 3, and at a start by the charger
+waits for a calibration tool, 15 s without a word from the computer (observed). What an
+empty socket reads isn't known; the emulator gives 0. Bit 0 doesn't keep USB from working:
+it is still set while the calibration tool's driver talks to the computer after such a start
+(observed: `0x000212ca` leaves 1 there). `0x8b000220` also has a
 bit for each SIM: how its clock stands while it is stopped (`0x04007466`).
 
 ### SIM interface (`0x89000000`)
@@ -2886,6 +2892,68 @@ driver asks for (`0x04080ce8`). Wrong checksums and data that doesn't come are
 errors that the model never raises. A card's supply (`0x040801f4`) does nothing to
 the test card: command 0 starts it again.
 
+### USB (`0x90000000`)
+
+`usb.py` models the device controller as far as the firmware uses it and is where a computer
+plugs in; `usbhost.py` is a small simulated one. It is there only with `--computer`, or
+`--keys MS:computer:HOLD`. It resets the bus, reads the descriptors, sets an address and a
+configuration, and writes to `out/usb.log` what it asked. The registers are listed in
+`usb.py`, and [registers/usb.csv](../registers/usb.csv) has the one that needs no model.
+
+The firmware has four drivers for the block, each with its own code: the phone's
+(`0x0400956c`), the calibration tool's (`0x0402aed2`), the boot ROM's
+(`bootrom:0x0000169c`) and the first boot stage's (`boot1:0x40000a04`). The first three
+enumerate with the simulated computer (observed), the last does the same as the boot ROM's
+by its code. What their registers do is inferred from what all four want of them, as no real
+block answered.
+
+**Endpoints.** 0 for requests, 1 and 3 to send, 2 and 4 to receive, all four bulk with 64 bytes a
+packet (observed: the descriptors). The driver counts the FIFOs instead, 0 to 5, so its
+"endpoint 5" (`0x040087e8`), and that of the ledger, is the computer's endpoint 4.
+
+**What the computer sees.** Power on the cable, the supply of the lines (bit 0 of
+`0x8200147c`), bit 0 of `+0x00` and bit 5 of `0x8b000220` have to be there; inferred: the boot ROM does
+no more than set the last two, and the calibration tool and the driver end by the supply.
+Bit 1 of `+0x00` isn't that: the driver sets it (`0x0400954c`), but the disk clears it while it runs
+(`0x0403b050`), and the boot ROM never sets it. What it is isn't known, nor what `+0x28` is.
+
+**Interrupts.** The handler (`0x04008928`) turns line 37 off, clears what it saw and sends it to the
+thread T_SX_UDC_SRV, which does the work and turns the line on again (observed). A bulk
+endpoint starts to work only when the computer has asked in vain: bit 12 or 13 of its interrupts
+says so, and only then does the driver fill the FIFO, or let the packet come (`0x040084ce`,
+`0x040085ca`; observed). The disk's data goes through the DMA (`0x04007c9c` to
+`0x04007f02`; observed), and so does what the second serial port sends, if it is more than 64
+bytes (inferred: `0x04008c60`).
+
+**The functions the phone offers.** A kind of device is started by its number in
+`0x0403b6da` and stopped in `0x0403b734`; T_USBSERVICE_HANDLER does it.
+
+| Function | The computer sees | Started when |
+|---|---|---|
+| Serial, kinds 2 and 4 (`0x0409a64c`) | `1782:3d00`, two interfaces of the maker's own class: the first is the port for AT commands (endpoints 1, 2), the second the one for the log (3, 4) | the computer resets the bus for the first time (`0x040254fa`): always, without a question. 4 is the same table, which the applications start when a log is wanted (`0x081d29b0`) |
+| Disk, kind 1 (`0x0409a6b4`) | `1782:4d01`, one interface of the class mass storage, for the volumes that are there: with none, as here, it says five and none is ready (`0x0403abac`) | by nothing in reach of the user: the only code that starts it is `0x081d2a4c`, for an entry that no code puts in the menu (`0x08037fdc`). It enumerates and answers commands when the case `usb-disk` starts it |
+| Calibration tool (`0x0402aed2`) | `1782:4d00`, one interface of the maker's own class | the phone is started by the charger and the lines look like a computer's (`0x040263cc`): for up to 30 s, or 15 s if the computer opens nothing |
+| Download (`bootrom:0x000016ec`, `boot1:0x40000a80`) | the same `1782:4d00` | a boot key or strap, [BOOT.md](BOOT.md) |
+
+What the computer sees and when the serial kind and the calibration tool start is observed, the
+disk's and the boot ROM's with the phone made to start them. Inferred from the code: that nothing else starts the
+disk, kind 4, and what the second serial port is for (`0x0403a124`). The case `usb` of `tools/drivers.py` has the computer
+open both ports; the first answers `AT` with six bytes. `usb-disk` starts the disk by its own
+function and asks what it is, whether it is ready and why not. A command that fails is
+answered with the bytes of the status's mark in the wrong order (`0x040651b4`), which a computer
+may take for an error of the device. The boot ROM's download answers the tool's first byte.
+
+The phone connects twice: the first reset of the bus only tells it that a computer and not a
+charger is there, so it goes away and comes back as a serial port (observed). With its
+log setting at 1 (`0x0400c648`; 0 in the phone's own settings) it also asks "Charging only" or
+"USB Log" (observed, with the setting forced); neither changes the kind that runs
+(inferred: `0x080380ac`).
+
+**Not modelled**, as nothing shows it or no code needs it: suspend and resume (bits 1 and 2 of
+`+0x18`), errors on the bus, high speed, for which the disk has descriptors that the phone never asks for
+(`0x0402588a`), and `+0x1c` of the endpoints, which the driver sets to 400 before a transfer by DMA. How
+long the block itself takes for anything isn't known: the computer moves four packets a ms.
+
 ### Blocks without a model
 
 The emulator answers these with the value that was written last. Observed: what
@@ -2897,9 +2965,6 @@ what it means, from the code, since no real device answered.
   interrupt enable, `+0x14` clear, `+0x18` frame, `+0x1c` flow control and DMA,
   `+0x20` levels, `+0x24` and `+0x28` 26 MHz divided by the speed, `+0x2c`
   masked status (`0x0402a3a6`, `0x0402a2b8`).
-- **USB** `0x90000000` (IRQ 37): status `+0x18`, clear `+0x1c`, with bit 3 for a
-  reset of the bus (`0x04008928`). An endpoint has registers of its own, the
-  first at `+0x40`.
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
   (`0x0002191e`, `0x000218dc`).

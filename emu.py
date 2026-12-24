@@ -58,6 +58,8 @@ import simcard  # noqa: E402
 import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
+import usb  # noqa: E402
+import usbhost  # noqa: E402
 import watchdog  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
@@ -285,9 +287,13 @@ class Machine:
         if args.memory_card:
             self.sdio.insert(sdcard.TestCard())
         self.lights = lights.Lights(self, log=lambda line: print(f"[block {self.nblocks}] {line}"))
+        self.usb_log = open(args.out / "usb.log", "w")
+        self.usb = usb.Usb(self)
         mv = args.battery_mv or self.saved.battery() or DEFAULT_BATTERY_MV
-        self.battery = battery.Battery(self, mv, args.charger, args.charge_minutes,
+        self.battery = battery.Battery(self, mv, args.charger or args.computer, args.charge_minutes,
                                        log=lambda line: print(f"[block {self.nblocks}] {line}"))
+        if args.computer:
+            self.usb.attach(self.computer())
         for at_ms, name, hold_ms in args.keys:
             if name in SWITCHES:        # plugged in for HOLD ms
                 self.schedule(at_ms * BLOCKS_PER_MS, lambda n=name: self.switch(n, True))
@@ -325,7 +331,7 @@ class Machine:
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.jpeg,
-                      self.sim, self.sdio, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
+                      self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))
@@ -786,12 +792,17 @@ class Machine:
         self.explain_stop(f"spinning: block {addr:08x} re-entered itself {times} times", addr)
 
     def switch(self, name, plugged):
-        """Plug the headset or the charger in or out."""
-        if name == "charger":
+        """Plug the headset, the charger or a computer in or out: the last two
+        go into the same socket."""
+        if name in ("charger", "computer"):
+            self.usb.attach(self.computer() if plugged and name == "computer" else None)
             self.battery.plug(plugged)
         else:
             self.eic.set_headset(plugged)
             print(f"[block {self.nblocks}] headset {'plugged in' if plugged else 'unplugged'}")
+
+    def computer(self):
+        return usbhost.Computer(self, self.usb, lambda line: self.usb_log.write(f"{self.nblocks:10d} {line}\n"))
 
     def wall_blocks(self):
         """Wall-clock time since the run started, in blocks."""
@@ -1193,7 +1204,7 @@ class Machine:
             steps += [self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv)]
             steps.append(self.explain_end)
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
-                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close]
+                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close]
         if not getattr(self, "_skip_outputs", False):
             steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
@@ -1224,6 +1235,7 @@ class Machine:
         args.power_key_ms = 0
         args.battery_mv = self.battery.mv
         args.charger = self.battery.plugged if charger is None else charger
+        args.computer = args.charger and self.usb.host is not None
         args.headset = self.eic.headset
         args.keys = []
         args.tasks = []

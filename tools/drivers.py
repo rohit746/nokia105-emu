@@ -50,6 +50,7 @@ import regress  # noqa: E402
 import returns  # noqa: E402
 import sdcard  # noqa: E402
 import simcard  # noqa: E402
+import usbhost  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
@@ -80,7 +81,8 @@ CASE_MS = 14_000
 RTC = "2026-10-29T09:00:05"
 CARD_OPERATE, CARD_STATE = 0x04025b44, 0x04025b28
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
-USB, LZMA, GEA = 0x90000000, 0x20e00000, 0x8d101000
+USB_KIND_START, USB_KIND_STOP, DISK_CLASS = 0x0403b6da, 0x0403b734, 8
+LZMA, GEA = 0x20e00000, 0x8d101000
 UARTS, BUS_MONITOR = ((0x83000000, 18), (0x84000000, 19)), 0x20400000
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
@@ -99,7 +101,8 @@ CASES = {
     "sim-retry": "one that uses the inverse convention, and is silent after its first command: line 17",
     "sim-dma": "one that offers a faster rate, for which the driver uses the DMA: lines 17 and 31",
     "sdio": "a test card is in the slot for memory cards; it is written and read: line 40",
-    "usb": "the charger goes in and a computer resets the bus: line 37",
+    "usb": "the simulated computer is plugged in, and opens both serial ports: line 37",
+    "usb-disk": "the same, and the phone is made a disk: line 37",
     "gea": "the ciphering block is done: line 23",
     "lzma": "the LZMA engine interrupts instead of being waited for: line 45",
     "timers": "timers 1, 2 and 5 run out: FIQ 5 and lines 6 and 9",
@@ -374,11 +377,46 @@ class CaseRun(DriverRun):
             self.call(CARD_STATE, 0)
         self.at(READY, lambda: self.call(0x0400bb6e, 2 * sectors * sdcard.SECTOR + 0x100, then=start))
 
+    def computer(self):
+        computer = super().computer()
+        computer.then = self.talk
+        return computer
+
+    def talk(self, computer):
+        """What the computer does with each kind of interface, once the phone
+        is configured. Only how much came back is noted: never what."""
+        for interface in computer.interfaces:
+            yield from (self.talk_disk if interface.kind == DISK_CLASS else self.talk_serial)(computer, interface)
+
+    def talk_serial(self, computer, interface):
+        yield from computer.ask(0x21, 0x22, interface.receiving << 8 | 1)       # open the port: 0x04063e98
+        yield from computer.send(interface.receiving, b"AT\r")
+        with contextlib.suppress(usbhost.Silent):
+            answer = yield from computer.receive(interface.sending, 64, ms=500)
+            computer.log(f"interface {interface.number} answered {len(answer)} bytes")
+
+    def talk_disk(self, computer, interface):
+        """The commands that every computer starts with, none of which reads a sector."""
+        volumes = yield from computer.ask(0xa1, 0xfe, 0, interface.number, 1)
+        computer.log(f"{volumes[0] + 1} volumes")
+        for tag, (command, length) in enumerate(((0x12, 36), (0x00, 0), (0x03, 18)), 1):    # what it is, ready, why not
+            block = struct.pack("<4s2I3B", b"USBC", tag, length, 0x80, 0, 6) + bytes((command, 0, 0, 0, length, 0))
+            yield from computer.send(interface.receiving, block.ljust(31, b"\0"))
+            data = (yield from computer.receive(interface.sending, length)) if length else b""
+            mark, answered, _, failed = struct.unpack("<4s2IB", (yield from computer.receive(interface.sending, 13)))
+            computer.log(f"disk command {command:02x}: {len(data)} bytes, {'failed' if failed else 'done'}"
+                         f"{'' if answered == tag else ', a wrong number'}{'' if mark == b'USBS' else ', a wrong mark'}")
+
     def case_usb(self):
-        self.at(READY, self.battery.plug, True)
-        self.at(READY + 1_000, self.pending, USB + 0x18, USB + 0x1c, 1 << 3, 37)
-        self.at(READY + 2_000, self.pending, USB + 0x18, USB + 0x1c, 1 << 3, 37)
-        self.at(READY + 3_000, self.battery.plug, False)
+        self.at(READY, self.switch, "computer", True)
+        self.at(READY + 4_000, self.switch, "computer", False)
+
+    def case_usb_disk(self):
+        """Nothing in the menus starts the disk, so its own function does."""
+        self.at(READY, self.switch, "computer", True)
+        self.at(READY + 1_500, self.call, USB_KIND_STOP, 2)
+        self.at(READY + 2_000, self.call, USB_KIND_START, 1)
+        self.at(READY + 4_500, self.switch, "computer", False)
 
     def case_gea(self):
         self.regs[GEA + 0x34] = 0x12345678
@@ -468,7 +506,7 @@ class CaseRun(DriverRun):
             self.call(0x00015c04, channel, 2, HARMLESS | 1)
             self.call(0x000205e4, 1, memory, 64, channel)
             self.call(0x04078432, 1, memory, 64)
-            self.call(0x04007d5e, memory, 64, then=lambda _: self.dma.request(dma.USB_ENDPOINT_0 + 2, True))
+            self.call(0x04007d5e, memory, 64)
             words = (memory, memory + 64, dma.LIST_END | dma.THE_LIST << 20 | 64, 64, 64, 1 << 16 | 1, 0, 0, 0, 0, 0, 0)
             self.regs.update({list_at + 4 * n: word for n, word in enumerate(words)})
             self.call(0x00022b0a)
@@ -505,6 +543,7 @@ def run(name, names, prepare=lambda machine: None):
             machine = CaseRun(args, functions, name) if case else DriverRun(args, functions)
             prepare(machine)
             machine.run()
+        machine.usb_lines = (Path(out) / "usb.log").read_text().splitlines()
     if machine.failed:
         raise SystemExit(f"{name}: the emulator failed: {machine.stop_reason}")
     return machine, {a: f for a, f in functions.items() if f.runs}
@@ -527,7 +566,7 @@ def handlers(machine):
 
 def report(name, names, lines):
     machine, functions = run(name, names)
-    return (machine.stop_reason, [functions[a].text() for a in sorted(functions)],
+    return (machine.stop_reason, machine.usb_lines + [functions[a].text() for a in sorted(functions)],
             handlers(machine) if lines else [], machine.lines)
 
 
