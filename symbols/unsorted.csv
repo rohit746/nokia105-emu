@@ -367,7 +367,7 @@ address,kind,name,module,level,evidence
 0x042f8cc8,label,,unsorted,L0,"inferred: 0x04000718 uses what is there, by the code"
 0x042f8ccc,label,,unsorted,L0,"inferred: 0x04000726 uses what is there, by the code"
 0x042f8cd0,label,,unsorted,L0,"inferred: 0x04000744 uses what is there, by the code"
-0x042f9004,label,,unsorted,L0,"observed: 0x04002ed4 returns the word there, which decides whether 0x00011e76 ends at 0x00012022; 1 in this phone"
+0x042f9004,label,,unsorted,L0,"observed: 0x04002ed4 returns the word there, for which 0x00011e76 asks; 1 in this phone"
 0x042f9020,label,,unsorted,L0,"inferred: 0x040041ae uses what is there, by the code"
 0x042f9021,label,,unsorted,L0,"inferred: 0x040041a8 uses what is there, by the code"
 0x042f9024,label,,unsorted,L0,"inferred: 0x04004378 uses what is there, by the code"
@@ -946,6 +946,7 @@ address,kind,name,module,level,evidence
 0x0818af82,label,,unsorted,L0,inferred: first extension alphabet in a 128-step halfword search
 0x0818afaa,label,,unsorted,L0,inferred: second extension alphabet in a 128-step halfword search
 0x0818afca,label,,unsorted,L0,inferred: third extension alphabet in a 128-step halfword search
+0x0818c638,label,,unsorted,L0,"inferred: in the function of an engineering window, the call of 0x0400c65a"
 0x0818d15c,label,,unsorted,L0,inferred: 0x0818d15c supplies a table of 34 eight-byte records
 0x0818d18e,label,,unsorted,L0,inferred: 0x0818d19c tests the index and 0x0818d18e loads the second word on a match
 0x0818d19c,label,,unsorted,L0,inferred: 0x0818d19c tests the index and 0x0818d18e loads the second word on a match

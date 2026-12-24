@@ -88,6 +88,7 @@ import storage  # noqa: E402
 import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
+import uart  # noqa: E402
 import usb  # noqa: E402
 import usbhost  # noqa: E402
 import watchdog  # noqa: E402
@@ -196,7 +197,7 @@ class MachineCase(TempDir):
     def closing(self, m):
         """Close the logs of a machine that a test may not have run."""
         for log in (m.trace, m.errors, m.unmodelled_log, m.flash_log, m.lcd_log, m.g2d_log, m.exc_log,
-                    m.usb_log):
+                    m.usb_log, m.uarts):
             self.addCleanup(log.close)
         return m
 
@@ -226,12 +227,15 @@ class Options(TempDir):
         self.assertEqual(args.trace_addrs, (16, 32))
         self.assertEqual(args.trace_limit, 200_000)
         self.assertEqual(self.parse().trace_limit, 0)
+        args = self.parse("--uart-send", r'9:0:AT+X="1,2:3"\r', "--uart-send", r"0x10:1:\x7e", "--terminal", "1")
+        self.assertEqual((args.uart_send, args.terminal), ([(9, 0, b'AT+X="1,2:3"\r'), (16, 1, b"~")], [1]))
 
     def test_bad_values_are_usage_errors(self):
         for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
                      ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
                      ["--charge-minutes", "0"], ["--max-blocks", "-1"],
-                     ["--keys", "10:unknown"], ["--tasks", "soon"], ["--tasks", ","], ["--tasks", "-5"]):
+                     ["--keys", "10:unknown"], ["--uart-send", "1:2:x"], ["--uart-send", "1:0"], ["--uart-send", "-1:0:x"],
+                     ["--uart-send", r"1:0:\x"], ["--uart-send", "1:0:\u00e9"], ["--terminal", "2"], ["--tasks", "soon"], ["--tasks", ","], ["--tasks", "-5"]):
             with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     self.parse(*argv)
@@ -678,12 +682,32 @@ class DmaController(MachineCase):
                 self.assertEqual(self.moved(4), wanted)
         self.assertEqual(dma.reorder(b"\1\2", 2), b"\2\1")
 
-    def test_a_uart_takes_what_it_is_sent(self):
+    def test_spi0_takes_what_it_is_sent(self):
         got = []
-        self.m.write_handlers[0x84000000] = lambda word: got.append(word & 0xff)
-        self.set_up(1, self.FROM, 0x84000000, self.BYTES | self.TO_DEVICE | 4, 10, dma.UART1_SEND)
+        self.m.write_handlers[self.OUT] = lambda word: got.append(word & 0xff)
+        self.set_up(1, self.FROM, self.OUT, self.BYTES | self.TO_DEVICE | 4, 10, dma.SPI0_SEND)
         self.pass_blocks(3)
         self.assertEqual(bytes(got), self.DATA[:10])
+
+    def test_a_uart_asks_when_its_fifo_is_empty(self):
+        """As 0x000205e4 has the log sent: the most that fits, again and again."""
+        port, sent = self.m.uarts.ports[1], []
+        port.sent = lambda byte: sent.append(byte)
+        for off, value in ((uart.FRAME, 0x1c), (uart.DIVIDER, 226)):
+            self.write(port.base + off, value)
+        data = bytes(n * 7 & 0xff for n in range(300))
+        self.m.uc.mem_write(self.FROM, data)
+        self.set_up(1, self.FROM, port.base, self.BYTES | self.TO_DEVICE | uart.FIFO_BYTES, 300, dma.UART1_SEND)
+        self.pass_blocks(3)
+        self.assertEqual(sent, [])                      # the port doesn't use the DMA
+        self.write(port.base + uart.CONTROL, uart.BY_DMA)
+        for wanted in (128, 256, 300):
+            self.pass_blocks(2)
+            self.assertEqual(bytes(sent), data[:wanted])
+            self.pass_blocks(127 * port.byte_time)
+            self.assertEqual(len(sent), wanted)         # it has no room for as many yet
+            self.pass_blocks(port.byte_time)
+        self.assertEqual(self.read(self.at(1, dma.CFG)) & dma.CFG_EN, 0)
 
     def node(self, n, source, target, size, last=False):
         """A transfer of a list: memory to memory, in halves, 4 bytes a fragment."""
@@ -747,7 +771,7 @@ class DmaController(MachineCase):
     def test_what_no_model_answers_is_noted(self):
         self.set_up(0, self.FROM, self.OUT, self.BYTES | 1, 4)
         self.set_up(1, self.FROM, self.OUT, self.BYTES | 1, 4, dma.PCM_SEND)
-        self.set_up(2, 0xf0000000, self.TO, self.BYTES | self.ALL, 4, dma.UART0_SEND)
+        self.set_up(2, 0xf0000000, self.TO, self.BYTES | self.ALL, 4, dma.SPI0_SEND)
         self.pass_blocks()
         for ch, wanted in ((0, "no line tied"), (1, "request line 4"), (2, "f0000000")):
             self.assertTrue(any(f"DMA channel {ch} " in note and wanted in note for note in self.m.unmodelled_seen), wanted)
@@ -1454,7 +1478,7 @@ class GlobalRegisters(unittest.TestCase):
         self.m.jpeg, self.m.sdio, self.m.rotator = mock.Mock(), mock.Mock(), mock.Mock()
         self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
         self.m.battery = mock.Mock(plugged=False)
-        self.m.usb = mock.Mock(host=None)
+        self.m.usb, self.m.uarts = mock.Mock(host=None), mock.Mock()
         self.reads, self.writes = syscon.Syscon(self.m).registers()
 
     def write(self, address, value):
@@ -1495,6 +1519,7 @@ class GlobalRegisters(unittest.TestCase):
                 self.write(register, bits)
                 self.assertEqual((self.m.keypad.reset.called, self.m.eic.reset.called, self.m.tuner.reset.called),
                                  (bool(bits & 1), bool(bits >> 20 & 1), bool(bits >> 23)))
+                self.m.uarts.on_reset.assert_called_with(bits)
                 self.write(0x8b002068, bits)
 
     def test_memory_power(self):
@@ -2275,6 +2300,209 @@ class UsbOfThePhone(MachineCase):
         later(lambda: False)
         self.assertEqual(bytes(m.uc.mem_read(back, size)), data.ljust(size, b"\0"))
         self.assertEqual(m.regs[0x90000100] >> 28 & 1, 0)
+
+
+class UartRegisters(unittest.TestCase):
+    """uart.py, with the registers written as the firmware does: 0x0402a3a6 sets
+    a port up, 0x0402a2b8 answers its line."""
+    BYTE_MS = 10 * 226 / 26_000
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.asks, self.sent = {}, bytearray()
+        self.m.dma = mock.Mock(request=lambda line, on: self.asks.__setitem__(line, bool(on)))
+        self.port = uart.Uart(self.m, 1, self.sent.append)
+        self.reads, self.writes = self.port.registers()
+
+    def write(self, off, value):
+        self.m.regs[self.port.base + off] = value
+        if self.port.base + off in self.writes:
+            self.writes[self.port.base + off](value)
+
+    def read(self, off):
+        at = self.port.base + off
+        return self.reads[at]() if at in self.reads else self.m.regs.get(at, 0)
+
+    def open(self, receive=0x30, send=8):
+        for off, value in ((uart.FRAME, 0x1c), (uart.LEVELS, send << 8 | receive), (uart.CONTROL, 0x3e00 | receive),
+                           (uart.DIVIDER, 226), (uart.DIVIDER_HIGH, 0), (uart.ENABLE, uart.RECEIVED | uart.QUIET)):
+            self.write(off, value)
+
+    def line(self):
+        return self.m.lines[19]
+
+    def test_the_time_a_byte_takes(self):
+        # 8 bits, none for parity and one stop; 7, parity and 2 stops; 5, and a divider of more than 16 bits
+        for frame, divider, high, bits in ((0x1c, 226, 0, 10), (0x3a, 226, 0, 11), (0x10, 0x1000, 1, 7)):
+            with self.subTest(frame):
+                self.write(uart.FRAME, frame)
+                self.write(uart.DIVIDER, divider)
+                self.write(uart.DIVIDER_HIGH, high)
+                self.write(uart.SEND, 0x41)
+                blocks = int(bits * (high << 16 | divider) * MS / 26_000)
+                self.m.nblocks += blocks - 1
+                self.assertEqual(self.read(uart.COUNTS), 0x100)
+                self.m.nblocks += 1
+                self.assertEqual(self.read(uart.COUNTS), 0)
+        self.assertEqual(self.sent, b"AAA")
+        self.assertEqual(self.m.events, [])     # it asks for no time when only the CPU looks
+
+    def test_a_full_fifo_takes_no_more(self):
+        self.open()
+        for n in range(130):
+            self.write(uart.SEND, n)
+        self.assertEqual((self.read(uart.COUNTS), self.sent), (128 << 8, bytes(range(128))))
+        self.m.pass_ms(2.5 * self.BYTE_MS)
+        self.assertEqual(self.read(uart.COUNTS), 126 << 8)
+
+    def test_interrupts_when_there_is_room(self):
+        self.open(send=8)
+        for n in range(20):
+            self.write(uart.SEND, n)
+        self.write(uart.ENABLE, uart.ROOM)
+        self.assertEqual((self.line(), self.read(uart.MASKED)), (False, 0))
+        self.m.pass_ms(11.5 * self.BYTE_MS)
+        self.assertFalse(self.line())
+        self.m.pass_ms(self.BYTE_MS)            # 8 are left
+        self.assertEqual((self.line(), self.read(uart.MASKED)), (True, uart.ROOM))
+        self.write(uart.CLEAR, uart.ROOM)       # as long as it is so, only turning it off helps
+        self.assertTrue(self.line())
+        self.write(uart.ENABLE, 0)
+        self.assertEqual((self.line(), self.read(uart.MASKED), self.read(uart.STATUS)), (False, 0, uart.ROOM))
+
+    def test_interrupts_at_the_level(self):
+        self.open(receive=3)
+        self.port.give(b"abcd")
+        self.m.pass_ms(2.5 * self.BYTE_MS)
+        self.assertEqual((self.read(uart.COUNTS), self.line()), (2, False))
+        self.m.pass_ms(self.BYTE_MS)
+        self.assertEqual((self.read(uart.MASKED), self.line()), (uart.RECEIVED, True))
+        self.write(uart.CLEAR, uart.RECEIVED)
+        self.assertTrue(self.line())
+        self.assertEqual([self.read(uart.RECEIVE) for _ in range(3)], list(b"abc"))
+        self.assertFalse(self.line())
+
+    def test_a_few_bytes_and_then_nothing(self):
+        """AT and Enter are fewer than the 48 bytes that the firmware waits for."""
+        self.open()
+        self.port.give(b"AT\r")
+        self.m.pass_ms(3 * self.BYTE_MS)
+        self.assertEqual((self.read(uart.COUNTS), self.line()), (3, False))
+        self.m.pass_ms(3.2 * self.BYTE_MS)      # 31 bits
+        self.assertEqual((self.read(uart.MASKED), self.line()), (uart.QUIET, True))
+        self.write(uart.CLEAR, 0x20fc)
+        self.assertFalse(self.line())
+        self.assertEqual(self.read(uart.RECEIVE), 0x41)
+        self.m.pass_ms(3.2 * self.BYTE_MS)      # the others are still there
+        self.assertTrue(self.line())
+        self.assertEqual((self.read(uart.RECEIVE), self.read(uart.RECEIVE)), (0x54, 0x0d))
+        self.write(uart.CLEAR, 0x20fc)
+        self.m.pass_ms(1)
+        self.assertFalse(self.line())
+        self.assertEqual(self.read(uart.RECEIVE), 0x0d)     # nothing new
+
+    def test_the_other_end_waits_for_room(self):
+        self.open()
+        data = bytes(range(200))
+        self.port.give(data)
+        self.m.pass_ms(300 * self.BYTE_MS)
+        self.assertEqual(self.read(uart.COUNTS), 128)
+        got = bytearray()
+        while count := self.read(uart.COUNTS):
+            got += bytes(self.read(uart.RECEIVE) for _ in range(count))
+            self.m.pass_ms(2 * self.BYTE_MS)
+        self.assertEqual(got, data)
+
+    def test_asks_the_dma(self):
+        self.open(receive=2)
+        self.write(uart.SEND, 1)
+        self.assertEqual(self.asks, {dma.UART1_SEND: False, dma.UART1_RECEIVE: False})
+        self.write(uart.CONTROL, 0x3e00 | uart.BY_DMA)
+        self.assertFalse(self.asks[dma.UART1_SEND])
+        self.m.pass_ms(1.1 * self.BYTE_MS)
+        self.assertTrue(self.asks[dma.UART1_SEND])
+        self.port.give(b"xy")
+        for wanted in (False, True):
+            self.m.pass_ms(self.BYTE_MS)
+            self.assertEqual(self.asks[dma.UART1_RECEIVE], wanted)
+        self.read(uart.RECEIVE)
+        self.assertFalse(self.asks[dma.UART1_RECEIVE])
+
+    def test_reset(self):
+        self.open()
+        self.port.give(b"abc")
+        self.m.pass_ms(10 * self.BYTE_MS)
+        self.write(uart.SEND, 1)
+        self.assertTrue(self.line())
+        self.port.on_reset()
+        self.assertEqual((self.read(uart.COUNTS), self.read(uart.ENABLE), self.read(uart.STATUS), self.line()),
+                         (0, 0, uart.ROOM, False))
+
+
+class UartsOfThePhone(MachineCase):
+    """What is at the other end, in a whole machine."""
+
+    def test_logs_and_script(self):
+        # for ever: sends each byte that came on UART 0 to UART 1
+        echo = [0xe3a00483, 0xe3a01321, 0xe590200c, 0xe31200ff, 0x15902004, 0x15812000, 0xeafffffa]
+        m = self.run_machine(self.machine(echo, "--uart-send", r"1:0:AT\r", "--uart-send", "3:0:x", "--max-blocks", str(5 * MS)))
+        self.assertFalse(m.failed, m.stop_reason)
+        self.assertEqual([(self.dir / "out" / f"uart{n}.log").read_bytes() for n in (0, 1)], [b"", b"AT\rx"])
+
+    def test_resets(self):
+        m = self.machine(SPIN)
+        for port in m.uarts.ports:
+            port.on_send(0x41)
+        m.uc.mem_write(0x8b001068, struct.pack("<I", 1 << 3))
+        self.assertEqual([port.counts() for port in m.uarts.ports], [0x100, 0])
+
+    def test_terminal(self):
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            m = self.closing(emu.Machine(self.args(SPIN, "--terminal", "0")))
+        terminal = m.terminals[0]
+        self.addCleanup(terminal.close)
+        self.assertIn(f"UART 0: {terminal.path}\n", said.getvalue())
+        for machine in (m, None):
+            if not machine:         # the same one, after the phone was switched off and on
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    machine = self.closing(m.successor())
+                self.assertEqual((machine.terminals, said.getvalue()), ([terminal], ""))
+            program = os.open(terminal.path, os.O_RDWR | os.O_NOCTTY)
+            try:
+                os.write(program, b"AT\r")
+                coming, end = machine.uarts.ports[0].coming, time.monotonic() + 5
+                while len(coming) < 3 and time.monotonic() < end:
+                    machine.input_ready.wait(0.1)
+                    machine.take_inputs()
+                self.assertEqual(bytes(coming), b"AT\r")
+                for byte in b"\r\nOK\xff":
+                    machine.uarts.ports[0].on_send(byte)
+                shown = b""
+                while len(shown) < 5:       # it can come in pieces
+                    shown += os.read(program, 16)
+                self.assertEqual(shown, b"\r\nOK\xff")
+            finally:
+                os.close(program)
+
+    def test_nobody_reads_the_terminal(self):
+        terminal = uart.Terminal(1)
+        self.addCleanup(terminal.close)
+        for _ in range(300):
+            terminal.show(bytes(1024))      # returns, though nothing takes it
+
+    def test_serial_ports(self):
+        """0x04005c7e gets a device only when it was to have none, and only with the option."""
+        def opened(mode, *options):
+            m = self.machine(SPIN, *options)
+            # mov r0, #1; mov r1, #mode; ldr pc, [pc, #-4]; and there, in Thumb code, b to itself
+            code = [0xe3a00001, 0xe3a01000 | mode, 0xe51ff004, uart.SERIAL_OPEN | 1]
+            m.uc.mem_write(0x04100000, struct.pack("<4I", *code))
+            m.uc.mem_write(uart.SERIAL_OPEN, struct.pack("<H", 0xe7fe))
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.set_remap(False)
+            m.uc.emu_start(0x04100000, 0, count=12)
+            return m.reg(emu.arm.UC_ARM_REG_R1)
+        self.assertEqual((opened(0xff), opened(0xff, "--serial-ports"), opened(5, "--serial-ports")), (0xff, 1, 5))
 
 
 class SimCard(MachineCase):

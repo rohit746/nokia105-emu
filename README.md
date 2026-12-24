@@ -12,7 +12,7 @@ The CPU is emulated with [Unicorn](https://www.unicorn-engine.org/); the
 chip's peripherals are reimplemented in Python from what the firmware
 expects of them: interrupt controller, timers, SPI flash, hardware LZMA,
 LCD controller and panel, the JPEG decoder and colour converter, the image
-rotator, the FM tuner, keypad, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
+rotator, the FM tuner, keypad, the two UARTs, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
 codec, backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and
 voice-band codec that play sound, and
 enough of the DSP mailbox to get past start-up.
@@ -77,6 +77,8 @@ Works:
   saved phone: the first save moves it to `state/flash.bin.from-XXXXXXXX`.
 - USB: with `--computer` a small simulated computer is plugged in, which finds the
   phone's two serial ports. It isn't a connection to your own computer.
+- A console: the phone takes AT commands and diagnostic packets on its two UARTs, and after an
+  assertion shows its own debug menu there ([Talking to the phone](#talking-to-the-phone)).
 - A live window that runs at the phone's real speed, menus open
   instantly. It shows the screen in a drawing of the phone whose keys you
   can click.
@@ -163,6 +165,9 @@ same options and saves every new screen to `out/frames/`.
 | `--sim-card` | boot with a test card with made-up data in the SIM slot ([what for](docs/HARDWARE.md#sim-interface-0x89000000)) |
 | `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
 | `--computer` | start with the cable to a simulated computer plugged in, which reads what the phone is over USB; `out/usb.log` says what it asked ([more](docs/HARDWARE.md#usb-0x90000000)) |
+| `--serial-ports` | have the phone open its AT port on UART 0 and its diagnostic port on UART 1, which its own settings leave closed ([more](#talking-to-the-phone)) |
+| `--terminal N` | connect a pseudo-terminal of your computer to UART N (0 or 1); its path is printed at the start |
+| `--uart-send MS:N:TEXT` | send TEXT to UART N at an emulated time, e.g. `'10000:0:AT\r'`; can be given more than once |
 | `--mute` | don't play sound in the live window (still saved to `out/audio.wav`) |
 | `--fresh` | live window: start again from the dump (the previous `state/flash.bin` is kept as `.old`) |
 | `--state FILE` | keep the phone's flash in FILE (the live window uses `state/flash.bin`; headless runs start from the dump unless given this) |
@@ -189,6 +194,7 @@ At the end of a run `out/report.txt` lists the final registers, interrupt
 counts and every peripheral register touched; `out/psram.bin` and
 `out/iram.bin` are RAM dumps, and `out/unmodelled.log` lists hardware the
 firmware used that isn't emulated (a DMA transfer that no device asks for).
+`out/uart0.log` and `out/uart1.log` have every byte that the phone sent on its UARTs.
 `out/threadx.txt` lists what the phone's kernel was doing at the end, and at
 each time given with `--tasks`: every task with its state, what it waits
 for and how much of its stack it ever used, and the queues, semaphores,
@@ -202,6 +208,35 @@ restarts it. When the PMIC's watchdog restarts the phone, after an assertion or
 a hang, the run ends with that as the reason, and in the live window the phone
 boots again by itself. Each time the phone boots again in the live window,
 its output goes to its own directory, `out/boot2` and so on.
+
+### Talking to the phone
+
+The phone has two UARTs. By itself it only sends a few bytes and lines on them at the start, since its settings
+leave its serial ports closed; `--serial-ports` opens them. In the live window:
+
+```sh
+./run.sh --serial-ports --terminal 0    # prints: UART 0: /dev/ttys004
+screen /dev/ttys004                     # in another terminal, once the home screen is there
+```
+
+Type `ATE1` and Enter, blind, and the phone shows what you type from then on: `AT` gives `OK`, `AT+CSQ` the signal. Before the home
+screen the phone may take what comes for a factory's tool. In a headless run:
+
+```sh
+.venv/bin/python -I emu.py --serial-ports --uart-send '10000:0:AT\r' --max-blocks 60000000
+```
+
+UART 1 takes binary packets, and after an assertion, if the phone's log is on, plain keys for its own debug menu:
+threads, memory pools, mutexes, the log, any memory. This turns the log on, breaks a queue and asks for the threads
+(the menu wants `\n` after a key, Ctrl+J in a terminal):
+
+```sh
+.venv/bin/python -I emu.py --serial-ports --max-blocks 60000000 --keys 10500:select \
+    --force 1200:0x4318720=1,10000:0x40e33c4=0xf0000000 --uart-send '13000:1:6\n'
+```
+
+[docs/HARDWARE.md](docs/HARDWARE.md#uarts-0x83000000-0x84000000) has the packets, the log and what the phone sends. Answers can hold
+what is private on the phone, such as its serial number: think before you share the files in `out/`.
 
 ### When the phone hangs
 
@@ -405,6 +440,7 @@ its voice library does in a call.
 | `audio.py` | the voice-band codec's FIFOs: sound output |
 | `codec.py` | the codec's gains and filters, and the vibration |
 | `gpio.py` | the pins and their interrupts |
+| `uart.py` | the two UARTs, their logs and terminals |
 | `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
 | `sdio.py`, `sdcard.py` | the SD host controller, where a memory card plugs in; a made-up card |
 | `usb.py`, `usbhost.py` | the USB device controller, where a computer plugs in; a small simulated computer |

@@ -82,7 +82,8 @@ CARD_OPERATE, CARD_STATE = 0x04025b44, 0x04025b28
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
 USB_KIND_START, USB_KIND_STOP, DISK_CLASS = 0x0403b6da, 0x0403b734, 8
 LZMA, GEA = 0x20e00000, 0x8d101000
-UARTS, BUS_MONITOR = ((0x83000000, 18), (0x84000000, 19)), 0x20400000
+BUS_MONITOR = 0x20400000
+QUEUE, TRACE_SETTING = 0x040e33c4, 0x04318720   # a queue that a key press uses; whether the log is on
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
 GEA_STATE, DSP_STATE, LZMA_CALLBACKS = 0x043027d0, 0x042f9e8c, 0x04360494
@@ -108,11 +109,17 @@ CASES = {
     "alarm": "the ms counter reaches its alarm: FIQ 24",
     "dsp": "the DSP says how long the chip may sleep: FIQ 21",
     "dsp-assert": "the DSP reports an assertion of its own: FIQ 21",
-    "uart": "both serial ports are opened, and a byte comes: lines 18 and 19",
+    "uart": "the phone opens its serial ports on the UARTs, and a computer asks something at each: lines 18, 19 and 31",
+    "assertion": "the same, with the log on, and an assertion: its menu lists the tasks on the second UART",
     "bus-monitor": "an address that the bus monitor watches is written: FIQ 27",
     "dma": "the drivers that no run has using the DMA send by it, and a picture is rotated: line 31",
     "none": "an interrupt whose line is gone when the firmware looks",
     "unhandled": "a line and a FIQ without a handler interrupt",
+}
+OPTIONS = {
+    "uart": ["--serial-ports"],
+    "assertion": ["--serial-ports", "--force", f"1200:{TRACE_SETTING}=1,{READY}:{QUEUE}={0xf0000000}",
+                  "--keys", f"{READY + 500}:select"],
 }
 
 
@@ -325,7 +332,7 @@ class CaseRun(DriverRun):
             self.eic.wake.set_level(line, False)
             self.eic.wake.set_level(line, True)
 
-        def start(memory):          # the settings of case_uart, with 1 for waking the chip, and which line
+        def start(memory):          # 115,200 baud, 8 bits, one stop bit; 1 for waking the chip, and which line
             for port, which, line in (0, 1, eic.UART_0), (1, 1, eic.UART_1), (0, 4, eic.UART_0_OTHER):
                 self.uc.mem_write(memory, struct.pack("<2H8I", 1, 1, 115_200, 0, 0, 3, 1, 0, 1, which))
                 self.call(0x000203f6, port, memory, HARMLESS | 1, then=partial(start_bit, line))
@@ -462,19 +469,14 @@ class CaseRun(DriverRun):
         self.at(READY, self.dsp_word, 0xffff, 42)
 
     def case_uart(self):
-        def taken(line):            # the port's own function would read the byte, which ends the interrupt
-            self.line(line, False)
-            return 1
+        """An AT command at the first, and at the second the version and the
+        same command in a packet."""
+        self.at(READY, self.uarts.give, 0, b"AT\r")
+        self.at(READY + 500, self.uarts.give, 1, diagnostic_packet(1, 0))
+        self.at(READY + 1_000, self.uarts.give, 1, diagnostic_packet(2, 0x68, b"AT\r"))
 
-        def opened(base, line, _):
-            self.read_handlers[base + 0x2c] = partial(taken, line)
-            self.schedule(MS, partial(self.line, line))
-
-        def start(memory):          # 1 byte and 1 free place interrupt, 115,200 baud, 8 bits and one stop bit
-            self.uc.mem_write(memory, struct.pack("<2H8I", 1, 1, 115_200, 0, 0, 3, 1, 0, 0, 0))
-            for port, where in enumerate(UARTS):
-                self.call(0x000203f6, port, memory, HARMLESS | 1, then=partial(opened, *where))
-        self.call(0x0400bb6e, 0x40, then=start)
+    def case_assertion(self):
+        self.at(READY + 4_000, self.uarts.give, 1, b"6\n")
 
     def case_bus_monitor(self):
         def hit(_):
@@ -515,6 +517,13 @@ class CaseRun(DriverRun):
         self.call(0x000115e4, UNUSED[1], then=lambda _: self.fiq(UNUSED[1]))
 
 
+def diagnostic_packet(number, command, data=b""):
+    """A packet for the diagnostic port (0x0403bdb0): its number, its size, the
+    command and a byte for what kind of it, between two 0x7e."""
+    packet = struct.pack("<IHBB", number, 8 + len(data), command, 0) + data
+    return b"\x7e" + packet.replace(b"\x7d", b"\x7d\x5d").replace(b"\x7e", b"\x7d\x5e") + b"\x7e"
+
+
 def watched(rows, modules=MODULES):
     """The functions of some modules in the main program: address -> name."""
     return {int(row.address, 16): row.name for row in rows
@@ -529,7 +538,7 @@ def run(name, names, prepare=lambda machine: None):
     with tempfile.TemporaryDirectory() as out:
         case = name in CASES
         args = options.parse_args([*(["--rtc-time", RTC, "--max-blocks", str(CASE_MS * MS)] if case
-                                     else returns.arguments(name)), "--out", out])
+                                     else returns.arguments(name)), *OPTIONS.get(name, ()), "--out", out])
         with contextlib.redirect_stdout(io.StringIO()):
             machine = CaseRun(args, functions, name) if case else DriverRun(args, functions)
             prepare(machine)

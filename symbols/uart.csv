@@ -1,10 +1,10 @@
 address,kind,name,module,level,evidence
-0x00014824,thumb,debug_getc,uart,L2,"int (void): waits for a byte from the assertion's port: the second serial port, or the USB; inferred: from its code"
-0x00014852,thumb,debug_putc,uart,L2,void (byte): sends a byte to the assertion's port; inferred: from its code
+0x00014824,thumb,debug_getc,uart,L3,"int (void): waits for a byte from the assertion's port: the second serial port, or the USB; observed: tools/drivers.py assertion: writes 0x84000014, calls 0x04006960, 0x0402af0c and 0x04006978 first, returns 0x36"
+0x00014852,thumb,debug_putc,uart,L3,"void (byte): sends a byte to the assertion's port; observed: tools/drivers.py assertion: writes 0x84000000, reads 0x8400000c, calls 0x0402b092 and 0x040069aa"
 0x00014870,thumb,debug_put_escaped,uart,L2,"void (*data, size): sends bytes there, with 0x7d and 0x7e escaped; inferred: from its code"
-0x00014894,thumb,debug_flush,uart,L2,void (void): waits until all is out; inferred: from its code
-0x000148ac,thumb,debug_port_open,uart,L2,"void (void): opens the USB for that, unless a serial port is there; inferred: from its code"
-0x0001492c,thumb,log_text_send,uart,L2,"void (text, size): sends a text on the debug port as a packet of the log: 0x7e, the 8 bytes at 0x0002a0f8, the text as it is and 0x7e; inferred: from its code"
+0x00014894,thumb,debug_flush,uart,L3,void (void): waits until all is out; observed: tools/drivers.py assertion: calls 0x04006a5c
+0x000148ac,thumb,debug_port_open,uart,L3,"void (void): opens the USB as the calibration tool does for that, unless the second serial port is on the USB already; observed: tools/drivers.py assertion: writes 0x8200147c, 0x20501080 and 0x8b000220 first, calls 0x04006a88, 0x04006960 and 0x0402aed2"
+0x0001492c,thumb,log_text_send,uart,L3,"void (text, size): sends a text on the debug port as a packet of the log: 0x7e, the 8 bytes at 0x0002a0f8, the text as it is and 0x7e; observed: tools/drivers.py assertion: writes 0x84000000, reads 0x8400000c and 0x8400001c, calls 0x00014852, 0x0402b092 and 0x040069aa first"
 0x0001495e,thumb,log_end_send,uart,L2,"void (where): sends the packet that ends the log of an assertion, with the 8 bytes at 0x0002a100, if where is 0; inferred: from its code"
 0x0001503e,thumb,log_byte_send,uart,L2,"void (byte): sends a byte of a packet, 0x7e and 0x7d as 0x7d and the byte with bit 5 turned; inferred: from its code"
 0x00015060,thumb,log_word_send,uart,L2,"void (word): sends a word, the high byte first, by 0x0001503e; inferred: from its code"
@@ -16,24 +16,24 @@ address,kind,name,module,level,evidence
 0x000169e2,thumb,uart_download_loop,uart,L2,"void (void): sets the first UART to 115,200 baud, waits for the byte 0x7e and takes a program from a computer in frames, like the boot ROM, writes it to memory and starts it (0x400000a8); never returns; inferred: from its code"
 0x00016ab4,thumb,uart_frame_answer,uart,L2,void (type): sends a frame with nothing but its type; inferred: from its code
 0x00016ac2,thumb,uart_frame_data,uart,L2,"void (address, size): takes frames of data, type 2, up to the one of type 3 that ends them, to memory; inferred: from its code"
-0x00020384,thumb,uart_dma_channel_put,uart,L2,"void (port, receive, channel): writes the number of a DMA channel to where 0x0402a210 or 0x0402a236 says; inferred: from its code"
-0x0002039a,thumb,uart_defaults,uart,L3,"void (port, which): turns the receiving or the sending interrupt of a port off; observed: tools/drivers.py uart: reads 0x8400000c and 0x8300000c, calls 0x0402a65e and 0x0402a80c"
-0x000203ca,thumb,uart_callback_set,uart,L3,"void (port, function): keeps the function a port calls, and calls it with 2; observed: tools/drivers.py uart: calls 0x0402a38a"
-0x000203f6,thumb,uart_open,uart,L3,"int (port, *settings, function): checks the FIFO levels and the speed, registers the port's line with its handler and the deferred part 0x0402a2b8, sets the port up (0x0402a3a6) and turns the line on; 3 if it is open; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, reads 0x84000010 and 0x8400000c, returns 0x0"
+0x00020384,thumb,uart_dma_channel_put,uart,L3,"void (port, receive, channel): writes the number of a DMA channel to where 0x0402a210 or 0x0402a236 says; observed: tools/drivers.py uart: writes 0x20102008, calls 0x0402a210"
+0x0002039a,thumb,uart_fifos_wait,uart,L3,"void (port, which): waits until all is sent, for bit 0 of which, and until the receiving FIFO is empty, for bit 1; observed: tools/drivers.py uart: reads 0x8400000c and 0x8300000c, calls 0x0402a65e and 0x0402a80c"
+0x000203ca,thumb,uart_callback_set,uart,L3,"void (port, function): keeps the function a port calls, and calls it with 2; observed: tools/drivers.py uart: calls 0x04005ba4 and 0x0400582a"
+0x000203f6,thumb,uart_open,uart,L3,"int (port, *settings, function): checks the FIFO levels and the speed, registers the port's line with its handler and the deferred part 0x0402a2b8, sets the port up (0x0402a3a6) and turns the line on; 3 if it is open; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, calls 0x0402a802, 0x00011518 and 0x0402a3a6 first, returns 0x0"
 0x000204a0,thumb,uart_callback_forget,uart,L2,"void (port): tells a port's function with 3 that it closes, and forgets it; inferred: from its code"
-0x000204d4,thumb,uart_port_dma_set,uart,L2,"void (port, on): calls the port's function 0x0402a7c6 with interrupts off; inferred: from its code"
+0x000204d4,thumb,uart_port_dma_set,uart,L3,"void (port, on): calls the port's function 0x0402a7c6 with interrupts off; observed: tools/drivers.py uart: writes 0x8400001c, reads 0x8400001c, calls 0x0402a7c6"
 0x000204fc,thumb,uart_port_close,uart,L2,"int (port): turns the port's line off, waits for both FIFOs and closes the port (0x0402a48e); 4 when it isn't open; inferred: from its code"
-0x0002055c,thumb,uart_port_read,uart,L2,"int (port, *data, size): 0x0402a4d0, with an assertion for a port that isn't open; inferred: from its code"
-0x0002059c,thumb,uart_port_write,uart,L2,"int (port, *data, size, wait): 0x0402a554 in the same way; inferred: from its code"
-0x000205e0,thumb,uart_port_write_all,uart,L2,"int (port, *data, size): the same, waiting until all is in the FIFO; inferred: from its code"
-0x000205e4,thumb,uart_port_dma_send,uart,L2,"void (port, *data, size, channel): sets a DMA channel up to feed the port's FIFO and starts it; inferred: from its code"
-0x000206b8,thumb,uart_port_getc,uart,L2,int (port): 0x0402a638; inferred: from its code
-0x000206e0,thumb,uart_port_putc,uart,L2,"void (port, byte): 0x0402a6a8; inferred: from its code"
+0x0002055c,thumb,uart_port_read,uart,L3,"int (port, *data, size): 0x0402a4d0, with an assertion for a port that isn't open; observed: tools/drivers.py uart: reads 0x8300000c and 0x83000004 first, calls 0x0402a4d0, returns 0x3"
+0x0002059c,thumb,uart_port_write,uart,L3,"int (port, *data, size, wait): 0x0402a554 in the same way; observed: tools/drivers.py uart: writes 0x83000000 and 0x83000010, reads 0x8300000c and 0x83000010, calls 0x0402a554, returns 0x6"
+0x000205e0,thumb,uart_port_write_all,uart,L3,"int (port, *data, size): the same, waiting until all is in the FIFO; observed: tools/drivers.py uart: writes 0x83000000 and 0x83000010, reads 0x8300000c and 0x83000010, calls 0x0002059c, returns 0x6"
+0x000205e4,thumb,uart_port_dma_send,uart,L3,"void (port, *data, size, channel): sets a DMA channel up to feed the port's FIFO and starts it; observed: tools/drivers.py uart: writes 0x8400001c, 0x20101100 and 0x20101108 first, calls 0x000204d4, 0x00015c6a and 0x0402a802 first"
+0x000206b8,thumb,uart_port_getc,uart,L3,"int (port): 0x0402a638; observed: tools/drivers.py assertion: reads 0x84000008 and 0x8400000c, calls 0x0402a638, returns 0xffffffff"
+0x000206e0,thumb,uart_port_putc,uart,L3,"void (port, byte): 0x0402a6a8; observed: tools/drivers.py assertion: writes 0x84000000, reads 0x8400000c, calls 0x0402a6a8"
 0x000206fe,thumb,uart_port_fifo_size,uart,L3,"int (port): 0x0402a802; observed: tools/drivers.py tour: returns 0x80, calls 0x0402a802"
 0x00020706,thumb,uart_port_baud_set,uart,L3,"void (port, baud): calls the port's function for its speed with interrupts off; observed: tools/drivers.py uart: writes 0x84000024, 0x84000028 and 0x83000024 first, calls 0x0402a6c0"
-0x0002072e,thumb,uart_port_send_irq_set,uart,L2,"void (port, on): 0x0402a858 with interrupts off; inferred: from its code"
+0x0002072e,thumb,uart_port_send_irq_set,uart,L3,"void (port, on): 0x0402a858 with interrupts off; observed: tools/drivers.py uart: writes 0x83000010, reads 0x83000010, calls 0x0402a858"
 0x00020754,thumb,uart_port_receive_irq_set,uart,L2,"void (port, on): 0x0402a870 with interrupts off; inferred: from its code"
-0x0002077a,thumb,uart_port_send_room,uart,L2,int (port): how many bytes the sending FIFO can take; inferred: from its code
+0x0002077a,thumb,uart_port_send_room,uart,L3,"int (port): how many bytes the sending FIFO can take; observed: tools/drivers.py uart: reads 0x8300000c, calls 0x0402a788 and 0x0402a802, returns 0x80"
 0x000207c4,thumb,uart_word_get,uart,L3,int (void): a word of the ports' settings; observed: tools/drivers.py usb: returns 0x30
 0x000207cc,thumb,uart_nothing,uart,L2,void (void): does nothing; observed: tools/drivers.py tour: runs
 0x000207ce,thumb,uart_wake_set,uart,L2,"void (port, on): keeps whether a line of the EIC wakes the chip for a port; observed: tools/drivers.py eic: runs"
@@ -44,81 +44,81 @@ address,kind,name,module,level,evidence
 0x040051fe,thumb,uart_keep_awake_set,uart,L2,"void (what, on): keeps a flag at 0x042f9bd8; inferred: from its code"
 0x04005204,thumb,serial_port_number,uart,L3,"int (device): the UART behind a serial device, from the table at 0x04096e2c; observed: tools/drivers.py usb: returns 0x1"
 0x04005220,thumb,serial_nothing,uart,L2,void (void): does nothing; inferred: from its code
-0x04005222,thumb,serial_send_irq_set,uart,L2,"void (port, on): turns the sending interrupt of a serial port's device on or off; observed: tools/drivers.py power: runs"
+0x04005222,thumb,serial_send_irq_set,uart,L3,"void (port, on): turns the sending interrupt of a serial port's device on or off; observed: tools/drivers.py uart: writes 0x83000010, reads 0x83000010, calls 0x04005204 and 0x0002072e"
 0x0400524e,thumb,serial_receive_irq_set,uart,L2,"void (port, on): the same for receiving; inferred: from its code"
-0x04005280,thumb,serial_send_room,uart,L2,int (port): how many bytes the device can take now; inferred: from its code
-0x040052ac,thumb,serial_fifo_level,uart,L2,int (port): from how many bytes on the device interrupts; inferred: from its code
+0x04005280,thumb,serial_send_room,uart,L3,"int (port): how many bytes the device can take now; observed: tools/drivers.py uart: reads 0x8300000c, calls 0x04005204 and 0x0002077a, returns 0x80"
+0x040052ac,thumb,serial_fifo_level,uart,L3,"int (port): how many bytes the FIFO of the port's device holds; observed: tools/drivers.py uart: calls 0x000206fe, 0x0402a802 and 0x04005204, returns 0x80"
 0x040052e0,thumb,serial_mux_unlock,uart,L2,void (void): gives back the mutex of the mode with several channels; observed: tools/drivers.py power: runs
 0x040052f4,thumb,serial_ring_commit,uart,L2,void (position): sets how far the first port's sending ring is filled; observed: tools/drivers.py power: runs
 0x04005312,thumb,serial_ring_put,uart,L2,"void (port, byte): puts a byte into the sending ring; observed: tools/drivers.py power: runs"
 0x04005358,thumb,serial_mux_lock,uart,L3,"int (void): takes that mutex, when the port is in that mode; observed: tools/drivers.py power: returns 0x1"
 0x0400537a,thumb,serial_receive_again,uart,L2,void (void): a timer's function: turns the receiving on again once the ring has room; inferred: from its code
-0x040053c2,thumb,serial_ring_feed,uart,L2,"int (*ring, byte): puts a byte into a ring; -1 when it is full; inferred: from its code"
+0x040053c2,thumb,serial_ring_feed,uart,L3,"int (*ring, byte): puts a byte into a ring; -1 when it is full; observed: tools/drivers.py uart: calls 0x04006b9c, returns 0x0"
 0x040053f0,thumb,serial_plus_timer,uart,L2,void (void): a second of silence after +++: the port takes commands again; inferred: from its code
 0x0400540e,thumb,serial_mux_take,uart,L2,"void (port, *data, size): takes the frames of several channels apart; inferred: from its code"
-0x040056d6,thumb,serial_at_take,uart,L2,"int (*data, size): puts what came into the AT ring, looks for +++ and for a line's end, and echoes it; inferred: from its code"
+0x040056d6,thumb,serial_at_take,uart,L3,"int (*data, size): puts what came into the AT ring, looks for +++ and for a line's end, and echoes it; observed: tools/drivers.py uart: calls 0x040053c2 and 0x040066ea, returns 0x3"
 0x0400582a,thumb,serial_at_event,uart,L3,"int (port, event): what the device of the first serial port calls: reads what came and hands it on as an AT command, or sends what waits; observed: tools/drivers.py usb: returns 0x0"
 0x040058fc,thumb,serial_log_piece_done,uart,L2,void (*piece): gives a sent piece of the log back; inferred: from its code
-0x0400598a,thumb,serial_dma_channel,uart,L2,"int (port): a port's DMA channel, taken the first time; inferred: from its code"
-0x040059b0,thumb,serial_dma_done,uart,L2,"void (void): what the log's DMA channel calls at the end: gives the piece back, stops the channel and sends the next; inferred: from its code"
-0x04005a36,thumb,serial_log_next,uart,L2,"int (*{data, size, kind}): the next piece to send: from the queue of the log at 0x0431437c, or from the other at 0x04314414 while 0x042f9bd5 is set; 0 if there is none; inferred: from its code"
-0x04005ac2,thumb,serial_log_send_next,uart,L2,"void (void): takes the next piece of the log and starts sending it, by DMA or in the USB; inferred: from its code"
+0x0400598a,thumb,serial_dma_channel,uart,L3,"int (port): a port's DMA channel, taken the first time; observed: tools/drivers.py uart: writes 0x20102008, calls 0x00015c62, 0x0001d6ca and 0x00020384, returns 0x5"
+0x040059b0,thumb,serial_dma_done,uart,L3,"void (void): what the log's DMA channel calls at the end: gives the piece back, stops the channel and sends the next; observed: tools/drivers.py uart: writes 0x20101100 and 0x20101108, reads 0x20101100 and 0x20101108, calls 0x040058fc, 0x04005204 and 0x0400598a first"
+0x04005a36,thumb,serial_log_next,uart,L3,"int (*{data, size, kind}): the next piece to send: from the queue of the log at 0x0431437c, or from the other at 0x04314414 while 0x042f9bd5 is set; 0 if there is none; observed: tools/drivers.py uart: returns 0x1"
+0x04005ac2,thumb,serial_log_send_next,uart,L3,"void (void): takes the next piece of the log and starts sending it, by DMA or in the USB; observed: tools/drivers.py uart: writes 0x20102008, 0x2010110c and 0x8400001c first, calls 0x04005a36, 0x04005204 and 0x04006c08 first"
 0x04005ba4,thumb,serial_log_event,uart,L3,"uint (port, event): what the device of the second serial port calls: puts what came into the ring for the log's task, or goes on sending; observed: tools/drivers.py usb: returns 0x0"
 0x04006000,thumb,serial_close,uart,L3,"void (port): stops a serial port, its timers and its DMA, and closes the device; observed: tools/drivers.py usb: calls 0x04005204 and 0x04005ba4"
 0x04006110,thumb,serial_read_done,uart,L2,"void (port, position): notes how far the ring was read and turns the receiving on when it was full; inferred: from its code"
 0x0400615e,thumb,serial_wait,uart,L3,"void (port, *event): waits for the event that bytes have come; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, its return isn't seen"
 0x04006186,thumb,serial_read,uart,L3,"int (port, *data, size, *got): waits until bytes have come and copies them out of the ring, undoing the escapes of a frame; observed: tools/drivers.py tour: writes 0x82001354, 0x82001304 and 0x82001300, reads 0x82001354 and 0x82001304, its return isn't seen"
-0x0400625e,thumb,serial_log_escape,uart,L2,"int (*data, size, *left): copies a piece of the log into the next buffer with 0x7d and 0x7e escaped; inferred: from its code"
-0x04006406,thumb,serial_log_write,uart,L2,"int (data, size): waits for room in the queue of the log, 500 ms at most, and puts a piece there; inferred: from its code"
+0x0400625e,thumb,serial_log_escape,uart,L3,"int (*data, size, *taken): copies a piece of the log into the next buffer with 0x7d and 0x7e escaped, and says how much of it; 0 when all buffers are full; observed: tools/drivers.py uart: returns 0x1"
+0x04006406,thumb,serial_log_write,uart,L3,"int (data, size): waits for room in the queue of the log, 500 ms at most, and puts a piece there; observed: tools/drivers.py uart: writes 0x20102008, 0x2010110c and 0x8400001c first, calls 0x0400625e, 0x04005ac2 and 0x04005a36 first, returns 0xe9"
 0x04006602,thumb,serial_ring_begin,uart,L2,void (void): where the next answer goes in the sending ring; observed: tools/drivers.py power: runs
 0x04006622,thumb,serial_ring_has_room,uart,L3,int (bytes): whether the sending ring can take them; observed: tools/drivers.py power: returns 0x1
-0x04006652,thumb,at_line_read,uart,L2,"void (*text, limit, *size): takes an AT command out of the ring, up to its end, with the character that deletes; inferred: from its code"
+0x04006652,thumb,at_line_read,uart,L3,"void (*text, limit, *size): takes an AT command out of the ring, up to its end, with the character that deletes; observed: tools/drivers.py uart: calls 0x04006b58"
 0x040066d2,thumb,at_ring_clear,uart,L2,void (void): forgets what came for the AT commands; inferred: from its code
-0x040066ea,thumb,at_line_find,uart,L2,"int (*done, limit): how many bytes of a whole line are in the ring; inferred: from its code"
+0x040066ea,thumb,at_line_find,uart,L3,"int (*done, limit): how many bytes of a whole line are in the ring; observed: tools/drivers.py uart: returns 0x3"
 0x04006792,thumb,at_write,uart,L3,"void (text, size): sends an answer to an AT command, or puts it in the channel that the mode asks for; observed: tools/drivers.py power: calls 0x04006622, 0x04005358 and 0x04006602 first"
-0x04006872,thumb,at_write_2,uart,L2,"void (data, size): jumps to 0x04006792; observed: runs; inferred: the rest, from its code"
+0x04006872,thumb,at_write_2,uart,L3,"void (data, size): jumps to 0x04006792; observed: tools/drivers.py uart: writes 0x83000010, 0x2010110c and 0x8400001c first, calls 0x04006792"
 0x04006874,thumb,at_end_chars_set,uart,L2,"void (first, second): the characters that end a line; observed: tools/drivers.py tour: runs"
 0x0400687c,thumb,at_echo_set,uart,L2,void (on): whether the phone sends back what is typed; observed: tools/drivers.py tour: runs
 0x04006882,thumb,at_callback_set,uart,L2,void (function): who is told that a line came; observed: tools/drivers.py tour: runs
-0x04006892,thumb,at_feed,uart,L2,"void (data, size): puts bytes into the AT ring as if they had come, and looks for the +++ that ends a data connection; inferred: from its code"
+0x04006892,thumb,at_feed,uart,L3,"void (data, size): puts bytes into the AT ring as if they had come, and looks for the +++ that ends a data connection; observed: tools/drivers.py uart: calls 0x040053c2, 0x04006b9c and 0x040066ea"
 0x0400691e,thumb,serial_mode_set,uart,L3,"int (mode): commands, data or several channels; 0xff if that change isn't possible; observed: tools/drivers.py tour: returns 0x0"
 0x04006960,thumb,serial_device_get,uart,L3,int (port): which device a serial port uses; observed: tools/drivers.py usb: returns 0x5
-0x04006978,thumb,serial_getc,uart,L2,"int (port): a byte straight from the device, or -1; for an assertion; inferred: from its code"
-0x040069aa,thumb,serial_putc,uart,L2,"void (port, byte): a byte straight to the device; inferred: from its code"
+0x04006978,thumb,serial_getc,uart,L3,"int (port): a byte straight from the device, or -1; for an assertion; observed: tools/drivers.py assertion: reads 0x84000008 and 0x8400000c, calls 0x000206b8, returns 0xffffffff"
+0x040069aa,thumb,serial_putc,uart,L3,"void (port, byte): a byte straight to the device; observed: tools/drivers.py assertion: writes 0x84000000, reads 0x8400000c, calls 0x04005204 and 0x000206e0"
 0x040069d8,thumb,serial_put_escaped,uart,L2,"void (port, data, size): bytes straight to the device, with 0x7d and 0x7e escaped; inferred: from its code"
-0x04006a5c,thumb,serial_flush,uart,L2,void (port): waits until the device has sent all; inferred: from its code
+0x04006a5c,thumb,serial_flush,uart,L3,void (port): waits until the device has sent all; does nothing for a UART (0x04005220); observed: tools/drivers.py assertion: calls 0x04005220
 0x04006a88,thumb,debug_port_nothing,uart,L2,void (void): does nothing; 0x000148ac calls it before it opens the debug port; inferred: from its code
 0x04006a8a,thumb,uart_rate_set,uart,L3,"void (port, baud): 0x0402a25e; observed: tools/drivers.py tour: writes 0x8b0010a8, 0x83000010 and 0x83000018 first, calls 0x0402a25e"
 0x04006a92,thumb,at_buffered_set,uart,L2,void (on): keeps a flag at 0x042fbe29; inferred: from its code
-0x04006a98,thumb,serial_unescape,uart,L2,int (*byte): follows the 0x7e and 0x7d of the frames from a computer; inferred: from its code
-0x04006ae8,thumb,serial_ring_get,uart,L2,"int (*out, size): takes what waits out of the sending ring; inferred: from its code"
-0x04006b58,thumb,at_ring_get,uart,L2,"int (*ring): the next byte of a ring, or -1; inferred: from its code"
+0x04006a98,thumb,serial_unescape,uart,L3,int (*byte): follows the 0x7e and 0x7d of the frames from a computer; observed: tools/drivers.py uart: returns 0x1
+0x04006ae8,thumb,serial_ring_get,uart,L3,"int (*out, size): takes what waits out of the sending ring; observed: tools/drivers.py uart: returns 0x6"
+0x04006b58,thumb,at_ring_get,uart,L3,"int (*ring): the next byte of a ring, or -1; observed: tools/drivers.py uart: returns 0x41"
 0x04006b82,thumb,at_ring_drop,uart,L2,void (count): forgets that many bytes; inferred: from its code
-0x04006b9c,thumb,at_ring_room,uart,L2,int (*ring): how many bytes a ring can take; inferred: from its code
+0x04006b9c,thumb,at_ring_room,uart,L3,int (*ring): how many bytes a ring can take; observed: tools/drivers.py uart: returns 0x1a17
 0x04006bae,thumb,at_ring_advance,uart,L2,"void (*ring, count): moves the end of a ring on; inferred: from its code"
 0x04006bc4,thumb,at_ring_run,uart,L2,int (*ring): how much of the room lies in one piece; inferred: from its code
-0x04006be6,thumb,uart_data_register,uart,L2,"void *(port): 0x83000000 or 0x84000000, where the DMA writes; inferred: from its code"
-0x04006c08,thumb,serial_dma_send,uart,L2,"void (port, data, size): points the port's DMA channel at a piece of the log and starts it; inferred: from its code"
+0x04006be6,thumb,uart_data_register,uart,L3,"void *(port): 0x83000000 or 0x84000000, where the DMA writes; observed: tools/drivers.py uart: returns 0x84000000"
+0x04006c08,thumb,serial_dma_send,uart,L3,"void (port, data, size): points the port's DMA channel at a piece of the log and starts it; observed: tools/drivers.py uart: writes 0x20102008, 0x2010110c and 0x8400001c first, calls 0x0400598a, 0x04006be6 and 0x0001ff8e first"
 0x04006c94,thumb,serial_log_frame_end,uart,L2,"void (void): when no log waits, sends the four bytes that tell the USB that a frame ended, and logs when; inferred: from its code"
-0x04006cf2,thumb,serial_log_ring_put,uart,L2,"uint (*data, size): puts what came for the log's task into its ring and wakes it; inferred: from its code"
+0x04006cf2,thumb,serial_log_ring_put,uart,L3,"uint (*data, size): puts what came for the log's task into its ring and wakes it; observed: tools/drivers.py uart: returns 0xa"
 0x0402a1e8,thumb,uart_clock_set,uart,L3,"void (port, on): bit 10 or 11 of 0x8b0010a8 or 0x8b0020a8; observed: tools/drivers.py tour: writes 0x8b0010a8"
-0x0402a210,thumb,uart_dma_send_register,uart,L2,void *(port): where the number of the channel that sends for a port goes: 0x20102000 or 0x20102008; inferred: from its code
+0x0402a210,thumb,uart_dma_send_register,uart,L3,void *(port): where the number of the channel that sends for a port goes: 0x20102000 or 0x20102008; observed: tools/drivers.py uart: returns 0x20102008
 0x0402a236,thumb,uart_dma_receive_register,uart,L2,void *(port): the same for receiving: 0x20102004 or 0x2010200c; inferred: from its code
 0x0402a25e,thumb,uart_baud_set,uart,L3,"void (port, baud): switches the port's clock on, turns its interrupts off, 8 bits and one stop bit, and 26 MHz divided by the speed to +0x24; observed: tools/drivers.py tour: writes 0x8b0010a8, 0x83000010 and 0x83000018 first, calls 0x0402a1e8 and 0x00010cac"
 0x0402a28c,thumb,uart_event_put,uart,L2,void (event): puts a port's number in a ring for the deferred part; observed: tools/drivers.py uart: runs
-0x0402a2b8,thumb,uart_deferred,uart,L3,"void (void): the deferred part of a UART's line: reads the port's interrupts at +0x08, clears them, calls the port's function for what came, for room to send and for a wake-up, and turns the line on again; observed: tools/drivers.py uart: writes 0x84000014, 0x8000002c and 0x80000008 first, reads 0x8400002c and 0x84000008"
-0x0402a34a,thumb,uart_0_isr,uart,L3,"uint (void): the first UART's line: turns it off and asks for the deferred part; registered when the port is opened, which the phone doesn't do by itself; observed: tools/drivers.py uart: writes 0x8000000c, returns 0xe05a05a5"
-0x0402a35e,thumb,uart_1_isr,uart,L3,"uint (void): the same for the second UART; observed: tools/drivers.py uart: writes 0x8000000c, returns 0xe05a05a5"
+0x0402a2b8,thumb,uart_deferred,uart,L3,"void (void): the deferred part of a UART's line: takes the enabled interrupts from +0x2c and clears them all, turns bit 1 of +0x10 off and calls the port's function with 1 when there is room to send, calls it with 0 when bytes came, and turns the line on again; observed: tools/drivers.py uart: writes 0x83000014, 0x8000002c and 0x80000008 first, calls 0x0400582a, 0x04005280 and 0x04006ae8 first"
+0x0402a34a,thumb,uart_0_isr,uart,L3,"uint (void): the first UART's line: turns it off and asks for the deferred part; registered when the port is opened, which the phone doesn't do by itself; observed: tools/drivers.py uart: writes 0x8000000c, calls 0x0402a28c, returns 0xe05a05a5"
+0x0402a35e,thumb,uart_1_isr,uart,L3,"uint (void): the same for the second UART; observed: tools/drivers.py uart: writes 0x8000000c, calls 0x0402a28c, returns 0xe05a05a5"
 0x0402a372,thumb,uart_1_wake,uart,L3,"int (line): what the EIC calls for line 2 of 0x8a001080, which wakes the chip for the second UART: keeps the chip awake; observed: tools/drivers.py eic: returns 0x0, calls 0x000207ee and 0x0001ff8e"
 0x0402a38a,thumb,uart_0_wake_2,uart,L3,"int (line): 0: what the EIC calls for line 1 of 0x8a001080, the other that may wake the chip for the first UART; observed: tools/drivers.py eic: returns 0x0"
 0x0402a38e,thumb,uart_0_wake,uart,L3,"int (line): what the EIC calls for line 0 of 0x8a001080, which wakes the chip for the first UART: keeps the chip awake; observed: tools/drivers.py eic: returns 0x0, calls 0x000207ee and 0x0001ff8e"
-0x0402a3a6,thumb,uart_setup,uart,L3,"int (port, *settings): the clock, the line of the EIC that wakes the chip (0x00020bba) if the settings have 1 at +0x1c, the frame, the levels of the FIFOs, the flow control and the speed; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, reads 0x84000010 and 0x83000010, returns 0x0"
+0x0402a3a6,thumb,uart_setup,uart,L3,"int (port, *settings): the clock, the line of the EIC that wakes the chip (0x00020bba) if the settings have 1 at +0x1c, the frame, the levels of the FIFOs, the flow control and the speed; observed: tools/drivers.py uart: writes 0x8b0010a8, 0x84000010 and 0x84000018 first, reads 0x84000010 and 0x83000010, calls 0x0402a1e8, 0x000207ce and 0x00020706, returns 0x0"
 0x0402a48e,thumb,uart_close,uart,L2,"int (port): switches the clock and the interrupts off, and the pins that wake; inferred: from its code"
-0x0402a4d0,thumb,uart_read,uart,L2,"int (port, *data, size): takes what the FIFO holds, by the count at +0x0c, for a while at most; inferred: from its code"
-0x0402a554,thumb,uart_write,uart,L2,"int (port, *data, size, wait): fills the FIFO; with wait, goes on until all of it is in; inferred: from its code"
-0x0402a638,thumb,uart_getc,uart,L2,"int (port): a byte, or -1 when none is there; inferred: from its code"
+0x0402a4d0,thumb,uart_read,uart,L3,"int (port, *data, size): takes what the FIFO holds, by the count at +0x0c, for a while at most; observed: tools/drivers.py uart: reads 0x8300000c and 0x83000004 first, returns 0x3"
+0x0402a554,thumb,uart_write,uart,L3,"int (port, *data, size, wait): fills the FIFO; with wait, goes on until all of it is in; observed: tools/drivers.py uart: writes 0x83000000 and 0x83000010, reads 0x8300000c and 0x83000010, returns 0x6"
+0x0402a638,thumb,uart_getc,uart,L3,"int (port): a byte, or -1 when none is there; observed: tools/drivers.py assertion: reads 0x84000008 and 0x8400000c, returns 0xffffffff"
 0x0402a65e,thumb,uart_wait_sent,uart,L3,"void (port, left): waits until no more than some bytes wait to be sent, 6 s at most, and then an assertion; observed: tools/drivers.py uart: reads 0x8400000c and 0x8300000c"
-0x0402a6a8,thumb,uart_putc,uart,L2,"void (port, byte): waits for room and writes a byte; inferred: from its code"
+0x0402a6a8,thumb,uart_putc,uart,L3,"void (port, byte): waits for room and writes a byte; observed: tools/drivers.py assertion: writes 0x84000000, reads 0x8400000c, calls 0x0402a65e"
 0x0402a6c0,thumb,uart_baud_change,uart,L3,"void (port, baud): writes the divider for a speed to +0x24 and +0x28; observed: tools/drivers.py uart: writes 0x84000024, 0x84000028 and 0x83000024 first, calls 0x00010cac"
 0x0402a6e4,thumb,uart_bit0_set,uart,L2,"void (port, on): bit 0 of +0x18; inferred: from its code"
 0x0402a6f6,thumb,uart_parity_set,uart,L2,"void (port, on): bit 1 of +0x18; inferred: from its code"
@@ -126,22 +126,22 @@ address,kind,name,module,level,evidence
 0x0402a71c,thumb,uart_data_bits_set,uart,L2,"void (port, code): bits 2 and 3 of +0x18; inferred: from its code"
 0x0402a730,thumb,uart_stop_bits_set,uart,L2,"void (port, code): bits 4 and 5 of +0x18; inferred: from its code"
 0x0402a744,thumb,uart_send_level_set,uart,L2,"void (port, bytes): bits 8 to 14 of +0x20; inferred: from its code"
-0x0402a75a,thumb,uart_send_level_get,uart,L2,int (port): those bits; inferred: from its code
+0x0402a75a,thumb,uart_send_level_get,uart,L3,"int (port): those bits; observed: tools/drivers.py uart: reads 0x84000020, returns 0x8"
 0x0402a768,thumb,uart_receive_level_set,uart,L2,"void (port, bytes): the low 7 bits of +0x20; inferred: from its code"
 0x0402a77a,thumb,uart_receive_level_get,uart,L2,int (port): those bits; inferred: from its code
-0x0402a788,thumb,uart_send_count,uart,L2,"int (port): bits 8 to 15 of +0x0c, the bytes that wait; inferred: from its code"
+0x0402a788,thumb,uart_send_count,uart,L3,"int (port): bits 8 to 15 of +0x0c, the bytes that wait; observed: tools/drivers.py uart: reads 0x8300000c, returns 0x0"
 0x0402a796,thumb,uart_no_count,uart,L2,int (port): 0; inferred: from its code
 0x0402a79a,thumb,uart_receive_count,uart,L2,"int (port): the low 8 bits of +0x0c, the bytes that came; inferred: from its code"
 0x0402a7a8,thumb,uart_flow_set,uart,L2,"void (port, on): bits 7 and 8 of +0x1c, the flow control by hardware; inferred: from its code"
-0x0402a7c6,thumb,uart_dma_set,uart,L2,"void (port, on): bit 15 of +0x1c; inferred: from its code"
+0x0402a7c6,thumb,uart_dma_set,uart,L3,"void (port, on): bit 15 of +0x1c; observed: tools/drivers.py uart: writes 0x8400001c, reads 0x8400001c"
 0x0402a7e4,thumb,uart_loop_set,uart,L2,"void (port, on): bit 14 of +0x1c; inferred: from its code"
 0x0402a802,thumb,uart_fifo_size,uart,L3,int (port): from the table at 0x042fc20c; observed: tools/drivers.py tour: returns 0x80
 0x0402a80c,thumb,uart_wait_read,uart,L3,"void (port, left): waits until the receiving FIFO holds no more than some bytes, 6 s at most; observed: tools/drivers.py uart: reads 0x8400000c and 0x8300000c"
-0x0402a858,thumb,uart_send_irq_set,uart,L2,"void (port, on): bit 1 of +0x10; inferred: from its code"
-0x0402a870,thumb,uart_receive_irq_set,uart,L2,"void (port, on): bits 0 and 9 of +0x10; inferred: from its code"
+0x0402a858,thumb,uart_send_irq_set,uart,L3,"void (port, on): bit 1 of +0x10; observed: tools/drivers.py uart: writes 0x83000010, reads 0x83000010"
+0x0402a870,thumb,uart_receive_irq_set,uart,L2,"void (port, on): bits 0 and 13 of +0x10; inferred: from its code"
 0x0402a8ec,thumb,uart_0_registers,uart,L3,void *(void): 0x83000000; observed: tools/drivers.py tour: returns 0x83000000
 0x0402a8f2,thumb,uart_1_registers,uart,L2,void *(void): 0x84000000; inferred: from its code
-0x0402a8f8,thumb,uart_has_flow,uart,L2,int (*registers): whether bit 7 or 8 of +0x1c is set; inferred: from its code
+0x0402a8f8,thumb,uart_has_flow,uart,L3,"int (*registers): whether bit 7 or 8 of +0x1c is set; observed: tools/drivers.py assertion: reads 0x8400001c, returns 0x0"
 0x04096e2c,label,serial_devices,uart,L1,observed: pairs of a device and its port; 0x04005204 reads them
 0x042f9bd4,label,serial_state,uart,L1,observed: 0x04005c7e and the functions beside it work on it
 0x042f9bd8,label,uart_keep_awake,uart,L1,observed: 0x040051fe writes it

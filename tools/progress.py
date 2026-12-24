@@ -88,6 +88,8 @@ BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
           (0x82001000, 0x1000, "PMIC"),
           (0x82002000, 0x1000, "eFuse"),
           (0x82003000, 0x1000, "Voice-band codec"),
+          (0x83000000, 0x1000, "UART 0"),
+          (0x84000000, 0x1000, "UART 1"),
           (0x87000000, 0x1000, "Keypad"),
           (0x88002000, 0x1000, "FM tuner"),
           (0x89000000, 0x1000, "SIM interface"),
@@ -498,7 +500,7 @@ def handled_now():
         with contextlib.redirect_stdout(io.StringIO()):
             machine = emu.Machine(args)
         for log in (machine.trace, machine.errors, machine.unmodelled_log, machine.flash_log,
-                    machine.lcd_log, machine.g2d_log, machine.exc_log):
+                    machine.lcd_log, machine.g2d_log, machine.exc_log, machine.uarts):
             log.close()
         return handled(machine)
 
