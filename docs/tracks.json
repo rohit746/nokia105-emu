@@ -1,5 +1,5 @@
 {
-  "source": "511e3d11465accc6",
+  "source": "3329c9330b028bd3",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -10,7 +10,7 @@
   "levels": {
     "L0": 178,
     "L1": 48,
-    "L2": 6394,
+    "L2": 6398,
     "L3": 1956
   },
   "strays": [],
@@ -122,6 +122,10 @@
       2,
       2
     ],
+    "Pin mux": [
+      16,
+      9
+    ],
     "SPI flash controller": [
       24,
       14
@@ -181,10 +185,6 @@
     "Unidentified 0x8b002000": [
       2,
       50
-    ],
-    "Unidentified 0x8c000000": [
-      16,
-      9
     ],
     "Unidentified 0x8d000000": [
       1,

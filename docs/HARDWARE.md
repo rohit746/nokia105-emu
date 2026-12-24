@@ -2159,6 +2159,75 @@ second (the same PMIC and AUD writes as any sound) and writes the codec
 registers `0x82003088`..`ac`, but nothing else; with Vibrating alert on,
 the alarm does not even do that. No vibration motor control was found.
 
+### Pin mux (`0x8c000000`)
+
+A word for each pin, with no device model: nothing the emulator does depends on
+one. `registers/pinmux.csv` has the proof for each, with its name.
+
+The table at `0x0002a8f8` has a value for all 104, `0x8c000004` to `0x8c0001bc`,
+and `0x00016b5c` writes it early in the firmware's start. The code changes the
+flash's six for a chip number or a PMIC bit that this phone hasn't (more drive), and
+four for a chip of version 0 (`0x00010eda`); `0x040032f4` sets those four again for
+the same other chip number.
+
+| Bits | What | Evidence |
+|---|---|---|
+| 0, 1 | output, input while the chip sleeps | inferred: `0x0800b972` sets bit 0 for an output and bit 1 for an input; Linux |
+| 2, 3 | pulled down, up while it sleeps | Linux |
+| 4, 5 | function, 0 to 3 | observed for `0x0829a77c`: a GPIO is function 0 for 0 to 3 and function 3 for the others; `0x04078cc6` |
+| 6, 7 | pulled down, up | inferred: `0x04080df0` pulls the card's lines up when the slot goes on, and down when it goes off; Linux |
+| 10 | not known; the flash's six pins have it until the table is written | observed: `boot1:0x400065d4` and `0x040c4e20` set it |
+| 11 | input with a Schmitt trigger | Linux |
+| 12 | with bit 7, a stronger pull-up | Linux; the boot ROM (`bootrom:0x00002032`) sets both for two pins |
+| 13 | the sleep settings follow the ARM's sleep | Linux |
+| 19 to 21 | drive strength | Linux; `0x00016b5c` |
+
+"Linux" is the public driver for later chips of the family,
+[pinctrl-sprd.c](https://github.com/torvalds/linux/blob/master/drivers/pinctrl/sprd/pinctrl-sprd.c),
+whose layout agrees with this firmware wherever its code shows a field (inferred:
+that the rest agrees too). `0x8c000004` stands before the pins and has another
+layout, which isn't known.
+
+**Which pin is which.** A test command for a PC (`0x0800b972`) has a table at
+`0x0829a77c` with the pin register of each of the 76 GPIOs, so those numbers are
+the firmware's own (observed). What a pin is for comes from the driver that uses
+it, or is a guess:
+
+| GPIO | Registers | Use | From |
+|---|---|---|---|
+| 0 | `0x8c0001b0` | torch | driver (`0x040007b8`) |
+| 3 | `0x8c0001b8` | which LCD panel is fitted | drivers (`0x04060c9c`) |
+| 4, 5 | `0x8c0001ac`, `0x8c0001a8` | the port an assertion prints on, as function 0; GPIO 4 is also high while the radio plays (`0x04000cb8`) | `0x00010b10`; that it is a UART: guess |
+| 6 to 10 | `0x8c000040` to `0x8c000050` | keypad, outputs | guess |
+| 11 to 15 | `0x8c00002c` to `0x8c00003c` | keypad, inputs | guess |
+| 21, 23, 24, 22 | `0x8c000100`, `+0x04`, `+0x0c`, `+0x08` | SPI0, plain pins in this phone; 21 is the FM antenna's in a test (`0x040182ca`) | driver (`0x0002d368`) |
+| 27, 25, 26, 28 | `0x8c00013c`, `0x8c000138`, `0x8c000140`, `0x8c000144` | SPI1, the panel's bus | driver (`0x0002d368`) |
+| 29, 30, 64 | `0x8c00014c`, `0x8c000150`, `0x8c000148` | LCD | guess |
+| 32 to 35 | `0x8c000194`, `0x8c00019c` to `0x8c0001a4` | the FM tuner's data in a test; UARTs for the boot ROM | `0x0401776c`; UART: guess |
+| 36 to 39, 56, 57 | `0x8c0000ac`, `0x8c00009c`, `0x8c0000b0`, `0x8c0000a8`, `0x8c0000a0`, `0x8c0000a4` | card slot: command, data 0, clock, data 3, 1, 2 | driver (`0x04308c18`); which is which inferred from the order |
+| 40, 41, 48, 51 | `0x8c000170`, `0x8c000178`, `0x8c00015c`, `0x8c000164` | camera, which the phone hasn't | driver (`0x0800f774`) |
+| 42 to 47, 49, 50, 52, 53 | the others from `0x8c000160` to `0x8c000190` | camera | guess |
+| 54, 55 | `0x8c000154`, `0x8c000158` | I2C | guess |
+| 58 to 63 | `0x8c0000e8` to `0x8c0000fc` | two SIM cards | guess |
+| 70 to 75 | `0x8c00012c`, `0x8c000114` to `0x8c000124` | flash | drivers (`0x040c4e20`); which line is which: not known |
+| none | `0x8c000054` to `0x8c000088` | lines inside the chip | guess |
+| none | `0x8c0000b4` to `0x8c0000e4` | the radio's control lines | guess |
+
+The other 13 (1, 2, 16 to 20, 31 and 65 to 69) have no use that the code shows.
+
+**Who changes a pin later.** All four programs were searched for the addresses, for tables of
+them and for constants built from parts. In the scenarios, the cases of `tools/drivers.py` and
+the extra runs of `tools/coverage.py`, only code found that way touched the block (observed):
+
+- the card's driver, the pulls, each time the slot goes on or off (observed);
+- a failed assertion, GPIO 4 and 5 (observed);
+- the FM test, the SPI's lines by hand, the camera, and the PC's GPIO test,
+  which can also write the whole table again (inferred, no run gets there).
+
+Sleep and power-off change none: the sleep bits are set once, for the
+hardware to follow. The commands that let a PC read or write any
+register (`0x0400379a`, the menu after an assertion) can reach these too.
+
 ### DSP
 
 The DSP (GSM baseband) shares memory at `0x30000000`; the ARM writes

@@ -2731,6 +2731,8 @@ class Progress(MachineCase):
         self.assertEqual(page.count('title="0x'), json.loads(progress.DATA.read_text())["summary"]["registers"])
         self.assertIn("<li>Keypad input</li>", page)
         self.assertIn("<li>No vibration</li>", page)
+        self.assertIn("Pin mux", page)
+        self.assertNotIn("Unidentified 0x8c000000", page)
         picture = "".join(ElementTree.parse(self.dir / "site" / "progress.svg").getroot().itertext())
         summary = json.loads((self.dir / "site" / "progress.json").read_text())["summary"]
         for state, n in progress.counts(summary).items():
