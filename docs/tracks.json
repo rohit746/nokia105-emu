@@ -1,17 +1,17 @@
 {
-  "source": "4dff7ce119cf9cb6",
+  "source": "4579f464eb64b5c1",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
   "functions": 25590,
-  "executed": 6730,
-  "blocks": 42548,
+  "executed": 6739,
+  "blocks": 42697,
   "blocks_outside": 0,
   "levels": {
-    "L0": 176,
+    "L0": 167,
     "L1": 48,
-    "L2": 6398,
-    "L3": 2000
+    "L2": 6389,
+    "L3": 2032
   },
   "strays": [],
   "dsp_words": 26334,
@@ -28,7 +28,7 @@
       "code": 589330,
       "data": 182274,
       "functions": 6246,
-      "executed": 2378
+      "executed": 2384
     },
     "kern_data": {
       "size": 23304,
@@ -49,7 +49,7 @@
       "code": 2307520,
       "data": 627508,
       "functions": 17347,
-      "executed": 3191
+      "executed": 3194
     },
     "rsrc": {
       "size": 2355816,
@@ -90,6 +90,10 @@
       7,
       8
     ],
+    "Bus monitor": [
+      3,
+      2
+    ],
     "DMA controller": [
       15,
       9
@@ -122,9 +126,17 @@
       2,
       2
     ],
+    "Parallel LCD bus": [
+      5,
+      1
+    ],
     "Pin mux": [
       16,
       9
+    ],
+    "SD host controller": [
+      1,
+      1
     ],
     "SPI flash controller": [
       24,
@@ -150,20 +162,8 @@
       19,
       1
     ],
-    "Unidentified 0x20400000": [
-      3,
-      2
-    ],
     "Unidentified 0x20401000": [
       3,
-      1
-    ],
-    "Unidentified 0x20700000": [
-      1,
-      1
-    ],
-    "Unidentified 0x20800000": [
-      5,
       1
     ],
     "Unidentified 0x83000000": [
@@ -280,7 +280,7 @@
         "user": 8
       }
     },
-    "targets": 495,
+    "targets": 496,
     "reasons": {
       "combined": 4,
       "elsewhere": 3,
@@ -289,12 +289,12 @@
       "parameter": 701,
       "returned": 121,
       "several": 3,
-      "stack": 151
+      "stack": 150
     },
     "open": {},
     "runs": {
       "elsewhere": 4,
-      "made": 999
+      "made": 1002
     }
   },
   "named": 4194304,
