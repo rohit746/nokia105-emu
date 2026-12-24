@@ -7,9 +7,9 @@
     "accesses": 5203897,
     "modelled_accesses": 4590249,
     "interrupts": 17,
-    "driven": 16
+    "driven": 17
   },
-  "source": "3248ad8d9e74bd3d",
+  "source": "d2f70f8e8e535fd7",
   "scenarios": {
     "tour": "boot, then the main menu, Messages, Calendar and back home",
     "day": "General profile, Alarm1 set for 09:01, backlight timeout, the alarm rung and stopped, the torch on and off",
@@ -38,6 +38,7 @@
       45
     ],
     "driven": [
+      0,
       4,
       6,
       9,
