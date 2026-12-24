@@ -61,6 +61,7 @@ import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
 import tuner  # noqa: E402
+import uart  # noqa: E402
 import usb  # noqa: E402
 import usbhost  # noqa: E402
 import watchdog  # noqa: E402
@@ -195,9 +196,9 @@ ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
 
 
 class Machine:
-    def __init__(self, args, boot=1, base_out=None):
-        """boot counts the times the phone was switched on in this session;
-        see successor()."""
+    def __init__(self, args, boot=1, base_out=None, terminals=None):
+        """boot counts the times the phone was switched on in this session, and
+        terminals are those of the boot before; see successor()."""
         self.boot = boot
         self.base_out = base_out or args.out
         if boot > 1:
@@ -290,6 +291,12 @@ class Machine:
         if args.memory_card:
             self.sdio.insert(sdcard.TestCard())
         self.lights = lights.Lights(self, log=lambda line: print(f"[block {self.nblocks}] {line}"))
+        self.terminals = [uart.Terminal(n) for n in args.terminal] if terminals is None else terminals
+        for terminal in self.terminals if boot == 1 else ():
+            print(f"UART {terminal.number}: {terminal.path}")
+        self.uarts = uart.Uarts(self, args.out, self.terminals)
+        for at_ms, number, data in args.uart_send:
+            self.schedule(at_ms * BLOCKS_PER_MS, lambda n=number, d=data: self.uarts.give(n, d))
         self.usb_log = open(args.out / "usb.log", "w")
         self.usb = usb.Usb(self)
         mv = args.battery_mv or self.saved.battery() or DEFAULT_BATTERY_MV
@@ -337,7 +344,7 @@ class Machine:
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
-                      self.rotator, self.sim, self.sdio, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
+                      self.rotator, self.sim, self.sdio, self.uarts, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
                       self.tuner, syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:
@@ -358,6 +365,8 @@ class Machine:
             self.uc.hook_add(UC_HOOK_BLOCK, self._guard(self._on_block))
         # a block hook, unlike a code hook, leaves the blocks and so the clock as they are
         self.uc.hook_add(UC_HOOK_BLOCK, self._guard(self._on_assert), begin=faults.ASSERT, end=faults.ASSERT)
+        if args.serial_ports:
+            self.uc.hook_add(UC_HOOK_BLOCK, self._guard(self._on_serial_open), begin=uart.SERIAL_OPEN, end=uart.SERIAL_OPEN)
         self.update_deadline()
         self.uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._guard(self._on_unmapped, False))
         self.uc.hook_add(UC_HOOK_INTR, self._guard(self._on_intr))
@@ -652,8 +661,8 @@ class Machine:
         self.reschedule_timers()
 
     def inject(self, action, arg):
-        """Queue a key press/release, a headset or charger plug change or a
-        battery voltage; safe to call from another thread."""
+        """Queue a key press/release, a headset or charger plug change, a
+        battery voltage or bytes for a UART; safe to call from another thread."""
         self.inputs.append((action, arg))
         self.input_ready.set()
         self.clock.deadline = 0     # stop at the next block to take it
@@ -667,6 +676,8 @@ class Machine:
                 self.switch(action, arg)
             elif action == "battery":
                 self.battery.set_mv(arg)
+            elif action == "uart":
+                self.uarts.give(*arg)
             else:
                 (self.keypad.press if action == "press" else self.keypad.release)(arg)
 
@@ -752,6 +763,11 @@ class Machine:
             return
         self.explain.assertion(*self.where(addr), *(self.reg(getattr(arm, f"UC_ARM_REG_R{i}")) for i in range(3)),
                                self.last_fault)
+
+    def _on_serial_open(self, uc, addr, size, _):
+        """--serial-ports: a port that is to get no device gets a UART, 0 or 1 as itself."""
+        if not self.rom_at_zero and self.reg(arm.UC_ARM_REG_R1) == uart.NO_DEVICE:
+            uc.reg_write(arm.UC_ARM_REG_R1, self.reg(arm.UC_ARM_REG_R0))
 
     def explain_stop(self, reason, pc=None, cpu=None):
         """End the run where the phone got stuck, and report it: at pc, or
@@ -1211,7 +1227,7 @@ class Machine:
             steps += [self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv)]
             steps.append(self.explain_end)
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
-                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close]
+                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close, self.uarts.close]
         if not getattr(self, "_skip_outputs", False):
             steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
@@ -1247,7 +1263,8 @@ class Machine:
         args.keys = []
         args.tasks = []
         args.force = []
-        machine = Machine(args, boot=self.boot + 1, base_out=self.base_out)
+        args.uart_send = []
+        machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals)
         machine.regs.update(self.pmic.kept(self.restarted))
         if self.restarted:       # the RAM never lost its power, and the firmware runs code it left there
             for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)):

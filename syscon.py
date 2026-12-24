@@ -16,8 +16,9 @@ its own bit and writes it back, which would switch off every clock that is on if
 that read gave them; for the one that sets, either would do.
 
 Of the resets, those of the picture block (0x04058f38), the card slot
-(0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e), the digital EIC (bit 20,
-0x0001cd86) and the FM tuner (bit 23, 0x040175f8) reach a model. With the keypad's each stage of the boot finds a key
+(0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e), the UARTs (bits 2 and 3,
+0x0001cf7a, 0x0001cfb2), the digital EIC (bit 20, 0x0001cd86) and the FM tuner (bit 23, 0x040175f8)
+reach a model. With the keypad's each stage of the boot finds a key
 that is held anew.
 
 Memory's analogue part (0x0001f6fe): bit 25 of 0x8b000274 has it sleep, and
@@ -93,6 +94,7 @@ class Syscon:
             self.m.eic.reset()
         if value & tuner.RESET_APB:
             self.m.tuner.reset()
+        self.m.uarts.on_reset(value)
 
     def on_memory_power(self, value):
         state = ASLEEP if value & MEMORY_SLEEP else AWAKE

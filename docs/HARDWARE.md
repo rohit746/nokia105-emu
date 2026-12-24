@@ -1885,11 +1885,13 @@ call it:
 - `0x000120f0`, which zeroes all of them. About 5,400 calls: only the call
   itself says what went wrong.
 
-It holds off interrupts, says and keeps what it was given, and with
-`0x042f9004` at 1, as in this phone, restarts it: `0x04004320` leaves a code for
-the next start and `0x00010e0c` starts the watchdog with 2.4 ms to go. The
+It holds off interrupts, says and keeps what it was given, and unless the log
+setting is 1 (`0x0400c648`; it isn't in this phone) restarts it: `0x04004320` leaves a code for
+the next start, with `0x042f9004` at 1 as here, and `0x00010e0c` starts the watchdog with 2.4 ms to go. The
 branch to itself at `0x00012022` behind that is never left.
-Otherwise it offers a menu over the serial port (**inferred**): the table at
+With the log setting at 1 it offers a menu over the second serial port
+instead (observed: `assertion` of `tools/drivers.py`; "UARTs" has how to get there). When that port is closed, the
+menu waits there in silence. The table at
 `0x00028c40` has 72 bytes for each command, the text that begins with its key,
 the function and whether it may run by itself. The commands print the threads,
 stacks, calls and kernel objects, read and write memory, and send all memory
@@ -1955,6 +1957,7 @@ marked `?` unless its call names the right function.
 | DMA controller | `0x20100000` | 31 | `dma.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
 | SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
+| UARTs | `0x83000000`, `0x84000000` | 18, 19 | `uart.py` |
 | eFuse (ADC calibration) | `0x82002000` | | `efuse.py` |
 | Voice-band codec | `0x82003000` | | `audio.py` (FIFOs), `codec.py` (gains, filters, vibration) |
 | Audio control (the DAC's rate, the ramp) | `0x8a002000` | 16 | `audio.py` |
@@ -2366,7 +2369,7 @@ controller's addresses):
 
 | Line | Device | Tied by | A request moves | In the runs |
 |---|---|---|---|---|
-| 0, 1 | UART 0: sending, receiving | `0x00020384` for the log; nothing ties the receiving side | what fits in the FIFO | |
+| 0, 1 | UART 0: sending, receiving | `0x00020384` for the log; nothing ties the receiving side | what fits in the FIFO (`0x000205e4`) | |
 | 2, 3 | UART 1, the same | the same | the same | |
 | 4, 5 | PCM port: to `0x8f000000`, from `0x8f000002` | `0x040656ac` | 32 bytes first, then as many as its FIFO's levels say | |
 | 6, 7 | SIM: to `0x89000000`, from `0x89000004` | `0x04007830` | the next 16 bytes at most to send; 1 byte to receive | tied to channels 3 and 4, never started |
@@ -2380,7 +2383,8 @@ controller's addresses):
 The columns "Line" to "A request moves" are inferred, the last is observed in the five
 scenarios. The case `dma` of `tools/drivers.py` has the firmware's own code start UART 1's,
 SPI1's and the USB's sending and turn a picture, `sim-dma` both of the SIM's, and
-`usb-disk` endpoints 1 and 2 of the USB. All end as the drivers want it (observed in the emulator).
+`usb-disk` endpoints 1 and 2 of the USB, and `uart` has the diagnostic port send its
+answers by line 2. All end as the drivers want it (observed in the emulator).
 
 What the code shows of the hardware (inferred, unless noted):
 
@@ -2403,7 +2407,8 @@ What the code shows of the hardware (inferred, unless noted):
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
 them and bits 13 and 14 of `0x82003018`, the SIM, for each byte that came and when it has none left to send,
-and the USB, while a FIFO has room for 32 bytes or holds a packet. A UART and SPI0 take what they are sent at once.
+the USB, while a FIFO has room for 32 bytes or holds a packet, and a UART, when bit 15 of its `+0x1c` is set
+and all before is sent. SPI0 takes what it is sent at once.
 SPI1 asks while bit 6 of `0x69000010` is set: for words to send always, and to have some taken when it received them. Nothing holds up
 the lines of the PCM port, recording, and what SPI0
 receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
@@ -2984,7 +2989,7 @@ Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x00
 the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
 (`0x0001dbf0`). Of the resets only those of the picture block, the image rotator, the card slot,
-the USB, the keypad, the digital EIC and the FM tuner do something in the emulator.
+the USB, the keypad, the UARTs, the digital EIC and the FM tuner do something in the emulator.
 
 **Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
 from its code; observed where the runs say so):
@@ -3207,7 +3212,7 @@ may take for an error of the device. The boot ROM's download answers the tool's 
 
 The phone connects twice: the first reset of the bus only tells it that a computer and not a
 charger is there, so it goes away and comes back as a serial port (observed). With its
-log setting at 1 (`0x0400c648`; 0 in the phone's own settings) it also asks "Charging only" or
+log setting at 1 (`0x0400c648`; 0x35 in the phone's own settings) it also asks "Charging only" or
 "USB Log" (observed, with the setting forced); neither changes the kind that runs
 (inferred: `0x080380ac`).
 
@@ -3216,17 +3221,62 @@ log setting at 1 (`0x0400c648`; 0 in the phone's own settings) it also asks "Cha
 (`0x0402588a`), and `+0x1c` of the endpoints, which the driver sets to 400 before a transfer by DMA. How
 long the block itself takes for anything isn't known: the computer moves four packets a ms.
 
+### UARTs (`0x83000000`, `0x84000000`)
+
+`uart.py` models both, and its docstring has the registers, which the driver (`0x0402a1e8` to
+`0x0402a8f8`) shows. Two names here come from Linux's sprd_serial driver, whose layout is the
+same: the bits for flow control, and the time after which bit 13 of `+0x08` comes. That one matters: the
+firmware wants 48 bytes before bit 0 interrupts (`0x000207c4`), so a typed line only shows by it.
+
+**What the phone sends by itself** (observed; `out/uart0.log` and `out/uart1.log` have it):
+
+| When | UART 0 | UART 1 | From |
+|---|---|---|---|
+| boot ROM | five times 0x55, a question for a download tool | the same | `bootrom:0x00001ca4` |
+| first stage | the same again | a few lines of text: the flash's ID and size, and how long the check of the image took | `boot1:0x40000350`, `boot1:0x40003ad0` |
+| kernel start | 8 bytes between two 0x7e, a question for the calibration tool, which has 500 ms to answer with 10 bytes | | `0x04026264`, `0x04026346` |
+
+All of it goes at 115,200 baud. The first stage waits for each byte, 87 us, which makes the boot 16 ms longer than
+if they were gone at once. After that both are silent.
+
+**The two serial ports.** What talks to a user is a layer above (`0x04005c7e`): port 0 takes AT
+commands, port 1 packets of the diagnostic task. Each gets a device by its number: 0 and 1 are the UARTs, 4
+and 5 the USB, 0xff none (`0x04096e2c`, `0x04027020`). At the start the numbers come from two bytes of the production
+settings, NV item 0x16: `+0xa0` for port 1 and `+0xa1` for port 0 (`0x04025f1e`, `0x04025f34`). This phone
+has 0xff in both (observed), so no port is open until a computer on the USB takes them. `--serial-ports` gives a port that was to
+get none the UART with its own number, as it is opened. It changes nothing in the settings. With a
+0 and a 1 in the two bytes a real phone should do the same (inferred); on which pins isn't known.
+
+What works then (observed, `uart` and `assertion` of `tools/drivers.py`):
+
+- **UART 0, AT commands**: a line that ends with `\r`. `AT` is answered with `OK`. Nothing is echoed until `ATE1`, as `0x0400687c`
+  is called with 0.
+- **UART 1, diagnostic packets** (`0x0403bdb0`, `0x04003a12`): between two 0x7e, a number (4 bytes), the size with
+  this head (2), a command and a byte for its kind, then data; 0x7e and 0x7d in it become 0x7d and the byte with bit 5 turned.
+  Command 0 gives the version, and 0x68 takes an AT command as its data. The answers have the same form and go out by the DMA.
+- **UART 1, the menu of an assertion**, with the log on: texts, each in a packet of kind 0xff. A
+  command is its key and `\n`: `6` lists the threads, `5` the memory pools, `c` sends the log. The menu can
+  also send all memory and the NV, which hold what is private on the phone.
+
+**The log.** Nothing in this firmware prints a running log: the drivers' IDs go to the ring in the RAM ([DRIVERS.md](DRIVERS.md),
+"The log and the assertions"), and only while the byte at `0x04318720` is 1. It is in NV item 0x15, behind the
+words of the 100 channels (`0x0400c5d4`), and 0x35 in this phone. One of the engineering windows sets it (`0x0400c65a`, called
+from `0x0818c638`; inferred), but how to open that one wasn't found. `--force 1200:0x4318720=1` does it for a
+run. What leaves the phone by itself is still nothing: the ring goes out with command `c` of the menu, `0x288` bytes into the
+16 KB that `0x0400457c` sends (observed).
+
+**Not known**, and a decision of the model (`uart.py` lists them): when exactly the block asks the DMA for more, whether the
+count of `+0x0c` includes the byte that is on its way, and what the time in `+0x1c` counts. Not modelled:
+errors of a byte, a break, the loop back (`0x0402a7e4`, which nothing calls), a third way to set the block up with
+`+0x30` to `+0x38`, which no caller asks for, and that the block hears nothing while its clock is off. A sleeping phone may
+miss what is typed, as the ports are opened without a line that wakes the chip ("Digital EIC").
+
 ### Blocks without a model
 
 The emulator answers these with the value that was written last. Observed: what
 the firmware writes and reads, in the cases of `tools/drivers.py`. Inferred:
 what it means, from the code, since no real device answered.
 
-- **UARTs** `0x83000000` (IRQ 18), `0x84000000` (19): data `+0x00` out, `+0x04`
-  in, `+0x0c` bytes in the FIFOs (low 8 bits in, the next 8 out), `+0x10`
-  interrupt enable, `+0x14` clear, `+0x18` frame, `+0x1c` flow control and DMA,
-  `+0x20` levels, `+0x24` and `+0x28` 26 MHz divided by the speed, `+0x2c`
-  masked status (`0x0402a3a6`, `0x0402a2b8`).
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
   (`0x0002191e`, `0x000218dc`).

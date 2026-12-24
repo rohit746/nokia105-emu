@@ -33,14 +33,14 @@ millisecond. In the normal run (observed):
 | 1 | `bootrom:0x00000000` | reset |
 | 13,943 | `bootrom:0x40000014` | the boot ROM leaves |
 | 13,944 | `0x00000000` | first stage |
-| 51,056 | `boot1:0x40008c84` | the first stage leaves |
-| 51,057 | `0x00010400` | firmware |
-| 463,550 | `iram:0x400001a0` | the kernel is unpacked |
-| 473,483 | `0x04003050` | drivers and services |
-| 1,258,595 | `0x00014458` | paging is set up |
-| 3,999,753 | `0x0001847c` | the first page is brought in |
-| 7,050,933 | `0x0400420c` | the protocols' threads are created |
-| 7,103,261 | `0x00016450` | the first task runs |
+| 116,984 | `boot1:0x40008c84` | the first stage leaves |
+| 116,985 | `0x00010400` | firmware |
+| 527,546 | `iram:0x400001a0` | the kernel is unpacked |
+| 537,490 | `0x04003050` | drivers and services |
+| 986,595 | `0x00014458` | paging is set up |
+| 3,727,753 | `0x0001847c` | the first page is brought in |
+| 6,783,082 | `0x0400420c` | the protocols' threads are created |
+| 6,835,410 | `0x00016450` | the first task runs |
 
 ## Boot ROM
 
@@ -258,7 +258,7 @@ again, clears the kernel's lists (`0x04009d88`), calls the application's set-up
 `0x040032f4` with the first free address, and goes to the scheduler,
 `0x04081168`. That never returns: it starts the ready thread of the highest
 priority in `0x040313f0`. The first is hisr0, which handles interrupts outside
-their handlers: its function `0x00016450` runs at block 7,103,261 and waits. The
+their handlers: its function `0x00016450` runs at block 6,835,410 and waits. The
 kernel's objects are in docs/HARDWARE.md, "ThreadX".
 
 The set-up runs before the scheduler, so nothing in it can wait for another
@@ -281,20 +281,20 @@ module's matter, not the boot path's.
 
 | Block | What |
 |---|---|
-| 473,484 | the phase (`0x040041a2`), a header for a debugger (`0x0400439c`) |
-| 474,108 | `0x0001ed34`: interrupts and their threads (`0x00011458`), supplies (`0x0001f2b0`, `0x0001f5d2`, `0x0001f3fa`, `0x04015558`), analog bits (`0x0001f922`), clocks (`0x000158c0`), RTC (`0x00016d5c`), timer 0 (`0x000174fa`, `0x00017622`), DMA (`0x00015b50`), paging (`0x00014458`), external interrupts (`0x00020a9a`) |
-| 1,393,171 | tables and handlers (`0x0402704c`, `0x04003ff8`), the flash's partitions (`0x0402c008`) |
-| 1,393,517 | the NV store (`0x04032966`), 2.4 million blocks, a third of the boot |
-| 3,767,374 | from NV: diagnostic settings (`0x0400c5d4`), production settings (`0x04025ea4`), the ADC's calibration (`0x040158a0`) |
-| 4,008,242 | a calibration tool on the UART (`0x04026346`), the start mode's say in why the phone is on (`0x04002fb6`), the UART's wake-up (`0x00020810`), what is on the USB lines (`0x0001be56`), a calibration tool on USB (`0x040263cc`, 300 ms) |
-| 5,208,680 | whether a fault restarts the phone (`0x0001ad54`), the serial ports (`0x04005c7e`), internal SRAM's allocator (`0x04004770`) |
-| 5,209,785 | is the power key still down (`0x0001f0ea`)? If not, and there is no charger, the phone switches off (`0x00010df6`, inferred) |
-| 5,216,234 | `0x0001ed80`: GPIO interrupts, USB, the cipher block, clock changes, the charger |
-| 5,316,267 | the image thread (`0x0801398e`), the LCD (`0x04001724`), the image library (`0x0800bf26`) |
-| 5,327,888 | battery, serial and other devices (`0x040159dc`), the check of the identity's copies, for secure boot only (`0x0800ae2c`), the DSP's code, for NAND flash only (`0x04002eda`) |
-| 5,752,643 | the calibration of the FM tuner (`0x04019312`), the driver of the DSP (`0x04015a7c`), audio (`0x0800aa52`) |
-| 7,009,620 | the timer for idle pages (`0x04025c24`), eight service threads (`0x04016af8`), the file system's tables (`0x081a3422`) |
-| 7,046,267 | versions and dates (`0x04002dee`, `0x040325b0`, `0x04025e94`), the NV data's version, which has to be the firmware's (`0x0402d4dc`, `0x0402d4ea`), image formats (`0x0800bd0a`, `0x0800be8e`), the LCD's watch thread (`0x08184cf4`) |
+| 537,491 | the phase (`0x040041a2`), a header for a debugger (`0x0400439c`) |
+| 538,115 | `0x0001ed34`: interrupts and their threads (`0x00011458`), supplies (`0x0001f2b0`, `0x0001f5d2`, `0x0001f3fa`, `0x04015558`), analog bits (`0x0001f922`), clocks (`0x000158c0`), RTC (`0x00016d5c`), timer 0 (`0x000174fa`, `0x00017622`), DMA (`0x00015b50`), paging (`0x00014458`), external interrupts (`0x00020a9a`) |
+| 1,121,171 | tables and handlers (`0x0402704c`, `0x04003ff8`), the flash's partitions (`0x0402c008`) |
+| 1,121,517 | the NV store (`0x04032966`), 2.4 million blocks, a third of the boot |
+| 3,495,386 | from NV: diagnostic settings (`0x0400c5d4`), production settings (`0x04025ea4`), the ADC's calibration (`0x040158a0`) |
+| 3,736,238 | a calibration tool on the UART (`0x04026346`), the start mode's say in why the phone is on (`0x04002fb6`), the UART's wake-up (`0x00020810`), what is on the USB lines (`0x0001be56`), a calibration tool on USB (`0x040263cc`, 300 ms) |
+| 4,936,683 | whether a fault restarts the phone (`0x0001ad54`), the serial ports (`0x04005c7e`), internal SRAM's allocator (`0x04004770`) |
+| 4,937,785 | is the power key still down (`0x0001f0ea`)? If not, and there is no charger, the phone switches off (`0x00010df6`, inferred) |
+| 4,944,234 | `0x0001ed80`: GPIO interrupts, USB, the cipher block, clock changes, the charger |
+| 5,048,265 | the image thread (`0x0801398e`), the LCD (`0x04001724`), the image library (`0x0800bf26`) |
+| 5,059,886 | battery, serial and other devices (`0x040159dc`), the check of the identity's copies, for secure boot only (`0x0800ae2c`), the DSP's code, for NAND flash only (`0x04002eda`) |
+| 5,484,642 | the calibration of the FM tuner (`0x04019312`), the driver of the DSP (`0x04015a7c`), audio (`0x0800aa52`) |
+| 6,741,769 | the timer for idle pages (`0x04025c24`), eight service threads (`0x04016af8`), the file system's tables (`0x081a3422`) |
+| 6,778,420 | versions and dates (`0x04002dee`, `0x040325b0`, `0x04025e94`), the NV data's version, which has to be the firmware's (`0x0402d4dc`, `0x0402d4ea`), image formats (`0x0800bd0a`, `0x0800be8e`), the LCD's watch thread (`0x08184cf4`) |
 
 ## What is still inferred
 

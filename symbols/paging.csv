@@ -51,8 +51,8 @@ address,kind,name,module,level,evidence
 0x00018848,arm,page_decode,paging,L3,"void (offset, size, frame, region): finds the page's stream in the directory and has the LZMA engine decode it to the frame; observed: tools/boot.py --calls: has 0x400 bytes decoded to 0x043cb000"
 0x00026fb4,arm,undefined_vector,paging,L2,the undefined-instruction vector: saves the registers and goes to the fault recorder; inferred: from its code
 0x00027028,arm,swi_vector,paging,L2,the software-interrupt vector: saves the registers and goes to the fault recorder; the firmware has no such calls to serve; inferred: from its code
-0x00027070,arm,prefetch_abort_vector,paging,L3,"gives the abort to 0x00013fe8 and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x081eec0e, block 3,999,753, and the firmware goes on there"
-0x00027168,arm,data_abort_vector,paging,L3,"gives the CPU's fault status and address to 0x00013ffc and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x08298780, block 5,267,424, and the firmware goes on there"
+0x00027070,arm,prefetch_abort_vector,paging,L3,"gives the abort to 0x00013fe8 and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x081eec0e, block 3,727,753, and the firmware goes on there"
+0x00027168,arm,data_abort_vector,paging,L3,"gives the CPU's fault status and address to 0x00013ffc and runs the instruction again if that returns 1, else goes to the fault recorder; observed: tools/boot.py --calls: the first one is at 0x08298780, block 5,001,011, and the firmware goes on there"
 0x0002728c,arm,unused_vector,paging,L2,the vector the CPU doesn't use: as 0x00026fb4; inferred: from its code
 0x000272d8,arm,fiq_vector,paging,L2,the fast-interrupt vector: saves the registers and calls 0x00011572; inferred: from its code
 0x0002864c,arm,cpu_control_get,paging,L3,uint (void): the CPU's control register; observed: tools/boot.py --calls: returns it without the bits for the MMU and the caches

@@ -82,9 +82,8 @@ RECORD_0, RECORD_1, PLAY_0, PLAY_1 = 8, 9, 10, 11                   # kern 0x407
 USB_ENDPOINT_0 = 12                                                 # to 17 for 5, kern 0x4007b74
 SPI0_SEND, SPI0_RECEIVE, SPI1_SEND, SPI1_RECEIVE = 18, 19, 20, 21   # kern 0x4077f50
 ROTATOR = 26                                                        # flash 0x22b0a
-# Nothing in the emulator holds these up: what a UART or an SPI port gets is gone at once.
-# SPI1 asks by itself (lcd.py)
-ALWAYS = UART0_SEND, UART1_SEND, SPI0_SEND
+# Nothing in the emulator holds this up: what SPI0 gets is gone at once. SPI1 asks by itself (lcd.py)
+ALWAYS = (SPI0_SEND,)
 
 
 class Shape(NamedTuple):

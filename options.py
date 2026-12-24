@@ -6,6 +6,7 @@ from pathlib import Path
 
 import adi
 import keypad
+import uart
 
 ROOT = Path(__file__).resolve().parent
 BLOCKS_PER_MS = 4000  # ~20 MIPS at ~5 instructions per block; the chip runs ~208 MHz
@@ -61,6 +62,14 @@ def parse_force(spec):
         if forced[-1][0] < 0 or not 0 <= forced[-1][2] < 1 << 32:
             raise argparse.ArgumentTypeError(f"out of range: {item!r}")
     return forced
+
+
+def uart_script(text):
+    """MS:N:TEXT -> (ms, UART, bytes)"""
+    try:
+        return uart.script(text)
+    except (ValueError, SyntaxError):
+        raise argparse.ArgumentTypeError(f"expected MS:N:TEXT, for UART 0 or 1, got {text!r}") from None
 
 
 def adc_reading(text):
@@ -138,6 +147,15 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--memory-card", action="store_true",
                    help="start with an empty made-up memory card in the slot that the firmware looks for "
                         "(sdcard.py), though this phone has none (default: no card)")
+    p.add_argument("--serial-ports", action="store_true",
+                   help="have the phone open its AT port on UART 0 and its diagnostic port on UART 1, which its "
+                        "settings leave closed; a computer on the USB still takes both over")
+    p.add_argument("--terminal", type=int, choices=range(len(uart.BASES)), action="append", default=[], metavar="N",
+                   help="connect a pseudo-terminal of this computer to UART N, for a terminal program: its path is "
+                        "printed at the start; for both, give the option twice")
+    p.add_argument("--uart-send", type=uart_script, action="append", default=[], metavar="MS:N:TEXT",
+                   help=r"send TEXT to UART N at emulated time MS; TEXT can have the escapes \r, \n and \x7e; "
+                        "give the option again for more")
     p.add_argument("--slow", action="store_true",
                    help="per-block Python hook (tracks unique blocks; implied by -v and --trace-blocks)")
     p.add_argument("--calls", type=Path, default=None, metavar="FILE",

@@ -50,9 +50,7 @@ MAX_BLOCKS = {"secure": 40_000_000}
 LOOP_BLOCKS = 10_000_000            # a case that doesn't boot is stopped after this
 POLL_LIMIT = 2_000_000              # reads of one register in a loop: a download waits 0.5 s for its host
 
-UARTS = (0x83000000, 0x84000000)
-UART_RX, UART_COUNT = 0x04, 0x0c
-HOST_BYTE = 0x7e                    # what a download tool sends: the start of a frame
+HOST_BYTE = b"\x7e"                  # what a download tool sends: the start of a frame
 MAGIC = 0x20                        # the boot header's first word, in the flash
 HASHED_WORDS = 0x24                 # how many words the boot ROM hashes, in the flash
 REQUEST = 0x82001568                # PMIC: the firmware asks for a mode after a restart
@@ -242,11 +240,8 @@ class BootRun(emu.Machine):
         self.case_key(LATE_KEY)
 
     def case_uart(self):
-        waiting = []
-        base = UARTS[0]
-        self.write_handlers[base] = lambda value: waiting.append(HOST_BYTE)
-        self.read_handlers[base + UART_COUNT] = lambda: len(waiting) & 0xff
-        self.read_handlers[base + UART_RX] = lambda: waiting.pop(0) if waiting else 0
+        port = self.uarts.ports[0]
+        port.sent = lambda _: port.give(HOST_BYTE)
 
     def case_blank(self):
         self.flash[MAGIC:MAGIC + 4] = b"\xff" * 4

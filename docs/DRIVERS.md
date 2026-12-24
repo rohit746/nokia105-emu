@@ -38,7 +38,8 @@ looks at, raises the line, and lets the firmware's own code do the rest. In `eic
 and `timers` the models raise lines 0, 6, 9 and 10, and the case only has the firmware
 use inputs, pins and timers that it doesn't use by itself; in `sim`, `sim-retry` and `sim-dma` it only puts
 a test card in. `dma` has it send through the second serial port, the panel's bus and the
-USB, and turn a picture; `usb` and `usb-disk` plug the simulated computer in
+USB, and turn a picture; `uart` and `assertion` have the phone open its serial ports on the UARTs, and
+play the computer behind them; `usb` and `usb-disk` plug the simulated computer in
 ([HARDWARE.md](HARDWARE.md), "USB") and have it talk to the phone. So a
 case shows what the firmware does with those values. That the real device gives
 the same ones is inferred.
@@ -75,11 +76,11 @@ for a FIQ. It turns the line off, so it comes once.
 | 12 | `0x0001ef54`, keypad | `0x0001ef3a` | `0x0403be68`, keys | `tour` |
 | 16 | `0x04067040`, the ramp of the audio output | `0x04066ffc` | | `day` |
 | 17 | `0x04006f46`, SIM | `0x04006eb8` | `0x080c86a8` | `sim`, `sim-retry`, `sim-dma` |
-| 18, 19 | `0x0402a34a`, `0x0402a35e`, the UARTs | `0x0402a2b8` | | `uart` |
+| 18, 19 | `0x0402a34a`, `0x0402a35e`, the UARTs | `0x0402a2b8` | | `uart`, `assertion` |
 | 21 | `0x04009884` while the DSP starts, then `0x0404a8a8` | | | `tour` |
 | 22 | `0x04021fe8`, LCD controller | `0x04021f5c` | | `tour` |
 | 23 | `0x0002191e`, ciphering block | `0x000218dc` | | `gea` |
-| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma`, `sim-dma` |
+| 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma`, `sim-dma`, `uart` |
 | 37 | `0x04008928`, USB | | | `usb`, `usb-disk` |
 | 38 | `0x040677e4`, JPEG and image conversion | `0x040676e0` | | `tour` |
 | 40 | `0x04080b8a`, card slot | `0x04080c62` | | `tour`, `sdio` |
@@ -95,7 +96,8 @@ for a FIQ. It turns the line off, so it comes once.
 
 Lines 66 and 69 are the RTC and the EIC of the PMIC, which share line 36.
 Lines 18 and 19 are registered only when a UART is opened, and the phone's
-serial ports are the USB's. Line 44 is registered while the radio is on. FIQ 27 is registered at the end of what the DSP's
+serial ports are the USB's unless `--serial-ports` says otherwise ([HARDWARE.md](HARDWARE.md), "UARTs"). Line 44 is registered
+while the radio is on. FIQ 27 is registered at the end of what the DSP's
 thread does first, to watch a word of the shared memory (inferred, from
 `0x0402cd44`): no run gets there without a DSP. The cases `uart`, `eic` and
 `bus-monitor` open them. The firmware registers all the others itself, by the
@@ -213,7 +215,8 @@ the runs of `tools/drivers.py`'s cases, `tour`, `day`, `charge`, `power` and
 
 **The log** (observed) is a ring of 320 entries of 16 bytes, whose address is
 at `0x042f9054`: a kind, the low half of the timer's count, two words and the
-time in ms. A stored setting turns it on (`0x0400c648`).
+time in ms. A stored setting turns it on (`0x0400c648`); [HARDWARE.md](HARDWARE.md), "UARTs", says how to
+turn it on for a run and get it out.
 
 - `0x0400451a` writes kind 0x70 with two words of the caller's. Drivers put
   an ID in one of them, mostly the first, and a value in the other.

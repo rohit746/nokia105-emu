@@ -45,6 +45,7 @@ BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x12000, "JPEG d
           (0x81000000, 0x2000, "timers"), (0x81003000, 0x1000, "system counter"),
           (0x82000000, 0x1000, "ADI, the bus to the PMIC"), (0x82001000, 0x1000, "PMIC"),
           (0x82002000, 0x1000, "eFuse"), (0x82003000, 0x1000, "voice-band codec"),
+          (0x83000000, 0x1000, "UART 0"), (0x84000000, 0x1000, "UART 1"),
           (0x87000000, 0x1000, "keypad"), (0x8a000000, 0x1000, "GPIO"), (0x8a001000, 0x1000, "digital EIC"),
           (0x8a002000, 0x1000, "audio control"), (0x8b000000, 0x1000, "global registers"),
           (0x90000000, 0x100000, "USB controller"), (0x98000000, 0x1000, "image rotator")]

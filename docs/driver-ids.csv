@@ -655,7 +655,7 @@ timer,0x0403c012,watchdog_check,assert,,0x0403c03a
 uart,0x00016982,uart_frame_receive,assert,,0x000169a2 0x000169d2
 uart,0x000169e2,uart_download_loop,assert,,0x00016a4a 0x00016a6e 0x00016a9c 0x00016aae
 uart,0x00016ac2,uart_frame_data,assert,,0x00016ae8 0x00016b10
-uart,0x0002039a,uart_defaults,assert,,0x000203aa
+uart,0x0002039a,uart_fifos_wait,assert,,0x000203aa
 uart,0x000203ca,uart_callback_set,assert,,0x000203da 0x000203e2
 uart,0x000203f6,uart_open,assert,,0x00020400 0x0002040e 0x0002042a 0x00020436
 uart,0x000204a0,uart_callback_forget,assert,,0x000204ae 0x000204c0

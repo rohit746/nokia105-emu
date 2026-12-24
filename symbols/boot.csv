@@ -176,7 +176,7 @@ address,kind,name,module,level,evidence
 0x04002eda,thumb,dsp_code_load,boot,L3,"int (void): on a phone with NAND flash, reads the DSP's code from its partition; else returns 0; observed: tools/boot.py --calls: returns 0 at once"
 0x04002f82,thumb,power_on_reason_find,boot,L3,"void (void): 1 the power key is down, 2 bit 4 of what 0x00017248 returns, 3 a charger, else 0; keeps it with 0x0400431a; observed: tools/boot.py --calls: keeps 1, as the run holds the power key at the start"
 0x04002fb6,thumb,power_on_reason_by_mode,boot,L3,void (void): changes the reason to be on for the start modes that are no normal start; observed: tools/boot.py --calls: leaves the 1
-0x04003050,thumb,drivers_init,boot,L3,"int (int): every driver and service in turn, and what to do for each reason to be on; docs/BOOT.md has the order; observed: tools/boot.py --calls: runs from block 473,490 to 7,050,777 and returns 0"
+0x04003050,thumb,drivers_init,boot,L3,"int (int): every driver and service in turn, and what to do for each reason to be on; docs/BOOT.md has the order; observed: tools/boot.py --calls: runs from block 537,486 to 6,782,925 and returns 0"
 0x040032f4,thumb,application_init,boot,L3,"void (first_free): the debug UART, why the phone is on, the OS layer, every driver and service (0x04003050), then the part of the start that depends on the start mode, and last the running mark; observed: tools/boot.py --calls: calls 0x0402629a, 0x04002f82, 0x00018fc6, 0x04003050, 0x00010ed4, 0x040041b4, 0x0400420c and 0x000113fe in that order"
 0x04003ff8,thumb,message_handlers_init,boot,L3,void (void): clears 99 handlers and sets four of them; observed: tools/boot.py --calls: runs once
 0x04004188,thumb,charge_start_quick,boot,L2,"int (void): 1 if 0x04004198 was called, which has 0x04003050 leave out the later drivers; inferred: from its code"
@@ -185,7 +185,7 @@ address,kind,name,module,level,evidence
 0x040041a8,thumb,sim_code_asked_set,boot,L2,"void (on): keeps a byte at 0x042f9021: 1 while a SIM asks for its code (0x08001cee), 0 once none does (0x080015e0); observed: runs; inferred: the rest, from its code"
 0x040041ae,thumb,phone_unlocked_set,boot,L2,"void (on): keeps a byte at 0x042f9020: 1 once the phone's own code was entered right (0x080043f2); observed: runs; inferred: the rest, from its code"
 0x040041b4,thumb,start_mode_get,boot,L3,"uint (void): the code the last run left in 0x82001568, with bit 7 for its flag; takes it out of the register on the first call; observed: tools/boot.py --calls: returns 0"
-0x0400420c,thumb,protocol_start,boot,L3,"void (void): creates the threads of the phone's protocols and applications, by the start mode; observed: tools/boot.py --calls: runs from block 7,050,932 to 7,102,537"
+0x0400420c,thumb,protocol_start,boot,L3,"void (void): creates the threads of the phone's protocols and applications, by the start mode; observed: tools/boot.py --calls: runs from block 6,783,080 to 6,834,685"
 0x040042e6,thumb,phone_restart,boot,L2,"void (void): calls the function at 0x042f9034 if there is one, sets the state at 0x042f9030 to 2, turns the light and the LCD off and restarts the phone with code 8; inferred: from its code"
 0x0400430e,thumb,phone_state_get,boot,L2,"int (void): the word at 0x042f9030: 2 while it restarts, 3 and 4 while it switches off; then nothing goes to the NV directly; observed: runs; inferred: the rest, from its code"
 0x04004314,thumb,power_on_reason_get,boot,L3,"int (void): the reason 0x04002f82 found, or what a later step made of it; observed: tools/boot.py --calls: returns 1"
@@ -477,7 +477,7 @@ bootrom:0x40000004,thumb,rom_vector_jump,boot,L3,"jumps to the address in 0x2050
 bootrom:0x40000014,thumb,bootrom_leave,boot,L3,"void (void): writes 0 to 0x205000e0, which puts the flash at address 0, and calls that address; observed: tools/boot.py --calls: writes 0x205000e0, and 0x00000000 runs next"
 bootrom:0x40001d24,label,rom_stack_top,boot,L1,inferred: where bootrom:0x00000020 puts the stack
 bootrom:0x40001d4c,label,rom_libspace_data,boot,L1,inferred: what bootrom:0x00002a5c returns
-iram:0x400001a0,thumb,kernel_unpack,boot,L3,"int (void): finds the kernel's stream by 0x000229ca and 0x000229ea, its size by 0x00022a0a, and decodes it to 0x04000000; observed: tools/boot.py --calls: runs from block 463,546 to 463,762 and returns 0"
+iram:0x400001a0,thumb,kernel_unpack,boot,L3,"int (void): finds the kernel's stream by 0x000229ca and 0x000229ea, its size by 0x00022a0a, and decodes it to 0x04000000; observed: tools/boot.py --calls: runs from block 527,542 to 527,758 and returns 0"
 iram:0x40000290,arm,iram_to_stream_address,boot,L3,a veneer to 0x000229ca; observed: tools/boot.py --calls: runs right before it
 iram:0x40000298,arm,iram_to_stream_size,boot,L3,a veneer to 0x000229ea; observed: tools/boot.py --calls: runs right before it
 iram:0x400002a0,arm,iram_to_stream_decoded_size,boot,L3,a veneer to 0x00022a0a; observed: tools/boot.py --calls: runs right before it
