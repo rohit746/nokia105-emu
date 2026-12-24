@@ -1,7 +1,7 @@
 """The chip's global registers, of the AHB (0x20500000) and the APB bus
-(0x8b000000): resets, clock gates, the memory's power and the panel's reset
-line. docs/HARDWARE.md, "Clocks, resets and sleep", says what the others are for;
-most need no model (registers/clock.csv).
+(0x8b000000): resets, clock gates, the memory's power, the panel's reset line
+and the USB data lines. docs/HARDWARE.md, "Clocks, resets and sleep", says what
+the others are for; most need no model (registers/clock.csv).
 
 Resets and gates: four registers have two more each. Writing 1s 0x1000 further
 on sets those bits, 0x2000 further on clears them, and 0s change nothing:
@@ -20,6 +20,13 @@ bits 10 to 14 of 0x8b000278 say when it does (7) and when it is awake (0).
 0x8b000274 also has how long the hardware waits: bits 16 to 23 before it sleeps,
 bits 0 to 2 and 8 to 15 until it is awake. In ms: inferred from the driver, which
 gives up after twice as many and 4 more. The firmware sets them all to 0.
+
+USB data lines (0x000212ca): bits 0 and 1 of 0x8b000240, while bit 0 of
+0x8b000220 makes their pads plain inputs. A wall charger joins the two, so they
+read the same, and high while the pads pull one up. Equal lines are a charger
+for the firmware, different ones something else, and bit 1 low at first a
+computer. The emulated charger is a wall charger. An empty socket reads 0,
+which isn't known from a phone.
 """
 from functools import partial
 
@@ -30,6 +37,10 @@ SET, CLEAR = 0x1000, 0x2000
 MEMORY_POWER, MEMORY_STATE = 0x8b000274, 0x8b000278
 MEMORY_SLEEP = 1 << 25
 AWAKE, ASLEEP = 0, 7
+
+USB_PADS, USB_LINES = 0x8b000220, 0x8b000240
+PLAIN_INPUTS = 1 << 0
+JOINED = 3
 
 PANEL_RESET = 0x8b000224
 PANEL_RUN = 1 << 0          # 0 holds the panel in reset (0x04001ba0, 0x00021dee)
@@ -45,7 +56,7 @@ class Syscon:
         return self.m.regs.get(addr, 0)
 
     def registers(self):
-        reads = {MEMORY_STATE: self.memory_state}
+        reads = {MEMORY_STATE: self.memory_state, USB_LINES: self.usb_lines}
         writes = {MEMORY_POWER: self.on_memory_power, PANEL_RESET: self.on_panel_reset}
         for register in (RESETS_AHB, GATES_AHB, RESETS_APB, GATES_APB):
             for alias, on in ((register + SET, True), (register + CLEAR, False)):
@@ -71,6 +82,9 @@ class Syscon:
     def memory_state(self):
         state = self.memory if self.m.nblocks >= self.memory_due else self.memory_before
         return self.reg(MEMORY_STATE) & ~(0x1f << 10) | state << 10
+
+    def usb_lines(self):
+        return JOINED if self.m.battery.plugged and self.reg(USB_PADS) & PLAIN_INPUTS else 0
 
     def on_panel_reset(self, value):
         self.m.panel.hold(not value & PANEL_RUN)

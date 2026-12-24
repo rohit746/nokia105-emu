@@ -535,6 +535,7 @@ class GlobalRegisters(unittest.TestCase):
         self.m = FakeMachine()
         self.m.jpeg = mock.Mock()
         self.m.panel = lcd.Panel(0x123456, log=lambda line: None)
+        self.m.battery = mock.Mock(plugged=False)
         self.reads, self.writes = syscon.Syscon(self.m).registers()
 
     def write(self, address, value):
@@ -579,6 +580,20 @@ class GlobalRegisters(unittest.TestCase):
             self.assertEqual(state(), before)
             self.m.nblocks += 1
             self.assertEqual(state(), after)
+
+    def test_a_charger_joins_the_usb_lines(self):
+        """As 0x000212ca asks: else a start by the charger waits 15 s for a PC."""
+        def probe():
+            seen = []
+            for pads in (0x61, 0xa1):
+                self.write(0x8b000220, pads)
+                seen.append(self.read(0x8b000240) & 3)
+            return 3 if not seen[0] & 2 else 1 if seen[1] in (0, 3) else 2
+        self.assertEqual(probe(), 3)
+        self.m.battery.plugged = True
+        self.assertEqual(probe(), 1)
+        self.write(0x8b000220, 0)       # not plain inputs: they are USB's
+        self.assertEqual(self.read(0x8b000240), 0)
 
     def test_panel_reset(self):
         for value, held in ((1, False), (0, True), (1, False)):
@@ -3452,7 +3467,7 @@ class Faults(MachineCase):
 
 class WaitLimit(unittest.TestCase):
     def test_the_longest_wait_that_ends(self):
-        """17 s awake, when the phone started by the charger waits for a PC."""
+        """17 s awake, when the phone started by a cable waits for a PC."""
         self.assertGreater(faults.WaitWatch.WAIT_BLOCKS, 20_000 * MS)
 
 
