@@ -390,6 +390,7 @@ its voice library does in a call.
 | `jpeg_hw.py` | JPEG decoder and colour converter |
 | `keypad.py`, `eic.py`, `pmic.py`, `adi.py` | keypad, digital EIC, PMIC (RTC, EIC), the bus to it and its ADC |
 | `audio.py` | DMA controller and voice-band codec: sound output |
+| `gpio.py` | the pins and their interrupts |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dsp.py` | DSP mailbox stub |

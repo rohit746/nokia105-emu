@@ -8,18 +8,17 @@ torch. The firmware only writes them; the live window shows them.
                            on or off steps through the levels 10 ms apart.
   0x82001540 (PMIC)        keypad backlight: bit 11 = off, bits 12-15 =
                            level (always 9 here).
-  0x8a000000 (GPIO bank 0) data bit 0 = torch LED, an output (direction
-                           register +0x08). Up twice on the home screen
-                           toggles it; holding up lights it while held.
+  GPIO 0 (gpio.py)         torch LED, on while the pin drives high. Up twice
+                           on the home screen toggles it; holding up lights
+                           it while held.
 """
 BACKLIGHT = 0x8200153c
 BACKLIGHT_OFF = 1 << 0
 MAX_LEVEL = 7               # the brightest Intensity setting
 KEYPAD_LED = 0x82001540
 KEYPAD_LED_OFF = 1 << 11
-GPIO_DATA, GPIO_DIR = 0x8a000000, 0x8a000008
-TORCH = 1 << 0
-REGISTERS = (BACKLIGHT, KEYPAD_LED, GPIO_DATA, GPIO_DIR)
+TORCH = 0                   # the pin
+REGISTERS = (BACKLIGHT, KEYPAD_LED)
 
 
 class Lights:
@@ -42,7 +41,7 @@ class Lights:
         return v is not None and not v & KEYPAD_LED_OFF
 
     def torch(self):
-        return bool(self.m.regs.get(GPIO_DATA, 0) & self.m.regs.get(GPIO_DIR, 0) & TORCH)
+        return self.m.gpio.drives(TORCH)
 
     def read(self):
         return self.backlight(), self.keypad(), self.torch()

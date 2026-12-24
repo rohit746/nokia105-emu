@@ -15,7 +15,10 @@ Timers, from fpdoom's lcd_setup_timer (lcd_mono.h):
   timers 0, 1, 3, 4 count at 32768 Hz; 2 and 5 at 26 MHz
   +0x00 load  +0x04 value  +0x08 ctl (bit 7 run, bit 6 periodic)
   +0x0c int: bit 0 enable, bit 1 raw, bit 2 masked, write bit 3 to clear
-  IRQ line: i + 4 for timers 0-2 (fpdoom); unknown for 3-5.
+  IRQ line: i + 4, observed for timers 0, 1, 2 and 5 (flash 0x174fa registers
+  their lines); 3 and 4 from the firmware's names of the lines (flash 0x2a1b0).
+The firmware sets up all six (flash 0x1ed34), but starts only 0, 1 and 2, so
+lines 7 to 9 never come. It does turn line 9 on (docs/HARDWARE.md, "Timers").
 """
 from functools import partial
 
@@ -24,7 +27,7 @@ IRQ_STS, IRQ_RAW, IRQ_EN, IRQ_DIS = 0x00, 0x04, 0x08, 0x0c
 
 TIMER_BASES = (0x81000000, 0x81000020, 0x81000040, 0x81001000, 0x81001020, 0x81001040)
 TIMER_HZ = (32768, 32768, 26_000_000, 32768, 32768, 26_000_000)
-TIMER_LINE = (4, 5, 6, None, None, None)
+TIMER_LINE = (4, 5, 6, 7, 8, 9)
 LOAD, VALUE, CTL, INT = 0x00, 0x04, 0x08, 0x0c
 CTL_RUN, CTL_PERIODIC = 0x80, 0x40
 INT_EN, INT_RAW, INT_STS, INT_CLR = 1, 2, 4, 8
@@ -148,6 +151,4 @@ class Timer:
         self.update_line()
 
     def update_line(self):
-        line = TIMER_LINE[self.i]
-        if line is not None:
-            self.m.intc.set_line(line, self.raw and self.reg(INT) & INT_EN)
+        self.m.intc.set_line(TIMER_LINE[self.i], self.raw and self.reg(INT) & INT_EN)

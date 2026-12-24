@@ -1933,7 +1933,7 @@ marked `?` unless its call names the right function.
 | Block | Address | IRQ | Module |
 |---|---|---|---|
 | Interrupt controller (2 banks) | `0x80000000`, `0x80001000` | | `irq.py` |
-| Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 9, FIQ 5 | `irq.py` |
+| Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 7 to 9, FIQ 5 | `irq.py` |
 | System counter (ms at `+0x300c`) | `0x81003000` | FIQ 24 | `emu.py` |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
 | LZMA decompressor | `0x20e00000` | 45 | `lzma_engine.py` |
@@ -1946,7 +1946,7 @@ marked `?` unless its call names the right function.
 | PMIC (SC1161): RTC, EIC, ADC | `0x82001000` (via ADI) | 36 | `pmic.py`, `adi.py` |
 | DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
 | DMA controller | `0x20100000` | 31 | `audio.py` |
-| GPIO (torch) | `0x8a000000` | 10 | `lights.py` |
+| GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
 | eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
 | Voice-band codec (DAC FIFOs) | `0x82003000` | | `audio.py` |
 | Audio control (the ramp) | `0x8a002000` | 16 | `audio.py` |
@@ -1994,6 +1994,33 @@ Reads go through the ADI: write the register offset to `0x82000008`, read
 - EIC `0x82001200`: data `+0x00`, polarity `+0x14`, enable `+0x18`, raw
   `+0x1c`, masked `+0x20`. Inputs: bit 0 = charger, bit 1 = power key
   (pressed = 1), bit 8 = battery present.
+
+### Timers (`0x81000000`, `0x81001000`)
+
+Six, 0x20 apart, three in each block: 0, 1, 3 and 4 count at 32,768 Hz, 2 and 5
+at 26 MHz (observed: the table at `0x042fc12c`). `+0x00` time, `+0x04` count,
+`+0x08` bit 7 runs and bit 6 repeats, `+0x0c` bit 0 lets it interrupt and bit 3
+clears. Timer n is line n + 4: observed for 0, 1, 2 and 5, whose lines
+`0x000174fa` registers; inferred for 3 and 4, from the names at `0x0002a1b0`.
+
+`0x0001ed34` sets up all six and turns lines 4, 6 and 9 on (observed). Only three
+ever run:
+
+- **0** is the kernel's: `0x000148c6` starts it for the next deadline.
+- **1** counts freely from the start (`0x0001ed34`), without its interrupt.
+- **2** is for waits below a ms (`0x000176ec`), with line 6 off.
+
+**Timers 3 to 5 never fire, so line 9 never comes.** The bit that starts a timer
+is set by `0x00020284` alone, which is reached only through the table at
+`0x042fc110`, from four places: `0x00017622`, `0x000176ec` and the two in
+`0x0001778e`. The last goes on with a timer that has just run out. The second is
+for timer 2. The first gets timer 1 from `0x0001ed34`, and from `0x00020168` the
+timer that its only caller, `0x000148c6`, sets to 0. Their interrupts are off too:
+`0x000201d4` clears bit 0 of `+0x0c` for them. Observed: in the scenarios and the
+extra runs of `tools/coverage.py`, both bits stay clear and none of the three
+fires. Inferred: that there is no other way, from a search of all programs. The
+model has the three all the same: the case `timers` of `tools/drivers.py` has the
+firmware start timer 5, and its handler gets line 9.
 
 ### Digital EIC (`0x8a001000`)
 
@@ -2226,18 +2253,78 @@ or the power key.
 
 ### GPIO and lights (`0x8a000000`)
 
-Banks of 16 pins, 0x80 apart: `+0x00` data, `+0x04` data mask, `+0x08`
-direction (1 = output) (fpdoom's layout), `+0x18` interrupt enable, `+0x20`
-masked status, `+0x24` clear (observed: `0x0001e978`, `0x0001ea5c`,
-`0x0001ea92`). Bank 0
-pin 0 is the torch LED: Up twice on the home screen toggles it, holding Up
-lights it while held, and the factory test menu (`#*8378#0#`, Item test)
-has a torch test. The other outputs are set once at boot.
+76 pins in banks of 16, 0x80 apart (observed: `0x0001e7a8`). `gpio.py` models
+all of a bank's registers but the input enable:
+
+| Offset | What | Evidence |
+|---|---|---|
+| `+0x00` | data: the level of a pin, or what an output drives | observed: `0x0001e82a`, `0x0001e856` |
+| `+0x04` | data mask: 0 takes a pin out of the data register | observed: `0x0001e8e6` writes it, and `0x00015eae` and `0x00015eee` raise an assertion when it is 0; what it does: Linux, fpdoom |
+| `+0x08` | direction, 1 = output | observed: `0x0001e9e0`, `0x0001ea16` |
+| `+0x0c` | the interrupt is for a level (1) or an edge (0) | inferred: `0x0001eaca`; Linux |
+| `+0x10` | for both edges | inferred: `0x0001eaca`; Linux |
+| `+0x14` | high level or rising edge (1), low or falling (0) | inferred: `0x0001eaca`, and `0x04000a8c`, which asks for the level that a pin doesn't have; Linux |
+| `+0x18` | interrupt enable | observed: `0x0001e978` |
+| `+0x1c` | raw status | Linux; the firmware never reads it |
+| `+0x20`, `+0x24` | masked status, clear | observed: `0x0001ea5c`, `0x0001ea92` |
+| `+0x28` | input enable | Linux; only the FM test writes it (`0x0401776c`) |
+
+"Linux" is the public driver for later chips of the family,
+[gpio-sprd.c](https://github.com/torvalds/linux/blob/master/drivers/gpio/gpio-sprd.c),
+with the same offsets.
+
+What the firmware does with the pins ("Pin mux" below has the list):
+
+- `0x00016be0` goes through the table at `0x0002ac50` at the start. It makes GPIO
+  0, 4, 24, 32 to 35, 52 and 53 outputs, all low but 52, and GPIO 3 an input
+  (observed).
+- Later only the torch, GPIO 0, and GPIO 4, high while the radio plays, change
+  (observed). Up twice on the home screen toggles the torch, holding Up
+  lights it while held, and the factory test menu (`#*8378#0#`, Item test) has a
+  test of it.
+- GPIO 3 is read once, by the panel's driver, which adds its level to the panel's
+  number (`0x04060c9c`, observed). The emulator holds it low, which goes with the
+  number it gives. Which level the phone has isn't known.
+- The SPI's lines by hand (`0x04078d0a`), the FM test and the PC's GPIO test
+  (`0x0800b972`) can use others. No run gets there.
+
+**No pin ever interrupts, so line 10 never comes**, though `0x00015de8` turns it
+on. A pin's enable bit is set by `0x0001e978` alone, called only by `0x00015cec`:
+for a pin that has interrupted, for that of the chip with more inputs, which the
+phone hasn't ("I2C" below), and for one that `0x0001619a` takes. Only
+`0x04000a8c` calls that, for an input of the table at `0x04098b48` that is a pin.
+But the five inputs it is called for (`0x04016a68`) are lines of the EICs. The table has
+pins only for the torch, for GPIO 4 and for 52 and 53, which nothing here uses as
+inputs. Observed: in the scenarios and the extra runs of `tools/coverage.py` no
+pin's enable bit is ever set. Inferred: that there is no other way, from a search of
+all programs for the calls, the block's address and the ways to make it. A PC can
+write any register (`0x04003716`). The model interrupts all the same: the case
+`gpio` of `tools/drivers.py` has the firmware take two pins, and its handler, its
+deferred part and its debounce get their interrupts.
 
 The factory menu's vibrator test switches the audio path on and off once a
 second (the same PMIC and AUD writes as any sound) and writes the codec
 registers `0x82003088`..`ac`, but nothing else; with Vibrating alert on,
 the alarm does not even do that. No vibration motor control was found.
+
+### I2C (`0x86000000`, `0x86001000`)
+
+**The phone doesn't use it.** The firmware has a driver with four buses, the table
+at `0x0002d27c`: 0 and 1 are the two blocks, 2 and 3 two pins each, moved by hand.
+`0x000219d8` opens a bus and has three callers:
+
+- `0x04015fc4` and `0x0401600c`, for a chip with more inputs. The phone has none:
+  `0x04037920` returns 0, and `0x04016050` then notes that there is none
+  (observed), which every user of the chip checks (inferred).
+- `0x0800b2be`, a test command for a PC, which reads one register of a device on
+  bus 0. No run gets there.
+
+Buses 2 and 3 can't work here: `0x04077320` looks up their pins as inputs 0x56 to
+0x59, which the phone's table at `0x04098b48` doesn't have, and raises an assertion.
+Observed: in the scenarios and the extra runs of `tools/coverage.py` nothing touches
+the two blocks, and lines 13 and 14, theirs by name, stay off. Only their clocks are
+switched on at the start (`0x0001ca82`, `0x0001cab8`). So the emulator has no
+model of them.
 
 ### Pin mux (`0x8c000000`)
 
@@ -2287,7 +2374,7 @@ it, or is a guess:
 | 36 to 39, 56, 57 | `0x8c0000ac`, `0x8c00009c`, `0x8c0000b0`, `0x8c0000a8`, `0x8c0000a0`, `0x8c0000a4` | card slot: command, data 0, clock, data 3, 1, 2 | driver (`0x04308c18`); which is which inferred from the order |
 | 40, 41, 48, 51 | `0x8c000170`, `0x8c000178`, `0x8c00015c`, `0x8c000164` | camera, which the phone hasn't | driver (`0x0800f774`) |
 | 42 to 47, 49, 50, 52, 53 | the others from `0x8c000160` to `0x8c000190` | camera | guess |
-| 54, 55 | `0x8c000154`, `0x8c000158` | I2C | guess |
+| 54, 55 | `0x8c000154`, `0x8c000158` | I2C, which the phone doesn't use | guess: the table at `0x0002a8f8` gives both function 0 and the stronger pull-up, as the two lines of a bus need |
 | 58 to 63 | `0x8c0000e8` to `0x8c0000fc` | two SIM cards | guess |
 | 70 to 75 | `0x8c00012c`, `0x8c000114` to `0x8c000124` | flash | drivers (`0x040c4e20`); which line is which: not known |
 | none | `0x8c000054` to `0x8c000088` | lines inside the chip | guess |

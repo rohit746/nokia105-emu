@@ -77,7 +77,7 @@ RTC = "2026-10-29T09:00:05"
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
 SIM, USB, SDIO, LZMA, GEA = 0x89000000, 0x90000000, 0x20700000, 0x20e00000, 0x8d101000
 UARTS, BUS_MONITOR = ((0x83000000, 18), (0x84000000, 19)), 0x20400000
-GPIO_BASE, GPIO_PINS = 0x8a000000, (40, 41)     # two inputs that the phone doesn't use
+GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
 GEA_STATE, DSP_STATE, LZMA_CALLBACKS = 0x043027d0, 0x042f9e8c, 0x04360494
 ALARM_CLEAR = 0x00022c5c                        # in the alarm's handler, where it clears the interrupt
@@ -326,13 +326,16 @@ class CaseRun(DriverRun):
             MS, lambda: self.pending(0x8a001088, 0x8a00108c, 1, 0)))
 
     def case_gpio(self):
-        quick, slow = GPIO_PINS
+        quick, slow = GPIO_PINS     # the first by its rising edge, the other by both
 
-        def change(pin):
-            bank, bit = GPIO_BASE + pin // 16 * 0x80, 1 << pin % 16
-            self.pending(bank + 0x20, bank + 0x24, bit, 10)
-        self.call(0x0001619a, quick, 0, 0, HARMLESS | 1, then=lambda _: self.schedule(MS, lambda: change(quick)))
-        self.call(0x0001619a, slow, 1, 50, HARMLESS | 1, then=lambda _: self.schedule(500 * MS, lambda: change(slow)))
+        def change(pin, delay):
+            return lambda _: self.schedule(delay * MS, lambda: self.gpio.set_input(pin, True))
+        for pin in GPIO_PINS:
+            self.call(0x00015f42, pin)
+        self.call(0x00015f76, quick, 4)
+        self.call(0x0001619a, quick, 0, 0, HARMLESS | 1, then=change(quick, 1))
+        self.call(0x00015f76, slow, 3)
+        self.call(0x0001619a, slow, 1, 50, HARMLESS | 1, then=change(slow, 500))
 
     def case_sim(self):
         status, enable = SIM + 0x08, SIM + 0x10
@@ -380,12 +383,8 @@ class CaseRun(DriverRun):
         self.call(0x0001155a, 45, then=done)
 
     def case_timers(self):
-        def watch(timer, tell):
-            def update():
-                tell(bool(timer.raw and timer.reg(irq.INT) & irq.INT_EN))
-            timer.update_line = update
-        watch(self.timers[1], partial(self.fiq, 5))
-        watch(self.timers[5], partial(self.line, 9))
+        timer = self.timers[1]
+        timer.update_line = lambda: self.fiq(5, bool(timer.raw and timer.reg(irq.INT) & irq.INT_EN))
         self.call(0x000115e4, 5)        # the firmware never turns this one on
         for number in (1, 2, 5):
             self.call(0x00020168, number, 20, 0, HARMLESS | 1)
