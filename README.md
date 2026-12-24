@@ -358,8 +358,9 @@ below L2 without a note.
 - **Display**: the MMI draws into a framebuffer; the LCD controller model
   composes its layers and streams them to the panel model over SPI1.
 - **JPEG**: the firmware programs the decoder's tables and scan data; the
-  model rebuilds a standard JPEG from them and decodes it with Pillow, then
-  does the hardware's colour conversion and scaling.
+  model takes the scan apart with them, puts what it finds into a standard
+  JPEG and decodes that with Pillow, then does the hardware's colour
+  conversion and scaling.
 
 [docs/HARDWARE.md](docs/HARDWARE.md) has the register-level notes: memory
 map, every modelled peripheral, and the firmware addresses behind them.

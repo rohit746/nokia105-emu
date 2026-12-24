@@ -36,8 +36,8 @@ MAX_SCAN = 0x400            # the same, for a return address that isn't where it
 MAX_TEXT = 200
 
 # Peripherals (docs/HARDWARE.md): first address, size, name.
-BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x10000, "JPEG decoder"),
-          (0x20210000, 0x10000, "colour converter"), (0x20500000, 0x1000, "AHB control"),
+BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x12000, "JPEG decoder"),
+          (0x20500000, 0x1000, "AHB control"),
           (0x20a00000, 0x1000, "SPI flash controller"), (0x20d00000, 0x1000, "LCD controller"),
           (0x20e00000, 0x1000, "LZMA decompressor"), (0x30000000, 0x10000, "DSP shared memory"),
           (0x69000000, 0x1000, "SPI1, the LCD's bus"), (0x80000000, 0x2000, "interrupt controller"),
@@ -46,7 +46,7 @@ BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x10000, "JPEG d
           (0x82002000, 0x1000, "eFuse"), (0x82003000, 0x1000, "voice-band codec"),
           (0x87000000, 0x1000, "keypad"), (0x8a000000, 0x1000, "GPIO"), (0x8a001000, 0x1000, "digital EIC"),
           (0x8a002000, 0x1000, "audio control"), (0x8b000000, 0x1000, "global registers"),
-          (0x90000000, 0x100000, "USB controller")]
+          (0x90000000, 0x100000, "USB controller"), (0x98000000, 0x1000, "image rotator")]
 REGISTERS = {0x20a00010: "status", 0x82000004: "FIFO status", 0x8200000c: "data read",
              0x82001020: "interrupt sources", 0x82001094: "32 kHz calibration busy",
              0x820010a8: "32 kHz calibration done", 0x820011b0: "RTC interrupt enable",

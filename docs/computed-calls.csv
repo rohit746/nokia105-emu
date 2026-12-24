@@ -433,7 +433,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x04065dbc,kern,field,targets,4,,,
 0x04067106,kern,table,targets,12,,,
 0x04067760,kern,mixed,targets,1,,,
-0x04067798,kern,mixed,reason,0,several,"one of: the word at an offset from the word at memory at a fixed address; the word at an offset from what a call returned; the word at memory at a fixed address, indexed by a step a loop advances it by times 4",
+0x04067798,kern,mixed,targets,1,,,
 0x04067888,kern,global,reason,0,global,the word at memory at a fixed address,0x0438cb14
 0x0406a84c,kern,mixed,targets,2,,,
 0x0406b014,kern,stack,targets,2,,,
@@ -554,7 +554,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x0800b092,user,table,reason,0,global,"the word at memory at a fixed address, indexed by the word at an offset from r2 as the callers pass it times 4",0x0432cfc4
 0x0800be52,user,table,reason,0,global,"the word at memory at a fixed address, indexed by the word at an offset from r2 as the callers pass it times 4",0x0432d06c
 0x08010416,user,global,reason,0,global,the word at memory at a fixed address,0x04333a94
-0x0801299a,user,global,targets,1,,,
+0x0801299a,user,global,targets,2,,,
 0x08012d4a,user,global,reason,0,global,the word at memory at a fixed address,0x04333a90
 0x0801354e,user,global,reason,0,global,the word at memory at a fixed address,0x04333a6c
 0x08013592,user,global,reason,0,global,the word at memory at a fixed address,0x04333a6c
@@ -1509,7 +1509,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x08262c42,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x08262f14,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x08263300,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
-0x08264640,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
+0x08264640,user,field,targets,1,,,
 0x08264926,user,global,reason,0,global,the word at memory at a fixed address,0x043072d0
 0x08265280,user,table,reason,0,global,"the word at memory at a fixed address, indexed by r0 as the callers pass it times 4",0x043072f4
 0x0826b2d6,user,field,reason,0,stack,the word at a word from its stack,
