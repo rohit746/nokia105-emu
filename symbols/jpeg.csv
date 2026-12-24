@@ -5,10 +5,10 @@ address,kind,name,module,level,evidence
 0x04058fdc,arm,convert_begin,jpeg,L3,"int (kind, *settings): takes the picture block and clears the state of a conversion; observed: tools/drivers.py tour: writes 0x20200000 and 0x20501080, reads 0x20200000 and 0x20501080, returns 0x0"
 0x040590f4,arm,convert_release,jpeg,L3,int (void): gives the picture block back; observed: tools/drivers.py tour: returns 0x0
 0x04059138,arm,convert_reset,jpeg,L3,"int (kind): pulses bits 1 and 2 of 0x20501040, the converter's reset; 0x10 for no kind; observed: tools/drivers.py tour: writes 0x20501040 and 0x20502040, returns 0x0"
-0x0405916c,arm,convert_scale_bits_1,jpeg,L2,"int (*word, factor): the two bits of a factor for one chip; inferred: from its code"
-0x04059194,arm,convert_scale_bits_2,jpeg,L2,"int (*word, factor): the same for another chip, with 0x20500160; inferred: from its code"
-0x040591e0,arm,convert_scale_bits_3,jpeg,L2,"int (*word, factor, kind): the same with bits of 0x20500160 for a factor of 8 and more; inferred: from its code"
-0x0405926c,arm,convert_scale_bits_4,jpeg,L2,"int (*word, factor): the same for a third kind of chip; inferred: from its code"
+0x0405916c,arm,capture_pin_48_set,jpeg,L2,"int (*pin, bus): the function of GPIO 48, bits 4 and 5 of 0x8c00015c: 0 for a bus below 4, else 2; 0; inferred: from its code and 0x0800f774"
+0x04059194,arm,capture_pin_40_set,jpeg,L2,"int (*pin, bus): the same for GPIO 40, 0x8c000170, with bits 0 and 1 of 0x20500160; inferred: from its code and 0x0800f774"
+0x040591e0,arm,capture_pin_41_set,jpeg,L2,"int (*pin, bus, kind): the same for GPIO 41, 0x8c000178: function 0 for a bus below 4 and nothing for 8 to 11, else 0 for kind 0, 2 for kind 1, and only 0x20500160 for kind 2; inferred: from its code and 0x0800f774"
+0x0405926c,arm,capture_pin_51_set,jpeg,L2,"int (*pin, bus): the same for GPIO 51, 0x8c000164: function 0 for a bus below 4, 1 for 8 to 11, else 2, with bits 0 and 1 of 0x20500160; inferred: from its code and 0x0800f774"
 0x040592d4,arm,convert_clock_bits,jpeg,L3,"int (*word, kind): the low 3 bits of a word by the rate of the bus, which must be 104 MHz; observed: tools/drivers.py tour: writes 0x8d200040, reads 0x8b00004c and 0x8d200040, returns 0x0"
 0x04059328,arm,convert_enable_bits,jpeg,L2,"int (*registers): writes bits 0, 12, 16 and 28 to +0x0c; inferred: from its code"
 0x04059354,arm,jpeg_convert_done,jpeg,L3,"void (*registers): the function that 0x040676e0 calls for the end of a conversion: ends it, resets the converter, gives the block back and calls whoever waits; observed: tools/drivers.py tour: writes 0x8000100c, calls 0x04067564, 0x00011562 and 0x0001674a first"
@@ -88,8 +88,10 @@ address,kind,name,module,level,evidence
 0x04303515,label,convert_is_taken,jpeg,L1,observed: 1 while the converter's caller has the picture block; 0x04059c14 sets it and 0x04059c44 clears it
 0x043072f4,label,jpeg_thread_id,jpeg,L1,"inferred: the id of the task T_JPEG, -1 for none, as 0x0407a060 uses it"
 0x04308278,label,jpeg_thread_state,jpeg,L1,observed: the state of the picture that T_JPEG works on; 0x0407f8fc to 0x0407f9ec look at it
+0x0433377c,label,capture_state,jpeg,L1,observed: 0x0800f774 reads the camera's settings from it
 0x043687d4,label,convert_state,jpeg,L1,"observed: the state of the converter; 0x04059b80 goes on from it, and the functions to call are at +0x8c to +0xb0"
 0x043687e0,label,convert_path,jpeg,L1,observed: the part of the state at 0x043687d4 that 0x0405a394 keeps its settings in
+0x0800f774,thumb,capture_setup,jpeg,L2,"void (void): gives the picture block its camera's settings from the state at 0x0433377c (0x04059d84), and the four pins 0x8c00015c, 0x8c000170, 0x8c000164 and 0x8c000178 the function for that camera's bus; inferred: from its code"
 0x080fe308,thumb,jpeg_convert_software,jpeg,L2,"void (*job, *result): for the two formats that it knows, 8 and 0xb at +0x24, a converter in software, 0x080fe558 for the first; inferred: from its code"
 0x080fe558,thumb,jpeg_convert_rgb565,jpeg,L2,"void (*job, *size): gives the planes and the rectangle of a job to a converter by the sampling at +0xc, 0x0407a94c or one of two others; inferred: from its code"
 0x080fe814,thumb,vlc_start,jpeg,L2,"void (which): clears bits 30 and 31 of 0x20210400 and sets one of them: the decoder, or its other direction; inferred: from its code"

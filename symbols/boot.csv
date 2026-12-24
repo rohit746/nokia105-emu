@@ -275,7 +275,7 @@ address,kind,name,module,level,evidence
 0x043fc000,label,page_table_boot1,boot,L1,"inferred: the first stage's translation table, which boot1:0x400088ac fills and 0x00004994 gives to the MMU"
 0x0800aa52,thumb,audio_services_init,boot,L3,"void (void): the audio library and its thread ""T_AUD_DSP""; observed: tools/boot.py --calls: runs once"
 0x0800ae2c,thumb,secure_data_check,boot,L3,"void (void): with secure boot, checks the identity's copies; else returns; observed: tools/boot.py --calls: returns 0 without a check"
-0x0800bd0a,thumb,image_decoders_register,boot,L3,void (void): clears 29 callbacks and sets those of the kinds it has; observed: tools/boot.py --calls: runs once
+0x0800bd0a,thumb,test_commands_register,boot,L3,"void (void): clears the 29 functions for the kinds of diagnostic command 0x38, sets those it has, and registers the command (0x04003fec); observed: tools/boot.py --calls: runs once"
 0x0800be8e,thumb,image_encoders_register,boot,L3,void (void): clears 9 callbacks and sets three; observed: tools/boot.py --calls: runs once
 0x0800bf26,thumb,image_objects_init,boot,L3,void (void): the image library's mutexes; observed: tools/boot.py --calls: runs once
 0x0801398e,thumb,image_thread_start,boot,L3,"void (void): creates the thread ""TASK_ISP_SERVICE"", its event and its semaphore, once; observed: tools/boot.py --calls: runs once"

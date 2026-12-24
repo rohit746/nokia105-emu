@@ -45,6 +45,7 @@ address,kind,name,module,level,evidence
 0x0001ecf8,thumb,gpio_banks_get,gpio,L3,void *(*count): the table of 8 banks at 0x0002c9ac; observed: tools/drivers.py tour: returns a number
 0x0001ed00,thumb,gpio_debounced_banks_get,gpio,L2,"void *(*count): the kinds of banks with a debounce of their own, one; inferred: from its code"
 0x0001ed0a,thumb,gpio_lines_get,gpio,L3,"void *(*count): the interrupt lines of the GPIO and their handlers, one entry at 0x042fc09c; observed: tools/drivers.py tour: returns an address"
+0x0002a8f8,label,pin_table,gpio,L1,"observed: pairs of a register and a value up to a -1: the 104 registers of the pin mux, 0x8c000004 to 0x8c0001bc, and two of the PMIC; 0x00016b5c writes them"
 0x0002ac50,label,gpio_uses,gpio,L1,"observed: 12-byte entries of a use, a level, what kind and a pin, up to 0xffff; 0x00016b2c and 0x00016be0 go through them"
 0x0002c9ac,label,gpio_banks,gpio,L1,"observed: 8 entries of a bank's address, 16 pins, and the kind 2; 0x0001ecf8 returns it"
 0x04000788,thumb,input_find,gpio,L3,"void *(input): the record of one of the 91 inputs and outputs at 0x0430a060, or 0 for one that this phone doesn't have; observed: tools/drivers.py tour: returns an address"
@@ -70,3 +71,4 @@ address,kind,name,module,level,evidence
 0x04037920,thumb,expander_count,gpio,L3,int (void): 0: chips with more inputs that the phone has; observed: tools/drivers.py tour: returns 0x0
 0x042fc09c,label,gpio_lines,gpio,L1,observed: the line 10 and the handler 0x000160b6; 0x0001ed0a returns it
 0x0430c2b8,label,gpio_records,gpio,L1,"observed: ten records of 0x30 bytes: messages, the time and the timer of the debounce, the pin at +0x20, a function at +0x24; 0x000160b6 goes through them"
+0x0829a77c,label,gpio_pins,gpio,L1,"observed: entries of 12 bytes for GPIO 0 to 75, up to a 0xff: the number, its pin register and the bits that make it a plain pin; 0x0800b972 reads it"
