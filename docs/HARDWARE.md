@@ -1939,7 +1939,8 @@ marked `?` unless its call names the right function.
 | Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 7 to 9, FIQ 5 | `irq.py` |
 | System counter (ms at `+0x300c`) | `0x81003000` | FIQ 24 | `emu.py` |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
-| LZMA decompressor | `0x20e00000` | 45 | `lzma_engine.py` |
+| LZMA decompressor | `0x20e00000` | 45, never raised (below) | `lzma_engine.py` |
+| SD host controller | `0x20700000` | 40 | `sdio.py`, `sdcard.py` (a test card) |
 | JPEG decoder + colour converter | `0x20200000`, `0x20210000` | 38 | `jpeg_hw.py` |
 | LCD controller | `0x20d00000` | 22 | `lcd.py` |
 | SPI1 (LCD panel bus) | `0x69000000` | | `lcd.py` |
@@ -1958,6 +1959,18 @@ marked `?` unless its call names the right function.
 | Global registers: resets, clocks, sleep | `0x20500000`, `0x8b000000` | | `syscon.py` |
 
 The blocks with no device model are under "Blocks without a model".
+
+**Line 45** is the decompressor's own: `0x00022850`, which resets the engine,
+registers `0x000227f8` for it and turns it on, and that handler looks at the
+engine's masked status, bits 16 to 20 of `0x20e00008`. It never comes, since those
+need the enables in bits 0 to 4 (inferred). Only `0x00022678` sets one, only
+`0x00020eac` calls that, and only for a job with 0x8000 at `+0x24`. Jobs are made in
+two places, for a page (`0x00018848`) and for the kernel (`0x00022a38`), and both
+put 0 there. Observed: in the runs nothing but 0x1f00 is ever written to the bits
+that clear and enable. The firmware waits for bit 24 instead, for up to 10 s and with
+interrupts off for the kernel (`0x000226ec`). If the line did come it would stop
+the phone, as nothing sets the function that its handler calls
+([DRIVERS.md](DRIVERS.md)). The model raises it as soon as an enabled bit is set.
 
 Interrupt controller banks: `+0x00` masked status, `+0x04` raw, `+0x08`
 enable (write 1 to set), `+0x0c` disable. The same for FIQs: `+0x20` masked
@@ -2825,6 +2838,54 @@ phone gives up faster than the emulator, which has the driver's 300 ms run out. 
 bits 7 and 8 of `+0x08` are, which the driver only clears, or `+0x28`, `+0x30` and
 `+0x38`.
 
+### SD host controller (`0x20700000`)
+
+**No slot, but a driver.** This phone has no slot for a memory card: the maker's
+guide for the Nokia 105 (2022), which is for the TA-1423 too, has none, while the
+one for the Nokia 110 (2022) shows how to put a card in. The firmware doesn't know. It
+has one card slot in its table (`0x04304eb8`), with pins and a supply, and the slot has no
+switch: `0x040634de` always says that a card is in. So at each start SCM_TASK
+switches the slot on and tries to start a card (observed). `sdio.py` models the
+controller, and the slot is empty unless `--memory-card` puts the made-up card of
+`sdcard.py` in.
+
+**The block** is laid out as the SD Association's host controller standard has it
+(inferred, from what the driver does with each register, `0x0408016c` to `0x04080f42`;
+the registers are listed in `sdio.py`). The chip has a second set at `0x20700100`
+for a slot that the driver knows and this phone doesn't use. Its own:
+
+- one word at `+0x1fc` says which slot interrupts (`0x04080b8a`),
+- bit 5 of `+0x28` is for 8 lines (`0x04080182`),
+- blocks of 4 KB have bit 15 of `+0x04` (`0x04080466`),
+- bit 8 of `0x20501040` and `0x20502040` resets all of it (`0x04080392`).
+
+**An empty slot** (observed): `0x080ec154` sends command 0, which has no answer, and
+then 8, 55 and 1, which get none. Each ends by line 40 with bit 16 of `+0x30`, 112 periods of
+the card's clock later, 0.3 ms. It tries once more with the supply off and
+on in between, 0.65 s later, and gives up: the slot counts as failed (state 1). That
+an empty slot ends a command this way is inferred from the standard; the driver has it
+in the table of what may go wrong with a command (`0x081529e8`).
+
+**With the test card** (observed, `tools/drivers.py sdio`): the driver sends 0, 8,
+55 and 41 until the card is ready, 2, 3, 9 and 7, goes from 375 kHz to 24 MHz,
+switches to 4 lines (55 and 6), sets blocks of 512 bytes (16), switches the card to
+its fast mode and the clock to 48 MHz (6), and reads sector 0 (13 and 17). All data
+goes by the block's own DMA. The case then has the firmware's service write three sectors and
+read them back (25, 18 and 12), and ask for the size.
+
+**Nothing uses a card.** Above the driver only two things ask for one: an AT command
+that says whether it is ready (`0x08231074`, by `0x04025b28`) and a diagnostic one
+that asks for its size (`0x040638b4`, by `0x04025b44`), both for a PC. The service has no
+other caller (inferred, from a search for calls, veneers and pointers). So the home
+screen is the same with a card, and nothing sees the files on it.
+
+**Not known:** what the block says it can do in `+0x40` and `+0x48`
+([registers/sdio.csv](../registers/sdio.csv)): the driver reads both and never
+looks at them again. The clock's source is taken as 48 MHz, the only one that the
+driver asks for (`0x04080ce8`). Wrong checksums and data that doesn't come are
+errors that the model never raises. A card's supply (`0x040801f4`) does nothing to
+the test card: command 0 starts it again.
+
 ### Blocks without a model
 
 The emulator answers these with the value that was written last. Observed: what
@@ -2839,9 +2900,6 @@ what it means, from the code, since no real device answered.
 - **USB** `0x90000000` (IRQ 37): status `+0x18`, clear `+0x1c`, with bit 3 for a
   reset of the bus (`0x04008928`). An endpoint has registers of its own, the
   first at `+0x40`.
-- **Card slots** `0x20700000` (IRQ 40), as a standard SD host: command `+0x0c`,
-  software reset `+0x2c`, status `+0x30`, enables `+0x34` and `+0x38`; which
-  slot interrupts, `+0x1fc` (`0x04080b8a`).
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
   (`0x0002191e`, `0x000218dc`).
@@ -2850,7 +2908,18 @@ what it means, from the code, since no real device answered.
 - **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,
   bit 31 a hit; kinds `+0x04`, range `+0x08` and `+0x0c`, value `+0x10` to
   `+0x1c`, address and value of the hit `+0x20` and `+0x24` (`0x0001aea0`,
-  `0x0001ae1c`).
+  `0x0001ae1c`). Bits 2 to 5 of `0x205000b0` choose the bus it watches. The code gets
+  there in two ways. Layer 1's task turns it on as the last step of its start
+  (`0x0402cd44`, `0x0402f544`), to stop the phone when the word at `+0x23e` of the DSP's
+  shared memory gets a wrong value. No run gets that far, as the task waits for the DSP
+  before. And every assertion turns it off (`0x00011032`, observed in a run with one).
+- **Parallel LCD bus** `0x20800000`, LCM in the table of clocks ("Clocks, resets and
+  sleep"): bit 1 of `+0x08` while it is busy, and a word to write for each of four
+  chip selects, `+0x10` to `+0x40`: 0x28 or 1, to start a picture. Dead on this phone
+  (inferred): the only code that uses it is `0x00021d78`, which only `0x040209f0`
+  calls, for a panel whose record has another bus than 5. All six records at
+  `0x04301400` have 5, for which `0x0002213a` starts SPI1 instead (observed), and there is no second
+  display (`0x0403797c`). The firmware turns the block's clock on all the same.
 - **Alarm of the ms counter** (FIQ 24): time `0x81003000`, enable and clear
   `0x81003008` (`0x00022c96`, `0x00022c48`).
 - **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more

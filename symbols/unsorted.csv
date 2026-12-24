@@ -809,15 +809,6 @@ address,kind,name,module,level,evidence
 0x080e755c,label,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
 0x080eaa1e,label,,unsorted,L0,inferred: registers module 36 menu groups with titles shared from resource module 34
 0x080eab4c,thumb,,unsorted,L0,inferred: decodes a compressed table given its source pointer in r0 and byte length in r1
-0x080eba54,thumb,,unsorted,L0,inferred: 0x04063428 calls it or is called by it
-0x080eba9a,thumb,,unsorted,L0,inferred: 0x0406343c calls it or is called by it
-0x080ebabe,thumb,,unsorted,L0,inferred: 0x040634fa calls it or is called by it
-0x080ec086,thumb,,unsorted,L0,inferred: 0x0406351e calls it or is called by it
-0x080ec154,thumb,,unsorted,L0,inferred: 0x040634be calls it or is called by it
-0x080ec4bc,thumb,,unsorted,L0,inferred: 0x0406351e calls it or is called by it
-0x080ec5ae,thumb,,unsorted,L0,inferred: 0x040635cc calls it or is called by it
-0x080ec67a,thumb,,unsorted,L0,inferred: 0x040635cc calls it or is called by it
-0x080ec76a,thumb,,unsorted,L0,inferred: 0x04063710 calls it or is called by it
 0x080eff88,label,,unsorted,L0,inferred: loads a table of four packed halfwords indexed by the low two bits
 0x080eff8e,label,,unsorted,L0,inferred: reads the halfword selected by the even offset
 0x080f01b6,label,,unsorted,L0,inferred: loads the base eight bytes before the low-bit mask array

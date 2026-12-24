@@ -7,7 +7,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x00002050,ps,loose,reason,0,loose,,
 0x00002054,ps,loose,reason,0,loose,,
 0x00003b00,ps,constant,targets,2,,,
-0x000114c2,ps,table,targets,11,,,
+0x000114c2,ps,table,targets,12,,,
 0x00011508,ps,table,targets,2,,,
 0x000115b8,ps,table,targets,1,,,
 0x000120a2,ps,table,targets,1,,,
@@ -27,7 +27,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x00015d2e,ps,table,reason,0,global,"the word at memory at a fixed address, indexed by the word at the word at memory at a fixed address times a constant",0x0430c2dc
 0x00016050,ps,table,reason,0,global,"the word at memory at a fixed address, indexed by r0 as the callers pass it times a constant",0x0430c2dc
 0x00016186,ps,table,reason,0,global,"the word at memory at a fixed address, indexed by a step a loop advances it by times a constant",0x0430c2dc
-0x00016446,ps,field,targets,6,,,
+0x00016446,ps,field,targets,7,,,
 0x0001738c,ps,field,targets,1,,,
 0x00017396,ps,field,targets,1,,,
 0x00017460,ps,field,targets,1,,,
@@ -450,7 +450,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x04079134,kern,global,targets,1,,,
 0x040791b0,kern,global,reason,0,global,the word at memory at a fixed address,0x04390fd8
 0x04080c5c,kern,table,reason,0,global,"the word at memory at a fixed address, indexed by a constant times a constant",0x04397a14
-0x04080c96,kern,field,reason,0,stack,the word at an offset from the word at an offset from its stack,
+0x04080c96,kern,field,targets,1,,,
 0x04081144,kern,constant,targets,1,,,
 0x0408d17c,kern,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
 0x040c3368,kern_data,field,targets,1,,,

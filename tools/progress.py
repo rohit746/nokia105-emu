@@ -73,7 +73,10 @@ DSP_RAM = range(0x30000000, 0x30010000)
 # unidentified block, listed per 4 KB.
 BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
           (0x20200000, 0x12000, "JPEG decoder"),
+          (0x20400000, 0x1000, "Bus monitor"),
           (0x20500000, 0x3000, "AHB global registers"),
+          (0x20700000, 0x1000, "SD host controller"),
+          (0x20800000, 0x1000, "Parallel LCD bus"),
           (0x20a00000, 0x1000, "SPI flash controller"),
           (0x20d00000, 0x1000, "LCD controller"),
           (0x20e00000, 0x1000, "LZMA decompressor"),

@@ -81,7 +81,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 31 | `0x0001d55c`, DMA | `0x0001d5f2` | | `day`, `dma`, `sim-dma` |
 | 37 | `0x04008928`, USB | | | `usb` |
 | 38 | `0x040677e4`, JPEG and image conversion | `0x040676e0` | | `tour` |
-| 40 | `0x04080b8a`, card slot | `0x04080c62` | | `sdio` |
+| 40 | `0x04080b8a`, card slot | `0x04080c62` | | `tour`, `sdio` |
 | 45 | `0x000227f8`, LZMA | | | `lzma` |
 | 66 | `0x00016cbe`, RTC | `0x00016c7e` | `0x04025d06` | `tour` |
 | 69 | `0x0403e4b0`, lines of the PMIC's EIC | | | `tour` |
@@ -109,8 +109,8 @@ doesn't use:
   ([HARDWARE.md](HARDWARE.md), "GPIO and lights").
 - **Line 23** is never turned on: nothing calls the ciphering driver but
   `0x0002192a`, which sets it up.
-- **Line 45** is never turned on: the decompressor is waited for in a loop.
-  `0x00022770` keeps a function at `0x04360474` for the line, but the handler
+- **Line 45** is turned on, but none of the decompressor's interrupts is: it is
+  waited for in a loop ([HARDWARE.md](HARDWARE.md), "Peripherals"). `0x00022770` keeps a function at `0x04360474` for the line, but the handler
   takes it from `0x04360494` and raises an assertion when none is there. So the
   line would stop the phone.
 
@@ -146,7 +146,7 @@ state. All entry points are in `symbols/<module>.csv`.
 | `power` | sleep and switching off | `0x0001fb20` sleeps, `0x0400425e` switches off | `0x042fc0dc`, who needs a clock |
 | `pwm` | PWM output; no run uses it | `0x000221c0` | |
 | `rtc` | clock and alarm | `0x00016d5c` opens, `0x04004e26` gives the date, `0x04004e88` the time, `0x04004ff4` sets the alarm | |
-| `sdio` | card slot | `0x0827ceaa` opens, `0x0827d094` sends a command | `0x04395288`, `0x043979e0` |
+| `sdio` | card slot, which this phone doesn't have | `0x0827ceaa` opens, `0x0827d094` sends a command, `0x080ec154` starts a card | `0x04395288`, `0x043979e0`, `0x04390b60` |
 | `sim` | SIM slots | `0x080c87f2` opens, `0x080c8bbe` and `0x080c689e` start a card, `0x080c8ca6` sends a command | `0x042f9c80` |
 | `spi` | SPI, for the panel | `0x04065a42` opens, `0x04065ab6` sends | |
 | `timer` | timers, ms counter, watchdog | `0x000174fa` opens, `0x00020168` starts one, `0x00022c96` sets the alarm | `0x042f9ca8`, `0x042fc12c` |

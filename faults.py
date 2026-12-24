@@ -37,7 +37,8 @@ MAX_TEXT = 200
 
 # Peripherals (docs/HARDWARE.md): first address, size, name.
 BLOCKS = [(0x20100000, 0x10000, "DMA controller"), (0x20200000, 0x12000, "JPEG decoder"),
-          (0x20500000, 0x1000, "AHB control"),
+          (0x20400000, 0x1000, "bus monitor"), (0x20500000, 0x1000, "AHB control"),
+          (0x20700000, 0x1000, "SD host controller"), (0x20800000, 0x1000, "parallel LCD bus"),
           (0x20a00000, 0x1000, "SPI flash controller"), (0x20d00000, 0x1000, "LCD controller"),
           (0x20e00000, 0x1000, "LZMA decompressor"), (0x30000000, 0x10000, "DSP shared memory"),
           (0x69000000, 0x1000, "SPI1, the LCD's bus"), (0x80000000, 0x2000, "interrupt controller"),

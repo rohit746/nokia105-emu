@@ -52,6 +52,7 @@ audio,0x040790e0,audio_play_done,log,0xaa000001 0x7ea5a5a5,0x04079106
 audio,0x040790e0,audio_play_done,log,0xaa800001 0x7ea5a5a5,0x04079146
 audio,0x0407915e,audio_record_done,log,0xaa000002 0x7ea5a5a5,0x04079186
 audio,0x0407915e,audio_record_done,log,0xaa800002 0x7ea5a5a5,0x040791c6
+audio,0x080caf60,vbc_filters_set,assert,,0x080cafbc 0x080cafc8
 audio,0x0822bf20,audio_mix,assert,,0x0822bf3a 0x0822bf6a 0x0822bf78 0x0822c058 0x0822c068
 battery,0x0001b39a,charge_state_switch,assert,,0x0001b3d4
 battery,0x0001ba56,charge_thread,assert,,0x0001bb06
@@ -358,6 +359,8 @@ jpeg,0x04079f50,jpeg_thumbnail_run,assert,,0x04079f78 0x04079fe0
 jpeg,0x04079f50,jpeg_thumbnail_run,log,0x20090506 0x0,0x04079f68
 jpeg,0x0407a00c,jpeg_decode_start,assert,,0x0407a028
 jpeg,0x0407a00c,jpeg_decode_start,log,0x20090506 0x0,0x0407a018
+jpeg,0x080128b0,convert_slice_done,assert,,0x08012a2e
+jpeg,0x08013690,capture_open,assert,,0x080136cc 0x080136de 0x080136f6 0x08013708 0x080137ac
 jpeg,0x080fe308,jpeg_convert_software,assert,,0x080fe31e 0x080fe338
 jpeg,0x080fe98e,jpeg_decode_part_start,assert,,0x080fe99e 0x080fe9a6
 jpeg,0x080fea56,jpeg_decode_bands,assert,,0x080fea72 0x080fea7c 0x080feaba
@@ -369,6 +372,7 @@ jpeg,0x08106856,jpeg_encode_quant_load,assert,,0x08106864
 jpeg,0x08281734,jpeg_clock_on,assert,,0x0828174e
 jpeg,0x0828d93a,jpeg_huffman_valid_put,assert,,0x0828d944
 jpeg,0x0828d98c,jpeg_huffman_setup,assert,,0x0828d996
+jpeg,0x0828dae4,jpeg_huffman_codes,assert,,0x0828db54 0x0828db5e
 jpeg,0x0828dd38,jpeg_restart_put,assert,,0x0828dd42
 jpeg,0x0828dde6,jpeg_frame_put,assert,,0x0828ddf2
 jpeg,0x0828de6c,jpeg_scan_put,assert,,0x0828de78
@@ -540,11 +544,11 @@ sdio,0x04080526,sdio_argument_set,assert,,0x04080534
 sdio,0x0408053e,sdio_command_send,assert,,0x04080550 0x040805b8 0x040805ec
 sdio,0x040805fc,sdio_answer_get,assert,,0x0408060c 0x040806da
 sdio,0x040806e0,sdio_abilities_get,assert,,0x040806fa 0x0408077c
-sdio,0x040807ba,sdio_interrupts_off,assert,,0x040807ca
+sdio,0x040807ba,sdio_status_clear,assert,,0x040807ca
 sdio,0x0408081a,sdio_interrupts_on,assert,,0x0408082a
-sdio,0x040808ea,sdio_signals_off,assert,,0x040808fa
+sdio,0x040808ea,sdio_interrupts_off,assert,,0x040808fa
 sdio,0x04080958,sdio_signals_on,assert,,0x04080968
-sdio,0x04080a28,sdio_status_clear,assert,,0x04080a38
+sdio,0x04080a28,sdio_signals_off,assert,,0x04080a38
 sdio,0x04080a96,sdio_status_get,assert,,0x04080aa2
 sdio,0x04080b00,sdio_errors_get,assert,,0x04080b0c
 sdio,0x04080b74,sdio_errors_wanted_set,assert,,0x04080b82
@@ -554,6 +558,21 @@ sdio,0x04080ce8,sdio_open,assert,,0x04080cf4 0x04080d2e 0x04080d6a
 sdio,0x04080db6,sdio_slot_reset,assert,,0x04080dc2
 sdio,0x04080df0,sdio_pin_pull_set,assert,,0x04080dfc 0x04080e40
 sdio,0x04080e6e,sdio_pins_set,assert,,0x04080e78 0x04080e98 0x04080edc
+sdio,0x080eba54,sdcard_open,assert,,0x080eba5c
+sdio,0x080eba9a,sdcard_close,assert,,0x080ebaa6
+sdio,0x080ebabe,sdcard_power_set,assert,,0x080ebad4
+sdio,0x080ebe5c,sdcard_identify,assert,,0x080ebe6c 0x080ebf30
+sdio,0x080ebf38,sdcard_block_length_set,assert,,0x080ebf48
+sdio,0x080ec086,sdcard_sector_read,assert,,0x080ec09c 0x080ec0bc 0x080ec0fc 0x080ec12c 0x080ec14c
+sdio,0x080ec154,sdcard_start,assert,,0x080ec164 0x080ec1c0 0x080ec2b8 0x080ec304
+sdio,0x080ec4bc,sdcard_sectors_read,assert,,0x080ec4d2 0x080ec4f2 0x080ec532 0x080ec56e 0x080ec5a6
+sdio,0x080ec5ae,sdcard_sector_write,assert,,0x080ec5c4 0x080ec5e4 0x080ec624 0x080ec654 0x080ec672
+sdio,0x080ec67a,sdcard_sectors_write,assert,,0x080ec690 0x080ec6b0 0x080ec6f0 0x080ec72c 0x080ec762
+sdio,0x080ec76a,sdcard_size,assert,,0x080ec776
+sdio,0x080ec79e,sdcard_abilities_get,assert,,0x080ec7b0 0x080ec814
+sdio,0x080ec81c,sdcard_width_set,assert,,0x080ec856 0x080ec88a
+sdio,0x080ec892,sdcard_fast_ask,assert,,0x080ec8b6
+sdio,0x080ec914,sdcard_fast_set,assert,,0x080ec92c
 sdio,0x0827ceaa,sdio_driver_open,assert,,0x0827ceb2 0x0827ceca 0x0827ceec 0x0827cf02
 sdio,0x0827cf0e,sdio_slot_power_set,assert,,0x0827cf22 0x0827cfb0
 sdio,0x0827cfb8,sdio_slot_clock_set,assert,,0x0827cfcc 0x0827cffc
@@ -576,8 +595,10 @@ sim,0x080c7524,sim_receive_done_2,assert,,0x080c754c 0x080c75a2
 sim,0x080c75a8,sim_send_done_2,assert,,0x080c75cc
 sim,0x080c7688,sim_receive_done_1,assert,,0x080c76f6
 sim,0x080c77cc,sim_dma_settings_make,assert,,0x080c7848 0x080c789e
+sim,0x080c7da2,sim_received_handle,assert,,0x080c80c6
 sim,0x080c86a8,sim_event,assert,,0x080c8776
 sim,0x080c877c,sim_start_late_2,assert,,0x080c87a4
+sim,0x080c8ca6,sim_command_send,assert,,0x080c8cb8
 spi,0x040659dc,spi_device_open,assert,,0x04065a02
 spi,0x04065a42,spi_open,assert,,0x04065a48 0x04065a52
 spi,0x04065ab6,spi_send,assert,,0x04065ac4 0x04065acc 0x04065ad4 0x04065ae8

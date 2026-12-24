@@ -13,7 +13,7 @@ chip's peripherals are reimplemented in Python from what the firmware
 expects of them: interrupt controller, timers, SPI flash, hardware LZMA,
 LCD controller and panel, the JPEG decoder and colour converter, keypad,
 the PMIC (RTC and alarm, ADC, charger, external interrupts, audio codec,
-backlight LEDs), eFuse, GPIO, the DMA controller and voice-band codec that play sound, and
+backlight LEDs), eFuse, GPIO, the SD host controller, the DMA controller and voice-band codec that play sound, and
 enough of the DSP mailbox to get past start-up.
 
 **No firmware is included.** You need to dump your own phone; see
@@ -154,6 +154,7 @@ same options and saves every new screen to `out/frames/`.
 | `--rtc-time 2026-10-27T10:09:00` | RTC time at power-on (default: now) |
 | `--headset` | boot with a headset plugged in |
 | `--sim-card` | boot with a test card with made-up data in the SIM slot ([what for](docs/HARDWARE.md#sim-interface-0x89000000)) |
+| `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
 | `--mute` | don't play sound in the live window (still saved to `out/audio.wav`) |
 | `--fresh` | live window: start again from the dump (the previous `state/flash.bin` is kept as `.old`) |
 | `--state FILE` | keep the phone's flash in FILE (the live window uses `state/flash.bin`; headless runs start from the dump unless given this) |
@@ -395,6 +396,7 @@ its voice library does in a call.
 | `codec.py` | the codec's gains and filters, and the vibration |
 | `gpio.py` | the pins and their interrupts |
 | `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
+| `sdio.py`, `sdcard.py` | the SD host controller, where a memory card plugs in; a made-up card |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |

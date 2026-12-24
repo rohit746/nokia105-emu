@@ -7,7 +7,7 @@ address,kind,name,module,level,evidence
 0x00022630,label,,lzma,L0,"observed: in 0x0002262c, the read of +0x04"
 0x00022648,arm,lzma_window_keep,lzma,L3,void (on): bit 3 of 0x20e00000; observed: tools/boot.py --calls: with 0 for a page of 1 KB
 0x00022664,arm,lzma_irqs_clear,lzma,L3,"void (void): writes the interrupt bits, 0x1f00, to 0x20e00008; observed: tools/boot.py --calls: the write"
-0x00022678,arm,lzma_irq_set,lzma,L2,"void (which, on): one of the engine's interrupts, a bit of 0x20e00008; for a caller that doesn't wait in a loop; inferred: from its code"
+0x00022678,arm,lzma_irq_set,lzma,L2,"void (which, on): one of the engine's interrupts, a bit of 0x20e00008; only 0x00020eac calls it, for a job with 0x8000 at +0x24, and both places that make jobs, 0x00018848 and 0x00022a38, put 0 there; inferred: from its code"
 0x0002269c,arm,lzma_start,lzma,L3,void (void): bit 0 of 0x20e00000; observed: tools/boot.py --calls: the write
 0x000226b0,arm,lzma_source_set,lzma,L3,"void (address, size): 0x20e0000c and 0x20e00014; observed: tools/boot.py --calls: both writes, with a size of 0 for the kernel's stream"
 0x000226c0,arm,lzma_output_set,lzma,L3,"void (address, size): 0x20e00010 and 0x20e00018; observed: tools/boot.py --calls: both writes, 0x04000000 and 771,604"
@@ -20,11 +20,11 @@ address,kind,name,module,level,evidence
 0x00022768,label,,lzma,L0,"observed: in 0x00022764, the read of 0x20e00030"
 0x00022770,arm,lzma_callback_set,lzma,L2,"void (which, function): keeps a function for the engine's end at 0x04360474; an assertion if there is one. The handler of line 45 looks at 0x04360494 instead; inferred: from its code"
 0x00022788,arm,lzma_irqs_run,lzma,L3,"int (engine): for each of the five interrupts that is there, bits 16 to 20 of 0x20e00008, calls its function in the table at 0x04360494, an assertion without one, and clears it with bits 8 to 12; observed: tools/drivers.py lzma: writes 0x20e00008, reads 0x20e00008, returns 0x0"
-0x000227f8,arm,lzma_isr,lzma,L3,"int (void): line 45: 0x00022788 for engine 0; the firmware waits for the engine in a loop and leaves the line off; observed: tools/drivers.py lzma: writes 0x20e00008, reads 0x20e00008, returns 0x0"
+0x000227f8,arm,lzma_isr,lzma,L3,"int (void): line 45: 0x00022788 for engine 0; never comes, as the line is on but none of the engine's interrupts is (0x00022678); observed: tools/drivers.py lzma: writes 0x20e00008, reads 0x20e00008, returns 0x0"
 0x00022804,arm,lzma_reset,lzma,L3,"void (loops): sets bit 13 of 0x20501040, waits, and of 0x20502040; observed: tools/boot.py --calls: writes 0x2000 to both"
 0x00022824,arm,lzma_clock_set,lzma,L3,"void (on): bit 16 of 0x20501080 to turn it on, of 0x20502080 to turn it off; observed: tools/boot.py --calls: with 1 writes 0x10000 to 0x20501080"
 0x0002283c,arm,lzma_clock_speed_set,lzma,L3,void (void): the low two bits of 0x8d200088; observed: tools/boot.py --calls: sets both bits
-0x00022850,arm,lzma_init,lzma,L3,"void (void): turns the engine's clock on, resets it and registers a handler for line 0x2d; observed: tools/boot.py --calls: writes 0x20501080, 0x20501040, 0x20502040 and 0x8d200088, and sets bit 13 of 0x8000102c, line 0x2d"
+0x00022850,arm,lzma_init,lzma,L3,"void (void): turns the engine's clock on, resets it, registers a handler for line 0x2d and turns the line on; observed: tools/boot.py --calls: writes 0x20501080, 0x20501040, 0x20502040 and 0x8d200088, and bit 13, line 0x2d, of 0x8000102c and 0x80001008"
 0x00022898,thumb,container_find,lzma,L3,"void *(id): the header in the flash of container id, below 0x1d; observed: tools/boot.py --calls: returns 0x0030e0f8 for id 0"
 0x00022956,thumb,stream_find,lzma,L3,"int (out[3], id): address, size and decoded size from the container that 0x00022898 finds; 0 if it is good; observed: tools/boot.py --calls: returns 0 for id 0"
 0x000229ca,thumb,stream_address,lzma,L3,void *(id): where the stream starts; 0 is the kernel's; observed: tools/boot.py --calls: returns 0x0030e108

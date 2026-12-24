@@ -50,6 +50,8 @@ import lights  # noqa: E402
 import lzma_engine  # noqa: E402
 import pmic  # noqa: E402
 import savedphone  # noqa: E402
+import sdcard  # noqa: E402
+import sdio  # noqa: E402
 import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
@@ -279,6 +281,9 @@ class Machine:
         self.sim = sim.Sim(self)
         if args.sim_card:
             self.sim.insert(simcard.TestCard())
+        self.sdio = sdio.Sdio(self)
+        if args.memory_card:
+            self.sdio.insert(sdcard.TestCard())
         self.lights = lights.Lights(self, log=lambda line: print(f"[block {self.nblocks}] {line}"))
         mv = args.battery_mv or self.saved.battery() or DEFAULT_BATTERY_MV
         self.battery = battery.Battery(self, mv, args.charger, args.charge_minutes,
@@ -320,7 +325,7 @@ class Machine:
             self.adi.readers.update(device.analog_reads())
         self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.jpeg,
-                      self.sim, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
+                      self.sim, self.sdio, self.spi1, self.lcdc, self.adi, self.watchdog, syscon.Syscon(self),
                       stubs.Stubs(self))
         for at_ms, addr, value in args.force:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda a=addr, v=value: self.force(a, v))

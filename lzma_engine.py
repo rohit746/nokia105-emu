@@ -1,4 +1,4 @@
-"""SC6531E hardware LZMA decompressor at 0x20e00000.
+"""SC6531E hardware LZMA decompressor at 0x20e00000, INTC line 45.
 
 Register use inferred from the firmware's driver (flash 0x22630..0x22768)
 and the kernel unpack it performs (0x22a38):
@@ -20,12 +20,19 @@ Demand paging uses the windowed mode: each 4 KB chunk is its own stream,
 and the abort handler asks for the 1 KB slice holding the faulting address.
 The stream format is Spreadtrum's LZMA variant (fphelper's lzmadec_sprd),
 decoded through liblzma_sprd (built from lzma_sprd.c by `make`).
+
+Line 45 is up while a masked status bit is (its handler, flash 0x227f8, looks at
+bits 16-20 and clears them). The firmware turns the line on, but never one of the
+engine's interrupts: flash 0x20eac does that only for a job with 0x8000 at +0x24,
+and both places that make jobs (flash 0x18848, 0x22a38) put 0 there. It waits for
+bit 24 in a loop instead (flash 0x226ec).
 """
 import ctypes
 import sys
 from pathlib import Path
 
 LZMA_BASE = 0x20e00000
+IRQ_LINE = 45
 START = 0x00
 CTRL_RB = 0x04
 INT = 0x08
@@ -76,13 +83,19 @@ class LzmaEngine:
     def read_ctrl(self):
         return self.reg(START) & ~CTRL_START
 
+    def masked(self):
+        return self.raw >> 24 & self.reg(INT) & 0x1f
+
+    def update_line(self):
+        self.m.intc.set_line(IRQ_LINE, self.masked())
+
     def read_int(self):
-        enable = self.reg(INT) & 0x1f
-        return enable | (self.raw >> 8 & enable << 16) | self.raw
+        return self.reg(INT) & 0x1f | self.masked() << 16 | self.raw
 
     def on_int_write(self, value):
         self.raw &= ~((value >> 8 & 0x1f) << 24)
         self.m.regs[LZMA_BASE + INT] = value & 0x1f
+        self.update_line()
 
     def on_start(self, value):
         if not value & CTRL_START:
@@ -106,6 +119,7 @@ class LzmaEngine:
         self.m.uc.mem_write(dst, out)
         self.m.regs[LZMA_BASE + OUT_LEN] = len(out)
         self.raw |= INT_DONE if ok else INT_ERROR
+        self.update_line()
         self.decodes += 1
         if self.decodes <= 3 or not ok:
             print(f"[block {self.m.nblocks}] lzma #{self.decodes}: {src:08x} -> {dst:08x}{note}, "
