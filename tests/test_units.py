@@ -69,6 +69,7 @@ import savedphone  # noqa: E402
 import segments  # noqa: E402
 import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
+import storage  # noqa: E402
 import threadx  # noqa: E402
 import tracks  # noqa: E402
 import veneers  # noqa: E402
@@ -2592,6 +2593,12 @@ class Progress(MachineCase):
         program = [word for p in programs for word in p] + LOOP_WFI
         return progress.measure(self.args(program, "--max-blocks", str(5 * MS)))
 
+    def setUp(self):
+        super().setUp()
+        # these programs use real registers: a row added for one changes nothing here
+        self.proven = []
+        self.enterContext(mock.patch.object(storage, "read", lambda: self.proven))
+
     def merged(self, *programs):
         with mock.patch.object(progress, "source_digest", lambda: "x"):
             return progress.merge([self.measure(p) for p in programs])
@@ -2601,9 +2608,9 @@ class Progress(MachineCase):
                            poke(0x30000100, 1))
         data = progress.merge([run])
         states = progress.states(data, run["handled"])
-        self.assertEqual(states, {self.KEYPAD_CLEAR: (progress.MODELLED, 1), self.STORAGE: (progress.STORAGE, 1),
+        self.assertEqual(states, {self.KEYPAD_CLEAR: (progress.MODELLED, 1), self.STORAGE: (progress.UNSEEN, 1),
                                   self.STUB: (progress.STUBBED, 1)})
-        self.assertEqual(data["summary"], dict(registers=3, modelled=1, stubbed=1, accesses=3, modelled_accesses=1,
+        self.assertEqual(data["summary"], dict(registers=3, modelled=1, stubbed=1, proven=0, accesses=3, modelled_accesses=1,
                                                interrupts=0, driven=0))
 
     def test_analog_registers(self):
@@ -2611,7 +2618,7 @@ class Progress(MachineCase):
         run = self.measure(poke(self.ADI_READ, 0x7f0), peek(self.ADI_DATA, self.RESULT),
                            poke(self.ADI_READ, 0x35c), peek(self.ADI_DATA, self.RESULT))
         states = progress.states(progress.merge([run]), run["handled"])
-        self.assertEqual(states[0x820017f0], (progress.STORAGE, 1))
+        self.assertEqual(states[0x820017f0], (progress.UNSEEN, 1))
         self.assertEqual(states[adi.ADC_DONE], (progress.MODELLED, 1))
 
     def test_interrupts(self):
@@ -2632,6 +2639,61 @@ class Progress(MachineCase):
         data = self.merged(poke(self.STORAGE, 5))
         self.assertEqual(progress.summary(data, {})["modelled"], 0)
         self.assertEqual(progress.summary(data, {self.STORAGE: progress.MODELLED})["modelled"], 1)
+
+    def test_proven_storage(self):
+        """A proof moves a register that nothing handles from not looked at to
+        proven, and the number modelled stays."""
+        def row(addr):
+            return "x.csv:2", storage.Row(f"{addr:#010x}", "0x00010c74", "observed")
+
+        programs = poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), poke(self.STORAGE + 4, 5), peek(self.STUB, self.RESULT)
+        before = self.merged(*programs)["summary"]
+        self.proven = [row(self.STORAGE), row(self.KEYPAD_CLEAR), row(self.STUB)]
+        data = self.merged(*programs)
+        self.assertEqual(data["summary"], dict(before, proven=1))
+        self.assertEqual({a: s for a, (s, _) in progress.states(data, progress.handled_now()).items()},
+                         {self.KEYPAD_CLEAR: progress.MODELLED, self.STORAGE: progress.PROVEN,
+                          self.STORAGE + 4: progress.UNSEEN, self.STUB: progress.STUBBED})
+        self.assertEqual(progress.counts(data["summary"]),
+                         {progress.MODELLED: 1, progress.STUBBED: 1, progress.PROVEN: 1, progress.UNSEEN: 1})
+        self.assertEqual(progress.bars(data["summary"])[0][1:], (2, 4))
+        # the other two rows are for registers that are handled
+        self.assertEqual([p.partition(": ")[2].partition(" already")[0] for p in progress.storage_problems(data, progress.handled_now())],
+                         [f"{self.KEYPAD_CLEAR:#010x} is modelled", f"{self.STUB:#010x} is stubbed"])
+        # one that a model only sets a value for has no handler: the measurement knows
+        self.proven = [row(self.STORAGE)]
+        self.assertEqual(progress.storage_problems(data, {}), [])
+        data["registers"][f"{self.STORAGE:08x}"][1] = progress.MODELLED
+        self.assertEqual(len(progress.storage_problems(data, {})), 1)
+
+    def test_a_wrong_proof_writes_nothing(self):
+        data_file = self.dir / "progress.json"
+        data_file.write_text("before")
+        data = self.merged(poke(self.KEYPAD_CLEAR, 0xff))
+        self.proven = [("x.csv:2", storage.Row(f"{self.KEYPAD_CLEAR:#010x}", "0x00010c74", "observed"))]
+        out = io.StringIO()
+        with (mock.patch.object(progress, "DATA", data_file), mock.patch.object(progress, "check_and_measure", lambda: data),
+              mock.patch.object(sys, "argv", ["progress.py", "--regress"]), contextlib.redirect_stdout(out)):
+            self.assertEqual(progress.main(), 1)
+        self.assertEqual(data_file.read_text(), "before")
+        self.assertIn("x.csv:2: 0x87000010 is modelled already", out.getvalue())
+
+    def test_older_history(self):
+        """Measurements from before the first proof count as having none, and one
+        that only says so is no change."""
+        old = dict(registers=4, modelled=2, stubbed=1, accesses=9, modelled_accesses=5, interrupts=2, driven=1)
+        git = ["git", "-C", str(self.dir), "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        (self.dir / "docs").mkdir()
+        data_file = self.dir / "docs" / "progress.json"
+        for summary in old, dict(old, proven=0), dict(old, proven=1):
+            data_file.write_text(json.dumps(dict(summary=summary)))
+            subprocess.run([*git, "add", "docs"], check=True)
+            subprocess.run([*git, "commit", "-qm", "x"], check=True)
+        with mock.patch.object(progress, "ROOT", self.dir), mock.patch.object(progress, "DATA", data_file):
+            rows = [row for _, _, row in progress.history()]
+        self.assertEqual(rows, [dict(old, proven=1), dict(old, proven=0)])
+        self.assertEqual([progress.bars(row)[0][1:] for row in rows], [(3, 4), (2, 4)])
 
     def test_native_sfc_registers(self):
         """Native sfcregs.c produces the same progress numbers as Python SFC."""
@@ -2669,7 +2731,88 @@ class Progress(MachineCase):
         self.assertEqual(page.count('title="0x'), json.loads(progress.DATA.read_text())["summary"]["registers"])
         self.assertIn("<li>Keypad input</li>", page)
         self.assertIn("<li>No vibration</li>", page)
-        ElementTree.parse(self.dir / "site" / "progress.svg")
+        picture = "".join(ElementTree.parse(self.dir / "site" / "progress.svg").getroot().itertext())
+        summary = json.loads((self.dir / "site" / "progress.json").read_text())["summary"]
+        for state, n in progress.counts(summary).items():
+            self.assertEqual(page.count(f'<i class="{state}" title='), n)
+            self.assertIn(f'<i class="{state}"></i>{progress.STATES[state]} ({n:,})', page)
+            self.assertIn(f"{n:,} {progress.STATES[state].partition(',')[0]}", picture)
+            self.assertIn(f"i.{state}{{" if state != progress.UNSEEN else "var(--unseen)}", page)
+
+
+class ProvenStorage(TempDir):
+    """registers/*.csv: which rows hold."""
+    GOOD = storage.Row("0x8b00004c", "0x00010c74 bootrom:0x00001fdc", "it is asked back; inferred: from its code")
+
+    def problems(self, *rows, handled=()):
+        return storage.problems([(f"x.csv:{n}", row) for n, row in enumerate(rows, 2)],
+                                {"0x00010c74", "bootrom:0x00001fdc"}, dict(handled))
+
+    def test_the_committed_rows_hold(self):
+        self.assertEqual(progress.storage_problems(json.loads(progress.DATA.read_text()), progress.handled_now()), [])
+        self.assertTrue(storage.addresses(storage.read()))
+
+    def test_a_good_row(self):
+        self.assertEqual(self.problems(self.GOOD, self.GOOD._replace(register="0x8b000050")), [])
+        self.assertEqual(storage.addresses([("", self.GOOD)]), {0x8b00004c})
+
+    def test_wrong_rows(self):
+        for change, message in ((dict(proof=""), "no firmware address"), (dict(proof=" "), "no firmware address"),
+                                (dict(reason=" "), "has no reason"), (dict(reason="nothing went wrong"), "what is observed"),
+                                (dict(proof="0x00010c74 0x00010c78"), "0x00010c78 has no row in the ledger"),
+                                (dict(proof="0x8b00004c"), "0x8b00004c has no row in the ledger"),
+                                (dict(register="0x8b00004e"), "whole word"), (dict(register="8b00004c"), "whole word"),
+                                (dict(register="0x8B00004C"), "whole word")):
+            with self.subTest(change):
+                found = self.problems(self.GOOD._replace(**change))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn(message, found[0])
+        self.assertIn("already in x.csv:2", self.problems(self.GOOD, self.GOOD)[0])
+
+    def test_a_handled_register(self):
+        for state in progress.MODELLED, progress.STUBBED:
+            found = self.problems(self.GOOD, handled={0x8b00004c: state, 0x8b000050: state})
+            self.assertEqual(len(found), 1)
+            self.assertIn(f"0x8b00004c is {state} already", found[0])
+
+    def test_files(self):
+        (self.dir / "a.csv").write_text('register,proof,reason\n0x8b00004c,0x00010c74,"one, two"\n')
+        (self.dir / "b.csv").write_text("register,proof,reason\n")
+        self.assertEqual(storage.read(self.dir), [("a.csv:2", storage.Row("0x8b00004c", "0x00010c74", "one, two"))])
+        for text, message in (("", "b.csv:1: the first line"), ("address,proof,reason\n", "b.csv:1: the first line"),
+                              ("register,proof,reason\n0x8b00004c,0x00010c74\n", "b.csv:2: 2 fields")):
+            (self.dir / "b.csv").write_text(text)
+            with self.subTest(text), self.assertRaisesRegex(SystemExit, message):
+                storage.read(self.dir)
+
+    def test_branches_merge(self):
+        """Two branches that add rows to a file, or the same new file, don't conflict."""
+        def git(*args):
+            subprocess.run(["git", "-C", str(self.dir), "-c", "user.name=x", "-c", "user.email=x@example.com",
+                            "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+        def commit(register):
+            for name in "old.csv", f"{register}.csv", "new.csv":
+                path = folder / name
+                path.write_text((path.read_text() if path.exists() else head) + f"{register},0x00010c74,observed\n")
+            git("add", ".")
+            git("commit", "-qm", "x")
+
+        head, folder = "register,proof,reason\n", self.dir / "registers"
+        git("init", "-q", "-b", "main")
+        folder.mkdir()
+        (self.dir / ".gitattributes").write_text((progress.ROOT / ".gitattributes").read_text())
+        (folder / "old.csv").write_text(head + "0x8b000000,0x00010c74,observed\n")
+        git("add", ".")
+        git("commit", "-qm", "x")
+        git("branch", "other")
+        commit("0x8b000004")
+        git("checkout", "-q", "other")
+        commit("0x8b000008")
+        git("merge", "-q", "main")
+        rows = [(where.partition(":")[0], int(row.register, 16) & 0xff) for where, row in storage.read(folder)]
+        self.assertEqual(sorted(rows), [("0x8b000004.csv", 4), ("0x8b000008.csv", 8), ("new.csv", 4), ("new.csv", 8),
+                                        ("old.csv", 0), ("old.csv", 4), ("old.csv", 8)])
 
 
 class Tracks(MachineCase):
@@ -2769,9 +2912,9 @@ count\terrors\t0
         is now decides."""
         data, now = self.registers()
         lines = [line.split() for line in tracks.report(self.count(), data, now).splitlines()]
-        self.assertIn("SPI flash controller 2 1 0 1 2 2".split(), lines)
-        self.assertIn("Keypad 1 0 1 0 0 0".split(), lines)
-        self.assertIn("Unidentified 0x2b000000 0 0 0 0 1 1".split(), lines)
+        self.assertIn("SPI flash controller 2 1 0 0 1 2 2".split(), lines)
+        self.assertIn("Keypad 1 0 1 0 0 0 0".split(), lines)
+        self.assertIn("Unidentified 0x2b000000 0 0 0 0 0 1 1".split(), lines)
         self.assertIn("kern 256 60 20 31.2% 2 1".split(), lines)
         self.assertIn("functions in none of these: 1".split(), lines)
         self.assertIn("Interrupts enabled without a model: 9 TIMER5".split(), lines)

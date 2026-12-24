@@ -1,0 +1,2 @@
+register,proof,reason
+0x82001534,0x0001c914 0x0001c92c 0x00017b66 0x0001f922,"bit 8 switches the source ADIE_CLK_26M, the low 8 bits get 0x32 once: each function reads the register through the ADI, changes its own bits and writes the others back, so the register has to keep them; the waits after it are of a fixed time; observed: 0x32 is still there when bit 8 is written again; inferred: that no other code uses it, from a search for the address and those near it"

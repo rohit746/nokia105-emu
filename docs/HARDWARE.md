@@ -2187,6 +2187,23 @@ send, 5 send, 6 to 8 an access burst, 9 search a frequency burst for 13 frames,
 the calibration's. The functions that send a command name its number in the
 ledger.
 
+### Clocks
+
+Registers without a device model; [registers/](../registers/README.md) has those
+that are proven to need none. The functions are in `symbols/clock.csv`.
+
+- The CPU's clock source is in bits 0 and 1 of `0x8b00004c`, and bit 2 sets the
+  bus to 104 MHz (observed: the firmware writes 3; inferred from `0x00010c74` and
+  `0x00010c96`: that is 208 MHz, with half of it for the bus).
+- The other clocks have a word each from `0x8d200000` on, with a source in the lowest
+  bits and for some a divider from bit 8 on, as `0x8d200038` for the clock CCIR
+  (inferred: `0x0001c190`, `0x0001c204`).
+- `0x20501080` switches the clocks of AHB blocks on, `0x20502080` off
+  (observed: `0x0001d27a`, `0x0001d24e`), and `0x0001fb20` reads from `0x20500080` before
+  the phone sleeps. Inferred: a write to `+0x1000` sets bits of the register at
+  `+0x0000`, one to `+0x2000` clears them, and `0x8b001000` and `0x8b002000` do that for
+  `0x8b000000`. The emulator doesn't do it: `0x20500080` stays 0 (observed).
+
 ### Blocks without a model
 
 The emulator answers these with the value that was written last. Observed: what

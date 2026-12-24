@@ -3,6 +3,7 @@
     "registers": 1192,
     "modelled": 431,
     "stubbed": 6,
+    "proven": 4,
     "accesses": 5208675,
     "modelled_accesses": 4396104,
     "interrupts": 17,

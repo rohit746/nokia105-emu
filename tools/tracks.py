@@ -1405,9 +1405,9 @@ def report(found, data, now, opened=None):
     rows = []
     for name in [*blocks, *sorted(found["registers_in_code"].keys() - blocks.keys())]:
         states = collections.Counter(state for _, state, _ in blocks.get(name, []))
-        rows.append([name, sum(states.values()), *(states[k] for k in (progress.MODELLED, progress.STUBBED, progress.STORAGE)),
+        rows.append([name, sum(states.values()), *(states[k] for k in progress.STATES),
                      *found["registers_in_code"].get(name, (0, 0))])
-    lines += table(["", "touched", "modelled", "stubbed", "storage", "in code", "by functions"], rows)
+    lines += table(["", "touched", "modelled", "stubbed", "proven", "unseen", "in code", "by functions"], rows)
     enabled, driven = (data["interrupts"][k] for k in ("enabled", "driven"))
     lines += ["", "Interrupts enabled without a model: " + ", ".join(
         f"{n} {progress.IRQ_NAMES.get(n, '?')}" for n in enabled if n not in driven)]

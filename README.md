@@ -264,9 +264,14 @@ hardware they use is emulated (`make progress` for just that, a few
 seconds) and updates `docs/progress.json`, which holds register addresses
 and counts but nothing of the firmware. Commit it with your change. Every
 push to `main` rebuilds the [page](https://rohit746.github.io/nokia105-emu/)
-from that file, the source (registers that have gained a handler count right
-away), this README's Status lists and the git log; `tools/progress.py` says
+from that file, the source (registers that have gained a handler or a proof count
+right away), this README's Status lists and the git log; `tools/progress.py` says
 how things are counted.
+
+A register is modelled, stubbed (it only looks ready), proven storage or not yet
+looked at. Modelled and proven storage are final, and their sum has to reach 100%.
+The proofs are the rows of `registers/`; [its README](registers/README.md) says how
+to add one and what counts.
 
 ### All tracks
 
@@ -349,7 +354,7 @@ below L2 without a note.
   register accesses, so its registers are handled in C (`sfcregs.c`).
 - **Registers**: each device model lists the registers it handles in its
   `registers()` (and `analog_reads()` on the PMIC die); all others are plain
-  storage.
+  storage, which `registers/` proves right for some.
 - **Display**: the MMI draws into a framebuffer; the LCD controller model
   composes its layers and streams them to the panel model over SPI1.
 - **JPEG**: the firmware programs the decoder's tables and scan data; the
@@ -392,6 +397,7 @@ its voice library does in a call.
 | `tests/test_units.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
+| `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
 | `tools/below_l2.py` | the functions below L2 in address ranges, and how many each segment has |
 | `tools/veneers.py` | writes `symbols/veneer.csv`, the jump stubs of ps and kern, and checks it against the firmware (`make veneers`) |

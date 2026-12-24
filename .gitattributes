@@ -1,3 +1,5 @@
 # branches that add rows in the same place merge cleanly: tools/ledger.py fmt
-# then sorts them, and refuses what they disagree about
+# then sorts them, and refuses what they disagree about. The order doesn't matter
+# in registers/, and make unit refuses a register that is there twice
 symbols/*.csv text eol=lf merge=union
+registers/*.csv text eol=lf merge=union

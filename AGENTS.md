@@ -37,7 +37,8 @@ wrote: code, names, addresses, counts and notes.
 The progress numbers exist to be true, not high.
 
 - One PR changes either how something is counted or what is counted.
-- "Proven storage" needs the firmware code that shows reading back is right.
+- "Proven storage" needs the firmware code that shows reading back is right:
+  `registers/README.md` says what counts and how to add a row.
 - An L2 or L3 function (levels: issue #5) needs an address or trace as evidence.
 - The reviewer re-derives a random tenth of the entries in a PR. One wrong entry
   returns the whole batch.
