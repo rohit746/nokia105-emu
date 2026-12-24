@@ -49,7 +49,7 @@ address,kind,name,module,level,evidence
 0x04008fa8,thumb,usb_event_none_7,usb,L2,"int (void): 0: one of the functions at 0x04009494 for what happens on the bus, which this phone doesn't need; inferred: from its code"
 0x04008fac,thumb,usb_event_none_8,usb,L2,"int (void): 0: one of the functions at 0x04009494 for what happens on the bus, which this phone doesn't need; inferred: from its code"
 0x04008fb0,thumb,usb_lists_init,usb,L3,void (void): links the endpoints of the device and empties their lists; observed: tools/drivers.py tour: calls 0x04009366
-0x04009008,thumb,usb_connect,usb,L3,"void (void): sets bit 1 of 0x90000000, which shows the phone to the computer, turns on the first four interrupts of the block, and tells who wants to know; observed: tools/drivers.py tour: writes 0x90000000 and 0x90000028, reads 0x90000000"
+0x04009008,thumb,usb_open_finish,usb,L3,"void (void): sets bit 1 of 0x90000000, writes 0xf to 0x90000028 and tells who wants to know; the computer sees the phone without them: the boot ROM's driver doesn't set the bit (bootrom:0x0000169c), the calibration tool's doesn't write the other (0x0402ae22); observed: tools/drivers.py tour: writes 0x90000000 and 0x90000028, reads 0x90000000"
 0x0400902a,thumb,usb_hardware_open,usb,L3,"void (void): switches the clock off and on again, resets the block, sets the pads in 0x8b000220 and every endpoint's registers, and turns line 37 on; observed: tools/drivers.py tour: writes 0x8000100c, 0x20502080 and 0x20501040 first, reads 0x90000000 and 0x90000068"
 0x04009116,thumb,usb_restart,usb,L3,"void (void): takes the supply away, sets the hardware up and gives it back 30 ms later; observed: tools/drivers.py tour: writes 0x8200147c, 0x8000100c and 0x20502080 first, reads 0x8200147c and 0x90000000"
 0x04009130,thumb,usb_tables_init,usb,L2,void (void): fills the functions of the device and its endpoints and what the endpoints can do; observed: tools/drivers.py tour: runs
@@ -58,8 +58,8 @@ address,kind,name,module,level,evidence
 0x04009328,thumb,usb_open,usb,L3,"void (void): 0x0400956c; observed: tools/drivers.py tour: writes 0x90000000, 0x90000028 and 0x90000014 first, reads 0x90000000"
 0x04009330,thumb,usb_is_plugged,usb,L3,"int (void): 0x040093e0; observed: tools/drivers.py charge: returns 0x1, calls 0x040093e0"
 0x04009338,thumb,usb_is_connected,usb,L3,"int (void): 0x04009540; observed: tools/drivers.py tour: returns 0x0, calls 0x04009540"
-0x04009340,thumb,usb_pull_up_set,usb,L3,"void (on): 0x0400954c; observed: tools/drivers.py usb: writes 0x90000000, reads 0x90000000"
-0x04009348,thumb,usb_connect_2,usb,L2,void (void): jumps to 0x04009008; inferred: from its code
+0x04009340,thumb,usb_control_bit_1_set,usb,L3,"void (on): 0x0400954c; observed: tools/drivers.py usb: writes 0x90000000, reads 0x90000000"
+0x04009348,thumb,usb_open_finish_2,usb,L2,void (void): jumps to 0x04009008; inferred: from its code
 0x0400934a,thumb,usb_word_turn,usb,L2,uint (word): turns the four bytes around; inferred: from its code
 0x04009366,thumb,usb_list_add,usb,L2,"void (*node, *list): puts a node at the end of a list; observed: tools/drivers.py tour: runs"
 0x04009372,thumb,usb_list_is_empty,usb,L3,int (*list): 1 when nothing is in it; observed: tools/drivers.py usb: returns 0x1
@@ -71,9 +71,9 @@ address,kind,name,module,level,evidence
 0x04009494,label,usb_event_functions,usb,L1,observed: 15 functions for what happens on the bus; 8 of them only return 0
 0x04009518,thumb,usb_irqs_clear,usb,L3,"void (void): clears the interrupts of all endpoints and of the block; observed: tools/drivers.py usb: writes 0x90000070, 0x900000d4 and 0x90000114 first"
 0x04009540,thumb,usb_is_awake,usb,L3,"int (void): the device's note at +0x130: set by the first interrupt after a cable came, cleared when it goes; observed: tools/drivers.py tour: returns 0x0"
-0x0400954c,thumb,usb_soft_connect,usb,L3,"void (on): bit 1 of 0x90000000; observed: tools/drivers.py tour: writes 0x90000000, reads 0x90000000"
+0x0400954c,thumb,usb_control_bit_1_write,usb,L3,"void (on): bit 1 of 0x90000000. Not whether the computer sees the phone: the disk clears it and runs (0x0403b050), and the boot ROM never sets it (bootrom:0x0000169c); what it is isn't known; observed: tools/drivers.py tour: writes 0x90000000, reads 0x90000000"
 0x04009560,thumb,usb_block_reset,usb,L3,"void (void): resets the block through its clock's object; observed: tools/drivers.py tour: writes 0x20501040 and 0x20502040, calls 0x000158e4 and 0x0001d256"
-0x0400956c,thumb,usb_driver_open,usb,L3,"int (void): fills the tables, registers line 37, makes the task T_SX_UDC_SRV, asks to be told of the charger's input and shows the phone to the computer; observed: tools/drivers.py tour: writes 0x90000000, 0x90000028 and 0x90000014 first, reads 0x90000000, returns 0x0"
+0x0400956c,thumb,usb_driver_open,usb,L3,"int (void): fills the tables, registers line 37, makes the task T_SX_UDC_SRV, asks to be told of the charger's input and calls 0x04009008; observed: tools/drivers.py tour: writes 0x90000000, 0x90000028 and 0x90000014 first, reads 0x90000000, returns 0x0"
 0x04009608,thumb,usb_dma_stop_all,usb,L3,int (void): pauses the DMA channels of endpoints 2 to 5; observed: tools/drivers.py charge: returns 0x1
 0x04015c4c,thumb,product_text_get,usb,L2,"void (*to, size): copies a text from the flash's product data, at 10 bytes in, when the byte at 4 is a digit, else clears it; for the USB mass storage; inferred: from its code"
 0x04025450,thumb,usb_attach_timeout,usb,L2,"void (void): the function of a timer after a cable went in: stops the timer; without a USB connection takes the kind of the port, or 3 with no charger, for the charger, switches the supply of USB off and allows sleep; with a connection reports kind 3; observed: tools/drivers.py ""app messages"": runs"
@@ -151,7 +151,7 @@ address,kind,name,module,level,evidence
 0x0403ae90,arm,disk_volume_is_hidden,usb,L2,int (name): whether 0x0403adb4 hid a volume; inferred: from its code
 0x0403af68,arm,disk_buffer_open,usb,L2,"int (void): the 0x100 bytes for the disk's short answers, cleared; 0 without memory; inferred: from its code"
 0x0403afa8,arm,disk_buffer_close,usb,L2,void (void): frees the memory of 0x0403af68; inferred: from its code
-0x0403b22c,arm,disk_init,usb,L2,"int (void): entry of the table at 0x0409a6b4: shows the phone to the computer, takes a USB port, makes T_UBOT_MAIN_HANDLER and sends it the signal 0; 0; inferred: from its code"
+0x0403b22c,arm,disk_init,usb,L2,"int (void): entry of the table at 0x0409a6b4: calls 0x04009008, takes a USB port, makes T_UBOT_MAIN_HANDLER and sends it the signal 0; 0; inferred: from its code"
 0x0403b30c,arm,disk_exit,usb,L2,"void (void): entry of the table at 0x0409a6b4: writes out what is kept (0x040640ec), closes the volumes and sends T_UBOT_MAIN_HANDLER the signal 1; inferred: from its code"
 0x0403b39c,arm,disk_suspend_nothing,usb,L2,void (void): entry of the table at 0x0409a6b4: does nothing; inferred: from its code
 0x0403b3a0,arm,disk_request,usb,L2,"int (_, *request): entry of the table at 0x0409a6b4: answers the disk's requests 0xfe, how many volumes, and 0xff, a reset, and those for descriptors (0x04064220); inferred: from its code"
@@ -167,8 +167,8 @@ address,kind,name,module,level,evidence
 0x0403b6da,thumb,usb_class_start,usb,L2,"int (kind): notes the kind, starts a timer of 15 s that watches the start and sends T_USBSERVICE_HANDLER the signal 0xf000 with the kind; 1; observed: runs; inferred: the rest, from its code"
 0x0403b734,thumb,usb_class_stop,usb,L2,int (kind): sends T_USBSERVICE_HANDLER the signal 0xf00 with the kind; 1; inferred: from its code
 0x04060c58,thumb,disk_descriptors_get,usb,L2,"void *(void): 0x04304d6c, the table of the USB disk's descriptors: device, configuration and names; inferred: from its code"
-0x04060c5c,thumb,disk_configuration_set,usb,L2,"void (high): puts the disk's configuration for the speed of the bus into that table: 0x040a536c for 0, else 0x040a534c; inferred: from its code"
-0x04060c76,thumb,disk_configuration_get,usb,L2,"int (*in and out): entry of the table at 0x0409a6b4: takes the speed of the bus, 0 or not, gives the configuration for it in its place and sets it (0x04060c5c); 0x20, its size; inferred: from its code"
+0x04060c5c,thumb,disk_configuration_set,usb,L2,"void (full): puts the disk's configuration for the speed of the bus into that table: 0x040a536c, with packets of 512 bytes, for 0, else 0x040a534c, with 64; inferred: from its code"
+0x04060c76,thumb,disk_configuration_get,usb,L2,"int (*in and out): entry of the table at 0x0409a6b4: takes the speed of the bus, 0 for the high one, gives the configuration for it in its place and sets it (0x04060c5c); 0x20, its size; inferred: from its code"
 0x04063bd8,arm,usb_serial_descriptors,usb,L2,"void *(void): 0x04304ef8, the two configurations for two ports and one; inferred: from its code"
 0x04063be0,arm,usb_serial_configuration_get,usb,L2,"int (*{kind or address}): entry of the table at 0x0409a64c: the configuration for the mode and the speed of the ports; returns 0x37, its size; inferred: from its code"
 0x04063ce4,arm,usb_serial_descriptor_send,usb,L2,"int (_, value, index, length): answers the computer's request for a descriptor of the serial port: device, configuration and names, by the mode; 0; inferred: from its code"
@@ -204,7 +204,7 @@ address,kind,name,module,level,evidence
 0x040650c4,arm,disk_state_receive,usb,L2,"int (void): state 3: takes the data of a command 0x2a; 4, or 6 for an error; inferred: from its code"
 0x04065108,arm,disk_volume_ready,usb,L2,"int (void): whether the volume that the command names is there, at 0x043793f0 on; inferred: from its code"
 0x04065120,arm,disk_state_good,usb,L2,"int (void): state 4: answers with the mark USBS, the command's number and 0, clears the command and has the task go on by the signal 2; 0; inferred: from its code"
-0x040651b4,arm,disk_state_failed,usb,L2,int (void): state 6: as 0x04065120 with 1 and how much is missing; 0; inferred: from its code
+0x040651b4,arm,disk_state_failed,usb,L2,"int (void): state 6: as 0x04065120 with 1, and what the command wanted as the bytes that are missing; that number and the mark USBS have their bytes turned around (0x0400934a), so the mark reads SBSU; 0; inferred: from its code"
 0x04065250,arm,disk_state_7,usb,L2,int (void): state 7: stays in it; inferred: from its code
 0x0406525c,arm,disk_state_5,usb,L2,int (void): state 5: stays in it; inferred: from its code
 0x04065268,arm,disk_state_8,usb,L2,int (void): state 8: stays in it; inferred: from its code
@@ -217,9 +217,15 @@ address,kind,name,module,level,evidence
 0x04076d00,arm,disk_format_capacities,usb,L2,"int (void): the command 0x23: answers with 0x14 bytes: the sectors and their size twice, once as the present ones and once as what can be formatted; 0, or 5 if the volume isn't there; inferred: from its code"
 0x04076db4,arm,disk_mode_sense_6,usb,L2,"int (void): the command 0x1a: answers with four bytes, 3 and zeros: no pages; 0, or 5 if the volume isn't there; inferred: from its code"
 0x04076e08,arm,disk_mode_sense_10,usb,L2,"int (void): the command 0x5a: the same with 8 bytes, 6 in the second; 0, or 5 if the volume isn't there; inferred: from its code"
-0x040a534c,label,disk_configuration_high,usb,L1,inferred: the 0x20 bytes that 0x04060c5c takes for a speed other than 0
-0x040a536c,label,disk_configuration_full,usb,L1,inferred: the 0x20 bytes that 0x04060c5c takes for the speed 0
+0x040a534c,label,disk_configuration_full,usb,L1,"inferred: the 0x20 bytes that 0x04060c5c takes for full speed: endpoint 1 sends and 2 receives, 64 bytes a packet"
+0x040a536c,label,disk_configuration_high,usb,L1,"inferred: the 0x20 bytes that 0x04060c5c takes for high speed, which this phone never asks for (0x0402588a): the same endpoints with 512 bytes a packet"
 0x042f9cb0,label,usb_state,usb,L1,"observed: 0x04008928 works on it: the clock, the task at +0x20, the device at +0x24"
 0x042f9ce0,label,usb_timed_out,usb,L1,"observed: 0x04008c5a returns it, 0x04008e0e sets it"
 0x04304d6c,label,disk_descriptors,usb,L1,observed: pointers to the USB disk's descriptors; 0x04060c58 returns it
 0x0432b988,label,usb_interfaces,usb,L1,"the gadget's endpoint 0 with its request, and four interfaces of 32 bytes; inferred: 0x0402588a fills it"
+0x08037f28,thumb,usb_menu_logs,usb,L2,"int (void): how many entries but the first the menu of 0x08037fdc gets: 1 when the log setting is 1 (0x0400c648), else 0: the other kinds it goes through are left out; inferred: from its code"
+0x08037fdc,thumb,usb_menu_fill,usb,L2,"int (list): fills the list in the menu that asks what a computer is plugged in for: always its first entry, Charging only (0), and USB Log (4) when 0x08037f28 counts it; an entry 1, the disk, is never put in; observed: with the log setting forced to 1 the two entries are on the screen; inferred: the rest, from its code"
+0x080380ac,thumb,usb_menu_event,usb,L2,"int (window, event, data): the menu's window: fills it (0x08037fdc); an entry chosen closes it; 1 would come back as the event 0x704, which goes to 0x081d2a4c if the phone was started by the charger (0x04004314); inferred: from its code"
+0x081d29b0,thumb,app_usb_computer_came,usb,L2,"int (void): the signal 0xa501, a computer is there: with a log wanted (0x04026074), a quick start by the charger (0x04004188) or one more condition starts the kind 4 (0x0403b6da); started by the charger does nothing; else opens the menu of 0x080380ac, once no message covers the screen, if 0x08037f28 counts an entry for it; inferred: from its code"
+0x081d2a4c,thumb,app_usb_disk_start,usb,L2,"void (void): the only place that starts the kind 1, the disk (0x0403b6da), and called from 0x080380ac alone; inferred: from its code"
+0x081d2a92,thumb,app_usb_computer_gone,usb,L2,"int (void): the signal 0xa502, the cable is out: closes the menu and stops the kind that runs (0x0403b734); inferred: from its code"

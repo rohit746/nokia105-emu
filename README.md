@@ -13,7 +13,7 @@ chip's peripherals are reimplemented in Python from what the firmware
 expects of them: interrupt controller, timers, SPI flash, hardware LZMA,
 LCD controller and panel, the JPEG decoder and colour converter, keypad,
 the PMIC (RTC and alarm, ADC, charger, external interrupts, audio codec,
-backlight LEDs), eFuse, GPIO, the SD host controller, the DMA controller and voice-band codec that play sound, and
+backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and voice-band codec that play sound, and
 enough of the DSP mailbox to get past start-up.
 
 **No firmware is included.** You need to dump your own phone; see
@@ -70,6 +70,8 @@ Works:
   the close button, Cmd+Q or Ctrl+C in the terminal, so even a crash loses
   at most the last change. Booting a different dump doesn't overwrite the
   saved phone: the first save moves it to `state/flash.bin.from-XXXXXXXX`.
+- USB: with `--computer` a small simulated computer is plugged in, which finds the
+  phone's two serial ports. It isn't a connection to your own computer.
 - A live window that runs at the phone's real speed, menus open
   instantly. It shows the screen in a drawing of the phone whose keys you
   can click.
@@ -90,7 +92,7 @@ Doesn't work (yet):
 - No network or radio: the DSP is only a stub. Without a SIM either, it is "No SIM card";
   `--sim-card` puts a small test card in, on which the phone finds no subscriber.
 - Call audio and FM radio are silent.
-- No camera or USB. The charger is always a wall charger, never a PC.
+- No camera.
 - No vibration. The codec makes a low tone for it, whose strength isn't known;
   the log only says when it is on.
 - Only tested with firmware `MOCOR_20C_6531E_W23.19.4` from a TA-1423.
@@ -155,13 +157,14 @@ same options and saves every new screen to `out/frames/`.
 | `--headset` | boot with a headset plugged in |
 | `--sim-card` | boot with a test card with made-up data in the SIM slot ([what for](docs/HARDWARE.md#sim-interface-0x89000000)) |
 | `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
+| `--computer` | start with the cable to a simulated computer plugged in, which reads what the phone is over USB; `out/usb.log` says what it asked ([more](docs/HARDWARE.md#usb-0x90000000)) |
 | `--mute` | don't play sound in the live window (still saved to `out/audio.wav`) |
 | `--fresh` | live window: start again from the dump (the previous `state/flash.bin` is kept as `.old`) |
 | `--state FILE` | keep the phone's flash in FILE (the live window uses `state/flash.bin`; headless runs start from the dump unless given this) |
 | `--scale N` | window pixels per LCD pixel (`live.py`; default: the largest up to 3 that fits the screen, in steps of 0.25) |
 | `--no-skin` | show only the screen, without the phone around it (`live.py`) |
 | `--slow-boot` | boot at the phone's own pace instead of skipping its waits (`live.py`) |
-| `--keys MS:KEY[:HOLD],…` | scripted key presses at emulated times, e.g. `10000:select,12000:down`; `charger` and `headset` plug in for HOLD ms, e.g. `12000:charger:60000` |
+| `--keys MS:KEY[:HOLD],…` | scripted key presses at emulated times, e.g. `10000:select,12000:down`; `charger`, `computer` and `headset` plug in for HOLD ms, e.g. `12000:charger:60000` |
 | `--tasks MS,…` | list the kernel's tasks, queues, timers and memory pools at these emulated times, in `out/threadx.txt` |
 | `--force MS:ADDR=VALUE,…` | make the phone fail: at that emulated time store a word in the RAM, or have a peripheral register read as VALUE from then on ([examples](#when-the-phone-hangs)) |
 | `--max-blocks N` | stop after N translation blocks (4000 blocks = 1 ms) |
@@ -397,6 +400,7 @@ its voice library does in a call.
 | `gpio.py` | the pins and their interrupts |
 | `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
 | `sdio.py`, `sdcard.py` | the SD host controller, where a memory card plugs in; a made-up card |
+| `usb.py`, `usbhost.py` | the USB device controller, where a computer plugs in; a small simulated computer |
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py` | battery, charger, and the eFuse calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |

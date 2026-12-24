@@ -10,7 +10,7 @@ import keypad
 ROOT = Path(__file__).resolve().parent
 BLOCKS_PER_MS = 4000  # ~20 MIPS at ~5 instructions per block; the chip runs ~208 MHz
 DEFAULT_BATTERY_MV = 3900
-SWITCHES = ("charger", "headset")   # --keys names that plug something in
+SWITCHES = ("charger", "computer", "headset")   # --keys names that plug something in
 ALL_ADDRS, NO_BLOCKS = (0, 0xffffffff), (0, -1)
 
 
@@ -113,6 +113,9 @@ def parse_args(argv=None, parser=None, **defaults):
                    help=f"battery voltage at power-on (default: as the saved phone left it, "
                         f"else {DEFAULT_BATTERY_MV})")
     p.add_argument("--charger", action="store_true", help="start with the charger plugged in")
+    p.add_argument("--computer", action="store_true",
+                   help="start with the cable to a simulated computer plugged in, which charges the phone and reads "
+                        "what it is over USB (usbhost.py); OUT/usb.log says what it asked (default: none)")
     p.add_argument("--charge-minutes", type=float, default=10,
                    help="time to charge the battery from empty to full (default 10)")
     p.add_argument("--adc", action="append", type=adc_reading, default=[], metavar="CH=RAW",
