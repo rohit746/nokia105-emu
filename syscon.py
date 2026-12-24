@@ -15,6 +15,11 @@ Inferred: the code that opens the converter (0x04058f38) reads 0x20502080, adds
 its own bit and writes it back, which would switch off every clock that is on if
 that read gave them; for the one that sets, either would do.
 
+Of the resets, those of the picture block (0x04058f38), the card slot
+(0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e) and the digital EIC (bit 20,
+0x0001cd86) reach a model. With the keypad's each stage of the boot finds a key
+that is held anew.
+
 Memory's analogue part (0x0001f6fe): bit 25 of 0x8b000274 has it sleep, and
 bits 10 to 14 of 0x8b000278 say when it does (7) and when it is awake (0).
 0x8b000274 also has how long the hardware waits: bits 16 to 23 before it sleeps,
@@ -34,6 +39,7 @@ from functools import partial
 RESETS_AHB, GATES_AHB = 0x20500040, 0x20500080
 RESETS_APB, GATES_APB = 0x8b000068, 0x8b0000a8
 SET, CLEAR = 0x1000, 0x2000
+RESET_KEYPAD, RESET_EIC = 1 << 0, 1 << 20      # of RESETS_APB
 
 MEMORY_POWER, MEMORY_STATE = 0x8b000274, 0x8b000278
 MEMORY_SLEEP = 1 << 25
@@ -58,7 +64,8 @@ class Syscon:
 
     def registers(self):
         reads = {MEMORY_STATE: self.memory_state, USB_LINES: self.usb_lines}
-        writes = {MEMORY_POWER: self.on_memory_power, PANEL_RESET: self.on_panel_reset}
+        writes = {MEMORY_POWER: self.on_memory_power, PANEL_RESET: self.on_panel_reset,
+                  RESETS_APB: self.on_reset}      # as the boot ROM does (bootrom:0x1fdc)
         for register in (RESETS_AHB, GATES_AHB, RESETS_APB, GATES_APB):
             for alias, on in ((register + SET, True), (register + CLEAR, False)):
                 reads[alias] = lambda: 0
@@ -73,6 +80,14 @@ class Syscon:
             self.m.jpeg.on_reset(value)
             self.m.sdio.on_reset(value)
             self.m.usb.on_reset(value)
+        if register == RESETS_APB and on:
+            self.on_reset(value)
+
+    def on_reset(self, value):
+        if value & RESET_KEYPAD:
+            self.m.keypad.reset()
+        if value & RESET_EIC:
+            self.m.eic.reset()
 
     def on_memory_power(self, value):
         state = ASLEEP if value & MEMORY_SLEEP else AWAKE

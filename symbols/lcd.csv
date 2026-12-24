@@ -116,14 +116,14 @@ address,kind,name,module,level,evidence
 0x04022354,arm,lcdc_background_write,lcd,L3,"int (colour): 0x20d00010; observed: tools/drivers.py tour: writes 0x20d00010, returns 0x0"
 0x04022368,arm,lcdc_dither_set,lcd,L3,"int (on): bit 4 of 0x20d00000; observed: tools/drivers.py tour: writes 0x20d00000, reads 0x20d00000, returns 0x0"
 0x0402238c,arm,lcdc_layer_address_write,lcd,L3,"int (layer, address, second): a quarter of a layer's address to 0x20d00024, 0x20d00054, 0x20d00084 or 0x20d000b4, and that of the second plane of layer 0 to 0x20d00028; observed: tools/drivers.py tour: writes 0x20d00054, 0x20d00024 and 0x20d00028, returns 0x0"
-0x040223e0,arm,lcdc_alpha_address_write,lcd,L3,"int (layer, address): for layer 1, a quarter of it to 0x20d00058; observed: tools/drivers.py tour: writes 0x20d00058, returns 0x0"
+0x040223e0,arm,lcdc_alpha_address_write,lcd,L3,"int (layer, address): for layer 1, a quarter of the address of the strengths of its dots to 0x20d00058; observed: tools/drivers.py tour: writes 0x20d00058, returns 0x0"
 0x040223f8,arm,lcdc_layer_endian_write,lcd,L3,"int (layer, order, order_2): bits 8 and 9, and 13 and 14, of a layer's control word; observed: tools/drivers.py tour: writes 0x20d00050 and 0x20d00020, reads 0x20d00050 and 0x20d00020, returns 0x0"
 0x040224b4,arm,lcdc_layer_format_write,lcd,L3,"int (layer, format): bits 4 to 7 of a layer's control word, 0x20d00020, 0x20d00050, 0x20d00080 or 0x20d000b0; observed: tools/drivers.py tour: writes 0x20d00050 and 0x20d00020, reads 0x20d00050 and 0x20d00020, returns 0x0"
 0x04022540,arm,lcdc_layer_enable_write,lcd,L3,"int (layer, on): bit 0 of it; observed: tools/drivers.py tour: writes 0x20d00080, 0x20d00050 and 0x20d00020, reads 0x20d00080 and 0x20d00050, returns 0x0"
 0x040225c8,arm,lcdc_size_write,lcd,L3,"int (*size): width and height to 0x20d00004; observed: tools/drivers.py tour: writes 0x20d00004, reads 0x20d00004, returns 0x0"
 0x04022610,arm,lcdc_layer_pitch_write,lcd,L3,"int (layer, dots): how long a line is in memory: 0x20d00030, 0x20d00060, 0x20d00090 or 0x20d000c0; observed: tools/drivers.py tour: writes 0x20d00060 and 0x20d00030, reads 0x20d00060 and 0x20d00030, returns 0x0"
 0x040226ac,arm,lcdc_layer_window_write,lcd,L3,"int (layer, *rectangle): a layer's place and size, two words each; observed: tools/drivers.py tour: writes 0x20d00064, 0x20d0005c and 0x20d00034 first, reads 0x20d00064 and 0x20d0005c, returns 0x0"
-0x04022934,arm,lcdc_layer_key_mode_write,lcd,L3,"int (layer, mode): bits 2 and 3 of an OSD layer's control word; observed: tools/drivers.py tour: writes 0x20d00050, reads 0x20d00050, returns 0x0"
+0x04022934,arm,lcdc_layer_alpha_mode_write,lcd,L3,"int (layer, mode): bits 2 and 3 of an OSD layer's control word: 0 for the strength of each dot, 1 for that of the layer (0x040229a0); observed: tools/drivers.py tour: writes 0x20d00050, reads 0x20d00050, returns 0x0"
 0x040229a0,arm,lcdc_layer_alpha_write,lcd,L3,"int (layer, value): the low 8 bits of 0x20d00068, 0x20d00098 or 0x20d000c8: how strong a layer is; observed: tools/drivers.py tour: writes 0x20d00068, reads 0x20d00068, returns 0x0"
 0x04022a04,arm,lcdc_layer_grey_write,lcd,L3,"int (layer, colour): 24 bits to 0x20d0006c, 0x20d0009c or 0x20d000cc; observed: tools/drivers.py tour: writes 0x20d0006c, reads 0x20d0006c, returns 0x0"
 0x04022a6c,arm,lcdc_layer_key_enable_write,lcd,L3,"int (layer, on): bit 1 of an OSD layer's control word: one colour is clear; observed: tools/drivers.py tour: writes 0x20d00050, reads 0x20d00050, returns 0x0"
@@ -136,9 +136,9 @@ address,kind,name,module,level,evidence
 0x04022c60,arm,lcdc_capture_endian_write,lcd,L2,int (order): bits 3 and 4 of 0x20d000e0; inferred: from its code
 0x04022c84,arm,lcdc_capture_pitch_write,lcd,L2,int (dots): the low 12 bits of 0x20d000f0; inferred: from its code
 0x04022cac,arm,lcdc_yuv_mode_write,lcd,L3,"int (on): bit 0 of 0x20d00100; observed: tools/drivers.py tour: writes 0x20d00100, reads 0x20d00100, returns 0x0"
-0x04022ccc,arm,lcdc_brightness_write,lcd,L3,"int (value): the low 8 bits of 0x20d00104; observed: tools/drivers.py tour: writes 0x20d00104, reads 0x20d00104, returns 0x0"
-0x04022ce8,arm,lcdc_contrast_write,lcd,L3,"int (value): the low 8 bits of 0x20d00108; observed: tools/drivers.py tour: writes 0x20d00108, reads 0x20d00108, returns 0x0"
-0x04022d04,arm,lcdc_saturation_write,lcd,L3,"int (value): the low 9 bits of 0x20d0010c; observed: tools/drivers.py tour: writes 0x20d0010c, reads 0x20d0010c, returns 0x0"
+0x04022ccc,arm,lcdc_contrast_write,lcd,L3,"int (value): the low 8 bits of 0x20d00104: the contrast of a YUV picture, by fpdoom's name; 0x40, always, is taken to be 1; observed: tools/drivers.py tour: writes 0x20d00104, reads 0x20d00104, returns 0x0"
+0x04022ce8,arm,lcdc_saturation_write,lcd,L3,"int (value): the low 8 bits of 0x20d00108: its saturation, in the same way; observed: tools/drivers.py tour: writes 0x20d00108, reads 0x20d00108, returns 0x0"
+0x04022d04,arm,lcdc_brightness_write,lcd,L3,"int (value): the low 9 bits of 0x20d0010c: its brightness, with a sign; always 0; observed: tools/drivers.py tour: writes 0x20d0010c, reads 0x20d0010c, returns 0x0"
 0x04022d2c,arm,lcdc_width_most,lcd,L3,int (void): 0x3ff; observed: tools/drivers.py tour: returns 0x3ff
 0x04022d34,arm,lcdc_height_most,lcd,L3,int (void): 0x3ff; observed: tools/drivers.py tour: returns 0x3ff
 0x04022d3c,arm,lcdc_window_write,lcd,L3,"int (*rectangle): the part to send, 0x20d00008 and 0x20d0000c; observed: tools/drivers.py tour: writes 0x20d00008 and 0x20d0000c, reads 0x20d00008 and 0x20d0000c, returns 0x0"
@@ -149,11 +149,11 @@ address,kind,name,module,level,evidence
 0x04022e5c,arm,panel_data_send,lcd,L3,"int (panel, data): 0x0001f234; observed: tools/drivers.py tour: writes 0x69000008, 0x6900000c and 0x69000054 first, reads 0x6900004c and 0x69000034, returns 0x0"
 0x04022e6c,arm,panel_data_read,lcd,L2,"int (panel, command): sends a command and calls the panel's eighth function for the answer; inferred: from its code"
 0x04022e90,arm,lcdc_nothing,lcd,L2,void (void): does nothing; observed: tools/drivers.py tour: runs
-0x04022e98,arm,lcdc_capture_dither_write,lcd,L3,"void (mode): bits 5 to 7 of 0x20d000e0; observed: tools/drivers.py tour: writes 0x20d000e0, reads 0x20d000e0"
+0x04022e98,arm,lcdc_target_write,lcd,L3,"void (mode): bits 5 to 7 of 0x20d000e0, by where the picture goes: 0 memory, 1 the SPI, 2 the other bus; what each bit does is not known; observed: tools/drivers.py tour: writes 0x20d000e0, reads 0x20d000e0"
 0x04022f0c,arm,lcdc_dither_mode_write,lcd,L3,"void (mode): bits 5 to 7 of 0x20d00000; observed: tools/drivers.py tour: writes 0x20d00000, reads 0x20d00000"
 0x04022f2c,arm,lcdc_bits_16_write,lcd,L3,"void (value): bits 16 and 17 of 0x20d00000; observed: tools/drivers.py tour: writes 0x20d00000, reads 0x20d00000"
 0x04022f4c,arm,lcdc_capture_swap_write,lcd,L2,void (value): bits 8 to 10 of 0x20d000e0; inferred: from its code
-0x04022f6c,arm,lcdc_layer_swap_write,lcd,L3,"void (layer, value): bits 10 to 12 of a layer's control word; observed: tools/drivers.py tour: writes 0x20d00050 and 0x20d00020, reads 0x20d00050 and 0x20d00020"
+0x04022f6c,arm,lcdc_layer_turn_write,lcd,L3,"void (layer, value): bits 10 to 12 of a layer's control word: how it is turned; for 1 and 3 0x040209f0 changes width and height; observed: tools/drivers.py tour: writes 0x20d00050 and 0x20d00020, reads 0x20d00050 and 0x20d00020"
 0x0402300c,arm,lcdc_capture_bit15_write,lcd,L2,void (on): bit 15 of 0x20d000e0; inferred: from its code
 0x0402302c,arm,lcdc_layer_bit15_write,lcd,L3,"void (layer, on): bit 15 of a layer's control word; observed: tools/drivers.py tour: writes 0x20d00050 and 0x20d00020, reads 0x20d00050 and 0x20d00020"
 0x040230cc,arm,lcdc_layer_bit16_write,lcd,L3,"void (layer, on): bit 16 of an OSD layer's control word; observed: tools/drivers.py tour: writes 0x20d00050, reads 0x20d00050"

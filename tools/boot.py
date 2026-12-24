@@ -56,7 +56,7 @@ HOST_BYTE = 0x7e                    # what a download tool sends: the start of a
 MAGIC = 0x20                        # the boot header's first word, in the flash
 HASHED_WORDS = 0x24                 # how many words the boot ROM hashes, in the flash
 REQUEST = 0x82001568                # PMIC: the firmware asks for a mode after a restart
-KEYPAD_SCAN = 1_000                 # blocks
+KEY_HELD = 1_000                    # a block before the boot ROM looks
 LATE_KEY = 14_000                   # a block after the boot ROM has left
 VECTOR = 0x20500164                 # where the boot ROM goes when bit 2 is set
 LEAVE = emu.IRAM_BASE + 0x14        # bootrom:0x40000014, a place of its own to send it to
@@ -234,19 +234,9 @@ class BootRun(emu.Machine):
         self.regs[emu.REMAP_REG] &= ~2
         self.write_handlers[emu.REMAP_REG] = write
 
-    def case_key(self, after=0):
-        # a stage clears the key-down bits when it sets up the keypad, and the
-        # real controller, which scans, sets them again as long as a key is held
+    def case_key(self, after=KEY_HELD):
         name = next(name for name, i in self.keypad.index.items() if i == 0)
-
-        def scan():
-            if name in self.keypad.slots:
-                self.keypad.raw |= 1 << self.keypad.slots.index(name)
-            else:
-                self.keypad.press(name)
-            if self.first_stage:
-                self.schedule(KEYPAD_SCAN, scan)
-        self.schedule(after or KEYPAD_SCAN, scan)
+        self.schedule(after, lambda: self.keypad.press(name))
 
     def case_late_key(self):
         self.case_key(LATE_KEY)
@@ -273,9 +263,7 @@ class BootRun(emu.Machine):
         self.regs[REQUEST] = 0x15
 
     def fuses(self, words):
-        table = {**battery.EFUSE, FUSE_SECURE: 3, **dict(zip(FUSE_HASH, words))}
-        self.read_handlers[battery.EFUSE_DATA] = \
-            lambda: table.get(self.regs.get(battery.EFUSE_BLOCK, 0) & 0xffff, 0)
+        self.efuse.words.update({FUSE_SECURE: 3, **dict(zip(FUSE_HASH, words))})
 
     def case_secure(self):
         self.fuses(boot_hash(bytes(self.flash)))

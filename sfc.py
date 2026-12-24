@@ -14,7 +14,10 @@ driver only read-modify-writes type_info, so stale phases would otherwise
 be sent). Setting soft_req bit 0 runs the command and sets status bit 0 (done,
 cleared through int_clr). Status bit 1 reads as idle: the main firmware's
 driver waits on it after every step, started or not, and commands here
-complete instantly. The registers are handled in C (sfcregs.c) unless
+complete instantly. +0x20 chooses one of two chips (kern 0x40c4d9a asks the
+one it is given for its ID); the phone has only the first, so a command to
+another gets no answer, which reads as 0s here (what the real lines give isn't
+known). The registers are handled in C (sfcregs.c) unless
 per-access Python work, such as the MMIO trace, is asked for.
 """
 import ctypes
@@ -33,6 +36,7 @@ TBUF_CLR = 0x08
 INT_CLR = 0x0c
 STATUS = 0x10
 STATUS_IDLE = 2
+CHIP = 0x20
 CMD = 0x40
 TYPE_INFO = 0x70
 
@@ -225,8 +229,10 @@ class Sfc:
                 tx += bytes((val >> (8 * k)) & 0xff for k in order)
         if not tx:
             return
-        data = self.flash.transaction(bytes(tx), sum(n for _, n in reads))
-        self.flash.log(f"cmd {tx[:8].hex()}{'..' if len(tx) > 8 else ''} "
+        count = sum(n for _, n in reads)
+        chip = self.reg(CHIP)
+        data = bytes(count) if chip else self.flash.transaction(bytes(tx), count)
+        self.flash.log(f"{f'chip {chip} ' if chip else ''}cmd {tx[:8].hex()}{'..' if len(tx) > 8 else ''} "
                        f"phases {[(i, op, n) for i, op, n, _ in phases]} -> {data.hex()}")
         pos = 0
         for i, num in reads:

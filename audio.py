@@ -44,6 +44,8 @@ of 0x8200139c), its amplifier is on, and it is mixed in:
   headphones   3, 4 and 8, 9
   earpiece     1, 5 and 2, unless its gain, bits 8-11 of 0x820013a4, is 15:
                that is how the firmware mutes it (kern 0x402b8dc)
+Before them, bits 0 and 2 of 0x8a002000 switch DAC 0 and DAC 1 on, bits 1 and 3
+the recording side's (0x000223c0, 0x000223dc): a DAC that is off plays silence.
 What the DACs get while no output sounds is replaced by silence. The other
 steps of the gains in 0x820013a4 are not applied: how loud each is, the
 firmware doesn't say.
@@ -67,6 +69,7 @@ import codec
 import dma
 
 AUD_CTL = 0x8a002000
+AUD_DAC = (1 << 0, 1 << 2)
 AUD_STS, AUD_CLR, AUD_EN = AUD_CTL + 0x20, AUD_CTL + 0x24, AUD_CTL + 0x28
 AUD_DONE = 1 << 1           # status bit 5
 AUD_IRQ_LINE = 16
@@ -162,10 +165,13 @@ class Vbc:
             any(amps & amp and mix & mixer for amp, mixer in OUTPUTS)
             or bool(amps & EARPIECE_AMP and mix & EARPIECE_MIX) and gain & EARPIECE_GAIN != EARPIECE_MUTED)
 
+    def dac_on(self, ch):
+        return bool(self.m.regs.get(AUD_CTL, 0) & AUD_DAC[ch])
+
     def push(self, ch, samples):
         """Queue samples on DAC ch. Returns the block time at which the last
         one enters the FIFO, i.e. when a DMA block feeding them completes."""
-        samples = self.codec.play(ch, samples) if self.audible() else [0] * len(samples)
+        samples = self.codec.play(ch, samples) if self.dac_on(ch) and self.audible() else [0] * len(samples)
         rate = self.rate()
         self.flush()
         self.samples += len(samples)

@@ -239,7 +239,7 @@ def measure(args, log=None):
                 sfc_used.add(sfc.SFC_BASE + sfc.SOFT_REQ)
                 sfc_used.add(sfc.SFC_BASE + sfc.STATUS)
                 res = orig_exec()
-                if len(sfc_used) >= 17:
+                if len(sfc_used) >= 18:
                     machine.sfc.reg, machine.sfc.set_reg = orig_reg, orig_set
                 return res
 

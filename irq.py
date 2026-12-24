@@ -5,8 +5,11 @@ which reads its status words through a pointer table at 0x42f90d8:
   bank 0 at 0x80000000, bank 1 at 0x80001000
   +0x00 IRQ status (raw & enable)    +0x20 FIQ status
   +0x04 IRQ raw                      +0x24 FIQ raw
-  +0x08 IRQ enable (read, write 1 to set)
-  +0x0c IRQ disable (write 1 to clear)
+  +0x08 IRQ enable (read, write 1 to set)      +0x28 the same for FIQs
+  +0x0c IRQ disable (write 1 to clear)         +0x2c
+The driver turns a line off on the one side when it turns it on on the other
+(flash 0x166d6, 0x167bc). No model here raises a FIQ, so set_fiq() is for the
+cases of tools/drivers.py, which also have the CPU take them.
 Interrupt number = 32 * bank + bit. Bank 1 bit 4 means "power-chip
 interrupt": the dispatcher then reads 0x82001020 over the ADI.
 
@@ -24,6 +27,7 @@ from functools import partial
 
 INTC_BANKS = (0x80000000, 0x80001000)
 IRQ_STS, IRQ_RAW, IRQ_EN, IRQ_DIS = 0x00, 0x04, 0x08, 0x0c
+FIQ_STS, FIQ_EN, FIQ_DIS = 0x20, 0x28, 0x2c
 
 TIMER_BASES = (0x81000000, 0x81000020, 0x81000040, 0x81001000, 0x81001020, 0x81001040)
 TIMER_HZ = (32768, 32768, 26_000_000, 32768, 32768, 26_000_000)
@@ -38,14 +42,16 @@ class Intc:
         self.m = machine
         self.raw = [0, 0]
         self.en = [0, 0]
+        self.fiqs = [0, 0]      # the lines that ask for a FIQ, by bank
+        self.fiq_en = [0, 0]
         self.delivered = {}
 
     def registers(self):
         reads, writes = {}, {}
         for bank, base in enumerate(INTC_BANKS):
-            for off in (IRQ_STS, IRQ_RAW, IRQ_EN):
+            for off in (IRQ_STS, IRQ_RAW, IRQ_EN, FIQ_STS, FIQ_EN):
                 reads[base + off] = partial(self.read, bank, off)
-            for off in (IRQ_EN, IRQ_DIS):
+            for off in (IRQ_EN, IRQ_DIS, FIQ_EN, FIQ_DIS):
                 writes[base + off] = partial(self.write, bank, off)
         return reads, writes
 
@@ -60,7 +66,18 @@ class Intc:
             self.raw[bank] &= ~(1 << bit)
         self.m.clock.irq_pending = self.pending()
 
+    def fiq_pending(self):
+        return any(raw & on for raw, on in zip(self.fiqs, self.fiq_en))
+
+    def set_fiq(self, n, level):
+        bank, bit = divmod(n, 32)
+        self.fiqs[bank] = self.fiqs[bank] & ~(1 << bit) | bool(level) << bit
+
     def read(self, bank, off):
+        if off == FIQ_STS:
+            return self.fiqs[bank] & self.fiq_en[bank]
+        if off == FIQ_EN:
+            return self.fiq_en[bank]
         if off == IRQ_STS:
             return self.raw[bank] & self.en[bank]
         if off == IRQ_RAW:
@@ -72,6 +89,10 @@ class Intc:
             self.en[bank] |= value
         elif off == IRQ_DIS:
             self.en[bank] &= ~value
+        elif off == FIQ_EN:
+            self.fiq_en[bank] |= value
+        elif off == FIQ_DIS:
+            self.fiq_en[bank] &= ~value
         self.m.clock.irq_pending = self.pending()
 
     def note_delivery(self):

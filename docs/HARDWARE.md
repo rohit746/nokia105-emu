@@ -1943,7 +1943,7 @@ marked `?` unless its call names the right function.
 | SD host controller | `0x20700000` | 40 | `sdio.py`, `sdcard.py` (a test card) |
 | JPEG decoder + colour converter | `0x20200000`, `0x20210000` | 38 | `jpeg_hw.py` |
 | LCD controller | `0x20d00000` | 22 | `lcd.py` |
-| SPI1 (LCD panel bus) | `0x69000000` | | `lcd.py` |
+| SPI1 (LCD panel bus) | `0x69000000` | 26, never on | `lcd.py` |
 | Keypad | `0x87000000` | 12 | `keypad.py` |
 | Digital EIC (debounced inputs) | `0x8a001000` | 11 | `eic.py` |
 | ADI bus to the PMIC | `0x82000000` | | `adi.py` |
@@ -1953,7 +1953,7 @@ marked `?` unless its call names the right function.
 | DMA controller | `0x20100000` | 31 | `dma.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
 | SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
-| eFuse (ADC calibration) | `0x82002000` | | `battery.py` |
+| eFuse (ADC calibration) | `0x82002000` | | `efuse.py` |
 | Voice-band codec | `0x82003000` | | `audio.py` (FIFOs), `codec.py` (gains, filters, vibration) |
 | Audio control (the DAC's rate, the ramp) | `0x8a002000` | 16 | `audio.py` |
 | Global registers: resets, clocks, sleep | `0x20500000`, `0x8b000000` | | `syscon.py` |
@@ -1975,7 +1975,10 @@ the phone, as nothing sets the function that its handler calls
 Interrupt controller banks: `+0x00` masked status, `+0x04` raw, `+0x08`
 enable (write 1 to set), `+0x0c` disable. The same for FIQs: `+0x20` masked
 status, `+0x28` enable, `+0x2c` disable (observed: `0x0001669c` reads the
-first, `0x000115e4` and `0x000115ec` write the others). IRQ n is
+first, `0x000115e4` and `0x000115ec` write the others). The driver turns a line
+off on the one side when it turns it on on the other (`0x000166d6`,
+`0x000167bc`). Lines 21 and 24 are on as FIQs in every run, 21 as an IRQ too
+(`0x040099f8`; observed). No model raises a FIQ: the cases of `tools/drivers.py` do. IRQ n is
 bank n / 32, bit n % 32. The kernel's handler table (RAM `0x42f90f0`) has
 24-byte records: id, bank, bit mask, handler, callback, default;
 [DRIVERS.md](DRIVERS.md) has the handlers, and what they hand on to.
@@ -2110,8 +2113,12 @@ firmware start timer 5, and its handler gets line 9.
 
 ### Digital EIC (`0x8a001000`)
 
-Same layout as the PMIC EIC, plus `+0x04` data mask, `+0x24` clear and
-`+0x28` re-arm. Input 1 is headset detect, active low (low = plugged in).
+The same block as the PMIC's EIC ("PMIC"), with the same driver (`0x0403e1f6` to
+`0x0403e6a8`), so one model has both: a line shows its level when its bit in
+`+0x04` is set, and interrupts once for each trigger through `+0x28`, after it has
+kept its level for the time in its word from `+0x40` on. Input 1 is headset detect,
+active low (low = plugged in), with 200 ms (observed). A headset so counts
+200 ms after it went in; before, the emulator said so at once.
 The kernel's input table (RAM `0x430a060`, 16 bytes per logical input:
 id, type, active level, line, callback) maps logical inputs to EIC lines;
 the line numbering is the controller list at flash `0x2d108`
@@ -2125,13 +2132,80 @@ keymap index / 5, bits 4-6 = index % 5. The keymap is 40 key codes,
 `*` 6 9 # · 2 5 8 0 · 1 4 7 3 · call lsoft left up · select down right
 rsoft. The red key is the power key on the PMIC EIC.
 
+`+0x00`: bit 0 switches it on (`0x0001f0b0` clears it); a bit from 8 on for each
+index / 5 and from 16 on for each index % 5 that the keymap has a key for
+(`0x0001efd8`; observed: `0x000f1f05`). Each stage of the boot resets the block, clears its
+interrupts and switches it on again, and then looks whether the download key
+is held (`0x00000988`, `bootrom:0x00002080`). So the controller has to find a key again
+that is down when it is switched on (inferred). `+0x1c` and `+0x28`, how long
+a key has to hold and the clock for it, are plain storage: the emulator's keys don't
+bounce.
+
 ### Display
 
-The panel is an ST7735-style controller on SPI1 (`0x69000000`, register
-layout from fpdoom). The LCD controller (`0x20d00000`) composes an image
-layer and three OSD layers and streams the result to SPI1. The MMI draws
-in software into an RGB565 framebuffer (`0x0415fb00`) shown through OSD
-layer 1, and refreshes partial windows.
+The panel is an ST7735-style controller on SPI1. The LCD controller (`0x20d00000`)
+puts an image layer and three OSD layers together, and sends the picture to the panel
+or to memory. The MMI draws in software into an RGB565 framebuffer (`0x0415fb00`) shown
+through OSD layer 1, and refreshes partial windows.
+
+**SPI1** (`0x69000000`). The offsets and bits are those of Linux's public driver for
+later chips, [spi-sprd.c](https://github.com/torvalds/linux/blob/master/drivers/spi/spi-sprd.c),
+wherever the firmware shows them:
+
+| Register | | Evidence |
+|---|---|---|
+| `+0x00` | a word out, and the one that came for it | `0x0002210a` |
+| `+0x04` | the clock's divider, less one | `0x04078026` |
+| `+0x08` | bits 2 to 6 the bits in a word, 0 for 32; bits 8 to 11 the chip selects, low when chosen, bit 8 the panel's | `0x00022016`, `0x00022032` |
+| `+0x0c` | bit 12 receives, 13 sends | `0x04078e14` |
+| `+0x10` | bit 6 has the DMA serve the port | `0x04078432` |
+| `+0x18` | bit 9 receives the number in bits 0 to 8 without sending | `0x040781c4` |
+| `+0x20`, `+0x24`, `+0x28` | interrupts: enable, clear, raw; bit 8 all sent, 9 all received | `0x000220de`; 9: Linux |
+| `+0x34` | bit 5 nothing received waits, 6 no room, 7 all is out, 8 busy | `0x04077baa`, `0x04078e78` |
+| `+0x4c` | bits 3 to 5 the mode, 0 for plain SPI; bit 7 the LCD controller sends | `0x04078d52`, `0x0002213a` |
+| `+0x54`, `+0x58` | how many words to send, bits 16 to 19 in the first; bit 15 of that: a command (0) or data | `0x0002206e`, `0x00022056` |
+| `+0x5c`, `+0x60` | how many to receive | `0x00022098` |
+| `+0x64` | bit 0 starts receiving, bit 1 sending | `0x000220d0` |
+
+In the panel's modes only as many words go out as were asked for, and in plain mode each as it comes
+(inferred: `0x04078ee0` sets the count and starts first, `0x04078176` doesn't). For the LCD
+controller's pictures the count is in bytes, though a word has 16 bits (observed: `0xa000` for 128 x 160).
+A transfer takes no time in the emulator, so the divider, the levels of the FIFOs and the gap between
+words do nothing: [`registers/spi.csv`](../registers/spi.csv). Line 26 would be its interrupt,
+by the name at `0x0002a1b0`; nothing registers it.
+
+**The LCD controller.** The names are fpdoom's (`lcdc_base_t` in its
+[syscode.h](https://github.com/ilyakurdyukov/fpdoom/blob/main/fpdoom/syscode.h)), the rest is from the driver
+(`0x0402238c` to `0x04023198`), which one function calls for each refresh (`0x040209f0`):
+
+| Register | |
+|---|---|
+| `+0x04` | size of the picture that is put together |
+| `+0x08`, `+0x0c` | the part of it that goes to the panel; always all of it (`0x040216a8` insists) |
+| `+0x10` | the colour behind the layers |
+| `+0x20` | the image layer: control, address, address of U and V, size, length of a line, place |
+| `+0x50`, `+0x80`, `+0xb0` | the OSD layers: the same, with the strength at `+0x18`, a colour at `+0x1c` for a layer that has only strengths, and the clear colour at `+0x20` |
+| `+0xe0` to `+0xf0` | a part of the picture to memory: control, address, place, size, length of a line |
+| `+0x100` to `+0x10c` | YUV to RGB: a mode, contrast, saturation, brightness. Always 1, 0x40, 0x40 and 0 (`0x040214cc`), so 0x40 is taken to be 1 |
+
+Addresses are in words. A layer's control word: bit 0 on, bit 1 the clear colour on, bits 2 and 3 whose
+strength counts, that of each dot (0) or of the layer (1), bits 4 to 7 the format, bits 8 and 9 the order of
+the bytes, bits 10 to 12 how it is turned, 13 and 14 the order of U and V, bit 16 colours multiplied
+already. The formats are 0 to 2 for YUV 4:2:2, 4:2:0 and 4:0:0, 3 RGB888, 4 RGB666, 5 RGB565, 6 RGB555 and
+7 strengths alone (from how `0x04001068` and `0x040209f0` treat them; the names of 0 to 2, 4 and 6 are inferred).
+The controller takes the top byte of a word first, and order 1 turns the bytes around, 2 the halves: the
+driver sets 1 for YUV, 2 for 16 bits and 0 for 32 bits, as the picture block's does (inferred).
+
+A picture to memory is how T_LCD puts up to eight layers together (`0x0407e5fc`), which it otherwise does with the
+CPU (`0x0407e248`). That gave a check of the model: with the same layers from memory, the two functions of the firmware gave the
+same picture in 16 bits, but for steps of one in the last bit of a colour (observed: three runs of 32 x 24 dots, with
+RGB565, a clear colour, strengths of dots and of a layer, and multiplied colours, whose top byte says
+how much of what is below shows). The scenarios don't get there: they only show RGB565 layers without strengths.
+
+Not checked against anything, as the firmware's code for the CPU can't draw them: YUV and layers of strengths. YUV comes
+from the camera's code (`0x0800f8c4`), and this phone has none. Which of U and V comes first and the formula, JPEG's, are inferred. Not modelled, and noted
+in `lcd.log`: turned layers, RGB666 and bit 15 of the control words. The strengths of a 16-bit layer's dots
+(`0x20d00058`) are never used ([`registers/lcd.csv`](../registers/lcd.csv)).
 
 LCDC raw interrupt (`+0x11c`) bit 0 = refresh done, bit 1 = the panel's
 tearing-effect signal: before each refresh the driver polls bit 1 for up
@@ -2286,8 +2360,9 @@ What the code shows of the hardware (inferred, unless noted):
 
 The model's devices hold their line up or down with `Dma.request`. The codec's DACs do, by who owns
 them and bits 13 and 14 of `0x82003018`, the SIM, for each byte that came and when it has none left to send,
-and the USB, while a FIFO has room for 32 bytes or holds a packet. A UART and an SPI port take what they are sent at once. Nothing holds up
-the lines of the PCM port, recording, and what an SPI port
+and the USB, while a FIFO has room for 32 bytes or holds a packet. A UART and SPI0 take what they are sent at once.
+SPI1 asks while bit 6 of `0x69000010` is set: for words to send always, and to have some taken when it received them. Nothing holds up
+the lines of the PCM port, recording, and what SPI0
 receives: such a channel waits, and `unmodelled.log` has a line for it. Not modelled: which
 channel goes first (bits 16 and 17 of `+0x08`); the addresses where a transfer wraps around
 (`+0x28`, `+0x2c`), whose switch in `+0x18` the driver never sets; the steps after a fragment or a block
@@ -2376,6 +2451,11 @@ FIFO that isn't the ARM's or, from the DMA, doesn't ask for samples, and is sile
 the DSP's side. Which bit is whose follows from `0x0407f648`, which gives the same two sides their
 FIFOs. That `0x82003000` is the left one is inferred.
 
+Between the codec and the amplifiers the DACs have a switch each: bits 0 and 2 of `0x8a002000`, and bits 1
+and 3 for recording (`0x000223c0`, `0x000223dc`). A DAC that is off plays silence in the emulator; in the
+runs both are on for every sound (observed). Four more registers of that block get
+the same numbers each time and are plain storage ([`registers/audio.csv`](../registers/audio.csv)).
+
 The power-up also waits on an analogue control block at `0x8a002000`
 (IRQ 16): after starting a ramp through bit 14 of `+0x0c`, the state
 machine enables the block's interrupts (`+0x28` bits 0-1) and arms a
@@ -2404,6 +2484,13 @@ them out, but for the earpiece's 15, which mutes it (kern `0x402b8dc`).
 ### Flash and saved state
 
 [FLASH.md](FLASH.md) maps every byte of the flash, and the areas below.
+
+The controller (`0x20a00000`) can have two chips: `+0x20` chooses the one that
+gets the commands (`0x040c4d9a` writes the one whose ID it reads), and the first boot stage's driver has registers
+for the second from `+0x80` on (`boot1:0x40004860`). The phone has one; the firmware never asks
+for another (observed), which would get no answer in the emulator. Bit 0 of `+0x00` changes between commands and
+reading as memory, `+0x1c` is a timing and `+0x200` the size in MB: plain storage
+([`registers/flash.csv`](../registers/flash.csv)).
 
 The firmware keeps its settings, contacts and messages in the running NV area
 of the flash, flash `0x398000` to its end (observed: the range the code at
@@ -2464,8 +2551,7 @@ to charge again from in 6 to 9, and the one that is too much in 0 to 5;
 `0x21120` to `0x2124e`). The emulated battery charges at `--charge-minutes`
 whatever the current.
 
-The small scale has to be calibrated, from the eFuse (`0x82002000`: block
-number written to both halves of `+0x08`, data at `+0x00`). The kernel
+The small scale has to be calibrated, from the eFuse ("eFuse" below). The kernel
 builds the ADC calibration (kern `0x4015728`, record at RAM `0x42fbf44`):
 the battery scale from block 5 bits 28-21 and 20-13 (flash `0x1df08`; 0
 gives the 1.25 mV per step above), the small scale from block 5 bits 12-5,
@@ -2479,6 +2565,16 @@ charging-only mode, with its first screen after 1.0 s (observed). If the USB
 lines look like a computer's port ("USB lines"), the kernel (kern `0x40263cc`)
 first waits up to 15 s for a PC there, cut short only by the charger going or
 the power key.
+
+### eFuse (`0x82002000`)
+
+16 blocks of 32 bits. A read (`0x000215c6`, `0x00002844`, `bootrom:0x000025ba`): the block's number goes to
+both halves of `+0x08`, bit 1 to `+0x0c`, and once bit 1 of `+0x14` is clear, which has 3 ms, the word is
+at `+0x00` (observed). Burning is bit 0 of both, with the word in `+0x04`, a bit for the block in
+`+0x10` that opens it (`0x0002137c`) and 0x8810 in `+0x20` (`0x00021610`; inferred: no run does it, and the emulator
+only notes it). Bits 28, 29 and 31 of `+0x10` are the power, on for each read (`0x000214b0`).
+The emulator has a word at once, and only when a read asks for one. Its words are made up;
+all but blocks 5 and 6 are 0.
 
 ### GPIO and lights (`0x8a000000`)
 
@@ -2721,8 +2817,8 @@ The bits, by the names of the table (inferred, from the functions in it, unless 
 Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x0002149a`),
 the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
-(`0x0001dbf0`). Of the resets only those of the picture block do something in the
-emulator.
+(`0x0001dbf0`). Of the resets only those of the picture block, the card slot, the USB, the keypad
+and the digital EIC do something in the emulator.
 
 **Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
 from its code; observed where the runs say so):

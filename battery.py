@@ -21,22 +21,9 @@ charging off (flash 0x210da). The emulated battery charges while the
 charger is in and charging is on, at --charge-minutes from empty to full,
 sets bit 4 when full, and does not drain by itself.
 
-eFuse (0x82002000): one 32-bit word per block, selected by writing the block
-number to both halves of +0x08 (flash 0x21692) and read from +0x00. The ADC
-calibration is built from it (kern 0x4015728): the battery scale from block
-5 bits 28-21 and 20-13 (flash 0x1df08: 0 gives 1.25 mV per step, 690 mV at
-raw 0), and the small scale, used for the charger voltage, from block 5
-bits 12-5 and block 6 bits 29-22 (flash 0x1df66), which must be at least 46
-or the small scale stays uncalibrated and every reading converts to 0 mV.
+Both scales are calibrated from the fuses: efuse.py has their words.
 """
-
-EFUSE_DATA, EFUSE_BLOCK = 0x82002000, 0x82002008
-# small scale: raw = (field + 690) * 4 at 1000 mV, (field - 46) * 4 at 100 mV
-SMALL_RAW_1000, SMALL_RAW_100 = 3276, 328
-EFUSE = {
-    5: (SMALL_RAW_100 // 4 + 46) << 5,
-    6: (SMALL_RAW_1000 // 4 - 690) << 22,
-}
+from efuse import SMALL_RAW_100, SMALL_RAW_1000
 
 EIC_CHARGER = 1 << 0            # PMIC EIC input 0
 CHG_STATUS = 0x8200155c
@@ -72,13 +59,10 @@ class Battery:
         self.mv_per_ms = (FULL_MV - EMPTY_MV) / (charge_minutes * 60_000)
 
     def registers(self):
-        return {EFUSE_DATA: self.efuse_read}, {CHG_CTRL: lambda v: self.on_ctrl()}
+        return {}, {CHG_CTRL: lambda v: self.on_ctrl()}
 
     def analog_reads(self):
         return {CHG_STATUS: self.status}
-
-    def efuse_read(self):
-        return EFUSE.get(self.m.regs.get(EFUSE_BLOCK, 0) & 0xffff, 0)
 
     def charging_now(self):
         return self.plugged and not self.m.regs.get(CHG_CTRL, 0) & CHG_OFF

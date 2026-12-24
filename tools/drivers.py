@@ -74,7 +74,6 @@ IRQ_DISPATCH = 0x00011464
 IRQ_CALL, FIQ_CALL = 0x000114c2, 0x000115b8     # where the dispatchers call a handler, with the line in r0
 
 FIQ_VECTOR = 0x1c
-FIQ_STATUS, FIQ_ENABLE, FIQ_DISABLE = 0x20, 0x28, 0x2c      # of a bank of the interrupt controller
 BORROWED = 0x00018c68       # os_signal_receive: a thread that comes here makes the calls of a case first
 READY = 9_000               # ms: the home screen is there
 CASE_MS = 14_000
@@ -236,10 +235,6 @@ class CaseRun(DriverRun):
         super().__init__(args, functions)
         self.wanted, self.borrowed = collections.deque(), None
         self.modelled = set()
-        self.fiqs = [0, 0]              # the lines that ask for a FIQ, by bank
-        for bank, base in enumerate(irq.INTC_BANKS):
-            self.read_handlers[base + FIQ_STATUS] = partial(self.fiq_status, bank)
-            self.write_handlers[base + FIQ_DISABLE] = partial(self.fiq_disable, base)
         self.uc.hook_add(UC_HOOK_CODE, self._guard(self.borrow), begin=BORROWED, end=BORROWED)
         getattr(self, "case_" + case.replace("-", "_"))()
 
@@ -281,20 +276,13 @@ class CaseRun(DriverRun):
         self.clock.deadline = 0
 
     def fiq(self, line, on=True):
-        bank, bit = divmod(line, 32)
-        self.fiqs[bank] = self.fiqs[bank] & ~(1 << bit) | on << bit
+        self.intc.set_fiq(line, on)
         self.clock.deadline = 0
-
-    def fiq_status(self, bank):
-        return self.fiqs[bank] & self.regs.get(irq.INTC_BANKS[bank] + FIQ_ENABLE, 0)
-
-    def fiq_disable(self, base, value):
-        self.regs[base + FIQ_ENABLE] = self.regs.get(base + FIQ_ENABLE, 0) & ~value
 
     def service(self, reason, pc):
         pc = super().service(reason, pc)
         cpsr = self.reg(arm.UC_ARM_REG_CPSR)
-        if self.stop_reason or not (self.fiq_status(0) or self.fiq_status(1)):
+        if self.stop_reason or not self.intc.fiq_pending():
             return pc
         if cpsr & arm_exc.CPSR_F:
             self.clock.deadline = self.nblocks + 1      # look again soon

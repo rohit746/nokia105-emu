@@ -57,6 +57,8 @@ import gaps  # noqa: E402
 import gaps_report  # noqa: E402
 import gpio  # noqa: E402
 import emu  # noqa: E402
+import efuse  # noqa: E402
+import eic  # noqa: E402
 import faults  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
@@ -349,12 +351,24 @@ class Sound(TempDir):
     def vbc(self, route=audio.ROUTE_CODEC | sum(audio.ROUTE_DAC)):
         m = FakeMachine()
         m.regs |= {audio.OUT_AMPS: audio.OUT_DAC | audio.OUTPUTS[0][0], audio.OUT_MIX: audio.OUTPUTS[0][1]}
-        m.regs |= {audio.ROUTE: route, audio.VBC_CTL: audio.VBC_ON | sum(audio.VBC_DMA)}
+        m.regs |= {audio.ROUTE: route, audio.VBC_CTL: audio.VBC_ON | sum(audio.VBC_DMA), audio.AUD_CTL: sum(audio.AUD_DAC)}
         return m, audio.Vbc(m, self.dir / "audio.wav")
 
     def frames(self):
         with wave.open(str(self.dir / "audio.wav")) as w:
             return array("h", w.readframes(w.getnframes()))[0::2]
+
+    def test_a_dac_that_is_off_is_silent(self):
+        for on, wanted in ((0, [0, 0]), (1, [1000, 0]), (4, [0, 2000]), (5, [1000, 2000])):
+            m, vbc = self.vbc()
+            m.regs[audio.AUD_CTL] = on | 0xa        # the recording side's bits do nothing
+            heard = []
+            vbc.record = heard.append
+            for ch, value in enumerate((1000, 2000)):
+                vbc.push(ch, [value] * 160)
+            m.nblocks = 5 * MS
+            vbc.flush()
+            self.assertEqual(list(array("h", heard[0]))[:2], wanted)
 
     def test_samples_and_gap(self):
         m, vbc = self.vbc()
@@ -836,6 +850,16 @@ class Flash(unittest.TestCase):
     def test_id(self):
         self.assertEqual(self.flash.transaction(b"\x9f", 3), b"\xef\x40\x16")
 
+    def test_only_the_first_chip_is_there(self):
+        m = FakeMachine()
+        port = sfc.Sfc(m, self.flash)
+        read = 1 | sfc.OP_READ << 5 | 2 << 3        # three bytes
+        for chip, wanted in ((0, 0xef401600), (1, 0), (0, 0xef401600)):
+            m.regs |= {sfc.SFC_BASE + sfc.CHIP: chip, sfc.SFC_BASE + sfc.CMD: 0x9f,
+                       sfc.SFC_BASE + sfc.TYPE_INFO: 1 | read << 8}
+            port.on_soft_req(1)
+            self.assertEqual(m.regs[sfc.SFC_BASE + sfc.CMD + 4], wanted)
+
 
 class Screen(TempDir):
     def test_png_colours(self):
@@ -879,6 +903,196 @@ class Screen(TempDir):
         self.assertEqual((panel.fb[10], panel.te_on, panel.reply(0xda)), (7, False, 0x12))
 
 
+class PanelBus(unittest.TestCase):
+    """SPI1 and the LCD controller of lcd.py."""
+
+    def setUp(self):
+        self.m = m = FakeMachine()
+        m.dma = mock.Mock()
+        m.uc = FakeMemory(0, 0, 0)
+        m.uc.mem_write = m.uc.write
+        self.panel = lcd.Panel(0x123456, log=lambda line: None)
+        self.spi = lcd.Spi1(m, self.panel)
+        self.lcdc = lcd.Lcdc(m, self.spi, None)
+        self.lcdc.save_frame = lambda: None
+        self.tables = [self.spi.registers(), self.lcdc.registers()]
+        self.put({lcd.CTL1: lcd.CTL1_SEND | lcd.CTL1_RECEIVE, lcd.CTL0: 8 << 2, lcd.CTL7: 3 << 3})
+
+    def write(self, address, value):
+        self.m.regs[address] = value
+        for _, writes in self.tables:
+            if address in writes:
+                writes[address](value)
+
+    def put(self, values, base=lcd.SPI1_BASE):
+        for off, value in values.items():
+            self.write(base + off, value)
+
+    def read(self, off):
+        return self.tables[0][0][lcd.SPI1_BASE + off]()
+
+    def transfer(self, *words, data=True, count=None, start=lcd.CTL12_SEND):
+        count = len(words) if count is None else count
+        self.put({lcd.CTL8: data << 15 | count >> 16, lcd.CTL8 + 4: count & 0xffff, lcd.CTL12: start})
+        for word in words:
+            self.write(lcd.SPI1_BASE, word)
+
+    def test_words_have_the_width_that_is_set(self):
+        self.transfer(lcd.RAMWR, data=False)
+        self.transfer(0x12, 0x34)
+        self.write(lcd.SPI1_BASE + lcd.CTL0, 16 << 2)
+        self.transfer(0x0056)       # a dark 16-bit dot is one, too
+        self.assertEqual(list(self.panel.fb[:3]), [0x1234, 0x0056, 0])
+
+    def test_only_a_chosen_panel_gets_what_was_asked_for(self):
+        self.transfer(lcd.RAMWR, data=False)
+        self.write(lcd.SPI1_BASE + lcd.CTL0, 16 << 2)
+        self.transfer(1, 2, 3, count=2)
+        self.assertEqual(list(self.panel.fb[:4]), [1, 2, 0, 0])
+        for off, value in ((lcd.CTL0, 16 << 2 | lcd.CTL0_CS0), (lcd.CTL1, lcd.CTL1_RECEIVE)):
+            before = self.m.regs[lcd.SPI1_BASE + off]
+            self.write(lcd.SPI1_BASE + off, value)
+            self.transfer(4)
+            self.write(lcd.SPI1_BASE + off, before)
+        self.assertEqual(list(self.panel.fb[:4]), [1, 2, 0, 0])
+        self.write(lcd.SPI1_BASE + lcd.CTL7, 0)     # plain SPI: words go out as they come
+        self.write(lcd.SPI1_BASE, 5)
+        self.assertEqual(self.panel.fb[2], 5)
+
+    def test_the_end_of_a_transfer(self):
+        self.transfer(1, count=2)
+        self.assertEqual(self.read(lcd.INT_RAW), 0)
+        self.write(lcd.SPI1_BASE, 2)
+        self.assertEqual(self.read(lcd.INT_RAW), lcd.INT_TX_END)
+        self.assertFalse(self.m.lines[lcd.SPI1_IRQ_LINE])
+        self.write(lcd.SPI1_BASE + lcd.INT_EN, lcd.INT_TX_END)
+        self.assertTrue(self.m.lines[lcd.SPI1_IRQ_LINE])
+        self.write(lcd.SPI1_BASE + lcd.INT_CLR, lcd.INT_TX_END)
+        self.assertEqual((self.read(lcd.INT_RAW), self.m.lines[lcd.SPI1_IRQ_LINE]), (0, False))
+
+    def test_id(self):
+        """As the panel's driver asks for it (0x0002210a)."""
+        self.put({lcd.CTL0: 16 << 2, lcd.CTL7: 6 << 3, lcd.CTL10: 0, lcd.CTL10 + 4: 1})
+        for command, wanted in ((0xda, 0x12), (0xdb, 0x34), (0xdc, 0x56)):
+            self.assertTrue(self.read(lcd.STS2) & lcd.STS2_RXF_EMPTY)
+            self.transfer(command << 8, data=False, start=lcd.CTL12_SEND | lcd.CTL12_RECEIVE)
+            self.assertFalse(self.read(lcd.STS2) & lcd.STS2_RXF_EMPTY)
+            self.assertEqual(self.read(lcd.TXD) & 0xff, wanted)
+        self.transfer(0xda00, data=False)           # not asked to receive
+        self.assertTrue(self.read(lcd.STS2) & lcd.STS2_RXF_EMPTY)
+
+    def test_receiving_without_sending(self):
+        self.transfer(0xda, data=False)
+        self.write(lcd.SPI1_BASE + lcd.CTL4, 2)
+        self.assertTrue(self.read(lcd.STS2) & lcd.STS2_RXF_EMPTY)
+        self.write(lcd.SPI1_BASE + lcd.CTL4, 2 | lcd.CTL4_START)
+        self.assertEqual(len(self.spi.received), 2)
+        self.assertTrue(self.read(lcd.INT_RAW) & lcd.INT_RX_END)
+
+    def test_asks_the_dma_when_told_to(self):
+        for value, on in ((7, False), (7 | lcd.CTL2_DMA, True), (7, False)):
+            self.write(lcd.SPI1_BASE + lcd.CTL2, value)
+            line, asked = self.m.dma.request.call_args_list[-2].args
+            self.assertEqual((line, bool(asked)), (dma.SPI1_SEND, on))
+
+    # the LCD controller
+
+    def layer(self, base, words, size, place, control, **more):
+        """A layer whose picture is in memory, at an address of its own."""
+        address = 0x1000 * (base + 1)
+        self.m.uc.mem_write(address, words)
+        self.put({base + lcd.L_ADDR: address >> 2, base + lcd.L_SIZE: size[1] << 16 | size[0], base + lcd.L_PITCH: size[0],
+                  base + lcd.L_PLACE: place[1] << 16 | place[0], base + lcd.L_CTRL: control | lcd.LAYER_ENABLE,
+                  **{base + getattr(lcd, name): value for name, value in more.items()}}, lcd.LCDC_BASE)
+
+    def show(self, size, start=(0, 0), part=None):
+        """What memory gets of a picture of that size, in 32 bits a dot."""
+        part = part or size
+        self.put({lcd.DISP_SIZE: size[1] << 16 | size[0], lcd.CAP_CTRL: lcd.CAP_ENABLE, lcd.CAP_BASE: 0x8000 >> 2,
+                  lcd.CAP_START: start[1] << 16 | start[0], lcd.CAP_SIZE: part[1] << 16 | part[0], lcd.CAP_PITCH: part[0],
+                  lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)
+        self.assertEqual(self.lcdc.warned, set())
+        return list(struct.unpack(f"<{part[0] * part[1]}I", self.m.uc.mem_read(0x8000, 4 * part[0] * part[1])))
+
+    RGB565, RGB888 = lcd.RGB565 << 4 | 2 << 8, lcd.RGB888 << 4
+    WHOLE = lcd.BLOCK_ALPHA << 2
+
+    def test_a_part_goes_to_the_panel(self):
+        """The part that starts at +0x08 of a picture of the size in +0x04."""
+        self.transfer(lcd.RAMWR, data=False)
+        self.layer(lcd.IMG_LAYER, struct.pack("<8H", *range(8)), (4, 2), (0, 0), self.RGB565)
+        self.put({lcd.CTL7: lcd.CTL7_LCDC | 3 << 3, lcd.CTL8: lcd.CTL8_DATA, lcd.CTL8 + 4: 8, lcd.CTL12: lcd.CTL12_SEND})
+        self.put({lcd.DISP_SIZE: 2 << 16 | 4, lcd.LCM_START: 1, lcd.LCM_SIZE: 2 << 16 | 2, lcd.CAP_CTRL: 0x20,
+                  lcd.CAP_BASE: lcd.SPI1_BASE >> 2, lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)
+        self.assertEqual(list(self.panel.fb[:5]), [1, 2, 5, 6, 0])
+        self.assertTrue(self.read(lcd.INT_RAW) & lcd.INT_TX_END)
+        self.put({lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)      # nothing was asked of the port
+        self.assertEqual(self.panel.pixels, 4)
+
+    def test_strengths(self):
+        blue, grey = 0xff0000ff, 0xff7f0080
+        self.put({lcd.BG_COLOR: 0xff}, lcd.LCDC_BASE)
+        dots = struct.pack("<3I", 0x00ff0000, 0x80ff0000, 0xffff0000)
+        self.layer(0x50, dots, (3, 1), (1, 0), self.RGB888)
+        shown = self.show((5, 1))
+        self.assertEqual([shown[0], shown[1], shown[3], shown[4]], [blue, blue, 0xffff0000, blue])
+        self.assertAlmostEqual(shown[2] >> 16 & 0xff, 0x80, delta=1)
+        self.layer(0x50, dots, (3, 1), (1, 0), self.RGB888 | self.WHOLE, L_ALPHA=0x7f)
+        self.assertEqual(self.show((5, 1)), [blue, *[grey] * 3, blue])
+        self.layer(0x50, struct.pack("<2I", 0x80100000, 0x00200000), (2, 1), (0, 0), self.RGB888 | lcd.LAYER_PREMULTIPLIED)
+        self.assertEqual(self.show((2, 1)), [0xff100080, 0xff200000])
+
+    def test_one_colour_is_clear(self):
+        """The driver gives the key of a 16-bit layer in 8 bits a colour (0x040209f0)."""
+        self.layer(0x50, struct.pack("<2H", 0xf81f, 0xf800), (2, 1), (0, 0),
+                   self.RGB565 | self.WHOLE | lcd.LAYER_COLOR_KEY, L_ALPHA=0xff, L_KEY=0xff00ff)
+        self.assertEqual(self.show((2, 1)), [0xff000000, 0xffff0000])
+        self.layer(0x50, struct.pack("<2I", 0x112233, 0x112234), (2, 1), (0, 0),
+                   self.RGB888 | self.WHOLE | lcd.LAYER_COLOR_KEY, L_ALPHA=0xff, L_KEY=0x112233)
+        self.assertEqual(self.show((2, 1)), [0xff000000, 0xff112234])
+
+    def test_a_layer_of_strengths_has_a_colour(self):
+        self.layer(0x80, bytes((0, 255, 255, 0)), (4, 1), (0, 0), lcd.GREY << 4 | 1 << 8, L_GREY=0x123456)
+        self.assertEqual(self.show((4, 1)), [0xff000000, 0xff123456, 0xff123456, 0xff000000])
+
+    def test_yuv(self):
+        """The image layer's second address has U and V; the settings are the driver's."""
+        self.put({lcd.Y2R_CTRL: 1, lcd.Y2R_CONTRAST: 0x40, lcd.Y2R_SATURATION: 0x40, lcd.Y2R_BRIGHTNESS: 0}, lcd.LCDC_BASE)
+        self.m.uc.mem_write(0x7000, bytes((128, 128, 90, 240)))
+        self.layer(lcd.IMG_LAYER, bytes((100, 200, 81, 81)), (4, 1), (0, 0), lcd.YUV422 << 4 | 1 << 8 | 1 << 13, L_ADDR_2=0x7000 >> 2)
+        shown = self.show((4, 1))
+        self.assertEqual(shown[0], 0xff646464)
+        red, green, blue = lcd.rgb(shown[3])
+        self.assertTrue(red > 230 and green < 25 and blue < 25, shown)
+        for off, value, wanted in ((lcd.Y2R_BRIGHTNESS, 0x1f6, 90), (lcd.Y2R_CONTRAST, 0x20, 40)):
+            self.put({off: value}, lcd.LCDC_BASE)
+            self.assertEqual(self.show((4, 1))[0] & 0xff, wanted)
+        self.put({lcd.Y2R_SATURATION: 0}, lcd.LCDC_BASE)
+        self.assertEqual(len(set(lcd.rgb(self.show((4, 1))[3]))), 1)
+
+    def test_a_part_goes_to_memory(self):
+        self.layer(lcd.IMG_LAYER, struct.pack("<4H", 0xf800, 0x07e0, 0x001f, 0xffff), (2, 2), (0, 0), self.RGB565)
+        self.assertEqual(self.show((2, 2), (1, 0), (1, 2)), [0xff00ff00, 0xffffffff])
+        self.put({lcd.CAP_PITCH: 4, lcd.CAP_START: 0, lcd.CAP_SIZE: 2 << 16 | 2, lcd.CAP_CTRL: 2 << 3 | 2 << 1 | 1,
+                  lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)
+        words = struct.unpack("<6H", self.m.uc.mem_read(0x8000, 12))
+        self.assertEqual((words[:2], words[4:]), ((0xf800, 0x07e0), (0x001f, 0xffff)))
+        self.assertEqual(self.panel.pixels, 0)
+
+    def test_orders_of_bytes(self):
+        """What the driver sets for 8, 16 and 32 bits leaves them as they are."""
+        data = bytes(range(8))
+        for order, width in ((1, 1), (2, 2), (0, 4)):
+            self.assertEqual(lcd.reorder(data, order, width), data)
+        self.assertEqual(lcd.reorder(data, 0, 1), bytes((3, 2, 1, 0, 7, 6, 5, 4)))
+        self.assertEqual(lcd.reorder(data, 0, 2), bytes((2, 3, 0, 1, 6, 7, 4, 5)))
+
+    def test_what_is_not_modelled_is_said(self):
+        self.layer(0x50, bytes(8), (2, 1), (0, 0), self.RGB888 | 1 << 10)
+        self.put({lcd.DISP_SIZE: 1 << 16 | 2, lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)
+        self.assertTrue(any("0x431 not handled" in what for what in self.lcdc.warned), self.lcdc.warned)
+
+
 class GlobalRegisters(unittest.TestCase):
     """syscon.py."""
 
@@ -918,6 +1132,15 @@ class GlobalRegisters(unittest.TestCase):
         self.m.jpeg.on_reset.assert_called_once_with(6)
         self.m.sdio.on_reset.assert_called_once_with(6)
         self.m.usb.on_reset.assert_called_once_with(6)
+
+    def test_reset_reaches_the_keypad_and_the_eic(self):
+        """Both ways to write it: the boot ROM's and the firmware's."""
+        for register in (0x8b000068, 0x8b001068):
+            for bits in (1, 1 << 20, 1 << 20 | 1, 6):
+                self.m.keypad, self.m.eic = mock.Mock(), mock.Mock()
+                self.write(register, bits)
+                self.assertEqual((self.m.keypad.reset.called, self.m.eic.reset.called), (bool(bits & 1), bool(bits >> 20)))
+                self.write(0x8b002068, bits)
 
     def test_memory_power(self):
         def state():
@@ -1947,40 +2170,40 @@ class PowerChip(unittest.TestCase):
     def open_line(self, line, ms):
         """As the firmware's driver does (0x00020b52)."""
         self.write(pmic.ANA_INT_EN, self.IRQ)
-        self.eic(pmic.EIC_IEV, 1 << line)
-        self.eic(pmic.EIC_TIME + 4 * line, ms | pmic.EIC_TIME_ON)
-        self.eic(pmic.EIC_IE, 1 << line)
-        self.eic(pmic.EIC_TRIG, 1 << line)
+        self.eic(eic.IEV, 1 << line)
+        self.eic(eic.TIME + 4 * line, ms | eic.TIME_ON)
+        self.eic(eic.IE, 1 << line)
+        self.eic(eic.TRIG, 1 << line)
 
     def test_a_level_has_to_last(self):
         self.open_line(1, 50)
         self.set_level(2)
         self.m.pass_ms(49)
-        self.assertEqual(self.eic(pmic.EIC_MIS), 0)
+        self.assertEqual(self.eic(eic.MIS), 0)
         self.set_level(0)
         self.m.pass_ms(5)
         self.set_level(2)
         self.m.pass_ms(49)
-        self.assertEqual(self.eic(pmic.EIC_MIS), 0)
+        self.assertEqual(self.eic(eic.MIS), 0)
         self.m.pass_ms(1)
-        self.assertEqual(self.eic(pmic.EIC_MIS), 2)
+        self.assertEqual(self.eic(eic.MIS), 2)
         self.assertTrue(self.m.lines[pmic.ANA_IRQ_LINE])
 
     def test_one_interrupt_for_a_trigger(self):
         self.open_line(1, 0)
         self.set_level(2)
-        self.eic(pmic.EIC_CLR, 2)
+        self.eic(eic.CLR, 2)
         self.m.pass_ms(1000)
         self.assertFalse(self.m.lines[pmic.ANA_IRQ_LINE])
-        self.eic(pmic.EIC_TRIG, 2)
+        self.eic(eic.TRIG, 2)
         self.assertTrue(self.m.lines[pmic.ANA_IRQ_LINE])
-        self.assertEqual(self.eic(pmic.EIC_TRIG), 0)
+        self.assertEqual(self.eic(eic.TRIG), 0)
 
     def test_only_shown_lines_have_a_level(self):
         self.level = 0x102
-        self.assertEqual(self.eic(pmic.EIC_DATA), 0)
-        self.eic(pmic.EIC_MASK, 2)
-        self.assertEqual(self.eic(pmic.EIC_DATA), 2)
+        self.assertEqual(self.eic(eic.DATA), 0)
+        self.eic(eic.MASK, 2)
+        self.assertEqual(self.eic(eic.DATA), 2)
 
     def test_sources_can_be_off(self):
         self.open_line(1, 0)
@@ -1996,8 +2219,8 @@ class PowerChip(unittest.TestCase):
         self.set_level(2)
         self.write(pmic.BLOCK_RESET, pmic.RESET_EIC)
         self.m.pass_ms(100)
-        self.assertEqual(self.eic(pmic.EIC_RIS), 0)
-        self.assertEqual(self.m.regs[pmic.EIC_BASE + pmic.EIC_IE], 0)
+        self.assertEqual(self.eic(eic.RIS), 0)
+        self.assertEqual(self.m.regs[pmic.EIC_BASE + eic.IE], 0)
 
     def test_reset_cause_is_cleared_through_another_register(self):
         self.m.regs[pmic.RESET_CAUSE] = 1 << 7 | 1 << 11 | 1 << 12
@@ -2081,10 +2304,20 @@ class WatchdogTimer(unittest.TestCase):
 
 
 class Keys(unittest.TestCase):
+    def setUp(self):
+        self.m = FakeMachine()
+        self.k = keypad.Keypad(self.m, Path("no such file"), log=lambda line: None)
+        self.write(keypad.INT_EN, 0xff)
+        self.write(keypad.CTRL, keypad.ON)
+
+    def write(self, off, value):
+        self.m.regs[keypad.KPD_BASE + off] = value
+        handler = self.k.registers()[1].get(keypad.KPD_BASE + off)
+        if handler:
+            handler(value)
+
     def test_press_release(self):
-        m = FakeMachine()
-        k = keypad.Keypad(m, Path("no such file"), log=lambda line: None)
-        m.regs[keypad.KPD_BASE + keypad.INT_EN] = 0xff
+        m, k = self.m, self.k
         k.press("2")
         self.assertEqual(k.raw, 1)
         index = k.index["2"]
@@ -2094,6 +2327,93 @@ class Keys(unittest.TestCase):
         self.assertFalse(m.lines[keypad.IRQ_LINE])
         k.release("2")
         self.assertEqual(k.raw, 1 << 4)
+
+    def test_keys_count_while_it_is_on(self):
+        self.k.press("1")
+        self.write(keypad.CTRL, 0)
+        self.k.on_clr(0xff)
+        self.k.release("1")
+        self.k.press("5")
+        self.assertEqual(self.k.raw, 0)
+        self.write(keypad.CTRL, keypad.ON)
+        self.assertEqual(self.k.raw, 1 << 4 | 1)        # the first went up, and its slot is free for the other
+        self.assertEqual(self.k.slots[0], "5")
+
+    def test_each_stage_finds_a_held_key(self):
+        """It resets the block, clears the interrupts and switches it on."""
+        self.k.press("5")
+        for _ in range(2):
+            self.k.reset()
+            self.assertEqual((self.k.raw, self.k.status), (0, 0))
+            self.write(keypad.INT_CLR, 0xfff)
+            self.write(keypad.CTRL, self.k.reg(keypad.CTRL) | keypad.ON)
+            self.assertEqual(self.k.raw, 1)
+            self.assertNotEqual(self.k.status & 0x77, 0)
+
+
+class Fuses(unittest.TestCase):
+    def test_a_word_comes_with_a_read(self):
+        m = FakeMachine()
+        fuses = efuse.Efuse(m)
+        reads, writes = fuses.registers()
+
+        def command(block, value):
+            m.regs |= {efuse.BLOCK: block << 16 | block, efuse.COMMAND: value}
+            writes[efuse.COMMAND](value)
+            return reads[efuse.DATA]()
+        self.assertEqual(command(6, 0), 0)
+        self.assertEqual(command(6, efuse.READ), efuse.WORDS[6])
+        self.assertEqual((m.regs[efuse.COMMAND], reads[efuse.STATUS]()), (0, 0))        # done
+        self.assertEqual(command(5, 0), efuse.WORDS[6])                 # still that of the last read
+        self.assertEqual(command(5, efuse.READ), efuse.WORDS[5])
+        self.assertEqual(command(9, efuse.READ), 0)
+        command(5, efuse.BURN)
+        self.assertEqual((m.notes, fuses.words), (["burning fuse block 5"], efuse.WORDS))
+
+
+class InterruptController(unittest.TestCase):
+    def test_a_line_is_for_an_irq_or_a_fiq(self):
+        """The driver turns it off on the one side and on on the other (0x000166d6, 0x000167bc)."""
+        m = FakeMachine()
+        m.clock = mock.Mock()
+        c = irq.Intc(m)
+        reads, writes = c.registers()
+        bank = irq.INTC_BANKS[1]
+        c.set_fiq(37, True)
+        writes[bank + irq.FIQ_EN](1 << 5)
+        writes[bank + irq.FIQ_EN](1 << 2)
+        self.assertEqual([reads[bank + off]() for off in (irq.FIQ_EN, irq.FIQ_STS, irq.IRQ_EN)], [0x24, 0x20, 0])
+        self.assertTrue(c.fiq_pending())
+        writes[bank + irq.FIQ_DIS](1 << 5)
+        writes[bank + irq.IRQ_EN](1 << 5)
+        self.assertEqual([reads[bank + off]() for off in (irq.FIQ_EN, irq.FIQ_STS, irq.IRQ_EN)], [4, 0, 0x20])
+        self.assertFalse(c.fiq_pending())
+
+
+class HeadsetInput(unittest.TestCase):
+    def test_a_headset_counts_after_its_time(self):
+        """As the firmware opens the input (0x00020b52, 0x0403e3d2): 200 ms."""
+        m = FakeMachine()
+        e = eic.DigitalEic(m, headset=False)
+        reads, writes = e.registers()
+
+        def write(off, value):
+            m.regs[e.base + off] = value
+            writes[e.base + off](value)
+        self.assertEqual(reads[e.base + eic.DATA](), 0)
+        for off, value in ((eic.MASK, 2), (eic.IEV, 0), (eic.TIME + 4, eic.TIME_ON | 200), (eic.IE, 2), (eic.TRIG, 2)):
+            write(off, value)
+        self.assertEqual(reads[e.base + eic.DATA](), 2)
+        e.set_headset(True)
+        m.pass_ms(199)
+        self.assertFalse(m.lines[eic.IRQ_LINE])
+        m.pass_ms(1)
+        self.assertTrue(m.lines[eic.IRQ_LINE])
+        write(eic.CLR, 2)
+        m.pass_ms(1000)
+        self.assertFalse(m.lines[eic.IRQ_LINE])     # not again without a trigger
+        e.reset()
+        self.assertEqual(m.regs[e.base + eic.IE], 0)
 
 
 class Regress(TempDir):
@@ -3951,6 +4271,7 @@ class Machines(MachineCase):
         rom += [0xeafffffe] + handler
         rom += [0xeafffffe] * (start - len(rom))
         rom += poke(0x80000008, 1 << keypad.IRQ_LINE) + poke(keypad.KPD_BASE + keypad.INT_EN, 0xff)
+        rom += poke(keypad.KPD_BASE + keypad.CTRL, keypad.ON)
         rom += [0xe3a00053, 0xe121f000]      # mov r0, #0x53; msr cpsr_c, r0 (IRQs on)
         rom += LOOP_WFI
         m = self.run_machine(self.machine(rom, "--keys", "50:2", "--max-blocks", str(100 * MS),
@@ -4389,7 +4710,7 @@ class Drivers(MachineCase):
         """It comes when its line asks, is enabled and the CPU takes FIQs, once
         if the handler ends it."""
         clear, handler = 0x81003008, 0x00010700
-        enable = [*poke(0x80000000 + drivers.FIQ_ENABLE, 1 << 24), 0xe321f01f]      # msr cpsr_c, #0x1f
+        enable = [*poke(irq.INTC_BANKS[0] + irq.FIQ_EN, 1 << 24), 0xe321f01f]      # msr cpsr_c, #0x1f
         count = [0xe59f0004, 0xe5901000, 0xea000000, self.DONE, 0xe2811001, 0xe5801000,
                  *poke(clear, 9), 0xe25ef004]                           # one more at DONE; subs pc, lr, #4
 

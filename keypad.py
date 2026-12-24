@@ -2,12 +2,17 @@
 
 Registers (fpdoom's keypad_base_t; this firmware's driver is flash 0x1efd8
 (init) and 0x1ef54 (interrupt handler, INTC line 12)):
-  +0x00 ctrl        the driver writes 0x000f1f05: enable, long key, row mask
-                    0x0f in bits 16-23, column mask 0x1f in bits 8-15
+  +0x00 ctrl        the driver writes 0x000f1f05: bit 0 on (flash 0x1f0b0
+                    clears it), long key, a bit for each index % 5 of the keymap
+                    from 16 on and for each index // 5 from 8 on. The driver
+                    sets the bits of all keys that the keymap has, and the boot
+                    ROM leaves what a reset gives, so the model scans all keys
   +0x04 int_en
   +0x08 int_raw     bits 0-3: key down in slot 0-3, bits 4-7: key up
   +0x0c int_mask    int_raw & int_en
   +0x10 int_clr     write 1s to clear
+  +0x1c, +0x28      how long a key has to hold, and the clock for it: plain
+                    storage, as the keys here don't bounce (registers/keypad.csv)
   +0x2c key_status  byte n describes slot n: bits 0-2 = keymap index // 5,
                     bits 4-6 = index % 5 (flash 0x1ee32); with bit 3 set the
                     driver drops key-down events (flash 0x1f140)
@@ -16,13 +21,21 @@ is read from dump/unpacked/keymap.bin when fphelper has extracted it from
 the firmware; otherwise the TA-1423 layout below is used. Key codes follow
 fpdoom's KEYPAD_CHAR_ENUM.
 
+A key counts while the controller is on. One that is held when it is switched
+on is found then, and one that was let go in the meantime goes up. A reset
+(bit 0 of 0x8b000068, flash 0x1ca5e) switches it off and forgets the keys, so
+each stage that sets it up finds a held key anew, as the boot's look at the
+download key needs (flash 0x988, bootrom:0x2080). Inferred: only then can they
+see one, as they clear the interrupts first.
+
 The red power key is not on the matrix: it is EIC input bit 1 on the PMIC
 (Machine.eic_inputs) and works as the end/back key once the phone is up.
 """
 from array import array
 
 KPD_BASE = 0x87000000
-INT_EN, INT_RAW, INT_MASK, INT_CLR, KEY_STATUS = 0x04, 0x08, 0x0c, 0x10, 0x2c
+CTRL, INT_EN, INT_RAW, INT_MASK, INT_CLR, KEY_STATUS = 0x00, 0x04, 0x08, 0x0c, 0x10, 0x2c
+ON = 1 << 0
 IRQ_LINE = 12
 SLOTS = 4
 
@@ -48,7 +61,8 @@ class Keypad:
         self.index = {KEY_NAMES[c]: i for i, c in enumerate(codes) if c in KEY_NAMES}
         self.raw = 0
         self.status = 0
-        self.slots = [None] * SLOTS     # key held in each slot
+        self.held = []                  # the keys that are down, in order
+        self.slots = [None] * SLOTS     # the key the controller has in each slot
         self.power_held = False
         self.presses = 0
 
@@ -61,7 +75,8 @@ class Keypad:
     def registers(self):
         return ({KPD_BASE + INT_RAW: lambda: self.raw, KPD_BASE + INT_MASK: self.read_masked,
                  KPD_BASE + KEY_STATUS: lambda: self.status},
-                {KPD_BASE + INT_CLR: self.on_clr, KPD_BASE + INT_EN: lambda v: self.update_line()})
+                {KPD_BASE + INT_CLR: self.on_clr, KPD_BASE + INT_EN: lambda v: self.update_line(),
+                 KPD_BASE + CTRL: lambda v: self.scan()})
 
     def read_masked(self):
         return self.raw & self.reg(INT_EN)
@@ -78,17 +93,12 @@ class Keypad:
         if name == POWER_KEY:
             self.power_held = True
             self.m.pmic.update()
-        elif name not in self.slots:
-            if None not in self.slots:
+        elif name not in self.held:
+            if len(self.held) == SLOTS:
                 self.log(f"key {name}: all {SLOTS} slots busy, dropped")
                 return
-            slot = self.slots.index(None)
-            self.slots[slot] = name
-            i = self.index[name]
-            shift = 8 * slot
-            self.status = self.status & ~(0xff << shift) | ((i % 5) << 4 | i // 5) << shift
-            self.raw |= 1 << slot
-            self.update_line()
+            self.held.append(name)
+            self.scan()
         self.presses += 1
         self.log(f"key {name} down")
 
@@ -96,9 +106,31 @@ class Keypad:
         if name == POWER_KEY:
             self.power_held = False
             self.m.pmic.update()
-        elif name in self.slots:
-            slot = self.slots.index(name)
-            self.slots[slot] = None
-            self.raw |= 1 << (4 + slot)
-            self.update_line()
+        elif name in self.held:
+            self.held.remove(name)
+            self.scan()
         self.log(f"key {name} up")
+
+    def scan(self):
+        """Bring the slots up to date with the keys that are down."""
+        if not self.reg(CTRL) & ON:
+            return
+        for slot, name in enumerate(self.slots):
+            if name and name not in self.held:
+                self.slots[slot] = None
+                self.raw |= 1 << (4 + slot)
+        for name in self.held:
+            if name not in self.slots:
+                slot = self.slots.index(None)
+                self.slots[slot] = name
+                i = self.index[name]
+                shift = 8 * slot
+                self.status = self.status & ~(0xff << shift) | ((i % 5) << 4 | i // 5) << shift
+                self.raw |= 1 << slot
+        self.update_line()
+
+    def reset(self):
+        self.m.regs[KPD_BASE + CTRL] = self.m.regs[KPD_BASE + INT_EN] = 0
+        self.slots = [None] * SLOTS
+        self.raw = self.status = 0
+        self.update_line()
