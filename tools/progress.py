@@ -14,10 +14,15 @@ interrupt lines. A register is
   modelled  when a device model handles its reads or writes, sets its value
             or reads what the firmware wrote to it;
   stubbed   when only stubs.py does: it just looks ready;
-  storage   otherwise: it reads back what was written.
+  proven    when registers/*.csv has a proof that it is plain storage;
+  unseen    otherwise: it reads back what was written, and nobody has
+            looked yet whether that is right.
+A register is accounted for when it is modelled or proven. A proof of one that
+a model or stub handles is an error, and so is one without an address or a
+reason (tools/storage.py).
 docs/progress.json holds addresses and counts, nothing of the firmware
-itself. Rendering adds the registers that the source as it is now handles,
-so a new device model shows up even before the next measurement.
+itself. Rendering adds the registers that the source as it is now handles and
+the proofs it has, so a new one shows up even before the next measurement.
 
 The page also shows every track of issue #5, from docs/tracks.json, which
 tools/tracks.py measures.
@@ -43,19 +48,24 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
 import emu  # noqa: E402
 import irq  # noqa: E402
+import ledger  # noqa: E402
 import options  # noqa: E402
 import regress  # noqa: E402
 import sfc  # noqa: E402
+import storage  # noqa: E402
 import stubs  # noqa: E402
 
 DATA = ROOT / "docs" / "progress.json"
 TRACKS = ROOT / "docs" / "tracks.json"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
-MODELLED, STUBBED, STORAGE = "modelled", "stubbed", "storage"
+MODELLED, STUBBED, PROVEN, UNSEEN = "modelled", "stubbed", "proven", "unseen"
+# what the page calls them; the first of them that holds is a register's state
+STATES = {MODELLED: "modelled", STUBBED: "stubbed, only looks ready", PROVEN: "proven storage", UNSEEN: "not yet looked at"}
+ACCOUNTED = (MODELLED, PROVEN)
 # shared RAM rather than registers
 DSP_RAM = range(0x30000000, 0x30010000)
 
@@ -151,10 +161,12 @@ class Watched(dict):
 
 
 def handled(machine):
-    """Registers with a handler: address -> MODELLED or STUBBED."""
+    """Registers the source accounts for: address -> MODELLED or STUBBED with
+    a handler, PROVEN with only a proof."""
     stubbed = {addr for table in stubs.Stubs(machine).registers() for addr in table}
-    found = {addr: STUBBED if addr in stubbed else MODELLED
-             for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+    found = dict.fromkeys(storage.addresses(storage.read()), PROVEN)
+    found |= {addr: STUBBED if addr in stubbed else MODELLED
+              for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
     if machine.sfc.page:
         for off in (sfc.SOFT_REQ, sfc.TBUF_CLR, sfc.INT_CLR):
             found[sfc.SFC_BASE + off] = MODELLED
@@ -398,16 +410,29 @@ def states(data, now):
     for text, (accesses, used) in data["registers"].items():
         addr = int(text, 16)
         both = {used, now.get(addr, "")}
-        out[addr] = (next((s for s in (MODELLED, STUBBED) if s in both), STORAGE), accesses)
+        out[addr] = (next((s for s in STATES if s in both), UNSEEN), accesses)
     return out
+
+
+def storage_problems(data, now):
+    """What is wrong with registers/*.csv: also the rows for registers that a
+    model or stub handles, in the measurement or in the source as it is."""
+    handled = now | {addr: state for addr, (state, _) in states(data, now).items()}
+    return storage.problems(storage.read(), {row.address for row in ledger.load()},
+                            {addr: state for addr, state in handled.items() if state in (MODELLED, STUBBED)})
 
 
 def summary(data, now):
     regs = states(data, now).values()
     return dict(registers=len(regs), modelled=sum(s == MODELLED for s, _ in regs),
-                stubbed=sum(s == STUBBED for s, _ in regs),
+                stubbed=sum(s == STUBBED for s, _ in regs), proven=sum(s == PROVEN for s, _ in regs),
                 accesses=sum(n for _, n in regs), modelled_accesses=sum(n for s, n in regs if s == MODELLED),
                 interrupts=len(data["interrupts"]["enabled"]), driven=len(data["interrupts"]["driven"]))
+
+
+def accounted(s):
+    """How many registers of a summary are in a final state."""
+    return s["modelled"] + s["proven"]
 
 
 def by_block(data, now):
@@ -438,7 +463,8 @@ def track_rows(found, s):
         Track("Understanding", "functions with a name, a module and evidence level L1 or above in the ledger",
               sum(n for level, n in found["levels"].items() if level != "L0"), found["functions"]),
         Track("Execution", "functions with a block that ran in the scenarios", found["executed"], found["functions"]),
-        Track("Registers", "registers touched in the scenarios that are modelled", s["modelled"], s["registers"]),
+        Track("Registers", "registers touched in the scenarios that are modelled or proven to be storage",
+              accounted(s), s["registers"]),
         Track("Interrupts", "enabled interrupt lines with a model", s["driven"], s["interrupts"]),
         Track("DSP", "words disassembled", note=f"{found['dsp_words']:,} words of the program extracted, none disassembled "
               "(#50); the mask ROM is not in a dump (#48)"),
@@ -497,7 +523,8 @@ def history():
             body = raw[pos:pos + size]
             pos += size + 1
             with contextlib.suppress(ValueError, KeyError):
-                row = json.loads(body)["summary"]
+                # no register was proven to be storage before the first proof was counted
+                row = {"proven": 0, **json.loads(body)["summary"]}
                 if not rows or rows[-1][2] != row:
                     rows.append((date, commit, row))
     except (OSError, subprocess.CalledProcessError):
@@ -521,29 +548,44 @@ def percent(part, whole):
 
 def bars(s):
     """(label, part, whole) of the headline numbers."""
-    return [("Registers modelled", s["modelled"], s["registers"]),
+    return [("Registers accounted for", accounted(s), s["registers"]),
             ("Register accesses that reach a model", s["modelled_accesses"], s["accesses"]),
             ("Enabled interrupts with a model", s["driven"], s["interrupts"])]
 
 
+def counts(s):
+    """state -> how many registers of a summary have it"""
+    known = {state: s[state] for state in (MODELLED, STUBBED, PROVEN)}
+    return known | {UNSEEN: s["registers"] - sum(known.values())}
+
+
 def svg(s):
-    """The headline numbers as a picture for the README."""
-    rows = []
+    """The headline numbers as a picture for the README; the registers by state."""
+    rows, n = [], counts(s)
     for i, (label, part, whole) in enumerate(bars(s)):
-        y = 22 + 42 * i
+        y = 22 + 42 * i + 26 * (i > 0)      # below the first bar is what its colours mean
         rows.append(f'<text x="0" y="{y}">{label}</text>'
                     f'<text x="640" y="{y}" text-anchor="end">{part:,} / {whole:,} ({percent(part, whole):.0f}%)</text>'
-                    f'<rect class="rest" x="0" y="{y + 7}" width="640" height="8" rx="4"/>'
-                    f'<rect class="part" x="0" y="{y + 7}" width="{6.4 * percent(part, whole):.1f}" height="8" rx="4"/>')
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 130" width="640" height="130" role="img" '
-            'aria-label="Emulation progress"><style>text{font:14px system-ui,sans-serif;fill:#1f2328}'
-            '.rest{fill:#d8dee4}.part{fill:#1a7f37}@media(prefers-color-scheme:dark){text{fill:#e6edf3}'
-            '.rest{fill:#30363d}.part{fill:#2ea043}}</style>' + "".join(rows) + '</svg>\n')
+                    f'<rect class="unseen" x="0" y="{y + 7}" width="640" height="8" rx="4"/>')
+        x = 0
+        for state, size in [(state, n[state]) for state in (*ACCOUNTED, STUBBED)] if i == 0 else [(MODELLED, part)]:
+            width = 6.4 * percent(size, whole)
+            rows.append(f'<rect class="{state}" x="{x:.1f}" y="{y + 7}" width="{width:.1f}" height="8" rx="{4 if i else 0}"/>')
+            x += width
+    for x, state in zip((0, 150, 310, 440), (*ACCOUNTED, STUBBED, UNSEEN)):
+        rows.append(f'<rect class="{state}" x="{x}" y="41" width="10" height="10" rx="2"/>'
+                    f'<text class="key" x="{x + 16}" y="50">{n[state]:,} {STATES[state].partition(",")[0]}</text>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 156" width="640" height="156" role="img" '
+            'aria-label="Emulation progress"><style>text{font:14px system-ui,sans-serif;fill:#1f2328}.key{font-size:13px}'
+            '.unseen{fill:#d8dee4}.modelled{fill:#1a7f37}.proven{fill:#0969da}.stubbed{fill:#bf8700}'
+            '@media(prefers-color-scheme:dark){text{fill:#e6edf3}'
+            '.unseen{fill:#30363d}.modelled{fill:#2ea043}.proven{fill:#4493f8}.stubbed{fill:#d29922}}</style>'
+            + "".join(rows) + '</svg>\n')
 
 
 CSS = """
-:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d8dee4;--modelled:#1a7f37;--stubbed:#bf8700;--storage:#d0d7de}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#30363d;--modelled:#2ea043;--stubbed:#d29922;--storage:#3d444d}}
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d8dee4;--modelled:#1a7f37;--stubbed:#bf8700;--proven:#0969da;--unseen:#d0d7de}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#30363d;--modelled:#2ea043;--stubbed:#d29922;--proven:#4493f8;--unseen:#3d444d}}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px 16px 48px}
 a{color:inherit}h1{margin:8px 0 0}h2{margin:36px 0 8px;font-size:18px}p,small{color:var(--dim)}p{margin:6px 0}
 .tiles{display:flex;flex-wrap:wrap;gap:16px 40px;margin:20px 0}.tiles b{display:block;font-size:28px}.tiles span{color:var(--dim);font-size:14px}
@@ -552,7 +594,7 @@ a{color:inherit}h1{margin:8px 0 0}h2{margin:36px 0 8px;font-size:18px}p,small{co
 .row{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
 .row>:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .cells{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;padding-top:5px}
-i{width:10px;height:10px;border-radius:2px;background:var(--storage)}i.modelled{background:var(--modelled)}i.stubbed{background:var(--stubbed)}
+i{width:10px;height:10px;border-radius:2px;background:var(--unseen)}i.modelled{background:var(--modelled)}i.stubbed{background:var(--stubbed)}i.proven{background:var(--proven)}
 .cells i:hover{outline:2px solid var(--fg)}
 .lines span{display:inline-block;margin:0 6px 6px 0;padding:1px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--dim)}
 .lines .on{border-color:var(--modelled);color:var(--fg)}
@@ -596,18 +638,20 @@ def page(data, now, past, stale, found):
                     for label, part, whole in bars(s))
     rows = []
     for name, regs in by_block(data, now).items():
-        cells = "".join(f'<i class="{state}" title="{addr:#010x}: {state}, {n:,} accesses"></i>' for addr, state, n in regs)
-        done = sum(state == MODELLED for _, state, _ in regs)
+        cells = "".join(f'<i class="{state}" title="{addr:#010x}: {STATES[state]}, {n:,} accesses"></i>' for addr, state, n in regs)
+        done = sum(state in ACCOUNTED for _, state, _ in regs)
         rows.append(f'<div class="row"><div>{esc(name)}</div><div class="cells">{cells}</div><div>{done}/{len(regs)}</div></div>')
     lines = "".join(f'<span class="{"on" if n in data["interrupts"]["driven"] else ""}">'
                     f'{"✓" if n in data["interrupts"]["driven"] else "–"} {n} {esc(IRQ_NAMES.get(n, "?"))}</span>'
                     for n in data["interrupts"]["enabled"])
     works, missing = ("".join(f"<li>{esc(item)}</li>" for item in items) for items in features())
-    table = "".join(f'<tr><td>{date}</td><td><a href="{repo}/commit/{commit}">{commit[:7]}</a></td>' + "".join(
+    table = "".join(f'<tr><td>{date}</td><td><a href="{repo}/commit/{commit}">{commit[:7]}</a></td>'
+                    f'<td>{row["modelled"]:,}</td><td>{row["proven"]:,}</td>' + "".join(
         f"<td>{part:,}/{whole:,} ({percent(part, whole):.1f}%)</td>" for _, part, whole in bars(row)) + "</tr>"
         for date, commit, row in past)
+    key = "".join(f'<span><i class="{state}"></i>{STATES[state]} ({n:,})</span>\n' for state, n in counts(s).items())
     note = ('<p class="warn">The emulator has changed since this was measured: registers it has gained handlers '
-            'for are counted, other changes show after the next <code>make test</code>.</p>') if stale else ""
+            'or proofs for are counted, other changes show after the next <code>make test</code>.</p>') if stale else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nokia105-emu progress</title><style>{CSS}</style></head><body>
@@ -617,15 +661,16 @@ def page(data, now, past, stale, found):
 {note}<div class="tiles">{tiles}</div>
 <h2>Features</h2><div class="lists"><ul class="yes">{works}</ul><ul class="no">{missing}</ul></div>
 {tracks_section(found, s)}<h2>Registers the firmware touches</h2>
-<div class="key"><span><i class="modelled"></i>modelled ({s["modelled"]:,})</span>
-<span><i class="stubbed"></i>stubbed, only looks ready ({s["stubbed"]:,})</span>
-<span><i class="storage"></i>storage, reads back what was written ({s["registers"] - s["modelled"] - s["stubbed"]:,})</span></div>
+<div class="key">{key}</div>
 {"".join(rows)}
-<p>Storage is often all a register needs, and modelled does not mean exact. Shared memory with the DSP (0x30000000) is not counted.</p>
+<p>Beside each block: how many of its registers are modelled or proven storage. The others need one of the two for 100%.
+Proven storage has <a href="{repo}/tree/main/registers">firmware code that shows</a> that reading back what was written is
+right; a register not yet looked at reads back the same, but nobody knows whether it should. Modelled does not mean exact.
+Shared memory with the DSP (0x30000000) is not counted.</p>
 <h2>Interrupt lines the firmware enables</h2><div class="lines">{lines}</div>
 <h2>What was run</h2><ul class="runs">{"".join(f"<li><b>{esc(n)}</b>: {esc(about)}</li>" for n, about in data["scenarios"].items())}</ul>
 <p>Only what these sessions use is counted, so a new session can lower the percentages by using more of the hardware.</p>
-<h2>History</h2><div class="scroll"><table><tr><th>Date</th><th>Commit</th><th>Registers</th><th>Accesses</th><th>Interrupts</th></tr>{table}</table></div>
+<h2>History</h2><div class="scroll"><table><tr><th>Date</th><th>Commit</th><th>Modelled</th><th>Proven</th><th>Registers accounted for</th><th>Accesses</th><th>Interrupts</th></tr>{table}</table></div>
 </body></html>
 """
 
@@ -661,6 +706,9 @@ def main():
             return 1
     else:
         data = measure_all()
+    if found := storage_problems(data, handled_now()):
+        print("\n".join(found))
+        return 1
     text = dump_json(data)
     changed = not DATA.exists() or DATA.read_text() != text
     if changed:
