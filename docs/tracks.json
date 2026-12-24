@@ -1,17 +1,17 @@
 {
-  "source": "5fe9c4e8716507f4",
+  "source": "656ab2b7bd348e48",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
   "functions": 25591,
   "executed": 6739,
-  "blocks": 42714,
+  "blocks": 42722,
   "blocks_outside": 0,
   "levels": {
     "L0": 167,
     "L1": 48,
-    "L2": 6379,
-    "L3": 2063
+    "L2": 6319,
+    "L3": 2123
   },
   "strays": [],
   "dsp_words": 26334,
@@ -158,6 +158,10 @@
       7,
       10
     ],
+    "UART 0": [
+      9,
+      3
+    ],
     "USB": [
       36,
       43
@@ -169,10 +173,6 @@
     "Unidentified 0x20401000": [
       3,
       1
-    ],
-    "Unidentified 0x83000000": [
-      9,
-      3
     ],
     "Unidentified 0x8529b000": [
       3,
@@ -336,7 +336,7 @@
       "size": 34236,
       "functions": 167,
       "executed": 51,
-      "blocks": 320,
+      "blocks": 321,
       "blocks_outside": 0,
       "levels": {
         "L0": 1,
