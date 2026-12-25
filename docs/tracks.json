@@ -1,5 +1,5 @@
 {
-  "source": "656ab2b7bd348e48",
+  "source": "5eaa27240604c05b",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -83,8 +83,8 @@
       72
     ],
     "APB global registers": [
-      46,
-      70
+      50,
+      136
     ],
     "Audio analogue": [
       7,
@@ -93,6 +93,10 @@
     "Bus monitor": [
       3,
       2
+    ],
+    "Clock sources": [
+      19,
+      27
     ],
     "DMA controller": [
       15,
@@ -126,9 +130,17 @@
       11,
       13
     ],
+    "PCM port": [
+      6,
+      5
+    ],
     "PMIC": [
       2,
       2
+    ],
+    "PSRAM controller": [
+      19,
+      1
     ],
     "Parallel LCD bus": [
       5,
@@ -166,10 +178,6 @@
       36,
       43
     ],
-    "Unidentified 0x20000000": [
-      19,
-      1
-    ],
     "Unidentified 0x20401000": [
       3,
       1
@@ -178,25 +186,9 @@
       3,
       1
     ],
-    "Unidentified 0x8b001000": [
-      2,
-      48
-    ],
-    "Unidentified 0x8b002000": [
-      2,
-      50
-    ],
     "Unidentified 0x8d101000": [
       5,
       2
-    ],
-    "Unidentified 0x8d200000": [
-      19,
-      27
-    ],
-    "Unidentified 0x8f000000": [
-      6,
-      5
     ],
     "Voice-band codec": [
       73,
@@ -332,16 +324,16 @@
       "errors_open": 0
     },
     "boot1": {
-      "defined": 31898,
+      "defined": 32202,
       "size": 34236,
-      "functions": 167,
+      "functions": 168,
       "executed": 51,
       "blocks": 321,
       "blocks_outside": 0,
       "levels": {
         "L0": 1,
         "L1": 0,
-        "L2": 31,
+        "L2": 32,
         "L3": 60
       },
       "strays": [],
@@ -376,9 +368,9 @@
         },
         "iram3": {
           "size": 24576,
-          "code": 21540,
-          "data": 1545,
-          "functions": 106,
+          "code": 21800,
+          "data": 1589,
+          "functions": 107,
           "executed": 40
         },
         "iram9": {
