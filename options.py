@@ -141,9 +141,9 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--rtc-time", type=datetime.datetime.fromisoformat, default=datetime.datetime.now(),
                    metavar="YYYY-MM-DDTHH:MM:SS", help="RTC time at power-on (default: host local time)")
     p.add_argument("--headset", action="store_true", help="start with a headset plugged in")
-    p.add_argument("--sim-card", action="store_true",
-                   help="start with a small test card with made-up data in the SIM slot (simcard.py): it answers "
-                        "the phone, but is no subscriber's card (default: no card)")
+    p.add_argument("--sim-card", type=Path, nargs="?", const=Path(), default=None, metavar="FILE",
+                   help="start with a made-up SIM card in the slot (simcard.py), whose PIN is 1234; FILE keeps what "
+                        "the phone writes on it for the next run, else each run has a new one (default: no card)")
     p.add_argument("--memory-card", action="store_true",
                    help="start with an empty made-up memory card in the slot that the firmware looks for "
                         "(sdcard.py), though this phone has none (default: no card)")

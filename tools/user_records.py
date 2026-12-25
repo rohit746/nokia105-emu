@@ -275,15 +275,17 @@ def written(items, flash):
     return storage.to_flash()
 
 
-def drawn(show, flash, ui):
-    """The texts that the made-up phone draws after the keys."""
+def drawn(show, flash, ui, more=(), prepare=lambda phone: None, done=lambda phone: None):
+    """The texts that the made-up phone draws after the keys. more: options of the emulator;
+    prepare and done get the phone before and after."""
     texts = []
     with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()), \
             contextlib.redirect_stderr(io.StringIO()):
         common = ["--rtc-time", coverage.EXTRA_RTC, "--keys", "", "--out", out]
         saved = savedphone.SavedPhone(Path(out) / "phone", options.default_dump() / "flash.bin", log=lambda _: None)
         saved.save(written(show.items, flash))
-        phone = uirun.Phone(options.parse_args([*common, "--state", str(saved.path)]))
+        phone = uirun.Phone(options.parse_args([*common, *more, "--state", str(saved.path)]))
+        prepare(phone)
 
         def draws(uc, *_):
             place, = struct.unpack("<I", uc.mem_read(phone.reg(arm.UC_ARM_REG_SP) + 4, 4))
@@ -305,6 +307,7 @@ def drawn(show, flash, ui):
             phone.at(int(ms) + uirun.KEY_MS, phone.keypad.release, key)
         phone.at(end, phone.stop, "shown")
         phone.loop()
+        done(phone)
     if phone.stop_reason != "shown":
         raise SystemExit(f"the emulator failed: {phone.stop_reason}")
     return texts
