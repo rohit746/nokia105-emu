@@ -62,6 +62,7 @@ import emu  # noqa: E402
 import efuse  # noqa: E402
 import eic  # noqa: E402
 import faults  # noqa: E402
+import formats  # noqa: E402
 import headless  # noqa: E402
 import indirect  # noqa: E402
 import irq  # noqa: E402
@@ -6273,7 +6274,7 @@ count\terrors\t0
         self.assertEqual(len(rows), 10)
         self.assertEqual({name: (r.part, r.whole) for name, r in rows.items() if r.part is not None},
                          {"Code discovery": (100, 448), "Understanding": (1, 4), "Execution": (2, 4),
-                          "Registers": (2, 3), "Interrupts": (1, 2)})
+                          "Registers": (2, 3), "Interrupts": (1, 2), "Data formats": formats.count(formats.load())})
         self.assertEqual(progress.track_number(rows["Execution"]), "50.0% (2 / 4)")
         self.assertEqual(progress.track_number(rows["Bytes"]), "not measured")
         found = dict(self.count(), named=0x300000)

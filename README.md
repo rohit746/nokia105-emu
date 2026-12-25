@@ -420,6 +420,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/HARDWARE.md](docs/HARDWARE.md) | SC6531E memory map, peripheral register layouts, interrupts, ThreadX internals and firmware addresses |
 | [docs/BOOT.md](docs/BOOT.md) | Cold boot path from the SC6531E boot ROM and first boot stage to the first ThreadX task |
 | [docs/FLASH.md](docs/FLASH.md) | Byte-by-byte map of the 4 MB NOR flash, LZMA pages and NV item storage |
+| [docs/FORMATS.md](docs/FORMATS.md) | Every data format of the firmware, and which have a parser that builds the same bytes again |
 | [docs/DRIVERS.md](docs/DRIVERS.md) | Firmware drivers, interrupt handlers, log IDs and assertions |
 | [docs/MESSAGES.md](docs/MESSAGES.md) | ThreadX task queues and inter-task message map |
 | [docs/DECODERS.md](docs/DECODERS.md) | Firmware image formats and the voice library used during calls |
@@ -478,6 +479,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
+| `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
 | `tools/resources.py`, `tools/pictures.py`, `tools/fonts.py` | the resource image: parses it, builds it again (`make resources`) and writes its contents to files that stay with you ([docs/RESOURCES.md](docs/RESOURCES.md)) |
 | `tools/resource_runs.py` | its decoders against the firmware's own code |
