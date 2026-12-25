@@ -47,7 +47,8 @@ class Flow:
     """image: an object with half(address) and word(address), None outside.
     models: function -> model(args, memory), which returns r0 and may write
     memory: a function that isn't followed. follow(call, depth): whether to
-    look into a called function too. watch: numbers to look out for."""
+    look into a called function too; no at some depth, for one that calls itself.
+    watch: numbers to look out for."""
 
     def __init__(self, image, models=None, follow=lambda call, depth: False, steps=STEPS, watch=frozenset()):
         self.image, self.models, self.follow, self.steps = image, models or {}, follow, steps
@@ -68,15 +69,12 @@ class Flow:
     def run(self, function, args=(), memory=None, depth=0):
         """What the function does with the arguments: Found."""
         args = tuple(args) + (None,) * (4 - len(args))
-        key = function, tuple((a, isinstance(a, Chosen)) for a in args), depth if memory is None else None
+        key = function, tuple((a, isinstance(a, Chosen)) for a in args), depth
         if memory is None and key in self.kept:
             return self.kept[key]
-        self.kept[key] = Found((), (None,), (), ())      # a function that calls itself
         found = self._run(function & ~1, args, dict(memory or {}), depth)
         if memory is None:
             self.kept[key] = found
-        else:
-            del self.kept[key]
         return found
 
     def _run(self, function, args, memory, depth):

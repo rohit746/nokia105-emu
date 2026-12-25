@@ -31,26 +31,26 @@ code,kind,number,group,function,opens,note
 *#*#112233455#*#*,code,29,12,0x080456ea,,
 *#737387#,code,34,22,0x081db56e,22:0008,
 *#0044#,language,1,,0x0818d1a4,,
-*#0086#,language,2,,0x0818d1a4,,
-*#0886#,language,3,,0x0818d1a4,,
-*#0966#,language,4,,0x0818d1a4,,
-*#0033#,language,5,,0x0818d1a4,,
+*#0086#,language,2,,0x0818d1a4,,no language of this phone
+*#0886#,language,3,,0x0818d1a4,,no language of this phone
+*#0966#,language,4,,0x0818d1a4,,no language of this phone
+*#0033#,language,5,,0x0818d1a4,,no language of this phone
 *#0091#,language,6,,0x0818d1a4,,
-*#0036#,language,7,,0x0818d1a4,,
-*#0062#,language,8,,0x0818d1a4,,
-*#0060#,language,9,,0x0818d1a4,,
-*#0351#,language,10,,0x0818d1a4,,
-*#0007#,language,11,,0x0818d1a4,,
-*#0034#,language,12,,0x0818d1a4,,
+*#0036#,language,7,,0x0818d1a4,,no language of this phone
+*#0062#,language,8,,0x0818d1a4,,no language of this phone
+*#0060#,language,9,,0x0818d1a4,,no language of this phone
+*#0351#,language,10,,0x0818d1a4,,no language of this phone
+*#0007#,language,11,,0x0818d1a4,,no language of this phone
+*#0034#,language,12,,0x0818d1a4,,no language of this phone
 *#0000#,language,13,,0x0818d1a4,,another code comes first
-*#0066#,language,14,,0x0818d1a4,,
-*#0084#,language,15,,0x0818d1a4,,
+*#0066#,language,14,,0x0818d1a4,,no language of this phone
+*#0084#,language,15,,0x0818d1a4,,no language of this phone
 *#0000#,language,16,,0x0818d1a4,,another code comes first
-*#0039#,language,17,,0x0818d1a4,,
+*#0039#,language,17,,0x0818d1a4,,no language of this phone
 *#0000#,language,18,,0x0818d1a4,,another code comes first
-*#0090#,language,19,,0x0818d1a4,,
-*#0049#,language,20,,0x0818d1a4,,
-*#0030#,language,21,,0x0818d1a4,,
+*#0090#,language,19,,0x0818d1a4,,no language of this phone
+*#0049#,language,20,,0x0818d1a4,,no language of this phone
+*#0030#,language,21,,0x0818d1a4,,no language of this phone
 *#0045#,language,91,,0x0818d1a4,,no language of this phone
 *#0420#,language,91,,0x0818d1a4,,no language of this phone
 *#0048#,language,91,,0x0818d1a4,,no language of this phone

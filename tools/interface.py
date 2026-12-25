@@ -53,7 +53,7 @@ TABLES = "kern", "kern_data", "user"                # where windows are
 # dial codes: 0x0818d1d0 and 0x0818d14a have where they are and how many
 DIAL_CODES, DIAL_COUNT = 0x08115c70, 31
 LANGUAGE_CODES, LANGUAGE_COUNT, LANGUAGE_RUN = 0x08115e60, 34, 0x0818d1a4
-NO_LANGUAGE = 0x5b
+LANGUAGES = {1, 6, 16, 23, *range(27, 35), 69}      # that the phone has: 0x0818f560 asks (docs/RESOURCES.md)
 # codes that code compares by itself (0x08014554, 0x040357e6): the function
 # that compares, the one that does it, and what the latter gets by the code
 COMPARED = ((0x0818fca4, 0x0821efc8), (0x08014522, 0x08187394), (0x080b45b4, 0x080b45a8), (0x080544c0, 0x08229ca2),
@@ -70,7 +70,7 @@ MADE_BY_CODE = 0x0402729a       # takes a record: the id at 8, the function at 1
 # tables that only add controls to a window: the calculator's, by the screen's direction (0x0820963e)
 ADDED = {0x0811db8c: 0x11 << 16 | 1, 0x0811dba4: 0x11 << 16 | 1}
 
-# menus: a module's table, from the calls of 0x08000a0c
+# menus: a module's table, as the functions in REGISTERS give it to 0x08000a0c
 GROUPS = {0x00: 0x0829b78c, 0x02: 0x082abc18, 0x06: 0x082aabf0, 0x0b: 0x0811e244, 0x0f: 0x082a0a50, 0x11: 0x0811dcb4,
           0x12: 0x0811de90, 0x14: 0x082a9b10, 0x15: 0x082a9d38, 0x1c: 0x082c4dd4, 0x21: 0x0812d3f0, 0x24: 0x0813aa14,
           0x26: 0x0811ae7c}
@@ -85,9 +85,11 @@ SHORTCUTS, SHORTCUT_COUNT, SHORTCUT_LIST = 0x04304840, 28, 0x9a
 LINE_FUNCTION = 0x0819d372      # (list, line, *function)
 LINE_ADDERS = 0x08222eb6, 0x0822520a    # the functions that add a line with a text are between these
 
-# applets: a module's classes, from the calls of 0x08000eac
+# applets: a module's classes, as the functions in REGISTERS give them to 0x08000eac
 CLASSES = {0x00: 0x08112518, 0x04: 0x082a6e18, 0x0b: 0x081179dc, 0x0d: 0x0829d5f0}
 REGISTER_CLASSES = 0x08000eac
+REGISTERS = (0x0400f902, 0x080011c4, 0x080262bc, 0x08043ba0, 0x0804b7bc, 0x08067d10, 0x0808ceb4, 0x0808cec8, 0x0808e3b4,
+             0x080b2b14, 0x080eaa18, 0x081b972a, 0x082096e4, 0x0820a150, 0x0820a34c, 0x08217234, 0x08259e08)
 
 # theme: base, how many; the readers are in symbols/theme.csv
 COLOURS, STYLES = (0x04096618, 55), (0x040972c8, 41)
@@ -469,7 +471,7 @@ class Firmware:
         seen = {row.code for row in found}
         for code in self.languages:
             text = uitables.text(self.memory, code.text)
-            note = "another code comes first" if text in seen else "no language of this phone" if code.language == NO_LANGUAGE else ""
+            note = "another code comes first" if text in seen else "" if code.language in LANGUAGES else "no language of this phone"
             seen.add(text)
             found.append(CodeRow(text, "language", str(code.language), "", f"0x{LANGUAGE_RUN:08x}", "", note))
         for compares, runs in COMPARED:
@@ -661,12 +663,14 @@ def wrong_openers(firmware, openers):
 
 
 def wrong_places(firmware):
-    """The registrations in the code that don't have the tables that this file
-    names, and the tags whose function makes another control than CONTROLS says."""
-    found = []
-    for module, at in GROUPS.items():
-        if not firmware.groups or not any(g >> 16 == module for g in firmware.groups):
-            found.append(f"no menus at 0x{at:08x}")
+    """What the code registers but this file doesn't name, or the other way
+    round, and the tags whose function makes another control than CONTROLS says."""
+    wanted = {(REGISTER_GROUPS, *pair) for pair in GROUPS.items()} | {(REGISTER_CLASSES, *pair) for pair in CLASSES.items()}
+    calls = {(c.target, *c.args[:2]) for f in REGISTERS for c in firmware.flow().run(f).calls
+             if c.target in (REGISTER_GROUPS, REGISTER_CLASSES)}
+    found = [f"0x{target:08x} is given the module 0x{module or 0:02x} with 0x{at or 0:08x} " + where
+             for some, where in ((calls - wanted, "only by the code"), (wanted - calls, "only by tools/interface.py"))
+             for target, module, at in sorted(some, key=str)]
     for first, at, count in uitables.TAG_TABLES:
         for i, handler in enumerate(uitables.TagHandler.table(firmware.memory, at, count)):
             if handler.function:
@@ -677,8 +681,6 @@ def wrong_places(firmware):
 
 
 CONTROL_CREATE = 0x04028ad0     # takes a record whose second word is the type
-
-
 PARTS = {0xf01d: 0x3f7, 0xf01f: 0x3f9, 0xe003: 0x3f9, 0xf021: 0x3fa}    # the status bar, the title and a tip, without an id
 
 
@@ -694,6 +696,13 @@ def control_of(firmware, function):
     return kinds[0] if kinds else None
 
 
+def makers(firmware):
+    """The functions that docs/interface/ doesn't list: of the windows' tags, and of the applets."""
+    memory = firmware.memory
+    return ([h.function & ~1 for _, at, n in uitables.TAG_TABLES for h in uitables.TagHandler.table(memory, at, n) if h.function],
+            [c.function & ~1 for r in firmware.classes.values() for c in uitables.AppletClass.table(memory, r.records, r.count)])
+
+
 def count(firmware, tables, names):
     """The lines of the counts: kind, tables, entries, entries with a function, of them named, round trips."""
     trips = firmware.round_trips()
@@ -705,9 +714,7 @@ def count(firmware, tables, names):
     def named(rows, field):
         some = [row for row in rows if getattr(row, field)]
         return len(some), sum(all(int(a, 16) in names for a in getattr(row, field).split()) for row in some)
-    tags = [h.function & ~1 for _, at, n in uitables.TAG_TABLES for h in uitables.TagHandler.table(firmware.memory, at, n) if h.function]
-    classes = [c.function & ~1 for r in firmware.classes.values()
-               for c in uitables.AppletClass.table(firmware.memory, r.records, r.count)]
+    tags, classes = makers(firmware)
 
     def trip(kind):
         some = trips[kind]
@@ -728,7 +735,7 @@ def count(firmware, tables, names):
             ["windows made by code", "", len(coded), *named(coded, "function"), ""],
             ["list lines added by code", "", len(lines) - len(fixed),
              *named([row for row in lines if row not in set(fixed)], "function"), ""],
-            ["dial codes in code", "", *[sum(r.kind == "compared" for r in tables["dial-codes.csv"])] * 1,
+            ["dial codes in code", "", sum(r.kind == "compared" for r in tables["dial-codes.csv"]),
              *named([r for r in tables["dial-codes.csv"] if r.kind == "compared"], "function"), ""]]
 
 
@@ -781,6 +788,7 @@ def main():
         look_ahead(firmware, parts, rows)
         found = wrong_openers(firmware, openers) + wrong_places(firmware)
         found += differences(ui.tables, measure(firmware, openers, fillers)) + without_name(ui.tables, names)
+        found += [f"0x{f:08x}, of a tag or an applet, has no name in the ledger" for some in makers(firmware) for f in some if f not in names]
         found += [f"{kind}: the bytes at 0x{at:08x} don't come back" for kind, trips in firmware.round_trips().items()
                   for at, ok in trips if not ok]
         ledger.stop_on(found and [*found, "tools/interface.py write makes docs/interface/ again"])

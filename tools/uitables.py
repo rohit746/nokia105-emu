@@ -118,7 +118,7 @@ class LanguageCode(Record):
     FORMAT = "<2I"
     address: int
     text: int
-    language: int       # 0x5b when the phone doesn't have it
+    language: int       # 0x5b for one that has no number
 
 
 # windows
