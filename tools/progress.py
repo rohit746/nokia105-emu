@@ -50,6 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
 import emu  # noqa: E402
+import formats  # noqa: E402
 import irq  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
@@ -74,6 +75,7 @@ DOCS = [
     ("docs/HARDWARE.md", "SC6531E hardware"),
     ("docs/BOOT.md", "Boot sequence"),
     ("docs/FLASH.md", "NOR flash & NV storage"),
+    ("docs/FORMATS.md", "Data formats"),
     ("docs/DRIVERS.md", "Drivers"),
     ("docs/MESSAGES.md", "ThreadX messages"),
     ("docs/DECODERS.md", "Image & voice decoders"),
@@ -483,7 +485,7 @@ def track_rows(found, s):
         Track("Interrupts", "enabled interrupt lines with a model", s["driven"], s["interrupts"]),
         Track("DSP", "words disassembled", note=f"{found['dsp_words']:,} words of the program extracted, none disassembled "
               "(#50); the mask ROM is not in a dump (#48)"),
-        Track("Data formats", "formats with a round-trip tested parser", note="only the flash container is understood; no list of the formats yet (#10)"),
+        Track("Data formats", "formats in docs/formats.csv with a parser that builds the same bytes again and a test", *formats.count(formats.load())),
         Track("Features", "menu items, dial codes and services that work",
               note=f"no list of them yet; the README names {len(works)} things that work and {len(missing)} that don't"),
         Track("Fidelity", "screens, sound and timing like the phone's", note="not compared yet (#14)")]
