@@ -241,7 +241,7 @@ def measure(args, log=None):
 
         def snapshot():
             accesses = collections.Counter(analog)
-            for addr, (reads, writes, *_) in {**machine.stats, **machine.sfc.stats()}.items():
+            for addr, (reads, writes, *_) in machine.accesses().items():
                 if addr not in DSP_RAM:
                     accesses[addr & ~3] += reads + writes
             p = machine.sfc.page

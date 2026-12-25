@@ -383,15 +383,15 @@ below L2 without a note.
 - **Time** is counted in translation blocks: 4000 blocks are one emulated
   millisecond. A small native block hook (`blockclock.c`, registered
   through Unicorn's C API) counts them and only returns to Python when a
-  timer or device event is due or an interrupt can be taken. It also keeps
-  the system's millisecond and 32 kHz counters current in memory, so the
-  firmware's delay loops run at native speed. When the firmware executes
+  timer or device event is due or an interrupt can be taken. The same
+  file answers the reads of the system's millisecond and 32 kHz counters,
+  which the firmware's delay loops are full of. When the firmware executes
   wait-for-interrupt, the emulator skips ahead to the next event; in the
   live window it is paced to the wall clock instead, except during the
   boot while nothing audible plays, after which the RTC is set back by
   the time skipped.
 - **Interrupts** come from the device models through the interrupt
-  controller; `arm_exc.py` delivers IRQs and aborts itself, walking the
+  controller; `arm_exc.py` delivers IRQs, FIQs and aborts itself, walking the
   guest's page tables for faulting addresses.
 - **Demand paging**: the MMI code is paged in from flash on aborts, with
   the hardware LZMA engine decompressing through `lzma_sprd.c` (Spreadtrum's
@@ -430,6 +430,7 @@ its voice library does in a call.
 | `skin.py` | the phone drawn around the screen, and where its keys are |
 | `arm_exc.py` | exception entry and page-table walks |
 | `irq.py` | interrupt controller and timers |
+| `counter.py` | the millisecond counter and its alarm |
 | `sfc.py`, `sfcregs.c`, `lzma_engine.py`, `lzma_sprd.c` | SPI flash, LZMA engine |
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |

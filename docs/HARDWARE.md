@@ -1939,7 +1939,7 @@ marked `?` unless its call names the right function.
 |---|---|---|---|
 | Interrupt controller (2 banks) | `0x80000000`, `0x80001000` | | `irq.py` |
 | Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 7 to 9, FIQ 5 | `irq.py` |
-| System counter (ms at `+0x300c`) | `0x81003000` | FIQ 24 | `emu.py` |
+| ms counter and its alarm | `0x81003000` | FIQ 24 | `counter.py` |
 | PSRAM controller | `0x20000000` | | `psram.py` (the chip's mode registers) |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
 | LZMA decompressor | `0x20e00000` | 45, never raised (below) | `lzma_engine.py` |
@@ -1985,7 +1985,8 @@ status, `+0x28` enable, `+0x2c` disable (observed: `0x0001669c` reads the
 first, `0x000115e4` and `0x000115ec` write the others). The driver turns a line
 off on the one side when it turns it on on the other (`0x000166d6`,
 `0x000167bc`). Lines 21 and 24 are on as FIQs in every run, 21 as an IRQ too
-(`0x040099f8`; observed). No model raises a FIQ: the cases of `tools/drivers.py` do. IRQ n is
+(`0x040099f8`; observed). The alarm of the ms counter is the only model that raises a FIQ; the cases of
+`tools/drivers.py` raise others. A FIQ goes before an IRQ and masks both, as in every ARM core. IRQ n is
 bank n / 32, bit n % 32. The kernel's handler table (RAM `0x42f90f0`) has
 24-byte records: id, bank, bit mask, handler, callback, default;
 [DRIVERS.md](DRIVERS.md) has the handlers, and what they hand on to.
@@ -2117,6 +2118,40 @@ extra runs of `tools/coverage.py`, both bits stay clear and none of the three
 fires. Inferred: that there is no other way, from a search of all programs. The
 model has the three all the same: the case `timers` of `tools/drivers.py` has the
 firmware start timer 5, and its handler gets line 9.
+
+### The ms counter and its alarm (`0x81003000`)
+
+| Register | |
+|---|---|
+| `+0x00` | the alarm's time, in ms of the counter |
+| `+0x04` | counts at 32,768 Hz (the rate is a guess); read by `bootrom:0x00001f7c` and `boot1:0x400031fc` |
+| `+0x08` | bit 0 turns the alarm on, writing 1 to bit 3 clears its interrupt, FIQ 24 |
+| `+0x0c` | counts ms; read by `0x000176b6`, `0x00002a24`, `0x040c124c` and `0x040c5374`, until two reads agree |
+
+These four are all there is, as far as the firmware goes (observed: no other address of the page
+is used in the scenarios; inferred: none elsewhere, from every place in the
+programs that makes an address of this page). The dump after a crash (`0x00014a3c`) reads them too.
+
+**The alarm** watches over the tasks. `0x00022c60` registers its FIQ and turns it on, and
+`0x00022c96` sets a time, with a function to call; `0x00022ce6` turns it off and clears it.
+`0x0403c06e` sets it 18 s ahead at the start, and `0x0403c000`, which the thread
+of the timers runs every 3 s, to 6 s from then (observed). If that thread hangs, the handler
+`0x00022c48` calls `0x0403bff8`, which is an assertion. Observed in the emulator, with the case `hang` of
+`tools/drivers.py`, which stops that thread: FIQ 24 comes 6 s after the alarm was last set, the assertion
+follows, and the watchdog restarts the phone. In the scenarios it never goes off, and is
+never nearer than 2.9 s (observed).
+
+Inferred: it goes off when the counter comes to the time, not as long as it is past it. The
+handler clears the interrupt with 9 and so leaves the alarm on, with a time that is
+over: otherwise it would come back at once. Not known, and a decision of the model (`counter.py`): a time that
+passes while the alarm is off is forgotten, and `+0x08` shows the interrupt in bits 1 and
+2, as the timers' `+0x0c` does. The firmware never looks at those bits.
+
+The counters are read 0.7 to 1 million times in each scenario (observed), so C answers for them
+(`blockclock.c`), and counts the reads for the report and the progress page. The alarm's
+registers go through Python like any other. The flash controller is the only other block that C answers for
+(`sfcregs.c`), and it counts its accesses too: the scenarios touch the same registers with `--slow`, where
+Python sees every access, as without (observed).
 
 ### Digital EIC (`0x8a001000`)
 
@@ -3360,11 +3395,6 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
   calls, for a panel whose record has another bus than 5. All six records at
   `0x04301400` have 5, for which `0x0002213a` starts SPI1 instead (observed), and there is no second
   display (`0x0403797c`). The firmware turns the block's clock on all the same.
-- **Alarm of the ms counter** (FIQ 24): time `0x81003000`, enable and clear
-  `0x81003008` (`0x00022c96`, `0x00022c48`). It watches over the tasks: every 3 s `0x0403c000` sets it to
-  6 s from then, so it goes off only if they hang, for an assertion (`0x0403bff8`). None of the scenarios hangs.
-  They use both registers all the same (observed, with `--slow`), and the progress page doesn't count them: without
-  `--slow` this page of registers is plain memory for the CPU, where accesses can't be noticed.
 - **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more
   word behind it, the answer at `+0x14`. 0xffff is a failed check of the DSP's,
   5 and 0x6a how long the chip may sleep (`0x04009934`). The DSP's program doesn't run here, so it

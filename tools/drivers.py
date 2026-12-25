@@ -7,9 +7,9 @@ usage: .venv/bin/python -I tools/drivers.py [RUN ...] [--module NAME,...]
        .venv/bin/python -I tools/drivers.py --lines [RUN ...]
 
 A RUN is a scenario of tests/regress.py, an extra run of tools/coverage.py or a
-case below (CASES), which raises an interrupt line that no device model raises,
-with the registers its handler looks at set as the device would (default: every
-case). The emulator runs all of it: nothing here touches a phone.
+case below (CASES), which brings about an interrupt that no run of the phone has:
+most raise a line that no device model raises, with the registers its handler
+looks at set as the device would (default: every case). The emulator runs all of it: nothing here touches a phone.
 
 One line per function: its address and name, how often it ran, its arguments
 r0 to r3 and its result the first time, and the registers that it, or what it
@@ -38,7 +38,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
-import arm_exc  # noqa: E402
 import coverage  # noqa: E402
 import eic  # noqa: E402
 import emu  # noqa: E402
@@ -73,7 +72,6 @@ DEFERRED = struct.Struct("<5I")             # deferred part, argument, *priority
 IRQ_DISPATCH = 0x00011464
 IRQ_CALL, FIQ_CALL = 0x000114c2, 0x000115b8     # where the dispatchers call a handler, with the line in r0
 
-FIQ_VECTOR = 0x1c
 BORROWED = 0x00018c68       # os_signal_receive: a thread that comes here makes the calls of a case first
 READY = 9_000               # ms: the home screen is there
 CASE_MS = 14_000
@@ -87,7 +85,7 @@ QUEUE, TRACE_SETTING = 0x040e33c4, 0x04318720   # a queue that a key press uses;
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
 GEA_STATE, DSP_STATE, LZMA_CALLBACKS = 0x043027d0, 0x042f9e8c, 0x04360494
-ALARM_CLEAR = 0x00022c5c                        # in the alarm's handler, where it clears the interrupt
+POLL_TIMER = 0x04025bd4                         # what the thread of the timers runs every 3 s
 
 ARGUMENTS = tuple(getattr(arm, f"UC_ARM_REG_R{n}") for n in range(4))
 HANDLER = {"IRQ": arm.UC_ARM_REG_R2, "FIQ": arm.UC_ARM_REG_R1}     # what the dispatchers call it from
@@ -107,6 +105,7 @@ CASES = {
     "lzma": "the LZMA engine interrupts instead of being waited for: line 45",
     "timers": "timers 1, 2 and 5 run out: FIQ 5 and lines 6 and 9",
     "alarm": "the ms counter reaches its alarm: FIQ 24",
+    "hang": "the thread of the timers never comes back, so nothing sets the alarm again: FIQ 24",
     "dsp": "the DSP says how long the chip may sleep: FIQ 21",
     "dsp-assert": "the DSP reports an assertion of its own: FIQ 21",
     "uart": "the phone opens its serial ports on the UARTs, and a computer asks something at each: lines 18, 19 and 31",
@@ -117,6 +116,7 @@ CASES = {
     "unhandled": "a line and a FIQ without a handler interrupt",
 }
 OPTIONS = {
+    "hang": ["--poll-limit", str(CASE_MS * MS)],
     "uart": ["--serial-ports"],
     "assertion": ["--serial-ports", "--force", f"1200:{TRACE_SETTING}=1,{READY}:{QUEUE}={0xf0000000}",
                   "--keys", f"{READY + 500}:select"],
@@ -284,20 +284,6 @@ class CaseRun(DriverRun):
 
     def fiq(self, line, on=True):
         self.intc.set_fiq(line, on)
-        self.clock.deadline = 0
-
-    def service(self, reason, pc):
-        pc = super().service(reason, pc)
-        cpsr = self.reg(arm.UC_ARM_REG_CPSR)
-        if self.stop_reason or not self.intc.fiq_pending():
-            return pc
-        if cpsr & arm_exc.CPSR_F:
-            self.clock.deadline = self.nblocks + 1      # look again soon
-            return pc
-        self.uc.reg_write(arm.UC_ARM_REG_CPSR, cpsr & ~0x3f | arm_exc.MODE_FIQ | arm_exc.CPSR_I | arm_exc.CPSR_F)
-        self.uc.reg_write(arm.UC_ARM_REG_SPSR, cpsr)
-        self.uc.reg_write(arm.UC_ARM_REG_LR, (pc & ~1) + 4)
-        return FIQ_VECTOR
 
     def on_write(self, address, action):
         """Calls action(value) at a write to a register, after its model."""
@@ -450,11 +436,14 @@ class CaseRun(DriverRun):
             self.call(0x00020168, number, 20, 0, HARMLESS | 1)
 
     def case_alarm(self):
-        def armed(_):
-            self.schedule(100 * MS, lambda: self.fiq(24))
-            self.uc.hook_add(UC_HOOK_CODE, self._guard(lambda *_: self.fiq(24, False)), begin=ALARM_CLEAR, end=ALARM_CLEAR)
         self.call(0x00022ce6)
-        self.call(0x00022c96, 100, HARMLESS | 1, 0, then=armed)
+        self.call(0x00022c96, 100, HARMLESS | 1, 0)
+
+    def case_hang(self):
+        def loop():
+            self.uc.mem_write(POLL_TIMER, struct.pack("<H", 0xe7fe))        # b .
+            self.uc.ctl_remove_cache(POLL_TIMER, POLL_TIMER + 2)
+        self.at(READY, loop)
 
     def dsp_word(self, what, argument):
         state = struct.unpack("<I", self.uc.mem_read(DSP_STATE + 8, 4))[0]

@@ -160,7 +160,7 @@ class ExceptionEntry:
 
     def deliver(self, intno, pc=None):
         """Enter the guest handler for an exception: one Unicorn reported, or
-        an IRQ raised by a device model (pc = the instruction it interrupts).
+        an IRQ or FIQ raised by a device model (pc = the instruction it interrupts).
         Returns a description, or None if the exception isn't handled."""
         uc = self.uc
         if pc is None:
@@ -180,11 +180,13 @@ class ExceptionEntry:
             what = f"pc {pc:08x} far {far:08x} fsr {fsr:#x}{' write' if write else ''}"
         elif intno == EXC_IRQ:
             kind, mode, vector, lr, what = "irq", MODE_IRQ, 0x18, pc + 4, ""
+        elif intno == EXC_FIQ:
+            kind, mode, vector, lr, what = "fiq", MODE_FIQ, 0x1c, pc + 4, ""
         else:
             return None
         self.counts[kind] = self.counts.get(kind, 0) + 1
         base = 0xffff0000 if cp15(uc, 1) & (1 << 13) else 0
-        uc.reg_write(arm.UC_ARM_REG_CPSR, (cpsr & ~0x3f) | mode | CPSR_I)
+        uc.reg_write(arm.UC_ARM_REG_CPSR, (cpsr & ~0x3f) | mode | CPSR_I | (CPSR_F if intno == EXC_FIQ else 0))
         uc.reg_write(arm.UC_ARM_REG_SPSR, cpsr)
         uc.reg_write(arm.UC_ARM_REG_LR, lr)
         uc.reg_write(arm.UC_ARM_REG_PC, base + vector)

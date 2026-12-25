@@ -26,7 +26,7 @@ import capstone
 from unicorn import (UC_ARCH_ARM, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_INTR,
                      UC_HOOK_MEM_UNMAPPED, UC_MEM_FETCH_UNMAPPED,
                      UC_MEM_WRITE_UNMAPPED, UC_MODE_ARM,
-                     UC_PROT_READ, UC_PROT_WRITE, UC_PROT_EXEC, Uc, UcError)
+                     UC_PROT_READ, UC_PROT_EXEC, Uc, UcError)
 from unicorn.arm_const import UC_CPU_ARM_926
 import unicorn.arm_const as arm
 from unicorn.unicorn_py3.unicorn import uc_hook_h, uclib
@@ -37,6 +37,7 @@ import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
 import calls  # noqa: E402
+import counter  # noqa: E402
 import dma  # noqa: E402
 import dsp  # noqa: E402
 import efuse  # noqa: E402
@@ -74,12 +75,11 @@ TRACE_LIB = ROOT / ("libtracehook.dylib" if sys.platform == "darwin" else "libtr
 class Clock(ctypes.Structure):
     """struct clock in blockclock.c, shared with the native block hook."""
     _fields_ = [("nblocks", ctypes.c_uint64), ("deadline", ctypes.c_uint64),
-                ("last_addr", ctypes.c_uint64), ("irq_pending", ctypes.c_uint32),
+                ("last_addr", ctypes.c_uint64), ("pending", ctypes.c_uint32),
                 ("reason", ctypes.c_uint32), ("spin", ctypes.c_uint32),
                 ("spin_limit", ctypes.c_uint32), ("cpsr_id", ctypes.c_int32),
                 ("blocks_per_ms", ctypes.c_uint32), ("emu_stop", ctypes.c_void_p),
-                ("reg_read", ctypes.c_void_p), ("counters", ctypes.c_void_p),
-                ("next_ms", ctypes.c_uint64), ("next_tick", ctypes.c_uint64)]
+                ("reg_read", ctypes.c_void_p)]
 
 
 class RecLast(ctypes.Structure):
@@ -139,10 +139,6 @@ class Register:
 
 
 STOP_DEADLINE, STOP_IRQ, STOP_SPIN = 1, 2, 4
-# System counter page: +0x04 32 kHz ticks, +0x0c milliseconds (both read-only
-# counts of emulated time); +0x00/+0x08 are plain storage. In fast mode it is
-# host memory kept current by blockclock.c instead of MMIO.
-COUNTER_PAGE = 0x81003000
 PROGRESS_BLOCKS = 2_000_000
 PACE_BLOCKS = 10 * 4000   # real-time mode: check the wall clock every 10 ms
 # fast boot: unpaced until the boot has drawn this many screens (the third
@@ -255,6 +251,10 @@ class Machine:
             self.sfc.use_native(self.uc, self._guard)
         self.lzma = lzma_engine.LzmaEngine(self)
         self.blocks_per_ms = BLOCKS_PER_MS
+        self.counter = counter.Counter(self)
+        if self.fast:
+            self.counter.use_native(self.uc, self._guard(lambda uc, offset, size, _: self._mmio_read(uc, offset, size, counter.BASE), 0),
+                                    self._guard(lambda uc, offset, size, value, _: self._mmio_write(uc, offset, size, value, counter.BASE)))
         self.intc = irq.Intc(self)
         self.timers = [irq.Timer(self, i) for i in range(len(irq.TIMER_BASES))]
         self.next_timer = None
@@ -343,7 +343,7 @@ class Machine:
         self.psram = psram.Psram(self)
         for device in (self.pmic, self.battery, self.watchdog):
             self.adi.readers.update(device.analog_reads())
-        self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.dsp, self.pmic, self.eic,
+        self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.counter, self.dsp, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
                       self.rotator, self.sim, self.sdio, self.uarts, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
                       self.tuner, self.psram, syscon.Syscon(self))
@@ -373,13 +373,6 @@ class Machine:
 
     def _connect(self, *devices):
         """Collect the registers each device handles."""
-        self.read_handlers.update({
-            # 0x8100300c is the millisecond counter fpdoom's sys_timer_ms()
-            # reads; 0x81003004 is polled by the boot ROM's delay loop, rate
-            # guessed at 32 kHz (see COUNTER_PAGE for fast mode)
-            COUNTER_PAGE + 0x04: lambda: self.nblocks * 32768 // (1000 * BLOCKS_PER_MS),
-            COUNTER_PAGE + 0x0c: lambda: self.nblocks // BLOCKS_PER_MS,
-        })
         self.write_handlers[REMAP_REG] = self.on_remap
         for device in devices:
             for table, new in zip((self.read_handlers, self.write_handlers), device.registers()):
@@ -401,7 +394,6 @@ class Machine:
         c.spin_limit = self.args.poll_limit
         c.cpsr_id = arm.UC_ARM_REG_CPSR
         c.blocks_per_ms = BLOCKS_PER_MS
-        c.counters = ctypes.addressof(self.counter_page)
         c.emu_stop = ctypes.cast(uclib.uc_emu_stop, ctypes.c_void_p).value
         c.reg_read = ctypes.cast(uclib.uc_reg_read, ctypes.c_void_p).value
         return c
@@ -580,12 +572,11 @@ class Machine:
         self.set_remap(self.args.start == "bootrom")
         self.uc.mem_map(PSRAM_BASE, PSRAM_SIZE)
         self.uc.mem_map(IRAM_BASE, IRAM_SIZE)
-        holes = []          # pages inside the MMIO regions mapped separately
+        # pages whose registers C answers for, mapped by their models (use_native);
+        # accesses() has to count what doesn't come to _mmio_read and _mmio_write
+        holes = []
         if self.fast:
-            self.counter_page = ctypes.create_string_buffer(0x1000)
-            self.uc.mem_map_ptr(COUNTER_PAGE, 0x1000, UC_PROT_READ | UC_PROT_WRITE,
-                                ctypes.addressof(self.counter_page))
-            holes.append((COUNTER_PAGE, 0x1000))
+            holes.append((counter.BASE, counter.SIZE))
             if not self.args.trace_limit:
                 holes.append((sfc.SFC_BASE, sfc.SIZE))
         regions = []
@@ -722,8 +713,8 @@ class Machine:
     def check_force(self, addr):
         ram = any(base <= addr < base + size for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)))
         register = any(base <= addr < base + size for base, size in MMIO_REGIONS)
-        # pages whose reads don't come to Python
-        native = self.fast and (addr & ~0xfff == COUNTER_PAGE
+        # those whose reads don't come to Python
+        native = self.fast and (addr in counter.COUNTERS
                                 or not self.args.trace_limit and addr & ~0xfff == sfc.SFC_BASE)
         if addr & 3 or native or not (ram or register):
             raise SystemExit(f"--force: 0x{addr:08x} isn't a word of the RAM or a peripheral register that can be forced")
@@ -1016,13 +1007,12 @@ class Machine:
             n = clock.nblocks
         if self.look_wanted or self.looks and n >= self.looks[0]:
             self.take_looks(n)
-        if self.intc.pending() and not reg(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
-            self.intc.note_delivery()
-            mode = reg(arm.UC_ARM_REG_CPSR) & CPSR_MODE
-            self.exc.deliver(arm_exc.EXC_IRQ, pc=addr)
-            if calls is not None:
-                calls.interrupted(mode)
-            return
+        if clock.pending:
+            mode = self.take_interrupt(addr)
+            if mode is not None:
+                if calls is not None:
+                    calls.interrupted(mode)
+                return
         lo, hi = args.trace_blocks
         if lo <= n <= hi:
             r = [uc.reg_read(getattr(arm, f"UC_ARM_REG_R{i}")) for i in range(4)]
@@ -1094,16 +1084,25 @@ class Machine:
                 self.pace()
             else:
                 self.next_pace = self.nblocks + PACE_BLOCKS
-        if self.intc.pending() and not self.uc.reg_read(arm.UC_ARM_REG_CPSR) & arm_exc.CPSR_I:
-            mode = self.uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
-            self.intc.note_delivery()
-            self.exc.deliver(arm_exc.EXC_IRQ, pc=pc & ~1)
+        mode = self.take_interrupt(pc & ~1)
+        if mode is not None:
             if self._trace is not None:
                 new_mode = self.uc.reg_read(arm.UC_ARM_REG_CPSR) & CPSR_MODE
                 self._trace_lib.trace_interrupted(ctypes.byref(self._trace), mode, int(new_mode != mode))
             pc = self._resume_pc()
         self.update_deadline()
         return pc
+
+    def take_interrupt(self, pc):
+        """Enter the handler of a FIQ or else an IRQ, instead of the instruction
+        at pc, if one waits and the CPU takes it now: the mode the CPU was in, or None."""
+        cpsr = self.reg(arm.UC_ARM_REG_CPSR)
+        fiq = self.intc.fiq_pending() and not cpsr & arm_exc.CPSR_F
+        if not fiq and (not self.intc.pending() or cpsr & arm_exc.CPSR_I):
+            return None
+        self.intc.note_delivery(fiq)
+        self.exc.deliver(arm_exc.EXC_FIQ if fiq else arm_exc.EXC_IRQ, pc=pc)
+        return cpsr & CPSR_MODE
 
     def pace(self):
         """Real-time mode while the guest is busy: hold back when emulated
@@ -1282,8 +1281,8 @@ class Machine:
         return word & 0x0fff0fff == 0x0e070f90
 
     def wake_from_wfi(self):
-        # a pending interrupt ends the sleep at once, even with IRQs masked
-        if self.intc.pending():
+        # a pending interrupt ends the sleep at once, even with interrupts masked
+        if self.clock.pending:
             self.wfi_count += 1
             return True
         # otherwise only something that raises an interrupt can end it:
@@ -1324,6 +1323,11 @@ class Machine:
         return [f"  {i.address:08x}: {i.mnemonic} {i.op_str}"
                 for i in self.md.disasm(code, addr)][:n]
 
+    def accesses(self):
+        """Every peripheral register touched, those that C answers for among
+        them: address -> [reads, writes, first pc, last write, last read]."""
+        return {**self.stats, **self.sfc.stats(), **self.counter.stats()}
+
     def report(self):
         uc = self.uc
         out = []
@@ -1342,7 +1346,7 @@ class Machine:
             except UcError:
                 pass
         out.append(f"irq: enabled {[hex(e) for e in self.intc.en]}, raw {[hex(r) for r in self.intc.raw]}, "
-                   f"delivered {self.intc.delivered}; timer fires {[t.fires for t in self.timers]}; "
+                   f"delivered {self.intc.delivered}, FIQs {self.intc.fiqs_delivered}; timer fires {[t.fires for t in self.timers]}; "
                    f"dsp interrupts {self.dsp.interrupts}; rtc events {self.pmic.rtc_events}; "
                    f"wfi sleeps {self.wfi_count} ({self.wfi_blocks // BLOCKS_PER_MS} ms skipped); "
                    f"key presses {self.keypad.presses}; audio: {self.dma.blocks} DMA blocks, "
@@ -1354,7 +1358,7 @@ class Machine:
         last = self.blocks if not self.fast else [self.clock.last_addr]
         out.append("last blocks: " + " ".join(f"{a:08x}" for a in last))
         out.append("")
-        stats = {**self.stats, **self.sfc.stats()}
+        stats = self.accesses()
         out.append(f"peripheral registers touched: {len(stats)}")
         out.append("    addr      reads  writes  first_pc  last_write  last_read")
         for addr in sorted(stats):

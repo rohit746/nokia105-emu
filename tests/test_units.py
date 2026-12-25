@@ -47,6 +47,7 @@ import buildcache  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
 import codec  # noqa: E402
+import counter  # noqa: E402
 import coverage  # noqa: E402
 import dma  # noqa: E402
 import dsp_extract  # noqa: E402
@@ -97,6 +98,7 @@ import tuner  # noqa: E402
 import veneers  # noqa: E402
 
 MS = options.BLOCKS_PER_MS
+FIQ_VECTOR = 0x1c
 # ARM instructions the programs below are made of
 WFI = 0xee070f90                    # mcr p15, 0, r0, c7, c0, 4
 LOOP_WFI = [WFI, 0xeafffffd]        # ...; b back to it
@@ -155,6 +157,9 @@ class FakeMachine:
 
     def set_line(self, line, level):
         self.lines[line] = bool(level)
+
+    def set_fiq(self, line, level):
+        self.lines["FIQ", line] = bool(level)
 
     def update(self):
         pass
@@ -2997,6 +3002,99 @@ class InterruptController(unittest.TestCase):
         self.assertFalse(c.fiq_pending())
 
 
+    def test_the_block_hook_knows_what_waits(self):
+        """The bits of CPSR that would keep the CPU from taking it."""
+        m = FakeMachine()
+        m.clock = mock.Mock()
+        c = irq.Intc(m)
+        writes = c.registers()[1]
+        bank = irq.INTC_BANKS[0]
+        for act, waits in ((lambda: c.set_fiq(24, True), 0), (lambda: writes[bank + irq.FIQ_EN](1 << 24), arm_exc.CPSR_F),
+                           (lambda: writes[bank + irq.IRQ_EN](1 << 12), arm_exc.CPSR_F),
+                           (lambda: c.set_line(12, True), arm_exc.CPSR_F | arm_exc.CPSR_I),
+                           (lambda: c.set_fiq(24, False), arm_exc.CPSR_I), (lambda: writes[bank + irq.IRQ_DIS](1 << 12), 0)):
+            act()
+            self.assertEqual(m.clock.pending, waits)
+
+
+class Alarm(unittest.TestCase):
+    """The alarm of the ms counter, used as the firmware does (0x00022c96, 0x00022ce6, 0x00022c48)."""
+    LINE = "FIQ", counter.FIQ_LINE
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.c = counter.Counter(self.m)
+        self.reads, self.writes = self.c.registers()
+        self.m.nblocks = 5 * MS + 7
+
+    def write(self, addr, value):
+        self.m.regs[addr] = value
+        self.writes[addr](value)
+
+    def set(self, ms):
+        self.write(counter.TIME, self.reads[counter.MS]() + ms)
+        self.write(counter.INT, self.reads[counter.INT]() | counter.INT_EN)
+
+    def cancel(self):
+        self.write(counter.INT, self.reads[counter.INT]() & ~counter.INT_EN)
+        self.write(counter.INT, self.reads[counter.INT]() | counter.INT_CLR)
+
+    def state(self):
+        return self.c.rings, self.reads[counter.INT](), self.m.lines[self.LINE]
+
+    def test_goes_off_and_is_cleared(self):
+        self.set(6000)
+        self.assertEqual(self.reads[counter.TIME](), 6005)
+        self.m.nblocks = 6005 * MS - 1
+        self.m.pass_ms(0)
+        self.assertEqual(self.state(), (0, counter.INT_EN, False))
+        self.m.nblocks += 1
+        self.m.pass_ms(0)
+        self.assertEqual(self.reads[counter.MS](), 6005)
+        self.assertEqual(self.state(), (1, counter.INT_EN | counter.INT_RAW | counter.INT_STS, True))
+        self.m.pass_ms(100)
+        self.assertEqual(self.state()[2], True, "until it is cleared")
+        self.write(counter.INT, 9)      # as the handler: it stays on, with a time that is past
+        self.assertEqual(self.state(), (1, counter.INT_EN, False))
+        self.m.pass_ms(60_000)
+        self.assertEqual(self.state(), (1, counter.INT_EN, False))
+        self.set(10)
+        self.m.pass_ms(10)
+        self.assertEqual(self.state()[::2], (2, True))
+
+    def test_cleared_in_the_ms_it_goes_off(self):
+        self.set(1)
+        self.m.pass_ms(1)
+        self.write(counter.INT, 9)
+        self.m.pass_ms(1)
+        self.assertEqual(self.state(), (1, counter.INT_EN, False))
+
+    def test_set_again_in_time(self):
+        """As the watch over the tasks does every 3 s (0x0403c000): with no
+        stale event left, which would end the CPU's sleep."""
+        for _ in range(5):
+            self.set(6000)
+            self.m.pass_ms(3000)
+            self.assertEqual(len(self.m.events), 1)
+            self.cancel()
+            self.assertEqual(self.m.events, [])
+        self.m.pass_ms(60_000)
+        self.assertEqual(self.state(), (0, 0, False))
+        self.set(6000)                  # the time that passed while it was off is forgotten
+        self.assertEqual(self.state(), (0, counter.INT_EN, False))
+
+    def test_the_counter_comes_round(self):
+        self.m.nblocks = (1 << 32) * MS - 2 * MS
+        self.set(5)
+        self.m.regs[counter.TIME] &= 0xffffffff
+        self.assertEqual(self.m.regs[counter.TIME], 3)
+        self.write(counter.TIME, 3)
+        self.m.pass_ms(4)
+        self.assertEqual(self.c.rings, 0)
+        self.m.pass_ms(1)
+        self.assertEqual(self.c.rings, 1)
+
+
 class HeadsetInput(unittest.TestCase):
     def test_a_headset_counts_after_its_time(self):
         """As the firmware opens the input (0x00020b52, 0x0403e3d2): 200 ms."""
@@ -4948,6 +5046,68 @@ class Machines(MachineCase):
         self.assertEqual(self.word(m, emu.IRAM_BASE), 0x1234, m.stop_reason)
         self.assertEqual(m.intc.delivered, {keypad.IRQ_LINE: 1})
 
+    def every_way(self, program, *argv):
+        """The machine after the program: with either native hook, and with every access in Python."""
+        modes = [], ["--calls", str(self.dir / "calls.txt")], ["--trace-limit", "1"], ["--slow"]
+        return [(mode, self.run_machine(self.machine(program, "--poll-limit", str(1 << 30), *argv, *mode))) for mode in modes]
+
+    def test_the_alarm_of_the_ms_counter(self):
+        """It comes as a FIQ, before an IRQ that waits too, and once: the
+        handler clears it as the firmware's does, with 9."""
+        ram = emu.IRAM_BASE
+        def handler(at, *more):         # count at `at`, note the ms
+            return [0xe59f000c, 0xe5901000, 0xe2811001, 0xe5801000, 0xea000000, at,
+                    *peek(counter.MS, at + 4), *more, 0xe25ef004]           # subs pc, lr, #4
+        fiq = handler(ram, *peek(counter.INT, ram + 8), *poke(counter.INT, 9), *peek(counter.INT, ram + 12))
+        off = poke(irq.TIMER_BASES[0] + irq.INT, irq.INT_CLR)
+        rom = [0xea000000 | 0x100 // 4 - 2, *[0xeafffffe] * 5, 0xea000000 | (0x200 - 0x18) // 4 - 2, *fiq]      # reset, IRQ, FIQ
+        self.assertLessEqual(len(rom), 0x100 // 4)
+        rom += [0] * (0x100 // 4 - len(rom))
+        rom += [*poke(irq.INTC_BANKS[0] + irq.FIQ_EN, 1 << 24), *poke(irq.INTC_BANKS[0] + irq.IRQ_EN, 1 << 4),
+                *poke(irq.TIMER_BASES[0] + irq.LOAD, 0), *poke(irq.TIMER_BASES[0] + irq.INT, irq.INT_EN),
+                *poke(irq.TIMER_BASES[0] + irq.CTL, irq.CTL_RUN),
+                *poke(counter.TIME, 3), *poke(counter.INT, 1)]
+        busy = [0xe3a03000 | 0xa05, 0xe2533001, 0x1afffffd]     # r3 = 0x5000; subs r3, #1; bne: 5 ms with both masked
+        rom += [*busy, 0xe321f01f]                              # msr cpsr_c, #0x1f
+        for what, end in (("busy", SPIN), ("asleep", LOOP_WFI)):
+            program = rom + end
+            self.assertLessEqual(len(program), 0x200 // 4)
+            program += [0] * (0x200 // 4 - len(program)) + handler(ram + 0x10, *off)
+            for mode, m in self.every_way(program, "--max-blocks", str(50 * MS)):
+                with self.subTest(what, mode=mode):
+                    found = [self.word(m, ram + at) for at in (0, 4, 8, 12, 0x10, 0x14)]
+                    self.assertEqual(found, [1, 5, 7, 1, 1, 5], m.stop_reason)
+                    self.assertEqual((m.intc.fiqs_delivered, m.intc.delivered, m.exc.counts), ({24: 1}, {4: 1}, {"fiq": 1, "irq": 1}))
+
+    def test_the_alarm_wakes_the_cpu(self):
+        rom = [0xea000000 | 0x100 // 4 - 2, *[0xeafffffe] * 6, *peek(counter.MS, emu.IRAM_BASE), *poke(counter.INT, 9),
+               0xe25ef004]
+        rom += [0] * (0x100 // 4 - len(rom))
+        rom += [*poke(irq.INTC_BANKS[0] + irq.FIQ_EN, 1 << 24), *poke(counter.TIME, 30), *poke(counter.INT, 1), 0xe321f01f]
+        for mode, m in self.every_way(rom + LOOP_WFI, "--max-blocks", str(50 * MS)):
+            self.assertEqual((self.word(m, emu.IRAM_BASE), m.counter.rings), (30, 1), mode)
+
+    def test_the_counters_are_the_same_every_way(self):
+        """C answers for them in fast mode: whole and in part, and counted."""
+        def part(code, addr, to):       # ldrb or ldrh, and nothing else
+            return [code if word == 0xe5902000 else word for word in peek(addr, to)]
+        reads = [*peek(counter.MS, emu.IRAM_BASE), *peek(counter.TICKS, emu.IRAM_BASE + 4),
+                 *part(0xe5d02000, counter.MS + 1, emu.IRAM_BASE + 8), *part(0xe1d020b0, counter.TICKS + 2, emu.IRAM_BASE + 12),
+                 *peek(counter.TIME, emu.IRAM_BASE + 16), *peek(counter.BASE + 0x10, emu.IRAM_BASE + 20)]
+        start = [*poke(counter.TIME, 0x1234567), *poke(counter.BASE + 0x10, 7),
+                 0xe3a03a7d, 0xe2533001, 0x1afffffd]            # r3 = 512,000; subs r3, #1; bne: 128 ms
+        end = [0xe3a00000, *LOOP_WFI]                           # r0 = 0: the report reads where it points
+        seen = []
+        for mode, m in self.every_way([*start, *reads, *end], "--max-blocks", str(300 * MS)):
+            words = [self.word(m, emu.IRAM_BASE + 4 * i) for i in range(6)]
+            self.assertEqual(words, [128, 128 * 32768 // 1000, 0, 0, 0x1234567, 7], mode)
+            table = {a: s for a, s in m.accesses().items() if a >> 12 == counter.BASE >> 12}
+            self.assertEqual({a: s[:2] for a, s in table.items()},
+                             {counter.MS: [1, 0], counter.TICKS: [1, 0], counter.MS + 1: [1, 0], counter.TICKS + 2: [1, 0],
+                              counter.TIME: [1, 1], counter.BASE + 0x10: [1, 1]}, mode)
+            seen.append(table)
+        self.assertEqual(seen, seen[:1] * len(seen))
+
     def test_switched_on_again(self):
         m = self.machine(LOOP_WFI, "--keys", "5000:end:4000", "--max-blocks", str(1000 * MS), "--tasks", "7",
                          "--state", str(self.dir / "state" / "flash.bin"))
@@ -5325,7 +5485,7 @@ class Drivers(MachineCase):
         rom = [*poke(0x40000020, 0xe5810000), *poke(0x40000024, 0xe3a0f000),    # str r0, [r1]; mov pc, #0
                0xe3a00000, 0xe59f1004, 0xe59f2004, 0xe12fff12, emu.REMAP_REG, 0x40000020]
         flash = bytearray(b"\xff" * 0x400000)
-        parts = {0: [0xea00000e], drivers.FIQ_VECTOR: vector,                   # b 0x40
+        parts = {0: [0xea00000e], FIQ_VECTOR: vector,                   # b 0x40
                  0x40: [0xe3a0d642, self.bl(0x44, self.OUTER), 0xe51ff004, emu.FIRST_STAGE_END],
                  emu.FIRST_STAGE_END: [0xe3a0d642, *firmware, *LOOP_WFI],       # mov sp, #0x04200000
                  # push {lr}; bl INNER; pop {pc}
@@ -5386,7 +5546,7 @@ class Drivers(MachineCase):
         def case(m):
             m.on_write(clear, lambda _: m.fiq(24, False))
             m.at(2, m.fiq, 24)
-        vector = [self.bl(drivers.FIQ_VECTOR, handler) & ~(1 << 24)]
+        vector = [self.bl(FIQ_VECTOR, handler) & ~(1 << 24)]
         for what, firmware, times in (("taken", enable, 1), ("not enabled", enable[-1:], 0), ("masked", enable[:-1], 0)):
             with self.subTest(what):
                 m = self.run_case(self.program(*poke(self.DONE, 0), *firmware, *SPIN, vector=vector, x10700=count), case)
@@ -5609,9 +5769,10 @@ class Faults(MachineCase):
         for wrong in "5", "5:1", "5=1", "-1:0=0", "0:0=0x100000000":
             with self.subTest(wrong), self.assertRaises(argparse.ArgumentTypeError):
                 options.parse_force(wrong)
-        for addr in 0x1000, 0x4000001, emu.COUNTER_PAGE, sfc.SFC_BASE:
+        for addr in 0x1000, 0x4000001, counter.TICKS, counter.MS, sfc.SFC_BASE:
             with self.subTest(addr), self.assertRaises(SystemExit):
                 self.machine([0], "--force", f"0:{addr:#x}=0")
+        self.machine([0], "--force", f"0:{counter.INT:#x}=0")   # the rest of the counters' page can be
         # a register of a peripheral reads as told, from then on
         m = self.machine(LOOP_WFI, "--max-blocks", str(20 * MS), "--force", "10:0x20100010=7")
         self.assertEqual(m._mmio_read(m.uc, 0x100010, 4, 0x20000000), 0)
@@ -5864,6 +6025,18 @@ class Progress(MachineCase):
         self.assertEqual(native["handled"], python["handled"])
         self.assertEqual(progress.states(progress.merge([native]), native["handled"]),
                          progress.states(progress.merge([python]), python["handled"]))
+
+    def test_counter_page(self):
+        """The registers of the ms counter and its alarm count, though C answers
+        for some: as with --slow, which sees every access."""
+        program = [*poke(counter.TIME, 9), *poke(counter.INT, 1), *peek(counter.MS, self.RESULT), *peek(counter.MS, self.RESULT),
+                   *peek(counter.TICKS, self.RESULT), *peek(counter.INT, self.RESULT), *LOOP_WFI]
+        fast, slow = (progress.measure(self.args(program, "--max-blocks", str(5 * MS), *argv)) for argv in ([], ["--slow"]))
+        self.assertEqual(progress.states(progress.merge([fast]), fast["handled"]),
+                         {addr: (progress.MODELLED, n) for addr, n in
+                          ((counter.TIME, 1), (counter.TICKS, 1), (counter.INT, 2), (counter.MS, 2))})
+        for what in "accesses", "used", "handled":
+            self.assertEqual(fast[what], slow[what])
 
     def test_regress_skips_write_on_failure(self):
         """--regress does not touch docs/progress.json when a scenario fails."""

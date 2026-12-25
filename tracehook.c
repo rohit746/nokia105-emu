@@ -47,7 +47,6 @@ enum {
 };
 
 #define CPSR_T          0x20u
-#define CPSR_I          0x80u
 #define CPSR_MODE       0x1fu
 #define BRANCH_RANGE    0x800
 #define FIRST_STAGE_END 0x00010400u
@@ -67,7 +66,7 @@ struct clock {
 	uint64_t nblocks;
 	uint64_t deadline;
 	uint64_t last_addr;
-	uint32_t irq_pending;
+	uint32_t pending;
 	uint32_t reason;
 	uint32_t spin;
 	uint32_t spin_limit;
@@ -75,9 +74,6 @@ struct clock {
 	uint32_t blocks_per_ms;
 	emu_stop_fn emu_stop;
 	reg_read_fn reg_read;
-	volatile uint32_t *counters;
-	uint64_t next_ms;
-	uint64_t next_tick;
 };
 
 struct rec_last {
@@ -207,20 +203,6 @@ static inline uint8_t running(struct trace *t, uint32_t addr) {
 	if (addr == FIRST_STAGE_END && !t->rom_at_zero)
 		t->first_stage = 0;
 	return program_of(t, addr);
-}
-
-static void update_counters(struct clock *c) {
-	uint64_t n = c->nblocks, per_s = 1000ull * c->blocks_per_ms;
-	if (n >= c->next_ms) {
-		uint64_t ms = n / c->blocks_per_ms;
-		c->counters[3] = (uint32_t)ms;
-		c->next_ms = (ms + 1) * c->blocks_per_ms;
-	}
-	if (n >= c->next_tick) {
-		uint64_t tick = n * 32768 / per_s;
-		c->counters[1] = (uint32_t)tick;
-		c->next_tick = ((tick + 1) * per_s + 32767) / 32768;
-	}
 }
 
 /* --- blocks set --- */
@@ -574,14 +556,12 @@ void trace_block_hook(void *uc, uint64_t addr64, uint32_t size, void *user) {
 	}
 
 	c->nblocks++;
-	if (c->counters)
-		update_counters(c);
 	if (c->nblocks >= c->deadline)
 		stop |= STOP_DEADLINE;
-	if (c->irq_pending) {
+	if (c->pending) {
 		if (!have_cpsr)
 			c->reg_read(uc, c->cpsr_id, &cpsr);
-		if (!(cpsr & CPSR_I))
+		if (c->pending & ~cpsr)
 			stop |= STOP_IRQ;
 	}
 	if (!(stop & STOP_IRQ)) {
