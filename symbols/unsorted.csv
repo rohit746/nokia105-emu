@@ -841,7 +841,6 @@ address,kind,name,module,level,evidence
 0x081003c8,label,,unsorted,L0,inferred: increments by six before checking the next key for zero
 0x08100590,label,,unsorted,L0,inferred: the Thai shaper indexes 0x08154354 by state and the class from 0x081542f8
 0x081009dc,label,,unsorted,L0,inferred: stores the font mode selected before starting the shaping loop in state zero
-0x0810264c,arm,,unsorted,L0,inferred: indexes a table of words in user code by the halfword at offset 8 of what r0 points to
 0x08102cc4,label,,unsorted,L0,inferred: a computed call through a table in user code; symbols/bounds.csv
 0x08106296,label,,unsorted,L0,inferred: loads the separate luminance AC code counts
 0x08106298,label,,unsorted,L0,inferred: loads the padded luminance AC symbol array
@@ -1209,7 +1208,6 @@ address,kind,name,module,level,evidence
 0x08277210,label,,unsorted,L0,inferred: selects another two-word indexed table
 0x082772a8,thumb,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
 0x082773bc,label,,unsorted,L0,"inferred: The alternatives at 0x080e755c and 0x082773bc supply empty strings to 0x082772a8, which measures a string and reserves one extra byte"
-0x082773ec,thumb,,unsorted,L0,observed: starts with a push
 0x082790d6,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x08279200,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
 0x0827923c,label,,unsorted,L0,"observed: in 0x082773ec, whose code comes here with branches, or from right before, as well as with a bl; it uses that stack frame and makes none"
