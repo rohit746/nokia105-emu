@@ -5,7 +5,9 @@ address,kind,name,module,level,evidence
 0x080159ca,thumb,alarm_snooze,alarm,L2,"int (which, *alarm, count): lets an alarm of 0 to 4 ring again in ten minutes, as the entry five places behind it, up to three times; 0 when it was the last; inferred: from its code"
 0x08015b14,thumb,alarm_ring_way_start,alarm,L2,"int (void): rings by the profile's byte at 0xd: 0 not, 3 with a vibration in front; 1; inferred: from its code"
 0x08016f00,thumb,alarm_next_day_set,alarm,L2,int (*alarm): finds the day that an entry of the alarm table comes next and writes it to +0x14; 0 when it comes no more; inferred: from its code
+0x08017478,thumb,alarm_tone_file_read,alarm,L2,"int (which, *to): reads the name of the file that an alarm has as its tone, 0x202 bytes; inferred: from its code"
 0x08017644,thumb,alarm_due,alarm,L1,int (*alarm): what happens when the time of an alarm has come: one without days is off then; inferred: from its code
+0x080178dc,thumb,alarm_tone_file_write,alarm,L2,"bool (which, *from): writes it; inferred: from its code"
 0x08017942,thumb,alarm_store,alarm,L1,"(*alarm, *text): sets the timer of an entry of the alarm table and writes it and its text to NV; inferred: from its code"
 0x08017c44,thumb,alarm_table_load,alarm,L2,"int (void): reads the alarm table, item 0xd31, and the 22 texts behind it, starts the timers and writes what is missing: 0 to 9 ring at 9:00, 10 to 19 remind, 20 and 21 switch the phone on and off; inferred: from its code"
 0x0801848e,thumb,alarm_tone_get,alarm,L2,"int (which): the number of an alarm's tone, +0x54 of its item from 0xd32 on; 18 for a file; inferred: from its code"

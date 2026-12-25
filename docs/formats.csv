@@ -1,22 +1,22 @@
 format,area,leads,what,code,state,parser,test,open
-boot_header,flash,flash:boot_header,"the first stage's head: a mark for the boot ROM, how many words the boot ROM checks, and the tag at its end",bootrom:0x000020b8 0x080c9958 0x000147e4 boot1:0x40005fd8,read,flashmap.derive,,tools/flashmap.py only reads it: the count and the tag; the words between them are neither named nor kept
-image_header,flash,flash:image_header,"where the kernel's and the MMI container start, from the image's start, with the same tag at its end",0x000228d6 0x040c4200,read,flashmap.derive,,tools/flashmap.py only reads it: the two places and the tag
-chip_table,flash,flash:chip_table flash:boot1_chip_table,"flash chips, 0x20 bytes each, up to an empty one: the chip's number and the address of its layout",0x040c486c boot1:0x40008c88,read,flashmap.chip_table,,tools/flashmap.py only reads it: the end and the layouts' addresses
-flash_layout,flash,flash:flash_layout flash:boot1_flash_layout,"where the areas of the flash are, 0x44 bytes for each size of sector",0x040c418a boot1:0x4000670c boot1:0x40008b0c,read,flashmap.derive,,tools/flashmap.py only reads it: 8 of the 17 words
-scatter_table,flash,flash:segments_table flash:boot1_scatter_table,"the linker's list of what to copy, decode and clear at the start: source, target, size and function",0x000007f0 0x00010954,read,flashmap.scatter,,tools/flashmap.py only reads it
-linker_compression,flash,flash:boot1_iram9 flash:kern_data2,"the linker's compression: tokens with literals, zeros and references back",0x0000082c 0x00010990,read,flashmap.unpack,,nothing packs it again
-secure_header,flash,flash:secure_header,0x200 bytes that name the block with the signature behind them,0x000013d0,none,,,"its fields fit what follows (inferred), and nothing reads it in a run; 0x000013d0 reads only the block behind it"
-image_signature,flash,flash:image_signature,"the block of 0x200 bytes in front of the image: the image's size, a hash and a signature",0x000013d0 0x00004834,read,flashmap.derive,,tools/flashmap.py only reads it: the image's size
-boot_key,flash,flash:boot_key,an RSA public key: the exponent and a modulus of 2048 bits,0x000013f0 0x00004834,none,,,no parser takes the two numbers apart
-container,flash,flash:mmi_container flash:kern_container,"16 bytes in front of a container: a tag, its size and how many descriptors follow",0x0002297a 0x000182a4,read,flashmap.derive,,tools/flashmap.py only reads it
-mmi_descriptor,flash,flash:mmi_descriptors,"a part of the MMI container, 0x14 bytes: a tag, a name, where it starts, its size and the size of a page",0x000182dc,read,flashmap.derive,,tools/flashmap.py only reads it
-kern_descriptor,flash,flash:kern_descriptor,"the kernel's stream, 0x28 bytes: a tag, a name, where it starts, its size and the size it decodes to",0x00022992 0x000229bc,read,flashmap.derive,,tools/flashmap.py only reads it: three of its words
-pages,flash,flash:user_pages_header flash:user_page_table flash:rsrc_pages_header flash:rsrc_page_table,"a part in pages: a head with the size and the number of the streams, the streams, and where each starts",0x0001883c 0x000183bc,read,flashmap.pages,,tools/flashmap.py only reads it
-lzma_stream,flash,flash:kern flash:user_pages flash:rsrc_pages,"LZMA in Spreadtrum's variant, which has no literals that depend on the byte a match would give; the DSP's program inside the kernel is one too",0x0002269c,read,lzma_engine.decode,,nothing makes such a stream yet
+boot_header,flash,flash:boot_header,"the first stage's head: a mark for the boot ROM, how many words the boot ROM checks, and the tag at its end",bootrom:0x000020b8 0x080c9958 0x000147e4 boot1:0x40005fd8,parsed,flashimage.BOOT_HEADER,test_flashimage.TheImage.test_every_header_comes_back,unknown_20 unknown_30: zeros and an erased word
+image_header,flash,flash:image_header,"where the kernel's and the MMI container start, from the image's start, with the same tag at its end",0x000228d6 0x040c4200,parsed,flashimage.IMAGE_HEADER,test_flashimage.TheImage.test_every_header_comes_back,
+chip_table,flash,flash:chip_table flash:boot1_chip_table,"flash chips, 0x20 bytes each, up to an empty one: the chip's number and the address of its layout",0x040c486c boot1:0x40008c88,parsed,flashimage.CHIP,test_flashimage.TheImage.test_every_header_comes_back,unknown_6 unknown_8 unknown_16 unknown_17
+flash_layout,flash,flash:flash_layout flash:boot1_flash_layout,"where the areas of the flash are, 0x44 bytes for each size of sector",0x040c418a boot1:0x4000670c boot1:0x40008b0c,parsed,flashimage.FLASH_LAYOUT,test_flashimage.TheImage.test_every_header_comes_back,unknown_8 unknown_24 unknown_28 unknown_2c unknown_30
+scatter_table,flash,flash:segments_table flash:boot1_scatter_table,"the linker's list of what to copy, decode and clear at the start: source, target, size and function",0x000007f0 0x00010954,parsed,flashimage.LOAD,test_flashimage.TheImage.test_what_was_built_has_the_same_parts,
+linker_compression,flash,flash:boot1_iram9 flash:kern_data2,"the linker's compression: tokens with literals, zeros and references back",0x0000082c 0x00010990,parsed,flashimage.pack,test_flashimage.Linker.test_there_and_back,
+secure_header,flash,flash:secure_header,0x200 bytes that name the block with the signature behind them,0x000013d0,parsed,flashimage.SECURE_HEADER,test_flashimage.TheImage.test_every_header_comes_back,what the kind and the number of its two parts say; nothing reads them in a run
+image_signature,flash,flash:image_signature,"the block of 0x200 bytes in front of the image: the image's size, a hash and a signature",0x000013d0 0x00004834,parsed,flashimage.SIGNATURE,test_flashimage.TheImage.test_every_header_comes_back,nobody but the maker can make a signature for another image
+boot_key,flash,flash:boot_key,an RSA public key: the exponent and a modulus of 2048 bits,0x000013f0 0x00004834,parsed,flashimage.KEY,test_flashimage.TheImage.test_every_header_comes_back,
+container,flash,flash:mmi_container flash:kern_container,"16 bytes in front of a container: a tag, its size and how many descriptors follow",0x0002297a 0x000182a4,parsed,flashimage.CONTAINER,test_flashimage.TheImage.test_every_header_comes_back,
+mmi_descriptor,flash,flash:mmi_descriptors,"a part of the MMI container, 0x14 bytes: a tag, a name, where it starts, its size and the size of a page",0x000182dc,parsed,flashimage.PART,test_flashimage.TheImage.test_every_header_comes_back,
+kern_descriptor,flash,flash:kern_descriptor,"the kernel's stream, 0x28 bytes: a tag, a name, where it starts, its size and the size it decodes to",0x00022992 0x000229bc,parsed,flashimage.KERNEL_PART,test_flashimage.TheImage.test_every_header_comes_back,unknown_14 unknown_18
+pages,flash,flash:user_pages_header flash:user_page_table flash:rsrc_pages_header flash:rsrc_page_table,"a part in pages: a head with the size and the number of the streams, the streams, and where each starts",0x0001883c 0x000183bc,parsed,flashimage.write_pages,test_flashimage.TheImage.test_what_was_built_has_the_same_parts,
+lzma_stream,flash,flash:kern flash:user_pages flash:rsrc_pages,"LZMA in Spreadtrum's variant, which has no literals that depend on the byte a match would give; the DSP's program inside the kernel is one too",0x0002269c,parsed,lzma_pack.pack,test_flashimage.Lzma.test_the_same_bytes_as_ever,
 code,flash,flash:boot1_vectors flash:boot1_vector_targets flash:boot1_code flash:boot1_constants flash:vectors flash:ps flash:ps_constants flash:boot1_psram flash:boot1_psram_data flash:boot1_iram0 flash:boot1_iram0_data flash:boot1_iram3 flash:kern_data flash:iram0 flash:iram2,"what runs, and the constants linked with it: the track Code discovery counts these bytes",,no format,,,
 erased,flash,flash:free flash:boot_key_fill flash:boot1_fill,"erased up to the next object, and nothing reads it",,no format,,,
-dsp_container,program,dsp:head,"the DSP's programs in the kernel's own stream: a number and a size in words for each of five, then the programs",0x0402fa7e,none,,,read from the code; no parser yet
-dsp_patch,program,dsp:patch,"the tables that the DSP gets one after another once it runs: a mark, then for each how many words, and the words",0x0402f5c0 0x0402ed60,none,,,read from the code; no parser yet
+dsp_container,program,dsp:head,"the DSP's programs in the kernel's own stream: a number and a size in words for each of five, then the programs",0x0402fa7e,parsed,dspimage.Image,test_flashimage.Dsp.test_there_and_back,
+dsp_patch,program,dsp:patch,"the tables that the DSP gets one after another once it runs: a mark, then for each how many words, and the words",0x0402f5c0 0x0402ed60,parsed,dspimage.Program,test_flashimage.Dsp.test_there_and_back,what the DSP does with each
 dsp_program,program,dsp:program,"the DSP's code, words without a head: the track DSP counts them",,no format,,,
 dial_code,program,table:DialCode,"a dial code: the address of its text, its number, a number of its kind and a function",0x0818d1d0 0x0818d2a2,parsed,uitables.DialCode,test_interface.Records.test_words,what the kind is for
 language_code,program,table:LanguageCode,a dial code for a language,0x0818d14a 0x0818d1a4,parsed,uitables.LanguageCode,test_interface.Records.test_words,
@@ -45,7 +45,7 @@ rectangle,resources,resource:rectangles,four numbers of 16 bits and whether it i
 logo,resources,resource:logo,the picture that the phone starts with and a line of a picture table behind it,0x04015f14,parsed,resources.decode,test_resources.ResourceImage.test_there_and_back,
 language_names,resources,resource:lang,a number and a name in 20 bytes for each language,0x040132fa,parsed,resources.decode,test_resources.ResourceImage.test_there_and_back,no code was found that reads it
 entry_names,resources,resource:cscs,names that whoever built the image gave to entries,0x040132fa,parsed,resources.Name,test_resources.ResourceImage.test_there_and_back,no code was found that reads it
-dictionary,resources,resource:others,"the words that the text input guesses by, in parts of 15,360 bytes",0x082773ec,raw,resources.Data,test_resources.ResourceImage.test_there_and_back,"the head and the coded words, all of its bytes"
+dictionary,resources,resource:others,"the words that the text input guesses by, in parts of 15,360 bytes",0x082773ec,raw,resources.Data,test_resources.ResourceImage.test_there_and_back,"the head and the coded words, all of its bytes: the input method's code reads them (0x082773ec), and how isn't worked out"
 abm,resources,picture:Abm,"ABM: a picture with a palette, plain or in runs, of six kinds",0x0406a594 0x0409a2e0 0x0409a340,parsed,pictures.Abm,test_resources.Pictures.test_every_kind,
 sabm,resources,picture:Sabm,"sabm: a picture that fills a larger place, around an ABM or plain dots",0x0401b970 0x081ebe5c,parsed,pictures.Sabm,test_resources.Pictures.test_filling,the bytes 5 and 7
 smovargb,resources,picture:Movie,SMOVARGB: an animation of ABM pictures,0x0406a974,parsed,pictures.Movie,test_resources.Pictures.test_movie,
@@ -53,7 +53,7 @@ bitmap,resources,picture:Bitmap,BM: a bitmap of 16 bits with runs of the firmwar
 sgif,resources,picture:Gif,SGIF: 12 bytes in front of a GIF,0x0406cb08,parsed,pictures.Gif,test_resources.Pictures.test_kept_as_coded,
 sjpg,resources,picture:Jpeg,"SJPG: size and quality in front of the scan of a JPEG, whose heads the firmware makes",0x0406cf90 0x0407cc78,parsed,pictures.Jpeg,test_resources.Pictures.test_kept_as_coded,
 drawn_picture,resources,picture:Drawn,user: the name of a picture that code draws,0x0401b9a2 0x081ecf40,parsed,pictures.Drawn,test_resources.Pictures.test_kept_as_coded,
-bitmap_ck_vm,resources,picture:CK picture:VM,"CK and VM: a bitmap of another packing, and several in one",0x040311fc 0x04030f50,none,,,"the decoder takes them, and the image has none"
+bitmap_ck_vm,resources,picture:CK picture:VM,"CK and VM: a bitmap of another packing, and several in one",0x040311fc 0x04030f50,none,,,"the decoder takes them, and neither the image nor the phone's own code makes one: there is nothing to compare a parser with"
 gif,resources,,"GIF, in the resources and in files",,standard,,,
 jpeg,resources,,"JPEG (ITU-T T.81), in the resources and in files",,standard,,,
 midi,resources,,"Standard MIDI File, as tones, in the resources, the program and in files",,standard,,,
@@ -61,8 +61,8 @@ wav,resources,,"RIFF WAVE, as tones, recordings and files",,standard,,,
 amr,resources,,"AMR (RFC 4867), as tones, recordings and files",,standard,,,
 mp3,resources,,"MPEG audio, as tones and files",,standard,,,
 opentype,resources,,"OpenType's cmap, GDEF, GSUB and GPOS inside the fonts",,standard,,,
-parameter_sector,storage,flash:param_sector,the SIM lock's record of 0x1a18 bytes,0x080f96bc 0x080f9706,raw,nvstore.Parameters,test_nvstore.RoundTrip.test_any_bytes_come_back,"the lock's settings, 0x14ec bytes, stay as they are"
-imei_backup,storage,flash:imei_backup,four numbers of the IMEI's form in the first stage,0x0800ae2c 0x0800ada8 0x0800adec 0x0800ae62,none,,,nvstore.py leaves it out
+parameter_sector,storage,flash:param_sector,the SIM lock's record of 0x1a18 bytes,0x080f96bc 0x080f9706,raw,nvstore.Parameters,test_nvstore.RoundTrip.test_any_bytes_come_back,"the SIM lock's settings, 0x14ec bytes, stay as they are: 0x080f96bc hands them on whole, and what is in them isn't worked out"
+imei_backup,storage,flash:imei_backup,four numbers of the IMEI's form in the first stage,0x0800ae2c 0x0800ada8 0x0800adec 0x0800ae62,parsed,flashimage.IMEI_BACKUP,test_flashimage.TheImage.test_the_copy_of_the_identities,
 fixed_nv,storage,flash:fixed_nv,"the factory's items one behind the other, a checksum, and a mark of the last change",0x0400d88e 0x0405f1a6,parsed,nvstore.FixedNV,test_nvstore.Fixed.test_a_sector_byte_for_byte,
 product_info,storage,flash:product_info,"what the factory's stations noted: serial numbers, names and results",0x04037830 0x08042e48,parsed,nvstore.ProductInfo,test_nvstore.Fixed.test_the_stations,
 running_nv,storage,flash:running_nv,"13 sectors with records of items, one of them spare for cleaning",0x040339a2 0x04033350 0x04033174,parsed,nvstore.RunningNV,test_nvstore.RoundTrip.test_any_bytes_come_back,
@@ -73,13 +73,13 @@ arrow_keys,storage,item:0x2bf,what the four arrow keys open,docs/nv-items.csv,pa
 wallpaper_place,storage,item:0x2c1,"the wallpaper's size, drive and kind of dots",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 bank_app_1,storage,item:0x2d4,0x450 bytes of the bank app,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,1104 of its 1104 bytes: unknown_0
 bank_app_2,storage,item:0x2d5,0x1f8 bytes of the bank app,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,504 of its 504 bytes: unknown_0
-setting_number,storage,item:0x2d6 item:0x2d7 item:0x2d8 item:0x2d9 item:0x2da item:0x2db item:0x2e1 item:0x2e7 item:0x2ea item:0x515 item:0x524 item:0x52f-0x536 item:0xd17 item:0xd18 item:0xd19 item:0xd1b item:0xd1d item:0xd1e item:0xd1f item:0xd24 item:0xd25 item:0xd26 item:0xd27 item:0xd28 item:0xd29 item:0xd2a item:0xd30 item:0xd48 item:0xd4f item:0xd50 item:0xd52 item:0xd54 item:0xd55 item:0xd56 item:0xd57 item:0xd59 item:0xd5a item:0xd5d item:0xd5f item:0xd6c item:0xd70 item:0xd73 item:0xd74 item:0xd78 item:0xd7a item:0xd7c item:0xd7e item:0xd86 item:0xd88 item:0xd8b item:0xd8e item:0xd91 item:0xd92 item:0xd97 item:0xd98 item:0xd99 item:0xd9b item:0xd9c item:0xda3 item:0xda4 item:0xda6 item:0xda7 item:0xda8 item:0xdaa item:0xdac item:0xdb1,"settings and counts of one number of 1, 2 or 4 bytes whose meaning is known",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+setting_number,storage,item:0x6 item:0x12 item:0x177 item:0x1a9 item:0x1ad item:0x1ae item:0x258 item:0x285 item:0x294 item:0x295 item:0x296 item:0x298 item:0x29e item:0x2c2 item:0x2d0 item:0x2d1 item:0x2d6 item:0x2d7 item:0x2d8 item:0x2d9 item:0x2da item:0x2db item:0x2e1 item:0x2e7 item:0x2ea item:0x515 item:0x524 item:0x52f-0x536 item:0xd17 item:0xd18 item:0xd19 item:0xd1b item:0xd1d item:0xd1e item:0xd1f item:0xd24 item:0xd25 item:0xd26 item:0xd27 item:0xd28 item:0xd29 item:0xd2a item:0xd30 item:0xd48 item:0xd4f item:0xd50 item:0xd52 item:0xd54 item:0xd55 item:0xd56 item:0xd57 item:0xd59 item:0xd5a item:0xd5d item:0xd5f item:0xd6c item:0xd70 item:0xd73 item:0xd74 item:0xd78 item:0xd7a item:0xd7c item:0xd7e item:0xd84 item:0xd86 item:0xd88 item:0xd8b item:0xd8e item:0xd91 item:0xd92 item:0xd97 item:0xd98 item:0xd99 item:0xd9b item:0xd9c item:0xda3 item:0xda4 item:0xda6 item:0xda7 item:0xda8 item:0xdaa item:0xdac item:0xdb1,"settings and counts of one number of 1, 2 or 4 bytes whose meaning is known",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 templates,storage,item:0x2dd,ten texts for messages,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 message_marks,storage,item:0x2de,a byte for each of the 500 messages,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
-broadcast_topics,storage,item:0x2e3,35 topics of broadcasts: a number and 126 bytes,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,4411 of its 4482 bytes: unknown_1 topics[].unknown_2
-broadcast_languages,storage,item:0x2e4,which languages of broadcasts are taken,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,16 of its 16 bytes: unknown_0
-broadcast_counts,storage,item:0x2e5,two numbers of 16 bits,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
-broadcast_topic_counts,storage,item:0x2e6,two numbers of 16 bits,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+broadcast_topics,storage,item:0x2e3,"35 topics of broadcasts: a number, a name and whether it is taken",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,topics[].unknown_7f
+broadcast_languages,storage,item:0x2e4,a byte for each of 16 languages of broadcasts,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+broadcast_counts,storage,item:0x2e5,how many broadcasts are kept,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+broadcast_topic_counts,storage,item:0x2e6,how many topics there are,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 message_boxes,storage,item:0x2e8,a number for each of the 500 messages,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 typed_code,storage,item:0x2e9 item:0xd68,a code of up to 8 characters and its length,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 message_counts,storage,item:0x2ec,how many messages were sent and received,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
@@ -94,8 +94,8 @@ favourite,storage,item:0x526-0x52d,the contact that a key dials,docs/nv-items.cs
 screened_numbers,storage,item:0x52e,ten screened numbers,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 contact_group,storage,item:0x537-0x546,a group of contacts and its name,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_2
 contact,storage,item:0x547-0xd16,"a contact: number, groups, phone number and name",docs/nv-items.csv,parsed,records.of,test_records.Layouts.test_a_contact,unknown_8
-iq_settings,storage,item:0xd1c,how the engineering menu records the radio,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,168 of its 168 bytes: unknown_0
-browser_texts,storage,item:0xd23,the browser's typed name and profile,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,1026 of its 1026 bytes: unknown_0
+iq_settings,storage,item:0xd1c,how the engineering menu records the radio,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_3 captures[].unknown_14
+browser_texts,storage,item:0xd23,the browser's typed name and profile,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_200 unknown_401
 alarm_table,storage,item:0xd31,"22 alarms and reminders: when, which days, how often put off",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,alarms[].unknown_2 alarms[].unknown_d alarms[].unknown_21
 alarm,storage,item:0xd32-0xd47,an alarm's text and tone,docs/nv-items.csv,parsed,records.of,test_records.Layouts.test_an_alarm,unknown_56
 wallpaper_file,storage,item:0xd49,"the wallpaper's file, its date and time",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_209
@@ -107,7 +107,7 @@ chosen_file,storage,item:0xd6d item:0xd6e,"a file's name, its length and whether
 number_list,storage,item:0xd7b item:0xd7f,50 refused or allowed numbers with names,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 sos_message,storage,item:0xd89,the text that SOS sends,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 sos_numbers,storage,item:0xd8a,the five SOS numbers,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
-home_screen_shows,storage,item:0xd8c,what the home screen shows,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,39 of its 40 bytes: unknown_1
+home_screen_shows,storage,item:0xd8c,what the home screen shows,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"36 of its 40 bytes: unknown_4. Those who take the record look only at its first byte (0x0804fa22, 0x0821ff46), and 0x08191986 at three more"
 sim_name,storage,item:0xd8f,the SIM's name and pictures,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_0 unknown_1c
 security_code,storage,item:0xd94,the hash of the security code,docs/nv-items.csv,parsed,records.of,test_records.Layouts.test_the_security_code,
 wallpaper,storage,item:0xd96,"the wallpaper's number, kind and placing",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_2
@@ -117,93 +117,94 @@ welcome_note,storage,item:0xdab,the welcome note,docs/nv-items.csv,parsed,record
 timed_profile,storage,item:0xdae,until when a profile holds,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_5
 go_to_options,storage,item:0xdaf,the order of the list Go to,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 go_to_options_2,storage,item:0xdb0,which entries of Go to are shown,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
-identity_number,storage,item:0x5 item:0x179 item:0x186 item:0x1e4,a number of the IMEI's form,docs/nv-items.csv,none,,,records.py has no layout for it
+identity_number,storage,item:0x5 item:0x179 item:0x186 item:0x1e4,a number of the IMEI's form,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 dsp_items,storage,item:0x4 item:0x8,"the DSP's program and its patch, for a phone that has its own",docs/nv-items.csv,none,,,"this phone has neither, so there is nothing to look at but the code that takes them"
-fixed_nv_backup,storage,item:0x18d item:0x18e,a copy of the fixed NV and of the product information,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_1,storage,item:0x1aa,records of 0x1f8 bytes for the sound,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_2,storage,item:0x1ac,records of 0x230 bytes for the sound,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_3,storage,item:0x1b0,records of 0x106 bytes for the sound,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_4,storage,item:0x1b8,records of 0x220 bytes for the sound,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_5,storage,item:0x1b9,records of 0x178 bytes for the sound,docs/nv-items.csv,none,,,records.py has no layout for it
-sound_table_counts,storage,item:0x1b7,two counts of 5 bits,docs/nv-items.csv,none,,,records.py has no layout for it
-compared_numbers,storage,item:0x299 item:0x29a item:0x2a6,16 texts of 16 bytes that a number is compared with,docs/nv-items.csv,none,,,records.py has no layout for it
-stack_item_11,storage,item:0x11 item:0x189,16 bytes for each SIM,docs/nv-items.csv,none,,,records.py has no layout for it
-network_selection,storage,item:0x9 item:0x17a,"whether a network was chosen by hand, and which one",docs/nv-items.csv,none,,,records.py has no layout for it
-named_number,storage,item:0x6 item:0x177 item:0x1a9 item:0x1ad item:0x1ae item:0x258 item:0x285 item:0x294 item:0x295 item:0x296 item:0x298 item:0x29e item:0x2c2 item:0x2d0 item:0x2d1 item:0xd84,"one number of 1, 2 or 4 bytes whose meaning docs/nv-items.csv has",docs/nv-items.csv,none,,,records.py has no layout for it
-unnamed_number,storage,item:0xa item:0xb item:0xc item:0xd item:0x12 item:0x14 item:0x1a item:0x1f item:0x2c item:0x19f item:0x1d9-0x1da item:0x25b item:0x25e item:0x25f item:0x260 item:0x26c item:0x26d item:0x26f item:0x2a2 item:0x2ac item:0x2c5 item:0x2c6 item:0x2cc item:0x2cd-0x2ce item:0x2cf item:0x2d2 item:0x2dc item:0x2df item:0x2e0 item:0x525 item:0xd1a item:0xd2d item:0xd2f item:0xd53 item:0xd58 item:0xd5b item:0xd60 item:0xd62 item:0xd63 item:0xd66 item:0xd69 item:0xd6a item:0xd75 item:0xd79 item:0xd7d item:0xd80 item:0xd87 item:0xd90 item:0xda2 item:0xda5 item:0xda9 item:0xdad,"one number of 1, 2 or 4 bytes that the firmware reads or writes",docs/nv-items.csv,none,,,what each means
+fixed_nv_backup_1,storage,item:0x18e,"a copy of the fixed NV's items, with their checksum and number in front",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+fixed_nv_backup_2,storage,item:0x18d,"a copy of the product information, with its place and checksum behind it",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+sound_table_1,storage,item:0x1aa,the codec's volumes and switches for each way of the sound,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,records[].unknown_10 records[].unknown_24 records[].ways[].unknown_0 records[].ways[].unknown_c records[].ways[].unknown_56 records[].unknown_172 records[].unknown_17a records[].unknown_1ba records[].unknown_1da records[].unknown_1f4
+sound_table_2,storage,item:0x1ac,the voice library's settings for each way of the sound,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,records[].receiving.unknown_e records[].receiving.unknown_42 records[].receiving.unknown_4e records[].receiving.unknown_56 records[].sending.unknown_e records[].sending.unknown_16 records[].sending.unknown_1e records[].sending.unknown_86 records[].sending.unknown_aa records[].sending.unknown_b2 records[].unknown_1c2 records[].unknown_1e0 records[].unknown_20a
+sound_table_3,storage,item:0x1b0,the gains of a call for each way of the sound,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,records[].unknown_10 records[].unknown_16 records[].unknown_98 records[].unknown_d8
+sound_table_4,storage,item:0x1b8,the equalizer: six modes of eight bands for each way of the sound,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,records[].modes[].bands[].unknown_6 records[].unknown_1aa
+sound_table_5,storage,item:0x1b9,the owner's steps of the equalizer's bands,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_32
+sound_table_counts,storage,item:0x1b7,two counts of 5 bits,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+compared_numbers,storage,item:0x299 item:0x29a item:0x2a6,16 texts of 16 bytes that a dialled number is compared with,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+stack_item_11,storage,item:0x11 item:0x189,16 bytes for each SIM,docs/nv-items.csv,none,,,"the stack keeps 16 bytes of the cell it was on (0x0824ac30, 0x080dd6f6); what they are isn't worked out"
+network_selection,storage,item:0x9 item:0x17a,"whether a network was chosen by hand, and which one",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_1
+unnamed_number,storage,item:0xa item:0xb item:0xc item:0xd item:0x14 item:0x1a item:0x1f item:0x2c item:0x19f item:0x25b item:0x25e item:0x25f item:0x260 item:0x26c item:0x26d item:0x26f item:0x2a2 item:0x2ac item:0x2c5 item:0x2c6 item:0x2cc item:0x2cd-0x2ce item:0x2cf item:0x2d2 item:0x2dc item:0x2df item:0x2e0 item:0x525 item:0xd1a item:0xd2d item:0xd2f item:0xd53 item:0xd58 item:0xd5b item:0xd60 item:0xd62 item:0xd63 item:0xd66 item:0xd69 item:0xd6a item:0xd75 item:0xd79 item:0xd7d item:0xd80 item:0xd87 item:0xd90 item:0xda2 item:0xda5 item:0xda9 item:0xdad,"one number of 1, 2 or 4 bytes that the firmware reads or writes",docs/nv-items.csv,none,,,what each means isn't worked out; docs/nv-items.csv has who reads it
 unread_byte,storage,item:0x23 item:0x178 item:0x188 item:0x1e8-0x1ea item:0x259-0x25a item:0x25c-0x25d item:0x262-0x265 item:0x270-0x272 item:0x280-0x283 item:0x286-0x28d item:0x29f-0x2a1 item:0x2a3-0x2a5 item:0x2a9-0x2aa,"37 bytes of the fixed NV, an item each",docs/nv-items.csv,none,,,what each means: only what copies all of the fixed NV reads them
-layout_settings,storage,item:0x1,the version of the layout and the settings of layer 1 and the UARTs,docs/nv-items.csv,none,,,records.py has no layout for it
-calibration,storage,item:0x2,the radio's calibration and the version of the fixed NV,docs/nv-items.csv,none,,,records.py has no layout for it
-layer1_settings,storage,item:0x3,the settings of layer 1,docs/nv-items.csv,none,,,records.py has no layout for it
-audio_modes,storage,item:0x7,a record of 0x2f4 bytes for each audio mode,docs/nv-items.csv,none,,,records.py has no layout for it
+layout_settings,storage,item:0x1,the version of the layout and the settings of layer 1 and the UARTs,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,layer 1 keeps its address (0x0404a538); what it takes from the rest isn't worked out. 996 of its 1012 bytes: unknown_2 unknown_5e unknown_316 unknown_31a unknown_3c6
+calibration,storage,item:0x2,the radio's calibration and the version of the fixed NV,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"the values are measured in the factory for each phone. The firmware finds them for the factory's tool by number (0x0402c5c8) and hands them to the DSP (0x0402f218); what each number is, only the tool and the DSP's program would tell. 5990 of its 6020 bytes: unknown_item_48 unknown_4 unknown_item_30 unknown_14 unknown_18 bands[].unknown_0 bands[].unknown_item_31 bands[].unknown_item_32 bands[].unknown_item_33 bands[].unknown_item_34 bands[].unknown_item_35 bands[].unknown_88 bands[].unknown_item_36 bands[].unknown_item_37 bands[].unknown_item_38 bands[].unknown_item_39 bands[].unknown_item_3a bands[].unknown_item_3b bands[].unknown_item_17 bands[].unknown_item_18 bands[].unknown_25a bands[].unknown_item_12 bands[].unknown_318 unknown_16e0 unknown_173a unknown_1764"
+layer1_settings,storage,item:0x3,the settings of layer 1,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"most of it goes to the DSP as tables (0x0402edec), whose program isn't read. 169 of its 174 bytes: unknown_0 unknown_37 unknown_7b"
+audio_modes,storage,item:0x7,a record of 0x2f4 bytes for each way of the sound,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"0x081ee9fc sets switches at +0x10, +0x14 and +0x5a, and 0x081fe424 takes two numbers; the rest isn't worked out. 6624 of its 6804 bytes: modes[].unknown_10 modes[].unknown_1c modes[].unknown_286"
 item_e,storage,item:0xe,5 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_f,storage,item:0xf,4 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-clock_base,storage,item:0x10,the date the RTC counts from,docs/nv-items.csv,none,,,records.py has no layout for it
-item_13,storage,item:0x13,8 bytes; one of them notes what the phone found when it camped on a cell,docs/nv-items.csv,none,,,records.py has no layout for it
-log_channels,storage,item:0x15,which channels of the diagnostic log are on,docs/nv-items.csv,none,,,records.py has no layout for it
-production_settings,storage,item:0x16,"the ports' modes and rates, and the RTC's alarm and drift",docs/nv-items.csv,none,,,records.py has no layout for it
-item_1c,storage,item:0x1c,9 bytes that the stack reads at its start,docs/nv-items.csv,none,,,records.py has no layout for it
-item_28,storage,item:0x28,"a size and up to 0x100 bytes, which the start of a SIM takes",docs/nv-items.csv,none,,,records.py has no layout for it
+clock_base,storage,item:0x10,the date the RTC counts from,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_5
+item_13,storage,item:0x13,8 bytes; one of them notes what the phone found when it camped on a cell,docs/nv-items.csv,none,,,"byte 4 is layer 1's, byte 6 and a bit for each SIM in byte 7 are the stack's; what they mean isn't worked out"
+log_channels,storage,item:0x15,which channels of the diagnostic log are on,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_191
+production_settings,storage,item:0x16,"the ports' modes and rates, and the RTC's alarm and drift",docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,what no function of the ledger's module boot asks for. 264 of its 300 bytes: unknown_d unknown_10 unknown_12 unknown_88 unknown_9c
+item_1c,storage,item:0x1c,9 bytes that the stack reads at its start,docs/nv-items.csv,none,,,0x080803d4 hands all nine to the protocol stack at its start; what each means isn't worked out
+sim_abilities,storage,item:0x28,"what the phone can do for a SIM card's applications, a bit each",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 item_17c,storage,item:0x17c,296 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_17d,storage,item:0x17d,12 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_17f,storage,item:0x17f,4 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_187,storage,item:0x187,8 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-adc_calibration,storage,item:0x190,what the ADC's readings are worked out with,docs/nv-items.csv,none,,,records.py has no layout for it
-item_191,storage,item:0x191,"6 bytes that the factory's tool writes, and two that stay",docs/nv-items.csv,none,,,records.py has no layout for it
-item_193,storage,item:0x193,44 bytes that the factory's tool writes and reads,docs/nv-items.csv,none,,,records.py has no layout for it
+adc_calibration,storage,item:0x190,"what the ADC's readings are worked out with, and the battery's curves",docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,four more curves that nothing takes (0x04015728 takes the first two). 118 of its 232 bytes: unknown_1c unknown_5c
+item_191,storage,item:0x191,"6 bytes that the factory's tool writes, and two that stay",docs/nv-items.csv,none,,,"only the factory's tool writes and reads it, by 0x0402687e and 0x040268c4, and nothing else in the firmware"
+item_193,storage,item:0x193,44 bytes that the factory's tool writes and reads,docs/nv-items.csv,none,,,"only the factory's tool writes and reads it, by 0x04026826 and 0x04026854, and nothing else in the firmware"
 item_194,storage,item:0x194,20 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-languages,storage,item:0x195,a byte for each of 91 languages: whether the phone has it,docs/nv-items.csv,none,,,records.py has no layout for it
-item_199,storage,item:0x199,"6 bytes that the factory's tool writes, and 14 that stay",docs/nv-items.csv,none,,,records.py has no layout for it
-assertion_texts,storage,item:0x19a-0x19e,"the texts of the last assertions, one in each, in turn",docs/nv-items.csv,none,,,records.py has no layout for it
-fm_tuning,storage,item:0x1a1,the tuner's settings,docs/nv-items.csv,none,,,records.py has no layout for it
-item_1a5,storage,item:0x1a5-0x1a8,"four records of 0xc6 bytes, which an AT command reads and writes",docs/nv-items.csv,none,,,records.py has no layout for it
-item_1af,storage,item:0x1af,64 bytes that an AT command of the audio reads and writes,docs/nv-items.csv,none,,,records.py has no layout for it
+languages,storage,item:0x195,a byte for each of 91 languages: whether the phone has it,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_5b
+item_199,storage,item:0x199,"6 bytes that the factory's tool writes, and 14 that stay",docs/nv-items.csv,none,,,"only the factory's tool writes and reads its first 6 bytes, by 0x040268f8 and 0x0402693e, and nothing else in the firmware"
+assertion_texts,storage,item:0x19a-0x19e,"the texts of the last assertions, one in each, in turn",docs/nv-items.csv,none,,,"a number in the first two bytes tells the latest (0x081e99c4), the rest is text; an item is as long as its text, and records.py has only layouts of a fixed size"
+fm_tuning,storage,item:0x1a1,the tuner's settings,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"only 0x04017c86 reads it, and none of the last 52 bytes. 66 of its 96 bytes: unknown_2 unknown_a unknown_2c"
+item_1a5,storage,item:0x1a5-0x1a8,"four records of 0xc6 bytes, which an AT command reads and writes",docs/nv-items.csv,none,,,"only an AT command reads and writes them (0x080efee8, 0x080eff34), and this phone has none"
+item_1af,storage,item:0x1af,64 bytes that an AT command of the audio reads and writes,docs/nv-items.csv,none,,,"only an AT command reads and writes it (0x04015dd6, 0x04015e0e), as bytes"
 item_1ba,storage,item:0x1ba,268 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-item_1c5,storage,item:0x1c5,14 bytes that an AT command stores,docs/nv-items.csv,none,,,records.py has no layout for it
-item_1d6,storage,item:0x1d6-0x1d7,"50 bytes for each SIM, the second item for SIM 2",docs/nv-items.csv,none,,,records.py has no layout for it
-sim_settings,storage,item:0x1e7,how many SIMs and what else the protocol threads take at their start,docs/nv-items.csv,none,,,records.py has no layout for it
+item_1c5,storage,item:0x1c5,14 bytes that an AT command stores,docs/nv-items.csv,none,,,0x081eb04c fills ten switches and a number of the AT commands from it; which is which isn't worked out
+equal_networks,storage,item:0x1d6-0x1d7,up to eight networks that count as the phone's own,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_1
+sim_settings,storage,item:0x1e7,how many SIMs and what else the protocol threads take at their start,docs/nv-items.csv,none,,,the first number is how many SIMs there are (0x081a30b8); the rest isn't worked out
 item_1eb,storage,item:0x1eb,8 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-item_1ec,storage,item:0x1ec-0x1ed,8 bytes for each SIM,docs/nv-items.csv,none,,,records.py has no layout for it
-sim_lock_1,storage,item:0x1f0,152 bytes that the AT commands of the SIM lock and the factory's tool write,docs/nv-items.csv,none,,,records.py has no layout for it
-sim_lock_2,storage,item:0x1f1,"104 bytes, as item 0x1f0",docs/nv-items.csv,none,,,records.py has no layout for it
-sim_lock_3,storage,item:0x1f2,"200 bytes, as item 0x1f0",docs/nv-items.csv,none,,,records.py has no layout for it
+last_network,storage,item:0x1ec-0x1ed,"the last network, for the next start",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_1
+sim_lock_1,storage,item:0x1f0,152 bytes that the AT commands of the SIM lock and the factory's tool write,docs/nv-items.csv,none,,,0x08081954 and those beside it go through it; not worked out
+sim_lock_2,storage,item:0x1f1,"104 bytes, as item 0x1f0",docs/nv-items.csv,none,,,a word of flags and two numbers for each of five locks (0x08081bb8); the rest isn't worked out
+sim_lock_3,storage,item:0x1f2,"200 bytes, as item 0x1f0",docs/nv-items.csv,none,,,three words and a code of 17 bytes for each of five locks (0x08082410); the rest isn't worked out
 item_261,storage,item:0x261,10 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_26e,storage,item:0x26e,4 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_284,storage,item:0x284,2 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-item_297,storage,item:0x297,"40 bytes, a text for the phone's version among them",docs/nv-items.csv,none,,,records.py has no layout for it
+product_texts,storage,item:0x297,a number and a text for the phone's version,docs/nv-items.csv,raw,records.of,test_records.RoundTrip.test_any_bytes_come_back,"only 0x081a196e and 0x081a19ba read it, and none of them the last 24 bytes. 24 of its 40 bytes: unknown_10"
 item_29b,storage,item:0x29b,32 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_29c,storage,item:0x29c,128 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_29d,storage,item:0x29d,1440 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-item_2a8,storage,item:0x2a8,204 bytes that the app reads with item 0x2c9 at its start,docs/nv-items.csv,none,,,records.py has no layout for it
+menu_first_order,storage,item:0x2a8,"the entries that this menu has at first, and how many",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
 item_2ab,storage,item:0x2ab,32 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
 item_2ad,storage,item:0x2ad,144 bytes of the fixed NV,docs/nv-items.csv,none,,,what is in it: only what copies all of the fixed NV reads it
-item_2bc,storage,item:0x2bc,"9 bytes of the common app, with a mark that they were filled",docs/nv-items.csv,none,,,records.py has no layout for it
-item_2bd,storage,item:0x2bd,10 bytes of the common app,docs/nv-items.csv,none,,,records.py has no layout for it
-item_2be,storage,item:0x2be,72 bytes of the common app,docs/nv-items.csv,none,,,records.py has no layout for it
-menu_entries,storage,item:0x2c3,50 entries of 8 bytes,docs/nv-items.csv,none,,,records.py has no layout for it
-item_2c4,storage,item:0x2c4,102 bytes of the common app,docs/nv-items.csv,none,,,records.py has no layout for it
-item_2c9,storage,item:0x2c9,50 numbers that the app reads at its start,docs/nv-items.csv,none,,,records.py has no layout for it
-item_2cb,storage,item:0x2cb,122 bytes that are written with item 0x2be,docs/nv-items.csv,none,,,records.py has no layout for it
-item_2eb,storage,item:0x2eb,6 bytes for the SIM,docs/nv-items.csv,none,,,records.py has no layout for it
-item_d21,storage,item:0xd21,"a date, noted with item 0xd22",docs/nv-items.csv,none,,,records.py has no layout for it
-item_d22,storage,item:0xd22,"a time, noted with item 0xd21",docs/nv-items.csv,none,,,records.py has no layout for it
-standby_test,storage,item:0xd2e,when a test began and how long it took,docs/nv-items.csv,none,,,records.py has no layout for it
-item_d4a,storage,item:0xd4a,300 bytes of the games,docs/nv-items.csv,none,,,records.py has no layout for it
-item_d5c,storage,item:0xd5c,"two numbers, 10,000 and 0 at first",docs/nv-items.csv,none,,,records.py has no layout for it
-item_d6f,storage,item:0xd6f,two numbers that opening the alarms writes,docs/nv-items.csv,none,,,records.py has no layout for it
-item_d71,storage,item:0xd71,20 bytes of the settings,docs/nv-items.csv,none,,,records.py has no layout for it
-item_d93,storage,item:0xd93,16 bytes of the settings,docs/nv-items.csv,none,,,records.py has no layout for it
-dated_picture,files,0x08057e1e 0x08058308 0x081d3510,"a picture that the phone made of another file: dots or a JPEG, and behind it the size, the date and the time of that file in 11 bytes",0x08057e1e 0x08058308 0x081d3510,none,,,no parser yet
-profile_tones_file,files,0x081ae2a4 0x081ae4ac,"envset.ini: the names of the files that the profiles have as tones, 0x202 bytes each",0x081ae2a4 0x081ae4ac,none,,,no parser yet
-alarm_tone_file,files,0x08017478 0x080178dc,"<number>_Ring.ini: the name of the file that an alarm has as its tone, 0x202 bytes",0x08017478 0x080178dc,none,,,no parser yet
-contact_file,files,0x0803210a 0x080320a4 0x08032198 0x08032c84,"<number>_Ring.ini, _Photo.ini and _GROUP.ini: a file that a contact or a group has, 0x210 bytes",0x0803210a 0x080320a4 0x08032198 0x08032c84,none,,,no parser yet
-push_messages_file,files,0x0820d1d0 0x0820d3c8 0x0820eda2,"cmspushmsg.dat: up to five messages of a service, 0x550 bytes each",0x0820d1d0 0x0820d3c8 0x0820eda2,none,,,no parser yet
-settings_messages_file,files,0x0820d5b2 0x0820d798,"cmsotapath.ini: up to five settings that came as a message, 0xf4c bytes each",0x0820d5b2 0x0820d798,none,,,no parser yet
-virtual_array,files,0x080a1464 0x080a16e2 0x080a17de 0x080a1964 0x080a1ea8 0x080a2162 0x080a2260,VIRTUALARRAY_ and a number: entries of one size that a long list keeps outside the memory while it sorts them,0x080a1464 0x080a16e2 0x080a1ea8,none,,,no parser yet
-nv_sizes_text,files,0x08000cda,"RUNNING_NV_INFO.txt: a line for each app with the size of its items, written on a card for a test",0x08000cda,none,,,no parser yet
-sample_dump,files,0x0404293c 0x0822c53a,"samples of 16 bits without a head, although the names end in .wav, written on a card for a test",0x0404293c 0x0822c53a,none,,,no parser yet
+sim_seen,storage,item:0x2bc,which SIM card was in: the subscriber's number,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+card_seen,storage,item:0x2bd,which SIM card was in: the card's number,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+network_name,storage,item:0x2be,"the network's name that is shown, with its length and coding",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_3e unknown_45
+menu_entries,storage,item:0x2c3,50 places of a menu's entry: the menu and the item,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+typed_text,storage,item:0x2c4,"a text that was typed when a SIM came, and its length",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+menu_order,storage,item:0x2c9,up to 50 entries of a menu in the owner's order,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+network_names,storage,item:0x2cb,the network's long and short name,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+messages_waiting,storage,item:0x2eb,"what the network says that waits: voice messages, faxes, mails",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_5
+power_off_date,storage,item:0xd21,the date when the phone was switched off,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_5
+power_off_time,storage,item:0xd22,the time when it was,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+standby_test,storage,item:0xd2e,a test of the standby time: when it began and how long it took,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+item_d4a,storage,item:0xd4a,300 bytes of the games,docs/nv-items.csv,none,,,"0x08053e76 loads it into memory and 0x08053ee0 stores it again, and nothing else asks for that memory"
+item_d5c,storage,item:0xd5c,"two numbers, 10,000 and 0 at first",docs/nv-items.csv,none,,,0x0818fc96 and 0x0818fccc ask for the two numbers; what they mean isn't worked out
+side_keys,storage,item:0xd6f,what two keys open on the home screen,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+more_keys,storage,item:0xd71,what five more keys open,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,
+closed_group,storage,item:0xd93,which closed group of callers a call names,docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,unknown_f
+dated_picture,files,0x08057e1e 0x08058308 0x081d3510,"a picture that the phone made of another file: dots or a JPEG, and behind it the size, the date and the time of that file in 11 bytes",0x08057e1e 0x08058308 0x081d3510,parsed,phonefiles.DatedPicture,test_phonefiles.Files.test_a_picture_with_a_date,
+profile_tones_file,files,0x081ae2a4 0x081ae4ac,"envset.ini: the names of the files that the profiles have as tones, 0x202 bytes each",0x081ae2a4 0x081ae4ac,parsed,phonefiles.TONE_FILE,test_phonefiles.Files.test_names_of_tones,
+alarm_tone_file,files,0x08017478 0x080178dc,"<number>_Ring.ini: the name of the file that an alarm has as its tone, 0x202 bytes",0x08017478 0x080178dc,parsed,phonefiles.TONE_FILE,test_phonefiles.Files.test_any_bytes_come_back,
+contact_file,files,0x0803210a 0x080320a4 0x08032198 0x08032c84,"<number>_Ring.ini, _Photo.ini and _GROUP.ini: a file that a contact or a group has, 0x210 bytes",0x0803210a 0x080320a4 0x08032198 0x08032c84,parsed,phonefiles.CONTACT_FILE,test_phonefiles.Files.test_a_contacts_file,unknown_0 unknown_208
+push_messages_file,files,0x0820d1d0 0x0820d3c8 0x0820eda2,"cmspushmsg.dat: up to five messages of a service, 0x550 bytes each",0x0820d1d0 0x0820d3c8 0x0820eda2,none,,,"its first byte says how many of the five there are, and a word at +0x510 of each marks a free place; the rest is the push app's own record, not worked out"
+settings_messages_file,files,0x0820d5b2 0x0820d798,"cmsotapath.ini: up to five settings that came as a message, 0xf4c bytes each",0x0820d5b2 0x0820d798,none,,,a longer message goes on in records without the first 0x48 bytes (0x0820d798); the fields aren't worked out
+virtual_array,files,0x080a1464 0x080a16e2 0x080a17de 0x080a1964 0x080a1ea8 0x080a2162 0x080a2260,VIRTUALARRAY_ and a number: entries of one size that a long list keeps outside the memory while it sorts them,0x080a1464 0x080a16e2 0x080a1ea8,none,,,"the entries are whatever the list keeps, and their size isn't in the file: only the list that wrote it can read it"
+nv_sizes_text,files,0x08000cda,"RUNNING_NV_INFO.txt: a line for each app with the size of its items, written on a card for a test",0x08000cda,parsed,phonefiles.read_sizes,test_phonefiles.Files.test_the_sizes_of_the_storage,
+sample_dump,files,0x0404293c 0x0822c53a,"samples of 16 bits without a head, although the names end in .wav, written on a card for a test",0x0404293c 0x0822c53a,parsed,phonefiles.read_samples,test_phonefiles.Files.test_samples,
 any_file,files,0x0808c0e8,"copying a file, whatever is in it",,no format,,,
 sound_file,files,0x0403f4dc 0x04040a96,"the files of sounds: MIDI, WAV, MP3, AMR and others that the decoders know",,standard,,,
 picture_file,files,0x0806e90c,"the files of pictures: JPEG, GIF, BMP and others that the decoders know",,standard,,,
 vcard,files,0x081bad5c 0x081bb1e6 0x081bc152 0x081bc196 0x08216982,"vCard (RFC 2426), contacts as files and in messages",,standard,,,
 fat,files,,"FAT (ECMA-107), the file system of a card",,standard,,,
+card_message_state,storage,item:0x1d9-0x1da,"the last reference of a message, and whether one didn't fit",docs/nv-items.csv,parsed,records.of,test_records.RoundTrip.test_any_bytes_come_back,

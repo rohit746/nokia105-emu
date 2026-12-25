@@ -146,6 +146,10 @@ address,kind,name,module,level,evidence
 0x08037190,thumb,broadcasts_delete,nv,L2,"bool (first, last): deletes some of them; inferred: from its code"
 0x080371c8,thumb,broadcasts_delete_first,nv,L2,bool (count): deletes the first of them; inferred: from its code
 0x08037276,thumb,nv_item_read_whole,nv,L2,"int (item, *to): reads an item with the size it has; 0 if it was there; observed: runs; inferred: the rest, from its code"
+0x0803865a,thumb,menu_order_add,nv,L2,"bool (entry): puts an entry at the end of the owner's order of a menu, up to 50, and writes item 0x2c9; inferred: from its code"
+0x0803867e,thumb,menu_order_remove,nv,L2,void (entry): takes an entry out of that order and writes item 0x2c9; inferred: from its code
+0x08039536,thumb,menu_order_load,nv,L2,"void (void): reads item 0x2c9, or makes it from item 0x2a8 or from every entry there is; inferred: from its code"
+0x08039792,thumb,menu_entries_load,nv,L2,"int (*group, *to, *count): reads items 0x2c3 and 0x2c2, or makes them from the order of 0x08039536; inferred: from its code"
 0x0803b200,thumb,engineering_items_register,nv,L2,"void (void): 0x08000b0a for group 0xf, 26 items; inferred: from its code"
 0x08042e48,thumb,station_result_write,nv,L2,"int (station, passed): notes in the product information at 0x00397c00 whether a station of the factory passed, by 0x04032784; 1, or 0 without such a station; inferred: from its code"
 0x08050396,thumb,favourite_get,nv,L2,"void *(key): the contact of one of 8 keys, items 0x526 to 0x52d, read at the first call; observed: runs; inferred: the rest, from its code"
@@ -160,6 +164,7 @@ address,kind,name,module,level,evidence
 0x0807ff6c,thumb,network_selection_item,nv,L2,uint (sim): item 9 or 0x17a; inferred: from its code
 0x08080284,thumb,stack_message_read,nv,L2,"int (place, *to): reads one of the 200 messages of the protocol stack, item 0x2d on; observed: runs; inferred: the rest, from its code"
 0x0808035c,thumb,stack_message_write,nv,L2,"int (wait, place, *from): writes one of them; inferred: from its code"
+0x080803d4,thumb,item_1c_get,nv,L2,"void (*to): the 9 bytes of item 0x1c, kept at 0x0436ecbc since the start; inferred: from its code"
 0x080804ac,thumb,identity_item,nv,L2,"uint (sim): item 5 for SIM 1, 0x179 for SIM 2; observed: maps them so"
 0x0808ced8,thumb,file_items_register,nv,L2,"void (void): 0x08000b0a for group 0x15, 2 items; inferred: from its code"
 0x080ae5f6,thumb,tetris_items_register,nv,L2,"void (void): 0x08000b0a for group 0x23, one item; inferred: from its code"
@@ -173,6 +178,7 @@ address,kind,name,module,level,evidence
 0x081a19ba,thumb,product_text_read,nv,L2,"int (*to): takes a text from item 0x297; observed: runs; inferred: the rest, from its code"
 0x081ad458,thumb,profile_get,nv,L2,"void (profile, *to): reads one of the five profiles, item 0xd9d on; observed: runs; inferred: the rest, from its code"
 0x081bc6ac,thumb,contact_items_register,nv,L2,"void (void): 0x08000b0a for group 0xd, 2040 items; inferred: from its code"
+0x081d4f9e,thumb,input_method_store,nv,L2,void (value): writes item 0x2d1; inferred: from its code
 0x081d5918,thumb,radio_band_load,nv,L2,"int (void): reads item 0x285, the settings of the search; observed: runs; inferred: the rest, from its code"
 0x081d5936,thumb,radio_state_load,nv,L2,"void (void): reads the radio's item 0x4ec, 20 bytes, over what 0x081d5918 gives; observed: runs; inferred: the rest, from its code"
 0x081d5c78,thumb,radio_station_read,nv,L2,"int (place, *to): reads one of 40 stations, item 0x4ed on; observed: runs; inferred: the rest, from its code"

@@ -134,7 +134,7 @@ class Layouts(unittest.TestCase):
         self.assertEqual(kind.read(kind.write(kind.make(hash=records.code_hash(code))))["hash"], records.code_hash(code))
 
     def test_an_item_without_fields_of_its_own(self):
-        kind = records.of(0x2be)
+        kind = records.of(0x13)
         self.assertEqual([name for _, _, name in records.fields(kind.layout)], ["unknown_0"])
         self.assertIsNone(records.of(0x2c0))
 
@@ -278,6 +278,8 @@ class Table(unittest.TestCase):
         self.assertEqual(list(user_records.against_dump(counts)), [])
         bad = {"contacts": user_records.Count(2, 0, 1, 1)}
         self.assertEqual(len(list(user_records.against_dump(bad))), 2)
+        factory = {"sound_table_2": user_records.Count(1, 0, 1, 1)}
+        self.assertEqual(list(user_records.against_dump(factory)), [])
 
     def test_the_alphabet(self):
         first = records.GSM.encode("utf-16-le")

@@ -318,4 +318,9 @@ address,kind,name,module,level,evidence
 0x04304008,label,rrc_halted,rrc,L1,"inferred: 1 would keep T_P_RRC from looking for a cell: 0x0405d65c, 0x0405e390, 0x0405e3ce and 0x0405e558 ask for it; nothing was seen to write it"
 0x04330290,label,rr_allowed_plmns,rrc,L1,"inferred: for each SIM a count and up to 8 PLMNs, which 0x0406e474 has a cell compared with; nothing was seen to fill it"
 0x0436f828,label,rrc_info,rrc,L1,observed: 0x3a bytes that 0x0405ed30 fills
+0x0806f9fa,thumb,last_network_give,rrc,L2,"void (sim, kind, *request, first, last): sends the request to look for a network, with the last one from items 0x1ec and 0x1ed; inferred: from its code"
+0x0807d8c2,thumb,equal_networks_get,rrc,L2,"void (sim, *to): the networks of items 0x1d6 and 0x1d7: how many, and three halfwords for each; inferred: from its code"
+0x08080226,thumb,network_is_automatic,rrc,L2,int (sim): 1 unless the first byte of item 9 or 0x17a says that the network was chosen by hand; inferred: from its code
 0x0811d834,label,rr_power_classes,rrc,L1,"observed: the power in dBm of each class, five for each of four bands; 0x0405e708 has it read"
+0x081f6ba4,thumb,equal_networks_forget,rrc,L2,"int (_, *sim): empties the networks of item 0x1d6 or 0x1d7 and starts the protocol stack of a SIM again; inferred: from its code"
+0x081f7100,thumb,last_network_store,rrc,L2,"int (*signal, *sim): keeps the network that the phone is on in item 0x1ec or 0x1ed when it is another; inferred: from its code"

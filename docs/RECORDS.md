@@ -144,12 +144,30 @@ the record. A name is there only for a profile that got one.
 ## Settings
 
 Most are a number or a byte. `nv-items.csv` has a name for each whose meaning a window,
-a dial code or the code that asks for it shows. 39 items that are settings have none:
-nothing says yet what they do. `records.of()` gives those as bytes.
+a dial code or the code that asks for it shows. The settings without one
+are those that nothing says yet what they do. `records.of()` gives them as bytes.
 
 The security code isn't there, but its SHA-256, and of that only what is in front of the
 first zero byte, as the firmware copies it like a text (`0x0818f614`). `code_hash()`
 does the same.
+
+## What the factory set
+
+The fixed NV's records and what the phone and its protocol stack note for themselves are in
+`records.py` too, as far as the firmware's code shows what is in them; all of that is inferred.
+[formats.csv](formats.csv) says for each what is still open.
+
+- **The sound** has five tables, each with a record for every way it can go (loudspeaker,
+  headset and so on), which the firmware finds by the name in front: `sound_table_1` for the codec's
+  volumes (`0x081e85fa`), `sound_table_2` for the voice library of a call
+  ([DECODERS.md](DECODERS.md#the-voice-of-a-call), `0x08243f9c`), `sound_table_3` for the volume of a call (`0x080617aa`),
+  `sound_table_4` for the equalizer (`0x0806d39c`) and `sound_table_5` for the steps of its bands.
+  Behind a name the factory left bytes that mean nothing.
+- **An IMEI** has a digit for its kind and 15 more, four bits each.
+- **The SIM card that was in**: `sim_seen` has the subscriber's number and `card_seen` the card's own.
+  They tell a person from others as much as an IMEI does.
+- **The networks** that the phone was on, or that count as its own, have the country's number, the
+  network's and how many digits that has, two bytes each.
 
 ## What was shown
 

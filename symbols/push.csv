@@ -1,13 +1,18 @@
 address,kind,name,module,level,evidence
 0x0820d1d0,thumb,push_mms_file_write,push,L1,int (...): writes the MMS notes to the file cmspushmsg.dat; inferred: from what it calls and the texts it shows
+0x0820d3c8,thumb,push_mms_file_read,push,L2,"void (void): reads cmspushmsg.dat if it has the right size and no more than five notes, else deletes it; inferred: from its code"
+0x0820d5b2,thumb,push_settings_file_read,push,L2,"void (void): reads cmsotapath.ini, up to five messages of 0xf4c bytes; inferred: from its code"
+0x0820d798,thumb,push_settings_file_write,push,L2,"void (void): writes these messages, longer ones in more records, or deletes the file when there are none; inferred: from its code"
 0x0820d978,thumb,push_mms_open,push,L1,opens window 1c:0005; inferred: it passes the table at 0x082aa408
 0x0820d9be,thumb,push_message_open,push,L1,opens window 1c:0001; inferred: it passes the table at 0x082aa368
 0x0820de92,thumb,push_messages_delete,push,L1,"int (sim, which): deletes the messages of a sender; inferred: from what it calls and the texts it shows"
 0x0820e5c2,thumb,push_message_window,push,L1,"int (window, message, argument): a message with a link that came by WAP push; the function of window 1c:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa368, what it calls and the texts it shows"
 0x0820e7ca,thumb,push_message_options_window,push,L1,"int (window, message, argument): the menu of a message with a link that came by WAP push; the function of window 1c:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa39c, what it calls and the texts it shows"
 0x0820ec4e,thumb,push_message_details_window,push,L1,"int (window, message, argument): the details of a message with a link that came by WAP push; the function of window 1c:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa3d4, what it calls and the texts it shows"
+0x0820eda2,thumb,push_file_write,push,L2,"int (*path, ...): writes a file of such messages and tells the caller; inferred: from its code"
 0x0820f1d2,thumb,push_mms_window,push,L1,"int (window, message, argument): a note about an MMS that came, which this phone can't show; the function of window 1c:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa408, what it calls and the texts it shows"
 0x0820f498,thumb,push_mms_options_window,push,L1,"int (window, message, argument): the menu of the note about an MMS that came; the function of window 1c:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa43c, what it calls and the texts it shows"
+0x08259cb6,thumb,push_file_open,push,L2,"int (*name, mode): opens a file by its name in the push app's folder; inferred: from its code"
 0x08259e08,thumb,push_menu_groups_register,push,L2,void (void): 0x08000a0c with module 0x1c and the groups at 0x082c4dd4; inferred: from its code
 0x0825a3d8,thumb,push_number_options_window,push,L1,"int (window, message, argument): the menu of a number in a message by push: call it or keep it, group 0xa; inferred: from what it calls and the texts it shows"
 0x0825a582,thumb,push_link_options_window,push,L1,"int (window, message, argument): the menu of a link in a message by push, group 0xb; inferred: from what it calls and the texts it shows"

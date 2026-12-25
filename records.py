@@ -637,13 +637,99 @@ TETRIS = Layout(
     ("unknown_16", U16), ("best_score", U32), ("unknown_1c", Raw(8)), ("last_score", U32), ("unknown_28", U32))
 
 
+# what the factory set, and what the phone and its protocol stack note for themselves
+
+class Digits:
+    """Digits as a SIM card has them, four bits each with the first in the low half, as text: an
+    IMEI has a digit that says so in front and its 15 behind it."""
+
+    def __init__(self, size):
+        self.size = size
+
+    def read(self, data):
+        return "".join(f"{byte & 15:x}{byte >> 4:x}" for byte in data)
+
+    def write(self, value):
+        if len(value) != 2 * self.size:
+            raise ValueError(f"{2 * self.size} digits are needed, not {len(value)}")
+        return bytes(int(low, 16) | int(high, 16) << 4 for low, high in zip(value[::2], value[1::2]))
+
+
+IDENTITY = Layout(("number", Digits(8)))
+NETWORK = Layout(("country", U16), ("network", U16), ("digits", U16))
+NETWORK_CHOICE = Layout(("by_hand", U8), ("unknown_1", U8), ("chosen", NETWORK))
+NETWORK_NAME = Layout(
+    ("given", U8), ("length", U8), ("text", Raw(60)), ("unknown_3e", U16), ("coding", U32), ("country_initials", U8),
+    ("unknown_45", Raw(3)))
+
+# the sound: a record for each way it can go, with its name in front
+SOUND_NAME = Bytes(16)
+SOUND_WAY = Layout(
+    ("unknown_0", U16), ("equalizer_mode", U16), ("equalizer_gains", Many(U16, 4)), ("unknown_c", Raw(8)), ("steps", U16),
+    ("volumes", Many(Layout(("codec", U16), ("digital", U16)), 16)), ("unknown_56", Raw(0x3c)), ("vibration_tone", Many(U16, 9)))
+SOUND_CODEC = Layout(
+    ("name", SOUND_NAME), ("unknown_10", Raw(4)), ("switches", Many(U16, 8)), ("unknown_24", Raw(4)), ("equalizers", U16),
+    ("ways", Many(SOUND_WAY, 2)), ("unknown_172", Raw(4)), ("codec_gains", U16), ("codec_mode", U16), ("unknown_17a", Raw(0x20)),
+    ("radio_volumes", Many(U16, 16)), ("unknown_1ba", Raw(0x18)), ("outputs", Many(U16, 4)), ("unknown_1da", Raw(0x18)),
+    ("buffer_high", U16), ("unknown_1f4", U16), ("buffer", U16))
+SOUND_SPEECH = Layout(
+    ("name", SOUND_NAME), ("unknown_10", Raw(4)), ("switches", U16), ("unknown_16", U16), ("microphone_gains", Many(U16, 32)),
+    ("speaker_gains", Many(U16, 32)), ("unknown_98", Raw(0x3e)), ("path", U16), ("unknown_d8", Raw(0x2e)))
+LEVEL_CONTROL = Layout(("on", U32), ("settings", Many(U16, 8)))
+RECEIVING = Layout(
+    ("mode", U32), ("silent", U32), ("gain_on", U32), ("gain", I16), ("unknown_e", U16), ("denoise_on", U32),
+    ("denoise_least", U32), ("high_pass_on", U32), ("noise_floor", I16), ("high_pass_corner", U16), ("adapt", Many(U16, 14)),
+    ("filter_on", U32), ("filter_length", U16), ("unknown_42", U16), ("filter_address", U32), ("second_high_pass_on", U32),
+    ("second_corner", U16), ("unknown_4e", U16), ("noise_on", U32), ("noise_level", I16), ("unknown_56", U16),
+    ("level", LEVEL_CONTROL))
+SENDING = Layout(
+    ("mode", U32), ("silent", U32), ("delay_on", U32), ("delay", U16), ("unknown_e", U16), ("gain_on", U32), ("gain", I16),
+    ("unknown_16", U16), ("high_pass_on", U32), ("high_pass_corner", U16), ("unknown_1e", U16), ("echo", Many(U16, 38)),
+    ("level", LEVEL_CONTROL), ("filter_on", U32), ("filter_length", U16), ("unknown_86", U16), ("filter_address", U32),
+    ("compressor_on", U32), ("compressor_points", U16), ("compressor_in", Many(I16, 5)), ("compressor_out", Many(I16, 5)),
+    ("compressor_attack", U16), ("compressor_release", U16), ("unknown_aa", U16), ("limit_on", U32), ("limit", I16),
+    ("unknown_b2", U16))
+SOUND_VOICE = Layout(
+    ("name", SOUND_NAME), ("receiving", RECEIVING), ("receiving_filter", Many(I16, 32)), ("sending", SENDING),
+    ("sending_filter", Many(I16, 32)), ("receiving_gains", Many(U16, 9)), ("unknown_1c2", Raw(4)), ("filter_more", Many(I16, 4)),
+    ("levels", Many(I16, 9)), ("unknown_1e0", Raw(30)), ("filters_on", U16), ("filter_1_gain", U16), ("filter_1", Many(I16, 4)),
+    ("unknown_20a", Raw(18)), ("filter_1_end", Many(I16, 2)), ("filter_2_gain", U16), ("filter_2", Many(I16, 6)), ("delay", U16))
+BAND = Layout(("frequency", U16), ("width", U16), ("gain", I16), ("unknown_6", I16))
+EQUALIZER = Layout(
+    ("name", SOUND_NAME), ("flags", U16),
+    ("modes", Many(Layout(("gain", U16), ("switches", U16), ("bands", Many(BAND, 8))), 6)), ("unknown_1aa", Raw(0x60)),
+    ("filter", Many(I16, 11)))
+EQUALIZER_LEVELS = Layout(
+    ("name", SOUND_NAME), ("flags", U16), ("frequencies", Many(U16, 8)), ("widths", Many(U16, 8)), ("unknown_32", U16),
+    ("modes", Many(Layout(("gain", U16), ("switches", U16), ("given", Many(I16, 8)), ("chosen", Many(I16, 8))), 9)))
+AUDIO_MODE = Layout(
+    ("name", SOUND_NAME), ("unknown_10", Raw(10)), ("voice", U16), ("unknown_1c", Raw(0x268)), ("voice_switches", U16),
+    ("unknown_286", Raw(0x6e)))
+
+CALIBRATION_BAND = Layout(      # the values are measured in the factory; the numbers are the items of its tool
+    ("unknown_0", Raw(0x44)), ("unknown_item_31", Raw(0x12)), ("unknown_item_32", Raw(0x12)), ("unknown_item_33", Raw(12)),
+    ("unknown_item_34", Raw(12)), ("unknown_item_35", Raw(8)), ("unknown_88", Raw(0xf2)), ("unknown_item_36", Raw(8)),
+    ("unknown_item_37", Raw(10)), ("unknown_item_38", Raw(8)), ("unknown_item_39", Raw(10)), ("unknown_item_3a", U16),
+    ("unknown_item_3b", U16), ("unknown_item_17", Raw(0xb6)), ("unknown_item_18", U16), ("unknown_25a", Raw(0x28)),
+    ("unknown_item_12", Raw(0x96)), ("unknown_318", Raw(0x280)))
+CALIBRATION = Layout(
+    ("version", U16), ("unknown_item_48", U16), ("unknown_4", Raw(6)), ("unknown_item_30", Raw(10)), ("unknown_14", U16),
+    ("frequency_control", U16), ("unknown_18", Raw(0x68)), ("bands", Many(CALIBRATION_BAND, 4)), ("unknown_16e0", Raw(0x58)),
+    ("adc_version", U16), ("unknown_173a", Raw(0x1a)), ("adc", Many(U32, 4)), ("unknown_1764", Raw(0x18)),
+    ("flags", U32), ("word", U32))
+IQ_CAPTURE = Layout(
+    ("format", U32), ("output", U32), ("time", U32), ("frame", U32), ("blocks", U16), ("channel", U16), ("unknown_14", Raw(12)))
+SERVICE_NUMBERS = Layout(("numbers", Many(Bytes(16), 16)))
+
+
 # the settings and what goes with them
 
 GO_TO = 28                                      # how many entries the list Go to can have
-HOME_SCREEN = Layout(("clock", U8), ("unknown_1", Raw(39)))
+HOME_SCREEN = Layout(("clock", U8), ("more", Many(U8, 3)), ("unknown_4", Raw(36)))
 TIMED = Layout(*CLOCK, ("day", U8), ("month", U8), ("unknown_5", U8), ("year", U16))
 SIM_NAME = Layout(("unknown_0", U16), ("name", Text(12, U16)), ("unknown_1c", U32), ("picture", U32), ("picture_2", U32))
-TOPICS = Layout(("count", U8), ("unknown_1", U8), ("topics", Many(Layout(("number", U16), ("unknown_2", Raw(126))), 35)))
+TOPICS = Layout(
+    ("count", U16), ("topics", Many(Layout(("number", U16), ("name", Text(61)), ("length", U16), ("on", U8), ("unknown_7f", U8)), 35)))
 RADIO = Layout(("state", U32), ("frequency", U16), ("station", U16), ("output", U32), ("unknown_c", U8), ("unknown_d", U8), ("unknown_e", Raw(6)))
 
 
@@ -675,80 +761,199 @@ NUMBER = one("value", U32)
 CODE = one("code", Bytes(8, last=True))
 
 KINDS_OF_ITEMS = [Kind(first, last, name, layout) for first, last, name, layout in (
+    (0x1, 0x1, "layout_settings", Layout(("version", U16), ("unknown_2", Raw(0x56)), ("gains", Many(U16, 3)), ("unknown_5e", Raw(0x2b6)), ("paging_rounds", U16),
+     ("unknown_316", U16), ("uart", U16), ("unknown_31a", Raw(0xa8)), ("receive_path", U16), ("receive_value", U16), ("unknown_3c6", Raw(0x2e)))),
+    (0x2, 0x2, "calibration", CALIBRATION),
+    (0x3, 0x3, "layer1_settings", Layout(("unknown_0", Raw(0x33)), ("level_places", Many(U8, 4)), ("unknown_37", Raw(0x43)), ("quiet_start", U8), ("unknown_7b", Raw(0x33)))),
+    (0x5, 0x5, "identity_1", IDENTITY),
+    (0x6, 0x6, "audio_mode_count", one("count", U16)),
+    (0x7, 0x7, "audio_modes", Layout(("modes", Many(AUDIO_MODE, 9)))),
+    (0x9, 0x9, "network_selection_1", NETWORK_CHOICE),
+    (0x10, 0x10, "clock_base", Layout(("day", U8), ("month", U8), ("year", U16), ("weekday", U8), ("unknown_5", U8))),
+    (0x12, 0x12, "software_version", one("version")),
+    (0x15, 0x15, "log_channels", Layout(("channels", Many(U32, 100)), ("mode", U8), ("unknown_191", Raw(99)))),
+    (0x16, 0x16, "production_settings", Layout(("mode", U32), ("rate_1", U32), ("rate_0", U32), ("byte_12", U8), ("unknown_d", U8), ("tool_bytes", Many(U8, 2)), ("unknown_10", U8),
+     ("byte_17", U8), ("unknown_12", Raw(0x72)), ("alarm", U32), ("unknown_88", U32), ("drift", Many(U32, 4)), ("unknown_9c", Raw(0x90)))),
+    (0x28, 0x28, "sim_abilities", Layout(("length", U16), ("abilities", Raw(256)))),
     (0x2d, 0xf4, "stack_messages", MESSAGE),
-    (0xf5, 0x158, "stack_numbers_1", CARD_NUMBER), (0x159, 0x162, "stack_numbers_2", CARD_NUMBER),
+    (0xf5, 0x158, "stack_numbers_1", CARD_NUMBER),
+    (0x159, 0x162, "stack_numbers_2", CARD_NUMBER),
     (0x163, 0x16c, "stack_numbers_3", CARD_NUMBER),
+    (0x177, 0x177, "fixed_nv_copied", one("number_and_checksum", U32)),
+    (0x179, 0x179, "identity_2", IDENTITY),
+    (0x17a, 0x17a, "network_selection_2", NETWORK_CHOICE),
     (0x182, 0x183, "stack_numbers_recent", Layout(("numbers", Many(CARD_NUMBER, 4)))),
+    (0x186, 0x186, "identity_3", IDENTITY),
+    (0x18d, 0x18d, "fixed_nv_backup_2", Layout(("product", Raw(1016)), ("place", U16), ("checksum", U16))),
+    (0x18e, 0x18e, "fixed_nv_backup_1", Layout(("checksum", U16), ("number", U16), ("items", Raw(30964)))),
+    (0x190, 0x190, "adc_calibration", Layout(("battery_limits", Many(U16, 4)), ("charge_voltages", Many(U16, 7)), ("charge_limits", Many(U16, 3)), ("unknown_1c", Raw(10)),
+     ("charge_trim", U16), ("discharging", Many(U16, 13)), ("charging", Many(U16, 13)), ("unknown_5c", Raw(0x6c)),
+     ("numbers", Many(U16, 8)), ("light_0", Many(U32, 2)), ("light_2", Many(U32, 2)))),
+    (0x195, 0x195, "languages", Layout(("languages", Many(U8, 91)), ("unknown_5b", Raw(21)))),
+    (0x1a1, 0x1a1, "fm_tuning", Layout(("on", U16), ("unknown_2", U16), ("register_40", U16), ("register_9c", U32), ("unknown_a", Raw(12)), ("register_70", U16), ("register_74", U32),
+     ("register_14", U32), ("register_1c", U32), ("register_20", U32), ("register_20_high", U32), ("unknown_2c", Raw(0x34)))),
+    (0x1a9, 0x1a9, "sound_table_1_count", one("count", U16)),
+    (0x1aa, 0x1aa, "sound_table_1", Layout(("records", Many(SOUND_CODEC, 4)))),
+    (0x1ac, 0x1ac, "sound_table_2", Layout(("records", Many(SOUND_VOICE, 5)))),
+    (0x1ad, 0x1ad, "sound_table_2_count", one("count", U16)),
+    (0x1ae, 0x1ae, "sound_table_3_count", one("count", U16)),
+    (0x1b0, 0x1b0, "sound_table_3", Layout(("records", Many(SOUND_SPEECH, 9)))),
+    (0x1b7, 0x1b7, "sound_table_counts", one("counts", U32)),
+    (0x1b8, 0x1b8, "sound_table_4", Layout(("records", Many(EQUALIZER, 6)))),
+    (0x1b9, 0x1b9, "sound_table_5", EQUALIZER_LEVELS),
+    (0x1d6, 0x1d7, "equal_networks", Layout(("count", U8), ("unknown_1", U8), ("networks", Many(NETWORK, 8)))),
+    (0x1d9, 0x1da, "card_message_state", Layout(("reference", U8), ("full", U8))),
+    (0x1e4, 0x1e4, "identity_4", IDENTITY),
+    (0x1ec, 0x1ed, "last_network", Layout(("given", U8), ("unknown_1", U8), ("network", NETWORK))),
+    (0x258, 0x258, "service_codes_allowed", one("on")),
+    (0x285, 0x285, "radio_band", one("settings", U16)),
+    (0x294, 0x294, "input_setting_default", one("value")),
+    (0x295, 0x295, "time_format_default", one("value", U32)),
+    (0x296, 0x296, "clock_update_default", one("value")),
+    (0x297, 0x297, "product_texts", Layout(("number", Raw(4)), ("text", Bytes(12)), ("unknown_10", Raw(24)))),
+    (0x298, 0x298, "sar_window_allowed", one("on")),
+    (0x299, 0x299, "service_numbers_1", SERVICE_NUMBERS),
+    (0x29a, 0x29a, "service_numbers_2", SERVICE_NUMBERS),
+    (0x29e, 0x29e, "language_default", one("value")),
+    (0x2a6, 0x2a6, "service_numbers_3", SERVICE_NUMBERS),
+    (0x2a8, 0x2a8, "menu_first_order", Layout(("count", U32), ("entries", Many(U32, 50)))),
+    (0x2bc, 0x2bc, "sim_seen", Layout(("length", U8), ("subscriber", Digits(8)))),
+    (0x2bd, 0x2bd, "card_seen", one("number", Digits(10))),
+    (0x2be, 0x2be, "network_name", NETWORK_NAME),
     (0x2bf, 0x2bf, "arrow_keys", Layout(("opens", Many(U32, 4)))),
     (0x2c1, 0x2c1, "wallpaper_place", Layout(("width", U32), ("height", U32), ("drive", U32), ("dots_of_4_bytes", U32))),
-    (0x2d4, 0x2d4, "bank_app_1", one("unknown_0", Raw(1104))), (0x2d5, 0x2d5, "bank_app_2", one("unknown_0", Raw(504))),
+    (0x2c2, 0x2c2, "menu_entries_count", one("count", U16)),
+    (0x2c3, 0x2c3, "menu_entries", Layout(("entries", Many(Layout(("menu", U32), ("item", U32)), 50)))),
+    (0x2c4, 0x2c4, "typed_text", Layout(("length", U16), ("text", Bytes(100)))),
+    (0x2c9, 0x2c9, "menu_order", Layout(("entries", Many(U32, 50)))),
+    (0x2cb, 0x2cb, "network_names", Layout(("full_length", U8), ("short_length", U8), ("full", Raw(60)), ("short", Raw(60)))),
+    (0x2d0, 0x2d0, "input_method_last", one("value", U16)),
+    (0x2d1, 0x2d1, "input_method", one("value")),
+    (0x2d4, 0x2d4, "bank_app_1", one("unknown_0", Raw(1104))),
+    (0x2d5, 0x2d5, "bank_app_2", one("unknown_0", Raw(504))),
     (0x2d6, 0x2d6, "last_reference", one("reference")),
-    (0x2d7, 0x2d7, "delivery_reports", ON), (0x2d8, 0x2d8, "reply_by_same_centre", ON),
+    (0x2d7, 0x2d7, "delivery_reports", ON),
+    (0x2d8, 0x2d8, "reply_by_same_centre", ON),
     (0x2d9, 0x2d9, "sending_sim", one("value")),
-    (0x2da, 0x2da, "message_validity", one("seconds", U32)), (0x2db, 0x2db, "message_memory", NUMBER),
+    (0x2da, 0x2da, "message_validity", one("seconds", U32)),
+    (0x2db, 0x2db, "message_memory", NUMBER),
     (0x2dd, 0x2dd, "templates", TEMPLATES),
     (0x2de, 0x2de, "message_marks", Layout(("marks", Many(U8, 500)))),
-    (0x2e1, 0x2e1, "broadcasts_on", one("on", U32)), (0x2e3, 0x2e3, "broadcast_topics", TOPICS),
-    (0x2e4, 0x2e4, "broadcast_languages", one("unknown_0", Raw(16))),
+    (0x2e1, 0x2e1, "broadcasts_on", one("on", U32)),
+    (0x2e3, 0x2e3, "broadcast_topics", TOPICS),
+    (0x2e4, 0x2e4, "broadcast_languages", Layout(("languages", Many(U8, 16)))),
     (0x2e5, 0x2e5, "broadcast_counts", Layout(("counts", Many(U16, 2)))),
     (0x2e6, 0x2e6, "broadcast_topic_counts", Layout(("counts", Many(U16, 2)))),
-    (0x2e7, 0x2e7, "messages_order", NUMBER), (0x2e8, 0x2e8, "message_boxes", Layout(("boxes", Many(U32, 500)))),
-    (0x2e9, 0x2e9, "messages_code", CODE), (0x2ea, 0x2ea, "character_support", NUMBER),
+    (0x2e7, 0x2e7, "messages_order", NUMBER),
+    (0x2e8, 0x2e8, "message_boxes", Layout(("boxes", Many(U32, 500)))),
+    (0x2e9, 0x2e9, "messages_code", CODE),
+    (0x2ea, 0x2ea, "character_support", NUMBER),
+    (0x2eb, 0x2eb, "messages_waiting", Layout(("any", U8), ("voice", Many(U8, 2)), ("fax", U8), ("email", U8), ("unknown_5", U8))),
     (0x2ec, 0x2ec, "message_counts", Layout(("sent", U32), ("received", U32))),
-    (0x2ed, 0x2ed, "distribution_lists", LISTS), (0x2ee, 0x4e1, "messages", MESSAGE),
+    (0x2ed, 0x2ed, "distribution_lists", LISTS),
+    (0x2ee, 0x4e1, "messages", MESSAGE),
     (0x4e2, 0x4eb, "broadcasts", BROADCAST),
-    (0x4ec, 0x4ec, "radio_state", RADIO), (0x4ed, 0x514, "radio_stations", STATION),
+    (0x4ec, 0x4ec, "radio_state", RADIO),
+    (0x4ed, 0x514, "radio_stations", STATION),
     (0x515, 0x515, "missed_calls_new", one("count", U32)),
-    (0x516, 0x516, "last_call_time", CALL_TIME), (0x517, 0x517, "all_calls_time", CALL_TIME),
-    (0x518, 0x518, "received_calls_time", CALL_TIME), (0x519, 0x519, "dialled_calls_time", CALL_TIME),
-    (0x51a, 0x51a, "call_log_head", CALL_COUNT), (0x51b, 0x51e, "call_log", CALLS),
-    (0x524, 0x524, "contacts_view", NUMBER), (0x526, 0x52d, "favourites", FAVOURITE),
-    (0x52e, 0x52e, "screened_numbers", SCREENED), (0x52f, 0x536, "favourite_pictures", one("picture", U16)),
-    (0x537, 0x546, "contact_groups", GROUP), (0x547, 0xd16, "contacts", CONTACT),
-    (0xd17, 0xd17, "sensor_mode", NUMBER), (0xd18, 0xd18, "video_frame_rate", NUMBER),
-    (0xd19, 0xd19, "chip_test_at_power_on", one("on", U32)), (0xd1b, 0xd1b, "card_log", ON),
-    (0xd1c, 0xd1c, "iq_settings", one("unknown_0", Raw(168))), (0xd1d, 0xd1d, "usb_log", ON),
-    (0xd1e, 0xd1e, "net_capture", ON), (0xd1f, 0xd1f, "auto_answer", ON),
-    (0xd23, 0xd23, "browser_texts", one("unknown_0", Raw(1026))),
-    (0xd24, 0xd24, "browser_agent_on", ON), (0xd25, 0xd25, "browser_profile_on", ON),
-    (0xd26, 0xd26, "browser_agent_typed", ON), (0xd27, 0xd27, "browser_profile_typed", ON),
-    (0xd28, 0xd28, "browser_agent", NUMBER), (0xd29, 0xd29, "browser_profile", NUMBER),
-    (0xd2a, 0xd2a, "call_barring", ON), (0xd30, 0xd30, "advanced_code", one("value")),
-    (0xd31, 0xd31, "alarm_table", ALARM_TABLE), (0xd32, 0xd47, "alarms", ALARM),
-    (0xd48, 0xd48, "files_order", NUMBER), (0xd49, 0xd49, "wallpaper_file", WALLPAPER_FILE),
-    (0xd4b, 0xd4b, "doodle_state", GAME), (0xd4c, 0xd4c, "crossy_state", GAME), (0xd4d, 0xd4d, "racing_state", GAME),
-    (0xd4e, 0xd4e, "tetris_state", TETRIS), (0xd4f, 0xd4f, "snake_level", one("level")),
-    (0xd50, 0xd50, "snake_kind", one("kind")), (0xd51, 0xd51, "snake_scores", SNAKE_SCORES),
+    (0x516, 0x516, "last_call_time", CALL_TIME),
+    (0x517, 0x517, "all_calls_time", CALL_TIME),
+    (0x518, 0x518, "received_calls_time", CALL_TIME),
+    (0x519, 0x519, "dialled_calls_time", CALL_TIME),
+    (0x51a, 0x51a, "call_log_head", CALL_COUNT),
+    (0x51b, 0x51e, "call_log", CALLS),
+    (0x524, 0x524, "contacts_view", NUMBER),
+    (0x526, 0x52d, "favourites", FAVOURITE),
+    (0x52e, 0x52e, "screened_numbers", SCREENED),
+    (0x52f, 0x536, "favourite_pictures", one("picture", U16)),
+    (0x537, 0x546, "contact_groups", GROUP),
+    (0x547, 0xd16, "contacts", CONTACT),
+    (0xd17, 0xd17, "sensor_mode", NUMBER),
+    (0xd18, 0xd18, "video_frame_rate", NUMBER),
+    (0xd19, 0xd19, "chip_test_at_power_on", one("on", U32)),
+    (0xd1b, 0xd1b, "card_log", ON),
+    (0xd1c, 0xd1c, "iq_settings", Layout(("on", U8), ("running", U8), ("at_power_on", U8), ("unknown_3", Raw(5)),
+                                          ("captures", Many(IQ_CAPTURE, 5)))),
+    (0xd1d, 0xd1d, "usb_log", ON),
+    (0xd1e, 0xd1e, "net_capture", ON),
+    (0xd1f, 0xd1f, "auto_answer", ON),
+    (0xd21, 0xd21, "power_off_date", Layout(("day", U8), ("month", U8), ("year", U16), ("weekday", U8), ("unknown_5", U8))),
+    (0xd22, 0xd22, "power_off_time", Layout(*CLOCK)),
+    (0xd23, 0xd23, "browser_texts", Layout(("agent", Bytes(512)), ("unknown_200", U8), ("profile", Bytes(512)), ("unknown_401", U8))),
+    (0xd24, 0xd24, "browser_agent_on", ON),
+    (0xd25, 0xd25, "browser_profile_on", ON),
+    (0xd26, 0xd26, "browser_agent_typed", ON),
+    (0xd27, 0xd27, "browser_profile_typed", ON),
+    (0xd28, 0xd28, "browser_agent", NUMBER),
+    (0xd29, 0xd29, "browser_profile", NUMBER),
+    (0xd2a, 0xd2a, "call_barring", ON),
+    (0xd2e, 0xd2e, "standby_test", Layout(("on", U32), ("day", U32), ("began", U32), ("took", U32))),
+    (0xd30, 0xd30, "advanced_code", one("value")),
+    (0xd31, 0xd31, "alarm_table", ALARM_TABLE),
+    (0xd32, 0xd47, "alarms", ALARM),
+    (0xd48, 0xd48, "files_order", NUMBER),
+    (0xd49, 0xd49, "wallpaper_file", WALLPAPER_FILE),
+    (0xd4b, 0xd4b, "doodle_state", GAME),
+    (0xd4c, 0xd4c, "crossy_state", GAME),
+    (0xd4d, 0xd4d, "racing_state", GAME),
+    (0xd4e, 0xd4e, "tetris_state", TETRIS),
+    (0xd4f, 0xd4f, "snake_level", one("level")),
+    (0xd50, 0xd50, "snake_kind", one("kind")),
+    (0xd51, 0xd51, "snake_scores", SNAKE_SCORES),
     (0xd52, 0xd52, "snake_sound", ON),
-    (0xd54, 0xd54, "media_volume", one("volume")), (0xd55, 0xd55, "main_menu_look", NUMBER),
-    (0xd56, 0xd56, "minute_note", one("second")), (0xd57, 0xd57, "connection_vibration", ON),
-    (0xd59, 0xd59, "call_in_call_tone", ON), (0xd5a, 0xd5a, "message_in_call_tone", ON),
-    (0xd5d, 0xd5d, "window_slide", NUMBER), (0xd5f, 0xd5f, "old_lock_delay", NUMBER),
+    (0xd54, 0xd54, "media_volume", one("volume")),
+    (0xd55, 0xd55, "main_menu_look", NUMBER),
+    (0xd56, 0xd56, "minute_note", one("second")),
+    (0xd57, 0xd57, "connection_vibration", ON),
+    (0xd59, 0xd59, "call_in_call_tone", ON),
+    (0xd5a, 0xd5a, "message_in_call_tone", ON),
+    (0xd5d, 0xd5d, "window_slide", NUMBER),
+    (0xd5f, 0xd5f, "old_lock_delay", NUMBER),
     (0xd61, 0xd61, "code_asked_by", Layout(("apps", Many(U8, 7)), ("unknown_7", U8))),
-    (0xd68, 0xd68, "code", CODE), (0xd6c, 0xd6c, "flight_mode", ON),
-    (0xd6d, 0xd6d, "chosen_file_1", CHOSEN_FILE), (0xd6e, 0xd6e, "chosen_file_2", CHOSEN_FILE),
+    (0xd68, 0xd68, "code", CODE),
+    (0xd6c, 0xd6c, "flight_mode", ON),
+    (0xd6d, 0xd6d, "chosen_file_1", CHOSEN_FILE),
+    (0xd6e, 0xd6e, "chosen_file_2", CHOSEN_FILE),
+    (0xd6f, 0xd6f, "side_keys", Layout(("opens", Many(U32, 2)))),
     (0xd70, 0xd70, "flight_mode_ask", ON),
-    (0xd73, 0xd73, "date_unset", ON), (0xd74, 0xd74, "time_unset", ON),
-    (0xd78, 0xd78, "blacklist_for_calls", ON), (0xd7a, 0xd7a, "blacklist_for_messages", ON),
-    (0xd7b, 0xd7b, "blacklist", OLD_NUMBERS), (0xd7c, 0xd7c, "whitelist_for_calls", ON),
-    (0xd7e, 0xd7e, "whitelist_for_messages", ON), (0xd7f, 0xd7f, "whitelist", OLD_NUMBERS),
-    (0xd86, 0xd86, "sos_on", ON), (0xd88, 0xd88, "sos_ring_alert", ON),
+    (0xd71, 0xd71, "more_keys", Layout(("opens", Many(U32, 5)))),
+    (0xd73, 0xd73, "date_unset", ON),
+    (0xd74, 0xd74, "time_unset", ON),
+    (0xd78, 0xd78, "blacklist_for_calls", ON),
+    (0xd7a, 0xd7a, "blacklist_for_messages", ON),
+    (0xd7b, 0xd7b, "blacklist", OLD_NUMBERS),
+    (0xd7c, 0xd7c, "whitelist_for_calls", ON),
+    (0xd7e, 0xd7e, "whitelist_for_messages", ON),
+    (0xd7f, 0xd7f, "whitelist", OLD_NUMBERS),
+    (0xd84, 0xd84, "settings_version", one("version", U16)),
+    (0xd86, 0xd86, "sos_on", ON),
+    (0xd88, 0xd88, "sos_ring_alert", ON),
     (0xd89, 0xd89, "sos_message", one("text", Text(75, U16))),
     (0xd8a, 0xd8a, "sos_numbers", Layout(("numbers", Many(Text(40, U16), 5)))),
-    (0xd8b, 0xd8b, "clock_update", NUMBER), (0xd8c, 0xd8c, "home_screen_shows", HOME_SCREEN),
-    (0xd8e, 0xd8e, "sending_ask", NUMBER), (0xd8f, 0xd8f, "sim_name", SIM_NAME),
-    (0xd91, 0xd91, "automatic_redial", ON), (0xd92, 0xd92, "caller_id", NUMBER),
+    (0xd8b, 0xd8b, "clock_update", NUMBER),
+    (0xd8c, 0xd8c, "home_screen_shows", HOME_SCREEN),
+    (0xd8e, 0xd8e, "sending_ask", NUMBER),
+    (0xd8f, 0xd8f, "sim_name", SIM_NAME),
+    (0xd91, 0xd91, "automatic_redial", ON),
+    (0xd92, 0xd92, "caller_id", NUMBER),
+    (0xd93, 0xd93, "closed_group", Layout(("choice", U32), ("index", Text(5)), ("length", U8), ("unknown_f", U8))),
     (0xd94, 0xd94, "security_code", Layout(("asked", U8), ("hash", Hash()))),
     (0xd96, 0xd96, "wallpaper", Layout(("number", U16), ("unknown_2", U16), ("kind", U32), ("placing", U32))),
-    (0xd97, 0xd97, "standby_screen", NUMBER), (0xd98, 0xd98, "notifications", ON),
+    (0xd97, 0xd97, "standby_screen", NUMBER),
+    (0xd98, 0xd98, "notifications", ON),
     (0xd99, 0xd99, "brightness", one("value")),
     (0xd9a, 0xd9a, "backlight_time", Layout(("milliseconds", U32), ("unknown_4", U32))),
-    (0xd9b, 0xd9b, "profile", one("profile")), (0xd9c, 0xd9c, "profile_before", one("profile")),
+    (0xd9b, 0xd9b, "profile", one("profile")),
+    (0xd9c, 0xd9c, "profile_before", one("profile")),
     (0xd9d, 0xda1, "profiles", PROFILE),
-    (0xda3, 0xda3, "headset_profile", NUMBER), (0xda4, 0xda4, "headset_answer", ON),
-    (0xda6, 0xda6, "key_guard_delay", one("milliseconds", U32)), (0xda7, 0xda7, "key_guard_code", ON),
-    (0xda8, 0xda8, "start_up_tone", ON), (0xdaa, 0xdaa, "language", NUMBER),
-    (0xdab, 0xdab, "welcome_note", one("text", Text(36, U16))), (0xdac, 0xdac, "time_format", NUMBER),
+    (0xda3, 0xda3, "headset_profile", NUMBER),
+    (0xda4, 0xda4, "headset_answer", ON),
+    (0xda6, 0xda6, "key_guard_delay", one("milliseconds", U32)),
+    (0xda7, 0xda7, "key_guard_code", ON),
+    (0xda8, 0xda8, "start_up_tone", ON),
+    (0xdaa, 0xdaa, "language", NUMBER),
+    (0xdab, 0xdab, "welcome_note", one("text", Text(36, U16))),
+    (0xdac, 0xdac, "time_format", NUMBER),
     (0xdae, 0xdae, "timed_profile", TIMED),
     (0xdaf, 0xdaf, "go_to_options", Layout(("order", Many(U32, GO_TO + 1)))),
     (0xdb0, 0xdb0, "go_to_options_2", Layout(("shown", Many(U8, GO_TO)))),

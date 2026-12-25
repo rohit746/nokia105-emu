@@ -99,3 +99,4 @@ address,kind,name,module,level,evidence
 0x042f8b98,label,assert_state,fault,L1,"inferred: from the code of 0x00011e76 and 0x00013b12 to 0x00013b5e, which keep there what kind of fault it was, how often 0x00011e76 ran and its last argument"
 0x04308ffc,label,fault_registers,fault,L1,"observed: the registers at a CPU fault: r0 to r12, sp, lr and pc, then SPSR and CPSR; 0x00026fb4, 0x00027028, 0x00027070, 0x00027168 and 0x0002728c store them"
 0x04309044,label,fault_banked_registers,fault,L1,"observed: sp, lr and SPSR of the CPU modes, 12 bytes each; 0x00026f18 stores them"
+0x081e99c4,thumb,assertion_texts_latest,fault,L2,"int (*state): writes item 0x1c5, then finds the highest number among the texts of the last assertions, the first two bytes of each; inferred: from its code"

@@ -154,10 +154,12 @@ def summary(lines, counts):
 
 
 def against_dump(counts):
+    """The phone leaves no bytes that no field stands for; the factory left some behind a name."""
+    factory = {row.name for row in nvstore.catalogue() if row.fixed}
     for name, n in counts.items():
         if n.same != n.live + n.deleted:
             yield f"{n.live + n.deleted - n.same} records of {name} in the dump don't come back the same"
-        if n.irregular:
+        if n.irregular and name not in factory:
             yield f"{n.irregular} records of {name} in the dump have bytes that no field stands for"
 
 
