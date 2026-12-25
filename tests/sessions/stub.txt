@@ -1,0 +1,12 @@
+1706.24 signal 1e12
+1706.49 signal 1e12
+1773.52 command 0 0 10 0 0
+1926.09 signal 1e09
+3368.92 signal 1e08
+3369.11 signal 1202
+3369.27 signal c02
+3370.36 signal 1e04
+3370.42 signal 1201
+3370.63 signal c01
+3371.32 signal 1203
+3371.47 signal c03

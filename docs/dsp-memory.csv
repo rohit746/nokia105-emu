@@ -1,0 +1,100 @@
+place,size,entries,step,name,what,written_by,arm_writes,arm_reads,rows,seen
++0x000,8192,1,8192,all,"cleared before the DSP starts, 0x2000 bytes of it; read by the dump after an assertion",both,0x04009b08,0x00015092,dump all,observed
++0x000,4032,1,4032,all_but_words,cleared when layer 1 starts,ARM,0x0402dabe,,value cleared,observed
++0x000,828,1,828,frames_and_sends,"the frames and the blocks to send, cleared when the DSP was stopped for a new start; most messages that still wait become 22 then",ARM,0x0402da18,,value cleared,played
++0x000,2,1,2,boot_request,"what the ARM wants while the DSP runs its ROM: bit 0 to send a piece, bit 1 the piece lies there, bit 2 take it, bit 3 it was the last: start it",ARM,0x04009644 0x0400975e 0x0400989a 0x04009ab0,0x04009644 0x0400975e 0x0400989a 0x04009ab0,boot,observed
++0x000,2048,1,2048,dump_words,"0x400 halfwords of the DSP's memory, for the dump after an assertion",DSP,,0x00014b5c,dump 03,inferred
++0x000,2,26,22,frame.kind,"bits 0 to 4 the kind; 9 to 14 the marks, which come back in the message 04 when the DSP is at the frame; 15 that it is to interrupt then",ARM,0x0402dcda 0x0402dd34 0x0402dd52 0x0402ddc0 0x0402de56 0x0402e2ba 0x0402e6be 0x0402e77e 0x0402ef32 0x0402f086,0x0402dcda 0x0402dd34 0x0402ddc0 0x0402de56 0x0402e2ba 0x0402e6be 0x0402e77e 0x0402e9d8 0x0402ec4a 0x0402ef32 0x0402f086,frame,played
++0x002,2,1,2,boot_answer,"the DSP: bit 0 go on, bit 1 it saw the piece, bit 2 it took it",DSP,,0x04009644 0x0400975e,boot,observed
++0x002,2,26,22,frame.number_high,"bits 0 and 1 which of a block's four bursts is received, 2 and 3 which is sent; 4 to 7 the type of the block, which comes back in the received one, but for speech (2); 8 that a new cipher setting counts from here; 9 to 15 the high part of the frame number",ARM,0x0402dc58 0x0402dd52 0x0402e248,0x0402dc58 0x0402e13a 0x0402e206 0x0402e248 0x0402e2ba 0x0402e77e 0x0402ec4a,frame,played
++0x004,2,1,2,boot_place,"where the piece goes in the program, in halfwords from its start, modulo 0x10000",ARM,0x04009644,0x04009644,boot 03,observed
++0x004,2,26,22,frame.number_low,the frame number's low half,ARM,0x0402dd52 0x0402e248,0x0402e13a 0x0402e206,frame,played
++0x006,2,1,2,boot_count,"how many halfwords it has, at most 0x400",ARM,0x04009644,0x04009644,boot 03,observed
++0x006,2,26,22,frame.count,"kind 1: how many frames to sleep over, bits 0 to 11; kind 9: for how many to search, 13 or 26; else bits 8 to 10 the time slot",ARM,0x0402dd52,0x0402e2ba 0x0402e77e 0x0402e9d8,frame,played
++0x008,2048,1,2048,boot_words,the piece of the program,ARM,0x04009644,,boot 03,observed
++0x008,2,26,22,frame.cell,"bits 0 to 7 the serving cell's place in the list of 32, 0xff for none; 8 to 11 the training sequence; 12 that the mode at +0x3e8 counts from here; 13 and 14 a change of the AMR settings; 15 that a period of measurements ends",ARM,0x0402dd52 0x0402e2ba 0x0402e93a,0x0402e2ba 0x0402e93a 0x0402e9d8,frame,played
++0x00a,2,26,22,frame.changes,"bit 6 that the timing advance changes, and 7 and 8 which of its places counts; 9 that the power does, and 10 and 11 which place; 4 a channel with other power than its cell's own; 5 and 12 the AMR codec: used or asked for",ARM,0x0402dd52 0x0402e93a 0x0402ef32,0x0402e93a 0x0402e9d8 0x0402ef32,frame,inferred
++0x00c,2,26,22,frame.receive,"bits 0 to 9 the channel to receive, to search or the first to measure, 10 to 15 the gain; 0xffff for none",ARM,0x0402dd52 0x0402ebae,,frame,played
++0x00e,2,26,22,frame.send,"the channel to send on, or the second to measure",ARM,0x0402dd52 0x0402ebae 0x0402ef32,0x0402ef32,frame,played
++0x010,2,26,22,frame.measure_3,"the third channel to measure; 0xffff, for none, in the frame before a change of the channel",ARM,0x0402dd52 0x0402f0d0,,frame,played
++0x012,2,26,22,frame.measure_4,the fourth,ARM,0x0402dd52,,frame,played
++0x014,2,26,22,frame.sims,"bits 0 to 7 the SIMs it is for, a bit each; 8 and 9 the receive path; 10 to 15 the cell that is searched or read, which comes back in the message 08 or the block",ARM,0x0402dd52,0x0402e2ba 0x0402e77e 0x0402e9d8,frame,played
++0x23c,2,1,2,frames_end,the place of the last frame queued,ARM,0x0402dd52 0x0402e2ba 0x0402e6be 0x0402e9d8,0x0402daf2 0x0402dc58 0x0402dcda 0x0402dd34 0x0402dd52 0x0402ddc0 0x0402de56 0x0402e2ba 0x0402e77e 0x0402e93a 0x0402e9d8 0x0402ebae 0x0402ec4a 0x0402ef32 0x0402f086 0x0402f0d0 0x0402f322 0x0402f3f8,frame,played
++0x23e,2,1,2,frames_at,the place of the frame that the DSP is at. The bus monitor stops the phone if it gets a number above 25 (0x0402f544),DSP,,0x0402daf2 0x0402dc58 0x0402dd52 0x0402ddc0 0x0402de56 0x0402e13a 0x0402e2ba 0x0402e6be 0x0402e77e 0x0402e93a 0x0402e9d8 0x0402ebae 0x0402ec4a 0x0402ef32 0x0402effa 0x0402f086 0x0402f0d0 0x0402f322 0x0402f406,frame,played
++0x240,2,4,62,send.kind,"the kind of block, as in the command 04",ARM,0x0402dece,,block_out,inferred
++0x242,2,4,62,send.size,which size it has: a place in the table at 0x0409a018,ARM,0x0402dece,,block_out,inferred
++0x248,54,4,62,send.bytes,"its bytes, two in a halfword, the first one high",ARM,0x0402dece,,block_out,inferred
++0x338,2,1,2,send_end,the place of the last block; 0 when the ring was full and starts again,ARM,0x0402dece,0x0402dece,block_out,inferred
++0x33a,2,1,2,send_taken,the place of the last one the DSP took; the ARM writes 0 when the ring was full,both,0x0402dece,0x0402dece,block_out,inferred
++0x33c,2,8,10,command.number,the number of the command,ARM,0x0402dfee,,command,observed
++0x33e,2,8,10,command.a,its first number,ARM,0x0402dfee,,command,observed
++0x340,2,8,10,command.b,its second number,ARM,0x0402dfee,,command,observed
++0x342,2,8,10,command.c,its third number,ARM,0x0402dfee,,command,observed
++0x344,2,8,10,command.d,its fourth number,ARM,0x0402dfee,,command,observed
++0x38c,2,1,2,command_end,the place of the last command; 0 when the ring was full and starts again,ARM,0x0402dfee,0x0402dfee,command,observed
++0x38e,2,1,2,command_taken,the place of the last one the DSP took; the ARM writes 0 when the ring was full,both,0x0402dfee,0x0402dfee,command,observed
++0x390,2,8,10,message.number,"the number of the message, bits 0 to 7; some use the high byte",both,0x0402da18,0x0402da18 0x0402e168,message,played
++0x392,2,8,10,message.a,its first number,DSP,,0x0402e168,message,played
++0x394,2,8,10,message.b,its second number,DSP,,0x0402e168,message,played
++0x396,2,8,10,message.c,its third number,DSP,,0x0402e168,message,played
++0x398,2,8,10,message.d,its fourth number,DSP,,0x0402e168,message,played
++0x3e0,2,1,2,message_end,the place of the last message,DSP,,0x0402da18 0x0402e168,message,played
++0x3e2,2,1,2,message_taken,the place of the last one the ARM took,ARM,0x0402e168,0x0402da18 0x0402e168,message,played
++0x3e4,2,2,2,advance,"the timing advance, two places in turn; a frame says from when on which counts",ARM,0x0402e268,,value advance,inferred
++0x3e8,2,1,2,channel_mode,"what the traffic channel carries: 0 an SDCCH, 7, 1, 2 and 4 full rate, 8, 6 and 5 half rate (0x04057b18)",ARM,0x0402efec,,value channel_mode,inferred
++0x3ec,2,2,2,power,"the transmit level, two places in turn; a frame says from when on which counts",ARM,0x0402e27a,,value power,inferred
++0x3f0,2,1,2,cipher_from_t1,the frame from which a cipher setting counts: its number by 1326,ARM,0x0402dc58,,value cipher_from,inferred
++0x3f2,2,1,2,cipher_from_t2,what is left of it by 26,ARM,0x0402dc58,,value cipher_from,inferred
++0x3f4,2,1,2,cipher_from_t3,what is left of it by 51,ARM,0x0402dc58,,value cipher_from,inferred
++0x3f6,2,1,2,cipher_from_rest,what is left of it by 1326,ARM,0x0402dc58,,value cipher_from,inferred
++0x40c,72,6,72,received,"a received block: +0 its type, +2 1 when it came broken, +4 the low half of the number of the last frame it took and +6 its high one, with the cell from bit 8 on, +8 for a search how many frames it had, from bit 8 on, and in which the burst came, +0xa a quality, +0xe the cell's time inside the frame in quarter bits, +0x10 the cell that the time was counted by, or how many bits were wrong and the coding, +0x12 54 bytes, two in a halfword, the first one high",DSP,,0x0402e0da,block_in,played
++0x40c,8,8,8,burst_levels,"four transmit levels, one for each burst, for two halves of four frames: only while the factory's test sends, and then in the place of the received blocks",ARM,0x0402e28c,,value burst_levels,inferred
++0x5bc,2,1,2,received_end,the place of the last block,DSP,,0x0402e08e 0x0402e0da 0x0402ec10,block_in,played
++0x5be,2,1,2,received_taken,the place of the last one the ARM took,ARM,0x0402e08e 0x0402e0da 0x0402ec10,0x0402e08e 0x0402e0da 0x0402ec10,block_in,played
++0x5c0,8,30,8,level,"a measured level: +0 the channel, +2 the level in sixteenths of a dB over -110 dBm, +6 1 when it is right, 2 when the signal was too weak for the gain, 3 when it was too strong; +4 isn't read",DSP,,0x0402db60,value levels,played
++0x6b0,2,1,2,levels_end,the place of the last level,DSP,,0x0402db30 0x0402db60,value levels,played
++0x6b2,2,1,2,levels_taken,the place of the last one the ARM took,ARM,0x0402db30 0x0402db60,0x0402db30 0x0402db60,value levels,played
++0x6ec,2,1,2,recorded_end,the place of the last recorded piece of sound,DSP,0x0402da70,0x0402f10e,message 0d,inferred
++0x6ee,2,1,2,recorded_taken,the place of the last one the ARM took,ARM,0x0402da70 0x0402f10e,0x0402f10e,message 0d,inferred
++0x6f0,2,1,2,played_end,the place of the last piece to play that the ARM gave,ARM,0x0402da70 0x0402f1bc,0x0402f1bc,message 11,inferred
++0x6f2,2,1,2,played_taken,the place of the last one the DSP took,DSP,0x0402da70,0x0402f1bc,message 11,inferred
++0x6f6,1280,1,1280,table,"a table or a piece of the DSP's patch, until the message 0f; the table 02 would go to +0xcf6",ARM,0x0402ed60 0x0402edec 0x0402f218,,table,observed
++0x6f6,176,1,176,sound_settings,settings for one of three kinds of sound,ARM,0x0402f05a,,command 08,inferred
++0x6f6,640,2,640,loop_samples,"a loop through the ARM: pieces of 0x140 bytes, recorded ones to take and others to play",both,0x0402f01e,0x0402f03e,message 0e; command 36,inferred
++0x6f6,640,1,640,recorded,"recorded pieces of sound, in a ring: of two for the codecs below 5, of as many as were asked for with the others",DSP,0x0402da70,0x0402f10e,message 0d,inferred
++0x6f6,1536,1,1536,codec_samples,"up to three blocks of 128 samples to code, one or two channels; then up to three blocks of what the DSP made, 0x200 bytes apart",both,0x0402f34c,0x0402f3a4,command 29; message 16,inferred
++0x6f6,1288,1,1288,speech_all,the four pieces of speech and their counts; cleared before the way to the network goes through the ARM,ARM,0x0402f4dc,,command 37,inferred
++0x6f6,320,1,320,speech_up_back,"20 ms of speech for the network, as the ARM gives it back",ARM,0x0402f50c,,message 14,inferred
++0x70a,2,1,2,transmit_level,a level that the factory's transmit test starts with,DSP,,0x0402d5d0,value transmit_level,inferred
++0x836,320,1,320,speech_up,20 ms of speech from the microphone,DSP,,0x0405117a,message 14,inferred
++0x976,640,1,640,to_play,"pieces to play, in a ring of two",ARM,0x0402f1bc,,message 11,inferred
++0x976,320,1,320,speech_down_back,"20 ms of speech from the network, as the ARM gives it back",ARM,0x0402f4ee,,message 14,inferred
++0xab6,320,1,320,speech_down,20 ms of speech from the network,DSP,,0x04051198,message 14,inferred
++0xbf6,2,1,2,speech_up_count,how often the ARM gave speech for the network back,ARM,0x0402f4dc 0x0402f50c,0x0402f50c,message 14,inferred
++0xbfa,2,1,2,speech_down_count,how often it gave speech from the network back,ARM,0x0402f4dc 0x0402f4ee,0x0402f4ee,message 14,inferred
++0xcf6,500,1,500,memory_bytes,up to 500 bytes for the DSP to copy to its own memory,ARM,0x0402f23c,,command 00,inferred
++0xeea,6,26,6,frame.more,"for each frame: up to three more channels to measure, with their gains; 0xffff for none",ARM,0x0402dd52,,frame,played
++0xf88,16,1,16,cell_sims,"for each of 32 cells which SIM has it as a neighbour, 4 bits",ARM,0x0402f414,,value cell_sims,inferred
++0xf9c,2,1,2,temperature,the converter's last value of the input 1,ARM,0x0402f43a,,value battery,played
++0xf9e,2,1,2,battery,"the mean of the battery's last 16 voltages, by 100",ARM,0x0402f43a,,value battery,played
++0xfa0,4,7,4,path,"a level by receive path: +0 bits 0 to 13 the channel, 14 the path, 15 that the means are to start again; +2 the level",DSP,,0x0402dbe0,value paths,inferred
++0xfa0,64,1,64,dump_registers,"32 halfwords of the DSP's registers, for the dump after an assertion",DSP,,0x00014b5c,dump registers,inferred
++0xfbc,2,1,2,paths_end,the place of the last of them,DSP,,0x0402dbe0 0x0402f4cc,value paths,inferred
++0xfbe,2,1,2,paths_taken,the place of the last one the ARM took,ARM,0x0402dbe0 0x0402f4cc,0x0402dbe0,value paths,inferred
++0xfda,2,1,2,sleep_answer,"0x5a5a while the ARM is to wait after a sleep, at most 2.6 ms; the ARM writes 0 at the start",both,0x00016868,0x400000c0,value sleep_answer,observed
++0xfde,2,1,2,starts,0xffff before the DSP starts with its program,ARM,0x0402f428,,value starts,observed
++0xfe0,2,1,2,ask,"what the ARM asks past layer 1, with bit 1 of 0x8b000160: 3 to stop or to give a part of its memory",ARM,0x00010e0c 0x00010ffc,,fiq 03,observed
++0xfe0,30,1,30,ask_all,"all words of the two ways past layer 1, cleared before the FIQ is turned on",ARM,0x040099a6,,fiq 03,observed
++0xfe2,2,1,2,ask_place,"where that part is, in halfwords",ARM,0x00014b5c,,dump 03,inferred
++0xfe4,2,1,2,ask_answer,"the ARM writes 0, the DSP 1 when it did it",both,0x00010e0c 0x00010ffc 0x00014b5c,0x00010ffc 0x00014b5c,fiq 03; dump 03,observed
++0xfee,2,1,2,ask_count,how many halfwords the part has,ARM,0x00014b5c,,dump 03,inferred
++0xff0,2,1,2,tell,what the DSP tells with a FIQ,DSP,,0x04009934,fiq,observed
++0xff2,2,1,2,tell_value,a number with it,DSP,,0x04009934,fiq,observed
++0xff4,2,1,2,tell_answer,1 when the ARM is done with it,ARM,0x04009934,,fiq,observed
++0xffe,2,1,2,ready,"0x8181 once the DSP runs and its rings are cleared, 0 before it is stopped",ARM,0x00010e0c 0x00010e60 0x0402cd44 0x04042e28,,value ready,played
++0x000,2,1,2,window_count,how many bytes follow,ARM,0x08244a8e,,command 35,inferred
++0x000,8192,1,8192,window_samples,"pieces of samples for the library that mixes them, and what the codec made",both,0x04067448 0x040674b4,0x04058e2a 0x040674fa,command 35; message 16,inferred
++0x002,2,1,2,window_b,a number for the decoder,ARM,0x08244a8e,,command 35,inferred
++0x004,2,1,2,window_c,another one,ARM,0x08244a8e,,command 35,inferred
++0x006,8186,1,8186,window_bytes,"the bytes to decode, two in a halfword, the first one high",ARM,0x08244a8e,,command 35,inferred
++0xe00,4608,1,4608,window_result,"the samples that were decoded, one channel behind the other",DSP,,0x08244b62,message 21,inferred
