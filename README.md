@@ -466,11 +466,11 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py`, `efuse.py` | battery and charger, and the fuses with the calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
-| `dsp.py` | DSP mailbox stub |
+| `dsp.py` | DSP mailbox stub: enough to start ([docs/DSP.md](docs/DSP.md) has the rest) |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_mailbox.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -481,6 +481,8 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
+| `tools/mailbox.py`, `tools/dspaccess.py` | every access to the memory shared with the DSP: checks `docs/dsp-memory.csv` and `docs/dsp-messages.csv` against the code (`make mailbox`) |
+| `tools/dspplay.py` | plays a DSP that answers, to see what layer 1 needs; `tests/sessions/` has what goes by |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |

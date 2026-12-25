@@ -104,6 +104,8 @@ Most of these tasks find the function for a signal in a table (`tools/messages.p
 the call, the network or the SMS store (`BY_STATE`). Layer 1 and the calibration
 have a function for each signal and state.
 
+What the DSP says becomes a signal from 0x0c39 to 0x0c51; [DSP.md](DSP.md) has the messages behind them.
+
 **Layer 1's nine states** (inferred; the state is at `0x042fc378`):
 0 at rest, 1 started, 2 the first power sweep, 3 reading cells before one is
 chosen, 4 idle, 5 idle with a power sweep, 6 idle and reading every block of the
