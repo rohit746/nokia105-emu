@@ -8,8 +8,8 @@ which reads its status words through a pointer table at 0x42f90d8:
   +0x08 IRQ enable (read, write 1 to set)      +0x28 the same for FIQs
   +0x0c IRQ disable (write 1 to clear)         +0x2c
 The driver turns a line off on the one side when it turns it on on the other
-(flash 0x166d6, 0x167bc). No model here raises a FIQ, so set_fiq() is for the
-cases of tools/drivers.py, which also have the CPU take them.
+(flash 0x166d6, 0x167bc). The one FIQ that a model raises is the alarm of the ms
+counter (counter.py); tools/drivers.py plays the others.
 Interrupt number = 32 * bank + bit. Bank 1 bit 4 means "power-chip
 interrupt": the dispatcher then reads 0x82001020 over the ADI.
 
@@ -24,6 +24,8 @@ The firmware sets up all six (flash 0x1ed34), but starts only 0, 1 and 2, so
 lines 7 to 9 never come. It does turn line 9 on (docs/HARDWARE.md, "Timers").
 """
 from functools import partial
+
+from arm_exc import CPSR_F, CPSR_I
 
 INTC_BANKS = (0x80000000, 0x80001000)
 IRQ_STS, IRQ_RAW, IRQ_EN, IRQ_DIS = 0x00, 0x04, 0x08, 0x0c
@@ -44,7 +46,8 @@ class Intc:
         self.en = [0, 0]
         self.fiqs = [0, 0]      # the lines that ask for a FIQ, by bank
         self.fiq_en = [0, 0]
-        self.delivered = {}
+        self.delivered = {}     # line -> how often the CPU took an IRQ while it was up
+        self.fiqs_delivered = {}
 
     def registers(self):
         reads, writes = {}, {}
@@ -64,7 +67,11 @@ class Intc:
             self.raw[bank] |= 1 << bit
         else:
             self.raw[bank] &= ~(1 << bit)
-        self.m.clock.irq_pending = self.pending()
+        self.update()
+
+    def update(self):
+        """Tell the block hook which interrupts wait for the CPU to take them."""
+        self.m.clock.pending = (CPSR_I if self.pending() else 0) | (CPSR_F if self.fiq_pending() else 0)
 
     def fiq_pending(self):
         return any(raw & on for raw, on in zip(self.fiqs, self.fiq_en))
@@ -72,6 +79,7 @@ class Intc:
     def set_fiq(self, n, level):
         bank, bit = divmod(n, 32)
         self.fiqs[bank] = self.fiqs[bank] & ~(1 << bit) | bool(level) << bit
+        self.update()
 
     def read(self, bank, off):
         if off == FIQ_STS:
@@ -93,15 +101,16 @@ class Intc:
             self.fiq_en[bank] |= value
         elif off == FIQ_DIS:
             self.fiq_en[bank] &= ~value
-        self.m.clock.irq_pending = self.pending()
+        self.update()
 
-    def note_delivery(self):
+    def note_delivery(self, fiq=False):
+        raw, enabled, delivered = (self.fiqs, self.fiq_en, self.fiqs_delivered) if fiq else (self.raw, self.en, self.delivered)
         for bank in (0, 1):
-            pend = self.raw[bank] & self.en[bank]
+            pend = raw[bank] & enabled[bank]
             for bit in range(32):
                 if pend >> bit & 1:
                     n = 32 * bank + bit
-                    self.delivered[n] = self.delivered.get(n, 0) + 1
+                    delivered[n] = delivered.get(n, 0) + 1
 
 
 class Timer:

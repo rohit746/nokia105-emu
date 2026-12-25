@@ -90,7 +90,7 @@ for a FIQ. It turns the line off, so it comes once.
 | 69 | `0x0403e4b0`, lines of the PMIC's EIC | | | `tour` |
 | FIQ 5 | `0x000174be`, timer 1 | | | `timers` |
 | FIQ 21 | `0x04009934`, a word from the DSP | | | `dsp`, `dsp-assert` |
-| FIQ 24 | `0x00022c48`, alarm of the ms counter | | | `alarm` |
+| FIQ 24 | `0x00022c48`, alarm of the ms counter | | | `alarm`, `hang` |
 | FIQ 27 | `0x0001ae1c`, bus monitor | | | `bus-monitor` |
 | any other | `0x00016618`, `0x00016664` | | | `unhandled` |
 
