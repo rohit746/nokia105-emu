@@ -1,0 +1,59 @@
+address,kind,name,module,level,evidence
+0x08067cc2,thumb,pay_applet_make,pay,L1,"void (*object, applet): makes the object of GS Pay; inferred: from the class at 0x0811c698"
+0x08067d10,thumb,pay_applet_classes_register,pay,L2,"void (void): 0x08000eac with module 0x04 and the applets at 0x082a6e18, then calls two other functions; inferred: from its code"
+0x08067d32,thumb,pay_applet_start,pay,L2,void (void): the item GS Pay: starts the applet 01:0001 or brings it to the front; inferred: from its code
+0x08067e72,thumb,pay_start_open,pay,L1,opens window 04:0001; inferred: it passes the table at 0x082a6e34
+0x08067e90,thumb,pay_charges_open,pay,L1,opens window 04:0002; inferred: it passes the table at 0x082a7604
+0x08067eb0,thumb,pay_menu_open,pay,L1,opens window 04:0003; inferred: it passes the table at 0x082a6e78
+0x08068040,thumb,pay_start_window,pay,L1,"int (window, message, argument): the first screen of GS Pay; the function of window 04:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e34, what it calls and the texts it shows"
+0x080682ce,thumb,pay_pin_form_open,pay,L1,opens window 04:000f; inferred: it passes the table at 0x082a7410
+0x0806832c,thumb,pay_question_window,pay,L1,"int (window, message, argument): a question of GS Pay, after which it opens or shows a payment; inferred: from what it calls and the texts it shows"
+0x080685e8,thumb,pay_menu_window,pay,L1,"int (window, message, argument): the menu of GS Pay; the function of window 04:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e78, what it calls and the texts it shows"
+0x08068836,thumb,pay_ways_window,pay,L1,"int (window, message, argument): the choice between paying a number and a UPI ID; the function of window 04:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6ec4, what it calls and the texts it shows"
+0x08068916,thumb,pay_pin_form_open_2,pay,L1,opens window 04:000f; inferred: it passes the table at 0x082a7410
+0x08068b04,thumb,pay_options_window,pay,L1,"int (window, message, argument): more options: register, set the PIN, deregister; the function of window 04:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a72b0, what it calls and the texts it shows"
+0x08068d18,thumb,pay_sim_window,pay,L1,"int (window, message, argument): the choice of the SIM for the registration; the function of window 04:001d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7574, what it calls and the texts it shows"
+0x08068d7e,thumb,pay_otp_open,pay,L1,opens window 04:0010; inferred: it passes the table at 0x082a73a0
+0x08068de6,thumb,pay_ways_open,pay,L1,opens window 04:0013; inferred: it passes the table at 0x082a6ec4
+0x080690b6,thumb,pay_id_form_window,pay,L1,"int (window, message, argument): the form with UPI ID, amount and PIN; the function of window 04:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6f20, what it calls and the texts it shows"
+0x0806953c,thumb,pay_number_form_window,pay,L1,"int (window, message, argument): the form with phone number, amount and PIN; the function of window 04:0014; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7020, what it calls and the texts it shows"
+0x08069aa2,thumb,pay_number_choice_window,pay,L1,"int (window, message, argument): a number to pay: typed or from the contacts; the function of window 04:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7120, what it calls and the texts it shows"
+0x08069f9e,thumb,pay_id_choice_window,pay,L1,"int (window, message, argument): a UPI ID to pay: typed or an earlier one; the function of window 04:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a717c, what it calls and the texts it shows"
+0x0806a1f0,thumb,pay_outgoing_window,pay,L1,"int (window, message, argument): the outgoing payments; the function of window 04:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a71d8, what it calls and the texts it shows"
+0x0806a2bc,thumb,pay_history_window,pay,L1,"int (window, message, argument): the history of payments; the function of window 04:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7210, what it calls and the texts it shows"
+0x0806a626,thumb,pay_details_window,pay,L1,"int (window, message, argument): one payment, which can be repeated; the function of window 04:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7248, what it calls and the texts it shows"
+0x0806a912,thumb,pay_account_window,pay,L1,"int (window, message, argument): the account's data; the function of window 04:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a727c, what it calls and the texts it shows"
+0x0806aa28,thumb,pay_bank_code_open,pay,L1,opens window 04:000e; inferred: it passes the table at 0x082a7344
+0x0806ab66,thumb,pay_bank_list_window,pay,L1,"int (window, message, argument): the banks to link an account of; the function of window 04:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a730c, what it calls and the texts it shows"
+0x0806ac32,thumb,pay_bank_code_window,pay,L1,"int (window, message, argument): the first letters of a bank's code; the function of window 04:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7344, what it calls and the texts it shows"
+0x0806ada0,thumb,pay_otp_window,pay,L1,"int (window, message, argument): the password that came by message; the function of window 04:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a73a0, what it calls and the texts it shows"
+0x0806b190,thumb,pay_pin_form_window,pay,L1,"int (window, message, argument): the form that sets the PIN; the function of window 04:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7410, what it calls and the texts it shows"
+0x0806b35a,thumb,pay_help_window,pay,L1,"int (window, message, argument): where to ask for help; the function of window 04:001f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a75d0, what it calls and the texts it shows"
+0x0806b3ac,thumb,pay_charges_window,pay,L1,"int (window, message, argument): a note that the application sends messages that cost; the function of window 04:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7604, what it calls and the texts it shows"
+0x0806b424,thumb,pay_bank_list_open,pay,L1,opens window 04:0011; inferred: it passes the table at 0x082a730c
+0x0806b464,thumb,pay_id_form_open,pay,L1,opens window 04:0004; inferred: it passes the table at 0x082a6f20
+0x0806b47e,thumb,pay_number_form_open,pay,L1,opens window 04:0014; inferred: it passes the table at 0x082a7020
+0x0806b4e4,thumb,pay_sim_open,pay,L1,opens window 04:001d; inferred: it passes the table at 0x082a7574
+0x0806b4fc,thumb,pay_history_open,pay,L1,opens window 04:0006; inferred: it passes the table at 0x082a7210
+0x0806bce8,thumb,pay_window_open,pay,L2,"void (*table, argument): opens a window of GS Pay's applet; inferred: from its code"
+0x0811c698,label,pay_applet_class,pay,L1,"observed: the class of GS Pay, as 0x08299840"
+0x082a6e18,label,pay_applet_classes,pay,L1,"observed: the same as 0x08112518 for module 4, whose applet is 01:0001"
+0x082a6e34,label,pay_start_table,pay,L1,"observed: the tags of window 04:0001, up to 0xf029; 0x081ac038 reads it"
+0x082a6e78,label,pay_menu_table,pay,L1,"observed: the tags of window 04:0003, up to 0xf029; 0x081ac038 reads it"
+0x082a6ec4,label,pay_ways_table,pay,L1,"observed: the tags of window 04:0013, up to 0xf029; 0x081ac038 reads it"
+0x082a6f20,label,pay_id_form_table,pay,L1,"observed: the tags of window 04:0004, up to 0xf029; 0x081ac038 reads it"
+0x082a7020,label,pay_number_form_table,pay,L1,"observed: the tags of window 04:0014, up to 0xf029; 0x081ac038 reads it"
+0x082a7120,label,pay_number_choice_table,pay,L1,"observed: the tags of window 04:0016, up to 0xf029; 0x081ac038 reads it"
+0x082a717c,label,pay_id_choice_table,pay,L1,"observed: the tags of window 04:0017, up to 0xf029; 0x081ac038 reads it"
+0x082a71d8,label,pay_outgoing_table,pay,L1,"observed: the tags of window 04:0005, up to 0xf029; 0x081ac038 reads it"
+0x082a7210,label,pay_history_table,pay,L1,"observed: the tags of window 04:0006, up to 0xf029; 0x081ac038 reads it"
+0x082a7248,label,pay_details_table,pay,L1,"observed: the tags of window 04:0007, up to 0xf029; 0x081ac038 reads it"
+0x082a727c,label,pay_account_table,pay,L1,"observed: the tags of window 04:0008, up to 0xf029; 0x081ac038 reads it"
+0x082a72b0,label,pay_options_table,pay,L1,"observed: the tags of window 04:0015, up to 0xf029; 0x081ac038 reads it"
+0x082a730c,label,pay_bank_list_table,pay,L1,"observed: the tags of window 04:0011, up to 0xf029; 0x081ac038 reads it"
+0x082a7344,label,pay_bank_code_table,pay,L1,"observed: the tags of window 04:000e, up to 0xf029; 0x081ac038 reads it"
+0x082a73a0,label,pay_otp_table,pay,L1,"observed: the tags of window 04:0010, up to 0xf029; 0x081ac038 reads it"
+0x082a7410,label,pay_pin_form_table,pay,L1,"observed: the tags of window 04:000f, up to 0xf029; 0x081ac038 reads it"
+0x082a7574,label,pay_sim_table,pay,L1,"observed: the tags of window 04:001d, up to 0xf029; 0x081ac038 reads it"
+0x082a75d0,label,pay_help_table,pay,L1,"observed: the tags of window 04:001f, up to 0xf029; 0x081ac038 reads it"
+0x082a7604,label,pay_charges_table,pay,L1,"observed: the tags of window 04:0002, up to 0xf029; 0x081ac038 reads it"

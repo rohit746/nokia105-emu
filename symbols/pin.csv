@@ -1,0 +1,32 @@
+address,kind,name,module,level,evidence
+0x081158c0,label,pin_code_table,pin,L1,"observed: the tags of window 0039, up to 0xf029; 0x081ac038 reads it"
+0x08115904,label,pin_puk_table,pin,L1,"observed: the tags of window 003a, up to 0xf029; 0x081ac038 reads it"
+0x08115948,label,pin_ask_table,pin,L1,"observed: the tags of window 003d, up to 0xf029; 0x081ac038 reads it"
+0x08115990,label,pin_puk_ask_table,pin,L1,"observed: the tags of window 0045, up to 0xf029; 0x081ac038 reads it"
+0x081159d8,label,pin_new_table,pin,L1,"observed: the tags of window 0046, up to 0xf029; 0x081ac038 reads it"
+0x08115a10,label,pin_new_again_table,pin,L1,"observed: the tags of window 0047, up to 0xf029; 0x081ac038 reads it"
+0x08115a48,label,pin_sim_lock_table,pin,L1,"observed: the tags of window 003e, up to 0xf029; 0x081ac038 reads it"
+0x08115a90,label,pin_sim_lock_countdown_table,pin,L1,"observed: the tags of window 0040, up to 0xf029; 0x081ac038 reads it"
+0x08115ac0,label,pin_sim_lock_ask_table,pin,L1,"observed: the tags of window 003f, up to 0xf029; 0x081ac038 reads it"
+0x08115b08,label,pin_assert_code_table,pin,L1,"observed: the tags of window 0043, up to 0xf029; 0x081ac038 reads it"
+0x08115b44,label,pin_sim_restricted_table,pin,L1,"observed: the tags of window 0044, up to 0xf029; 0x081ac038 reads it"
+0x081862e6,thumb,pin_message_do,pin,L1,"int (window, message, argument): what the windows for the PIN and the PUK do with the answers of the SIM; inferred: from what it calls and the texts it shows"
+0x081864d4,thumb,pin_code_window,pin,L1,"int (window, message, argument): the PIN of a SIM, asked at the start; the function of window 0x39; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081158c0, what it calls and the texts it shows"
+0x081866b0,thumb,pin_puk_window,pin,L1,"int (window, message, argument): the PUK of a SIM, asked at the start; the function of window 0x3a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115904, what it calls and the texts it shows"
+0x081867ea,thumb,pin_puk_ask_open,pin,L1,opens window 0x45; inferred: it passes the table at 0x08115990
+0x0818683a,thumb,pin_ask_then_open,pin,L1,"void (unused, kind, *table, argument): asks for the PIN or the PUK, then opens the window of the table that it was given; inferred: from what it calls and the texts it shows"
+0x081868d8,thumb,pin_ask_window,pin,L1,"int (window, message, argument): the PIN, asked before a function that needs it; the function of window 0x3d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115948, what it calls and the texts it shows"
+0x08186b88,thumb,pin_puk_ask_window,pin,L1,"int (window, message, argument): the PUK, asked before a function that needs it; the function of window 0x45; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115990, what it calls and the texts it shows"
+0x08186d9c,thumb,pin_new_window,pin,L1,"int (window, message, argument): a new PIN to type; the function of window 0x46; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081159d8, what it calls and the texts it shows"
+0x08186f90,thumb,pin_new_again_window,pin,L1,"int (window, message, argument): the new PIN again; the function of window 0x47; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a10, what it calls and the texts it shows"
+0x08187394,thumb,imei_note_open,pin,L1,void (void): shows the IMEI in a note; inferred: from what it calls and the texts it shows
+0x08187562,thumb,pin_sim_lock_state,pin,L1,"int (window, wrong): after a wrong code: how many tries are left and how long to wait; inferred: from what it calls and the texts it shows"
+0x08187b64,thumb,pin_sim_lock_window,pin,L1,"int (window, message, argument): the code that ends a lock of the SIM, asked at the start; the function of window 0x3e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a48, what it calls and the texts it shows"
+0x08187e9c,thumb,pin_sim_lock_second,pin,L1,"void (timer, argument): every second of that wait: counts down, and opens the box for the code at the end; inferred: from what it calls and the texts it shows"
+0x08187ff4,thumb,pin_sim_lock_countdown_window,pin,L1,"int (window, message, argument): the time until the next try of an unlocking code; the function of window 0x40; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a90, what it calls and the texts it shows"
+0x08188132,thumb,pin_sim_lock_ask_open,pin,L1,opens window 0x3f; inferred: it passes the table at 0x08115ac0
+0x081881a0,thumb,pin_sim_lock_ask_window,pin,L1,"int (window, message, argument): the code that ends a lock, asked by a menu; the function of window 0x3f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115ac0, what it calls and the texts it shows"
+0x08188360,thumb,pin_assert_code_window,pin,L1,"int (window, message, argument): a number typed with a check, which starts what it was asked for; the function of window 0x43; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b08, what it calls and the texts it shows"
+0x08188478,thumb,pin_sim_restricted_window,pin,L1,"int (window, message, argument): a note that the SIM is restricted; the function of window 0x44; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b44, what it calls and the texts it shows"
+0x0818850a,thumb,pin_sim_restricted_open,pin,L1,opens window 0x44; inferred: it passes the table at 0x08115b44
+0x0819086a,thumb,private_start,pin,L1,"void (which, function): asks for the code of the private applications if it is wanted, then calls the function; inferred: from what it calls and the texts it shows"

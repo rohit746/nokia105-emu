@@ -1,0 +1,12 @@
+address,kind,name,module,level,evidence
+0x08047e66,thumb,input_candidates_open,input,L1,opens window 02:000b; inferred: it passes the table at 0x082a4aa8
+0x08047f14,thumb,input_methods_window,input,L1,"int (window, message, argument): the choice of the input method; the function of window 02:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a4a78, what it calls and the texts it shows"
+0x08049422,thumb,input_candidates_window,input,L1,"int (window, message, argument): the words to choose from while typing; the function of window 02:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a4aa8, what it calls and the texts it shows"
+0x0809ed24,thumb,input_symbols_open,input,L1,opens window 02:0007; inferred: it passes the table at 0x08120be4
+0x0809f6b4,thumb,input_symbols_window,input,L1,"int (window, message, argument): the grid of the symbols to put into a text; the function of window 02:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120be4, what it calls and the texts it shows"
+0x0809fa84,thumb,input_symbols_choose,input,L1,"void (function, sort): opens the grid of the symbols; inferred: from what it calls and the texts it shows"
+0x08120be4,label,input_symbols_table,input,L1,"observed: the tags of window 02:0007, up to 0xf029; 0x081ac038 reads it"
+0x08217234,thumb,input_menu_groups_register,input,L2,void (void): 0x08000a0c with module 0x02 and the groups at 0x082abc18; inferred: from its code
+0x082a4a78,label,input_methods_table,input,L1,"observed: the tags of window 02:000a, up to 0xf029; 0x081ac038 reads it"
+0x082a4aa8,label,input_candidates_table,input,L1,"observed: the tags of window 02:000b, up to 0xf029; 0x081ac038 reads it"
+0x082abc18,label,input_menu_groups,input,L1,observed: 1 group of 28 bytes for the menus of module 0x02; 0x08000a22 reads it

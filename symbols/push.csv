@@ -1,0 +1,21 @@
+address,kind,name,module,level,evidence
+0x0820d1d0,thumb,push_mms_file_write,push,L1,int (...): writes the MMS notes to the file cmspushmsg.dat; inferred: from what it calls and the texts it shows
+0x0820d978,thumb,push_mms_open,push,L1,opens window 1c:0005; inferred: it passes the table at 0x082aa408
+0x0820d9be,thumb,push_message_open,push,L1,opens window 1c:0001; inferred: it passes the table at 0x082aa368
+0x0820de92,thumb,push_messages_delete,push,L1,"int (sim, which): deletes the messages of a sender; inferred: from what it calls and the texts it shows"
+0x0820e5c2,thumb,push_message_window,push,L1,"int (window, message, argument): a message with a link that came by WAP push; the function of window 1c:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa368, what it calls and the texts it shows"
+0x0820e7ca,thumb,push_message_options_window,push,L1,"int (window, message, argument): the menu of a message with a link that came by WAP push; the function of window 1c:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa39c, what it calls and the texts it shows"
+0x0820ec4e,thumb,push_message_details_window,push,L1,"int (window, message, argument): the details of a message with a link that came by WAP push; the function of window 1c:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa3d4, what it calls and the texts it shows"
+0x0820f1d2,thumb,push_mms_window,push,L1,"int (window, message, argument): a note about an MMS that came, which this phone can't show; the function of window 1c:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa408, what it calls and the texts it shows"
+0x0820f498,thumb,push_mms_options_window,push,L1,"int (window, message, argument): the menu of the note about an MMS that came; the function of window 1c:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa43c, what it calls and the texts it shows"
+0x08259e08,thumb,push_menu_groups_register,push,L2,void (void): 0x08000a0c with module 0x1c and the groups at 0x082c4dd4; inferred: from its code
+0x0825a3d8,thumb,push_number_options_window,push,L1,"int (window, message, argument): the menu of a number in a message by push: call it or keep it, group 0xa; inferred: from what it calls and the texts it shows"
+0x0825a582,thumb,push_link_options_window,push,L1,"int (window, message, argument): the menu of a link in a message by push, group 0xb; inferred: from what it calls and the texts it shows"
+0x0825a636,thumb,push_address_options_window,push,L1,"int (window, message, argument): the menu of an address in a message by push, group 0xc; inferred: from what it calls and the texts it shows"
+0x0825a748,thumb,push_menu_open,push,L2,"void (window, *title, length, *data, group, control, function): opens a window with a menu of a group, a title and two soft keys; inferred: from its code"
+0x082aa368,label,push_message_table,push,L1,"observed: the tags of window 1c:0001, up to 0xf029; 0x081ac038 reads it"
+0x082aa39c,label,push_message_options_table,push,L1,"observed: the tags of window 1c:0002, up to 0xf029; 0x081ac038 reads it"
+0x082aa3d4,label,push_message_details_table,push,L1,"observed: the tags of window 1c:0003, up to 0xf029; 0x081ac038 reads it"
+0x082aa408,label,push_mms_table,push,L1,"observed: the tags of window 1c:0005, up to 0xf029; 0x081ac038 reads it"
+0x082aa43c,label,push_mms_options_table,push,L1,"observed: the tags of window 1c:0006, up to 0xf029; 0x081ac038 reads it"
+0x082c4dd4,label,push_menu_groups,push,L1,observed: 2 groups of 28 bytes for the menus of module 0x1c; 0x08000a22 reads it

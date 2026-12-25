@@ -1,0 +1,79 @@
+address,kind,name,module,level,evidence
+0x0802c498,thumb,phonebook_edit_open,phonebook,L1,opens window 0d:0004; inferred: it passes the table at 0x0829d3c8
+0x0802c4e2,thumb,phonebook_group_choice_open,phonebook,L1,opens window 0d:001a; inferred: it passes the table at 0x0829d324
+0x0802cc20,thumb,phonebook_tabs_window,phonebook,L1,"int (window, message, argument): the old phone book's list and its search, as tabs; the function of window 0d:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d38c, what it calls and the texts it shows"
+0x0802cd80,thumb,phonebook_edit_sim_open,phonebook,L1,opens window 0d:000a; inferred: it passes the table at 0x0829d214
+0x0802cdb0,thumb,phonebook_copy_to_open,phonebook,L1,opens window 0d:0010; inferred: it passes the table at 0x0829d030
+0x0802cdca,thumb,phonebook_copy_from_window,phonebook,L1,"int (window, message, argument): the choice of the memory to copy entries from; the function of window 0d:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cff4, what it calls and the texts it shows"
+0x0802cef6,thumb,phonebook_copy_from_open,phonebook,L1,opens window 0d:000f; inferred: it passes the table at 0x0829cff4
+0x0802cf5a,thumb,phonebook_copy_to_window,phonebook,L1,"int (window, message, argument): the choice of the memory to copy entries to; the function of window 0d:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d030, what it calls and the texts it shows"
+0x0802d0da,thumb,phonebook_group_name_window,phonebook,L1,"int (window, message, argument): the name of a group of contacts; the function of window 0d:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d06c, what it calls and the texts it shows"
+0x0802d3c4,thumb,phonebook_group_name_open,phonebook,L1,opens window 0d:000d; inferred: it passes the table at 0x0829d06c
+0x0802d402,thumb,phonebook_group_name_open_2,phonebook,L1,opens window 0d:000d; inferred: it passes the table at 0x0829d06c
+0x0802d514,thumb,phonebook_edit_open_2,phonebook,L1,opens window 0d:001b; inferred: it passes the table at 0x0829d460
+0x0802d546,thumb,phonebook_group_choice_window,phonebook,L1,"int (window, message, argument): a list of groups or entries to choose from; the function of window 0d:001a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0829d2ec, 0x0829d324, what it calls and the texts it shows"
+0x0802dada,thumb,phonebook_memory_window,phonebook,L1,"int (window, message, argument): the used and free places of the phone and the SIM; the function of window 0d:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d0a4, what it calls and the texts it shows"
+0x0802db3e,thumb,phonebook_memory_open,phonebook,L1,opens window 0d:000c; inferred: it passes the table at 0x0829d0a4
+0x0802dd28,thumb,phonebook_list_window,phonebook,L1,"int (window, message, argument): the list of the old phone book's entries; the function of window 0d:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d2b0, what it calls and the texts it shows"
+0x0802e93a,thumb,phonebook_list_open,phonebook,L1,opens window 0d:0002; inferred: it passes the table at 0x0829d2b0
+0x0802ed9a,thumb,phonebook_edit_window,phonebook,L1,"int (window, message, argument): the form of an entry of the old phone book; the function of windows 0d:0004, 0d:001b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0829d3c8, 0x0829d460, what it calls and the texts it shows"
+0x0802f53e,thumb,phonebook_details_open,phonebook,L1,opens window 0d:000b; inferred: it passes the table at 0x0829d18c
+0x0802f562,thumb,phonebook_tabs_open,phonebook,L1,opens window 0d:0008; inferred: it passes the table at 0x0829d38c
+0x0802f5b0,thumb,phonebook_number_choice_open,phonebook,L1,opens window 0d:0015; inferred: it passes the table at 0x0829d354
+0x0802ffc6,thumb,phonebook_number_choice_window,phonebook,L1,"int (window, message, argument): the numbers of an entry, to choose one; the function of window 0d:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d354, what it calls and the texts it shows"
+0x080303ee,thumb,phonebook_marked_window,phonebook,L1,"int (window, message, argument): a list of entries of which some can be marked; the function of window 0d:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d154, what it calls and the texts it shows"
+0x0803094a,thumb,phonebook_marked_open,phonebook,L1,"void (applet, ...): opens window 0d:0009; inferred: from what it calls and the texts it shows"
+0x08030acc,thumb,phonebook_details_window,phonebook,L1,"int (window, message, argument): the form with an entry's fields; the function of window 0d:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d18c, what it calls and the texts it shows"
+0x08030dc0,thumb,phonebook_details_open_2,phonebook,L1,opens window 0d:000b; inferred: it passes the table at 0x0829d18c
+0x080311f0,thumb,phonebook_edit_sim_window,phonebook,L1,"int (window, message, argument): the form of an entry on the SIM; the function of window 0d:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d214, what it calls and the texts it shows"
+0x0803158a,thumb,phonebook_move_from_open,phonebook,L1,opens window 0d:002b; inferred: it passes the table at 0x0829d500
+0x0803163c,thumb,phonebook_move_to_open,phonebook,L1,opens window 0d:002c; inferred: it passes the table at 0x0829d53c
+0x08031656,thumb,phonebook_move_from_window,phonebook,L1,"int (window, message, argument): the choice of the memory to move entries from; the function of window 0d:002b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d500, what it calls and the texts it shows"
+0x0803178c,thumb,phonebook_move_to_window,phonebook,L1,"int (window, message, argument): the choice of the memory to move entries to; the function of window 0d:002c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d53c, what it calls and the texts it shows"
+0x0803246c,thumb,high_four_bits,phonebook,L2,"uint (byte): the high four bits of a number's first byte, its kind; inferred: from its code"
+0x081182a4,label,phonebook_applet_class,phonebook,L1,"observed: the class of the old phone book, as 0x08299840"
+0x0818ec42,thumb,phonebook_choose,phonebook,L2,void (...): 0x0802f9de with a 0 as the fourth argument; inferred: from its code
+0x0818eccc,thumb,phonebook_number_new,phonebook,L1,"void (*number, ...): a new entry with a number, or a box that waits while the phone book isn't ready; inferred: from what it calls and the texts it shows"
+0x0818ed2c,thumb,phonebook_number_add,phonebook,L2,void (...): 0x08030dce: puts a number into an entry that is there; inferred: from its code
+0x0818ee12,thumb,phonebook_number_length,phonebook,L2,"int (void): 40, the most digits; inferred: from its code"
+0x081b972a,thumb,phonebook_applet_classes_register,phonebook,L2,void (void): 0x08000eac with module 0x0d and the applets at 0x0829d5f0; inferred: from its code
+0x081b98dc,thumb,phonebook_applet_make,phonebook,L1,"void (*object, applet): makes the object of the old phone book; inferred: from the class at 0x081182a4"
+0x0820f7a4,thumb,phonebook_options_open,phonebook,L1,opens window 0d:0018; inferred: it passes the table at 0x082aa508
+0x0820fd64,thumb,phonebook_groups_open,phonebook,L1,"void (applet, ...): opens window 0d:0003 with the groups; inferred: from what it calls and the texts it shows"
+0x0820ff2c,thumb,phonebook_menu_open,phonebook,L1,opens window 0d:0017; inferred: it passes the table at 0x082aa4ec
+0x082100e2,thumb,phonebook_settings_open,phonebook,L1,opens window 0d:001c; inferred: it passes the table at 0x082aa5a4
+0x082101ac,thumb,phonebook_call_numbers_open,phonebook,L1,opens window 0d:001d; inferred: it passes the table at 0x082aa5dc
+0x08210254,thumb,phonebook_first_open,phonebook,L1,opens window 0d:0001; inferred: it passes the table at 0x082aa578
+0x08210972,thumb,phonebook_menu_window,phonebook,L1,"int (window, message, argument): a menu that the phone book fills by code; the function of window 0d:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa4ec, what it calls and the texts it shows"
+0x08210a38,thumb,phonebook_options_window,phonebook,L1,"int (window, message, argument): the menu of an entry of the old phone book; the function of window 0d:0018; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa508, what it calls and the texts it shows"
+0x08211206,thumb,phonebook_name_edit_open,phonebook,L1,"opens window 0d:0019; inferred: it passes the tables at 0x082aa64c, 0x082aa614"
+0x0821145e,thumb,phonebook_groups_window,phonebook,L1,"int (window, message, argument): the groups of contacts; the function of window 0d:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa53c, what it calls and the texts it shows"
+0x08211f22,thumb,phonebook_first_window,phonebook,L1,"int (window, message, argument): the first window of the old phone book, a menu that code fills; the function of window 0d:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa578, what it calls and the texts it shows"
+0x08212164,thumb,phonebook_settings_window,phonebook,L1,"int (window, message, argument): a list of settings of the old phone book; the function of window 0d:001c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa5a4, what it calls and the texts it shows"
+0x0821231a,thumb,phonebook_name_edit_window,phonebook,L1,"int (window, message, argument): a name or a number to type; the function of window 0d:0019; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x082aa614, 0x082aa64c, what it calls and the texts it shows"
+0x082124d6,thumb,phonebook_call_numbers_window,phonebook,L1,"int (window, message, argument): the numbers to choose one from for a call; the function of window 0d:001d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082aa5dc, what it calls and the texts it shows"
+0x0829cff4,label,phonebook_copy_from_table,phonebook,L1,"observed: the tags of window 0d:000f, up to 0xf029; 0x081ac038 reads it"
+0x0829d030,label,phonebook_copy_to_table,phonebook,L1,"observed: the tags of window 0d:0010, up to 0xf029; 0x081ac038 reads it"
+0x0829d06c,label,phonebook_group_name_table,phonebook,L1,"observed: the tags of window 0d:000d, up to 0xf029; 0x081ac038 reads it"
+0x0829d0a4,label,phonebook_memory_table,phonebook,L1,"observed: the tags of window 0d:000c, up to 0xf029; 0x081ac038 reads it"
+0x0829d154,label,phonebook_marked_table,phonebook,L1,"observed: the tags of window 0d:0009, up to 0xf029; 0x081ac038 reads it"
+0x0829d18c,label,phonebook_details_table,phonebook,L1,"observed: the tags of window 0d:000b, up to 0xf029; 0x081ac038 reads it"
+0x0829d214,label,phonebook_edit_sim_table,phonebook,L1,"observed: the tags of window 0d:000a, up to 0xf029; 0x081ac038 reads it"
+0x0829d2b0,label,phonebook_list_table,phonebook,L1,"observed: the tags of window 0d:0002, up to 0xf029; 0x081ac038 reads it"
+0x0829d2ec,label,phonebook_group_choice_table,phonebook,L1,"observed: the tags of window 0d:001a, up to 0xf029; 0x081ac038 reads it"
+0x0829d324,label,phonebook_group_choice_table_2,phonebook,L1,"observed: the tags of window 0d:001a, up to 0xf029; 0x081ac038 reads it"
+0x0829d354,label,phonebook_number_choice_table,phonebook,L1,"observed: the tags of window 0d:0015, up to 0xf029; 0x081ac038 reads it"
+0x0829d38c,label,phonebook_tabs_table,phonebook,L1,"observed: the tags of window 0d:0008, up to 0xf029; 0x081ac038 reads it"
+0x0829d3c8,label,phonebook_edit_table,phonebook,L1,"observed: the tags of window 0d:0004, up to 0xf029; 0x081ac038 reads it"
+0x0829d460,label,phonebook_edit_table_2,phonebook,L1,"observed: the tags of window 0d:001b, up to 0xf029; 0x081ac038 reads it"
+0x0829d500,label,phonebook_move_from_table,phonebook,L1,"observed: the tags of window 0d:002b, up to 0xf029; 0x081ac038 reads it"
+0x0829d53c,label,phonebook_move_to_table,phonebook,L1,"observed: the tags of window 0d:002c, up to 0xf029; 0x081ac038 reads it"
+0x0829d5f0,label,phonebook_applet_classes,phonebook,L1,"observed: the same as 0x08112518 for module 0x0d, whose applet is 0x8011"
+0x082aa4ec,label,phonebook_menu_table,phonebook,L1,"observed: the tags of window 0d:0017, up to 0xf029; 0x081ac038 reads it"
+0x082aa508,label,phonebook_options_table,phonebook,L1,"observed: the tags of window 0d:0018, up to 0xf029; 0x081ac038 reads it"
+0x082aa53c,label,phonebook_groups_table,phonebook,L1,"observed: the tags of window 0d:0003, up to 0xf029; 0x081ac038 reads it"
+0x082aa578,label,phonebook_first_table,phonebook,L1,"observed: the tags of window 0d:0001, up to 0xf029; 0x081ac038 reads it"
+0x082aa5a4,label,phonebook_settings_table,phonebook,L1,"observed: the tags of window 0d:001c, up to 0xf029; 0x081ac038 reads it"
+0x082aa5dc,label,phonebook_call_numbers_table,phonebook,L1,"observed: the tags of window 0d:001d, up to 0xf029; 0x081ac038 reads it"
+0x082aa614,label,phonebook_name_edit_table,phonebook,L1,"observed: the tags of window 0d:0019, up to 0xf029; 0x081ac038 reads it"
+0x082aa64c,label,phonebook_name_edit_table_2,phonebook,L1,"observed: the tags of window 0d:0019, up to 0xf029; 0x081ac038 reads it"

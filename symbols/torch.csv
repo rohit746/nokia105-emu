@@ -1,0 +1,4 @@
+address,kind,name,module,level,evidence
+0x08119c2c,label,torch_menu_table,torch,L1,"observed: the tags of window 11:0025, up to 0xf029; 0x081ac038 reads it"
+0x081d47fa,thumb,torch_menu_window,torch,L1,"int (window, message, argument): the switch of the flashlight; the function of window 11:0025; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08119c2c, what it calls and the texts it shows"
+0x081d48e4,thumb,torch_menu_open,torch,L1,opens window 11:0025; inferred: it passes the table at 0x08119c2c

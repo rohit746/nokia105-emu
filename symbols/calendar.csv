@@ -1,0 +1,88 @@
+address,kind,name,module,level,evidence
+0x080149ec,thumb,calendar_alarm_get,calendar,L2,"void *(which): the record of one of 21 alarms at 0x04345500, 0 for others; inferred: from its code"
+0x08017e94,thumb,calendar_old_alarms_open,calendar,L1,opens window 12:0001; inferred: it passes the table at 0x0829bbf8
+0x08017ea0,thumb,calendar_old_power_times_open,calendar,L1,opens window 12:001b; inferred: it passes the table at 0x0829bca0
+0x08018156,thumb,calendar_old_alarms_window,calendar,L1,"int (window, message, argument): a list of five alarms, of the interface that this phone's alarm windows replace; the function of window 12:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829bbf8, what it calls and the texts it shows"
+0x08018520,thumb,calendar_old_power_times_window,calendar,L1,"int (window, message, argument): a list of two times at which the phone switches itself on and off; the function of window 12:001b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829bca0, what it calls and the texts it shows"
+0x080186bc,thumb,calendar_old_alarm_tones_window,calendar,L1,"int (window, message, argument): the sounds that an alarm of the old list can have; the function of window 12:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829bc30, what it calls and the texts it shows"
+0x0801886c,thumb,calendar_old_alarm_ring_window,calendar,L1,"int (window, message, argument): the built-in rings for an alarm of the old list, played while the list is on them; the function of window 12:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829bc68, what it calls and the texts it shows"
+0x08019226,thumb,calendar_old_alarm_edit_window,calendar,L1,"int (window, message, argument): the form of an old alarm or of a time to switch on or off; the function of windows 12:0017, 12:001a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0829bcdc, 0x0829bef0, what it calls and the texts it shows"
+0x0801955c,thumb,calendar_old_alarm_edit_open,calendar,L1,opens window 12:0017; inferred: it passes the table at 0x0829bcdc
+0x0801965e,thumb,calendar_old_alarm_radio_window,calendar,L1,"int (window, message, argument): a form with a channel's number and its frequency, for an alarm by the radio; the function of window 12:0044; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c0c8, what it calls and the texts it shows"
+0x0801ad1e,thumb,calendar_old_alarm_tones_open,calendar,L1,opens window 12:0012; inferred: it passes the table at 0x0829bc30
+0x0801b3b8,thumb,calendar_month_open,calendar,L1,opens window 12:001d; inferred: it passes the table at 0x081175a0
+0x0801b3c4,thumb,calendar_date_type_open,calendar,L1,opens window 12:0020; inferred: it passes the table at 0x08117600
+0x0801cb80,thumb,calendar_month_window,calendar,L1,"int (window, message, argument): a month of the calendar; the function of window 12:001d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081175a0, what it calls and the texts it shows"
+0x0801d544,thumb,calendar_message_do,calendar,L1,"int (window, message, argument): what the month's window does with the keys and the messages that it doesn't take itself; inferred: from what it calls and the texts it shows"
+0x0801d6fc,thumb,calendar_date_type_window,calendar,L1,"int (window, message, argument): the date to go to; the function of window 12:0020; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117600, what it calls and the texts it shows"
+0x0801da3c,thumb,calendar_lunar_open_2,calendar,L1,opens window 12:0045; inferred: it passes the table at 0x08117634
+0x0801de10,thumb,calendar_lunar_window,calendar,L1,"int (window, message, argument): a day in the Chinese calendar, and the search for one; the function of window 12:0045; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117634, what it calls and the texts it shows"
+0x0801df6a,thumb,calendar_lunar_open_3,calendar,L1,opens window 12:0045; inferred: it passes the table at 0x08117634
+0x0801e718,thumb,calendar_old_message_do,calendar,L1,"int (window, message, argument): what the old calendar does with the keys and the messages that its window doesn't take itself; opens its menu; inferred: from what it calls and the texts it shows"
+0x0801e9aa,thumb,calendar_old_options_window,calendar,L1,"int (window, message, argument): the menu of the old calendar; the function of window 12:004e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811768c, what it calls and the texts it shows"
+0x0801eba8,thumb,calendar_month_is_open,calendar,L2,int (void): whether window 12:001d or 12:001f is open; inferred: from its code
+0x0801ec4a,thumb,calendar_reminder_add,calendar,L1,"void (void): the line Add reminder: a reminder for the day that the calendar is on, by the box for its text, if there are fewer than 10; inferred: from what it calls and the texts it shows"
+0x0801ec80,thumb,calendar_day_view,calendar,L2,void (void): the line View today: hands the day that the calendar is on to 0x0809a488; inferred: from its code
+0x0801ec9a,thumb,calendar_date_go,calendar,L2,"void (void): the line Go to date: opens the box for a date, with 0x0801ebc4 for what is typed; inferred: from its code"
+0x0801ecc8,thumb,calendar_lunar_open,calendar,L2,"void (void): the line Lunar calendar: opens window 12:0045 for the day, or says that it is only in Chinese; inferred: from its code"
+0x0801ed2c,thumb,calendar_options_fill,calendar,L1,void (void): fills the list of window 12:0091; inferred: from what it calls and the texts it shows
+0x0801ee32,thumb,calendar_options_window,calendar,L1,"int (window, message, argument): the calendar's menu: a reminder, the day, a date, the lunar calendar; the function of window 12:0091; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081175c4, what it calls and the texts it shows"
+0x08039d8c,thumb,date_is_valid,calendar,L1,"int (date): whether year, month and day can be: 2000 to 2127; inferred: from what it calls and the texts it shows"
+0x0808ceb4,thumb,calendar_menu_groups_register,calendar,L2,void (void): 0x08000a0c with module 0x12 and the groups at 0x0811de90; inferred: from its code
+0x0809a488,thumb,calendar_reminder_open_2,calendar,L1,opens window 12:002c; inferred: it passes the table at 0x08120a7c
+0x0809a4f0,thumb,calendar_old_day_open,calendar,L1,opens window 12:0031; inferred: it passes the table at 0x081205e0
+0x0809a4fc,thumb,calendar_reminder_text_set,calendar,L1,void (*text): takes the text of a reminder and opens window 12:002a for its alarm; inferred: from what it calls and the texts it shows
+0x0809ad92,thumb,calendar_missed_drop,calendar,L1,void (which): takes an entry out of the list of those that nobody saw; inferred: from what it calls and the texts it shows
+0x0809adec,thumb,calendar_month_message_do,calendar,L1,"int (window, message, argument): what the lists of a day's entries do with the keys, and opening an entry; inferred: from what it calls and the texts it shows"
+0x0809b2b6,thumb,calendar_old_day_window,calendar,L1,"int (window, message, argument): the entries of a day, of the old calendar; the function of window 12:0031; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081205e0, what it calls and the texts it shows"
+0x0809ba34,thumb,calendar_old_entry_edit_window,calendar,L1,"int (window, message, argument): the form of an entry of the old calendar; the function of window 12:0029; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081206cc, what it calls and the texts it shows"
+0x0809c41c,thumb,calendar_old_entry_window,calendar,L1,"int (window, message, argument): an entry of the old calendar as text; the function of window 12:0028; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120690, what it calls and the texts it shows"
+0x0809c50a,thumb,calendar_entry_new,calendar,L1,"void (year, month, day, *entry): a new entry of a day, at the hour that comes next; inferred: from what it calls and the texts it shows"
+0x0809c574,thumb,calendar_old_entry_options_window,calendar,L1,"int (window, message, argument): the menu of an entry; the function of window 12:0033; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120924, what it calls and the texts it shows"
+0x0809c6f0,thumb,calendar_old_entry_tones_window,calendar,L1,"int (window, message, argument): the sounds for an entry; the function of window 12:0038; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812095c, what it calls and the texts it shows"
+0x0809c8ba,thumb,calendar_old_entry_ring_window,calendar,L1,"int (window, message, argument): the built-in rings for an entry; the function of window 12:0039; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120994, what it calls and the texts it shows"
+0x0809cb9c,thumb,calendar_day_keep,calendar,L2,"void (year, month, day): keeps a day at 0x0430441a; inferred: from its code"
+0x0809cba6,thumb,calendar_old_day_options_window,calendar,L1,"int (window, message, argument): the menu of a day; the function of window 12:0035; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120658, what it calls and the texts it shows"
+0x0809cff6,thumb,calendar_old_missed_window,calendar,L1,"int (window, message, argument): the entries that came while nobody looked; the function of window 12:0042; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081209cc, what it calls and the texts it shows"
+0x0809d14e,thumb,calendar_old_missed_entry_window,calendar,L1,"int (window, message, argument): an entry that came while nobody looked, as text; the function of window 12:0043; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120a04, what it calls and the texts it shows"
+0x0809d1fa,thumb,calendar_reminder_delete_open,calendar,L1,opens window 12:002d; inferred: it passes the table at 0x08120ab0
+0x0809d34c,thumb,calendar_reminder_next,calendar,L1,int (void): shows the next reminder of a day after one was deleted; inferred: from what it calls and the texts it shows
+0x0809d512,thumb,calendar_reminder_edit,calendar,L1,void (void): the line Edit: opens the box with the reminder's text; inferred: from what it calls and the texts it shows
+0x0809d570,thumb,calendar_reminder_delete_ask,calendar,L1,void (void): the line Delete: asks before the reminder is deleted; inferred: from what it calls and the texts it shows
+0x0809d606,thumb,calendar_reminder_options_window,calendar,L1,"int (window, message, argument): what to do with a reminder: edit or delete; the function of window 12:0034; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812061c, what it calls and the texts it shows"
+0x0809db16,thumb,calendar_reminder_alarm_on,calendar,L1,void (void): the line Alarm on: opens the box for the time; inferred: from what it calls and the texts it shows
+0x0809db8a,thumb,calendar_reminder_alarm_off,calendar,L1,void (void): the line Alarm off: keeps the reminder without its alarm; inferred: from what it calls and the texts it shows
+0x0809dc68,thumb,calendar_reminder_alarm_window,calendar,L1,"int (window, message, argument): whether a reminder rings; the function of window 12:002a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120a40, what it calls and the texts it shows"
+0x0809e1ca,thumb,calendar_reminder_window,calendar,L1,"int (window, message, argument): a reminder as text, with its menu; the function of window 12:002c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120a7c, what it calls and the texts it shows"
+0x0809e2d0,thumb,calendar_reminder_delete_window,calendar,L1,"int (window, message, argument): a reminder that is asked about before it is deleted; the function of window 12:002d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120ab0, what it calls and the texts it shows"
+0x0809e3bc,thumb,calendar_reminder_open,calendar,L1,void (void): the entry Create reminder of the Go to list: opens the box for a new reminder; inferred: from what it calls and the texts it shows
+0x0809e8ae,thumb,calendar_old_entry_tones_open,calendar,L1,opens window 12:0038; inferred: it passes the table at 0x0812095c
+0x0809e9ee,thumb,calendar_reminder_options_fill,calendar,L1,void (void): fills the list of window 12:0034; inferred: from what it calls and the texts it shows
+0x0809ea6c,thumb,calendar_reminder_alarm_fill,calendar,L1,void (void): fills the list of window 12:002a; inferred: from what it calls and the texts it shows
+0x081175a0,label,calendar_month_table,calendar,L1,"observed: the tags of window 12:001d, up to 0xf029; 0x081ac038 reads it"
+0x081175c4,label,calendar_options_table,calendar,L1,"observed: the tags of window 12:0091, up to 0xf029; 0x081ac038 reads it"
+0x08117600,label,calendar_date_type_table,calendar,L1,"observed: the tags of window 12:0020, up to 0xf029; 0x081ac038 reads it"
+0x08117634,label,calendar_lunar_table,calendar,L1,"observed: the tags of window 12:0045, up to 0xf029; 0x081ac038 reads it"
+0x0811768c,label,calendar_old_options_table,calendar,L1,"observed: the tags of window 12:004e, up to 0xf029; 0x081ac038 reads it"
+0x0811de90,label,calendar_menu_groups,calendar,L1,observed: 9 groups of 28 bytes for the menus of module 0x12; 0x08000a22 reads it
+0x081205e0,label,calendar_old_day_table,calendar,L1,"observed: the tags of window 12:0031, up to 0xf029; 0x081ac038 reads it"
+0x0812061c,label,calendar_reminder_options_table,calendar,L1,"observed: the tags of window 12:0034, up to 0xf029; 0x081ac038 reads it"
+0x08120658,label,calendar_old_day_options_table,calendar,L1,"observed: the tags of window 12:0035, up to 0xf029; 0x081ac038 reads it"
+0x08120690,label,calendar_old_entry_table,calendar,L1,"observed: the tags of window 12:0028, up to 0xf029; 0x081ac038 reads it"
+0x081206cc,label,calendar_old_entry_edit_table,calendar,L1,"observed: the tags of window 12:0029, up to 0xf029; 0x081ac038 reads it"
+0x08120924,label,calendar_old_entry_options_table,calendar,L1,"observed: the tags of window 12:0033, up to 0xf029; 0x081ac038 reads it"
+0x0812095c,label,calendar_old_entry_tones_table,calendar,L1,"observed: the tags of window 12:0038, up to 0xf029; 0x081ac038 reads it"
+0x08120994,label,calendar_old_entry_ring_table,calendar,L1,"observed: the tags of window 12:0039, up to 0xf029; 0x081ac038 reads it"
+0x081209cc,label,calendar_old_missed_table,calendar,L1,"observed: the tags of window 12:0042, up to 0xf029; 0x081ac038 reads it"
+0x08120a04,label,calendar_old_missed_entry_table,calendar,L1,"observed: the tags of window 12:0043, up to 0xf029; 0x081ac038 reads it"
+0x08120a40,label,calendar_reminder_alarm_table,calendar,L1,"observed: the tags of window 12:002a, up to 0xf029; 0x081ac038 reads it"
+0x08120a7c,label,calendar_reminder_table,calendar,L1,"observed: the tags of window 12:002c, up to 0xf029; 0x081ac038 reads it"
+0x08120ab0,label,calendar_reminder_delete_table,calendar,L1,"observed: the tags of window 12:002d, up to 0xf029; 0x081ac038 reads it"
+0x082202a6,thumb,calendar_lunar_go,calendar,L2,"void (void): the entry Lunar calendar: only in Chinese, else a note says so; inferred: from its code"
+0x0829bbf8,label,calendar_old_alarms_table,calendar,L1,"observed: the tags of window 12:0001, up to 0xf029; 0x081ac038 reads it"
+0x0829bc30,label,calendar_old_alarm_tones_table,calendar,L1,"observed: the tags of window 12:0012, up to 0xf029; 0x081ac038 reads it"
+0x0829bc68,label,calendar_old_alarm_ring_table,calendar,L1,"observed: the tags of window 12:0013, up to 0xf029; 0x081ac038 reads it"
+0x0829bca0,label,calendar_old_power_times_table,calendar,L1,"observed: the tags of window 12:001b, up to 0xf029; 0x081ac038 reads it"
+0x0829bcdc,label,calendar_old_alarm_edit_table,calendar,L1,"observed: the tags of window 12:0017, up to 0xf029; 0x081ac038 reads it"
+0x0829bef0,label,calendar_old_alarm_edit_table_2,calendar,L1,"observed: the tags of window 12:001a, up to 0xf029; 0x081ac038 reads it"
+0x0829c0c8,label,calendar_old_alarm_radio_table,calendar,L1,"observed: the tags of window 12:0044, up to 0xf029; 0x081ac038 reads it"

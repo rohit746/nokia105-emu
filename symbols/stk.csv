@@ -1,0 +1,27 @@
+address,kind,name,module,level,evidence
+0x08047928,thumb,stk_is_there,stk,L2,int (void): 0x08099e8e for the SIM 0: whether the SIM has a menu of its own and can be used; inferred: from its code
+0x08047938,thumb,stk_start,stk,L1,"void (sim): opens the SIM's menu, if a SIM can be used and it is ready; else says why not; inferred: from what it calls and the texts it shows"
+0x08047af4,thumb,stk_sim_get,stk,L2,"int (*sim, size): 1 and the SIM 0 if 0x08099e8e says that it has a menu, else 0; inferred: from its code"
+0x0809551e,thumb,stk_page_menu_window,stk,L1,"int (window, message, argument): the menu over the SIM toolkit's first list, window 0e:000e; inferred: from what it calls and the texts it shows"
+0x0809563c,thumb,stk_page_menu_open,stk,L1,void (void): opens window 0e:000e; inferred: from what it calls and the texts it shows
+0x0809577c,thumb,stk_menu_window,stk,L1,"int (window, message, argument): the menu that the SIM gives, window 0e:0001; inferred: from what it calls and the texts it shows"
+0x0809596c,thumb,stk_menu_open,stk,L1,"void (sim, *menu): opens window 0e:0001; inferred: from what it calls and the texts it shows"
+0x08095db0,thumb,stk_list_menu_window,stk,L1,"int (window, message, argument): the menu over a list of the SIM, window 0e:000d; inferred: from what it calls and the texts it shows"
+0x08095fdc,thumb,stk_list_menu_open,stk,L1,void (void): opens window 0e:000d; inferred: from what it calls and the texts it shows
+0x080960b8,thumb,stk_list_window,stk,L1,"int (window, message, argument): a list from which the SIM wants one chosen, window 0e:0002; inferred: from what it calls and the texts it shows"
+0x080964b6,thumb,stk_list_open,stk,L1,void (...): opens window 0e:0002; inferred: from what it calls and the texts it shows
+0x08096a98,thumb,stk_text_window,stk,L1,"int (window, message, argument): a text that the SIM shows, window 0e:0005; inferred: from what it calls and the texts it shows"
+0x08096cc4,thumb,stk_text_open,stk,L1,void (...): opens window 0e:0005; inferred: from what it calls and the texts it shows
+0x08096f5e,thumb,stk_key_window,stk,L1,"int (window, message, argument): a text of the SIM that wants an answer, window 0e:0004; inferred: from what it calls and the texts it shows"
+0x08097218,thumb,stk_key_open,stk,L1,void (...): opens window 0e:0004; inferred: from what it calls and the texts it shows
+0x08097618,thumb,stk_input_window,stk,L1,"int (window, message, argument): the box for what the SIM wants typed, with the lengths it allows, window 0e:0003; inferred: from what it calls and the texts it shows"
+0x08097996,thumb,stk_input_open,stk,L1,void (...): opens window 0e:0003; inferred: from what it calls and the texts it shows
+0x08097de4,thumb,stk_send_window,stk,L1,"int (window, message, argument): the wait while a command of the SIM is carried out, window 0e:0006; inferred: from what it calls and the texts it shows"
+0x08097e7c,thumb,stk_send_open,stk,L1,void (...): opens window 0e:0006; inferred: from what it calls and the texts it shows
+0x08098596,thumb,stk_note_window,stk,L1,"int (window, message, argument): a note of the SIM that a timer closes, window 0e:000c; inferred: from what it calls and the texts it shows"
+0x08098682,thumb,stk_note_open,stk,L1,void (...): opens window 0e:000c; inferred: from what it calls and the texts it shows
+0x080989c4,thumb,stk_tone_window,stk,L1,"int (window, message, argument): the note while a tone of the SIM plays, window 0e:0007; inferred: from what it calls and the texts it shows"
+0x08098b16,thumb,stk_tone_open,stk,L1,void (sim): opens window 0e:0007; inferred: from what it calls and the texts it shows
+0x08098f2c,thumb,stk_wait_window,stk,L1,"int (window, message, argument): an empty window while a command of the SIM goes on, window 0e:000a; inferred: from what it calls and the texts it shows"
+0x08098faa,thumb,stk_wait_open,stk,L1,void (...): opens window 0e:000a; inferred: from what it calls and the texts it shows
+0x08190982,thumb,flight_mode_get,stk,L2,int (void): the byte at 0x042fb4e8: whether the flight mode is on; inferred: from its code

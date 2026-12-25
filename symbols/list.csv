@@ -1,0 +1,20 @@
+address,kind,name,module,level,evidence
+0x080a27c0,thumb,list_line_run,list,L2,void (control): calls the function that is kept with the line that the list is on; inferred: from its code
+0x0819cbc0,thumb,list_lines_max_set,list,L2,"void (control, count, way): how many lines the list can have, by 0x0819bd70; inferred: from its code"
+0x0819cbd8,thumb,list_marks_max_set,list,L2,"void (control, count): how many lines can be marked, by 0x0819bd38; inferred: from its code"
+0x0819cc54,thumb,list_line_add,list,L2,"void (control, *line): adds a line, by 0x0819cc4c; inferred: from its code"
+0x0819cf32,thumb,list_clear,list,L1,int (control): takes all lines out of a list; 0 when it is no list; inferred: from what it calls and the texts it shows
+0x0819cfe6,thumb,list_index_get,list,L2,"int (control): the line that the list is on, the halfword at 0x1a6; inferred: from its code"
+0x0819d0bc,thumb,list_index_set,list,L2,"void (control, line): moves the list to a line, by 0x0819d01e; inferred: from its code"
+0x0819d102,thumb,list_top_set,list,L2,"void (control, line, on): 0x0819b664 for a list: marks a line as the chosen one; inferred: from its code"
+0x0819d1f8,thumb,list_count_get,list,L2,"int (control): how many lines the list has, the halfword at 0x1a2; inferred: from its code"
+0x0819d27c,thumb,list_marks_allow,list,L2,"int (control, on): whether lines can be marked; without, all marks go; inferred: from its code"
+0x0819d35e,thumb,list_line_data_get,list,L2,"void (control, line, *data): gives it back, by 0x0819d328; inferred: from its code"
+0x0819d372,thumb,list_line_data_set,list,L1,"void (control, line, *data): keeps a word with a line; in the lists of settings the function that is called for it; inferred: from what it calls and the texts it shows"
+0x0819d768,thumb,list_object_get,list,L2,"void *(control): the control's object, if it is a list, else 0; inferred: from its code"
+0x081d8a38,thumb,list_line_always,list,L2,int (void): 1: the condition of a line that always shows; inferred: from its code
+0x081d8a3c,thumb,list_line_with_sim,list,L2,int (void): whether there is a SIM that isn't locked out: the condition of a line that needs one; inferred: from its code
+0x08223872,thumb,list_line_text_add,list,L1,"void (control, text, left, middle, right): adds a line with a text by its number and its three soft keys; inferred: from what it calls and the texts it shows"
+0x08223ebe,thumb,list_line_picture_add,list,L1,"void (control, image, text, left, middle, right): adds a line with an image and a text by their numbers and its three soft keys; inferred: from what it calls and the texts it shows"
+0x08224840,thumb,list_line_value_add,list,L1,"void (control, text, value, left, ...): adds a line with a text and under it a second one by its number, a setting as it is; inferred: from what it calls and the texts it shows"
+0x08224994,thumb,list_line_value_text_add,list,L1,"void (control, text, *value, length, ...): adds a line with a text and under it another that is given, a setting as it is; inferred: from what it calls and the texts it shows"

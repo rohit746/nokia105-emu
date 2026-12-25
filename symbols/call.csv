@@ -1,0 +1,48 @@
+address,kind,name,module,level,evidence
+0x0801f116,thumb,call_options_2_open,call,L1,opens window 0b:0008; inferred: it passes the table at 0x0811784c
+0x0801f3ce,thumb,call_digits_open,call,L1,opens window 0b:0011; inferred: it passes the table at 0x0811781c
+0x08020770,thumb,call_window_open,call,L1,"void (function, *data, kind): opens window 0b:0001 with its status bar and soft keys; inferred: from what it calls and the texts it shows"
+0x080211c2,thumb,call_loudspeaker_ask,call,L1,int (on): switches the sound between the loudspeaker and the earpiece for a menu's item; inferred: from what it calls and the texts it shows
+0x080212dc,thumb,call_options_open,call,L1,"opens window 0b:0005; inferred: it passes the tables at 0x081178bc, 0x081178fc"
+0x08021a4e,thumb,call_window,call,L1,"int (window, message, argument): the window of a call: what it says, its soft keys and its keys; inferred: from what it calls and the texts it shows"
+0x08022648,thumb,call_window_dialling,call,L1,"int (window, message, argument): the window while a call is made or comes in; inferred: from what it calls and the texts it shows"
+0x08023eee,thumb,call_wait_show,call,L2,"void (text): opens the box that waits over the call, for the call's applet; inferred: from its code"
+0x08023f34,thumb,call_timer_restart,call,L1,void (time): lets the call's note stay for a time; inferred: from what it calls and the texts it shows
+0x08023f50,thumb,call_note_show,call,L2,void (text): the box of 0x08023eee without its time; inferred: from its code
+0x08023f8e,thumb,call_list_open,call,L1,void (what): opens window 0b:0006 with the calls that are on; inferred: from what it calls and the texts it shows
+0x08023fee,thumb,call_action_choose,call,L1,"int (action): does something with a call, or opens the list of the calls to choose one when there are several; inferred: from what it calls and the texts it shows"
+0x080240ae,thumb,call_options_window,call,L1,"int (window, message, argument): the menu during a call; the function of window 0b:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x08117884, 0x081178bc, 0x081178fc, what it calls and the texts it shows"
+0x08024342,thumb,call_list_window,call,L1,"int (window, message, argument): the list of the calls that are on, to choose one for an action; the function of window 0b:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081177e0, what it calls and the texts it shows"
+0x080248d0,thumb,call_options_2_window,call,L1,"int (window, message, argument): a menu that code fills with what can be done in a call; the function of window 0b:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811784c, what it calls and the texts it shows"
+0x08024b50,thumb,call_digits_window,call,L1,"int (window, message, argument): the box for digits typed during a call; the function of window 0b:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811781c, what it calls and the texts it shows"
+0x080252ec,thumb,call_incoming_open,call,L1,void (which): opens window 0b:0014 for a call that comes in; inferred: from what it calls and the texts it shows
+0x08025532,thumb,call_outgoing_open,call,L1,void (which): opens window 0b:0014 for a call that is made; inferred: from what it calls and the texts it shows
+0x08025a62,thumb,call_waiting_open,call,L1,"void (window, *data, function): opens a window of a call, for one that waits; inferred: from what it calls and the texts it shows"
+0x08025cec,thumb,call_ended_open,call,L1,"void (window, *data, function): opens a window of a call, for one that ended; inferred: from what it calls and the texts it shows"
+0x08025e2a,thumb,call_name_get,call,L1,"void (which, *text): the name or the number of a call, or Private no.; inferred: from what it calls and the texts it shows"
+0x08026128,thumb,call_applet_make,call,L1,"void (*object, applet): makes the object of the applet of the calls; inferred: from the class at 0x081179e4"
+0x080262bc,thumb,call_applet_classes_register,call,L2,"void (void): 0x08000eac with module 0x0b and the applets at 0x081179dc, after 0x0820a150 and two other functions; inferred: from its code"
+0x080262d4,thumb,call_applet_get,call,L2,"void *(void): the object of the call's applet, the word at 0x042fd078; inferred: from its code"
+0x081177e0,label,call_list_table,call,L1,"observed: the tags of window 0b:0006, up to 0xf029; 0x081ac038 reads it"
+0x0811781c,label,call_digits_table,call,L1,"observed: the tags of window 0b:0011, up to 0xf029; 0x081ac038 reads it"
+0x0811784c,label,call_options_2_table,call,L1,"observed: the tags of window 0b:0008, up to 0xf029; 0x081ac038 reads it"
+0x08117884,label,call_options_table,call,L1,"observed: the tags of window 0b:0005, up to 0xf029; 0x081ac038 reads it"
+0x081178bc,label,call_options_table_2,call,L1,"observed: the tags of window 0b:0005, up to 0xf029; 0x081ac038 reads it"
+0x081178fc,label,call_options_table_3,call,L1,"observed: the tags of window 0b:0005, up to 0xf029; 0x081ac038 reads it"
+0x081179dc,label,call_applet_classes,call,L1,"observed: the same as 0x08112518 for module 0x0b, whose applet is 0x8012"
+0x081179e4,label,call_applet_class,call,L1,"observed: the class of the calls, as 0x08299840"
+0x081a51fe,thumb,call_is_held,call,L2,"int (void): whether the byte at 0x0434599f, the held calls, isn't 0; inferred: from its code"
+0x081a520a,thumb,call_is_active,call,L2,"int (void): whether the byte at 0x0434599e, the active calls, isn't 0; inferred: from its code"
+0x081a5e70,thumb,call_end_all,call,L1,int (how): ends every call with the cause 16; inferred: from what it calls and the texts it shows
+0x081a67a6,thumb,calls_are_several,call,L2,int (void): whether 0x081a6794 or 0x081a6782 says that several calls are held or active; inferred: from its code
+0x081a6cdc,thumb,call_start,call,L1,"int (sim, *digits, count, 0, *name, kind, flags, 0): calls a number, unless it is a code of the phone's (0x08014554); inferred: from what it calls and the texts it shows"
+0x081a71e6,thumb,call_place_get,call,L2,int (void): the byte at 0x04345964; inferred: from its code
+0x081a8c36,thumb,call_end_active,call,L2,"void (void): 0x081a6b28: ends each call in the state 4, active, with the cause 16; inferred: from its code"
+0x081a8c3e,thumb,call_end_held,call,L2,"void (void): 0x081a6b9e: ends each call in the state 6, held, with the cause 16; inferred: from its code"
+0x081a8cea,thumb,call_answer_and_hold,call,L1,int (void): takes a waiting call and holds the one that is on; not with a held one too; inferred: from what it calls and the texts it shows
+0x081a8cec,thumb,call_answer_and_end,call,L1,"int (void): ends the active calls, or else the held ones, and takes the waiting call; inferred: from what it calls and the texts it shows"
+0x081a8d28,thumb,call_hold_or_swap,call,L2,"int (void): holds the active call, takes the held one back, or changes between them when there are both; inferred: from its code"
+0x081a8d50,thumb,call_join,call,L2,void (void): 0x081a66ec: joins the active and the held call; inferred: from its code
+0x081a8d58,thumb,call_join_for_waiting,call,L2,"int (void): closes window 0b:000c and joins the two calls, so that a waiting one can be taken; inferred: from its code"
+0x081a9894,thumb,call_kind_get,call,L2,"int (which): a byte of the record of one of 7 calls, 0 for others; inferred: from its code"
+0x081aa110,thumb,call_sound_to,call,L1,"int (sim, where): sends the sound of a call to the earpiece, the loudspeaker or a headset; inferred: from what it calls and the texts it shows"

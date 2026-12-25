@@ -1,0 +1,71 @@
+address,kind,name,module,level,evidence
+0x080536e6,thumb,games_window_open,games,L2,"void (*table): ends what the pack of games does, then opens a window; inferred: from its code"
+0x08053714,thumb,games_resume,games,L2,void (void): the item Resume: turns the pause of the game at 0x04357d88 around and calls the game's function for it; inferred: from its code
+0x080537f2,thumb,games_scores_window,games,L1,"int (window, message, argument): the high scores of a game of the pack; the function of window 21:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c00c, what it calls and the texts it shows"
+0x0805393a,thumb,games_scores_open,games,L1,opens window 21:0002; inferred: it passes the table at 0x0811c00c
+0x08053946,thumb,games_nothing_window,games,L1,"int (window, message, argument): nothing: returns 1; the function of window 21:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c044, what it calls and the texts it shows"
+0x0805394a,thumb,games_nothing_open,games,L1,opens window 21:0005; inferred: it passes the table at 0x0811c044
+0x08053a16,thumb,games_sound_window,games,L1,"int (window, message, argument): the switch of a game's sound; the function of window 21:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c080, what it calls and the texts it shows"
+0x08053afe,thumb,games_sound_open,games,L1,opens window 21:0004; inferred: it passes the table at 0x0811c080
+0x08053b0c,thumb,games_help_window,games,L1,"int (window, message, argument): the help of a game of the pack; the function of window 21:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c0bc, what it calls and the texts it shows"
+0x08053b86,thumb,games_help_open,games,L1,opens window 21:0003; inferred: it passes the table at 0x0811c0bc
+0x08053b94,thumb,games_play,games,L2,"void (void): the items that start a game of the pack: 0x080535a8, then 0x080536fc; inferred: from its code"
+0x08053ba0,thumb,games_menu_window,games,L1,"int (window, message, argument): the menu of Doodle Jump, Crossy Road and Racing Attack; the function of window 21:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811c0f4, 0x0811c130, 0x0811c16c, what it calls and the texts it shows"
+0x08053cea,thumb,games_menu_open,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c0f4
+0x08053d30,thumb,games_doodle_start,games,L2,"void (void): game 0 of the pack, whose menu 0x08053cea opens; inferred: from its code"
+0x08053d42,thumb,games_menu_open_2,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c130
+0x08053d8e,thumb,games_crossy_start,games,L2,"void (void): game 1 of the pack, whose menu 0x08053d42 opens; inferred: from its code"
+0x08053da0,thumb,games_menu_open_3,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c16c
+0x08053de8,thumb,games_racing_start,games,L2,"void (void): game 10 of the pack, whose menu 0x08053da0 opens; inferred: from its code"
+0x08053dfe,thumb,games_item_start,games,L2,"int (item): the main menu's items 0x20 to 0x22: starts Doodle Jump, Racing Attack or Crossy Road; 0 for others; inferred: from its code"
+0x080b2b14,thumb,games_menu_groups_register,games,L2,void (void): 0x08000a0c with module 0x21 and the groups at 0x0812d3f0; inferred: from its code
+0x080b3938,thumb,games_buy_menu_window,games,L1,"int (window, message, argument): the menu of a game that isn't bought: free trials, code and price; the function of window 21:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6a8, what it calls and the texts it shows"
+0x080b3b10,thumb,games_buy_menu_open,games,L1,opens window 21:000a; inferred: it passes the table at 0x0812d6a8
+0x080b3b1c,thumb,games_buy_help_window,games,L1,"int (window, message, argument): how buying works; the function of window 21:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6e4, what it calls and the texts it shows"
+0x080b3bf6,thumb,games_buy_help_open,games,L1,opens window 21:000d; inferred: it passes the table at 0x0812d6e4
+0x080b3c60,thumb,games_text_open,games,L1,opens window 21:000b; inferred: it passes the table at 0x0812d758
+0x080b3c88,thumb,games_code_window,games,L1,"int (window, message, argument): the box for the code that unlocks a game; the function of window 21:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d71c, what it calls and the texts it shows"
+0x080b3d8e,thumb,games_code_open,games,L1,opens window 21:000c; inferred: it passes the table at 0x0812d71c
+0x080b3dd0,thumb,games_text_window,games,L1,"int (window, message, argument): a text with Back and Exit; the function of window 21:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d758, what it calls and the texts it shows"
+0x080b3e68,thumb,games_text_open_2,games,L1,opens window 21:000b; inferred: it passes the table at 0x0812d758
+0x080b3eaa,thumb,games_buy_confirm_window,games,L1,"int (window, message, argument): the price to agree to; the function of window 21:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d790, what it calls and the texts it shows"
+0x080b3fd8,thumb,games_buy_confirm_open,games,L1,opens window 21:000e; inferred: it passes the table at 0x0812d790
+0x080b4012,thumb,games_buy_wait_window,games,L1,"int (window, message, argument): the wait while a purchase goes on; the function of window 21:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d7c8, what it calls and the texts it shows"
+0x080b40fe,thumb,games_buy_wait_open,games,L1,opens window 21:000f; inferred: it passes the table at 0x0812d7c8
+0x080b436c,thumb,games_projects_window,games,L1,"int (window, message, argument): the numbers of the games and what is bought, to be reset; the function of window 21:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d800, what it calls and the texts it shows"
+0x080b45a8,thumb,games_projects_open,games,L3,"void (void): opens window 21:000b with the games' numbers; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x080b5d20,thumb,games_doodle_window,games,L1,"int (window, message, argument): Doodle Jump itself; the function of window 21:0014; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb9bc, what it calls and the texts it shows"
+0x080b5e2c,thumb,games_doodle_open,games,L1,opens window 21:0014; inferred: it passes the table at 0x082bb9bc
+0x080b826a,thumb,games_racing_window,games,L1,"int (window, message, argument): Racing Attack itself; the function of window 21:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d858, what it calls and the texts it shows"
+0x080b8358,thumb,games_racing_open,games,L1,opens window 21:0016; inferred: it passes the table at 0x0812d858
+0x0811c00c,label,games_scores_table,games,L1,"observed: the tags of window 21:0002, up to 0xf029; 0x081ac038 reads it"
+0x0811c044,label,games_nothing_table,games,L1,"observed: the tags of window 21:0005, up to 0xf029; 0x081ac038 reads it"
+0x0811c080,label,games_sound_table,games,L1,"observed: the tags of window 21:0004, up to 0xf029; 0x081ac038 reads it"
+0x0811c0bc,label,games_help_table,games,L1,"observed: the tags of window 21:0003, up to 0xf029; 0x081ac038 reads it"
+0x0811c0f4,label,games_menu_table,games,L1,"observed: the tags of window 21:0001, up to 0xf029; 0x081ac038 reads it"
+0x0811c130,label,games_menu_table_2,games,L1,"observed: the tags of window 21:0001, up to 0xf029; 0x081ac038 reads it"
+0x0811c16c,label,games_menu_table_3,games,L1,"observed: the tags of window 21:0001, up to 0xf029; 0x081ac038 reads it"
+0x0812d3f0,label,games_menu_groups,games,L1,observed: 3 groups of 28 bytes for the menus of module 0x21; 0x08000a22 reads it
+0x0812d6a8,label,games_buy_menu_table,games,L1,"observed: the tags of window 21:000a, up to 0xf029; 0x081ac038 reads it"
+0x0812d6e4,label,games_buy_help_table,games,L1,"observed: the tags of window 21:000d, up to 0xf029; 0x081ac038 reads it"
+0x0812d71c,label,games_code_table,games,L1,"observed: the tags of window 21:000c, up to 0xf029; 0x081ac038 reads it"
+0x0812d758,label,games_text_table,games,L1,"observed: the tags of window 21:000b, up to 0xf029; 0x081ac038 reads it"
+0x0812d790,label,games_buy_confirm_table,games,L1,"observed: the tags of window 21:000e, up to 0xf029; 0x081ac038 reads it"
+0x0812d7c8,label,games_buy_wait_table,games,L1,"observed: the tags of window 21:000f, up to 0xf029; 0x081ac038 reads it"
+0x0812d800,label,games_projects_table,games,L1,"observed: the tags of window 21:000b, up to 0xf029; 0x081ac038 reads it"
+0x0812d858,label,games_racing_table,games,L1,"observed: the tags of window 21:0016, up to 0xf029; 0x081ac038 reads it"
+0x0822921c,thumb,games_revive_wait_window,games,L1,"int (window, message, argument): the wait while a purchase goes on; the function of window 21:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb8d0, what it calls and the texts it shows"
+0x0822929e,thumb,games_revive_confirm_window,games,L1,"int (window, message, argument): the price of a pack of lives; the function of window 21:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb904, what it calls and the texts it shows"
+0x082293c2,thumb,games_revive_confirm_open,games,L1,opens window 21:0012; inferred: it passes the table at 0x082bb904
+0x082293ce,thumb,games_revive_buy_window,games,L1,"int (window, message, argument): a question to buy a pack of lives; the function of window 21:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb938, what it calls and the texts it shows"
+0x082294d8,thumb,games_revive_buy_open,games,L1,opens window 21:0011; inferred: it passes the table at 0x082bb938
+0x082294e6,thumb,games_revive_menu_window,games,L1,"int (window, message, argument): whether to use a life or to buy more; the function of window 21:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb96c, what it calls and the texts it shows"
+0x08229622,thumb,games_revive_menu_open,games,L1,opens window 21:0010; inferred: it passes the table at 0x082bb96c
+0x08229826,thumb,games_crossy_window,games,L1,"int (window, message, argument): Crossy Road itself; the function of window 21:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb9f0, what it calls and the texts it shows"
+0x08229956,thumb,games_crossy_open,games,L1,opens window 21:0015; inferred: it passes the table at 0x082bb9f0
+0x082bb8d0,label,games_revive_wait_table,games,L1,"observed: the tags of window 21:0013, up to 0xf029; 0x081ac038 reads it"
+0x082bb904,label,games_revive_confirm_table,games,L1,"observed: the tags of window 21:0012, up to 0xf029; 0x081ac038 reads it"
+0x082bb938,label,games_revive_buy_table,games,L1,"observed: the tags of window 21:0011, up to 0xf029; 0x081ac038 reads it"
+0x082bb96c,label,games_revive_menu_table,games,L1,"observed: the tags of window 21:0010, up to 0xf029; 0x081ac038 reads it"
+0x082bb9bc,label,games_doodle_table,games,L1,"observed: the tags of window 21:0014, up to 0xf029; 0x081ac038 reads it"
+0x082bb9f0,label,games_crossy_table,games,L1,"observed: the tags of window 21:0015, up to 0xf029; 0x081ac038 reads it"

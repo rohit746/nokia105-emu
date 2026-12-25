@@ -88,6 +88,8 @@ address,kind,name,module,level,evidence
 0x04060784,thumb,theme_button,theme,L2,"void (*out): the defaults of a button: its spaces, texts, pictures 0x12 to 0x15 of the theme and font; inferred: from its code"
 0x040607e0,thumb,theme_input_method,theme,L2,"int (*out): the defaults of the input method's display: colours, four fonts, its spaces and a time of 5,000 ms; 0 without a place; inferred: from its code"
 0x0407660c,thumb,theme_icon_list,theme,L2,"void (*out): the defaults of a list of icons, 0xb1 bytes: items of 70 by 60 and of 65 by 60, spaces, colours, images, fonts and the narrow scroll bar; inferred: from its code"
+0x04096618,label,theme_color_ids,theme,L1,observed: 55 numbers of colours in the resources; 0x040000f4 reads it
+0x0409719c,label,list_fonts,theme,L1,"observed: five pairs of bytes: the font of a list's text by its kind, off and on the chosen line; 0x0401120a reads it"
 0x040971a8,label,item_layouts,theme,L1,observed: two pointers for each of 36 layouts; 0x04011186 reads it
 0x040972c8,label,item_styles,theme,L1,observed: 41 records of 64 bytes; 0x04011146 reads it
 0x04097d08,label,item_style_flags,theme,L1,observed: a word for each of 41 styles; 0x04011100 reads it

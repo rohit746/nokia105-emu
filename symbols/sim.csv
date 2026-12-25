@@ -68,6 +68,9 @@ address,kind,name,module,level,evidence
 0x04007af6,thumb,sim_nothing_4,sim,L2,void (void): does nothing; observed: tools/drivers.py dsp-assert: runs
 0x04007af8,thumb,sim_nothing_1,sim,L2,int (void): 0; inferred: from its code
 0x042f9c80,label,sim_state,sim,L1,"observed: the ring of events, the clock, the DMA channels and, at +0x20, the two blocks' addresses; 0x04006f46 works on it"
+0x08003b4e,thumb,sims_usable_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003b20 says that it can be used, else 0; inferred: from its code"
+0x08003ba2,thumb,sims_ready_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003afc says that it is ready, else 0; inferred: from its code"
+0x08003ce6,thumb,sim_problem_show,sim,L1,"void (void): shows why no SIM can be used: the flight mode, no card or a lock; inferred: from what it calls and the texts it shows"
 0x080657ac,thumb,sim_result_send,sim,L3,"void (*result): sends T_P_SIM what the driver has: how the start of a card went, the answer to a command, or an error; observed: tools/drivers.py sim: runs once for each answer and each start of the test card"
 0x080c63fa,thumb,sim_answer_clear,sim,L3,"void (card): forgets the bytes that came; observed: tools/drivers.py sim: runs, returns 0x1"
 0x080c641c,thumb,sim_answer_send,sim,L3,"void (card): hands on the answer to a command, data and two bytes of status (0x080657ac), and stops the waits (0x0400780c); observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, calls 0x080657ac, 0x080c63fa and 0x0400780c"
