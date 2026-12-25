@@ -1,5 +1,6 @@
 address,kind,name,module,level,evidence
 0x042fb508,label,settings_keypad_light,settings,L1,"observed: the two numbers of item 0xd5c, as 0x0818f9e0 keeps them"
+0x042fb524,label,settings_number_d6a,settings,L1,observed: item 0xd6a as 0x0819144e keeps it
 0x04301164,label,settings_date_format,settings,L1,observed: item 0xd66 as 0x0804c746 keeps it
 0x04304780,label,settings_wallpaper_use_lines,settings,L1,observed: four such lines; 0x080a6946 reads it
 0x043065f8,label,settings_menu_lines,settings,L1,observed: ten such lines; 0x080e99ec reads it
@@ -103,6 +104,7 @@ address,kind,name,module,level,evidence
 0x08105440,thumb,settings_notifications_window,settings,L1,"int (window, message, argument): the switch of the notifications on the home screen; the function of window 26:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082ca98c, what it calls and the texts it shows"
 0x081054ba,thumb,settings_notifications_open,settings,L1,opens window 26:0010; inferred: it passes the table at 0x082ca98c
 0x081054c6,thumb,settings_notifications_fill,settings,L1,void (void): fills the list of window 26:0010; inferred: from what it calls and the texts it shows
+0x0810559c,thumb,settings_phone_texts_make,settings,L2,"void (void): the texts behind the lines of the phone's settings, among them Yes or No by item 0xda9; inferred: from its code"
 0x08105740,thumb,settings_keyguard_code,settings,L2,"void (void): the line Keyguard code: asks for the security code, with 0x081056c0 for the answer; inferred: from its code"
 0x08105868,thumb,settings_keyguard_automatic,settings,L1,void (void): the line Automatic keyguard: On or Off; inferred: from what it calls and the texts it shows
 0x081058b4,thumb,settings_keyguard_window,settings,L1,"int (window, message, argument): the settings of the key lock; the function of window 26:0026; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082ca9d4, what it calls and the texts it shows"
@@ -314,6 +316,7 @@ address,kind,name,module,level,evidence
 0x081d3606,thumb,wallpaper_store,settings,L2,"int (*picture): writes a picture's dots to a drive with room for them, and its size, drive and kind to item 0x2c1; 0 when none has room; inferred: from its code"
 0x081d4ef2,thumb,text_language_get,settings,L1,"int (void): the language of the phone's texts, as the list of languages has it; inferred: from what it calls and the texts it shows"
 0x081d4fb6,thumb,keypad_method_get,settings,L2,"ushort (void): item 0x2d2, 1 without it; inferred: from its code"
+0x081d4fe8,thumb,input_settings_reset,settings,L2,void (void): writes the settings of the text input as they are at first; inferred: from its code
 0x081d7244,thumb,settings_old_ring_form_window,settings,L1,"int (window, message, argument): the form with a profile's ring and message tone; the function of window 26:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a54cc, what it calls and the texts it shows"
 0x081d730a,thumb,settings_old_message_tones_open,settings,L1,opens window 26:006e; inferred: it passes the table at 0x082a553c
 0x081d7338,thumb,settings_old_rings_window,settings,L1,"int (window, message, argument): the list of the rings, played while the list is on them; the function of window 26:006d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5504, what it calls and the texts it shows"

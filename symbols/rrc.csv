@@ -313,6 +313,7 @@ address,kind,name,module,level,evidence
 0x040765b6,thumb,rrc_timer_running,rrc,L2,"int (timer, *rr): whether a timer of that table runs; 0 for an unknown one; inferred: from its code"
 0x040765e2,thumb,rrc_timer_find,rrc,L2,"int (timer): which entry of the table at 0x040a5ce8 a timer has, or 0xff; observed: runs; inferred: the rest, from its code"
 0x0430382c,label,rrc_bands_choice,rrc,L1,observed: item 0xd as 0x0807ff7e keeps it
+0x04303830,label,abilities_pointer,rrc,L1,observed: the address of item 3 as 0x08080ed4 keeps it
 0x04303c04,label,rrc_contexts,rrc,L1,"observed: the context of each SIM's task, 0x5b44 bytes on its stack; 0x0405d358 writes it, 0x0405ed02 reads it"
 0x04303c0c,label,rrc_debug_reports,rrc,L1,observed: a byte that 0x0405ee82 returns
 0x04303c0d,label,rrc_state_names,rrc,L1,"observed: the names of the substates of the states 1 to 4, in pieces of 0x17, 0x16, 0x21 and 0x18 bytes; 0x0405ec28 reads them"
@@ -331,6 +332,7 @@ address,kind,name,module,level,evidence
 0x08080226,thumb,network_is_automatic,rrc,L2,int (sim): 1 unless the first byte of item 9 or 0x17a says that the network was chosen by hand; inferred: from its code
 0x08080238,thumb,roaming_is_allowed,rrc,L2,int (void): whether item 0xc is 1; inferred: from its code
 0x08080dbc,thumb,abilities_check,rrc,L2,void (*item 3): stops the phone when what it says it can do doesn't go together; inferred: from its code
+0x08080ed4,thumb,abilities_load,rrc,L2,void (void): keeps the address of item 3 at 0x04303830 and has it checked by 0x08080dbc; inferred: from its code
 0x08085adc,thumb,mm_registration_request,rrc,L2,"int (*signal, *mm): 0x561d: takes whether to register, by hand or not, and whether to roam into the context, and looks for a network; inferred: from its code"
 0x08085f36,thumb,mm_connection_request,rrc,L2,"int (*signal, *mm): 0x560e: a connection for a call, a message or a service; a normal call is refused when the phone doesn't register; inferred: from its code"
 0x080dd6f6,thumb,mm_network_look,rrc,L2,"void (*mm, how, last): asks the stack below for a network, with the neighbours of item 0x11 or 0x189; inferred: from its code"
@@ -342,6 +344,7 @@ address,kind,name,module,level,evidence
 0x081f5388,thumb,network_look,rrc,L2,"void (sim, how): asks for a network, with the chosen one, the bands and three numbers of item 3; inferred: from its code"
 0x081f6ba4,thumb,equal_networks_forget,rrc,L2,"int (_, *sim): empties the networks of item 0x1d6 or 0x1d7 and starts the protocol stack of a SIM again; inferred: from its code"
 0x081f7100,thumb,last_network_store,rrc,L2,"int (*signal, *sim): keeps the network that the phone is on in item 0x1ec or 0x1ed when it is another; inferred: from its code"
+0x081f776a,thumb,stack_setting_request,rrc,L2,"void (sim, *signal, *done, *changed): changes one of two settings when it is another: with 0 at +0x10 the number of item 0xb, with 1 the bands; inferred: from its code"
 0x081fd9dc,thumb,commands_when_charging_get,rrc,L2,short (void): +0x52 of item 3; inferred: from its code
 0x081fda52,thumb,camp_a8_get,rrc,L2,byte (void): +0xa8 of item 3; inferred: from its code
 0x081fda68,thumb,camp_aa_get,rrc,L2,ushort (void): +0xaa of item 3; inferred: from its code
