@@ -2986,13 +2986,14 @@ register (`0x0400379a`, the menu after an assertion) can reach these too.
 
 ### DSP
 
-The DSP (GSM baseband) shares memory at `0x30000000`; the ARM writes
-commands at `0x30000000` and the DSP acknowledges in `0x30000002`. The
+The DSP (GSM baseband) shares memory at `0x30000000`. While it starts, the ARM writes
+what it wants at `0x30000000` and the DSP acknowledges in `0x30000002`. The
 emulator only acknowledges and raises the "booted" interrupt (line 21), so
-there is no radio.
+there is no radio. [DSP.md](DSP.md) has the whole of it: every field and every message, the
+interrupts, and what the firmware needs of a DSP to go on.
 
-Once it runs, both talk through rings in that memory. All but the messages are
-inferred, from the functions of layer 1 that use them:
+Once it runs, both talk through rings in that memory (observed for the commands; for the frames,
+messages, received blocks and levels with a DSP that `tools/dspplay.py` plays; the others inferred):
 
 | From | Entries | Written, read | What | Function |
 |---|---|---|---|---|
@@ -3005,11 +3006,11 @@ inferred, from the functions of layer 1 that use them:
 | `+0xfa0` | 7 of 4 bytes | `+0xfbc`, `+0xfbe` | levels of the two receive paths | `0x0402dbe0` |
 
 Behind them, from `+0x6f6`, samples, tables and the DSP's patch change places.
-`+0xeea` has 6 more bytes for each of the 26 frames. The lowest five bits of a
+`+0xeea` has room for three more channels to measure for each of the 26 frames. The lowest five bits of a
 frame say its kind: 0 nothing, 1 sleep over many frames, 2 receive, 3 receive and
-send, 5 send, 6 to 8 an access burst, 9 search a frequency burst for 13 frames,
-0xa read a synchronisation burst, 0xb measure up to six channels; 0xe and 0xf are
-the calibration's. The functions that send a command name its number in the
+send, 4 the same for a traffic channel, 5 send, 6 to 8 an access burst, 9 search a frequency burst
+for 13 frames, 0xa read a synchronisation burst, 0xb measure up to six channels, 0xc search in the
+idle frame of a traffic channel; 0xe and 0xf are the calibration's. The functions that send a command name its number in the
 ledger.
 
 ### Clocks, resets and sleep
@@ -3415,8 +3416,8 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
   `0x0001ae1c`). Bits 2 to 5 of `0x205000b0` choose the bus it watches. The code gets
   there in two ways. Layer 1's task turns it on as the last step of its start
   (`0x0402cd44`, `0x0402f544`), to stop the phone when the word at `+0x23e` of the DSP's
-  shared memory gets a wrong value. No run gets that far, as the task waits for the DSP
-  before. And every assertion turns it off (`0x00011032`, observed in a run with one).
+  shared memory gets a wrong value. No run of the phone gets that far, as the task waits for the DSP
+  before; the sessions of `tools/dspplay.py` do. And every assertion turns it off (`0x00011032`, observed in a run with one).
 - **Parallel LCD bus** `0x20800000`, LCM in the table of clocks ("Clocks, resets and
   sleep"): bit 1 of `+0x08` while it is busy, and a word to write for each of four
   chip selects, `+0x10` to `+0x40`: 0x28 or 1, to start a picture. Dead on this phone

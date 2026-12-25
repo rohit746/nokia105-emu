@@ -83,6 +83,7 @@ address,kind,name,module,level,evidence
 0x0402ed28,thumb,dsp_upload_next,dsp,L2,"void (*message): the DSP took a piece: sends the next one, or wakes the thread that waits for the whole; inferred: from its code"
 0x0402ed60,thumb,dsp_patch_send,dsp,L2,"int (void): sends the next part of the DSP's patch (0x0402f5c0) through +0x6f6 of the shared memory; 0 when all is sent; observed: runs; inferred: the rest, from its code"
 0x0402edec,thumb,dsp_table_send,dsp,L2,"void (which): puts one of 17 tables, the patch, the settings or the calibration of a band, into the shared memory and says so with a command; observed: runs; inferred: the rest, from its code"
+0x0402ee14,label,dsp_table_cases,dsp,L1,observed: the table behind the switch in 0x0402edec: a case for each of the 17 tables
 0x0402effa,thumb,dsp_message_time_note,dsp,L2,"void (void): notes when the DSP's message came, at 0x042fc404, and at which place of the ring it was; observed: runs; inferred: the rest, from its code"
 0x0402f01e,thumb,dsp_samples_put,dsp,L2,"void (*samples, half): copies 0x140 bytes into one of two halves at +0x6f6 of the shared memory; inferred: from its code"
 0x0402f03e,thumb,dsp_samples_get,dsp,L2,"void (*samples, half): copies 0x140 bytes out of one of two halves at +0x6f6 of the shared memory; inferred: from its code"
@@ -176,6 +177,8 @@ address,kind,name,module,level,evidence
 0x0404a39a,thumb,dsp_amr_send,dsp,L2,void (void): gives the DSP the AMR settings at 0x04362f7c: the codecs for both directions and the limits; inferred: from its code
 0x0404a5a8,thumb,dsp_audio_table,dsp,L2,"void *(void): 0x04362fa8: the table with the settings for sound, the second that 0x0402edec gives the DSP; inferred: from its code"
 0x0404a8a8,thumb,dsp_message_isr,dsp,L3,"void (void): line 21 once the phone runs: what the DSP has to say, by the words in the shared memory: hands each message to the part of layer 1 or of the sound that waits for it, and ends the interrupt; observed: tools/drivers.py tour: writes 0x8b000160, reads 0x3000023e and 0x300003e0"
+0x0404aa2e,label,dsp_message_cases,dsp,L1,observed: the table behind the switch in 0x0404a8a8: a case for each number of a message up to 0x32
+0x0404abec,label,dsp_message_unknown,dsp,L1,"observed: in 0x0404a8a8, the case for a number that means nothing: an assertion"
 0x0404ad3e,thumb,dsp_access_put,dsp,L2,void (*burst): puts the 4 bytes of an access burst into the ring of blocks to transmit; inferred: from its code
 0x0404ad54,thumb,dsp_signalling_put,dsp,L2,"void (*block): puts a block for an SDCCH, 23 bytes, into the ring of blocks to transmit; inferred: from its code"
 0x0404ad6a,thumb,dsp_slow_put,dsp,L2,"void (*block): puts a block for the slow channel into it, with the power and the timing advance used in its first two bytes; inferred: from its code"
@@ -227,7 +230,9 @@ address,kind,name,module,level,evidence
 0x0405116a,thumb,dsp_voice_down_put,dsp,L2,void (*samples): gives the DSP 20 ms of speech from the network back (0x0402f4ee); inferred: from its code
 0x04051172,thumb,dsp_voice_up_put,dsp,L2,void (*samples): gives the DSP 20 ms of speech to the network back (0x0402f50c); inferred: from its code
 0x0405117a,thumb,dsp_voice_up_message,dsp,L2,"void (void): every second message 0x14: hands the speech to the network to its function, or straight back without one; inferred: from its code"
+0x0405118a,label,dsp_voice_up_call,dsp,L1,"observed: in 0x0405117a, the call of the function kept at 0x04302fb0"
 0x04051198,thumb,dsp_voice_down_message,dsp,L2,"void (void): every second message 0x14: hands the speech from the network to its function, or straight back without one; inferred: from its code"
+0x040511a8,label,dsp_voice_down_call,dsp,L1,"observed: in 0x04051198, the call of the function kept at 0x04302fac"
 0x040511b6,thumb,dsp_speech_is_kept_set,dsp,L2,"void (on): writes the byte at 0x04302f99: speech isn't to be switched off for other sounds; observed: runs; inferred: the rest, from its code"
 0x040511bc,thumb,dsp_speech_is_kept_get,dsp,L2,uint (void): reads the byte at 0x04302f99 of 0x040511b6; inferred: from its code
 0x040511c2,thumb,dsp_play_silence,dsp,L2,void (codec): clears the samples in the shared memory; for codec 3 writes a frame that starts with 4; inferred: from its code
@@ -262,7 +267,7 @@ address,kind,name,module,level,evidence
 0x040582e6,thumb,dsp_memory_set,dsp,L2,"void (a, b, count, *data): sends DSP command 0x10 with one number, or with 0x800 and count halfwords, below 0x400, that it copies behind 0x10000000, which is the flash on this chip; inferred: from its code"
 0x04058370,thumb,dsp_message_void,dsp,L2,"uint (message): what 0x0402da18 makes of a message of the DSP that still waits: 0x22 for the numbers 0 to 0x12, 0x14, 0x19, 0x1a and 0x20, the number itself for others; inferred: from its code"
 0x0405852c,thumb,dsp_version_clear,dsp,L2,"void (void): clears the 8 bytes at 0x0430301c; observed: runs; inferred: the rest, from its code"
-0x0405853a,thumb,dsp_version_keep,dsp,L2,"void (*message): keeps the three numbers of the first message 0xf at 0x0430301c, unless its first is 0; inferred: from its code"
+0x0405853a,thumb,dsp_version_keep,dsp,L2,void (*message): keeps the version of the DSP's program at 0x0430301c: the last three numbers of the first message 0xf in which the first of these isn't 0; inferred: from its code
 0x04058d36,thumb,dsp_codec_open,dsp,L2,"int (kind, a, b, c, d, e, function): sends DSP command 0x28, which gets the DSP ready for a sound codec, and keeps a function for its answer; for T_AUD_DSP; 1; inferred: from its code"
 0x04058d7a,thumb,dsp_codec_feed,dsp,L2,"int (*left, *right, samples, *out, place, bytes, count, function): puts samples or the places of them into the shared memory and sends command 0x29; the function gets the result; 1; inferred: from its code"
 0x04058e10,thumb,dsp_codec_answer,dsp,L2,"void (*signal): message 0x15: calls the function of 0x04058d36, unless the codec is closed; inferred: from its code"
@@ -270,12 +275,19 @@ address,kind,name,module,level,evidence
 0x04058ed0,thumb,dsp_codec_close,dsp,L2,"void (kind): sends command 0x28 with 3, and drops the answer; inferred: from its code"
 0x04058ef8,thumb,dsp_codec_flush,dsp,L2,"void (a, b, flags, function): sends command 0x29 with 0x20, for what is left at the end, and keeps the function for it; inferred: from its code"
 0x04067448,thumb,dsp_audio_start,dsp,L2,"int (*settings, a, b, c): tells the DSP to play samples from the memory both share; inferred: from its code"
+0x04067496,label,dsp_audio_start_place,dsp,L1,"observed: in 0x04067448, loads where in the DSP's memory the first samples go"
 0x040674b4,thumb,dsp_audio_write,dsp,L2,"int (*piece): puts a piece of samples there, with bit 19 of 0x8b0001a0 set meanwhile; inferred: from its code"
+0x040674e8,label,dsp_audio_write_place,dsp,L1,"observed: in 0x040674b4, loads the same with the samples and their size"
 0x040674fa,thumb,dsp_audio_read,dsp,L2,int (*piece): takes a piece of samples out in the same way; inferred: from its code
+0x04067526,label,dsp_audio_read_place,dsp,L1,"observed: in 0x040674fa, loads where in the DSP's memory the samples lie"
+0x04067532,label,dsp_audio_read_place_2,dsp,L1,"observed: in 0x040674fa, loads that again for the second channel"
 0x04067550,thumb,dsp_audio_place_get,dsp,L2,"void (*out): where that memory is and how large; observed: tools/drivers.py ""app settings"": runs"
 0x042f9e8c,label,dsp_state,dsp,L1,"observed: 0x040099a6 to 0x04009ab0 work on it; at +8 the address of the words for the FIQ, at +0x10 that of the shared memory"
+0x042f9e94,label,dsp_words_address,dsp,L1,"observed: 0x30000fe0 from the start on; 0x00010e0c, 0x00010ffc, 0x00014b5c and 0x04009934 go by it"
 0x042f9e98,label,dsp_hook,dsp,L1,observed: 0x04009a8a writes it
+0x04302f50,label,dsp_isr_notes,dsp,L1,"inferred: at +0 whether the message 4 asked for frames, at +1 how many of the messages 0x14 came, for 0x0404a8a8"
 0x0433012c,label,dsp_program_state,dsp,L1,"inferred: how many words the DSP's program has, its address, and the same of its tables; 0x0402fa06 and 0x0402f5c0 set them"
+0x08244a6c,thumb,dsp_decode_end,dsp,L2,"void (function): keeps the function for the answer and sends DSP command 0x35 with zeros, which ends the decoding of a sound; for T_AUD_DSP; inferred: from its code"
 0x08244a8e,thumb,dsp_memory_write,dsp,L2,"void (*data, a, b, c, bytes): opens the DSP's memory at 0x40019000 to the ARM with bit 19 of 0x8b0001a0, writes a request and its samples there, and closes it; inferred: from its code"
 0x08244b62,thumb,dsp_memory_read,dsp,L2,"void (*left, *right, bytes, channels): takes the samples the DSP left at 0x40019e00 in the same way; inferred: from its code"
-0x400000c0,thumb,dsp_wait_or_sleep,dsp,L3,"void (value): with -1 waits until the DSP has written an answer to a word of the shared memory, 0x56 ticks at most; with another value sets the timer 0 of the 26 MHz kind and waits for it; logs each step. It is in internal SRAM, so that the flash can sleep; observed: tools/drivers.py tour: reads 0x81000024 and 0x30000fda"
+0x400000c0,thumb,dsp_wait_or_sleep,dsp,L3,"void (value): with -1 waits while +0xfda of the shared memory holds 0x5a5a, 0x56 ticks at most; with another value sets the timer 0 of the 26 MHz kind and waits for it; logs each step. It is in internal SRAM, so that the flash can sleep; observed: tools/drivers.py tour: reads 0x81000024 and 0x30000fda"

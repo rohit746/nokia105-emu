@@ -1,5 +1,5 @@
 {
-  "source": "fa4e4a5a47b66669",
+  "source": "64290abee329d14d",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -10,7 +10,7 @@
   "levels": {
     "L0": 284,
     "L1": 1156,
-    "L2": 7053,
+    "L2": 7057,
     "L3": 2191
   },
   "strays": [],
@@ -40,7 +40,7 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18710,
+      "data": 18714,
       "functions": 0,
       "executed": 0
     },

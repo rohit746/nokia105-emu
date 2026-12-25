@@ -60,10 +60,10 @@ address,kind,name,module,level,evidence
 0x0402d99c,thumb,l1_monitor_message,layer1,L2,"int (kind, value, *a, *b): puts two pieces of 130 bytes together for 0x040379dc, which does nothing in this build; 0; inferred: from its code"
 0x0402da02,thumb,l1_paging_filter_off,layer1,L2,uint (void): the byte at 0x042fc3c0: whether empty paging blocks are handed up too; inferred: from its code
 0x0402daf2,thumb,l1_frames_free,layer1,L2,"uint (void): how many more frames fit in the ring of 26, two kept free; inferred: from its code"
-0x0402dc58,thumb,l1_cipher_time_set,layer1,L2,"void (frame): marks the frame three ahead of the DSP, or the last one queued, with bit 8 of its second word, and writes its number, whole and by 26, 51 and 1326, to +0x3f0 of the shared memory: from it on a new cipher setting counts; inferred: from its code"
+0x0402dc58,thumb,l1_cipher_time_set,layer1,L2,"void (frame): marks the frame three ahead of the DSP, or the last one queued, with bit 8 of its second word, and writes its number, by 1326 and what is left by 26, 51 and 1326, to +0x3f0 of the shared memory: from it on a new cipher setting counts; inferred: from its code"
 0x0402dcda,thumb,l1_frame_wake_set_quiet,layer1,L2,"void (void): marks the last frame queued with 0x8800, so that it wakes the CPU; while a change of channel is planned (0x04050990) only if none of the last four has the bit 0x800; inferred: from its code"
 0x0402dd34,thumb,l1_frame_mark_8400,layer1,L2,void (void): marks the last frame queued with 0x8400; inferred: from its code
-0x0402dd52,thumb,l1_frame_queue,layer1,L2,"void (*frame, *gains): puts a frame, 0x16 bytes and 6 bytes of gains, into the ring that the DSP works off, one entry for each frame of 4.6 ms; inferred: from its code"
+0x0402dd52,thumb,l1_frame_queue,layer1,L2,"void (*frame, *more): puts a frame, 0x16 bytes and 6 bytes with more channels to measure, into the ring that the DSP works off, one entry for each frame of 4.6 ms; inferred: from its code"
 0x0402ddba,thumb,l1_frames_wake_hook,layer1,L2,uint (void): the frame number; its answer isn't used; inferred: from its code
 0x0402ddc0,thumb,l1_frames_wake_set,layer1,L2,"void (before): marks the frame that many before the last with 0x8200, so that the DSP asks for more then; sends layer 1 0x0c3d at once if it is past; inferred: from its code"
 0x0402de56,thumb,l1_frames_end_set,layer1,L2,"void (before): marks the frame that many before the last with 0xc000, so that a change of channel follows it; sends layer 1 0x0c42 at once if it is past; inferred: from its code"
@@ -248,7 +248,7 @@ address,kind,name,module,level,evidence
 0x04048608,thumb,l1_cell_code_report,layer1,L2,"void (channel, code): 0x1e18: the code of a cell that T_P_RRA asked for; inferred: from its code"
 0x0404863e,thumb,l1_cell_code_end_report,layer1,L2,"void (channel, code): 0x1e19: no more tries for a cell's code, with the last code or 0xff; inferred: from its code"
 0x04048674,thumb,l1_cell_code_failed_report,layer1,L2,void (channel): 0x1e19 without a code; inferred: from its code
-0x040486a6,thumb,l1_info_report,layer1,L2,"void (kind, channel, *block, bad, frame): 0x1e16: a block of a cell's system information, 23 bytes, with the frame it began in; inferred: from its code"
+0x040486a6,thumb,l1_info_report,layer1,L2,"void (kind, channel, *block, good, frame): 0x1e16: a block of a cell's system information, 23 bytes, with the frame it began in, 3 before the one given; inferred: from its code"
 0x04048704,thumb,l1_common_block_report,layer1,L2,"void (kind, paging, frame, *received): 0x1e27: a block of the common channel, with its cell and how good it was; inferred: from its code"
 0x04048774,thumb,l1_paging_block_report,layer1,L2,"void (kind, paging, frame, *received): 0x1e27 as 0x04048704, but drops an empty paging block unless 0x0402da02 wants all; inferred: from its code"
 0x04048850,thumb,l1_broadcast_block_report,layer1,L2,"void (*block, sim): 0x1305: a block of the cell broadcast; a schedule message, 0x2f, goes to 0x04053bcc as well; inferred: from its code"
@@ -316,7 +316,7 @@ address,kind,name,module,level,evidence
 0x0404a6ce,thumb,l1_sleep_setting_get,layer1,L2,"uint (void): a byte of NV item 0x1f, 0 if it is above 4 or missing; inferred: from its code"
 0x0404ad3c,thumb,l1_hook_init,layer1,L2,"void (void): does nothing; one of the parts that 0x0402cd08 sets up; observed: runs; inferred: the rest, from its code"
 0x0404ae20,thumb,l1_frame_clear,layer1,L2,"void (*frame): empties a frame: 12 bytes 0, 10 bytes 0xff for its channels; inferred: from its code"
-0x0404ae44,thumb,l1_gains_clear,layer1,L2,void (*gains): fills the 6 bytes behind it with 0xff; inferred: from its code
+0x0404ae44,thumb,l1_gains_clear,layer1,L2,void (*more): fills the 6 bytes that hold more channels to measure with 0xff; inferred: from its code
 0x0404ae5a,thumb,l1_measure_frame,layer1,L2,"void (*number, count, *channels): queues a frame of kind 0xb that measures the level of up to six channels, each with its gain, and goes on to the next frame number; inferred: from its code"
 0x0404afc2,thumb,l1_paging_measure_frames,layer1,L2,"void (*number, count, kind): queues the four frames of a paging block and lets each but the last measure up to five channels beside it; inferred: from its code"
 0x0404b1e0,thumb,l1_empty_frames,layer1,L2,"void (*number, count): queues empty frames; inferred: from its code"
@@ -327,7 +327,7 @@ address,kind,name,module,level,evidence
 0x0404b444,thumb,l1_first_sleep_frame,layer1,L2,"void (*number, count): queues the long sleep that layer 1 starts with; inferred: from its code"
 0x0404b4be,thumb,l1_access_frame,layer1,L2,"void (*number, access): queues a frame of kind 6 with an access burst on the serving cell and gives the DSP the burst's byte and the cell's code; inferred: from its code"
 0x0404b5ce,thumb,l1_broadcast_frames,layer1,L2,"void (*number, sim): queues the four frames of a cell broadcast block, on its channel or its hopping sequence; inferred: from its code"
-0x0404b6bc,thumb,l1_frame_measure_add,layer1,L2,"uint (*frame, *gains, *count, limit): adds the next channels to measure to a frame that has room; how many; inferred: from its code"
+0x0404b6bc,thumb,l1_frame_measure_add,layer1,L2,"uint (*frame, *more, *count, limit): adds the next channels to measure to a frame that has room; how many; inferred: from its code"
 0x0404b7f0,thumb,l1_paging_frames,layer1,L2,"void (*number, kind, *count, dedicated): queues the four frames of a paging block for the SIMs whose blocks fall together, with channels to measure beside them; inferred: from its code"
 0x0404b9e8,thumb,l1_access_into_frame,layer1,L2,"void (*frame, access): turns a frame that reads a paging block into one that also sends an access burst, kind 7; inferred: from its code"
 0x0404baba,thumb,l1_common_frames,layer1,L2,"uint (*number, kind, *count, *access): queues the four frames of a block of the common channel and puts the access burst into the one it is due in; 1 if it was among them; inferred: from its code"
@@ -345,7 +345,7 @@ address,kind,name,module,level,evidence
 0x0404cf94,thumb,l1_schedule_set_calibration,layer1,L2,"void (*channel): fills the schedule for a full rate channel, for the calibration's test; inferred: from its code"
 0x0404cf9c,thumb,l1_broadcast_frame_set,layer1,L2,"int (*channel, sim): makes the frame to copy for the SIM's cell broadcast channel, among the 4 or the 8 SDCCH, and the number of its block; 0; inferred: from its code"
 0x0404d072,thumb,l1_paging_frame_set,layer1,L2,"void (sim): makes the frame to copy for the SIM's paging blocks: channel, slot and training sequence of its cell; inferred: from its code"
-0x0404d134,thumb,l1_dedicated_measure_add,layer1,L2,"int (*frame, *gains): adds up to three channels to measure to a frame of a channel of its own; whether there was one; inferred: from its code"
+0x0404d134,thumb,l1_dedicated_measure_add,layer1,L2,"int (*frame, *more): adds up to three channels to measure to a frame of a channel of its own; whether there was one; inferred: from its code"
 0x0404d200,thumb,l1_sdcch_frame_both_wake,layer1,L2,"void (*number, place): queues a frame of kind 2 of an SDCCH that has the DSP ask for more and gives its result, for the last frame of a block; channel by the hopping sequence; inferred: from its code"
 0x0404d2ea,thumb,l1_sdcch_empty_frame_8400,layer1,L2,"void (*number): queues a frame of kind 0xb with nothing but channels to measure, with the mark 0x8400; inferred: from its code"
 0x0404d35a,thumb,l1_sdcch_empty_frame_9000,layer1,L2,"void (*number, place): queues a frame with nothing but channels to measure, with the mark 0x9000; at the place of 0x04302f5c also ends the measurements and starts new ones; inferred: from its code"

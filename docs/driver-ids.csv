@@ -3,8 +3,6 @@ module,function,name,kind,id,calls
 ,0x081ee7ac,,log,0x20100116 *,0x081ee7da
 ,0x081fe114,,log,0x50802727 *,0x081fe1ec
 ,0x081fe114,,log,0x50802741 *,0x081fe14c
-,0x081fe26c,,log,0x50802737 *,0x081fe2e8
-,0x081fe26c,,log,0x50802740 *,0x081fe2b4
 ,0x081fe322,,log,0x50802737 *,0x081fe3de
 ,0x081fe322,,log,0x50802740 *,0x081fe36a
 adc,0x000179b2,adc_open,assert,,0x000179c0
@@ -602,6 +600,11 @@ sim,0x080c7da2,sim_received_handle,assert,,0x080c80c6
 sim,0x080c86a8,sim_event,assert,,0x080c8776
 sim,0x080c877c,sim_start_late_2,assert,,0x080c87a4
 sim,0x080c8ca6,sim_command_send,assert,,0x080c8cb8
+sim,0x0823f4f0,sim_abilities_get,assert,,0x0823f4fc 0x0823f506 0x0823f534
+sim,0x082592d2,sim_lock_cards_get,assert,,0x082592d8
+sim,0x0825931a,sim_lock_head_get,assert,,0x08259320
+sim,0x08259408,sim_lock_settings_get,assert,,0x08259410
+sim,0x082594de,sim_lock_record_hash,assert,,0x082594fe
 spi,0x040659dc,spi_device_open,assert,,0x04065a02
 spi,0x04065a42,spi_open,assert,,0x04065a48 0x04065a52
 spi,0x04065ab6,spi_send,assert,,0x04065ac4 0x04065acc 0x04065ad4 0x04065ae8
@@ -708,6 +711,12 @@ uart,0x0402a4d0,uart_read,assert,,0x0402a540
 uart,0x0402a554,uart_write,assert,,0x0402a5d8
 uart,0x0402a65e,uart_wait_sent,assert,,0x0402a696
 uart,0x0402a80c,uart_wait_read,assert,,0x0402a846
+uart,0x081e99c4,at_settings_store,assert,,0x081e99ce
+uart,0x081ea030,at_error_write,assert,,0x081ea040
+uart,0x081ea9ac,at_event_write,assert,,0x081ea9cc 0x081eaa10 0x081eaa64
+uart,0x081eaf9c,at_message_error_write,assert,,0x081eafa6 0x081eafae
+uart,0x081eb04c,at_settings_load,assert,,0x081eb056
+uart,0x0822d47a,at_call_connected,assert,,0x0822d4b4
 usb,0x04007b12,usb_request_error,assert,,0x04007b1a
 usb,0x04007b36,usb_fifo_read,assert,,0x04007b42 0x04007b4a 0x04007b52
 usb,0x04007b74,usb_dma_channel_take,assert,,0x04007b8c
@@ -735,3 +744,5 @@ usb,0x0403a638,usb_port_read,assert,,0x0403a64c 0x0403a654
 usb,0x0403a710,usb_port_write,assert,,0x0403a728
 usb,0x0403a710,usb_port_write,log,0xa1a10000 *,0x0403a7b4
 usb,0x0403a9a8,usb_port_getc,assert,,0x0403a9b0
+voice,0x081fe26c,voice_up_piece,log,0x50802737 *,0x081fe2e8
+voice,0x081fe26c,voice_up_piece,log,0x50802740 *,0x081fe2b4
