@@ -1,0 +1,334 @@
+first,last,size,fixed,name,owner,holds,seen,readers,writers,evidence
+0x0001,0x0001,1012,yes,layout_settings,boot,factory,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618,,"the version of the layout and the settings of layer 1 and the UARTs, read in place"
+0x0002,0x0002,6020,yes,calibration,calibration,factory,observed,0x0402c784 0x0402d50c 0x0404a538 0x0404a628 0x0404a67c 0x0404a6f2 0x0404a740 0x0404a7a0 0x0404a7ec 0x0404a818 0x0404a860,0x04026c2c 0x0402c784 0x0404a6f2 0x0404a740 0x0404a818,"the radio's calibration and the version of the fixed NV, read in place; its flags allow the factory's tools"
+0x0003,0x0003,174,yes,layer1_settings,layer1,factory,inferred,0x0402cd44 0x0402edec 0x04043b84 0x08080ed4 0x081fd9f2,,"read in place, or from a copy in RAM"
+0x0004,0x0004,,,dsp_program,dsp,factory,inferred,0x0402fa06,,"the DSP's program, if the phone has one of its own; this one doesn't"
+0x0005,0x0005,8,yes,identity_1,calibration,identity,observed,0x04026684 0x040267b4 0x0402cb14 0x0800adec 0x08043270 0x0807d832 0x0807d88a 0x082591ae 0x082594de,0x04026658 0x0402cb14 0x080434dc,the IMEI of SIM 1: 0x0807d88a reads it as such
+0x0006,0x0006,2,yes,audio_mode_count,audio,factory,observed,0x040158a0 0x04015a9c,,how many records item 7 has
+0x0007,0x0007,6804,yes,audio_modes,audio,factory,observed,0x040158a0 0x04015a9c 0x04015b54 0x04015caa 0x04015d2e,0x04015b54 0x04015d2e,a record of 0x2f4 bytes for each audio mode
+0x0008,0x0008,,,dsp_patch,dsp,factory,inferred,0x0402f5c0,,"the patch for the DSP's program, if there is one"
+0x0009,0x0009,8,yes,network_selection_1,protocol stack,state,observed,0x0807ff7e,0x081a24ec 0x081d964c 0x081f7482,"SIM 1: whether a network was chosen by hand, and which one"
+0x000a,0x000a,1,yes,,protocol stack,setting,observed,0x0807ff7e,0x0807ff7e,a byte up to 3 that the stack takes for both SIMs
+0x000b,0x000b,1,yes,,protocol stack,setting,observed,0x0807ff7e,0x0807ff7e,"a byte, 0 or 1, that it takes for both SIMs"
+0x000c,0x000c,1,yes,,protocol stack,setting,observed,0x0807ff7e,0x0807ff7e,"a byte, 0 or 1"
+0x000d,0x000d,1,yes,,protocol stack,setting,observed,0x0404a6a4 0x0807ff7e,0x0807ff7e 0x080801b8,a byte up to 15; layer 1 reads it too and takes at most 12
+0x000e,0x000e,5,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x000f,0x000f,4,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0010,0x0010,6,,clock_base,rtc,state,observed,0x04004cfa 0x04004d6a 0x040050f8,0x04004c7e 0x04004cfa 0x04004d6a,the date the RTC counts from
+0x0011,0x0011,16,,,protocol stack,unknown,inferred,0x08080396,0x080803b4,16 bytes for SIM 1
+0x0012,0x0012,1,yes,,protocol stack,setting,observed,0x080802d0,,a byte the stack reads beside the IMEI
+0x0013,0x0013,8,yes,,rrc,state,observed,0x0402cd44 0x0820211c 0x0820213e 0x08202180,0x0820213e,8 bytes; a byte of it notes what the phone found when it camped on a cell
+0x0014,0x0014,1,yes,,messages,factory,observed,0x080802b8,,a byte that the messages' thread reads at its start
+0x0015,0x0015,500,yes,log_channels,diag,factory,observed,0x000148f4,0x0001490c,which channels of the diagnostic log are on
+0x0016,0x0016,300,yes,production_settings,boot,factory,observed,0x04025ea4,0x04025f42 0x04025f5e 0x04025f7a 0x04025f9c 0x04025fce 0x04025ffc,"the ports' modes and rates, and the RTC's alarm and drift"
+0x0017,0x0019,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x001a,0x001a,1,yes,,protocol stack,setting,observed,0x08080302,0x080802e8,a byte that follows item 0x2db of the messages
+0x001b,0x001b,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x001c,0x001c,9,yes,,protocol stack,setting,observed,0x0807ff7e,,9 bytes that the stack reads at its start
+0x001d,0x001e,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x001f,0x001f,1,yes,,layer1,factory,inferred,0x0404a6ce,,a byte up to 4 about layer 1's sleep
+0x0020,0x0022,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0023,0x0023,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0024,0x0027,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0028,0x0028,258,,,sim,unknown,inferred,0x0823f4f0,,"a size and up to 0x100 bytes, which the start of a SIM takes; this phone has none"
+0x0029,0x002b,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x002c,0x002c,1,yes,,messages,factory,observed,0x080802a0,,a byte that the messages' thread reads
+0x002d,0x00f4,232,,stack_messages,messages,user,observed,0x08080284,0x0808035c,"the messages that the protocol stack keeps by itself, for the AT commands; the phone's own app has them from 0x2ee on"
+0x00f5,0x0158,96,,stack_numbers_1,phone book,user,inferred,0x0800c0ba,0x0800c2ca 0x0800c636,"phone numbers, 50 for each SIM, that the protocol stack keeps by itself; restoring the factory settings deletes them"
+0x0159,0x0162,96,,stack_numbers_2,phone book,user,inferred,0x0800c0ba,0x0800c2ca 0x0800c636,"as those from 0xf5 on, 5 for each SIM"
+0x0163,0x016c,96,,stack_numbers_3,phone book,user,inferred,0x0800c0ba,0x0800c2ca 0x0800c636,"as those from 0xf5 on, 5 for each SIM"
+0x016d,0x0176,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0177,0x0177,4,,fixed_nv_copied,nv,state,inferred,0x0400ddae,0x0400ddae,the number and the checksum of the fixed NV whose items were copied here
+0x0178,0x0178,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0179,0x0179,8,yes,identity_2,calibration,identity,observed,0x040266da 0x040267b4 0x0402cb14 0x0800adec 0x08043270 0x0807d832 0x0807d88a 0x082591ae,0x040266ac 0x0402cb14 0x080434dc,the IMEI of SIM 2: 0x0807d88a reads it as such
+0x017a,0x017a,8,yes,network_selection_2,protocol stack,state,inferred,0x0807ff7e,0x081a24ec 0x081f7482,"as item 9, for SIM 2"
+0x017b,0x017b,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x017c,0x017c,296,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x017d,0x017d,12,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x017e,0x017e,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x017f,0x017f,4,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0180,0x0181,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0182,0x0183,384,,stack_numbers_recent,phone book,user,inferred,0x0800d216 0x0800d28e,0x0800d216 0x0800d28e,4 phone numbers of 0x60 bytes for each SIM
+0x0184,0x0185,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0186,0x0186,8,yes,identity_3,calibration,identity,inferred,0x04026732 0x040267b4 0x0800adec,0x04026704,a third number of the IMEI's form; the copy in the first sector has it too
+0x0187,0x0187,8,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0188,0x0188,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0189,0x0189,16,,,protocol stack,unknown,inferred,0x08080396,0x080803b4,"as item 0x11, for SIM 2"
+0x018a,0x018c,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x018d,0x018d,1020,,fixed_nv_backup_2,nv,identity,inferred,0x0405f30c 0x0405f3dc 0x0405f560,0x0405f3dc,"the product information, its place and its checksum: all to make the fixed NV's sector again"
+0x018e,0x018e,30968,,fixed_nv_backup_1,nv,identity,inferred,0x0405f30c 0x0405f3dc 0x0405f560,0x040326ee 0x0405f3dc,"the items of the fixed NV, identities and calibration among them"
+0x018f,0x018f,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0190,0x0190,232,yes,adc_calibration,adc,factory,observed,0x040158a0,0x040159a6,what the ADC's readings are worked out with
+0x0191,0x0191,8,yes,,calibration,identity,inferred,0x0402687e 0x040268c4,0x0402687e,"6 bytes that the factory's tool writes, and two that stay"
+0x0192,0x0192,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0193,0x0193,44,yes,,calibration,identity,inferred,0x04026854,0x04026826,44 bytes that the factory's tool writes and reads
+0x0194,0x0194,20,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0195,0x0195,112,yes,languages,resource,factory,observed,0x04012416,,a byte for each of 91 languages: whether the phone has it
+0x0196,0x0198,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0199,0x0199,20,yes,,calibration,identity,inferred,0x040268f8 0x0402693e,0x040268f8,"6 bytes that the factory's tool writes, and 14 that stay"
+0x019a,0x019e,,,assertion_texts,fault,state,inferred,0x000119b0 0x000120fa,0x00012568,"the texts of the last assertions, one in each, in turn"
+0x019f,0x019f,1,yes,,fault,unknown,inferred,,0x00012568,"the sixth assertion's text goes here too, by 0x00012568; what the byte of the fixed NV is for isn't known"
+0x01a0,0x01a0,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01a1,0x01a1,96,yes,fm_tuning,fm,factory,observed,0x04017c86,,the tuner's settings
+0x01a2,0x01a4,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01a5,0x01a8,198,,,audio,factory,inferred,0x080efee8,0x080eff34,"four records of 0xc6 bytes, which an AT command reads and writes; this phone has none"
+0x01a9,0x01a9,2,yes,sound_table_1_count,audio,factory,observed,0x080ca64c 0x080ca97c 0x080caa40,,how many records item 0x1aa has
+0x01aa,0x01aa,2016,yes,sound_table_1,audio,factory,observed,0x080ca64c 0x080ca97c 0x080caa40,0x080caa40,records of 0x1f8 bytes
+0x01ab,0x01ab,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01ac,0x01ac,2800,yes,sound_table_2,audio,factory,observed,0x082347b8 0x082349ec 0x08234a84,0x08234a84,records of 0x230 bytes
+0x01ad,0x01ad,2,yes,sound_table_2_count,audio,factory,observed,0x082347b8 0x082349ec 0x08234a84,,how many records item 0x1ac has
+0x01ae,0x01ae,2,yes,sound_table_3_count,audio,factory,observed,0x080cab1c 0x080cadc2 0x080cae7c,,how many records item 0x1b0 has
+0x01af,0x01af,64,yes,,audio,factory,inferred,0x04015dd6 0x04015e0e,0x04015e0e,64 bytes that an AT command of the audio reads and writes
+0x01b0,0x01b0,2358,yes,sound_table_3,audio,factory,observed,0x080cab1c 0x080cadc2 0x080cae7c,0x080cae7c,records of 0x106 bytes
+0x01b1,0x01b6,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01b7,0x01b7,4,yes,sound_table_counts,audio,factory,observed,0x0806dfa8,,two counts of 5 bits: how many records items 0x1b8 and 0x1b9 have
+0x01b8,0x01b8,3264,yes,sound_table_4,audio,factory,observed,0x0806dfa8 0x0806e1c0 0x0806e260,0x0806e260,records of 0x220 bytes
+0x01b9,0x01b9,376,yes,sound_table_5,audio,factory,observed,0x0806dfa8 0x0806e468 0x0806e510,0x0806e510,records of 0x178 bytes
+0x01ba,0x01ba,268,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x01bb,0x01c4,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01c5,0x01c5,18,yes,,at commands,setting,observed,0x081eb04c,0x081e99c4 0x081eb04c,14 bytes that an AT command stores
+0x01c6,0x01d5,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01d6,0x01d7,50,,,protocol stack,state,observed,0x0807ff7e 0x080803e0,0x0807ff7e 0x08080418,"50 bytes for each SIM, the second item for SIM 2"
+0x01d8,0x01d8,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01d9,0x01da,2,,,protocol stack,state,inferred,0x08080254,0x0808031a,2 bytes for each SIM
+0x01db,0x01e3,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01e4,0x01e4,8,yes,identity_4,calibration,identity,inferred,0x0402678a 0x040267b4 0x0800adec,0x0402675c,a fourth number of the IMEI's form; the copy in the first sector has it too
+0x01e5,0x01e6,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01e7,0x01e7,24,yes,sim_settings,sim,factory,observed,0x08067494 0x0807ff7e 0x081a30b8 0x081a4110 0x081a473c 0x0823054e 0x082594de,0x0823054e,how many SIMs and what else the protocol threads take at their start
+0x01e8,0x01ea,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x01eb,0x01eb,8,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x01ec,0x01ed,8,,,protocol stack,state,observed,0x0807ff7e 0x08080446,0x0807ff7e 0x0808047e,8 bytes for each SIM
+0x01ee,0x01ef,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x01f0,0x01f0,152,yes,sim_lock_1,sim lock,factory,inferred,0x081a1d4c,0x080817e0 0x081a1d4c,152 bytes that the AT commands of the SIM lock and the factory's tool write
+0x01f1,0x01f1,104,yes,sim_lock_2,sim lock,factory,inferred,0x080819ce 0x0808a4ec 0x081a1d4c,0x0808228e 0x0808a4ec 0x081a1d4c,"104 bytes, as item 0x1f0"
+0x01f2,0x01f2,200,yes,sim_lock_3,sim lock,factory,inferred,0x080819ce,0x080819ce 0x08082410,"200 bytes, as item 0x1f0"
+0x01f3,0x0257,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0258,0x0258,1,yes,service_codes_allowed,dialer,factory,inferred,0x08014700,,"1 lets the dialer take the service codes that begin with *1, *2 and *5"
+0x0259,0x025a,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x025b,0x025b,1,yes,,contacts,factory,observed,0x080354ec 0x08050ac4 0x080ab104,,a byte that the app reads
+0x025c,0x025d,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x025e,0x025e,1,yes,,common app,factory,observed,0x08035fce 0x0818eb4a,0x0818e620,"a byte that the app reads at its start, and a menu writes"
+0x025f,0x025f,1,yes,,sim,factory,observed,0x08065aa0,,a byte that the SIM's thread reads at its start
+0x0260,0x0260,1,yes,,messages,factory,inferred,0x081cc6ee,,what item 0x2e1 starts with
+0x0261,0x0261,10,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0262,0x0265,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0266,0x026b,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x026c,0x026c,1,yes,,messages,factory,inferred,0x08037306 0x081bd334,,what item 0x2d7 starts with
+0x026d,0x026d,1,yes,,messages,factory,inferred,0x080372ac,,what item 0x2ea starts with
+0x026e,0x026e,4,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x026f,0x026f,1,yes,,messages,factory,observed,0x080377b6 0x08213c2c,,a byte that the app reads at its start
+0x0270,0x0272,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0273,0x027f,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0280,0x0283,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0284,0x0284,2,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x0285,0x0285,2,yes,radio_band,fm,factory,observed,0x04017c86 0x081d5918,,"the settings of the radio's search, for the tuner and the app"
+0x0286,0x028d,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x028e,0x0293,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x0294,0x0294,1,yes,input_setting_default,input method,factory,observed,0x08190482 0x08191098,,what item 0xdb1 starts with
+0x0295,0x0295,4,yes,time_format_default,settings,factory,inferred,0x0819144e 0x081d95ec,,what item 0xdac starts with
+0x0296,0x0296,1,yes,clock_update_default,settings,factory,inferred,0x0818feb2 0x08190b52,,what item 0xd8b starts with
+0x0297,0x0297,40,yes,,boot,factory,observed,0x081a196e 0x081a19ba,,"40 bytes: 0x081a19ba takes a text from them for the phone's version, 0x081a196e the first 4 bytes"
+0x0298,0x0298,1,yes,sar_window_allowed,engineering menu,factory,observed,0x0818b502 0x0818d1d0,,0x0818b502 opens the window of the SAR values only when it isn't 0
+0x0299,0x0299,256,yes,,calls,factory,inferred,0x081a4d8c 0x081a898e,,16 texts of 16 bytes that a number is compared with
+0x029a,0x029a,256,yes,,calls,factory,observed,0x081a4d8c 0x081a898e,,16 texts of 16 bytes that a number is compared with
+0x029b,0x029b,32,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x029c,0x029c,128,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x029d,0x029d,1440,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x029e,0x029e,1,yes,language_default,settings,factory,observed,0x0818f70e,,"the language the phone starts with, if it has it"
+0x029f,0x02a1,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x02a2,0x02a2,1,yes,,common app,factory,inferred,0x08026ffc,,a byte that the app reads
+0x02a3,0x02a5,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x02a6,0x02a6,256,yes,,calls,factory,observed,0x081a4d0e 0x081a9fee,,16 texts of 16 bytes that a number is compared with
+0x02a7,0x02a7,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x02a8,0x02a8,204,yes,,common app,factory,inferred,0x08039536,,204 bytes that the app reads with item 0x2c9 at its start
+0x02a9,0x02aa,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x02ab,0x02ab,32,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x02ac,0x02ac,1,yes,,key pad,factory,observed,0x081d8818,,a byte that the handling of keys asks for
+0x02ad,0x02ad,144,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
+0x02ae,0x02bb,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
+0x02bc,0x02bc,9,,,common app,state,inferred,0x08001812 0x081da508,0x08001812 0x081da4e6,9 bytes with a mark that it was filled
+0x02bd,0x02bd,10,,,common app,state,inferred,0x08001d60,0x08001d60,10 bytes
+0x02be,0x02be,72,,,common app,state,observed,0x081bcbce 0x081bcc3e,0x08001812 0x081bcbce 0x081bcc3e,72 bytes
+0x02bf,0x02bf,16,,,common app,setting,inferred,0x0804b804 0x0804bae0 0x0804bc76,0x0804b804 0x0804bae0 0x0804bb6e 0x0804bc76,four numbers
+0x02c0,0x02c0,,,,common app,unknown,,,,no function reads or writes it
+0x02c1,0x02c1,16,,wallpaper_place,common app,setting,observed,0x081d37b8,0x081d3606 0x081d37b8,observed: choosing a wallpaper writes it with item 0xd96
+0x02c2,0x02c2,2,,menu_entries_count,common app,state,observed,0x08039792,0x08039792,how many entries item 0x2c3 has; observed: opening the main menu writes both
+0x02c3,0x02c3,400,,menu_entries,common app,state,observed,0x08039792,0x08039792,50 entries of 8 bytes; observed: opening the main menu writes it
+0x02c4,0x02c4,102,,,common app,state,observed,0x080027da,0x08001812 0x080019bc 0x080027da,0x66 bytes
+0x02c5,0x02c5,4,,,common app,state,inferred,0x08003264,0x08002e28 0x08002e36,a number
+0x02c6,0x02c6,1,,,common app,setting,observed,0x08003f9a,0x08003f9a 0x08003fbe,"a byte, 1 at first"
+0x02c7,0x02c7,,,,common app,unknown,,,,no function reads or writes it
+0x02c8,0x02c8,,,,common app,unknown,,,,no function reads or writes it
+0x02c9,0x02c9,200,,,common app,state,observed,0x08039536,0x0803865a 0x0803867e 0x08039536,50 numbers that the app reads at its start
+0x02ca,0x02ca,,,,common app,unknown,,,,no function reads or writes it
+0x02cb,0x02cb,122,,,common app,state,observed,0x081bcbce,0x081bcbce 0x081bcc3e,0x7a bytes that are written with item 0x2be
+0x02cc,0x02cc,2,,,input method,setting,observed,0x081d4dc4,0x081d4dc4 0x081d4e86,a number of the app's own
+0x02cd,0x02ce,4,,,input method,setting,observed,0x081d4dc4,0x081d4dc4 0x081d4e94 0x081d4ea0,a number of the app's own
+0x02cf,0x02cf,2,,,input method,setting,observed,0x081d4dc4,0x081d4dc4 0x081d4eae,a number of the app's own
+0x02d0,0x02d0,2,,input_method_last,input method,state,observed,0x081d4dc4 0x081d4ebc,0x081d4dc4 0x081d4ebc 0x081d4ee4,the way of typing used last; observed: leaving a text field writes it
+0x02d1,0x02d1,1,,input_method,input method,setting,observed,0x081d4dc4 0x081d4f02,0x081d4dc4 0x081d4f02 0x081d4f46 0x081d4f9e,the way of typing; observed: choosing a language writes it
+0x02d2,0x02d2,2,,,input method,setting,observed,0x081d4dc4 0x081d4fb6,0x081d4dc4 0x081d4fb6 0x081d4fda,"a number, 1 at first"
+0x02d3,0x02d3,,,,input method,unknown,,,,no function reads or writes it
+0x02d4,0x02d4,1104,,,bank app,user,inferred,0x080c98d6,0x080c98c2,0x450 bytes of the bank app
+0x02d5,0x02d5,504,,,bank app,user,inferred,0x080c9910,0x080c98fe,0x1f8 bytes of the bank app
+0x02d6,0x02d6,1,,,messages,setting,observed,0x08037306,0x0818a69c,a byte of the app's settings
+0x02d7,0x02d7,1,,,messages,setting,observed,0x08037306,0x08037306 0x08037850,"a byte for the SIM, from item 0x26c at first"
+0x02d8,0x02d8,1,,,messages,setting,observed,0x080372d6 0x08037306 0x0803787a,0x080372d6,"a byte for the SIM, 0 at first"
+0x02d9,0x02d9,1,,,messages,setting,observed,0x08037306 0x08037824,0x0803722c,"a byte, 1 at first"
+0x02da,0x02da,4,,,messages,setting,observed,0x08037306 0x0818a6b2,0x0818a6d2,"a number, 50,000,000 at first"
+0x02db,0x02db,4,,,messages,setting,observed,0x08037306 0x080378f2,0x08037306 0x080378f2 0x0803793c,"a number, 2 at first; 1 tells the network layer something"
+0x02dc,0x02dc,4,,,messages,setting,observed,0x08037306 0x080378be,0x08037306 0x080378de,"a number, 0 at first"
+0x02dd,0x02dd,840,,templates,messages,user,observed,0x0818a60c 0x0818a6e6 0x0818a72e 0x0818a74a 0x0818a7d8,0x0818a5ac 0x0818a60c 0x0818a6e6 0x0818a74a,"ten texts of 84 bytes, the first five of them given; observed: choosing a language writes them"
+0x02de,0x02de,500,,,messages,state,observed,0x08037066 0x08037096 0x081bf67c,0x08037066 0x08037096 0x081bf67c,"500 bytes, each with a number of its own to ask for it"
+0x02df,0x02df,1,,,messages,setting,observed,0x08037306 0x081c8d20,0x081c8d40,"a byte, 1 at first"
+0x02e0,0x02e0,1,,,messages,setting,observed,0x08037306 0x081c48da,0x081c5332,"a byte, 1 at first"
+0x02e1,0x02e1,4,,broadcasts_on,messages,setting,inferred,0x081cc6ee,0x081cc6ee 0x081cfc34,whether the network's broadcasts are taken (0x081cfc34); from item 0x260 at first
+0x02e2,0x02e2,,,,messages,unknown,,,,no function reads or writes it
+0x02e3,0x02e3,4482,,,messages,setting,inferred,0x081d278e,0x081cc7f6 0x081d278e,0x1182 bytes
+0x02e4,0x02e4,16,,,messages,setting,inferred,0x081cc75e,0x081cc75e 0x081cff9c,16 bytes
+0x02e5,0x02e5,4,,,messages,state,inferred,0x081cc826 0x081cc84e,0x081cc826 0x081cc84e,"two numbers of 2 bytes, 0 at first"
+0x02e6,0x02e6,4,,,messages,state,inferred,0x081cc5f4 0x081cc622,0x081cc5f4 0x081cc622,"two numbers of 2 bytes, 0 at first"
+0x02e7,0x02e7,4,,messages_order,messages,setting,observed,0x08037306,0x0803724e 0x08037306,"by what the messages are sorted (0x0803724e), 0 at first"
+0x02e8,0x02e8,2000,,,messages,state,observed,0x08037102,0x080370f0,2000 bytes
+0x02e9,0x02e9,9,,,messages,setting,observed,0x08037306,0x08037306 0x08037d5c,"9 characters, written at the first start"
+0x02ea,0x02ea,4,,,messages,setting,observed,0x08037306,0x08037298,"a number, from item 0x26d at first"
+0x02eb,0x02eb,6,,,messages,state,observed,0x0809509a,0x0809501c 0x08095076 0x0809509a,6 bytes for the SIM
+0x02ec,0x02ec,8,,message_counts,messages,state,inferred,0x0818b0f4 0x0818b14c 0x081ca980,0x0818b0f4 0x0818b14c 0x081ca980,how many messages were sent and received; 0x0818b14c clears them
+0x02ed,0x02ed,3986,,distribution_lists,messages,user,observed,0x08037306 0x081bd73c 0x081bd75c 0x081bd786 0x081bd820 0x081bd898 0x081c1c98 0x081c8d56 0x081c8e6c 0x081c9cf4 0x081ca25c 0x081ca3e8 0x081ca5d0 0x081cb7d8 0x081cba78,0x08037306 0x081bd73c 0x081bd75c 0x081bd786 0x081bd820 0x081bd898 0x081c9cf4 0x081ca25c 0x081ca5d0 0x081cb7d8,the lists of people to send to; observed: making a list writes it
+0x02ee,0x04e1,232,,messages,messages,user,observed,0x08036fda,0x0803700e 0x08037044,"500 places of a message or a part of one, 0xe8 bytes each; observed: saving a message writes the first"
+0x04e2,0x04eb,2812,,long_messages,messages,user,inferred,0x0803712e,0x08037164 0x08037190 0x080371c8,10 places of 0xafc bytes for a message each
+0x04ec,0x04ec,20,,radio_state,radio,state,observed,0x081d5936,0x081d66fa,20 bytes; observed: opening the radio and looking for stations write it
+0x04ed,0x0514,30,,radio_stations,radio,user,observed,0x081d5c78,0x081d61c4,"40 places for a station and its name, 30 bytes each; observed: looking for stations writes all"
+0x0515,0x0515,4,,,calls,setting,inferred,0x081a94bc,0x081a74f8 0x081a94bc,a number
+0x0516,0x0519,8,,,calls,user,inferred,0x08026492,0x080263c8 0x08026432 0x08026492 0x0802654c 0x08026596 0x080265e4 0x08026632,"8 bytes each: four notes about calls, which are cleared together"
+0x051a,0x051a,8,,call_log_head,calls,user,observed,0x08026706,0x08026680 0x08026706,8 bytes that go with the call log; observed: a call writes it
+0x051b,0x051e,1320,,call_log,calls,user,observed,0x08026706,0x08026680 0x08026706,"a list of calls each, 0x528 bytes: 0x51b has the dialled numbers; observed: a call writes them"
+0x051f,0x0523,,,,contacts,unknown,,,,no function reads or writes them
+0x0524,0x0524,4,,contacts_view,contacts,setting,observed,0x080504f2,0x080504c8 0x080504da 0x080504f2,"names and numbers, or names only; observed: choosing it writes it"
+0x0525,0x0525,4,,,contacts,setting,inferred,0x080504a2,0x08050486 0x080504a2,"a number, 0 or 1, 0 at first"
+0x0526,0x052d,8,,favourites,contacts,user,observed,0x08050396,0x08050396 0x08050440,the contact for each of the keys that dial a favourite; observed: assigning key 2 writes the first
+0x052e,0x052e,642,,screened_numbers,contacts,user,observed,0x08050be6,0x08050be6 0x080ab7fc 0x080ab808,the numbers whose calls and messages aren't let through; observed: adding one writes it
+0x052f,0x0536,2,,favourite_pictures,contacts,user,observed,0x0825c4fc,0x0825c4fc 0x0825c520,the picture of each favourite; observed: assigning key 2 writes the first
+0x0537,0x0546,48,,contact_groups,contacts,user,inferred,0x08032ebe,0x08032fe4 0x08033060,"the names of 16 groups, six of them given, 0x30 bytes each"
+0x0547,0x0d16,56,,contacts,contacts,user,observed,0x08032e60,0x08032f4c,"2000 places of a contact, 0x38 bytes each; observed: adding a contact writes the first"
+0x0d17,0x0d17,4,,,engineering menu,setting,inferred,0x0818b5a2,0x0818b56e,a number up to 2
+0x0d18,0x0d18,4,,,engineering menu,setting,inferred,0x0818b6b0,0x0818b698,a number up to 30
+0x0d19,0x0d19,4,,,engineering menu,setting,observed,0x0818b5c2,0x0818b588 0x0818b5c2,"a number, 0 or 1"
+0x0d1a,0x0d1a,1,,,engineering menu,setting,inferred,0x0818b9b6,0x0818b9b6 0x0818e88e 0x08205cf8,"a byte, 1 at first"
+0x0d1b,0x0d1b,1,,,engineering menu,setting,inferred,0x0818cb12,0x0818cb12 0x0818cd16,"a byte, 0 at first"
+0x0d1c,0x0d1c,168,,,engineering menu,setting,observed,0x0818b20e,0x0818b20e 0x0818cd7a,0xa8 bytes with a mark that they are in use
+0x0d1d,0x0d1d,1,,,engineering menu,setting,inferred,0x0803dffa 0x08040e5c,0x0803dffa 0x0803e01e 0x08040e5c 0x08205304 0x08205cf8,"a byte, 0 at first, asked when a computer comes on the USB"
+0x0d1e,0x0d1e,1,,,engineering menu,setting,observed,0x0803ec5e 0x0818cdcc,0x0803ec5e 0x0818cdcc,the switch for the capture of network packets (0x0803ec5e)
+0x0d1f,0x0d1f,1,,,engineering menu,state,observed,0x0818cae2,0x0818cae2 0x0818cb06,"a byte, 0 at first; observed: a call writes it"
+0x0d20,0x0d20,,,,engineering menu,unknown,,,,no function reads or writes it
+0x0d21,0x0d21,6,,,engineering menu,state,observed,0x0803c5a8,0x08041e96,"a date, noted with item 0xd22"
+0x0d22,0x0d22,3,,,engineering menu,state,observed,0x0803c5a8,0x08041e96,"a time, noted with item 0xd21"
+0x0d23,0x0d23,1026,,,engineering menu,setting,inferred,0x0818cdfc,0x0818cdec 0x0818cdfc,0x402 bytes: a text of a test
+0x0d24,0x0d27,1,,,engineering menu,setting,inferred,0x0818ce30 0x0818ce64 0x0818cefc 0x0818cf30,0x0818ce30 0x0818ce56 0x0818ce64 0x0818ce8a 0x0818cefc 0x0818cf22 0x0818cf30 0x0818cf56,"a byte each, 0 at first"
+0x0d28,0x0d29,4,,,engineering menu,setting,inferred,0x0818ce98 0x0818ceca,0x0818ce98 0x0818cebc 0x0818ceca 0x0818ceee,"a number each, 0 at first"
+0x0d2a,0x0d2a,1,,,engineering menu,state,observed,0x0818cf64,0x0818cf64 0x0818cf88,a byte; observed: asking for a call writes it
+0x0d2b,0x0d2c,,,,engineering menu,unknown,,,,no function reads or writes them
+0x0d2d,0x0d2d,1,,,engineering menu,setting,inferred,0x0818cfac,0x0818cfac,"a byte, 0 at first"
+0x0d2e,0x0d2e,16,,standby_test,engineering menu,state,observed,0x08042f40 0x080430c4 0x08043108 0x08043172,0x080430c4 0x08043108 0x0804314c,when a test began and how long it took
+0x0d2f,0x0d2f,1,,,engineering menu,setting,observed,0x0818c43c,0x0818c43c 0x0818e89c,"a byte, 0 at first; observed: a call writes it"
+0x0d30,0x0d30,1,,,engineering menu,setting,inferred,0x0818e7b8,0x0818e7b8 0x0818ea68,a byte
+0x0d31,0x0d31,792,,alarm_table,alarms,state,observed,0x08017c44,0x08014c4c 0x08014e4e 0x080159ca 0x080172f6 0x08017510 0x08017942 0x08017a12 0x08017b0c 0x08017c44 0x08017d8c 0x08017eae,which alarms and reminders come next; observed: adding a reminder writes it
+0x0d32,0x0d47,88,,alarms,alarms,user,observed,0x08014d08 0x0801565e 0x08017c44 0x0801848e 0x08018a20,0x08014e4e 0x080159ca 0x080178c6 0x08017942 0x08017a12 0x08017c44 0x08017d8c 0x08017eae 0x0801912a,"22 places of an alarm or a reminder with its text, 0x58 bytes each; observed: the first ones are the alarms, 0xd3c the first reminder"
+0x0d48,0x0d48,4,,,file manager,setting,inferred,0x081b87c0,0x081b3432 0x081b87c0,"a number, 0 at first"
+0x0d49,0x0d49,522,,,file manager,user,observed,0x081aff50 0x081b0098,0x081afed8 0x081aff50 0x081b0098 0x081b012c 0x081b0196,"0x20a bytes, as long as a file's name; the app shows what it names"
+0x0d4a,0x0d4a,300,,,games,state,inferred,0x08053e76,0x08053ee0,0x12c bytes
+0x0d4b,0x0d4b,28,,doodle_state,games,state,observed,0x08053560 0x08053e76,0x08053560 0x080535a8 0x0805360a 0x08053732 0x08053958 0x0805397e 0x08053ee0 0x080b36e8 0x080b3728 0x080b3764 0x080b37a0 0x080b37e0 0x08228fd2 0x0822901c,observed: the game writes it
+0x0d4c,0x0d4c,28,,crossy_state,games,state,observed,0x08053560 0x08053e76,0x08053560 0x080535a8 0x0805360a 0x08053732 0x08053958 0x0805397e 0x08053ee0 0x080b36e8 0x080b3728 0x080b3764 0x080b37a0 0x080b37e0 0x08228fd2 0x0822901c,observed: the game writes it
+0x0d4d,0x0d4d,28,,racing_state,games,state,observed,0x08053560 0x08053e76,0x08053560 0x080535a8 0x0805360a 0x08053732 0x08053958 0x0805397e 0x08053ee0 0x080b36e8 0x080b3728 0x080b3764 0x080b37a0 0x080b37e0 0x08228fd2 0x0822901c,observed: the game writes it
+0x0d4e,0x0d4e,44,,tetris_state,Tetris,state,observed,0x080ae5c4,0x080ae5a0 0x080b130a,44 bytes; observed: the game writes it
+0x0d4f,0x0d4f,1,,snake_level,Snake,setting,observed,0x080b15ea 0x080b285c,0x080b15ea 0x080b1f6c 0x080b285c,observed: opening Level in the game's menu writes it
+0x0d50,0x0d50,1,,snake_kind,Snake,setting,observed,0x080b15ea 0x080b21a0 0x080b2572,0x080b15ea 0x080b1f6c 0x080b21a0 0x080b2572,the kind of game (0x080b21a0); observed: the game writes it at its start
+0x0d51,0x0d51,70,,snake_scores,Snake,user,inferred,0x080b186c 0x080b2572,0x080b186c 0x080b1f6c 0x080b2572,70 bytes: the high scores (0x080b2572)
+0x0d52,0x0d52,1,,snake_sound,Snake,setting,observed,0x080b176c 0x080b2372 0x080b2964,0x080b176c 0x080b1f6c 0x080b2372 0x080b2964,whether the game has sound (0x080b2964); observed: the game writes it at its start
+0x0d53,0x0d53,4,,,game platform,state,observed,0x08053f94,0x08053fac,a number
+0x0d54,0x0d54,1,,media_volume,settings,setting,observed,0x08191f34,0x08191f34 0x08191f62,"the volume of the radio and the player, 5 at first; observed: the keys for the volume write it"
+0x0d55,0x0d55,4,,,settings,setting,observed,0x0819144e,0x0819144e 0x08191876,"one of a few numbers, 9 at first"
+0x0d56,0x0d56,1,,,settings,setting,observed,0x08049bf0,0x08049be2,"a byte, 0 at first"
+0x0d57,0x0d57,1,,,settings,setting,inferred,0x0804b646,0x0804b62c 0x0804b646 0x08190010,"a byte, 0 at first"
+0x0d58,0x0d58,2,,,settings,setting,observed,0x0804b66a 0x0818f9e0,0x0804b66a 0x0818f9e0 0x08190010 0x081951a8,"a number for the SIM, 0 at first"
+0x0d59,0x0d59,1,,,settings,setting,inferred,0x0819200a,0x0819200a 0x081930fe,a byte
+0x0d5a,0x0d5a,1,,,settings,setting,inferred,0x0819200a,0x0819200a 0x0819310a,a byte
+0x0d5b,0x0d5b,1,,,settings,setting,inferred,0x08192808,0x08192808 0x08193118,"a byte, 1 at first"
+0x0d5c,0x0d5c,8,,,settings,setting,observed,0x0818f9e0,0x0818f9e0 0x0818fccc 0x0818fee2,"two numbers, 10,000 and 0 at first"
+0x0d5d,0x0d5d,4,,window_slide,settings,setting,observed,0x0818f9e0,0x0818f9e0 0x0818fee2,"a number for window_slide_set, 0 at first"
+0x0d5e,0x0d5e,,,,settings,unknown,,,,no function reads or writes it
+0x0d5f,0x0d5f,4,,,settings,setting,observed,0x08049ff0 0x08190940,0x08049ff0 0x08190010 0x08190940 0x08190964,"a number, 0 at first"
+0x0d60,0x0d60,1,,,settings,setting,observed,0x08049ff0 0x081909ae,0x08049ff0 0x08190010 0x081909ae 0x081909d4,"a byte, 0 at first"
+0x0d61,0x0d61,8,,,settings,setting,observed,0x0817aa14 0x0817afd6 0x0818f9e0 0x0819079a,0x0817aa14 0x0817b054 0x0817d7a0 0x0818f9e0 0x0819079a,"7 choices, a byte each"
+0x0d62,0x0d62,4,,,settings,setting,observed,0x0819144e,0x0818fee2 0x0819144e,a number
+0x0d63,0x0d63,1,,,settings,setting,observed,0x081ad3d4,0x081ad3d4,a byte
+0x0d64,0x0d65,,,,settings,unknown,,,,no function reads or writes them
+0x0d66,0x0d66,4,,,settings,setting,observed,0x0804c746,0x0804c746 0x0804c932,"a number, 0 at first; observed: the first start writes it"
+0x0d67,0x0d67,,,,settings,unknown,,,,no function reads or writes it
+0x0d68,0x0d68,9,,code,settings,user,observed,0x08000000 0x081912d4,0x08000000 0x0817d7ca 0x081912d4,"a code of up to 8 digits, with one of the firmware's at first"
+0x0d69,0x0d69,4,,,settings,setting,observed,0x0819144e,0x0819144e 0x08191b6a,"a number up to 5, 0 at first"
+0x0d6a,0x0d6a,4,,,settings,setting,observed,0x0819144e,0x0819144e 0x08191bd8,"a number, 0 at first"
+0x0d6b,0x0d6b,,,,settings,unknown,,,,no function reads or writes it
+0x0d6c,0x0d6c,1,,flight_mode,settings,setting,observed,0x0818e40c 0x0818f9e0,0x0818e40c 0x0818f9e0 0x0818fb98,the switch of the flight mode (0x0818e40c)
+0x0d6d,0x0d6e,524,,,settings,user,observed,0x0804cbd0 0x0819144e,0x0804cbd0 0x0818fee2 0x08191078 0x0819144e,"0x20a bytes, as long as a file's name"
+0x0d6f,0x0d6f,8,,,settings,state,observed,0x0804b7cc,0x0804b7cc 0x0804b804 0x08190010,two numbers; observed: opening the alarms writes them
+0x0d70,0x0d70,1,,,settings,setting,observed,0x0818f9e0 0x08190988,0x0818f9e0 0x08190010 0x08190988 0x081951a8 0x08195644,a byte
+0x0d71,0x0d71,20,,,settings,setting,inferred,0x0804b804 0x0804bc24,0x0804b804 0x0804bb8c 0x0804bc24,20 bytes
+0x0d72,0x0d72,,,,settings,unknown,,,,no function reads or writes it
+0x0d73,0x0d73,1,,date_unset,settings,state,observed,0x08190a3a,0x0818fce6 0x08190a3a,whether the date has yet to be set; observed: setting the date writes it
+0x0d74,0x0d74,1,,time_unset,settings,state,observed,0x081909e2,0x0818fcf4 0x081909e2,whether the time has yet to be set; observed: setting the time writes it
+0x0d75,0x0d75,4,,,settings,setting,inferred,,0x08190010,a number that only the reset writes
+0x0d76,0x0d77,,,,settings,unknown,,,,no function reads or writes them
+0x0d78,0x0d78,1,,blacklist_for_calls,settings,setting,observed,0x08190baa 0x0819122c,0x0818fdbc 0x08190baa 0x08190dc8 0x0819122c,"whether the numbers of 0xd7b are refused for calls (0x08190baa), 1 at first"
+0x0d79,0x0d79,1,,,settings,setting,observed,0x08190bd0 0x0819122c,0x08190bd0 0x08190dc8 0x0819122c,"a byte about the list of 0xd7b, 1 at first"
+0x0d7a,0x0d7a,1,,blacklist_for_messages,settings,setting,observed,0x08190bf6 0x0819122c,0x0818fd7e 0x08190bf6 0x08190dc8 0x0819122c,"whether they are refused for messages (0x08190bf6), 1 at first"
+0x0d7b,0x0d7b,6202,,blacklist,settings,user,observed,0x0818fd2e 0x0818fdc8 0x08190c1c 0x0819122c,0x0818fdc8 0x08190c1c 0x08190c50 0x0819122c,0x183a bytes: up to 50 refused numbers of the old window for them (0x0817f96e); the phone's menus use 0x52e
+0x0d7c,0x0d7c,1,,,settings,setting,observed,0x08190dea 0x081911a4,0x0818fd20 0x08190dea 0x08191030 0x081911a4,"a byte about the list 0xd7f, 0 at first"
+0x0d7d,0x0d7d,1,,,settings,setting,observed,0x08190e10 0x081911a4,0x08190e10 0x08190e54 0x08191030 0x081911a4,"a byte about the list 0xd7f, 0 at first"
+0x0d7e,0x0d7e,1,,,settings,setting,observed,0x08190e60 0x081911a4,0x0818fd12 0x08190e60 0x08191030 0x081911a4,"a byte about the list 0xd7f, 0 at first"
+0x0d7f,0x0d7f,6202,,,settings,user,observed,0x08190e86 0x081911a4,0x0818fd2e 0x08190e86 0x08190eba 0x081911a4,a list of 0x183a bytes
+0x0d80,0x0d80,4,,,settings,setting,inferred,0x081d7bb4,0x081d7bb4 0x081d7bdc,"a number, 0 at first"
+0x0d81,0x0d83,,,,settings,unknown,,,,no function reads or writes them
+0x0d84,0x0d84,2,,settings_version,settings,state,observed,0x0818f694,0x0818f694,2 bytes that are compared with the firmware's
+0x0d85,0x0d85,,,,settings,unknown,,,,no function reads or writes it
+0x0d86,0x0d86,1,,,settings,setting,observed,0x081d8678,0x081d7fc6,"a switch of the SOS settings (0x081d7fc6), 1 at first"
+0x0d87,0x0d87,1,,,settings,setting,observed,0x081d8678,0x081d8678 0x081d8756,a byte
+0x0d88,0x0d88,1,,,settings,setting,observed,0x081d8678,0x081d7fc6 0x081d8678 0x081d8756,a switch of the SOS settings (0x081d7fc6)
+0x0d89,0x0d89,152,,sos_message,settings,user,observed,0x081d8678,0x081d80d8 0x081d8678 0x081d8756,0x98 bytes: the text that SOS sends (0x081d80d8)
+0x0d8a,0x0d8a,410,,sos_numbers,settings,user,observed,0x081d8678,0x081d7c14 0x081d8678 0x081d8756,five entries with a text of up to 20 characters: the SOS numbers (0x081d7c14)
+0x0d8b,0x0d8b,4,,clock_update,settings,setting,observed,0x08190b52,0x0818fe9a 0x08190b52,whether the network sets the clock; observed: choosing it writes it
+0x0d8c,0x0d8c,40,,home_screen_shows,settings,setting,observed,0x08191e9e,0x0804c980 0x0819161a 0x08191e9e 0x081d8678 0x081d8756,what the home screen shows; observed: hiding the clock writes it
+0x0d8d,0x0d8d,,,,settings,unknown,,,,no function reads or writes it
+0x0d8e,0x0d8e,4,,,settings,setting,inferred,0x081d8b3e,0x081d8b32,a number
+0x0d8f,0x0d8f,40,,,settings,user,observed,0x081d8bc8 0x081d8c32,0x081d8b5c 0x081d8bc8,"a text of up to 12 characters, one of the firmware's at first"
+0x0d90,0x0d90,4,,,settings,state,observed,,0x08195d7a,a number up to 3 that the start-up writes
+0x0d91,0x0d91,1,,automatic_redial,settings,setting,observed,0x08049c12,0x08049c12 0x0804b638,observed: choosing it writes it
+0x0d92,0x0d92,4,,,settings,setting,observed,0x08049ba8 0x0804a07c,0x08049ba8 0x08049ff0 0x0804a07c 0x081d9622,"a number for the SIM, 2 at first"
+0x0d93,0x0d93,16,,,settings,unknown,observed,0x081d8d50,0x081d8d50 0x081d8d80,16 bytes
+0x0d94,0x0d94,35,,security_code,settings,user,observed,0x0818f614,0x0817d738 0x0817d814 0x0818f614 0x081908f8 0x081d8fd2 0x081d931a 0x081d9818,"the security code, encoded, and whether the phone asks for it; observed: turning it on and changing the code write it"
+0x0d95,0x0d95,,,,settings,unknown,,,,no function reads or writes it
+0x0d96,0x0d96,12,,wallpaper,settings,setting,observed,0x08191390 0x081913f8 0x0819166e,0x08191354 0x08191390 0x0819166e 0x081916b4,observed: choosing one writes it
+0x0d97,0x0d97,4,,standby_screen,settings,setting,observed,0x0819144e 0x081d8da6,0x0819144e 0x081d8d8e 0x081d8da6,observed: choosing it writes it
+0x0d98,0x0d98,1,,notifications,settings,setting,observed,0x0819144e 0x081d8dda,0x0819144e 0x081d8dcc 0x081d8dda,observed: choosing them writes it
+0x0d99,0x0d99,1,,,settings,setting,observed,0x0819144e 0x0819171e,0x0818fee2 0x0819144e 0x0819171e 0x08191742,a byte; observed: saving the settings of the backlight writes it
+0x0d9a,0x0d9a,8,,,settings,setting,observed,0x0819144e,0x0819144e 0x08191706,two numbers; observed: saving the settings of the backlight writes them
+0x0d9b,0x0d9b,1,,profile,profiles,setting,observed,0x081ad3d4,0x081ad3d4 0x081ad844,which of the five profiles is active; observed: activating one changes it
+0x0d9c,0x0d9c,1,,,profiles,setting,observed,0x081ad3d4,0x081ad3d4 0x081ad834,a byte that is written with item 0xd9b
+0x0d9d,0x0da1,616,,profiles,profiles,setting,observed,0x081ad458,0x081ad58c 0x081ad6aa 0x081ad896 0x081ad912 0x081adafa 0x081ae448 0x081ae524 0x081ae5ca 0x081ae664 0x081ae6b2 0x081d9476,"the tones, the volumes and the vibration of General, Silent, Discreet, Loud and My style; observed: choosing a tone or a volume writes that of the active one"
+0x0da2,0x0da2,1,,,profiles,state,observed,0x081d8e02,0x081d8e02 0x081d8e28,observed: opening the settings for the first time writes it
+0x0da3,0x0da3,4,,,settings,setting,inferred,0x081d8e36,0x081d8e36 0x081d8e5a,"a number, 6 at first"
+0x0da4,0x0da4,1,,,settings,setting,inferred,0x081d8f1a,0x081d8f1a 0x081d8f40,"a byte, 0 at first"
+0x0da5,0x0da5,4,,,settings,setting,inferred,0x081d8e72,0x081d8e72 0x081d8ebc,"a number, 0 at first"
+0x0da6,0x0da6,4,,key_guard_delay,settings,setting,observed,0x081d8f4e,0x081d8f4e 0x081d8f7a,after how long the keys lock; observed: turning the automatic lock on writes it
+0x0da7,0x0da7,1,,key_guard_code,settings,setting,observed,0x081d8f9e,0x081d8f9e 0x081d8fc4,whether the lock of the keys asks for the code; observed: turning that on writes it
+0x0da8,0x0da8,1,,start_up_tone,settings,setting,observed,0x08191116,0x08191116 0x081d9006,observed: choosing it writes it
+0x0da9,0x0da9,1,,,settings,setting,observed,0x081d9014,0x081d9014 0x081d903a,"a byte, 0 at first; observed: opening the phone's settings writes it"
+0x0daa,0x0daa,4,,language,settings,setting,observed,0x04011b84 0x04012ba6 0x0818f9ae,0x04011b84 0x04012ba6 0x0818f9ae 0x0818fc28,observed: choosing one writes it
+0x0dab,0x0dab,74,,welcome_note,settings,user,observed,0x0819113c,0x0819113c 0x081d9048,a length and up to 36 characters; observed: writing a note writes it
+0x0dac,0x0dac,4,,time_format,settings,setting,observed,0x0819144e,0x0819144e 0x08191ed8,12 or 24 hours; observed: choosing it writes it
+0x0dad,0x0dad,1,,,settings,setting,inferred,0x081d9068,0x081d9068 0x081d908e,"a byte, 0 at first"
+0x0dae,0x0dae,8,,timed_profile,settings,setting,observed,0x081d92bc,0x081d9298 0x081d92bc 0x081d9394,until when a profile is active; observed: activating a profile writes it
+0x0daf,0x0daf,116,,go_to_options,settings,setting,observed,0x081d90c2,0x081d909c 0x081d90e8 0x081d97ee,116 bytes; observed: choosing the options of Go to writes it
+0x0db0,0x0db0,28,,go_to_options_2,settings,setting,observed,0x081d9194,0x081d90e8 0x081d97ee,28 bytes; observed: choosing the options of Go to writes it with item 0xdaf
+0x0db1,0x0db1,1,,input_setting,settings,setting,observed,0x08190482,0x08190482 0x08191098 0x081910c2,"how words are typed, from item 0x294 at first; observed: opening a text field writes it"
+0x0db2,0x1599,,,free_numbers,unknown,unknown,,,,"no app has it, so nothing reads it; restoring the factory settings deletes up to 0x13ec"

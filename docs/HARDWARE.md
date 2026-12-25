@@ -2709,23 +2709,51 @@ in-memory image; `--state FILE` saves that image 2 s after the firmware
 last wrote it, and again at the end of a run, and boots from it next time,
 with `FILE.source` holding the SHA-256 of the dump it came from.
 
-**How an item is stored** (inferred, from the code; the emulator's runs go
-through it). An item has a number and up to 0x4fff bytes. A record is a header
-of four halfwords and the data, padded to a halfword: the number, or 0 once it
-is deleted, a checksum, the number again, and the size. The number and the
-checksum are written last (`0x04032e06`), so a record that was cut off doesn't
-count. A sector ends with three halfwords: at -6 a mark while it is being
-cleaned, at -4 how often it was erased, at -2 0x55aa. A change adds a record
-and deletes the old one (`0x040339a2`). When no sector has room, the one with
-the most waste is cleaned: its records move to a spare sector and back
-(`0x04033174`), and the mark lets the next start finish that after a power cut
-(`0x040336b6`). T_EFS does the same step by step between requests
-(`0x04033bbc`).
+**How an item is stored.** An item has a number from 1 to 0x1599 (`0x04032f32`)
+and, through the cache, up to 0x4fff bytes. A record is a header of four halfwords
+and the data, padded to a halfword: the number, or 0 once it is deleted, a
+checksum, the number again, and the size. The checksum is 0xc50f and the low 16
+bits of the second number's address, plus all halfwords from there to the
+record's end (`0x040c3422`): a record that moves gets another one. The size is
+written first, then the data, the numbers and the checksum (`0x04032e06`), so a
+record that was cut off doesn't count. A sector ends with three halfwords: at -6
+the mark of a cleaning, which only the spare sector has, at -4 how often the
+sector was erased, at -2 0x55aa.
+
+A change adds a record and then deletes the old one (`0x040339a2`). It goes to
+the sector with room that was erased least often, then to the one with the least
+waste, then to the fullest (`0x04032c74`). T_EFS begins a cleaning when the worst
+sector has more than three quarters of waste, or no sector has 0x2000 bytes free
+(`0x04033aae`), and does a step of it between requests (`0x04033bbc`): it erases
+the spare sector, the first of the 13, and marks it with the number of the sector
+and 0xff, copies there what counts, changes the 0xff to the number's complement,
+erases the sector, copies everything back and clears the mark. The copy stays
+until the next cleaning or start. Without room for a write it all happens at once
+(`0x04033174`). A start goes by the mark (`0x040336b6`): with the complement the
+copy is whole and moves back, with anything else it is erased, as the sector is
+still there. Of two records of an item the later sector's counts
+(`0x04033350`).
+
+That leaves one weak spot. When an item is written while the sector with its old
+record is being copied, only the copy is deleted, not the old record. If the power
+goes off before the copy is whole, the old record is there again, and it counts if
+its sector comes after the new one's.
+
+All of this is observed. `tools/nv_items.py check` has `nvstore.py` do what the
+runs ask of the storage, and the flash has the same bytes at every request and
+every step of a cleaning. It also starts the phone from cleanings that were cut
+off after each kind of step, and from the weak spot. Only the cleaning at once
+(`0x04033174`) didn't run: inferred.
 
 In front of it is a cache in RAM (`0x0400dd12`): a write goes there and wakes
 T_EFS, which writes it to the flash. Items 1 to 4 and 6 to 8 are read from the fixed
 NV in place (`0x0400d808`); the others are copied from there to the running
-NV when they are missing or the fixed NV is a new one (`0x0400ddae`).
+NV when they are missing or the fixed NV is a new one (`0x0400ddae`): item 0x177
+has the number and the checksum of the one that was copied. When a read fails, as
+of an item that is shorter than what is asked for, an item below 700 comes from
+the fixed NV again, if that has it in this size (`0x0400d972`).
+
+[FLASH.md](FLASH.md#saved-state) has the other areas and who owns which item.
 
 ### PSRAM controller (`0x20000000`)
 
