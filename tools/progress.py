@@ -60,6 +60,7 @@ import storage  # noqa: E402
 DATA = ROOT / "docs" / "progress.json"
 TRACKS = ROOT / "docs" / "tracks.json"
 SOCIAL_PREVIEW = ROOT / "docs" / "screenshots" / "social-preview.png"
+GOOGLE_SITE_VERIFICATION = "google86c38e2155397371.html"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
 PAGE_TITLE = "nokia105-emu — Nokia 105 (TA-1423, SC6531E) Emulator & Reverse Engineering Progress"
 PAGE_DESCRIPTION = (
@@ -770,6 +771,7 @@ def render(folder):
     (folder / "progress.json").write_text(dump_json(data))
     (folder / "robots.txt").write_text(robots_txt(url), encoding="utf-8")
     (folder / "sitemap.xml").write_text(sitemap_xml(url, last_commit_date()), encoding="utf-8")
+    (folder / GOOGLE_SITE_VERIFICATION).write_text(f"google-site-verification: {GOOGLE_SITE_VERIFICATION}", encoding="utf-8")
     if SOCIAL_PREVIEW.exists():
         shutil.copy2(SOCIAL_PREVIEW, folder / "social-preview.png")
 

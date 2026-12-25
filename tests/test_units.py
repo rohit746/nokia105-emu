@@ -6089,6 +6089,8 @@ class Progress(MachineCase):
         sitemap = ElementTree.parse(self.dir / "site" / "sitemap.xml").getroot()
         locs = [el.text for el in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
         self.assertEqual(locs, [url])
+        self.assertEqual((self.dir / "site" / progress.GOOGLE_SITE_VERIFICATION).read_text(),
+                         f"google-site-verification: {progress.GOOGLE_SITE_VERIFICATION}")
         self.assertTrue((self.dir / "site" / "social-preview.png").is_file())
 
 
