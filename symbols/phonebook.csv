@@ -36,6 +36,7 @@ address,kind,name,module,level,evidence
 0x0818eccc,thumb,phonebook_number_new,phonebook,L1,"void (*number, ...): a new entry with a number, or a box that waits while the phone book isn't ready; inferred: from what it calls and the texts it shows"
 0x0818ed2c,thumb,phonebook_number_add,phonebook,L2,void (...): 0x08030dce: puts a number into an entry that is there; inferred: from its code
 0x0818ee12,thumb,phonebook_number_length,phonebook,L2,"int (void): 40, the most digits; inferred: from its code"
+0x081b972a,thumb,phonebook_applet_classes_register,phonebook,L2,void (void): 0x08000eac with module 0x0d and the applets at 0x0829d5f0; inferred: from its code
 0x081b98dc,thumb,phonebook_applet_make,phonebook,L1,"void (*object, applet): makes the object of the old phone book; inferred: from the class at 0x081182a4"
 0x0820f7a4,thumb,phonebook_options_open,phonebook,L1,opens window 0d:0018; inferred: it passes the table at 0x082aa508
 0x0820fd64,thumb,phonebook_groups_open,phonebook,L1,"void (applet, ...): opens window 0d:0003 with the groups; inferred: from what it calls and the texts it shows"

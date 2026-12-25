@@ -59,6 +59,7 @@ address,kind,name,module,level,evidence
 0x081b7a4c,thumb,files_move_marked_window,files,L1,"int (window, message, argument): the list to mark files in, to move or copy; the function of window 15:0032; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081180fc, what it calls and the texts it shows"
 0x081b8062,thumb,files_drives_window,files,L1,"int (window, message, argument): the phone and the memory card, with their folders; the function of window 15:0039; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117d34, what it calls and the texts it shows"
 0x081b88c6,thumb,files_move_choose,files,L1,"void (*folder, list): the item Move: the note Select target folder, then the folders; inferred: from what it calls and the texts it shows"
+0x0820a34c,thumb,files_menu_groups_register,files,L2,void (void): 0x08000a0c with module 0x15 and the groups at 0x082a9d38; inferred: from its code
 0x0829cecc,label,files_picture_view_options_table,files,L1,"observed: the tags of window 15:0009, up to 0xf029; 0x081ac038 reads it"
 0x0829f56c,label,files_memory_table,files,L1,"observed: the tags of window 15:0013, up to 0xf029; 0x081ac038 reads it"
 0x082a9d38,label,files_menu_groups,files,L1,observed: 15 groups of 28 bytes for the menus of module 0x15; 0x08000a22 reads it

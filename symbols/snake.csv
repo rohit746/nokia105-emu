@@ -8,6 +8,7 @@ address,kind,name,module,level,evidence
 0x080b2572,thumb,snake_scores_window,snake,L1,"int (window, message, argument): the high scores; the function of window 24:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d2cc, what it calls and the texts it shows"
 0x080b285c,thumb,snake_level_window,snake,L1,"int (window, message, argument): the choice of the level; the function of window 24:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d304, what it calls and the texts it shows"
 0x080b2964,thumb,snake_sound_window,snake,L1,"int (window, message, argument): the switch of the sound; the function of window 24:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d364, what it calls and the texts it shows"
+0x080eaa18,thumb,snake_menu_groups_register,snake,L2,void (void): 0x08000a0c with module 0x24 and the groups at 0x0813aa14; inferred: from its code
 0x0812d284,label,snake_menu_table,snake,L1,"observed: the tags of window 24:0001, up to 0xf029; 0x081ac038 reads it"
 0x0812d2b4,label,snake_game_table,snake,L1,"observed: the tags of window 24:0002, up to 0xf029; 0x081ac038 reads it"
 0x0812d2cc,label,snake_scores_table,snake,L1,"observed: the tags of window 24:0003, up to 0xf029; 0x081ac038 reads it"

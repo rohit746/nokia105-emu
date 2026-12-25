@@ -55,6 +55,7 @@ address,kind,name,module,level,evidence
 0x08184b88,thumb,calls_private_ask,calls,L2,void (void): sets the byte at 0x042fa0a8 to 1; inferred: from its code
 0x08184b90,thumb,calls_private_ask_2,calls,L2,void (void): sets the byte at 0x042fa0a9 to 1; inferred: from its code
 0x08184bca,thumb,calls_marks_all_set,calls,L2,"void (on): marks all lines of the old log, or none; inferred: from its code"
+0x0820a150,thumb,calls_menu_groups_register,calls,L2,void (void): 0x08000a0c with module 0x0b and the groups at 0x0811e244; inferred: from its code
 0x0825d340,thumb,calls_menu_start,calls,L2,"void (void): the item Call logs: 0x0819086a with 0 and 0x0825d2b8, which opens the list; inferred: from its code"
 0x0825d80c,thumb,calls_log_window,calls,L1,"int (window, message, argument): the numbers of a call log; the function of window 0b:0043; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c5f7c, what it calls and the texts it shows"
 0x0825d874,thumb,calls_log_open,calls,L1,opens window 0b:0043; inferred: it passes the table at 0x082c5f7c

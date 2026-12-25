@@ -18,6 +18,7 @@ address,kind,name,module,level,evidence
 0x08053da0,thumb,games_menu_open_3,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c16c
 0x08053de8,thumb,games_racing_start,games,L2,"void (void): game 10 of the pack, whose menu 0x08053da0 opens; inferred: from its code"
 0x08053dfe,thumb,games_item_start,games,L2,"int (item): the main menu's items 0x20 to 0x22: starts Doodle Jump, Racing Attack or Crossy Road; 0 for others; inferred: from its code"
+0x080b2b14,thumb,games_menu_groups_register,games,L2,void (void): 0x08000a0c with module 0x21 and the groups at 0x0812d3f0; inferred: from its code
 0x080b3938,thumb,games_buy_menu_window,games,L1,"int (window, message, argument): the menu of a game that isn't bought: free trials, code and price; the function of window 21:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6a8, what it calls and the texts it shows"
 0x080b3b10,thumb,games_buy_menu_open,games,L1,opens window 21:000a; inferred: it passes the table at 0x0812d6a8
 0x080b3b1c,thumb,games_buy_help_window,games,L1,"int (window, message, argument): how buying works; the function of window 21:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6e4, what it calls and the texts it shows"

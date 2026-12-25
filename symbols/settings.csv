@@ -16,6 +16,7 @@ address,kind,name,module,level,evidence
 0x08027f0e,thumb,settings_old_profile_choose,settings,L2,"void (control): opens the window for the item of the menu with a profile's settings: name, tones, alerts, volumes or 0x081d7a50; inferred: from its code"
 0x0804a32c,thumb,settings_old_divert_time_open,settings,L1,opens window 26:00ae; inferred: it passes the table at 0x0829a57c
 0x0804b638,thumb,settings_code_733425_set,settings,L3,"void (on): writes NV item 0x3d of module 0x26, for *#8378*733425*1# and *0#; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x0804b7bc,thumb,settings_menu_groups_register,settings,L2,void (void): 0x08000a0c with module 0x26 and the groups at 0x0811ae7c; inferred: from its code
 0x0804ba0a,thumb,settings_old_rows_window,settings,L1,"int (window, message, argument): a form of five rows with a label and a button each; what they set isn't known, as its texts are empty; the function of window 26:0082; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a56dc, what it calls and the texts it shows"
 0x0804bbfe,thumb,settings_old_rows_open,settings,L1,opens window 26:0082; inferred: it passes the table at 0x082a56dc
 0x0804c1e6,thumb,settings_window_open_asking,settings,L1,"void (*table, argument): opens a window of the old settings, or asks first when the time comes from the network; inferred: from its code"
@@ -39,6 +40,7 @@ address,kind,name,module,level,evidence
 0x08050108,thumb,settings_language_open,settings,L1,opens window 26:0025; inferred: it passes the table at 0x082a5c30
 0x0805011c,thumb,settings_language_open_2,settings,L1,opens window 26:0025; inferred: it passes the table at 0x082a5c30
 0x080741fc,thumb,divert_target_ask,settings,L1,"int (sim, what, how): 0x081a2d88 for a SIM, with an error kept at 0x04303584; the menu that chooses where a divert goes calls it; inferred: from what it calls and the texts it shows"
+0x0808cec8,thumb,settings_menu_groups_register_14,settings,L2,void (void): 0x08000a0c with module 0x14 and the groups at 0x082a9b10; inferred: from its code
 0x080a67c8,thumb,settings_wallpaper_set,settings,L1,"void (void): the lines Centre, Fit to display, Rotate left and Rotate right: makes the picture the wallpaper in that way; inferred: from what it calls and the texts it shows"
 0x080a6858,thumb,settings_wallpaper_use_window,settings,L1,"int (window, message, argument): what to do with a picture as wallpaper: centre, fit, turn; the function of window 26:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aff4, what it calls and the texts it shows"
 0x080a68fc,thumb,settings_wallpaper_use_open,settings,L1,opens window 26:000d; inferred: it passes the table at 0x0812aff4
@@ -215,6 +217,8 @@ address,kind,name,module,level,evidence
 0x081812ca,thumb,settings_old_whitelist_edit_window,settings,L1,"int (window, message, argument): the form to change one; the function of window 26:012d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111dfc, what it calls and the texts it shows"
 0x08181b32,thumb,whitelist_choose,settings,L1,"void (item): the menu of an allowed number: change, add, delete one or all, take from the phone book or the call log; inferred: from what it calls and the texts it shows"
 0x0818e3e0,thumb,settings_erase_ask,settings,L3,"void (void): asks whether to erase everything and restore the settings, with 0x0818e3b2 for the answer; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x0818f560,thumb,language_is_present,settings,L2,"int (language): whether the phone has a language, by a byte in its record of 42 bytes, which NV item 0x195 fills; not 0 for the 13 of docs/RESOURCES.md; inferred: from its code"
+0x0818fc28,thumb,language_set,settings,L2,"void (language): when 0x0818f560 says the phone has it: writes its number to 0x042fa1cc and to NV, and tells what depends on it; inferred: from its code"
 0x08190baa,thumb,blacklist_calls_get,settings,L1,"int (void): whether the refused numbers hold for calls, from NV; inferred: from what it calls and the texts it shows"
 0x08190bf6,thumb,blacklist_messages_get,settings,L1,"int (void): whether the refused numbers hold for messages, from NV; inferred: from what it calls and the texts it shows"
 0x081930d2,thumb,settings_code_6464468_set,settings,L2,"void (on, value): switches a number of at most 60 on or off, by 0x08049be2, when it isn't so yet; inferred: from its code"

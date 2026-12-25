@@ -673,7 +673,6 @@ address,kind,name,module,level,evidence
 0x08000c4e,thumb,,unsorted,L0,inferred: 0x08000b32 calls it or hands it on
 0x08000ef6,thumb,,unsorted,L0,inferred: 0x040001ee calls it or is called by it
 0x08000efa,thumb,,unsorted,L0,inferred: 0x040001f6 calls it or is called by it
-0x080011c4,thumb,,unsorted,L0,inferred: 0x08112518 and 0x04087e0c call it or hand it on
 0x080011c6,label,,unsorted,L0,inferred: selects a module directory with one record
 0x080015e0,thumb,,unsorted,L0,inferred: 0x040041a8 calls it or is called by it
 0x08001cee,thumb,,unsorted,L0,inferred: 0x040041a8 calls it or is called by it
