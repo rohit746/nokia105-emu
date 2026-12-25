@@ -166,6 +166,11 @@ The fixed NV's records and what the phone and its protocol stack note for themse
 - **An IMEI** has a digit for its kind and 15 more, four bits each.
 - **The SIM card that was in**: `sim_seen` has the subscriber's number and `card_seen` the card's own.
   They tell a person from others as much as an IMEI does.
+- **What the phone can do** (`abilities`) is what it tells the networks: class marks 1 to 3 (`0x0826fab0`,
+  `0x0826fb1c`, `0x080e31a8`) and the bearer capability of a call (`0x08070e2e`) are made of its bytes, so
+  3GPP 24.008 says what they mean. It was taken for settings of layer 1 before.
+- **The protocol stack's own**: which bands, whether it registers and roams, what makes a weak cell more
+  welcome, the neighbours of the last cell, and how many messages it keeps.
 - **The networks** that the phone was on, or that count as its own, have the country's number, the
   network's and how many digits that has, two bytes each.
 
@@ -181,5 +186,8 @@ message and number; both lists of the old settings for refused and allowed numbe
 the results of games.
 
 No screen shows the protocol stack's messages and numbers: only AT commands reach them.
-The same goes for the bank app's two records, whose contents only its own code would
-tell. Those round-trip, and their fields are inferred or unknown.
+
+GS Pay, the bank app, keeps the last five payments and its account in two records. Their fields
+come from the code that takes the server's answers apart (`0x0826e1f0`) and hands them to the
+windows (`0x080f4226`, `0x080f4282`). The first word is how long the rest should be. The fifth
+payment lacks its last four bytes, for which the item has no room.

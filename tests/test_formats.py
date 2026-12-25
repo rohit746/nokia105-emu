@@ -74,7 +74,8 @@ class Problems(unittest.TestCase):
         self.assertIn("so it is 'parsed'", self.wrong(GOOD._replace(state=formats.RAW)))
         self.assertIn("so it is 'raw'", self.wrong(GOOD._replace(leads="item:0xd9d-0xda1")))
         self.assertIn("the column open lacks unknown_8", self.wrong(GOOD._replace(open="")))
-        self.assertIn("so it is 'none'", self.wrong(GOOD._replace(leads="item:0x13")))
+        self.assertIn("so it is 'none'", self.wrong(GOOD._replace(leads="item:0xe")))
+        self.assertNotIn("records.py", self.wrong(GOOD._replace(leads="item:0xe", parser="dspimage.Program.decode")))
         self.assertIn("different layouts", self.wrong(GOOD._replace(leads="item:0x547-0xd16 item:0xd49")))
 
 
@@ -84,6 +85,8 @@ class Known(unittest.TestCase):
         layout = Layout(("b", U32), ("list", Many(inner, 5)), ("unknown_18", inner), ("text", Many(Many(U8, 2), 3)))
         self.assertEqual(formats.known(layout), (4 + 5 + 6, 4 + 20 + 4 + 6))
         self.assertEqual(formats.known(Layout(("unknown_0", Raw(9)))), (0, 9))
+        self.assertEqual(formats.known(Layout(("a", U8), ("text", records.Rest()))), (2, 2))
+        self.assertEqual(formats.known(Layout(("a", U8), ("unknown_1", records.Rest()))), (1, 2))
 
     def test_unknown_fields(self):
         self.assertEqual(formats.unknown_fields(records.of(0x547).layout), ["unknown_8"])

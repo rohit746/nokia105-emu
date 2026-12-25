@@ -11,10 +11,10 @@ track "Data formats" on the progress page is the share of them that counts as pa
 |---|---:|---:|---:|---:|---:|---:|
 | The flash | 14 | 14 | 0 | 0 | 0 | 0 |
 | In the program | 16 | 16 | 0 | 0 | 0 | 0 |
-| The resource image | 22 | 20 | 0 | 0 | 2 | 7 |
-| The storage | 133 | 83 | 14 | 0 | 36 | 0 |
-| Files | 9 | 6 | 0 | 0 | 3 | 4 |
-| **All** | 194 | 139 | 14 | 0 | 41 | 11 |
+| The resource image | 22 | 22 | 0 | 0 | 0 | 7 |
+| The storage | 134 | 94 | 14 | 0 | 26 | 0 |
+| Files | 9 | 8 | 1 | 0 | 0 | 4 |
+| **All** | 195 | 154 | 15 | 0 | 26 | 11 |
 
 `tools/formats.py counts` prints this table.
 
@@ -43,8 +43,8 @@ are one number each. The columns:
 
 A field whose name starts with `unknown` tells nobody what is in it. So a record counts as
 parsed only when the fields that say what they are take at least half of its bytes:
-`tools/formats.py` works that out from `records.py`. Of the profiles, for one, 531 of 616
-bytes are unknown, which makes them `raw`, although 85 bytes are known well. An item
+`tools/formats.py` works that out from `records.py`. Of the profiles, for one, 528 of 616
+bytes are unknown, which makes them `raw`, although 88 bytes are known well. An item
 that nothing reads is in the list too: the phone has it, so it has some format.
 
 ## What is in the list, and what isn't
@@ -89,20 +89,43 @@ literal (`flashimage.pack()`).
 programs, each a number and a size in words, of which two are there. Each has its code and then,
 behind two marks, 50 tables that the DSP gets one after another once it runs.
 
+## What this phone has none of
+
+The firmware's code reads some formats that nothing in this phone is in. Their parsers are compared
+with that code: `tools/resource_runs.py "made up"` puts made-up ones into the emulated phone's memory
+and looks at what the firmware makes of them (observed, all the same).
+
+- **A pack of the second format** (`tools/filepack.py`) is for a file with the pictures, animations,
+  sounds and texts of an application. Its tables are those of the resource image, with 91 places for
+  languages. This firmware couldn't load one: the heap for it (`0x042fa1cc`+0xc) is never made, so
+  the comparison gives `0x040117ae` other memory.
+- **`CK`** is a Windows bitmap of 8 bits whose colour number 0 is clear, **`VM`** one of 16 bits with
+  several pictures and a colour to leave out. Of that colour's blue the firmware takes the lowest five
+  bits instead of the highest (`0x0405abe0`).
+- **The DSP's program and its tables**, items 4 and 8, for a phone that has its own.
+
+## The SIM lock
+
+What the factory set is in the parameter sector (`records.LOCK_RECORD`): five locks, for the network,
+a part of it, the provider, a company and the card, as 3GPP 22.022 has them, each with a list of at most
+60 networks or cards that may be used, and how many wrong codes are allowed. Item 0x1f1 says which locks are on,
+how many wrong codes each got and how long the next try has to wait; item 0x1f2 has the head of the
+settings again and a place for the code that ended each lock. This is only about where things are:
+nothing here makes a code or changes a lock.
+
 ## What is left
 
-`open` in the list says it for each. By why:
+`open` in the list says it for each row, with the functions that touch it. By why:
 
-- **Nothing reads it.** 17 items of the fixed NV and 37 bytes, an item each, are read by nobody but
-  what copies all of it. The bank app has no record in this phone, and its second item is never asked for.
-- **Only someone outside the firmware could tell.** The calibration goes to the DSP and the factory's
-  tool by number; three items are only for that tool, two only for AT commands that pass bytes on.
-- **There is nothing to compare with.** Packs in files, two kinds of bitmaps, and the DSP's program
-  as an item: the code reads them, and this phone has none.
-- **Not worked out yet**, though the code would tell: the settings of
-  the SIM lock, the messages of services in the two files of the push app, the rest of the
-  records for the way of the sound, of the profiles and of layer 1, some items of the protocol stack, and what 51
-  single numbers mean.
+- **Nothing reads it.** 17 items of the fixed NV and 37 bytes, an item each, are read by nobody but what
+  copies all of it (`0x0400ddae`). Twelve numbers are written, or read, and nothing goes by them. Of the
+  records that are `raw`, most of the bytes are of this kind: the 512 in the middle of a profile, what follows the codes of the
+  SIM lock, most of what the home screen shows and of what the phone can do, and parts of the push
+  app's files, which nothing in this firmware would write either.
+- **Only the DSP's program could tell.** The first item of the fixed NV (`0x0402edec`), the calibration and the
+  records of the ways of the sound (`0x081ee9fc`) go to it whole.
+- **Only the factory's tool could tell.** The calibration again, which that tool sets by number, and three items that
+  nothing else reads; and five that only AT commands pass on as bytes.
 
 ## Files
 
@@ -115,8 +138,9 @@ inferred.
 | `envset.ini` | the names of the files that the profiles have as tones |
 | `<number>_Ring.ini` | the file that an alarm has as its tone |
 | `<number>_Ring.ini`, `_Photo.ini`, `_GROUP.ini` | the file that a contact or a group has |
-| `cmspushmsg.dat`, `cmsotapath.ini` | messages of services, and settings that came as a message |
-| `VIRTUALARRAY_` and a number | a long list, while it is sorted |
+| `cmspushmsg.dat` | up to five notes about an MMS, which this phone can't show: who sent it, a subject and a line |
+| `cmsotapath.ini` | up to five messages with settings of a connection, or with a bookmark |
+| `VIRTUALARRAY_` and a number | the files and folders of a long list, while it is sorted: path, dates, size and kind |
 | `RUNNING_NV_INFO.txt`, samples named `.wav` | written on a card for a test |
 
 The switch for the log on the card in the engineering menu writes no file: `0x08047db8` and the

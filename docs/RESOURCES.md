@@ -389,6 +389,7 @@ asks for and draws is compared.
 | | the 27 pictures of the animations, with their time | 27 | 0 |
 | | the 8 that stay coded, drawn by the firmware and decoded by Pillow, up to 32 of 255 apart (the firmware dithers) | 8 | 0 |
 | | the heads it puts before the scan of a JPEG, for the 6 pictures and for each quality | 11 | 0 |
+| `made up` | what this image has none of: a pack of the second format, `CK` and `VM` ([FORMATS.md](FORMATS.md#what-this-phone-has-none-of)) | 34 | 0 |
 | `tour` | texts it asks for; glyphs of the Latin font | 217; 716 | 0 |
 | `language 2` | the same, glyphs of five fonts | 558; 2,959 | 0 |
 | `language 7` | the same, of seven | 570; 3,418 | 0 |

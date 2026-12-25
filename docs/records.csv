@@ -42,17 +42,57 @@ calibration,0x1754,4,adc[],four words of the converter's calibration,inferred,0x
 calibration,0x1764,24,unknown_1764,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
 calibration,0x177c,4,flags,bit 0 allows a factory's tools,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
 calibration,0x1780,4,word,the last word; bit 9 says that the converter was calibrated,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
-layer1_settings,0x000,51,unknown_0,,,0x04043b84 0x0402cd44
-layer1_settings,0x033,1,level_places[],for each band which level the calibration goes by,inferred,0x04043b84 0x0402cd44
-layer1_settings,0x037,67,unknown_37,,,0x04043b84 0x0402cd44
-layer1_settings,0x07a,1,quiet_start,1 keeps layer 1 from telling that it started,inferred,0x04043b84 0x0402cd44
-layer1_settings,0x07b,51,unknown_7b,,,0x04043b84 0x0402cd44
+abilities,0x000,1,revision,"the revision of the standard, up to 3",inferred,0x0826fab0 0x08080dbc
+abilities,0x001,1,early_classmark,early sending of class mark 3,inferred,0x0826fab0 0x0407334e
+abilities,0x002,1,pseudo_sync,pseudo-synchronised handover,inferred,0x0826fb1c
+abilities,0x003,1,service_screening,"which answers to service requests it takes, two bits",inferred,0x0826fb1c
+abilities,0x004,1,service_version,the version of the supplementary services,inferred,0x080da528 0x0826ef44
+abilities,0x005,1,messages,short messages,inferred,0x0826fb1c
+abilities,0x006,1,group_receiving,broadcast calls to a group,inferred,0x0826fb1c
+abilities,0x007,1,group_calls,group calls,inferred,0x0826fb1c
+abilities,0x008,1,classmark_3,that there is a class mark 3; its test at the start stops the phone without it,inferred,0x0826fb1c 0x080e31a8 0x08080dbc
+abilities,0x009,1,location,location services by value added services,inferred,0x0826fb1c
+abilities,0x00a,1,ucs2,that UCS2 is as good to it as the default alphabet,inferred,0x0826fb1c
+abilities,0x00b,1,local_areas,localised service areas,inferred,0x0826fb1c
+abilities,0x00c,1,service_prompt,the network's prompts to services,inferred,0x0826fb1c
+abilities,0x00d,10,unknown_d,,,0x08080dbc 0x0405e708
+abilities,0x017,1,text_telephone,"text telephones, in the bearer capability",inferred,0x08070ab2 0x08070e2e
+abilities,0x018,1,ciphers[],A5/1 to A5/7; the last four have to be 0,inferred,0x0826fb1c 0x08080dbc
+abilities,0x01f,10,unknown_1f,,,0x08080dbc 0x0405e708
+abilities,0x029,1,bands[],"GSM 900, its extension, a third that has to be 0, 1800, 1900 and 850",inferred,0x08080dbc 0x0402edec 0x081a22f0
+abilities,0x02f,4,unknown_2f,,,0x08080dbc 0x0405e708
+abilities,0x033,1,power_classes[],"the power class at 900, 1800, 1900 and 850; the calibration goes by it too",inferred,0x0826fa84 0x04043b84
+abilities,0x037,4,unknown_37,,,0x08080dbc 0x0405e708
+abilities,0x03b,1,packet_class,"the multislot class for packet data, 1 to 12, which layer 1 gets",inferred,0x08080dbc 0x04075c40
+abilities,0x03c,1,unknown_3c,,,0x08080dbc 0x0405e708
+abilities,0x03d,1,packet_2_on,whether there is a second one,inferred,0x08080dbc 0x04075c40
+abilities,0x03e,1,unknown_3e,,,0x08080dbc 0x0405e708
+abilities,0x03f,1,packet_2_class,the second multislot class,inferred,0x08080dbc
+abilities,0x040,4,unknown_40,,,0x08080dbc 0x0405e708
+abilities,0x044,1,half_rate,speech at half rate,inferred,0x08070ab2 0x08070e2e
+abilities,0x045,1,half_rate_first,that half rate is preferred,inferred,0x08070ab2 0x08070e2e
+abilities,0x046,1,speech[],"full rate, enhanced and adaptive, then half rate and adaptive half rate",inferred,0x08070ab2 0x08070e2e
+abilities,0x04b,1,data[],three kinds of data calls; without any the phone refuses them,inferred,0x08071c40
+abilities,0x04e,4,unknown_4e,,,0x08080dbc 0x0405e708
+abilities,0x052,2,commands_when_charging,1 has the AT commands work when the phone was switched on to be charged,inferred,0x081fd9dc 0x081eab5c
+abilities,0x054,38,unknown_54,,,0x08080dbc 0x0405e708
+abilities,0x07a,1,quiet_start,1 keeps layer 1 from telling that it started,inferred,0x0402cd44
+abilities,0x07b,45,unknown_7b,,,0x08080dbc 0x0405e708
+abilities,0x0a8,1,camp_a8,"goes with the request for a network, and nothing looks at it there",inferred,0x081fda52 0x081f5388
+abilities,0x0a9,1,unknown_a9,,,0x08080dbc 0x0405e708
+abilities,0x0aa,2,camp_aa,the same,inferred,0x081fda68 0x081f5388
+abilities,0x0ac,2,camp_ac,the same,inferred,0x081fda7e 0x081f5388
 identity_1 identity_2 identity_3 identity_4,0x000,8,number,a digit for the kind and the 15 digits of an IMEI,inferred,0x0807d88a 0x040267b4
 audio_mode_count,0x000,2,count,how many records item 7 has,inferred,0x040158a0
 audio_modes,0x000,16,modes[].name,which way of the sound it is for,inferred,0x040158a0 0x081eed3e 0x081fe424
-audio_modes,0x010,10,modes[].unknown_10,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x010,2,modes[].switches,"switches of the voice path, which the way of the sound changes",inferred,0x081ee9fc
+audio_modes,0x012,2,modes[].unknown_12,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x014,2,modes[].switches_2,"another, bit 11",inferred,0x081ee9fc
+audio_modes,0x016,4,modes[].unknown_16,,,0x040158a0 0x081eed3e 0x081fe424
 audio_modes,0x01a,2,modes[].voice,3 turns the voice library on,inferred,0x040158a0 0x081eed3e 0x081fe424
-audio_modes,0x01c,616,modes[].unknown_1c,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x01c,62,modes[].unknown_1c,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x05a,2,modes[].switches_3,"another, bit 0 and bit 12",inferred,0x081ee9fc
+audio_modes,0x05c,552,modes[].unknown_5c,,,0x040158a0 0x081eed3e 0x081fe424
 audio_modes,0x284,2,modes[].voice_switches,which of its parts are on,inferred,0x040158a0 0x081eed3e 0x081fe424
 audio_modes,0x286,110,modes[].unknown_286,,,0x040158a0 0x081eed3e 0x081fe424
 network_selection_1,0x000,1,by_hand,1 when a network was chosen by hand,inferred,0x081f7482 0x08080226
@@ -60,12 +100,22 @@ network_selection_1,0x001,1,unknown_1,,,0x081f7482 0x08080226
 network_selection_1,0x002,2,chosen.country,the country's number of the network,inferred,0x081f7482 0x08080226
 network_selection_1,0x004,2,chosen.network,the network's own,inferred,0x081f7482 0x08080226
 network_selection_1,0x006,2,chosen.digits,how many digits the network's number has,inferred,0x081f7482 0x08080226
+registration,0x000,1,flags,"bit 0: registers with the network it is on; without it normal calls are refused, emergency calls not",inferred,0x080801e6 0x08085adc 0x08085f36
+roaming_allowed,0x000,1,on,without it only networks with the SIM card's own numbers will do,inferred,0x08080238 0x08085adc 0x080de19e
+bands,0x000,1,choice,"which of the 16 choices of bands (0x081a22f0), 2 at first",inferred,0x0808014a 0x081a22f0 0x0404a6a4
 clock_base,0x000,1,day,the day the RTC counts from,inferred,0x04004d6a 0x04004e26
 clock_base,0x001,1,month,the month,inferred,0x04004d6a 0x04004e26
 clock_base,0x002,2,year,the year,inferred,0x04004d6a 0x04004e26
 clock_base,0x004,1,weekday,the day of the week,inferred,0x04004d6a 0x04004e26
 clock_base,0x005,1,unknown_5,,,0x04004d6a 0x04004e26
+neighbours_1 neighbours_2,0x000,16,system_information,"the channels of the neighbours as SYSTEM INFORMATION 2bis had them, kept when the phone leaves the network",inferred,0x08200d64 0x08251d98 0x080ddf10 0x0824ac30
 software_version,0x000,1,version,the last two digits of the IMEI with the software's version; 99 for none,inferred,0x0807d832
+camp_notes,0x000,4,unknown_0,,,0x0402cd44 0x0402d3ee 0x04058084 0x08202180
+camp_notes,0x004,1,rest_check,"whether layer 1 tells by its samples that the phone rests, and measures less then",inferred,0x0402cd44 0x0402d3ee 0x04058084
+camp_notes,0x005,1,unknown_5,,,0x0402cd44 0x0402d3ee 0x04058084 0x08202180
+camp_notes,0x006,1,repeats_check,whether the stack looks for paging blocks that repeat,inferred,0x08202180 0x0824fb86
+camp_notes,0x007,1,band_indicators,a bit for each SIM: whether channels 512 to 810 are those of 1900 MHz on the cell it was on,inferred,0x0820211c 0x0820213e 0x04072aa4
+stack_messages_on,0x000,1,on,0 leaves its store of messages empty,inferred,0x080802b8 0x08080f40
 log_channels,0x000,4,channels[],a word for each channel of the diagnostic log,inferred,0x0400c626 0x0400c65a
 log_channels,0x190,1,mode,which log the engineering menu chose,inferred,0x0400c626 0x0400c65a
 log_channels,0x191,99,unknown_191,,,0x0400c626 0x0400c65a
@@ -73,17 +123,29 @@ production_settings,0x000,4,mode,the mode of the ports,inferred,0x04025ea4 0x040
 production_settings,0x004,4,rate_1,the rate of the first port,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
 production_settings,0x008,4,rate_0,the rate of the second,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
 production_settings,0x00c,1,byte_12,a switch of the ports,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
-production_settings,0x00d,1,unknown_d,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x00d,1,first_uart,which UART is the first,inferred,0x04025f0e
 production_settings,0x00e,1,tool_bytes[],two switches that go to the port of the factory's tool,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
-production_settings,0x010,1,unknown_10,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x010,1,byte_16,a switch that 0x04025f90 gives,inferred,0x04025f90
 production_settings,0x011,1,byte_17,another switch,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
 production_settings,0x012,114,unknown_12,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
 production_settings,0x084,4,alarm,the RTC's alarm,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
-production_settings,0x088,4,unknown_88,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x088,4,word_88,a word that 0x04025fe6 gives,inferred,0x04025fe6
 production_settings,0x08c,4,drift[],how wrong the RTC goes,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
-production_settings,0x09c,144,unknown_9c,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x09c,4,note,0x04025ea4 hands it to a function that does nothing,inferred,0x04025ea4
+production_settings,0x0a0,1,serial_modes[],the modes of the two ports,inferred,0x04025f1e 0x04025f34
+production_settings,0x0a2,121,unknown_a2,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x11b,1,byte_11b,a byte of which 0x04025fb2 gives the lower half,inferred,0x04025fb2
+production_settings,0x11c,3,unknown_11c,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x11f,1,byte_11f,a byte of which 0x04025fbc gives the lower half,inferred,0x04025fbc
+production_settings,0x120,12,unknown_120,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+message_place,0x000,1,sim_first,"1, as without the item, looks on the SIM card first, 0 in the phone",inferred,0x0807488e 0x08073df6 0x08076b60
+camping_bonus,0x000,1,on,whether it counts,inferred,0x0824b19c
+camping_bonus,0x001,1,bands[].below,"for 900, 1800, 1900 and 850 MHz: a cell that is weaker",inferred,0x0824b19c
+camping_bonus,0x002,1,bands[].bonus,and what is added to its mark for choosing a cell,inferred,0x0824b19c
+sleep_limit,0x000,1,count,"how many of the messages 0x1a are counted off, up to 4; 0 counts none",inferred,0x0404a6ce 0x0402ccd0 0x0404a8a8
 sim_abilities,0x000,2,length,how many bytes follow,inferred,0x0823f4f0
 sim_abilities,0x002,256,abilities,a bit for each thing that the phone can do for the SIM card's applications,inferred,0x0823f4f0
+stack_messages_count,0x000,1,count,the number,inferred,0x080802a0 0x08080f86
 stack_messages messages,0x000,4,sim,"which SIM, from 0",inferred,0x08076c7c
 stack_messages messages,0x004,1,state,"0 free, 1 read, 2 unread, 3 draft, 4 to 7 in the list of sent ones: 4 is sent, what tells the others apart isn't known",observed,0x08076c7c 0x08080f40
 stack_messages messages,0x005,1,reference,"the packet's reference, which the network's report repeats; 0xff for a received one",inferred,0x080777f0
@@ -139,6 +201,8 @@ adc_calibration,0x0d8,4,light_0[],how light 0 goes on and off,inferred,0x0401572
 adc_calibration,0x0e0,4,light_2[],how light 2 does,inferred,0x04015728 0x040158a0 0x040159a6
 languages,0x000,1,languages[],"for each language whether the phone has it, in bits 1 and 2",inferred,0x04012416
 languages,0x05b,21,unknown_5b,,,0x04012416
+assertion_texts,0x000,2,number,counts up; the highest is the latest,inferred,0x000119b0
+assertion_texts,0x002,0,text,"the text, as long as the item is",inferred,0x00012568 0x000120fa
 fm_tuning,0x000,2,on,1 when the settings count,inferred,0x04017c86
 fm_tuning,0x002,2,unknown_2,,,0x04017c86
 fm_tuning,0x004,2,register_40,what the tuner's register at +0x40 gets,inferred,0x04017c86
@@ -275,6 +339,18 @@ sound_table_5,0x034,2,modes[].gain,for each mode the gain in front,inferred,0x08
 sound_table_5,0x036,2,modes[].switches,its switches,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
 sound_table_5,0x038,2,modes[].given[],the steps of each band as the factory set them,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
 sound_table_5,0x048,2,modes[].chosen[],and as they were changed,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+at_settings,0x000,1,ring_twice,whether RING goes out twice when a call comes in; 1 at first,inferred,0x0822d0b8
+at_settings,0x001,1,unknown_1,,,0x0822d0b8 0x0822d47a 0x081eab5c 0x0822ddfc
+at_settings,0x002,1,answerer_shown,whether +COLP tells who answers,inferred,0x0822d47a
+at_settings,0x003,1,unknown_3,,,0x0822d0b8 0x0822d47a 0x081eab5c 0x0822ddfc
+at_settings,0x004,1,serial_mode,"0 starts the port in its mode 1, else in 3",inferred,0x081eab5c
+at_settings,0x005,1,unknown_5,,,0x0822d0b8 0x0822d47a 0x081eab5c 0x0822ddfc
+at_settings,0x006,1,echo,"whether characters come back, ATE",inferred,0x0822ddfc
+at_settings,0x007,1,registration_told,"AT+CREG: 1 tells changes, 2 with the cell",inferred,0x0822dbea
+at_settings,0x008,1,unknown_8,,,0x0822d0b8 0x0822d47a 0x081eab5c 0x0822ddfc
+at_settings,0x009,1,errors,"AT+CMEE: 0 no errors, 1 numbers, 2 texts",inferred,0x081ea030 0x081eaf9c
+at_settings,0x00a,2,events,"AT+SIND: a bit for each event that is told, all at first; none is while AT+CREG is 0",inferred,0x0822f1ec 0x081ea9ac
+at_settings,0x00c,6,unknown_c,,,0x0822d0b8 0x0822d47a 0x081eab5c 0x0822ddfc
 equal_networks,0x000,1,count,how many networks count as the phone's own,inferred,0x0807d8c2 0x081f6ba4
 equal_networks,0x001,1,unknown_1,,,0x0807d8c2 0x081f6ba4
 equal_networks,0x002,2,networks[].country,the country's number,inferred,0x0807d8c2 0x081f6ba4
@@ -282,12 +358,37 @@ equal_networks,0x004,2,networks[].network,the network's,inferred,0x0807d8c2 0x08
 equal_networks,0x006,2,networks[].digits,how many digits that has,inferred,0x0807d8c2 0x081f6ba4
 card_message_state,0x000,1,reference,"the reference of the last message, as SIM cards keep it",inferred,0x08074a98 0x0808031a
 card_message_state,0x001,1,full,whether a message didn't fit,inferred,0x08074a98 0x0808031a
+sim_settings,0x000,1,count,"how many SIMs, 1 or 2",inferred,0x081a30b8 0x081a4110
+sim_settings,0x001,3,unknown_1,,,0x081a30b8 0x081a4110 0x08067494 0x08065944
+sim_settings,0x004,1,places[],"the place of each of four SIMs, the last byte that of the first; 1 for it and 0 for the second swaps them",inferred,0x08067494 0x08065944
+sim_settings,0x008,4,usim_test,AT+SPUSIMTEST: 1 has a card taken as a SIM first and only then as a USIM,inferred,0x0823054e 0x08067494 0x0806650c
+sim_settings,0x00c,8,unknown_c,,,0x081a30b8 0x081a4110 0x08067494 0x08065944
+sim_settings,0x014,4,flags,bit 1 has a message's centre checked against the fixed numbers too; bit 0 is kept and nothing asks for it,inferred,0x0807ff7e 0x08073752
 last_network,0x000,1,given,1 when there is one,inferred,0x081f7100 0x0806f9fa
 last_network,0x001,1,unknown_1,,,0x081f7100 0x0806f9fa
 last_network,0x002,2,network.country,the country's number of the network,inferred,0x081f7100 0x0806f9fa
 last_network,0x004,2,network.network,the network's own,inferred,0x081f7100 0x0806f9fa
 last_network,0x006,2,network.digits,how many digits that has,inferred,0x081f7100 0x0806f9fa
+sim_lock_2,0x000,4,locks,"a bit for each lock that is on: 1 network, 2 subset, 4 provider, 8 corporate, 16 card",inferred,0x08081b06 0x08081f4a
+sim_lock_2,0x004,4,tried[].wrong,how many wrong codes the lock got,inferred,0x08187562 0x08081bb8
+sim_lock_2,0x008,4,tried[].wait,how many seconds are left until the next try,inferred,0x08187562 0x0818811a
+sim_lock_2,0x02c,4,number_length,0x080819ce fills it in when the lock is read,inferred,0x080819ce
+sim_lock_2,0x030,8,number,"a number of 8 digits that goes with this phone, from the record in the parameter sector",inferred,0x080819ce
+sim_lock_2,0x038,48,unknown_38,,,0x080819ce
+sim_lock_3,0x000,4,sims,a bit for each SIM that is locked,inferred,0x08081f4a 0x080819ce
+sim_lock_3,0x004,4,second_sim,0 to 2: whether the second SIM's lock depends on the first,inferred,0x08081f4a
+sim_lock_3,0x008,4,code_way,which of two ways a code is checked,inferred,0x08081c18
+sim_lock_3,0x00c,1,codes[].length,how long the code is,inferred,0x08082410 0x08002e86
+sim_lock_3,0x00d,16,codes[].code,the code that ended the lock,inferred,0x08082410
+sim_lock_3,0x061,103,unknown_61,,,0x080819ce 0x08082410
 service_codes_allowed,0x000,1,on,1 lets the dialer take the service codes,inferred,0x08014700
+digits_compared,0x000,1,count,the number,inferred,0x08050ac4 0x080ab104
+network_name_first,0x000,1,choice,"1 the card's list by network (PNN), 0 the service provider's name (SPN)",inferred,0x08035fce 0x0818e620
+cphs_on,0x000,1,on,0 leaves those files alone,inferred,0x08065aa0 0x08067302 0x08067314
+broadcasts_on_default,0x000,1,on,whether broadcasts are on at first,inferred,0x081cc6ee
+delivery_reports_default,0x000,1,on,whether delivery reports are on at first,inferred,0x08037306
+character_support_default,0x000,1,value,"1 or 2 starts it with 0, any other with 1",inferred,0x080372ac
+network_time_in_messages,0x000,1,on,0 writes the phone's clock over it,inferred,0x08213c2c 0x080377b6 0x08075730
 radio_band,0x000,2,settings,the settings of the radio's search,inferred,0x04017c86
 input_setting_default,0x000,1,value,what item 0xdb1 starts with,inferred,0x08190482
 time_format_default,0x000,4,value,what item 0xdac starts with,inferred,0x0819144e
@@ -298,8 +399,10 @@ product_texts,0x010,24,unknown_10,,,0x081a196e 0x081a19ba
 sar_window_allowed,0x000,1,on,1 allows the window of the SAR values,inferred,0x0818b502
 service_numbers_1 service_numbers_2 service_numbers_3,0x000,16,numbers[],a number that a call is compared with,inferred,0x081a4d8c 0x081a898e 0x081a4d0e
 language_default,0x000,1,value,the language that the phone starts with,inferred,0x0818f70e
+national_roaming_quiet,0x000,1,on,"then the sign for roaming stays away on it, but for the SIMs of country 260 other than network 6",inferred,0x08026ffc 0x080036d8 0x08003724
 menu_first_order,0x000,4,count,how many entries there are,inferred,0x08039536
 menu_first_order,0x004,4,entries[],the entries of item 0x2c9 at the first start,inferred,0x08039536
+sos_key,0x000,1,on,"1 lets key 0xc start the SOS call, with the display off too",inferred,0x081d8818 0x0400fd1e 0x04010464 0x081d87e4
 sim_seen,0x000,1,length,how many bytes the number takes,inferred,0x08001812
 sim_seen,0x001,8,subscriber,"the number of the SIM card's subscriber, to see whether the card was changed",inferred,0x08001812
 card_seen,0x000,10,number,"the SIM card's own number, for the same",inferred,0x08001d60
@@ -320,6 +423,8 @@ menu_entries,0x000,4,entries[].menu,the group of a menu,inferred,0x08039792
 menu_entries,0x004,4,entries[].item,the item in it,inferred,0x08039792
 typed_text,0x000,2,length,how many characters were typed,inferred,0x080019bc
 typed_text,0x002,100,text,what was typed in the windows 0x38 and 0x3a when a SIM came,inferred,0x080019bc
+sim_unlock_tries,0x000,4,count,0 locks for good,inferred,0x08002e86 0x0800327a
+first_start,0x000,1,on,then the start asks for language and time,inferred,0x08004960 0x080044b0 0x0804fdf8
 menu_order,0x000,4,entries[],"the entries that the owner put into a menu, up to a zero",inferred,0x08039536 0x0803865a 0x0803867e
 network_names,0x000,1,full_length,how many bytes the long name has,inferred,0x081bcc3e
 network_names,0x001,1,short_length,and the short one,inferred,0x081bcc3e
@@ -327,17 +432,62 @@ network_names,0x002,60,full,the network's name as it came,inferred,0x081bcc3e
 network_names,0x03e,60,short,its short name,inferred,0x081bcc3e
 input_method_last,0x000,2,value,the way of typing used last,inferred,0x081d4ee4
 input_method,0x000,1,value,the way of typing,inferred,0x081d4f9e
-bank_app_1,0x000,1104,unknown_0,the bank app's own data,,0x080c98d6
-bank_app_2,0x000,504,unknown_0,the bank app's own data,,0x080c9910
+keypad_method,0x000,2,value,"0 and 1 start fields that allow it with the method for the keypad, another number doesn't",inferred,0x08047dfa 0x081d4fb6
+bank_app_1,0x000,4,size,"how long the rest should be, 0x450; else it doesn't count",inferred,0x080f3096 0x080f30cc
+bank_app_1,0x004,1,count,"how many payments there are, up to 5",inferred,0x080f4002
+bank_app_1,0x005,3,unknown_5,,,0x080c98d6 0x080f30cc
+bank_app_1,0x008,4,payments[].time,when,inferred,0x0826c9ac 0x08281a20
+bank_app_1,0x00c,25,payments[].transaction,24 hex digits that the phone made up,inferred,0x0826c9ac 0x080f3c80
+bank_app_1,0x025,21,payments[].reference,the bank's number for it,inferred,0x080f3c80 0x080f3dae
+bank_app_1,0x03a,46,payments[].to,"who got it: a UPI ID, with a name in front if there is one",inferred,0x0826c9ac
+bank_app_1,0x068,46,payments[].from,the UPI ID that paid,inferred,0x0826c9ac
+bank_app_1,0x096,9,payments[].amount,how much,inferred,0x0826c9ac
+bank_app_1,0x09f,13,payments[].status,"Pending, Processing, Successful or Failed",inferred,0x080f3c80 0x080f3dae
+bank_app_1,0x0ac,13,payments[].unknown_a4,,,0x080c98d6 0x080f30cc
+bank_app_1,0x0b9,41,payments[].text,what the server said to it,inferred,0x080f3c80 0x080f4282
+bank_app_1,0x0e2,2,payments[].unknown_da,,,0x080c98d6 0x080f30cc
+bank_app_1,0x378,4,oldest.time,when,inferred,0x0826c9ac 0x08281a20
+bank_app_1,0x37c,25,oldest.transaction,24 hex digits that the phone made up,inferred,0x0826c9ac 0x080f3c80
+bank_app_1,0x395,21,oldest.reference,the bank's number for it,inferred,0x080f3c80 0x080f3dae
+bank_app_1,0x3aa,46,oldest.to,"who got it: a UPI ID, with a name in front if there is one",inferred,0x0826c9ac
+bank_app_1,0x3d8,46,oldest.from,the UPI ID that paid,inferred,0x0826c9ac
+bank_app_1,0x406,9,oldest.amount,how much,inferred,0x0826c9ac
+bank_app_1,0x40f,13,oldest.status,"Pending, Processing, Successful or Failed",inferred,0x080f3c80 0x080f3dae
+bank_app_1,0x41c,13,oldest.unknown_a4,,,0x080c98d6 0x080f30cc
+bank_app_1,0x429,39,oldest.text,what the server said to it,inferred,0x080f3c80 0x080f4282
+bank_app_2,0x000,4,size,"how long the rest should be, 0x1e8; else it doesn't count",inferred,0x080f3000 0x080f303e
+bank_app_2,0x004,16,servers[],the two numbers its messages go to,inferred,0x080f311c 0x080f3134 0x080f415e
+bank_app_2,0x024,16,help[].number,a number for help,inferred,0x080f419a 0x080f4174
+bank_app_2,0x034,41,help[].address,and an address,inferred,0x080f419a 0x080f4174
+bank_app_2,0x096,1,registered,whether the phone is registered,inferred,0x080f3864 0x080f34c8
+bank_app_2,0x097,1,sim,with which SIM,inferred,0x080f3864 0x080f314e
+bank_app_2,0x098,32,unknown_98,,,0x080c9910 0x080f303e
+bank_app_2,0x0b8,24,subscriber,"the number of its subscriber, to tell another card",inferred,0x080f3864 0x080f346c
+bank_app_2,0x0d0,1,account.sim,the SIM of the account,inferred,0x080f3a00 0x080f359a
+bank_app_2,0x0d1,3,account.unknown_1,,,0x080c9910 0x080f303e
+bank_app_2,0x0d4,4,account.time,when the server's answer came,inferred,0x0826e1f0
+bank_app_2,0x0d8,4,account.time_2,the same once more,inferred,0x080f3a00
+bank_app_2,0x0dc,17,account.subscriber,the subscriber's number,inferred,0x080f3a00 0x080f359a
+bank_app_2,0x0ed,37,account.unknown_1d,,,0x080c9910 0x080f303e
+bank_app_2,0x112,46,account.address,the UPI ID,inferred,0x080f3a00 0x080f4226
+bank_app_2,0x140,61,account.status,how far the registration is,inferred,0x080f3a00 0x080f359a
+bank_app_2,0x17d,13,account.pin_set,Y when the account has a PIN,inferred,0x080f3b9e 0x080f327c
+bank_app_2,0x18a,13,account.pin_kind,which form of PIN it has,inferred,0x080f3b36 0x080f4226
+bank_app_2,0x197,41,account.bank,the bank's name,inferred,0x080f3b36 0x0826e1f0
+bank_app_2,0x1c0,41,account.bank_account,the account's number as the server shows it,inferred,0x080f3b36 0x080f4226
+bank_app_2,0x1e9,3,account.unknown_119,,,0x080c9910 0x080f303e
+bank_app_2,0x1ec,12,unknown_1ec,,,0x080c9910 0x080f303e
 last_reference,0x000,1,reference,the reference of the last long message; saving one writes it,observed,0x0818a69c
 delivery_reports,0x000,1,on,1 asks the network for reports,observed,0x08037850
 reply_by_same_centre,0x000,1,on,1 sends an answer by the centre that the message came by,observed,0x080372d6
 sending_sim,0x000,1,value,"1 asks before a message is sent, 2 takes the first SIM",inferred,0x08037824 0x081c1b48
 message_validity,0x000,4,seconds,"how long the network keeps trying, 50,000,000 at first",observed,0x0818a6b2 0x08213c2c
 message_memory,0x000,4,value,"1 for the SIM card, 2 for the phone",inferred,0x080378f2 0x08073df6
+message_service,0x000,4,value,1 and 3 ask the stack for the other one,inferred,0x080378a4 0x08073592
 templates,0x000,1,templates[].given,"1 for a text of the firmware, which follows the language",inferred,0x0818a5ac
 templates,0x001,83,templates[].text,the length and up to 41 characters,observed,0x0818a74a
 message_marks,0x000,1,marks[],a byte for each message; what it marks isn't known,inferred,0x08037066 0x081bf67c
+numbers_marked,0x000,1,on,a line of the message's menu turns it,inferred,0x081c48da 0x081c496c 0x081c539e
 broadcasts_on,0x000,4,on,whether broadcasts are taken,inferred,0x081cfc34
 broadcast_topics,0x000,2,count,how many entries are in use,inferred,0x081cd338 0x081cd11a
 broadcast_topics,0x002,2,topics[].number,the number the network sends the topic under,inferred,0x081cd338 0x081cd11a
@@ -411,6 +561,7 @@ call_log,0x07c,4,calls[].log,"0 missed, 1 dialled, 2 received, 3 refused",observ
 call_log,0x080,2,calls[].place,"the entry's place in the whole log, for a list of one kind of call",inferred,0x08026b94
 call_log,0x082,2,calls[].unknown_82,,,0x0802699e
 contacts_view,0x000,4,value,"0 shows names and numbers, 1 names only",observed,0x080504f2
+favourite_by_digit,0x000,4,on,1 dials it,inferred,0x080504a2 0x0820a1ac
 favourites,0x000,4,used,1 when the key has one,observed,0x08050396
 favourites,0x004,2,contact,the contact's number,observed,0x08050440 0x0825caa0
 favourites,0x006,2,storage,1 is the phone,observed,0x08050440
@@ -431,6 +582,7 @@ contacts,0x020,24,name,"1 for characters of 16 bits, how many bytes, and the nam
 sensor_mode,0x000,4,value,up to 2,observed,0x0818b56e
 video_frame_rate,0x000,4,value,"frames each second, up to 30",inferred,0x0818b698
 chip_test_at_power_on,0x000,4,on,1 runs the test,inferred,0x0818b588
+forwarding_asked,0x000,1,on,a line of the engineering menu turns it,inferred,0x0818b9de 0x08001f0c 0x0804a422
 card_log,0x000,1,on,1 logs to the card,observed,0x0818cd16
 iq_settings,0x000,1,on,1 records the radio,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
 iq_settings,0x001,1,running,1 while it does,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
@@ -465,10 +617,12 @@ browser_profile_typed,0x000,1,on,"0 for the profile of the list, 1 for the typed
 browser_agent,0x000,4,value,which of the list,inferred,0x0818cebc
 browser_profile,0x000,4,value,which of the list,inferred,0x0818ceee
 call_barring,0x000,1,on,the choice of the window Call Barring,observed,0x0818cf64
+message_stored_first,0x000,1,on,1 would store it,inferred,0x0818cfac 0x082158dc 0x08215090
 standby_test,0x000,4,on,1 while the test runs,inferred,0x08043108 0x08042f40
 standby_test,0x004,4,day,the day it began,inferred,0x08043108 0x08042f40
 standby_test,0x008,4,began,"when, in seconds of that day",inferred,0x08043108 0x08042f40
 standby_test,0x00c,4,took,how many seconds it took,inferred,0x08043108 0x08042f40
+call_until_connected,0x000,1,on,whether it is on,inferred,0x0818c460 0x08021a4e
 advanced_code,0x000,1,value,1 is the first of the window's two lines,observed,0x0818e7b8
 alarm_table,0x000,1,alarms[].used,"1 when the place is taken: 0 to 4 are alarms, 5 to 9 their snoozes, 10 to 19 reminders, 20 and 21 switch the phone on and off",observed,0x08017c44 0x08016f00
 alarm_table,0x001,1,alarms[].on,1 when it is on,observed,0x08017c44 0x08016f00
@@ -536,17 +690,28 @@ snake_level,0x000,1,level,the speed,inferred,0x080b15ea
 snake_kind,0x000,1,kind,the kind of game,inferred,0x080b21a0
 snake_scores,0x000,2,scores[][],the five best results of each of the seven kinds of game,observed,0x080b186c 0x080b2572
 snake_sound,0x000,1,on,1 for sound,inferred,0x080b2964
+funbox_state,0x000,1,on,1 lets Funbox open,inferred,0x080b84a2 0x080b8494
+funbox_state,0x001,1,confirmed,"1 once its notice was confirmed, which isn't shown then",inferred,0x080b96fc 0x080b9620
+funbox_state,0x002,2,unknown_2,,,0x080b84a2 0x080b8494 0x080b96fc 0x080b9620
 media_volume,0x000,1,volume,the volume of the radio and the player,observed,0x08191f34
 main_menu_look,0x000,4,value,"one of 12 numbers from 3 to 23, 9 at first",inferred,0x08191876
 minute_note,0x000,1,second,"at which second of each minute of a call the phone makes a sound; 0 for never, 60 for the full minute",inferred,0x08049bf0 0x08022648
 connection_vibration,0x000,1,on,1 vibrates when a call is connected,observed,0x0804b62c 0x08024fbc
+message_after_call,0x000,2,on,the old settings of calls turn it,inferred,0x080249ce 0x08024972 0x081951a8
 call_in_call_tone,0x000,1,on,0 keeps a second call silent,inferred,0x0819200a
 message_in_call_tone,0x000,1,on,0 keeps a message during a call silent,inferred,0x0819200a
+beeps_in_call,0x000,1,on,*#8378*377*1# and *0#,inferred,0x08192808 0x0819285c 0x08193118
+keypad_light,0x000,4,milliseconds,"how long it stays on, 10,000 at first",inferred,0x0818fccc 0x081905ac
+keypad_light,0x004,4,when,"0 always, 1 only from 18 to 6 o'clock, 2 never",inferred,0x0400fce2 0x0804beb4 0x081905ac
 window_slide,0x000,4,value,a number for how windows come and go,inferred,0x0818f9e0
 old_lock_delay,0x000,4,value,"which delay of the old lock, 0 at first",inferred,0x08190940
+end_key_locks,0x000,1,on,then it turns the display off and locks,inferred,0x081909ae 0x081854c6
 code_asked_by,0x000,1,apps[],1 when the app asks for the code first,inferred,0x0819079a
 code_asked_by,0x007,1,unknown_7,,,0x0819079a
+profile_before_counts,0x000,1,on,then tones and volumes come from item 0xd9c,inferred,0x081ada48 0x081ad3d4
+date_format,0x000,4,value,0 to 2; 0 puts the year first,inferred,0x0804c740 0x08191cb8 0x08191e0e
 code,0x000,9,code,up to 8 characters and their length,inferred,0x081912d4
+home_look,0x000,4,value,"5 moves the menu's pictures, 4 the signs of the status bar",inferred,0x08191b64 0x04033f32 0x0803a36a 0x08185dbc
 flight_mode,0x000,1,on,1 for on,observed,0x0818fb98
 chosen_file_1 chosen_file_2,0x000,1,on,whether the file is used,inferred,0x0804cbd0
 chosen_file_1 chosen_file_2,0x001,3,unknown_1,,,0x0804cbd0
@@ -559,17 +724,21 @@ more_keys,0x000,4,opens[],what each of five more keys opens,inferred,0x0804b804 
 date_unset,0x000,1,on,1 until the date was set,observed,0x08190a3a
 time_unset,0x000,1,on,1 until the time was set,observed,0x081909e2
 blacklist_for_calls,0x000,1,on,1 refuses calls of the listed numbers,inferred,0x08190baa
+blacklist_for_calls_2,0x000,1,on,0x08190d2c asks for it when it is told 2,inferred,0x08190bd0 0x08190d2c
 blacklist_for_messages,0x000,1,on,1 refuses their messages,inferred,0x08190bf6
 blacklist,0x000,2,count,how many entries there are,observed,0x0817f6f2
 blacklist,0x002,42,entries[].name,the length and up to 20 characters,observed,0x0817f6f2
 blacklist,0x02c,82,entries[].number,the length and up to 40 characters,observed,0x0817f6f2
 whitelist_for_calls,0x000,1,on,1 lets only calls of the listed numbers through,observed,0x08190dea
+whitelist_for_calls_2,0x000,1,on,"0x08190f94 asks for it when it is told 2, and 0x081a7034 beside item 0xd7c",inferred,0x08190e10 0x08190f94 0x081a7034
 whitelist_for_messages,0x000,1,on,1 lets only their messages through,inferred,0x08190e60
 whitelist,0x000,2,count,how many entries there are,observed,0x0817f6f2
 whitelist,0x002,42,entries[].name,the length and up to 20 characters,observed,0x0817f6f2
 whitelist,0x02c,82,entries[].number,the length and up to 40 characters,observed,0x0817f6f2
+idle_picture,0x000,4,value,0; anything above becomes 0,inferred,0x081d7bb4 0x0821db28 0x0821de3e
 settings_version,0x000,2,version,"the version of the settings, which is compared with the firmware's",inferred,0x0818f694
 sos_on,0x000,1,on,1 for on,observed,0x081d7fc6
+sos_message_on,0x000,1,on,then the text of item 0xd89 goes to the numbers of 0xd8a,inferred,0x081d7c84 0x081d8678
 sos_ring_alert,0x000,1,on,1 rings,observed,0x081d7fc6
 sos_message,0x000,152,text,the length and up to 75 characters,observed,0x081d80d8
 sos_numbers,0x000,82,numbers[],"the length and up to 40 characters, of which the window takes 20",observed,0x081d7c14
@@ -607,12 +776,12 @@ profiles,0x001,1,message_volume,the volume of messages; choosing the ringing vol
 profiles,0x002,1,call_volume,the volume of a call,inferred,0x08192a3e
 profiles,0x003,1,keypad_volume,the volume of the keys,observed,0x081ada5c 0x081adafa
 profiles,0x004,1,alarm_volume,the volume of alarms,inferred,0x081ada5c 0x081adafa
-profiles,0x005,1,unknown_5,,,0x081d9476
-profiles,0x006,1,unknown_6,,,0x081d9476
+profiles,0x005,1,kind_5_volume,"the volume of the sounds of kind 5, which nothing plays",inferred,0x081adc7c 0x0819285c
+profiles,0x006,1,power_volume,the volume of the tone when the phone goes on or off,inferred,0x081adc7c 0x080049ba
 profiles,0x007,1,ringing_way,"0 silent, 3 vibrates and then rings, 4 rings",observed,0x081ada5c 0x081adafa
 profiles,0x008,1,message_way,"the same for messages: 0, 2 or 3",observed,0x081ada5c 0x081adafa
 profiles,0x009,1,keypad_tone,the kind of tone of the keys,inferred,0x081ada5c 0x081adafa
-profiles,0x00a,1,unknown_a,,,0x081d9476
+profiles,0x00a,1,kind_5_tone,"the tone of kind 5, 0 to 2",inferred,0x081add10 0x0819285c
 profiles,0x00b,1,unknown_b,,,0x081d9476
 profiles,0x00c,1,unknown_c,,,0x081d9476
 profiles,0x00d,1,alarm_way,the same for alarms: 0 or 3,inferred,0x08015b14
@@ -630,21 +799,24 @@ profiles,0x056,2,message_tone.unknown_6,,,0x081d9476
 profiles,0x058,4,alarm_tone.from_file,0 for one of the firmware's tones,inferred,0x081ada5c 0x081adafa
 profiles,0x05c,2,alarm_tone.tone,the tone of alarms,inferred,0x081ada5c 0x081adafa
 profiles,0x05e,2,alarm_tone.unknown_6,,,0x081d9476
-profiles,0x060,512,unknown_60,as long as a file's name,,0x081d9476
+profiles,0x060,512,unknown_60,,,0x081d9476
 profiles,0x260,1,unknown_260,,,0x081d9476
 profiles,0x261,1,keys_silent,1 keeps the keys silent,inferred,0x0401000e
 profiles,0x262,1,unknown_262,,,0x081d9476
 profiles,0x263,1,own,1 once the profile was named or changed,inferred,0x081ad912
 profiles,0x264,1,warning_tones,1 for on,observed,0x081ada5c 0x081adafa
 profiles,0x265,3,unknown_265,,,0x081d9476
+headset_seen,0x000,1,on,1 from the first headset on,inferred,0x081910de 0x080e9944
 headset_profile,0x000,4,value,"which profile a headset brings, 6 at first",observed,0x081d8e36
 headset_answer,0x000,1,on,1 answers by itself with a headset,observed,0x081d8f1a
+profile_after_headset,0x000,4,value,"the profile, below 5",inferred,0x081d8ece 0x081d8ef6
 key_guard_delay,0x000,4,milliseconds,after how long the keys lock; 0 for never,observed,0x081d8f4e
 key_guard_code,0x000,1,on,1 asks for the code to unlock the keys,observed,0x081d8f9e
 start_up_tone,0x000,1,on,1 for on,observed,0x08191116
 language,0x000,4,value,the language's number,observed,0x0818f9ae
 welcome_note,0x000,74,text,the length and up to 36 characters,observed,0x0819113c
 time_format,0x000,4,value,"0 for 12 hours, 1 for 24",observed,0x08191ed8
+divert_delay,0x000,1,seconds,5 to 30,inferred,0x080a889a 0x080a88f0 0x080a7f62
 timed_profile,0x000,1,second,until when: the second,inferred,0x081d92bc
 timed_profile,0x001,1,minute,the minute,observed,0x081d92bc
 timed_profile,0x002,1,hour,the hour,observed,0x081d92bc
