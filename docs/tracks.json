@@ -1,5 +1,5 @@
 {
-  "source": "046c8bee65b90d09",
+  "source": "36b0b002aaa16d70",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
@@ -8,10 +8,10 @@
   "blocks": 42722,
   "blocks_outside": 0,
   "levels": {
-    "L0": 167,
+    "L0": 165,
     "L1": 48,
-    "L2": 6317,
-    "L3": 2125
+    "L2": 6323,
+    "L3": 2137
   },
   "strays": [],
   "dsp_words": 26334,

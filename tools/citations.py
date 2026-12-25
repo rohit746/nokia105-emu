@@ -31,6 +31,7 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x00000002: "what the remap register holds at reset (emu.py)",
            0x00001000: "a size",
            0x00010000: "a size",
+           0x00010003: "the version of the resource image (docs/RESOURCES.md)",
            0x00012000: "a size (tools/progress.py)",
            0x00016000: "the size of the boot ROM",
            0x0001ffff: "a mask",
@@ -51,8 +52,10 @@ MADE_UP = "tests/test_units.py"
 # citations; the errors Ghidra notes, which it checks; and the calls of the log
 # and of the assertions that tools/driver_ids.py finds. tools/messages.py check
 # compares every address in the two tables of messages with the firmware, and
-# tools/veneers.py check every one in the ledger's veneers
+# tools/veneers.py check every one in the ledger's veneers. The offsets in the
+# resource image that tools/resources.py writes are none
 MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv",
+            "docs/resources.csv",
             "symbols/veneer.csv"}
 
 CITATION = re.compile(r"""

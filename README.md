@@ -288,7 +288,8 @@ guess. Waits in which the task sleeps between two looks aren't recognised
 the machine running small programs as its boot ROM. It also runs on GitHub
 for every push, on Linux and macOS.
 
-`make test` runs those and then scripted sessions headless and checks them against a
+`make test` runs those, parses the resource image of your dump and builds it again, byte
+for byte, and then runs scripted sessions headless and checks them against a
 reference recorded earlier from your dump (`make regress` for just these): the boot and a menu tour; an
 alarm set, rung and stopped, with the backlight timing out and the torch;
 switching off; charging to full; and a flat battery switching the phone
@@ -414,7 +415,8 @@ map, every modelled peripheral, and the firmware addresses behind them.
 [docs/DRIVERS.md](docs/DRIVERS.md) goes through the drivers, the interrupt
 handlers and the IDs in the firmware's log.
 [docs/DECODERS.md](docs/DECODERS.md) has the firmware's image formats and what
-its voice library does in a call.
+its voice library does in a call, and [docs/RESOURCES.md](docs/RESOURCES.md) the
+resource image: pictures, tones, texts by language and fonts.
 
 ## Layout
 
@@ -451,7 +453,7 @@ its voice library does in a call.
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_resources.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -463,6 +465,8 @@ its voice library does in a call.
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
+| `tools/resources.py`, `tools/pictures.py`, `tools/fonts.py` | the resource image: parses it, builds it again (`make resources`) and writes its contents to files that stay with you ([docs/RESOURCES.md](docs/RESOURCES.md)) |
+| `tools/resource_runs.py` | its decoders against the firmware's own code |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |

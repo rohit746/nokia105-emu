@@ -5535,6 +5535,19 @@ class Drivers(MachineCase):
         self.assertEqual((results, self.word(m, self.DONE)), ([8, 10], 0x55))
         self.assertEqual([c.result for c in m.functions[add].calls], [8, 10])
 
+    def test_more_arguments_and_arm_code(self):
+        """The fifth argument and the sixth lie on the stack, which is as
+        before afterwards; a function of ARM code is called as such."""
+        last_two, arm_code = 0x00010800, 0x00010900
+        call = [0xe59fc000, 0xea000000, self.WAIT | 1,              # ip = WAIT
+                0xe1a0e00f, 0xe12fff1c, 0xe59f1000, 0xea000000, self.DONE, 0xe581d000]   # call it; keep sp
+        results = []
+        m = self.run_case(self.program(*call, x10800=[0x99019800, 0x47701840],      # ldr r0, [sp]; ldr r1, [sp, #4]; adds; bx lr
+                                       x10900=[0xe2800002, 0xe12fff1e]),        # add r0, r0, #2; bx lr
+                          lambda m: (m.call(last_two, 1, 2, 3, 4, 50, 6, then=results.append),
+                                     m.call(arm_code, 7, then=results.append, thumb=False)))
+        self.assertEqual((results, self.word(m, self.DONE)), ([56, 9], 0x04200000))
+
     def test_fiq(self):
         """It comes when its line asks, is enabled and the CPU takes FIQs, once
         if the handler ends it."""

@@ -89,7 +89,7 @@ POLL_TIMER = 0x04025bd4                         # what the thread of the timers 
 
 ARGUMENTS = tuple(getattr(arm, f"UC_ARM_REG_R{n}") for n in range(4))
 HANDLER = {"IRQ": arm.UC_ARM_REG_R2, "FIQ": arm.UC_ARM_REG_R1}     # what the dispatchers call it from
-KEPT = tuple(getattr(arm, f"UC_ARM_REG_{name}") for name in (*(f"R{n}" for n in range(13)), "LR", "CPSR"))
+KEPT = tuple(getattr(arm, f"UC_ARM_REG_{name}") for name in (*(f"R{n}" for n in range(13)), "SP", "LR", "CPSR"))
 
 CASES = {
     "headset": "a headset goes in and out: line 11",
@@ -247,10 +247,10 @@ class CaseRun(DriverRun):
 
     # what the firmware is made to call
 
-    def call(self, address, *args, then=None):
+    def call(self, address, *args, then=None, thumb=True):
         """Has the next thread that waits for a signal call a function first,
         and passes what it returned to then."""
-        self.wanted.append((address, args, then))
+        self.wanted.append((address | thumb, args, then))
 
     def borrow(self, uc, address, size, _):
         sp = self.reg(arm.UC_ARM_REG_SP)
@@ -267,11 +267,18 @@ class CaseRun(DriverRun):
                 then(result)
         if self.wanted:
             function, args, then = self.wanted.popleft()
-            self.borrowed = sp, [self.reg(register) for register in KEPT], then
+            kept = [self.reg(register) for register in KEPT]
+            sp = kept[KEPT.index(arm.UC_ARM_REG_SP)]
+            if len(args) > len(ARGUMENTS):          # the others go on the stack, which stays a multiple of 8
+                more = args[len(ARGUMENTS):]
+                sp -= len(more) * 4 + 7 & ~7
+                uc.mem_write(sp, struct.pack(f"<{len(more)}I", *more))
+                uc.reg_write(arm.UC_ARM_REG_SP, sp)
+            self.borrowed = sp, kept, then
             for register, value in zip(ARGUMENTS, args):
                 uc.reg_write(register, value)
             uc.reg_write(arm.UC_ARM_REG_LR, BORROWED | 1)
-            uc.reg_write(arm.UC_ARM_REG_PC, function | 1)
+            uc.reg_write(arm.UC_ARM_REG_PC, function)
 
     def at(self, ms, action, *args):
         self.schedule(ms * MS - self.nblocks, lambda: action(*args))
