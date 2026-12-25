@@ -344,8 +344,8 @@ The tables, in the order in which they come:
 
 - **Letters by likelihood**: for each key how many, one byte; then all small letters, 16 bits each, and all
   capitals.
-- **Letters to show**: the same, with a count for capitals too. `0x08161b04` reads them and nothing calls
-  it.
+- **Letters to show**: the same, with a count for capitals too. `0x08161b04` reads them; no call of it
+  was found.
 - **Near blocks**: the places of the first blocks of states, 4 bytes each.
 - **Groups** of the other blocks: 2 bytes for the step from one to the next and 4 for the place of the first.
 - **Sets of keys**: 12 bits for each, a bit for a key.
@@ -373,8 +373,8 @@ steps that were taken off are added again. A state has:
 
 A **block** is a state and those that come right behind it. The first state of all begins a word, and
 nothing leads back to it. In a group each block begins at a whole number of steps, with 0 in between; a long
-one takes up several places. The next group follows right behind the last block, or, 9 times, behind its
-whole place.
+one takes up several places. The next group follows right behind the last block, or, in a few places, behind the whole
+place of a short one.
 
 ## Compared with the firmware
 
@@ -393,6 +393,14 @@ asks for and draws is compared.
 | `language 2` | the same, glyphs of five fonts | 558; 2,959 | 0 |
 | `language 7` | the same, of seven | 570; 3,418 | 0 |
 
+Of a glyph the record that `0x08272cf0` makes is compared, and when it is drawn onto 16
+bits, the dots on the target of a plain one and the unpacked strengths of one in
+levels.
+
+The emulator's own JPEG block uses Pillow for the last step too, so the pictures of
+kind `SJPG` show that the heads and the scan are understood, not how the chip
+rounds.
+
 `tools/dictionary_runs.py` does the same for the dictionaries, with keys pressed in a
 message and by calling the firmware's lookup, `0x0816e528`, for every row of up to three keys and for a row
 that takes each step of each state:
@@ -402,14 +410,6 @@ that takes each step of each state:
 | English | 175 | 14,443 | 24,893 | 0 |
 | Hindi | 208 | 6,984 | 16,611 | 0 |
 | Bengali | 214 | 35,125 | 74,878 | 0 |
-
-Of a glyph the record that `0x08272cf0` makes is compared, and when it is drawn onto 16
-bits, the dots on the target of a plain one and the unpacked strengths of one in
-levels.
-
-The emulator's own JPEG block uses Pillow for the last step too, so the pictures of
-kind `SJPG` show that the heads and the scan are understood, not how the chip
-rounds.
 
 ## Open
 
