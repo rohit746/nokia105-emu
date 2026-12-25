@@ -1,15 +1,14 @@
 {
   "summary": {
     "registers": 1198,
-    "modelled": 744,
-    "stubbed": 0,
-    "proven": 426,
+    "modelled": 745,
+    "proven": 453,
     "accesses": 5532853,
-    "modelled_accesses": 4942598,
+    "modelled_accesses": 4942658,
     "interrupts": 17,
     "driven": 17
   },
-  "source": "1f5663677b49b916",
+  "source": "92414d097e62aa3d",
   "scenarios": {
     "tour": "boot, then the main menu, Messages, Calendar and back home",
     "day": "General profile, Alarm1 set for 09:01, backlight timeout, the alarm rung and stopped, the torch on and off",
