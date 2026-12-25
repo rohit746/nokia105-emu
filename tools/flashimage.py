@@ -249,14 +249,11 @@ class Image:
         backup = slice(self.places["boot_header"] + BOOT_HEADER.size, self.places["boot_header"] + BOOT_HEADER.size + flashmap.IMEI_BACKUP)
         out = bytearray(b"\xff" * limit + flash[limit:])
         out[backup] = flash[backup]
-        used = 0
 
         def put(place, data, end=None):
-            nonlocal used
             if place + len(data) > (limit if end is None else end):
                 raise ValueError(f"what starts at {place:#x} needs {len(data)} bytes, more than there is room for")
             out[place:place + len(data)] = data
-            used = max(used, place + len(data))
             return place + len(data)
 
         for name, data in self.code.items():
@@ -273,7 +270,8 @@ class Image:
             for entry in loads[len(STAGES[table]):]:        # memory that is cleared: the source says nothing
                 entry["source"] = moved.get(entry["source"], entry["source"])
             put(self.places[table], write_table(LOAD, loads))
-            words = place // 4 if table == "boot1_scatter_table" else words
+            if table == "boot1_scatter_table":
+                words = place // 4      # of the first stage, for its header
             put(self.places[chips], write_table(CHIP, self.chips[chips]) + write_table(FLASH_LAYOUT, self.layouts))
 
         # both containers: the MMI's, then the kernel's; their descriptors are behind them
@@ -306,7 +304,7 @@ def first_difference(a, b):
 
 
 def check(flash):
-    """What differs when the flash is built again from its parts, or None."""
+    """The Image of the flash, which has to be the same when it is built again."""
     image = Image.decode(flash)
     built = image.encode(flash)
     if built != flash:
