@@ -1,7 +1,8 @@
-# The messages between tasks
+# ThreadX tasks and inter-task messages
 
-Which task sends which signal to which. The phone's tasks talk through the
-queues of its kernel (docs/HARDWARE.md, "ThreadX"): every task has one, and a
+Which task sends which signal to which in the Nokia 105 (TA-1423, SC6531E /
+MOCOR) firmware. The phone's tasks talk through the
+queues of its ThreadX kernel (docs/HARDWARE.md, "ThreadX"): every task has one, and a
 message in it is the address of a signal. Two files hold the map:
 
 - [`queues.csv`](queues.csv): every queue the firmware can create, the task that

@@ -59,7 +59,27 @@ import storage  # noqa: E402
 
 DATA = ROOT / "docs" / "progress.json"
 TRACKS = ROOT / "docs" / "tracks.json"
+SOCIAL_PREVIEW = ROOT / "docs" / "screenshots" / "social-preview.png"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
+PAGE_TITLE = "nokia105-emu — Nokia 105 (TA-1423, SC6531E) Emulator & Reverse Engineering Progress"
+PAGE_DESCRIPTION = (
+    "Live emulation and reverse-engineering progress for nokia105-emu: a Python and Unicorn emulator "
+    "for the Nokia 105 (2022, TA-1423) Series 30+ feature phone running UNISOC / Spreadtrum SC6531E "
+    "(ARM926EJ-S, MOCOR / ThreadX) firmware."
+)
+DOCS = [
+    ("README.md", "README"),
+    ("docs/DUMPING.md", "Dumping firmware"),
+    ("docs/HARDWARE.md", "SC6531E hardware"),
+    ("docs/BOOT.md", "Boot sequence"),
+    ("docs/FLASH.md", "NOR flash & NV storage"),
+    ("docs/DRIVERS.md", "Drivers"),
+    ("docs/MESSAGES.md", "ThreadX messages"),
+    ("docs/DECODERS.md", "Image & voice decoders"),
+    ("docs/RESOURCES.md", "Resource image"),
+    ("docs/INTERFACE.md", "Series 30+ interface"),
+    ("symbols/README.md", "Symbol ledger"),
+]
 MODELLED, PROVEN, UNSEEN = "modelled", "proven", "unseen"
 # what the page calls them; the first of them that holds is a register's state
 STATES = {MODELLED: "modelled", PROVEN: "proven storage", UNSEEN: "not yet looked at"}
@@ -624,10 +644,56 @@ same way. Their numbers are not added to those above.</p>
 """
 
 
+def site_url(repo=REPO):
+    owner, _, name = repo.partition("/")
+    return f"https://{owner}.github.io/{name}/" if name else f"https://github.com/{repo}/"
+
+
+def last_commit_date():
+    try:
+        date = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%cs"],
+                              check=True, capture_output=True, text=True).stdout.strip()
+        return date or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def robots_txt(url=None):
+    url = url or site_url()
+    return f"User-agent: *\nAllow: /\n\nSitemap: {url}sitemap.xml\n"
+
+
+def sitemap_xml(url=None, lastmod=None):
+    url = url or site_url()
+    mod = f"\n    <lastmod>{html.escape(lastmod)}</lastmod>" if lastmod else ""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f'  <url>\n    <loc>{html.escape(url)}</loc>{mod}\n  </url>\n'
+            '</urlset>\n')
+
+
 def page(data, now, past, stale, found):
     esc = html.escape
     s = summary(data, now)
     repo = f"https://github.com/{REPO}"
+    url = site_url()
+    image = f"{url}social-preview.png"
+    ld_json = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "nokia105-emu",
+        "description": PAGE_DESCRIPTION,
+        "url": url,
+        "codeRepository": repo,
+        "image": image,
+        "programmingLanguage": ["Python", "C"],
+        "license": f"{repo}/blob/main/LICENSE",
+        "keywords": [
+            "Nokia 105", "TA-1423", "SC6531E", "UNISOC", "Spreadtrum",
+            "Series 30+", "MOCOR", "ThreadX", "ARM926EJ-S", "Unicorn",
+            "feature phone emulator", "reverse engineering",
+        ],
+    }).replace("</", "<\\/")
     tiles = "".join(f"<div><b>{percent(part, whole):.0f}%</b><span>{label}<br>{part:,} of {whole:,}</span></div>"
                     for label, part, whole in bars(s))
     rows = []
@@ -644,13 +710,31 @@ def page(data, now, past, stale, found):
         f"<td>{part:,}/{whole:,} ({percent(part, whole):.1f}%)</td>" for _, part, whole in bars(row)) + "</tr>"
         for date, commit, row in past)
     key = "".join(f'<span><i class="{state}"></i>{STATES[state]} ({n:,})</span>\n' for state, n in counts(s).items())
+    docs_links = " · ".join(f'<a href="{repo}/blob/main/{path}">{esc(label)}</a>' for path, label in DOCS)
     note = ('<p class="warn">The emulator has changed since this was measured: registers it has gained handlers '
             'or proofs for are counted, other changes show after the next <code>make test</code>.</p>') if stale else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nokia105-emu progress</title><style>{CSS}</style></head><body>
+<title>{esc(PAGE_TITLE)}</title>
+<meta name="description" content="{esc(PAGE_DESCRIPTION)}">
+<link rel="canonical" href="{esc(url)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(PAGE_TITLE)}">
+<meta property="og:description" content="{esc(PAGE_DESCRIPTION)}">
+<meta property="og:url" content="{esc(url)}">
+<meta property="og:image" content="{esc(image)}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="nokia105-emu running Nokia 105 (TA-1423) Series 30+ firmware">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(PAGE_TITLE)}">
+<meta name="twitter:description" content="{esc(PAGE_DESCRIPTION)}">
+<meta name="twitter:image" content="{esc(image)}">
+<script type="application/ld+json">{ld_json}</script>
+<style>{CSS}</style></head><body>
 <h1>nokia105-emu progress</h1>
-<p>How much of the hardware that the Nokia 105's firmware uses is emulated. <a href="{repo}">Source</a> ·
+<p>Emulation and reverse-engineering progress for the <strong>Nokia 105 (2022, TA-1423)</strong>, a Series 30+ feature phone
+on the UNISOC / Spreadtrum <strong>SC6531E</strong> (ARM926EJ-S, MOCOR / ThreadX). <a href="{repo}">Source</a> ·
 <a href="progress.json">raw numbers</a> · <a href="{repo}/blob/main/tools/progress.py">how it is counted</a></p>
 {note}<div class="tiles">{tiles}</div>
 <h2>Features</h2><div class="lists"><ul class="yes">{works}</ul><ul class="no">{missing}</ul></div>
@@ -664,6 +748,8 @@ Shared memory with the DSP (0x30000000) is not counted.</p>
 <h2>Interrupt lines the firmware enables</h2><div class="lines">{lines}</div>
 <h2>What was run</h2><ul class="runs">{"".join(f"<li><b>{esc(n)}</b>: {esc(about)}</li>" for n, about in data["scenarios"].items())}</ul>
 <p>Only what these sessions use is counted, so a new session can lower the percentages by using more of the hardware.</p>
+<h2>Documentation</h2>
+<p>{docs_links}</p>
 <h2>History</h2><div class="scroll"><table><tr><th>Date</th><th>Commit</th><th>Modelled</th><th>Proven</th><th>Registers accounted for</th><th>Accesses</th><th>Interrupts</th></tr>{table}</table></div>
 </body></html>
 """
@@ -678,9 +764,14 @@ def render(folder):
               "docs/progress.json was measured with a different source: run make test and commit it")
     data["summary"] = summary(data, now)
     folder.mkdir(parents=True, exist_ok=True)
+    url = site_url()
     (folder / "index.html").write_text(page(data, now, history(), stale, json.loads(TRACKS.read_text())), encoding="utf-8")
     (folder / "progress.svg").write_text(svg(data["summary"]), encoding="utf-8")
     (folder / "progress.json").write_text(dump_json(data))
+    (folder / "robots.txt").write_text(robots_txt(url), encoding="utf-8")
+    (folder / "sitemap.xml").write_text(sitemap_xml(url, last_commit_date()), encoding="utf-8")
+    if SOCIAL_PREVIEW.exists():
+        shutil.copy2(SOCIAL_PREVIEW, folder / "social-preview.png")
 
 
 def main():

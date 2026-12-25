@@ -1,6 +1,7 @@
-# Pictures and the voice of a call
+# Pictures and voice decoders (SC6531E / MOCOR)
 
-Two parts of the firmware that work on data alone: what draws the images of its
+Two parts of the Nokia 105 (TA-1423, SC6531E) firmware that work on data alone:
+what draws the images of its
 resources, and the library that the task T_LVVE runs over the voice of a call.
 Both lie in `kern`, both are ARM code, and the ledger has a row for each
 function (`symbols/image.csv`, `jpeg.csv`, `lcd.csv`, `voice.csv`). All of this

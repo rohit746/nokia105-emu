@@ -1,8 +1,9 @@
-# Dumping the firmware
+# Dumping the Nokia 105 (SC6531E) firmware
 
-The emulator needs two images from your own phone. No firmware is included
-in this repository: it is copyrighted, and a dump also holds data specific
-to your handset (IMEI, calibration), so **do not publish your dump**.
+The emulator needs two images dumped from your own UNISOC / Spreadtrum SC6531E
+phone. No firmware is included in this repository: it is copyrighted, and a
+dump also holds data specific to your handset (IMEI, calibration), so **do not
+publish your dump**.
 
 | File | What | Size |
 |---|---|---|

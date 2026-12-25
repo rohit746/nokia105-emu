@@ -1,6 +1,7 @@
-# The driver layer
+# The SC6531E driver layer
 
-Which code of the firmware runs the hardware, how an interrupt gets to it, and
+Which code of the Nokia 105 (TA-1423, MOCOR / SC6531E) firmware runs the
+hardware, how an interrupt gets to it, and
 what it writes into the log. The ledger (`symbols/README.md`) has a row for each
 function, with its signature, what it does and what shows that; this page is
 the way in. The registers are in [HARDWARE.md](HARDWARE.md).

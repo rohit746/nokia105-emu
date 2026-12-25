@@ -1,12 +1,14 @@
-# nokia105-emu
+# nokia105-emu — Nokia 105 (TA-1423, SC6531E) Emulator
 
-An emulator for the **Nokia 105 (2022, TA-1423)**, a Series 30+ feature
-phone built on the UNISOC **SC6531E** (ARM926EJ-S). It boots an unmodified
-dump of the phone's flash from the boot ROM onward, through the ThreadX
-kernel to the home screen, and the menus can be driven by clicking the keys
-of the phone drawn around the screen, or from your keyboard.
+An emulator and reverse-engineering project for the **Nokia 105 (2022, TA-1423)**,
+an HMD Global **Series 30+ (S30+)** feature phone built on the
+**UNISOC / Spreadtrum SC6531E** SoC (ARM926EJ-S). It boots an unmodified
+dump of the phone's 4 MB NOR flash from the boot ROM onward, through the
+**MOCOR / ThreadX** kernel to the home screen, and the menus can be driven
+by clicking the keys of the phone drawn around the screen, or from your
+keyboard.
 
-![Boot logo, home screen, main menu, Messages and the Snake menu](docs/screenshots/banner.png)
+![Nokia 105 (TA-1423) emulator screenshots: boot logo, home screen, main menu, Messages and the Snake menu](docs/screenshots/banner.png)
 
 The CPU is emulated with [Unicorn](https://www.unicorn-engine.org/); the
 chip's peripherals are reimplemented in Python from what the firmware
@@ -20,7 +22,7 @@ enough of the DSP mailbox to get past start-up.
 **No firmware is included.** You need to dump your own phone; see
 [docs/DUMPING.md](docs/DUMPING.md).
 
-<p align="center"><img src="docs/screenshots/tour.gif" alt="Navigating the menus" width="256"></p>
+<p align="center"><img src="docs/screenshots/tour.gif" alt="Nokia 105 Series 30+ menus running in nokia105-emu" width="256"></p>
 
 ## Status
 
@@ -128,7 +130,7 @@ The home screen appears within a few seconds: the window runs the boot
 ahead of real time (`--slow-boot` shows it at the phone's own pace, about
 7.5 s).
 
-<p align="center"><img src="docs/screenshots/window.png" alt="The live window: the home screen inside a drawing of the phone" width="232"></p>
+<p align="center"><img src="docs/screenshots/window.png" alt="Nokia 105 (TA-1423) live emulator window showing the Series 30+ home screen" width="232"></p>
 
 ### Controls
 
@@ -408,17 +410,23 @@ below L2 without a note.
   JPEG and decodes that with Pillow, then does the hardware's colour
   conversion and scaling.
 
-[docs/HARDWARE.md](docs/HARDWARE.md) has the register-level notes: memory
-map, every modelled peripheral, and the firmware addresses behind them.
-[docs/BOOT.md](docs/BOOT.md) follows the phone from reset to its first task, and
-[docs/MESSAGES.md](docs/MESSAGES.md) maps the messages between its tasks.
-[docs/DRIVERS.md](docs/DRIVERS.md) goes through the drivers, the interrupt
-handlers and the IDs in the firmware's log.
-[docs/DECODERS.md](docs/DECODERS.md) has the firmware's image formats and what
-its voice library does in a call, and [docs/RESOURCES.md](docs/RESOURCES.md) the
-resource image: pictures, tones, texts by language and fonts.
-[docs/INTERFACE.md](docs/INTERFACE.md) goes through the tables of the interface: which function is
-behind each window, menu item and dial code, and where it leads.
+## Documentation
+
+Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6531E and Nokia 105 (TA-1423, MOCOR / Series 30+):
+
+| Document | Contents |
+|---|---|
+| [docs/DUMPING.md](docs/DUMPING.md) | Dumping `flash.bin` and `bootrom.bin` from an SC6531E phone with `spd_dump`, and unpacking the firmware for Ghidra |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | SC6531E memory map, peripheral register layouts, interrupts, ThreadX internals and firmware addresses |
+| [docs/BOOT.md](docs/BOOT.md) | Cold boot path from the SC6531E boot ROM and first boot stage to the first ThreadX task |
+| [docs/FLASH.md](docs/FLASH.md) | Byte-by-byte map of the 4 MB NOR flash, LZMA pages and NV item storage |
+| [docs/DRIVERS.md](docs/DRIVERS.md) | Firmware drivers, interrupt handlers, log IDs and assertions |
+| [docs/MESSAGES.md](docs/MESSAGES.md) | ThreadX task queues and inter-task message map |
+| [docs/DECODERS.md](docs/DECODERS.md) | Firmware image formats and the voice library used during calls |
+| [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
+| [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
+| [symbols/README.md](symbols/README.md) | Firmware symbol ledger and Ghidra workflow |
+| [registers/README.md](registers/README.md) | Hardware registers proven to be plain storage |
 
 ## Layout
 

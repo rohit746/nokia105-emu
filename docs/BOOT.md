@@ -1,7 +1,8 @@
-# From reset to the first task
+# From reset to the first task (SC6531E boot sequence)
 
-How the phone gets from the boot ROM's first instruction to the first task of
-its kernel. Every function named here has a row in [`symbols/`](../symbols/README.md)
+How the Nokia 105 (TA-1423, UNISOC / Spreadtrum SC6531E) gets from the boot
+ROM's first instruction to the first task of its MOCOR / ThreadX kernel. Every
+function named here has a row in [`symbols/`](../symbols/README.md)
 with what it does, its signature and the evidence.
 
 **Observed** means that `tools/boot.py` shows it: the emulator runs the phone's

@@ -6078,6 +6078,18 @@ class Progress(MachineCase):
             self.assertIn(f'<i class="{state}"></i>{progress.STATES[state]} ({n:,})', page)
             self.assertIn(f"{n:,} {progress.STATES[state]}", picture)
             self.assertIn(f"i.{state}{{" if state != progress.UNSEEN else "var(--unseen)}", page)
+        url = progress.site_url()
+        self.assertIn(f'<link rel="canonical" href="{url}">', page)
+        self.assertIn('<meta name="description" content="', page)
+        self.assertIn(f'<meta property="og:image" content="{url}social-preview.png">', page)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+        self.assertIn('"@type": "SoftwareSourceCode"', page)
+        self.assertIn('docs/HARDWARE.md', page)
+        self.assertIn(f"Sitemap: {url}sitemap.xml", (self.dir / "site" / "robots.txt").read_text())
+        sitemap = ElementTree.parse(self.dir / "site" / "sitemap.xml").getroot()
+        locs = [el.text for el in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        self.assertEqual(locs, [url])
+        self.assertTrue((self.dir / "site" / "social-preview.png").is_file())
 
 
 class ProvenStorage(TempDir):
