@@ -236,18 +236,15 @@ address,kind,name,module,level,evidence
 0x0437bc4c,label,,flash,L0,observed: 64 KB RAM buffer into which 0x080c9940 copies the first 64 KB of flash
 0x043b0000,label,,flash,L0,observed: 0x0002269c decodes rsrc's pages to frames from here on
 0x0800ada8,thumb,,flash,L0,inferred: reads 0x20 bytes from 0x00000058 through 0x081ed5cc and compares four 8-byte blocks against the NV items loaded by 0x0800adec
-0x0800adec,thumb,,flash,L0,"inferred: reads four 8-byte NV items (ids 5, 377, 390 and 484 at 0x08117038) through 0x0400d9b6"
 0x0800ae62,thumb,,flash,L0,"inferred: when 0x0806c37a returns 0, loads the four NV items via 0x0800adec and writes 0x20 bytes to 0x00000058 through 0x081ed626"
 0x0800ae94,thumb,,flash,L0,observed: returns the comparison status stored by 0x0800ae2c
 0x0806c2a0,thumb,,flash,L0,observed: reads efuse block 2 to check whether secure boot is enabled (0 in the emulator)
 0x0806c37a,thumb,,flash,L0,observed: jumps to 0x0806c2a0 to test efuse secure boot
 0x0807d88a,thumb,,flash,L0,observed: reads an 8-byte IMEI NV item through 0x080804ac and 0x0400d9b6
-0x080804ac,thumb,,flash,L0,observed: maps SIM slot 0 and 1 to NV item ids 5 and 377
 0x080c9940,thumb,,flash,L0,observed: copies the first 64 KB of flash to 0x0437bc4c and saves the word at 0x00000024
 0x080c9958,label,,flash,L0,observed: reads the first stage's word count at 0x00000024 right after 0x080c9940 copies the first 64 KB of flash
 0x080c996c,thumb,,flash,L0,"inferred: for type 2, reads up to 0x284 bytes from 0x0437bc4c + 0x58 (flash 0x00000058 to 0x000002dc)"
 0x080c99a4,thumb,,flash,L0,"inferred: for type 2, writes up to 0x284 bytes to 0x0437bc4c + 0x58 and writes the sector back to flash via 0x040c3fd2 and 0x040c3b4e"
-0x080f96bc,thumb,,flash,L0,observed: reads fields of the record at 0x00388000 through 0x040c3834
 0x080f9788,label,,flash,L0,"inferred: the size of the record at 0x00388000, 0x1a18"
 0x08117038,label,,flash,L0,"inferred: table of four 16-bit NV item ids (5, 377, 390 and 484) that 0x0800adec reads"
 0x081ed588,thumb,,flash,L0,observed: creates the mutex and calls 0x080c9940

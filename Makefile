@@ -22,10 +22,10 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# checks the unit tests, the ledger's veneers, the messages, the resources and the
-# interface's tables against your dump, then the regression scenarios while measuring
-# the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages resources interface
+# checks the unit tests, the ledger's veneers, the messages, the resources, the
+# interface's tables and the storage against your dump, then the regression scenarios
+# while measuring the progress page's numbers in the same run, so commit docs/progress.json
+test: unit veneers messages resources interface storage
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -34,6 +34,7 @@ unit: all
 	$(PYTHON) -I tests/test_flashmap.py
 	$(PYTHON) -I tests/test_resources.py
 	$(PYTHON) -I tests/test_interface.py
+	$(PYTHON) -I tests/test_nvstore.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -60,6 +61,10 @@ resources:
 interface:
 	$(PYTHON) -I tools/interface.py check
 
+# docs/nv-items.csv and nvstore.py against the firmware, the dump and the runs
+storage: all
+	$(PYTHON) -I tools/nv_items.py check
+
 # symbols/veneer.csv against the firmware
 veneers: all
 	$(PYTHON) -I tools/veneers.py check
@@ -79,4 +84,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages resources interface veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages resources interface storage veneers rebuild test-update
