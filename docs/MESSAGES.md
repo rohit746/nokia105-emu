@@ -96,8 +96,8 @@ T_P_MN ---------- 1601-1674 --> T_P_SIM          (answers 1102-1144, 1340-13b2)
 T_P_RRA serves both SIMs. It passes most signals on under another number, from
 the table at `0x0811d8a8`: a request 0x12nn for layer 1 becomes 0x0cnn, those
 from 0x1224 to 0x122b become 0x1b04 to 0x1b0b for the data link, and the data
-link's 0x1241 to 0x124a become 0x1e2f to 0x1e38 for T_P_RRC (inferred but for
-0x1202, 0x1218 and 0x122b, which the runs show).
+link's 0x1241 to 0x124a become 0x1e2f to 0x1e38 for T_P_RRC (the runs show it for
+0x1201 to 0x1203, 0x1206, 0x1208, 0x1218 and 0x122b; the others are inferred).
 
 Most of these tasks find the function for a signal in a table (`tools/messages.py`,
 `TABLES`). T_P_MN looks most signals up twice, the second time by the state of
@@ -106,7 +106,8 @@ have a function for each signal and state.
 
 What the DSP says becomes a signal from 0x0c39 to 0x0c51; [DSP.md](DSP.md) has the messages behind them.
 
-**Layer 1's nine states** (inferred; the state is at `0x042fc378`):
+**Layer 1's nine states** (0 to 3 observed in the runs, which find no cell, the others
+inferred; the state is at `0x042fc378`):
 0 at rest, 1 started, 2 the first power sweep, 3 reading cells before one is
 chosen, 4 idle, 5 idle with a power sweep, 6 idle and reading every block of the
 common channel, 7 random access, 8 on a channel of its own. When the DSP needs
@@ -129,8 +130,8 @@ T_P_RRC keeps everything about one SIM in one context, 0x5b44 bytes on its
 stack (`0x04303c04`). A function gets each signal with that context, by the state
 at its start, and answers 0 when it is done, 1 when the signal means nothing in
 this state and 2 when it has to wait: then the task sets it aside and tries again
-after the next one (`0x0405d358`). All of this is inferred from the code: no run
-has a network.
+after the next one (`0x0405d358`). No run has a network, so all but the search for
+a cell is inferred from the code.
 
 | State | What | Substates, by the firmware's own names |
 |---|---|---|
@@ -142,7 +143,8 @@ has a network.
 
 - **Finding a cell:** measure all channels (0x1203), find the BSIC of the
   strongest six (0x1208), read who they are (0x1206), camp on the one that suits
-  (0x1204). `0x0406e19e` takes each next step.
+  (0x1204). `0x0406e19e` takes each next step. Without a cell it goes on with BSICs until
+  0x1218 ends the attempt, and measures again when `RR_RESTART_EXP_IND` comes (observed).
 - **In idle** `0x04070fae` compares seven cells every second, and a search for
   other networks (`0x0406fdfa`) runs beside that.
 - **A connection:** CHANNEL REQUEST (0x120a), the first channel (0x120c), the
@@ -205,19 +207,19 @@ all that are known, and those the runs show.
 | `Q_MIDI` | T_MIDI: nothing: waits on event flags |  |  |  |  |
 | `Q_MMIPB_PB_TASK` | MMIPB_PB_TASK | 4 | 2 | T_P_APP | caller |
 | `Q_PGA_ADJ_TASK` | PGA_ADJ_TASK | 2 |  |  | caller |
-| `Q_P_APP` | T_P_APP | 218 | 26 | CHGMNG_SRV, MMIPB_PB_TASK, System Timer Thread, T_AUDIO, T_KPDSVR, T_P_MN, T_TIMESVR | T_P_APP, T_P_APP_FILE_TASK, T_P_LAYER1, T_USBSERVICE_HANDLER, T_USB_VBUS_HANDLER, caller |
+| `Q_P_APP` | T_P_APP | 218 | 27 | CHGMNG_SRV, MMIPB_PB_TASK, System Timer Thread, T_AUDIO, T_KPDSVR, T_P_MN, T_TIMESVR | T_P_APP, T_P_APP_FILE_TASK, T_P_LAYER1, T_USBSERVICE_HANDLER, T_USB_VBUS_HANDLER, caller |
 | `Q_P_APP_FILE_TASK` | T_P_APP_FILE_TASK | 18 |  |  | T_P_APP |
-| `Q_P_ATC` | T_P_ATC | 118 | 13 | T_P_MN | System Timer Thread, caller |
-| `Q_P_CALIBRATION` | T_P_CALIBRATION | 34 |  |  | T_DIAG, T_P_LAYER1, T_P_RRC |
+| `Q_P_ATC` | T_P_ATC | 118 | 14 | T_P_MN | System Timer Thread, caller |
+| `Q_P_CALIBRATION` | T_P_CALIBRATION | 34 |  |  | T_DIAG, T_P_LAYER1, T_P_RRC, interrupt |
 | `Q_P_CC` | T_P_CC | 87 | 3 | T_P_MN, set-up | System Timer Thread, T_P_processMM |
 | `Q_P_CC_2` | T_P_CC_2: as Q_P_CC |  |  |  |  |
 | `Q_P_DL` | T_P_DL | 13 | 1 | T_P_RRA | System Timer Thread, T_P_LAYER1 |
-| `Q_P_LAYER1` | T_P_LAYER1 | 86 | 5 | T_P_APP, T_P_RRA | T_P_LAYER1, T_P_RRC, T_P_SCT, caller |
-| `Q_P_MN` | T_P_MN | 254 | 18 | T_P_APP, T_P_CC, T_P_NVSMS, T_P_SIM, T_P_processMM | System Timer Thread, T_P_MN, T_P_RRA, T_P_RRC, T_P_SMR, T_P_SS, caller |
+| `Q_P_LAYER1` | T_P_LAYER1 | 86 | 11 | T_P_APP, T_P_LAYER1, T_P_RRA, interrupt | T_P_RRC, T_P_SCT, caller |
+| `Q_P_MN` | T_P_MN | 254 | 20 | T_P_APP, T_P_CC, T_P_NVSMS, T_P_SIM, T_P_processMM | System Timer Thread, T_P_MN, T_P_RRA, T_P_RRC, T_P_SMR, T_P_SS, caller |
 | `Q_P_MN_2` | T_P_MN_2: as Q_P_MN |  |  |  |  |
 | `Q_P_NVSMS` | T_P_NVSMS | 7 | 4 | T_P_APP, T_P_MN |  |
-| `Q_P_RRA` | T_P_RRA | 80 | 6 | T_P_RRC | System Timer Thread, T_P_DL, T_P_LAYER1, T_P_MN |
-| `Q_P_RRC` | T_P_RRC | 83 | 5 | T_P_processMM, set-up | System Timer Thread, T_DIAG, T_P_MN, T_P_RRA, caller |
+| `Q_P_RRA` | T_P_RRA | 80 | 11 | System Timer Thread, T_P_LAYER1, T_P_RRC | T_P_DL, T_P_MN |
+| `Q_P_RRC` | T_P_RRC | 83 | 9 | System Timer Thread, T_P_RRA, T_P_processMM, set-up | T_DIAG, T_P_MN, caller |
 | `Q_P_RRC_2` | T_P_RRC_2: as Q_P_RRC |  |  |  |  |
 | `Q_P_SCT` | T_P_SCT | 5 |  |  | T_P_LAYER1, T_P_processMM |
 | `Q_P_SIM` | T_P_SIM | 55 | 5 | System Timer Thread, T_P_APP, T_P_MN | T_DIAG, T_P_ATC, T_P_SIM, T_P_processMM, caller |
@@ -228,7 +230,7 @@ all that are known, and those the runs show.
 | `Q_P_SMR_2` | T_P_SMR_2: as Q_P_SMR |  |  |  |  |
 | `Q_P_SS` | T_P_SS | 9 | 1 | set-up | T_P_MN, T_P_processMM |
 | `Q_P_SS_2` | T_P_SS_2: as Q_P_SS |  |  |  |  |
-| `Q_P_processMM` | T_P_processMM | 48 | 8 | T_P_CC, T_P_MN, set-up | System Timer Thread, T_P_RRC, T_P_SCT, T_P_SIM, T_P_SMC, T_P_SS |
+| `Q_P_processMM` | T_P_processMM | 48 | 10 | T_P_CC, T_P_MN, T_P_RRC, set-up | System Timer Thread, T_P_SCT, T_P_SIM, T_P_SMC, T_P_SS |
 | `Q_P_processMM_2` | T_P_processMM_2: as Q_P_processMM |  |  |  |  |
 | `Q_SPRD_CODEC_TASK` | SPRD_CODEC_TASK | 1 | 1 | System Timer Thread, T_AUDIO, T_P_APP, hisr2 |  |
 | `Q_SX_UDC_SRV` | T_SX_UDC_SRV | 6 |  |  | interrupt |
@@ -242,7 +244,7 @@ all that are known, and those the runs show.
 | `Q_aud_mux` | T_aud_mux: nothing: waits on event flags |  |  |  |  |
 | `Q_esd_TASK` | esd_TASK | 2 | 1 | System Timer Thread | caller |
 | `RECORD_DEBUG_DATA_QUEUE` | RECORD_DEBUG_DATA_PROCESS | 1 |  |  | caller |
-| `RTOS_Manage_Queue` | RTOS_Manage | 2 |  |  | caller |
+| `RTOS_Manage_Queue` | RTOS_Manage | 2 | 1 | System Timer Thread | caller |
 | `SCM_QUEUE` | SCM_TASK: nothing: waits on event flags |  |  |  |  |
 | `T_BMP_DEC_QUEUE` | T_BMP_DEC | 1 |  |  | caller |
 | `T_GIF_DEC_QUEUE` | T_GIF_DEC | 1 |  |  | caller |

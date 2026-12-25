@@ -17,7 +17,7 @@ LCD controller and panel, the JPEG decoder and colour converter, the image
 rotator, the FM tuner, keypad, the two UARTs, the PMIC (RTC and alarm, ADC, charger, external interrupts, audio
 codec, backlight LEDs), eFuse, GPIO, USB, the SD host controller, the DMA controller and
 voice-band codec that play sound, and
-enough of the DSP mailbox to get past start-up.
+what the DSP answers until the phone searches a cell.
 
 **No firmware is included.** You need to dump your own phone; see
 [docs/DUMPING.md](docs/DUMPING.md).
@@ -101,7 +101,8 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No network: the DSP is only a stub. With `--sim-card` it is "No service", without one
+- No network: the DSP's program doesn't run. Something answers in its place, so the phone measures all
+  channels and searches them for a cell, but there is none. With `--sim-card` it is "No service", without one
   "No SIM card".
 - Call audio is silent.
 - No camera.
@@ -467,11 +468,11 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py`, `efuse.py` | battery and charger, and the fuses with the calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
-| `dsp.py` | DSP mailbox stub: enough to start ([docs/DSP.md](docs/DSP.md) has the rest) |
+| `dsp.py` | what the DSP answers: its upload, the start, the power sweep and the search for a cell ([docs/DSP.md](docs/DSP.md)) |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -483,7 +484,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/mailbox.py`, `tools/dspaccess.py` | every access to the memory shared with the DSP: checks `docs/dsp-memory.csv` and `docs/dsp-messages.csv` against the code (`make mailbox`) |
-| `tools/dspplay.py` | plays a DSP that answers, to see what layer 1 needs; `tests/sessions/` has what goes by |
+| `tools/dspplay.py` | what goes by between the phone and its DSP, also with an answer left out or with a made-up cell; `tests/sessions/` has it |
 | `tools/dspdis.py`, `tools/teak.py` | disassembles the DSP's program, and measures which instruction set it has (`make dspcode`); the table of its instructions, `docs/teak-instructions.csv` ([docs/DSP-CODE.md](docs/DSP-CODE.md)) |
 | `tools/teakra_check.py`, `tools/teakra_dump.cpp` | compare that table with another disassembler, which isn't part of the repository |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |

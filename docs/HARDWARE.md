@@ -2987,14 +2987,14 @@ register (`0x0400379a`, the menu after an assertion) can reach these too.
 ### DSP
 
 The DSP (GSM baseband) shares memory at `0x30000000`. While it starts, the ARM writes
-what it wants at `0x30000000` and the DSP acknowledges in `0x30000002`. The
-emulator only acknowledges and raises the "booted" interrupt (line 21), so
-there is no radio. [DSP.md](DSP.md) has the whole of it: every field and every message, the
+what it wants at `0x30000000` and the DSP acknowledges in `0x30000002`. Its program doesn't run
+here: `dsp.py` keeps it and answers in its place, so layer 1 measures all channels and searches a
+cell, and finds none. [DSP.md](DSP.md) has the whole of it: every field and every message, the
 interrupts, and what the firmware needs of a DSP to go on. Its program is CEVA TeakLite code (observed),
 and so the DSP most likely a TeakLite (inferred): [DSP-CODE.md](DSP-CODE.md).
 
-Once it runs, both talk through rings in that memory (observed for the commands; for the frames,
-messages, received blocks and levels with a DSP that `tools/dspplay.py` plays; the others inferred):
+Once it runs, both talk through rings in that memory (observed for the commands, messages, frames and
+levels; for received blocks with the made-up cell of `tools/dspplay.py`; the others inferred):
 
 | From | Entries | Written, read | What | Function |
 |---|---|---|---|---|
@@ -3106,7 +3106,7 @@ Not in the table: the eFuse block has clock 27 and reset 22 (`0x000214b0`, `0x00
 the voice-band codec reset 18 (`0x0407f550`), the FM tuner clock 29 and reset 23
 (`0x040175f8`), with bits 9 and 21 of `0x8b0000ac` (`0x04017d14`), and the DSP reset 16
 (`0x0001dbf0`). Of the resets only those of the picture block, the image rotator, the card slot,
-the USB, the keypad, the UARTs, the digital EIC and the FM tuner do something in the emulator.
+the USB, the keypad, the UARTs, the digital EIC, the FM tuner and the DSP do something in the emulator.
 
 **Sleep.** With nothing to run the scheduler calls `0x0001fb20`. What it does (inferred
 from its code; observed where the runs say so):
@@ -3417,8 +3417,7 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
   `0x0001ae1c`). Bits 2 to 5 of `0x205000b0` choose the bus it watches. The code gets
   there in two ways. Layer 1's task turns it on as the last step of its start
   (`0x0402cd44`, `0x0402f544`), to stop the phone when the word at `+0x23e` of the DSP's
-  shared memory gets a wrong value. No run of the phone gets that far, as the task waits for the DSP
-  before; the sessions of `tools/dspplay.py` do. And every assertion turns it off (`0x00011032`, observed in a run with one).
+  shared memory gets a wrong value (observed: that it is turned on). And every assertion turns it off (`0x00011032`, observed in a run with one).
 - **Parallel LCD bus** `0x20800000`, LCM in the table of clocks ("Clocks, resets and
   sleep"): bit 1 of `+0x08` while it is busy, and a word to write for each of four
   chip selects, `+0x10` to `+0x40`: 0x28 or 1, to start a picture. Dead on this phone
@@ -3428,8 +3427,8 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
   display (`0x0403797c`). The firmware turns the block's clock on all the same.
 - **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more
   word behind it, the answer at `+0x14`. 0xffff is a failed check of the DSP's,
-  5 and 0x6a how long the chip may sleep (`0x04009934`). The DSP's program doesn't run here, so it
-  never asks; `dsp.py` answers for it only as far as the ARM waits.
+  5 and 0x6a how long the chip may sleep (`0x04009934`). The DSP's program doesn't run here, and
+  `dsp.py` never asks.
 
 ## Boot requirements
 

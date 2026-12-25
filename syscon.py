@@ -17,8 +17,8 @@ that read gave them; for the one that sets, either would do.
 
 Of the resets, those of the picture block (0x04058f38), the card slot
 (0x04080392), the USB (0x0001d256), the keypad (bit 0, 0x0001ca5e), the UARTs (bits 2 and 3,
-0x0001cf7a, 0x0001cfb2), the digital EIC (bit 20, 0x0001cd86) and the FM tuner (bit 23, 0x040175f8)
-reach a model. With the keypad's each stage of the boot finds a key
+0x0001cf7a, 0x0001cfb2), the digital EIC (bit 20, 0x0001cd86), the FM tuner (bit 23, 0x040175f8)
+and the DSP (bit 16, 0x0001dbf0) reach a model. With the keypad's each stage of the boot finds a key
 that is held anew.
 
 Memory's analogue part (0x0001f6fe): bit 25 of 0x8b000274 has it sleep, and
@@ -37,6 +37,7 @@ they do with an empty socket, for which that isn't known from a phone.
 """
 from functools import partial
 
+import dsp
 import tuner
 
 RESETS_AHB, GATES_AHB = 0x20500040, 0x20500080
@@ -84,8 +85,11 @@ class Syscon:
             self.m.sdio.on_reset(value)
             self.m.usb.on_reset(value)
             self.m.rotator.on_reset(value)
-        if register == RESETS_APB and on:
-            self.on_reset(value)
+        if register == RESETS_APB:
+            if on:
+                self.on_reset(value)
+            if value & dsp.RESET_APB:
+                self.m.dsp.hold(on)
 
     def on_reset(self, value):
         if value & RESET_KEYPAD:

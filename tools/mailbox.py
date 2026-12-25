@@ -83,7 +83,7 @@ class Message(NamedTuple):
     carries: str
     code: tuple         # who sends it, or who takes it
     needs: str          # what the firmware needs to go on
-    stub: str           # what dsp.py does
+    emulator: str       # what dsp.py does
     seen: str
     evidence: str
 
@@ -260,7 +260,7 @@ def file_problems(memory, messages, known):
             yield f"{f.name}: who writes it doesn't fit the functions"
         yield from (f"{f.name}: 0x{a:08x} isn't in the ledger" for a in f.writes + f.reads if a not in known)
     for m in messages:
-        if m.kind not in KINDS or m.way not in ("ARM > DSP", "DSP > ARM") or m.seen not in SEEN or not m.needs or not m.stub:
+        if m.kind not in KINDS or m.way not in ("ARM > DSP", "DSP > ARM") or m.seen not in SEEN or not m.needs or not m.emulator:
             yield f"{m.kind} {m.number}: a column is wrong"
         if m.kind not in reached and f"{m.kind} {m.number}" not in reached:
             yield f"{m.kind} {m.number}: no field leads to it"

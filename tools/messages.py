@@ -126,7 +126,7 @@ class Tracer(emu.Machine):
         self.sent = collections.Counter()       # (queue, signal, sender, call) -> how often
         self.received = collections.Counter()   # (queue, signal, receiver) -> how often
         self.queues = {}                        # name -> capacity
-        self.signal_calls = {}                  # thread -> the call of SIGNAL_SEND it is in
+        self.signal_calls = {}                  # caller() -> the call of SIGNAL_SEND it is in
         self.takings = {}                       # (stack pointer, return address) -> queue, where the message goes
         self.returns = set()
         for address, seen in ((SIGNAL_SEND, self.on_signal), (QUEUE_CREATE, self.on_create), (QUEUE_SEND, self.on_send),
@@ -155,6 +155,11 @@ class Tracer(emu.Machine):
             return SETUP if state == threadx.INITIALIZING else INTERRUPT
         return self.text(self.word(self.word(threadx.CURRENT) + 0x28))
 
+    def caller(self):
+        """Who runs, for signal_calls: an interrupt that sends a signal of its
+        own may come while the thread it stopped is about to send one."""
+        return self.word(threadx.CURRENT), bool(self.word(threadx.SYSTEM_STATE))
+
     def queue(self, address):
         return self.text(self.word(address + 4))
 
@@ -163,7 +168,7 @@ class Tracer(emu.Machine):
         return self.word(self.word(pointer)) & 0xffff
 
     def on_signal(self, address):
-        self.signal_calls[self.word(threadx.CURRENT)] = (self.reg(arm.UC_ARM_REG_LR) & ~1) - 4
+        self.signal_calls[self.caller()] = (self.reg(arm.UC_ARM_REG_LR) & ~1) - 4
 
     def on_create(self, address):
         name, words, size = self.reg(arm.UC_ARM_REG_R1), self.reg(arm.UC_ARM_REG_R2), self.word(self.reg(arm.UC_ARM_REG_SP))
@@ -171,7 +176,7 @@ class Tracer(emu.Machine):
 
     def on_send(self, address):
         queue, signal = self.reg(arm.UC_ARM_REG_R0), self.signal(self.reg(arm.UC_ARM_REG_R1))
-        call = self.signal_calls.pop(self.word(threadx.CURRENT), None)
+        call = self.signal_calls.pop(self.caller(), None)
         self.sent[self.queue(queue), signal, self.thread(), call] += 1
 
     def on_receive(self, address):

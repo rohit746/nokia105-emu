@@ -165,7 +165,7 @@ REMAP_REG = 0x205000e0
 
 MMIO_REGIONS = [
     (0x20000000, 0x01000000),  # AHB peripherals (SFC at 0x20a00000)
-    (0x30000000, 0x00010000),  # 16-bit stores (0x16868); probably DSP shared memory
+    (0x30000000, 0x00010000),  # 16-bit stores (0x16868); shared with the DSP (dsp.py)
     (0x69000000, 0x00001000),  # SPI1, drives the LCD (fpdoom sys_data.spi = 0x69 << 24)
     (0x80000000, 0x10000000),  # APB peripherals (global regs at 0x8b000000)
     (0x90000000, 0x00100000),  # USB controller
@@ -272,7 +272,7 @@ class Machine:
         self.explain = faults.Explainer(faults.Code(self.read_code), ROOT / "symbols", args.out / "fault.txt")
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
-        self.dsp = dsp.Dsp(self)
+        self.dsp = self.make_dsp()
         self.pmic = pmic.Pmic(self, args.rtc_time)
         # the power key is let go after --power-key-ms: the EIC sees the change
         self.schedule(args.power_key_ms * BLOCKS_PER_MS, self.pmic.update)
@@ -373,6 +373,10 @@ class Machine:
         self.update_deadline()
         self.uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._guard(self._on_unmapped, False))
         self.uc.hook_add(UC_HOOK_INTR, self._guard(self._on_intr))
+
+    def make_dsp(self):
+        """The DSP of this phone; tools/dspplay.py has one of its own."""
+        return dsp.Dsp(self)
 
     def _connect(self, *devices):
         """Collect the registers each device handles."""
@@ -1359,6 +1363,7 @@ class Machine:
                    f"{self.vbc.samples} samples")
         out.append(f"mmu: sctlr={arm_exc.cp15(uc, 1):08x} ttbr={arm_exc.cp15(uc, 2):08x} "
                    f"dacr={arm_exc.cp15(uc, 3):08x}; exceptions delivered: {self.exc.counts}")
+        out.append(self.dsp.summary())
         out.append("code at pc:")
         out += self.disasm_at(vals[15])
         last = self.blocks if not self.fast else [self.clock.last_addr]
@@ -1375,7 +1380,7 @@ class Machine:
         (self.args.out / "report.txt").write_text(text + "\n")
         (self.args.out / "psram.bin").write_bytes(bytes(uc.mem_read(PSRAM_BASE, PSRAM_SIZE)))
         (self.args.out / "iram.bin").write_bytes(bytes(uc.mem_read(IRAM_BASE, IRAM_SIZE)))
-        print(text if len(stats) < 80 else "\n".join(out[:12] + [
+        print(text if len(stats) < 80 else "\n".join(out[:13] + [
             f"... full register table in {self.args.out / 'report.txt'}"]))
 
 

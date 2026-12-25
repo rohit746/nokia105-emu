@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
-"""Sessions between the firmware and a DSP that this tool plays, to see what
-layer 1 needs of a DSP (docs/DSP.md).
+"""Sessions between the firmware and the DSP (dsp.py): what goes by in the
+memory they share, and what layer 1 does without one answer or another
+(docs/DSP.md).
 
 usage: .venv/bin/python -I tools/dspplay.py run SESSION [--without ANSWER] [--ms N]
        .venv/bin/python -I tools/dspplay.py capture      write tests/sessions/
-       .venv/bin/python -I tools/dspplay.py check        compare those files, and the places that the
-                                                         sessions touch, with the runs and the code
+       .venv/bin/python -I tools/dspplay.py check        compare those files, the program that the DSP got, and
+                                                         the places that the sessions touch, with the runs and the code
 
-The phone keeps dsp.py, which answers only while the DSP starts. Here Player
-answers in its place, in memory that the emulator has anyway: it takes the
-commands from their ring, says that the tables came, works off a frame every
-4.6 ms, measures no signal but on the channels it is told of, and finds the cells
-it is told of. It decodes nothing and knows no real cell. So what the firmware
-does with an answer is observed, and that a real DSP gives the same one isn't.
-
-  stub      the phone as it is: it waits for the first answer
-  search    no cell anywhere: both power sweeps, and the search for a cell on the first channel
+  silent    the DSP answers no table: layer 1 waits for the first answer
+  search    the phone as it is, with no cell anywhere: both power sweeps, and the search for a cell on the first channel
   cell      one cell, made up: its synchronisation burst is found and its system information is read;
             its file begins when the second sweep is reported, as all before goes as in "search"
 
@@ -43,9 +37,12 @@ import io
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import dsp  # noqa: E402
+import dsp_extract  # noqa: E402
 import emu  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
@@ -53,18 +50,31 @@ from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
 FOLDER = ROOT / "tests" / "sessions"
-SHARED, DSP_IRQ = 0x30000000, 0x8b000160
 SIGNAL_SEND, STATE_SET = 0x00019340, 0x0402d36a
 RTC = "2026-10-29T09:00:05"
 MS = options.BLOCKS_PER_MS
-FRAME_MS = 4.615
-FRAMES, FRAME, FRAMES_END, FRAMES_AT, MORE = 26, 0x16, 0x23c, 0x23e, 0xeea
-COMMANDS, MESSAGES, BLOCKS, LEVELS = (0x33c, 8, 10), (0x390, 8, 10), (0x40c, 6, 72), (0x5c0, 30, 8)    # place, entries, bytes
-RUNS = 0xfde                    # 0x0402f428 writes 0xffff there before the DSP starts with its program
-NONE = 0xffff
-WEAK, STRONG = 5 << 4, 60 << 4  # levels, in sixteenths of a dB over -110 dBm
-CELL = 20, 5                    # the channel and the code of the cell in the session "cell"
 WITHOUT = "tables", "slept", "stopped", "frames", "wanted", "levels", "measured", "search"
+# the messages among those; the marks 04 keep coming but for the lowest, which wants more frames
+MESSAGES_LEFT_OUT = {"tables": 0x0f, "slept": 0x0a, "stopped": 0x00, "measured": 0x05, "search": 0x08, "wanted": 0x04}
+
+
+class MadeUpCell:
+    """A cell that is there, and no more: its bursts say which one it is, and
+    all its blocks are empty."""
+    level = 60 << 4
+
+    def __init__(self, code):
+        self.code = code
+
+    def sync(self, number):
+        """As if the phone's frames were the cell's own: the second of the five such bursts in 51 frames."""
+        return sync_burst(self.code, number - number % 51 + 11)
+
+    def block(self, kind, number):
+        return bytes([0x55, 0x06, 0x1b])
+
+
+CHANNEL, CELL = 20, MadeUpCell(5)
 
 
 def sync_burst(code, frame):
@@ -73,125 +83,36 @@ def sync_burst(code, frame):
     return bytes([code << 2 | t1 >> 9 & 3, t1 >> 1 & 0xff, (t1 & 1) << 7 | t2 << 2 | t3 >> 1 & 3, t3 & 1])
 
 
-class Player:
-    """What the DSP does with the shared memory. get(place) and put(place,
-    value) are its halfwords, later(ms, function) calls one then, interrupt()
-    raises the DSP's line, and note(what, numbers) is told what goes by."""
+class Forgetful(dsp.Dsp):
+    """The DSP without some of its answers."""
 
-    def __init__(self, get, put, later, interrupt, note, cells=(), without=()):
-        self.get, self.put, self.later, self.interrupt, self.note = get, put, later, interrupt, note
-        self.cells, self.without = dict(cells), set(without)
-        self.turn = 0           # counts the starts of the frames, so that an old one ends
-
-    # the rings: the number written, or read, last is behind the entries
-
-    def add(self, ring, values):
-        place, entries, size = ring
-        at = (self.get(place + entries * size) + 1) % entries
-        for i, value in enumerate(values):
-            self.put(place + at * size + 2 * i, value)
-        self.put(place + entries * size, at)
+    def __init__(self, machine, cells=None, without=()):
+        self.without = set(without)
+        super().__init__(machine, cells)
 
     def message(self, number, *values):
-        values = (number, *values, 0, 0, 0, 0)[:5]
-        self.add(MESSAGES, values)
-        self.note("message", values)
-        self.interrupt()
+        if not any(MESSAGES_LEFT_OUT.get(what) == number for what in self.without):
+            super().message(number, *values)
 
-    def take(self):
-        """The ARM's interrupt: takes the commands that wait."""
-        place, entries, size = COMMANDS
-        end = place + entries * size
-        while self.get(end + 2) != self.get(end):
-            at = (self.get(end + 2) + 1) % entries
-            values = tuple(self.get(place + at * size + 2 * i) for i in range(5))
-            self.put(end + 2, at)
-            self.note("command", values)
-            self.command(*values)
+    def add(self, ring, values):
+        return not (ring == dsp.LEVELS and "levels" in self.without) and super().add(ring, values)
 
-    def command(self, number, a, b, c, d):
-        number &= 0xff
-        if number == 0x00 and "tables" not in self.without:         # a table, or a piece of memory, lies ready
-            self.later(2, lambda: self.message(0x0f, 2 if a == 2 else 1, 1, 1))
-        elif number == 0x01:
-            self.start()
-        elif number == 0x02:
-            self.turn += 1
-        elif number == 0x1b and "stopped" not in self.without:
-            self.later(1, lambda: self.message(0x00))
-        elif number == 0x1f:                                        # don't sleep: how long it was to be, and was
-            self.turn += 1
-            planned = self.get(c % FRAMES * FRAME + 6) & 0xfff
-            if "slept" not in self.without:
-                self.later(5, lambda: (self.message(0x0a, planned, 2, b & 1), self.start()))
-
-    # the frames
-
-    def start(self):
-        self.turn += 1
+    def _start_frames(self):
         if "frames" not in self.without:
-            self.later(FRAME_MS, lambda turn=self.turn: self.next_frame(turn))
-
-    def next_frame(self, turn):
-        if turn != self.turn:
-            return
-        at = self.get(FRAMES_AT)
-        if at != self.get(FRAMES_END):
-            at = (at + 1) % FRAMES
-            self.put(FRAMES_AT, at)
-            words = [self.get(at * FRAME + 2 * i) for i in range(FRAME // 2)]
-            self.frame(at, words, words[6:10] + [self.get(MORE + 6 * at + 2 * i) for i in range(3)])
-        self.later(FRAME_MS, lambda: self.next_frame(turn))
-
-    def frame(self, at, words, channels):
-        kind, cell, number = words[0] & 0x1f, words[10] >> 10, words[1] >> 9 << 16 | words[2]
-        channels = [None if c == NONE else c & 0x3ff for c in channels]
-        self.note("frame", (at, *words[:6], *channels))
-        if kind == 0xb and "levels" not in self.without:
-            for channel in channels:
-                if channel is not None:
-                    values = channel, STRONG if channel in self.cells else WEAK, 0, 1
-                    self.add(LEVELS, values)
-                    self.note("level", (values[0], values[1], values[3]))
-            if "measured" not in self.without:
-                self.message(0x05)
-        elif kind == 9 and channels[0] in self.cells:
-            there = number - number % 51 + 11               # the second of the cell's five such bursts
-            self.block(1, number, cell, words[4] & 0xff, sync_burst(self.cells[channels[0]], there))
-        elif kind == 9 and "search" not in self.without:
-            self.message(0x08, cell)
-        elif kind == 2 and words[1] & 3 == 3:                       # the last burst of a block: an empty one
-            self.block(words[1] >> 4 & 15, number, cell, 0, bytes([0x55, 0x06, 0x1b]))
-        if words[0] & 0x8000 and "wanted" not in self.without:
-            self.message(0x04, words[0] >> 9 & 0x3f)
-
-    def block(self, kind, frame, cell, before, data):
-        data = data.ljust(54, b"\0")
-        head = kind, 0, frame & 0xffff, cell << 8 | frame >> 16, 0, 0, 0, 0, before
-        self.add(BLOCKS, [*head, *(data[i] << 8 | data[i + 1] for i in range(0, 54, 2))])
-        self.note("block", (kind, 0, frame, cell))
-        self.message(0x01)
+            super()._start_frames()
 
 
 class Session(emu.Machine):
-    """The phone with such a DSP; without cells=None it has only dsp.py."""
+    """The phone, and what goes by between it and its DSP."""
 
     def __init__(self, args, cells=None, without=(), until=None):
         args.trace_limit, args.trace_after = 1, 1 << 62     # so that every access comes through Python
-        super().__init__(args)
         self.lines, self.touched, self.until = [], set(), until
-        self.player = Player(self.halfword, self.set_halfword, lambda ms, f: self.schedule(int(ms * MS), f),
-                             self.dsp.raise_booted, self.note, cells or (), without)
-        self.plays = cells is not None
+        self.make_dsp = lambda: Forgetful(self, cells, without)
+        super().__init__(args)
+        self.dsp.note = self.note
         for address, function in ((SIGNAL_SEND, self.signal), (STATE_SET, self.state)):
             self.uc.hook_add(UC_HOOK_CODE, self._guard(function), begin=address, end=address)
-
-    def halfword(self, place):
-        return self.regs.get(SHARED + (place & ~3), 0) >> (place & 2) * 8 & 0xffff
-
-    def set_halfword(self, place, value):
-        word, shift = SHARED + (place & ~3), (place & 2) * 8
-        self.regs[word] = self.regs.get(word, 0) & ~(0xffff << shift) | (value & 0xffff) << shift
 
     def note(self, what, values):
         self.lines.append((f"{self.nblocks / MS:.2f}", what, *("-" if v is None else f"{v:x}" for v in values)))
@@ -208,26 +129,14 @@ class Session(emu.Machine):
         self.note("state", (self.reg(arm.UC_ARM_REG_R0),))
 
     def _mmio_read(self, uc, offset, size, base):
-        if base == SHARED and offset < 0x2000:
+        if base == dsp.SHARED and offset < 0x2000:
             self.touched.add((self._pc(), "R", base + offset))
         return super()._mmio_read(uc, offset, size, base)
 
     def _mmio_write(self, uc, offset, size, value, base):
-        if base == SHARED and offset < 0x2000:
+        if base == dsp.SHARED and offset < 0x2000:
             self.touched.add((self._pc(), "W", base + offset))
         super()._mmio_write(uc, offset, size, value, base)
-        if base + offset == DSP_IRQ and value & 1:
-            if self.halfword(RUNS) == NONE:             # before, it is the upload's
-                if self.plays:
-                    self.schedule(MS // 10, self.player.take)
-                else:
-                    self.untaken()
-
-    def untaken(self):
-        """What lies in the ring of the commands, which dsp.py never takes."""
-        place, _, size = COMMANDS
-        at = self.halfword(0x38c)
-        self.note("command", tuple(self.halfword(place + at * size + 2 * i) for i in range(5)))
 
 
 def found(signal, times=1):
@@ -235,23 +144,33 @@ def found(signal, times=1):
     return lambda lines: lines[-1][1:3] == ("signal", signal) and sum(x[1:3] == ("signal", signal) for x in lines) == times
 
 
-# the cells there are, when the session ends, and after how many ms at the latest
-SESSIONS = {"stub": (None, None, 12_000), "search": ({}, found("1e19"), 6_000), "cell": (dict([CELL]), found("1e16"), 6_000)}
+class Plan(NamedTuple):
+    """What a session is: the cells there are, the answers left out, when it
+    ends, and after how many ms at the latest."""
+    cells: dict
+    without: tuple
+    until: object
+    ms: int
 
 
+SESSIONS = {"silent": Plan({}, ("tables",), None, 12_000), "search": Plan({}, (), found("1e19"), 6_000),
+            "cell": Plan({CHANNEL: CELL}, (), found("1e16"), 6_000)}
 SKIPPED = {"cell": ("signal", "1e13")}      # what a file begins with
 
 
 def play(name, without=(), ms=None):
-    """(the lines of a session, the places it touched, why it ended)"""
-    cells, until, limit = SESSIONS[name]
+    """(the lines of a session, the places it touched, why it ended, the DSP's
+    program)"""
+    plan = SESSIONS[name]
     with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
-        machine = Session(options.parse_args(["--rtc-time", RTC, "--out", out, "--max-blocks", str((ms or limit) * MS)]),
-                          cells, without, None if ms else until)
+        machine = Session(options.parse_args(["--rtc-time", RTC, "--out", out, "--max-blocks", str((ms or plan.ms) * MS)]),
+                          plan.cells, (*plan.without, *without), None if ms else plan.until)
         machine.run()
     if machine.failed:
         raise SystemExit(f"{name}: the emulator failed: {machine.stop_reason}")
-    return machine.lines, machine.touched, machine.stop_reason
+    if machine.dsp.reported and not without:
+        raise SystemExit(f"{name}: the DSP says: {'; '.join(machine.dsp.reported)}")
+    return machine.lines, machine.touched, machine.stop_reason, bytes(machine.dsp.program)
 
 
 def every():
@@ -304,13 +223,13 @@ def main():
     sub.add_parser("check")
     args = p.parse_args()
     if args.command == "run":
-        lines, _, why = play(args.session, args.without, args.ms)
+        lines, _, why, _ = play(args.session, args.without, args.ms)
         print(*(" ".join(line) for line in lines), f"stopped: {why}", sep="\n")
         return
     runs = every()
     if args.command == "capture":
         FOLDER.mkdir(exist_ok=True)
-        for name, (lines, _, _) in runs.items():
+        for name, (lines, *_) in runs.items():
             lines = kept_of(name, lines)
             (FOLDER / f"{name}.txt").write_text("".join(" ".join(line) + "\n" for line in lines))
             print(f"{name}: {len(lines)} lines")
@@ -319,8 +238,10 @@ def main():
     import segments
     firmware = mailbox.Firmware(segments.load(options.default_dump()), ledger.load())
     accesses = [a for run in firmware.finder.runs.values() for a in run.found.values()]
-    places = set().union(*(touched for _, touched, _ in runs.values()))
-    problems = [f"{name}: {text}" for name, (lines, _, _) in runs.items() for text in differences(load(name), kept_of(name, lines))]
+    places = set().union(*(touched for _, touched, *_ in runs.values()))
+    problems = [f"{name}: {text}" for name, (lines, *_) in runs.items() for text in differences(load(name), kept_of(name, lines))]
+    program = dsp_extract.extract()
+    problems += [f"{name}: the DSP got another program than the firmware sends" for name, (*_, got) in runs.items() if got != program]
     ledger.stop_on([*problems, *unknown_places(places, accesses)])
     print(f"{len(runs)} sessions go as their files say, and the code shows the {len({at for at, _, _ in places})} blocks that"
           " touch the memory of the DSP in them")

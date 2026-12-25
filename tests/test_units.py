@@ -51,6 +51,7 @@ import codec  # noqa: E402
 import counter  # noqa: E402
 import coverage  # noqa: E402
 import dma  # noqa: E402
+import dsp  # noqa: E402
 import dsp_extract  # noqa: E402
 import flashmap  # noqa: E402
 import driver_ids  # noqa: E402
@@ -1591,6 +1592,27 @@ class GlobalRegisters(unittest.TestCase):
         for value, held in ((1, False), (0, True), (1, False)):
             self.write(0x8b000224, value)
             self.assertEqual(self.m.panel.held, held)
+
+
+class DspOfThePhone(MachineCase):
+    """dsp.py in a machine: its reset, the shared memory and the ARM's interrupt."""
+
+    def test_a_program_wakes_it_and_talks_to_it(self):
+        shared, resets, at = dsp.SHARED, syscon.RESETS_APB, emu.PSRAM_BASE
+        m = self.machine([*poke(shared, 1), *peek(shared, at),
+                          *poke(dsp.START, dsp.START_ROM), *poke(resets + syscon.SET, dsp.RESET_APB),
+                          *poke(resets + syscon.CLEAR, dsp.RESET_APB), *peek(shared, at + 4),
+                          *poke(dsp.START, 0), *poke(resets + syscon.SET, dsp.RESET_APB), *poke(shared, 0),
+                          *poke(resets + syscon.CLEAR, dsp.RESET_APB),
+                          # the command 0x15 at the first place of the ring, and the interrupt
+                          *poke(shared + 0x344, 0x15 << 16), *poke(shared + 0x38c, 1), *poke(dsp.INT_CLR, 1),
+                          *LOOP_WFI], "--max-blocks", str(20 * MS))
+        self.run_machine(m)
+        self.assertEqual((self.word(m, at), self.word(m, at + 4)), (1, 0x10001))
+        self.assertEqual(m.dsp.reported, ["unknown command 15 (0 0 0 0): it gets no answer"])
+        self.assertIn("the DSP: unknown command 15", (self.dir / "out" / "unmodelled.log").read_text())
+        self.assertIn("dsp: 0 words of its program, 1 commands, 0 messages, 0 frames; unknown command 15",
+                      (self.dir / "out" / "report.txt").read_text())
 
 
 class Clocks(unittest.TestCase):
@@ -6990,6 +7012,27 @@ class Messages(unittest.TestCase):
         self.assertEqual(problems(there=[("q", 5)]), ["queue q has room for 5, not 4"])
         self.assertEqual(problems(there=[("q", 4), ("p", 1)]), ["queue p of the runs isn't in queues.csv"])
         self.assertEqual(problems(there=[]), ["queue q is observed: it is not in the runs"])
+
+    def test_an_interrupt_between_the_calls(self):
+        """An interrupt that sends a signal of its own, while the thread it
+        stopped is about to put one into a queue."""
+        t = messages.Tracer.__new__(messages.Tracer)
+        t.signal_calls, t.sent, state = {}, collections.Counter(), {threadx.CURRENT: 0x100, threadx.SYSTEM_STATE: 0}
+        t.word, t.queue, t.thread = state.get, lambda q: "q", lambda: "interrupt" if state[threadx.SYSTEM_STATE] else "u"
+        t.signal = lambda pointer: pointer
+        registers = {}
+        t.reg = registers.get
+
+        def calls(seen, signal, back):
+            registers.update({emu.arm.UC_ARM_REG_LR: back + 4 | 1, emu.arm.UC_ARM_REG_R1: signal})
+            seen(0)
+        calls(t.on_signal, 1, 0x300)
+        state[threadx.SYSTEM_STATE] = 1
+        calls(t.on_signal, 2, 0x400)
+        calls(t.on_send, 2, 0)
+        state[threadx.SYSTEM_STATE] = 0
+        calls(t.on_send, 1, 0)
+        self.assertEqual(t.sent, {("q", 2, "interrupt", 0x400): 1, ("q", 1, "u", 0x300): 1})
 
     def code(self, *words, at=0x04000000):
         return [segments.Segment("kern", at, segments.PF_R | segments.PF_X, struct.pack(f"<{len(words)}I", *words))]

@@ -43,6 +43,7 @@ unit: all
 	$(PYTHON) -I tests/test_nvstore.py
 	$(PYTHON) -I tests/test_records.py
 	$(PYTHON) -I tests/test_formats.py
+	$(PYTHON) -I tests/test_dsp.py
 	$(PYTHON) -I tests/test_mailbox.py
 	$(PYTHON) -I tests/test_dspdis.py
 	$(PYTHON) -I tests/test_flashimage.py
