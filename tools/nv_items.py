@@ -79,7 +79,7 @@ RESET = 0x0818fe18      # restoring the factory settings deletes 0xf5 to 0x176 a
 EACH_SIM = "the first for SIM 1, the second for SIM 2"
 IDENTITY = (5, 0x179)
 PROFILES, ALARMS, RADIO, GAMES = (0xd9d, 0xda1), (0xd32, 0xd47), (0x4ed, 0x514), (0xd4b, 0xd4d)
-MESSAGES, LONG_MESSAGES, CONTACTS = (0x2ee, 0x4e1), (0x4e2, 0x4eb), (0x547, 0xd16)
+MESSAGES, BROADCASTS, CONTACTS = (0x2ee, 0x4e1), (0x4e2, 0x4eb), (0x547, 0xd16)
 CALLS, FAVOURITES, OLD_NUMBERS = (0x51b, 0x51e), (0x537, 0x546), (0xf5, 0x16c)
 
 # a function with calls whose item is no constant -> the items, as (first, last) or alone, why, and
@@ -108,10 +108,10 @@ COMPUTED = {
     0x08036fda: ([MESSAGES], "number 0x18 of group 0x6 and the message's place, of 500"),
     0x0803700e: ([MESSAGES], "number 0x18 of group 0x6 and the message's place, of 500"),
     0x08037044: ([MESSAGES], "from number 0x18 of group 0x6 on"),
-    0x0803712e: ([LONG_MESSAGES], "number 0x20c of group 0x6 and the place, up to the group's end"),
-    0x08037164: ([LONG_MESSAGES], "number 0x20c of group 0x6 and the place, up to the group's end"),
-    0x08037190: ([LONG_MESSAGES], "from number 0x20c of group 0x6 on, below 10"),
-    0x080371c8: ([LONG_MESSAGES], "from number 0x20c of group 0x6 on"),
+    0x0803712e: ([BROADCASTS], "number 0x20c of group 0x6 and the place, up to the group's end"),
+    0x08037164: ([BROADCASTS], "number 0x20c of group 0x6 and the place, up to the group's end"),
+    0x08037190: ([BROADCASTS], "from number 0x20c of group 0x6 on, below 10"),
+    0x080371c8: ([BROADCASTS], "from number 0x20c of group 0x6 on"),
     0x081d5936: ([0x4ec], "the first of group 0x7"), 0x081d66fa: ([0x4ec], "the first of group 0x7"),
     0x081d5c78: ([RADIO], "number 0x1 of group 0x7 and the station's place, of 40"),
     0x081d61c4: ([RADIO], "number 0x1 of group 0x7 and the station's place, of 40"),

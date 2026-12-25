@@ -436,6 +436,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `options.py` | command-line options |
 | `savedphone.py` | the phone's flash, kept between runs |
 | `nvstore.py` | the phone's storage in the flash: parses and writes the NV items and the other areas ([docs/FLASH.md](docs/FLASH.md#saved-state)) |
+| `records.py` | the records in them: messages, contacts, the call log, alarms, profiles and settings, read and written ([docs/RECORDS.md](docs/RECORDS.md)) |
 | `blockclock.c`, `tracehook.c` | native block, read and computed-call hooks: the emulated clock and coverage recording |
 | `live.py`, `run.sh` | live window |
 | `faults.py` | why the phone hangs: assertions, CPU faults and endless waits, with the calls that led there |
@@ -464,7 +465,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_interface.py`, `tests/test_nvstore.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -476,6 +477,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
+| `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
 | `tools/resources.py`, `tools/pictures.py`, `tools/fonts.py` | the resource image: parses it, builds it again (`make resources`) and writes its contents to files that stay with you ([docs/RESOURCES.md](docs/RESOURCES.md)) |
 | `tools/resource_runs.py` | its decoders against the firmware's own code |

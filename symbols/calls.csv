@@ -1,4 +1,7 @@
 address,kind,name,module,level,evidence
+0x080268cc,thumb,calls_time_add,calls,L1,"void (which, ...): adds a call's seconds to the four counts of items 0x516 to 0x519; inferred: from its code"
+0x0802699e,thumb,call_log_add,calls,L1,"int (log, *number, ...): puts a call in front of the call log, or adds it to the entry with the same number; inferred: from its code"
+0x08026b94,thumb,call_log_of_kind,calls,L2,"int (log, *to): the entries of one of the four logs, each with its place in the whole one at +0x80; all for 4; inferred: from its code"
 0x080528da,thumb,calls_menu_window,calls,L1,"int (window, message, argument): the call logs' first list; the function of window 0b:0041; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bfc0, what it calls and the texts it shows"
 0x08052a32,thumb,calls_menu_open,calls,L1,opens window 0b:0041; inferred: it passes the table at 0x0811bfc0
 0x08052a38,thumb,calls_menu_open_2,calls,L1,opens window 0b:0041; inferred: it passes the table at 0x0811bfc0
@@ -55,6 +58,7 @@ address,kind,name,module,level,evidence
 0x08184b88,thumb,calls_private_ask,calls,L2,void (void): sets the byte at 0x042fa0a8 to 1; inferred: from its code
 0x08184b90,thumb,calls_private_ask_2,calls,L2,void (void): sets the byte at 0x042fa0a9 to 1; inferred: from its code
 0x08184bca,thumb,calls_marks_all_set,calls,L2,"void (on): marks all lines of the old log, or none; inferred: from its code"
+0x081a94bc,thumb,missed_calls_new_get,calls,L2,"int (void): item 0x515, 0 without one; inferred: from its code"
 0x0820a150,thumb,calls_menu_groups_register,calls,L2,void (void): 0x08000a0c with module 0x0b and the groups at 0x0811e244; inferred: from its code
 0x0825d340,thumb,calls_menu_start,calls,L2,"void (void): the item Call logs: 0x0819086a with 0 and 0x0825d2b8, which opens the list; inferred: from its code"
 0x0825d80c,thumb,calls_log_window,calls,L1,"int (window, message, argument): the numbers of a call log; the function of window 0b:0043; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c5f7c, what it calls and the texts it shows"

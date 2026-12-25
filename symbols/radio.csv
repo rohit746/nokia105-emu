@@ -9,6 +9,10 @@ address,kind,name,module,level,evidence
 0x0812ac1c,label,radio_channel_options_table,radio,L1,"observed: the tags of window 07:0004, up to 0xf029; 0x081ac038 reads it"
 0x0812ac48,label,radio_frequency_table,radio,L1,"observed: the tags of window 07:0012, up to 0xf029; 0x081ac038 reads it"
 0x081d58a4,thumb,radio_test_set,radio,L2,void (on): the word at 0x043010f0; inferred: from its code
+0x081d59d0,thumb,radio_byte_d_set,radio,L2,void (value): writes the byte +0xd of the state of the radio; inferred: from its code
+0x081d5f18,thumb,radio_station_next,radio,L2,int (direction): looks for the next station from the frequency on and keeps it in the state of the radio; inferred: from its code
+0x081d5fec,thumb,radio_pause,radio,L2,int (byte): stops the radio for another sound when it plays; 1; inferred: from its code
+0x081d601a,thumb,radio_window_left,radio,L1,"int (goes on): switches the radio off for 0, else notes that it goes on without its window; 1; inferred: from its code"
 0x0821925e,thumb,radio_main_open,radio,L1,opens window 07:0001; inferred: it passes the table at 0x0812aa2c
 0x0821a9f2,thumb,radio_main_window,radio,L1,"int (window, message, argument): the FM radio; the function of window 07:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa2c, what it calls and the texts it shows"
 0x0821b246,thumb,radio_channels_window,radio,L1,"int (window, message, argument): the kept channels; the function of window 07:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa90, what it calls and the texts it shows"

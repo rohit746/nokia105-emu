@@ -1,5 +1,13 @@
 address,kind,name,module,level,evidence
+0x08037066,thumb,message_mark_get,messages,L2,byte (message): the message's byte of item 0x2de; inferred: from its code
+0x08037102,thumb,message_boxes_load,messages,L2,"void (*to): reads item 0x2e8, 500 numbers, or writes 500 zeros; inferred: from its code"
 0x0803724e,thumb,messages_order_set,messages,L1,"void (order): keeps by what the messages are sorted, in NV, and sorts them; inferred: from what it calls and the texts it shows"
+0x08037298,thumb,messages_characters_set,messages,L2,void (which): keeps in item 0x2ea whether messages are sent with all characters; inferred: from its code
+0x080372d6,thumb,messages_same_centre_set,messages,L2,"void (sim, on): writes item 0x2d8, whether answers go by the message's own centre; inferred: from its code"
+0x08037306,thumb,messages_settings_load,messages,L2,"void (void): reads the settings of the messages, items 0x2d6 to 0x2ea, and writes the missing ones; inferred: from its code"
+0x08037824,thumb,messages_sending_sim_get,messages,L2,byte (void): item 0x2d9: 1 to ask which SIM sends; inferred: from its code
+0x08037850,thumb,messages_delivery_report_set,messages,L2,"void (sim, on): writes item 0x2d7; inferred: from its code"
+0x080378f2,thumb,message_memory_get,messages,L2,"int (void): item 0x2db: 1 for the SIM card, 2 for the phone; inferred: from its code"
 0x0803797a,thumb,messages_not_busy,messages,L2,int (void): whether the byte at 0x04348280 is 0; inferred: from its code
 0x080379c2,thumb,message_shown_get,messages,L2,"void *(void): the record of the message that is shown, of those at 0x04349ae0; inferred: from its code"
 0x080379d8,thumb,message_number_get,messages,L1,"int (*to, size): the number of the message that is shown; inferred: from what it calls and the texts it shows"
@@ -9,6 +17,18 @@ address,kind,name,module,level,evidence
 0x08037c94,thumb,messages_sim_get,messages,L2,"int (void): the word at 0x0434ae6c, which 0x08037c7e writes; inferred: from its code"
 0x08037c9c,thumb,messages_sim_2_set,messages,L2,int (sim): keeps a SIM in the word at 0x0434ae70; only 0 is allowed; inferred: from its code
 0x08037e60,thumb,messages_flash_number_open,messages,L1,void (void): opens window 06:0056 with the number that the menu is on; inferred: from what it calls and the texts it shows
+0x08073df6,thumb,message_memory_first,messages,L1,"int (sim, *to): a number for the memory that new messages go to; inferred: from its code"
+0x08074cb4,thumb,message_validity_of,messages,L1,"void (code, *seconds): the relative validity of 3GPP 23.040 in time; inferred: from its code"
+0x08074e1c,thumb,message_address_read,messages,L1,"(*reader, *packet, *to): reads a phone number of a message as 3GPP 23.040 has it; inferred: from its code"
+0x080751f8,thumb,message_header_element_read,messages,L1,"(*header, *to): reads an element of the header in front of a message's text; inferred: from its code"
+0x0807540a,thumb,message_time_read,messages,L1,"void (*reader, *packet, _, *to): reads a time of 3GPP 23.040: seven bytes, their digits swapped; inferred: from its code"
+0x080754cc,thumb,message_coding_read,messages,L1,"void (...): reads the byte that says which alphabet a message has, and its class; inferred: from its code"
+0x08076768,thumb,message_record_check,messages,L1,int (*record): whether what a message's record holds is a message; inferred: from its code
+0x08076c7c,thumb,message_record_make,messages,L2,"void (*record, sim, state, *centre, *packet, *when): makes the 0xe8 bytes of a message; 8 and 9, for reports, become the states 1 and 2; inferred: from its code"
+0x08076d40,thumb,message_record_centre_get,messages,L1,"int (*record, *to): the message centre of a record; inferred: from its code"
+0x080777f0,thumb,message_record_read,messages,L1,"void (*record, ...): the parts of a message's record: state, packet and time; inferred: from its code"
+0x08080f40,thumb,message_record_store,messages,L1,"int (...): hands a message's record to the function that keeps it, the app's 0x08036fda or the stack's; inferred: from its code"
+0x080810a4,thumb,message_record_store_2,messages,L1,int (...): the same for 0x0803700e; inferred: from its code
 0x0808e3b4,thumb,messages_menu_groups_register,messages,L2,void (void): 0x08000a0c with module 0x06 and the groups at 0x082aabf0; inferred: from its code
 0x0808e3c4,thumb,messages_delete_tabs_window,messages,L1,"int (window, message, argument): the tabs around the two lists that delete messages; the function of window 06:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081201f4, what it calls and the texts it shows"
 0x0808e84a,thumb,messages_delete_folders_window,messages,L1,"int (window, message, argument): the folders to delete messages of; the function of window 06:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812022c, what it calls and the texts it shows"
@@ -27,6 +47,7 @@ address,kind,name,module,level,evidence
 0x08090fce,thumb,message_numbers_find,messages,L1,"int (*to, size, which): a number out of the message that is shown; inferred: from what it calls and the texts it shows"
 0x08091e72,thumb,messages_flash_show,messages,L1,"int (what, message): shows a message at once, in window 06:002c; inferred: from what it calls and the texts it shows"
 0x080924e4,thumb,messages_read_open,messages,L1,opens window 06:000b; inferred: it passes the table at 0x0829e880
+0x08092998,thumb,message_received,messages,L1,void (*message): keeps a new message; one of a screened number gets 2 in item 0x2e8; inferred: from its code
 0x0809493e,thumb,message_flash_save,messages,L1,"void (void): keeps a message that was shown at once, or says that there is no space; inferred: from what it calls and the texts it shows"
 0x080949ee,thumb,message_space_enough,messages,L1,"int (sim, box, count): whether a message still fits; inferred: from what it calls and the texts it shows"
 0x081201f4,label,messages_delete_tabs_table,messages,L1,"observed: the tags of window 06:0012, up to 0xf029; 0x081ac038 reads it"
@@ -38,19 +59,27 @@ address,kind,name,module,level,evidence
 0x0812034c,label,messages_settings_sims_table,messages,L1,"observed: the tags of window 06:0051, up to 0xf029; 0x081ac038 reads it"
 0x0812037c,label,messages_characters_table,messages,L1,"observed: the tags of window 06:006a, up to 0xf029; 0x081ac038 reads it"
 0x081203b8,label,messages_same_centre_table,messages,L1,"observed: the tags of window 06:0069, up to 0xf029; 0x081ac038 reads it"
+0x0818a5ac,thumb,templates_write,messages,L2,"void (void): writes the ten templates of item 0x2dd, those that are given in the phone's language; inferred: from its code"
+0x0818a69c,thumb,message_reference_set,messages,L2,"void (reference): writes item 0x2d6, the reference of the last long message; inferred: from its code"
+0x0818a6b2,thumb,message_validity_get,messages,L2,"int (void): item 0x2da: seconds, 50,000,000 without one; inferred: from its code"
+0x0818a74a,thumb,template_set,messages,L1,"int (which, *text): writes one of the ten templates; inferred: from its code"
+0x0818b0f4,thumb,messages_counter_add,messages,L1,void (...): adds to the counts of item 0x2ec; inferred: from its code
 0x0818b14c,thumb,messages_counter_clear,messages,L1,"void (which, sim): clears the count of the sent, the received or all messages, in NV; inferred: from what it calls and the texts it shows"
 0x081bd134,thumb,messages_close,messages,L2,void (void): closes the windows 06:0000 to 06:0080 and 0x51; inferred: from its code
 0x081bd5aa,thumb,messages_new_open,messages,L1,"void (*number, ...): a new message, or a note while the messages aren't ready; inferred: from what it calls and the texts it shows"
 0x081bd66a,thumb,messages_open,messages,L2,void (void): the item Messages: closes window 0x51 and opens it anew; inferred: from its code
 0x081bd73c,thumb,messages_lists_count,messages,L2,int (void): how many distribution lists NV has; inferred: from its code
 0x081bd75c,thumb,messages_list_count,messages,L1,int (list): how many contacts a distribution list has; inferred: from what it calls and the texts it shows
+0x081bd786,thumb,messages_list_add,messages,L1,"int (*name, length, ...): adds one of six lists of people to item 0x2ed; inferred: from its code"
 0x081bd800,thumb,messages_list_get,messages,L2,int (void): the distribution list that is shown; inferred: from its code
 0x081bd810,thumb,messages_list_contact_get,messages,L2,int (void): the contact of it that is shown; inferred: from its code
+0x081bd820,thumb,messages_list_rename,messages,L1,"int (*name, length, ...): writes the name of one of the lists; inferred: from its code"
 0x081bdeb6,thumb,message_box_get,messages,L2,"int (void): in which box the message that is shown lies, 5 without one; inferred: from its code"
 0x081bdefe,thumb,messages_marks_clear,messages,L1,"void (box, sim): takes the marks off the messages of a box; inferred: from what it calls and the texts it shows"
 0x081be08e,thumb,messages_mark_sim,messages,L1,"int (box, sim, where, order): marks the messages of the SIM or of the phone; inferred: from what it calls and the texts it shows"
 0x081be4aa,thumb,message_record_copy,messages,L2,"int (*from, *to): copies a record of 116 bytes; 0 without a place; inferred: from its code"
 0x081be744,thumb,messages_marks_max_get,messages,L2,"int (void): the halfword at 0x0434810e, how many messages can be marked; inferred: from its code"
+0x081bf67c,thumb,message_mark_of,messages,L1,int (*message): what a message's byte of item 0x2de is for its kind; inferred: from its code
 0x081bfd50,thumb,messages_mark_thread,messages,L1,"int (box, ...): marks the messages of one number; inferred: from what it calls and the texts it shows"
 0x081bfe30,thumb,messages_number_count,messages,L1,"int (box, sim, kind, order): counts the messages of a number; inferred: from what it calls and the texts it shows"
 0x081bff12,thumb,message_number_find,messages,L1,"int (box, line, order, *to): the number of a message in a box; inferred: from what it calls and the texts it shows"
@@ -108,6 +137,7 @@ address,kind,name,module,level,evidence
 0x081c8e6c,thumb,messages_list_contact_name,messages,L1,"void (list, contact, *to): the name or the number of a list's contact; inferred: from what it calls and the texts it shows"
 0x081c908a,thumb,messages_flash_number_window,messages,L1,"int (window, message, argument): the number for an answer to a message that is shown at once; the function of window 06:0056; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e190, what it calls and the texts it shows"
 0x081c9164,thumb,messages_flash_options_window,messages,L1,"int (window, message, argument): the menu of a message shown at once; the function of window 06:0057; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e1d0, what it calls and the texts it shows"
+0x081c9374,thumb,message_box_set,messages,L2,"void (message, box): writes a message's number of item 0x2e8; inferred: from its code"
 0x081c940a,thumb,messages_editor_window,messages,L1,"int (window, message, argument): the text of a new message; the function of window 06:0061; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e214, what it calls and the texts it shows"
 0x081c974c,thumb,messages_list_number_window,messages,L1,"int (window, message, argument): the number of a contact for a distribution list; the function of window 06:0066; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e250, what it calls and the texts it shows"
 0x081c9bb8,thumb,messages_centres_window,messages,L1,"int (window, message, argument): the numbers of the message centre and of the voice mail; the function of window 06:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d9f4, what it calls and the texts it shows"
@@ -115,6 +145,7 @@ address,kind,name,module,level,evidence
 0x081ca30c,thumb,messages_lists_window,messages,L1,"int (window, message, argument): the distribution lists; the function of window 06:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e28c, what it calls and the texts it shows"
 0x081ca3e8,thumb,messages_list_options_window,messages,L1,"int (window, message, argument): the menu of a distribution list; the function of window 06:006d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e2c8, what it calls and the texts it shows"
 0x081ca5d0,thumb,messages_list_entry_options_window,messages,L1,"int (window, message, argument): the menu of a contact in a distribution list; the function of window 06:0079; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e55c, what it calls and the texts it shows"
+0x081ca980,thumb,messages_received_count,messages,L1,"counts a message that came, in item 0x2ec; inferred: from its code"
 0x081caa98,thumb,messages_counter_window,messages,L1,"int (window, message, argument): the counters of messages; the function of window 06:006f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e304, what it calls and the texts it shows"
 0x081cab58,thumb,messages_counter_clear_window,messages,L1,"int (window, message, argument): the menu that clears the counters; the function of window 06:0070; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e37c, what it calls and the texts it shows"
 0x081cac50,thumb,messages_insert_options_window,messages,L1,"int (window, message, argument): the menu for a word, a number or a symbol; the function of window 06:0071; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e3b8, what it calls and the texts it shows"
@@ -132,11 +163,17 @@ address,kind,name,module,level,evidence
 0x081cc1fc,thumb,messages_report_open,messages,L1,opens window 06:007d; inferred: it passes the table at 0x0829e610
 0x081cc21e,thumb,messages_dictionary_window,messages,L1,"int (window, message, argument): the switch of the dictionary for typing; the function of window 06:007b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e598, what it calls and the texts it shows"
 0x081cc4ce,thumb,messages_list_number_open,messages,L1,opens window 06:0066; inferred: it passes the table at 0x0829e250
+0x081cc5f4,thumb,broadcast_topics_count_set,messages,L2,"void (sim, count): writes one of the two numbers of item 0x2e6; inferred: from its code"
+0x081cc826,thumb,broadcasts_count_get,messages,L2,int (sim): one of the two numbers of item 0x2e5; inferred: from its code
+0x081ccc3e,thumb,broadcast_show,messages,L1,"void (window, *broadcast): shows a broadcast: its time, its topic and its text; inferred: from its code"
+0x081cd338,thumb,broadcasts_load,messages,L1,"int (sim): reads the topics of item 0x2e3 and the kept broadcasts, and counts those that weren't read; inferred: from its code"
+0x081cdf94,thumb,broadcast_store,messages,L1,"void (*broadcast, ...): puts a broadcast with its time in front of those of items 0x4e2 on; inferred: from its code"
 0x081ce8a0,thumb,messages_alert_open,messages,L1,opens window 0x74; inferred: it passes the table at 0x0829e9b0
 0x081ce958,thumb,messages_cb_text_open,messages,L1,opens window 0x76; inferred: it passes the table at 0x0829e9e4
 0x081cfc34,thumb,messages_cb_switch_set,messages,L1,void (on): switches the info service on or off and says so; inferred: from what it calls and the texts it shows
 0x081cfda6,thumb,messages_cb_choose,messages,L2,"void (item): opens what an item of the info service's menu stands for: switch, languages, topics, form or inbox; inferred: from its code"
 0x081cfe38,thumb,messages_cb_switch_window,messages,L1,"int (window, message, argument): the switch of the network's info service; the function of window 06:003b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ea54, what it calls and the texts it shows"
+0x081cff9c,thumb,broadcast_languages_set,messages,L1,"int (...): writes item 0x2e4, the languages that broadcasts are taken in; inferred: from its code"
 0x081d00ae,thumb,messages_cb_languages_window,messages,L1,"int (window, message, argument): the languages of the info service; the function of window 06:003d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ea8c, what it calls and the texts it shows"
 0x081d073e,thumb,messages_cb_topics_window,messages,L1,"int (window, message, argument): the topics of the info service; the function of window 06:003c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829eac8, what it calls and the texts it shows"
 0x081d09c2,thumb,messages_cb_topic_options_window,messages,L1,"int (window, message, argument): the menu of a topic; the function of window 06:0042; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ec60, what it calls and the texts it shows"
@@ -162,6 +199,7 @@ address,kind,name,module,level,evidence
 0x081d280c,thumb,messages_cb_sim_set,messages,L2,"void (sim): the SIM of the info service, only 0; inferred: from its code"
 0x08212bec,thumb,messages_settings_sims_open,messages,L1,opens window 06:0051; inferred: it passes the table at 0x0812034c
 0x08213870,thumb,message_text_analyse,messages,L1,"void (...): looks for a text in the message, for some of the languages only; inferred: from what it calls and the texts it shows"
+0x08213c2c,thumb,message_submit,messages,L1,"int (...): hands a message to the protocol stack, with the validity of item 0x2da; inferred: from its code"
 0x0821403e,thumb,message_new_clear,messages,L2,"void (void): clears the 1,032 bytes at 0x04348290 of a new message; inferred: from its code"
 0x0821404e,thumb,message_text_clear,messages,L2,"void (void): clears the 2,240 bytes at 0x04348728 of its text; inferred: from its code"
 0x0821508a,thumb,message_byte_287_set,messages,L2,void (value): the byte at 0x04348287; inferred: from its code
@@ -170,6 +208,8 @@ address,kind,name,module,level,evidence
 0x0821573e,thumb,message_sim_set,messages,L2,void (sim): the byte at 0x04348284; inferred: from its code
 0x0821574a,thumb,message_text_make,messages,L1,int (*text): puts the parts of a message together into one text; inferred: from what it calls and the texts it shows
 0x08215902,thumb,message_save,messages,L1,int (box): keeps the new message in a box; 0xd when there is no place; inferred: from what it calls and the texts it shows
+0x0829a23c,label,message_alphabet,messages,L1,"observed: 128 characters of 16 bits, the alphabet of 3GPP 23.038"
+0x0829a33c,label,message_alphabet_more,messages,L1,observed: the same for the second table; no character is a space there
 0x0829d9f4,label,messages_centres_table,messages,L1,"observed: the tags of window 06:0003, up to 0xf029; 0x081ac038 reads it"
 0x0829da2c,label,messages_use_number_table,messages,L1,"observed: the tags of window 06:004a, up to 0xf029; 0x081ac038 reads it"
 0x0829da68,label,messages_menu_table,messages,L1,"observed: the tags of window 0051, up to 0xf029; 0x081ac038 reads it"

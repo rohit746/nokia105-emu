@@ -28,6 +28,7 @@ address,kind,name,module,level,evidence
 0x081181e8,label,files_choose_folder_table,files,L1,"observed: the tags of window 15:0043, up to 0xf029; 0x081ac038 reads it"
 0x08118224,label,files_choose_list_table,files,L1,"observed: the tags of window 15:0021, up to 0xf029; 0x081ac038 reads it"
 0x0811f390,label,files_picture_table,files,L1,"observed: the tags of window 15:0008, up to 0xf029; 0x081ac038 reads it"
+0x081b012c,thumb,wallpaper_file_set,files,L2,"void (*name, length): writes item 0xd49: a file's name with its length, date and time; inferred: from its code"
 0x081b1b12,thumb,files_folder_new,files,L1,"void (...): the item Add folder: the box for the name, if the path isn't too deep; inferred: from what it calls and the texts it shows"
 0x081b1d36,thumb,files_drives_open,files,L1,opens window 15:0039; inferred: it passes the table at 0x08117d34
 0x081b1e0e,thumb,files_path_message_do,files,L1,"int (window, message, argument): what the file manager does with the messages of the file system, opening a folder; inferred: from what it calls and the texts it shows"
@@ -58,6 +59,7 @@ address,kind,name,module,level,evidence
 0x081b76c6,thumb,files_animation_open,files,L1,opens window 15:002a; inferred: it passes the table at 0x08117da0
 0x081b7a4c,thumb,files_move_marked_window,files,L1,"int (window, message, argument): the list to mark files in, to move or copy; the function of window 15:0032; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081180fc, what it calls and the texts it shows"
 0x081b8062,thumb,files_drives_window,files,L1,"int (window, message, argument): the phone and the memory card, with their folders; the function of window 15:0039; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117d34, what it calls and the texts it shows"
+0x081b87c0,thumb,files_order_get,files,L2,"int (void): item 0xd48, 0 without one; inferred: from its code"
 0x081b88c6,thumb,files_move_choose,files,L1,"void (*folder, list): the item Move: the note Select target folder, then the folders; inferred: from what it calls and the texts it shows"
 0x0820a34c,thumb,files_menu_groups_register,files,L2,void (void): 0x08000a0c with module 0x15 and the groups at 0x082a9d38; inferred: from its code
 0x0829cecc,label,files_picture_view_options_table,files,L1,"observed: the tags of window 15:0009, up to 0xf029; 0x081ac038 reads it"

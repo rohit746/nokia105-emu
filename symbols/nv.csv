@@ -141,10 +141,10 @@ address,kind,name,module,level,evidence
 0x08036fda,thumb,message_read,nv,L2,"int (sim, *to, place): reads one of the 500 places for messages, 0xe8 bytes, item 0x2ee on; observed: runs; inferred: the rest, from its code"
 0x0803700e,thumb,message_write,nv,L2,"bool (wait, place, *from): writes one of them; observed: runs; inferred: the rest, from its code"
 0x08037044,thumb,messages_delete,nv,L2,bool (count): deletes the first of them; inferred: from its code
-0x0803712e,thumb,long_message_read,nv,L2,"int (place, *to): reads one of 10 places of 0xafc bytes, item 0x4e2 on; inferred: from its code"
-0x08037164,thumb,long_message_write,nv,L2,"bool (wait, place, *from): writes one of them; inferred: from its code"
-0x08037190,thumb,long_messages_delete,nv,L2,"bool (first, last): deletes some of them; inferred: from its code"
-0x080371c8,thumb,long_messages_delete_first,nv,L2,bool (count): deletes the first of them; inferred: from its code
+0x0803712e,thumb,broadcast_read,nv,L2,"int (place, *to): reads one of 10 places of 0xafc bytes, item 0x4e2 on; inferred: from its code"
+0x08037164,thumb,broadcast_write,nv,L2,"bool (wait, place, *from): writes one of them; inferred: from its code"
+0x08037190,thumb,broadcasts_delete,nv,L2,"bool (first, last): deletes some of them; inferred: from its code"
+0x080371c8,thumb,broadcasts_delete_first,nv,L2,bool (count): deletes the first of them; inferred: from its code
 0x08037276,thumb,nv_item_read_whole,nv,L2,"int (item, *to): reads an item with the size it has; 0 if it was there; observed: runs; inferred: the rest, from its code"
 0x0803b200,thumb,engineering_items_register,nv,L2,"void (void): 0x08000b0a for group 0xf, 26 items; inferred: from its code"
 0x08042e48,thumb,station_result_write,nv,L2,"int (station, passed): notes in the product information at 0x00397c00 whether a station of the factory passed, by 0x04032784; 1, or 0 without such a station; inferred: from its code"
@@ -156,6 +156,7 @@ address,kind,name,module,level,evidence
 0x08053f20,thumb,game_state_code,nv,L2,"uint (void): the code of the running game's item, or 0; inferred: from its code"
 0x0807d7f0,thumb,app_nv_read,nv,L2,"int (item, size, *to): 0x0400d9b6 for the items from 700 on; 0, or an error; observed: runs; inferred: the rest, from its code"
 0x0807d810,thumb,app_nv_write,nv,L2,"int (item, size, *from): 0x0400da46, with the cache left out, for the items from 700 on; 0, or an error; observed: runs; inferred: the rest, from its code"
+0x0807d88a,thumb,imei_text_get,nv,L1,"int (sim, *to): reads item 5 or 0x179, one of the phone's two IMEIs; inferred: from its code"
 0x0807ff6c,thumb,network_selection_item,nv,L2,uint (sim): item 9 or 0x17a; inferred: from its code
 0x08080284,thumb,stack_message_read,nv,L2,"int (place, *to): reads one of the 200 messages of the protocol stack, item 0x2d on; observed: runs; inferred: the rest, from its code"
 0x0808035c,thumb,stack_message_write,nv,L2,"int (wait, place, *from): writes one of them; inferred: from its code"
