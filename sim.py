@@ -30,7 +30,7 @@ what a card sends is bytes; an answer takes its time, byte by byte.
   inverse         whether it uses the inverse convention
   reset()         the reset contact went up: gives the answer to reset
   receive(byte)   a byte came: gives what the card sends now, b"" for nothing
-simcard.py has a small one. The card sees its clock and its reset contact, not
+simcard.py has two. The card sees its clock and its reset contact, not
 its supply, which the driver has on by then. A card that stays silent makes the
 block interrupt (bit 4).
 

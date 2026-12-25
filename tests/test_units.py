@@ -2560,10 +2560,28 @@ class SimCard(MachineCase):
         self.assertEqual(simcard.MASTER_FILE_STATUS[12], length - 13)       # as GSM 11.11 has it
 
     def test_only_when_asked_for(self):
-        for options_, kind in (([], type(None)), (["--sim-card"], simcard.TestCard)):
-            with self.subTest(options_):
-                m = self.machine(LOOP_WFI, *options_)
-                self.assertIsInstance(m.sim.card, kind)
+        """--sim-card puts one in, new or from a file; without it nothing is there, not even its log."""
+        with tempfile.TemporaryDirectory() as folder:
+            kept = Path(folder) / "card.json"
+            for options_, kind, path in (([], type(None), None), (["--sim-card"], simcard.Card, None),
+                                         (["--sim-card", str(kept)], simcard.Card, kept)):
+                with self.subTest(options_):
+                    m = self.machine(LOOP_WFI, *options_)
+                    self.assertIsInstance(m.sim.card, kind)
+                    self.assertEqual(getattr(m.sim.card, "path", None), path)
+                    self.assertEqual((m.args.out / "sim.log").exists(), bool(options_))
+
+    def test_stays_when_the_phone_starts_again(self):
+        """The same card, with what the phone wrote on it; its log goes to the new boot's directory."""
+        m = self.machine(LOOP_WFI, "--sim-card")
+        m.sim.card.pins[1].on = False
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.finish()
+            after = m.successor()
+        self.assertIs(after.sim.card, m.sim.card)
+        after.sim.card.reset()
+        after.sim_log.flush()
+        self.assertIn("reset", (after.args.out / "sim.log").read_text())
 
 
 class SdHost(unittest.TestCase):

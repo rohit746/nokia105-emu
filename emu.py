@@ -192,9 +192,9 @@ ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
 
 
 class Machine:
-    def __init__(self, args, boot=1, base_out=None, terminals=None):
+    def __init__(self, args, boot=1, base_out=None, terminals=None, sim_card=None):
         """boot counts the times the phone was switched on in this session, and
-        terminals are those of the boot before; see successor()."""
+        terminals and sim_card are those of the boot before; see successor()."""
         self.boot = boot
         self.base_out = base_out or args.out
         if boot > 1:
@@ -285,8 +285,11 @@ class Machine:
                                     log=lambda line: print(f"[block {self.nblocks}] {line}"))
         self.gpio = gpio.Gpio(self, changed=lambda: self.lights.on_write())
         self.sim = sim.Sim(self)
-        if args.sim_card:
-            self.sim.insert(simcard.TestCard())
+        self.sim_log = None
+        if args.sim_card is not None:
+            self.sim_log = open(args.out / "sim.log", "w")
+            self.sim.insert(sim_card or simcard.Card(args.sim_card if args.sim_card.name else None))
+            self.sim.card.log = lambda line: self.sim_log.write(f"{self.nblocks // BLOCKS_PER_MS:8d} ms  {line}\n")
         self.sdio = sdio.Sdio(self)
         if args.memory_card:
             self.sdio.insert(sdcard.TestCard())
@@ -1227,6 +1230,8 @@ class Machine:
             steps.append(self.explain_end)
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
                   self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close, self.uarts.close]
+        if self.sim_log:
+            steps.append(self.sim_log.close)
         if not getattr(self, "_skip_outputs", False):
             steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
@@ -1263,7 +1268,8 @@ class Machine:
         args.tasks = []
         args.force = []
         args.uart_send = []
-        machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals)
+        machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals,
+                          sim_card=self.sim.card)
         machine.regs.update(self.pmic.kept(self.restarted))
         if self.restarted:       # the RAM never lost its power, and the firmware runs code it left there
             for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)):
