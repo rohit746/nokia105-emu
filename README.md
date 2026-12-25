@@ -421,6 +421,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 |---|---|
 | [docs/DUMPING.md](docs/DUMPING.md) | Dumping `flash.bin` and `bootrom.bin` from an SC6531E phone with `spd_dump`, and unpacking the firmware for Ghidra |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | SC6531E memory map, peripheral register layouts, interrupts, ThreadX internals and firmware addresses |
+| [docs/DSP-CODE.md](docs/DSP-CODE.md) | The DSP's program: CEVA TeakLite code, how that was measured, the disassembler and its instruction table |
 | [docs/BOOT.md](docs/BOOT.md) | Cold boot path from the SC6531E boot ROM and first boot stage to the first ThreadX task |
 | [docs/FLASH.md](docs/FLASH.md) | Byte-by-byte map of the 4 MB NOR flash, LZMA pages and NV item storage |
 | [docs/FORMATS.md](docs/FORMATS.md) | Every data format of the firmware, and which have a parser that builds the same bytes again |
@@ -470,7 +471,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_mailbox.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -483,6 +484,8 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/mailbox.py`, `tools/dspaccess.py` | every access to the memory shared with the DSP: checks `docs/dsp-memory.csv` and `docs/dsp-messages.csv` against the code (`make mailbox`) |
 | `tools/dspplay.py` | plays a DSP that answers, to see what layer 1 needs; `tests/sessions/` has what goes by |
+| `tools/dspdis.py`, `tools/teak.py` | disassembles the DSP's program, and measures which instruction set it has (`make dspcode`); the table of its instructions, `docs/teak-instructions.csv` ([docs/DSP-CODE.md](docs/DSP-CODE.md)) |
+| `tools/teakra_check.py`, `tools/teakra_dump.cpp` | compare that table with another disassembler, which isn't part of the repository |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
@@ -508,6 +511,10 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
   [fpdoom](https://github.com/ilyakurdyukov/fpdoom) by Ilya Kurdyukov: the
   dumping tools, the LZMA decoder, and register layouts for SC6531E
   peripherals that made this possible.
+- [GBATEK](https://problemkaputt.de/gbatek.htm) by Martin Korth: the
+  encodings of the DSP's instructions. And
+  [teakra](https://github.com/wwylele/teakra): the disassembler that ours is
+  compared with.
 - [Unicorn](https://www.unicorn-engine.org/),
   [Capstone](https://www.capstone-engine.org/) and
   [Pillow](https://python-pillow.org/).

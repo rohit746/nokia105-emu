@@ -2990,7 +2990,8 @@ The DSP (GSM baseband) shares memory at `0x30000000`. While it starts, the ARM w
 what it wants at `0x30000000` and the DSP acknowledges in `0x30000002`. The
 emulator only acknowledges and raises the "booted" interrupt (line 21), so
 there is no radio. [DSP.md](DSP.md) has the whole of it: every field and every message, the
-interrupts, and what the firmware needs of a DSP to go on.
+interrupts, and what the firmware needs of a DSP to go on. Its program is CEVA TeakLite code (observed),
+and so the DSP most likely a TeakLite (inferred): [DSP-CODE.md](DSP-CODE.md).
 
 Once it runs, both talk through rings in that memory (observed for the commands; for the frames,
 messages, received blocks and levels with a DSP that `tools/dspplay.py` plays; the others inferred):
