@@ -1,17 +1,17 @@
 {
-  "source": "36b0b002aaa16d70",
+  "source": "69daa0334819d4a4",
   "flash": 4194304,
   "defined": 3893228,
   "size": 3893228,
-  "functions": 25591,
+  "functions": 25589,
   "executed": 6739,
   "blocks": 42722,
   "blocks_outside": 0,
   "levels": {
-    "L0": 165,
-    "L1": 48,
-    "L2": 6323,
-    "L3": 2137
+    "L0": 216,
+    "L1": 1091,
+    "L2": 6606,
+    "L3": 2154
   },
   "strays": [],
   "dsp_words": 26334,
@@ -40,7 +40,7 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18714,
+      "data": 18709,
       "functions": 0,
       "executed": 0
     },
@@ -48,7 +48,7 @@
       "size": 2935028,
       "code": 2307520,
       "data": 627508,
-      "functions": 17347,
+      "functions": 17345,
       "executed": 3194
     },
     "rsrc": {
@@ -202,7 +202,7 @@
   "decompiler_sample": 1109,
   "decompiled": 1109,
   "decompiled_bad_data": 1,
-  "decompiled_warnings": 65,
+  "decompiled_warnings": 53,
   "indirect_calls": 1828,
   "errors": 8,
   "error_kinds": {
