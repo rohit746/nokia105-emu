@@ -5,3 +5,4 @@ address,kind,name,module,level,evidence
 0x0403cd3a,thumb,sha1_update,hash,L2,"void (*state, *words, count): adds words, and mixes whenever 16 are there; inferred: from its code"
 0x0403cd78,thumb,sha1_pad,hash,L2,"int (*state): adds the end mark, zeros and the length in bits, and mixes the rest; 0; inferred: from its code"
 0x0403cdc6,thumb,sha1_final,hash,L2,"int (*state, *digest): ends the hash, writes its 20 bytes with the high one first and clears the state; 0; inferred: from its code"
+0x0818195a,thumb,sha256,hash,L2,"void (*data, size, *to, _): the SHA-256 of the data; inferred: from its code"

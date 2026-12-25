@@ -18,6 +18,8 @@ address,kind,name,module,level,evidence
 0x08036ee4,thumb,home_battery_open,home,L1,opens window 0x2a; inferred: it passes the table at 0x0829d8c8
 0x08047d64,thumb,nothing_0,home,L2,int (void): 0; inferred: from its code
 0x08047d7a,thumb,nothing,home,L2,void (void): does nothing; inferred: from its code
+0x0804ba7a,thumb,home_arrow_key_do,home,L2,"void (_, which): calls the function with this number of the 12 for the arrow keys; inferred: from its code"
+0x0804bae0,thumb,home_arrow_key_load,home,L1,"reads item 0x2bf, what the four arrow keys open, or writes the first choice; inferred: from its code"
 0x0808d874,thumb,home_main_menu_open,home,L1,"opens window 0x2; inferred: it passes the tables at 0x0811f43c, 0x0811f400"
 0x0808d8c8,thumb,home_fun_zone_call,home,L1,"void (void): the item Fun Zone: sends the code of the operator's service, 0x081a6cdc; inferred: from what it calls and the texts it shows"
 0x0808d930,thumb,home_main_menu_window,home,L1,"int (window, message, argument): the main menu, a grid of icons or a list; the function of window 0x2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811f400, 0x0811f43c, what it calls and the texts it shows"

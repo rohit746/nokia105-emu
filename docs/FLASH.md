@@ -277,6 +277,9 @@ many there are.
     nvstore.row(0xdab)                          # the catalogue's row
     nvstore.user_items()                        # every item that holds what is the owner's
 
+[RECORDS.md](RECORDS.md) says what is in the records of the owner's items and the settings;
+`records.py` reads and writes them.
+
 `tools/nv_items.py` has `made_up(flash)`, a phone with nothing of its owner: its
 running NV is new and empty, and its identities are made up. It starts as a new
 phone does. `home(flash)` is the same one on its home screen, and `DONE` has keys

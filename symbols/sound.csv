@@ -137,3 +137,4 @@ address,kind,name,module,level,evidence
 0x04301128,label,sound_state,sound,L1,"observed: +4 to +0x10 the four lists, +0x18 the time of the last warning; 0x0403768c reads it"
 0x0431e814,label,sounds,sound,L1,"observed: 50 numbers, then 50 pointers from +0xc8 on; 0x04015196 fills it"
 0x04356fc8,label,sound_interrupted_lists,sound,L1,"observed: the 50 pointers before it, and at +8 how many; 0x04037394 fills them"
+0x0819200a,thumb,sound_allowed,sound,L1,"int (kind, ...): whether a sound of this kind may play now; in a call items 0xd59 and 0xd5a say it for a second call and a message; inferred: from its code"

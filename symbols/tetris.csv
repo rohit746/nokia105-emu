@@ -1,8 +1,19 @@
 address,kind,name,module,level,evidence
+0x04372b00,label,tetris_state,tetris,L1,"observed: 0x080ae5c4 reads item 0xd4e to it, 0x2c bytes"
+0x080ae5ae,thumb,tetris_state_reset,tetris,L2,"void (void): the state at 0x04372b00 as it is at first: sound, and 5 free games; inferred: from its code"
+0x080ae5c4,thumb,tetris_state_load,tetris,L2,"void (void): reads item 0xd4e to 0x04372b00, or resets it; inferred: from its code"
 0x080ae5e6,thumb,tetris_start,tetris,L2,"void (void): the item Tetris: 0x080ae5c4, then 0x081da5b6 with 8; inferred: from its code"
+0x080ae8b0,thumb,tetris_sound_play,tetris,L2,"void (which): plays one of three sounds, when byte 1 of the state is set; inferred: from its code"
+0x080ae8f4,thumb,tetris_score_keep,tetris,L2,"void (void): writes the last result and, when it is better, the best one; inferred: from its code"
+0x080aebda,thumb,tetris_best_score_draw,tetris,L1,"draws the best result, +0x18 of the state; inferred: from its code"
+0x080af71e,thumb,tetris_trial_use,tetris,L2,void (void): takes one of the free games away; inferred: from its code
+0x080b130a,thumb,tetris_scores_clear,tetris,L2,void (void): clears the results of Tetris in NV; inferred: from its code
 0x0812c448,label,tetris_pack_game_table,tetris,L1,"observed: the tags of window 23:0002, up to 0xf029; 0x081ac038 reads it"
 0x0812c460,label,tetris_pack_help_table,tetris,L1,"observed: the tags of window 23:0004, up to 0xf029; 0x081ac038 reads it"
 0x0812c498,label,tetris_pack_about_table,tetris,L1,"observed: the tags of window 23:0005, up to 0xf029; 0x081ac038 reads it"
+0x081daaf4,thumb,tetris_buy_send,tetris,L1,"int (...): makes the number for buying a game, keeps it in the state at +8 and sends the message; inferred: from its code"
+0x081db284,thumb,tetris_code_check,tetris,L2,int (code): whether a typed code belongs to the number that was sent; inferred: from its code
+0x081db31a,thumb,tetris_code_take,tetris,L2,"int (void): takes the typed code: when it is right, writes that the game was bought, and when; inferred: from its code"
 0x081db56e,thumb,tetris_code_open,tetris,L3,"void (void): writes 8 to 0x0430134c and opens Tetris by 0x08228454; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
 0x0822790c,thumb,tetris_menu_open,tetris,L1,opens window 22:0001; inferred: it passes the table at 0x082bb4b0
 0x0822794a,thumb,tetris_menu_trial_open,tetris,L1,opens window 22:0002; inferred: it passes the table at 0x082bb4e0

@@ -36,6 +36,8 @@ address,kind,name,module,level,evidence
 0x0806b4e4,thumb,pay_sim_open,pay,L1,opens window 04:001d; inferred: it passes the table at 0x082a7574
 0x0806b4fc,thumb,pay_history_open,pay,L1,opens window 04:0006; inferred: it passes the table at 0x082a7210
 0x0806bce8,thumb,pay_window_open,pay,L2,"void (*table, argument): opens a window of GS Pay's applet; inferred: from its code"
+0x080c98d6,thumb,bank_item_1_read,pay,L2,"int (*to): reads item 0x2d4, 0x450 bytes; inferred: from its code"
+0x080c9910,thumb,bank_item_2_read,pay,L2,"int (*to): reads item 0x2d5, 0x1f8 bytes; inferred: from its code"
 0x0811c698,label,pay_applet_class,pay,L1,"observed: the class of GS Pay, as 0x08299840"
 0x082a6e18,label,pay_applet_classes,pay,L1,"observed: the same as 0x08112518 for module 4, whose applet is 01:0001"
 0x082a6e34,label,pay_start_table,pay,L1,"observed: the tags of window 04:0001, up to 0xf029; 0x081ac038 reads it"

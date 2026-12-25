@@ -240,7 +240,6 @@ address,kind,name,module,level,evidence
 0x0800ae94,thumb,,flash,L0,observed: returns the comparison status stored by 0x0800ae2c
 0x0806c2a0,thumb,,flash,L0,observed: reads efuse block 2 to check whether secure boot is enabled (0 in the emulator)
 0x0806c37a,thumb,,flash,L0,observed: jumps to 0x0806c2a0 to test efuse secure boot
-0x0807d88a,thumb,,flash,L0,observed: reads an 8-byte IMEI NV item through 0x080804ac and 0x0400d9b6
 0x080c9940,thumb,,flash,L0,observed: copies the first 64 KB of flash to 0x0437bc4c and saves the word at 0x00000024
 0x080c9958,label,,flash,L0,observed: reads the first stage's word count at 0x00000024 right after 0x080c9940 copies the first 64 KB of flash
 0x080c996c,thumb,,flash,L0,"inferred: for type 2, reads up to 0x284 bytes from 0x0437bc4c + 0x58 (flash 0x00000058 to 0x000002dc)"

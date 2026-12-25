@@ -42,3 +42,4 @@ address,kind,name,module,level,evidence
 0x0401b88a,thumb,rectangle_to_layer,draw,L2,"void (*out, unused, *layer, left top, right bottom): a rectangle in the coordinates of a layer, which are those of the screen, so a copy; observed: tools/drivers.py ""app messages"" --module draw: runs"
 0x0401b8a6,thumb,rectangle_fill_buffer_dots,draw,L2,"void (*pixels, width, height, left top, right bottom, colour): fills a rectangle of a 16-bit picture dot by dot; inferred: from its code"
 0x04098d10,label,dot_masks,draw,L1,"the masks of round dots of 1 to 7 dots across, 49 bytes each; inferred: 0x04019e3a and 0x04019f8e read them"
+0x080560f6,thumb,text_line_draw,draw,L1,"void (..., *text): draws a line of text; *text is its characters and their number; observed: tools/user_records.py reads what the screen shows there; inferred: the rest, from its code"

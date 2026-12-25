@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x080b15ea,thumb,snake_settings_load,snake,L1,"void (void): reads the level and the kind of the game, items 0xd4f and 0xd50, or writes the first ones; inferred: from its code"
+0x080b186c,thumb,snake_score_keep,snake,L1,"void (void): puts a result among the five best of its kind, item 0xd51; inferred: from its code"
 0x080b1ebc,thumb,snake_menu_open,snake,L1,opens window 24:0001; inferred: it passes the table at 0x0812d284
 0x080b1efc,thumb,snake_kind_open,snake,L1,opens window 24:0006; inferred: it passes the table at 0x0812d334
 0x080b1f34,thumb,snake_sound_open,snake,L1,opens window 24:0008; inferred: it passes the table at 0x0812d364

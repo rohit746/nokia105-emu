@@ -18,6 +18,7 @@ import lzma
 import math
 import os
 import random
+import re
 import shlex
 import shutil
 import signal
@@ -76,6 +77,7 @@ import options  # noqa: E402
 import pmic  # noqa: E402
 import psram  # noqa: E402
 import progress  # noqa: E402
+import resources  # noqa: E402
 import rotator  # noqa: E402
 import runtime  # noqa: E402
 import savedphone  # noqa: E402
@@ -5586,7 +5588,7 @@ class Drivers(MachineCase):
         self.assertEqual(drivers.handlers(m), [("IRQ", 17, 0x1000, 0x2000, 0x4000), ("FIQ", 24, 0x5000, 0, 0)])
 
 
-class DriverIds(unittest.TestCase):
+class DriverIds(TempDir):
     """tools/driver_ids.py: who raises which ID."""
     BASE, LOG = 0x04003000, 0x0400451a
 
@@ -5662,6 +5664,24 @@ class DriverIds(unittest.TestCase):
                 row = rows.get(line["function"])
                 self.assertEqual((line["module"], line["name"]), (
                     drivers.TASKS.get(int(row.address, 16), row.module), row.name) if row else ("", ""), line["function"])
+
+    def test_dump_next_to_the_checkout(self):
+        """As the main checkout has it: only a worktree has a link to the dump in itself."""
+        checkout, dump, asked = self.dir / "checkout", self.dir / "dump", []
+        checkout.mkdir(), dump.mkdir()
+
+        def load(folder):
+            asked.append(folder)
+            raise SystemExit("enough")
+        with mock.patch.object(options, "ROOT", checkout), mock.patch.dict(os.environ), \
+                mock.patch.object(segments, "load", load):
+            os.environ.pop("NOKIA_DUMP", None)
+            with mock.patch.object(sys, "argv", ["driver_ids.py"]), self.assertRaisesRegex(SystemExit, "enough"):
+                driver_ids.main()
+            with mock.patch.object(sys, "argv", ["resources.py"]), self.assertRaisesRegex(
+                    SystemExit, re.escape(f"{dump / 'unpacked' / 'rsrc.bin'} not found")):
+                resources.main()
+        self.assertEqual(asked, [dump])
 
 
 class Faults(MachineCase):
