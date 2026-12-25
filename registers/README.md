@@ -6,8 +6,8 @@ and what in the firmware shows it. They hold addresses and notes, nothing of the
 firmware itself.
 
 The [progress page](https://rohit746.github.io/nokia105-emu/) puts every register
-that the firmware touches in one of four states: modelled, stubbed, proven
-storage, or not yet looked at. The number that has to reach 100% is modelled plus
+that the firmware touches in one of three states: modelled, proven storage, or
+not yet looked at. The number that has to reach 100% is modelled plus
 proven storage.
 
 ## Adding a row
@@ -24,7 +24,7 @@ One CSV per block, named like the block's module in `symbols/` (`clock.csv`,
 
 `make unit` fails on a row without an address or a reason, with an address that the
 ledger doesn't have, for a register that is in two rows, or for one that a model
-or stub handles. `make test` checks again against its new measurement, and doesn't
+handles. `make test` checks again against its new measurement, and doesn't
 write `docs/progress.json` when a row is wrong. A register that no scenario
 touches may have a row; it is not counted.
 

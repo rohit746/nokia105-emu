@@ -22,6 +22,7 @@ the tool change it, one thing at a time:
 | `sram` | a restart image is in internal SRAM | the image, then the first task |
 | `secure` | the secure-boot fuses hold this flash's hash | the first task, both checks passed |
 | `tampered` | they hold another hash | a loop at `bootrom:0x00001c36` |
+| `maker-6`, `maker-13` | the PSRAM names its maker, 6 or 0xd | the first task, at the same block |
 | `late-key` | the key goes down after the boot ROM | USB download of the first stage |
 | `request` | the PMIC holds a request for download mode | the same |
 
@@ -303,8 +304,10 @@ module's matter, not the boot path's.
   the PMIC's registers are as the emulator sets them. Who sets bit 2 and
   `0x20500164` is unknown.
 - The meaning of the bits in `0x82001574`, and of the codes 0x13 and 0x14.
-- The PSRAM's timings: the emulated chip gives 0 for its maker, so the first
-  stage's table (`0x00002e70`) isn't used.
+- Which maker the phone's PSRAM has. The first stage has timings for two, 6 and 0xd
+  (`0x00004b40`), and nothing in the firmware says which it is. The emulated chip gives 0,
+  for which `0x00002e70` finds none, so the stage takes the first words of the flash for
+  timings (docs/HARDWARE.md, "PSRAM controller").
 - The ends of failures: no run has a wrong RSA signature, a kernel that doesn't
   unpack or an address in no region.
 - The start modes other than 0 and the reasons to be on other than the power key.

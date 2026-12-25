@@ -314,8 +314,7 @@ from that file, the source (registers that have gained a handler or a proof coun
 right away), this README's Status lists and the git log; `tools/progress.py` says
 how things are counted.
 
-A register is modelled, stubbed (it only looks ready), proven storage or not yet
-looked at. Modelled and proven storage are final, and their sum has to reach 100%.
+A register is modelled, proven storage or not yet looked at. Modelled and proven storage are final, and their sum has to reach 100%.
 The proofs are the rows of `registers/`; [its README](registers/README.md) says how
 to add one and what counts.
 
@@ -449,7 +448,7 @@ its voice library does in a call.
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
 | `dsp.py` | DSP mailbox stub |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
-| `stubs.py` | for unidentified blocks that only have to look ready: none is left |
+| `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
 | `tests/test_units.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |

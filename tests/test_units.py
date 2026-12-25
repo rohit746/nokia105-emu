@@ -73,6 +73,7 @@ import messages  # noqa: E402
 import mkelf  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
+import psram  # noqa: E402
 import progress  # noqa: E402
 import rotator  # noqa: E402
 import runtime  # noqa: E402
@@ -85,7 +86,6 @@ import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
 import storage  # noqa: E402
-import stubs  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
 import uart  # noqa: E402
@@ -1468,6 +1468,30 @@ class PanelBus(unittest.TestCase):
         self.layer(0x50, bytes(8), (2, 1), (0, 0), self.RGB888 | 1 << 10)
         self.put({lcd.DISP_SIZE: 1 << 16 | 2, lcd.LCDC_CTRL: lcd.CTRL_REFRESH}, lcd.LCDC_BASE)
         self.assertTrue(any("0x431 not handled" in what for what in self.lcdc.warned), self.lcdc.warned)
+
+
+class PsramMode(MachineCase):
+    """psram.py: what the CPU sees at the start of the PSRAM."""
+    CONTROL, START, MODE, BACK, AGAIN = 0x20000084, 0x04000000, 0x40000100, 0x40000104, 0x40000108
+
+    def run_with(self, *program):
+        with contextlib.redirect_stdout(io.StringIO()):
+            m = emu.Machine(self.args([word for part in program for word in part] + LOOP_WFI, "--max-blocks", "200"))
+        m.psram.set_maker(0xd)
+        return self.run_machine(self.closing(m))
+
+    def test_the_mode_registers_hide_the_memory(self):
+        """As 0x00002eac goes about it: bit 0 off, read, write, bit 0 on."""
+        m = self.run_with(poke(self.START, 0x11223344), poke(self.START + 4, 0x55667788), poke(self.CONTROL, 0x10),
+                          peek(self.START, self.MODE), poke(self.START, 0x0d34), poke(self.CONTROL, 0x11),
+                          peek(self.START, self.BACK), poke(self.CONTROL, 0x10), poke(self.CONTROL, 0),
+                          peek(self.START, self.AGAIN), poke(self.CONTROL, 1), poke(self.CONTROL, 1))
+        self.assertEqual([self.word(m, a) for a in (self.MODE, self.BACK, self.AGAIN)], [0x0d00, 0x11223344, 0x0d34])
+        self.assertEqual([self.word(m, a) for a in (self.START, self.START + 4)], [0x11223344, 0x55667788])
+
+    def test_the_maker_is_not_known(self):
+        m = self.machine([*poke(self.CONTROL, 0), *peek(self.START, self.MODE), *LOOP_WFI], "--max-blocks", "50")
+        self.assertEqual(self.word(m, self.MODE), 0)
 
 
 class GlobalRegisters(unittest.TestCase):
@@ -5709,7 +5733,7 @@ class CallChains(unittest.TestCase):
 
 class Progress(MachineCase):
     KEYPAD_CLEAR, ADI_READ, ADI_DATA = 0x87000010, 0x82000008, 0x8200000c
-    STORAGE, STUB, RESULT = 0x8c000000, 0x8c000010, 0x40000100
+    STORAGE, RESULT = 0x8c000000, 0x40000100
 
     def measure(self, *programs):
         program = [word for p in programs for word in p] + LOOP_WFI
@@ -5720,20 +5744,17 @@ class Progress(MachineCase):
         # these programs use real registers: a row added for one changes nothing here
         self.proven = []
         self.enterContext(mock.patch.object(storage, "read", lambda: self.proven))
-        self.enterContext(mock.patch.object(stubs.Stubs, "registers", lambda _: ({self.STUB: lambda: 1}, {})))
 
     def merged(self, *programs):
         with mock.patch.object(progress, "source_digest", lambda: "x"):
             return progress.merge([self.measure(p) for p in programs])
 
     def test_states(self):
-        run = self.measure(poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), peek(self.STUB, self.RESULT),
-                           poke(0x30000100, 1))
+        run = self.measure(poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), poke(0x30000100, 1))
         data = progress.merge([run])
         states = progress.states(data, run["handled"])
-        self.assertEqual(states, {self.KEYPAD_CLEAR: (progress.MODELLED, 1), self.STORAGE: (progress.UNSEEN, 1),
-                                  self.STUB: (progress.STUBBED, 1)})
-        self.assertEqual(data["summary"], dict(registers=3, modelled=1, stubbed=1, proven=0, accesses=3, modelled_accesses=1,
+        self.assertEqual(states, {self.KEYPAD_CLEAR: (progress.MODELLED, 1), self.STORAGE: (progress.UNSEEN, 1)})
+        self.assertEqual(data["summary"], dict(registers=2, modelled=1, proven=0, accesses=2, modelled_accesses=1,
                                                interrupts=0, driven=0))
 
     def test_analog_registers(self):
@@ -5769,20 +5790,20 @@ class Progress(MachineCase):
         def row(addr):
             return "x.csv:2", storage.Row(f"{addr:#010x}", "0x00010c74", "observed")
 
-        programs = poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), poke(self.STORAGE + 4, 5), peek(self.STUB, self.RESULT)
+        programs = poke(self.KEYPAD_CLEAR, 0xff), poke(self.STORAGE, 5), poke(self.STORAGE + 4, 5)
         before = self.merged(*programs)["summary"]
-        self.proven = [row(self.STORAGE), row(self.KEYPAD_CLEAR), row(self.STUB)]
+        self.proven = [row(self.STORAGE), row(self.KEYPAD_CLEAR)]
         data = self.merged(*programs)
         self.assertEqual(data["summary"], dict(before, proven=1))
         self.assertEqual({a: s for a, (s, _) in progress.states(data, progress.handled_now()).items()},
                          {self.KEYPAD_CLEAR: progress.MODELLED, self.STORAGE: progress.PROVEN,
-                          self.STORAGE + 4: progress.UNSEEN, self.STUB: progress.STUBBED})
+                          self.STORAGE + 4: progress.UNSEEN})
         self.assertEqual(progress.counts(data["summary"]),
-                         {progress.MODELLED: 1, progress.STUBBED: 1, progress.PROVEN: 1, progress.UNSEEN: 1})
-        self.assertEqual(progress.bars(data["summary"])[0][1:], (2, 4))
-        # the other two rows are for registers that are handled
+                         {progress.MODELLED: 1, progress.PROVEN: 1, progress.UNSEEN: 1})
+        self.assertEqual(progress.bars(data["summary"])[0][1:], (2, 3))
+        # the other row is for a register that is handled
         self.assertEqual([p.partition(": ")[2].partition(" already")[0] for p in progress.storage_problems(data, progress.handled_now())],
-                         [f"{self.KEYPAD_CLEAR:#010x} is modelled", f"{self.STUB:#010x} is stubbed"])
+                         [f"{self.KEYPAD_CLEAR:#010x} is modelled"])
         # one that a model only sets a value for has no handler: the measurement knows
         self.proven = [row(self.STORAGE)]
         self.assertEqual(progress.storage_problems(data, {}), [])
@@ -5817,6 +5838,14 @@ class Progress(MachineCase):
             rows = [row for _, _, row in progress.history()]
         self.assertEqual(rows, [dict(old, proven=1), dict(old, proven=0)])
         self.assertEqual([progress.bars(row)[0][1:] for row in rows], [(3, 4), (2, 4)])
+
+    def test_the_blocks_have_names(self):
+        """Every register that a scenario touches is in a block that is known."""
+        data = json.loads(progress.DATA.read_text())
+        self.assertEqual([a for a in data["registers"] if not progress.block_of(int(a, 16))[1]], [])
+        self.assertEqual([progress.block_of(a)[0] for a in (0x20000094, 0x8b002068, 0x8d200040, 0x8f000018)],
+                         ["PSRAM controller", "APB global registers", "Clock sources", "PCM port"])
+        self.assertEqual(progress.block_of(0x8d101000), ("Unidentified 0x8d101000", False))
 
     def test_native_sfc_registers(self):
         """Native sfcregs.c produces the same progress numbers as Python SFC."""
@@ -5861,7 +5890,7 @@ class Progress(MachineCase):
         for state, n in progress.counts(summary).items():
             self.assertEqual(page.count(f'<i class="{state}" title='), n)
             self.assertIn(f'<i class="{state}"></i>{progress.STATES[state]} ({n:,})', page)
-            self.assertIn(f"{n:,} {progress.STATES[state].partition(',')[0]}", picture)
+            self.assertIn(f"{n:,} {progress.STATES[state]}", picture)
             self.assertIn(f"i.{state}{{" if state != progress.UNSEEN else "var(--unseen)}", page)
 
 
@@ -5895,10 +5924,9 @@ class ProvenStorage(TempDir):
         self.assertIn("already in x.csv:2", self.problems(self.GOOD, self.GOOD)[0])
 
     def test_a_handled_register(self):
-        for state in progress.MODELLED, progress.STUBBED:
-            found = self.problems(self.GOOD, handled={0x8b00004c: state, 0x8b000050: state})
-            self.assertEqual(len(found), 1)
-            self.assertIn(f"0x8b00004c is {state} already", found[0])
+        found = self.problems(self.GOOD, handled={0x8b00004c: progress.MODELLED, 0x8b000050: progress.MODELLED})
+        self.assertEqual(len(found), 1)
+        self.assertIn("0x8b00004c is modelled already", found[0])
 
     def test_files(self):
         (self.dir / "a.csv").write_text('register,proof,reason\n0x8b00004c,0x00010c74,"one, two"\n')
@@ -6004,7 +6032,7 @@ count\terrors\t0
     def registers(self):
         data = dict(source="x", scenarios={}, interrupts=dict(enabled=[4, 9], driven=[4]),
                     registers={"20a00000": [3, ""], "20a00010": [1, progress.MODELLED], "87000000": [1, ""]})
-        return data, {0x87000000: progress.STUBBED}
+        return data, {0x87000000: progress.PROVEN}
 
     def test_count(self):
         found = self.count()
@@ -6025,7 +6053,7 @@ count\terrors\t0
         self.assertEqual(len(rows), 10)
         self.assertEqual({name: (r.part, r.whole) for name, r in rows.items() if r.part is not None},
                          {"Code discovery": (100, 448), "Understanding": (1, 4), "Execution": (2, 4),
-                          "Registers": (1, 3), "Interrupts": (1, 2)})
+                          "Registers": (2, 3), "Interrupts": (1, 2)})
         self.assertEqual(progress.track_number(rows["Execution"]), "50.0% (2 / 4)")
         self.assertEqual(progress.track_number(rows["Bytes"]), "not measured")
         found = dict(self.count(), named=0x300000)
@@ -6037,9 +6065,9 @@ count\terrors\t0
         is now decides."""
         data, now = self.registers()
         lines = [line.split() for line in tracks.report(self.count(), data, now).splitlines()]
-        self.assertIn("SPI flash controller 2 1 0 0 1 2 2".split(), lines)
-        self.assertIn("Keypad 1 0 1 0 0 0 0".split(), lines)
-        self.assertIn("Unidentified 0x2b000000 0 0 0 0 0 1 1".split(), lines)
+        self.assertIn("SPI flash controller 2 1 0 1 2 2".split(), lines)
+        self.assertIn("Keypad 1 0 1 0 0 0".split(), lines)
+        self.assertIn("Unidentified 0x2b000000 0 0 0 0 1 1".split(), lines)
         self.assertIn("kern 256 60 20 31.2% 2 1".split(), lines)
         self.assertIn("functions in none of these: 1".split(), lines)
         self.assertIn("Interrupts enabled without a model: 9 TIMER5".split(), lines)
@@ -6504,7 +6532,7 @@ count\terrors\t0
         self.assertNotIn("Measured with another version", page)
         self.assertIn("Measured with another version", progress.page(data, now, [], False, dict(found, source="other")))
         self.assertIn("<td>Execution</td><td>50.0% (2 / 4)</td>", page)
-        self.assertIn("<td>Registers</td><td>33.3% (1 / 3)</td>", page)
+        self.assertIn("<td>Registers</td><td>66.7% (2 / 3)</td>", page)
         self.assertIn("2 of the 4 blocks that ran", page)
         self.assertIn("<td>boot1</td><td>50.0% (24 / 48 bytes)</td><td>2</td><td>50.0% (1)</td><td>1 of 3</td>", page)
 

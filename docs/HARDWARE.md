@@ -1940,6 +1940,7 @@ marked `?` unless its call names the right function.
 | Interrupt controller (2 banks) | `0x80000000`, `0x80001000` | | `irq.py` |
 | Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 7 to 9, FIQ 5 | `irq.py` |
 | System counter (ms at `+0x300c`) | `0x81003000` | FIQ 24 | `emu.py` |
+| PSRAM controller | `0x20000000` | | `psram.py` (the chip's mode registers) |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
 | LZMA decompressor | `0x20e00000` | 45, never raised (below) | `lzma_engine.py` |
 | SD host controller | `0x20700000` | 40 | `sdio.py`, `sdcard.py` (a test card) |
@@ -2691,6 +2692,37 @@ T_EFS, which writes it to the flash. Items 1 to 4 and 6 to 8 are read from the f
 NV in place (`0x0400d808`); the others are copied from there to the running
 NV when they are missing or the fixed NV is a new one (`0x0400ddae`).
 
+### PSRAM controller (`0x20000000`)
+
+Only the first boot stage uses it, and only in `0x00002eac` (inferred, from a search of all four
+programs; a set-up for another kind of chip, `boot1:0x40008958`, is there too, but nothing calls it):
+
+1. It writes settings with which any chip can be asked: `+0x00`, `+0x04`, `+0x20` to `+0x38`, `+0x50`,
+   `+0x5c` and `+0x94`, then `+0x88` and `+0x8c`.
+2. It clears bit 0 of `+0x84`. Now the first bytes of the PSRAM are the chip's mode registers, and it takes
+   the maker from bits 0 to 4 of byte 1. It asks once more for bit 5 of byte 1 and bits 0 to 2 of byte 2, and
+   leaves a note of all three in `0x20500168`, which nothing uses ([registers/clock.csv](../registers/clock.csv)).
+3. `0x00002e70` looks the maker up in the table at `0x00004b40`, and the entry's numbers go to the same
+   registers and to `+0x08` and `+0x54`; one more goes to the chip's mode register 0.
+4. It sets bit 0 of `+0x84` again, and the PSRAM is memory.
+
+| Maker | What the stage does (observed: `tools/boot.py`, the case in brackets) |
+|---|---|
+| 6 | writes 0x5a5a to `+0xa0` and sets bit 0 of `+0x80`, before it looks for the timings; they are the table's first entry (`maker-6`) |
+| 0xd | the same, but clears bit 0 of `+0x80`; the second entry; at the end also changes mode registers 4 (its low 4 bits to 8) and 6 (sets bits 4 to 7) (`maker-13`) |
+| any other | finds no entry and doesn't look whether it did: it takes the "timings" from address 0, which is the start of the flash, and goes on (normal run) |
+
+So the phone must have a chip of 6 or of 0xd (inferred: with the third way a real memory would hardly work).
+Which one isn't known: the stage treats both as possible, nothing else in the firmware asks, and the note is only
+kept. That the settings of step 1 are those of 0xd in `+0x5c` and `+0x94` says nothing about this
+phone, as they are written before the maker is known. AP Memory's public
+[datasheet](https://www.apmemory.com/tw/downloadFiles/0324112221b2583847) for a chip of this kind has 0xd (01101) as
+its own number in the same bits, and the size in those of byte 2; whose number 6 is wasn't found.
+
+`psram.py` has bit 0 of `+0x84` and the mode registers. They are 0 at the start, so the emulated phone goes the third way,
+which does no harm there, as its memory has no speed. With either maker it gets to the first task at the same block (observed).
+The other registers are plain storage ([registers/psram.csv](../registers/psram.csv)).
+
 ### Battery and charger
 
 The battery is ADC channel 2 (`0x62`, 690 mV + 1.25 mV per step with the
@@ -2922,7 +2954,7 @@ ledger.
 `syscon.py` models the resets, the gates, the memory's power and the panel's reset line,
 and `audio.py` who the codec works for. [registers/clock.csv](../registers/clock.csv)
 proves the others of `0x20500000` and `0x8b000000` to be storage, except the two of the
-USB lines (below). The functions are in `symbols/clock.csv` and `symbols/power.csv`. All
+USB lines (below), and those of `0x8d200000`. The functions are in `symbols/clock.csv` and `symbols/power.csv`. All
 four programs were searched, for the addresses, for tables of them, for constants built
 from parts and for functions that get one as an argument; the DSP's program was not.
 
@@ -2937,10 +2969,30 @@ it runs; inferred: what it does).
   MHz (observed: the firmware writes 3; inferred from `0x00010c74` and `0x00010c96`: that
   is 208 MHz, with half of it for the bus).
 - The other clocks have a word each from `0x8d200000` on, with a source in the lowest bits
-  and for some a divider from bit 8 on, as `0x8d200038` for the clock CCIR (inferred:
-  `0x0001c190`, `0x0001c204`).
+  and for some a divider from bit 8 on (the table below).
 - The table at `0x0002ba44` has the 41 clocks, with the functions that switch, set and
   reset each.
+
+The words that the runs use. The bits and what a number stands for are inferred, from the function that
+sets it: it compares the name of a source with those it knows, in this order. What is written is observed.
+
+| Register | Clock | Source | Divider | Set by | In the runs |
+|---|---|---|---|---|---|
+| `0x8d20002c` | not known | bits 0 to 2 | | `0x000034f4`, `0x00027cbc` | 2 |
+| `0x8d200030` | not known | | bits 8 and 9 | the same | 1 |
+| `0x8d200038` | CCIR, the camera's | bits 0 to 2 | bits 8 to 10 | `0x0001c190`, `0x0001c204` | 2: 48 MHz; 0 |
+| `0x8d200040` | DCAM, the picture block's | bits 0 to 2 | | `0x08281734`, `0x040592d4`, `0x0001c130` | 3: 104 MHz, anew for each picture |
+| `0x8d200044` | SDIO0, the card's | bits 0 to 2 | | `0x0001c228` | 2: 48 MHz |
+| `0x8d200054` | SPI0 | bits 0 to 2 | bits 8 and 9 | `0x0001c470`, `0x0001c4f4` | 5: 104 MHz; 0 |
+| `0x8d200058` | SPI1, the panel's bus | bits 0 to 2 | bits 8 and 9 | `0x0001c5b4`, `0x0001c656` | 6: 104 MHz; 0 |
+| `0x8d200060` | PWM | bits 0 and 1 | | `0x0001c416`, `0x000221c0` | 1: 26 MHz |
+| `0x8d200088` | LZMA | bits 0 and 1 | | `0x0002283c`, `0x0001c7f0` | 3: 208 MHz |
+| `0x8d2000b8` | AUDIO, the codec's | bits 0 and 1 | | `0x0407f50e`, `0x0001c856` | 2: 26 MHz |
+| `0x8d2000bc` | not known, set with the codec's | bits 0 to 2 | | `0x0407f50e` | 2 |
+
+All of them are plain storage: the functions change their own bits and keep the others, nothing waits for a clock,
+and what asks for a clock's rate gets it from the clock's object (`0x00015aaa`). No model takes its speed from them.
+UART0, AUX0, USB, I2C0, I2C1, PCM, UART1 and ADI have such a word too, which no run touches.
 
 **Resets and gates.** Four registers have two more each: 1s written 0x1000 further on set
 those bits, 0x2000 further on they clear them, and 0s change nothing. No other register of
@@ -3275,13 +3327,24 @@ miss what is typed, as the ports are opened without a line that wakes the chip (
 
 The emulator answers these with the value that was written last. Observed: what
 the firmware writes and reads, in the cases of `tools/drivers.py`. Inferred:
-what it means, from the code, since no real device answered.
+what it means, from the code, since no real device answered. Each entry says why no
+scenario needs a model of it. I2C, which the phone doesn't use either, has a section of its own.
 
+- **PCM port** `0x8f000000` (line 39, IIS by name), a serial port for sound: samples `+0x00` and
+  `+0x02`, settings `+0x08` to `+0x14`, enable `+0x18`, clear `+0x1c` (`0x0406548c`). At the start `0x04065664`
+  turns its line and its enable bits off, and that is all that happens (observed): nothing sets one of the bits, as
+  both functions for them, `0x04065850` and `0x04065866`, are only called with 0. The samples would go by the
+  DMA. `0x040656ac` starts it for an audio device named PCMDEV, which no run opens; the phone's own sound goes to the
+  voice-band codec ("Sound"). So `+0x18` is plain storage ([registers/audio.csv](../registers/audio.csv)).
+- **PWM** `0x88000000`, channels 0x20 apart (`0x000221c0`). It is one of the ways to drive a light
+  (`0x04015258`), which this phone doesn't take: its backlight is set in the PMIC's `0x8200153c` (observed). Only
+  the block's clock is set up at the start.
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
-  (`0x0002191e`, `0x000218dc`).
+  (`0x0002191e`, `0x000218dc`). `0x0002192a` opens the driver, but nothing gives it work or
+  turns its line on; without a network there is nothing to cipher.
 - **EICs** `0x8a0010a0` and `0x8a0010c0` (IRQ 11): 8 lines each
-  (`0x0403e2e8`), of which nothing opens one ("Digital EIC").
+  (`0x0403e2e8`), of which nothing opens one ("Digital EIC"), so none can interrupt.
 - **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,
   bit 31 a hit; kinds `+0x04`, range `+0x08` and `+0x0c`, value `+0x10` to
   `+0x1c`, address and value of the hit `+0x20` and `+0x24` (`0x0001aea0`,
@@ -3298,10 +3361,14 @@ what it means, from the code, since no real device answered.
   `0x04301400` have 5, for which `0x0002213a` starts SPI1 instead (observed), and there is no second
   display (`0x0403797c`). The firmware turns the block's clock on all the same.
 - **Alarm of the ms counter** (FIQ 24): time `0x81003000`, enable and clear
-  `0x81003008` (`0x00022c96`, `0x00022c48`).
+  `0x81003008` (`0x00022c96`, `0x00022c48`). It watches over the tasks: every 3 s `0x0403c000` sets it to
+  6 s from then, so it goes off only if they hang, for an assertion (`0x0403bff8`). None of the scenarios hangs.
+  They use both registers all the same (observed, with `--slow`), and the progress page doesn't count them: without
+  `--slow` this page of registers is plain memory for the CPU, where accesses can't be noticed.
 - **DSP to ARM** (FIQ 21): what it wants at `+0x10` of `0x30000fe0` and one more
   word behind it, the answer at `+0x14`. 0xffff is a failed check of the DSP's,
-  5 and 0x6a how long the chip may sleep (`0x04009934`).
+  5 and 0x6a how long the chip may sleep (`0x04009934`). The DSP's program doesn't run here, so it
+  never asks; `dsp.py` answers for it only as far as the ARM waits.
 
 ## Boot requirements
 

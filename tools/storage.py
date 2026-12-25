@@ -39,7 +39,7 @@ def addresses(rows):
 
 def problems(rows, known, handled):
     """What is wrong with the rows. known: the addresses in the ledger; handled:
-    register -> "modelled" or "stubbed", for those a model or stub handles."""
+    register -> "modelled", for those a model handles."""
     found, seen = [], {}
     for where, row in rows:
         if not REGISTER.fullmatch(row.register):
