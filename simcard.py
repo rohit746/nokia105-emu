@@ -180,10 +180,10 @@ def binary(text, **access):
     return File(bytes.fromhex(text), **access)
 
 
-def recorded(items, count, structure=LINEAR, size=0, empty=0xff, **access):
+def recorded(items, count, structure=LINEAR, **access):
     """A file with these records, and empty ones up to count."""
-    size = size or len(items[0])
-    return File(b"".join(items) + bytes([empty]) * size * (count - len(items)), structure, size, **access)
+    size = len(items[0])
+    return File(padded(b"".join(items), size * count), structure, size, **access)
 
 
 NAME_SIZE = 18              # and 14 bytes more: the number
@@ -244,7 +244,7 @@ def new_files(who=SUBSCRIBER):
         "3f00/2fe2": File(number, read=ALWAYS, update=NEVER),                               # the card's number
         "3f00/7f20": DIRECTORY,                                                             # GSM
         "3f00/7f20/6f05": binary("01ffffff", read=ALWAYS),                                  # languages: English
-        "3f00/7f20/6f07": File(bytes([len(digits)]) + digits, update=ADMIN, rehabilitate=PIN),                # the IMSI
+        "3f00/7f20/6f07": File(bytes([len(digits)]) + digits, update=ADMIN, rehabilitate=PIN),  # the IMSI
         "3f00/7f20/6f20": binary("ff" * 8 + "07"),                                          # Kc: none
         "3f00/7f20/6f30": File(NETWORK.ljust(24, b"\xff")),                                 # networks that are liked
         "3f00/7f20/6f31": binary("05", update=ADMIN),                                       # looks for its own after 30 minutes
@@ -258,7 +258,7 @@ def new_files(who=SUBSCRIBER):
         "3f00/7f20/6fae": binary("03", read=ALWAYS, update=ADMIN),                          # phase 2+, which has the toolkit
         "3f00/7f20/6fb7": binary("11f2ff 19f1ff", read=ALWAYS, update=ADMIN),               # emergency: 112, 911
         "3f00/7f10": DIRECTORY,                                                             # telecom
-        "3f00/7f10/6f3a": recorded([entry(*c) for c in CONTACTS], 50, invalidate=PIN2, rehabilitate=PIN2),     # contacts
+        "3f00/7f10/6f3a": recorded([entry(*c) for c in CONTACTS], 50, invalidate=PIN2, rehabilitate=PIN2),  # contacts
         "3f00/7f10/6f3b": recorded([entry("Made-up fixed", "5550105")], 5, update=PIN2),    # fixed dialling
         "3f00/7f10/6f3c": recorded([message(number, text, n == 0, 9 + n) for n, (number, text) in enumerate(INBOX)]
                                    + [b"\0" + b"\xff" * 175] * 8, 10),                      # messages
@@ -343,7 +343,7 @@ def elements(data):
 
 COMMAND, DEVICES, RESULT, NAME, TEXT, ITEM, CHOSEN, LENGTHS = 1, 2, 3, 5, 0x0d, 0x0f, 0x10, 0x11
 MUST = 0x80
-CARD, PHONE, SCREEN, KEYS = 0x81, 0x82, 2, 1
+CARD, PHONE, SCREEN = 0x81, 0x82, 2
 SET_UP_MENU, SHOW_TEXT, GET_INPUT, CHOOSE = 0x25, 0x21, 0x23, 0x24
 WAIT_FOR_KEY, ANY_TEXT = 0x81, 1        # of SHOW_TEXT, that the user clears it; of GET_INPUT, not only digits
 EIGHT_BITS = b"\4"
