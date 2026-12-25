@@ -6,10 +6,15 @@ EXT = so
 endif
 CC ?= cc
 
-all: liblzma_sprd.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libtracehook.$(EXT)
+all: liblzma_sprd.$(EXT) liblzma_pack.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libtracehook.$(EXT)
 
 liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 	$(CC) -O2 -shared -fPIC -Ithird_party -o $@ lzma_sprd.c
+
+# the encoder isn't ours, so its warnings (-w) don't stop the build
+PACK = tools/lzma_pack.c third_party/lzma/LzmaEnc.c third_party/lzma/LzFind.c
+liblzma_pack.$(EXT): $(PACK) $(wildcard third_party/lzma/*.h)
+	$(CC) -O2 -w -shared -fPIC -D_7ZIP_ST -Ithird_party/lzma -o $@ $(PACK)
 
 libblockclock.$(EXT): blockclock.c
 	$(CC) -O2 -shared -fPIC -o $@ blockclock.c
@@ -93,7 +98,7 @@ test-update: all
 	$(PYTHON) -I tests/regress.py --update
 
 clean:
-	rm -f liblzma_sprd.dylib liblzma_sprd.so libblockclock.dylib libblockclock.so \
+	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
 .PHONY: all clean test unit regress progress tracks messages resources interface storage records formats veneers rebuild test-update
