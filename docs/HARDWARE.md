@@ -1957,7 +1957,7 @@ marked `?` unless its call names the right function.
 | DSP shared memory / mailbox | `0x30000000` | 21, FIQ 21 | `dsp.py` |
 | DMA controller | `0x20100000` | 31 | `dma.py` |
 | GPIO | `0x8a000000` | 10 | `gpio.py`, `lights.py` (torch) |
-| SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (a test card) |
+| SIM interface | `0x89000000` | 17 | `sim.py`, `simcard.py` (made-up cards) |
 | UARTs | `0x83000000`, `0x84000000` | 18, 19 | `uart.py` |
 | eFuse (ADC calibration) | `0x82002000` | | `efuse.py` |
 | Voice-band codec | `0x82003000` | | `audio.py` (FIFOs), `codec.py` (gains, filters, vibration) |
@@ -3169,7 +3169,8 @@ bit for each SIM: how its clock stands while it is stopped (`0x04007466`).
 `0x080c63fa` to `0x080c932c` above that) uses it, and is where a card plugs in, byte by
 byte. The registers are listed there, and those that need no model in
 [registers/sim.csv](../registers/sim.csv). There is no card unless `--sim-card` puts
-`simcard.py`'s in, whose data is made up.
+the made-up one of `simcard.py` in: [SIM.md](SIM.md) has what the phone asks it for.
+The runs below have a smaller one, `TestCard`.
 
 **What is what** (inferred, from the driver and ISO 7816-3, which its steps follow;
 observed: the steps themselves).

@@ -1,0 +1,46 @@
+file,commands,answers,what,note
+3f00,GET RESPONSE; SELECT,9000 9fxx,the master file,
+3f00/2f05,SELECT,9404,the languages for the whole card,"not on this card: it may be missing (3GPP 51.011 10.1.2), and the phone takes 6f05"
+3f00/2fe2,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the card's number, ICCID",
+3f00/7f10,GET RESPONSE; SELECT,9000 9fxx,the telecom directory,
+3f00/7f10/6f3a,GET RESPONSE; INVALIDATE; READ RECORD; SELECT; UPDATE RECORD,9000 9fxx,"contacts, ADN",made invalid while fixed dialling is on
+3f00/7f10/6f3b,GET RESPONSE; READ RECORD; SELECT,9000 9fxx,"numbers for fixed dialling, FDN",
+3f00/7f10/6f3c,GET RESPONSE; READ RECORD; SELECT; UPDATE RECORD,9000 9fxx,short messages,
+3f00/7f10/6f40,GET RESPONSE; READ RECORD; SELECT,9000 9fxx,"the own numbers, MSISDN",
+3f00/7f10/6f42,GET RESPONSE; READ RECORD; SELECT; UPDATE RECORD,9000 9fxx,"how messages are sent, with the centre: SMSP",
+3f00/7f10/6f43,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the last message's number and whether the memory was full, SMSS",
+3f00/7f10/6f44,GET RESPONSE; READ RECORD; SELECT,9000 9fxx,"the last numbers dialled, LND",read only: the phone keeps its own list
+3f00/7f10/6f49,GET RESPONSE; READ RECORD; SELECT,9000 9fxx,"service numbers, SDN",
+3f00/7f10/6f4a,GET RESPONSE; SELECT,9000 9fxx,"the rest of long numbers, EXT1",only its size: no number on the card is longer than 20 digits
+3f00/7f10/6f4b,GET RESPONSE; SELECT,9000 9fxx,"the same for fixed dialling, EXT2","only its size, too"
+3f00/7f10/7f40,SELECT,9404,"not known; asked once, at the first start of the card","3GPP 51.011 has no such directory, and the phone goes on without it"
+3f00/7f20,GET RESPONSE; SELECT,9000 9fxx,the GSM directory,
+3f00/7f20/6f05,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"languages, LP",
+3f00/7f20/6f07,GET RESPONSE; READ BINARY; REHABILITATE; SELECT,9000 9fxx,"the subscriber, IMSI","with fixed dialling on the card makes it invalid once, and the phone makes it valid again"
+3f00/7f20/6f11,SELECT,9404,"messages in the voice mailbox, by CPHS","not on this card: a convention of some operators, not of GSM 11.11"
+3f00/7f20/6f13,SELECT,9404,"whether calls are diverted, by CPHS","not on this card, as 6f11"
+3f00/7f20/6f16,SELECT,9404,what the card has of CPHS,"not on this card, as 6f11: so the phone knows that it has none of them"
+3f00/7f20/6f20,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the key for the air, Kc",read as none; written once a network has asked who the card is (#58)
+3f00/7f20/6f30,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"networks that are liked, PLMNsel",
+3f00/7f20/6f31,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,how often it looks for its own network,
+3f00/7f20/6f38,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"which services the card has, SST",
+3f00/7f20/6f46,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the operator's name, SPN","it names the card's menu, too"
+3f00/7f20/6f74,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the channels of the last cells, BCCH",
+3f00/7f20/6f78,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the class for access, ACC",
+3f00/7f20/6f7b,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"networks that are forbidden, FPLMN",
+3f00/7f20/6f7e,GET RESPONSE; READ BINARY; REHABILITATE; SELECT,9000 9fxx,"where the subscriber was last, LOCI","read as nowhere; written once the phone has registered (#58); with fixed dialling on the card makes it invalid once, and the phone makes it valid again"
+3f00/7f20/6fad,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"what the card is for, and how many digits the network has: AD",
+3f00/7f20/6fae,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the phase, 2+",
+3f00/7f20/6fb7,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"emergency numbers, ECC",
+3f00/7f20/6fcd,SELECT,9404,"other networks to show the operator's name in, SPDI","not on this card: it may be missing (3GPP 51.011 10.3.50), and there is no other network"
+CHANGE CHV,CHANGE CHV,9000,another PIN or PIN2,
+DISABLE CHV,DISABLE CHV,9000,the PIN no longer asked for,
+ENABLE CHV,ENABLE CHV,9000,the PIN asked for again,
+ENVELOPE,ENVELOPE,91xx,what the user chose in the card's menu,91xx: the card has a command ready
+FETCH,FETCH,9000,gets the command of the toolkit,
+STATUS,STATUS,9000,"every 25 s, whether the card is still there",
+TERMINAL PROFILE,TERMINAL PROFILE,91xx,what the phone can do for the toolkit,91xx: the card has its menu ready
+TERMINAL RESPONSE,TERMINAL RESPONSE,9000 91xx,how a command of the toolkit went,
+UNBLOCK CHV,UNBLOCK CHV,9000 9804,the PUK and a new PIN,9804: wrong
+VERIFY CHV,VERIFY CHV,9000 9804 9840,the PIN or PIN2,"9804: wrong; 9840: wrong and none left, so the PUK is needed"
+"class 00, a4","class 00, a4",6e00,"the first command of all: a SELECT as a USIM has it, by which the phone finds out what the card is",a GSM card doesn't know the class; the phone goes on with a GSM card's commands

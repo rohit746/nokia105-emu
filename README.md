@@ -77,6 +77,9 @@ Works:
   the close button, Cmd+Q or Ctrl+C in the terminal, so even a crash loses
   at most the last change. Booting a different dump doesn't overwrite the
   saved phone: the first save moves it to `state/flash.bin.from-XXXXXXXX`.
+- A made-up SIM card, with `--sim-card`: the phone asks for its PIN (1234), shows and
+  writes its phone book and messages, and has its small menu among the applications
+  ([docs/SIM.md](docs/SIM.md)).
 - USB: with `--computer` a small simulated computer is plugged in, which finds the
   phone's two serial ports. It isn't a connection to your own computer.
 - A console: the phone takes AT commands and diagnostic packets on its two UARTs, and after an
@@ -98,8 +101,8 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No network: the DSP is only a stub. Without a SIM either, it is "No SIM card";
-  `--sim-card` puts a small test card in, on which the phone finds no subscriber.
+- No network: the DSP is only a stub. With `--sim-card` it is "No service", without one
+  "No SIM card".
 - Call audio is silent.
 - No camera.
 - No vibration. The codec makes a low tone for it, whose strength isn't known;
@@ -164,7 +167,7 @@ same options and saves every new screen to `out/frames/`.
 | `--dump DIR` | directory with `flash.bin` and `bootrom.bin` (default `$NOKIA_DUMP`, `./dump` or `../dump`) |
 | `--rtc-time 2026-10-27T10:09:00` | RTC time at power-on (default: now) |
 | `--headset` | boot with a headset plugged in |
-| `--sim-card` | boot with a test card with made-up data in the SIM slot ([what for](docs/HARDWARE.md#sim-interface-0x89000000)) |
+| `--sim-card [FILE]` | boot with a made-up SIM card in the slot, whose PIN is 1234; FILE keeps what the phone writes on it for the next run ([more](docs/SIM.md)) |
 | `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
 | `--computer` | start with the cable to a simulated computer plugged in, which reads what the phone is over USB; `out/usb.log` says what it asked ([more](docs/HARDWARE.md#usb-0x90000000)) |
 | `--serial-ports` | have the phone open its AT port on UART 0 and its diagnostic port on UART 1, which its own settings leave closed ([more](#talking-to-the-phone)) |
@@ -457,7 +460,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `codec.py` | the codec's gains and filters, and the vibration |
 | `gpio.py` | the pins and their interrupts |
 | `uart.py` | the two UARTs, their logs and terminals |
-| `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a small test card |
+| `sim.py`, `simcard.py` | the SIM interface, where a card plugs in; a made-up card with a phone book, messages and a menu ([docs/SIM.md](docs/SIM.md)) |
 | `sdio.py`, `sdcard.py` | the SD host controller, where a memory card plugs in; a made-up card |
 | `usb.py`, `usbhost.py` | the USB device controller, where a computer plugs in; a small simulated computer |
 | `lights.py` | screen and keypad backlights, torch |
@@ -467,7 +470,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -480,6 +483,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
+| `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
 | `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |
 | `tools/flashimage.py`, `tools/lzma_pack.py`, `tools/dspimage.py` | the firmware in the flash and the DSP's programs in it: taken apart and built again, byte for byte, compressed streams included (`make image`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
