@@ -1,0 +1,64 @@
+address,kind,name,module,level,evidence
+0x04304840,label,home_go_to_entries,home,L1,observed: 28 pairs of a text and a function; 0x08220070 reads it
+0x080011fe,thumb,home_applet_make,home,L1,"void (*object, applet): makes the object of the applet 0x8001, the home screen and all that has none of its own; inferred: from the class at 0x08299840"
+0x080034b4,thumb,home_switched_off_open,home,L1,opens window 0x2c; inferred: it passes the table at 0x08115c1c
+0x080034b6,thumb,home_switched_off_open_2,home,L1,opens window 0x2c; inferred: it passes the table at 0x08115c1c
+0x080044b0,thumb,home_welcome_open,home,L1,opens window 0x2f; inferred: it passes the table at 0x08115b9c
+0x080045b2,thumb,home_welcome_window,home,L1,"int (window, message, argument): the welcome note over the home screen, which a timer takes away; the function of window 0x2f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b9c, what it calls and the texts it shows"
+0x080046e4,thumb,home_power_off_open,home,L1,opens window 0x26; inferred: it passes the table at 0x08115b64
+0x08004b92,thumb,home_power_off_window,home,L1,"int (window, message, argument): the last screen when the phone switches off; the function of window 0x26; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b64, what it calls and the texts it shows"
+0x08004ea0,thumb,home_switched_off_window,home,L1,"int (window, message, argument): what shows while the phone is off, and turns it on or off again; the function of window 0x2c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115c1c, what it calls and the texts it shows"
+0x080360ec,thumb,home_charging_open,home,L1,opens window 0x29; inferred: it passes the table at 0x0829d888
+0x080361c0,thumb,home_charge_warn,home,L1,"void (what): while the phone charges switched off: says that it is too hot or too cold, or shows it in window 0x2b; inferred: from what it calls and the texts it shows"
+0x08036424,thumb,home_charge_full,home,L1,"void (what): while the phone charges switched off: says that the battery is full, or asks for the PIN; inferred: from what it calls and the texts it shows"
+0x08036af6,thumb,home_charging_window,home,L1,"int (window, message, argument): what shows while the switched off phone charges; the function of window 0x29; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d888, what it calls and the texts it shows"
+0x08036bc0,thumb,home_charging_note_window,home,L1,"int (window, message, argument): the battery's picture under a note while the switched off phone charges; the function of window 0x2b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d8a8, what it calls and the texts it shows"
+0x08036dc2,thumb,home_battery_window,home,L1,"int (window, message, argument): the battery's picture and its percentage; the function of window 0x2a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d8c8, what it calls and the texts it shows"
+0x08036ee4,thumb,home_battery_open,home,L1,opens window 0x2a; inferred: it passes the table at 0x0829d8c8
+0x08047d64,thumb,nothing_0,home,L2,int (void): 0; inferred: from its code
+0x08047d7a,thumb,nothing,home,L2,void (void): does nothing; inferred: from its code
+0x0808d874,thumb,home_main_menu_open,home,L1,"opens window 0x2; inferred: it passes the tables at 0x0811f43c, 0x0811f400"
+0x0808d8c8,thumb,home_fun_zone_call,home,L1,"void (void): the item Fun Zone: sends the code of the operator's service, 0x081a6cdc; inferred: from what it calls and the texts it shows"
+0x0808d930,thumb,home_main_menu_window,home,L1,"int (window, message, argument): the main menu, a grid of icons or a list; the function of window 0x2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811f400, 0x0811f43c, what it calls and the texts it shows"
+0x0808dcdc,thumb,home_item_start,home,L1,"int (window, message, item): starts what an item's number stands for: a window of the old menu or an application; inferred: from what it calls and the texts it shows"
+0x0808ddc0,thumb,home_shortcuts_window,home,L1,"int (window, message, argument): two small menus of the old home screen; the function of windows 0x69, 0x6a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811f484, 0x0811f4c0, what it calls and the texts it shows"
+0x08112518,label,home_applet_classes,home,L1,"observed: where the applet 0x8001 is described, and 1; 0x080011c4 registers it for module 0"
+0x08115b64,label,home_power_off_table,home,L1,"observed: the tags of window 0026, up to 0xf029; 0x081ac038 reads it"
+0x08115b9c,label,home_welcome_table,home,L1,"observed: the tags of window 002f, up to 0xf029; 0x081ac038 reads it"
+0x08115c1c,label,home_switched_off_table,home,L1,"observed: the tags of window 002c, up to 0xf029; 0x081ac038 reads it"
+0x0811ada0,label,home_locked_clock_table,home,L1,"observed: the tags of window 007d, up to 0xf029; 0x081ac038 reads it"
+0x0811f400,label,home_main_menu_table,home,L1,"observed: the tags of window 0002, up to 0xf029; 0x081ac038 reads it"
+0x0811f43c,label,home_main_menu_table_2,home,L1,"observed: the tags of window 0002, up to 0xf029; 0x081ac038 reads it"
+0x0811f484,label,home_shortcuts_table,home,L1,"observed: the tags of window 0069, up to 0xf029; 0x081ac038 reads it"
+0x0811f4c0,label,home_shortcuts_table_2,home,L1,"observed: the tags of window 006a, up to 0xf029; 0x081ac038 reads it"
+0x0812b104,label,home_go_to_table,home,L1,"observed: the tags of window 0003, up to 0xf029; 0x081ac038 reads it"
+0x081854c6,thumb,home_window,home,L1,"int (window, message, argument): the home screen, window 1: clock, notes of missed calls and messages, and what each key opens; inferred: from what it calls and the texts it shows"
+0x08185c9e,thumb,home_window_open,home,L2,"void (void): opens window 1 with three empty soft keys, unless it is open, and the note of a word at 0x042fa0dc when that isn't 0; inferred: from its code"
+0x081ab4f2,thumb,home_idle_picture_open,home,L1,opens window 0x60; inferred: it passes the table at 0x0829c784
+0x081d6b8c,thumb,home_locked_clock_window,home,L1,"int (window, message, argument): the clock of the locked phone; the function of window 0x7d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811ada0, what it calls and the texts it shows"
+0x081d6d10,thumb,home_locked_clock_open,home,L1,opens window 0x7d; inferred: it passes the table at 0x0811ada0
+0x0821db28,thumb,home_idle_picture_window,home,L1,"int (window, message, argument): the picture and the clock when nothing happens; the function of window 0x60; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c784, what it calls and the texts it shows"
+0x0821f7cc,thumb,home_go_to_ring,home,L2,void (void): the entry Ringing tone: 0x0821f99a with 0; inferred: from its code
+0x0821f7d0,thumb,home_go_to_message_tone,home,L2,void (void): the entry Msg. alert tone: 0x0821fb14 with 0; inferred: from its code
+0x0821f7d4,thumb,home_go_to_vibration,home,L2,void (void): the entry Vibrating alert: 0x0821fa5c; inferred: from its code
+0x08220070,thumb,home_go_to_fill,home,L1,void (void): fills the Go to list of window 3 by the table at 0x04304840 and the choice kept in NV; inferred: from what it calls and the texts it shows
+0x08220190,thumb,home_go_to_window,home,L1,"int (window, message, argument): the Go to list, behind the left key of the home screen; the function of window 0x3; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812b104, what it calls and the texts it shows"
+0x08220206,thumb,home_go_to_open,home,L1,opens window 0x3; inferred: it passes the table at 0x0812b104
+0x08220214,thumb,home_go_to_inbox,home,L2,void (void): the entry Inbox: 0x081c0e70 with 1; inferred: from its code
+0x0822021e,thumb,home_go_to_general,home,L2,void (void): the entry General: takes profile 0 (0x081d93ea); inferred: from its code
+0x08220228,thumb,home_go_to_silent,home,L2,void (void): the entry Silent: takes profile 1; inferred: from its code
+0x08220232,thumb,home_go_to_discreet,home,L2,void (void): the entry Discreet: takes profile 3; inferred: from its code
+0x0822023c,thumb,home_go_to_loud,home,L2,void (void): the entry Loud: takes profile 4; inferred: from its code
+0x08220246,thumb,home_go_to_my_style,home,L2,void (void): the entry My style: takes profile 2; inferred: from its code
+0x08220250,thumb,home_go_to_message,home,L2,void (void): the entry Create message: a new message (0x081bd152); inferred: from its code
+0x08220260,thumb,home_go_to_torch,home,L2,"void (void): the entry Flashlight: switches it on or off, from the home screen; inferred: from its code"
+0x08220292,thumb,home_go_to_missed,home,L2,void (void): the entry Missed calls: the call log 0 (0x08052a44); inferred: from its code
+0x0822029c,thumb,home_go_to_received,home,L2,void (void): the entry Received calls: the call log 2; inferred: from its code
+0x08220300,thumb,home_go_to_sim_services,home,L2,"void (void): the entry SIM services: the choice of the SIM, or 0x08220352 for the only one; inferred: from its code"
+0x0822032e,thumb,home_go_to_lock,home,L1,void (void): the entry that locks the keys; inferred: from what it calls and the texts it shows
+0x08299840,label,home_applet_class,home,L1,"observed: id, name, size of its object and the function that makes it; 0x040278b8 finds it"
+0x0829b78c,label,home_menu_groups,home,L1,observed: 13 groups of 28 bytes for the menus of module 0x00; 0x08000a22 reads it
+0x0829c784,label,home_idle_picture_table,home,L1,"observed: the tags of window 0060, up to 0xf029; 0x081ac038 reads it"
+0x0829d888,label,home_charging_table,home,L1,"observed: the tags of window 0029, up to 0xf029; 0x081ac038 reads it"
+0x0829d8a8,label,home_charging_note_table,home,L1,"observed: the tags of window 002b, up to 0xf029; 0x081ac038 reads it"
+0x0829d8c8,label,home_battery_table,home,L1,"observed: the tags of window 002a, up to 0xf029; 0x081ac038 reads it"

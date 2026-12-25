@@ -1,0 +1,31 @@
+address,kind,name,module,level,evidence
+0x08047b44,thumb,radio_start,radio,L2,"void (void): 0x0821925e, which opens the radio; inferred: from its code"
+0x0812aa2c,label,radio_main_table,radio,L1,"observed: the tags of window 07:0001, up to 0xf029; 0x081ac038 reads it"
+0x0812aa90,label,radio_channels_table,radio,L1,"observed: the tags of window 07:0003, up to 0xf029; 0x081ac038 reads it"
+0x0812aacc,label,radio_channel_choice_table,radio,L1,"observed: the tags of window 0078, up to 0xf029; 0x081ac038 reads it"
+0x0812ab04,label,radio_name_table,radio,L1,"observed: the tags of window 07:0008, up to 0xf029; 0x081ac038 reads it"
+0x0812ab30,label,radio_channel_edit_table,radio,L1,"observed: the tags of window 07:0009, up to 0xf029; 0x081ac038 reads it"
+0x0812abe0,label,radio_options_table,radio,L1,"observed: the tags of window 07:0002, up to 0xf029; 0x081ac038 reads it"
+0x0812ac1c,label,radio_channel_options_table,radio,L1,"observed: the tags of window 07:0004, up to 0xf029; 0x081ac038 reads it"
+0x0812ac48,label,radio_frequency_table,radio,L1,"observed: the tags of window 07:0012, up to 0xf029; 0x081ac038 reads it"
+0x081d58a4,thumb,radio_test_set,radio,L2,void (on): the word at 0x043010f0; inferred: from its code
+0x0821925e,thumb,radio_main_open,radio,L1,opens window 07:0001; inferred: it passes the table at 0x0812aa2c
+0x0821a9f2,thumb,radio_main_window,radio,L1,"int (window, message, argument): the FM radio; the function of window 07:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa2c, what it calls and the texts it shows"
+0x0821b246,thumb,radio_channels_window,radio,L1,"int (window, message, argument): the kept channels; the function of window 07:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa90, what it calls and the texts it shows"
+0x0821b580,thumb,radio_channel_options_window,radio,L1,"int (window, message, argument): the menu of a channel; the function of window 07:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac1c, what it calls and the texts it shows"
+0x0821b6fc,thumb,radio_name_window,radio,L1,"int (window, message, argument): the name of a channel; the function of window 07:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab04, what it calls and the texts it shows"
+0x0821ba06,thumb,radio_channel_edit_window,radio,L1,"int (window, message, argument): the form with frequency and name of a channel; the function of window 07:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab30, what it calls and the texts it shows"
+0x0821be1e,thumb,radio_channel_choice_window,radio,L1,"int (window, message, argument): the kept channels, to choose one for that alarm; the function of window 0x78; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aacc, what it calls and the texts it shows"
+0x0821bf5c,thumb,radio_channel_choice_open,radio,L1,opens window 0x78; inferred: it passes the table at 0x0812aacc
+0x0821c0cc,thumb,radio_channel_name_set,radio,L1,void (*text): takes the name for a channel and opens window 07:0003 for its place; inferred: from what it calls and the texts it shows
+0x0821c160,thumb,radio_off,radio,L2,void (void): the line Switch off: stops the radio and says so; inferred: from its code
+0x0821c186,thumb,radio_tuning_switch,radio,L2,void (void): the lines Manual tuning and Select channel: turns the byte at 0x043046b6 around and closes window 07:0002; inferred: from its code
+0x0821c1e8,thumb,radio_auto_tune,radio,L2,"void (void): the line Auto tuning: 0x081d6580, then 0x0821a916; inferred: from its code"
+0x0821c988,thumb,radio_frequency_window,radio,L1,"int (window, message, argument): the frequency to set; the function of window 07:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac48, what it calls and the texts it shows"
+0x0821d150,thumb,radio_channels_open,radio,L1,opens window 07:0003; inferred: it passes the table at 0x0812aa90
+0x0821d1de,thumb,radio_channel_rename,radio,L1,void (void): the line Rename: the box with the channel's name; inferred: from what it calls and the texts it shows
+0x0821d256,thumb,radio_output_line,radio,L1,void (void): the lines Headset and Loudspeaker: takes the sound there and says so; inferred: from what it calls and the texts it shows
+0x0821d2b2,thumb,radio_options_window,radio,L1,"int (window, message, argument): the radio's list of what can be done; the function of window 07:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812abe0, what it calls and the texts it shows"
+0x0821d58a,thumb,radio_frequency_open,radio,L1,opens window 07:0012; inferred: it passes the table at 0x0812ac48
+0x0821d7ec,thumb,radio_name_open,radio,L1,opens window 07:0008; inferred: it passes the table at 0x0812ab04
+0x0821d964,thumb,radio_channel_save,radio,L2,"void (void): the line Save channel: the box for the channel's name, with 0x0821c0cc for what is typed; inferred: from its code"

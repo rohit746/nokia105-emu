@@ -229,3 +229,5 @@ address,kind,name,module,level,evidence
 0x081d29b0,thumb,app_usb_computer_came,usb,L2,"int (void): the signal 0xa501, a computer is there: with a log wanted (0x04026074), a quick start by the charger (0x04004188) or one more condition starts the kind 4 (0x0403b6da); started by the charger does nothing; else opens the menu of 0x080380ac, once no message covers the screen, if 0x08037f28 counts an entry for it; inferred: from its code"
 0x081d2a4c,thumb,app_usb_disk_start,usb,L2,"void (void): the only place that starts the kind 1, the disk (0x0403b6da), and called from 0x080380ac alone; inferred: from its code"
 0x081d2a92,thumb,app_usb_computer_gone,usb,L2,"int (void): the signal 0xa502, the cable is out: closes the menu and stops the kind that runs (0x0403b734); inferred: from its code"
+0x0829f5cc,label,usb_menu_event_table,usb,L1,"observed: the tags of window 11:0013, up to 0xf029; 0x081ac038 reads it"
+0x0829f610,label,usb_menu_event_table_2,usb,L1,"observed: the tags of window 11:0013, up to 0xf029; 0x081ac038 reads it"

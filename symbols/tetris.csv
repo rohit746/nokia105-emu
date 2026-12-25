@@ -1,0 +1,47 @@
+address,kind,name,module,level,evidence
+0x080ae5e6,thumb,tetris_start,tetris,L2,"void (void): the item Tetris: 0x080ae5c4, then 0x081da5b6 with 8; inferred: from its code"
+0x0812c448,label,tetris_pack_game_table,tetris,L1,"observed: the tags of window 23:0002, up to 0xf029; 0x081ac038 reads it"
+0x0812c460,label,tetris_pack_help_table,tetris,L1,"observed: the tags of window 23:0004, up to 0xf029; 0x081ac038 reads it"
+0x0812c498,label,tetris_pack_about_table,tetris,L1,"observed: the tags of window 23:0005, up to 0xf029; 0x081ac038 reads it"
+0x081db56e,thumb,tetris_code_open,tetris,L3,"void (void): writes 8 to 0x0430134c and opens Tetris by 0x08228454; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x0822790c,thumb,tetris_menu_open,tetris,L1,opens window 22:0001; inferred: it passes the table at 0x082bb4b0
+0x0822794a,thumb,tetris_menu_trial_open,tetris,L1,opens window 22:0002; inferred: it passes the table at 0x082bb4e0
+0x0822798a,thumb,tetris_level_open,tetris,L1,opens window 22:0003; inferred: it passes the table at 0x082bb510
+0x08227998,thumb,tetris_scores_open,tetris,L1,opens window 22:0004; inferred: it passes the table at 0x082bb548
+0x082279a6,thumb,tetris_help_open,tetris,L1,opens window 22:0005; inferred: it passes the table at 0x082bb57c
+0x082279b4,thumb,tetris_sound_open,tetris,L1,opens window 22:0006; inferred: it passes the table at 0x082bb5b4
+0x082279c0,thumb,tetris_revive_open,tetris,L1,opens window 22:000b; inferred: it passes the table at 0x082bb71c
+0x082279cc,thumb,tetris_menu_pause_open,tetris,L1,opens window 22:000c; inferred: it passes the table at 0x082bb750
+0x08227a34,thumb,tetris_level_window,tetris,L1,"int (window, message, argument): the choice of the level; the function of window 22:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb510, what it calls and the texts it shows"
+0x08227c48,thumb,tetris_scores_window,tetris,L1,"int (window, message, argument): the high scores; the function of window 22:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb548, what it calls and the texts it shows"
+0x08227cf4,thumb,tetris_help_window,tetris,L1,"int (window, message, argument): the help; the function of window 22:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb57c, what it calls and the texts it shows"
+0x08227dc8,thumb,tetris_sound_window,tetris,L1,"int (window, message, argument): the switch of the sound; the function of window 22:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb5b4, what it calls and the texts it shows"
+0x08227e9e,thumb,tetris_menu_window,tetris,L1,"int (window, message, argument): the first menu of Tetris; the function of window 22:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb4b0, what it calls and the texts it shows"
+0x082280ac,thumb,tetris_menu_trial_window,tetris,L1,"int (window, message, argument): the menu of Tetris while it isn't bought; the function of window 22:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb4e0, what it calls and the texts it shows"
+0x082282e8,thumb,tetris_buy_help_window,tetris,L1,"int (window, message, argument): how buying works; the function of window 22:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb5ec, what it calls and the texts it shows"
+0x082283ac,thumb,tetris_code_window,tetris,L1,"int (window, message, argument): the box for the code that unlocks it; the function of window 22:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb620, what it calls and the texts it shows"
+0x08228454,thumb,tetris_code_2_open,tetris,L1,opens window 22:0008; inferred: it passes the table at 0x082bb664
+0x082286c0,thumb,tetris_code_2_window,tetris,L1,"int (window, message, argument): the box for the code that unlocks Tetris, with the number to tell the shop; the function of window 22:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb664, what it calls and the texts it shows"
+0x0822876e,thumb,tetris_buy_again_window,tetris,L1,"int (window, message, argument): a question to buy it again; the function of window 22:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb6b4, what it calls and the texts it shows"
+0x08228836,thumb,tetris_text_window,tetris,L1,"int (window, message, argument): a text; the function of window 22:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb6e8, what it calls and the texts it shows"
+0x082288ac,thumb,tetris_revive_window,tetris,L1,"int (window, message, argument): a question to buy another life; the function of window 22:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb71c, what it calls and the texts it shows"
+0x08228962,thumb,tetris_menu_pause_window,tetris,L1,"int (window, message, argument): the menu while a game is stopped; the function of window 22:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb750, what it calls and the texts it shows"
+0x08228c5c,thumb,tetris_pack_game_open,tetris,L1,opens window 23:0002; inferred: it passes the table at 0x0812c448
+0x08228c72,thumb,tetris_pack_help_open,tetris,L1,opens window 23:0004; inferred: it passes the table at 0x0812c460
+0x08228c84,thumb,tetris_pack_about_open,tetris,L1,opens window 23:0005; inferred: it passes the table at 0x0812c498
+0x08228c96,thumb,tetris_pack_game_window,tetris,L1,"int (window, message, argument): a game of the application 0x23, of which only this window and its texts are left; the function of window 23:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812c448, what it calls and the texts it shows"
+0x08228da8,thumb,tetris_pack_help_window,tetris,L1,"int (window, message, argument): the help of the application 0x23; the function of window 23:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812c460, what it calls and the texts it shows"
+0x08228e68,thumb,tetris_pack_about_window,tetris,L1,"int (window, message, argument): the text about it; the function of window 23:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812c498, what it calls and the texts it shows"
+0x082bb4b0,label,tetris_menu_table,tetris,L1,"observed: the tags of window 22:0001, up to 0xf029; 0x081ac038 reads it"
+0x082bb4e0,label,tetris_menu_trial_table,tetris,L1,"observed: the tags of window 22:0002, up to 0xf029; 0x081ac038 reads it"
+0x082bb510,label,tetris_level_table,tetris,L1,"observed: the tags of window 22:0003, up to 0xf029; 0x081ac038 reads it"
+0x082bb548,label,tetris_scores_table,tetris,L1,"observed: the tags of window 22:0004, up to 0xf029; 0x081ac038 reads it"
+0x082bb57c,label,tetris_help_table,tetris,L1,"observed: the tags of window 22:0005, up to 0xf029; 0x081ac038 reads it"
+0x082bb5b4,label,tetris_sound_table,tetris,L1,"observed: the tags of window 22:0006, up to 0xf029; 0x081ac038 reads it"
+0x082bb5ec,label,tetris_buy_help_table,tetris,L1,"observed: the tags of window 22:0007, up to 0xf029; 0x081ac038 reads it"
+0x082bb620,label,tetris_code_table,tetris,L1,"observed: the tags of window 22:0008, up to 0xf029; 0x081ac038 reads it"
+0x082bb664,label,tetris_code_2_table,tetris,L1,"observed: the tags of window 22:0008, up to 0xf029; 0x081ac038 reads it"
+0x082bb6b4,label,tetris_buy_again_table,tetris,L1,"observed: the tags of window 22:0009, up to 0xf029; 0x081ac038 reads it"
+0x082bb6e8,label,tetris_text_table,tetris,L1,"observed: the tags of window 22:000a, up to 0xf029; 0x081ac038 reads it"
+0x082bb71c,label,tetris_revive_table,tetris,L1,"observed: the tags of window 22:000b, up to 0xf029; 0x081ac038 reads it"
+0x082bb750,label,tetris_menu_pause_table,tetris,L1,"observed: the tags of window 22:000c, up to 0xf029; 0x081ac038 reads it"

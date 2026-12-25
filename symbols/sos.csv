@@ -1,0 +1,17 @@
+address,kind,name,module,level,evidence
+0x081d7c14,thumb,sos_number_set,sos,L1,"void (which, *text): keeps or clears one of the five SOS numbers; inferred: from what it calls and the texts it shows"
+0x081d7e94,thumb,sos_help_window,sos,L1,"int (window, message, argument): what SOS does; the function of window 26:0144; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5bb4, what it calls and the texts it shows"
+0x081d7fc6,thumb,sos_settings_window,sos,L1,"int (window, message, argument): the switches of SOS; the function of window 26:0143; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b7c, what it calls and the texts it shows"
+0x081d80d8,thumb,sos_message_window,sos,L1,"int (window, message, argument): the text that SOS sends; the function of window 26:0142; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b44, what it calls and the texts it shows"
+0x081d82d6,thumb,sos_number_edit_window,sos,L1,"int (window, message, argument): a number for SOS to type; the function of window 26:0141; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b0c, what it calls and the texts it shows"
+0x081d8418,thumb,sos_number_options_window,sos,L1,"int (window, message, argument): the menu of an SOS number; the function of window 26:0140; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5ad4, what it calls and the texts it shows"
+0x081d8508,thumb,sos_numbers_window,sos,L1,"int (window, message, argument): the numbers that SOS calls; the function of window 26:013f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5a9c, what it calls and the texts it shows"
+0x081d85ca,thumb,sos_menu_window,sos,L1,"int (window, message, argument): the menu of SOS; the function of window 26:013d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5a64, what it calls and the texts it shows"
+0x081d8804,thumb,sos_menu_open,sos,L1,opens window 26:013d; inferred: it passes the table at 0x082a5a64
+0x082a5a64,label,sos_menu_table,sos,L1,"observed: the tags of window 26:013d, up to 0xf029; 0x081ac038 reads it"
+0x082a5a9c,label,sos_numbers_table,sos,L1,"observed: the tags of window 26:013f, up to 0xf029; 0x081ac038 reads it"
+0x082a5ad4,label,sos_number_options_table,sos,L1,"observed: the tags of window 26:0140, up to 0xf029; 0x081ac038 reads it"
+0x082a5b0c,label,sos_number_edit_table,sos,L1,"observed: the tags of window 26:0141, up to 0xf029; 0x081ac038 reads it"
+0x082a5b44,label,sos_message_table,sos,L1,"observed: the tags of window 26:0142, up to 0xf029; 0x081ac038 reads it"
+0x082a5b7c,label,sos_settings_table,sos,L1,"observed: the tags of window 26:0143, up to 0xf029; 0x081ac038 reads it"
+0x082a5bb4,label,sos_help_table,sos,L1,"observed: the tags of window 26:0144, up to 0xf029; 0x081ac038 reads it"

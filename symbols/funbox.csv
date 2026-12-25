@@ -1,0 +1,12 @@
+address,kind,name,module,level,evidence
+0x08053ffa,thumb,funbox_sim_window,funbox,L1,"int (window, message, argument): the choice of the SIM for Funbox; the function of window 25:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c20c, what it calls and the texts it shows"
+0x080540b4,thumb,funbox_list_window,funbox,L1,"int (window, message, argument): the lists and texts that the SIM's or the network's service sends; the function of windows 25:0001, 25:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811c1d4, 0x0811c244, what it calls and the texts it shows"
+0x0805430c,thumb,funbox_list_open,funbox,L1,opens window 25:0001; inferred: it passes the table at 0x0811c1d4
+0x0805432c,thumb,funbox_list_open_2,funbox,L1,opens window 25:0002; inferred: it passes the table at 0x0811c244
+0x080543f0,thumb,funbox_sim_open,funbox,L1,opens window 25:0004; inferred: it passes the table at 0x0811c20c
+0x080b975a,thumb,funbox_open,funbox,L1,"void (void): the item Funbox: opens the service of the SIM, or asks which one; inferred: from what it calls and the texts it shows"
+0x0811c1d4,label,funbox_list_table,funbox,L1,"observed: the tags of window 25:0001, up to 0xf029; 0x081ac038 reads it"
+0x0811c20c,label,funbox_sim_table,funbox,L1,"observed: the tags of window 25:0004, up to 0xf029; 0x081ac038 reads it"
+0x0811c244,label,funbox_list_table_2,funbox,L1,"observed: the tags of window 25:0002, up to 0xf029; 0x081ac038 reads it"
+0x081db68a,thumb,funbox_item_start,funbox,L2,int (item): opens Funbox for the item 0x13 or 25:000a; 0 for others; inferred: from its code
+0x081db6a4,thumb,funbox_item_starts,funbox,L2,int (item): 0x081db68a as 0 or 1; inferred: from its code

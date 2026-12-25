@@ -1,0 +1,47 @@
+address,kind,name,module,level,evidence
+0x0430492c,label,contacts_menu_lines,contacts,L1,observed: ten such lines; 0x080aabc6 reads it
+0x0805059a,thumb,contacts_list_open,contacts,L1,"void (void): the line Names: opens the list of the contacts, or says that they aren't ready; inferred: from what it calls and the texts it shows"
+0x08050642,thumb,contacts_choose_open,contacts,L1,"void (...): hands its arguments to 0x080acf9a, which opens the list of the contacts to choose from; inferred: from what it calls and the texts it shows"
+0x0805067a,thumb,contacts_search,contacts,L1,void (void): the line Search: the contacts by the first letters; inferred: from what it calls and the texts it shows
+0x080506c0,thumb,contacts_add,contacts,L1,void (void): the line Add contact: the box for a new one; inferred: from what it calls and the texts it shows
+0x080509e2,thumb,contacts_delete,contacts,L1,void (void): the line Delete: one by one or all; inferred: from what it calls and the texts it shows
+0x08050a18,thumb,contacts_copy,contacts,L1,void (void): the line Copy: 0x080a9f72 with the text Copy; inferred: from what it calls and the texts it shows
+0x08050a4a,thumb,contacts_move,contacts,L1,void (void): the line Move: 0x080a9f72 with the text Move; inferred: from what it calls and the texts it shows
+0x08050ba4,thumb,contacts_screened_find,contacts,L1,int (*number): whether a number is one of the list of screened numbers; inferred: from what it calls and the texts it shows
+0x08050da8,thumb,contacts_screened_add,contacts,L1,int (*number): puts a number on the list of screened numbers; inferred: from what it calls and the texts it shows
+0x08050f28,thumb,contacts_screened_remove,contacts,L1,void (*number): takes a number off that list; inferred: from what it calls and the texts it shows
+0x080a9580,thumb,contacts_menu_window,contacts,L1,"int (window, message, argument): the contacts' first list; the function of window 27:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812b17c, what it calls and the texts it shows"
+0x080a9618,thumb,contacts_menu_open,contacts,L1,opens window 27:0001; inferred: it passes the table at 0x0812b17c
+0x080aabc6,thumb,contacts_menu_fill,contacts,L1,void (void): fills the list of window 27:0001 by the table at 0x0430492c; inferred: from what it calls and the texts it shows
+0x080ab6f2,thumb,contacts_screened_open,contacts,L1,void (void): the line No. screening: the list of the screened numbers and what can be done with it; inferred: from what it calls and the texts it shows
+0x080ac44a,thumb,contacts_letter_window,contacts,L1,"int (window, message, argument): the letter that is typed while the list of contacts is open, window 27:0012; inferred: from what it calls and the texts it shows"
+0x080ac5a6,thumb,contacts_list_window,contacts,L1,"int (window, message, argument): the list of the contacts, with the search by the first letters and the marks; inferred: from what it calls and the texts it shows"
+0x080ad26e,thumb,contacts_choice_fill,contacts,L1,"void (window, *choices): fills a list of contacts to choose one from; inferred: from what it calls and the texts it shows"
+0x080ad408,thumb,contacts_letter_open,contacts,L1,void (*text): opens window 27:0012; inferred: from what it calls and the texts it shows
+0x080ad4fc,thumb,contacts_list_window_open,contacts,L1,"void (window, ...): opens the list of the contacts; inferred: from what it calls and the texts it shows"
+0x080add00,thumb,contacts_details_window,contacts,L1,"int (window, message, argument): a contact's name and numbers; the function of window 27:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb430, what it calls and the texts it shows"
+0x080ade26,thumb,contacts_details_open,contacts,L1,opens window 27:0017; inferred: it passes the table at 0x082bb430
+0x080ea97a,thumb,contacts_service_numbers,contacts,L2,"void (void): the line Service numbers: the choice of the SIM, or 0x080ea942 for the only one; inferred: from its code"
+0x080ea99a,thumb,contacts_service_numbers_shown,contacts,L1,int (void): whether that line shows: when the SIM has such numbers; inferred: from what it calls and the texts it shows
+0x0812b17c,label,contacts_menu_table,contacts,L1,"observed: the tags of window 27:0001, up to 0xf029; 0x081ac038 reads it"
+0x0813a8c0,label,contacts_favourite_numbers_table,contacts,L1,"observed: the tags of window 27:0029, up to 0xf029; 0x081ac038 reads it"
+0x0813a8f8,label,contacts_favourite_options_table,contacts,L1,"observed: the tags of window 27:002a, up to 0xf029; 0x081ac038 reads it"
+0x0813a930,label,contacts_favourites_table,contacts,L1,"observed: the tags of window 27:0005, up to 0xf029; 0x081ac038 reads it"
+0x0825c030,thumb,contacts_voice_mail,contacts,L2,"void (void): the line Voice mailbox number: the choice of the SIM, or 0x080aafea for the only one; inferred: from its code"
+0x0825c052,thumb,contacts_memory,contacts,L1,void (void): the line Memory status: how many contacts the phone and the SIM hold; inferred: from what it calls and the texts it shows
+0x0825c2e0,thumb,contacts_view,contacts,L1,void (void): the line Contacts view: with or without the number; inferred: from what it calls and the texts it shows
+0x0825c334,thumb,contacts_settings_fill,contacts,L1,void (void): fills the list of window 27:0002; inferred: from what it calls and the texts it shows
+0x0825c444,thumb,contacts_settings_window,contacts,L1,"int (window, message, argument): the contacts' settings; the function of window 27:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c5f04, what it calls and the texts it shows"
+0x0825c4d4,thumb,contacts_settings_open,contacts,L1,opens window 27:0002; inferred: it passes the table at 0x082c5f04
+0x0825c61a,thumb,contacts_favourite_options_window,contacts,L1,"int (window, message, argument): what to do with a key of the speed dial; the function of window 27:002a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a8f8, what it calls and the texts it shows"
+0x0825c81a,thumb,contacts_favourite_options_open,contacts,L1,opens window 27:002a; inferred: it passes the table at 0x0813a8f8
+0x0825c9b6,thumb,contacts_favourite_change,contacts,L1,void (void): a key of the speed dial that has a contact: what can be changed; inferred: from what it calls and the texts it shows
+0x0825ca1a,thumb,contacts_favourite_options_open_2,contacts,L1,opens window 27:002a; inferred: it passes the table at 0x0813a8f8
+0x0825caa0,thumb,contacts_favourite_add,contacts,L1,void (void): a key without one: a contact for it; inferred: from what it calls and the texts it shows
+0x0825cbba,thumb,contacts_favourites_open,contacts,L1,opens window 27:0005; inferred: it passes the table at 0x0813a930
+0x0825cbc8,thumb,contacts_favourites_fill,contacts,L1,void (void): fills the list of window 27:0005; inferred: from what it calls and the texts it shows
+0x0825ce06,thumb,contacts_favourites_window,contacts,L1,"int (window, message, argument): the keys 2 to 9 with their contacts; the function of window 27:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a930, what it calls and the texts it shows"
+0x0825d0c4,thumb,contacts_favourite_numbers_window,contacts,L1,"int (window, message, argument): the numbers of the contact for a key; the function of window 27:0029; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a8c0, what it calls and the texts it shows"
+0x0825d196,thumb,contacts_favourite_numbers_open,contacts,L1,opens window 27:0029; inferred: it passes the table at 0x0813a8c0
+0x082bb430,label,contacts_details_table,contacts,L1,"observed: the tags of window 27:0017, up to 0xf029; 0x081ac038 reads it"
+0x082c5f04,label,contacts_settings_table,contacts,L1,"observed: the tags of window 27:0002, up to 0xf029; 0x081ac038 reads it"

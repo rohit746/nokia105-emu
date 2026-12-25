@@ -1,0 +1,10 @@
+address,kind,name,module,level,evidence
+0x0811db78,label,calculator_main_table,calculator,L1,"observed: the tags of window 11:0001, up to 0xf029; 0x081ac038 reads it"
+0x0811db8c,label,calculator_main_table_upright,calculator,L1,observed: tags that give window 11:0001 its soft keys when the screen is upright; 0x0820963e chooses it
+0x0811dba4,label,calculator_main_table_sideways,calculator,L1,observed: tags that give window 11:0001 a form with the buttons when the screen is on its side
+0x0811dcb4,label,calculator_menu_groups,calculator,L1,observed: 6 groups of 28 bytes for the menus of module 0x11; 0x08000a22 reads it
+0x08209188,thumb,calculator_main_window,calculator,L1,"int (window, message, argument): the calculator; the function of window 11:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811db78, what it calls and the texts it shows"
+0x0820963e,thumb,calculator_open,calculator,L2,"void (void): the item Calculator: closes window 11:0001 if it is open, opens it, and gives it the controls for the screen's direction; inferred: from its code"
+0x08209734,thumb,calculator_box_open,calculator,L1,"void (window, *what, function): opens a box with one soft key; inferred: from what it calls and the texts it shows"
+0x082099da,thumb,calculator_number_window,calculator,L1,"int (window, message, argument): the box for a number, window 0c:0005; inferred: from what it calls and the texts it shows"
+0x08209a50,thumb,calculator_number_open,calculator,L1,void (...): opens window 0c:0005; inferred: from what it calls and the texts it shows

@@ -7,3 +7,4 @@ address,kind,name,module,level,evidence
 0x04036138,thumb,dial_call_start,dial,L2,"void (control): takes the number out of a control and starts a call to it (2), or shows a message when it is empty; inferred: from its code"
 0x04036196,thumb,dial_options_open,dial,L2,"void (*title): opens window 7, a menu above the softkeys, with the typed number as its title, or a fixed text in its place; observed: tools/drivers.py ""app messages"" --module dial: runs"
 0x0403621a,thumb,dial_tone_index,dial,L2,"int (character): the place of 0 to 9, * and # among the 16 pairs of tones, four in a row; 16 for others; inferred: from its code"
+0x0409a0a0,label,dial_options_table,dial,L1,"observed: the tags of window 0007, up to 0xf029; 0x081ac038 reads it"

@@ -1,0 +1,42 @@
+address,kind,name,module,level,evidence
+0x08005198,thumb,popup_window,popup,L1,"int (window, message, argument): the windows 0x12, 0x13, 0x16 and others: a text, a question or a wait; asks the caller's function first; inferred: from what it calls and the texts it shows"
+0x0804d01e,thumb,password_window,popup,L1,"int (window, message, argument): the box for a security code, window 28:0002; inferred: from what it calls and the texts it shows"
+0x0804d176,thumb,password_window_open,popup,L1,"void (title, length, function, argument): opens window 28:0002; inferred: from what it calls and the texts it shows"
+0x0804d866,thumb,note_window,popup,L1,"int (window, message, argument): a note or a question, window 28:0004 or another; inferred: from what it calls and the texts it shows"
+0x0804daf4,thumb,note_window_open,popup,L1,"int (*text, image, kind, left, middle, right, buttons, window, function): opens window 28:0004 or another with a note or a question; inferred: from what it calls and the texts it shows"
+0x0804de96,thumb,note_window_open_2,popup,L1,"int (*what): opens a note as 0x0804daf4 does, for the alarms; inferred: from what it calls and the texts it shows"
+0x0804e04e,thumb,text_box_window,popup,L1,"int (window, message, argument): the box for a short text, window 28:0003; inferred: from what it calls and the texts it shows"
+0x0804e114,thumb,text_box_window_open,popup,L1,"void (title, ...): opens window 28:0003; inferred: from what it calls and the texts it shows"
+0x0804e1b8,thumb,text_box_open,popup,L1,"void (title, length, *text, function): opens the box for a short text, whose function gets what was typed; inferred: from what it calls and the texts it shows"
+0x0804e3be,thumb,number_box_window,popup,L1,"int (window, message, argument): the box for a number or a text whose window the caller names; inferred: from what it calls and the texts it shows"
+0x0804e754,thumb,number_box_window_open,popup,L1,"void (window, ...): opens a box for a number; inferred: from what it calls and the texts it shows"
+0x080a2b60,thumb,choice_list_fill,popup,L1,void (*choices): fills the list 28:0007 with the choices that 0x080a2f66 got; inferred: from what it calls and the texts it shows
+0x080a2de6,thumb,choice_window,popup,L1,"int (window, message, argument): a list of choices, of which each calls the function that it came with; inferred: from what it calls and the texts it shows"
+0x080a2f0a,thumb,choice_window_open,popup,L1,"void (window, *choices): opens a list of choices; inferred: from what it calls and the texts it shows"
+0x080a3132,thumb,choice_window_2,popup,L1,"int (window, message, argument): a list of choices that tells a function of each move; inferred: from what it calls and the texts it shows"
+0x080a3234,thumb,choice_window_2_open,popup,L1,"void (window, ...): opens a list of choices with 0x080a3132; inferred: from what it calls and the texts it shows"
+0x080a64a0,thumb,popup_time_type_window,popup,L1,"int (window, message, argument): the box for a time or a date to type; the function of window 28:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb020, what it calls and the texts it shows"
+0x080a662c,thumb,popup_time_type_open,popup,L1,opens window 28:0005; inferred: it passes the table at 0x082bb020
+0x080a6664,thumb,popup_time_type_open_2,popup,L1,opens window 28:0005; inferred: it passes the table at 0x082bb020
+0x080a667e,thumb,popup_time_type_open_3,popup,L1,opens window 28:0005; inferred: it passes the table at 0x082bb020
+0x08188bcc,thumb,popup_error_show_2,popup,L2,"void (unused, text): 0x08189914 with the text as the second argument; inferred: from its code"
+0x08189744,thumb,popup_wait_window_open,popup,L1,void (...): opens window 0x12 or the one that is given; inferred: from what it calls and the texts it shows
+0x0818987e,thumb,popup_wait_open_in,popup,L1,"void (applet, parent, text, text, image, *window, ...): opens a box that waits, with its texts by their numbers; inferred: from what it calls and the texts it shows"
+0x081898f8,thumb,popup_done_show,popup,L2,void (text): shows a note without an image; inferred: from its code
+0x08189914,thumb,popup_error_show,popup,L2,void (text): shows a note with the image 0x40280008; inferred: from its code
+0x081899c4,thumb,popup_ask_window_open,popup,L1,"void (applet, *text, ...): opens window 0x13 or the one that is given; inferred: from what it calls and the texts it shows"
+0x08189ae0,thumb,popup_wait_open,popup,L2,"void (text, image, *window, function): opens the box that waits, with a text by its number; inferred: from its code"
+0x08189b06,thumb,popup_ask_open,popup,L2,"void (applet, text, image, *window, function, argument): opens a question with a text by its number, by 0x081899c4; inferred: from its code"
+0x08189b52,thumb,popup_ask_close,popup,L2,"void (*window): closes the window of a question, 0x13 without a number; inferred: from its code"
+0x08189bd8,thumb,popup_text_window_open,popup,L1,"void (kind, applet, *text, ...): opens a window with a text that is given; inferred: from what it calls and the texts it shows"
+0x08189cca,thumb,popup_text_show,popup,L2,"void (*text, ...): opens a box with a text over the first applet, by 0x08189bd8; inferred: from its code"
+0x08189d38,thumb,popup_empty_window,popup,L1,"int (window, message, argument): window 0x1a, which only closes; inferred: from what it calls and the texts it shows"
+0x08189d4a,thumb,popup_empty_open,popup,L1,void (void): opens window 0x1a; inferred: from what it calls and the texts it shows
+0x0818a122,thumb,popup_text_plain_open,popup,L1,void (...): opens window 0x16 or the one that is given; inferred: from what it calls and the texts it shows
+0x081d3b50,thumb,volume_open,popup,L1,"void (level, most, how, function): opens window 0x77 with the volume and its bar; inferred: from what it calls and the texts it shows"
+0x081d3e96,thumb,popup_volume_window,popup,L1,"int (window, message, argument): the volume with its bar, over what is shown; the function of window 0x77; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829f654, what it calls and the texts it shows"
+0x081d88f8,thumb,note_show,popup,L2,"void (*text, image): shows a note in window 28:0004, by 0x0804daf4; inferred: from its code"
+0x081d8998,thumb,question_show,popup,L2,"void (*text, left, middle, right, function): asks a question in window 28:0004, by 0x0804daf4; inferred: from its code"
+0x0821f20c,thumb,sim_choice_open,popup,L1,"void (title, function): the choice between the SIMs, whose function gets the one chosen; inferred: from what it calls and the texts it shows"
+0x0829f654,label,popup_volume_table,popup,L1,"observed: the tags of window 0077, up to 0xf029; 0x081ac038 reads it"
+0x082bb020,label,popup_time_type_table,popup,L1,"observed: the tags of window 28:0005, up to 0xf029; 0x081ac038 reads it"
