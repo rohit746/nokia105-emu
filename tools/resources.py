@@ -31,6 +31,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import fonts  # noqa: E402
+import options  # noqa: E402
 import pictures  # noqa: E402
 from pictures import need, strict  # noqa: E402
 
@@ -545,7 +546,7 @@ def extract(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("what", nargs="?", choices=["check", "table", "extract"], default="check")
-    p.add_argument("--dump", type=Path, default=ROOT / "dump")
+    p.add_argument("--dump", type=Path, default=options.default_dump())
     p.add_argument("--image", type=Path)
     p.add_argument("--out", type=Path, default=ROOT / "out" / "resources")
     args = p.parse_args()

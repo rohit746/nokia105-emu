@@ -37,6 +37,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import drivers  # noqa: E402
 import faults  # noqa: E402
 import ledger  # noqa: E402
+import options  # noqa: E402
 import segments  # noqa: E402
 
 FILE = ROOT / "docs" / "driver-ids.csv"
@@ -315,7 +316,7 @@ def main():
     p.add_argument("--check", nargs="+", metavar="RUN")
     args = p.parse_args()
     if not args.check:
-        lines = table(segments.load(ROOT / "dump"), ledger.load(), drivers.MODULES)
+        lines = table(segments.load(options.default_dump()), ledger.load(), drivers.MODULES)
         FILE.write_text(render(lines), encoding="utf-8")
         count = collections.Counter()
         for *_, kind, _, places in lines:
