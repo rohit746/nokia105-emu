@@ -1,0 +1,64 @@
+kind,bits,values,extended,what
+register,5,r0 r1 r2 r3 r4 r5 r7 y0 st0 st1 st2 p0h pc sp cfgi cfgj b0h b1h b0l b1l ext0 ext1 ext2 ext3 a0 a1 a0l a1l a0h a1h lc sv,,any register
+registerp,5,r0 r1 r2 r3 r4 r5 r7 y0 st0 st1 st2 p0 pc sp cfgi cfgj b0h b1h b0l b1l ext0 ext1 ext2 ext3 a0 a1 a0l a1l a0h a1h lc sv,,any register: where the whole product is read in place of its upper half
+address,3,r0 r1 r2 r3 r4 r5 r6 r7,6 7,the register that holds an address in data memory
+pointer,3,r0 r1 r2 r3 r4 r5 r7 y0,,a register that takes a short constant
+r0123,2,r0 r1 r2 r3,,an address on the X side
+r45,1,r4 r5,,an address on the Y side
+step,2,|+|-|+s,,what is added to the address afterwards: nothing or 1 or -1 or the step of cfgi or cfgj
+acc_a,1,a0 a1,,
+acc_al,1,a0l a1l,,
+acc_ah,1,a0h a1h,,
+acc_b,1,b0 b1,,
+acc_bl,1,b0l b1l,,
+acc_bh,1,b0h b1h,,
+acc,2,b0 b1 a0 a1,,
+acc_l,2,b0l b1l a0l a1l,,
+acc_h,2,b0h b1h a0h a1h,,
+acc_e,2,b0e b1e a0e a1e,,
+acc_half,3,b0l b0h b1l b1h a0l a0h a1l a1h,,
+product,1,p0 p1,,
+cond,4,always eq neq gt ge lt le nn c v e l nr niu0 iu0 iu1,,the condition; always is left out
+cmpcond,1,ge gt,,
+alm,4,or and xor add tst0 tst1 cmp sub msu addh addl subh subl ? sqra cmpu,,the operation; tst0 and tst1 look at the lower half of the accumulator and msu takes y0 as the other factor
+alm_half,4,? ? ? ? tst0 tst1 ? ? msu addh addl subh subl ? sqra cmpu,,those that take sixteen bits
+alu,3,or and xor add ? ? cmp sub,,
+alb,3,set rst chng addv tst0 tst1 cmpv subv,,
+mul_only,1,mpy mpysu,,the products that go nowhere else
+mul_acc,3,? ? mac macus maa macuu macsu maasu,,the products that go to an accumulator
+mul_page,2,? mac maa macsu,,
+moda,4,shr shr4 shl shl4 ror rol clr ? not neg rnd pacr clrr inc dec copy,,
+modb,3,shr shr4 shl shl4 ror rol clr clrr,7,
+swap,4,a0<>b0 a0<>b1 a1<>b0 a1<>b1 a0<>b0:a1<>b1 a0<>b1:a1<>b0 a0>b0>a1 a0>b1>a1 a1>b0>a0 a1>b1>a0 b0>a0>b1 b0>a1>b1 b1>a0>b0 b1>a1>b0 ? ?,,which accumulators change places
+bank,6,flags:cfgi r4 r1 r0 r7 cfgj,16+,a bit for each register that changes places with its shadow; the lowest bit is cfgi
+arx,3,ar0 ar1 arp0 arp1 arp2 arp3 ? ?,,
+stt,3,stt0 stt1 stt2 ? mod0 mod1 mod2 mod3,,
+arstt,4,ar0 ar1 arp0 arp1 arp2 arp3 ? ? stt0 stt1 stt2 ? mod0 mod1 mod2 mod3,,
+ar,1,ar0 ar1,,
+arp,2,arp0 arp1 arp2 arp3,,
+arrn,2,ar0.0 ar0.1 ar1.0 ar1.1,,the address register that ar0 or ar1 names
+arrn1,1,ar0.0 ar0.1,,the same of ar0
+arstep,2,:0 :1 :2 :3,,the step that ar0 or ar1 names
+arstep1,1,:0 :1,,the same of ar0
+arstep1b,1,:2 :3,,the same of ar1
+arprn,2,arp0 arp1 arp2 arp3,,the pair of address registers that arp0 to arp3 name
+arprn1,1,arp0 arp1,,the same of arp0 and arp1
+arpstep,2,:0 :1 :2 :3,,the step that arp0 to arp3 name
+arpstep1,1,:0 :1,,the same of arp0 and arp1
+u2,2,number,,
+u4,4,number,,
+u5,5,number,,
+u8,8,number,,
+u9,9,number,,
+s5,5,signed,,
+s6,6,signed,,
+s7,7,signed,,
+s8,8,signed,,
+page8,8,number,,the low half of an address in data memory; the page in st1 is the high half
+code_high,2,number,1 2 3,bits 16 and 17 of an address in program memory
+code_near,7,signed,,a distance in words from the instruction behind
+imm16,16,number,,
+data16,16,number,,an address in data memory
+code16,16,number,,an address in program memory
+r7imm16,16,signed,,a distance from r7
+bit12,16,number,,a bit number in the lowest four bits

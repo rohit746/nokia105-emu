@@ -27,10 +27,10 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox, the resources, the
+# checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox and its program, the resources, the
 # interface's tables, the storage and its records, the list of formats, the firmware's image and the SIM card against your dump, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox resources interface storage records formats image sim
+test: unit veneers messages mailbox dspcode resources interface storage records formats image sim
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -44,6 +44,7 @@ unit: all
 	$(PYTHON) -I tests/test_records.py
 	$(PYTHON) -I tests/test_formats.py
 	$(PYTHON) -I tests/test_mailbox.py
+	$(PYTHON) -I tests/test_dspdis.py
 	$(PYTHON) -I tests/test_flashimage.py
 	$(PYTHON) -I tests/test_phonefiles.py
 	$(PYTHON) -I tests/test_filepack.py
@@ -70,6 +71,10 @@ messages: all
 mailbox: all
 	$(PYTHON) -I tools/mailbox.py check
 	$(PYTHON) -I tools/dspplay.py check
+
+# what docs/DSP-CODE.md counts in the DSP's program
+dspcode: all
+	$(PYTHON) -I tools/dspdis.py check
 
 # the resource image and its dictionaries parsed and built again, byte for byte, and
 # docs/resources.csv
@@ -122,4 +127,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox resources interface storage records formats image sim veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode resources interface storage records formats image sim veneers rebuild test-update
