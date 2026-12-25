@@ -1,57 +1,89 @@
 records,offset,size,field,what,seen,evidence
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x000,60,name,"the name as SIM cards have it: the alphabet of short messages, or 16-bit characters after 0x80",inferred,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x03c,20,digits,"the digits, four bits each",inferred,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x050,4,type,1 is an international number,inferred,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x054,4,plan,"the numbering plan, 1 for telephones",inferred,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x058,4,unknown_58,0 in all that the phone wrote,,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05c,2,place,the place on the SIM card or in the list,inferred,0x0800c0ba
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05e,1,name_length,how many bytes the name takes,inferred,0x080324ca
-stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05f,1,digits_length,how many bytes the digits take,inferred,0x080324ca
-stack_numbers_recent,0x000,60,numbers[].name,"the name as SIM cards have it: the alphabet of short messages, or 16-bit characters after 0x80",inferred,0x080324ca
-stack_numbers_recent,0x03c,20,numbers[].digits,"the digits, four bits each",inferred,0x080324ca
-stack_numbers_recent,0x050,4,numbers[].type,1 is an international number,inferred,0x080324ca
-stack_numbers_recent,0x054,4,numbers[].plan,"the numbering plan, 1 for telephones",inferred,0x080324ca
-stack_numbers_recent,0x058,4,numbers[].unknown_58,0 in all that the phone wrote,,0x080324ca
-stack_numbers_recent,0x05c,2,numbers[].place,the place on the SIM card or in the list,inferred,0x0800d216
-stack_numbers_recent,0x05e,1,numbers[].name_length,how many bytes the name takes,inferred,0x080324ca
-stack_numbers_recent,0x05f,1,numbers[].digits_length,how many bytes the digits take,inferred,0x080324ca
-arrow_keys,0x000,4,opens[],what each of the four keys opens on the home screen: an index in a table of 12 functions,inferred,0x0804bae0 0x0804ba7a
-wallpaper_place,0x000,4,width,the picture's width,inferred,0x081d3606
-wallpaper_place,0x004,4,height,its height,inferred,0x081d3606
-wallpaper_place,0x008,4,drive,"which drive has it, 0 to 2",inferred,0x081d3606
-wallpaper_place,0x00c,4,dots_of_4_bytes,1 when a dot takes 4 bytes instead of 2,inferred,0x081d3606
-bank_app_1,0x000,1104,unknown_0,the bank app's own data,,0x080c98d6
-bank_app_2,0x000,504,unknown_0,the bank app's own data,,0x080c9910
-last_reference,0x000,1,reference,the reference of the last long message; saving one writes it,observed,0x0818a69c
-delivery_reports,0x000,1,on,1 asks the network for reports,observed,0x08037850
-reply_by_same_centre,0x000,1,on,1 sends an answer by the centre that the message came by,observed,0x080372d6
-sending_sim,0x000,1,value,"1 asks before a message is sent, 2 takes the first SIM",inferred,0x08037824 0x081c1b48
-message_validity,0x000,4,seconds,"how long the network keeps trying, 50,000,000 at first",observed,0x0818a6b2 0x08213c2c
-message_memory,0x000,4,value,"1 for the SIM card, 2 for the phone",inferred,0x080378f2 0x08073df6
-templates,0x000,1,templates[].given,"1 for a text of the firmware, which follows the language",inferred,0x0818a5ac
-templates,0x001,83,templates[].text,the length and up to 41 characters,observed,0x0818a74a
-message_marks,0x000,1,marks[],a byte for each message; what it marks isn't known,inferred,0x08037066 0x081bf67c
-broadcasts_on,0x000,4,on,whether broadcasts are taken,inferred,0x081cfc34
-broadcast_topics,0x000,1,count,how many entries are in use,inferred,0x081cd338
-broadcast_topics,0x001,1,unknown_1,,,0x081cd338
-broadcast_topics,0x002,2,topics[].number,the number the network sends the topic under,inferred,0x081cd338
-broadcast_topics,0x004,126,topics[].unknown_2,"its name among them, by the window that asks for one",,0x081cd338
-broadcast_languages,0x000,16,unknown_0,which languages are taken,,0x081cff9c
-broadcast_counts,0x000,2,counts[],how many broadcasts are kept; the list goes by the first,observed,0x081cc826
-broadcast_topic_counts,0x000,2,counts[],how many topics there are,inferred,0x081cc5f4
-messages_order,0x000,4,value,"by what messages are sorted, 0 at first",inferred,0x0803724e
-message_boxes,0x000,4,boxes[],a number for each message: 2 is one of a screened number,inferred,0x08037102 0x081c9374 0x08092998
-messages_code,0x000,9,code,up to 8 characters and their length,inferred,0x08037306
-character_support,0x000,4,value,"0 sends all characters, 1 fewer of them",observed,0x08037298
-message_counts,0x000,4,sent,how many messages were sent,observed,0x0818b0f4
-message_counts,0x004,4,received,how many were received,observed,0x081ca980
-distribution_lists,0x000,1,count,how many lists there are,observed,0x081bd786
-distribution_lists,0x001,1,unknown_1,,,0x081bd786
-distribution_lists,0x002,1,lists[].members_count,how many numbers the list has,observed,0x081bd820
-distribution_lists,0x003,1,lists[].unknown_1,,,0x081bd820
-distribution_lists,0x004,22,lists[].name,up to 11 characters,observed,0x081bd820
-distribution_lists,0x01a,22,lists[].members[].number,"the number as text, a byte for each character",observed,0x081c8e6c
-distribution_lists,0x030,42,lists[].members[].name,the contact's name,observed,0x081c8e6c
+layout_settings,0x000,2,version,the version of the layout,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x002,86,unknown_2,,,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x058,2,gains[],layer 1's three standard gains,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x05e,694,unknown_5e,,,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x314,2,paging_rounds,from it layer 1 works out how many rounds it waits,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x316,2,unknown_316,,,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x318,2,uart,a byte that the UARTs' driver goes by,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x31a,168,unknown_31a,,,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x3c2,2,receive_path,how the receive path is chosen,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x3c4,2,receive_value,a number that goes with it,inferred,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+layout_settings,0x3c6,46,unknown_3c6,,,0x0402d4fa 0x0404a538 0x0404a604 0x0404a618
+calibration,0x000,2,version,the version of the fixed NV,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x002,2,unknown_item_48,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x004,6,unknown_4,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x00a,10,unknown_item_30,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x014,2,unknown_14,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x016,2,frequency_control,what the clock's frequency is set right with,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x018,104,unknown_18,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x080,68,bands[].unknown_0,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x0c4,18,bands[].unknown_item_31,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x0d6,18,bands[].unknown_item_32,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x0e8,12,bands[].unknown_item_33,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x0f4,12,bands[].unknown_item_34,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x100,8,bands[].unknown_item_35,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x108,242,bands[].unknown_88,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x1fa,8,bands[].unknown_item_36,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x202,10,bands[].unknown_item_37,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x20c,8,bands[].unknown_item_38,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x214,10,bands[].unknown_item_39,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x21e,2,bands[].unknown_item_3a,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x220,2,bands[].unknown_item_3b,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x222,182,bands[].unknown_item_17,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x2d8,2,bands[].unknown_item_18,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x2da,40,bands[].unknown_25a,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x302,150,bands[].unknown_item_12,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x398,640,bands[].unknown_318,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x16e0,88,unknown_16e0,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x1738,2,adc_version,from which version on the converter's words count,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x173a,26,unknown_173a,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x1754,4,adc[],four words of the converter's calibration,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x1764,24,unknown_1764,,,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x177c,4,flags,bit 0 allows a factory's tools,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+calibration,0x1780,4,word,the last word; bit 9 says that the converter was calibrated,inferred,0x0402c5c8 0x0402d50c 0x0404a628 0x0404a67c 0x0404a7ec 0x0404a818
+layer1_settings,0x000,51,unknown_0,,,0x04043b84 0x0402cd44
+layer1_settings,0x033,1,level_places[],for each band which level the calibration goes by,inferred,0x04043b84 0x0402cd44
+layer1_settings,0x037,67,unknown_37,,,0x04043b84 0x0402cd44
+layer1_settings,0x07a,1,quiet_start,1 keeps layer 1 from telling that it started,inferred,0x04043b84 0x0402cd44
+layer1_settings,0x07b,51,unknown_7b,,,0x04043b84 0x0402cd44
+identity_1 identity_2 identity_3 identity_4,0x000,8,number,a digit for the kind and the 15 digits of an IMEI,inferred,0x0807d88a 0x040267b4
+audio_mode_count,0x000,2,count,how many records item 7 has,inferred,0x040158a0
+audio_modes,0x000,16,modes[].name,which way of the sound it is for,inferred,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x010,10,modes[].unknown_10,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x01a,2,modes[].voice,3 turns the voice library on,inferred,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x01c,616,modes[].unknown_1c,,,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x284,2,modes[].voice_switches,which of its parts are on,inferred,0x040158a0 0x081eed3e 0x081fe424
+audio_modes,0x286,110,modes[].unknown_286,,,0x040158a0 0x081eed3e 0x081fe424
+network_selection_1,0x000,1,by_hand,1 when a network was chosen by hand,inferred,0x081f7482 0x08080226
+network_selection_1,0x001,1,unknown_1,,,0x081f7482 0x08080226
+network_selection_1,0x002,2,chosen.country,the country's number of the network,inferred,0x081f7482 0x08080226
+network_selection_1,0x004,2,chosen.network,the network's own,inferred,0x081f7482 0x08080226
+network_selection_1,0x006,2,chosen.digits,how many digits the network's number has,inferred,0x081f7482 0x08080226
+clock_base,0x000,1,day,the day the RTC counts from,inferred,0x04004d6a 0x04004e26
+clock_base,0x001,1,month,the month,inferred,0x04004d6a 0x04004e26
+clock_base,0x002,2,year,the year,inferred,0x04004d6a 0x04004e26
+clock_base,0x004,1,weekday,the day of the week,inferred,0x04004d6a 0x04004e26
+clock_base,0x005,1,unknown_5,,,0x04004d6a 0x04004e26
+software_version,0x000,1,version,the last two digits of the IMEI with the software's version; 99 for none,inferred,0x0807d832
+log_channels,0x000,4,channels[],a word for each channel of the diagnostic log,inferred,0x0400c626 0x0400c65a
+log_channels,0x190,1,mode,which log the engineering menu chose,inferred,0x0400c626 0x0400c65a
+log_channels,0x191,99,unknown_191,,,0x0400c626 0x0400c65a
+production_settings,0x000,4,mode,the mode of the ports,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x004,4,rate_1,the rate of the first port,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x008,4,rate_0,the rate of the second,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x00c,1,byte_12,a switch of the ports,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x00d,1,unknown_d,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x00e,1,tool_bytes[],two switches that go to the port of the factory's tool,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x010,1,unknown_10,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x011,1,byte_17,another switch,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x012,114,unknown_12,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x084,4,alarm,the RTC's alarm,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x088,4,unknown_88,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x08c,4,drift[],how wrong the RTC goes,inferred,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+production_settings,0x09c,144,unknown_9c,,,0x04025ea4 0x04025f42 0x04025fce 0x04025ffc
+sim_abilities,0x000,2,length,how many bytes follow,inferred,0x0823f4f0
+sim_abilities,0x002,256,abilities,a bit for each thing that the phone can do for the SIM card's applications,inferred,0x0823f4f0
 stack_messages messages,0x000,4,sim,"which SIM, from 0",inferred,0x08076c7c
 stack_messages messages,0x004,1,state,"0 free, 1 read, 2 unread, 3 draft, 4 to 7 in the list of sent ones: 4 is sent, what tells the others apart isn't known",observed,0x08076c7c 0x08080f40
 stack_messages messages,0x005,1,reference,"the packet's reference, which the network's report repeats; 0xff for a received one",inferred,0x080777f0
@@ -66,6 +98,274 @@ stack_messages messages,0x0e3,1,written.minute,the minute,observed,0x08076c7c
 stack_messages messages,0x0e4,1,written.second,the second,observed,0x08076c7c
 stack_messages messages,0x0e5,1,written.zone,the time zone,inferred,0x08076c7c
 stack_messages messages,0x0e6,2,unknown_e6,0 in all that the phone wrote,,0x08076c7c
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x000,60,name,"the name as SIM cards have it: the alphabet of short messages, or 16-bit characters after 0x80",inferred,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x03c,20,digits,"the digits, four bits each",inferred,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x050,4,type,1 is an international number,inferred,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x054,4,plan,"the numbering plan, 1 for telephones",inferred,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x058,4,unknown_58,0 in all that the phone wrote,,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05c,2,place,the place on the SIM card or in the list,inferred,0x0800c0ba
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05e,1,name_length,how many bytes the name takes,inferred,0x080324ca
+stack_numbers_1 stack_numbers_2 stack_numbers_3,0x05f,1,digits_length,how many bytes the digits take,inferred,0x080324ca
+fixed_nv_copied,0x000,4,number_and_checksum,the number and the checksum of the fixed NV whose items were copied here,inferred,0x0400ddae
+network_selection_2,0x000,1,by_hand,1 when a network was chosen by hand,inferred,0x081f7482 0x08080226
+network_selection_2,0x001,1,unknown_1,,,0x081f7482 0x08080226
+network_selection_2,0x002,2,chosen.country,the country's number of the network,inferred,0x081f7482 0x08080226
+network_selection_2,0x004,2,chosen.network,the network's own,inferred,0x081f7482 0x08080226
+network_selection_2,0x006,2,chosen.digits,how many digits the network's number has,inferred,0x081f7482 0x08080226
+stack_numbers_recent,0x000,60,numbers[].name,"the name as SIM cards have it: the alphabet of short messages, or 16-bit characters after 0x80",inferred,0x080324ca
+stack_numbers_recent,0x03c,20,numbers[].digits,"the digits, four bits each",inferred,0x080324ca
+stack_numbers_recent,0x050,4,numbers[].type,1 is an international number,inferred,0x080324ca
+stack_numbers_recent,0x054,4,numbers[].plan,"the numbering plan, 1 for telephones",inferred,0x080324ca
+stack_numbers_recent,0x058,4,numbers[].unknown_58,0 in all that the phone wrote,,0x080324ca
+stack_numbers_recent,0x05c,2,numbers[].place,the place on the SIM card or in the list,inferred,0x0800d216
+stack_numbers_recent,0x05e,1,numbers[].name_length,how many bytes the name takes,inferred,0x080324ca
+stack_numbers_recent,0x05f,1,numbers[].digits_length,how many bytes the digits take,inferred,0x080324ca
+fixed_nv_backup_2,0x000,1016,product,"the product information, as nvstore.ProductInfo has it",inferred,0x0405f3dc 0x0405f30c
+fixed_nv_backup_2,0x3f8,2,place,where it is in the sector,inferred,0x0405f3dc 0x0405f30c
+fixed_nv_backup_2,0x3fa,2,checksum,its CRC-16,inferred,0x0405f3dc 0x0405f30c
+fixed_nv_backup_1,0x000,2,checksum,the CRC-16 of what follows,inferred,0x0405f3dc 0x0405f30c 0x0405f560
+fixed_nv_backup_1,0x002,2,number,the number of the fixed NV,inferred,0x0405f3dc 0x0405f30c 0x0405f560
+fixed_nv_backup_1,0x004,30964,items,"its items, as nvstore.FixedNV has them",inferred,0x0405f3dc 0x0405f30c 0x0405f560
+adc_calibration,0x000,2,battery_limits[],from which voltage on the battery is low and empty,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x008,2,charge_voltages[],voltages for charging,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x016,2,charge_limits[],limits for charging,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x01c,10,unknown_1c,,,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x026,2,charge_trim,what sets the charging voltage right,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x028,2,discharging[],"the voltage at each level of the battery, and an end",inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x042,2,charging[],the same while it is charged,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x05c,108,unknown_5c,,,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x0c8,2,numbers[],eight numbers that the calibration can change one by one,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x0d8,4,light_0[],how light 0 goes on and off,inferred,0x04015728 0x040158a0 0x040159a6
+adc_calibration,0x0e0,4,light_2[],how light 2 does,inferred,0x04015728 0x040158a0 0x040159a6
+languages,0x000,1,languages[],"for each language whether the phone has it, in bits 1 and 2",inferred,0x04012416
+languages,0x05b,21,unknown_5b,,,0x04012416
+fm_tuning,0x000,2,on,1 when the settings count,inferred,0x04017c86
+fm_tuning,0x002,2,unknown_2,,,0x04017c86
+fm_tuning,0x004,2,register_40,what the tuner's register at +0x40 gets,inferred,0x04017c86
+fm_tuning,0x006,4,register_9c,the same for +0x9c,inferred,0x04017c86
+fm_tuning,0x00a,12,unknown_a,,,0x04017c86
+fm_tuning,0x016,2,register_70,for +0x70,inferred,0x04017c86
+fm_tuning,0x018,4,register_74,for +0x74,inferred,0x04017c86
+fm_tuning,0x01c,4,register_14,for +0x14,inferred,0x04017c86
+fm_tuning,0x020,4,register_1c,for +0x1c,inferred,0x04017c86
+fm_tuning,0x024,4,register_20,for +0x20,inferred,0x04017c86
+fm_tuning,0x028,4,register_20_high,for its highest byte,inferred,0x04017c86
+fm_tuning,0x02c,52,unknown_2c,,,0x04017c86
+sound_table_1_count,0x000,2,count,in the low four bits how many records item 0x1aa has,inferred,0x080ca64c
+sound_table_1,0x000,16,records[].name,which way of the sound it is for,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x010,4,records[].unknown_10,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x014,2,records[].switches[],"eight switches of the codec, a bit each",inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x024,4,records[].unknown_24,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x028,2,records[].equalizers,"which record of the equalizer each kind of sound takes, five bits each",inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x02a,2,records[].ways[].unknown_0,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x02c,2,records[].ways[].equalizer_mode,which of its modes,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x02e,2,records[].ways[].equalizer_gains[],"the gain in front of it, by the kind of sound",inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x036,8,records[].ways[].unknown_c,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x03e,2,records[].ways[].steps,how many steps the volume has,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x040,2,records[].ways[].volumes[].codec,for each step the codec's gain,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x042,2,records[].ways[].volumes[].digital,and the gain of the samples,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x080,60,records[].ways[].unknown_56,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x0bc,2,records[].ways[].vibration_tone[],the tone that makes the loudspeaker shake the phone,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x172,4,records[].unknown_172,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x176,2,records[].codec_gains,three gains and a switch of the codec,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x178,2,records[].codec_mode,two numbers of two bits that the codec starts with,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x17a,32,records[].unknown_17a,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x19a,2,records[].radio_volumes[],the codec's gain for each step of the radio,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1ba,24,records[].unknown_1ba,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1d2,2,records[].outputs[],"the gains that the radio, the recorder and others start with",inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1da,24,records[].unknown_1da,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1f2,2,records[].buffer_high,the higher part of the limit in the next but one,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1f4,2,records[].unknown_1f4,,,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_1,0x1f6,2,records[].buffer,how the recorder's test file and its buffer are set,inferred,0x080ca8f8 0x0806d684 0x081e85fa 0x081e8fd2 0x081e94b2 0x0822c762
+sound_table_2,0x000,16,records[].name,which way of the sound it is for,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x010,4,records[].receiving.mode,how the side works,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x014,4,records[].receiving.silent,1 for silence,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x018,4,records[].receiving.gain_on,whether the gain is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x01c,2,records[].receiving.gain,"the gain, in decibels",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x01e,2,records[].receiving.unknown_e,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x020,4,records[].receiving.denoise_on,whether the noise suppression is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x024,4,records[].receiving.denoise_least,its least gain,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x028,4,records[].receiving.high_pass_on,whether the high-pass filter is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x02c,2,records[].receiving.noise_floor,how far the noise is taken down,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x02e,2,records[].receiving.high_pass_corner,"its corner, in Hz",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x030,2,records[].receiving.adapt[],how the voice is fit to the noise around the phone,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x04c,4,records[].receiving.filter_on,whether the filter with the coefficients is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x050,2,records[].receiving.filter_length,how many coefficients it has,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x052,2,records[].receiving.unknown_42,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x054,4,records[].receiving.filter_address,"where they are, which the firmware sets",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x058,4,records[].receiving.second_high_pass_on,whether the second high-pass filter is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x05c,2,records[].receiving.second_corner,its corner,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x05e,2,records[].receiving.unknown_4e,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x060,4,records[].receiving.noise_on,whether a little noise is added,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x064,2,records[].receiving.noise_level,how loud,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x066,2,records[].receiving.unknown_56,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x068,4,records[].receiving.level.on,whether the gain control is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x06c,2,records[].receiving.level.settings[],its settings,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x07c,2,records[].receiving_filter[],the coefficients of the filter,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0bc,4,records[].sending.mode,how the side works,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0c0,4,records[].sending.silent,1 for silence,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0c4,4,records[].sending.delay_on,whether the reference is delayed,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0c8,2,records[].sending.delay,by how much,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0ca,2,records[].sending.unknown_e,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0cc,4,records[].sending.gain_on,whether the gain is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0d0,2,records[].sending.gain,"the gain, in decibels",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0d2,2,records[].sending.unknown_16,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0d4,4,records[].sending.high_pass_on,whether the high-pass filter is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0d8,2,records[].sending.high_pass_corner,"its corner, in Hz",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0da,2,records[].sending.unknown_1e,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x0dc,2,records[].sending.echo[],the 76 bytes of settings of the echo canceller,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x128,4,records[].sending.level.on,whether the gain control is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x12c,2,records[].sending.level.settings[],its settings,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x13c,4,records[].sending.filter_on,whether the filter with the coefficients is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x140,2,records[].sending.filter_length,how many coefficients it has,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x142,2,records[].sending.unknown_86,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x144,4,records[].sending.filter_address,"where they are, which the firmware sets",inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x148,4,records[].sending.compressor_on,whether the compressor is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x14c,2,records[].sending.compressor_points,how many points its curve has,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x14e,2,records[].sending.compressor_in[],the points: the level that comes in,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x158,2,records[].sending.compressor_out[],and the one that goes out,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x162,2,records[].sending.compressor_attack,how fast it takes hold,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x164,2,records[].sending.compressor_release,how fast it lets go,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x166,2,records[].sending.unknown_aa,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x168,4,records[].sending.limit_on,whether the limiter is on,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x16c,2,records[].sending.limit,its limit,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x16e,2,records[].sending.unknown_b2,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x170,2,records[].sending_filter[],the coefficients of the filter,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1b0,2,records[].receiving_gains[],the gain of the received voice for each step of the volume,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1c2,4,records[].unknown_1c2,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1c6,2,records[].filter_more[],the ends of the coefficients of the two filters below,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1ce,2,records[].levels[],a number of the noise suppression for each step of the volume,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1e0,30,records[].unknown_1e0,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x1fe,2,records[].filters_on,a bit for each of the two filters,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x200,2,records[].filter_1_gain,the gain of the first,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x202,2,records[].filter_1[],its coefficients,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x20a,18,records[].unknown_20a,,,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x21c,2,records[].filter_1_end[],more of them,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x220,2,records[].filter_2_gain,the gain of the second,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x222,2,records[].filter_2[],its coefficients,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2,0x22e,2,records[].delay,in the low four bits which delay the calls have,inferred,0x08243f9c 0x0824415e 0x081fee14 0x04090c08 0x04091b24
+sound_table_2_count,0x000,2,count,in the low byte how many records item 0x1ac has,inferred,0x082347b8
+sound_table_3_count,0x000,2,count,"in the low four bits how many records item 0x1b0 has, in bit 8 a switch",inferred,0x080cab1c
+sound_table_3,0x000,16,records[].name,which way of the sound it is for,inferred,0x080617aa 0x08061886
+sound_table_3,0x010,4,records[].unknown_10,,,0x080617aa 0x08061886
+sound_table_3,0x014,2,records[].switches,a bit for each path of the codec that a call opens,inferred,0x080617aa 0x08061886
+sound_table_3,0x016,2,records[].unknown_16,,,0x080617aa 0x08061886
+sound_table_3,0x018,2,records[].microphone_gains[],the first gain for each step of the volume,inferred,0x080617aa 0x08061886
+sound_table_3,0x058,2,records[].speaker_gains[],"the second, a byte for each side",inferred,0x080617aa 0x08061886
+sound_table_3,0x098,62,records[].unknown_98,,,0x080617aa 0x08061886
+sound_table_3,0x0d6,2,records[].path,what the codec's path is set to,inferred,0x080617aa 0x08061886
+sound_table_3,0x0d8,46,records[].unknown_d8,,,0x080617aa 0x08061886
+sound_table_counts,0x000,4,counts,"in bits 0 to 4 how many records item 0x1b8 has, in 5 to 9 those of 0x1b9",inferred,0x0806dfa8
+sound_table_4,0x000,16,records[].name,which way of the sound it is for,inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x010,2,records[].flags,"a level in the low byte, a switch in bit 8, and bit 15 for eight bands instead of five",inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x012,2,records[].modes[].gain,for each mode the gain in front,inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x014,2,records[].modes[].switches,"which bands are on, from bit 15 down",inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x016,2,records[].modes[].bands[].frequency,for each band its middle,inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x018,2,records[].modes[].bands[].width,how narrow it is,inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x01a,2,records[].modes[].bands[].gain,how much louder or softer,inferred,0x0806d39c 0x0806e60c
+sound_table_4,0x01c,2,records[].modes[].bands[].unknown_6,,,0x0806d39c 0x0806e60c
+sound_table_4,0x1aa,96,records[].unknown_1aa,,,0x0806d39c 0x0806e60c
+sound_table_4,0x20a,2,records[].filter[],the coefficients of a filter behind it,inferred,0x0806d39c 0x0806e60c
+sound_table_5,0x000,16,name,which way of the sound it is for,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x010,2,flags,"the gain of a step in the low ten bits, and bit 15 for eight bands instead of five",inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x012,2,frequencies[],the middle of each band,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x022,2,widths[],how narrow it is,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x032,2,unknown_32,,,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x034,2,modes[].gain,for each mode the gain in front,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x036,2,modes[].switches,its switches,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x038,2,modes[].given[],the steps of each band as the factory set them,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+sound_table_5,0x048,2,modes[].chosen[],and as they were changed,inferred,0x0806d39c 0x0806d7cc 0x0806d9cc
+equal_networks,0x000,1,count,how many networks count as the phone's own,inferred,0x0807d8c2 0x081f6ba4
+equal_networks,0x001,1,unknown_1,,,0x0807d8c2 0x081f6ba4
+equal_networks,0x002,2,networks[].country,the country's number,inferred,0x0807d8c2 0x081f6ba4
+equal_networks,0x004,2,networks[].network,the network's,inferred,0x0807d8c2 0x081f6ba4
+equal_networks,0x006,2,networks[].digits,how many digits that has,inferred,0x0807d8c2 0x081f6ba4
+card_message_state,0x000,1,reference,"the reference of the last message, as SIM cards keep it",inferred,0x08074a98 0x0808031a
+card_message_state,0x001,1,full,whether a message didn't fit,inferred,0x08074a98 0x0808031a
+last_network,0x000,1,given,1 when there is one,inferred,0x081f7100 0x0806f9fa
+last_network,0x001,1,unknown_1,,,0x081f7100 0x0806f9fa
+last_network,0x002,2,network.country,the country's number of the network,inferred,0x081f7100 0x0806f9fa
+last_network,0x004,2,network.network,the network's own,inferred,0x081f7100 0x0806f9fa
+last_network,0x006,2,network.digits,how many digits that has,inferred,0x081f7100 0x0806f9fa
+service_codes_allowed,0x000,1,on,1 lets the dialer take the service codes,inferred,0x08014700
+radio_band,0x000,2,settings,the settings of the radio's search,inferred,0x04017c86
+input_setting_default,0x000,1,value,what item 0xdb1 starts with,inferred,0x08190482
+time_format_default,0x000,4,value,what item 0xdac starts with,inferred,0x0819144e
+clock_update_default,0x000,1,value,what item 0xd8b starts with,inferred,0x0818feb2
+product_texts,0x000,4,number,four bytes that the version's window takes,inferred,0x081a196e 0x081a19ba
+product_texts,0x004,12,text,the text for the version,inferred,0x081a196e 0x081a19ba
+product_texts,0x010,24,unknown_10,,,0x081a196e 0x081a19ba
+sar_window_allowed,0x000,1,on,1 allows the window of the SAR values,inferred,0x0818b502
+service_numbers_1 service_numbers_2 service_numbers_3,0x000,16,numbers[],a number that a call is compared with,inferred,0x081a4d8c 0x081a898e 0x081a4d0e
+language_default,0x000,1,value,the language that the phone starts with,inferred,0x0818f70e
+menu_first_order,0x000,4,count,how many entries there are,inferred,0x08039536
+menu_first_order,0x004,4,entries[],the entries of item 0x2c9 at the first start,inferred,0x08039536
+sim_seen,0x000,1,length,how many bytes the number takes,inferred,0x08001812
+sim_seen,0x001,8,subscriber,"the number of the SIM card's subscriber, to see whether the card was changed",inferred,0x08001812
+card_seen,0x000,10,number,"the SIM card's own number, for the same",inferred,0x08001d60
+network_name,0x000,1,given,1 when the network told its name,inferred,0x081bcc3e
+network_name,0x001,1,length,how many bytes it has,inferred,0x081bcc3e
+network_name,0x002,60,text,the name,inferred,0x081bcc3e
+network_name,0x03e,2,unknown_3e,,,0x081bcc3e
+network_name,0x040,4,coding,which alphabet it is in,inferred,0x081bcc3e
+network_name,0x044,1,country_initials,1 to put the country's initials in front,inferred,0x081bcc3e
+network_name,0x045,3,unknown_45,,,0x081bcc3e
+arrow_keys,0x000,4,opens[],what each of the four keys opens on the home screen: an index in a table of 12 functions,inferred,0x0804bae0 0x0804ba7a
+wallpaper_place,0x000,4,width,the picture's width,inferred,0x081d3606
+wallpaper_place,0x004,4,height,its height,inferred,0x081d3606
+wallpaper_place,0x008,4,drive,"which drive has it, 0 to 2",inferred,0x081d3606
+wallpaper_place,0x00c,4,dots_of_4_bytes,1 when a dot takes 4 bytes instead of 2,inferred,0x081d3606
+menu_entries_count,0x000,2,count,how many entries item 0x2c3 has,inferred,0x08039792
+menu_entries,0x000,4,entries[].menu,the group of a menu,inferred,0x08039792
+menu_entries,0x004,4,entries[].item,the item in it,inferred,0x08039792
+typed_text,0x000,2,length,how many characters were typed,inferred,0x080019bc
+typed_text,0x002,100,text,what was typed in the windows 0x38 and 0x3a when a SIM came,inferred,0x080019bc
+menu_order,0x000,4,entries[],"the entries that the owner put into a menu, up to a zero",inferred,0x08039536 0x0803865a 0x0803867e
+network_names,0x000,1,full_length,how many bytes the long name has,inferred,0x081bcc3e
+network_names,0x001,1,short_length,and the short one,inferred,0x081bcc3e
+network_names,0x002,60,full,the network's name as it came,inferred,0x081bcc3e
+network_names,0x03e,60,short,its short name,inferred,0x081bcc3e
+input_method_last,0x000,2,value,the way of typing used last,inferred,0x081d4ee4
+input_method,0x000,1,value,the way of typing,inferred,0x081d4f9e
+bank_app_1,0x000,1104,unknown_0,the bank app's own data,,0x080c98d6
+bank_app_2,0x000,504,unknown_0,the bank app's own data,,0x080c9910
+last_reference,0x000,1,reference,the reference of the last long message; saving one writes it,observed,0x0818a69c
+delivery_reports,0x000,1,on,1 asks the network for reports,observed,0x08037850
+reply_by_same_centre,0x000,1,on,1 sends an answer by the centre that the message came by,observed,0x080372d6
+sending_sim,0x000,1,value,"1 asks before a message is sent, 2 takes the first SIM",inferred,0x08037824 0x081c1b48
+message_validity,0x000,4,seconds,"how long the network keeps trying, 50,000,000 at first",observed,0x0818a6b2 0x08213c2c
+message_memory,0x000,4,value,"1 for the SIM card, 2 for the phone",inferred,0x080378f2 0x08073df6
+templates,0x000,1,templates[].given,"1 for a text of the firmware, which follows the language",inferred,0x0818a5ac
+templates,0x001,83,templates[].text,the length and up to 41 characters,observed,0x0818a74a
+message_marks,0x000,1,marks[],a byte for each message; what it marks isn't known,inferred,0x08037066 0x081bf67c
+broadcasts_on,0x000,4,on,whether broadcasts are taken,inferred,0x081cfc34
+broadcast_topics,0x000,2,count,how many entries are in use,inferred,0x081cd338 0x081cd11a
+broadcast_topics,0x002,2,topics[].number,the number the network sends the topic under,inferred,0x081cd338 0x081cd11a
+broadcast_topics,0x004,122,topics[].name,its name,inferred,0x081cd338 0x081cd11a
+broadcast_topics,0x07e,2,topics[].length,how many characters that has,inferred,0x081cd338 0x081cd11a
+broadcast_topics,0x080,1,topics[].on,1 when the topic is taken,inferred,0x081cd338 0x081cd11a
+broadcast_topics,0x081,1,topics[].unknown_7f,,,0x081cd338 0x081cd11a
+broadcast_languages,0x000,1,languages[],1 for each language that is taken; the first stands for all,inferred,0x081cc8f0 0x081cc75e
+broadcast_counts,0x000,2,counts[],how many broadcasts are kept; the list goes by the first,observed,0x081cc826
+broadcast_topic_counts,0x000,2,counts[],how many topics there are,inferred,0x081cc5f4
+messages_order,0x000,4,value,"by what messages are sorted, 0 at first",inferred,0x0803724e
+message_boxes,0x000,4,boxes[],a number for each message: 2 is one of a screened number,inferred,0x08037102 0x081c9374 0x08092998
+messages_code,0x000,9,code,up to 8 characters and their length,inferred,0x08037306
+character_support,0x000,4,value,"0 sends all characters, 1 fewer of them",observed,0x08037298
+messages_waiting,0x000,1,any,whether the network says that something waits,inferred,0x0809254e 0x0809501c
+messages_waiting,0x001,1,voice[],for each line how many voice messages,inferred,0x0809254e 0x0809501c
+messages_waiting,0x003,1,fax,how many faxes,inferred,0x0809254e 0x0809501c
+messages_waiting,0x004,1,email,how many mails,inferred,0x0809254e 0x0809501c
+messages_waiting,0x005,1,unknown_5,,,0x0809254e 0x0809501c
+message_counts,0x000,4,sent,how many messages were sent,observed,0x0818b0f4
+message_counts,0x004,4,received,how many were received,observed,0x081ca980
+distribution_lists,0x000,1,count,how many lists there are,observed,0x081bd786
+distribution_lists,0x001,1,unknown_1,,,0x081bd786
+distribution_lists,0x002,1,lists[].members_count,how many numbers the list has,observed,0x081bd820
+distribution_lists,0x003,1,lists[].unknown_1,,,0x081bd820
+distribution_lists,0x004,22,lists[].name,up to 11 characters,observed,0x081bd820
+distribution_lists,0x01a,22,lists[].members[].number,"the number as text, a byte for each character",observed,0x081c8e6c
+distribution_lists,0x030,42,lists[].members[].name,the contact's name,observed,0x081c8e6c
 broadcasts,0x000,2794,text,"up to 1396 characters and, behind them, their number",observed,0x081cdf94
 broadcasts,0xaea,1,time.second,when it came: the second,inferred,0x081cdf94
 broadcasts,0xaeb,1,time.minute,the minute,observed,0x081cdf94
@@ -132,11 +432,32 @@ sensor_mode,0x000,4,value,up to 2,observed,0x0818b56e
 video_frame_rate,0x000,4,value,"frames each second, up to 30",inferred,0x0818b698
 chip_test_at_power_on,0x000,4,on,1 runs the test,inferred,0x0818b588
 card_log,0x000,1,on,1 logs to the card,observed,0x0818cd16
-iq_settings,0x000,168,unknown_0,"how the engineering menu records the radio: channel, format, time, frame and blocks, by the windows that write it",,0x0818cd7a
+iq_settings,0x000,1,on,1 records the radio,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x001,1,running,1 while it does,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x002,1,at_power_on,1 to begin when the phone starts,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x003,5,unknown_3,,,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x008,4,captures[].format,the number of the format,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x00c,4,captures[].output,where the data go,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x010,4,captures[].time,"the time, by the window for it",inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x014,4,captures[].frame,the frame,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x018,2,captures[].blocks,how many blocks,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x01a,2,captures[].channel,the channel,inferred,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
+iq_settings,0x01c,12,captures[].unknown_14,,,0x0818b20e 0x0804130c 0x08041606 0x08041766 0x080418a4 0x08041a02 0x08041b26 0x08041c4c 0x08041d6e
 usb_log,0x000,1,on,1 logs over USB,inferred,0x0803e01e
 net_capture,0x000,1,on,1 captures network packets,inferred,0x0803ec5e
 auto_answer,0x000,1,on,1 answers calls by itself,inferred,0x0818cae2
-browser_texts,0x000,1026,unknown_0,"the browser's name and profile, as they were typed",,0x0818cdec
+power_off_date,0x000,1,day,the day the phone was switched off,inferred,0x08041e96 0x0803c5a8
+power_off_date,0x001,1,month,the month,inferred,0x08041e96 0x0803c5a8
+power_off_date,0x002,2,year,the year,inferred,0x08041e96 0x0803c5a8
+power_off_date,0x004,1,weekday,the day of the week,inferred,0x08041e96 0x0803c5a8
+power_off_date,0x005,1,unknown_5,,,0x08041e96 0x0803c5a8
+power_off_time,0x000,1,second,when it was switched off: the second,inferred,0x08041e96 0x0803c5a8
+power_off_time,0x001,1,minute,the minute,inferred,0x08041e96 0x0803c5a8
+power_off_time,0x002,1,hour,the hour,inferred,0x08041e96 0x0803c5a8
+browser_texts,0x000,512,agent,"the browser's name, as it was typed",inferred,0x0804279a 0x080428b4
+browser_texts,0x200,1,unknown_200,,,0x0804279a 0x080428b4
+browser_texts,0x201,512,profile,"the address of its profile, as it was typed",inferred,0x0804279a 0x080428b4
+browser_texts,0x401,1,unknown_401,,,0x0804279a 0x080428b4
 browser_agent_on,0x000,1,on,1 gives the browser another name,inferred,0x0818cf22
 browser_profile_on,0x000,1,on,1 gives it another profile,inferred,0x0818cf56
 browser_agent_typed,0x000,1,on,"0 for the name of the list, 1 for the typed one",observed,0x0818ce56
@@ -144,6 +465,10 @@ browser_profile_typed,0x000,1,on,"0 for the profile of the list, 1 for the typed
 browser_agent,0x000,4,value,which of the list,inferred,0x0818cebc
 browser_profile,0x000,4,value,which of the list,inferred,0x0818ceee
 call_barring,0x000,1,on,the choice of the window Call Barring,observed,0x0818cf64
+standby_test,0x000,4,on,1 while the test runs,inferred,0x08043108 0x08042f40
+standby_test,0x004,4,day,the day it began,inferred,0x08043108 0x08042f40
+standby_test,0x008,4,began,"when, in seconds of that day",inferred,0x08043108 0x08042f40
+standby_test,0x00c,4,took,how many seconds it took,inferred,0x08043108 0x08042f40
 advanced_code,0x000,1,value,1 is the first of the window's two lines,observed,0x0818e7b8
 alarm_table,0x000,1,alarms[].used,"1 when the place is taken: 0 to 4 are alarms, 5 to 9 their snoozes, 10 to 19 reminders, 20 and 21 switch the phone on and off",observed,0x08017c44 0x08016f00
 alarm_table,0x001,1,alarms[].on,1 when it is on,observed,0x08017c44 0x08016f00
@@ -228,7 +553,9 @@ chosen_file_1 chosen_file_2,0x001,3,unknown_1,,,0x0804cbd0
 chosen_file_1 chosen_file_2,0x004,4,kind,"0 without a file, 1 or 2 with one",inferred,0x0804cbd0
 chosen_file_1 chosen_file_2,0x008,514,path,"the path in 16-bit characters and, behind 256 of them, how many it has",inferred,0x0804cbd0
 chosen_file_1 chosen_file_2,0x20a,2,unknown_20a,,,0x0804cbd0
+side_keys,0x000,4,opens[],what each of two keys opens on the home screen: a number up to 11,inferred,0x0804b7cc 0x0804bb34
 flight_mode_ask,0x000,1,on,1 asks at the start,observed,0x08190988 0x0817eed2
+more_keys,0x000,4,opens[],what each of five more keys opens,inferred,0x0804b804 0x0804bc76
 date_unset,0x000,1,on,1 until the date was set,observed,0x08190a3a
 time_unset,0x000,1,on,1 until the time was set,observed,0x081909e2
 blacklist_for_calls,0x000,1,on,1 refuses calls of the listed numbers,inferred,0x08190baa
@@ -241,13 +568,15 @@ whitelist_for_messages,0x000,1,on,1 lets only their messages through,inferred,0x
 whitelist,0x000,2,count,how many entries there are,observed,0x0817f6f2
 whitelist,0x002,42,entries[].name,the length and up to 20 characters,observed,0x0817f6f2
 whitelist,0x02c,82,entries[].number,the length and up to 40 characters,observed,0x0817f6f2
+settings_version,0x000,2,version,"the version of the settings, which is compared with the firmware's",inferred,0x0818f694
 sos_on,0x000,1,on,1 for on,observed,0x081d7fc6
 sos_ring_alert,0x000,1,on,1 rings,observed,0x081d7fc6
 sos_message,0x000,152,text,the length and up to 75 characters,observed,0x081d80d8
 sos_numbers,0x000,82,numbers[],"the length and up to 40 characters, of which the window takes 20",observed,0x081d7c14
 clock_update,0x000,4,value,"1 lets the network set the clock, 2 doesn't",observed,0x08190b52
-home_screen_shows,0x000,1,clock,1 shows the clock,observed,0x08191e9e
-home_screen_shows,0x001,39,unknown_1,what else is shown,,0x08191e9e
+home_screen_shows,0x000,1,clock,1 shows the clock,observed,0x08191e9e 0x08191986 0x08191a18
+home_screen_shows,0x001,1,more[],the same for the three other lines of the window,inferred,0x08191e9e 0x08191986 0x08191a18
+home_screen_shows,0x004,36,unknown_4,,,0x08191e9e 0x08191986 0x08191a18
 sending_ask,0x000,4,value,whether the phone asks before it sends a message,inferred,0x081d8b3e
 sim_name,0x000,2,unknown_0,,,0x081d8bc8
 sim_name,0x002,26,name,the length and up to 12 characters,observed,0x081d8b5c 0x081d8bc8
@@ -256,6 +585,10 @@ sim_name,0x020,4,picture,the SIM's picture,inferred,0x081d8c32
 sim_name,0x024,4,picture_2,a second one that goes with it,inferred,0x081d8c32
 automatic_redial,0x000,1,on,1 for on,observed,0x08049c12
 caller_id,0x000,4,value,"whether the own number is sent, 2 at first",inferred,0x08049ba8
+closed_group,0x000,4,choice,"0 for no closed group, 1 for the one below, 2 for the network's",inferred,0x080e9b84 0x081a5540
+closed_group,0x004,10,index,"its number, as it was typed",inferred,0x080e9b84 0x081a5540
+closed_group,0x00e,1,length,how many characters that has,inferred,0x080e9b84 0x081a5540
+closed_group,0x00f,1,unknown_f,,,0x080e9b84 0x081a5540
 security_code,0x000,1,asked,1 asks for the code when the phone is switched on,observed,0x0818f614 0x081d8fd2
 security_code,0x001,34,hash,"the SHA-256 of the digits, only up to its first zero byte, and behind 33 bytes how many it has",inferred,0x0818f614 0x0817d6ac 0x0818195a
 wallpaper,0x000,2,number,the picture's number,observed,0x081913f8

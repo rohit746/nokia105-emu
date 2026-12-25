@@ -72,6 +72,8 @@ address,kind,name,module,level,evidence
 0x08003ba2,thumb,sims_ready_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003afc says that it is ready, else 0; inferred: from its code"
 0x08003ce6,thumb,sim_problem_show,sim,L1,"void (void): shows why no SIM can be used: the flight mode, no card or a lock; inferred: from what it calls and the texts it shows"
 0x080657ac,thumb,sim_result_send,sim,L3,"void (*result): sends T_P_SIM what the driver has: how the start of a card went, the answer to a command, or an error; observed: tools/drivers.py sim: runs once for each answer and each start of the test card"
+0x08081bb8,thumb,sim_lock_counts_set,sim,L2,"int (lock, a, b): changes the two numbers of one of the locks 1, 2, 4, 8 and 16 in item 0x1f1; inferred: from its code"
+0x08082410,thumb,sim_lock_code_set,sim,L2,"int (*record, *code, lock, keep): copies a code of 17 bytes to its lock's place and writes item 0x1f2; inferred: from its code"
 0x080c63fa,thumb,sim_answer_clear,sim,L3,"void (card): forgets the bytes that came; observed: tools/drivers.py sim: runs, returns 0x1"
 0x080c641c,thumb,sim_answer_send,sim,L3,"void (card): hands on the answer to a command, data and two bytes of status (0x080657ac), and stops the waits (0x0400780c); observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, calls 0x080657ac, 0x080c63fa and 0x0400780c"
 0x080c6536,thumb,sim_answer_wait_2,sim,L2,"void (void): a timer's function for the second card: lets the card run (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c70a4); inferred: from its code"
@@ -103,3 +105,4 @@ address,kind,name,module,level,evidence
 0x080c9166,thumb,sim_error_send,sim,L3,"void (card, error): tells T_P_SIM of an error; observed: tools/drivers.py sim-retry: runs with error 4, calls 0x080657ac"
 0x080c9242,thumb,sim_byte_refused,sim,L2,"void (card): interrupt bit 3, the card refused a byte: error 3 while a command waits, and the card goes off; else another try; inferred: from its code"
 0x080c932c,thumb,sim_clock_on_wait,sim,L3,"void (card): starts the card's clock (0x04007262) and waits 2 ms; observed: tools/drivers.py sim: writes 0x8900001c, calls 0x04007262"
+0x0823f4f0,thumb,sim_abilities_get,sim,L2,"void (*to, *size): the bits of what the phone can do for a SIM card: item 0x28, or the firmware's own table at 0x082c46c8; inferred: from its code"

@@ -22,12 +22,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import dspimage  # noqa: E402
 import flashmap  # noqa: E402
 import lzma_engine  # noqa: E402
 import lzma_pack  # noqa: E402
-from records import U8, U16, U32, Bytes, Layout, Many, Raw  # noqa: E402
-
-PAGE = 0x1000
+from records import U8, U16, U32, Bytes, Digits, Layout, Many, Raw  # noqa: E402
 
 
 class Tag:
@@ -87,6 +86,7 @@ PART = Layout(("tag", Tag()), ("name", Tag()), ("start", U32), ("size", U32), ("
 KERNEL_PART = Layout(
     ("tag", Tag()), ("name", Tag()), ("start", U32), ("size", U32), ("unpacked", U32),
     ("unknown_14", U32), ("unknown_18", U32), ("zero", Raw(12)))
+IMEI_BACKUP = Layout(("numbers", Many(Digits(8), 4)))       # as the NV items 5, 0x179, 0x186 and 0x1e4 have them
 PAGES = Layout(("tag", Tag()), ("zero", U32), ("size", U32), ("count", U32))
 
 
@@ -175,11 +175,11 @@ def read_pages(data):
     return b"".join(unpack_stream(data, place) for place in places), header
 
 
-def write_pages(contents, header):
+def write_pages(contents, header, page):
     out, places = bytearray(PAGES.size), []
-    for at in range(0, len(contents), PAGE):
+    for at in range(0, len(contents), page):
         places.append(len(out))
-        out += filled(lzma_pack.pack(contents[at:at + PAGE]))
+        out += filled(lzma_pack.pack(contents[at:at + page]))
     out[:PAGES.size] = PAGES.write({**header, "size": len(out), "count": len(places)})
     return bytes(out) + struct.pack(f"<{len(places)}I", *places)
 
@@ -281,7 +281,7 @@ class Image:
         mmi = place
         body, parts = b"", []
         for part, contents, pages in zip(self.parts, (self.user, self.rsrc), self.pages, strict=True):
-            data = write_pages(contents, pages)
+            data = write_pages(contents, pages, part["page"])
             parts.append({**part, "start": CONTAINER.size + len(body), "size": len(data)})
             body += data
         size = CONTAINER.size + len(body)
@@ -316,6 +316,18 @@ def check(flash):
     return image
 
 
+DSP_STREAM = 0x0409b0d4 - 0x04000000        # where it starts in the kernel
+
+
+def check_dsp(kernel):
+    """The DSP's programs, whose stream in the kernel has to be the same again."""
+    stream = kernel[DSP_STREAM:]
+    image = dspimage.Image.decode(unpack_stream(stream, 0))
+    if not stream.startswith(lzma_pack.pack(image.encode(), lzma_pack.DSP)):
+        raise SystemExit("the stream of the DSP's programs built again differs")
+    return image
+
+
 def main():
     import options
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -323,9 +335,11 @@ def main():
     p.add_argument("--dump", type=Path, default=options.default_dump())
     args = p.parse_args()
     image = check((args.dump / "flash.bin").read_bytes())
-    print(f"the firmware built again from its parts is the same, byte for byte: {len(image.user) // PAGE + 1} and "
-          f"{len(image.rsrc) // PAGE + 1} pages, a kernel of {len(image.kernel):,} bytes, "
+    print(f"the firmware built again from its parts is the same, byte for byte: {image.pages[0]['count']} and "
+          f"{image.pages[1]['count']} pages, a kernel of {len(image.kernel):,} bytes, "
           f"{len(PACKED)} parts in the linker's compression, and their headers and tables")
+    programs = [p for p in check_dsp(image.kernel).programs.values() if p]
+    print(f"so are the {len(programs)} programs of the DSP, with {len(programs[0].tables)} tables each, and their stream in the kernel")
 
 
 if __name__ == "__main__":

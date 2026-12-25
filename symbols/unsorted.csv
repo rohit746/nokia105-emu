@@ -650,6 +650,7 @@ address,kind,name,module,level,evidence
 0x043686b4,label,,unsorted,L0,inferred: a word: the frame in which the dedicated channel began
 0x043699a8,label,,unsorted,L0,inferred: structures in RAM that 0x0807091a reads the row of its table from
 0x0436b1e4,label,,unsorted,L0,"inferred: words in RAM, 32 bytes apart, that 0x081f9896 reads the row of its table from"
+0x0436ecbc,label,,unsorted,L0,inferred: 0x0807ff7e reads the 9 bytes of item 0x1c to here
 0x04372ad4,label,,unsorted,L0,inferred: 0x080ade78 and 0x080ae1b4 and 0x080ae200 use what is there
 0x04375380,label,,unsorted,L0,"inferred: 0x0406351e uses what is there, by the code"
 0x043793f0,label,,unsorted,L0,"inferred: 0x04065108 uses what is there, by the code"
@@ -673,6 +674,7 @@ address,kind,name,module,level,evidence
 0x08000ef6,thumb,,unsorted,L0,inferred: 0x040001ee calls it or is called by it
 0x08000efa,thumb,,unsorted,L0,inferred: 0x040001f6 calls it or is called by it
 0x080011c6,label,,unsorted,L0,inferred: selects a module directory with one record
+0x08001514,thumb,,unsorted,L0,inferred: 0x081a4d8c and 0x081a898e choose between items 0x299 and 0x29a by it
 0x080015e0,thumb,,unsorted,L0,inferred: 0x040041a8 calls it or is called by it
 0x08001812,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x080019bc,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
@@ -707,12 +709,11 @@ address,kind,name,module,level,evidence
 0x0800adfa,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
 0x0800b992,label,,unsorted,L0,inferred: The lookup at 0x0800b992 adds four and uses twelve times the index
 0x0800f720,thumb,,unsorted,L0,inferred: 0x00014fd0 calls it or is called by it
+0x08014700,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x08014d08,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08014e4e,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08016eca,label,,unsorted,L0,inferred: The bit mask lookup at 0x08016eca stops at seven
-0x08017478,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, alarm_tone_file)"
 0x080178c6,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
-0x080178dc,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, alarm_tone_file)"
 0x08017a12,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08017d8c,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08017eae,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
@@ -731,9 +732,7 @@ address,kind,name,module,level,evidence
 0x08024ad0,label,,unsorted,L0,inferred: The four words loaded at 0x08024ad0 repeat at 0x08120550 and 0x08120560
 0x080262ca,label,,unsorted,L0,inferred: selects a module directory with one record
 0x08027578,thumb,,unsorted,L0,inferred: 0x0802781e and 0x08027836 and 0x0802784e call it or hand it on
-0x0802bc0c,thumb,,unsorted,L0,inferred: opens a file by its path (0x081a353a)
 0x0802bc3c,thumb,,unsorted,L0,inferred: jumps to 0x0802bc0c
-0x0802bfb0,thumb,,unsorted,L0,inferred: opens a file by its folder and name (0x081a366a)
 0x0802c76e,label,,unsorted,L0,inferred: requests one bit position for the first resource table
 0x0802c7b4,label,,unsorted,L0,inferred: passes the bit position to the resource lookup
 0x0802d29e,label,,unsorted,L0,inferred: loads the third table indexed by the low byte of the resource index
@@ -746,13 +745,9 @@ address,kind,name,module,level,evidence
 0x0802f9de,thumb,,unsorted,L0,inferred: 0x0818ec42 calls it or hands it on
 0x08030dce,thumb,,unsorted,L0,inferred: 0x0818ed2c calls it or hands it on
 0x080319dc,thumb,,unsorted,L0,inferred: loads the first word table and indexes it by the bit position
-0x080320a4,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, contact_file)"
-0x0803210a,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, contact_file)"
-0x08032198,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, contact_file)"
 0x08032ad6,thumb,,unsorted,L0,inferred: enumerates set bit positions into a bounded byte array
 0x08032af2,label,,unsorted,L0,inferred: writes a set bit position to the output byte array
 0x08032afc,label,,unsorted,L0,inferred: stops scanning at bit position 16
-0x08032c84,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, contact_file)"
 0x08034982,label,,unsorted,L0,inferred: base of three-byte packed digit prefixes compared by nibble in a 164-step loop
 0x08038d98,label,,unsorted,L0,inferred: The final individual halfword at 0x082c4ebe matches the literal loaded at 0x08038d98 and stored as a halfword at 0x08038d9c
 0x08038d9c,label,,unsorted,L0,inferred: The final individual halfword at 0x082c4ebe matches the literal loaded at 0x08038d98 and stored as a halfword at 0x08038d9c
@@ -762,6 +757,7 @@ address,kind,name,module,level,evidence
 0x0803c5a8,thumb,,unsorted,L0,inferred: 0x040328c2 calls it or is called by it
 0x0803f016,label,,unsorted,L0,"inferred: 0x0803f016 supplies three printable UTF-16 units and a terminator, with a length of three"
 0x08040c80,label,,unsorted,L0,inferred: The literals at 0x08040c80 and 0x0803b2b0 select a word and colour fields through the halfword reads at six and eight respectively
+0x080430c4,thumb,,unsorted,L0,inferred: 0x08043108 has it run when the phone is switched off
 0x08043270,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x080445f8,thumb,,unsorted,L0,inferred: 0x0804482c calls it or hands it on
 0x080448e4,thumb,,unsorted,L0,inferred: 0x08044ba2 calls it or hands it on
@@ -777,6 +773,7 @@ address,kind,name,module,level,evidence
 0x0804b804,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x0804c932,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x0804f974,thumb,,unsorted,L0,inferred: 0x0804f9e2 calls it or hands it on
+0x0804fa22,thumb,,unsorted,L0,inferred: takes the first byte of item 0xd8c by 0x0819166a
 0x08051834,label,,unsorted,L0,"inferred: The two words at 0x08051834 repeat at 0x081205b0, 0x0812a9ac and 0x0812aa04."
 0x08052a44,thumb,,unsorted,L0,inferred: 0x08220292 and 0x04088adc call it or hand it on
 0x080536fc,thumb,,unsorted,L0,inferred: 0x08053b94 calls it or hands it on
@@ -789,8 +786,6 @@ address,kind,name,module,level,evidence
 0x08055444,thumb,,unsorted,L0,inferred: 0x04000662 calls it or is called by it
 0x080554d4,thumb,,unsorted,L0,inferred: 0x040001ee calls it or is called by it
 0x08055672,thumb,,unsorted,L0,inferred: 0x040001ee and 0x040001f6 call it or are called by it
-0x08057e1e,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, dated_picture)"
-0x08058308,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, dated_picture)"
 0x080676ac,label,,unsorted,L0,inferred: follows the dispatch group to the pointer and count
 0x080676b8,label,,unsorted,L0,inferred: scales the index by twelve before testing the key
 0x080676d2,label,,unsorted,L0,inferred: reads the matched callback at displacement four
@@ -824,6 +819,7 @@ address,kind,name,module,level,evidence
 0x08080446,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x0808047e,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x080817e0,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
+0x08081954,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x0808228e,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08088cd4,label,,unsorted,L0,inferred: loads the word table indexed by the low byte of the selected code
 0x08088d6c,label,,unsorted,L0,inferred: tests the ten codes ending in 0x124a before the low-byte word lookup
@@ -833,18 +829,10 @@ address,kind,name,module,level,evidence
 0x0808aaec,label,,unsorted,L0,inferred: The cleared callback at offset 1092 is replaced on success at 0x0808aaec
 0x0808b08c,label,,unsorted,L0,inferred: The ARM addresses formed at 0x0808b08c and 0x0808b350 use the PC eight bytes ahead
 0x0808b350,label,,unsorted,L0,inferred: The ARM addresses formed at 0x0808b08c and 0x0808b350 use the PC eight bytes ahead
-0x0808c0e8,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, any_file)"
 0x0808df1a,label,,unsorted,L0,inferred: a call of 0x081b8c94 with a word copied from what 0x0810f688 returned
 0x08092028,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
 0x08098d7e,label,,unsorted,L0,inferred: selects seventy four-byte records
 0x08099e8e,thumb,,unsorted,L0,inferred: 0x08047928 and 0x08047af4 call it or hand it on
-0x080a1464,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a16e2,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a17de,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a1964,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a1ea8,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a2162,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
-0x080a2260,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, virtual_array)"
 0x080a2f66,thumb,,unsorted,L0,inferred: 0x080a2b60 calls it or hands it on
 0x080a7256,thumb,,unsorted,L0,inferred: 0x080a725e calls it or hands it on
 0x080a73ea,thumb,,unsorted,L0,inferred: 0x080a74ac calls it or hands it on
@@ -903,6 +891,7 @@ address,kind,name,module,level,evidence
 0x080cc558,thumb,,unsorted,L0,inferred: 0x0406cf90 calls it through a stub to decode a JPEG
 0x080d2970,label,,unsorted,L0,inferred: 4-byte literal word followed by Thumb code that Ghidra otherwise takes for an 8-byte string
 0x080d9a90,label,,unsorted,L0,inferred: The padding length used at 0x080d9a90 is 56 less the residue for residues below 56 and 120 less it otherwise
+0x080dd6f6,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x080e2970,thumb,,unsorted,L0,inferred: 0x04073ed2 calls it
 0x080e323e,thumb,,unsorted,L0,inferred: 0x0407240c and 0x040724e8 call it
 0x080e3556,thumb,,unsorted,L0,inferred: 0x040724e8 calls it
@@ -1073,6 +1062,7 @@ address,kind,name,module,level,evidence
 0x0818ee66,label,,unsorted,L0,inferred: The three words read at displacement twelve from the literal at 0x0818ee66 repeat at 0x0829a554 and 0x0829a560
 0x0818f69a,label,,unsorted,L0,inferred: 0x0818f69a reads the first of four word-aligned tokens each containing two printable characters and two zeros
 0x0818f6d8,thumb,,unsorted,L0,inferred: 0x0400066a and 0x04000676 call it or are called by it
+0x0818f70e,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x0818f75c,label,,unsorted,L0,inferred: sets the single-byte key search limit to 20
 0x0818f760,label,,unsorted,L0,inferred: sets the two-byte key search limit to 53
 0x0818f814,label,,unsorted,L0,inferred: loads the base for eight-byte records starting at displacement 192
@@ -1080,10 +1070,15 @@ address,kind,name,module,level,evidence
 0x0818f846,label,,unsorted,L0,inferred: compares the two-byte key index with the register count
 0x0818f874,label,,unsorted,L0,inferred: loads the base for eight-byte records starting at displacement 32
 0x0818f8aa,label,,unsorted,L0,inferred: compares the single-byte key index with the saved count
+0x0818fc96,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
+0x0818fccc,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
+0x0818feb2,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x08190c50,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08190eba,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08191078,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x081913ee,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
+0x0819144e,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
+0x0819166a,thumb,,unsorted,L0,inferred: returns the address of the copy of item 0xd8c
 0x08191742,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x08191b50,thumb,,unsorted,L0,inferred: The seven words at 0x08018fbe use the remainder modulo seven returned by 0x08191b50.
 0x08191b64,thumb,,unsorted,L0,inferred: 0x04000732 and 0x04033f32 call it or are called by it
@@ -1104,14 +1099,13 @@ address,kind,name,module,level,evidence
 0x081a2d88,thumb,,unsorted,L0,inferred: 0x080741fc calls it or hands it on
 0x081a3028,label,,unsorted,L0,inferred: passes the 305-key table to the word search
 0x081a303a,label,,unsorted,L0,inferred: uses the successful search index to select a nullable callback
-0x081a353a,thumb,,unsorted,L0,inferred: opens a file by its path
 0x081a35d8,thumb,,unsorted,L0,inferred: jumps to 0x081a353a
-0x081a366a,thumb,,unsorted,L0,inferred: opens a file by its folder and name
 0x081a4b70,thumb,,unsorted,L0,inferred: returns the dispatch range count used at 0x040207f2
 0x081a4b74,thumb,,unsorted,L0,inferred: returns the shared RAM item base in the module zero menu groups
 0x081a4b78,thumb,,unsorted,L0,inferred: returns the shared item count of 18
 0x081a4c9a,label,,unsorted,L0,inferred: selects five records of eighteen bytes
 0x081a4cd0,label,,unsorted,L0,inferred: selects 22 records of eighteen bytes
+0x081a5540,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x081a66ec,thumb,,unsorted,L0,inferred: 0x081a8d50 calls it or hands it on
 0x081a6782,thumb,,unsorted,L0,inferred: 0x081a67a6 calls it or hands it on
 0x081a6794,thumb,,unsorted,L0,inferred: 0x081a67a6 calls it or hands it on
@@ -1125,8 +1119,6 @@ address,kind,name,module,level,evidence
 0x081ad844,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x081ad878,thumb,,unsorted,L0,inferred: 0x0818b1f0 calls it or hands it on
 0x081ad896,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
-0x081ae2a4,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, profile_tones_file)"
-0x081ae4ac,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, profile_tones_file)"
 0x081ae524,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x081ae5ca,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x081ae664,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
@@ -1151,11 +1143,7 @@ address,kind,name,module,level,evidence
 0x081b91a0,label,,unsorted,L0,inferred: a computed call through the records at 0x0829d5b4; symbols/bounds.csv
 0x081b9702,thumb,,unsorted,L0,"inferred: returns 1 only when r0 is 0 and bits 16 to 23 of r1 are 3 or more, else 0"
 0x081b972c,label,,unsorted,L0,inferred: selects a module directory with one record
-0x081bad5c,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, vcard)"
 0x081baf48,label,,unsorted,L0,inferred: a call of 0x081b8c94 with r0 0
-0x081bb1e6,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, vcard)"
-0x081bc152,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, vcard)"
-0x081bc196,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, vcard)"
 0x081bc6bc,thumb,,unsorted,L0,inferred: sums 24 halfword lengths from the table registered with an index limit of 2040
 0x081bcbce,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
 0x081bcf48,label,,unsorted,L0,"inferred: The three-word loads at 0x081bcf48, 0x0800513e, 0x081b1d42, 0x0801ed34 and 0x08092028 have matching copies at 0x08115830 and 0x081182d4 for the first, then 0x08115c04, 0x08118128, 0x081182bc and 0x0812040c respectively"
@@ -1165,7 +1153,6 @@ address,kind,name,module,level,evidence
 0x081cc6a2,label,,unsorted,L0,inferred: scans the eight-byte entries of 0x042fd404 by key and returns the matching pointer
 0x081cc6d0,label,,unsorted,L0,inferred: searches the returned array in steps of 84 bytes with zero as the terminal key
 0x081cc7f6,thumb,,unsorted,L0,"inferred: starts here, by the calls and jumps of it; it reads or writes NV items (docs/nv-items.csv)"
-0x081d3510,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, dated_picture)"
 0x081d4ee4,thumb,,unsorted,L0,inferred: 0x0405f8c0 calls it
 0x081d6580,thumb,,unsorted,L0,inferred: 0x0821c1e8 calls it or hands it on
 0x081d67de,label,,unsorted,L0,inferred: The registration at 0x081d67de covers the first halfword before the following window stream.
@@ -1190,6 +1177,7 @@ address,kind,name,module,level,evidence
 0x081ea5e2,label,,unsorted,L0,inferred: forms the address of a command record and checks its ID before validating arguments
 0x081eab8c,label,,unsorted,L0,inferred: installs 0x081355cc in the command context
 0x081eafc8,label,,unsorted,L0,inferred: The selector at 0x081eafc8 scales by eight
+0x081eb04c,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x081ec1b4,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
 0x081ec1b8,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
 0x081ec208,label,,unsorted,L0,"inferred: The alternatives at 0x081ec1b4 and 0x081ec1b8 each have three ARM callbacks and a parameter at twelve, read at 0x081ec208"
@@ -1257,18 +1245,12 @@ address,kind,name,module,level,evidence
 0x08206d92,label,,unsorted,L0,inferred: checks the lower year bound before the upper bound 200 years later
 0x082096f6,label,,unsorted,L0,inferred: At 0x082096f6 the selector precedes 32 repetitions of one printable UTF-16 code unit and a NUL
 0x0820a152,label,,unsorted,L0,inferred: registers the menu group table for module 11
-0x0820d3c8,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, push_messages_file)"
-0x0820d5b2,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, settings_messages_file)"
-0x0820d798,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, settings_messages_file)"
-0x0820eda2,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, push_messages_file)"
 0x0820f010,label,,unsorted,L0,inferred: 0x0820f010 subtracts 22 before loading two words at sixteen and twenty
 0x08210810,label,,unsorted,L0,inferred: advances four bytes and tests the second halfword for the end of the menu list
 0x08210f58,label,,unsorted,L0,"inferred: 0x08210f58, 0x08211062 and 0x08211328 index words from the same base"
 0x08211062,label,,unsorted,L0,"inferred: 0x08210f58, 0x08211062 and 0x08211328 index words from the same base"
 0x08211328,label,,unsorted,L0,"inferred: 0x08210f58, 0x08211062 and 0x08211328 index words from the same base"
 0x0821275a,thumb,,unsorted,L0,inferred: selects a menu list returned to the loop at 0x08210810
-0x082167be,thumb,,unsorted,L0,inferred: splits a path and opens the file with 0x081a366a
-0x08216982,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, vcard)"
 0x082172f8,thumb,,unsorted,L0,"inferred: returns a pointer to a 0x240-byte keymap, directly or via 0x08217406 and 0x0821742e"
 0x08217406,thumb,,unsorted,L0,inferred: searches a table of 779 8-byte entries whose second word points to a 0x240-byte keymap
 0x08217408,label,,unsorted,L0,inferred: selects 779 pairs of keys and resource words
@@ -1287,6 +1269,7 @@ address,kind,name,module,level,evidence
 0x0821f99a,thumb,,unsorted,L0,inferred: 0x0821f7cc calls it or hands it on
 0x0821fa5c,thumb,,unsorted,L0,inferred: 0x0821f7d4 calls it or hands it on
 0x0821fb14,thumb,,unsorted,L0,inferred: 0x0821f7d0 calls it or hands it on
+0x0821ff46,thumb,,unsorted,L0,inferred: takes the first byte of item 0xd8c by 0x0819166a
 0x08220352,thumb,,unsorted,L0,inferred: 0x08220300 calls it or hands it on
 0x08222eb6,thumb,,unsorted,L0,inferred: the functions that add a line with a text to a list lie between 0x08222eb6 and 0x0822520a
 0x0822348e,label,,unsorted,L0,inferred: loads a list of fifteen word keys
@@ -1301,7 +1284,6 @@ address,kind,name,module,level,evidence
 0x08229df4,thumb,,unsorted,L0,"inferred: indexes 8 first-level (u16 base, u16 bitmask) tables by shifted codepoints and reads halfwords from 0x0812d8a6"
 0x0822a060,label,,unsorted,L0,inferred: loads the halfword mapping of bytes 160 through 255
 0x0822aecc,thumb,,unsorted,L0,observed: called in a run; loads an address from a table at index r0 and jumps to it through a register
-0x0822c53a,thumb,,unsorted,L0,"inferred: opens a file (docs/formats.csv, sample_dump)"
 0x0822ce06,label,,unsorted,L0,inferred: A 2153-byte stream at the pointer loaded at 0x0825dbfe leaves one zero before the halfword table loaded separately at 0x0822ce06
 0x0822d3fc,thumb,,unsorted,L0,inferred: return via link register selected by the callback pointer at 0x0822d7ec
 0x0822d7ec,label,,unsorted,L0,inferred: Thumb function pointer to an empty callback
@@ -1318,6 +1300,7 @@ address,kind,name,module,level,evidence
 0x08249926,label,,unsorted,L0,inferred: Multipliers at 0x08247fc6 and 0x08249926 give strides of 24 and 36
 0x08249938,label,,unsorted,L0,"inferred: The lookups at 0x08247fc0 and 0x08249920 both stop at sixteen, checked at 0x08247fea and 0x08249938"
 0x0824995c,label,,unsorted,L0,inferred: The latter also reads the last word at 0x0824995c
+0x0824ac30,thumb,,unsorted,L0,inferred: asks for an item (docs/nv-items.csv)
 0x0824af64,thumb,,unsorted,L0,inferred: 0x0405e64e calls it
 0x0824b0fe,label,,unsorted,L0,inferred: The single-bit reader resets the same position at eight at 0x0824b0fe
 0x0824b11e,thumb,,unsorted,L0,"inferred: The position comes from 0x0824b11e, which saves the low three bits at 0x0824b198"
@@ -1345,7 +1328,6 @@ address,kind,name,module,level,evidence
 0x0825823e,label,,unsorted,L0,inferred: loads the decoder copy of the 89 ADPCM step words
 0x0825828a,label,,unsorted,L0,inferred: indexes halfword deltas by the low three bits and clamps the updated step index to 0 through 88
 0x08258cd0,label,,unsorted,L0,inferred: The four-byte comparisons at 0x08258cd0 and 0x08274070 use inline literals
-0x08259cb6,thumb,,unsorted,L0,inferred: makes the path of a file of the messages of services and opens it by 0x0802bc0c
 0x0825aaf0,label,,unsorted,L0,inferred: 0x0825aaf0 searches eighteen byte pairs and returns the second byte
 0x0825ac42,label,,unsorted,L0,inferred: The lookup at 0x0825ac42 loads the eighth slot in the 200-byte sequence established by 0x0825ae6e
 0x0825ac50,label,,unsorted,L0,inferred: It scales the index by four at 0x0825ac50 and reads the second halfword at 0x0825ac60
@@ -1448,8 +1430,10 @@ address,kind,name,module,level,evidence
 0x0829a554,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0818ee66 with displacement 12
 0x0829a560,label,,unsorted,L0,inferred: 12-byte record matches the complete load at 0x0818ee66 with displacement 12
 0x0829d5b4,label,,unsorted,L0,"observed: 3 records of 12 bytes; 0x081b8b8a jumps to the first word of one, the Thumb code at 0x081b8d12 in a run"
+0x0829e93c,label,,unsorted,L0,inferred: 16 numbers of languages for broadcasts; 0x081cc8f0 reads it
 0x082a85f7,label,,unsorted,L0,inferred: packed pairs of solar-term days indexed by year and month at 0x08206cb8
 0x082bb478,label,,unsorted,L0,inferred: 16-byte record matches the complete load at 0x080c42aa
+0x082c46c8,label,,unsorted,L0,inferred: a byte for each of 144 things that the phone can do for a SIM card; 0x0823f4f0 reads it
 0x082c4ebe,label,,unsorted,L0,inferred: The final individual halfword at 0x082c4ebe matches the literal loaded at 0x08038d98 and stored as a halfword at 0x08038d9c
 0x082c7de4,label,,unsorted,L0,"inferred: At 0x082c7de4 all eight word slots contain two printable characters, a terminator and one alignment byte"
 0x082c7ee4,label,,unsorted,L0,inferred: 70-entry 4-byte binary-search index table read by 0x080f8678

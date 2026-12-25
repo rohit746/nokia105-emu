@@ -68,6 +68,7 @@ address,kind,name,module,level,evidence
 0x08041b26,thumb,engineering_iq_blocks_window,engineering,L1,"int (window, message, argument): how many blocks of IQ data; the function of window 0f:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ffa8, what it calls and the texts it shows"
 0x08041c4c,thumb,engineering_iq_channel_window,engineering,L1,"int (window, message, argument): the channel for the IQ data; the function of window 0f:006d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ffe0, what it calls and the texts it shows"
 0x08041d6e,thumb,engineering_iq_output_window,engineering,L1,"int (window, message, argument): where the IQ data goes; the function of window 0f:006e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a0018, what it calls and the texts it shows"
+0x08041e96,thumb,power_off_time_store,engineering,L2,void (void): writes the date and the time into items 0xd21 and 0xd22; inferred: from its code
 0x08041ec2,thumb,engineering_agent_menu_open,engineering,L1,opens window 0f:0082; inferred: it passes the table at 0x082a0050
 0x08041ece,thumb,engineering_profile_menu_open,engineering,L1,opens window 0f:0083; inferred: it passes the table at 0x082a0164
 0x08041fb6,thumb,engineering_agent_menu_window,engineering,L1,"int (window, message, argument): the menu for the browser's name; the function of window 0f:0082; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a0050, what it calls and the texts it shows"
@@ -90,6 +91,7 @@ address,kind,name,module,level,evidence
 0x08042ef4,thumb,engineering_chip_test_open_2,engineering,L1,opens window 0f:005f; inferred: it passes the table at 0x0829fd08
 0x08042f32,thumb,engineering_standby_open,engineering,L1,opens window 0f:009e; inferred: it passes the table at 0x082a031c
 0x08042f40,thumb,engineering_standby_window,engineering,L1,"int (window, message, argument): the time in standby; the function of window 0f:009e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a031c, what it calls and the texts it shows"
+0x08043108,thumb,standby_test_begin,engineering,L2,"void (void): when item 0xd2e says that the test is on, notes the day and the second in it and has 0x080430c4 run when the phone is switched off; inferred: from its code"
 0x08043196,thumb,engineering_flash_open,engineering,L1,opens window 0f:0044; inferred: it passes the table at 0x0829fb18
 0x080431a2,thumb,engineering_flash_window,engineering,L1,"int (window, message, argument): the flash's numbers; the function of window 0f:0044; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829fb18, what it calls and the texts it shows"
 0x08043262,thumb,engineering_imei_choice_open,engineering,L1,opens window 0f:0045; inferred: it passes the table at 0x0829fb4c
@@ -148,6 +150,7 @@ address,kind,name,module,level,evidence
 0x08188516,thumb,engineering_values_window,engineering,L1,"int (window, message, argument): a list of choices of the engineering menu with a function for the one that is taken; inferred: from what it calls and the texts it shows"
 0x0818864c,thumb,engineering_values_open,engineering,L1,int (*what): opens a list for 0x08188516; 0 without what it needs; inferred: from what it calls and the texts it shows
 0x0818b1f0,thumb,engineering_iq_begin,engineering,L2,int (void): 0x08192968 and 0x081ad878 with 1; 0; inferred: from its code
+0x0818b20e,thumb,engineering_iq_settings_load,engineering,L2,"void (void): reads item 0xd1c, or fills it with five captures, and begins to record when it says so; inferred: from its code"
 0x0818b48c,thumb,engineering_version_note,engineering,L1,int (void): the software's version as a note; 0; inferred: from what it calls and the texts it shows
 0x0818b4dc,thumb,engineering_licence_open,engineering,L1,opens window 0f:00a1; inferred: it passes the table at 0x0811603c
 0x0818b502,thumb,engineering_sar_open,engineering,L1,opens window 0f:0003; inferred: it passes the table at 0x081162f4

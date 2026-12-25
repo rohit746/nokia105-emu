@@ -416,6 +416,8 @@ address,kind,name,module,level,evidence
 0x081e89a6,thumb,output_vibration_set,audio,L2,"int (on): what 0x082343a8 calls for the loudspeaker's output: 0x0403ee5e, and at 32,000 Hz the numbers of the audio mode (0x081e94b2); observed: runs; inferred: the rest, from its code"
 0x081e94b2,thumb,vibration_tone_load,audio,L2,"int (void): the vibration's nine numbers from the settings of the audio mode, to 0x0403ee78; 0, or 0xff; observed: runs; inferred: the rest, from its code"
 0x081ee9e0,thumb,sound_vibration_set,audio,L2,"int (on): 0x04042cd6; 0x040367fe and 0x04036a04 call it to start and stop a sound of type 15, the vibration; observed: runs; inferred: the rest, from its code"
+0x081ee9fc,thumb,audio_mode_choose,audio,L2,"int (*name, *switches): takes the record of item 7 with a name for the sound, and sets its switches at +0x10, +0x14 and +0x5a; inferred: from its code"
+0x081eed3e,thumb,audio_mode_get,audio,L2,"int (*name, *to): copies the record of item 7 with that name; 0, 2 or 8; inferred: from its code"
 0x0822bf20,thumb,audio_mix,audio,L2,"void (*sources, *out, *out, ...): adds the 16-bit samples of a list of sources, each the number of one of 16, and clamps the sum; leaves a source without enough of them out; observed: tools/drivers.py day: runs"
 0x082343a8,thumb,outputs_vibration_set,audio,L2,"int (on): calls the function at +0x124 of each of up to 16 outputs; 0, or 0xff; observed: runs; inferred: the rest, from its code"
 0x08234ed0,arm,codec_sound_change,audio,L2,"int (*level_control, *filters, rate): gives the codec new settings while it plays: the last gain, the level control and the filters; observed: runs; inferred: the rest, from its code"

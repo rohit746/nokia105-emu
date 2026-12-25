@@ -133,9 +133,12 @@ a length, with 0 in either meaning the next byte has it; with bit 3 set, the
 length plus 2 bytes come from as far back as the next byte says, else the
 length in zeros. Both images decode to exactly the size in their table.
 
+`tools/flashimage.py` takes all of this apart and builds it again, byte for byte, the compressed
+streams too ([FORMATS.md](FORMATS.md#the-firmwares-image)).
+
 The kernel's own stream, 25,275 bytes inside kern, is decoded at every boot
 (5 of 5 scenarios); it comes out of kern's stream, so it has no range of its
-own in the flash.
+own in the flash. It holds the programs of the DSP (`tools/dspimage.py`).
 
 ## Saved state
 

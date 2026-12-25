@@ -9,12 +9,12 @@ track "Data formats" on the progress page is the share of them that counts as pa
 
 | | Formats | Parsed | Raw | Only read | No parser | Standards beside them |
 |---|---:|---:|---:|---:|---:|---:|
-| The flash | 14 | 0 | 0 | 12 | 2 | 0 |
-| In the program | 16 | 14 | 0 | 0 | 2 | 0 |
+| The flash | 14 | 14 | 0 | 0 | 0 | 0 |
+| In the program | 16 | 16 | 0 | 0 | 0 | 0 |
 | The resource image | 22 | 19 | 1 | 0 | 2 | 7 |
-| The storage | 132 | 45 | 10 | 0 | 77 | 0 |
-| Files | 9 | 0 | 0 | 0 | 9 | 4 |
-| **All** | 193 | 78 | 11 | 12 | 92 | 11 |
+| The storage | 133 | 83 | 14 | 0 | 36 | 0 |
+| Files | 9 | 6 | 0 | 0 | 3 | 4 |
+| **All** | 194 | 138 | 15 | 0 | 41 | 11 |
 
 `tools/formats.py counts` prints this table.
 
@@ -67,9 +67,47 @@ Not in it, because they aren't kept anywhere or belong to another track:
   packets, the messages between tasks ([MESSAGES.md](MESSAGES.md)), the DSP's shared memory;
 - constants that only their own function uses, which are part of the code.
 
+## The firmware's image
+
+`tools/flashimage.py` takes everything in front of the storage apart and builds it again, byte for
+byte (`make image`): the headers, the tables, both compressions and the containers. Sizes and
+places are worked out anew, so a page of `user` or a resource can be changed and what is behind it
+moves. The signature is the one thing that it can't make.
+
+**The LZMA streams come back as they are.** All 1,293 pages, the kernel and the DSP's programs
+are what the LZMA SDK 9.20 gives with its usual settings: 32 for a match that is long enough,
+binary trees over 4 bytes and a dictionary of 16 MB for the pages and the kernel, and the quick
+way with hash chains and 256 KB for the DSP's stream. The one thing out of the usual is the
+variant itself: it writes all literals plainly, and yet the encoder weighs them as if the usual
+kind for literals behind a match were there. `tools/lzma_pack.py` has the encoder.
+
+**The linker's compression** has no choices to guess: at each byte it takes zeros, unless something
+before is longer, or the longest match from three bytes on, the nearest of equal ones, else a
+literal (`flashimage.pack()`).
+
+**The DSP's image** (`tools/dspimage.py`) is a stream of its own in the kernel. Its head has five
+programs, each a number and a size in words, of which two are there. Each has its code and then,
+behind two marks, 50 tables that the DSP gets one after another once it runs.
+
+## What is left
+
+`open` in the list says it for each. By why:
+
+- **Nothing reads it.** 17 items of the fixed NV and 37 bytes, an item each, are read by nobody but
+  what copies all of it. The bank app has no record in this phone, and its second item is never asked for.
+- **Only someone outside the firmware could tell.** The calibration goes to the DSP and the factory's
+  tool by number; three items are only for that tool, two only for AT commands that pass bytes on.
+- **There is nothing to compare with.** Packs in files, two kinds of bitmaps, and the DSP's program
+  as an item: the code reads them, and this phone has none.
+- **Not worked out yet**, though the code would tell: the words of the dictionaries, the settings of
+  the SIM lock, the messages of services in the two files of the push app, the rest of the
+  records for the way of the sound, of the profiles and of layer 1, some items of the protocol stack, and what 51
+  single numbers mean.
+
 ## Files
 
-The firmware has few formats of its own for files. All of this is inferred.
+The firmware has few formats of its own for files. `phonefiles.py` reads and writes them. All of this is
+inferred.
 
 | File | |
 |---|---|

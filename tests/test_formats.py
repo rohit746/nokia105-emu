@@ -74,7 +74,7 @@ class Problems(unittest.TestCase):
         self.assertIn("so it is 'parsed'", self.wrong(GOOD._replace(state=formats.RAW)))
         self.assertIn("so it is 'raw'", self.wrong(GOOD._replace(leads="item:0xd9d-0xda1")))
         self.assertIn("the column open lacks unknown_8", self.wrong(GOOD._replace(open="")))
-        self.assertIn("so it is 'none'", self.wrong(GOOD._replace(leads="item:0x2")))
+        self.assertIn("so it is 'none'", self.wrong(GOOD._replace(leads="item:0x13")))
         self.assertIn("different layouts", self.wrong(GOOD._replace(leads="item:0x547-0xd16 item:0xd49")))
 
 

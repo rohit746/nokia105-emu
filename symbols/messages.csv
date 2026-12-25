@@ -18,6 +18,7 @@ address,kind,name,module,level,evidence
 0x08037c9c,thumb,messages_sim_2_set,messages,L2,int (sim): keeps a SIM in the word at 0x0434ae70; only 0 is allowed; inferred: from its code
 0x08037e60,thumb,messages_flash_number_open,messages,L1,void (void): opens window 06:0056 with the number that the menu is on; inferred: from what it calls and the texts it shows
 0x08073df6,thumb,message_memory_first,messages,L1,"int (sim, *to): a number for the memory that new messages go to; inferred: from its code"
+0x08074a98,thumb,card_message_state_take,messages,L2,"int (*signal, *sim): keeps the last reference and whether messages fit, from the SIM card or, when that failed, from items 0x1d9 and 0x1da; inferred: from its code"
 0x08074cb4,thumb,message_validity_of,messages,L1,"void (code, *seconds): the relative validity of 3GPP 23.040 in time; inferred: from its code"
 0x08074e1c,thumb,message_address_read,messages,L1,"(*reader, *packet, *to): reads a phone number of a message as 3GPP 23.040 has it; inferred: from its code"
 0x080751f8,thumb,message_header_element_read,messages,L1,"(*header, *to): reads an element of the header in front of a message's text; inferred: from its code"
@@ -47,9 +48,11 @@ address,kind,name,module,level,evidence
 0x08090fce,thumb,message_numbers_find,messages,L1,"int (*to, size, which): a number out of the message that is shown; inferred: from what it calls and the texts it shows"
 0x08091e72,thumb,messages_flash_show,messages,L1,"int (what, message): shows a message at once, in window 06:002c; inferred: from what it calls and the texts it shows"
 0x080924e4,thumb,messages_read_open,messages,L1,opens window 06:000b; inferred: it passes the table at 0x0829e880
+0x0809254e,thumb,messages_waiting_take,messages,L2,"int (sim, ...): takes what a message says that waits: voice, faxes or mails, and keeps it by 0x0809501c; inferred: from its code"
 0x08092998,thumb,message_received,messages,L1,void (*message): keeps a new message; one of a screened number gets 2 in item 0x2e8; inferred: from its code
 0x0809493e,thumb,message_flash_save,messages,L1,"void (void): keeps a message that was shown at once, or says that there is no space; inferred: from what it calls and the texts it shows"
 0x080949ee,thumb,message_space_enough,messages,L1,"int (sim, box, count): whether a message still fits; inferred: from what it calls and the texts it shows"
+0x0809501c,thumb,messages_waiting_store,messages,L2,"void (sim, *six bytes): keeps them and writes item 0x2eb; inferred: from its code"
 0x081201f4,label,messages_delete_tabs_table,messages,L1,"observed: the tags of window 06:0012, up to 0xf029; 0x081ac038 reads it"
 0x0812022c,label,messages_delete_folders_table,messages,L1,"observed: the tags of window 06:0013, up to 0xf029; 0x081ac038 reads it"
 0x0812025c,label,messages_delete_sizes_table,messages,L1,"observed: the tags of window 06:0014, up to 0xf029; 0x081ac038 reads it"
@@ -164,8 +167,11 @@ address,kind,name,module,level,evidence
 0x081cc21e,thumb,messages_dictionary_window,messages,L1,"int (window, message, argument): the switch of the dictionary for typing; the function of window 06:007b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e598, what it calls and the texts it shows"
 0x081cc4ce,thumb,messages_list_number_open,messages,L1,opens window 06:0066; inferred: it passes the table at 0x0829e250
 0x081cc5f4,thumb,broadcast_topics_count_set,messages,L2,"void (sim, count): writes one of the two numbers of item 0x2e6; inferred: from its code"
+0x081cc75e,thumb,broadcast_languages_get,messages,L2,"void (sim, *to): reads item 0x2e4, or takes all languages; inferred: from its code"
 0x081cc826,thumb,broadcasts_count_get,messages,L2,int (sim): one of the two numbers of item 0x2e5; inferred: from its code
+0x081cc8f0,thumb,broadcast_languages_list,messages,L2,"void (*out, 16 bytes): makes the numbers of the languages that are on, by the table at 0x0829e93c; the first byte turns all on; inferred: from its code"
 0x081ccc3e,thumb,broadcast_show,messages,L1,"void (window, *broadcast): shows a broadcast: its time, its topic and its text; inferred: from its code"
+0x081cd11a,thumb,broadcast_topics_merge,messages,L2,"void (sim): puts the topics of the SIM card and the phone together, without the same number twice, and writes item 0x2e3; inferred: from its code"
 0x081cd338,thumb,broadcasts_load,messages,L1,"int (sim): reads the topics of item 0x2e3 and the kept broadcasts, and counts those that weren't read; inferred: from its code"
 0x081cdf94,thumb,broadcast_store,messages,L1,"void (*broadcast, ...): puts a broadcast with its time in front of those of items 0x4e2 on; inferred: from its code"
 0x081ce8a0,thumb,messages_alert_open,messages,L1,opens window 0x74; inferred: it passes the table at 0x0829e9b0
