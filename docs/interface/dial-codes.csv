@@ -1,0 +1,87 @@
+code,kind,number,group,function,opens,note
+#*8378#0#,code,1,5,0x080455e2,0f:0006,
+####1111#,code,2,5,0x0804449c,0f:0007 0f:0009,
+#*8378#3#,code,3,5,0x08040174,0f:0040,
+#*8378#4#,code,4,5,0x08040284,0f:0023,
+####2222#,code,6,5,0x0804026e,0f:0040,
+#PW+12345678+?#,code,22,28,0x08040280,,
+####1040#,code,7,5,0x080402aa,0f:0021,
+*#0000#,code,9,22,0x0818b48c,,
+*#6774#,code,10,22,0x0818b4dc,0f:00a1,
+*#07#,code,11,22,0x0818b502,0f:0003,
+*#3344#,code,12,22,0x0818b560,0f:0004,
+#*8378#2#,code,13,22,0x081d491c,0f:001e,
+####0000#,code,14,22,0x081d491c,0f:001e,
+#*8378#5#,code,15,22,0x08040ad8,0f:0056,
+#*786646468#,code,18,22,0x0804363a,0f:0095,
+#*8378#8#,code,17,22,0x0818b6ce,0f:00a2,
+#*8378#47276#,code,20,5,0x081d4c32,,
+*#7370#,code,21,27,0x0818e3e0,,
+*#5701#,code,21,27,0x0818e3e0,,
+*#*#1234#*#*,code,30,13,0x08044ba2,,
+*#*#123456#*#*,code,31,14,0x0804482c,,
+*#87#,code,32,15,0x080455d4,0f:00b3,
+*#1926#,code,23,6,0x080455f0,0f:0006,
+*#1923#,code,24,7,0x0804563e,0f:0006,
+*#1929#,code,25,8,0x0804568c,0f:0006,
+*#5566#,code,26,9,0x08045626,0f:0006,
+*#5588#,code,27,10,0x08045674,0f:0006,
+*#5599#,code,28,11,0x080456c4,0f:0006,
+*#8828#,code,33,16,0x080456dc,0f:0040,
+*#*#112233455#*#*,code,29,12,0x080456ea,,
+*#737387#,code,34,22,0x081db56e,22:0008,
+*#0044#,language,1,,0x0818d1a4,,
+*#0086#,language,2,,0x0818d1a4,,
+*#0886#,language,3,,0x0818d1a4,,
+*#0966#,language,4,,0x0818d1a4,,
+*#0033#,language,5,,0x0818d1a4,,
+*#0091#,language,6,,0x0818d1a4,,
+*#0036#,language,7,,0x0818d1a4,,
+*#0062#,language,8,,0x0818d1a4,,
+*#0060#,language,9,,0x0818d1a4,,
+*#0351#,language,10,,0x0818d1a4,,
+*#0007#,language,11,,0x0818d1a4,,
+*#0034#,language,12,,0x0818d1a4,,
+*#0000#,language,13,,0x0818d1a4,,another code comes first
+*#0066#,language,14,,0x0818d1a4,,
+*#0084#,language,15,,0x0818d1a4,,
+*#0000#,language,16,,0x0818d1a4,,another code comes first
+*#0039#,language,17,,0x0818d1a4,,
+*#0000#,language,18,,0x0818d1a4,,another code comes first
+*#0090#,language,19,,0x0818d1a4,,
+*#0049#,language,20,,0x0818d1a4,,
+*#0030#,language,21,,0x0818d1a4,,
+*#0045#,language,91,,0x0818d1a4,,no language of this phone
+*#0420#,language,91,,0x0818d1a4,,no language of this phone
+*#0048#,language,91,,0x0818d1a4,,no language of this phone
+*#0358#,language,91,,0x0818d1a4,,no language of this phone
+*#0047#,language,91,,0x0818d1a4,,no language of this phone
+*#0421#,language,91,,0x0818d1a4,,no language of this phone
+*#0031#,language,91,,0x0818d1a4,,no language of this phone
+*#0046#,language,91,,0x0818d1a4,,no language of this phone
+*#0385#,language,91,,0x0818d1a4,,no language of this phone
+*#0040#,language,91,,0x0818d1a4,,no language of this phone
+*#0386#,language,91,,0x0818d1a4,,no language of this phone
+*#0972#,language,91,,0x0818d1a4,,no language of this phone
+*#0359#,language,91,,0x0818d1a4,,no language of this phone
+*#7370#,compared,,,0x0821efc8,26:00d8,compared by 0x0818fca4; another code comes first
+####7777#,compared,,,0x0821efc8,26:00d8,compared by 0x0818fca4
+*#06#,compared,,,0x08187394,,compared by 0x08014522
+*#13795#,compared,,,0x080b45a8,21:000b,compared by 0x080b45b4
+*#236452187#,compared,,,0x08229ca2,,compared by 0x080544c0
+#*8378*377*0#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*377*1#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*6464468*0#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*6464468*1#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*2255462255*0#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*2255462255*1#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*674462255*0#,compared,,,0x08014446,,compared by 0x08014446
+#*8378*674462255*1#,compared,,,0x08014446,,compared by 0x08014446
+*#8378*733425*1#,compared,,,0x0804b638,,compared by 0x08014554
+*#8378*733425*0#,compared,,,0x0804b638,,compared by 0x08014554
+####8888#,compared,,,0x0817d8ca,26:0132,compared by 0x0819105a
+**05*,compared,,,0x0403546e,,how the code begins; compared by 0x0403546e
+**04*,compared,,,0x0403546e,,how the code begins; compared by 0x0403546e
+**052*,compared,,,0x0403546e,,how the code begins; compared by 0x0403546e
+**042*,compared,,,0x0403546e,,how the code begins; compared by 0x0403546e
+*#06#,compared,,,0x08187394,,compared by 0x0403571c
