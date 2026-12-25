@@ -29,13 +29,24 @@ cell is an object with
                       or None, which the ARM is told is a broken one
 What the phone sends isn't modelled, so nothing gets to a cell yet.
 
+The memory is in dspmem.c but in a run that traces or that Python sees whole
+(use_native); then it is in machine.regs like other registers.
+
 No command has an answer for an error, and a message the ARM doesn't know stops
 the phone. So what the DSP doesn't know, or knows but can't answer, is said in
 the log, in unmodelled.log and in the report, and the ARM hears nothing.
 """
 import collections
+import ctypes
+import sys
+from pathlib import Path
 
-SHARED = 0x30000000
+import unicorn.arm_const as arm
+from unicorn.unicorn_py3.unicorn import uclib
+
+LIB = Path(__file__).resolve().parent / ("libdspmem.dylib" if sys.platform == "darwin" else "libdspmem.so")
+
+SHARED, SIZE = 0x30000000, 0x2000
 INT_STS, INT_CLR = 0x8b000140, 0x8b000160
 IRQ_LINE = 21
 INT_MESSAGE = 1 << 2            # of INT_STS, and of INT_CLR to end it
@@ -45,6 +56,7 @@ RESET_APB = 1 << 16             # of the APB's resets
 START, START_ROM = 0x8b0001a0, 1 << 16
 
 # the halfwords at +0 and +2 while the ROM runs
+ANSWER = 2
 READY, PIECE, TAKE, LAST = 1, 2, 4, 8
 PIECE_PLACE, PIECE_COUNT, PIECE_WORDS = 4, 6, 8
 
@@ -71,10 +83,22 @@ EMPTY, SLEEP, RECEIVE, SEARCH, READ_SYNC, MEASURE = 0, 1, 2, 9, 0xa, 0xb
 UNMODELLED_FRAMES = {3, 4, 5, 6, 7, 8, 0xc, 0xe, 0xf}
 
 
+class Memory(ctypes.Structure):
+    """struct dsp_mem in dspmem.c: the shared memory, with access counts per
+    byte address."""
+    _fields_ = [("words", ctypes.c_uint32 * (SIZE // 4)),
+                ("reads", ctypes.c_uint32 * SIZE), ("writes", ctypes.c_uint32 * SIZE),
+                ("first_pc", ctypes.c_uint32 * SIZE),
+                ("last_read", ctypes.c_uint32 * SIZE), ("last_write", ctypes.c_uint32 * SIZE),
+                ("epoch", ctypes.c_void_p), ("reg_read", ctypes.c_void_p), ("written", ctypes.c_void_p),
+                ("looked", ctypes.c_void_p), ("pc_id", ctypes.c_int32)]
+
+
 class Dsp:
     def __init__(self, machine, cells=None):
         self.m = machine
         self.cells = {} if cells is None else cells
+        self.memory = None      # a Memory after use_native()
         self.interrupts = 0
         self.mode = None        # None while it is held in reset, "rom" or "program"
         self.request = 0        # what the ROM saw at +0 last
@@ -88,17 +112,65 @@ class Dsp:
         self.era = object()     # what was to happen later is off when this changes
         self._stop_frames()
 
+    def use_native(self, uc, guard, epoch):
+        """Map the shared memory with dspmem.c's handlers. guard wraps the
+        Python callbacks, and epoch is the count of register writes, by which
+        emu.py tells a loop that polls."""
+        if not LIB.exists():
+            raise SystemExit(f"{LIB.name} not found: run `make` in {LIB.parent} first")
+        self._lib = ctypes.CDLL(str(LIB))
+        memory = Memory(epoch=epoch, pc_id=arm.UC_ARM_REG_PC)
+        memory.reg_read = ctypes.cast(uclib.uc_reg_read, ctypes.c_void_p).value
+        call = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_uint32)
+        self._written = call(guard(self.on_word))
+        self._looked = call(guard(lambda place, value: self.m.sample_wait(SHARED + place, value)))
+        memory.written = ctypes.cast(self._written, ctypes.c_void_p).value
+        memory.looked = ctypes.cast(self._looked, ctypes.c_void_p).value
+        self.memory = memory
+        self._words = memory.words      # ctypes makes a new array object per access
+        user = ctypes.c_void_p(ctypes.addressof(memory))
+        err = uclib.uc_mmio_map(uc._uch, SHARED, SIZE, ctypes.cast(self._lib.dsp_mem_read, ctypes.c_void_p), user,
+                                ctypes.cast(self._lib.dsp_mem_write, ctypes.c_void_p), user)
+        if err:
+            raise SystemExit(f"uc_mmio_map failed: error {err}")
+
     def registers(self):
-        return {}, {SHARED: self.on_request, SHARED + (FRAMES_END & ~3): lambda _: self._plan(), INT_CLR: self.on_int_clr}
+        words = {} if self.memory else {SHARED + place: lambda value, place=place: self.on_word(place, value)
+                                        for place in (0, FRAMES_END)}
+        return {}, {**words, INT_CLR: self.on_int_clr}
+
+    def on_word(self, place, value):
+        """The ARM wrote one of the two words that the DSP waits for."""
+        if place == FRAMES_END:
+            self._plan()
+        else:
+            self.on_request(value)
+
+    def stats(self):
+        """Access counts of dspmem.c, as Machine.stats has them: address ->
+        [reads, writes, first pc, last write, last read]."""
+        p = self.memory
+        if not p:
+            return {}
+        reads, writes = list(p.reads), list(p.writes)
+        return {SHARED + at: [reads[at], writes[at], p.first_pc[at], p.last_write[at] if writes[at] else None,
+                              p.last_read[at] if reads[at] else None] for at in range(SIZE) if reads[at] or writes[at]}
 
     # the shared memory, by halfwords
 
+    def word(self, place):
+        return self._words[place >> 2] if self.memory else self.m.regs.get(SHARED + (place & ~3), 0)
+
     def get(self, place):
-        return self.m.regs.get(SHARED + (place & ~3), 0) >> (place & 2) * 8 & 0xffff
+        return self.word(place) >> (place & 2) * 8 & 0xffff
 
     def put(self, place, value):
-        word, shift = SHARED + (place & ~3), (place & 2) * 8
-        self.m.regs[word] = self.m.regs.get(word, 0) & ~(0xffff << shift) | (value & 0xffff) << shift
+        shift = (place & 2) * 8
+        word = self.word(place) & ~(0xffff << shift) | (value & 0xffff) << shift
+        if self.memory:
+            self._words[place >> 2] = word
+        else:
+            self.m.regs[SHARED + (place & ~3)] = word
 
     def words(self, place, count):
         return b"".join(self.get(place + 2 * i).to_bytes(2, "little") for i in range(count))
@@ -146,7 +218,7 @@ class Dsp:
             if self.mode == "rom":
                 self.program.clear()
                 self.patch.clear()
-                self.on_request(self.m.regs.get(SHARED, 0))
+                self.on_request(self.word(0))
 
     def later(self, ms, function):
         return self.at(self.m.nblocks + int(ms * self.m.blocks_per_ms), function)
@@ -179,7 +251,7 @@ class Dsp:
         if self.mode != "rom":
             return
         new, self.request = value & 0xffff & ~self.request, value & 0xffff
-        self.put(2, self.request & (READY | PIECE | TAKE))
+        self.put(ANSWER, self.request & (READY | PIECE | TAKE))
         if new & TAKE:
             place, count = 2 * self.get(PIECE_PLACE), self.get(PIECE_COUNT)
             self.program.extend(bytes(max(0, place + 2 * count - len(self.program))))

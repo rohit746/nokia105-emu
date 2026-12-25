@@ -186,7 +186,8 @@ def handled(machine):
     """Registers the source accounts for: address -> MODELLED with a
     handler, PROVEN with only a proof."""
     found = dict.fromkeys(storage.addresses(storage.read()), PROVEN)
-    found |= {addr: MODELLED for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+    found |= {addr: MODELLED for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers)
+              for addr in table if addr not in DSP_RAM}
     if machine.sfc.page:
         for off in (sfc.SOFT_REQ, sfc.TBUF_CLR, sfc.INT_CLR):
             found[sfc.SFC_BASE + off] = MODELLED

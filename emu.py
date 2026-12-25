@@ -273,6 +273,8 @@ class Machine:
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
         self.dsp = self.make_dsp()
+        if self.sfc.page:
+            self.dsp.use_native(self.uc, self._guard, ctypes.addressof(self.sfc.page) + sfc.Page.epoch.offset)
         self.pmic = pmic.Pmic(self, args.rtc_time)
         # the power key is let go after --power-key-ms: the EIC sees the change
         self.schedule(args.power_key_ms * BLOCKS_PER_MS, self.pmic.update)
@@ -585,13 +587,14 @@ class Machine:
         if self.fast:
             holes.append((counter.BASE, counter.SIZE))
             if not self.args.trace_limit:
-                holes.append((sfc.SFC_BASE, sfc.SIZE))
+                holes += [(sfc.SFC_BASE, sfc.SIZE), (dsp.SHARED, dsp.SIZE)]
         regions = []
         for base, size in MMIO_REGIONS:
             end = base + size
             for hole, length in sorted(holes):
                 if base <= hole < end:
-                    regions.append((base, hole - base))
+                    if hole > base:
+                        regions.append((base, hole - base))
                     base = hole + length
             regions.append((base, end - base))
         for base, size in regions:
@@ -722,7 +725,8 @@ class Machine:
         register = any(base <= addr < base + size for base, size in MMIO_REGIONS)
         # those whose reads don't come to Python
         native = self.fast and (addr in counter.COUNTERS
-                                or not self.args.trace_limit and addr & ~0xfff == sfc.SFC_BASE)
+                                or not self.args.trace_limit and (addr & ~0xfff == sfc.SFC_BASE
+                                                                  or dsp.SHARED <= addr < dsp.SHARED + dsp.SIZE))
         if addr & 3 or native or not (ram or register):
             raise SystemExit(f"--force: 0x{addr:08x} isn't a word of the RAM or a peripheral register that can be forced")
 
@@ -775,11 +779,15 @@ class Machine:
             reason = self.explain.stopped(look, block, cpu or now, reason, self.program_prefix())
         self.stop(reason)
 
+    def sample_wait(self, addr, value):
+        """A read of a peripheral register, which counts now and then."""
+        if self.clock.nblocks >= self.waits.next:
+            self.watch_wait(addr, value)
+
     def watch_wait(self, addr, value):
         """A sampled read of a peripheral register."""
         register, value = self.behind_adi(addr, value)
-        loop = self.waits.sample(self.nblocks, faults.Read(register, value, self._pc(),
-                                                           self.uc.reg_read(arm.UC_ARM_REG_SP)))
+        loop = self.waits.sample(self.nblocks, faults.Read(register, value, self._pc(), self.reg(arm.UC_ARM_REG_SP)))
         if loop:
             self.stop_waiting(faults.waited_for(loop), (self.nblocks - self.waits.start) // BLOCKS_PER_MS)
 
@@ -912,7 +920,7 @@ class Machine:
     # hooks
 
     def _pc(self):
-        return self.uc.reg_read(arm.UC_ARM_REG_PC)
+        return self.reg(arm.UC_ARM_REG_PC)
 
     def _tracing(self, addr):
         lo, hi = self.args.trace_addrs
@@ -947,8 +955,8 @@ class Machine:
         self.polls[addr] = (count, value)
         if count == self.args.poll_limit:
             self.stop_polling(addr, value)
-        elif self.clock.nblocks >= self.waits.next:
-            self.watch_wait(addr, value)
+        else:
+            self.sample_wait(addr, value)
         return value
 
     def stop_polling(self, addr, value):
@@ -1291,37 +1299,37 @@ class Machine:
         return word & 0x0fff0fff == 0x0e070f90
 
     def wake_from_wfi(self):
-        # a pending interrupt ends the sleep at once, even with interrupts masked
-        if self.clock.pending:
-            self.wfi_count += 1
-            return True
-        # otherwise only something that raises an interrupt can end it:
-        # timers with their interrupt enabled, and scheduled device events
-        due = [t.expiry_block() for t in self.timers if t.reg(irq.INT) & irq.INT_EN]
-        due = [d for d in due if d is not None]
-        if self.events:
-            due.append(self.events[0][0])
-        if not due and not self.realtime:
-            return False
-        until = min(due) if due else self.nblocks + 3_600_000 * BLOCKS_PER_MS
-        until = min(until, self.args.max_blocks)
-        if self.pacing():
-            until = self.sleep_until(until)
-        self.take_looks(until)      # nothing runs until then
+        """Sleep until an interrupt waits, which ends the sleep even with
+        interrupts masked, or until something else wants the run."""
         self.wfi_count += 1
-        self.wfi_blocks += max(0, until - self.nblocks)
-        self.nblocks = max(self.nblocks, until)
-        if self.nblocks >= self.args.max_blocks:
-            self.stop(f"block budget ({self.args.max_blocks}) used up")
-            return True
-        self.take_inputs()
-        if self.next_timer is not None and self.nblocks >= self.next_timer:
-            self.run_timers()
-        self.run_events()
-        self.autosave()
-        if self.realtime:
-            self.next_pace = self.nblocks + PACE_BLOCKS
-        self.update_deadline()
+        while not self.clock.pending:
+            # only something that raises an interrupt can end it:
+            # timers with their interrupt enabled, and scheduled device events
+            due = [t.expiry_block() for t in self.timers if t.reg(irq.INT) & irq.INT_EN]
+            due = [d for d in due if d is not None]
+            if self.events:
+                due.append(self.events[0][0])
+            if not due and not self.realtime:
+                return False
+            until = min(due) if due else self.nblocks + 3_600_000 * BLOCKS_PER_MS
+            until = min(until, self.args.max_blocks)
+            if self.pacing():
+                until = self.sleep_until(until)
+            self.take_looks(until)      # nothing runs until then
+            self.wfi_blocks += max(0, until - self.nblocks)
+            self.nblocks = max(self.nblocks, until)
+            if self.nblocks >= self.args.max_blocks:
+                self.stop(f"block budget ({self.args.max_blocks}) used up")
+            if self.stop_reason is not None:
+                break
+            self.take_inputs()
+            if self.next_timer is not None and self.nblocks >= self.next_timer:
+                self.run_timers()
+            self.run_events()
+            self.autosave()
+            if self.realtime:
+                self.next_pace = self.nblocks + PACE_BLOCKS
+            self.update_deadline()
         return True
 
     def disasm_at(self, addr, n=6):
@@ -1336,7 +1344,7 @@ class Machine:
     def accesses(self):
         """Every peripheral register touched, those that C answers for among
         them: address -> [reads, writes, first pc, last write, last read]."""
-        return {**self.stats, **self.sfc.stats(), **self.counter.stats()}
+        return {**self.stats, **self.sfc.stats(), **self.counter.stats(), **self.dsp.stats()}
 
     def report(self):
         uc = self.uc

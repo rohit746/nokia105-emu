@@ -403,7 +403,8 @@ below L2 without a note.
 - **Demand paging**: the MMI code is paged in from flash on aborts, with
   the hardware LZMA engine decompressing through `lzma_sprd.c` (Spreadtrum's
   LZMA variant). That keeps the flash controller busy with over half of all
-  register accesses, so its registers are handled in C (`sfcregs.c`).
+  register accesses, so its registers are handled in C (`sfcregs.c`),
+  as is the memory shared with the DSP (`dspmem.c`).
 - **Registers**: each device model lists the registers it handles in its
   `registers()` (and `analog_reads()` on the PMIC die); all others are plain
   storage, which `registers/` proves right for some.
@@ -468,7 +469,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py`, `efuse.py` | battery and charger, and the fuses with the calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
-| `dsp.py` | what the DSP answers: its upload, the start, the power sweep and the search for a cell ([docs/DSP.md](docs/DSP.md)) |
+| `dsp.py`, `dspmem.c` | what the DSP answers: its upload, the start, the power sweep and the search for a cell ([docs/DSP.md](docs/DSP.md)) |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
