@@ -30,6 +30,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import dictionaries  # noqa: E402
 import fonts  # noqa: E402
 import options  # noqa: E402
 import pictures  # noqa: E402
@@ -432,6 +433,25 @@ def first_difference(a, b):
 CODED = {"Gif": "the GIF", "Jpeg": "the scan of a JPEG"}      # what stays as it is coded
 
 
+WORDS_FOR = 4           # keys: extract writes the words for as many at most, and check counts them
+
+
+def check_dictionaries(resources):
+    """Takes each dictionary apart, builds it again and says how much is in it."""
+    for module in resources.modules:
+        for first, count, data in dictionaries.parts(module.others):
+            found = dictionaries.Dictionary.decode(data)
+            built = found.encode()
+            if built != data:
+                raise SystemExit(f"the dictionary from entry {first} on, built again, differs from "
+                                 f"0x{first_difference(built, data):05x} on ({len(built)} bytes, not {len(data)})")
+            name = dictionaries.LANGUAGES.get(found.language, f"language {found.language:#x}")
+            words = ", ".join(str(words) for _, words in found.counts(WORDS_FOR))
+            print(f"dictionary, entries {first} to {first + count - 1}: {name}, {sum(map(len, found.blocks))} states, "
+                  f"{words} words for 1 to {WORDS_FOR} keys; built again, {len(built)} bytes, all the same"
+                  + (f"; the firmware refuses its mark {found.mark:#x}" if found.mark != dictionaries.MARK else ""))
+
+
 def check(args):
     data = load_image(args)
     resources = decode(data)
@@ -456,6 +476,7 @@ def check(args):
     named = sum(size for _, size in writer.spans)
     print(f"built again from the entries: {len(built)} bytes, all the same, {named} of them named; kept as they are coded: "
           + ", ".join(f"{what} in {formats[name]} pictures" for name, what in CODED.items()))
+    check_dictionaries(resources)
 
 
 # the contents as files
@@ -508,6 +529,17 @@ def write_csv(path, rows):
         csv.writer(f, lineterminator="\n").writerows(rows)
 
 
+def write_words(dictionary, path):
+    """A line for each row of up to WORDS_FOR keys that has words."""
+    rows = [(key,) for key in range(len(dictionary.keys))]
+    lines = [["keys", "words"]]
+    for _ in range(WORDS_FOR):
+        found = [(row, words) for row in rows if (words := dictionary.words(row))]
+        lines += [["".join(str((key + 1) % 10) for key in row), *words] for row, words in found]
+        rows = [(*row, key) for row, _ in found for key in range(len(dictionary.keys))]
+    write_csv(path, lines)
+
+
 def extract(args):
     if not ignored(args.out):
         raise SystemExit(f"{args.out} is not ignored by git: what the image holds must not be committed")
@@ -526,6 +558,8 @@ def extract(args):
         for i, other in enumerate(module.others):
             if len(other.data) > 1:
                 (folders["others"] / f"{number(m, i):08x}.bin").write_bytes(other.data)
+        for first, _, data in dictionaries.parts(module.others):
+            write_words(dictionaries.Dictionary.decode(data), folders["others"] / f"{number(m, first - 1):08x}.csv")
         texts += [[f"0x{number(m, i):08x}", *row] for i, row in enumerate(zip(*module.texts))]
         values += [[f"0x{number(m, i):08x}", "colour", f"0x{value:04x}", there] for i, (value, there) in enumerate(module.colours)]
         values += [[f"0x{number(m, i):08x}", "rectangle", " ".join(map(str, corners)), there]

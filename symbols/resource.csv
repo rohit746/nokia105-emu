@@ -95,3 +95,4 @@ address,kind,name,module,level,evidence
 0x04319640,label,resource_users,resource,L1,observed: 64 windows; 0x04011e86 fills it
 0x04319740,label,text_ring,resource,L1,"observed: 5,120 characters; 0x04011d3a fills it"
 0x0431bf40,label,glyph_heap,resource,L1,"observed: 10,240 bytes; 0x040133e6 makes a heap of it"
+0x08000aec,thumb,other_get_own,resource,L3,"int (id, *data): 0x040131ba for the first applet, when the number has bit 30; else 0; observed: tools/drivers.py ""messages options"" --module resource: returns 0x1, calls 0x040131ba"

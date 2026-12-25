@@ -30,7 +30,7 @@ Offsets are in bytes.
 | Tones | 32 | files of known formats: 28 MIDI, a WAV, an AMR, an MP3 and one with a few words in place of a tone |
 | Texts | 3,254 in each of 13 languages | all |
 | Fonts | 12, with 14,290 glyphs in 26 sizes | the glyphs and which character has which; the tables that join letters are OpenType's |
-| Others | 469: 17 parts of dictionaries, 452 empty | what they are for; the words in a dictionary not |
+| Others | 469: 17 parts of 4 dictionaries, 452 empty | all but 11 bytes of a dictionary's head |
 | Colours, rectangles | 55, 3 | all |
 
 Bytes by what they are:
@@ -276,16 +276,105 @@ the dots that follow, or stands alone at the end. The levels stand for the stren
 
 ## The dictionaries
 
-The 17 entries of type 5 that have more than one byte are the words that the text
-input guesses by. `0x082773ec` asks for them when the language of the input
-changes (observed: 122 and 123 in the run `messages options`, whose input is
-English). A dictionary is cut into parts of 15,360 bytes, each an entry; the last is
-shorter. There are four: the entries 1 to 3, 4 to 6, 122 and 123, and 437 to 445.
-The first two differ in their first part alone. For every other language that the
-code knows an entry holds one byte, 0.
+The 17 entries of type 5 that have more than one byte are the four dictionaries by which
+the text input guesses a word from one press for each letter. A dictionary is cut into parts of
+15,360 bytes, each an entry; the last is shorter. For every other language that the code
+knows an entry holds one byte, 0. `tools/dictionaries.py` takes them apart and builds them again.
 
-The first part begins with a copyright line of the input method's maker and a head.
-The words behind it are coded. How is not worked out here, so they stay as they are.
+| Entries | Language | The phone's number for it, the maker's | Bytes | States | Words for 1, 2, 3, 4 keys |
+|---|---|---|---:|---:|---|
+| 1 to 3 | English | 0x20, 0x109 | 36,651 | 2,326 | 40, 445, 2,689, 8,087 |
+| 4 to 6 | English, never used | none, 0x109 | 36,651 | 2,326 | the same |
+| 122, 123 | Hindi | 0x9, 0x139 | 29,272 | 1,533 | 82, 945, 3,586, 6,570 |
+| 437 to 445 | Bengali | 0x5, 0x14b | 132,264 | 6,690 | 78, 1,118, 6,538, 18,572 |
+
+`0x082773ec` asks for the parts when the language of the input changes. In the menu
+"Dictionary" of a message English brings entries 1 to 3, Hindi 122 and 123 and Bengali 437
+to 445, and no number of a language brings 4 to 6 (all observed). These are the first
+dictionary again: only four bytes of the head differ, the mark among them, which the firmware
+compares with 0xc36e. With 0x2b67 `0x08161258` refuses it (observed: 0x28). The code would also give
+entries 1 to 3 to a language 0x50 and 437 to 445 to 0x54, which this phone doesn't have.
+
+**A dictionary is no list of words** but a machine of states. In a state each key has a list
+of pairs, the likeliest first: a letter of the key, and the number of the word so far behind which
+it goes. So a list of n pairs turns the words so far into n new ones, already in the
+order in which the phone offers them. The key then leads to the next state. States
+share what follows them and lead back to earlier ones. So there are words for keys of any
+length, among them many that nobody would write, and **a dictionary has no number of words**,
+only one for each number of keys. Nothing in the data says which are real words. A list ends for
+the phone with the first pair whose word there isn't, and has 32 words at most.
+
+A pair doesn't have the letter itself. The keys have their letters in an order of their own, and
+for the first four letters of a key behind one of the first four of another there is a table that says
+which is the likeliest (`0x08160754`). So most of the pairs are the same few.
+
+The head begins with a copyright line of the input method's maker, 32 bytes. Then:
+
+| Offset | Size | |
+|---|---:|---|
+| 0x20 | 2 | 3, and 0 for this kind of dictionary |
+| 0x22 | 1 | flags, 0 here. Bit 1 would say that there are no capitals, bit 4 that pairs have one more bit |
+| 0x23 | 2 | 4 and 5; the firmware refuses more than 4 and 8 |
+| 0x25 | 2 | how many keys, for the letters by likelihood and for those to show: 10. The first is the key 1, the last 0 |
+| 0x27 | 2 | how many machines, 1, and how many ranges of characters: 2 for Bengali, else 0 |
+| 0x2c | 4 | what the input must be able to do, a bit each |
+| 0x30 | 2 | the format, 3 |
+| 0x32 | 4 | not known; nothing reads it |
+| 0x36 | 2 | the language, by the maker's number |
+| 0x38 | 3 | 2; the alphabet, 0xf; and a 1 that is kept, for what wasn't seen |
+| 0x3b, 0x54 | 1, 1 | the mark, the high byte first |
+| 0x3d | 2 | the sign that ends a sentence, 0 for Hindi |
+| 0x3f | 2 | the keys that have signs instead of letters, a bit each: 1 and 0 in English |
+| 0x41 | 4 | not known; nothing reads it. It differs between the two English ones |
+| 0x45 | 4 | where the letters are, by likelihood and to show |
+| 0x49 | 4 | where the places of the near blocks and the groups are |
+| 0x4d | 4 | where the sets of keys and the order of the letters are |
+| 0x51 | 3 | the size of the signs, and where they are |
+| 0x55 | 2 | where the pairs are |
+| 0x57 | 4 | where the states are, in units of four bits |
+| 0x5b | 4 | the sizes of the pairs and of the sets of keys |
+| 0x5f | 12 | the steps and the missing number (see below) of the sets of keys, then of the pairs |
+| 0x6b | 11 | how many groups, how many near blocks, then the steps of a group's number and of one in it |
+| 0x76 | 4 | only with ranges of characters: where a table that is empty here and the ranges are |
+
+What isn't in the table is 0, and nothing reads it. Which bytes the input reads was seen in a run
+with each of the three (observed).
+
+The tables, in the order in which they come:
+
+- **Letters by likelihood**: for each key how many, one byte; then all small letters, 16 bits each, and all
+  capitals.
+- **Letters to show**: the same, with a count for capitals too. `0x08161b04` reads them; no call of it
+  was found.
+- **Near blocks**: the places of the first blocks of states, 4 bytes each.
+- **Groups** of the other blocks: 2 bytes for the step from one to the next and 4 for the place of the first.
+- **Sets of keys**: 12 bits for each, a bit for a key.
+- **Order of the letters**: a byte for each key before, letter before and key, which has the numbers of four
+  letters in two bits each, the likeliest in the lowest.
+- **Pairs**: two bytes, the letter and the number of the word.
+- **Signs** of the keys without letters: a count for each, then the characters.
+- **Ranges of characters**: the first one, 2 bytes, how many more and 0. Then a byte for each character: its key
+  in the high half; in the low one 0xc for a letter, 0xd for a sign and 0xe for a digit; 0xff for none.
+
+The **states** are made of units of four bits, the high half of a byte first. A **number** takes one
+to four of them (`0x08161448`). It has three steps: while what was read is not below the
+next step, that step is taken off, 16 times the rest and the next unit make the new number, and in the end all
+steps that were taken off are added again. A state has:
+
+1. the number of its set of keys. The missing number stands for a set that isn't in the table, and
+   its 12 bits follow;
+2. for each key its list and then its place. In the first unit of a **pair** the high bit says that it is the last of the list;
+   the other three begin its number. The first 64 pairs of the table leave it once the list has
+   had them, so those behind move up (`0x08161358`). The missing number stands for a pair that isn't in the table: 8
+   bits for the word and 4 for the letter follow;
+3. a **place** (`0x08161788`) is a unit of 0 when the next state comes right behind this one. 1 up to the number of
+   near blocks is one of these. Anything above begins the number of a group; a second number then says
+   which place in the group it is, so the place is the group's first one plus that many steps.
+
+A **block** is a state and those that come right behind it. The first state of all begins a word, and
+nothing leads back to it. In a group each block begins at a whole number of steps, with 0 in between; a long
+one takes up several places. The next group follows right behind the last block, or, in a few places, behind the whole
+place of a short one.
 
 ## Compared with the firmware
 
@@ -312,10 +401,21 @@ The emulator's own JPEG block uses Pillow for the last step too, so the pictures
 kind `SJPG` show that the heads and the scan are understood, not how the chip
 rounds.
 
+`tools/dictionary_runs.py` does the same for the dictionaries, with keys pressed in a
+message and by calling the firmware's lookup, `0x0816e528`, for every row of up to three keys and for a row
+that takes each step of each state:
+
+| Dictionary | Words shown for typed keys | Rows of keys looked up | Words found | Different |
+|---|---:|---:|---:|---:|
+| English | 175 | 14,443 | 24,893 | 0 |
+| Hindi | 208 | 6,984 | 16,611 | 0 |
+| Bengali | 214 | 35,125 | 74,878 | 0 |
+
 ## Open
 
-- The words in the dictionaries, and which language each of the four belongs to but for
-  the one that English takes.
+- 11 bytes in the head of a dictionary: two that only mustn't be too large, one that is kept, and
+  eight that nothing reads.
+- What the second English dictionary is for, if not another maker's phone.
 - The two kinds of `ABM`, 0x30c and 0x316, and the bytes 5 and 7 of a `sabm`: 1 but for
   one picture, and 0.
 - The number behind the `cmap` of a font.
