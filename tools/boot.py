@@ -75,6 +75,8 @@ CASES = {
     "request": "the PMIC holds the request for download mode",
     "secure": "the secure-boot fuses are set, with the hash of this flash",
     "tampered": "the secure-boot fuses are set, with another hash",
+    "maker-6": "the PSRAM says that its maker is 6",
+    "maker-13": "the PSRAM says that its maker is 0xd",
 }
 
 
@@ -265,6 +267,12 @@ class BootRun(emu.Machine):
 
     def case_tampered(self):
         self.fuses([word ^ 1 for word in boot_hash(bytes(self.flash))])
+
+    def case_maker_6(self):
+        self.psram.set_maker(6)
+
+    def case_maker_13(self):
+        self.psram.set_maker(0xd)
 
 
 def watched(rows, modules=MODULES, others=OTHER_STEPS):

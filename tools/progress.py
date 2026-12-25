@@ -13,13 +13,12 @@ register the firmware touches, the ones a device model works with, and the
 interrupt lines. A register is
   modelled  when a device model handles its reads or writes, sets its value
             or reads what the firmware wrote to it;
-  stubbed   when only stubs.py does: it just looks ready;
   proven    when registers/*.csv has a proof that it is plain storage;
   unseen    otherwise: it reads back what was written, and nobody has
             looked yet whether that is right.
 A register is accounted for when it is modelled or proven. A proof of one that
-a model or stub handles is an error, and so is one without an address or a
-reason (tools/storage.py).
+a model handles is an error, and so is one without an address or a reason
+(tools/storage.py).
 docs/progress.json holds addresses and counts, nothing of the firmware
 itself. Rendering adds the registers that the source as it is now handles and
 the proofs it has, so a new one shows up even before the next measurement.
@@ -57,21 +56,21 @@ import options  # noqa: E402
 import regress  # noqa: E402
 import sfc  # noqa: E402
 import storage  # noqa: E402
-import stubs  # noqa: E402
 
 DATA = ROOT / "docs" / "progress.json"
 TRACKS = ROOT / "docs" / "tracks.json"
 REPO = os.environ.get("GITHUB_REPOSITORY", "rohit746/nokia105-emu")
-MODELLED, STUBBED, PROVEN, UNSEEN = "modelled", "stubbed", "proven", "unseen"
+MODELLED, PROVEN, UNSEEN = "modelled", "proven", "unseen"
 # what the page calls them; the first of them that holds is a register's state
-STATES = {MODELLED: "modelled", STUBBED: "stubbed, only looks ready", PROVEN: "proven storage", UNSEEN: "not yet looked at"}
+STATES = {MODELLED: "modelled", PROVEN: "proven storage", UNSEEN: "not yet looked at"}
 ACCOUNTED = (MODELLED, PROVEN)
 # shared RAM rather than registers
 DSP_RAM = range(0x30000000, 0x30010000)
 
 # The blocks the registers belong to. Anything else is an
 # unidentified block, listed per 4 KB.
-BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
+BLOCKS = [(0x20000000, 0x1000, "PSRAM controller"),
+          (0x20100000, 0x3000, "DMA controller"),
           (0x20200000, 0x12000, "JPEG decoder"),
           (0x20400000, 0x1000, "Bus monitor"),
           (0x20500000, 0x3000, "AHB global registers"),
@@ -96,9 +95,11 @@ BLOCKS = [(0x20100000, 0x3000, "DMA controller"),
           (0x8a000000, 0x1000, "GPIO"),
           (0x8a001000, 0x1000, "Digital EIC"),
           (0x8a002000, 0x1000, "Audio analogue"),
-          (0x8b000000, 0x1000, "APB global registers"),
+          (0x8b000000, 0x3000, "APB global registers"),
           (0x8c000000, 0x1000, "Pin mux"),
           (0x8d000000, 0x1000, "FM tuner"),
+          (0x8d200000, 0x1000, "Clock sources"),
+          (0x8f000000, 0x1000, "PCM port"),
           (0x90000000, 0x100000, "USB"),
           (0x98000000, 0x1000, "Image rotator")]
 BLOCK_STARTS = [start for start, _, _ in BLOCKS]
@@ -123,31 +124,19 @@ def block_of(addr):
 # measuring
 
 class Watched(dict):
-    """Machine.regs, noting which registers the device models use: who maps
-    the address to MODELLED or STUBBED."""
+    """Machine.regs, noting which registers the device models use: those in
+    who."""
     # the machine's own storage behind every register
     STORAGE = {"_mmio_read", "_mmio_write"}
 
     def __init__(self, regs):
         super().__init__(regs)
-        self.who = {addr: MODELLED for addr in regs}   # values given at power-on
+        self.who = set(regs)    # values given at power-on
         self.passed_on = None   # analog register the ADI only passes on
-        self._codes = {}
-
-    def note(self, addr, how):
-        if how == MODELLED or addr not in self.who:
-            self.who[addr] = how
 
     def _note_code(self, addr, code):
-        how = self._codes.get(code)
-        if how is None:
-            if code.co_name in self.STORAGE:
-                how = ""
-            else:
-                how = STUBBED if Path(code.co_filename).name == "stubs.py" else MODELLED
-            self._codes[code] = how
-        if how and (how == MODELLED or addr not in self.who):
-            self.who[addr] = how
+        if code.co_name not in self.STORAGE:
+            self.who.add(addr)
 
     def used(self, addr, frame):
         if addr == self.passed_on:
@@ -155,28 +144,26 @@ class Watched(dict):
         self._note_code(addr, frame.f_code)
 
     def get(self, addr, default=None):
-        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+        if addr not in self.who and addr != self.passed_on:
             self._note_code(addr, sys._getframe(1).f_code)
         return dict.get(self, addr, default)
 
     def __getitem__(self, addr):
-        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+        if addr not in self.who and addr != self.passed_on:
             self._note_code(addr, sys._getframe(1).f_code)
         return dict.__getitem__(self, addr)
 
     def __setitem__(self, addr, value):
-        if self.who.get(addr) != MODELLED and addr != self.passed_on:
+        if addr not in self.who and addr != self.passed_on:
             self._note_code(addr, sys._getframe(1).f_code)
         dict.__setitem__(self, addr, value)
 
 
 def handled(machine):
-    """Registers the source accounts for: address -> MODELLED or STUBBED with
-    a handler, PROVEN with only a proof."""
-    stubbed = {addr for table in stubs.Stubs(machine).registers() for addr in table}
+    """Registers the source accounts for: address -> MODELLED with a
+    handler, PROVEN with only a proof."""
     found = dict.fromkeys(storage.addresses(storage.read()), PROVEN)
-    found |= {addr: STUBBED if addr in stubbed else MODELLED
-              for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
+    found |= {addr: MODELLED for table in (machine.read_handlers, machine.write_handlers, machine.adi.readers) for addr in table}
     if machine.sfc.page:
         for off in (sfc.SOFT_REQ, sfc.TBUF_CLR, sfc.INT_CLR):
             found[sfc.SFC_BASE + off] = MODELLED
@@ -264,10 +251,9 @@ def measure(args, log=None):
                         sfc_used.add(sfc.SFC_BASE + off)
                 if any(p.writes[sfc.INT_CLR:sfc.INT_CLR + 4]):
                     sfc_used.add(sfc.SFC_BASE + sfc.STATUS)
-            for addr in sfc_used:
-                regs.who[addr] = MODELLED
+            regs.who |= sfc_used
             snap.update(stop=machine.stop_reason, failed=machine.failed, accesses=dict(accesses),
-                        used={addr: how for addr, how in regs.who.items() if addr in accesses},
+                        used=dict.fromkeys(regs.who & accesses.keys(), MODELLED),
                         handled=handled(machine), enabled=sorted(enabled), driven=sorted(driven))
 
         if log is not None:
@@ -361,9 +347,7 @@ def merge(runs):
     enabled, driven = set(), set()
     for run in runs:
         accesses.update(run["accesses"])
-        for addr, how in run["used"].items():
-            if how == MODELLED or addr not in used:
-                used[addr] = how
+        used.update(run["used"])
         now.update(run["handled"])
         enabled.update(run["enabled"])
         driven.update(run["driven"])
@@ -426,16 +410,16 @@ def states(data, now):
 
 def storage_problems(data, now):
     """What is wrong with registers/*.csv: also the rows for registers that a
-    model or stub handles, in the measurement or in the source as it is."""
+    model handles, in the measurement or in the source as it is."""
     handled = now | {addr: state for addr, (state, _) in states(data, now).items()}
     return storage.problems(storage.read(), {row.address for row in ledger.load()},
-                            {addr: state for addr, state in handled.items() if state in (MODELLED, STUBBED)})
+                            {addr: state for addr, state in handled.items() if state == MODELLED})
 
 
 def summary(data, now):
     regs = states(data, now).values()
     return dict(registers=len(regs), modelled=sum(s == MODELLED for s, _ in regs),
-                stubbed=sum(s == STUBBED for s, _ in regs), proven=sum(s == PROVEN for s, _ in regs),
+                proven=sum(s == PROVEN for s, _ in regs),
                 accesses=sum(n for _, n in regs), modelled_accesses=sum(n for s, n in regs if s == MODELLED),
                 interrupts=len(data["interrupts"]["enabled"]), driven=len(data["interrupts"]["driven"]))
 
@@ -565,7 +549,7 @@ def bars(s):
 
 def counts(s):
     """state -> how many registers of a summary have it"""
-    known = {state: s[state] for state in (MODELLED, STUBBED, PROVEN)}
+    known = {state: s[state] for state in ACCOUNTED}
     return known | {UNSEEN: s["registers"] - sum(known.values())}
 
 
@@ -578,33 +562,33 @@ def svg(s):
                     f'<text x="640" y="{y}" text-anchor="end">{part:,} / {whole:,} ({percent(part, whole):.0f}%)</text>'
                     f'<rect class="unseen" x="0" y="{y + 7}" width="640" height="8" rx="4"/>')
         x = 0
-        for state, size in [(state, n[state]) for state in (*ACCOUNTED, STUBBED)] if i == 0 else [(MODELLED, part)]:
+        for state, size in [(state, n[state]) for state in ACCOUNTED] if i == 0 else [(MODELLED, part)]:
             width = 6.4 * percent(size, whole)
             rows.append(f'<rect class="{state}" x="{x:.1f}" y="{y + 7}" width="{width:.1f}" height="8" rx="{4 if i else 0}"/>')
             x += width
-    for x, state in zip((0, 150, 310, 440), (*ACCOUNTED, STUBBED, UNSEEN)):
+    for x, state in zip((0, 150, 310), (*ACCOUNTED, UNSEEN)):
         rows.append(f'<rect class="{state}" x="{x}" y="41" width="10" height="10" rx="2"/>'
-                    f'<text class="key" x="{x + 16}" y="50">{n[state]:,} {STATES[state].partition(",")[0]}</text>')
+                    f'<text class="key" x="{x + 16}" y="50">{n[state]:,} {STATES[state]}</text>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 156" width="640" height="156" role="img" '
             'aria-label="Emulation progress"><style>text{font:14px system-ui,sans-serif;fill:#1f2328}.key{font-size:13px}'
-            '.unseen{fill:#d8dee4}.modelled{fill:#1a7f37}.proven{fill:#0969da}.stubbed{fill:#bf8700}'
+            '.unseen{fill:#d8dee4}.modelled{fill:#1a7f37}.proven{fill:#0969da}'
             '@media(prefers-color-scheme:dark){text{fill:#e6edf3}'
-            '.unseen{fill:#30363d}.modelled{fill:#2ea043}.proven{fill:#4493f8}.stubbed{fill:#d29922}}</style>'
+            '.unseen{fill:#30363d}.modelled{fill:#2ea043}.proven{fill:#4493f8}}</style>'
             + "".join(rows) + '</svg>\n')
 
 
 CSS = """
-:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d8dee4;--modelled:#1a7f37;--stubbed:#bf8700;--proven:#0969da;--unseen:#d0d7de}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#30363d;--modelled:#2ea043;--stubbed:#d29922;--proven:#4493f8;--unseen:#3d444d}}
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--dim:#59636e;--line:#d8dee4;--modelled:#1a7f37;--warn:#bf8700;--proven:#0969da;--unseen:#d0d7de}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--dim:#9198a1;--line:#30363d;--modelled:#2ea043;--warn:#d29922;--proven:#4493f8;--unseen:#3d444d}}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px 16px 48px}
 a{color:inherit}h1{margin:8px 0 0}h2{margin:36px 0 8px;font-size:18px}p,small{color:var(--dim)}p{margin:6px 0}
 .tiles{display:flex;flex-wrap:wrap;gap:16px 40px;margin:20px 0}.tiles b{display:block;font-size:28px}.tiles span{color:var(--dim);font-size:14px}
-.warn{border-left:3px solid var(--stubbed);padding-left:10px}
+.warn{border-left:3px solid var(--warn);padding-left:10px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px 0}.key i{display:inline-block;margin-right:6px}
 .row{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
 .row>:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .cells{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;padding-top:5px}
-i{width:10px;height:10px;border-radius:2px;background:var(--unseen)}i.modelled{background:var(--modelled)}i.stubbed{background:var(--stubbed)}i.proven{background:var(--proven)}
+i{width:10px;height:10px;border-radius:2px;background:var(--unseen)}i.modelled{background:var(--modelled)}i.proven{background:var(--proven)}
 .cells i:hover{outline:2px solid var(--fg)}
 .lines span{display:inline-block;margin:0 6px 6px 0;padding:1px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--dim)}
 .lines .on{border-color:var(--modelled);color:var(--fg)}
