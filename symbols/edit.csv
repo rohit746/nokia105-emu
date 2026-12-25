@@ -171,3 +171,4 @@ address,kind,name,module,level,evidence
 0x040a2238,label,input_method_tables,edit,L1,observed: 534 pairs of an input method's number and its table of keys; 0x04060564 reads it
 0x040a32e8,label,input_method_images,edit,L1,observed: 495 records of 16 bytes: a number and two pictures; 0x0405f80e and 0x0405f85c read it
 0x040a51d8,label,input_language_groups,edit,L1,observed: 89 pairs of bytes: a language and a number; 0x0405f8c8 reads it
+0x08047dfa,thumb,edit_method_start,edit,L2,"void (method, control): gives a field its method of input, that for the keypad when item 0x2d2 is 0 or 1 and the method allows it; inferred: from its code"

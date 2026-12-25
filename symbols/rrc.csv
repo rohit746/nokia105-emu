@@ -312,15 +312,47 @@ address,kind,name,module,level,evidence
 0x04076590,thumb,rrc_timer_stop,rrc,L2,"void (timer, *rr): stops one of the timers of the table at 0x040a5ce8; observed: runs; inferred: the rest, from its code"
 0x040765b6,thumb,rrc_timer_running,rrc,L2,"int (timer, *rr): whether a timer of that table runs; 0 for an unknown one; inferred: from its code"
 0x040765e2,thumb,rrc_timer_find,rrc,L2,"int (timer): which entry of the table at 0x040a5ce8 a timer has, or 0xff; observed: runs; inferred: the rest, from its code"
+0x0430382c,label,rrc_bands_choice,rrc,L1,observed: item 0xd as 0x0807ff7e keeps it
 0x04303c04,label,rrc_contexts,rrc,L1,"observed: the context of each SIM's task, 0x5b44 bytes on its stack; 0x0405d358 writes it, 0x0405ed02 reads it"
 0x04303c0c,label,rrc_debug_reports,rrc,L1,observed: a byte that 0x0405ee82 returns
 0x04303c0d,label,rrc_state_names,rrc,L1,"observed: the names of the substates of the states 1 to 4, in pieces of 0x17, 0x16, 0x21 and 0x18 bytes; 0x0405ec28 reads them"
 0x04304008,label,rrc_halted,rrc,L1,"inferred: 1 would keep T_P_RRC from looking for a cell: 0x0405d65c, 0x0405e390, 0x0405e3ce and 0x0405e558 ask for it; nothing was seen to write it"
+0x04304009,label,rrc_repeats_check,rrc,L1,"inferred: byte 6 of item 0x13, or 0xff until 0x08202180 read it"
 0x04330290,label,rr_allowed_plmns,rrc,L1,"inferred: for each SIM a count and up to 8 PLMNs, which 0x0406e474 has a cell compared with; nothing was seen to fill it"
 0x0436f828,label,rrc_info,rrc,L1,observed: 0x3a bytes that 0x0405ed30 fills
+0x080036d8,thumb,network_is_national,rrc,L2,"int (sim): 1 when 0x08026ffc returns 1, or for networks 2 and 3 of country 505, each on the other's SIM; inferred: from its code"
+0x08026ffc,thumb,national_roaming_quiet_get,rrc,L2,"int (void): by item 0x2a2: 1 for a SIM, of country 260 only for network 6; 0xff without one, 0 else; inferred: from its code"
 0x0806f9fa,thumb,last_network_give,rrc,L2,"void (sim, kind, *request, first, last): sends the request to look for a network, with the last one from items 0x1ec and 0x1ed; inferred: from its code"
 0x0807d8c2,thumb,equal_networks_get,rrc,L2,"void (sim, *to): the networks of items 0x1d6 and 0x1d7: how many, and three halfwords for each; inferred: from its code"
+0x0807ff7e,thumb,stack_settings_load,rrc,L2,"void (sim): reads what the stack keeps of its settings: the choice of a network, items 0xa to 0xd and 0x1c, the equal networks and item 0x1e7; inferred: from its code"
+0x0808014a,thumb,bands_choice_get,rrc,L2,"int (void): the choice of bands, 0 to 15, from item 0xd as kept at 0x0430382c; inferred: from its code"
+0x080801b8,thumb,bands_store,rrc,L2,"int (sim, choice): writes item 0xd and keeps it at 0x0430382c; inferred: from its code"
+0x080801e6,thumb,registration_allowed,rrc,L2,int (sim): bit 0 of item 0xa; inferred: from its code
 0x08080226,thumb,network_is_automatic,rrc,L2,int (sim): 1 unless the first byte of item 9 or 0x17a says that the network was chosen by hand; inferred: from its code
+0x08080238,thumb,roaming_is_allowed,rrc,L2,int (void): whether item 0xc is 1; inferred: from its code
+0x08080dbc,thumb,abilities_check,rrc,L2,void (*item 3): stops the phone when what it says it can do doesn't go together; inferred: from its code
+0x08085adc,thumb,mm_registration_request,rrc,L2,"int (*signal, *mm): 0x561d: takes whether to register, by hand or not, and whether to roam into the context, and looks for a network; inferred: from its code"
+0x08085f36,thumb,mm_connection_request,rrc,L2,"int (*signal, *mm): 0x560e: a connection for a call, a message or a service; a normal call is refused when the phone doesn't register; inferred: from its code"
+0x080dd6f6,thumb,mm_network_look,rrc,L2,"void (*mm, how, last): asks the stack below for a network, with the neighbours of item 0x11 or 0x189; inferred: from its code"
+0x080ddf10,thumb,mm_cell_keep,rrc,L2,"void (*mm, what, *cell, service, *): keeps what the stack says of a cell, the neighbours among it; inferred: from its code"
+0x080de19e,thumb,mm_cell_check,rrc,L2,"void (*mm, what, service, *cell): whether the phone may stay on a cell: by hand only the chosen network, without roaming only its own; inferred: from its code"
+0x080e31a8,thumb,classmark_change_make,rrc,L2,"void (*cell, bands, *phone, *to): CLASSMARK CHANGE: class mark 2, and 3 when the phone has one; inferred: from its code"
 0x0811d834,label,rr_power_classes,rrc,L1,"observed: the power in dBm of each class, five for each of four bands; 0x0405e708 has it read"
+0x081a22f0,thumb,bands_choose,rrc,L2,"int (sim, choice): asks the stack for one of 16 choices of bands, if item 3 says that the phone has them; an error if not; inferred: from its code"
+0x081f5388,thumb,network_look,rrc,L2,"void (sim, how): asks for a network, with the chosen one, the bands and three numbers of item 3; inferred: from its code"
 0x081f6ba4,thumb,equal_networks_forget,rrc,L2,"int (_, *sim): empties the networks of item 0x1d6 or 0x1d7 and starts the protocol stack of a SIM again; inferred: from its code"
 0x081f7100,thumb,last_network_store,rrc,L2,"int (*signal, *sim): keeps the network that the phone is on in item 0x1ec or 0x1ed when it is another; inferred: from its code"
+0x081fd9dc,thumb,commands_when_charging_get,rrc,L2,short (void): +0x52 of item 3; inferred: from its code
+0x081fda52,thumb,camp_a8_get,rrc,L2,byte (void): +0xa8 of item 3; inferred: from its code
+0x081fda68,thumb,camp_aa_get,rrc,L2,ushort (void): +0xaa of item 3; inferred: from its code
+0x081fda7e,thumb,camp_ac_get,rrc,L2,ushort (void): +0xac of item 3; inferred: from its code
+0x0820211c,thumb,band_indicators_get,rrc,L2,byte (void): the last byte of item 0x13; inferred: from its code
+0x0820213e,thumb,band_indicator_keep,rrc,L2,"int (sim, *cell): notes in item 0x13 for a SIM which band the channels 512 to 810 are on; inferred: from its code"
+0x08202180,thumb,repeats_check_load,rrc,L2,"void (void): byte 6 of item 0x13, to 0x04304009; inferred: from its code"
+0x0824ac30,thumb,mm_leave,rrc,L2,"void (*mm): leaves the network, and keeps the neighbours of the last cell in item 0x11 or 0x189; inferred: from its code"
+0x0824b19c,thumb,cell_bonus_add,rrc,L2,void (*cell): adds what item 0x1c gives a weak cell of its band to the mark that the choice goes by; inferred: from its code
+0x0824fb86,thumb,paging_repeats_check,rrc,L2,"void (*signal, *rr): compares paging blocks, when item 0x13 allows it, and tells T_P_RRA what repeats; inferred: from its code"
+0x08251d98,thumb,system_information_take,rrc,L2,"void (type, *message, size, *result, *cell, _): takes a message of SYSTEM INFORMATION apart, by its type; inferred: from its code"
+0x0826fa84,thumb,power_class_get,rrc,L2,"void (*to, *item 3, band): the power class for a band; inferred: from its code"
+0x0826fab0,thumb,classmark_1_make,rrc,L2,"void (*to, *item 3, band): class mark 1; inferred: from its code"
+0x0826fb1c,thumb,classmark_2_make,rrc,L2,"void (*to, *item 3, band): class mark 2; inferred: from its code"

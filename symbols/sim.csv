@@ -68,11 +68,26 @@ address,kind,name,module,level,evidence
 0x04007af6,thumb,sim_nothing_4,sim,L2,void (void): does nothing; observed: tools/drivers.py dsp-assert: runs
 0x04007af8,thumb,sim_nothing_1,sim,L2,int (void): 0; inferred: from its code
 0x042f9c80,label,sim_state,sim,L1,"observed: the ring of events, the clock, the DMA channels and, at +0x20, the two blocks' addresses; 0x04006f46 works on it"
+0x0436ece8,label,sim_lock_settings,sim,L1,"inferred: the SIM lock's settings, 0x744 bytes, as 0x08259408 copies them"
+0x0436f700,label,sim_lock_codes,sim,L1,inferred: item 0x1f2 as 0x080819ce reads it
 0x08003b4e,thumb,sims_usable_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003b20 says that it can be used, else 0; inferred: from its code"
 0x08003ba2,thumb,sims_ready_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003afc says that it is ready, else 0; inferred: from its code"
 0x08003ce6,thumb,sim_problem_show,sim,L1,"void (void): shows why no SIM can be used: the flight mode, no card or a lock; inferred: from what it calls and the texts it shows"
 0x080657ac,thumb,sim_result_send,sim,L3,"void (*result): sends T_P_SIM what the driver has: how the start of a card went, the answer to a command, or an error; observed: tools/drivers.py sim: runs once for each answer and each start of the test card"
+0x08065944,thumb,sim_place_get,sim,L2,int (sim): the place of a SIM: the other one when item 0x1e7 swaps them; inferred: from its code
+0x08065aa0,thumb,sim_prepare,sim,L2,"void (sim): prepares a SIM: item 0x25f, its place and its five timers; inferred: from its code"
+0x0806650c,thumb,sim_card_begin,sim,L1,"inferred: starts a card: finds out whether it is a USIM first, or last when item 0x1e7 says so"
+0x08067302,thumb,cphs_is_off,sim,L2,int (void): 1 when item 0x25f is 0; inferred: from its code
+0x08067314,thumb,sim_cphs_service_has,sim,L2,"int (sim, file): whether the SIM has a file of CPHS, by the services it told; 0 for all of them when they are off; inferred: from its code"
+0x08067494,thumb,sim_places_load,sim,L2,"void (void): takes from item 0x1e7, once, whether the two SIMs are swapped and how a card is tried; inferred: from its code"
+0x080817e0,thumb,sim_lock_settings_store,sim,L2,int (*from): writes 0x744 bytes as item 0x1f0; inferred: from its code
+0x08081954,thumb,sim_lock_state_reset,sim,L2,"int (void): switches on the locks that the record has, without wrong codes, and writes item 0x1f1; inferred: from its code"
+0x080819ce,thumb,sim_lock_load,sim,L2,"int (void): checks the SIM lock's record in the parameter sector, copies its settings to 0x0436ece8, and joins them with items 0x1f1 and 0x1f2; 1, or 0 for a broken one; inferred: from its code"
+0x08081b06,thumb,sim_lock_state_get,sim,L2,"int (*to): how many tries there are, and of each lock whether it is on, its wrong codes and its wait; inferred: from its code"
 0x08081bb8,thumb,sim_lock_counts_set,sim,L2,"int (lock, a, b): changes the two numbers of one of the locks 1, 2, 4, 8 and 16 in item 0x1f1; inferred: from its code"
+0x08081c18,thumb,sim_lock_code_check,sim,L2,"int (sim, lock, *code): whether a code ends a lock, in one of two ways by the third word of item 0x1f2; inferred: from its code"
+0x08081f4a,thumb,sim_lock_check,sim,L2,"int (sim, country and network, digits, group 1, group 2, *subscriber): whether a card gets past the locks that are on; 0x1b when it does; inferred: from its code"
+0x0808228e,thumb,sim_lock_state_store,sim,L2,"int (*from): writes item 0x1f1, 104 bytes; inferred: from its code"
 0x08082410,thumb,sim_lock_code_set,sim,L2,"int (*record, *code, lock, keep): copies a code of 17 bytes to its lock's place and writes item 0x1f2; inferred: from its code"
 0x080c63fa,thumb,sim_answer_clear,sim,L3,"void (card): forgets the bytes that came; observed: tools/drivers.py sim: runs, returns 0x1"
 0x080c641c,thumb,sim_answer_send,sim,L3,"void (card): hands on the answer to a command, data and two bytes of status (0x080657ac), and stops the waits (0x0400780c); observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, calls 0x080657ac, 0x080c63fa and 0x0400780c"
@@ -105,4 +120,9 @@ address,kind,name,module,level,evidence
 0x080c9166,thumb,sim_error_send,sim,L3,"void (card, error): tells T_P_SIM of an error; observed: tools/drivers.py sim-retry: runs with error 4, calls 0x080657ac"
 0x080c9242,thumb,sim_byte_refused,sim,L2,"void (card): interrupt bit 3, the card refused a byte: error 3 while a command waits, and the card goes off; else another try; inferred: from its code"
 0x080c932c,thumb,sim_clock_on_wait,sim,L3,"void (card): starts the card's clock (0x04007262) and waits 2 ms; observed: tools/drivers.py sim: writes 0x8900001c, calls 0x04007262"
+0x081a27cc,thumb,sim_lock_state_get_2,sim,L2,int (*to): 0x08081b06; inferred: from its code
 0x0823f4f0,thumb,sim_abilities_get,sim,L2,"void (*to, *size): the bits of what the phone can do for a SIM card: item 0x28, or the firmware's own table at 0x082c46c8; inferred: from its code"
+0x082592d2,thumb,sim_lock_cards_get,sim,L2,"int (*to): the cards of the SIM lock's settings, +0x724, 541 bytes; inferred: from its code"
+0x0825931a,thumb,sim_lock_head_get,sim,L2,int (*to): the first three words of the SIM lock's settings; inferred: from its code
+0x08259408,thumb,sim_lock_settings_get,sim,L2,"int (*to): the locks, the tries and the four lists of networks of the SIM lock's settings; inferred: from its code"
+0x082594de,thumb,sim_lock_record_hash,sim,L2,"int (kind, _, *to): a checksum of the SIM lock's settings, an identity and a part of the record; inferred: from its code"

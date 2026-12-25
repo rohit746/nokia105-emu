@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x042fb508,label,settings_keypad_light,settings,L1,"observed: the two numbers of item 0xd5c, as 0x0818f9e0 keeps them"
+0x04301164,label,settings_date_format,settings,L1,observed: item 0xd66 as 0x0804c746 keeps it
 0x04304780,label,settings_wallpaper_use_lines,settings,L1,observed: four such lines; 0x080a6946 reads it
 0x043065f8,label,settings_menu_lines,settings,L1,observed: ten such lines; 0x080e99ec reads it
 0x0802709c,thumb,settings_old_profile_options_window,settings,L1,"int (window, message, argument): the menu of a sound profile; the function of window 26:0130; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c9e8, what it calls and the texts it shows"
@@ -29,6 +31,8 @@ address,kind,name,module,level,evidence
 0x0804c5fa,thumb,settings_old_time_type_open,settings,L1,opens window 26:0088; inferred: it passes the table at 0x0811bc98
 0x0804c606,thumb,settings_old_date_type_window,settings,L1,"int (window, message, argument): the date to type; the function of window 26:0089; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bccc, what it calls and the texts it shows"
 0x0804c6c6,thumb,settings_old_date_type_open,settings,L1,opens window 26:0089; inferred: it passes the table at 0x0811bccc
+0x0804c740,thumb,date_format_get,settings,L2,uint (void): item 0xd66 as kept at 0x04301164; inferred: from its code
+0x0804c746,thumb,date_format_load,settings,L2,"void (void): reads item 0xd66 to 0x04301164, and writes 0 when it is missing; observed: runs; inferred: the rest, from its code"
 0x0804c830,thumb,settings_old_time_open,settings,L1,opens window 26:0085; inferred: it passes the table at 0x0811bb40
 0x0804c990,thumb,wallpaper_name_show,settings,L1,"void (void): shows the name of the wallpaper: a text for one of the firmware, else the name of the file; inferred: from its code"
 0x0804ca14,thumb,settings_old_backlight_window,settings,L1,"int (window, message, argument): the form for brightness and the light's time; the function of window 26:007f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bd44, what it calls and the texts it shows"
@@ -235,29 +239,41 @@ address,kind,name,module,level,evidence
 0x0818f9e0,thumb,settings_load,settings,L1,void (void): reads the settings of the phone at its start and writes the missing ones; inferred: from its code
 0x0818fb98,thumb,flight_mode_set,settings,L1,void (on): writes item 0xd6c; inferred: from its code
 0x0818fc28,thumb,language_set,settings,L2,"void (language): when 0x0818f560 says the phone has it: writes its number to 0x042fa1cc and to NV, and tells what depends on it; inferred: from its code"
+0x0818fc96,thumb,keypad_light_way_get,settings,L2,void *(*to): the two numbers of item 0xd5c as kept at 0x042fb508; inferred: from its code
+0x0818fccc,thumb,keypad_light_way_set,settings,L2,"void (milliseconds, when): writes item 0xd5c; inferred: from its code"
 0x08190482,thumb,input_setting_read,settings,L2,"byte (void): item 0xdb1, from item 0x294 at first; inferred: from its code"
+0x081905ac,thumb,keypad_light_choose,settings,L2,"void (which): one of five ways of the keypad's light for item 0xd5c: three times, only at night, or never; inferred: from its code"
 0x0819079a,thumb,app_code_asked,settings,L2,"byte (app): whether one of 7 apps asks for the code first, item 0xd61; inferred: from its code"
 0x08190940,thumb,old_lock_delay_get,settings,L2,"int (void): item 0xd5f, 0 without one; inferred: from its code"
 0x08190988,thumb,flight_mode_ask_get,settings,L2,"byte (void): item 0xd70, 0 without one; inferred: from its code"
+0x081909ae,thumb,end_key_locks_get,settings,L2,"byte (void): item 0xd60, 0 without it; inferred: from its code"
 0x081909e2,thumb,time_unset_get,settings,L2,byte (void): item 0xd74; inferred: from its code
 0x08190a3a,thumb,date_unset_get,settings,L2,byte (void): item 0xd73; inferred: from its code
 0x08190b52,thumb,clock_update_get,settings,L1,int (void): item 0xd8b: 1 when the network may set the clock; inferred: from its code
 0x08190baa,thumb,blacklist_calls_get,settings,L1,"int (void): whether the refused numbers hold for calls, from NV; inferred: from what it calls and the texts it shows"
+0x08190bd0,thumb,blacklist_calls_2_get,settings,L2,"byte (void): item 0xd79, 0 without it; inferred: from its code"
 0x08190bf6,thumb,blacklist_messages_get,settings,L1,"int (void): whether the refused numbers hold for messages, from NV; inferred: from what it calls and the texts it shows"
 0x08190c1c,thumb,old_blacklist_load,settings,L2,"byte (void): reads item 0xd7b, or writes an empty one; inferred: from its code"
+0x08190d2c,thumb,blacklist_has,settings,L2,"int (*number, kind): whether the list of 0xd7b refuses a number; kind 2 goes by item 0xd79, others by 0xd78; inferred: from its code"
 0x08190dea,thumb,whitelist_calls_get,settings,L2,"byte (void): item 0xd7c, 0 without one; inferred: from its code"
+0x08190e10,thumb,whitelist_calls_2_get,settings,L2,"byte (void): item 0xd7d, 0 without it; inferred: from its code"
 0x08190e60,thumb,whitelist_messages_get,settings,L2,"byte (void): item 0xd7e, 0 without one; inferred: from its code"
 0x08190e86,thumb,old_whitelist_load,settings,L2,byte (void): the same for item 0xd7f; inferred: from its code
+0x08190f94,thumb,whitelist_has,settings,L2,"int (*number, kind): the same for the list of 0xd7f; inferred: from its code"
+0x081910de,thumb,headset_changed,settings,L2,void (message): a headset came: notes it in item 0xda2 and takes its profile; or it went: takes the one before; inferred: from its code
 0x08191116,thumb,start_up_tone_get,settings,L2,byte (void): item 0xda8; inferred: from its code
 0x0819113c,thumb,welcome_note_get,settings,L2,"void (*to): reads item 0xdab, a length and 36 characters; inferred: from its code"
 0x081912d4,thumb,settings_code_load,settings,L1,"void (void): reads item 0xd68, a code and its length, or writes the first one; inferred: from its code"
 0x081913f8,thumb,wallpaper_get,settings,L2,"int (which, _, *to): reads item 0xd96: a picture's number, and its kind at +4; inferred: from its code"
+0x0819161a,thumb,home_screen_shows_reset,settings,L2,void (void): item 0xd8c as it is at first; inferred: from its code
 0x0819166e,thumb,wallpaper_record_get,settings,L2,void (*to): all 12 bytes of item 0xd96; inferred: from its code
 0x08191706,thumb,backlight_time_set,settings,L2,"void (milliseconds, second number): writes item 0xd9a; inferred: from its code"
 0x0819171e,thumb,brightness_get,settings,L2,byte (void): item 0xd99; inferred: from its code
 0x08191876,thumb,main_menu_look_set,settings,L2,void (look): writes item 0xd55 when it is one of 12 numbers; inferred: from its code
 0x08191986,thumb,home_screen_lines_show,settings,L2,"void (list): the four lines of what the home screen shows, each on or off; inferred: from its code"
 0x08191a18,thumb,home_screen_line_turn,settings,L2,void (which): turns one of them on or off; inferred: from its code
+0x08191cb8,thumb,date_text_make,settings,L2,"void (year, month, day, _, *to, size): a date as text, in the order of item 0xd66; inferred: from its code"
+0x08191e0e,thumb,date_text_make_2,settings,L2,"void (year, month, day, _, *to, size, long): the same, with four digits for the year or two; inferred: from its code"
 0x08191e9e,thumb,home_screen_shows_load,settings,L1,"void (void): reads item 0xd8c, what the home screen shows; inferred: from its code"
 0x08191ed8,thumb,time_format_set,settings,L2,"void (format): writes item 0xdac: 0 for 12 hours, 1 for 24; inferred: from its code"
 0x08191f34,thumb,media_volume_get,settings,L2,byte (void): item 0xd54; inferred: from its code
@@ -297,6 +313,7 @@ address,kind,name,module,level,evidence
 0x081d3510,thumb,wallpaper_dots_write,settings,L2,"int (*path, length, *dots, size, *file): writes the wallpaper's dots, and behind them the 11 bytes of 0x08057e1e; inferred: from its code"
 0x081d3606,thumb,wallpaper_store,settings,L2,"int (*picture): writes a picture's dots to a drive with room for them, and its size, drive and kind to item 0x2c1; 0 when none has room; inferred: from its code"
 0x081d4ef2,thumb,text_language_get,settings,L1,"int (void): the language of the phone's texts, as the list of languages has it; inferred: from what it calls and the texts it shows"
+0x081d4fb6,thumb,keypad_method_get,settings,L2,"ushort (void): item 0x2d2, 1 without it; inferred: from its code"
 0x081d7244,thumb,settings_old_ring_form_window,settings,L1,"int (window, message, argument): the form with a profile's ring and message tone; the function of window 26:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a54cc, what it calls and the texts it shows"
 0x081d730a,thumb,settings_old_message_tones_open,settings,L1,opens window 26:006e; inferred: it passes the table at 0x082a553c
 0x081d7338,thumb,settings_old_rings_window,settings,L1,"int (window, message, argument): the list of the rings, played while the list is on them; the function of window 26:006d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5504, what it calls and the texts it shows"
@@ -304,6 +321,10 @@ address,kind,name,module,level,evidence
 0x081d76dc,thumb,settings_old_message_tones_window,settings,L1,"int (window, message, argument): the tones for messages; the function of window 26:006e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a553c, what it calls and the texts it shows"
 0x081d7828,thumb,settings_old_ring_kinds_window,settings,L1,"int (window, message, argument): where a ring comes from; the function of window 26:0073; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a55ac, what it calls and the texts it shows"
 0x081d7a50,thumb,settings_old_ring_form_open,settings,L1,opens window 26:006c; inferred: it passes the table at 0x082a54cc
+0x081d7c84,thumb,sos_message_send,settings,L2,"void (void): sends the text of item 0xd89 to the numbers of 0xd8a, when item 0xd87 is on and a SIM is there; inferred: from its code"
+0x081d8678,thumb,sos_settings_load,settings,L2,void (void): reads items 0xd86 to 0xd8a and writes the missing ones; inferred: from its code
+0x081d87e4,thumb,sos_call_start,settings,L2,void (void): calls the numbers for help when item 0xd86 is on; inferred: from its code
+0x081d8818,thumb,sos_key_get,settings,L2,int (void): whether item 0x2ac is 1; inferred: from its code
 0x081d8b32,thumb,sending_ask_set,settings,L2,void (ask): writes item 0xd8e; inferred: from its code
 0x081d8b3e,thumb,settings_sending_ask_get,settings,L1,"int (void): an NV item of module 0x26, written with its first value when it isn't there; inferred: from what it calls and the texts it shows"
 0x081d8b5c,thumb,sim_name_reset,settings,L1,void (void): writes the first name of the SIM to item 0xd8f; inferred: from its code

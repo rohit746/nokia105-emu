@@ -4,6 +4,7 @@ address,kind,name,module,level,evidence
 0x080322ee,thumb,contact_to_record,contacts,L2,"int (*contact, *record): a contact as items 0x547 on have it, 0x38 bytes; 1 without one; inferred: from its code"
 0x080324ca,thumb,contact_to_stack_number,contacts,L2,"int (*contact, room, *to): a contact as items 0xf5 on have it, 0x60 bytes; 1 without one; inferred: from its code"
 0x080325a0,thumb,contact_of_record,contacts,L2,"int (*record, *contact): the other way round; 1 without one; inferred: from its code"
+0x080504a2,thumb,favourite_by_digit_get,contacts,L2,"uint (void): item 0x525, 0 without it; inferred: from its code"
 0x080504f2,thumb,contacts_view_get,contacts,L2,"int (void): item 0x524: 0 for names and numbers, 1 for names; inferred: from its code"
 0x0805059a,thumb,contacts_list_open,contacts,L1,"void (void): the line Names: opens the list of the contacts, or says that they aren't ready; inferred: from what it calls and the texts it shows"
 0x08050642,thumb,contacts_choose_open,contacts,L1,"void (...): hands its arguments to 0x080acf9a, which opens the list of the contacts to choose from; inferred: from what it calls and the texts it shows"
@@ -12,6 +13,7 @@ address,kind,name,module,level,evidence
 0x080509e2,thumb,contacts_delete,contacts,L1,void (void): the line Delete: one by one or all; inferred: from what it calls and the texts it shows
 0x08050a18,thumb,contacts_copy,contacts,L1,void (void): the line Copy: 0x080a9f72 with the text Copy; inferred: from what it calls and the texts it shows
 0x08050a4a,thumb,contacts_move,contacts,L1,void (void): the line Move: 0x080a9f72 with the text Move; inferred: from what it calls and the texts it shows
+0x08050ac4,thumb,screened_number_is,contacts,L2,"int (*number, length): whether a number is one of the screened ones; item 0x25b says how many digits from the end count; inferred: from its code"
 0x08050ba4,thumb,contacts_screened_find,contacts,L1,int (*number): whether a number is one of the list of screened numbers; inferred: from what it calls and the texts it shows
 0x08050c18,thumb,screened_number_add,contacts,L1,"int (*number, length): puts a number among the at most 10 of item 0x52e, by their order; inferred: from its code"
 0x08050da8,thumb,contacts_screened_add,contacts,L1,int (*number): puts a number on the list of screened numbers; inferred: from what it calls and the texts it shows

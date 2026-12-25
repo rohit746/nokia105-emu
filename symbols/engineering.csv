@@ -161,7 +161,9 @@ address,kind,name,module,level,evidence
 0x0818b6ce,thumb,engineering_monkey_open,engineering,L1,opens window 0f:00a2; inferred: it passes the table at 0x08116004
 0x0818b86c,thumb,engineering_sar_window,engineering,L1,"int (window, message, argument): the phone's SAR values; the function of window 0f:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081162f4, what it calls and the texts it shows"
 0x0818b910,thumb,engineering_bands_window,engineering,L1,"int (window, message, argument): the bands and the panel's name; the function of window 0f:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116324, what it calls and the texts it shows"
+0x0818b9de,thumb,engineering_forwarding_window,engineering,L2,"int (window, message): the switch for asking at the start whether calls are diverted, item 0xd1a; inferred: from its code"
 0x0818bb60,thumb,engineering_choice_open,engineering,L1,int (function): opens window 0f:0099 with a list for the function that is given: the engineering menu's switches; 3 when it can't; inferred: from what it calls and the texts it shows
+0x0818c460,thumb,engineering_call_until_connected_window,engineering,L2,"int (window, message): the switch for calling until somebody answers, item 0xd2f; inferred: from its code"
 0x0818c646,thumb,engineering_menu_window,engineering,L1,"int (window, message, argument): the engineering menu, with its submenus; the function of window 0f:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115fc8, what it calls and the texts it shows"
 0x0818cae2,thumb,auto_answer_get,engineering,L2,byte (void): item 0xd1f; inferred: from its code
 0x0818cd16,thumb,engineering_card_log_set,engineering,L1,void (on): starts or ends the log on the card and writes item 0xd1b; inferred: from its code
@@ -176,6 +178,7 @@ address,kind,name,module,level,evidence
 0x0818cf22,thumb,engineering_agent_on_set,engineering,L2,void (on): writes item 0xd24; inferred: from its code
 0x0818cf56,thumb,engineering_profile_on_set,engineering,L2,void (on): writes item 0xd25; inferred: from its code
 0x0818cf64,thumb,engineering_barring_get,engineering,L2,"byte (void): item 0xd2a, 0 without one; inferred: from its code"
+0x0818cfac,thumb,message_stored_first_get,engineering,L2,"byte (void): item 0xd2d, 0 without it; inferred: from its code"
 0x0818cfde,thumb,engineering_monkey_window,engineering,L1,"int (window, message, argument): the switches for a test with random keys; the function of window 0f:00a2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116004, what it calls and the texts it shows"
 0x0818d4a6,thumb,engineering_licence_window,engineering,L1,"int (window, message, argument): the first text about open source software; the function of window 0f:00a1; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811603c, what it calls and the texts it shows"
 0x0818d5ec,thumb,engineering_licence_text_window,engineering,L1,"int (window, message, argument): where the statement about open source software is; the function of window 0f:00b2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116074, what it calls and the texts it shows"

@@ -1,4 +1,5 @@
 address,kind,name,module,level,evidence
+0x0802813e,thumb,files_list_entry_add,files,L2,"void (*folder, length, what, *found): makes an entry of 0x224 bytes of a file or folder that was found: path, two dates, size and kind, for the list; inferred: from its code"
 0x08028900,thumb,files_choose_message_do,files,L1,"int (window, message, argument): what the windows that choose a file do with the messages of the file system; inferred: from what it calls and the texts it shows"
 0x08029356,thumb,files_choose_list_window,files,L1,"int (window, message, argument): the files of a folder, to take one or some; the function of window 15:0021; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08118224, what it calls and the texts it shows"
 0x08029ec6,thumb,files_choose_tabs_window,files,L1,"int (window, message, argument): tabs for the phone and the memory card, each with a list to choose a file in; inferred: from what it calls and the texts it shows"
@@ -8,6 +9,7 @@ address,kind,name,module,level,evidence
 0x08037f6e,thumb,usb_menu_open,files,L1,"int (void): opens window 11:0013 with what the phone can be for a computer, if 0x08037f28 says that there is a choice; 1 when it is open; x; inferred: from what it calls and the texts it shows"
 0x0803819e,thumb,files_memory_window,files,L1,"int (window, message, argument): the used and free space of the phone and the card; the function of window 15:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829f56c, what it calls and the texts it shows"
 0x08038228,thumb,files_memory_open,files,L1,opens window 15:0013; inferred: it passes the table at 0x0829f56c
+0x0804987a,thumb,files_list_make,files,L2,"void *(_, _): a long list of files, a virtual array with entries of 0x224 bytes; inferred: from its code"
 0x0808c0e8,thumb,file_copy,files,L2,"int (*job): copies a file or makes a folder at the target, with its date; inferred: from its code"
 0x0808ceec,thumb,files_picture_open,files,L1,opens window 15:0008; inferred: it passes the table at 0x0811f390
 0x0808d4ae,thumb,files_picture_window,files,L1,"int (window, message, argument): a picture of the folder, full size; the function of window 15:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811f390, what it calls and the texts it shows"

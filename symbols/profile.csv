@@ -6,10 +6,17 @@ address,kind,name,module,level,evidence
 0x0805031e,thumb,profile_quick_open,profile,L1,opens window 0x9; inferred: it passes the table at 0x082a5c78
 0x08192a3e,thumb,call_volume_get,profile,L2,"int (void): the active profile's value 4, its byte 2, the volume of a call; inferred: from its code"
 0x081ad3d4,thumb,profile_active_load,profile,L1,"void (void): reads items 0xd9b and 0xd9c, the active profile and the one before; inferred: from its code"
+0x081ad570,thumb,profile_copy,profile,L2,"void (profile, *to): copies a profile, 616 bytes; inferred: from its code"
 0x081ad834,thumb,profile_before_set,profile,L2,void (profile): writes item 0xd9c; inferred: from its code
 0x081ad912,thumb,profile_own_set,profile,L2,int (void): marks the active profile as the owner's own at +0x263 and gives it a name when it has none; 1; inferred: from its code
+0x081ada48,thumb,profile_counting_get,profile,L2,"byte (void): the profile whose values count: item 0xd9b, or 0xd9c when item 0xd63 is on; inferred: from its code"
 0x081ada5c,thumb,profile_value_get,profile,L2,"int (_, profile, which): one value of a profile, by its number: 22 of them, the bytes 0 to 0x10 and 0x260 to 0x264 in another order; inferred: from its code"
 0x081adafa,thumb,profile_value_set,profile,L2,"void (profile, which, ...): writes one value of a profile, by its number; inferred: from its code"
+0x081adc7c,thumb,sound_volume_of_kind,profile,L2,"int (profile, kind): the volume for a kind of sound, from the profile or a fixed one; inferred: from its code"
+0x081add10,thumb,sound_tone_of_kind,profile,L2,"int (sim, profile, kind): the tone for a kind of sound; inferred: from its code"
 0x081ae2a4,thumb,profile_tone_file_read,profile,L2,"int (kind, profile, *to, more, *path): reads the name of a tone's file, 0x202 bytes, from envset.ini; inferred: from its code"
 0x081ae4ac,thumb,profile_tone_file_write,profile,L2,"int (kind, profile, name by value, more, *path): writes it, and makes the file longer when it has to; inferred: from its code"
+0x081ae7a0,thumb,profile_kept_change,profile,L2,"void (profile, *from): changes the profile that is kept in memory; inferred: from its code"
+0x081d8ece,thumb,headset_profile_take,profile,L2,void (void): keeps the active profile in item 0xda5 and takes that of the headset; inferred: from its code
+0x081d8ef6,thumb,headset_profile_leave,profile,L2,void (void): takes the profile of item 0xda5 again; inferred: from its code
 0x082a5c78,label,profile_quick_table,profile,L1,"observed: the tags of window 0009, up to 0xf029; 0x081ac038 reads it"

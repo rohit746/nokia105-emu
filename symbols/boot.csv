@@ -273,6 +273,7 @@ address,kind,name,module,level,evidence
 0x04037968,thumb,devices_config_2,boot,L2,void *(void): the record at 0x043013c0; observed: tools/drivers.py tour --module boot: runs
 0x0404a604,thumb,nv_uart_kind_get,boot,L3,int (void): a byte of the fixed NV data; observed: tools/boot.py --calls: returns 0
 0x040c4152,thumb,flash_layout_init,boot,L3,"int (void): sends the flash its ID command, looks the chip up and works out the storage areas from the chip's entry; 0 if the chip isn't known; observed: tools/boot.py --calls: returns 1"
+0x0432cd84,label,production_settings,boot,L1,observed: item 0x16 as 0x04025ea4 reads it
 0x043fc000,label,page_table_boot1,boot,L1,"inferred: the first stage's translation table, which boot1:0x400088ac fills and 0x00004994 gives to the MMU"
 0x080049ba,thumb,power_picture_show,boot,L1,"draws the picture at switching on (argument 0) or off, with its tone unless the profile's byte at 0x10 is set; inferred: from its code"
 0x0800aa52,thumb,audio_services_init,boot,L3,"void (void): the audio library and its thread ""T_AUD_DSP""; observed: tools/boot.py --calls: runs once"

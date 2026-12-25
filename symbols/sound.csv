@@ -149,6 +149,8 @@ address,kind,name,module,level,evidence
 0x080ca8f8,thumb,sound_codec_switches_get,sound,L2,"int (*name, which, *out): the eight switches in a halfword of a record, from +0x14 on, a byte each; inferred: from its code"
 0x080cab1c,thumb,sound_speech_records_load,sound,L2,int (void): reads as many records of item 0x1b0 as item 0x1ae says into a list; inferred: from its code
 0x0819200a,thumb,sound_allowed,sound,L1,"int (kind, ...): whether a sound of this kind may play now; in a call items 0xd59 and 0xd5a say it for a second call and a message; inferred: from its code"
+0x08192808,thumb,beep_in_call,sound,L2,"void (_, ms): a short tone, when item 0xd5b allows it; inferred: from its code"
+0x0819285c,thumb,sound_of_kind_play,sound,L2,"void (sim, _, _, _, kind, then): plays a sound by its kind, with the tone and the volume of the profile; the kinds 0x14 to 0x16 are short tones in a call; inferred: from its code"
 0x081e85fa,thumb,sound_codec_volume_set,sound,L2,"int (step, kind): sets the codec's gain and the gain of the samples from a record of item 0x1aa, +0x40 on, for a step of the volume; inferred: from its code"
 0x081e8fd2,thumb,radio_volume_set,sound,L2,"void (step, kind): the same for the radio, whose codec gains are from +0x19a on; inferred: from its code"
 0x0822c53a,thumb,sound_dump_file_open,sound,L2,"int (on, which): opens or closes a file of samples for a test; inferred: from its code"

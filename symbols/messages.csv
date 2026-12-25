@@ -3,10 +3,13 @@ address,kind,name,module,level,evidence
 0x08037102,thumb,message_boxes_load,messages,L2,"void (*to): reads item 0x2e8, 500 numbers, or writes 500 zeros; inferred: from its code"
 0x0803724e,thumb,messages_order_set,messages,L1,"void (order): keeps by what the messages are sorted, in NV, and sorts them; inferred: from what it calls and the texts it shows"
 0x08037298,thumb,messages_characters_set,messages,L2,void (which): keeps in item 0x2ea whether messages are sent with all characters; inferred: from its code
+0x080372ac,thumb,messages_characters_default,messages,L2,"void (void): sets item 0x2ea by item 0x26d: 0 for 1 or 2, else 1; inferred: from its code"
 0x080372d6,thumb,messages_same_centre_set,messages,L2,"void (sim, on): writes item 0x2d8, whether answers go by the message's own centre; inferred: from its code"
 0x08037306,thumb,messages_settings_load,messages,L2,"void (void): reads the settings of the messages, items 0x2d6 to 0x2ea, and writes the missing ones; inferred: from its code"
+0x080377b6,thumb,messages_start,messages,L2,"void (void): tells the protocol stack the functions that keep messages, and hands it a flag that is 1 when item 0x26f is 0; inferred: from its code"
 0x08037824,thumb,messages_sending_sim_get,messages,L2,byte (void): item 0x2d9: 1 to ask which SIM sends; inferred: from its code
 0x08037850,thumb,messages_delivery_report_set,messages,L2,"void (sim, on): writes item 0x2d7; inferred: from its code"
+0x080378a4,thumb,message_service_get,messages,L2,"int (void): 1 when item 0x2dc is 1 or 3, else 0; inferred: from its code"
 0x080378f2,thumb,message_memory_get,messages,L2,"int (void): item 0x2db: 1 for the SIM card, 2 for the phone; inferred: from its code"
 0x0803797a,thumb,messages_not_busy,messages,L2,int (void): whether the byte at 0x04348280 is 0; inferred: from its code
 0x080379c2,thumb,message_shown_get,messages,L2,"void *(void): the record of the message that is shown, of those at 0x04349ae0; inferred: from its code"
@@ -17,18 +20,24 @@ address,kind,name,module,level,evidence
 0x08037c94,thumb,messages_sim_get,messages,L2,"int (void): the word at 0x0434ae6c, which 0x08037c7e writes; inferred: from its code"
 0x08037c9c,thumb,messages_sim_2_set,messages,L2,int (sim): keeps a SIM in the word at 0x0434ae70; only 0 is allowed; inferred: from its code
 0x08037e60,thumb,messages_flash_number_open,messages,L1,void (void): opens window 06:0056 with the number that the menu is on; inferred: from what it calls and the texts it shows
+0x08073592,thumb,message_send_request,messages,L2,"void (reference, service, *centre, *text, more, *, thread): sends 0x13ef with a message to the protocol stack; inferred: from its code"
+0x08073752,thumb,message_numbers_allowed,messages,L2,"int (sim, *centre, *number): when only fixed numbers are allowed: whether the number is one, and the centre too when item 0x1e7 says so; 0, or an error; inferred: from its code"
 0x08073df6,thumb,message_memory_first,messages,L1,"int (sim, *to): a number for the memory that new messages go to; inferred: from its code"
+0x0807488e,thumb,messages_sim_init,messages,L1,inferred: clears what the stack keeps of the messages of a SIM and reads item 0x1a
 0x08074a98,thumb,card_message_state_take,messages,L2,"int (*signal, *sim): keeps the last reference and whether messages fit, from the SIM card or, when that failed, from items 0x1d9 and 0x1da; inferred: from its code"
 0x08074cb4,thumb,message_validity_of,messages,L1,"void (code, *seconds): the relative validity of 3GPP 23.040 in time; inferred: from its code"
 0x08074e1c,thumb,message_address_read,messages,L1,"(*reader, *packet, *to): reads a phone number of a message as 3GPP 23.040 has it; inferred: from its code"
 0x080751f8,thumb,message_header_element_read,messages,L1,"(*header, *to): reads an element of the header in front of a message's text; inferred: from its code"
 0x0807540a,thumb,message_time_read,messages,L1,"void (*reader, *packet, _, *to): reads a time of 3GPP 23.040: seven bytes, their digits swapped; inferred: from its code"
 0x080754cc,thumb,message_coding_read,messages,L1,"void (...): reads the byte that says which alphabet a message has, and its class; inferred: from its code"
+0x08075730,thumb,message_deliver_read,messages,L2,"int (*data, *message, own_time): reads a message that came in; with own_time it writes the phone's clock over the time the network gave; inferred: from its code"
 0x08076768,thumb,message_record_check,messages,L1,int (*record): whether what a message's record holds is a message; inferred: from its code
+0x08076b60,thumb,message_place_find,messages,L2,"uint (sim, *where, order, by, *, *state): a free place for a message: *where is 1 in the phone or 2 on the SIM, which order 0 tries first and 1 last; 0xffff when both are full; inferred: from its code"
 0x08076c7c,thumb,message_record_make,messages,L2,"void (*record, sim, state, *centre, *packet, *when): makes the 0xe8 bytes of a message; 8 and 9, for reports, become the states 1 and 2; inferred: from its code"
 0x08076d40,thumb,message_record_centre_get,messages,L1,"int (*record, *to): the message centre of a record; inferred: from its code"
 0x080777f0,thumb,message_record_read,messages,L1,"void (*record, ...): the parts of a message's record: state, packet and time; inferred: from its code"
 0x08080f40,thumb,message_record_store,messages,L1,"int (...): hands a message's record to the function that keeps it, the app's 0x08036fda or the stack's; inferred: from its code"
+0x08080f86,thumb,stack_messages_load,messages,L2,void (void): reads the state of all messages of the stack; item 0x2c says how many there can be; inferred: from its code
 0x080810a4,thumb,message_record_store_2,messages,L1,int (...): the same for 0x0803700e; inferred: from its code
 0x0808e3b4,thumb,messages_menu_groups_register,messages,L2,void (void): 0x08000a0c with module 0x06 and the groups at 0x082aabf0; inferred: from its code
 0x0808e3c4,thumb,messages_delete_tabs_window,messages,L1,"int (window, message, argument): the tabs around the two lists that delete messages; the function of window 06:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081201f4, what it calls and the texts it shows"
@@ -110,6 +119,7 @@ address,kind,name,module,level,evidence
 0x081c37a2,thumb,messages_drafts_window,messages,L1,"int (window, message, argument): the drafts; the function of window 06:0019; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829dbe8, what it calls and the texts it shows"
 0x081c3a22,thumb,messages_screened_window,messages,L1,"int (window, message, argument): the messages of screened numbers; the function of window 06:001a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829dbb8, what it calls and the texts it shows"
 0x081c489c,thumb,messages_menu_open,messages,L1,opens window 0x51; inferred: it passes the table at 0x0829da68
+0x081c48da,thumb,numbers_marked_get,messages,L2,"byte (void): item 0x2e0, or what is kept of it; inferred: from its code"
 0x081c496c,thumb,messages_read_window,messages,L1,"int (window, message, argument): a message as text; the function of window 06:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e880, what it calls and the texts it shows"
 0x081c52de,thumb,message_delete_ask,messages,L1,"void (void): the item Delete: asks, or says that a locked message can't be deleted; inferred: from what it calls and the texts it shows"
 0x081c539e,thumb,messages_item_do,messages,L1,"void (window, item): does what the item of a message's menu says; inferred: from what it calls and the texts it shows"
@@ -167,6 +177,7 @@ address,kind,name,module,level,evidence
 0x081cc21e,thumb,messages_dictionary_window,messages,L1,"int (window, message, argument): the switch of the dictionary for typing; the function of window 06:007b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829e598, what it calls and the texts it shows"
 0x081cc4ce,thumb,messages_list_number_open,messages,L1,opens window 06:0066; inferred: it passes the table at 0x0829e250
 0x081cc5f4,thumb,broadcast_topics_count_set,messages,L2,"void (sim, count): writes one of the two numbers of item 0x2e6; inferred: from its code"
+0x081cc6ee,thumb,broadcasts_on_load,messages,L2,"void (sim): reads item 0x2e1, and starts it with item 0x260; inferred: from its code"
 0x081cc75e,thumb,broadcast_languages_get,messages,L2,"void (sim, *to): reads item 0x2e4, or takes all languages; inferred: from its code"
 0x081cc826,thumb,broadcasts_count_get,messages,L2,int (sim): one of the two numbers of item 0x2e5; inferred: from its code
 0x081cc8f0,thumb,broadcast_languages_list,messages,L2,"void (*out, 16 bytes): makes the numbers of the languages that are on, by the table at 0x0829e93c; the first byte turns all on; inferred: from its code"
@@ -209,10 +220,12 @@ address,kind,name,module,level,evidence
 0x0821403e,thumb,message_new_clear,messages,L2,"void (void): clears the 1,032 bytes at 0x04348290 of a new message; inferred: from its code"
 0x0821404e,thumb,message_text_clear,messages,L2,"void (void): clears the 2,240 bytes at 0x04348728 of its text; inferred: from its code"
 0x0821508a,thumb,message_byte_287_set,messages,L2,void (value): the byte at 0x04348287; inferred: from its code
+0x08215090,thumb,message_send_go_on,messages,L1,"inferred: sends a new message to its next number, or stores it first"
 0x08215646,thumb,message_recipients_clear,messages,L2,"void (void): 0 to the byte at 0x04348294, how many recipients there are; inferred: from its code"
 0x0821564e,thumb,message_recipient_find,messages,L1,"int (*number, ...): whether a number is among the recipients; inferred: from what it calls and the texts it shows"
 0x0821573e,thumb,message_sim_set,messages,L2,void (sim): the byte at 0x04348284; inferred: from its code
 0x0821574a,thumb,message_text_make,messages,L1,int (*text): puts the parts of a message together into one text; inferred: from what it calls and the texts it shows
+0x082158dc,thumb,message_sending_make,messages,L2,"void *(void): the record of a message that is sent, 0xe64 bytes; +0x1f is 0 when item 0xd2d is on; inferred: from its code"
 0x08215902,thumb,message_save,messages,L1,int (box): keeps the new message in a box; 0xd when there is no place; inferred: from what it calls and the texts it shows
 0x0829a23c,label,message_alphabet,messages,L1,"observed: 128 characters of 16 bits, the alphabet of 3GPP 23.038"
 0x0829a33c,label,message_alphabet_more,messages,L1,observed: the same for the second table; no character is a space there
