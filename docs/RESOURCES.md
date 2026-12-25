@@ -1,6 +1,7 @@
-# The resource image
+# The MOCOR resource image (`sres0001`)
 
-rsrc, 2,355,816 bytes that start with `sres0001`, has what the phone shows and
+`rsrc`, 2,355,816 bytes in the Nokia 105 (TA-1423, SC6531E) firmware that start
+with `sres0001`, has what the phone shows and
 plays: pictures, animations, tones, texts in 13 languages, fonts, the
 dictionaries of the text input, colours and rectangles. It lies in the flash as
 576 LZMA pages ([FLASH.md](FLASH.md)) and is mapped at `0x08500000`. The code that

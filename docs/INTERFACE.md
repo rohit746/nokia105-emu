@@ -1,6 +1,7 @@
-# The tables of the interface
+# The tables of the Series 30+ interface
 
-What the phone shows and what its keys do is mostly in tables: a window is a
+What the Nokia 105 (TA-1423, Series 30+ / MOCOR) shows and what its keys do is
+mostly in tables: a window is a
 stream of tags with the address of its function, a menu a table of items, a dial
 code a line with a number. This file says how they look, what reads them and
 where they lead. `docs/interface/` has what is in them, and `tools/interface.py
