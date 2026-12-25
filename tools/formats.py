@@ -45,7 +45,6 @@ COUNTED = PARSED, RAW, READ, NONE
 PARTS = "image", "pack", "module", "logo", "lang", "cscs"       # of the resource image, beside its types
 TYPES = "pictures", "animations", "sounds", "texts", "fonts", "others", "colours", "rectangles"
 DSP = "head", "program", "patch"
-MORE_PICTURES = "CK", "VM"              # kinds that the decoder takes and the image has none of (0x0405af7c)
 ITEMS = "docs/nv-items.csv"             # in the column code: that table has the functions of an item
 
 # the functions of the file system that open a file, and those that only hand a path on to one:
@@ -110,7 +109,7 @@ def universe():
     import flashmap
     import pictures
     return {*(f"flash:{r.name}" for r in flashmap.load()), *(f"resource:{name}" for name in (*PARTS, *TYPES)),
-            *(f"picture:{name}" for name in (*(kind.__name__ for kind in pictures.FORMATS), *MORE_PICTURES)),
+            *(f"picture:{kind.__name__}" for kind in pictures.FORMATS),
             *(f"table:{name}" for name in tables()),
             *(f"dsp:{name}" for name in DSP), *kept_items()}
 
@@ -144,7 +143,8 @@ def known(layout):
         if isinstance(field, records.Layout) and not name.startswith(records.UNKNOWN):
             a, b = known(field)
         else:
-            a, b = 0 if name.startswith(records.UNKNOWN) else field.size, field.size
+            b = field.size or 1     # what takes the rest of a record has no size
+            a = 0 if name.startswith(records.UNKNOWN) else b
         told, size = told + times * a, size + times * b
     return told, size
 
@@ -159,6 +159,8 @@ def storage_problems(row, kinds):
     if len({id(k.layout) if k else None for k in kinds}) > 1 and any(len(k.layout.fields) > 1 for k in kinds if k):
         yield "its items have different layouts"
     if None in kinds:
+        if row.parser not in ("", "records.of"):        # a parser of its own, as a file has
+            return
         if row.state != NONE:
             yield f"records.py has no layout for an item of it, so it is {NONE!r}, not {row.state!r}"
         return

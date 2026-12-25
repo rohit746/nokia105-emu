@@ -2,11 +2,13 @@ address,kind,name,module,level,evidence
 0x04304840,label,home_go_to_entries,home,L1,observed: 28 pairs of a text and a function; 0x08220070 reads it
 0x080011c4,thumb,home_applet_classes_register,home,L2,void (void): 0x08000eac with module 0x00 and the applets at 0x08112518; inferred: from its code
 0x080011fe,thumb,home_applet_make,home,L1,"void (*object, applet): makes the object of the applet 0x8001, the home screen and all that has none of its own; inferred: from the class at 0x08299840"
+0x08001580,thumb,sims_unusable_note,home,L2,"int (void): 1 when 0x08001514 gives 3 and one of two flags of the SIMs is 0, and writes 3 to item 0xd90 then; else 0; inferred: from its code"
 0x080034b4,thumb,home_switched_off_open,home,L1,opens window 0x2c; inferred: it passes the table at 0x08115c1c
 0x080034b6,thumb,home_switched_off_open_2,home,L1,opens window 0x2c; inferred: it passes the table at 0x08115c1c
 0x080044b0,thumb,home_welcome_open,home,L1,opens window 0x2f; inferred: it passes the table at 0x08115b9c
 0x080045b2,thumb,home_welcome_window,home,L1,"int (window, message, argument): the welcome note over the home screen, which a timer takes away; the function of window 0x2f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b9c, what it calls and the texts it shows"
 0x080046e4,thumb,home_power_off_open,home,L1,opens window 0x26; inferred: it passes the table at 0x08115b64
+0x08004960,thumb,first_start_open,home,L2,"void (void): locks the keys and opens the choice of the language at the first start, by item 0x2c6; inferred: from its code"
 0x08004b92,thumb,home_power_off_window,home,L1,"int (window, message, argument): the last screen when the phone switches off; the function of window 0x26; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b64, what it calls and the texts it shows"
 0x08004ea0,thumb,home_switched_off_window,home,L1,"int (window, message, argument): what shows while the phone is off, and turns it on or off again; the function of window 0x2c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115c1c, what it calls and the texts it shows"
 0x080360ec,thumb,home_charging_open,home,L1,opens window 0x29; inferred: it passes the table at 0x0829d888
@@ -40,10 +42,13 @@ address,kind,name,module,level,evidence
 0x0812b104,label,home_go_to_table,home,L1,"observed: the tags of window 0003, up to 0xf029; 0x081ac038 reads it"
 0x081854c6,thumb,home_window,home,L1,"int (window, message, argument): the home screen, window 1: clock, notes of missed calls and messages, and what each key opens; inferred: from what it calls and the texts it shows"
 0x08185c9e,thumb,home_window_open,home,L2,"void (void): opens window 1 with three empty soft keys, unless it is open, and the note of a word at 0x042fa0dc when that isn't 0; inferred: from its code"
+0x08185dbc,thumb,home_look_draw,home,L2,"int (window, message, argument): 0x081d4520 when item 0xd69 is 0, else 0; inferred: from its code"
 0x081ab4f2,thumb,home_idle_picture_open,home,L1,opens window 0x60; inferred: it passes the table at 0x0829c784
+0x081d4520,thumb,home_screen_draw,home,L2,"int (window, message, argument): draws the home screen, its clock when the first byte of item 0xd8c is on; inferred: from its code"
 0x081d6b8c,thumb,home_locked_clock_window,home,L1,"int (window, message, argument): the clock of the locked phone; the function of window 0x7d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811ada0, what it calls and the texts it shows"
 0x081d6d10,thumb,home_locked_clock_open,home,L1,opens window 0x7d; inferred: it passes the table at 0x0811ada0
 0x0821db28,thumb,home_idle_picture_window,home,L1,"int (window, message, argument): the picture and the clock when nothing happens; the function of window 0x60; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c784, what it calls and the texts it shows"
+0x0821de3e,thumb,home_idle_picture_place,home,L1,"inferred: where the idle screen puts its clock, by item 0xd80"
 0x0821f7cc,thumb,home_go_to_ring,home,L2,void (void): the entry Ringing tone: 0x0821f99a with 0; inferred: from its code
 0x0821f7d0,thumb,home_go_to_message_tone,home,L2,void (void): the entry Msg. alert tone: 0x0821fb14 with 0; inferred: from its code
 0x0821f7d4,thumb,home_go_to_vibration,home,L2,void (void): the entry Vibrating alert: 0x0821fa5c; inferred: from its code

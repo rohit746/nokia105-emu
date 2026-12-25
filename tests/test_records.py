@@ -134,9 +134,93 @@ class Layouts(unittest.TestCase):
         self.assertEqual(kind.read(kind.write(kind.make(hash=records.code_hash(code))))["hash"], records.code_hash(code))
 
     def test_an_item_without_fields_of_its_own(self):
-        kind = records.of(0x13)
+        kind = records.of(0xe)
         self.assertEqual([name for _, _, name in records.fields(kind.layout)], ["unknown_0"])
         self.assertIsNone(records.of(0x2c0))
+
+
+    def test_a_text_without_a_size(self):
+        """The text of an assertion takes what is left of its item."""
+        kind = records.of(0x19b)
+        for data in (b"\x07\x01", b"\x07\x01made up", b"\x07\x01\0\xff" * 9):
+            values = kind.read(data)
+            self.assertEqual((values["number"], values["text"].encode("latin-1")), (0x107, data[2:]))
+            self.assertEqual(kind.write(values), data)
+        self.assertRaises(ValueError, kind.read, b"\7")
+        self.assertRaises(ValueError, records.Layout, ("text", records.Rest()), ("more", records.U8))
+
+    def bytes_of(self, item, **fields):
+        kind = records.of(item)
+        return {n: b for n, b in enumerate(kind.write(kind.make(**fields))) if b}
+
+    def test_what_the_phone_can_do(self):
+        self.assertEqual(self.bytes_of(3, revision=1, early_classmark=2, service_version=3, classmark_3=4, service_prompt=5,
+                                       text_telephone=6, ciphers=[7], bands=[8, 9, 0, 10, 11, 12], power_classes=[13, 14, 15, 16],
+                                       packet_class=17, packet_2_class=18, half_rate=19, speech=[20, 0, 0, 0, 21], data=[22],
+                                       commands_when_charging=23, quiet_start=24, camp_a8=25, camp_aa=26, camp_ac=27),
+                         {0: 1, 1: 2, 4: 3, 8: 4, 0xc: 5, 0x17: 6, 0x18: 7, 0x29: 8, 0x2a: 9, 0x2c: 10, 0x2d: 11, 0x2e: 12,
+                          0x33: 13, 0x34: 14, 0x35: 15, 0x36: 16, 0x3b: 17, 0x3f: 18, 0x44: 19, 0x46: 20, 0x4a: 21, 0x4b: 22,
+                          0x52: 23, 0x7a: 24, 0xa8: 25, 0xaa: 26, 0xac: 27})
+
+    def test_small_ones_of_the_protocol_stack(self):
+        self.assertEqual(self.bytes_of(0x13, rest_check=1, repeats_check=2, band_indicators=3), {4: 1, 6: 2, 7: 3})
+        self.assertEqual(self.bytes_of(0x1c, on=1, bands=[dict(below=2, bonus=3), {}, {}, dict(below=4, bonus=5)]),
+                         {0: 1, 1: 2, 2: 3, 7: 4, 8: 5})
+        self.assertEqual(self.bytes_of(0x1c5, ring_twice=1, answerer_shown=2, serial_mode=3, echo=4, registration_told=5,
+                                       errors=6, events=0x708), {0: 1, 2: 2, 4: 3, 6: 4, 7: 5, 9: 6, 10: 8, 11: 7})
+        self.assertEqual(self.bytes_of(0x1e7, count=2, places=[4, 3, 2, 1], usim_test=5, flags=6),
+                         {0: 2, 4: 4, 5: 3, 6: 2, 7: 1, 8: 5, 0x14: 6})
+        self.assertEqual(self.bytes_of(0xd5c, milliseconds=0x201, when=3), {0: 1, 1: 2, 4: 3})
+
+    def test_the_payments(self):
+        kind = records.of(0x2d4)
+        data = kind.write(kind.make(size=0x450, count=5, payments=[{}, dict(time=9, transaction="AB", reference="1", to="made@up",
+                                                                             amount="7", status="Pending", text="none")],
+                                    oldest=dict(text="y" * 39)))
+        one = data[8 + 0xdc:][:0xdc]
+        self.assertEqual({n: b for n, b in enumerate(data[:8 + 0xdc]) if b}, {0: 0x50, 1: 4, 4: 5})
+        self.assertEqual({at: one[at:at + 2] for at in (0, 4, 0x1d, 0x32, 0x8e, 0x97, 0xb1)},
+                         {0: b"\t\0", 4: b"AB", 0x1d: b"1\0", 0x32: b"ma", 0x8e: b"7\0", 0x97: b"Pe", 0xb1: b"no"})
+        self.assertEqual((data[-40:], len(data)), (b"\0" + b"y" * 39, 0x450))
+
+    def test_the_account(self):
+        data = self.bytes_of(0x2d5, servers=["1", "2"], help=[dict(number="3", address="4"), dict(number="5", address="6")],
+                             registered=7, sim=8, subscriber="9", account=dict(sim=10, subscriber="a", address="b", status="c",
+                                                                               pin_set="Y", pin_kind="d", bank="e", bank_account="f"))
+        self.assertEqual(data, {4: 0x31, 0x14: 0x32, 0x24: 0x33, 0x34: 0x34, 0x5d: 0x35, 0x6d: 0x36, 0x96: 7, 0x97: 8, 0xb8: 0x39,
+                                0xd0: 10, 0xdc: 0x61, 0x112: 0x62, 0x140: 0x63, 0x17d: 0x59, 0x18a: 0x64, 0x197: 0x65, 0x1c0: 0x66})
+
+
+class SimLock(unittest.TestCase):
+    """Where the SIM lock's fields are. Nothing here is of a real phone."""
+
+    def test_the_record_of_the_factory(self):
+        layout = records.LOCK_RECORD
+        self.assertEqual(layout.size, nvstore.Parameters.RECORD)
+        for name, (at, size) in nvstore.Parameters.FIELDS.items():
+            self.assertEqual((layout.fields[name][0], layout.fields[name][1].size), (at, size), name)
+        network = dict(country=234, network=5, digits=2)
+        values = layout.make(settings_size=0x14ec, settings=dict(
+            sims=1, locks=3, tries=9, networks=dict(count=1, entries=[network]),
+            network_subsets=dict(count=1, entries=[dict(network=network, more=[6, 7])]), corporates=dict(count=2),
+            cards=dict(count=1, entries=[dict(length=8, subscriber=bytes(range(1, 9)))])))
+        data = layout.write(values)
+        self.assertEqual({n: b for n, b in enumerate(data[0x494:]) if b}, {
+            0: 1, 0xc: 3, 0x10: 9, 0x14: 1, 0x16: 234, 0x18: 5, 0x1a: 2, 0x17e: 1, 0x180: 234, 0x182: 5, 0x184: 2, 0x186: 6, 0x187: 7,
+            0x542: 2, 0x724: 1, 0x725: 8, **{0x726 + n: n + 1 for n in range(8)}})
+        rng = random.Random(193)
+        for _ in range(5):
+            data = rng.randbytes(layout.size)
+            self.assertEqual(layout.write(layout.read(data)), data)
+
+    def test_the_state(self):
+        state, codes = records.of(0x1f1), records.of(0x1f2)
+        data = state.write(state.make(locks=0x11, tried=[dict(wrong=1, wait=2), {}, {}, {}, dict(wrong=3, wait=4)], number_length=8,
+                                      number="12345678"))
+        self.assertEqual({n: b for n, b in enumerate(data[:0x30]) if b}, {0: 0x11, 4: 1, 8: 2, 0x24: 3, 0x28: 4, 0x2c: 8})
+        self.assertEqual((data[0x30:0x38], len(data)), (b"12345678", 104))
+        data = codes.write(codes.make(sims=1, code_way=2, codes=[{}, dict(length=16, code=bytes(range(16)))]))
+        self.assertEqual({n: b for n, b in enumerate(data) if b}, {0: 1, 8: 2, 0x1d: 16, **{0x1e + n: n for n in range(1, 16)}})
 
 
 class Numbers(unittest.TestCase):

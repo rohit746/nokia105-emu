@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x08002e86,thumb,sim_unlock_code_check,pin,L2,"void (*text, length): takes PW+, a code of 8 or 16 digits and the number of the lock, has the lock ended, or counts a try off item 0x2c5 and says how many are left; inferred: from its code"
+0x0800327a,thumb,sim_unlock_open,pin,L2,"void (void): asks for the code that ends a SIM lock, or says that it is locked when item 0x2c5 is 0; inferred: from its code"
 0x081158c0,label,pin_code_table,pin,L1,"observed: the tags of window 0039, up to 0xf029; 0x081ac038 reads it"
 0x08115904,label,pin_puk_table,pin,L1,"observed: the tags of window 003a, up to 0xf029; 0x081ac038 reads it"
 0x08115948,label,pin_ask_table,pin,L1,"observed: the tags of window 003d, up to 0xf029; 0x081ac038 reads it"
@@ -24,6 +26,7 @@ address,kind,name,module,level,evidence
 0x08187b64,thumb,pin_sim_lock_window,pin,L1,"int (window, message, argument): the code that ends a lock of the SIM, asked at the start; the function of window 0x3e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a48, what it calls and the texts it shows"
 0x08187e9c,thumb,pin_sim_lock_second,pin,L1,"void (timer, argument): every second of that wait: counts down, and opens the box for the code at the end; inferred: from what it calls and the texts it shows"
 0x08187ff4,thumb,pin_sim_lock_countdown_window,pin,L1,"int (window, message, argument): the time until the next try of an unlocking code; the function of window 0x40; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a90, what it calls and the texts it shows"
+0x0818811a,thumb,sim_unlock_wait_get,pin,L2,"uint (void): the seconds of the countdown, from its hours, minutes and seconds; inferred: from its code"
 0x08188132,thumb,pin_sim_lock_ask_open,pin,L1,opens window 0x3f; inferred: it passes the table at 0x08115ac0
 0x081881a0,thumb,pin_sim_lock_ask_window,pin,L1,"int (window, message, argument): the code that ends a lock, asked by a menu; the function of window 0x3f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115ac0, what it calls and the texts it shows"
 0x08188360,thumb,pin_assert_code_window,pin,L1,"int (window, message, argument): a number typed with a check, which starts what it was asked for; the function of window 0x43; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b08, what it calls and the texts it shows"

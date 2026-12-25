@@ -147,3 +147,14 @@ address,kind,name,module,level,evidence
 0x042f9bd8,label,uart_keep_awake,uart,L1,observed: 0x040051fe writes it
 0x042fbe29,label,at_buffered,uart,L1,observed: 0x04006a92 writes it
 0x042fc20c,label,uart_fifo_sizes,uart,L1,observed: 0x0402a802 reads it by the port
+0x081e99c4,thumb,at_settings_store,uart,L2,"int (*commands): writes the 14 bytes at +0x6e to item 0x1c5; 1, or 0; inferred: from its code"
+0x081ea030,thumb,at_error_write,uart,L2,"void (*commands, error, _): an error as AT+CMEE wants it: ERROR, a number or a text; inferred: from its code"
+0x081ea9ac,thumb,at_event_write,uart,L2,"void (sim, *commands, *signal, mask, which): +SIND: tells an event, when item 0x1c5 has its bit and AT+CREG is on; inferred: from its code"
+0x081eaf9c,thumb,at_message_error_write,uart,L1,"inferred: the same for the errors of messages, +CMS ERROR"
+0x081eb04c,thumb,at_settings_load,uart,L2,"int (*commands): reads item 0x1c5 to +0x6e, and writes it as it is at first when it is missing; inferred: from its code"
+0x0822d0b8,thumb,at_call_incoming,uart,L2,"int (*commands, *signal): RING, twice when the first byte of item 0x1c5 is set; inferred: from its code"
+0x0822d47a,thumb,at_call_connected,uart,L2,"int (*commands, *signal): a call was answered: +COLP when item 0x1c5 allows it; inferred: from its code"
+0x0822dbea,thumb,at_creg,uart,L2,"int (*commands, *command): AT+CREG: how the registration is, and whether changes are told; inferred: from its code"
+0x0822ddfc,thumb,at_echo,uart,L2,"int (*commands, *command): ATE: whether characters come back; inferred: from its code"
+0x0822f1ec,thumb,at_sind,uart,L2,"int (*commands, *command): AT+SIND: which events are told; inferred: from its code"
+0x0823054e,thumb,at_usim_test,uart,L2,"int (*commands, *command): AT+SPUSIMTEST: the third word of item 0x1e7; inferred: from its code"

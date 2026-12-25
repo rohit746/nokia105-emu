@@ -45,6 +45,7 @@ unit: all
 	$(PYTHON) -I tests/test_formats.py
 	$(PYTHON) -I tests/test_flashimage.py
 	$(PYTHON) -I tests/test_phonefiles.py
+	$(PYTHON) -I tests/test_filepack.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference

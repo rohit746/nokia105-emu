@@ -28,4 +28,5 @@ address,kind,name,module,level,evidence
 0x0818d2a2,thumb,phone_code_run,dialer,L2,"void (number): calls the function of a code by its number; during a call only number 8, and number 15 not while the phone is a disk; inferred: from its code"
 0x0818fca4,thumb,reset_code_is,dialer,L2,"int (*text, length): whether the text is *#7370# or ####7777#; inferred: from its code"
 0x0819105a,thumb,sim_lock_code_is,dialer,L2,"int (*text, length): whether the text is ####8888#; inferred: from its code"
+0x0820a1ac,thumb,favourite_digit_call,dialer,L2,"int (_, digit): dials the favourite of a digit from 2 to 9 when item 0x525 allows it; inferred: from its code"
 0x08229ca2,thumb,funbox_code_nothing,dialer,L3,"void (void): does nothing: the code is left of something this phone doesn't have; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"

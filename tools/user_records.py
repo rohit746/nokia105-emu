@@ -93,8 +93,9 @@ def against_catalogue(rows):
     kinds = {(k.first, k.last): k for k in records.KINDS_OF_ITEMS}
     for row in rows:
         kind = kinds.pop((row.first, row.last), None)
-        if kind and (kind.name, str(kind.layout.size)) != (row.name, row.size):
-            yield f"{row.first:#x} is {row.name} of {row.size} bytes, not {kind.name} of {kind.layout.size}"
+        size = "" if kind and kind.layout.open else str(kind.layout.size) if kind else None      # an open one has no size of its own
+        if kind and (kind.name, size) != (row.name, row.size):
+            yield f"{row.first:#x} is {row.name} of {row.size or 'any'} bytes, not {kind.name} of {size or 'any'}"
         if row.holds == "user" and not kind:
             yield f"{row.first:#x}: records.py has no kind for {row.name}"
     yield from (f"docs/nv-items.csv has no row {first:#x}-{last:#x}" for first, last in kinds)
@@ -131,7 +132,7 @@ def counted(running):
                 continue
             count = found[kind.name]
             count[0 if record.counts else 1] += 1
-            if len(record.data) == kind.layout.size:
+            if len(record.data) == kind.layout.size or kind.layout.open and len(record.data) > kind.layout.size:
                 values = kind.read(record.data)
                 count[2] += kind.write(values) == record.data
                 count[3] += records.irregular(values) > 0

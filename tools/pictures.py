@@ -347,45 +347,160 @@ class Bitmap:
     PACKED = 0x1003
     MASKS = 0xf800, 0x07e0, 0x001f
 
-    @classmethod
-    def decode(cls, data):
-        need(len(data) > cls.HEAD.size and data[:2] == cls.MAGIC, "no bitmap")
-        _, size, start, _, width, height, _, bits, packing, _, *per_metre = cls.HEAD.unpack_from(data)[:12]
-        need((size, start, bits, packing) == (len(data), cls.HEAD.size, 16, cls.PACKED) and height > 0,
-             "a bitmap of another kind")
-        lines, at = [], start
-        for _ in range(height):
-            line = []
-            while True:
-                need(at + 2 <= size, "a bitmap ends early")
-                differ, equal = data[at], data[at + 1]
-                at += 2
-                if not differ and not equal:
-                    break
-                count = differ + bool(equal)
-                need(at + 2 * count <= size, "a bitmap ends early")
-                line += join_runs([(differ, equal)], list(struct.unpack_from(f"<{count}H", data, at)))[0]
-                at += 2 * count
-            need(len(line) == width, "a line of a bitmap has another length")
-            lines.append(line)
-        bitmap = cls(width, height, tuple(per_metre), lines)
-        need(bitmap.encode() == data, "a bitmap that isn't made as the others are")
-        return bitmap
-
-    def encode(self):
+    @staticmethod
+    def pack_lines(lines):
         out = bytearray()
-        for line in self.lines:
+        for line in lines:
             at = 0
             for differ, equal in split_runs(line):
                 count = differ + bool(equal)
                 out += struct.pack(f"<2B{count}H", differ, equal, *line[at:at + count])
                 at += differ + equal
             out += bytes(2)
+        return bytes(out)
+
+    @staticmethod
+    def unpack_lines(data, at, width, height):
+        """The lines from at on, and where they end."""
+        lines = []
+        for _ in range(height):
+            line = []
+            while True:
+                need(at + 2 <= len(data), "a bitmap ends early")
+                differ, equal = data[at], data[at + 1]
+                at += 2
+                if not differ and not equal:
+                    break
+                count = differ + bool(equal)
+                need(at + 2 * count <= len(data), "a bitmap ends early")
+                line += join_runs([(differ, equal)], list(struct.unpack_from(f"<{count}H", data, at)))[0]
+                at += 2 * count
+            need(len(line) == width, "a line of a bitmap has another length")
+            lines.append(line)
+        return lines, at
+
+    @classmethod
+    def decode(cls, data):
+        need(len(data) > cls.HEAD.size and data[:2] == cls.MAGIC, "no bitmap")
+        _, size, start, _, width, height, _, bits, packing, _, *per_metre = cls.HEAD.unpack_from(data)[:12]
+        need((size, start, bits, packing) == (len(data), cls.HEAD.size, 16, cls.PACKED) and height > 0,
+             "a bitmap of another kind")
+        bitmap = cls(width, height, tuple(per_metre), cls.unpack_lines(data, start, width, height)[0])
+        need(bitmap.encode() == data, "a bitmap that isn't made as the others are")
+        return bitmap
+
+    def encode(self):
+        out = self.pack_lines(self.lines)
         return self.HEAD.pack(self.MAGIC, self.HEAD.size + len(out), self.HEAD.size, 40, self.width, self.height, 1, 16,
                               self.PACKED, len(out), *self.dots_per_metre, *self.MASKS) + out
 
     def dots(self):
         return [[(*dot_565(dot), 255) for dot in line] for line in reversed(self.lines)]
+
+
+@dataclass
+class CK:
+    """A Windows bitmap of 8 bits with a palette, plain, in which colour number 0 is clear (0x040311fc).
+    The image has none; tools/resource_runs.py has the firmware draw made-up ones. lines are in the
+    file's order, the lowest first."""
+    width: int
+    height: int
+    colours: list           # (red, green, blue)
+    lines: list             # colour numbers
+    dots_per_metre: tuple = (0, 0)
+
+    MAGIC = b"CK"
+    HEAD = struct.Struct("<2sI4xIIiiHHIIii2I")
+
+    @classmethod
+    def decode(cls, data):
+        need(len(data) > cls.HEAD.size and data[:2] == cls.MAGIC, "no CK")
+        _, size, start, head, width, height, planes, bits, packing, _, *per_metre, count, _ = cls.HEAD.unpack_from(data)
+        count = count or 256
+        need((size, start, head, planes, bits, packing) == (len(data), cls.HEAD.size + 4 * count, 40, 1, 8, 0)
+             and 0 < width <= 1024 and 0 < height <= 1024 and count <= 256, "a CK of another kind")
+        colours = [tuple(data[at:at + 3][::-1]) for at in range(cls.HEAD.size, start, 4)]
+        across = width + 3 & ~3
+        need(size == start + across * height, "a CK has another size")
+        picture = cls(width, height, colours, [list(data[at:at + width]) for at in range(start, size, across)], tuple(per_metre))
+        need(picture.encode() == data, "a CK that isn't made as others are")
+        return picture
+
+    def encode(self):
+        start = self.HEAD.size + 4 * len(self.colours)
+        dots = b"".join(bytes(line) + bytes(-len(line) % 4) for line in self.lines)
+        return (self.HEAD.pack(self.MAGIC, start + len(dots), start, 40, self.width, self.height, 1, 8, 0, len(dots),
+                               *self.dots_per_metre, len(self.colours), 0)
+                + b"".join(bytes((blue, green, red, 0)) for red, green, blue in self.colours) + dots)
+
+    def dots(self):
+        return [[(*self.colours[dot], 255) if dot else CLEAR for dot in line] for line in reversed(self.lines)]
+
+
+@dataclass
+class Frame:
+    """One of the pictures of a VM. flags is the word in front of its place: the top bit says that it is
+    plain and leaves out no colour; what the others are nothing asks."""
+    lines: list             # 16 bits a dot, the lowest first
+    flags: int = 0
+
+    PLAIN = 1 << 31
+
+
+@dataclass
+class VM:
+    """Several bitmaps of 16 bits in one (0x04030f50): the head of a bitmap, a list of where each is, and
+    their lines, packed as in a Bitmap or plain. A packed one that isn't the first leaves the dots of the
+    colour key as they were. The image has none; tools/resource_runs.py has made-up ones drawn."""
+    width: int
+    height: int
+    key: tuple              # red, green and blue of the colour that is left out
+    frames: list
+    dots_per_metre: tuple = (0, 0)
+
+    MAGIC = b"VM"
+    HEAD = struct.Struct("<2sI4sIIiiHHIIii8x3I")
+    PACKING, MASKS = 3, Bitmap.MASKS
+
+    @classmethod
+    def decode(cls, data):
+        need(len(data) > cls.HEAD.size + 4 and data[:2] == cls.MAGIC, "no VM")
+        _, size, key, table, head, width, height, planes, bits, packing, _, *per_metre = cls.HEAD.unpack_from(data)[:13]
+        need((size, table, head, planes, bits, packing) == (len(data), cls.HEAD.size, 40, 1, 16, cls.PACKING)
+             and 0 < width <= 1024 and 0 < height <= 1024 and not key[3], "a VM of another kind")
+        count = struct.unpack_from("<I", data, table)[0]
+        need(1 < count <= (size - table) // 8, "a VM has at least two pictures")
+        frames = []
+        for flags, at in struct.iter_unpack("<2I", data[table + 4:table + 4 + 8 * count]):
+            if flags & Frame.PLAIN:
+                across = 2 * width + 3 & ~3
+                lines = [list(struct.unpack_from(f"<{width}H", data, at + across * y)) for y in range(height)]
+            else:
+                lines, _ = Bitmap.unpack_lines(data, at, width, height)
+            frames.append(Frame(lines, flags))
+        picture = cls(width, height, tuple(key[2::-1]), frames, tuple(per_metre))
+        need(picture.encode() == data, "a VM that isn't made as others are")
+        return picture
+
+    def encode(self):
+        coded = [b"".join(struct.pack(f"<{self.width}H", *line) + bytes(self.width % 2 * 2) for line in frame.lines)
+                 if frame.flags & Frame.PLAIN else Bitmap.pack_lines(frame.lines) for frame in self.frames]
+        coded = [data + bytes(-len(data) % 4) for data in coded]
+        at, table = self.HEAD.size + 4 + 8 * len(coded), struct.pack("<I", len(coded))
+        for frame, data in zip(self.frames, coded):
+            table += struct.pack("<2I", frame.flags, at)
+            at += len(data)
+        return (self.HEAD.pack(self.MAGIC, at, bytes(self.key[::-1]) + b"\0", self.HEAD.size, 40, self.width, self.height, 1, 16,
+                               self.PACKING, 0, *self.dots_per_metre, *self.MASKS) + table + b"".join(coded))
+
+    def frame_dots(self, which):
+        frame, (red, green, blue) = self.frames[which], self.key
+        key = red >> 3 << 11 | green >> 2 << 5 | blue & 31      # of blue the lowest bits, not the highest (0x0405abe0)
+        clear = which and not frame.flags & Frame.PLAIN
+        return [[CLEAR if clear and dot == key else (*dot_565(dot), 255) for dot in line] for line in reversed(frame.lines)]
+
+    def dots(self):
+        return self.frame_dots(0)
 
 
 @dataclass
@@ -471,7 +586,7 @@ class Drawn:
         return self.MAGIC + bytes(8) + self.name.encode("ascii") + b"\0"
 
 
-FORMATS = Movie, Abm, Sabm, Gif, Jpeg, Drawn, Bitmap
+FORMATS = Movie, Abm, Sabm, Gif, Jpeg, Drawn, Bitmap, CK, VM
 
 
 @strict

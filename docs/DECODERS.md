@@ -43,6 +43,10 @@ first:
   with the compression 0x1003: each line in runs, two bytes, how many dots differ and how
   many after them are equal, and behind them the dots, low byte first; a pair of
   zeros ends the line (`0x0402fb5c`).
+- **`CK`** is a bitmap of 8 bits with a palette, in which colour number 0 is clear. **`VM`** has the head of
+  a 16-bit one, at 6 the colour that is left out, and at 10 where a list starts: how many pictures, and for
+  each a word, whose top bit says that it is plain and leaves nothing out, and its place. Neither is in the
+  resources; `tools/resource_runs.py "made up"` has the firmware draw some (observed).
 - **`sabm`**: at 4 how it fills a place: 1 by repeating, 2 by repeating its lines and
   stretching the column in the middle, 4 the other way round, 8 by stretching the
   middle of both; at 6 whether an `ABM` follows or plain dots of 32 bits, blue first and the

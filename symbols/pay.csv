@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x04391c7c,label,pay_settings,pay,L1,inferred: the 0x1e8 bytes behind the first word of item 0x2d5
+0x04391e98,label,pay_payments,pay,L1,"inferred: how many payments there are, and the last five, 220 bytes each; 0x080f30cc fills it"
 0x08067cc2,thumb,pay_applet_make,pay,L1,"void (*object, applet): makes the object of GS Pay; inferred: from the class at 0x0811c698"
 0x08067d10,thumb,pay_applet_classes_register,pay,L2,"void (void): 0x08000eac with module 0x04 and the applets at 0x082a6e18, then calls two other functions; inferred: from its code"
 0x08067d32,thumb,pay_applet_start,pay,L2,void (void): the item GS Pay: starts the applet 01:0001 or brings it to the front; inferred: from its code
@@ -38,7 +40,33 @@ address,kind,name,module,level,evidence
 0x0806bce8,thumb,pay_window_open,pay,L2,"void (*table, argument): opens a window of GS Pay's applet; inferred: from its code"
 0x080c98d6,thumb,bank_item_1_read,pay,L2,"int (*to): reads item 0x2d4, 0x450 bytes; inferred: from its code"
 0x080c9910,thumb,bank_item_2_read,pay,L2,"int (*to): reads item 0x2d5, 0x1f8 bytes; inferred: from its code"
+0x080f3000,thumb,pay_settings_store,pay,L2,"int (void): writes the 0x1e8 bytes at 0x04391c7c to item 0x2d5, with their size in front; inferred: from its code"
+0x080f303e,thumb,pay_settings_load,pay,L2,int (*to): reads item 0x2d5 when its first word is 0x1e8; inferred: from its code
+0x080f3096,thumb,pay_payments_store,pay,L2,"int (void): writes the payments at 0x04391e98 to item 0x2d4, with their size in front; inferred: from its code"
+0x080f30cc,thumb,pay_payments_load,pay,L2,int (void): reads item 0x2d4 when its first word is 0x450; inferred: from its code
+0x080f311c,thumb,pay_server_1_get,pay,L2,"char *(void): the first number for messages of GS Pay, a fixed one without it; inferred: from its code"
+0x080f3134,thumb,pay_server_2_get,pay,L2,char *(void): the second; inferred: from its code
+0x080f314e,thumb,pay_sim_get,pay,L2,byte (void): the SIM that is registered; inferred: from its code
+0x080f327c,thumb,pay_registration_go_on,pay,L2,"int (void): the next step of the registration, by the account's status and whether it has a PIN; inferred: from its code"
+0x080f346c,thumb,pay_card_check,pay,L2,int (void): 0 when the SIM's subscriber is the one that was registered; inferred: from its code
+0x080f34c8,thumb,pay_start,pay,L2,"int (sim): loads the settings, or makes them with fixed numbers, and the payments; inferred: from its code"
+0x080f359a,thumb,pay_account_check,pay,L2,"int (void): what can be done with the account, by its SIM, its status and its PIN; inferred: from its code"
+0x080f3864,thumb,pay_registered,pay,L2,"int (size, *answer, ...): keeps that the phone is registered, with its SIM and subscriber, unless the key was wrong; inferred: from its code"
+0x080f3a00,thumb,pay_account_set,pay,L2,"int (by value: the account, delete): keeps the account that the server told, or forgets it; inferred: from its code"
+0x080f3b36,thumb,pay_bank_set,pay,L2,"int (by value: PIN set, kind of PIN, bank, account): keeps the bank of the account; inferred: from its code"
+0x080f3b9e,thumb,pay_pin_answer,pay,L2,int (by value: the answer): notes that the account has a PIN when the server says success; inferred: from its code
+0x080f3c80,thumb,pay_payment_answer,pay,L2,"int (time, by value: the answer): finds a payment by its own number and keeps the bank's, the status and the text; inferred: from its code"
+0x080f3dae,thumb,pay_payment_enquiry_answer,pay,L2,int (by value: the answer): the same by the bank's number; inferred: from its code
+0x080f4002,thumb,pay_payment_add,pay,L2,int (*payment): puts a payment in front of the last five; inferred: from its code
+0x080f415e,thumb,pay_servers_set,pay,L2,"void (*numbers): keeps the two numbers for messages, 32 bytes; inferred: from its code"
+0x080f4174,thumb,pay_help_set,pay,L2,"void (which, *help): keeps a number and an address for help, 57 bytes; inferred: from its code"
+0x080f419a,thumb,pay_help_get,pay,L2,"int (*{which, to}): a number and an address for help, fixed ones without them; inferred: from its code"
+0x080f4226,thumb,pay_account_get,pay,L2,"int (*to): the account for the windows: SIM, UPI ID, bank and account; inferred: from its code"
+0x080f4282,thumb,pay_payments_get,pay,L2,int (*to): the payments for the windows; inferred: from its code
 0x0811c698,label,pay_applet_class,pay,L1,"observed: the class of GS Pay, as 0x08299840"
+0x0826c9ac,thumb,pay_payment_start,pay,L2,uint (*form): sends a payment and keeps it as Pending; inferred: from its code
+0x0826e1f0,thumb,pay_answer_take,pay,L2,"int (*answer): does what an answer of the server is for, by its kind; inferred: from its code"
+0x08281a20,thumb,pay_time_get,pay,L2,uint (void): the time for GS Pay; inferred: from its code
 0x082a6e18,label,pay_applet_classes,pay,L1,"observed: the same as 0x08112518 for module 4, whose applet is 01:0001"
 0x082a6e34,label,pay_start_table,pay,L1,"observed: the tags of window 04:0001, up to 0xf029; 0x081ac038 reads it"
 0x082a6e78,label,pay_menu_table,pay,L1,"observed: the tags of window 04:0003, up to 0xf029; 0x081ac038 reads it"

@@ -12,5 +12,8 @@ address,kind,name,module,level,evidence
 0x0401cb9c,thumb,statusbar_icon_text_set,statusbar,L3,"int (icon, *text): the text of an icon with its font and colour; observed: tools/drivers.py ""app messages"" --module statusbar: returns 0x1"
 0x0401cbf0,thumb,statusbar_icon_place_set,statusbar,L3,"int (icon, two words): the 8 bytes at 10 of an icon; observed: tools/drivers.py ""app messages"" --module statusbar: returns 0x1"
 0x04358b70,label,statusbar_icons,statusbar,L1,the address of the icons; observed: 0x0401ca5e has it set
+0x08003724,thumb,roaming_state_get,statusbar,L2,"int (sim): 2 for the sign of roaming, 0 without it; inferred: from its code"
+0x08035fce,thumb,network_names_init,statusbar,L2,void (void): clears the names of the network and takes from item 0x25e which comes first; inferred: from its code
+0x0803a36a,thumb,statusbar_icons_make,statusbar,L1,"inferred: makes the signs of the status bar, among them that of roaming and of missed calls; item 0xd69 with 4 changes a flag of each"
 0x0803aea2,thumb,statusbar_missed_calls_show,statusbar,L1,"shows or hides the sign for missed calls, by 0x081a94bc; inferred: from its code"
 0x081bcc3e,thumb,network_name_take,statusbar,L2,"int (*signal): keeps the network's long and short name in items 0x2be and 0x2cb, with their length and coding; inferred: from its code"

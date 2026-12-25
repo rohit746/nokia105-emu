@@ -8,11 +8,14 @@ calls     a thread of the firmware is borrowed, as in tools/drivers.py, to call
           what finds the entries (each picture, animation, sound and other
           entry, each text in each language) and what draws the pictures, for
           every one that fits into the memory it gives
+made up   the same thread reads what the phone has none of: a pack of the second
+          format, with everything the code looks for in one, bitmaps of the kinds CK and VM,
+          and the DSP's own program and tables, items 4 and 8
 others    a run of tools/drivers.py, "tour" or "language 7", in which every
           text it asks for is compared, and every glyph it draws: the record
           it makes of one, and the dots on the target of the plain ones
 
-Without a RUN: calls, tour, language 2, language 7. What it prints are counts,
+Without a RUN: calls, made up, tour, language 2, language 7. What it prints are counts,
 and the numbers of what differs.
 """
 import argparse
@@ -20,6 +23,7 @@ import collections
 import concurrent.futures
 import contextlib
 import io
+import random
 import struct
 import sys
 import tempfile
@@ -30,6 +34,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import drivers  # noqa: E402
+import dspimage  # noqa: E402
+import filepack  # noqa: E402
 import fonts  # noqa: E402
 import options  # noqa: E402
 import pictures  # noqa: E402
@@ -38,7 +44,7 @@ import returns  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
-RUNS = "calls", "tour", "language 2", "language 7"
+RUNS = "calls", "made up", "tour", "language 2", "language 7"
 MAPPED = 0x08500000                     # where the image is
 ALLOC = 0x0400bb6e
 PACK_FIND, TEXT_FIND, DATA_GET = 0x0401354c, 0x0401232c, 0x04013012
@@ -48,8 +54,15 @@ OPEN, DRAW_NEXT, CLOSE = 0x0405b3a0, 0x0405b5f0, 0x0405b584      # an animation
 MAKE_JPEG = 0x0407cc78
 TEXT_GET = 0x04013224
 GLYPH_GET, GLYPH_DRAW, GREY_DRAW = 0x08272cf0, 0x08100d2c, 0x08101984    # a record; onto 16 bits
+RESOURCE_READ = 0x040115ec              # void (file, *to, offset, size, source), for a pack's file
+RESOURCE_ALLOC = 0x040117ae             # void *(source, size)
+PACK_READS = 0x04011812, 0x040118d4, 0x040119c4, 0x04011ac8, 0x04011b84     # the modules, then each kind
+PACK_LOAD = 0x04012064                  # makes the record of an image, 0, an animation, 1, or a sound, 2
 WORDS, BYTES = (2, 32), (0, 16)         # a target: format and bits
 ROOM = 128 * 161 * 4                    # of the target
+DSP_TABLES, DSP_PROGRAM = 0x0402f5c0, 0x0433012c     # finds the tables; how many words, the program, and the same of them
+NV_SIZE, NV_READ = 0x0400d8e0, 0x0400d9b6
+FILE = 0x193                            # the handle of a made-up pack's file
 NEAR = 32                               # how far apart the colours of a GIF or JPEG may be
 
 
@@ -160,7 +173,8 @@ class CallRun(drivers.CaseRun):
         kind = type(picture).__name__
         if isinstance(picture, pictures.Drawn):
             return
-        flat = isinstance(picture, (pictures.Gif, pictures.Jpeg, pictures.Bitmap))
+        exact = isinstance(picture, (pictures.Bitmap, pictures.CK))
+        flat = exact or isinstance(picture, (pictures.Gif, pictures.Jpeg))
         format_, bits = BYTES if flat else WORDS
         across, down, dots = picture.width, picture.height, picture.dots()
         if isinstance(picture, pictures.Sabm) and across * down == 1:       # it draws nothing into a place of one dot
@@ -182,7 +196,7 @@ class CallRun(drivers.CaseRun):
                 self.counts.add(f"{kind} drawn", False, f"{which}: result {result}")
                 return
         drawn = struct.unpack(f"<{across * down}{'H' if flat else 'I'}", self.uc.mem_read(target, across * down * bits // 8))
-        if flat and not isinstance(picture, pictures.Bitmap):       # dithered, or another inverse transform
+        if flat and not exact:      # dithered, or another inverse transform
             self.counts.add(f"{kind} drawn, up to {NEAR} of 255 apart", far(drawn, dots) <= NEAR, f"{which}: {far(drawn, dots)}")
         else:
             self.counts.add(f"{kind} drawn", same(drawn, dots, bits), which)
@@ -207,6 +221,163 @@ class CallRun(drivers.CaseRun):
         if result:
             self.counts.add("pictures of a Movie drawn", False, f"{which}: result {result}")
         yield CLOSE, handle
+
+
+def made_up_pictures(rnd):
+    """Pictures of the kinds that the image has none of, and which way each is made: [(what, picture)]."""
+    colours = [tuple(rnd.randrange(256) for _ in range(3)) for _ in range(256)]
+    found = []
+    for width, height, count in (8, 5, 256), (13, 9, 7), (30, 3, 2):
+        lines = [[rnd.randrange(count) for _ in range(width)] for _ in range(height)]
+        found.append((f"CK of {count} colours", pictures.CK(width, height, colours[:count], lines)))
+    for width, height in (8, 5), (13, 9):
+        key, few = (0xf8, 0x54, 0x25), [rnd.randrange(1 << 16) for _ in range(3)] + [0xf8 >> 3 << 11 | 0x54 >> 2 << 5 | 0x05]
+        frames = [pictures.Frame([[rnd.choice(few) for _ in range(width)] for _ in range(height)], flags)
+                  for flags in (0, 0, pictures.Frame.PLAIN, 0)]
+        found.append((f"VM of {width} by {height}", pictures.VM(width, height, key, frames)))
+    return found
+
+
+def made_up_pack(rnd):
+    shown = [resources.Picture(1, picture) for _, picture in made_up_pictures(rnd)[:3]]
+    texts = {language: [f"text {n % 5} of {language}" if n % 3 else "\u0928\u092e " + str(n) for n in range(9)]
+             for language in range(filepack.LANGUAGES)}
+    sounds = [resources.Data(kind, rnd.randbytes(size)) for kind, size in ((0, 40), (5, 17), (8, 3))]
+    return filepack.Pack([filepack.Module(shown, shown[1:2], sounds, texts), None, filepack.Module(shown[:1], [], sounds[:1], {
+        language: texts[language][:2] for language in texts})])
+
+
+class MadeUpRun(CallRun):
+    """Has the firmware read what tools/pictures.py and tools/filepack.py made up."""
+
+    def script(self):
+        rnd, counts = random.Random(193), self.counts
+        room = yield ALLOC | 1, 0x100
+        target = yield ALLOC | 1, ROOM
+        memory = yield ALLOC | 1, 0x1000
+        for what, picture in made_up_pictures(rnd):
+            self.uc.mem_write(memory, picture.encode())
+            if isinstance(picture, pictures.VM):
+                yield from self.play_frames(picture, memory, room, target, what)
+            else:
+                yield from self.draw(picture, memory - MAPPED, room, target, what)
+        yield from self.read_pack(made_up_pack(rnd), room)
+        yield from self.find_tables(rnd, memory)
+
+    def find_tables(self, rnd, memory):
+        """Where the firmware finds the tables of a program with and without an end mark, and of item 8,
+        whose size and bytes it gets from us."""
+        tables = [rnd.randbytes(2 * n) for n in (3, 1, 7)]
+        program, patch = dspimage.Program(bytes(24), tables), dspimage.Patch(tables[::-1])
+        ended = dspimage.Program(bytes(24), tables, dspimage.END + bytes(6))
+        asked = []
+
+        def nv_size(uc, address, size, _):
+            if not self.first_stage and not self.rom_at_zero and self.reg(arm.UC_ARM_REG_R0) == 8 and asked:
+                uc.reg_write(arm.UC_ARM_REG_R0, len(asked[0]))
+                uc.reg_write(arm.UC_ARM_REG_PC, self.reg(arm.UC_ARM_REG_LR))
+
+        def nv_read(uc, address, size, _):
+            if not self.first_stage and not self.rom_at_zero and self.reg(arm.UC_ARM_REG_R0) == 8 and asked:
+                uc.mem_write(self.reg(arm.UC_ARM_REG_R2), asked.pop())
+                uc.reg_write(arm.UC_ARM_REG_R0, 0)
+                uc.reg_write(arm.UC_ARM_REG_PC, self.reg(arm.UC_ARM_REG_LR))
+        for address, handler in ((NV_SIZE, nv_size), (NV_READ, nv_read)):
+            self.uc.hook_add(UC_HOOK_CODE, self._guard(handler), begin=address, end=address)
+            self.uc.ctl_remove_cache(address, address + 4)      # it ran before
+        for what, made in (("a program", program), ("a program with an end", ended), ("item 8", patch)):
+            data = made.encode()
+            if type(made).decode(data) != made:
+                raise SystemExit(f"tools/dspimage.py doesn't read {what} back")
+            self.uc.mem_write(memory, data)
+            asked[:] = [data] if made is patch else []
+            self.uc.mem_write(DSP_PROGRAM, struct.pack("<2I", len(data) // 2, memory))
+            yield (DSP_TABLES | 1,)
+            size, at = self.words(DSP_PROGRAM + 8, 2)
+            self.counts.add("tables for the DSP found", bytes(self.uc.mem_read(at, size)) == dspimage.write_tables(made.tables), what)
+
+    def play_frames(self, picture, memory, room, target, what):
+        corners, size = (0, 0, picture.width - 1, picture.height - 1), 2 * picture.width * picture.height
+        self.uc.mem_write(room, struct.pack("<2I4H", memory, len(picture.encode()), *corners))
+        yield OPEN, room, room + 0x20
+        handle = self.words(room + 0x20, 1)[0]
+        for i in range(len(picture.frames)):
+            self.uc.mem_write(target, bytes(size))
+            self.uc.mem_write(room, struct.pack("<I4HI4H4I", handle, *corners, room + 0x40, *corners, i, 0, 0, 0)
+                              + bytes(0x40 - 40) + struct.pack("<2I2HI", 0, BYTES[0], picture.width, picture.height, target))
+            result = yield DRAW_NEXT, room, room + 0x60
+            drawn = struct.unpack(f"<{size // 2}H", self.uc.mem_read(target, size))
+            self.counts.add("pictures of a VM drawn", not result and same(drawn, picture.frame_dots(i), 16), f"{what}, {i}")
+        yield CLOSE, handle
+
+    def read_pack(self, pack, room):
+        """The firmware reads a pack's file by RESOURCE_READ: here that gets the bytes of ours. The memory for
+        it would come from a heap that nothing in this firmware makes (0x042fa1cc+0xc): here from the usual one."""
+        writer, counts = filepack.write(pack), self.counts
+        data, read = bytes(writer.data), set()
+
+        def resource_read(uc, address, size, _):
+            if self.first_stage or self.rom_at_zero or self.reg(arm.UC_ARM_REG_R0) != FILE:
+                return
+            to, offset, length = map(self.reg, drivers.ARGUMENTS[1:4])
+            if offset + length > len(data):
+                counts.add("reads of a pack inside it", False, f"{offset:#x} {length:#x}")
+                length = 0
+            uc.mem_write(to, data[offset:offset + length])
+            read.add((offset, length))
+            uc.reg_write(arm.UC_ARM_REG_PC, self.reg(arm.UC_ARM_REG_LR))
+        self.uc.hook_add(UC_HOOK_CODE, self._guard(resource_read), begin=RESOURCE_READ, end=RESOURCE_READ)
+
+        def resource_alloc(uc, address, size, _):
+            if not self.first_stage and not self.rom_at_zero:
+                uc.reg_write(arm.UC_ARM_REG_R0, self.reg(arm.UC_ARM_REG_R1))
+                uc.reg_write(arm.UC_ARM_REG_PC, ALLOC | 1)
+        self.uc.hook_add(UC_HOOK_CODE, self._guard(resource_alloc), begin=RESOURCE_ALLOC, end=RESOURCE_ALLOC)
+        record = yield ALLOC | 1, 92
+        self.uc.mem_write(record, struct.pack("<2I16xI", 9, 1, FILE).ljust(0x54, b"\0")[:0x54] + b"\1" + bytes(7))
+        for reads in PACK_READS:
+            yield reads | 1, record
+        modules, = self.words(record + 0x14, 1)
+        counts.add("modules of a pack counted", modules == len(pack.modules), modules)
+        for m, module in enumerate(pack.modules):
+            if module is None:
+                continue
+            for kind, name in enumerate(("pictures", "animations", "sounds")):
+                for i, entry in enumerate(getattr(module, name)):
+                    made = yield PACK_LOAD | 1, record, m << 16 | i + 1, 0, kind
+                    wanted = entry.data if name == "sounds" else entry.picture.encode()
+                    _, _, _, _, _, at, sound, size = self.words(made, 8)
+                    counts.add(f"{name} of a pack loaded", bytes(self.uc.mem_read(at, size)) == wanted
+                               and (name != "sounds" or sound == entry.kind), f"{m} {i}")
+            # 0x04011b84 keeps what it read of the texts of one language: which module, how long, the texts, their places
+            node = self.words(record + 0x2c, 1)[0]
+            kept = next((words for words in self.kept_texts(node) if words[0] == m), None)
+            language = self.asked_language(read, pack, m, writer)
+            for i, text in enumerate(module.texts[language] if language is not None else []):
+                first, at = self.words(kept[4], 1)[0], self.words(kept[4] + 4 * i, 1)[0]
+                coded = resources.encode_text(text)
+                counts.add("texts of a pack read", bytes(self.uc.mem_read(kept[3] + at - first, len(coded))) == coded, f"{m} {i}")
+            counts.add("languages of a pack found", language is not None and kept is not None, m)
+
+    def kept_texts(self, node):
+        """The records of the list that 0x04011b84 makes: rings of a record's address, the node before and the next."""
+        at = node
+        while at:
+            record, _, after = self.words(at, 3)
+            yield self.words(record, 5)
+            at = after if after != node else 0
+
+    @staticmethod
+    def asked_language(read, pack, module, writer):
+        """The language whose places the firmware read."""
+        base = filepack.HEAD.size + struct.unpack_from("<I", writer.data, filepack.HEAD.size + 4 + 4 * module)[0]
+        table = base + struct.unpack_from("<I", writer.data, base + 0x50)[0]
+        count = len(pack.modules[module].texts[0])
+        for language in pack.modules[module].texts:
+            place = base + struct.unpack_from("<I", writer.data, table + filepack.LANGUAGE.size * language)[0]
+            if (place, 4 * count) in read:
+                return language
+        return None
 
 
 class WatchRun(drivers.DriverRun):
@@ -325,16 +496,19 @@ class WatchRun(drivers.DriverRun):
         self.counts.add(f"a glyph in levels unpacked{', ' + same[0] if same else ''}", same, f"glyph {number} at {x} {y}")
 
 
+CALLS = {"calls": CallRun, "made up": MadeUpRun}
+
+
 def run(name):
     counts = Counts()
     with tempfile.TemporaryDirectory() as out:
         args = options.parse_args([*(["--rtc-time", drivers.RTC, "--max-blocks", str(60_000 * drivers.MS)]
-                                     if name == "calls" else returns.arguments(name)), "--out", out])
+                                     if name in CALLS else returns.arguments(name)), "--out", out])
         image = (args.dump / "unpacked" / "rsrc.bin").read_bytes()
         with contextlib.redirect_stdout(io.StringIO()):
-            machine = (CallRun if name == "calls" else WatchRun)(args, image, counts)
+            machine = CALLS.get(name, WatchRun)(args, image, counts)
             machine.run()
-    if machine.failed or name == "calls" and not machine.done:
+    if machine.failed or name in CALLS and not machine.done:
         raise SystemExit(f"{name}: {machine.stop_reason}")
     return name, counts.lines(), bool(counts.differ)
 

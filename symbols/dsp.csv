@@ -275,6 +275,7 @@ address,kind,name,module,level,evidence
 0x04067550,thumb,dsp_audio_place_get,dsp,L2,"void (*out): where that memory is and how large; observed: tools/drivers.py ""app settings"": runs"
 0x042f9e8c,label,dsp_state,dsp,L1,"observed: 0x040099a6 to 0x04009ab0 work on it; at +8 the address of the words for the FIQ, at +0x10 that of the shared memory"
 0x042f9e98,label,dsp_hook,dsp,L1,observed: 0x04009a8a writes it
+0x0433012c,label,dsp_program_state,dsp,L1,"inferred: how many words the DSP's program has, its address, and the same of its tables; 0x0402fa06 and 0x0402f5c0 set them"
 0x08244a8e,thumb,dsp_memory_write,dsp,L2,"void (*data, a, b, c, bytes): opens the DSP's memory at 0x40019000 to the ARM with bit 19 of 0x8b0001a0, writes a request and its samples there, and closes it; inferred: from its code"
 0x08244b62,thumb,dsp_memory_read,dsp,L2,"void (*left, *right, bytes, channels): takes the samples the DSP left at 0x40019e00 in the same way; inferred: from its code"
 0x400000c0,thumb,dsp_wait_or_sleep,dsp,L3,"void (value): with -1 waits until the DSP has written an answer to a word of the shared memory, 0x56 ticks at most; with another value sets the timer 0 of the 26 MHz kind and waits for it; logs each step. It is in internal SRAM, so that the flash can sleep; observed: tools/drivers.py tour: reads 0x81000024 and 0x30000fda"

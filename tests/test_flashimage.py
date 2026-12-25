@@ -160,6 +160,17 @@ class Dsp(unittest.TestCase):
         self.assertEqual(found.encode(), data)
         self.assertEqual(struct.unpack_from("<10I", data), (1, 29, 2, 40, 3, 3, 4, 4, 5, 5))
 
+    def test_items_of_the_storage(self):
+        """A phone's own program, item 4, and its tables, item 8."""
+        program = dspimage.Program(b"\1\2" * 9, self.TABLES, dspimage.END + b"more")
+        self.assertEqual(dspimage.Program.decode(program.encode()), program)
+        patch = dspimage.Patch(self.TABLES)
+        data = patch.encode()
+        self.assertEqual((data[-4:], dspimage.Patch.decode(data)), (bytes.fromhex("a5a55a5a"), patch))
+        self.assertEqual(program.encode()[18 + 4:-8], data[:-4])
+        self.assertRaises(dspimage.FormatError, dspimage.Patch.decode, data[:-2])
+        self.assertRaises(dspimage.FormatError, dspimage.Patch.decode, b"")
+
     def test_refuses(self):
         data = self.image().encode()
         for bad in (data[:-2], data + b"\0\0", data[:30]):
