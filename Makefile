@@ -38,6 +38,7 @@ unit: all
 	$(PYTHON) -I tests/test_units.py
 	$(PYTHON) -I tests/test_flashmap.py
 	$(PYTHON) -I tests/test_resources.py
+	$(PYTHON) -I tests/test_dictionaries.py
 	$(PYTHON) -I tests/test_interface.py
 	$(PYTHON) -I tests/test_nvstore.py
 	$(PYTHON) -I tests/test_records.py
@@ -61,7 +62,8 @@ tracks: all
 messages: all
 	$(PYTHON) -I tools/messages.py check
 
-# the resource image parsed and built again, byte for byte, and docs/resources.csv
+# the resource image and its dictionaries parsed and built again, byte for byte, and
+# docs/resources.csv
 resources:
 	$(PYTHON) -I tools/resources.py
 

@@ -11,10 +11,10 @@ track "Data formats" on the progress page is the share of them that counts as pa
 |---|---:|---:|---:|---:|---:|---:|
 | The flash | 14 | 14 | 0 | 0 | 0 | 0 |
 | In the program | 16 | 16 | 0 | 0 | 0 | 0 |
-| The resource image | 22 | 19 | 1 | 0 | 2 | 7 |
+| The resource image | 22 | 20 | 0 | 0 | 2 | 7 |
 | The storage | 133 | 83 | 14 | 0 | 36 | 0 |
 | Files | 9 | 6 | 0 | 0 | 3 | 4 |
-| **All** | 194 | 138 | 15 | 0 | 41 | 11 |
+| **All** | 194 | 139 | 14 | 0 | 41 | 11 |
 
 `tools/formats.py counts` prints this table.
 
@@ -99,7 +99,7 @@ behind two marks, 50 tables that the DSP gets one after another once it runs.
   tool by number; three items are only for that tool, two only for AT commands that pass bytes on.
 - **There is nothing to compare with.** Packs in files, two kinds of bitmaps, and the DSP's program
   as an item: the code reads them, and this phone has none.
-- **Not worked out yet**, though the code would tell: the words of the dictionaries, the settings of
+- **Not worked out yet**, though the code would tell: the settings of
   the SIM lock, the messages of services in the two files of the push app, the rest of the
   records for the way of the sound, of the profiles and of layer 1, some items of the protocol stack, and what 51
   single numbers mean.

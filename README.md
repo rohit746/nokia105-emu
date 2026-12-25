@@ -467,7 +467,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -483,8 +483,8 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |
 | `tools/flashimage.py`, `tools/lzma_pack.py`, `tools/dspimage.py` | the firmware in the flash and the DSP's programs in it: taken apart and built again, byte for byte, compressed streams included (`make image`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |
-| `tools/resources.py`, `tools/pictures.py`, `tools/fonts.py` | the resource image: parses it, builds it again (`make resources`) and writes its contents to files that stay with you ([docs/RESOURCES.md](docs/RESOURCES.md)) |
-| `tools/resource_runs.py` | its decoders against the firmware's own code |
+| `tools/resources.py`, `tools/pictures.py`, `tools/fonts.py`, `tools/dictionaries.py` | the resource image: parses it, builds it again (`make resources`) and writes its contents to files that stay with you ([docs/RESOURCES.md](docs/RESOURCES.md)) |
+| `tools/resource_runs.py`, `tools/dictionary_runs.py` | its decoders against the firmware's own code |
 | `tools/interface.py`, `docs/interface/` | the windows, menus, lists and dial codes with their functions and where they lead: for Python, and checked against the dump (`make interface`) |
 | `tools/uitables.py`, `tools/uiflow.py` | the formats of those tables; follows the firmware's code to see where an entry leads |
 | `tools/uirun.py` | opens windows, chooses items and dials codes in the emulator, and looks whether the function named runs |
