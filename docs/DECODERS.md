@@ -22,8 +22,11 @@ draw and close what has several pictures.
 | 7 | `SMOVARGB` | an animation of `ABM` pictures | `0x0406a974` |
 
 The runs draw 0, 1 or 2, 4, 5 and 7 (observed: `tools/drivers.py tour` and `day`
-with `--module image`). A second format, "sabm", is decoded in `user`
-(`0x0401b970`).
+with `--module image`). Two more are told apart before that: `sabm`, a picture that fills
+a larger place (`0x0401b970`, drawn in `user` by `0x081ebe5c`), and `user`, the name of
+one that code draws (`0x0401b9a2`). [RESOURCES.md](RESOURCES.md) says where the
+pictures are and how many there are of each kind; `tools/pictures.py` decodes them
+and makes them again.
 
 The numbers in the headers of the formats of this firmware have their high byte
 first:
@@ -32,14 +35,26 @@ first:
 - **`SJPG`**: at 4 the height, at 6 the width, at 8 the components, which must be
   3, at 10 the quality, 0 to 4. What follows is the coded picture, one pair of
   Cb and Cr for two dots of a line. `0x0407cc78` makes a whole JPEG of it with
-  tables of its own.
+  tables of its own: the standard's Huffman tables, and its example of quantisation
+  scaled as usual for the qualities 40, 50, 70, 85 and 95. One number for quality 3 differs,
+  18 in place of 21 in the third row.
+- A **bitmap** of the resources is a Windows one of 16 bits, its lowest line first,
+  with the compression 0x1003: each line in runs, two bytes, how many dots differ and how
+  many after them are equal, and behind them the dots, low byte first; a pair of
+  zeros ends the line (`0x0402fb5c`).
+- **`sabm`**: at 4 how it fills a place: 1 by repeating, 2 by repeating its lines and
+  stretching the column in the middle, 4 the other way round, 8 by stretching the
+  middle of both; at 6 whether an `ABM` follows or plain dots of 32 bits, blue first and the
+  strength last; at 8 the width, at 10 the height. It is 12 bytes long. A place of one
+  dot stays as it is.
+- **`user`**: at 12 the name, with a zero.
 - **`SMOVARGB`**: at 8 how long a picture stays, at 10 how many there are, at 16
-  where each starts, with four bytes.
+  where each starts, with four bytes, at a multiple of 4.
 - **`ABM`**: at 3 the kind, a letter; at 4 the width, at 6 the height, at 8 how
   many colours are opaque, with the clear colour 0 among them, at 10 how many let
   something through; at 12 four bytes with the margins that are clear: top, left,
   bottom and right. At 16 the palette starts, without colour 0, then come the
-  strengths of the colours that let through, up to an even address, then the dots.
+  strengths of the colours that let through, up to an even address with 0xff, then the dots.
 
 | Kind | Palette | Strengths | Dots |
 |---|---|---|---|
@@ -55,7 +70,8 @@ A dot has as many bits as the number of colours needs. Plain dots are packed int
 word has its high byte first. In a picture in runs the first word says how many
 bytes the runs take: pairs of bytes, how many dots differ and how many after them
 are equal, with a pair of zeros at the end of a line. Behind them lie the dots,
-one for each run of equal ones, in words with the low byte first.
+one for each run of equal ones, in words with the low byte first. When they end
+with a word, another of 0 follows.
 
 A function of `0x0409a2e0` draws the plain kinds and one of `0x0409a340` or
 `0x0409a364` a line of the others, by the target: 16 bits, 32 bits with the image's
