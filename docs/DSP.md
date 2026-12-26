@@ -154,7 +154,7 @@ Played here means the search session with one answer left out, `tools/dspplay.py
 | message 00 for the command 1b | the task waits without a limit (played for 30 s) |
 | `+0x23e` moving, or the message 04 | nothing is queued any more, no limit (played for 30 s) |
 | levels in the ring at `+0x5c0` | the sweep goes round for 3 s and ends with nothing; radio resources stops layer 1 and tries again 3 s later (played) |
-| message 05 for levels that are there | the sweep takes them all the same with the message 04, a little later; when more than 29 wait, some are lost, and it measures those channels again (played) |
+| message 05 for levels that are there | the sweep takes them all the same with the message 04, a little later; what comes while 29 of them wait is lost (played) |
 | message 08, or a block, for a search | layer 1 waits; radio resources asks again after 1 s and then 9 s (played) |
 | `+0xfda` other than 0x5a5a | 2.6 ms are lost at each wake (inferred, `0x400000c0`) |
 | the answer at `+0xfe4` | after 30 ms the DSP counts as dead: an assertion's dump leaves its memory out (observed) |

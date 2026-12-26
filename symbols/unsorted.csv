@@ -206,7 +206,7 @@ address,kind,name,module,level,evidence
 0x040271c0,label,,unsorted,L0,observed: three functions of the calibration tool
 0x04029bb4,label,,unsorted,L0,inferred: The remaining two match the string and table pointers loaded at 0x04029bb4 and 0x0800adfa
 0x0402ad48,label,,unsorted,L0,inferred: 0x0402ad48 supplies a repeated word source via 0x0402aafc to 0x0402aac6
-0x0402ceaa,label,,unsorted,L0,inferred: a computed call through a table of 105 words a row; symbols/bounds.csv
+0x0402ceaa,label,,unsorted,L0,observed: the call of layer 1 that hands a signal to the function its state has for it through the table at 0x04099150 of 105 words a row
 0x0402d536,label,,unsorted,L0,inferred: reads the size at offset 32 and pointer at offset 28
 0x0402df36,label,,unsorted,L0,inferred: looks up the byte count for paired byte reads
 0x0402df64,label,,unsorted,L0,inferred: limits the copy loop to half the byte count
