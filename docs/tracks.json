@@ -1,17 +1,17 @@
 {
-  "source": "a4efa6b0ef33c9cc",
+  "source": "2186c3fca642b76b",
   "flash": 4194304,
-  "defined": 3893228,
+  "defined": 3893226,
   "size": 3893228,
   "functions": 25591,
   "executed": 7034,
   "blocks": 44689,
   "blocks_outside": 0,
   "levels": {
-    "L0": 284,
-    "L1": 1156,
-    "L2": 7056,
-    "L3": 2193
+    "L0": 249,
+    "L1": 1109,
+    "L2": 8785,
+    "L3": 3351
   },
   "strays": [],
   "dsp_words": 26334,
@@ -19,7 +19,7 @@
     "ps": {
       "size": 186596,
       "code": 105556,
-      "data": 81040,
+      "data": 81038,
       "functions": 1788,
       "executed": 1046
     },
@@ -40,7 +40,7 @@
     "kern_data2": {
       "size": 67208,
       "code": 0,
-      "data": 18714,
+      "data": 18510,
       "functions": 0,
       "executed": 0
     },
@@ -54,7 +54,7 @@
     "rsrc": {
       "size": 2355816,
       "code": 0,
-      "data": 315971,
+      "data": 315951,
       "functions": 0,
       "executed": 0
     },
@@ -204,16 +204,16 @@
   "decompiled_bad_data": 1,
   "decompiled_warnings": 66,
   "indirect_calls": 1828,
-  "errors": 8,
+  "errors": 9,
   "error_kinds": {
     "data": 1,
     "mode": 5,
-    "undecodable": 2
+    "undecodable": 3
   },
   "errors_cleared": 19,
   "errors_explained": {
     "after_call": 2,
-    "loose": 6
+    "loose": 7
   },
   "errors_open": 0,
   "computed_calls": {

@@ -4,7 +4,8 @@ What the Nokia 105 (TA-1423, Series 30+ / MOCOR) shows and what its keys do is
 mostly in tables: a window is a
 stream of tags with the address of its function, a menu a table of items, a dial
 code a line with a number. This file says how they look, what reads them and
-where they lead. `docs/interface/` has what is in them, and `tools/interface.py
+where they lead. What the windows have in common, their messages and the controls, is in
+[UI-CORE.md](UI-CORE.md). `docs/interface/` has what is in them, and `tools/interface.py
 check` (`make interface`, part of `make test`) compares that with your dump.
 
 "Observed" means that the bytes or a run show it. The rest is read from the code
@@ -115,7 +116,7 @@ The tags that aren't controls:
 | 0xf01d | 0 | a status bar |
 | 0xf01e, 0xe005 | 3 | the texts of the left, middle and right soft key |
 | 0xf01f, 0xe003 | 1 | the title's text |
-| 0xf020 | 1 | a word kept at 0x38 of the window; its use is not known |
+| 0xf020 | 1 | a word kept at 0x38 of the window, for its function (`0x04029406` gives it) |
 | 0xf021 | 0 | a tip |
 | 0xf027 | 0 | no status bar |
 | 0xf028 | 1 | which directions of the screen it can have |
@@ -134,15 +135,21 @@ function to that call):
 | 0x3ee | text | 0xf007, 0xf100, 0xe00e |
 | 0x3f0 | label | 0xf016, 0xf10a, 0xe00d |
 | 0x3f2 | button | 0xf017, 0xf10b, 0xe010 |
-| 0x3f3 | not known | 0xf019, 0xf10c, 0xe011 |
-| 0x3f4 | icons | 0xf01a, 0xe012 |
+| 0x3f3 | nothing: no such type | 0xf019, 0xf10c, 0xe011 |
+| 0x3f4 | icons in rows | 0xf01a, 0xe012 |
 | 0x3f5 | rich text | 0xf01b |
 | 0x3f6 | tabs | 0xf01c |
 | 0x3f8 | soft keys in a form | 0xf111 |
 | 0x3fc | setting | 0xf022, 0xf10d |
 | 0x3fd | form | 0xf023, 0xf10f |
 | 0x3fe | drawn by the window | 0xf024, 0xf10e |
-| 0x3ff, 0x400 | not known | 0xf025, 0xf026 |
+| 0x3ff, 0x400 | nothing: no such types | 0xf025, 0xf026 |
+
+The type decides which functions a control has, by the table of 20 types at `0x0409a388`. 0x3f3,
+0x3ff and 0x400 aren't in it, so `0x04037eb0` makes nothing for them, and no window here has their
+tags. The table has four types more: 0x3f7 is the status bar (0xf01d), 0x3f9 the title (0xf01f),
+0x3fa the tip (0xf021), and 0x3fb the input method that an edit box makes for itself. The soft
+keys outside a form (0xf01e) are 0x3f8 too.
 
 There is no list of the windows. `tools/uitables.py` takes every stream of known tags in
 kern, `kern_data` and user that ends, has an id and has a function in code; the check
@@ -159,14 +166,16 @@ interface, and their texts are empty on this phone.
 
 ### Messages
 
-A window's function gets (window, message, argument). The ones that matter to where a
+A window's function gets (window, message, argument);
+[UI-CORE.md](UI-CORE.md#a-windows-function) has all of it. The ones that matter to where a
 key leads:
 
 | Message | |
 |---|---|
-| 0xe000 | the left soft key |
+| 0xe001 | the left soft key |
+| 0xe002 | back |
 | 0xe004 | an item was chosen with the select key |
-| 0xfa16, 0xfa1b | the two keys themselves |
+| 0xfa16, 0xfa17, 0xfa1b | the three keys themselves, when no control took them |
 
 ## Menus
 
@@ -254,7 +263,7 @@ of it, and looks whether the function that the tables name runs. Nothing touches
 
 ## Not known
 
-- The words marked so above, and the control types 0x3f3, 0x3ff and 0x400.
+- The words marked so above.
 - Names at L1 say what a window is for by its texts and calls. The details of these functions
   haven't been read.
 - The id of 16 and the function of 6 of the 43 windows that code makes, which are computed:

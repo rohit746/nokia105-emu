@@ -166,6 +166,12 @@ What the analysis can't see by itself, and where `tools/tracks.py` gets it.
   `0x0402579a`, and `0x081ef52a`, which the word at `0x081ef878` points to, at
   `0x081ef532`; no call or word leads to either place. The build takes those
   functions away (`INSIDE` in `tools/tracks.py`).
+- **A number taken for the target of a call** (inferred, from the code):
+  `0x081620d8` compares two halfwords with 0x1428, the mark of a valid state of
+  the prediction engine, and calls the function at 0x88 of that state only if both
+  are equal. Ghidra also follows the way on which the register of the call still
+  holds the mark, and made a function there, in the middle of `0x000013b4`, which
+  runs on into it. The build takes that one away as well.
 - **Data taken for code** (observed): the image header at `0x00000020`, which
   calls with a null base would lead to (it holds MAGH and TAIL), 0x96 bytes at
   `0x00010836`, most of them 0xff, and the literals at `0x04015f0c` and

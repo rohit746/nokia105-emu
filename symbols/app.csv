@@ -78,8 +78,21 @@ address,kind,name,module,level,evidence
 0x0409711a,label,key_codes,app,L1,"observed: 105 bytes, the key code of each key number; 0x04010720 looks through it"
 0x04097183,label,key_pairs,app,L1,observed: 12 pairs of key numbers; 0x04010700 reads it
 0x042f9f2c,label,deadloop_words,app,L1,observed: two words; 0x0400f08e writes them
+0x042f9f38,label,app_items_closed,app,L1,"inferred: 0x08000c9a clears it and 0x08000ca4 sets it, around the registration of the modules' settings"
 0x042fa084,label,app_speed_state,app,L1,"observed: whether T_P_APP asks for speed, its user number and its record of the watch; 0x0400f604 uses it"
 0x042fa090,label,display_state,app,L1,"observed: +1 whether the key lock may start, +0x10 lit, dimmed or off, +0x14 the mode; 0x04010544 sets it"
+0x08000a4a,thumb,picture_get_for,app,L2,"void (*out, handle, picture): 0x04012fa0 with the pack of the application whose window or control the handle is; nothing if the handle finds none; observed: runs; inferred: the rest, from its code"
+0x08000a6c,thumb,animation_get_for,app,L3,"void *(animation, handle, *size): the same for an animation, by 0x04012e7a; observed: tools/drivers.py day --module app: returns an address; inferred: the rest, from its code"
+0x08000a8e,thumb,language_texts_drop,app,L2,"void (void): 0x040133c6, which does nothing; called when the language changes; inferred: from its code"
+0x08000ab6,thumb,text_id_is_none,app,L3,"bool (text): 1 for the numbers that stand for no text: 0 and 1 of the common module and any with 0 in its low half; observed: tools/drivers.py tour --module app: returns 0x0; inferred: the rest, from its code"
+0x08000ace,thumb,ring_get_own,app,L3,"int (sound, *out): 0x040131c4 with the first application, for a sound of the phone's own pack (bit 30); else 0; observed: tools/drivers.py day --module app: returns 0x1; inferred: the rest, from its code"
+0x08000c9a,thumb,app_items_open,app,L3,"int (void): clears the word at 0x042f9f38, before the modules register their settings; 1; observed: tools/drivers.py tour --module app: returns 0x1; inferred: the rest, from its code"
+0x08000ca4,thumb,app_items_close,app,L2,"void (void): sets that word, after the modules have registered; observed: runs; inferred: the rest, from its code"
+0x08000cac,thumb,resources_release_for,app,L2,"void (handle): finds the node of a handle and gives back what it holds of the resources (resources_release); when a window, a control or an applet goes away; observed: runs; inferred: the rest, from its code"
+0x08000cb8,thumb,resources_drop_all,app,L2,"void (void): resources_drop; when the phone is switched off; observed: runs; inferred: the rest, from its code"
+0x08000cda,thumb,app_items_size_write,app,L2,"uint (void): adds up the bytes of the settings that each of the 64 modules keeps, four modules by functions of their own, and writes a line for each module and the sum into a file; KB; inferred: from its code"
+0x08000ea2,thumb,app_items_size_get,app,L2,int (void): 0x08000cda and 0x42 KB more; inferred: from its code
+0x08000ec2,thumb,applet_classes_get,app,L3,"*table (*count): the table of the modules' applet classes, 8 bytes for each of 64; observed: tools/drivers.py tour --module app: returns an address; inferred: the rest, from its code"
 0x0803cc60,thumb,fm_observe_text,app,L2,"int (*text, size): what the engineering menu shows as ""Fm Observe State"": a label and a number for each of eleven values of the FM tuner's driver; inferred: from its code"
 0x0804beb4,thumb,keypad_light_by_hour,app,L2,"void (void): puts the light of the keypad on or off, by the second number of item 0xd5c and the hour; inferred: from its code"
 0x081d5ed2,thumb,radio_output_switch,app,L2,"int (void): takes the radio's sound to the loudspeaker or back, between 0x04018356 and 0x040183a6; inferred: from its code"

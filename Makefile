@@ -112,9 +112,11 @@ resources:
 	$(PYTHON) -I tools/resources.py
 
 # docs/interface/ against the windows, menus, lists and dial codes of the
-# firmware, and that all their handlers have a name
-interface:
+# firmware, and that all their handlers have a name; and docs/UI-CORE.md's
+# example: windows of our own, and the messages they get
+interface: all
 	$(PYTHON) -I tools/interface.py check
+	$(PYTHON) -I tools/uiwindow.py
 
 # docs/nv-items.csv and nvstore.py against the firmware, the dump and the runs
 storage: all

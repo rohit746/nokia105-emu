@@ -1,0 +1,61 @@
+address,kind,name,module,level,evidence
+0x0819e7f8,thumb,setting_list_is_one,setlist,L2,bool (*control): whether a control is of the type 0x3fc; inferred: from its code
+0x0819e81a,thumb,setting_node_get,setlist,L2,"node* (*list, line): the node of a choice by its number; inferred: from its code"
+0x0819e84e,thumb,setting_mark_put,setlist,L2,"void (*list, line, on): marks a choice, for the kind where several can be on; inferred: from its code"
+0x0819e884,thumb,setting_copy,setlist,L2,"choice* (*choice): a copy of a choice, 0x3c bytes, with its text; inferred: from its code"
+0x0819e8da,thumb,setting_next_find,setlist,L2,"node* (*list, line, go round): the next choice that isn't switched off; inferred: from its code"
+0x0819e944,thumb,setting_usable_find,setlist,L2,"node* (*list, line): the choice itself or the next one that isn't switched off; inferred: from its code"
+0x0819e99e,thumb,setting_add_put,setlist,L2,"int (*list, *choice): adds a copy of a choice; returns how many there are; inferred: from its code"
+0x0819ea02,thumb,setting_list_open,setlist,L2,"bool (*list, *both rectangles): opens it: theme, layer, no choices; inferred: from its code"
+0x0819ea7a,thumb,setting_title_free,setlist,L2,void (*list): frees the title of the window it opens; inferred: from its code
+0x0819ea9a,thumb,setting_list_close,setlist,L2,"bool (*list): frees choices, title and text; inferred: from its code"
+0x0819eaca,thumb,setting_list_rectangle_put,setlist,L2,"bool (*list, *rectangle): moves it; inferred: from its code"
+0x0819eb14,thumb,setting_inner_rectangle,setlist,L2,"void (*out, *list): its rectangle less the border; inferred: from its code"
+0x0819eb66,thumb,setting_arrow_rectangle,setlist,L2,"void (*out, *list, left): where one of its two arrows goes; inferred: from its code"
+0x0819ec20,thumb,setting_image_rectangle,setlist,L2,"void (*out, *list, *choice): where the image of a choice goes, by the order at 0x88; inferred: from its code"
+0x0819ed86,thumb,setting_text_rectangle,setlist,L2,"void (*out, *list, *choice): what is left for its text; inferred: from its code"
+0x0819eed0,thumb,setting_arrow_paint,setlist,L2,"void (*list, left, plain): draws an arrow; inferred: from its code"
+0x0819efdc,thumb,setting_picture_remove,setlist,L2,"bool (*list, *choice): removes the picture control of a choice; inferred: from its code"
+0x0819f00e,thumb,setting_image_paint,setlist,L2,"void (*list, *choice): draws the image of a choice; one from a file in a picture control; inferred: from its code"
+0x0819f17c,thumb,setting_text_keep,setlist,L2,"bool (*list, *text): the text that shows, from one choice; inferred: from its code"
+0x0819f1ba,thumb,setting_text_join,setlist,L2,void (*list): the texts of all marked choices with commas between them; inferred: from its code
+0x0819f2aa,thumb,setting_text_paint,setlist,L2,"void (*list, *choice): draws the text; inferred: from its code"
+0x0819f35e,thumb,setting_title_put,setlist,L2,"bool (*list, *text, on): the title for the window in which one chooses; inferred: from its code"
+0x0819f3c0,thumb,setting_title_set,setlist,L2,"void (control, text id): the same from the resources; inferred: from its code"
+0x0819f3ec,thumb,setting_list_paint,setlist,L2,"void (*list): draws background, border, arrows, image and text of the current choice; inferred: from its code"
+0x0819f4d8,thumb,setting_select_key,setlist,L2,"bool (*list): the select key: with two choices takes the other one and tells the window 0xe0f0, with more opens a window by 0xe0f1; inferred: from its code"
+0x0819f598,thumb,setting_shown_rectangle_set,setlist,L2,"bool (*list, *rectangle, paint): the part that shows; inferred: from its code"
+0x0819f5d0,thumb,setting_shown_rectangle_get,setlist,L2,"bool (*list, *rectangle): the same back; inferred: from its code"
+0x0819f610,thumb,setting_border_put,setlist,L2,"bool (*list, *border): its border; inferred: from its code"
+0x0819f62e,thumb,setting_ends_wrap_put,setlist,L2,"bool (*list, on): whether the arrows go round; inferred: from its code"
+0x0819f640,thumb,setting_height_get,setlist,L2,"bool (*list, width, *height): how high it has to be; inferred: from its code"
+0x0819f6a8,thumb,setting_fill_put,setlist,L2,"bool (*list, *fill): its background; inferred: from its code"
+0x0819f6c2,thumb,setting_font_put,setlist,L2,"bool (*list, *{font, colour}): font and colour; inferred: from its code"
+0x0819f6de,thumb,setting_font_get,setlist,L2,"bool (*list, *{font, colour}): the same back; inferred: from its code"
+0x0819f6f8,thumb,setting_list_message,setlist,L2,"bool (*list, message, *data): 0xfa03 and 0xfa04 go through the choices, 0xfa1b chooses, 0xe0f1 opens the window with all of them, 0x47 is its answer, 0xf036 paints; inferred: from its code"
+0x0819f828,thumb,setting_fill_set,setlist,L2,"bool (control, *fill): the background by control; inferred: from its code"
+0x0819f850,thumb,setting_add,setlist,L2,"int (control, *choice): adds a choice; inferred: from its code"
+0x0819f86e,thumb,setting_text_add,setlist,L2,"int (control, text id): adds a choice that is a text of the resources; inferred: from its code"
+0x0819f8b0,thumb,setting_window_ask,setlist,L2,"void (control, *list object, *data, what): serves the window in which one chooses: 1 room, 2 lines, 3 their style, 4 place, 5 and 6 title, 7 a flag; inferred: from its code"
+0x0819fa86,thumb,setting_get,setlist,L2,"bool (control, *out, line): copies a choice out; inferred: from its code"
+0x0819fac4,thumb,setting_current_set,setlist,L2,"bool (control, line): makes a choice the current one, unless it is switched off; inferred: from its code"
+0x0819fafa,thumb,setting_current_get,setlist,L2,"int (control): the current choice, -1 without any; inferred: from its code"
+0x0819fb18,thumb,setting_border_set,setlist,L2,"void (control, *border): the border by control; inferred: from its code"
+0x0819fb28,thumb,setting_font_set,setlist,L2,"void (control, *{font, colour}): font and colour by control; inferred: from its code"
+0x0819fb38,thumb,setting_align_set,setlist,L2,"bool (control, align): how its text is aligned; inferred: from its code"
+0x0819fb4e,thumb,setting_list_show,setlist,L2,"bool (control, on, paint): shows or hides it through its flag 0x80; inferred: from its code"
+0x0819fb94,thumb,setting_flags_set,setlist,L2,"void (control, flags, on): its own flags at 0x4c; inferred: from its code"
+0x0819fbaa,thumb,setting_ends_wrap_set,setlist,L2,"bool (control, on): whether the arrows go round, by control; inferred: from its code"
+0x0819fbc4,thumb,setting_marks_clear,setlist,L2,bool (control): takes all marks away; inferred: from its code
+0x0819fbf0,thumb,setting_mark_set,setlist,L2,"bool (control, line, on): marks a choice by control; inferred: from its code"
+0x0819fc0a,thumb,setting_bits_any,setlist,L2,"bool (flags, mask): whether one of the bits is set; inferred: from its code"
+0x0819fc12,thumb,setting_bits_change,setlist,L2,"void (*flags, mask, on): sets or clears bits; inferred: from its code"
+0x0819fc22,thumb,setting_list_object_get,setlist,L2,"list* (control): the object, 0 if it is something else; inferred: from its code"
+0x0819fc3c,thumb,setting_choice_copy_to,setlist,L2,"bool (*choice, *out): copies a choice with its text; inferred: from its code"
+0x0819fca0,thumb,setting_choice_free,setlist,L2,void (*choice): frees a choice and its text; inferred: from its code
+0x0819fcbc,thumb,setting_text_free,setlist,L2,void (*list): frees the text that shows; inferred: from its code
+0x0819fcd8,thumb,setting_background_paint,setlist,L2,void (*list): draws its background; inferred: from its code
+0x0819fd82,thumb,setting_left_key,setlist,L2,bool (*list): the choice before; tells the window 0xe0f0; inferred: from its code
+0x0819fdd4,thumb,setting_right_key,setlist,L2,bool (*list): the next choice; tells the window 0xe0f0; inferred: from its code
+0x0819fe28,thumb,setting_previous_find,setlist,L2,"node* (*list, line, go round): the choice before that isn't switched off; inferred: from its code"
+0x0819fea4,thumb,setting_node_free,setlist,L2,void (*node): frees the choice of a node when the ring is freed; inferred: from its code

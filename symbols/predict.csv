@@ -1,0 +1,445 @@
+address,kind,name,module,level,evidence
+0x0815ea64,arm,prediction_version_write,predict,L2,"int (*name, *out, room, *length, digits): name of the engine with time and date of its build; 0x22 without a place to write, 0x21 without room; inferred: from its code"
+0x0815eb9c,arm,prediction_version_latin_write,predict,L2,int (*out): the same for the engine itself; inferred: from its code
+0x0815ebc0,arm,hexadecimal_byte_write,predict,L2,"void (byte, *out): two hexadecimal digits; inferred: from its code"
+0x0815ec04,arm,prediction_build_number,predict,L2,uint (void): a number built into the engine; inferred: from its code
+0x0815ec0c,arm,prediction_build_text,predict,L2,int (*out): a text of 52 characters with the numbers of the build; inferred: from its code
+0x0815ed48,arm,prediction_text_delete,predict,L2,"int (*input, count): takes characters before the cursor out of text and keys; 3 at the beginning; inferred: from its code"
+0x0815ee10,arm,prediction_text_insert,predict,L2,"int (*input, *text, *keys, count): puts characters and their keys at the cursor; 2 without room; inferred: from its code"
+0x0815ef20,arm,prediction_text_append,predict,L3,"int (*input, *text, count): the program's call for that: ends the word first and begins anew behind it; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d678, 0x0815ee10 and 0x0816b858; inferred: the rest, from its code"
+0x0815efb4,arm,prediction_text_blank,predict,L2,"void (*input, count): fills text with blanks and keys with 0; inferred: from its code"
+0x0815efe8,arm,prediction_restart,predict,L3,"int (*input, length): empties the text and begins anew; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815efb4 and 0x0816b858; inferred: the rest, from its code"
+0x0815f064,arm,prediction_cursor_move,predict,L3,"int (*input, way, count): moves the cursor back, forward, from the beginning or from the end; 4 and 5 at the ends; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d678, 0x0816b800 and 0x0816d5c8; inferred: the rest, from its code"
+0x0815f170,arm,prediction_cursor_first,predict,L2,int (*input): the cursor to the beginning; inferred: from its code
+0x0815f17c,arm,prediction_cursor_last,predict,L2,int (*input): the cursor to the end; inferred: from its code
+0x0815f188,arm,checksum_add,predict,L2,"uint (*bytes, count, sum): goes on in a checksum, times 65,599; inferred: from its code"
+0x0815f1b0,arm,checksum_text,predict,L3,"uint (*bytes, count, sum): the same times 104,701, to know a word again; observed: tools/drivers.py ""messages options"" --module predict: returns 0xadcdc779; inferred: the rest, from its code"
+0x0815f1d4,arm,prediction_bytes_copy,predict,L2,"void (*out, *in, count): copies bytes; inferred: from its code"
+0x0815f1f4,arm,prediction_word_forget,predict,L3,"int (*input): no word is being typed any more; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b504; inferred: the rest, from its code"
+0x0815f218,arm,prediction_characters_copy,predict,L3,"void (*out, *in, count): copies characters of 16 bits; observed: tools/drivers.py ""messages options"" --module predict: calls 0x0815f1d4; inferred: the rest, from its code"
+0x0815f224,arm,prediction_bytes_fill,predict,L2,"void (*out, count, value): fills bytes; inferred: from its code"
+0x0815f240,arm,prediction_characters_fill,predict,L2,"void (*out, count, value): fills halfwords; inferred: from its code"
+0x0815f260,arm,user_words_write,predict,L2,"void (*input, *place, *bytes, count): writes into the memory of the user's words, itself or through the program's function when the flag 0x200 is set; inferred: from its code"
+0x0815f2d4,arm,prediction_letters_tell,predict,L2,"int (*input, key): tells the program that a letter by repeated presses begins (event 1); inferred: from its code"
+0x0815f300,arm,prediction_learn_ask,predict,L2,"bool (*input, length, *word): asks the program whether a word may be learnt (event 11), with the flag 0x2000; inferred: from its code"
+0x0815f344,arm,prediction_nothing,predict,L2,"int (void): does nothing, always 0; inferred: from its code"
+0x0815f34c,arm,prediction_nothing_2,predict,L2,"int (void): does nothing, always 0; inferred: from its code"
+0x0815f354,arm,prediction_language_begin,predict,L2,"int (*input, language, *other input): ends the word, takes text and cursor from another input if one is given, and notes the language; inferred: from its code"
+0x0815f424,arm,prediction_state_make,predict,L3,"int (*input, *text, *keys, room, length, function for requests, function for the dictionary): clears a state and fills in text and functions; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815f224; inferred: the rest, from its code"
+0x0815f528,arm,dictionary_number_from_head,predict,L2,"int (*bytes, size, *out): the number of a dictionary, from the first 56 bytes of a file; inferred: from its code"
+0x0815f5cc,arm,character_key_default,predict,L2,"void (*input, character, *byte, **offsets): the key of a character by tables built in, for ten blocks of characters; inferred: from its code"
+0x0815f884,arm,dictionary_range_word,predict,L2,"int (*input, number, which): a halfword of the dictionary's ranges, in one of the two languages; inferred: from its code"
+0x0815f8ec,arm,dictionary_case_change,predict,L2,"uint (*input, character, byte, start, which, to capital): small and capital form by the dictionary's ranges; inferred: from its code"
+0x0815fa98,arm,prediction_character_small,predict,L2,"uint (*input, character): the small form of a letter; inferred: from its code"
+0x0815fb48,arm,prediction_character_capital,predict,L2,"uint (*input, character): the capital form of a letter; inferred: from its code"
+0x0815fcec,arm,prediction_character_is_word,predict,L2,"bool (*input, character): whether a character belongs into words; inferred: from its code"
+0x0815fd00,arm,prediction_character_kind,predict,L3,"uint (*input, character): its kind: 1 blank, 2 sign, 4 digit, 8 letter, 0x80 unknown; observed: tools/drivers.py ""messages options"" --module predict: returns 0x4; inferred: the rest, from its code"
+0x0815fd6c,arm,prediction_kind_at,predict,L2,"uint (*input, position): the kind of a character of the text; inferred: from its code"
+0x0815fd7c,arm,prediction_character_key,predict,L2,"uint (*input, character): the key of a character, 0 for other blanks; inferred: from its code"
+0x0815fdb8,arm,prediction_key_of_character,predict,L2,"int (*input, character, *key): the key from 1 on, for the program; inferred: from its code"
+0x0815fe00,arm,utf8_write,predict,L2,"int (character, *out): writes a character in one to three bytes; inferred: from its code"
+0x0815fe70,arm,utf8_read,predict,L2,"int (*bytes, *character): reads a character; how many bytes it had, 0 if it doesn't fit 16 bits; inferred: from its code"
+0x0815ff08,arm,prediction_utf8_write,predict,L2,"int (*input, character, *out): the same as 0x0815fe00; inferred: from its code"
+0x0815ff14,arm,prediction_utf8_read,predict,L2,"int (*input, *bytes, *character, *count): reads one; 0x2e if it is wrong; inferred: from its code"
+0x0815ff48,arm,prediction_word_begin_mark,predict,L2,"void (*input, position): marks the key at a position as the first one of a word; inferred: from its code"
+0x0815ff94,arm,prediction_word_append,predict,L3,"int (*input, *text, *keys, count, longer): puts characters behind the word being typed, or as the part the engine added; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815ee10, 0x0816b504 and 0x0816b4b4; inferred: the rest, from its code"
+0x08160004,arm,prediction_word_shorten,predict,L2,"int (*input, count, longer): takes them away again; inferred: from its code"
+0x081600e0,arm,dictionary_version_text,predict,L2,"int (*input, *out): number and version of the open dictionary as a text; inferred: from its code"
+0x081602ac,arm,prediction_hidden_text,predict,L2,"int (*input, which, *out): that text or the version of the engine as a candidate, for the hidden row of keys; inferred: from its code"
+0x08160354,arm,prediction_hidden_keys,predict,L2,"bool (*input, length): whether the 32 keys typed are the row that shows the versions; inferred: from its code"
+0x081603c0,arm,prediction_word_left,predict,L2,int (*input): the cursor a word to the left; inferred: from its code
+0x08160438,arm,prediction_word_left_skip,predict,L2,"int (*input): the same, passing blanks; inferred: from its code"
+0x08160520,arm,prediction_word_right_skip,predict,L2,"int (*input): a word to the right, passing blanks; inferred: from its code"
+0x08160608,arm,prediction_word_right,predict,L2,int (*input): the cursor a word to the right; inferred: from its code
+0x08161300,arm,dictionary_letter_at,predict,L2,"uint (*input, key, number): a letter of a key by its number, small or capital; inferred: from its code"
+0x081618e0,arm,prediction_letter_next,predict,L2,"uint (*input): the next letter of the same key behind the last one in the text, 0x1b when there is none; inferred: from its code"
+0x081619bc,arm,dictionary_checksum_part,predict,L2,"void (*input, *sum, place, count): the checksum over a part of the dictionary; inferred: from its code"
+0x08161a54,arm,dictionary_checksum_check,predict,L2,int (*input): checks the whole dictionary against the sum in its head; 0x29 if it is damaged; inferred: from its code
+0x08161c90,arm,prediction_character_put,predict,L2,"int (*input, character): the program's call for a character, passed on to the engine of the language (0x90); inferred: from its code"
+0x08161ce0,arm,prediction_key_put,predict,L3,"int (*input, key, more): the call for a key, passed on (0x98); observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x081773fc; inferred: the rest, from its code"
+0x08161d30,arm,prediction_key_ask,predict,L2,"int (*input, character, *key): the key of a character (0x94); inferred: from its code"
+0x08161d58,arm,prediction_dictionary_version,predict,L2,"int (*input, *out): the version of the dictionary (0x9c); inferred: from its code"
+0x08161da8,arm,prediction_flags_get,predict,L2,"int (*input, *out): the flags at 0x18; inferred: from its code"
+0x08161de0,arm,prediction_flags_set,predict,L2,"int (*input, flags): sets them, leaving out what excludes each other; inferred: from its code"
+0x08161e50,arm,prediction_filter_off,predict,L2,int (*input): no function decides over words any more (flag 0x4000); inferred: from its code
+0x08161ed0,arm,prediction_filter_set,predict,L3,"int (*input, function): a function that may refuse a word; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d678 and 0x0816b858; inferred: the rest, from its code"
+0x08161f58,arm,prediction_letters_own_on,predict,L2,int (*input): the letters of the keys come from the program (flag 0x80); inferred: from its code
+0x08161fb8,arm,prediction_letters_own_off,predict,L2,int (*input): they come from the dictionary; inferred: from its code
+0x08162018,arm,user_words_write_own_on,predict,L2,int (*input): the program writes the memory of the user's words (flag 0x200); inferred: from its code
+0x08162078,arm,user_words_write_own_off,predict,L2,int (*input): the engine writes it; inferred: from its code
+0x081620d8,arm,prediction_word_accept,predict,L2,int (*input): ends the word being typed as it stands (0x88); inferred: from its code
+0x08162124,arm,prediction_letter_accept,predict,L2,int (*input): ends the letter by repeated presses (0x8c); inferred: from its code
+0x08162174,arm,prediction_dictionary_check,predict,L2,"int (*input, language): has the dictionary of a language checked (0xa4); inferred: from its code"
+0x081621c0,arm,prediction_word_leave,predict,L2,void (*input): ends the word without learning it (0xa8); inferred: from its code
+0x08162214,arm,prediction_word_keep_whole,predict,L2,int (*input): takes the added part over and forgets the word; inferred: from its code
+0x0816227c,arm,dictionary_checksum_han,predict,L2,"uint (as a head, *bytes, count, sum): the checksum of a part of the Chinese dictionary; inferred: from its code"
+0x081622f8,arm,dictionary_version_han_text,predict,L2,"int (*input, *out): number and version of that dictionary as a text of 57 characters; inferred: from its code"
+0x08162688,arm,han_hidden_keys,predict,L2,void (*input): switches the hidden show of the versions on after a certain row of strokes or sounds; inferred: from its code
+0x08162800,arm,han_keys_restore,predict,L2,void (*input): puts the first six keys back that a wrong but similar sound had changed; inferred: from its code
+0x081628a4,arm,han_phrase_append,predict,L2,"void (*input, *phrase): writes a phrase with its sounds at the end of the user's phrases; inferred: from its code"
+0x08162a74,arm,han_phrases_move,predict,L2,"void (*input, end, begin, count, *sum): closes a gap in their memory; inferred: from its code"
+0x08162b50,arm,han_phrase_remove,predict,L2,"void (*input, number): takes a phrase out and corrects the table of places; inferred: from its code"
+0x08162d60,arm,han_phrase_get,predict,L2,"void (*memory, number, what, *phrase): reads a phrase: 0x20 its characters, 0x10 its sounds, else the lengths only; inferred: from its code"
+0x08162e08,arm,han_strokes_more_get,predict,L2,"uint (*input, character number): where the strokes behind the tenth one are in the dictionary; inferred: from its code"
+0x08162f18,arm,han_strokes_more_match,predict,L2,"bool (*input, character number): whether those fit what was typed; inferred: from its code"
+0x08162f9c,arm,han_block_get,predict,L2,"uint (number, blocks): in which block of 0x1fc0 characters a number is; inferred: from its code"
+0x08162fd4,arm,han_strokes_match,predict,L2,"bool (*input, character number): whether the strokes of a character fit what was typed; inferred: from its code"
+0x081630b0,arm,halfword_find,predict,L2,"halfword* (*list, first, last, value): finds a value in a list; inferred: from its code"
+0x08163218,arm,han_character_at,predict,L2,"uint (*dictionary, number, block): the character with a number, 0xffff past the end; inferred: from its code"
+0x08163254,arm,han_character_number_find,predict,L2,"uint (*input, character, phrases too): the number of a character by halving the list; also where the phrases with it begin; inferred: from its code"
+0x081633cc,arm,han_character_number,predict,L2,"uint (*input, character, which): the same, with the last one kept, or its further numbers; inferred: from its code"
+0x08163530,arm,han_strokes_pack,predict,L2,"void (*input): packs the strokes typed into words of five, with a mask for those left open; inferred: from its code"
+0x0816363c,arm,han_character_fits_strokes,predict,L2,"bool (*input, *character): whether a character can be written with the strokes typed; inferred: from its code"
+0x081636e8,arm,han_phrase_find,predict,L2,"int (*input, *key, length, way, from): the next of the user's phrases that begins with characters, sounds or strokes; 0xffff without one; inferred: from its code"
+0x081638c0,arm,han_phrase_take,predict,L2,"int (*input, *phrase, into the text): puts a phrase of the memory into the text if wanted, and moves it to the end of the memory, as the newest; inferred: from its code"
+0x081639a8,arm,han_context_accept,predict,L2,int (*input): moves the cursor behind the characters that were taken over; inferred: from its code
+0x08163a00,arm,han_phrase_find_allowed,predict,L2,"int (*input, *key, length, way, from): the same as 0x081636e8, passing what the program's function refuses; inferred: from its code"
+0x08163afc,arm,han_phrase_list_fill,predict,L2,"int (*input, way): puts a phrase of the user for the chosen spelling into the list of candidates; inferred: from its code"
+0x08163d80,arm,han_spelling_is_own,predict,L2,bool (*input): whether the chosen spelling is one of the user's phrases; inferred: from its code
+0x08163df0,arm,han_letter_key,predict,L2,"uint (*input, letter): the key of a letter of a sound; inferred: from its code"
+0x08163e24,arm,han_dictionary_has,predict,L2,"bool (feature, *input): whether the dictionary has a feature: 4 or 8 sounds, 0x20 strokes, 0x10 parts; inferred: from its code"
+0x08163e34,arm,han_own_spellings_list,predict,L2,int (*input): the spellings of the user's phrases that fit the keys; inferred: from its code
+0x08163fdc,arm,han_words_ask,predict,L2,"int (*input, **text, number, *length): asks the program for its own phrases (event 6); inferred: from its code"
+0x08164030,arm,han_phrase_after,predict,L2,"int (*input, length, from, *found, *length, *next characters): a phrase of the user that begins with the characters before the cursor; inferred: from its code"
+0x08164118,arm,han_word_after,predict,L2,"int (*input, *text, length, from, *found): one of the program's phrases that begins so; inferred: from its code"
+0x081641ec,arm,han_part_of_character,predict,L2,"uint (character number, *input): the part by which the dictionary sorts a character; inferred: from its code"
+0x081642ec,arm,han_candidate_is_known,predict,L2,"bool (*input, character number): whether a character is in the list already or isn't allowed; inferred: from its code"
+0x081643ac,arm,han_sound_matches,predict,L2,"bool (table, *input, *range, *entry): whether an entry fits the chosen tone and spelling; inferred: from its code"
+0x08164620,arm,han_candidate_by_sound,predict,L2,uint (*input): the next character for the sound typed; inferred: from its code
+0x08164870,arm,han_sound_entry_find,predict,L2,"entry* (table, *input, **range, ranges, character, *skip, way): an entry of a character in the lists of sounds; inferred: from its code"
+0x08164a1c,arm,han_phrase_character_read,predict,L2,"uint (*input, **place, *half): the next character number of a list of phrases, packed in two to four half bytes; inferred: from its code"
+0x08164b14,arm,halfword_masked_find,predict,L2,"halfword* (*list, first, last, value, mask): finds a value of which only some bits count; inferred: from its code"
+0x08164cc4,arm,han_candidate_by_strokes,predict,L2,"uint (*input, *from, longer too): the next character for the strokes typed; inferred: from its code"
+0x08164fb8,arm,han_candidate_by_few_strokes,predict,L2,"uint (*input): the same for one to four strokes, from lists of the frequent ones; inferred: from its code"
+0x08165100,arm,han_candidate_fits,predict,L2,"bool (*input, character number, strokes): whether a character fits what was typed; inferred: from its code"
+0x081652e4,arm,han_order_get,predict,L2,"int (*input, *out, number, way): the character used so many times ago; 0x1a if the dictionary hasn't got it; inferred: from its code"
+0x081653a8,arm,han_spellings_count,predict,L2,void (*input): counts the spellings in the list; inferred: from its code
+0x0816540c,arm,han_spelling_find,predict,L2,"int (*input, *spelling, length): where a spelling is in the dictionary, 0 without it; inferred: from its code"
+0x08165490,arm,han_spelling_add,predict,L2,"void (*input, place, *length, letters, *list, *spelling): puts a spelling into the list if the dictionary has it; inferred: from its code"
+0x0816550c,arm,han_similar_spellings_add,predict,L2,"void (*input): adds spellings that sound alike: z and zh, c and ch, s and sh, l, n and r, f and h, and n or ng at the end; inferred: from its code"
+0x08165978,arm,han_sound_table_set,predict,L2,"void (table, *input, *part): the four lists of a part of the sounds; inferred: from its code"
+0x08165a18,arm,han_sound_ranges_find,predict,L2,bool (*input): the ranges of the lists for the sound typed; inferred: from its code
+0x08165ca4,arm,han_sound_pack,predict,L2,bool (*input): packs the keys of a sound into a word with a mask; inferred: from its code
+0x08165dc4,arm,han_spelling_choose,predict,L2,bool (*input): takes the keys of the chosen spelling instead of those typed; inferred: from its code
+0x08165ea8,arm,han_tones_get,predict,L2,"uint (*input): the tones that occur with the sound typed, a bit each; inferred: from its code"
+0x08165fa8,arm,han_spelling_list_add,predict,L2,"void (*input, *spelling): puts a spelling behind the list unless it is there; inferred: from its code"
+0x08166070,arm,han_spellings_list,predict,L2,int (*input): lists the spellings the keys can mean; 7 without any; inferred: from its code
+0x081666a0,arm,han_candidates_list,predict,L2,"uint (*input, more context): fills the list: phrases that go on with what was written, characters used lately, then those for sound or strokes; inferred: from its code"
+0x08167bd0,arm,han_list_restart,predict,L2,void (*input): the list from its first page; inferred: from its code
+0x08167c00,arm,han_phrase_search,predict,L2,"int (*input, *before, *phrase, *key, length, way): the user's phrase behind or before another one; inferred: from its code"
+0x08167d40,arm,han_call_end,predict,L2,"int (*input, what, way, _, result): the end of each call: fills the list again, and undoes a key nothing fits; inferred: from its code"
+0x08168020,arm,han_keys_clear,predict,L2,void (*input): forgets what was typed; inferred: from its code
+0x08168040,arm,han_letter_next,predict,L2,"int (*input, *letter, key): the next letter of a key by repeated presses; inferred: from its code"
+0x081680d4,arm,han_letter_next_own,predict,L2,"int (*input, *letter, key): the same with letters from the program; inferred: from its code"
+0x0816811c,arm,han_letter_key_put,predict,L2,"int (*input, key): a key where sounds are spelled letter by letter; inferred: from its code"
+0x08168248,arm,han_call_begin,predict,L2,"int (*input, version, letters end, context ends): the beginning of each call: checks the state and ends what was going on; inferred: from its code"
+0x08168314,arm,han_key_put,predict,L2,"int (*input, key): a key of the Chinese input: 1 to 12 strokes or sounds, 0x11 and 0x12 pages, 0x13 blank, 0x14 delete, 0x15 and 0x16 cursor; inferred: from its code"
+0x08168778,arm,han_order_remove,predict,L2,"int (*input, number): takes a character out of those used lately; inferred: from its code"
+0x081688e4,arm,han_order_find,predict,L2,"uint (*input, character): its number among them, 0 without it; inferred: from its code"
+0x08168974,arm,han_order_note,predict,L2,"int (*input, character, which, way): notes a character as used last; inferred: from its code"
+0x08168ae4,arm,han_part_characters_find,predict,L2,void (*input): the list of characters with a chosen part; inferred: from its code
+0x08168b50,arm,han_character_sound_find,predict,L2,"uint (*input, character, **range, which): the entry of a character in the lists of sounds; inferred: from its code"
+0x08168ca4,arm,han_character_keys_type,predict,L2,"int (*input, character, which, *_): types the strokes or the sound of a character; inferred: from its code"
+0x08168da0,arm,han_character_put,predict,L2,"int (*input, character): takes a character from the list, or a part, into the text and learns the order; inferred: from its code"
+0x08168f78,arm,han_list_marks_clear,predict,L2,void (*input): forgets which candidates came from phrases; inferred: from its code
+0x08168fac,arm,han_input_accept,predict,L2,int (*input): takes the phrase over and ends the context; inferred: from its code
+0x08169058,arm,han_letter_put,predict,L2,"int (*input, letter): types a sound by its letters; inferred: from its code"
+0x08169108,arm,han_spellings_off,predict,L2,int (*input): no list of spellings any more (flag 0x10); inferred: from its code
+0x08169164,arm,han_parts_off,predict,L2,int (*input): no choice by parts (flag 0x40); inferred: from its code
+0x081691c0,arm,han_similar_off,predict,L2,int (*input): sounds that are alike count as different (flag 0x8000); inferred: from its code
+0x08169218,arm,han_letters_keep_off,predict,L2,int (*input): flag 0x20 off; inferred: from its code
+0x08169264,arm,han_own_only_off,predict,L2,int (*input): shows more than the user's phrases (flag 0x80); inferred: from its code
+0x08169298,arm,han_input_clear,predict,L2,int (*input): forgets what was typed; 3 when there was nothing; inferred: from its code
+0x081692f4,arm,han_character_spell_put,predict,L2,"int (*input, character, which): writes the spelling of a character into the list; inferred: from its code"
+0x081693d8,arm,han_character_spell,predict,L2,"int (*input, *character, which): the program's call for that; 0x31 if the dictionary has no sounds; inferred: from its code"
+0x08169464,arm,han_character_strokes,predict,L2,"int (*input, *character, which): the same for its strokes; inferred: from its code"
+0x081694d4,arm,han_spellings_make,predict,L2,int (*input): makes the list of spellings when asked; inferred: from its code
+0x08169554,arm,han_tones_ask,predict,L2,"int (*input, *tones): which tones there are for the sound typed; inferred: from its code"
+0x081695dc,arm,han_words_by_strokes,predict,L2,"int (*input, most, from, *numbers): the program's phrases whose first character fits the strokes; inferred: from its code"
+0x08169690,arm,han_context_accept_call,predict,L2,int (*input): the program's call for 0x081639a8; inferred: from its code
+0x081696e0,arm,han_state_get,predict,L2,"int (*input, *out): the flags at 0x324; inferred: from its code"
+0x08169708,arm,han_state_set,predict,L2,"int (*input, flags): sets them; inferred: from its code"
+0x08169720,arm,han_sounds_begin,predict,L2,"int (*input, spelled): begins the input by sounds, by keys (4) or letter by letter (8); inferred: from its code"
+0x081697d8,arm,han_sounds_by_keys,predict,L2,int (*input): by keys; inferred: from its code
+0x081697e0,arm,han_sounds_by_letters,predict,L2,int (*input): letter by letter; inferred: from its code
+0x081697e8,arm,han_context_length_set,predict,L2,"int (*input, characters): from how many characters before the cursor a phrase is looked for, up to 8; inferred: from its code"
+0x08169854,arm,han_spellings_on,predict,L2,int (*input): keeps the list of spellings (flag 0x10); inferred: from its code
+0x081698d0,arm,han_parts_on,predict,L2,int (*input): the choice by parts (flag 0x40); inferred: from its code
+0x0816993c,arm,han_context_most_set,predict,L2,"int (*input, characters): the number at 0x3b0, up to 8; inferred: from its code"
+0x081699a4,arm,han_similar_on,predict,L2,int (*input): sounds that are alike count as the same (flag 0x8000); inferred: from its code
+0x081699fc,arm,han_order_learn_off,predict,L2,int (*input): doesn't learn the order (flag 0x100); inferred: from its code
+0x08169a30,arm,han_order_learn_on,predict,L2,int (*input): learns it; inferred: from its code
+0x08169a64,arm,han_letter_key_ask,predict,L2,"int (*input, letter, *key): the key of a letter, for the program; inferred: from its code"
+0x08169ab0,arm,han_letters_keep_on,predict,L2,"int (*input): flag 0x20 on, only where sounds are spelled; inferred: from its code"
+0x08169b14,arm,han_phrases_shown_set,predict,L2,"int (*input, count): how many places of the list phrases get; inferred: from its code"
+0x08169b74,arm,han_tone_set,predict,L2,"int (*input, tone): the tone of the sound, 0 for all, 1 to 5; inferred: from its code"
+0x08169c74,arm,han_spelling_set,predict,L2,"int (*input, number): chooses a spelling from the list; inferred: from its code"
+0x08169d1c,arm,han_strokes_begin,predict,L2,int (*input): begins the input by strokes; inferred: from its code
+0x08169d88,arm,han_own_only_on,predict,L2,int (*input): shows the user's phrases only (flag 0x80); inferred: from its code
+0x08169de0,arm,han_text_changed,predict,L2,void (*input): the list for another place in the text; inferred: from its code
+0x08169e0c,arm,han_letter_accept,predict,L2,int (*input): ends a letter; only the usual beginning and end of a call; inferred: from its code
+0x08169e48,arm,han_version_write,predict,L2,"void (*out, room, *length): name and build of the Chinese engine; inferred: from its code"
+0x08169e6c,arm,han_order_limits_set,predict,L2,"int (*input, page, strokes, page, sounds, way): when the order is learnt; inferred: from its code"
+0x08169ee0,arm,han_dictionary_check,predict,L2,"int (*input): kind, mark, format and language of the Chinese dictionary; inferred: from its code"
+0x08169f8c,arm,han_dictionary_sum_check,predict,L2,int (*input): checks it against its sum; 0x29 if it is damaged; inferred: from its code
+0x0816a05c,arm,han_open,predict,L2,"int (*input, *text, *keys, room, length, function for requests, list size, function for the dictionary): makes the state of the Chinese engine with its table of functions; inferred: from its code"
+0x0816a170,arm,han_order_sum,predict,L2,uint (*memory): the checksum of the characters used lately; inferred: from its code
+0x0816a1c8,arm,han_order_open,predict,L2,"int (*input, *memory, size, count): takes their memory, emptied if its sum is wrong; inferred: from its code"
+0x0816a32c,arm,han_parts_range_set,predict,L2,"int (*input): the numbers that stand for parts, for the two ways of writing; inferred: from its code"
+0x0816a4ac,arm,han_dictionary_features_read,predict,L2,int (*input): checks the marks of all parts of the dictionary and notes its features; inferred: from its code
+0x0816a4e8,arm,han_language_open,predict,L2,"int (*input, language, *other input, *memory for the order): opens the dictionary of a Chinese language; inferred: from its code"
+0x0816a5d8,arm,han_phrases_make_room,predict,L2,"bool (*input, bytes): drops the oldest phrases until there is room; inferred: from its code"
+0x0816a834,arm,han_phrases_open,predict,L2,"int (*input, *memory, size): takes the memory of the user's phrases, emptied if its sum is wrong; inferred: from its code"
+0x0816a940,arm,han_phrase_replace,predict,L2,"int (*input, *old, *new, way): puts a phrase in the place of another one or behind all; inferred: from its code"
+0x0816ab14,arm,han_phrase_replace_call,predict,L2,"int (*input, *old, *new, way): the program's call for that; inferred: from its code"
+0x0816abe4,arm,han_phrase_add,predict,L2,"int (*input, *phrase, way): the call to add one; inferred: from its code"
+0x0816abf0,arm,han_phrase_delete,predict,L2,"int (*input, *phrase): the call to delete one; inferred: from its code"
+0x0816aca8,arm,han_phrase_spell,predict,L2,"int (*input, *phrase): fills in the sounds of a phrase, from the memory or character by character; inferred: from its code"
+0x0816ae38,arm,han_phrase_next,predict,L2,"int (*input, *before, *phrase, *key, length, way): the next phrase, for the program; inferred: from its code"
+0x0816aef8,arm,han_phrase_previous,predict,L2,"int (*input, *before, *phrase, *key, length, way): the one before; inferred: from its code"
+0x0816af80,arm,han_phrases_add,predict,L2,"int (*input, *list): adds many, characters and sounds one after the other; inferred: from its code"
+0x0816b104,arm,han_phrases_clear,predict,L2,int (*input): empties the memory of phrases; inferred: from its code
+0x0816b1b8,arm,han_phrase_use,predict,L2,"int (*input, *phrase): puts a phrase of the memory into the text, which makes it the newest one; inferred: from its code"
+0x0816b224,arm,han_order_learn_text,predict,L2,"int (*input, *text): notes all characters of a text as used; inferred: from its code"
+0x0816b298,arm,han_order_shown_set,predict,L2,"int (*input, count): how many places of the list the characters used lately get; inferred: from its code"
+0x0816b2fc,arm,han_order_limits_get,predict,L2,"int (*input, *page, *strokes, *page, *sounds, *way): the limits back; inferred: from its code"
+0x0816b390,arm,han_order_ask,predict,L2,"int (*input, number, *character): a character used lately, for the program; inferred: from its code"
+0x0816b3f8,arm,han_order_clear,predict,L2,int (*input): forgets them; inferred: from its code
+0x0816b49c,arm,prediction_key_capital,predict,L3,"uint (*input, key): the key with 0x40 for a capital, by the flags 1 and 2; observed: tools/drivers.py ""messages options"" --module predict: returns 0x2; inferred: the rest, from its code"
+0x0816b4b4,arm,prediction_language_use,predict,L3,"int (*input, which): works with the first or the second language; 0x21 if there is none; observed: tools/drivers.py ""messages options"" --module predict: returns 0x1b; inferred: the rest, from its code"
+0x0816b504,arm,prediction_candidates_forget,predict,L3,"int (*input): no candidates any more, for both languages; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b4b4; inferred: the rest, from its code"
+0x0816b5a0,arm,prediction_before_forget,predict,L2,void (*input): forgets the word before the one being typed; inferred: from its code
+0x0816b5ac,arm,recent_words_write,predict,L2,"void (*input, *place, *bytes, count): writes into the memory of the last words, itself or through the program with the flag of bit 18; inferred: from its code"
+0x0816b618,arm,recent_words_append,predict,L2,"int (*input, *text, count): puts characters behind the last words, a ring, and wipes the word they cut; inferred: from its code"
+0x0816b780,arm,recent_words_blanks,predict,L2,uint (*input): how many of its last two characters are blanks; inferred: from its code
+0x0816b800,arm,recent_words_break,predict,L2,"void (*input): ends a sentence there with two blanks, so that no word follows another; inferred: from its code"
+0x0816b858,arm,prediction_text_changed,predict,L3,"int (*input): forgets word and context after the text was changed; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815f1f4, 0x0816b800 and 0x0816b504; inferred: the rest, from its code"
+0x0816b874,arm,prediction_letters_end,predict,L2,int (*input): ends a letter by repeated presses; inferred: from its code
+0x0816b89c,arm,prediction_language_choose,predict,L3,"void (*input, which): makes one of the two languages the first to be asked; observed: tools/drivers.py ""messages options"" --module predict: calls 0x0816b4b4; inferred: the rest, from its code"
+0x0816b8b8,arm,user_words_place_forget,predict,L2,void (*input): forgets where it was in the user's words; inferred: from its code
+0x0816b8c4,arm,user_words_count_up,predict,L2,"void (*input, *counter, used, sum): one more word: counter, free bytes and checksum; inferred: from its code"
+0x0816b948,arm,user_words_four_write,predict,L2,"uint (*input, *place, value, sum): writes four bits behind the last ones; inferred: from its code"
+0x0816b9c4,arm,user_words_half_write,predict,L2,"void (*input, place, value): writes a halfword, the high byte first; inferred: from its code"
+0x0816ba1c,arm,user_words_head_write,predict,L2,"uint (*input, place, length, kind, sum): the first byte of an entry: its kind and length; 3 is a free part; inferred: from its code"
+0x0816bad0,arm,user_words_move,predict,L2,"void (*input, to, from, count): moves bytes in the ring; inferred: from its code"
+0x0816bbe0,arm,user_words_entry_size,predict,L2,"uint (*memory, *entry): how many bytes an entry takes; inferred: from its code"
+0x0816bc58,arm,user_words_gap_gather,predict,L2,"uint (*input, place, count, section): pushes free parts together, up to the size needed; inferred: from its code"
+0x0816c018,arm,user_words_four_read,predict,L2,"uint (*memory, *place): the next four bits; inferred: from its code"
+0x0816c05c,arm,user_words_keys_compare,predict,L2,"int (*input, *keys, *entry, count): compares keys with an entry: 3 the same so far, 4 before it, 5 behind it; inferred: from its code"
+0x0816c114,arm,user_words_entry_read,predict,L2,"void (*memory, *entry, *out): kind, how often used, length and more of an entry; inferred: from its code"
+0x0816c190,arm,user_words_next,predict,L2,"entry* (*memory, *entry, *out, *first, *last): the next entry of a section; inferred: from its code"
+0x0816c228,arm,user_words_section_get,predict,L2,"void (*memory, key, *section, **first, **last): the part of the memory for the first key of a word, ten of them; inferred: from its code"
+0x0816c2b0,arm,user_words_rare_drop,predict,L2,"uint (*input, limit, kind): drops the words that were used less than a limit; the next number above it; inferred: from its code"
+0x0816c4a4,arm,user_words_make_room,predict,L2,"bool (*input, count): makes room by that; whether there still isn't enough; inferred: from its code"
+0x0816c50c,arm,user_words_entry_begin,predict,L2,"int (*input, length, kind, use, size, *keys, *place, *sum): finds the place for a new word, in the order of its keys, and writes its head; inferred: from its code"
+0x0816c638,arm,user_words_order_add,predict,L2,"int (*input, length, number, language, *keys, use): remembers that a word of the dictionary was preferred; inferred: from its code"
+0x0816c7b4,arm,user_words_use_note,predict,L2,"void (*input, *entry, way): counts a word as used once more; inferred: from its code"
+0x0816c868,arm,user_words_keys_find,predict,L2,"entry* (*input, *keys, count, *result): the first word that begins with some keys; inferred: from its code"
+0x0816c94c,arm,user_words_order_find,predict,L2,"entry* (*input, length, number, *keys, language): the note about a word of the dictionary; inferred: from its code"
+0x0816ca38,arm,user_words_order_use,predict,L2,"uint (*input, end, length, number, count): finds it and counts it as used; inferred: from its code"
+0x0816cec8,arm,user_words_text_is,predict,L2,"bool (*memory, *text, *entry, count): whether a word with characters of 16 bits is this text; inferred: from its code"
+0x0816cf38,arm,user_words_letters_are,predict,L2,"bool (*memory, *text, *entry, count): the same for one written with the table of its letters; inferred: from its code"
+0x0816cfa0,arm,user_words_find,predict,L2,"entry* (*input, *keys, *text, count): the user's own word with this text; inferred: from its code"
+0x0816d0b8,arm,user_words_use,predict,L2,"uint (*input, *text, *keys, count, way): finds it and counts it as used; inferred: from its code"
+0x0816d134,arm,prediction_word_learn,predict,L2,"void (*input, length, end, longer, candidate, source): learns from a word that was typed: its use, or its order among those of the same keys; inferred: from its code"
+0x0816d498,arm,prediction_key_is_sign,predict,L2,"bool (*input, key): whether a key has signs instead of letters; inferred: from its code"
+0x0816d4a0,arm,prediction_sign_ends_word,predict,L2,"bool (*input, end, longer, candidate, length): whether a sign at the end doesn't belong to the word; inferred: from its code"
+0x0816d560,arm,user_words_age,predict,L2,"void (*input, count): counts words, and after 1,000 makes all of them a little older; inferred: from its code"
+0x0816d5c8,arm,prediction_word_learn_end,predict,L2,"void (*input, length, end, longer, candidate, source): the same without a sign at the end, and notes the language; inferred: from its code"
+0x0816d678,arm,prediction_word_end,predict,L3,"int (*input, drop the longer part): ends a word: learns from it, cursor behind it; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d5c8 and 0x0815f1f4; inferred: the rest, from its code"
+0x0816d720,arm,prediction_own_capitals_make,predict,L2,"void (*input, count, longer, *keys, *text, *out): capitals of a word from the program as they were typed; inferred: from its code"
+0x0816d7ac,arm,prediction_text_has_blank,predict,L2,"bool (*input, *text, count): whether there is a blank in it; inferred: from its code"
+0x0816d7f8,arm,prediction_own_word_get,predict,L2,"uint (*input, source, number, _, length, end, which, *place, longer, *out, room, *longer, *exact, *all): a word from the program's own list, by the function at 0x2e0; inferred: from its code"
+0x0816dbb8,arm,recent_words_copy,predict,L2,"void (*input, count, longer, *keys, *word, *out): copies one of the last words with the capitals as typed; inferred: from its code"
+0x0816dc9c,arm,recent_words_place_forget,predict,L2,void (*input): forgets where it was in the last words; inferred: from its code
+0x0816dca8,arm,recent_words_candidate,predict,L2,"uint (*input, number, length, end, which, source, *exact, longer, *out, room, *longer, *all, _): a word that followed the word before; inferred: from its code"
+0x0816e9ec,arm,user_words_copy,predict,L2,"void (*input, kind, count, longer, length, *keys, *entry, *out): copies a word of the user with the capitals as typed; inferred: from its code"
+0x0816eb48,arm,user_words_best_insert,predict,L2,"bool (*list, *entry, *out, source): puts an entry into the ten best ones by its use; inferred: from its code"
+0x0816ec34,arm,user_words_count_add,predict,L2,"void (*entry, length, *all, *exact, *ordered, limit): counts an entry; inferred: from its code"
+0x0816ec90,arm,user_words_candidate,predict,L2,"uint (*input, number, length, end, which, source, *exact, longer, *out, room, *longer, *all, *ordered, *ordered too, *known): a word of the user for the keys, or how many there are; inferred: from its code"
+0x0816f248,arm,prediction_candidates_count,predict,L3,"uint (*input, length, end, which, *out, room, before too, *counts, *known): how many words each source has: the dictionary, the user, the last words, the program; observed: tools/drivers.py ""messages options"" --module predict: returns 0xd, calls 0x0815f240, 0x0816ec90 and 0x0816dca8; inferred: the rest, from its code"
+0x0816f4a0,arm,prediction_letters_kept,predict,L3,"uint (*input, begin, length, *word): whether a candidate keeps the letters that were chosen already: 0 no, 1 yes, 2 but not a sign; observed: tools/drivers.py ""messages options"" --module predict: returns 0x1; inferred: the rest, from its code"
+0x0816f5c4,arm,prediction_letter_usual,predict,L2,"uint (*input, end, which): the usual letter of the last key alone; inferred: from its code"
+0x0816f630,arm,prediction_candidate_plain,predict,L2,"int (*input, number, _, length, end, which, longer, *out, room, *longer): a candidate for a part of the keys; inferred: from its code"
+0x0816f6e8,arm,prediction_candidate_joined,predict,L2,"int (*input, number, length, end, _, part, *out, *longer): a candidate made of two parts, the first already chosen or with a sign between; inferred: from its code"
+0x0816faec,arm,prediction_source_choose,predict,L3,"int (number, the program's first, and ten counts, *inside): from which source the candidate with a number comes, and its number there; observed: tools/drivers.py ""messages options"" --module predict: returns 0x4; inferred: the rest, from its code"
+0x0816fdf4,arm,prediction_candidate_get,predict,L3,"int (*input, number, way, length, end, which, *counts, *place, known, longer, *out, room, *longer, part, signs, _): the candidate with a number, from its source; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816faec and 0x08179dd4; inferred: the rest, from its code"
+0x081706bc,arm,prediction_part_find,predict,L3,"uint (*input, end, length): how many of the last keys are behind a chosen letter or a sign; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x08179748; inferred: the rest, from its code"
+0x081707cc,arm,prediction_word_best,predict,L2,"int (*input, length, end, way, *out, room, exact): the best word for a part of the keys; inferred: from its code"
+0x08170b88,arm,prediction_part_best,predict,L2,"int (*input, length, end, *out, exact): the same for a part, exact unless a sign stands before; inferred: from its code"
+0x08170c28,arm,prediction_counts_make,predict,L3,"int (*input, length, end, *out, room, part, signs, *known, which, one, _): counts the candidates of both languages, whole words and joined ones; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815f240, 0x0816b4b4 and 0x0816f248; inferred: the rest, from its code"
+0x08171474,arm,prediction_text_keys,predict,L2,"bool (*input, *keys, *text, count, keep): the keys of a text; 1 if a character has none; inferred: from its code"
+0x081715b4,arm,prediction_candidate_write,predict,L3,"int (*input, length, end, replace, longer, *word): writes a candidate into the text; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815f218; inferred: the rest, from its code"
+0x08171674,arm,prediction_number_split,predict,L3,"uint (*input, step, signs, *known, which): goes a step on among the candidates, going round, and says which language and number that is; observed: tools/drivers.py ""messages options"" --module predict: returns 0x1, calls 0x0816b4b4; inferred: the rest, from its code"
+0x08171860,arm,prediction_candidate_step,predict,L3,"int (*input, length, end, step, way, longer, *out, *longer, one): the next candidate that isn't there yet, nor refused; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d498, 0x081706bc and 0x08170c28; inferred: the rest, from its code"
+0x08171c34,arm,prediction_candidate_show,predict,L3,"int (*input, step, longer, replace, one): the same, and writes it into the text; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x08171860 and 0x081715b4; inferred: the rest, from its code"
+0x08171cb8,arm,prediction_language_toggle,predict,L2,"int (*input, language): the other language first, or a given one; inferred: from its code"
+0x08171d80,arm,prediction_candidate_choose,predict,L3,"int (*input, step, longer): the next or the previous candidate for the word being typed, and its number; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x08171c34; inferred: the rest, from its code"
+0x08171e74,arm,prediction_choices_count,predict,L2,"int (*input, *count): how many candidates can be chosen, by going round once; inferred: from its code"
+0x08172038,arm,prediction_word_split,predict,L2,"int (*input, length, end): when nothing fits: ends a part of the word and begins a new one with the last keys; inferred: from its code"
+0x08172488,arm,characters_are_same,predict,L2,"bool (*text, *other, count): compares characters; inferred: from its code"
+0x081724b4,arm,prediction_candidate_find_text,predict,L2,int (*input): goes through the candidates until the one that stands in the text; inferred: from its code
+0x08172650,arm,prediction_key_delete,predict,L2,"int (*input): deletes the last key or the longer part, and finds the candidate again; inferred: from its code"
+0x08172730,arm,prediction_choice_is_fixed,predict,L2,"bool (*input, key): whether the letters so far stay when another key comes; inferred: from its code"
+0x081727e4,arm,prediction_word_split_try,predict,L2,"int (*input): 0x08172038, with the old word back if that fails; inferred: from its code"
+0x0817283c,arm,user_words_letters_room,predict,L2,"bool (*input, section): room for one more letter in the table of letters; inferred: from its code"
+0x081729b8,arm,user_words_letter_number,predict,L2,"uint (*input, letter, key, *full): the number of a letter among those of its key, added if it is new; inferred: from its code"
+0x08172b10,arm,user_words_add,predict,L2,"int (*input, *text, *keys, count, use): adds a word of the user; with characters of 16 bits when a key has too many letters; inferred: from its code"
+0x08172c60,arm,prediction_text_learn,predict,L2,"uint (*input, *text, *keys, count, way): learns the last word of a text; where that begins; inferred: from its code"
+0x0817302c,arm,prediction_before_take,predict,L3,"uint (*input, without a blank): takes the word before the cursor as the context; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815fd00; inferred: the rest, from its code"
+0x08173130,arm,recent_words_note,predict,L2,int (*input): puts the word before the cursor behind the last words; inferred: from its code
+0x08173224,arm,prediction_context_make,predict,L2,"int (*input): both of these, or a break at the beginning of a text; inferred: from its code"
+0x08173298,arm,prediction_word_accept_latin,predict,L2,"int (*input): ends a word: context, learning, last words; inferred: from its code"
+0x081733b0,arm,prediction_word_accept_call,predict,L2,int (*input): the program's call for that; inferred: from its code
+0x0817341c,arm,prediction_character_type,predict,L2,"int (*input, character, key, by a key): puts a character into the text, as part of the word or as its end; inferred: from its code"
+0x081736d0,arm,prediction_key_type,predict,L3,"int (*input, key): puts a key behind the word and shows the best candidate; without one the word is split or the key refused; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b49c, 0x08172730 and 0x0815ff94; inferred: the rest, from its code"
+0x08173950,arm,prediction_word_reopen,predict,L2,"int (*input, forward): makes a word in the text one that is being typed, as far as its keys are known; inferred: from its code"
+0x08173a94,arm,prediction_word_reopen_left,predict,L2,int (*input): the one before the cursor; inferred: from its code
+0x08173b34,arm,prediction_word_reopen_right,predict,L2,int (*input): the one behind it; inferred: from its code
+0x08173c30,arm,prediction_word_delete,predict,L2,int (*input): the call to delete the word being typed; inferred: from its code
+0x08173d30,arm,prediction_reopen_left_call,predict,L2,int (*input): the call for 0x08173a94; inferred: from its code
+0x08173db4,arm,prediction_reopen_right_call,predict,L2,int (*input): the call for 0x08173b34; inferred: from its code
+0x08173e28,arm,user_words_sum,predict,L2,uint (*input): the checksum of the user's words; inferred: from its code
+0x08173ff0,arm,user_words_clear,predict,L2,"int (*input): empties their memory: ten sections, no letters; inferred: from its code"
+0x08174250,arm,prediction_text_fits_keys,predict,L2,"int (*input, count, *text, *keys): whether a text can be typed with some keys; 7 if not; inferred: from its code"
+0x081742f0,arm,user_words_text_find,predict,L2,"entry* (*input, *text, count): a word of the user by its text, looking at the last place first; inferred: from its code"
+0x081744bc,arm,user_words_browse,predict,L2,"int (*input, *text, count, *length, backwards): the next or the previous word of the user; inferred: from its code"
+0x081748b8,arm,user_words_delete,predict,L2,"int (*input, *text, count): deletes one; inferred: from its code"
+0x081749a8,arm,user_words_add_call,predict,L2,"int (*input, *text, count): the call to add one; 0x1e if there is a blank in it; inferred: from its code"
+0x08174ae8,arm,prediction_text_fits_call,predict,L2,"int (*input, count, *text, *keys): the call for 0x08174250; 0x2b if it fits and 0x2c if not; inferred: from its code"
+0x08174b64,arm,user_words_open,predict,L2,"int (*input, *memory, size, least length, version): takes the memory of the user's words, emptied if its sum is wrong; inferred: from its code"
+0x08174c60,arm,user_words_count,predict,L2,"int (*input, *count): how many there are; inferred: from its code"
+0x08174ca8,arm,prediction_text_learn_call,predict,L2,"int (*input, *text, count): learns all words of a text; inferred: from its code"
+0x08174d94,arm,user_words_least_length_set,predict,L2,"int (*input, length): from how many letters on words are learnt; inferred: from its code"
+0x08174de4,arm,user_words_letters_utf8_size,predict,L2,"int (*input, *memory, *entry): how many bytes a word takes when it is given out, for one with the table of letters; inferred: from its code"
+0x08174e64,arm,user_words_text_utf8_size,predict,L2,"int (*input, *memory, *entry): the same with characters of 16 bits; inferred: from its code"
+0x08174edc,arm,user_words_export_size,predict,L2,"int (*input, *bytes, *words): how large the file with all words will be; inferred: from its code"
+0x08174fec,arm,import_bytes_read,predict,L2,"int (*out, count, *data, size, place, function): reads bytes, from memory or through a function; 5 past the end; inferred: from its code"
+0x08175048,arm,import_half_read,predict,L2,"int (*out, *data, size, place, function): a halfword, the high byte first; inferred: from its code"
+0x081750b8,arm,export_bytes_write,predict,L2,"int (*bytes, count, *data, size, place, function): writes bytes the same way; 2 without room; inferred: from its code"
+0x08175114,arm,export_half_write,predict,L2,"int (value, *data, size, place, function): a halfword; inferred: from its code"
+0x08175174,arm,user_words_export,predict,L2,"int (*input, *data, size, *written, function, *place, *words): writes the user's words, each as records of a number, a length and a value; inferred: from its code"
+0x08175ab0,arm,import_own_word,predict,L2,"int (*input, *data, size, function, *taken, *refused, place, length): reads a word of the user from such a record; inferred: from its code"
+0x08175db4,arm,import_order_word,predict,L2,"int (*input, *data, size, function, *taken, *refused, place, length): reads a note about a word of the dictionary; inferred: from its code"
+0x081760f0,arm,user_words_import,predict,L2,"int (*input, *data, size, function, *taken, *refused): reads a whole file back; inferred: from its code"
+0x08176568,arm,prediction_sign_first_default,predict,L2,"int (*input): the sign shown first for the key 1, from the dictionary; inferred: from its code"
+0x0817660c,arm,prediction_signs_default,predict,L2,int (*input): the signs of the keys from the dictionary; 0x19 if there are too many; inferred: from its code
+0x08176690,arm,prediction_sign_first_set,predict,L2,"int (*input, *sign, count): another first sign; inferred: from its code"
+0x08176740,arm,prediction_signs_set,predict,L2,"int (*input, *signs, count): other signs, up to 16; inferred: from its code"
+0x08176828,arm,recent_words_clear,predict,L2,int (*input): empties the memory of the last words; inferred: from its code
+0x08176914,arm,recent_words_open,predict,L2,"int (*input, *memory, size, version): takes it, emptied if it doesn't fit; inferred: from its code"
+0x081769e8,arm,prediction_context_break,predict,L2,"int (*input): the call for 0x0816b800, not while a word is typed; inferred: from its code"
+0x08176a68,arm,prediction_context_set,predict,L2,"int (*input, *text, count): gives the word before by hand; inferred: from its code"
+0x08176b64,arm,prediction_text_clear,predict,L2,int (*input): empties the text; inferred: from its code
+0x08176bec,arm,prediction_next_word,predict,L2,"int (*input): proposes a word that followed the one before, with nothing typed yet; 7 without one; inferred: from its code"
+0x08176cdc,arm,prediction_own_words_set,predict,L2,"int (*input, first, longer, function): a function with words of the program, and how many come first; inferred: from its code"
+0x08176d58,arm,prediction_own_words_off,predict,L2,int (*input): none any more; inferred: from its code
+0x08176d94,arm,prediction_letter_press,predict,L2,"uint (*input, letter): the next letter of a key by repeated presses, from the dictionary or the program; inferred: from its code"
+0x08176e38,arm,prediction_letter_first,predict,L2,uint (*input): the first letter of a key; inferred: from its code
+0x08176e90,arm,prediction_letter_again,predict,L2,"uint (*input, letter): the letter behind one, going on with the second language; inferred: from its code"
+0x08176ee4,arm,prediction_letter_delete,predict,L2,int (*input): deletes a character while typing letter by letter; inferred: from its code
+0x08176f9c,arm,prediction_exact_choose,predict,L2,"int (*input, step): the choice of candidates in the mode without prediction; inferred: from its code"
+0x08177100,arm,prediction_exact_key,predict,L2,"int (*input, key): a key in that mode; inferred: from its code"
+0x081772ec,arm,prediction_character_latin,predict,L2,"int (*input, character): the character function of the engine (0x90); inferred: from its code"
+0x08177320,arm,prediction_choose_key,predict,L3,"int (*input, step): the keys that go to the next or previous candidate; opens the word at the cursor if none is typed; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x08171d80; inferred: the rest, from its code"
+0x081773ac,arm,prediction_delete_key,predict,L2,int (*input): the key that deletes; inferred: from its code
+0x081773fc,arm,prediction_key_latin,predict,L3,"int (*input, key): a key: 1 to 12 letters, 0x10 capitals, 0x11 and 0x12 next and previous candidate, 0x13 blank, 0x14 delete, 0x15 and 0x16 cursor; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0817302c, 0x081736d0 and 0x08177320; inferred: the rest, from its code"
+0x08177700,arm,prediction_version_words_write,predict,L2,"void (*out, room, *length): name and build of the engine for words; inferred: from its code"
+0x08177724,arm,prediction_functions_set,predict,L2,"void (*input): the twelve functions of the engine for words, at 0x88; inferred: from its code"
+0x08177788,arm,prediction_open,predict,L3,"int (*input, *text, *keys, room, length, function for requests, function for the dictionary): makes its state; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0815f424, 0x0815f224 and 0x08177724; inferred: the rest, from its code"
+0x0817786c,arm,prediction_signs_way_set,predict,L2,"int (*input, value): the number at 0x3bc, 1 to 3; inferred: from its code"
+0x081778b0,arm,prediction_word_fix,predict,L2,int (*input): keeps the candidate as chosen while more keys come; inferred: from its code
+0x081779ac,arm,prediction_word_loosen,predict,L2,int (*input): undoes that; inferred: from its code
+0x08177ab4,arm,prediction_fix_by_choice_on,predict,L2,int (*input): choosing a candidate fixes it (flag of bit 21); inferred: from its code
+0x08177ae4,arm,prediction_fix_by_choice_off,predict,L2,int (*input): it doesn't; inferred: from its code
+0x08177b18,arm,prediction_language_learn_on,predict,L2,int (*input): the language of the last word comes first (flag of bit 17); inferred: from its code
+0x08177b48,arm,prediction_language_learn_off,predict,L2,int (*input): it doesn't; inferred: from its code
+0x08177c38,arm,prediction_first_counts_set,predict,L2,"int (*input, first language, second language): how many candidates of each language come first; inferred: from its code"
+0x08177c94,arm,prediction_second_language_open,predict,L2,"int (*input, language, *missing): opens a second dictionary; inferred: from its code"
+0x08177d30,arm,prediction_second_language_close,predict,L2,"int (*input, language): closes it; inferred: from its code"
+0x08177e34,arm,prediction_order_learn_off,predict,L2,int (*input): doesn't use the learnt order (flag 0x8000); inferred: from its code
+0x08177e78,arm,prediction_capitals_off,predict,L3,"int (*input): small letters; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b874; inferred: the rest, from its code"
+0x08177eb8,arm,prediction_learn_ask_off,predict,L2,int (*input): learns without asking (flag 0x2000); inferred: from its code
+0x08177efc,arm,user_words_longer_off,predict,L2,int (*input): no longer words of the user (flag 0x800); inferred: from its code
+0x08177f40,arm,recent_words_write_own_off,predict,L2,int (*input): the engine writes the memory of the last words (flag of bit 18); inferred: from its code
+0x08177f84,arm,recent_words_longer_off,predict,L2,int (*input): no longer words from the last ones (flag of bit 19); inferred: from its code
+0x08177fc8,arm,prediction_next_word_off,predict,L2,int (*input): proposes nothing before a key (flag of bit 20); inferred: from its code
+0x0817800c,arm,prediction_order_all_off,predict,L3,"int (*input): learns the order only of some words (flag of bit 16); observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816d678; inferred: the rest, from its code"
+0x08178050,arm,prediction_words_on,predict,L3,"int (*input): words by one press a letter (flag 4 instead of 0x10); observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b874 and 0x0816b4b4; inferred: the rest, from its code"
+0x081780f0,arm,prediction_capitals_all_on,predict,L2,int (*input): capitals until switched off (flag 2); inferred: from its code
+0x08178198,arm,prediction_capitals_all_off,predict,L3,"int (*input): no capitals any more; observed: tools/drivers.py ""messages options"" --module predict: returns 0x0, calls 0x0816b874; inferred: the rest, from its code"
+0x0817823c,arm,prediction_order_learn_on,predict,L2,int (*input): uses the learnt order (flag 0x8000); inferred: from its code
+0x08178280,arm,prediction_capital_next_on,predict,L2,int (*input): the next letter is a capital (flag 1); inferred: from its code
+0x08178300,arm,prediction_learn_ask_on,predict,L2,int (*input): asks before it learns a word (flag 0x2000); inferred: from its code
+0x08178344,arm,recent_words_write_own_on,predict,L2,int (*input): the program writes that memory (flag of bit 18); inferred: from its code
+0x08178388,arm,recent_words_longer_on,predict,L2,int (*input): longer words from the last ones (flag of bit 19); inferred: from its code
+0x081783cc,arm,prediction_next_word_on,predict,L2,int (*input): proposes a word before a key (flag of bit 20); inferred: from its code
+0x08178410,arm,prediction_order_all_on,predict,L2,int (*input): learns the order of all words (flag of bit 16); inferred: from its code
+0x08178454,arm,user_words_longer_on,predict,L2,int (*input): longer words of the user (flag 0x800); inferred: from its code
+0x08178498,arm,prediction_exact_on,predict,L2,int (*input): letters by repeated presses with a list of what fits (flag 0x10); inferred: from its code
+0x0817851c,arm,hexadecimal_half_write,predict,L2,"void (value, *out): four hexadecimal digits; inferred: from its code"
+0x08178544,arm,character_key_by_table,predict,L3,"bool (*input, character, *key, *kind): key and kind of a character by the tables built in; observed: tools/drivers.py ""messages options"" --module predict: returns 0x1, calls 0x0815f5cc; inferred: the rest, from its code"
+0x081785d8,arm,prediction_kind_simple,predict,L2,"uint (*input, position): the kind at a position, digits and letters as one; inferred: from its code"
+0x081785ec,arm,prediction_word_left_go,predict,L2,int (*input): the cursor to the beginning of a word; inferred: from its code
+0x081786a4,arm,prediction_word_right_go,predict,L2,int (*input): the cursor to its end; inferred: from its code
+0x08178764,arm,han_version_erase,predict,L2,int (*input): takes the shown version out of the text; inferred: from its code
+0x081787a0,arm,han_version_insert,predict,L2,"int (*input, *text): puts it in; inferred: from its code"
+0x081787f0,arm,bytes_sum_inside,predict,L2,"uint (*bytes, count, *first, *last): the sum of bytes, 0 if they aren't all inside; inferred: from its code"
+0x08178830,arm,han_phrases_used,predict,L2,uint (*memory): how many bytes the phrases take; inferred: from its code
+0x08178854,arm,han_phrase_place,predict,L2,"uint (*memory, number): the place of a phrase, from the table at the end; inferred: from its code"
+0x08178870,arm,han_page_get,predict,L2,"uint (*dictionary, number): in which part of 0x3f80 characters a number is; inferred: from its code"
+0x081788ac,arm,han_way_is_right,predict,L2,"bool (*input, way): whether a way to search fits the input in use; inferred: from its code"
+0x081788d4,arm,han_own_spelling_add,predict,L2,"void (*input, *spelling, length): puts a spelling of the user's phrases into the list; inferred: from its code"
+0x081789ec,arm,han_letter_is_on_key,predict,L2,"bool (*input, letter, key): whether a letter is on a key, asked from the program first; inferred: from its code"
+0x08178b00,arm,han_candidate_from_phrases,predict,L2,uint (*input): the next character that goes on a phrase of the dictionary; inferred: from its code
+0x08178c14,arm,han_candidate_exact_sound,predict,L2,uint (*input): the next character whose sound is just what was typed; inferred: from its code
+0x08178cdc,arm,han_candidate_phrase_exact,predict,L2,uint (*input): the same from the phrases; inferred: from its code
+0x08178dcc,arm,han_order_room,predict,L2,uint (*memory): how many characters fit into the memory of the order; inferred: from its code
+0x08178de0,arm,han_order_place,predict,L2,"uint (*input, number): the place of the character used so many times ago; inferred: from its code"
+0x08178e20,arm,han_order_language_check,predict,L2,int (*input): whether the memory is for this way of writing; 0xf if not; inferred: from its code
+0x08178e6c,arm,han_order_previous,predict,L2,"uint (*input, place): the place before, going round; inferred: from its code"
+0x08178eb4,arm,han_key_type,predict,L2,"int (*input, key): puts a key behind those typed, up to 55; inferred: from its code"
+0x08178ee0,arm,han_strokes_type,predict,L2,"int (*input, character number): types all strokes of a character; inferred: from its code"
+0x08178ff0,arm,han_language_begin,predict,L2,int (*input): the flags after a language was opened; inferred: from its code
+0x08179084,arm,han_dictionary_parts_check,predict,L2,int (*input): whether the parts are there that the dictionary says it has; 0x33 if not; inferred: from its code
+0x0817913c,arm,han_phrases_sum,predict,L2,uint (*memory): the checksum of the user's phrases; inferred: from its code
+0x081791c8,arm,recent_words_version_up,predict,L2,"void (*input, step): counts the changes of that memory; inferred: from its code"
+0x081791f4,arm,recent_words_text_write,predict,L2,"void (*input, *place, *text, count): writes characters into it; inferred: from its code"
+0x0817924c,arm,user_words_place_note,predict,L2,"void (*input, who, place): notes where it was, and for which input; inferred: from its code"
+0x08179294,arm,user_words_go_on,predict,L2,"place (*memory, place, count): goes on in the ring; inferred: from its code"
+0x081792c8,arm,user_words_half_read,predict,L2,"uint (*memory, place): a halfword, the high byte first; inferred: from its code"
+0x081792e8,arm,user_words_free_sum,predict,L2,"uint (*memory, *entry): what a free part adds to the checksum; inferred: from its code"
+0x08179330,arm,user_words_entry_next,predict,L2,"entry* (*memory, *entry): the entry behind another one; inferred: from its code"
+0x08179354,arm,user_words_distance,predict,L2,"uint (*memory, place, from): how far apart two places are in the ring; inferred: from its code"
+0x08179388,arm,user_words_gap_make,predict,L2,"uint (*input, place, count, section): 0x0816bc58 until the gap is large enough; inferred: from its code"
+0x081793e8,arm,user_words_entry_keys,predict,L2,"place (*memory, *entry): where the keys of an entry begin; inferred: from its code"
+0x081793f0,arm,user_words_entry_number,predict,L2,"uint (*memory, *entry): the number of a word in the dictionary's list; inferred: from its code"
+0x08179414,arm,user_words_entry_language,predict,L2,"uint (*memory, *entry): the language it belongs to; inferred: from its code"
+0x08179438,arm,user_words_entry_use,predict,L2,"uint (*memory, *entry): how often it was used; inferred: from its code"
+0x08179458,arm,user_words_place_find,predict,L2,"place (*input, *keys, count, size): where a new word goes, with a gap made there; inferred: from its code"
+0x08179578,arm,user_words_shrink,predict,L2,"void (*input, *memory, count): drops rare words in turn until there is room, and lowers the limit; inferred: from its code"
+0x081796ac,arm,user_words_keys_match,predict,L2,"int (*input, *keys, *entry, count): 2 the same length, 1 the entry is longer, else as 0x0816c05c; inferred: from its code"
+0x081796e0,arm,user_words_letter_read,predict,L2,"uint (*memory, *keys, *numbers): a letter from a key and its number; inferred: from its code"
+0x08179718,arm,user_words_letters_begin,predict,L2,"void (*memory, place, count, *keys, *numbers): where both begin; inferred: from its code"
+0x08179748,arm,prediction_sign_is_typed,predict,L2,"bool (*input, key, character): whether a key is one of signs and no digit was chosen; inferred: from its code"
+0x08179794,arm,user_words_age_all,predict,L2,int (*input): lowers the use of all words; inferred: from its code
+0x081798d4,arm,prediction_key_is_signs,predict,L2,"bool (*input, key, which): whether a key is the one with the signs of a language; inferred: from its code"
+0x08179910,arm,prediction_key_is_signs_both,predict,L2,"void (*input, key, *out): the same for both languages; inferred: from its code"
+0x08179950,arm,recent_words_place_note,predict,L2,"void (*input, who, place): notes where it was in the last words; inferred: from its code"
+0x08179a90,arm,dictionary_nothing_get,predict,L2,"uint (*input, copy, length, end, which, *longer, *count, *word, *all): what a missing dictionary gives: the characters as they are; inferred: from its code"
+0x08179b54,arm,user_words_give,predict,L2,"uint (*input, kind, length, longer, source, size, *entry, *keys, *out, room, *longer): copies a word that was found, cut to the length allowed; inferred: from its code"
+0x08179c54,arm,user_words_order_give,predict,L2,"uint (*input, length, longer, source, *entry, *keys, *out, room, *longer): finds the word of the dictionary a note is about; inferred: from its code"
+0x08179d7c,arm,prediction_word_allowed,predict,L2,"int (*input, *word, length, longer): asks the filter about each letter of a word; inferred: from its code"
+0x08179dd4,arm,known_skip_get,predict,L3,"uint (known, number): the number of a word among those that aren't marked; observed: tools/drivers.py ""messages options"" --module predict: returns 0x1; inferred: the rest, from its code"
+0x08179e10,arm,user_words_add_wide,predict,L2,"int (*input, *text, *keys, count, use): adds a word with characters of 16 bits; inferred: from its code"
+0x08179f08,arm,user_words_entry_before,predict,L2,"entry* (*memory, place, *section): the entry a place belongs to; inferred: from its code"
+0x0817a05c,arm,prediction_last_word_find,predict,L2,"uint (*input, *text, *keys, last, *signs, *digits, *chosen): where the last word of a text begins, and what it holds; inferred: from its code"
+0x0817a140,arm,recent_words_blank_end,predict,L2,void (*input): a blank at the end of the last words; inferred: from its code
+0x0817a170,arm,recent_words_ends_with,predict,L2,"bool (*input, *text, count): whether a word is the last one there already; inferred: from its code"
+0x0817a240,arm,prediction_reopen_find,predict,L2,int (*input): 0x081724b4 with longer words allowed; inferred: from its code
+0x0817a24c,arm,user_words_free,predict,L2,"void (*input, *entry): makes an entry a free part; inferred: from its code"
+0x0817a33c,arm,user_words_letters_export_size,predict,L2,"int (*input, *memory, *entry): the size of its record, with the table of letters; inferred: from its code"
+0x0817a35c,arm,user_words_text_export_size,predict,L2,"int (*input, *memory, *entry): the same with characters of 16 bits; inferred: from its code"
+0x0817a48c,arm,prediction_letter_key,predict,L2,"int (*input, key): a letter by repeated presses: puts the first one, or changes it for the next; inferred: from its code"
+0x0817a5c8,arm,user_words_use_older,predict,L2,uint (use): a number of uses a little lower; inferred: from its code
+0x0817a5e4,arm,prediction_letter_allowed,predict,L2,"int (*input, *letter): passes letters the filter refuses or that were shown already; inferred: from its code"
