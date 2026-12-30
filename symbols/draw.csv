@@ -137,7 +137,7 @@ address,kind,name,module,level,evidence
 0x08057956,thumb,flags_are_set,draw,L3,"bool (flags, bits): whether all the bits are set; observed: tools/drivers.py tour --module draw: returns 0x1; inferred: the rest, from its code"
 0x081109e8,thumb,pixel_put_565,draw,L2,"void (*pixels, width, right, bottom, x, y, colour): writes a pixel of 16 bits if it is inside; inferred: from its code"
 0x08110a0a,thumb,square_root,draw,L2,int (value): the whole part of a square root; inferred: from its code
-0x081e068a,thumb,picture_draw_see_through,draw,L2,"void (x and y, ...): image_id_draw with the transparent colour left out; inferred: from its code"
+0x081e068a,thumb,picture_draw_see_through,draw,L2,"void (*point, *rectangle, *source, window, picture, *layer): image_id_draw with the transparent colour left out; inferred: from its code"
 0x081eb82c,arm,row_mix_565,draw,L2,"void (*pixels, *colour, first, last, y): draws a row of a colour with its opacity in 16 bits, with a pattern that hides the steps of the colour; observed: runs; inferred: the rest, from its code"
 0x081eb9e4,arm,column_mix_565,draw,L2,"void (*pixels, width, *colour, first, last, x): the same for a column; inferred: from its code"
 0x081ebb1c,arm,pixel_mix_pattern_565,draw,L2,"void (*pixel, *colour, x, y): the same for a pixel; inferred: from its code"
@@ -148,7 +148,7 @@ address,kind,name,module,level,evidence
 0x081ebd6c,arm,column_write_32,draw,L2,"void (*pixels, width, *colour, first, last): a column in 32 bits, written with its opacity; inferred: from its code"
 0x081ebdc4,arm,pixel_write_32,draw,L2,"void (*pixel, *colour): a pixel in 32 bits, written with its opacity; inferred: from its code"
 0x081ecf1c,arm,words_fill,draw,L2,"void (*words, value, bytes): fills memory with a word if its address is even; inferred: from its code"
-0x0825b7fa,thumb,picture_draw_see_through_2,draw,L2,"void (x and y, ...): image_id_draw with the transparent colour left out; inferred: from its code"
+0x0825b7fa,thumb,picture_draw_see_through_2,draw,L2,"void (*point, *rectangle, *source, window, picture, *layer): image_id_draw with the transparent colour left out; inferred: from its code"
 0x08297b12,thumb,pixel_mix_565,draw,L2,"void (*pixels, width, right, bottom, x, y, colour, weight): mixes a colour into a pixel of 16 bits; inferred: from its code"
 0x08297b94,thumb,pixel_weight_put_32,draw,L2,"void (*pixels, width, right, bottom, x, y, colour, weight): writes a pixel of 32 bits with a weight as its opacity; inferred: from its code"
 0x08297bc6,thumb,pixel_put_32,draw,L2,"void (*pixels, width, right, bottom, x, y, colour): writes a pixel of 32 bits if it is inside; inferred: from its code"

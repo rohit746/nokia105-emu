@@ -49,10 +49,10 @@ address,kind,name,module,level,evidence
 0x0804e270,thumb,text_box_close_large,popup,L2,void (void): closes that one; inferred: from its code
 0x0804e27c,thumb,number_box_edit_make,popup,L3,"void (window, most digits, kind of edit box, input methods, first method, *text, length, soft keys and more): makes the edit box of the window for a number; observed: tools/drivers.py ""app messages"" --module popup: calls 0x0804e3be; inferred: the rest, from its code"
 0x0804e3be,thumb,number_box_window,popup,L3,"int (window, message, argument): the window for a number; gives what was typed to the caller with the key, in plain digits; observed: tools/drivers.py ""app messages"" --module popup: returns 0x0; inferred: the rest, from its code"
-0x0804e5ae,thumb,number_box_edit_get,popup,L3,"control (void): the handle of its edit box; observed: tools/drivers.py ""app messages"" --module popup: returns an id; inferred: the rest, from its code"
+0x0804e5ae,thumb,number_box_edit_get,popup,L3,"control (void): the id of its edit box; observed: tools/drivers.py ""app messages"" --module popup: returns an id; inferred: the rest, from its code"
 0x0804e5b2,thumb,number_box_open,popup,L3,"void (*how): asks for a number by 0x44 bytes: applet, window, label, soft keys, text, function; observed: tools/drivers.py ""app messages"" --module popup: calls 0x0804e754; inferred: the rest, from its code"
 0x0804e614,thumb,number_box_open_same,popup,L3,"void (*how): a branch to 0x0804e5b2; observed: tools/drivers.py ""app messages"" --module popup: calls 0x0804e5b2; inferred: the rest, from its code"
-0x0804e616,thumb,number_box_softkeys_set,popup,L2,"void (left, middle, right, left key, middle key, right key): other soft keys for it; inferred: from its code"
+0x0804e616,thumb,number_box_softkeys_set,popup,L2,"void (left, middle, right, other left, other middle, other right): other soft keys for it: three for an empty box, and three for one with a digit; inferred: from its code"
 0x0804e66a,thumb,text_box_softkeys_make,popup,L2,"void (window, left, middle, right): makes the soft keys of the window for a text; inferred: from its code"
 0x0804e672,thumb,text_box_paint,popup,L2,void (void): draws its label; inferred: from its code
 0x0804e6de,thumb,text_box_begin,popup,L2,"void (void): title, text and rectangle when it opens; inferred: from its code"
@@ -136,7 +136,7 @@ address,kind,name,module,level,evidence
 0x08188cfa,thumb,popup_texts_join,popup,L2,"bool (*popup, *out): its up to three texts below each other, as one; inferred: from its code"
 0x08188d90,thumb,popup_lines_count,popup,L2,void (*popup): how many lines the texts need; inferred: from its code
 0x08188e08,thumb,popup_text_keep,popup,L2,"void (*popup, *text, which): a copy of one of the three texts; inferred: from its code"
-0x08188e62,thumb,popup_texts_keep,popup,L2,"void (*popup, *texts, count, paint): copies of all, the others empty; inferred: from its code"
+0x08188e62,thumb,popup_texts_keep,popup,L2,"void (*popup, *texts, count): copies of all, the others empty; inferred: from its code"
 0x08188ea6,thumb,popup_title_keep,popup,L2,"void (*popup, *text): a copy of its title; inferred: from its code"
 0x08188efa,thumb,popup_data_free,popup,L2,"void (*popup): frees texts, title, timer and data; inferred: from its code"
 0x08188f2c,thumb,popup_key_close,popup,L2,"void (back, window, buttons): closes the popup when the key fits its buttons; inferred: from its code"

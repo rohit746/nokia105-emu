@@ -140,7 +140,7 @@ address,kind,name,module,level,evidence
 0x080a1392,thumb,chinese_character_get,input,L2,"bool (*method, index, *out): one of the characters offered; inferred: from its code"
 0x080a13bc,thumb,chinese_place_send,input,L2,bool (*method): tells the box when the place it takes has changed; 0 while there is nothing new; inferred: from its code
 0x080e865c,thumb,input_timer_5_stop,input,L2,"void (*running): stops the timer 5, after which a letter is done; observed: runs; inferred: the rest, from its code"
-0x080e8672,thumb,input_half_rectangles,input,L2,"void (window, *out): two rectangles in the upper four fifths of a window, side by side; inferred: from its code"
+0x080e8672,thumb,input_half_rectangles,input,L2,"void (window, *out): the left half of the upper four fifths of a window, for both directions of the screen; inferred: from its code"
 0x080e86e8,thumb,method_moves_by_word,input,L2,"uint (method): 1 for 0x2c03 and the methods of five other languages, whose keys left and right are the other way round; inferred: from its code"
 0x080e8774,thumb,signs_list_get,input,L3,"uint (which, *room, *out): copies one of 34 lists of signs, as many as fit; how many; observed: tools/drivers.py ""app calls"" --module input: returns 0x2a; inferred: the rest, from its code"
 0x080e87b2,thumb,sign_name_get,input,L2,"*text (code): the text shown for a sign's code: pictures of keys, and what stands for a line end or space; inferred: from its code"
@@ -220,7 +220,7 @@ address,kind,name,module,level,evidence
 0x081d4fda,thumb,input_keypad_store,input,L2,"void (value): stores item 6 of module 2, the keypad; inferred: from its code"
 0x081d505c,thumb,character_is_foreign,input,L3,"bool (character): 1 for one that is neither a letter from a to z nor a digit, also of double width; observed: tools/drivers.py ""app messages"" --module input: returns 0x0; inferred: the rest, from its code"
 0x081d509e,thumb,character_lower,input,L2,"void (character, *out): the small letter of a capital in Latin, Greek, Cyrillic and Armenian; a Chinese character becomes what 0x0809fe72 gives; inferred: from its code"
-0x081d5286,thumb,language_has_no_latin,input,L3,"bool (language): 0 for the languages that are typed with other letters; observed: tools/drivers.py tour --module input: returns 0x1; inferred: the rest, from its code"
+0x081d5286,thumb,language_uses_latin,input,L3,"bool (language): 0 for the languages that are typed with other letters than the Latin ones, 1 for the rest; observed: tools/drivers.py tour --module input: returns 0x1; inferred: the rest, from its code"
 0x081d52f4,thumb,key_letters_choose,input,L3,"void (void): the keys' letters for the language of the texts, at 0x04356b90, with which names are looked up by digits; observed: tools/drivers.py tour --module input: calls 0x080492ac, 0x081d5286 and 0x0821742e; inferred: the rest, from its code"
 0x081d5362,thumb,key_of_character,input,L3,"int (*keys, character): the key, as a character, on which a letter is; -1 if on none; observed: tools/drivers.py ""app messages"" --module input: returns 0x39; inferred: the rest, from its code"
 0x081d53ae,thumb,text_to_keys,input,L3,"bool (*text, *out): a text as the keys one would press for it; observed: tools/drivers.py ""app messages"" --module input: returns 0x1, calls 0x081d505c and 0x081d5362; inferred: the rest, from its code"
@@ -242,7 +242,7 @@ address,kind,name,module,level,evidence
 0x08217234,thumb,input_menu_groups_register,input,L2,void (void): 0x08000a0c with module 0x02 and the groups at 0x082abc18; inferred: from its code
 0x08217244,thumb,vowel_is_vietnamese,input,L2,bool (character): 1 for the vowels of Vietnamese without a tone mark; inferred: from its code
 0x082172ae,thumb,vowel_is_dotted,input,L2,"bool (character): 1 for the five vowels and three pairs with a dot below, for the second set of methods; inferred: from its code"
-0x082172f8,thumb,key_letters_table_get,input,L2,table* (language): which of the tables of letters on the keys a language uses; inferred: from its code
+0x082172f8,thumb,keys_hindi_get,input,L2,"*keys (character before): for the method 0x2c09, Hindi: the characters of the 12 keys, one of four tables by whether a vowel, a sign or a consonant stands before; inferred: from its code"
 0x0821735a,thumb,keys_thai_get,input,L3,"*keys (character before): the characters of the 12 keys for Thai, 24 halfwords for each key: another table after one of the letters 0xc95 to 0xcb9; observed: tools/drivers.py ""language 8"" --module input: returns an address; inferred: the rest, from its code"
 0x0821736e,thumb,keys_khmer_get,input,L2,"*keys (character before): the same for Khmer, by what kind of letter stands before; inferred: from its code"
 0x082173ae,thumb,keys_vietnamese_2e43_get,input,L2,"*keys (character before): for the method 0x2e43: tone marks after a vowel, else letters; inferred: from its code"
@@ -303,7 +303,7 @@ address,kind,name,module,level,evidence
 0x0825ae2e,thumb,input_list_side_reset,input,L2,void (void): forgets 0x0825ae3a's answer; inferred: from its code
 0x0825ae3a,thumb,input_list_side_ask,input,L2,bool (control): asks the box once by 0x7d on which side the list of words goes; inferred: from its code
 0x0825ae6e,thumb,script_shapes_get,input,L2,"*table (language, character before): the letters' other shapes for Khmer and Sinhala, by what stands before them; 0 for other languages; inferred: from its code"
-0x0825af34,thumb,word_list_split,input,L2,"int (*list, separator, unused): cuts a string of words into the list of up to 63, with the width of each; 0; inferred: from its code"
+0x0825af34,thumb,word_list_split,input,L2,"int (*list, separator, which: 0 to 2 measure with letters of 12 dots, others with 16): cuts a string of words into the list of up to 63, with the width of each; 0; inferred: from its code"
 0x0825afe6,thumb,word_list_nothing,input,L2,void (void): does nothing; inferred: from its code
 0x0825afe8,thumb,word_list_keys_paint,input,L2,"int (*list, unused, active, unused): draws the line with what the keys pressed can mean, six at a time with arrows; 0; inferred: from its code"
 0x0825b20e,thumb,word_list_words_paint,input,L2,"int (*list, box, at, whole): draws the line with the words to choose from, the chosen one marked; 0; inferred: from its code"

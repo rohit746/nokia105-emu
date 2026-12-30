@@ -49,7 +49,7 @@ address,kind,name,module,level,evidence
 0x08061252,thumb,title_flag_set,title,L2,"void (*title, flag, on): changes a flag through its table of functions; observed: runs; inferred: the rest, from its code"
 0x08061270,thumb,title_string_free,title,L2,"void (*title): frees its own text; observed: runs; inferred: the rest, from its code"
 0x0806128a,thumb,title_timer_stop,title,L2,"void (*title): stops the movement of the text; observed: runs; inferred: the rest, from its code"
-0x080612a6,thumb,title_image_draw,title,L2,"void (*point, *part, 0, window, picture, *layer): draws a picture with its transparent colour left out; inferred: from its code"
+0x080612a6,thumb,title_image_draw,title,L2,"void (*point, *rectangle, *source, window, picture, *layer): draws a picture with its transparent colour left out; inferred: from its code"
 0x080612d2,thumb,title_style_get,title,L3,"void (*title, *style): font, colour, gap and alignment for its text; observed: tools/drivers.py tour --module title: calls 0x08060744; inferred: the rest, from its code"
 0x080612f8,thumb,title_text_step,title,L2,"void (*title): moves a text that is too long by one character, and starts over behind its end; inferred: from its code"
 0x08061394,thumb,title_text_step_pixels,title,L2,"void (*title): the same by some pixels, for languages whose characters join; inferred: from its code"

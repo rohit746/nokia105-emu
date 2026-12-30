@@ -31,7 +31,7 @@ address,kind,name,module,level,evidence
 0x081a0abe,thumb,textbox_ends_wrap_set,textbox,L2,"void (on, control): whether scrolling goes on at the other end; inferred: from its code"
 0x081a0ad2,thumb,textbox_ends_wrap_put,textbox,L2,"bool (*text box, on): the same by object, for its table of functions; inferred: from its code"
 0x081a0ae4,thumb,textbox_link_add,textbox,L2,"void (*text box, start, length, kind): puts a link at the end of the list; the first one is marked; observed: runs; inferred: the rest, from its code"
-0x081a0b42,thumb,textbox_links_find,textbox,L2,"void (*text box): fills the list with the given places, or with the addresses and numbers found in the text, by the bits at 0x128; observed: runs; inferred: the rest, from its code"
+0x081a0b42,thumb,textbox_links_find,textbox,L2,"void (*text box, *places): fills the list with the given places, or with the addresses and numbers found in the text, by the bits at 0x128; observed: runs; inferred: the rest, from its code"
 0x081a0b7c,thumb,textbox_text_set,textbox,L3,"bool (control, *text, length, paint): gives a text box its text; observed: tools/drivers.py day --module textbox: returns 0x1, calls 0x081a08c8 and 0x081a1258; inferred: the rest, from its code"
 0x081a0b9e,thumb,textbox_rectangle_put,textbox,L3,"bool (*text box, *rectangle): moves it and, when its size changes, divides the lines again; observed: tools/drivers.py day --module textbox: returns 0x1, calls 0x081a0f96, 0x081a10ee and 0x0819ff1c; inferred: the rest, from its code"
 0x081a0cc0,thumb,textbox_rectangle_set,textbox,L3,"void (control, *rectangle): the same by control; observed: tools/drivers.py day --module textbox: calls 0x081a08c8 and 0x081a0b9e; inferred: the rest, from its code"

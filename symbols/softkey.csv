@@ -39,7 +39,7 @@ address,kind,name,module,level,evidence
 0x080bd4bc,thumb,softkey_buttons_background_paint,softkey,L2,"void (*bar, *rectangle): paints what is behind them; inferred: from its code"
 0x080bd546,thumb,softkey_buttons_paint,softkey,L2,void (*bar): background and buttons; inferred: from its code
 0x080bd570,thumb,softkey_buttons_show,softkey,L2,"int (*bar, on): shows or hides them; inferred: from its code"
-0x080bd598,thumb,softkey_button_flags_set,softkey,L2,"bool (*bar, key, picture, on): whether a button can be pressed; inferred: from its code"
+0x080bd598,thumb,softkey_button_flags_set,softkey,L2,"bool (*bar, key, off, value): whether a button is off, and its byte at 0x52; inferred: from its code"
 0x080bd5cc,thumb,softkey_buttons_texts_set,softkey,L2,"bool (*bar, left, middle, right, paint): 0x080bd42c; inferred: from its code"
 0x080bd5e2,thumb,softkey_button_text_set,softkey,L2,"int (*bar, text, key, paint): one by its number; 1; inferred: from its code"
 0x080bd5fc,thumb,softkey_button_string_set,softkey,L2,"int (*bar, *string, length, key, paint): one as a string; 1; inferred: from its code"
