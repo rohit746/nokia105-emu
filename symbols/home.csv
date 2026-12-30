@@ -12,21 +12,107 @@ address,kind,name,module,level,evidence
 0x08004b92,thumb,home_power_off_window,home,L1,"int (window, message, argument): the last screen when the phone switches off; the function of window 0x26; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b64, what it calls and the texts it shows"
 0x08004ea0,thumb,home_switched_off_window,home,L1,"int (window, message, argument): what shows while the phone is off, and turns it on or off again; the function of window 0x2c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115c1c, what it calls and the texts it shows"
 0x080360ec,thumb,home_charging_open,home,L1,opens window 0x29; inferred: it passes the table at 0x0829d888
+0x08036122,thumb,battery_bars_get,home,L1,inferred: from its code and what it calls
+0x08036146,thumb,home_charging_key_passes,home,L1,inferred: from its code
+0x0803615e,thumb,home_charging_notes_close,home,L1,inferred: from its code and what it calls
 0x080361c0,thumb,home_charge_warn,home,L1,"void (what): while the phone charges switched off: says that it is too hot or too cold, or shows it in window 0x2b; inferred: from what it calls and the texts it shows"
+0x08036270,thumb,battery_empty_note_open,home,L1,inferred: from its code and what it calls
+0x08036314,thumb,battery_event_forget,home,L1,inferred: from its code
+0x08036330,thumb,battery_event_is_waiting,home,L1,inferred: from its code
+0x0803634e,thumb,battery_event_keep,home,L1,inferred: from its code and what it calls
+0x08036374,thumb,home_charging_note_must_wait,home,L1,inferred: from its code and what it calls
+0x080363a2,thumb,home_charge_full_window,home,L1,inferred: from its code and what it calls
 0x08036424,thumb,home_charge_full,home,L1,"void (what): while the phone charges switched off: says that the battery is full, or asks for the PIN; inferred: from what it calls and the texts it shows"
+0x080364e6,thumb,battery_low_timer_stop,home,L1,inferred: from its code and what it calls
+0x08036538,thumb,battery_low_timer_start,home,L1,inferred: from its code and what it calls
+0x0803655a,thumb,battery_low_window,home,L1,inferred: from its code and what it calls
+0x080365ec,thumb,battery_low_again_timer_out,home,L1,inferred: from its code and what it calls
+0x08036608,thumb,battery_low_note_open,home,L1,inferred: from its code and what it calls
+0x08036712,thumb,home_charging_begin,home,L1,inferred: from its code and what it calls
+0x080367c8,thumb,battery_event_do,home,L1,inferred: from its code and what it calls
+0x0803690e,thumb,home_word_42fd35c_set,home,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08036914,thumb,battery_waiting_event_do,home,L1,inferred: from its code and what it calls
+0x08036982,thumb,battery_waiting_events_do,home,L1,inferred: from its code and what it calls
+0x08036998,thumb,home_charging_picture_draw,home,L1,inferred: from its code and what it calls
+0x08036a3a,thumb,home_charging_timer_start,home,L1,inferred: from its code and what it calls
+0x08036a6a,thumb,home_charging_step,home,L1,inferred: from its code and what it calls
 0x08036af6,thumb,home_charging_window,home,L1,"int (window, message, argument): what shows while the switched off phone charges; the function of window 0x29; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d888, what it calls and the texts it shows"
 0x08036bc0,thumb,home_charging_note_window,home,L1,"int (window, message, argument): the battery's picture under a note while the switched off phone charges; the function of window 0x2b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d8a8, what it calls and the texts it shows"
+0x08036c44,thumb,home_battery_text_show,home,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08036ce4,thumb,home_battery_picture_draw,home,L1,inferred: from its code and what it calls
 0x08036dc2,thumb,home_battery_window,home,L1,"int (window, message, argument): the battery's picture and its percentage; the function of window 0x2a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829d8c8, what it calls and the texts it shows"
 0x08036ee4,thumb,home_battery_open,home,L1,opens window 0x2a; inferred: it passes the table at 0x0829d8c8
+0x08036ef0,thumb,home_charging_display_timer_stop,home,L1,inferred: from its code and what it calls
+0x08036f04,thumb,home_charging_display_timer_start,home,L1,inferred: from its code and what it calls
+0x08036f1e,thumb,battery_empty_power_off,home,L1,inferred: from its code and what it calls
+0x08036f3a,thumb,battery_low_again_timer_start,home,L1,inferred: from its code and what it calls
+0x08036f8c,thumb,home_charging_timer_stop,home,L1,inferred: from its code and what it calls
+0x08047d3e,thumb,messages_load_when_ready,home,L1,inferred: from its code and what it calls
+0x08047d46,thumb,home_nothing_047d46,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d48,thumb,home_nothing_047d48,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d4a,thumb,home_returns_0_047d4a,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d4e,thumb,home_nothing_047d4e,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d50,thumb,home_nothing_047d50,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d52,thumb,home_returns_1_047d52,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d56,thumb,home_nothing_047d56,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d58,thumb,home_returns_0_047d58,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d5c,thumb,home_returns_0_047d5c,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d60,thumb,home_returns_0_047d60,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x08047d64,thumb,nothing_0,home,L2,int (void): 0; inferred: from its code
+0x08047d68,thumb,home_returns_0_047d68,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d6c,thumb,home_nothing_047d6c,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d6e,thumb,home_returns_0_047d6e,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d72,thumb,home_returns_0_047d72,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d76,thumb,home_nothing_047d76,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d78,thumb,home_nothing_047d78,home,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x08047d7a,thumb,nothing,home,L2,void (void): does nothing; inferred: from its code
+0x08047d7c,thumb,home_nothing_047d7c,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d7e,thumb,home_returns_0_047d7e,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d82,thumb,home_returns_0_047d82,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d86,thumb,home_returns_0_047d86,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d8a,thumb,home_returns_0_047d8a,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d8e,thumb,home_returns_0_047d8e,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d92,thumb,home_returns_0_047d92,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d96,thumb,home_nothing_047d96,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d98,thumb,home_nothing_047d98,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d9a,thumb,home_nothing_047d9a,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047d9c,thumb,home_returns_0_047d9c,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047da0,thumb,home_returns_0_047da0,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047da4,thumb,home_returns_0_047da4,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047da8,thumb,home_returns_0_047da8,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047dac,thumb,home_nothing_047dac,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047db2,thumb,home_nothing_047db2,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047db4,thumb,home_returns_0_047db4,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047db8,thumb,home_returns_0_047db8,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047dbc,thumb,home_returns_0_047dbc,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047dc0,thumb,home_returns_0_047dc0,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047dc4,thumb,home_returns_0_047dc4,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047dc8,thumb,home_nothing_047dc8,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047dca,thumb,home_nothing_047dca,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047dcc,thumb,home_nothing_047dcc,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047dce,thumb,home_returns_0_047dce,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x0804b7cc,thumb,side_keys_load,home,L2,"void (*to): reads item 0xd6f, what two keys open, or writes the usual; inferred: from its code"
+0x0804b804,thumb,side_key_action_write,home,L1,inferred: from its code and what it calls
+0x0804b8ba,thumb,settings_old_rows_store,home,L1,inferred: from its code and what it calls
+0x0804b900,thumb,settings_old_rows_form_fill,home,L1,inferred: from its code and what it calls
 0x0804ba7a,thumb,home_arrow_key_do,home,L2,"void (_, which): calls the function with this number of the 12 for the arrow keys; inferred: from its code"
 0x0804bae0,thumb,home_arrow_key_load,home,L1,"reads item 0x2bf, what the four arrow keys open, or writes the first choice; inferred: from its code"
 0x0804bb34,thumb,side_key_do,home,L2,"void (window, which): does what one of these two keys opens (item 0xd6f); inferred: from its code"
+0x0804bb6e,thumb,home_arrow_keys_reset,home,L1,inferred: from its code and what it calls
+0x0804bb8c,thumb,side_keys_reset,home,L1,inferred: from its code and what it calls
+0x0804bbd4,thumb,side_key_message_new,home,L1,inferred: from its code and what it calls
+0x0804bbe4,thumb,side_key_profiles_open,home,L1,inferred: from its code and what it calls
+0x0804bbec,thumb,side_key_messages_open,home,L1,inferred: from its code and what it calls
+0x0804bbf6,thumb,side_key_alarms_open,home,L1,inferred: from its code and what it calls
+0x0804bc0a,thumb,side_keys_defaults_make,home,L1,inferred: from its code
+0x0804bc24,thumb,side_keys_read,home,L1,inferred: from its code and what it calls
+0x0804bc48,thumb,key_choices_kind_get,home,L1,inferred: from its code
+0x0804bc62,thumb,home_arrow_keys_defaults_make,home,L1,inferred: from its code
 0x0804bc76,thumb,key_choice_get,home,L2,"int (row, which): what one of eleven keys opens, from item 0xd6f, 0x2bf or 0xd71 by the row; inferred: from its code"
 0x0808d874,thumb,home_main_menu_open,home,L1,"opens window 0x2; inferred: it passes the tables at 0x0811f43c, 0x0811f400"
+0x0808d8b0,thumb,home_main_menu_reopen,home,L1,inferred: from its code and what it calls
 0x0808d8c8,thumb,home_fun_zone_call,home,L1,"void (void): the item Fun Zone: sends the code of the operator's service, 0x081a6cdc; inferred: from what it calls and the texts it shows"
+0x0808d90e,thumb,home_main_menu_place,home,L1,inferred: from its code and what it calls
 0x0808d930,thumb,home_main_menu_window,home,L1,"int (window, message, argument): the main menu, a grid of icons or a list; the function of window 0x2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811f400, 0x0811f43c, what it calls and the texts it shows"
 0x0808dcdc,thumb,home_item_start,home,L1,"int (window, message, item): starts what an item's number stands for: a window of the old menu or an application; inferred: from what it calls and the texts it shows"
 0x0808ddc0,thumb,home_shortcuts_window,home,L1,"int (window, message, argument): two small menus of the old home screen; the function of windows 0x69, 0x6a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811f484, 0x0811f4c0, what it calls and the texts it shows"
@@ -40,13 +126,134 @@ address,kind,name,module,level,evidence
 0x0811f484,label,home_shortcuts_table,home,L1,"observed: the tags of window 0069, up to 0xf029; 0x081ac038 reads it"
 0x0811f4c0,label,home_shortcuts_table_2,home,L1,"observed: the tags of window 006a, up to 0xf029; 0x081ac038 reads it"
 0x0812b104,label,home_go_to_table,home,L1,"observed: the tags of window 0003, up to 0xf029; 0x081ac038 reads it"
+0x08184ca0,thumb,home_panel_timer_expired,home,L1,inferred: from its code and what it calls
+0x08184d28,thumb,home_word_42fa0e0_get,home,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08184d2e,thumb,home_messages_note_event,home,L1,inferred: from its code and what it calls
+0x08184df6,thumb,home_messages_note_open,home,L1,inferred: from its code and what it calls
+0x08184ebc,thumb,home_cb_note_event,home,L1,inferred: from its code and what it calls
+0x08184f4c,thumb,home_cb_note_open,home,L1,inferred: from its code and what it calls
+0x08184f86,thumb,home_sim_note_answer,home,L1,inferred: from its code and what it calls
+0x08184fae,thumb,home_messages_full_note_event,home,L1,inferred: from its code and what it calls
+0x08185100,thumb,home_messages_full_note_open,home,L1,inferred: from its code and what it calls
+0x08185134,thumb,home_wallpaper_timer_start,home,L1,inferred: from its code and what it calls
+0x08185178,thumb,home_draw_if_front,home,L1,inferred: from its code and what it calls
+0x0818518c,thumb,home_key_to_event,home,L1,inferred: from its code and what it calls
+0x0818531c,thumb,home_signal_event,home,L1,inferred: from its code and what it calls
+0x081853de,thumb,backlight_keep_on,home,L1,inferred: from its code and what it calls
+0x081853e8,thumb,backlight_keep_off,home,L1,inferred: from its code and what it calls
+0x081853f2,thumb,home_backlight_timer_start,home,L1,inferred: from its code and what it calls
+0x08185484,thumb,home_backlight_timers_restart,home,L1,inferred: from its code and what it calls
+0x081854ac,thumb,home_backlight_key_off,home,L1,inferred: from its code and what it calls
 0x081854c6,thumb,home_window,home,L1,"int (window, message, argument): the home screen, window 1: clock, notes of missed calls and messages, and what each key opens; inferred: from what it calls and the texts it shows"
+0x08185c16,thumb,home_begin,home,L1,inferred: from its code and what it calls
 0x08185c9e,thumb,home_window_open,home,L2,"void (void): opens window 1 with three empty soft keys, unless it is open, and the note of a word at 0x042fa0dc when that isn't 0; inferred: from its code"
+0x08185cfe,thumb,home_welcome_done,home,L1,inferred: from its code and what it calls
+0x08185d14,thumb,home_display_switched,home,L1,inferred: from its code and what it calls
+0x08185d26,thumb,home_panel_signal_send,home,L1,inferred: from its code and what it calls
+0x08185d50,thumb,home_wallpaper_timer_stop,home,L1,inferred: from its code and what it calls
+0x08185d64,thumb,home_timer_stop,home,L1,inferred: from its code and what it calls
+0x08185d7e,thumb,home_timer_2_stop,home,L1,inferred: from its code and what it calls
 0x08185dbc,thumb,home_look_draw,home,L2,"int (window, message, argument): 0x081d4520 when item 0xd69 is 0, else 0; inferred: from its code"
+0x08185ddc,thumb,home_key_guard_open,home,L1,inferred: from its code and what it calls
+0x081aaa78,thumb,home_notice_chosen_get,home,L1,inferred: from its code and what it calls
+0x081aaaa4,thumb,home_notice_softkeys_set,home,L1,inferred: from its code and what it calls
+0x081aab3a,thumb,home_notice_call,home,L1,inferred: from its code and what it calls
+0x081aab84,thumb,home_notice_call_count_make,home,L1,inferred: from its code and what it calls
+0x081aacb6,thumb,home_notice_add,home,L1,inferred: from its code and what it calls
+0x081aad08,thumb,home_notice_remove,home,L1,inferred: from its code and what it calls
+0x081aad7c,thumb,home_notices_of_calls_remove,home,L1,inferred: from its code and what it calls
+0x081aad9a,thumb,home_notice_line_height_get,home,L1,inferred: from its code and what it calls
+0x081aadf8,thumb,home_notice_radio_line_add,home,L1,inferred: from its code and what it calls
+0x081aaebe,thumb,home_notice_line_add,home,L1,inferred: from its code and what it calls
+0x081aaf4e,thumb,home_notices_show,home,L1,inferred: from its code and what it calls
+0x081aaff8,thumb,key_guard_is_on,home,L1,inferred: from its code
+0x081ab00c,thumb,home_notice_missed_call_add,home,L1,inferred: from its code and what it calls
+0x081ab0d4,thumb,home_notice_message_remove,home,L1,inferred: from its code and what it calls
+0x081ab0f4,thumb,home_notice_message_add,home,L1,inferred: from its code and what it calls
+0x081ab164,thumb,home_idle_picture_place_2,home,L1,inferred: from its code and what it calls
+0x081ab190,thumb,home_locked_date_draw,home,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ab28e,thumb,home_locked_clock_draw,home,L1,inferred: from its code and what it calls
+0x081ab4a2,thumb,key_guard_state_clear,home,L1,inferred: from its code and what it calls
+0x081ab4ba,thumb,home_word_42fd084_get,home,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081ab4c2,thumb,key_guard_state_is_3,home,L1,inferred: from its code
+0x081ab4d2,thumb,key_guard_state_set,home,L1,inferred: from its code and what it calls
+0x081ab4e6,thumb,home_word_42fd084_put_2,home,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x081ab4f0,thumb,home_nothing_1ab4f0,home,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x081ab4f2,thumb,home_idle_picture_open,home,L1,opens window 0x60; inferred: it passes the table at 0x0829c784
+0x081ab558,thumb,home_locked_window_close,home,L1,inferred: from its code and what it calls
+0x081ab576,thumb,home_word_42fd07e_put_1,home,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x081ab57e,thumb,home_word_42fd080_put_1,home,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x081ab586,thumb,home_locked_code_for_call,home,L1,inferred: from its code and what it calls
+0x081ab5e0,thumb,home_locked_code_for_messages,home,L1,inferred: from its code and what it calls
+0x081ab63c,thumb,home_notes_waiting_open,home,L1,inferred: from its code and what it calls
+0x081ab65a,thumb,home_locked_code_for_notice,home,L1,inferred: from its code and what it calls
+0x081ab6ae,thumb,home_locked_code_entered,home,L1,inferred: from its code and what it calls
+0x081ab740,thumb,home_notice_delete,home,L1,inferred: from its code and what it calls
+0x081ab7e2,thumb,home_notice_open,home,L1,inferred: from its code and what it calls
+0x081ab890,thumb,home_locked_timer_stop,home,L1,inferred: from its code and what it calls
+0x081ab8aa,thumb,home_locked_timer_2_stop,home,L1,inferred: from its code and what it calls
+0x081ab8c4,thumb,home_locked_timer_start,home,L1,inferred: from its code and what it calls
+0x081ab8e6,thumb,home_locked_clock_window_2,home,L1,inferred: from its code and what it calls
+0x081abcb6,thumb,home_locked_window_is_focused,home,L1,inferred: from its code and what it calls
+0x081abcd8,thumb,home_locked_timer_2_start,home,L1,inferred: from its code and what it calls
+0x081abcfa,thumb,home_word_42fd07c_get,home,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081abd00,thumb,home_word_42fd07d_get,home,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081abd06,thumb,home_locked_radio_volume_step,home,L1,inferred: from its code and what it calls
+0x081abd2e,thumb,home_locked_code_is_right,home,L1,inferred: from its code and what it calls
+0x081abd48,thumb,home_locked_code_wrong_show,home,L1,inferred: from its code and what it calls
+0x081abd6e,thumb,home_notices_lines_add,home,L1,inferred: from its code and what it calls
+0x081abde8,thumb,home_locked_rectangle_get,home,L1,inferred: from its code and what it calls
+0x081abdf2,thumb,home_locked_window_setup,home,L1,inferred: from its code and what it calls
+0x081abe94,thumb,home_locked_softkeys_set,home,L1,inferred: from its code and what it calls
+0x081abeac,thumb,home_notice_step,home,L1,inferred: from its code and what it calls
+0x081abf00,thumb,home_notice_radio_key,home,L1,inferred: from its code and what it calls
+0x081abf88,thumb,home_notice_message_line_add,home,L1,inferred: from its code and what it calls
+0x081d31b4,thumb,home_nothing_1d31b4,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d31b8,thumb,wallpaper_control_make,home,L1,inferred: from its code and what it calls
+0x081d3212,thumb,wallpaper_file_is_jpeg,home,L1,inferred: from its code and what it calls
+0x081d3278,thumb,wallpaper_control_show,home,L1,inferred: from its code and what it calls
+0x081d3472,thumb,wallpaper_home_show,home,L1,inferred: from its code and what it calls
+0x081d3492,thumb,wallpaper_home_refresh,home,L1,inferred: from its code and what it calls
+0x081d3700,thumb,wallpaper_next_after_error,home,L1,inferred: from its code and what it calls
+0x081d3750,thumb,wallpaper_file_must_convert,home,L1,inferred: from its code and what it calls
+0x081d37b8,thumb,wallpaper_item_5_read,home,L1,inferred: from its code and what it calls
+0x081d37de,thumb,wallpaper_folder_is_there,home,L1,inferred: from its code and what it calls
+0x081d3808,thumb,screen_turn_matches,home,L1,inferred: from its code and what it calls
+0x081d3834,thumb,home_returns_0_1d3834,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d3838,thumb,home_returns_0_1d3838,home,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d383c,thumb,volume_popup_draw,home,L1,inferred: from its code and what it calls
+0x081d4044,thumb,home_nothing_1d4044,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4046,thumb,home_nothing_1d4046,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4048,thumb,home_nothing_1d4048,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d404a,thumb,home_nothing_1d404a,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d404c,thumb,home_nothing_1d404c,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d404e,thumb,home_nothing_1d404e,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4050,thumb,home_nothing_1d4050,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4052,thumb,home_nothing_1d4052,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4054,thumb,home_text_style_set,home,L1,inferred: from its code
+0x081d4068,thumb,home_state_clear,home,L1,inferred: from its code and what it calls
+0x081d4076,thumb,home_place_4356148_get,home,L1,inferred: from its code: gives that address; what the value means is not known
+0x081d407a,thumb,home_message_send_if_front,home,L1,inferred: from its code and what it calls
+0x081d409e,thumb,sim_icon_is_shown,home,L1,inferred: from its code
+0x081d40ba,thumb,home_word_4300874_set,home,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d40c8,thumb,home_text_place_get,home,L1,inferred: from its code and what it calls
+0x081d411e,thumb,home_clock_draw,home,L1,inferred: from its code and what it calls
+0x081d4292,thumb,home_radio_draw,home,L1,inferred: from its code and what it calls
+0x081d4340,thumb,home_text_draw,home,L1,inferred: from its code and what it calls
+0x081d43bc,thumb,home_date_draw,home,L1,inferred: from its code and what it calls
 0x081d4520,thumb,home_screen_draw,home,L2,"int (window, message, argument): draws the home screen, its clock when the first byte of item 0xd8c is on; inferred: from its code"
+0x081d4694,thumb,radio_home_text_show,home,L1,inferred: from its code and what it calls
+0x081d475c,thumb,lcd_layer_main_get,home,L1,inferred: from its code and what it calls
+0x081d4db4,thumb,input_register,home,L1,inferred: from its code and what it calls
+0x081d4dc4,thumb,input_settings_load,home,L1,inferred: from its code and what it calls
+0x081d6808,thumb,home_locked_clock_draw_large,home,L1,inferred: from its code and what it calls
+0x081d6a40,thumb,home_locked_icons_draw,home,L1,inferred: from its code and what it calls
 0x081d6b8c,thumb,home_locked_clock_window,home,L1,"int (window, message, argument): the clock of the locked phone; the function of window 0x7d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811ada0, what it calls and the texts it shows"
+0x081d6d02,thumb,home_charging_window_close,home,L1,inferred: from its code and what it calls
 0x081d6d10,thumb,home_locked_clock_open,home,L1,opens window 0x7d; inferred: it passes the table at 0x0811ada0
+0x0821da54,thumb,home_nothing_21da54,home,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0821da58,thumb,home_notice_message_read,home,L1,inferred: from its code and what it calls
+0x0821dac4,thumb,home_idle_event_do,home,L1,inferred: from its code and what it calls
 0x0821db28,thumb,home_idle_picture_window,home,L1,"int (window, message, argument): the picture and the clock when nothing happens; the function of window 0x60; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c784, what it calls and the texts it shows"
 0x0821de3e,thumb,home_idle_picture_place,home,L1,"inferred: where the idle screen puts its clock, by item 0xd80"
 0x0821f7cc,thumb,home_go_to_ring,home,L2,void (void): the entry Ringing tone: 0x0821f99a with 0; inferred: from its code
@@ -67,6 +274,7 @@ address,kind,name,module,level,evidence
 0x0822029c,thumb,home_go_to_received,home,L2,void (void): the entry Received calls: the call log 2; inferred: from its code
 0x08220300,thumb,home_go_to_sim_services,home,L2,"void (void): the entry SIM services: the choice of the SIM, or 0x08220352 for the only one; inferred: from its code"
 0x0822032e,thumb,home_go_to_lock,home,L1,void (void): the entry that locks the keys; inferred: from what it calls and the texts it shows
+0x08220352,thumb,home_go_to_sim_services_start,home,L1,inferred: from its code and what it calls
 0x08299840,label,home_applet_class,home,L1,"observed: id, name, size of its object and the function that makes it; 0x040278b8 finds it"
 0x0829b78c,label,home_menu_groups,home,L1,observed: 13 groups of 28 bytes for the menus of module 0x00; 0x08000a22 reads it
 0x0829c784,label,home_idle_picture_table,home,L1,"observed: the tags of window 0060, up to 0xf029; 0x081ac038 reads it"

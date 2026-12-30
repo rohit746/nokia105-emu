@@ -1,0 +1,139 @@
+# The modules of the applications
+
+`user`, the segment at `0x08000000`, holds every application of the Nokia 105 (TA-1423,
+Series 30+ / MOCOR), and also the GSM protocol stack, the file systems, the camera
+block's driver and several libraries. This file says which code belongs to what, for whoever
+explains one of them next. [UI-CORE.md](UI-CORE.md) has the part all applications share.
+
+**Inferred**: the borders and nearly all names are read from the code. A function's row in
+`symbols/` says more only where it is at L2 or better.
+
+## The table
+
+[modules.csv](modules.csv) has 350 stretches of code outside the user interface's core, and
+[ui-core.csv](ui-core.csv) the 71 of the core. Together they hold each function of `user`
+exactly once, except the 1,188 jump stubs, which lie among the compiler's helpers. The
+columns are the module, the first function, the last one, what crosses the border before the first
+one, and what the code does.
+
+    .venv/bin/python -I tools/modules.py                       # the modules and their levels
+    .venv/bin/python -I tools/modules.py calendar 0x0801b3b8   # the stretches of a module, or of an address
+    .venv/bin/python -I tools/below_l2.py calendar             # its functions below L2
+
+| `user` | Functions | no row | L0 | L1 | L2 | L3 |
+|---|---:|---:|---:|---:|---:|---:|
+| before | 17,347 | 12,029 | 248 | 1,108 | 2,659 | 1,303 |
+| now | 17,350 | 0 | 0 | 12,205 | 3,842 | 1,303 |
+
+The three more are a jump stub nothing calls and the handlers of two timers, which the
+build finds now that the code around them has rows.
+
+## How the borders were found
+
+The linker keeps an object file together, and in `user` the files of an application often lie
+next to each other. So a module is a few stretches of addresses, not a list of functions.
+A border is found in two steps:
+
+1. **Nothing private crosses it.** A function calls the others of its file and shares
+   variables with them. `tools/modules.py` counts, for each place between two functions, the calls and
+   literals that go from one side to the other, and the words in RAM that a function on each side
+   has in its literals, both within 60 functions. Across a border between two files
+   this is 0. Between the other functions the median is 14, but 7% of those places have 0 too,
+   so a 0 alone proves nothing.
+2. **What the code does changes there**: the ids of its windows and items (the upper half is the
+   module's number, [INTERFACE.md](INTERFACE.md#ids)), the signals it sends and takes
+   ([MESSAGES.md](MESSAGES.md)), the texts, the table that leads to it.
+
+The column `crossing` is that count. Of the 350 borders 284 have 0, 23 have 1, and 16 have 5 or more.
+Those 16 are cuts inside a group of files that work closely together, made where the subject changes:
+
+| At | Crossing | Between |
+|---|---:|---|
+| `0x0802ae6c` | 34 | the lists of files and the files by path |
+| `0x0804e8c6` | 31 | the core's password popup and the questions for a PIN |
+| `0x0803222c` | 24 | the phone book's list and the contacts in files |
+| `0x08000ef4`, `0x080041e2`, `0x080043dc`, `0x080044b0` | 14, 12, 5, 7 | SIM, network and power, which start together |
+| `0x081937c0` | 12 | sounds, and the older settings of networks |
+| `0x0827e7a0` | 11 | the scaler and the JPEG decoder in software |
+| `0x08297bf4`, `0x08297c64`, `0x08297cb0` | 9 to 10 | single functions among the compiler's helpers |
+| `0x0800ada4`, `0x0806ca2a`, `0x08181c90`, `0x0821db28` | 5 to 7 | |
+
+`tools/modules.py check`, part of `make test`, counts them again from the firmware, and fails if a
+function lies in no stretch.
+
+A row that was in the ledger before keeps its module, even where the stretch has another: `nv`,
+`signals` and `tasks` go across all applications by design.
+
+## The modules
+
+Functions and bytes are those of the stretches, without the core's.
+
+| Applications | Functions | Bytes | |
+|---|---:|---:|---|
+| `settings` | 907 | 103,262 | two generations: `settings_old_*` has its own windows for nearly everything |
+| `messages` | 787 | 131,428 | lists, editor, templates, broadcast, sending in parts |
+| `contacts` | 724 | 74,988 | contacts in files and on the SIM, favourites, blocked callers, fixed dialling |
+| `phonebook` | 198 | 35,558 | the windows to edit, search, copy and group them |
+| `call`, `dialer`, `calls` | 608 | 87,716 | calls, what a dialled text means, the log |
+| `files`, `usb`, `vcard` | 435 | 73,138 | the file manager, the cable, contacts as files |
+| `home`, `statusbar`, `profile`, `power` | 431 | 36,300 | home screen, icons, profiles, on and off |
+| `calendar`, `alarm`, `calculator`, `torch` | 366 | 69,692 | |
+| `radio`, `sound` | 307 | 32,864 | the radio's windows and stations; what sounds when |
+| `sim`, `pin` | 937 | 129,120 | the card's driver, files and locks; the questions for codes |
+| `push`, `sos`, `event`, `app`, `product` | 149 | 16,240 | messages with links, emergency messages, small helpers |
+
+| Third parties | Functions | Bytes | |
+|---|---:|---:|---|
+| `tetris`, `games`, `doodle`, `crossy`, `racing`, `snake` | 648 | 65,080 | games with trials that are bought by message |
+| `funbox` | 121 | 8,656 | a shop of services by message and call |
+| `pay` | 299 | 39,108 | payments by message, with keys of their own |
+
+| Below the applications | Functions | Bytes | |
+|---|---:|---:|---|
+| `mn`, `cc`, `ss`, `sms`, `cbs`, `network` | 1,376 | 146,388 | network layer for the applications, call control, supplementary services, short messages, broadcast |
+| `mm`, `rr`, `rrc`, `dl` | 846 | 116,108 | mobility, radio resources, choice of the cell, data link |
+| `stk` | 436 | 61,910 | SIM toolkit: commands, answers, windows |
+| `sfs`, `fat`, `sdio`, `secure` | 495 | 84,654 | file requests, FAT, the memory card, secrets in files |
+| `audio`, `player`, `midi`, `voice` | 1,054 | 136,316 | the audio service, MP3 and WAV, MIDI, the voice engine, recording |
+| `image`, `isp`, `jpeg`, `jpeglib` | 873 | 156,302 | GIF, BMP, scaling, the camera's image block, JPEG in the block and in software |
+| `at`, `pc`, `factory`, `engineering` | 670 | 100,818 | AT commands, a program on a computer, tests, the engineering menu |
+| `crypto`, `gzip`, `text`, `maths`, `libc` | 423 | 80,030 | libraries; the compiler's helpers in `maths` have rows of the module `runtime` |
+
+## What the names say
+
+A name at L1 says what the code shows, no more. Of the 11,097 new ones 790 are functions of one
+step: they return, give a constant, or read or write one word. Nothing tells what those were for,
+so their rows say that, and the name has the shape and the address (`home_nothing_047d98`,
+`sim_word_8_get`).
+
+One group is worth knowing: the code that turns pictures by any angle (`0x082813c4`) calls 5
+stubs from `0x0829784c` on that go into the flash at its second address, where no function
+starts. What they lead to isn't in this firmware.
+
+## How the next passes could be split
+
+**Applications ([#65](https://github.com/rohit746/nokia105-emu/issues/65)).** Runs of about the same size, each with its own windows and items:
+
+1. `phonebook` and `contacts`
+2. `messages` and `push`
+3. `call`, `calls`, `dialer` and `sos`
+4. `settings`, the new ones (`settings_tones_*`, `settings_go_to_*` and the like), `profile` and `sound`
+5. `settings_old_*`, after a look at which of its windows can still be opened
+6. `home`, `statusbar`, `power`, `calendar`, `alarm`, `calculator` and `torch`
+7. `files`, `usb`, `vcard` and `radio`
+8. `sim`, `pin` and `stk`
+9. the games, `funbox` and `pay`
+10. `engineering`, `factory`, `at` and `pc`
+
+The protocol stack (`mn`, `cc`, `ss`, `sms`, `mm`, `rr`, `rrc`, `dl`, `cbs`, `network`) has no
+issue yet. It is 2,222 functions, with states and timers by the 3GPP's numbers.
+
+**Media ([#66](https://github.com/rohit746/nokia105-emu/issues/66)).** `jpeglib` with `jpeg`; `isp`; `image` (GIF, BMP, scaling);
+`player` (MP3, WAV, ADPCM, and the recorder); `midi`; `audio` with `voice`. The library code is quickest: `jpeglib` is the
+usual JPEG library, and its functions follow its passes.
+
+**Unused code ([#67](https://github.com/rohit746/nokia105-emu/issues/67)).** The modules that no scenario enters, or hardly: `jpeglib`,
+`phonebook`, `gzip`, `doodle`, `crossy` and `racing` (0 functions run), `calendar`, `pc`, `vcard`, `calls` and
+`calculator` (1). Most of these are only not reached yet. Better candidates are the older
+windows in `settings` and `calls`, the browser's address box in `files`, `isp`'s capture,
+and the turning of pictures above.

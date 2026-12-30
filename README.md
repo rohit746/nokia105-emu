@@ -386,6 +386,7 @@ builds anyway.
     .venv/bin/python -I tools/below_l2.py ps 0x8000-0xbfff ...   # segments and ranges
     .venv/bin/python -I tools/below_l2.py --counts kern          # only the counts
     .venv/bin/python -I tools/below_l2.py --counts core          # the core of the user interface (docs/ui-core.csv)
+    .venv/bin/python -I tools/below_l2.py calendar alarm         # modules of user (docs/modules.csv)
 
 lists the functions that have no row at L2 or L3 in the ledger: address, bytes,
 whether a scenario executes them (`ran`) and what their row has, then the counts
@@ -451,6 +452,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
 | [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
 | [docs/UI-CORE.md](docs/UI-CORE.md) | What every application uses: event loop, windows, messages, controls, drawing and fonts, with an example that runs |
+| [docs/MODULES.md](docs/MODULES.md) | Which code of `user` belongs to which application, protocol layer or library, and how the borders were found |
 | [symbols/README.md](symbols/README.md) | Firmware symbol ledger and Ghidra workflow |
 | [registers/README.md](registers/README.md) | Hardware registers proven to be plain storage |
 
@@ -502,7 +504,8 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
 | `tools/tracks.py`, `tools/coverage.py`, `tools/dsp_extract.py` | `make tracks`: all tracks; the blocks that run; the program the DSP is given |
 | `tools/below_l2.py` | the functions below L2 in address ranges, and how many each segment has |
-| `tools/veneers.py` | writes `symbols/veneer.csv`, the jump stubs of ps and kern, and checks it against the firmware (`make veneers`) |
+| `tools/modules.py` | which module a function of user belongs to: checks the stretches of `docs/modules.csv`, and what crosses their borders, against the firmware (`make modules`, [docs/MODULES.md](docs/MODULES.md)) |
+| `tools/veneers.py` | writes `symbols/veneer.csv`, the jump stubs of ps, kern and user, and checks it against the firmware (`make veneers`) |
 | `tools/gaps_report.py` | what Code discovery has yet to classify, by segment and kind |
 | `tools/headless.py`, `tools/ghidra/` | running Ghidra, and the scripts it runs |
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |

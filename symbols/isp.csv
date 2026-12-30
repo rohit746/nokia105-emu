@@ -1,0 +1,208 @@
+address,kind,name,module,level,evidence
+0x0800f3a4,thumb,isp_picture_show,isp,L1,inferred: from its code and what it calls
+0x0800f5ac,thumb,isp_scaler_done,isp,L1,inferred: from its code and what it calls
+0x0800f5d8,thumb,isp_event_send,isp,L1,inferred: from its code and what it calls
+0x0800f666,thumb,isp_capture_error_1,isp,L1,inferred: from its code and what it calls
+0x0800f6a4,thumb,isp_capture_error_2,isp,L1,inferred: from its code and what it calls
+0x0800f6e2,thumb,isp_capture_error_3,isp,L1,inferred: from its code and what it calls
+0x0800f720,thumb,isp_picture_done,isp,L1,inferred: from its code and what it calls
+0x0800fa54,thumb,isp_buffer_state_set,isp,L1,inferred: from its code
+0x0800fa62,thumb,isp_preview_frame_done,isp,L1,inferred: from its code and what it calls
+0x0800fc30,thumb,isp_buffer_find,isp,L1,inferred: from its code and what it calls
+0x0800fc38,thumb,isp_preview_frame_scaled,isp,L1,inferred: from its code and what it calls
+0x0800fe90,thumb,isp_planes_cache_range,isp,L1,inferred: from its code and what it calls
+0x0800fef2,thumb,isp_convert_picture_start,isp,L1,inferred: from its code and what it calls
+0x0800fff2,thumb,isp_convert_next_start,isp,L1,inferred: from its code and what it calls
+0x0801016e,thumb,isp_convert_shown_start,isp,L1,inferred: from its code and what it calls
+0x08010220,thumb,isp_capture_buffers_give,isp,L1,inferred: from its code and what it calls
+0x0801063a,thumb,isp_scale_start,isp,L1,inferred: from its code and what it calls
+0x08010754,thumb,isp_rotate_start,isp,L1,inferred: from its code and what it calls
+0x0801087a,thumb,isp_capture_failed,isp,L1,inferred: from its code and what it calls
+0x08010896,thumb,isp_preview_start,isp,L1,inferred: from its code and what it calls
+0x08010a0c,thumb,isp_capture_overflow,isp,L1,inferred: from its code and what it calls
+0x08010a2e,thumb,isp_mode_3_start,isp,L1,inferred: from its code and what it calls
+0x08010b6e,thumb,isp_mode_start,isp,L1,inferred: from its code and what it calls
+0x08010ca0,thumb,isp_work_memory_get,isp,L1,inferred: from its code and what it calls
+0x08010ccc,thumb,isp_work_memory_plan,isp,L1,inferred: from its code and what it calls
+0x08011ad8,thumb,isp_display_layer_setup,isp,L1,inferred: from its code and what it calls
+0x08011bc8,thumb,isp_display_rotate_setup,isp,L1,inferred: from its code and what it calls
+0x08011ce6,thumb,isp_scale_by_halves_find,isp,L1,inferred: from its code and what it calls
+0x08011d36,thumb,isp_capture_sizes_take,isp,L1,inferred: from its code
+0x08011d98,thumb,isp_preview_setup,isp,L1,inferred: from its code and what it calls
+0x08011f26,thumb,isp_preview_two_layers_setup,isp,L1,inferred: from its code and what it calls
+0x080120c8,thumb,isp_picture_scale_setup,isp,L1,inferred: from its code and what it calls
+0x08012266,thumb,isp_picture_view_setup,isp,L1,inferred: from its code and what it calls
+0x08012368,thumb,isp_preview_first_setup,isp,L1,inferred: from its code and what it calls
+0x0801263a,thumb,isp_still_picture_setup,isp,L1,inferred: from its code and what it calls
+0x080126f4,thumb,isp_mode_3_setup,isp,L1,inferred: from its code and what it calls
+0x080127cc,thumb,isp_mode_setup,isp,L1,inferred: from its code and what it calls
+0x08012a34,thumb,isp_still_picture_show,isp,L1,inferred: from its code and what it calls
+0x08012bc0,thumb,isp_slice_done,isp,L1,inferred: from its code and what it calls
+0x08012cea,thumb,isp_mode_3_frame_done,isp,L1,inferred: from its code and what it calls
+0x08012ed4,thumb,isp_crop_to_shape,isp,L1,inferred: from its code and what it calls
+0x08012f3e,thumb,isp_mode_3_frame_scaled,isp,L1,inferred: from its code and what it calls
+0x08013210,thumb,isp_capture_frame_done,isp,L1,inferred: from its code and what it calls
+0x0801348e,thumb,isp_frame_event,isp,L1,inferred: from its code and what it calls
+0x080135aa,thumb,isp_mode_end,isp,L1,inferred: from its code and what it calls
+0x08013920,thumb,isp_service_init,isp,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0801399a,thumb,isp_service_open,isp,L1,inferred: from its code and what it calls
+0x08013a28,thumb,isp_queue_empty,isp,L1,inferred: from its code and what it calls
+0x08013a64,thumb,isp_service_close,isp,L1,inferred: from its code and what it calls
+0x08013aca,thumb,isp_request_check,isp,L1,inferred: from its code
+0x08013b7e,thumb,isp_scale_request,isp,L1,inferred: from its code and what it calls
+0x08013be2,thumb,isp_scale_stop,isp,L1,inferred: from its code and what it calls
+0x08013c4a,thumb,isp_scale_factors_fit,isp,L1,inferred: from its code
+0x08013ca4,thumb,isp_scale_shift_get,isp,L1,inferred: from its code
+0x08013d4a,thumb,isp_returns_2_013d4a,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08013d4e,thumb,isp_format_line_unit_get,isp,L1,inferred: from its code and what it calls
+0x08013d74,thumb,isp_returns_2_013d74,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08013d78,thumb,isp_scale_request_is_simple,isp,L1,inferred: from its code and what it calls
+0x08013e0c,thumb,isp_returns_1_013e0c,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08013e20,thumb,isp_picture_format_convert,isp,L1,inferred: from its code
+0x08013e44,thumb,isp_buffer_find_state,isp,L1,inferred: from its code
+0x08013e6a,thumb,isp_mutex_put,isp,L1,inferred: from its code and what it calls
+0x08013e7a,thumb,isp_mutex_get,isp,L1,inferred: from its code and what it calls
+0x08013e8e,thumb,isp_frame_callback_run,isp,L1,inferred: from its code and what it calls
+0x08013eb4,thumb,isp_preview_buffers_begin,isp,L1,inferred: from its code and what it calls
+0x08013f22,thumb,isp_preview_turned_show,isp,L1,inferred: from its code and what it calls
+0x08013fb0,thumb,isp_work_memory_size_get,isp,L1,inferred: from its code and what it calls
+0x08014052,thumb,isp_picture_scale_setup_2,isp,L1,inferred: from its code and what it calls
+0x080140d2,thumb,isp_rectangle_cut_to_scale,isp,L1,inferred: from its code
+0x08014130,thumb,isp_slice_mutex_put,isp,L1,inferred: from its code and what it calls
+0x08014140,thumb,isp_slice_mutex_get,isp,L1,inferred: from its code and what it calls
+0x08014154,thumb,isp_slice_callback_run,isp,L1,inferred: from its code and what it calls
+0x0801417a,thumb,isp_frame_mutex_put,isp,L1,inferred: from its code and what it calls
+0x0801418c,thumb,isp_frame_mutex_get,isp,L1,inferred: from its code and what it calls
+0x080141a2,thumb,isp_frame_done_callback_run,isp,L1,inferred: from its code and what it calls
+0x080141c8,thumb,isp_convert_give,isp,L1,inferred: from its code and what it calls
+0x080141d4,thumb,isp_convert_take,isp,L1,inferred: from its code and what it calls
+0x080fdfd4,thumb,isp_yuv_halve,isp,L1,inferred: from its code
+0x080fe10c,thumb,isp_yuv_quarter,isp,L1,inferred: from its code
+0x080fe290,thumb,isp_yuv_copy,isp,L1,inferred: from its code and what it calls
+0x08107004,thumb,isp_picture_planes_set,isp,L1,inferred: from its code and what it calls
+0x08107054,thumb,isp_picture_format_convert_2,isp,L1,inferred: from its code and what it calls
+0x08107084,thumb,isp_scale_buffers_make,isp,L1,inferred: from its code and what it calls
+0x081071a2,thumb,isp_scale_lines_copy,isp,L1,inferred: from its code and what it calls
+0x081072ca,thumb,isp_scale_request_make,isp,L1,inferred: from its code and what it calls
+0x0810735e,thumb,isp_scale_line_done,isp,L1,inferred: from its code and what it calls
+0x081073d2,thumb,isp_scale_line_wait_done,isp,L1,inferred: from its code and what it calls
+0x08107432,thumb,isp_scale_by_lines,isp,L1,inferred: from its code and what it calls
+0x081076e8,thumb,isp_scale_units_get,isp,L1,inferred: from its code and what it calls
+0x08107716,thumb,isp_scale_steps_get,isp,L1,inferred: from its code and what it calls
+0x0810774e,thumb,isp_scale_cut_adjust_width,isp,L1,inferred: from its code and what it calls
+0x08107956,thumb,isp_scale_cut_adjust_height,isp,L1,inferred: from its code and what it calls
+0x08107b72,thumb,isp_scale_picture,isp,L1,inferred: from its code and what it calls
+0x08107c02,thumb,isp_scale_sizes_check,isp,L1,inferred: from its code
+0x08107c60,thumb,isp_scale_whole,isp,L1,inferred: from its code and what it calls
+0x08107cd8,thumb,isp_scale_buffers_free,isp,L1,inferred: from its code and what it calls
+0x08260350,thumb,isp_picture_is_smaller,isp,L1,inferred: from its code
+0x08260368,thumb,isp_picture_must_scale,isp,L1,inferred: from its code
+0x0826039a,thumb,jpeg_block_size_by_format,isp,L1,inferred: from its code and what it calls
+0x082603da,thumb,jpeg_turn_is_supported,isp,L1,inferred: from its code
+0x08260402,thumb,jpeg_encode_format_is_supported,isp,L1,inferred: from its code
+0x08260412,thumb,sjpg_head_make,isp,L1,inferred: from its code and what it calls
+0x08260494,thumb,sjpg_head_check,isp,L1,inferred: from its code and what it calls
+0x08260578,thumb,sjpg_head_parse,isp,L1,inferred: from its code and what it calls
+0x08260614,thumb,sjpg_information_get,isp,L1,inferred: from its code and what it calls
+0x08260644,thumb,sjpg_has_mark,isp,L1,inferred: from its code
+0x08260668,thumb,sjpg_make,isp,L1,inferred: from its code and what it calls
+0x082606ae,thumb,isp_block_shifts_get,isp,L1,inferred: from its code and what it calls
+0x082606e4,thumb,isp_size_to_blocks_round,isp,L1,inferred: from its code and what it calls
+0x08260720,thumb,jpeg_exif_part_parse,isp,L1,inferred: from its code and what it calls
+0x0826086c,thumb,jpeg_markers_look,isp,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08260a08,thumb,jpeg_file_look,isp,L1,inferred: from its code and what it calls
+0x08260ac8,thumb,jpeg_jfif_part_check,isp,L1,inferred: from its code and what it calls
+0x08260b62,thumb,jpeg_quant_part_skip,isp,L1,inferred: from its code and what it calls
+0x08260bf4,thumb,isp_word_43072c8_set,isp,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08260bfa,thumb,isp_open_when_possible,isp,L1,inferred: from its code and what it calls
+0x08260c1e,thumb,isp_cache_clean,isp,L1,inferred: from its code and what it calls
+0x08260c46,thumb,isp_memory_part_take,isp,L1,inferred: from its code and what it calls
+0x08260c86,thumb,isp_scale_buffers_take,isp,L1,inferred: from its code and what it calls
+0x08260d5e,thumb,isp_scale_buffers_take_or_open,isp,L1,inferred: from its code and what it calls
+0x08260d8a,thumb,isp_decode_source_read,isp,L1,inferred: from its code and what it calls
+0x08260dd2,thumb,isp_decode_target_write,isp,L1,inferred: from its code and what it calls
+0x08260e14,thumb,isp_decode_lines_copy,isp,L1,inferred: from its code and what it calls
+0x08260ef0,thumb,isp_decode_lines_to_rgb565,isp,L1,inferred: from its code and what it calls
+0x08260fd0,thumb,isp_decode_lines_to_argb,isp,L1,inferred: from its code and what it calls
+0x082610aa,thumb,isp_decode_format_choose,isp,L1,inferred: from its code and what it calls
+0x08261176,thumb,isp_decode_scale_down_choose,isp,L1,inferred: from its code and what it calls
+0x082612b6,thumb,isp_decode_scale_done,isp,L1,inferred: from its code
+0x082612fc,thumb,isp_decode_scale_plan,isp,L1,inferred: from its code and what it calls
+0x08261534,thumb,isp_decode_scale_plan_simple,isp,L1,inferred: from its code and what it calls
+0x082616b0,thumb,isp_decode_plan,isp,L1,inferred: from its code and what it calls
+0x08261a24,thumb,isp_decode_row_buffers_take,isp,L1,inferred: from its code and what it calls
+0x08261aa2,thumb,isp_decode_stream_buffers_take,isp,L1,inferred: from its code and what it calls
+0x08261b14,thumb,isp_decode_output_buffers_take,isp,L1,inferred: from its code and what it calls
+0x08261bc4,thumb,isp_decode_work_buffer_take,isp,L1,inferred: from its code and what it calls
+0x08261bf2,thumb,isp_decode_functions_choose,isp,L1,inferred: from its code and what it calls
+0x08261dc6,thumb,isp_decode_parameters_make,isp,L1,inferred: from its code
+0x08261e56,thumb,jpeg_hardware_begin,isp,L1,inferred: from its code and what it calls
+0x08261e7c,thumb,jpeg_hardware_end,isp,L1,inferred: from its code and what it calls
+0x08261e96,thumb,isp_close_call,isp,L1,inferred: from its code and what it calls
+0x08261e9e,thumb,isp_decode_prepare,isp,L1,inferred: from its code and what it calls
+0x08261f10,thumb,isp_decode_start,isp,L1,inferred: from its code and what it calls
+0x08261f8c,thumb,isp_decode_part_next,isp,L1,inferred: from its code and what it calls
+0x08262090,thumb,isp_encode_parameters_make,isp,L1,inferred: from its code
+0x08262134,thumb,isp_encode_target_write,isp,L1,inferred: from its code and what it calls
+0x0826216e,thumb,isp_encode_stream_buffers_take,isp,L1,inferred: from its code and what it calls
+0x082621e2,thumb,isp_encode_row_buffers_take,isp,L1,inferred: from its code and what it calls
+0x08262226,thumb,isp_encode_input_buffers_take,isp,L1,inferred: from its code and what it calls
+0x082622e2,thumb,isp_encode_sizes_are_even,isp,L1,inferred: from its code
+0x0826232a,thumb,isp_encode_scale_buffers_take,isp,L1,inferred: from its code and what it calls
+0x0826238e,thumb,isp_encode_lines_scale_read,isp,L1,inferred: from its code and what it calls
+0x08262420,thumb,isp_encode_lines_read,isp,L1,inferred: from its code and what it calls
+0x082624ca,thumb,isp_encode_plan,isp,L1,inferred: from its code and what it calls
+0x0826259c,thumb,isp_thumbnail_lines_give,isp,L1,inferred: from its code and what it calls
+0x082626c4,thumb,isp_thumbnail_lines_take,isp,L1,inferred: from its code
+0x082626fc,thumb,jpeg_decode_begin,isp,L1,inferred: from its code and what it calls
+0x082627a6,thumb,isp_decode_cut_lines,isp,L1,inferred: from its code and what it calls
+0x082628b6,thumb,isp_decode_cut_rectangle_get,isp,L1,inferred: from its code
+0x08262942,thumb,isp_decode_scale_lines,isp,L1,inferred: from its code and what it calls
+0x08262ac8,thumb,isp_decode_rows_give,isp,L1,inferred: from its code and what it calls
+0x08262bd6,thumb,isp_encode_rows_prepare,isp,L1,inferred: from its code and what it calls
+0x08262c9a,thumb,isp_encode_part_next,isp,L1,inferred: from its code and what it calls
+0x08262d44,thumb,isp_thumbnail_encode_step,isp,L1,inferred: from its code and what it calls
+0x08262d9c,thumb,isp_decode_part_end,isp,L1,inferred: from its code and what it calls
+0x08262dca,thumb,isp_decode_rows_done,isp,L1,inferred: from its code and what it calls
+0x08262e82,thumb,isp_returns_0_262e82,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08262e86,thumb,isp_decode_stream_done,isp,L1,inferred: from its code and what it calls
+0x08262f36,thumb,isp_returns_0_262f36,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08262f3a,thumb,isp_decode_mbio_done,isp,L1,inferred: from its code and what it calls
+0x08263058,thumb,jpeg_decode_picture_do,isp,L1,inferred: from its code and what it calls
+0x08263246,thumb,jpeg_decode_memory_size_get,isp,L1,inferred: from its code
+0x08263268,thumb,isp_encode_prepare,isp,L1,inferred: from its code and what it calls
+0x0826329a,thumb,isp_encode_start,isp,L1,inferred: from its code and what it calls
+0x082632d4,thumb,isp_encode_stream_write,isp,L1,inferred: from its code
+0x0826330e,thumb,isp_encode_stream_flush,isp,L1,inferred: from its code and what it calls
+0x08263368,thumb,jpeg_encode_begin_hardware,isp,L1,inferred: from its code and what it calls
+0x082633ea,thumb,jpeg_encode_end_hardware,isp,L1,inferred: from its code and what it calls
+0x082634a2,thumb,isp_returns_0_2634a2,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082634a6,thumb,isp_encode_mbio_done,isp,L1,inferred: from its code and what it calls
+0x08263590,thumb,isp_returns_0_263590,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08263594,thumb,isp_encode_stream_done,isp,L1,inferred: from its code and what it calls
+0x08263600,thumb,jpeg_thumbnail_start,isp,L1,inferred: from its code and what it calls
+0x08263644,thumb,jpeg_thumbnail_do,isp,L1,inferred: from its code and what it calls
+0x08263886,thumb,isp_scale_last_slice_note,isp,L1,inferred: from its code
+0x082638a6,thumb,isp_scale_and_wait,isp,L1,inferred: from its code and what it calls
+0x082639fa,thumb,rectangles_common_part_get,isp,L1,inferred: from its code
+0x08263a74,thumb,jpeg_decode_with_turn,isp,L1,inferred: from its code and what it calls
+0x08263ca0,thumb,jpeg_decode_band_copy,isp,L1,inferred: from its code and what it calls
+0x08263dca,thumb,jpeg_decode_band_convert,isp,L1,inferred: from its code and what it calls
+0x08263f20,thumb,jpeg_decode_by_bands,isp,L1,inferred: from its code and what it calls
+0x08264268,thumb,jpeg_decode_choose,isp,L1,inferred: from its code and what it calls
+0x082643b2,thumb,ivsp_take_2,isp,L1,inferred: from its code and what it calls
+0x082643ce,thumb,ivsp_release_2,isp,L1,inferred: from its code and what it calls
+0x082643e2,thumb,isp_close,isp,L1,inferred: from its code and what it calls
+0x082643f6,thumb,isp_scale_buffers_size_choose,isp,L1,inferred: from its code and what it calls
+0x08264410,thumb,logarithm_of_two,isp,L1,inferred: from its code
+0x08264426,thumb,isp_decode_block_rows_get,isp,L1,inferred: from its code and what it calls
+0x08264494,thumb,isp_decode_is_whole_picture,isp,L1,inferred: from its code
+0x082644e8,thumb,isp_encode_is_whole_picture,isp,L1,inferred: from its code
+0x08264546,thumb,isp_thumbnail_prepare,isp,L1,inferred: from its code and what it calls
+0x082645b8,thumb,isp_decode_rows_convert,isp,L1,inferred: from its code and what it calls
+0x08264650,thumb,isp_decode_rows_scale,isp,L1,inferred: from its code and what it calls
+0x082646ec,thumb,isp_decode_rows_shrink,isp,L1,inferred: from its code and what it calls
+0x08264778,thumb,isp_encode_is_last_part,isp,L1,inferred: from its code
+0x0826478e,thumb,isp_scale_buffer_simple_size_get,isp,L1,inferred: from its code and what it calls
+0x082647f6,thumb,isp_scale_buffer_size_get,isp,L1,inferred: from its code and what it calls
+0x08264872,thumb,isp_decode_prepare_for_thumbnail,isp,L1,inferred: from its code and what it calls

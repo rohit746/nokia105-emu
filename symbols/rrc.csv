@@ -339,23 +339,284 @@ address,kind,name,module,level,evidence
 0x080ddf10,thumb,mm_cell_keep,rrc,L2,"void (*mm, what, *cell, service, *): keeps what the stack says of a cell, the neighbours among it; inferred: from its code"
 0x080de19e,thumb,mm_cell_check,rrc,L2,"void (*mm, what, service, *cell): whether the phone may stay on a cell: by hand only the chosen network, without roaming only its own; inferred: from its code"
 0x080e31a8,thumb,classmark_change_make,rrc,L2,"void (*cell, bands, *phone, *to): CLASSMARK CHANGE: class mark 2, and 3 when the phone has one; inferred: from its code"
+0x080f6528,thumb,rrc_fast_plmn_cells_by_strength,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f65f4,thumb,rrc_fast_plmn_cells_update,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f6818,thumb,rrc_fast_plmn_cell_blocks_choose,rrc,L1,inferred: from its code and what it calls
+0x080f68b2,thumb,rrc_fast_plmn_blocks_choose,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f69da,thumb,rrc_fast_plmn_cell_priority_get,rrc,L1,inferred: from its code
+0x080f6a6e,thumb,rrc_fast_plmn_selection_check,rrc,L1,inferred: from its code and what it calls
+0x080f6c8c,thumb,rrc_fast_plmn_best_cell_find,rrc,L1,inferred: from its code and what it calls
+0x080f6da8,thumb,rrc_fast_plmn_any_cell_check,rrc,L1,inferred: from its code and what it calls
+0x080f6f00,thumb,rrc_fast_plmn_strongest_ready_cell_find,rrc,L1,inferred: from its code and what it calls
+0x080f6f8c,thumb,dl_t200_start_dedicated,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f6fd8,thumb,dl_t200_start,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f7002,thumb,dl_t200_stop,rrc,L1,inferred: from its code and what it calls
 0x0811d834,label,rr_power_classes,rrc,L1,"observed: the power in dBm of each class, five for each of four bands; 0x0405e708 has it read"
 0x081a22f0,thumb,bands_choose,rrc,L2,"int (sim, choice): asks the stack for one of 16 choices of bands, if item 3 says that the phone has them; an error if not; inferred: from its code"
 0x081f5388,thumb,network_look,rrc,L2,"void (sim, how): asks for a network, with the chosen one, the bands and three numbers of item 3; inferred: from its code"
 0x081f6ba4,thumb,equal_networks_forget,rrc,L2,"int (_, *sim): empties the networks of item 0x1d6 or 0x1d7 and starts the protocol stack of a SIM again; inferred: from its code"
 0x081f7100,thumb,last_network_store,rrc,L2,"int (*signal, *sim): keeps the network that the phone is on in item 0x1ec or 0x1ed when it is another; inferred: from its code"
 0x081f776a,thumb,stack_setting_request,rrc,L2,"void (sim, *signal, *done, *changed): changes one of two settings when it is another: with 0 at +0x10 the number of item 0xb, with 1 the bands; inferred: from its code"
+0x081fd9ba,thumb,rrc_entry_430380c_set,rrc,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x081fd9c0,thumb,rrc_entry_430380c_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
 0x081fd9dc,thumb,commands_when_charging_get,rrc,L2,short (void): +0x52 of item 3; inferred: from its code
+0x081fd9f2,thumb,nv_fixed_item_3_call,rrc,L1,inferred: from its code and what it calls
+0x081fd9fa,thumb,nv_bands_word_2a_get,rrc,L1,inferred: from its code and what it calls
+0x081fda10,thumb,nv_bands_word_2c_get,rrc,L1,inferred: from its code and what it calls
+0x081fda26,thumb,nv_bands_byte_2d_get,rrc,L1,inferred: from its code and what it calls
+0x081fda3c,thumb,nv_bands_byte_2e_get,rrc,L1,inferred: from its code and what it calls
 0x081fda52,thumb,camp_a8_get,rrc,L2,byte (void): +0xa8 of item 3; inferred: from its code
 0x081fda68,thumb,camp_aa_get,rrc,L2,ushort (void): +0xaa of item 3; inferred: from its code
 0x081fda7e,thumb,camp_ac_get,rrc,L2,ushort (void): +0xac of item 3; inferred: from its code
+0x081ffcf0,thumb,rrc_arfcn_find,rrc,L1,inferred: from its code
+0x081ffd12,thumb,rrc_arfcns_sort_do,rrc,L1,inferred: from its code
+0x081ffd46,thumb,rrc_arfcns_sort,rrc,L1,inferred: from its code and what it calls
+0x081ffd48,thumb,rrc_forbidden_lai_is_there,rrc,L1,inferred: from its code
+0x081ffd70,thumb,rrc_arfcns_sort_and_clean,rrc,L1,inferred: from its code
+0x081ffdce,thumb,rrc_arfcn_with_band_is_there,rrc,L1,inferred: from its code
+0x081ffdf6,thumb,rrc_cell_area_is_allowed,rrc,L1,inferred: from its code and what it calls
+0x081ffe34,thumb,rrc_cells_sort_by_strength,rrc,L1,inferred: from its code
+0x081ffe92,thumb,rrc_cell_is_of_wanted_plmn,rrc,L1,inferred: from its code and what it calls
+0x081fff08,thumb,rrc_channel_was_seen,rrc,L1,inferred: from its code and what it calls
+0x081fff66,thumb,rrc_plmn_list_has_channel,rrc,L1,inferred: from its code
+0x081fffc4,thumb,rrc_plmn_is_found_already,rrc,L1,inferred: from its code
+0x081ffff8,thumb,rrc_neighbour_info_is_of_plmn,rrc,L1,inferred: from its code and what it calls
+0x08200068,thumb,rrc_channel_seen_put,rrc,L1,inferred: from its code and what it calls
+0x082000cc,thumb,rrc_cell_clear,rrc,L1,inferred: from its code and what it calls
+0x082000e4,thumb,rrc_cell_measurement_clear,rrc,L1,inferred: from its code and what it calls
+0x082000f0,thumb,rrc_plmn_with_area_is_there,rrc,L1,inferred: from its code
+0x0820012a,thumb,rrc_plmn_list_add_from_information,rrc,L1,inferred: from its code and what it calls
+0x0820024e,thumb,rrc_timer_name_get,rrc,L1,inferred: from its code and what it calls
+0x0820028e,thumb,rrc_event_switch,rrc,L1,inferred: from its code and what it calls
+0x082002d6,thumb,rrc_cell_report_make,rrc,L1,inferred: from its code and what it calls
+0x08200358,thumb,rrc_cell_report_make_with_state,rrc,L1,inferred: from its code and what it calls
+0x08200386,thumb,rrc_quality_report_make,rrc,L1,inferred: from its code
+0x0820041a,thumb,rrc_network_report_make,rrc,L1,inferred: from its code and what it calls
+0x0820046c,thumb,rrc_found_cells_plmns_take,rrc,L1,inferred: from its code and what it calls
+0x082004b0,thumb,rrc_serving_cell_keep,rrc,L1,inferred: from its code and what it calls
+0x082004e8,thumb,rrc_cells_of_plmn_list_make,rrc,L1,inferred: from its code and what it calls
+0x08200572,thumb,rrc_state_trace,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08200620,thumb,rrc_serving_report_make,rrc,L1,inferred: from its code and what it calls
+0x0820070c,thumb,rrc_si13_wait_check,rrc,L1,inferred: from its code and what it calls
+0x08200762,thumb,rrc_random_access_spread_get,rrc,L1,inferred: from its code and what it calls
+0x082007bc,thumb,rrc_access_is_barred_by_reason,rrc,L1,inferred: from its code and what it calls
+0x08200834,thumb,rrc_access_is_barred,rrc,L1,inferred: from its code
+0x08200874,thumb,rrc_neighbour_list_part_make,rrc,L1,inferred: from its code and what it calls
+0x08200930,thumb,rrc_random_access_time_get,rrc,L1,inferred: from its code and what it calls
+0x0820097a,thumb,rrc_paging_block_is_ours,rrc,L1,inferred: from its code and what it calls
+0x082009de,thumb,rrc_cells_information_flags_clear,rrc,L1,inferred: from its code
+0x082009fa,thumb,rrc_information_block_mark,rrc,L1,inferred: from its code and what it calls
+0x08200a20,thumb,rrc_cell_with_byte_29a_is_there,rrc,L1,inferred: from its code
+0x08200a4a,thumb,rrc_cell_twin_remove,rrc,L1,inferred: from its code
+0x08200a9a,thumb,rrc_cells_of_other_plmn_check,rrc,L1,inferred: from its code and what it calls
+0x08200b46,thumb,rrc_found_plmns_make,rrc,L1,inferred: from its code and what it calls
+0x08200c74,thumb,rrc_cells_information_reset,rrc,L1,inferred: from its code and what it calls
+0x08200cd4,thumb,rrc_bcch_list_first_part_make,rrc,L1,inferred: from its code
+0x08200d64,thumb,rrc_cell_selected_report_make,rrc,L1,inferred: from its code and what it calls
+0x08200e52,thumb,rrc_timing_step,rrc,L1,inferred: from its code
+0x08200e94,thumb,rrc_cell_information_has_changed,rrc,L1,inferred: from its code and what it calls
+0x08200f0a,thumb,rrc_neighbour_list_from_information,rrc,L1,inferred: from its code and what it calls
+0x08200f84,thumb,rrc_test_cells_put,rrc,L1,inferred: from its code and what it calls
+0x08201098,thumb,rrc_test_cells_check,rrc,L1,inferred: from its code and what it calls
+0x08201102,thumb,rrc_test_cells_filter,rrc,L1,inferred: from its code and what it calls
+0x082011a0,thumb,rrc_band_of_cell_correct,rrc,L1,inferred: from its code
+0x08201236,thumb,rrc_band_of_channel_get,rrc,L1,inferred: from its code
+0x08201286,thumb,rrc_band_of_channel_number_get,rrc,L1,inferred: from its code
+0x082012cc,thumb,rrc_band_is_in_choice,rrc,L1,inferred: from its code
+0x0820132a,thumb,rrc_band_choice_join,rrc,L1,inferred: from its code
+0x0820134a,thumb,rrc_arfcns_filter_by_band,rrc,L1,inferred: from its code and what it calls
+0x08201422,thumb,rrc_neighbour_strengths_take,rrc,L1,inferred: from its code and what it calls
+0x082014b8,thumb,rrc_test_cells_set,rrc,L1,inferred: from its code and what it calls
+0x082014fe,thumb,rrc_test_cells_forget,rrc,L1,inferred: from its code
+0x0820151c,thumb,rrc_three_blocks_are_full,rrc,L1,inferred: from its code
+0x0820153e,thumb,rrc_handover_request_make,rrc,L1,inferred: from its code and what it calls
+0x0820161e,thumb,rrc_assignment_request_make,rrc,L1,inferred: from its code and what it calls
+0x082016f4,thumb,rrc_measurement_request_make,rrc,L1,inferred: from its code and what it calls
+0x082017f6,thumb,rrc_channel_request_make,rrc,L1,inferred: from its code and what it calls
+0x08201832,thumb,rrc_channel_mode_request_make,rrc,L1,inferred: from its code and what it calls
+0x082018a0,thumb,rrc_channel_release_request_make,rrc,L1,inferred: from its code and what it calls
+0x08201908,thumb,rrc_cell_460_check,rrc,L1,inferred: from its code
+0x0820198c,thumb,rrc_information_message_take,rrc,L1,inferred: from its code and what it calls
+0x08201a16,thumb,rrc_measurement_message_take,rrc,L1,inferred: from its code and what it calls
+0x08201a78,thumb,rrc_arfcn_in_band_list_is_there,rrc,L1,inferred: from its code and what it calls
+0x08201aae,thumb,rrc_cells_trace,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08201b74,thumb,rrc_measured_channel_find,rrc,L1,inferred: from its code
+0x08201ba6,thumb,rrc_cell_matches_search,rrc,L1,inferred: from its code
+0x08201c0c,thumb,rrc_measurement_entry_init,rrc,L1,inferred: from its code
+0x08201c24,thumb,rrc_entry_is_for,rrc,L1,inferred: from its code
+0x08201c40,thumb,rrc_locations_are_equal,rrc,L1,inferred: from its code
+0x08201c72,thumb,rrc_plmns_are_equal_or_equivalent,rrc,L1,inferred: from its code and what it calls
+0x08201cd2,thumb,rrc_equal_plmn_is_listed,rrc,L1,inferred: from its code and what it calls
+0x08201d8c,thumb,rrc_plmns_are_equivalent,rrc,L1,inferred: from its code and what it calls
+0x08201dec,thumb,rrc_band_indicator_changed,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08201e44,thumb,rrc_band_convert_by_indicator,rrc,L1,inferred: from its code
+0x08201ebc,thumb,rrc_band_indicator_changed_in_connection,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08201f18,thumb,rrc_word_400f_get,rrc,L1,inferred: from its code and what it calls
+0x08201f32,thumb,rrc_word_400f_set,rrc,L1,inferred: from its code and what it calls
+0x08201f4e,thumb,rrc_si13_wait_start,rrc,L1,inferred: from its code and what it calls
+0x08201fa0,thumb,rrc_si13_wait_stop,rrc,L1,inferred: from its code and what it calls
+0x08201ff0,thumb,rrc_si13_wait_is_on,rrc,L1,inferred: from its code and what it calls
+0x0820201e,thumb,rrc_measurement_info_is_complete,rrc,L1,inferred: from its code and what it calls
 0x0820211c,thumb,band_indicators_get,rrc,L2,byte (void): the last byte of item 0x13; inferred: from its code
 0x0820213e,thumb,band_indicator_keep,rrc,L2,"int (sim, *cell): notes in item 0x13 for a SIM which band the channels 512 to 810 are on; inferred: from its code"
 0x08202180,thumb,repeats_check_load,rrc,L2,"void (void): byte 6 of item 0x13, to 0x04304009; inferred: from its code"
+0x082021a4,thumb,rrc_trace_setup_make,rrc,L1,inferred: from its code and what it calls
+0x0820222c,thumb,rrc_neighbour_cells_copy,rrc,L1,inferred: from its code and what it calls
+0x0820233e,thumb,rrc_entry_4304028_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08202348,thumb,rrc_entry_4304020_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08202352,thumb,rrc_lost_causes_count,rrc,L1,inferred: from its code and what it calls
+0x08202374,thumb,rrc_lost_times_count,rrc,L1,inferred: from its code and what it calls
+0x08202396,thumb,rrc_cells_places_set,rrc,L1,inferred: from its code and what it calls
 0x0824ac30,thumb,mm_leave,rrc,L2,"void (*mm): leaves the network, and keeps the neighbours of the last cell in item 0x11 or 0x189; inferred: from its code"
+0x0824af5c,thumb,rrc_seconds_get,rrc,L1,inferred: from its code and what it calls
+0x0824af64,thumb,rrc_places_set,rrc,L1,inferred: from its code and what it calls
+0x0824b00c,thumb,bits_zero_put,rrc,L1,inferred: from its code
+0x0824b026,thumb,bits_skip,rrc,L1,inferred: from its code
+0x0824b040,thumb,bits_one_put,rrc,L1,inferred: from its code
+0x0824b06a,thumb,bits_put,rrc,L1,inferred: from its code and what it calls
+0x0824b0e2,thumb,bits_one_get,rrc,L1,inferred: from its code
+0x0824b11e,thumb,bits_get,rrc,L1,inferred: from its code and what it calls
 0x0824b19c,thumb,cell_bonus_add,rrc,L2,void (*cell): adds what item 0x1c gives a weak cell of its band to the mark that the choice goes by; inferred: from its code
+0x0824b25a,thumb,rrc_scan_first_take,rrc,L1,inferred: from its code and what it calls
+0x0824b298,thumb,rrc_scan_room_for_band_get,rrc,L1,inferred: from its code and what it calls
+0x0824b2d0,thumb,rrc_scan_bands_order,rrc,L1,inferred: from its code and what it calls
+0x0824b3d2,thumb,rrc_scan_bands_mix,rrc,L1,inferred: from its code
+0x0824b43e,thumb,rrc_scan_bands_count,rrc,L1,inferred: from its code
+0x0824b48c,thumb,rrc_scan_list_make_from_strengths,rrc,L1,inferred: from its code and what it calls
+0x0824b9ce,thumb,rrc_scan_list_add_of_country,rrc,L1,inferred: from its code
+0x0824bc2a,thumb,rrc_scan_remove_test_range,rrc,L1,inferred: from its code and what it calls
+0x0824bc70,thumb,rrc_information_block_bits_get,rrc,L1,inferred: from its code and what it calls
+0x0824bca2,thumb,rrc_scan_list_add_of_plmns,rrc,L1,inferred: from its code and what it calls
+0x0824bfaa,thumb,rrc_scan_list_add_known,rrc,L1,inferred: from its code
+0x0824c200,thumb,rrc_scan_list_make,rrc,L1,inferred: from its code and what it calls
+0x0824c4e8,thumb,rrc_cell_suitability_update,rrc,L1,inferred: from its code and what it calls
+0x0824c566,thumb,rrc_cell_suitability_update_with_limits,rrc,L1,inferred: from its code and what it calls
+0x0824c600,thumb,rrc_block_request_fill,rrc,L1,inferred: from its code and what it calls
+0x0824c644,thumb,rrc_field_2a7_set_24c644,rrc,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
+0x0824c64e,thumb,rrc_measured_cells_replace,rrc,L1,inferred: from its code and what it calls
+0x0824cac8,thumb,rrc_cell_measurement_info_keep,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0824cb40,thumb,rrc_information_of_other_cell_take,rrc,L1,inferred: from its code and what it calls
+0x0824cc44,thumb,rrc_measured_cell_channel_change,rrc,L1,inferred: from its code and what it calls
+0x0824cd9e,thumb,rrc_cell_block_time_note,rrc,L1,inferred: from its code and what it calls
+0x0824cdfa,thumb,rrc_cell_information_is_fresh,rrc,L1,inferred: from its code and what it calls
+0x0824ce44,thumb,rrc_cell_is_barred_flag_get,rrc,L1,inferred: from its code
+0x0824ce54,thumb,rrc_cell_missing_information_get,rrc,L1,inferred: from its code and what it calls
+0x0824cffc,thumb,rrc_block_request_init,rrc,L1,inferred: from its code
+0x0824d006,thumb,rrc_information_bits_add,rrc,L1,inferred: from its code and what it calls
+0x0824d05c,thumb,rrc_measured_cells_requests_make,rrc,L1,inferred: from its code and what it calls
+0x0824d4ea,thumb,rrc_cell_is_barred_for_time,rrc,L1,inferred: from its code and what it calls
+0x0824d5ae,thumb,rrc_cell_limits_check,rrc,L1,inferred: from its code and what it calls
+0x0824d674,thumb,rrc_selected_cell_has_changed,rrc,L1,inferred: from its code and what it calls
+0x0824d72c,thumb,rrc_information_has_changed,rrc,L1,inferred: from its code and what it calls
+0x0824d8ca,thumb,rrc_channels_seen_put,rrc,L1,inferred: from its code and what it calls
+0x0824d8fc,thumb,rrc_channels_seen_remove,rrc,L1,inferred: from its code and what it calls
+0x0824d94c,thumb,rrc_cell_neighbours_seen_put,rrc,L1,inferred: from its code and what it calls
+0x0824d9b0,thumb,rrc_channel_list_add,rrc,L1,inferred: from its code and what it calls
+0x0824d9fa,thumb,rrc_cell_kind_find,rrc,L1,inferred: from its code and what it calls
+0x0824db00,thumb,rrc_cell_plmn_keep,rrc,L1,inferred: from its code and what it calls
+0x0824dc2e,thumb,rrc_plmn_channels_put,rrc,L1,inferred: from its code and what it calls
+0x0824dcce,thumb,rrc_cell_plmn_channels_put,rrc,L1,inferred: from its code and what it calls
+0x0824dd6c,thumb,rrc_plmn_channel_put,rrc,L1,inferred: from its code and what it calls
+0x0824ddfa,thumb,rrc_plmn_channels_get,rrc,L1,inferred: from its code and what it calls
+0x0824df00,thumb,rrc_cell_information_is_enough,rrc,L1,inferred: from its code
+0x0824df38,thumb,rrc_cells_after_selection,rrc,L1,inferred: from its code and what it calls
+0x0824e048,thumb,rrc_forbidden_lai_is_there_call,rrc,L1,inferred: from its code and what it calls
+0x0824e050,thumb,rrc_cells_free_count,rrc,L1,inferred: from its code
+0x0824e07c,thumb,rrc_strongest_wait_get,rrc,L1,inferred: from its code
+0x0824e0be,thumb,rrc_cell_free_find,rrc,L1,inferred: from its code
+0x0824e0e4,thumb,rrc_channel_priority_get,rrc,L1,inferred: from its code and what it calls
+0x0824e124,thumb,rrc_channel_strength_get,rrc,L1,inferred: from its code and what it calls
+0x0824e164,thumb,rrc_information_bits_remove_block,rrc,L1,inferred: from its code and what it calls
+0x0824e1a6,thumb,rrc_cell_entries_clear_rest,rrc,L1,inferred: from its code and what it calls
+0x0824e1ce,thumb,rrc_information_bits_wanted_remove,rrc,L1,inferred: from its code
+0x0824e3d8,thumb,rrc_cell_tries_are_over,rrc,L1,inferred: from its code
+0x0824e40a,thumb,rrc_ten_seconds_are_over,rrc,L1,inferred: from its code and what it calls
+0x0824e42c,thumb,rrc_cell_wait_for_extended,rrc,L1,inferred: from its code and what it calls
+0x0824e474,thumb,rrc_cell_was_tried,rrc,L1,inferred: from its code
+0x0824e4a6,thumb,rrc_cell_block_request_make,rrc,L1,inferred: from its code and what it calls
+0x0824e5be,thumb,rrc_neighbour_block_request_make,rrc,L1,inferred: from its code and what it calls
+0x0824e606,thumb,rrc_extended_block_request_make,rrc,L1,inferred: from its code and what it calls
+0x0824e654,thumb,rrc_information_block_failed_note,rrc,L1,inferred: from its code and what it calls
+0x0824e6f2,thumb,rrc_information_block_failed_count,rrc,L1,inferred: from its code and what it calls
+0x0824e778,thumb,rrc_neighbour_block_failed_count,rrc,L1,inferred: from its code and what it calls
+0x0824e7c2,thumb,rrc_information_block_failed,rrc,L1,inferred: from its code and what it calls
+0x0824e908,thumb,rrc_cell_information_must_renew,rrc,L1,inferred: from its code and what it calls
+0x0824e98c,thumb,rrc_cell_is_best_of_list,rrc,L1,inferred: from its code and what it calls
+0x0824ea28,thumb,rrc_best_cells_find,rrc,L1,inferred: from its code and what it calls
+0x0824ec04,thumb,rrc_cells_of_other_areas_remove,rrc,L1,inferred: from its code and what it calls
+0x0824ec78,thumb,rrc_cells_unused_clear,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0824ed6c,thumb,rrc_cells_requests_stop_make,rrc,L1,inferred: from its code and what it calls
+0x0824edc8,thumb,rrc_cells_old_clear,rrc,L1,inferred: from its code and what it calls
+0x0824ee72,thumb,rrc_cell_tries_clear,rrc,L1,inferred: from its code
+0x0824ee94,thumb,rrc_measured_cells_free_count,rrc,L1,inferred: from its code
+0x0824eeb4,thumb,rrc_measured_cell_free_find,rrc,L1,inferred: from its code and what it calls
+0x0824eef0,thumb,rrc_block_no_answer_take,rrc,L1,inferred: from its code and what it calls
+0x0824f142,thumb,rrc_cell_request_end,rrc,L1,inferred: from its code and what it calls
+0x0824f1e4,thumb,rrc_neighbour_request_end,rrc,L1,inferred: from its code and what it calls
+0x0824f23a,thumb,rrc_measured_cell_request_end,rrc,L1,inferred: from its code and what it calls
+0x0824f290,thumb,rrc_measured_cells_are_settled,rrc,L1,inferred: from its code and what it calls
+0x0824f2c4,thumb,rrc_measured_cell_plmn_note,rrc,L1,inferred: from its code and what it calls
+0x0824f302,thumb,rrc_measured_cells_differ,rrc,L1,inferred: from its code and what it calls
+0x0824f3a8,thumb,rrc_measured_cells_clear,rrc,L1,inferred: from its code and what it calls
+0x0824f3c8,thumb,rrc_measured_cells_old_requests_make,rrc,L1,inferred: from its code and what it calls
+0x0824f472,thumb,rrc_cells_time_set,rrc,L1,inferred: from its code and what it calls
+0x0824f49c,thumb,rrc_forbidden_plmn_state_change,rrc,L1,inferred: from its code and what it calls
+0x0824f4d0,thumb,rrc_barred_cell_find,rrc,L1,inferred: from its code and what it calls
+0x0824f520,thumb,rrc_barred_cell_put,rrc,L1,inferred: from its code and what it calls
+0x0824f652,thumb,rrc_barred_cell_remove,rrc,L1,inferred: from its code and what it calls
+0x0824f692,thumb,rrc_measurement_info_state_changed,rrc,L1,inferred: from its code
+0x0824f6c4,thumb,rrc_paging_word_change,rrc,L1,inferred: from its code and what it calls
+0x0824f6da,thumb,rrc_paging_message_look,rrc,L1,inferred: from its code and what it calls
+0x0824f730,thumb,rrc_paging_identities_find,rrc,L1,inferred: from its code and what it calls
+0x0824f7d8,thumb,rrc_paging_repeats_clear,rrc,L1,inferred: from its code and what it calls
+0x0824f7fa,thumb,rrc_paging_repeats_find,rrc,L1,inferred: from its code and what it calls
+0x0824f93c,thumb,rrc_paging_repeats_take,rrc,L1,inferred: from its code and what it calls
+0x0824fa8c,thumb,rrc_paging_repeats_note,rrc,L1,inferred: from its code and what it calls
 0x0824fb86,thumb,paging_repeats_check,rrc,L2,"void (*signal, *rr): compares paging blocks, when item 0x13 allows it, and tells T_P_RRA what repeats; inferred: from its code"
+0x0824fc62,thumb,rrc_serving_block_request_make,rrc,L1,inferred: from its code and what it calls
+0x0824fcde,thumb,rrc_arfcn_list_has,rrc,L1,inferred: from its code and what it calls
+0x0824fd1e,thumb,rrc_strengths_average_get,rrc,L1,inferred: from its code
+0x0824fdae,thumb,rrc_two_minutes_are_over,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0824fde4,thumb,rrc_cell_information_is_whole,rrc,L1,inferred: from its code
+0x0824fe5a,thumb,rrc_cell_is_worst_find,rrc,L1,inferred: from its code and what it calls
+0x0824fec0,thumb,rrc_cell_block_tries_clear,rrc,L1,inferred: from its code and what it calls
+0x0824ff22,thumb,rrc_paging_first_take,rrc,L1,inferred: from its code and what it calls
+0x0824ffbc,thumb,rr_message_head_decode,rrc,L1,inferred: from its code and what it calls
 0x08251d98,thumb,system_information_take,rrc,L2,"void (type, *message, size, *result, *cell, _): takes a message of SYSTEM INFORMATION apart, by its type; inferred: from its code"
 0x0826fa84,thumb,power_class_get,rrc,L2,"void (*to, *item 3, band): the power class for a band; inferred: from its code"
 0x0826fab0,thumb,classmark_1_make,rrc,L2,"void (*to, *item 3, band): class mark 1; inferred: from its code"
 0x0826fb1c,thumb,classmark_2_make,rrc,L2,"void (*to, *item 3, band): class mark 2; inferred: from its code"
+0x082703cc,thumb,rrc_cell_criteria_count,rrc,L1,inferred: from its code and what it calls
+0x0827042a,thumb,rrc_cell_reselect_value_count,rrc,L1,inferred: from its code and what it calls
+0x082704e2,thumb,rrc_cell_reselect_value_count_against,rrc,L1,inferred: from its code and what it calls
+0x08270680,thumb,rrc_cells_compare_and_mark,rrc,L1,inferred: from its code and what it calls
+0x08270a1e,thumb,rrc_channel_is_not_in_list,rrc,L1,inferred: from its code and what it calls
+0x08270a56,thumb,rrc_channel_is_kept_elsewhere,rrc,L1,inferred: from its code
+0x08270aa0,thumb,rrc_cell_level_take_when_same,rrc,L1,inferred: from its code
+0x08270ad6,thumb,rrc_measured_channels_take,rrc,L1,inferred: from its code and what it calls
+0x08270d12,thumb,rrc_better_cell_with_state_4_find,rrc,L1,inferred: from its code
+0x08270d6c,thumb,rrc_better_cell_of_plmn_find_1,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
+0x08270df8,thumb,rrc_better_cell_of_plmn_find_2,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
+0x08270e7c,thumb,rrc_better_cell_not_barred_find,rrc,L1,inferred: from its code and what it calls
+0x08270f10,thumb,rrc_better_cell_of_plmn_find_3,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
+0x08271016,thumb,rrc_best_cell_with_state_4_find,rrc,L1,inferred: from its code
+0x0827109a,thumb,rrc_better_cell_of_plmn_find_4,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
+0x0827111c,thumb,rrc_best_cell_with_state_2_find,rrc,L1,inferred: from its code
+0x0827116a,thumb,rrc_strongest_cell_find,rrc,L1,inferred: from its code
+0x082711a2,thumb,rrc_better_cell_with_state_2_find,rrc,L1,inferred: from its code
+0x082711fc,thumb,rrc_cells_of_location_area_remove,rrc,L1,inferred: from its code and what it calls
+0x08271314,thumb,rrc_cell_with_open_access_find,rrc,L1,inferred: from its code and what it calls
+0x082713d2,thumb,rrc_better_cell_choose,rrc,L1,inferred: from its code and what it calls
+0x0827163a,thumb,rrc_reselection_note,rrc,L1,inferred: from its code and what it calls
+0x0827168c,thumb,rrc_reselection_check,rrc,L1,inferred: from its code and what it calls
+0x0827177c,thumb,rrc_reselection_check_with_report,rrc,L1,inferred: from its code and what it calls
+0x08271914,thumb,rrc_neighbour_information_take,rrc,L1,inferred: from its code and what it calls
+0x08271a2e,thumb,rrc_cells_of_area_limits_update,rrc,L1,inferred: from its code and what it calls
+0x08271af2,thumb,rrc_cells_to_search_add,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08271bfc,thumb,rrc_kept_cells_list_make,rrc,L1,inferred: from its code
+0x08271c48,thumb,rrc_plmns_most_seen_sort,rrc,L1,inferred: from its code
+0x08271ce0,thumb,rrc_cells_search_is_done,rrc,L1,inferred: from its code and what it calls
+0x08271d52,thumb,rrc_cells_to_measure_add,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08271e6e,thumb,rrc_measured_cells_list_make,rrc,L1,inferred: from its code
+0x08271ec2,thumb,rrc_cell_information_block_take,rrc,L1,inferred: from its code and what it calls
+0x08271ff4,thumb,rrc_measured_cell_is_settled,rrc,L1,inferred: from its code

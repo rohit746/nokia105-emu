@@ -1,0 +1,243 @@
+address,kind,name,module,level,evidence
+0x08000094,thumb,sfs_request_make,sfs,L1,inferred: from its code and what it calls
+0x0800010a,thumb,sfs_request_run,sfs,L1,inferred: from its code and what it calls
+0x0800012e,thumb,sfs_request_callback_run,sfs,L1,inferred: from its code and what it calls
+0x08000160,thumb,sfs_init,sfs,L1,inferred: from its code and what it calls
+0x08000172,thumb,sfs_device_format,sfs,L1,inferred: from its code and what it calls: request 1
+0x080001e4,thumb,sfs_device_status_get,sfs,L1,inferred: from its code and what it calls: request 2
+0x0800024a,thumb,sfs_device_label_get,sfs,L1,inferred: from its code and what it calls: request 4
+0x080002ae,thumb,sfs_device_label_set,sfs,L1,inferred: from its code and what it calls: request 5
+0x0800032c,thumb,sfs_file_create,sfs,L1,inferred: from its code and what it calls: request 6
+0x080003b8,thumb,sfs_find_first,sfs,L1,inferred: from its code and what it calls: request 0x13
+0x080004a8,thumb,sfs_find_next,sfs,L1,inferred: from its code and what it calls: request 0x15
+0x080004ee,thumb,sfs_find_close,sfs,L1,inferred: from its code and what it calls: request 0x16
+0x08000524,thumb,sfs_file_delete,sfs,L1,"inferred: from its code and what it calls: request 7, also for folders"
+0x080005ae,thumb,sfs_file_rename,sfs,L1,inferred: from its code and what it calls: request 8
+0x08000642,thumb,sfs_attributes_set,sfs,L1,inferred: from its code and what it calls: request 9
+0x080006ee,thumb,sfs_attributes_get,sfs,L1,inferred: from its code and what it calls: request 10
+0x08000774,thumb,sfs_file_close,sfs,L1,inferred: from its code and what it calls: request 0xb
+0x080007aa,thumb,sfs_file_read,sfs,L1,inferred: from its code and what it calls: request 0xc
+0x080007ee,thumb,sfs_file_write,sfs,L1,inferred: from its code and what it calls: request 0xd
+0x08000832,thumb,sfs_file_position_set,sfs,L1,inferred: from its code and what it calls: request 0xf
+0x08000874,thumb,sfs_file_position_get,sfs,L1,inferred: from its code and what it calls: request 0x10
+0x080008ba,thumb,sfs_file_size_get,sfs,L1,inferred: from its code and what it calls: request 0x12
+0x080008f8,thumb,sfs_file_size_set,sfs,L1,inferred: from its code and what it calls: request 0x11
+0x0800093a,thumb,sfs_find_data_from_entry,sfs,L1,inferred: from its code and what it calls
+0x080009aa,thumb,sfs_nothing_0009aa,sfs,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080009ac,thumb,sfs_path_is_valid,sfs,L1,inferred: from its code and what it calls
+0x080009c2,thumb,sfs_name_is_valid,sfs,L1,inferred: from its code and what it calls
+0x080009d8,thumb,sfs_device_is_valid,sfs,L1,inferred: from its code and what it calls
+0x080009ee,thumb,sfs_device_of_path,sfs,L1,inferred: from its code and what it calls
+0x0800d318,thumb,file_handles_init,sfs,L1,inferred: from its code and what it calls
+0x0800d390,thumb,file_handle_new,sfs,L1,inferred: from its code and what it calls
+0x0800d4c2,thumb,file_handle_check,sfs,L1,inferred: from its code and what it calls
+0x0800d576,thumb,file_handle_device_get,sfs,L1,inferred: from its code
+0x0800d59a,thumb,file_handle_read_lock,sfs,L1,inferred: from its code and what it calls
+0x0800d62e,thumb,file_handle_read_unlock,sfs,L1,inferred: from its code and what it calls
+0x0800d6c2,thumb,file_handle_write_lock,sfs,L1,inferred: from its code and what it calls
+0x0800d76c,thumb,file_handle_write_unlock,sfs,L1,inferred: from its code and what it calls
+0x0800d800,thumb,file_handle_delete,sfs,L1,inferred: from its code and what it calls
+0x0800d8c6,thumb,file_handles_of_device_delete,sfs,L1,inferred: from its code and what it calls
+0x0800d988,thumb,file_handles_of_device_any,sfs,L1,inferred: from its code and what it calls
+0x0800da50,thumb,fat_short_name_checksum,sfs,L1,inferred: from its code
+0x0800da76,thumb,wide_text_length,sfs,L1,inferred: from its code
+0x0800da8c,thumb,wide_text_copy,sfs,L1,inferred: from its code
+0x0800daac,thumb,wide_texts_differ,sfs,L1,inferred: from its code
+0x0800db2c,thumb,name_matches_pattern_one,sfs,L1,inferred: from its code and what it calls
+0x0800dc0e,thumb,name_matches_pattern,sfs,L1,inferred: from its code and what it calls
+0x0800dc4e,thumb,find_attributes_parse,sfs,L1,inferred: from its code and what it calls
+0x0800dd34,thumb,find_attributes_2_parse,sfs,L1,inferred: from its code and what it calls
+0x0800de1a,thumb,find_kind_parse,sfs,L1,inferred: from its code and what it calls
+0x0800df28,thumb,find_time_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e04a,thumb,find_hex_number_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e12a,thumb,find_order_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e1fe,thumb,find_date_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e2ea,thumb,find_name_kind_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e432,thumb,find_control_text_parse,sfs,L1,inferred: from its code and what it calls
+0x0800e7ce,thumb,path_part_get,sfs,L1,inferred: from its code and what it calls
+0x0800e832,thumb,path_split_name,sfs,L1,inferred: from its code
+0x0800e86c,thumb,path_split_device,sfs,L1,inferred: from its code
+0x0800e8ca,thumb,wide_text_upper,sfs,L1,inferred: from its code and what it calls
+0x0800e8fe,thumb,short_name_character_make,sfs,L1,inferred: from its code and what it calls
+0x0800e94c,thumb,short_name_to_wide,sfs,L1,inferred: from its code and what it calls
+0x0800eb0a,thumb,volume_label_is_valid,sfs,L1,inferred: from its code and what it calls
+0x0800eb44,thumb,volume_label_trim,sfs,L1,inferred: from its code
+0x0800eb6c,thumb,volume_label_pad,sfs,L1,inferred: from its code
+0x0800eb90,thumb,file_name_is_valid,sfs,L1,inferred: from its code and what it calls
+0x0800ebbc,thumb,device_name_is_valid,sfs,L1,inferred: from its code and what it calls
+0x0800ebe8,thumb,path_is_valid,sfs,L1,inferred: from its code and what it calls
+0x0800ec7e,thumb,file_name_is_valid_2,sfs,L1,inferred: from its code and what it calls
+0x0800ec80,thumb,sfs_returns_1_00ec80,sfs,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0800ec84,thumb,find_pattern_is_valid,sfs,L1,inferred: from its code and what it calls
+0x0800ecbc,thumb,short_name_make_exact,sfs,L1,inferred: from its code and what it calls
+0x0800edf2,thumb,short_name_make_from_long,sfs,L1,inferred: from its code and what it calls
+0x0800f056,thumb,short_name_make,sfs,L1,inferred: from its code and what it calls
+0x0800f22c,thumb,wide_text_find_character,sfs,L1,inferred: from its code and what it calls
+0x0800f23a,thumb,wide_text_find_character_2,sfs,L1,inferred: from its code
+0x0800f242,thumb,name_bytes_to_wide,sfs,L1,inferred: from its code and what it calls
+0x0800f28c,thumb,name_trim_spaces_and_dots,sfs,L1,inferred: from its code and what it calls
+0x0802ae6c,thumb,file_path_next_part,sfs,L1,inferred: from its code
+0x0802aec8,thumb,file_path_split,sfs,L1,inferred: from its code and what it calls
+0x0802afe6,thumb,file_name_shorten,sfs,L1,inferred: from its code and what it calls
+0x0802b0b6,thumb,file_path_is_in_folder,sfs,L1,inferred: from its code and what it calls
+0x0802b0fe,thumb,file_name_and_extension_get,sfs,L1,inferred: from its code and what it calls
+0x0802b1b2,thumb,file_path_join,sfs,L1,inferred: from its code and what it calls
+0x0802b328,thumb,drive_name_length_get,sfs,L1,inferred: from its code and what it calls
+0x0802b35c,thumb,drive_name_get,sfs,L1,inferred: from its code
+0x0802b386,thumb,file_path_in_drive_make,sfs,L1,inferred: from its code and what it calls
+0x0802b40c,thumb,file_size_text_make,sfs,L1,inferred: from its code and what it calls
+0x0802b5b0,thumb,files_card_timer_start_call,sfs,L1,inferred: from its code and what it calls
+0x0802b5b8,thumb,drive_is_ready,sfs,L1,inferred: from its code and what it calls
+0x0802b5d6,thumb,drive_check,sfs,L1,inferred: from its code and what it calls
+0x0802b5ee,thumb,drive_is_not_ready,sfs,L1,inferred: from its code and what it calls
+0x0802b60c,thumb,drive_of_path_get,sfs,L1,inferred: from its code and what it calls
+0x0802b66e,thumb,drive_format,sfs,L1,inferred: from its code and what it calls
+0x0802b6b2,thumb,drive_format_done,sfs,L1,inferred: from its code and what it calls
+0x0802b6da,thumb,drive_format_start,sfs,L1,inferred: from its code and what it calls
+0x0802b77c,thumb,drive_can_be_used,sfs,L1,inferred: from its code and what it calls
+0x0802b7b8,thumb,folder_make,sfs,L1,inferred: from its code and what it calls
+0x0802b7d6,thumb,file_attributes_set,sfs,L1,inferred: from its code and what it calls
+0x0802b8ca,thumb,file_find,sfs,L1,inferred: from its code and what it calls
+0x0802b8ec,thumb,file_find_2,sfs,L1,inferred: from its code and what it calls
+0x0802b8ee,thumb,file_information_get,sfs,L1,inferred: from its code and what it calls
+0x0802b95e,thumb,file_is_there,sfs,L1,inferred: from its code and what it calls
+0x0802b9aa,thumb,file_is_there_2,sfs,L1,inferred: from its code and what it calls
+0x0802b9ac,thumb,folder_is_there,sfs,L1,inferred: from its code and what it calls
+0x0802ba22,thumb,folder_is_there_2,sfs,L1,inferred: from its code and what it calls
+0x0802ba24,thumb,folder_has_files,sfs,L1,inferred: from its code and what it calls
+0x0802ba88,thumb,drive_free_space_get,sfs,L1,inferred: from its code and what it calls
+0x0802bab8,thumb,drive_used_space_get,sfs,L1,inferred: from its code and what it calls
+0x0802bae8,thumb,drive_label_set,sfs,L1,inferred: from its code and what it calls
+0x0802bb10,thumb,drive_label_get,sfs,L1,inferred: from its code and what it calls
+0x0802bb30,thumb,file_delete,sfs,L1,inferred: from its code and what it calls
+0x0802bb98,thumb,file_close_2,sfs,L1,inferred: from its code and what it calls
+0x0802bbaa,thumb,file_close_2_2,sfs,L1,inferred: from its code and what it calls
+0x0802bbac,thumb,file_write_sync,sfs,L1,inferred: from its code and what it calls
+0x0802bbcc,thumb,file_write_sync_2,sfs,L1,inferred: from its code and what it calls
+0x0802bbdc,thumb,file_read_sync,sfs,L1,inferred: from its code and what it calls
+0x0802bbfc,thumb,file_read_sync_2,sfs,L1,inferred: from its code and what it calls
+0x0802bc3c,thumb,file_open_2,sfs,L1,inferred: from its code and what it calls
+0x0802bc3e,thumb,file_open_done,sfs,L1,inferred: from its code and what it calls
+0x0802bc7a,thumb,file_open_failed,sfs,L1,inferred: from its code and what it calls
+0x0802bca2,thumb,file_copy_read_done,sfs,L1,inferred: from its code and what it calls
+0x0802bcb4,thumb,file_copy_read_next,sfs,L1,inferred: from its code and what it calls
+0x0802bd7e,thumb,file_copy_write_done,sfs,L1,inferred: from its code and what it calls
+0x0802bd92,thumb,file_copy_write_next,sfs,L1,inferred: from its code and what it calls
+0x0802be30,thumb,file_find_close,sfs,L1,inferred: from its code and what it calls
+0x0802be42,thumb,file_find_close_2,sfs,L1,inferred: from its code and what it calls
+0x0802be44,thumb,file_find_next,sfs,L1,inferred: from its code and what it calls
+0x0802be58,thumb,file_find_next_2,sfs,L1,inferred: from its code and what it calls
+0x0802be5a,thumb,folder_delete_with_contents,sfs,L1,inferred: from its code and what it calls
+0x0802c05c,thumb,file_delete_result,sfs,L1,inferred: from its code and what it calls
+0x0802c06c,thumb,file_delete_result_2,sfs,L1,inferred: from its code and what it calls
+0x0802c06e,thumb,folder_make_result,sfs,L1,inferred: from its code and what it calls
+0x0802c07e,thumb,folder_delete_result,sfs,L1,inferred: from its code and what it calls
+0x0802c0c0,thumb,folder_delete_result_2,sfs,L1,inferred: from its code and what it calls
+0x0802c0c2,thumb,file_size_get,sfs,L1,inferred: from its code and what it calls
+0x0802c0e0,thumb,file_size_get_2,sfs,L1,inferred: from its code and what it calls
+0x0802c0e2,thumb,file_size_set,sfs,L1,inferred: from its code and what it calls
+0x0802c0f2,thumb,file_position_set,sfs,L1,inferred: from its code and what it calls
+0x0802c10a,thumb,file_position_get,sfs,L1,inferred: from its code and what it calls
+0x0802c12a,thumb,drive_ready_choose,sfs,L1,inferred: from its code and what it calls
+0x0802c16e,thumb,file_result_note_show,sfs,L1,inferred: from its code and what it calls
+0x0802c190,thumb,drive_ready_first_get,sfs,L1,inferred: from its code and what it calls
+0x0802c1be,thumb,drive_for_storing_get,sfs,L1,inferred: from its code and what it calls
+0x0802c1de,thumb,drive_with_space_find,sfs,L1,inferred: from its code and what it calls
+0x0802c2be,thumb,drive_has_space_for,sfs,L1,inferred: from its code and what it calls
+0x0802c326,thumb,file_folder_path_make,sfs,L1,inferred: from its code and what it calls
+0x0802c3cc,thumb,file_folder_path_make_2,sfs,L1,inferred: from its code and what it calls
+0x0802c3f2,thumb,drive_text_get,sfs,L1,inferred: from its code
+0x0802c40a,thumb,drive_text_phone_get,sfs,L1,inferred: from its code
+0x0802c412,thumb,drive_most_space_find,sfs,L1,inferred: from its code and what it calls
+0x0802c46a,thumb,drive_for_storing_get_2,sfs,L1,inferred: from its code and what it calls
+0x0808b90c,thumb,file_task_answer_send,sfs,L1,inferred: from its code and what it calls
+0x0808b92e,thumb,file_task_rename_signal_send,sfs,L1,inferred: from its code and what it calls
+0x0808b964,thumb,file_task_rename_do,sfs,L1,inferred: from its code and what it calls
+0x0808ba82,thumb,file_task_search_end,sfs,L1,inferred: from its code and what it calls
+0x0808ba9c,thumb,file_task_search_signal_send,sfs,L1,inferred: from its code and what it calls
+0x0808bad2,thumb,file_task_delete_callback,sfs,L1,inferred: from its code and what it calls
+0x0808baec,thumb,file_task_delete_one,sfs,L1,inferred: from its code and what it calls
+0x0808bb88,thumb,path_parent_is_within,sfs,L1,inferred: from its code and what it calls
+0x0808bbe2,thumb,file_task_delete_folder_up,sfs,L1,inferred: from its code and what it calls
+0x0808bcce,thumb,file_task_delete_next,sfs,L1,inferred: from its code and what it calls
+0x0808bdbe,thumb,file_task_delete_do,sfs,L1,inferred: from its code and what it calls
+0x0808bef6,thumb,file_task_copy_signal_send,sfs,L1,inferred: from its code and what it calls
+0x0808bf2e,thumb,file_task_copy_name_append,sfs,L1,inferred: from its code and what it calls
+0x0808bfee,thumb,file_task_copy_next_entry,sfs,L1,inferred: from its code and what it calls
+0x0808c542,thumb,file_task_copy_target_make,sfs,L1,inferred: from its code and what it calls
+0x0808c69c,thumb,file_task_copy_do,sfs,L1,inferred: from its code and what it calls
+0x0808ca72,thumb,file_task_read_do,sfs,L1,inferred: from its code and what it calls
+0x0808cb5a,thumb,file_task_start,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808cb90,thumb,file_task_priority_raise,sfs,L1,inferred: from its code and what it calls
+0x0808cbda,thumb,file_task_priority_restore,sfs,L1,inferred: from its code and what it calls
+0x0808cbf4,thumb,file_copy_step_ask,sfs,L1,inferred: from its code and what it calls
+0x0808cc04,thumb,file_copy_start_ask,sfs,L1,inferred: from its code and what it calls
+0x0808cc14,thumb,file_delete_work_new,sfs,L1,inferred: from its code and what it calls
+0x0808cc5e,thumb,file_copy_work_free,sfs,L1,inferred: from its code and what it calls
+0x0808cc80,thumb,file_search_signal_c_send,sfs,L1,inferred: from its code and what it calls
+0x0808cc92,thumb,sfs_word_43040e9_put_1,sfs,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x0808cc9a,thumb,file_task_busy_set,sfs,L1,inferred: from its code
+0x0808cca6,thumb,sfs_word_43040e8_get,sfs,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0808ccac,thumb,file_copy_work_new,sfs,L1,inferred: from its code and what it calls
+0x0808cd2a,thumb,file_copy_cancel_ask,sfs,L1,inferred: from its code and what it calls
+0x0808cd44,thumb,file_rename_step_ask,sfs,L1,inferred: from its code and what it calls
+0x0808cd54,thumb,file_rename_free_ask,sfs,L1,inferred: from its code and what it calls
+0x0808cd66,thumb,file_name_is_taken,sfs,L1,inferred: from its code and what it calls
+0x0808cddc,thumb,file_copy_target_is_there,sfs,L1,inferred: from its code and what it calls
+0x081a3308,thumb,sfs_trace_path,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3386,thumb,sfs_path_copy,sfs,L1,inferred: from its code and what it calls
+0x081a33b6,thumb,sfs_control_text_copy,sfs,L1,inferred: from its code and what it calls
+0x081a33f4,thumb,sfs_device_part_get,sfs,L1,inferred: from its code
+0x081a342a,thumb,sfs_device_format_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a345a,thumb,sfs_device_status_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3480,thumb,sfs_device_free_space_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a34b2,thumb,sfs_device_used_space_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a34e2,thumb,sfs_device_label_get_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a350e,thumb,sfs_device_label_set_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a35d8,thumb,sfs_file_create_from_path,sfs,L1,inferred: from its code and what it calls
+0x081a35da,thumb,sfs_file_create_async_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3686,thumb,sfs_folder_create_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a36ea,thumb,sfs_file_delete_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a377e,thumb,sfs_file_delete_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3780,thumb,sfs_folder_delete_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a37d2,thumb,sfs_file_rename_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a38a6,thumb,sfs_attributes_set_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a38f4,thumb,sfs_attributes_get_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a39b0,thumb,sfs_file_close_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a39c8,thumb,sfs_file_close_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a39ca,thumb,sfs_file_read_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a39f8,thumb,sfs_file_read_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3a08,thumb,sfs_file_write_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3a36,thumb,sfs_file_write_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3a46,thumb,sfs_file_position_set_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3a70,thumb,sfs_file_position_set_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3a80,thumb,sfs_file_position_get_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3aa6,thumb,sfs_file_position_get_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3aa8,thumb,sfs_file_size_set_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3ac6,thumb,sfs_file_size_set_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3ac8,thumb,sfs_file_size_get_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3ae8,thumb,sfs_file_size_get_call_2,sfs,L1,inferred: from its code and what it calls
+0x081a3aea,thumb,sfs_find_first_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3bb8,thumb,sfs_find_first_with_control_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3c42,thumb,sfs_find_next_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3c74,thumb,sfs_find_close_call,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3c8c,thumb,sfs_name_copy,sfs,L1,inferred: from its code and what it calls
+0x081a3cb8,thumb,sfs_device_name_copy,sfs,L1,inferred: from its code and what it calls
+0x081a3ce2,thumb,sfs_event_wait_make,sfs,L1,inferred: from its code
+0x081a3cfc,thumb,sfs_configuration_load,sfs,L1,inferred: from its code and what it calls
+0x081a3d22,thumb,sfs_threads_start,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3e18,thumb,sfs_task_trigger_wait,sfs,L1,inferred: from its code and what it calls
+0x081a3e28,thumb,sfs_caller_trigger_set,sfs,L1,inferred: from its code and what it calls
+0x081a3e36,thumb,sfs_request_alloc,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3e50,thumb,sfs_request_free,sfs,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a3e6e,thumb,sfs_request_queue_put,sfs,L1,inferred: from its code
+0x081a3ea0,thumb,sfs_request_queue_take,sfs,L1,inferred: from its code and what it calls
+0x081a3eda,thumb,sfs_request_send_async,sfs,L1,inferred: from its code and what it calls
+0x081a3f2a,thumb,sfs_request_send_wait,sfs,L1,inferred: from its code and what it calls
+0x081a404c,thumb,sfs_nothing_1a404c,sfs,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081a404e,thumb,sfs_device_handle_set,sfs,L1,inferred: from its code and what it calls
+0x081a4066,thumb,sfs_device_index_find,sfs,L1,inferred: from its code and what it calls
+0x081a4094,thumb,sfs_device_queue_get,sfs,L1,inferred: from its code
+0x081a409c,thumb,sfs_event_wait,sfs,L1,inferred: from its code and what it calls
+0x081a40b6,thumb,sfs_event_set,sfs,L1,inferred: from its code and what it calls
+0x081a40c8,thumb,sfs_task_trigger_set,sfs,L1,inferred: from its code and what it calls

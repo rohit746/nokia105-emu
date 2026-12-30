@@ -1,55 +1,704 @@
 address,kind,name,module,level,evidence
 0x0430492c,label,contacts_menu_lines,contacts,L1,observed: ten such lines; 0x080aabc6 reads it
+0x0800c06c,thumb,record_index_find,contacts,L1,inferred: from its code and what it calls
+0x0800c0fa,thumb,contact_name_length_find,contacts,L1,inferred: from its code
+0x0800c19a,thumb,contact_record_fill,contacts,L1,inferred: from its code and what it calls
+0x0800c21a,thumb,recent_entry_remove,contacts,L1,inferred: from its code and what it calls
+0x0800c308,thumb,contact_entry_delete,contacts,L1,inferred: from its code and what it calls
+0x0800c400,thumb,contact_record_from_entry,contacts,L1,inferred: from its code and what it calls
+0x0800c484,thumb,contact_sim_write,contacts,L1,inferred: from its code and what it calls
+0x0800c4d8,thumb,contact_entry_to_store,contacts,L1,inferred: from its code and what it calls
+0x0800c548,thumb,recent_entry_first_write,contacts,L1,inferred: from its code and what it calls
+0x0800c5da,thumb,recent_entry_insert,contacts,L1,inferred: from its code and what it calls
+0x0800c66a,thumb,contact_free_number_find,contacts,L1,inferred: from its code and what it calls
+0x0800c6c8,thumb,contact_entry_write,contacts,L1,inferred: from its code and what it calls
+0x0800c932,thumb,contact_entry_read_at,contacts,L1,inferred: from its code and what it calls
+0x0800c9b8,thumb,contact_entry_read_numbered,contacts,L1,inferred: from its code and what it calls
+0x0800ca5a,thumb,contact_entry_read,contacts,L1,inferred: from its code and what it calls
+0x0800cb62,thumb,contact_store_clear,contacts,L1,inferred: from its code and what it calls
+0x0800cba8,thumb,contact_stores_init,contacts,L1,inferred: from its code and what it calls
+0x0800cd56,thumb,recent_entry_read_numbered,contacts,L1,inferred: from its code and what it calls
+0x0800cdde,thumb,contact_entry_clear_at,contacts,L1,inferred: from its code and what it calls
+0x0800ce54,thumb,contact_free_number_find_in,contacts,L1,inferred: from its code and what it calls
+0x0800ce76,thumb,contact_entry_from_record,contacts,L1,inferred: from its code and what it calls
+0x0800cf32,thumb,contact_entry_delete_checked,contacts,L1,inferred: from its code and what it calls
+0x0800cf4e,thumb,contact_entry_write_checked,contacts,L1,inferred: from its code and what it calls
+0x0800cf6a,thumb,contact_entry_read_checked,contacts,L1,inferred: from its code and what it calls
+0x0800cf86,thumb,contact_store_state_get_checked,contacts,L1,inferred: from its code and what it calls
+0x0800cfa2,thumb,fixed_dialling_switch_ask_checked,contacts,L1,inferred: from its code and what it calls
+0x0800cfbe,thumb,recent_calls_store,contacts,L1,inferred: from its code and what it calls
+0x0800cfc6,thumb,recent_calls_read,contacts,L1,inferred: from its code and what it calls
+0x0800cff6,thumb,fixed_dialling_change_done,contacts,L1,inferred: from its code and what it calls
+0x0800d00c,thumb,fixed_dialling_is_active,contacts,L1,inferred: from its code
+0x0800d028,thumb,fixed_dialling_number_allowed,contacts,L1,inferred: from its code and what it calls
+0x0800d114,thumb,barred_dialling_is_active,contacts,L1,inferred: from its code
+0x0800d14c,thumb,contact_store_state_get,contacts,L1,inferred: from its code and what it calls
+0x0800d1d2,thumb,fixed_dialling_switch_ask,contacts,L1,inferred: from its code and what it calls
+0x0803222c,thumb,contact_files_update,contacts,L1,inferred: from its code and what it calls
 0x08032264,thumb,contact_name_of_record,contacts,L1,"int (*from, size, *to, *kind, *length, room): a contact's name for its record, in 8 or 16 bits a character; inferred: from its code"
 0x080322ee,thumb,contact_to_record,contacts,L2,"int (*contact, *record): a contact as items 0x547 on have it, 0x38 bytes; 1 without one; inferred: from its code"
+0x08032396,thumb,contact_name_to_stack,contacts,L1,inferred: from its code and what it calls
+0x08032470,thumb,contact_number_to_stack,contacts,L1,inferred: from its code and what it calls
 0x080324ca,thumb,contact_to_stack_number,contacts,L2,"int (*contact, room, *to): a contact as items 0xf5 on have it, 0x60 bytes; 1 without one; inferred: from its code"
+0x0803251e,thumb,vcard_text_decode_failed,contacts,L1,inferred: from its code and what it calls
+0x08032540,thumb,wide_or_byte_text_copy,contacts,L1,inferred: from its code and what it calls
+0x0803258e,thumb,contact_number_is_there,contacts,L1,inferred: from its code
 0x080325a0,thumb,contact_of_record,contacts,L2,"int (*record, *contact): the other way round; 1 without one; inferred: from its code"
+0x08032630,thumb,contact_number_from_stack,contacts,L1,inferred: from its code and what it calls
+0x0803267a,thumb,contact_name_from_stack,contacts,L1,inferred: from its code and what it calls
+0x08032700,thumb,contact_storage_code_make,contacts,L1,inferred: from its code
+0x0803270a,thumb,contact_from_stack_record,contacts,L1,inferred: from its code and what it calls
+0x0803276a,thumb,file_result_to_contact_result_call,contacts,L1,inferred: from its code and what it calls
+0x08032772,thumb,vcard_parse_result,contacts,L1,inferred: from its code and what it calls
+0x080327c2,thumb,contact_number_text_get,contacts,L1,inferred: from its code and what it calls
+0x080327f0,thumb,contact_number_length_get,contacts,L1,inferred: from its code
+0x08032822,thumb,contact_number_wide_text_get,contacts,L1,inferred: from its code and what it calls
+0x08032874,thumb,contact_number_from_text,contacts,L1,inferred: from its code and what it calls
+0x080328be,thumb,contact_name_sort_key_make,contacts,L1,inferred: from its code and what it calls
+0x08032a06,thumb,contact_storage_to_sim,contacts,L1,inferred: from its code
+0x08032a1c,thumb,contact_storage_state_get,contacts,L1,inferred: from its code and what it calls
+0x08032a40,thumb,contact_storage_used_get,contacts,L1,inferred: from its code and what it calls
+0x08032a5c,thumb,contact_storage_is_phone,contacts,L1,inferred: from its code
+0x08032a70,thumb,contact_storage_is_sim,contacts,L1,inferred: from its code
+0x08032a80,thumb,contact_storage_is_fixed_dialling,contacts,L1,inferred: from its code
+0x08032a94,thumb,contact_storage_is_kind_1,contacts,L1,inferred: from its code
+0x08032aaa,thumb,contact_storage_is_kind_6,contacts,L1,inferred: from its code
+0x08032ac0,thumb,contact_storage_is_kind_9,contacts,L1,inferred: from its code
+0x08032ad6,thumb,bits_to_numbers,contacts,L1,inferred: from its code
+0x08032b06,thumb,contact_storage_bit_is_phone,contacts,L1,inferred: from its code
+0x08032b0e,thumb,contact_list_kind_is_sim,contacts,L1,inferred: from its code
+0x08032b2a,thumb,contact_list_select_kind_get,contacts,L1,inferred: from its code and what it calls
+0x08032b3e,thumb,contact_list_mask_by_kind_get,contacts,L1,inferred: from its code and what it calls
+0x08032b6e,thumb,contact_list_kind_is_not_phone,contacts,L1,inferred: from its code
+0x08032b7a,thumb,contact_first_number_find,contacts,L1,inferred: from its code and what it calls
+0x08032bb0,thumb,contact_name_copy,contacts,L1,inferred: from its code and what it calls
+0x08032bd8,thumb,contact_storage_byte_is_sim,contacts,L1,inferred: from its code
+0x08032be8,thumb,contact_storage_bit_is_phone_2,contacts,L1,inferred: from its code
+0x08032bf4,thumb,contact_list_kind_is_group,contacts,L1,inferred: from its code
+0x08032c02,thumb,contact_storage_is_not_normal,contacts,L1,inferred: from its code and what it calls
+0x08032c28,thumb,contact_any_number,contacts,L1,inferred: from its code and what it calls
+0x08032c5a,thumb,contact_is_not_empty,contacts,L1,inferred: from its code and what it calls
+0x08032d4c,thumb,contact_storage_numbers_get,contacts,L1,inferred: from its code and what it calls
+0x08032dee,thumb,contact_part_most_length_get,contacts,L1,inferred: from its code and what it calls
+0x08032e28,thumb,contact_part_most_characters_get,contacts,L1,inferred: from its code and what it calls
+0x08032e98,thumb,contact_sim_read,contacts,L1,inferred: from its code and what it calls
+0x08032f86,thumb,contact_sim_write_record,contacts,L1,inferred: from its code and what it calls
+0x08032fac,thumb,file_write_mapped_result,contacts,L1,inferred: from its code and what it calls
+0x0803300a,thumb,contact_phone_clear,contacts,L1,inferred: from its code and what it calls
+0x08033042,thumb,contact_sim_delete,contacts,L1,inferred: from its code and what it calls
+0x0803308e,thumb,contact_store_state_by_kind_get,contacts,L1,inferred: from its code and what it calls
+0x080330d6,thumb,file_result_to_contact_result,contacts,L1,inferred: from its code
+0x080330f2,thumb,contact_bytes_set_1,contacts,L1,inferred: from its code
+0x08033106,thumb,contact_field_begin,contacts,L1,inferred: from its code and what it calls
+0x0803312c,thumb,contact_used_bit_set,contacts,L1,inferred: from its code
+0x08033204,thumb,contact_cached_read,contacts,L1,inferred: from its code and what it calls
+0x0803324e,thumb,contact_list_entry_read,contacts,L1,inferred: from its code and what it calls
+0x08033364,thumb,contact_groups_count,contacts,L1,inferred: from its code
+0x08033452,thumb,contact_order_compare,contacts,L1,inferred: from its code and what it calls
+0x080334f0,thumb,contact_search_compare,contacts,L1,inferred: from its code and what it calls
+0x08033586,thumb,contact_first_match_find,contacts,L1,inferred: from its code and what it calls
+0x080335ec,thumb,contact_cache_alloc,contacts,L1,inferred: from its code and what it calls
+0x0803368c,thumb,contact_list_alloc,contacts,L1,inferred: from its code and what it calls
+0x080336e6,thumb,contact_semaphores_create,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08033702,thumb,contact_order_copy,contacts,L1,inferred: from its code and what it calls
+0x0803371a,thumb,contact_number_list_copy,contacts,L1,inferred: from its code and what it calls
+0x08033780,thumb,contact_storage_is_kind_6_word,contacts,L1,inferred: from its code and what it calls
+0x08033792,thumb,contact_storage_scan,contacts,L1,inferred: from its code and what it calls
+0x080338c4,thumb,contact_list_next_match,contacts,L1,inferred: from its code and what it calls
+0x08033a72,thumb,contact_list_state_copy,contacts,L1,inferred: from its code and what it calls
+0x08033a88,thumb,fixed_dialling_count_get,contacts,L1,inferred: from its code and what it calls
+0x08033a9e,thumb,contact_storage_whole_count_get,contacts,L1,inferred: from its code and what it calls
+0x08033ab4,thumb,contact_list_key_get,contacts,L1,inferred: from its code and what it calls
+0x08033b30,thumb,contact_insert_compare,contacts,L1,inferred: from its code and what it calls
+0x08033bca,thumb,contact_order_insert,contacts,L1,inferred: from its code and what it calls
+0x08033ccc,thumb,contact_list_insert,contacts,L1,inferred: from its code and what it calls
+0x08033fe6,thumb,contact_order_remove,contacts,L1,inferred: from its code and what it calls
+0x08034056,thumb,contact_list_place_find,contacts,L1,inferred: from its code and what it calls
+0x0803409e,thumb,contact_list_remove,contacts,L1,inferred: from its code and what it calls
+0x08034210,thumb,contact_list_entry_read_numbered,contacts,L1,inferred: from its code and what it calls
+0x08034222,thumb,contact_list_next_first_letter,contacts,L1,inferred: from its code and what it calls
+0x08034338,thumb,contact_list_marks_clear,contacts,L1,inferred: from its code
+0x0803435e,thumb,contact_list_search_mark,contacts,L1,inferred: from its code and what it calls
+0x080344ca,thumb,contact_name_exists,contacts,L1,inferred: from its code and what it calls
+0x0803454a,thumb,contact_free_place_find,contacts,L1,inferred: from its code and what it calls
+0x080345ca,thumb,contact_list_ready_set,contacts,L1,inferred: from its code and what it calls
+0x080345dc,thumb,contact_list_seen_get,contacts,L1,inferred: from its code and what it calls
+0x08034632,thumb,contact_list_seen_set,contacts,L1,inferred: from its code and what it calls
+0x08034692,thumb,contacts_word_4347dd4_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08034698,thumb,contact_list_seen_in_storage_set,contacts,L1,inferred: from its code and what it calls
+0x08034708,thumb,contact_list_seen_clear,contacts,L1,inferred: from its code
+0x08034728,thumb,contact_list_seen_count,contacts,L1,inferred: from its code and what it calls
+0x0803475e,thumb,contact_list_seen_by_text,contacts,L1,inferred: from its code and what it calls
+0x08034880,thumb,contact_storage_code_unpack,contacts,L1,inferred: from its code
+0x080348a0,thumb,number_index_alloc,contacts,L1,inferred: from its code and what it calls
+0x080348cc,thumb,number_index_compare,contacts,L1,inferred: from its code
+0x08034910,thumb,number_tail_digits_get,contacts,L1,inferred: from its code and what it calls
+0x08034ae6,thumb,number_index_key_make,contacts,L1,inferred: from its code and what it calls
+0x08034bf8,thumb,number_index_insert_contact,contacts,L1,inferred: from its code and what it calls
+0x08034c56,thumb,contacts_returns_0_034c56,contacts,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08034c66,thumb,number_tails_are_equal,contacts,L1,inferred: from its code
+0x08034d08,thumb,number_index_find_all,contacts,L1,inferred: from its code and what it calls
+0x08034e54,thumb,numbers_are_equal,contacts,L1,inferred: from its code and what it calls
+0x08034ec6,thumb,number_matches_with_length,contacts,L1,inferred: from its code and what it calls
+0x08034f58,thumb,contact_of_number_find,contacts,L1,inferred: from its code and what it calls
+0x0803519e,thumb,contact_name_of_number_get,contacts,L1,inferred: from its code and what it calls
+0x080352de,thumb,number_index_remove_contact,contacts,L1,inferred: from its code and what it calls
+0x0803535c,thumb,contact_list_search,contacts,L1,inferred: from its code and what it calls
+0x080353ea,thumb,contact_name_exists_checked,contacts,L1,inferred: from its code and what it calls
+0x08035408,thumb,texts_compare_mixed,contacts,L1,inferred: from its code and what it calls
+0x080354ec,thumb,number_index_match_digits_load,contacts,L1,inferred: from its code and what it calls
+0x0803550a,thumb,number_index_insert,contacts,L1,inferred: from its code and what it calls
+0x08050350,thumb,favourite_contact_read,contacts,L1,inferred: from its code and what it calls
+0x080503f2,thumb,favourite_number_get,contacts,L1,inferred: from its code and what it calls
+0x08050486,thumb,contacts_view_store,contacts,L1,inferred: from its code and what it calls
 0x080504a2,thumb,favourite_by_digit_get,contacts,L2,"uint (void): item 0x525, 0 without it; inferred: from its code"
+0x080504c8,thumb,contacts_memory_reset,contacts,L1,inferred: from its code and what it calls
+0x080504da,thumb,contacts_memory_store,contacts,L1,inferred: from its code and what it calls
 0x080504f2,thumb,contacts_view_get,contacts,L2,"int (void): item 0x524: 0 for names and numbers, 1 for names; inferred: from its code"
+0x08050518,thumb,divert_state_ask_at_start,contacts,L1,inferred: from its code and what it calls
+0x08050528,thumb,contacts_list_request_init,contacts,L1,inferred: from its code and what it calls
+0x08050582,thumb,contacts_word_4301300_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08050588,thumb,contacts_applet_keep,contacts,L1,inferred: from its code and what it calls
 0x0805059a,thumb,contacts_list_open,contacts,L1,"void (void): the line Names: opens the list of the contacts, or says that they aren't ready; inferred: from what it calls and the texts it shows"
 0x08050642,thumb,contacts_choose_open,contacts,L1,"void (...): hands its arguments to 0x080acf9a, which opens the list of the contacts to choose from; inferred: from what it calls and the texts it shows"
+0x08050656,thumb,contacts_choose_close,contacts,L1,inferred: from its code and what it calls
+0x08050662,thumb,contacts_choose_open_call,contacts,L1,inferred: from its code and what it calls
 0x0805067a,thumb,contacts_search,contacts,L1,void (void): the line Search: the contacts by the first letters; inferred: from what it calls and the texts it shows
 0x080506c0,thumb,contacts_add,contacts,L1,void (void): the line Add contact: the box for a new one; inferred: from what it calls and the texts it shows
+0x08050704,thumb,contacts_add_open,contacts,L1,inferred: from its code and what it calls
+0x080507e4,thumb,contacts_vcard_message_open,contacts,L1,inferred: from its code and what it calls
+0x080508e4,thumb,contacts_vcard_file_open,contacts,L1,inferred: from its code and what it calls
 0x080509e2,thumb,contacts_delete,contacts,L1,void (void): the line Delete: one by one or all; inferred: from what it calls and the texts it shows
 0x08050a18,thumb,contacts_copy,contacts,L1,void (void): the line Copy: 0x080a9f72 with the text Copy; inferred: from what it calls and the texts it shows
 0x08050a4a,thumb,contacts_move,contacts,L1,void (void): the line Move: 0x080a9f72 with the text Move; inferred: from what it calls and the texts it shows
+0x08050a7e,thumb,contacts_number_key_make,contacts,L1,inferred: from its code and what it calls
 0x08050ac4,thumb,screened_number_is,contacts,L2,"int (*number, length): whether a number is one of the screened ones; item 0x25b says how many digits from the end count; inferred: from its code"
 0x08050ba4,thumb,contacts_screened_find,contacts,L1,int (*number): whether a number is one of the list of screened numbers; inferred: from what it calls and the texts it shows
+0x08050be6,thumb,favourites_init,contacts,L1,inferred: from its code and what it calls
 0x08050c18,thumb,screened_number_add,contacts,L1,"int (*number, length): puts a number among the at most 10 of item 0x52e, by their order; inferred: from its code"
 0x08050da8,thumb,contacts_screened_add,contacts,L1,int (*number): puts a number on the list of screened numbers; inferred: from what it calls and the texts it shows
 0x08050f28,thumb,contacts_screened_remove,contacts,L1,void (*number): takes a number off that list; inferred: from what it calls and the texts it shows
+0x08050f54,thumb,fixed_dialling_contacts_load,contacts,L1,inferred: from its code and what it calls
+0x08051020,thumb,fixed_dialling_name_exists,contacts,L1,inferred: from its code and what it calls
+0x08051074,thumb,fixed_dialling_contact_chosen_window,contacts,L1,inferred: from its code and what it calls
+0x080510be,thumb,fixed_dialling_list_choice_window,contacts,L1,inferred: from its code and what it calls
+0x0805115a,thumb,fixed_dialling_done_note_window,contacts,L1,inferred: from its code and what it calls
+0x080511c2,thumb,fixed_dialling_saved_note_window,contacts,L1,inferred: from its code and what it calls
+0x0805120a,thumb,fixed_dialling_add_contact,contacts,L1,inferred: from its code and what it calls
+0x0805130c,thumb,fixed_dialling_number_edit_window,contacts,L1,inferred: from its code and what it calls
+0x080514d2,thumb,fixed_dialling_name_edit_window,contacts,L1,inferred: from its code and what it calls
+0x080515ee,thumb,fixed_dialling_edit_limits_set,contacts,L1,inferred: from its code and what it calls
+0x08051622,thumb,fixed_dialling_add_open,contacts,L1,inferred: from its code and what it calls
+0x080516fc,thumb,fixed_dialling_edit_open,contacts,L1,inferred: from its code and what it calls
+0x080517a4,thumb,fixed_dialling_delete_ask_window,contacts,L1,inferred: from its code and what it calls
+0x0805181c,thumb,fixed_dialling_delete_ask_open,contacts,L1,inferred: from its code and what it calls
+0x080518bc,thumb,fixed_dialling_wait_window,contacts,L1,inferred: from its code and what it calls
+0x080518fa,thumb,fixed_dialling_delete_all_ask_window,contacts,L1,inferred: from its code and what it calls
+0x08051998,thumb,fixed_dialling_code_answer_window,contacts,L1,inferred: from its code and what it calls
+0x08051a5e,thumb,fixed_dialling_code_take,contacts,L1,inferred: from its code and what it calls
+0x08051b18,thumb,fixed_dialling_call,contacts,L1,inferred: from its code and what it calls
+0x08051b4a,thumb,fixed_dialling_contact_load,contacts,L1,inferred: from its code and what it calls
+0x08051c5e,thumb,fixed_dialling_option_do,contacts,L1,inferred: from its code and what it calls
+0x08051c88,thumb,fixed_dialling_list_window,contacts,L1,inferred: from its code and what it calls
+0x08051d0a,thumb,fixed_dialling_menu_event,contacts,L1,inferred: from its code and what it calls
+0x08051d32,thumb,fixed_dialling_applet_open,contacts,L1,inferred: from its code and what it calls
+0x08051d76,thumb,fixed_dialling_change_result,contacts,L1,inferred: from its code and what it calls
+0x08051f24,thumb,fixed_dialling_menu_open,contacts,L1,inferred: from its code and what it calls
+0x08051f86,thumb,fixed_dialling_delete_all_ask_open,contacts,L1,inferred: from its code and what it calls
+0x08051fe4,thumb,fixed_dialling_code_ask,contacts,L1,inferred: from its code and what it calls
+0x08051ff8,thumb,fixed_dialling_list_open,contacts,L1,inferred: from its code and what it calls
+0x08052094,thumb,fixed_dialling_list_request_init,contacts,L1,inferred: from its code and what it calls
+0x0808de8c,thumb,contacts_task_answer_send,contacts,L1,inferred: from its code and what it calls
+0x0808dfbe,thumb,contacts_task_start,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808dff2,thumb,contacts_task_signal_send,contacts,L1,inferred: from its code and what it calls
+0x0808e080,thumb,contact_groups_pool_block_new,contacts,L1,inferred: from its code and what it calls
+0x0808e0ec,thumb,contact_groups_pool_take,contacts,L1,inferred: from its code and what it calls
+0x0808e1a4,thumb,contact_pool_alloc_call,contacts,L1,inferred: from its code and what it calls
+0x0808e1b8,thumb,contact_pool_free,contacts,L1,inferred: from its code and what it calls
+0x0808e1fe,thumb,contact_pool_block_give_back,contacts,L1,inferred: from its code
+0x0808e254,thumb,contact_pool_block_unlink,contacts,L1,inferred: from its code and what it calls
+0x0808e2b6,thumb,contact_pool_alloc,contacts,L1,inferred: from its code and what it calls
+0x0808e334,thumb,contact_pool_block_take,contacts,L1,inferred: from its code
 0x080a9580,thumb,contacts_menu_window,contacts,L1,"int (window, message, argument): the contacts' first list; the function of window 27:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812b17c, what it calls and the texts it shows"
+0x080a95f6,thumb,contacts_note_show,contacts,L1,inferred: from its code and what it calls
 0x080a9618,thumb,contacts_menu_open,contacts,L1,opens window 27:0001; inferred: it passes the table at 0x0812b17c
+0x080a9658,thumb,contacts_choice_event,contacts,L1,inferred: from its code and what it calls
+0x080a968c,thumb,contacts_place_choice_event,contacts,L1,inferred: from its code and what it calls
+0x080a96d2,thumb,contacts_choice_event_2,contacts,L1,inferred: from its code and what it calls
+0x080a9706,thumb,contacts_search_box_window,contacts,L1,inferred: from its code and what it calls
+0x080a977c,thumb,contacts_number_box_window,contacts,L1,inferred: from its code and what it calls
+0x080a97f2,thumb,contacts_question_window,contacts,L1,inferred: from its code and what it calls
+0x080a982c,thumb,contacts_wait_window,contacts,L1,inferred: from its code and what it calls
+0x080a986a,thumb,contacts_call_wait_window,contacts,L1,inferred: from its code
+0x080a987c,thumb,contacts_options_choice_event,contacts,L1,inferred: from its code and what it calls
+0x080a98b0,thumb,contacts_question_4a_open,contacts,L1,inferred: from its code and what it calls
+0x080a990c,thumb,contacts_question_8b_open,contacts,L1,inferred: from its code and what it calls
+0x080a999c,thumb,contacts_question_51_open,contacts,L1,inferred: from its code and what it calls
+0x080a99ee,thumb,contacts_question_with_name_open,contacts,L1,inferred: from its code and what it calls
+0x080a9a70,thumb,contacts_question_with_name_open_2,contacts,L1,inferred: from its code and what it calls
+0x080a9af4,thumb,contacts_question_delete_open,contacts,L1,inferred: from its code and what it calls
+0x080a9b48,thumb,contacts_question_delete_many_open,contacts,L1,inferred: from its code and what it calls
+0x080a9b9c,thumb,contacts_question_send_open,contacts,L1,inferred: from its code and what it calls
+0x080a9c4c,thumb,contacts_question_text_open,contacts,L1,inferred: from its code and what it calls
+0x080a9c8c,thumb,contacts_question_text_open_2,contacts,L1,inferred: from its code and what it calls
+0x080a9ccc,thumb,contacts_wait_copy_open,contacts,L1,inferred: from its code and what it calls
+0x080a9d10,thumb,contacts_wait_close,contacts,L1,inferred: from its code and what it calls
+0x080a9d1c,thumb,contacts_question_78_open,contacts,L1,inferred: from its code and what it calls
+0x080a9d72,thumb,contacts_wait_71_open,contacts,L1,inferred: from its code and what it calls
+0x080a9de0,thumb,contacts_wait_close_2,contacts,L1,inferred: from its code and what it calls
+0x080a9dea,thumb,contacts_question_85_open,contacts,L1,inferred: from its code and what it calls
+0x080a9e42,thumb,contacts_wait_7f_open,contacts,L1,inferred: from its code and what it calls
+0x080a9e84,thumb,contacts_wait_close_3,contacts,L1,inferred: from its code and what it calls
+0x080a9e8e,thumb,contacts_storage_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080a9f5a,thumb,contacts_storage_choice_close,contacts,L1,inferred: from its code and what it calls
+0x080a9f66,thumb,contacts_choice_1b_close,contacts,L1,inferred: from its code and what it calls
+0x080a9f72,thumb,contacts_copy_way_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080aa198,thumb,contacts_copy_way_choice_close,contacts,L1,inferred: from its code and what it calls
+0x080aa1a4,thumb,contacts_target_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080aa2a0,thumb,contacts_delete_way_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080aa316,thumb,contacts_delete_way_choice_close,contacts,L1,inferred: from its code and what it calls
+0x080aa322,thumb,contacts_way_choice_6d_open,contacts,L1,inferred: from its code and what it calls
+0x080aa398,thumb,contacts_way_choice_7_open,contacts,L1,inferred: from its code and what it calls
+0x080aa40e,thumb,contacts_way_choice_pages_open,contacts,L1,inferred: from its code and what it calls
+0x080aa45a,thumb,contacts_search_box_open,contacts,L1,inferred: from its code and what it calls
+0x080aa4fa,thumb,contacts_name_box_open,contacts,L1,inferred: from its code and what it calls
+0x080aa5ae,thumb,contacts_name_box_close,contacts,L1,inferred: from its code and what it calls
+0x080aa5ba,thumb,contacts_number_box_open,contacts,L1,inferred: from its code and what it calls
+0x080aa670,thumb,contacts_number_box_close,contacts,L1,inferred: from its code and what it calls
+0x080aa67a,thumb,contacts_number_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080aa76e,thumb,contacts_number_choice_close,contacts,L1,inferred: from its code and what it calls
+0x080aa77a,thumb,contacts_window_17_close,contacts,L1,inferred: from its code and what it calls
+0x080aa786,thumb,contacts_options_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080aa824,thumb,contacts_options_for_phone_open,contacts,L1,inferred: from its code and what it calls
+0x080aa8a0,thumb,contacts_options_choice_close,contacts,L1,inferred: from its code and what it calls
+0x080aa8ac,thumb,contacts_options_for_number_open,contacts,L1,inferred: from its code and what it calls
+0x080aa92a,thumb,voice_mail_wait_open,contacts,L1,inferred: from its code and what it calls
+0x080aa98c,thumb,voice_mail_store_answer,contacts,L1,inferred: from its code and what it calls
+0x080aa9ce,thumb,voice_mail_contact_chosen,contacts,L1,inferred: from its code and what it calls
+0x080aaa7c,thumb,voice_mail_number_take,contacts,L1,inferred: from its code and what it calls
+0x080aab62,thumb,voice_mail_sim_choice_done,contacts,L1,inferred: from its code and what it calls
+0x080aab8c,thumb,voice_mail_edit_open,contacts,L1,inferred: from its code and what it calls
 0x080aabc6,thumb,contacts_menu_fill,contacts,L1,void (void): fills the list of window 27:0001 by the table at 0x0430492c; inferred: from what it calls and the texts it shows
+0x080aac88,thumb,contacts_number_choice_event,contacts,L1,inferred: from its code and what it calls
+0x080ab5fc,thumb,contacts_word_43575ca_put_0,contacts,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x080ab604,thumb,contacts_screened_window_close,contacts,L1,inferred: from its code and what it calls
+0x080ab614,thumb,contacts_screened_remove_ask,contacts,L1,inferred: from its code and what it calls
+0x080ab678,thumb,contacts_screened_add_open,contacts,L1,inferred: from its code and what it calls
+0x080ab696,thumb,contacts_screened_choice_done,contacts,L1,inferred: from its code and what it calls
 0x080ab6f2,thumb,contacts_screened_open,contacts,L1,void (void): the line No. screening: the list of the screened numbers and what can be done with it; inferred: from what it calls and the texts it shows
+0x080ab7f0,thumb,contacts_screened_name_close,contacts,L1,inferred: from its code and what it calls
+0x080ab7fc,thumb,contacts_screened_write,contacts,L1,inferred: from its code and what it calls
+0x080ab808,thumb,contacts_screened_remove_window,contacts,L1,inferred: from its code and what it calls
+0x080ab8e4,thumb,contacts_screened_contact_chosen,contacts,L1,inferred: from its code and what it calls
+0x080ab95c,thumb,contacts_screened_add_window,contacts,L1,inferred: from its code and what it calls
+0x080aba08,thumb,contacts_status_bar_make,contacts,L1,inferred: from its code and what it calls
+0x080aba40,thumb,contacts_title_make,contacts,L1,inferred: from its code and what it calls
+0x080aba9a,thumb,contacts_list_softkeys_show,contacts,L1,inferred: from its code and what it calls
+0x080abb2a,thumb,contacts_list_marks_restore,contacts,L1,inferred: from its code and what it calls
+0x080abbc8,thumb,contacts_list_refresh,contacts,L1,inferred: from its code and what it calls
+0x080abc74,thumb,contacts_list_search_end,contacts,L1,inferred: from its code and what it calls
+0x080abcc0,thumb,contacts_list_search_refresh,contacts,L1,inferred: from its code and what it calls
+0x080abd66,thumb,contacts_list_search_changed,contacts,L1,inferred: from its code and what it calls
+0x080abdbe,thumb,contacts_list_search_box_make,contacts,L1,inferred: from its code and what it calls
+0x080abf20,thumb,contacts_icon_of_storage_get,contacts,L1,inferred: from its code and what it calls
+0x080abf58,thumb,contacts_list_line_give,contacts,L1,inferred: from its code and what it calls
+0x080ac110,thumb,contacts_list_line_two_give,contacts,L1,inferred: from its code and what it calls
+0x080ac272,thumb,contacts_list_line_marked_give,contacts,L1,inferred: from its code and what it calls
 0x080ac44a,thumb,contacts_letter_window,contacts,L1,"int (window, message, argument): the letter that is typed while the list of contacts is open, window 27:0012; inferred: from what it calls and the texts it shows"
+0x080ac490,thumb,contacts_list_search_close,contacts,L1,inferred: from its code and what it calls
+0x080ac508,thumb,contacts_list_chosen_take,contacts,L1,inferred: from its code and what it calls
 0x080ac5a6,thumb,contacts_list_window,contacts,L1,"int (window, message, argument): the list of the contacts, with the search by the first letters and the marks; inferred: from what it calls and the texts it shows"
+0x080acdcc,thumb,contacts_list_next_line,contacts,L1,inferred: from its code and what it calls
+0x080acdf6,thumb,fixed_dialling_contacts_list_refresh,contacts,L1,inferred: from its code and what it calls
+0x080ace84,thumb,contacts_list_window_reopen,contacts,L1,inferred: from its code and what it calls
+0x080aceac,thumb,contacts_list_open_for,contacts,L1,inferred: from its code and what it calls
+0x080acf9a,thumb,contacts_list_choose_open,contacts,L1,inferred: from its code and what it calls
+0x080ad062,thumb,contacts_fixed_dialling_list_open,contacts,L1,inferred: from its code and what it calls
+0x080ad0e2,thumb,contacts_list_marked_open,contacts,L1,inferred: from its code and what it calls
+0x080ad21a,thumb,contacts_choose_window_close,contacts,L1,inferred: from its code and what it calls
+0x080ad224,thumb,fixed_dialling_contacts_window_close,contacts,L1,inferred: from its code and what it calls
+0x080ad230,thumb,contacts_search_timer_stop,contacts,L1,inferred: from its code and what it calls
+0x080ad244,thumb,contacts_search_box_remove,contacts,L1,inferred: from its code and what it calls
+0x080ad252,thumb,contacts_search_timer_start,contacts,L1,inferred: from its code and what it calls
 0x080ad26e,thumb,contacts_choice_fill,contacts,L1,"void (window, *choices): fills a list of contacts to choose one from; inferred: from what it calls and the texts it shows"
+0x080ad2dc,thumb,contacts_list_lines_add,contacts,L1,inferred: from its code and what it calls
+0x080ad386,thumb,contacts_list_callback_run,contacts,L1,inferred: from its code
+0x080ad396,thumb,contacts_list_marked_give,contacts,L1,inferred: from its code and what it calls
 0x080ad408,thumb,contacts_letter_open,contacts,L1,void (*text): opens window 27:0012; inferred: from what it calls and the texts it shows
+0x080ad46a,thumb,contacts_list_mark_toggle,contacts,L1,inferred: from its code and what it calls
 0x080ad4fc,thumb,contacts_list_window_open,contacts,L1,"void (window, ...): opens the list of the contacts; inferred: from what it calls and the texts it shows"
+0x080ad58c,thumb,contacts_list_request_copy,contacts,L1,inferred: from its code and what it calls
+0x080ad600,thumb,contacts_list_softkeys_make,contacts,L1,inferred: from its code and what it calls
+0x080ad612,thumb,contacts_list_form_make,contacts,L1,inferred: from its code and what it calls
+0x080ad696,thumb,contacts_letter_box_make,contacts,L1,inferred: from its code and what it calls
+0x080ad732,thumb,contacts_list_control_make,contacts,L1,inferred: from its code and what it calls
+0x080ad7c4,thumb,contact_name_store,contacts,L1,inferred: from its code and what it calls
+0x080ad7ee,thumb,contact_number_store,contacts,L1,inferred: from its code and what it calls
+0x080ad856,thumb,contact_list_search_call,contacts,L1,inferred: from its code and what it calls
+0x080ad860,thumb,contacts_each_mark,contacts,L1,inferred: from its code and what it calls
+0x080ad90e,thumb,contact_list_seen_get_call,contacts,L1,inferred: from its code and what it calls
+0x080ad916,thumb,contact_list_seen_set_call,contacts,L1,inferred: from its code and what it calls
+0x080ad91e,thumb,contact_from_strings_make,contacts,L1,inferred: from its code and what it calls
+0x080ad9e6,thumb,contacts_delete_next_call,contacts,L1,inferred: from its code and what it calls
+0x080ad9ee,thumb,contacts_delete_start_call,contacts,L1,inferred: from its code and what it calls
+0x080ad9f6,thumb,contacts_copy_start_call,contacts,L1,inferred: from its code and what it calls
+0x080ad9fe,thumb,contacts_copy_one_call,contacts,L1,inferred: from its code and what it calls
+0x080ada0e,thumb,contacts_move_start_call,contacts,L1,inferred: from its code and what it calls
+0x080ada16,thumb,contact_read_call,contacts,L1,inferred: from its code and what it calls
+0x080ada1e,thumb,contact_change_usual_call,contacts,L1,inferred: from its code and what it calls
+0x080ada26,thumb,contact_free_place_find_call,contacts,L1,inferred: from its code and what it calls
+0x080ada2e,thumb,contact_number_text_get_call,contacts,L1,inferred: from its code and what it calls
+0x080ada36,thumb,contact_name_exists_key_get_call,contacts,L1,inferred: from its code and what it calls
+0x080ada3e,thumb,contact_add_usual_call,contacts,L1,inferred: from its code and what it calls
+0x080ada46,thumb,contact_name_and_number_get,contacts,L1,inferred: from its code and what it calls
+0x080ada78,thumb,contact_storage_capacity_get_call,contacts,L1,inferred: from its code and what it calls
+0x080ada80,thumb,contact_key_call,contacts,L1,inferred: from its code and what it calls
+0x080ada88,thumb,contact_storage_kind_get,contacts,L1,inferred: from its code
+0x080ada8e,thumb,contact_storages_usable_get,contacts,L1,inferred: from its code and what it calls
+0x080adaaa,thumb,contact_storages_other_get,contacts,L1,inferred: from its code and what it calls
+0x080adae2,thumb,contact_storage_names_get,contacts,L1,inferred: from its code and what it calls
+0x080adb58,thumb,contacts_storage_is_empty,contacts,L1,inferred: from its code and what it calls
+0x080adb86,thumb,number_text_is_good,contacts,L1,inferred: from its code and what it calls
+0x080adbd6,thumb,contact_name_record_make,contacts,L1,inferred: from its code and what it calls
+0x080adc1a,thumb,contact_name_string_make,contacts,L1,inferred: from its code and what it calls
+0x080adc3c,thumb,contact_number_record_make,contacts,L1,inferred: from its code and what it calls
+0x080adc8a,thumb,contact_number_string_make,contacts,L1,inferred: from its code and what it calls
+0x080adcac,thumb,contact_number_record_of,contacts,L1,inferred: from its code and what it calls
 0x080add00,thumb,contacts_details_window,contacts,L1,"int (window, message, argument): a contact's name and numbers; the function of window 27:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb430, what it calls and the texts it shows"
 0x080ade26,thumb,contacts_details_open,contacts,L1,opens window 27:0017; inferred: it passes the table at 0x082bb430
+0x080ade4c,thumb,contacts_window_17_close_2,contacts,L1,inferred: from its code and what it calls
+0x080ea738,thumb,service_numbers_read,contacts,L1,inferred: from its code and what it calls
+0x080ea82c,thumb,service_number_call,contacts,L1,inferred: from its code and what it calls
+0x080ea878,thumb,service_numbers_choice_open,contacts,L1,inferred: from its code and what it calls
+0x080ea942,thumb,service_numbers_open,contacts,L1,inferred: from its code and what it calls
 0x080ea97a,thumb,contacts_service_numbers,contacts,L2,"void (void): the line Service numbers: the choice of the SIM, or 0x080ea942 for the only one; inferred: from its code"
 0x080ea99a,thumb,contacts_service_numbers_shown,contacts,L1,int (void): whether that line shows: when the SIM has such numbers; inferred: from what it calls and the texts it shows
 0x0812b17c,label,contacts_menu_table,contacts,L1,"observed: the tags of window 27:0001, up to 0xf029; 0x081ac038 reads it"
 0x0813a8c0,label,contacts_favourite_numbers_table,contacts,L1,"observed: the tags of window 27:0029, up to 0xf029; 0x081ac038 reads it"
 0x0813a8f8,label,contacts_favourite_options_table,contacts,L1,"observed: the tags of window 27:002a, up to 0xf029; 0x081ac038 reads it"
 0x0813a930,label,contacts_favourites_table,contacts,L1,"observed: the tags of window 27:0005, up to 0xf029; 0x081ac038 reads it"
+0x0818ebf0,thumb,contacts_begin,contacts,L1,inferred: from its code and what it calls
+0x0818ebf8,thumb,contacts_register,contacts,L1,inferred: from its code and what it calls
+0x0818ec0c,thumb,contacts_reload,contacts,L1,inferred: from its code and what it calls
+0x0818ec14,thumb,contacts_reload_mark,contacts,L1,inferred: from its code and what it calls
+0x0818ec1c,thumb,contacts_groups_reset,contacts,L1,inferred: from its code and what it calls
+0x0818ec2e,thumb,phonebook_operation_make,contacts,L1,inferred: from its code and what it calls
+0x0818ec3a,thumb,phonebook_operation_free,contacts,L1,inferred: from its code and what it calls
+0x0818ec5e,thumb,contact_add_call,contacts,L1,inferred: from its code and what it calls
+0x0818ec66,thumb,contact_delete_call,contacts,L1,inferred: from its code and what it calls
+0x0818ec6e,thumb,contact_change_call,contacts,L1,inferred: from its code and what it calls
+0x0818ec80,thumb,contacts_vcard_file_read,contacts,L1,inferred: from its code and what it calls
+0x0818ec9a,thumb,contact_add_in_operation,contacts,L1,inferred: from its code and what it calls
+0x0818ecb4,thumb,contact_chosen_name_get,contacts,L1,inferred: from its code and what it calls
+0x0818ecbc,thumb,contact_chosen_number_get,contacts,L1,inferred: from its code and what it calls
+0x0818ecc4,thumb,phonebook_number_choice_start_call,contacts,L1,inferred: from its code and what it calls
+0x0818ed34,thumb,contact_name_of_number_get_call,contacts,L1,inferred: from its code and what it calls
+0x0818ed54,thumb,contacts_are_ready_call,contacts,L1,inferred: from its code and what it calls
+0x0818ed5c,thumb,contact_group_read_call,contacts,L1,inferred: from its code and what it calls
+0x0818ed64,thumb,contact_picture_get_call,contacts,L1,inferred: from its code
+0x0818ed6c,thumb,contact_ringtone_get_call,contacts,L1,inferred: from its code and what it calls
+0x0818ed7c,thumb,contact_of_number_touch,contacts,L1,inferred: from its code and what it calls
+0x0818edd8,thumb,phonebook_operation_cancel_call,contacts,L1,inferred: from its code and what it calls
+0x0818ede2,thumb,phonebook_vcard_save_open_call,contacts,L1,inferred: from its code and what it calls
+0x0818edea,thumb,contact_number_text_get_call_2,contacts,L1,inferred: from its code and what it calls
+0x0818edf2,thumb,contact_number_from_text_call,contacts,L1,inferred: from its code and what it calls
+0x0818edfa,thumb,contact_record_read_call,contacts,L1,inferred: from its code and what it calls
+0x0818ee02,thumb,contact_number_is_there_call,contacts,L1,inferred: from its code and what it calls
+0x0818ee0a,thumb,contacts_chosen_count_get,contacts,L1,inferred: from its code and what it calls
+0x0818ee16,thumb,contacts_test_fill_call,contacts,L1,inferred: from its code and what it calls
+0x081b8aac,thumb,contacts_returns_0_1b8aac,contacts,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081b8ab0,thumb,contacts_returns_0_1b8ab0,contacts,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081b8ab4,thumb,contacts_word_2dc_set,contacts,L1,inferred: from its code and what it calls
+0x081b8ac6,thumb,contacts_task_events_make,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b8b26,thumb,contacts_write_result_set,contacts,L1,inferred: from its code and what it calls
+0x081b8b38,thumb,contacts_write_done,contacts,L1,inferred: from its code and what it calls
+0x081b8b58,thumb,contacts_delete_result_set,contacts,L1,inferred: from its code and what it calls
+0x081b8b6a,thumb,contacts_delete_done,contacts,L1,inferred: from its code and what it calls
+0x081b8b8a,thumb,contacts_entry_read,contacts,L1,inferred: from its code and what it calls
+0x081b8bb8,thumb,contacts_index_insert,contacts,L1,inferred: from its code and what it calls
+0x081b8bd4,thumb,contacts_index_remove,contacts,L1,inferred: from its code and what it calls
+0x081b8bf6,thumb,contacts_word_42fd2e0_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081b8bfc,thumb,contacts_entry_write,contacts,L1,inferred: from its code and what it calls
+0x081b8c8e,thumb,contacts_word_42fd2e4_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081b8c94,thumb,contacts_entry_delete,contacts,L1,inferred: from its code and what it calls
+0x081b8d12,thumb,contact_record_read_do,contacts,L1,inferred: from its code and what it calls
+0x081b8da8,thumb,contact_name_length_most_get,contacts,L1,inferred: from its code and what it calls
+0x081b8dc8,thumb,contact_record_write_do,contacts,L1,inferred: from its code and what it calls
+0x081b8e5e,thumb,contact_record_delete_do,contacts,L1,inferred: from its code and what it calls
+0x081b8f22,thumb,contact_vcard_write_do,contacts,L1,inferred: from its code and what it calls
+0x081b8f6e,thumb,contact_group_read_do,contacts,L1,inferred: from its code and what it calls
+0x081b8f7c,thumb,contact_group_write_do,contacts,L1,inferred: from its code and what it calls
+0x081b8f8a,thumb,contact_group_clear_do,contacts,L1,inferred: from its code and what it calls
+0x081b8f96,thumb,phonebook_operation_set,contacts,L1,inferred: from its code and what it calls
+0x081b8fda,thumb,phonebook_operation_get,contacts,L1,inferred: from its code and what it calls
+0x081b901e,thumb,contacts_delete_request,contacts,L1,inferred: from its code and what it calls
+0x081b90fc,thumb,contacts_write_request,contacts,L1,inferred: from its code and what it calls
+0x081b91f4,thumb,contacts_vcard_request,contacts,L1,inferred: from its code and what it calls
+0x081b92a2,thumb,contacts_waiting_request_send,contacts,L1,inferred: from its code and what it calls
+0x081b9344,thumb,phonebook_operation_make_do,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b93d8,thumb,phonebook_operation_free_do,contacts,L1,inferred: from its code and what it calls
+0x081b941a,thumb,contacts_request_list_make,contacts,L1,inferred: from its code and what it calls
+0x081b942a,thumb,contacts_index_make,contacts,L1,inferred: from its code and what it calls
+0x081b9450,thumb,contacts_sim_answer_is_ours,contacts,L1,inferred: from its code and what it calls
+0x081b948c,thumb,contacts_request_done,contacts,L1,inferred: from its code and what it calls
+0x081b94b6,thumb,contact_storage_capacity_get,contacts,L1,inferred: from its code and what it calls
+0x081b9520,thumb,contact_group_count_get,contacts,L1,inferred: from its code and what it calls
+0x081b954a,thumb,contacts_match_begin,contacts,L1,inferred: from its code and what it calls
+0x081b95cc,thumb,contacts_match_end,contacts,L1,inferred: from its code and what it calls
+0x081b95d6,thumb,contacts_match_next,contacts,L1,inferred: from its code and what it calls
+0x081b9630,thumb,contacts_key_get,contacts,L1,inferred: from its code and what it calls
+0x081b9650,thumb,contacts_word_42fd2fc_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081b9656,thumb,contact_name_characters_most_get,contacts,L1,inferred: from its code and what it calls
+0x081b9676,thumb,contact_new_begin,contacts,L1,inferred: from its code and what it calls
+0x081b96ae,thumb,contact_new_begin_counted,contacts,L1,inferred: from its code and what it calls
+0x081b96d8,thumb,contact_storages_phone_mask_get,contacts,L1,inferred: from its code and what it calls
+0x081b96fc,thumb,contacts_word_42fd2dc_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081b9702,thumb,contacts_request_is_bad,contacts,L1,inferred: from its code
+0x081b9724,thumb,contacts_word_42fd30a_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081b9736,thumb,phonebook_applet_open,contacts,L1,inferred: from its code and what it calls
+0x081b9770,thumb,phonebook_applet_close,contacts,L1,inferred: from its code and what it calls
+0x081b9778,thumb,phonebook_applet_list_make,contacts,L1,inferred: from its code and what it calls
+0x081b978a,thumb,phonebook_applet_top_get,contacts,L1,inferred: from its code and what it calls
+0x081b97b8,thumb,phonebook_applet_open_first,contacts,L1,inferred: from its code and what it calls
+0x081b97f6,thumb,contacts_word_42fd301_set,contacts,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081b97fe,thumb,phonebook_applet_is_same,contacts,L1,inferred: from its code
+0x081b9816,thumb,phonebook_operation_file_close,contacts,L1,inferred: from its code and what it calls
+0x081b983c,thumb,phonebook_operation_files_free,contacts,L1,inferred: from its code and what it calls
+0x081b9868,thumb,phonebook_operation_end,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b99ea,thumb,phonebook_mark_add,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b9ad2,thumb,phonebook_mark_is_there,contacts,L1,inferred: from its code and what it calls
+0x081b9b60,thumb,phonebook_mark_number_is_marked,contacts,L1,inferred: from its code and what it calls
+0x081b9bb2,thumb,phonebook_mark_remove,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b9c34,thumb,phonebook_marks_are_there,contacts,L1,inferred: from its code and what it calls
+0x081b9c5c,thumb,phonebook_mark_first_remove,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081b9c9a,thumb,phonebook_files_marks_take,contacts,L1,inferred: from its code and what it calls
+0x081b9cd0,thumb,phonebook_file_mark_next,contacts,L1,inferred: from its code and what it calls
+0x081b9d2e,thumb,contact_write_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081b9d90,thumb,phonebook_operation_kind_set,contacts,L1,inferred: from its code and what it calls
+0x081b9dc6,thumb,contact_group_remove_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081b9dec,thumb,contact_group_add_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081b9e12,thumb,contact_record_read,contacts,L1,inferred: from its code and what it calls
+0x081b9e34,thumb,contacts_group_change_next,contacts,L1,inferred: from its code and what it calls
+0x081b9eb6,thumb,contacts_group_change_step,contacts,L1,inferred: from its code and what it calls
+0x081b9faa,thumb,contact_vcard_write_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081ba010,thumb,contacts_vcard_write_step,contacts,L1,inferred: from its code and what it calls
+0x081ba136,thumb,contact_name_make_unique,contacts,L1,inferred: from its code and what it calls
+0x081ba2ac,thumb,contact_numbers_there_get,contacts,L1,inferred: from its code and what it calls
+0x081ba2da,thumb,contact_copy_fill,contacts,L1,inferred: from its code and what it calls
+0x081ba420,thumb,contact_storage_full_error_get,contacts,L1,inferred: from its code and what it calls
+0x081ba44e,thumb,contact_storage_can_take,contacts,L1,inferred: from its code and what it calls
+0x081ba4b4,thumb,contacts_copy_next,contacts,L1,inferred: from its code and what it calls
+0x081ba556,thumb,contacts_word_42fd30c_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081ba55c,thumb,contacts_are_ready,contacts,L1,inferred: from its code
+0x081ba56e,thumb,contacts_copy_start,contacts,L1,inferred: from its code and what it calls
+0x081ba604,thumb,contacts_copy_step,contacts,L1,inferred: from its code and what it calls
+0x081ba726,thumb,contacts_move_next,contacts,L1,inferred: from its code and what it calls
+0x081ba7d8,thumb,contacts_move_start,contacts,L1,inferred: from its code and what it calls
+0x081ba872,thumb,contacts_move_step,contacts,L1,inferred: from its code and what it calls
+0x081ba986,thumb,contact_delete_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081ba9ca,thumb,contacts_delete_next,contacts,L1,inferred: from its code and what it calls
+0x081ba9fa,thumb,contacts_delete_step,contacts,L1,inferred: from its code and what it calls
+0x081baae4,thumb,contacts_operation_step,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081baca8,thumb,contacts_operation_answered,contacts,L1,inferred: from its code and what it calls
+0x081bad0a,thumb,contact_vcard_read_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081bada0,thumb,contacts_vcard_read_next,contacts,L1,inferred: from its code and what it calls
+0x081badd4,thumb,contacts_vcard_read_step,contacts,L1,inferred: from its code and what it calls
+0x081bae6a,thumb,phonebook_applets_close_others,contacts,L1,inferred: from its code and what it calls
+0x081baeb2,thumb,contact_store,contacts,L1,inferred: from its code and what it calls
+0x081baee4,thumb,contact_add,contacts,L1,inferred: from its code and what it calls
+0x081baf28,thumb,contact_delete,contacts,L1,inferred: from its code and what it calls
+0x081baf58,thumb,contact_change,contacts,L1,inferred: from its code and what it calls
+0x081baf98,thumb,contact_add_in_operation_do,contacts,L1,inferred: from its code and what it calls
+0x081bb004,thumb,phonebook_operation_cancel,contacts,L1,inferred: from its code and what it calls
+0x081bb02c,thumb,contact_add_usual,contacts,L1,inferred: from its code and what it calls
+0x081bb044,thumb,contact_number_with_prefix_get,contacts,L1,inferred: from its code and what it calls
+0x081bb092,thumb,contact_number_input_open,contacts,L1,inferred: from its code and what it calls
+0x081bb108,thumb,contact_message_new,contacts,L1,inferred: from its code and what it calls
+0x081bb172,thumb,contact_change_in_operation,contacts,L1,inferred: from its code and what it calls
+0x081bb1ce,thumb,contact_change_usual,contacts,L1,inferred: from its code and what it calls
+0x081bb268,thumb,contacts_vcard_write_next,contacts,L1,inferred: from its code and what it calls
+0x081bb2ca,thumb,contacts_vcard_write_start,contacts,L1,inferred: from its code and what it calls
+0x081bb318,thumb,contact_add_at_once,contacts,L1,inferred: from its code and what it calls
+0x081bb34a,thumb,contacts_delete_start,contacts,L1,inferred: from its code and what it calls
+0x081bb37a,thumb,contact_name_exists_key_get,contacts,L1,inferred: from its code and what it calls
+0x081bb3d2,thumb,contacts_copy_one_start,contacts,L1,inferred: from its code and what it calls
+0x081bb414,thumb,contact_group_record_read,contacts,L1,inferred: from its code and what it calls
+0x081bb42c,thumb,contact_group_record_write,contacts,L1,inferred: from its code and what it calls
+0x081bb444,thumb,contact_group_values_read,contacts,L1,inferred: from its code and what it calls
+0x081bb480,thumb,phonebook_operation_count_get,contacts,L1,inferred: from its code and what it calls
+0x081bb4b4,thumb,contact_phone_number_length_get,contacts,L1,inferred: from its code and what it calls
+0x081bb4cc,thumb,contact_sim_number_length_get,contacts,L1,inferred: from its code and what it calls
+0x081bb4e8,thumb,contact_sim_capacity_get,contacts,L1,inferred: from its code and what it calls
+0x081bb4f6,thumb,contact_group_count_get_call,contacts,L1,inferred: from its code and what it calls
+0x081bb4fe,thumb,contacts_state_set,contacts,L1,inferred: from its code and what it calls
+0x081bb510,thumb,contacts_load_start,contacts,L1,inferred: from its code and what it calls
+0x081bb522,thumb,contacts_sim_ready,contacts,L1,inferred: from its code and what it calls
+0x081bb540,thumb,contacts_sim_written_event,contacts,L1,inferred: from its code and what it calls
+0x081bb622,thumb,contacts_sim_event,contacts,L1,inferred: from its code and what it calls
+0x081bb65c,thumb,contacts_signal_event,contacts,L1,inferred: from its code and what it calls
+0x081bb7fe,thumb,contacts_begin_do,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081bb866,thumb,contacts_reload_do,contacts,L1,inferred: from its code and what it calls
+0x081bb882,thumb,contacts_reload_mark_do,contacts,L1,inferred: from its code and what it calls
+0x081bb8a8,thumb,contact_care_line_get,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081bb924,thumb,product_is_mh,contacts,L1,inferred: from its code and what it calls
+0x081bb946,thumb,contact_is_care_line,contacts,L1,inferred: from its code and what it calls
+0x081bb9d6,thumb,contacts_load,contacts,L1,inferred: from its code and what it calls
+0x081bbb3e,thumb,contact_marked_read,contacts,L1,inferred: from its code and what it calls
+0x081bbb9c,thumb,contact_marked_name_get,contacts,L1,inferred: from its code and what it calls
+0x081bbc08,thumb,contact_marked_numbers_get,contacts,L1,inferred: from its code and what it calls
+0x081bbc46,thumb,contact_marked_number_get,contacts,L1,inferred: from its code and what it calls
+0x081bbcae,thumb,contacts_word_42fd301_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081bbcb4,thumb,low_four_bits_get,contacts,L1,inferred: from its code
+0x081bbcba,thumb,phonebook_key_sizes_get,contacts,L1,inferred: from its code and what it calls
+0x081bbcea,thumb,contacts_returns_0_1bbcea,contacts,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081bbcee,thumb,contact_group_ringtone_get,contacts,L1,inferred: from its code and what it calls
+0x081bbdb8,thumb,contact_ringtone_get,contacts,L1,inferred: from its code and what it calls
+0x081bbeba,thumb,contact_group_free_find,contacts,L1,inferred: from its code and what it calls
+0x081bbefa,thumb,contact_group_store,contacts,L1,inferred: from its code and what it calls
+0x081bbf3e,thumb,contact_groups_change_start,contacts,L1,inferred: from its code and what it calls
+0x081bbf80,thumb,contacts_marked_message_new,contacts,L1,inferred: from its code and what it calls
+0x081bc052,thumb,contacts_groups_clear,contacts,L1,inferred: from its code and what it calls
+0x081bc088,thumb,contact_number_call,contacts,L1,inferred: from its code and what it calls
+0x081bc0ba,thumb,contact_number_choose_done,contacts,L1,inferred: from its code and what it calls
+0x081bc322,thumb,contacts_have_room,contacts,L1,inferred: from its code and what it calls
+0x081bc36a,thumb,contacts_test_fill,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081bc43a,thumb,contacts_move_one_start,contacts,L1,inferred: from its code and what it calls
+0x081bc46e,thumb,phonebook_marks_word_83_get,contacts,L1,inferred: from its code and what it calls
+0x081bc4a8,thumb,contacts_word_42fd308_set,contacts,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081bc4ae,thumb,phonebook_operation_applet_get,contacts,L1,inferred: from its code and what it calls
+0x081bc4d2,thumb,contacts_sims_are_loaded,contacts,L1,inferred: from its code
+0x081bc4ea,thumb,contacts_sim_deleted_event,contacts,L1,inferred: from its code and what it calls
+0x081bc57e,thumb,contacts_loaded_event,contacts,L1,inferred: from its code and what it calls
+0x081bc5ea,thumb,contact_care_line_add,contacts,L1,inferred: from its code and what it calls
+0x081bc6bc,thumb,app_items_size_get_2,contacts,L1,inferred: from its code
+0x082203a4,thumb,contacts_stage_set,contacts,L1,inferred: from its code
+0x082203c8,thumb,contacts_stage_get,contacts,L1,inferred: from its code
+0x082203ce,thumb,contacts_delete_one_answer,contacts,L1,inferred: from its code and what it calls
+0x08220404,thumb,contacts_add_replace_answer,contacts,L1,inferred: from its code and what it calls
+0x0822045a,thumb,contacts_add_replace_answer_2,contacts,L1,inferred: from its code and what it calls
+0x082204a6,thumb,contacts_vcard_replace_answer,contacts,L1,inferred: from its code and what it calls
+0x082204ee,thumb,contacts_vcard_leave_answer,contacts,L1,inferred: from its code and what it calls
+0x082204fe,thumb,contacts_add_other_storage_answer,contacts,L1,inferred: from its code and what it calls
+0x08220528,thumb,contacts_delete_listed_answer,contacts,L1,inferred: from its code and what it calls
+0x0822055e,thumb,contacts_delete_wait_answer,contacts,L1,inferred: from its code and what it calls
+0x08220578,thumb,contacts_delete_all_start,contacts,L1,inferred: from its code and what it calls
+0x082205ee,thumb,contacts_delete_all_answer,contacts,L1,inferred: from its code and what it calls
+0x0822066c,thumb,contacts_copy_wait_answer,contacts,L1,inferred: from its code
+0x08220686,thumb,contacts_copy_all_answer,contacts,L1,inferred: from its code and what it calls
+0x08220748,thumb,contacts_move_wait_answer,contacts,L1,inferred: from its code
+0x08220762,thumb,contacts_move_all_answer,contacts,L1,inferred: from its code and what it calls
+0x0822085a,thumb,contacts_move_one_to_phone,contacts,L1,inferred: from its code and what it calls
+0x08220936,thumb,contacts_move_one_to_phone_answer,contacts,L1,inferred: from its code and what it calls
+0x08220950,thumb,contacts_move_one_to,contacts,L1,inferred: from its code and what it calls
+0x08220a1a,thumb,contacts_move_one_answer,contacts,L1,inferred: from its code and what it calls
+0x08220a3c,thumb,contacts_screen_number_answer,contacts,L1,inferred: from its code and what it calls
+0x08220a64,thumb,contacts_same_contact_chosen,contacts,L1,inferred: from its code and what it calls
+0x08220ae0,thumb,contacts_chosen_keep,contacts,L1,inferred: from its code and what it calls
+0x08220af2,thumb,contacts_list_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08220b7c,thumb,contacts_ringtone_store,contacts,L1,inferred: from its code and what it calls
+0x08220c04,thumb,contact_strings_are_empty,contacts,L1,inferred: from its code and what it calls
+0x08220c3e,thumb,contacts_add_store,contacts,L1,inferred: from its code and what it calls
+0x08220e46,thumb,contacts_vcard_store,contacts,L1,inferred: from its code and what it calls
+0x08220f44,thumb,contacts_ringtone_note_message,contacts,L1,inferred: from its code and what it calls
+0x08220fa8,thumb,contacts_details_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082210e2,thumb,contacts_options_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082214f6,thumb,contacts_edit_name_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221616,thumb,contacts_edit_number_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221726,thumb,contacts_edit_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221834,thumb,contacts_edit_name_done_event,contacts,L1,inferred: from its code and what it calls
+0x0822190a,thumb,contacts_edit_number_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221982,thumb,contacts_edit_tone_done_event,contacts,L1,inferred: from its code and what it calls
+0x082219de,thumb,contacts_delete_one_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221a4c,thumb,contacts_copy_one_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221ad0,thumb,contacts_move_one_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221b60,thumb,contacts_move_to_phone_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221bd6,thumb,contacts_search_name_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221c60,thumb,contacts_add_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221cd4,thumb,contacts_add_other_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221d30,thumb,contacts_add_name_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221dd8,thumb,contacts_add_number_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221e16,thumb,contacts_add_vcard_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08221e3c,thumb,contacts_add_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221f22,thumb,contacts_add_vcard_done_event,contacts,L1,inferred: from its code and what it calls
+0x08221fa8,thumb,contacts_delete_way_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08222056,thumb,contacts_delete_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082220cc,thumb,contacts_delete_list_stage_event,contacts,L1,inferred: from its code and what it calls
+0x0822215c,thumb,contacts_delete_listed_done_event,contacts,L1,inferred: from its code and what it calls
+0x082221ea,thumb,contacts_delete_all_done_event,contacts,L1,inferred: from its code and what it calls
+0x0822229a,thumb,contacts_copy_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x0822231e,thumb,contacts_copy_way_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082223cc,thumb,contacts_copy_list_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08222594,thumb,contacts_copy_listed_done_event,contacts,L1,inferred: from its code and what it calls
+0x08222610,thumb,contacts_copy_all_done_event,contacts,L1,inferred: from its code and what it calls
+0x0822286e,thumb,contacts_move_storage_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082228e8,thumb,contacts_move_way_stage_event,contacts,L1,inferred: from its code and what it calls
+0x082229f6,thumb,contacts_move_list_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08222b80,thumb,contacts_stage_has_window,contacts,L1,inferred: from its code
+0x08222b98,thumb,contacts_stage_event,contacts,L1,inferred: from its code and what it calls
+0x08222bbe,thumb,contacts_move_listed_done_event,contacts,L1,inferred: from its code and what it calls
+0x08222c74,thumb,contacts_move_all_done_event,contacts,L1,inferred: from its code and what it calls
+0x08222eb6,thumb,contacts_stages_register,contacts,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08223486,thumb,contacts_stage_is_working,contacts,L1,inferred: from its code
+0x082234aa,thumb,contacts_stage_done,contacts,L1,inferred: from its code and what it calls
+0x082234e4,thumb,contacts_add_from_record,contacts,L1,inferred: from its code and what it calls
+0x082234f6,thumb,contacts_add_from_texts,contacts,L1,inferred: from its code and what it calls
+0x08223556,thumb,contacts_stage_register,contacts,L1,inferred: from its code
+0x082328f0,thumb,contacts_array_make,contacts,L1,inferred: from its code and what it calls
+0x08232922,thumb,contacts_array_add,contacts,L1,inferred: from its code and what it calls
+0x08232952,thumb,contacts_array_first_remove,contacts,L1,inferred: from its code and what it calls
+0x08232978,thumb,contacts_array_remove,contacts,L1,inferred: from its code and what it calls
+0x082329aa,thumb,contacts_array_item_get,contacts,L1,inferred: from its code
+0x082329c8,thumb,contacts_array_last_index_get,contacts,L1,inferred: from its code
+0x082329d8,thumb,contacts_array_find,contacts,L1,inferred: from its code and what it calls
+0x08232a12,thumb,contacts_array_is_empty,contacts,L1,inferred: from its code
+0x08232a24,thumb,contacts_array_is_full,contacts,L1,inferred: from its code
 0x0825c030,thumb,contacts_voice_mail,contacts,L2,"void (void): the line Voice mailbox number: the choice of the SIM, or 0x080aafea for the only one; inferred: from its code"
 0x0825c052,thumb,contacts_memory,contacts,L1,void (void): the line Memory status: how many contacts the phone and the SIM hold; inferred: from what it calls and the texts it shows
+0x0825c2b6,thumb,contacts_view_chosen,contacts,L1,inferred: from its code and what it calls
 0x0825c2e0,thumb,contacts_view,contacts,L1,void (void): the line Contacts view: with or without the number; inferred: from what it calls and the texts it shows
 0x0825c334,thumb,contacts_settings_fill,contacts,L1,void (void): fills the list of window 27:0002; inferred: from what it calls and the texts it shows
 0x0825c444,thumb,contacts_settings_window,contacts,L1,"int (window, message, argument): the contacts' settings; the function of window 27:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c5f04, what it calls and the texts it shows"
 0x0825c4d4,thumb,contacts_settings_open,contacts,L1,opens window 27:0002; inferred: it passes the table at 0x082c5f04
+0x0825c52e,thumb,contacts_favourite_text_make,contacts,L1,inferred: from its code and what it calls
+0x0825c5c2,thumb,contacts_favourite_note_show,contacts,L1,inferred: from its code and what it calls
 0x0825c61a,thumb,contacts_favourite_options_window,contacts,L1,"int (window, message, argument): what to do with a key of the speed dial; the function of window 27:002a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a8f8, what it calls and the texts it shows"
+0x0825c6d6,thumb,contacts_favourite_delete_answer,contacts,L1,inferred: from its code and what it calls
+0x0825c730,thumb,contacts_favourite_delete_ask,contacts,L1,inferred: from its code and what it calls
 0x0825c81a,thumb,contacts_favourite_options_open,contacts,L1,opens window 27:002a; inferred: it passes the table at 0x0813a8f8
+0x0825c862,thumb,contacts_favourite_call,contacts,L1,inferred: from its code and what it calls
+0x0825c8b8,thumb,contacts_favourite_choice_do,contacts,L1,inferred: from its code and what it calls
 0x0825c9b6,thumb,contacts_favourite_change,contacts,L1,void (void): a key of the speed dial that has a contact: what can be changed; inferred: from what it calls and the texts it shows
 0x0825ca1a,thumb,contacts_favourite_options_open_2,contacts,L1,opens window 27:002a; inferred: it passes the table at 0x0813a8f8
 0x0825caa0,thumb,contacts_favourite_add,contacts,L1,void (void): a key without one: a contact for it; inferred: from what it calls and the texts it shows
 0x0825cbba,thumb,contacts_favourites_open,contacts,L1,opens window 27:0005; inferred: it passes the table at 0x0813a930
 0x0825cbc8,thumb,contacts_favourites_fill,contacts,L1,void (void): fills the list of window 27:0005; inferred: from what it calls and the texts it shows
 0x0825ce06,thumb,contacts_favourites_window,contacts,L1,"int (window, message, argument): the keys 2 to 9 with their contacts; the function of window 27:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a930, what it calls and the texts it shows"
+0x0825ceca,thumb,contacts_favourite_numbers_fill,contacts,L1,inferred: from its code and what it calls
 0x0825d0c4,thumb,contacts_favourite_numbers_window,contacts,L1,"int (window, message, argument): the numbers of the contact for a key; the function of window 27:0029; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a8c0, what it calls and the texts it shows"
 0x0825d196,thumb,contacts_favourite_numbers_open,contacts,L1,opens window 27:0029; inferred: it passes the table at 0x0813a8c0
+0x0825d1a2,thumb,contacts_favourite_options_fill,contacts,L1,inferred: from its code and what it calls
+0x0825d20e,thumb,contacts_favourite_icon_set,contacts,L1,inferred: from its code and what it calls
+0x0825d220,thumb,contacts_favourite_deleted_note_show,contacts,L1,inferred: from its code and what it calls
+0x0825d282,thumb,contacts_favourite_line_run,contacts,L1,inferred: from its code and what it calls
+0x0827c4ac,thumb,contacts_memory_text_make,contacts,L1,inferred: from its code and what it calls
+0x0827c6a8,thumb,contacts_word_4308238_get,contacts,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0827c6ae,thumb,contacts_settings_memory_take,contacts,L1,inferred: from its code and what it calls
+0x0827c6cc,thumb,contacts_settings_values_get,contacts,L1,inferred: from its code and what it calls
+0x0827c6ee,thumb,contacts_nothing_27c6ee,contacts,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0827c6f0,thumb,contacts_nothing_27c6f0,contacts,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0827c6f2,thumb,contacts_settings_memory_give,contacts,L1,inferred: from its code and what it calls
+0x0827c6fa,thumb,contacts_settings_memory_free,contacts,L1,inferred: from its code and what it calls
+0x0827c728,thumb,contacts_favourite_name_get,contacts,L1,inferred: from its code and what it calls
+0x0827c768,thumb,contacts_favourite_c0_get,contacts,L1,inferred: from its code: gives back one word of the favourites memory
+0x0827c776,thumb,contacts_favourite_c0_set,contacts,L1,inferred: from its code: keeps one word of the favourites memory
+0x0827c784,thumb,contacts_favourite_c4_set,contacts,L1,inferred: from its code: keeps one word of the favourites memory
+0x0827c792,thumb,contacts_favourite_c4_get,contacts,L1,inferred: from its code: gives back one word of the favourites memory
+0x0827c7a0,thumb,contacts_favourite_key_set,contacts,L1,inferred: from its code
+0x0827c7a8,thumb,contacts_entry_4395276_get,contacts,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x0827c7b0,thumb,contacts_favourite_line_text_make,contacts,L1,inferred: from its code and what it calls
+0x0827c868,thumb,contacts_favourites_memory_take,contacts,L1,inferred: from its code and what it calls
+0x0827c886,thumb,contacts_nothing_27c886,contacts,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0827c888,thumb,contacts_favourites_memory_give,contacts,L1,inferred: from its code and what it calls
+0x0827c890,thumb,contacts_favourites_memory_free,contacts,L1,inferred: from its code and what it calls
 0x082bb430,label,contacts_details_table,contacts,L1,"observed: the tags of window 27:0017, up to 0xf029; 0x081ac038 reads it"
 0x082c5f04,label,contacts_settings_table,contacts,L1,"observed: the tags of window 27:0002, up to 0xf029; 0x081ac038 reads it"

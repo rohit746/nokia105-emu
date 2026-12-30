@@ -1,0 +1,54 @@
+address,kind,name,module,level,evidence
+0x080e6720,thumb,pc_contact_storage_info_get,pc,L1,inferred: from its code and what it calls
+0x080e682e,thumb,pc_contact_read,pc,L1,inferred: from its code and what it calls
+0x080e6942,thumb,pc_contact_to_record,pc,L1,inferred: from its code and what it calls
+0x080e69d4,thumb,pc_contact_add,pc,L1,inferred: from its code and what it calls
+0x080e6a7c,thumb,pc_contact_delete,pc,L1,inferred: from its code and what it calls
+0x080e6ad0,thumb,pc_contact_change,pc,L1,inferred: from its code and what it calls
+0x080e6b50,thumb,pc_contact_storages_get,pc,L1,inferred: from its code
+0x080e8230,thumb,pc_reminder_list_get,pc,L1,inferred: from its code and what it calls
+0x080e8274,thumb,pc_reminder_add,pc,L1,inferred: from its code and what it calls
+0x080e838e,thumb,pc_reminder_delete,pc,L1,inferred: from its code and what it calls
+0x080e83b2,thumb,pc_reminder_change,pc,L1,inferred: from its code and what it calls
+0x080e84dc,thumb,pc_reminder_read,pc,L1,inferred: from its code and what it calls
+0x080e8658,thumb,letters_timer_restart,pc,L1,inferred: from its code and what it calls
+0x08204de4,thumb,pc_answer_send,pc,L1,inferred: from its code and what it calls
+0x08204e2a,thumb,text_begins_with,pc,L1,inferred: from its code and what it calls
+0x08204e72,thumb,pc_contact_test_done,pc,L1,inferred: from its code and what it calls
+0x08204eae,thumb,pc_text_decode,pc,L1,inferred: from its code and what it calls
+0x08204f94,thumb,pc_contact_test_add,pc,L1,inferred: from its code and what it calls
+0x082050fc,thumb,pc_contact_test_take,pc,L1,inferred: from its code and what it calls
+0x08205180,thumb,pc_folders_test_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205208,thumb,pc_text_part_before_hash,pc,L1,inferred: from its code
+0x08205240,thumb,pc_text_escapes_decode,pc,L1,inferred: from its code and what it calls
+0x08205304,thumb,pc_test_module_command,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820557c,thumb,pc_text_message_read_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205654,thumb,pc_contact_storages_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205742,thumb,pc_reminder_read_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820581c,thumb,pc_reminder_add_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082058e6,thumb,pc_reminder_list_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820599c,thumb,pc_contact_read_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205a7c,thumb,pc_contact_storage_info_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205b54,thumb,pc_command_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205cf8,thumb,pc_command_text_take,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205e1a,thumb,pc_answer_text_shorten,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08205ed4,thumb,pc_contact_test_sim_ready,pc,L1,inferred: from its code and what it calls
+0x08205efe,thumb,pc_automatic_test_do,pc,L1,inferred: from its code and what it calls
+0x08205ff2,thumb,pc_browser_text_insert,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206076,thumb,pc_text_decode_test,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082060de,thumb,pc_message_text_insert,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206162,thumb,pc_number_of_four_digits,pc,L1,inferred: from its code and what it calls
+0x0820618c,thumb,pc_event_change_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082061fa,thumb,pc_event_add_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206262,thumb,pc_reminder_change_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082062d0,thumb,pc_message_mark_read_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206340,thumb,pc_storage_letter_keep,pc,L1,inferred: from its code
+0x0820634a,thumb,pc_contact_change_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082063b8,thumb,pc_contact_delete_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206404,thumb,pc_contact_add_do,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820648c,thumb,pc_contact_test_command,pc,L1,inferred: from its code and what it calls
+0x082064e4,thumb,pc_message_text_insert_command,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08206536,thumb,pc_text_to_hex_unused,pc,L1,"inferred: from its code, what it calls and the texts it uses: the text it makes isn't used"
+0x08206596,thumb,pc_browser_command,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082065ee,thumb,pc_browser_text_insert_command,pc,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820669c,thumb,font_style_get,pc,L1,inferred: from its code

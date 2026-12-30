@@ -148,11 +148,131 @@ address,kind,name,module,level,evidence
 0x080ca64c,thumb,sound_codec_records_load,sound,L2,int (void): reads as many records of item 0x1aa as item 0x1a9 says into a list; inferred: from its code
 0x080ca8f8,thumb,sound_codec_switches_get,sound,L2,"int (*name, which, *out): the eight switches in a halfword of a record, from +0x14 on, a byte each; inferred: from its code"
 0x080cab1c,thumb,sound_speech_records_load,sound,L2,int (void): reads as many records of item 0x1b0 as item 0x1ae says into a list; inferred: from its code
+0x0818ee28,thumb,sound_word_42fb4cc_get,sound,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0818ee2e,thumb,sound_play_2,sound,L1,inferred: from its code and what it calls
+0x0818ee64,thumb,sound_stop_2,sound,L1,inferred: from its code and what it calls
+0x0818ee80,thumb,sound_state_get_2,sound,L1,inferred: from its code and what it calls
+0x0818eeb8,thumb,sound_volume_set_2,sound,L1,inferred: from its code and what it calls
+0x0818eee4,thumb,sound_volume_get_2,sound,L1,inferred: from its code and what it calls
+0x0818ef1e,thumb,sound_route_set_2,sound,L1,inferred: from its code and what it calls
+0x0818ef46,thumb,sound_output_set,sound,L1,inferred: from its code and what it calls
+0x0818ef6e,thumb,sound_kind_volume_set,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818efae,thumb,sound_all_volume_apply,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818efcc,thumb,sound_route_get_2,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818effc,thumb,sound_routes_restore,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f01a,thumb,sound_routes_update,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f038,thumb,sound_begin,sound,L1,inferred: from its code and what it calls
+0x0818f044,thumb,sound_service_find,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f076,thumb,sound_service_priority_get,sound,L1,inferred: from its code and what it calls
+0x0818f0a8,thumb,sound_tone_open,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f13a,thumb,sound_tone_play,sound,L1,inferred: from its code and what it calls
+0x0818f15c,thumb,sound_tone_play_usual,sound,L1,inferred: from its code and what it calls
+0x0818f16e,thumb,sound_tone_play_to,sound,L1,inferred: from its code and what it calls
+0x0818f1a6,thumb,sound_tone_stop,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f1b8,thumb,sound_vibration_play,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f2f4,thumb,sound_vibration_stop,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f320,thumb,sound_command_14_send,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f33c,thumb,sound_loopback_switch,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f3b0,thumb,sound_value_1d_get,sound,L1,inferred: from its code and what it calls
+0x0818f3ea,thumb,sound_named_service_open,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f42a,thumb,sound_named_service_close,sound,L1,inferred: from its code and what it calls
+0x0818f444,thumb,sound_value_1a_get,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f472,thumb,sound_value_1b_set,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f492,thumb,sound_command_6_send,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f4ba,thumb,sound_key_tone_stop,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0818f4e2,thumb,sound_headset_loop_switch,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08191f5c,thumb,sound_volume_step_set,sound,L1,inferred: from its code
+0x08191f62,thumb,media_volume_set,sound,L1,inferred: from its code and what it calls
+0x08191f8c,thumb,media_volume_last_get,sound,L1,inferred: from its code
+0x08191f92,thumb,sound_play_stop,sound,L1,inferred: from its code and what it calls
+0x08191fb6,thumb,sound_message_tone_stop,sound,L1,inferred: from its code and what it calls
+0x08191fcc,thumb,sound_kind_is_allowed,sound,L1,inferred: from its code and what it calls
 0x0819200a,thumb,sound_allowed,sound,L1,"int (kind, ...): whether a sound of this kind may play now; in a call items 0xd59 and 0xd5a say it for a second call and a message; inferred: from its code"
+0x081920fa,thumb,sound_vibration_switch,sound,L1,inferred: from its code and what it calls
+0x08192142,thumb,sound_vibration_is_on,sound,L1,inferred: from its code
+0x08192148,thumb,sound_vibration_switch_strong,sound,L1,inferred: from its code and what it calls
+0x08192190,thumb,sound_vibration_note_end,sound,L1,inferred: from its code
+0x0819219c,thumb,sound_vibration_play_for,sound,L1,inferred: from its code and what it calls
+0x081921f6,thumb,sound_vibration_timers_stop,sound,L1,inferred: from its code and what it calls
+0x08192228,thumb,sound_vibration_pattern_step,sound,L1,inferred: from its code and what it calls
+0x0819226e,thumb,sound_vibration_pattern_start,sound,L1,inferred: from its code and what it calls
+0x081922a2,thumb,sound_vibration_time_over,sound,L1,inferred: from its code and what it calls
+0x081922cc,thumb,sound_vibration_start_for_time,sound,L1,inferred: from its code and what it calls
+0x0819230e,thumb,sound_volume_step_byte_set,sound,L1,inferred: from its code
+0x08192314,thumb,sound_kind_playing_get,sound,L1,inferred: from its code
+0x0819231a,thumb,sound_play_ended,sound,L1,inferred: from its code and what it calls
+0x08192368,thumb,sound_ring_of_kind_get,sound,L1,inferred: from its code and what it calls
+0x08192408,thumb,sound_ring_play,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0819256e,thumb,sound_message_tone_get,sound,L1,inferred: from its code and what it calls
+0x081925d0,thumb,sound_ring_tone_get,sound,L1,inferred: from its code and what it calls
+0x0819262e,thumb,sound_ring_file_play,sound,L1,inferred: from its code and what it calls
 0x08192808,thumb,beep_in_call,sound,L2,"void (_, ms): a short tone, when item 0xd5b allows it; inferred: from its code"
+0x08192842,thumb,sound_kind_is_playing,sound,L1,inferred: from its code
 0x0819285c,thumb,sound_of_kind_play,sound,L2,"void (sim, _, _, _, kind, then): plays a sound by its kind, with the tone and the volume of the profile; the kinds 0x14 to 0x16 are short tones in a call; inferred: from its code"
+0x08192960,thumb,sound_play_stop_call,sound,L1,inferred: from its code and what it calls
+0x08192968,thumb,sound_play_stop_call_2,sound,L1,inferred: from its code and what it calls
+0x08192970,thumb,sound_built_in_play,sound,L1,inferred: from its code and what it calls
+0x081929d0,thumb,sound_built_in_play_usual,sound,L1,inferred: from its code and what it calls
+0x081929e6,thumb,sound_volume_step_apply,sound,L1,inferred: from its code and what it calls
+0x08192a1c,thumb,sound_volume_set_and_apply,sound,L1,inferred: from its code and what it calls
+0x08192a34,thumb,sound_volume_counting_get,sound,L1,inferred: from its code and what it calls
+0x08192a4a,thumb,call_volume_store,sound,L1,inferred: from its code and what it calls
+0x08192a5e,thumb,list_line_with_softkeys_add,sound,L1,inferred: from its code and what it calls
+0x08192aa8,thumb,list_line_with_ok_back_add,sound,L1,inferred: from its code and what it calls
+0x08192ac0,thumb,list_line_of_two_texts_add,sound,L1,inferred: from its code and what it calls
+0x08192b12,thumb,list_lines_numbered_add,sound,L1,inferred: from its code and what it calls
+0x08192bc8,thumb,settings_old_ring_kinds_fill,sound,L1,inferred: from its code and what it calls
+0x08192c24,thumb,settings_old_ring_choices_fill,sound,L1,inferred: from its code and what it calls
+0x08192c7c,thumb,settings_old_built_in_tone_preview,sound,L1,inferred: from its code and what it calls
+0x08192ca6,thumb,settings_old_ring_file_set,sound,L1,inferred: from its code and what it calls
+0x08192cf0,thumb,settings_old_built_in_ring_set,sound,L1,inferred: from its code and what it calls
+0x08192d10,thumb,settings_old_message_tones_fill,sound,L1,inferred: from its code and what it calls
+0x08192db0,thumb,alarm_tone_name_make,sound,L1,inferred: from its code and what it calls
+0x08192e42,thumb,sound_memory_play,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08192eec,thumb,sound_file_play,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081930ac,thumb,sound_volume_set_if_playing,sound,L1,inferred: from its code and what it calls
+0x081930bc,thumb,sound_play_and_vibration_stop,sound,L1,inferred: from its code and what it calls
+0x08193126,thumb,sound_ring_preview,sound,L1,inferred: from its code and what it calls
+0x08193162,thumb,sound_ring_play_with_vibration,sound,L1,inferred: from its code and what it calls
+0x08193222,thumb,sound_preview_timer_is,sound,L1,inferred: from its code
+0x08193238,thumb,sound_preview_timer_runs,sound,L1,inferred: from its code
+0x08193244,thumb,sound_preview_timer_start,sound,L1,inferred: from its code and what it calls
+0x0819325a,thumb,sound_preview_timer_stop,sound,L1,inferred: from its code and what it calls
+0x0819326a,thumb,sound_preview_vibration_start,sound,L1,inferred: from its code and what it calls
+0x08193296,thumb,sound_preview_vibration_stop,sound,L1,inferred: from its code and what it calls
+0x081932b4,thumb,sound_volume_reset_apply,sound,L1,inferred: from its code and what it calls
+0x081932c4,thumb,sound_play_error_show,sound,L1,inferred: from its code and what it calls
+0x081932da,thumb,sound_preview_failed,sound,L1,inferred: from its code and what it calls
+0x081932f2,thumb,settings_old_ring_file_or_built_in_fill,sound,L1,inferred: from its code and what it calls
+0x0819334c,thumb,sound_kind_is_known_and_playing,sound,L1,inferred: from its code
+0x08193362,thumb,sound_torch_blink_step,sound,L1,inferred: from its code and what it calls
+0x081933a2,thumb,sound_ring_steps_next,sound,L1,inferred: from its code and what it calls
+0x08193606,thumb,sound_ring_stop,sound,L1,inferred: from its code and what it calls
+0x08193650,thumb,sound_ring_start,sound,L1,inferred: from its code and what it calls
+0x08193768,thumb,sound_ring_is_on,sound,L1,inferred: from its code
+0x08193774,thumb,sound_play_end_tell,sound,L1,inferred: from its code
+0x08193780,thumb,sound_vibration_strength_get,sound,L1,inferred: from its code
+0x081d6d24,thumb,sound_service_of_handle_get,sound,L1,inferred: from its code and what it calls
+0x081d6d84,thumb,sound_service_open,sound,L1,inferred: from its code and what it calls
+0x081d6e06,thumb,sound_service_close,sound,L1,inferred: from its code and what it calls
+0x081d6e4a,thumb,sound_service_start,sound,L1,inferred: from its code and what it calls
+0x081d6e8e,thumb,sound_service_command,sound,L1,inferred: from its code and what it calls
+0x081d6ed8,thumb,sound_service_register,sound,L1,inferred: from its code and what it calls
+0x081d6f1c,thumb,sound_service_command_by_name,sound,L1,inferred: from its code and what it calls
+0x081d6f98,thumb,sound_services_init,sound,L1,"inferred: from its code, what it calls and the texts it uses"
 0x081e85fa,thumb,sound_codec_volume_set,sound,L2,"int (step, kind): sets the codec's gain and the gain of the samples from a record of item 0x1aa, +0x40 on, for a step of the volume; inferred: from its code"
 0x081e8fd2,thumb,radio_volume_set,sound,L2,"void (step, kind): the same for the radio, whose codec gains are from +0x19a on; inferred: from its code"
 0x081f0a2a,thumb,tones_next,sound,L2,"void (void): plays the next tone of a table through 0x04050a5c, a frequency and a time each, and sets a timer for the time; after the last one it begins again; inferred: from its code"
+0x0822bee4,thumb,audio_mix_buffers_get,sound,L1,inferred: from its code and what it calls
+0x0822c130,thumb,audio_mix_steps,sound,L1,inferred: from its code and what it calls
+0x0822c258,thumb,sound_dump_ring_check,sound,L1,inferred: from its code and what it calls
+0x0822c2e4,thumb,sound_dump_stream_make,sound,L1,inferred: from its code
+0x0822c348,thumb,sound_dump_stream_clear,sound,L1,inferred: from its code
+0x0822c368,thumb,sound_dump_stream_to_uart_switch,sound,L1,inferred: from its code and what it calls
 0x0822c53a,thumb,sound_dump_file_open,sound,L2,"int (on, which): opens or closes a file of samples for a test; inferred: from its code"
+0x0822c740,thumb,sound_dump_stream_open,sound,L1,inferred: from its code and what it calls
 0x0822c762,thumb,sound_dump_settings_load,sound,L2,"int (void): how the test's files of samples are written, from +0x1f2 and +0x1f6 of a record of item 0x1aa; inferred: from its code"
+0x0822c7e2,thumb,sound_dump_switch,sound,L1,inferred: from its code and what it calls
+0x0822c860,thumb,sound_dump_samples_put,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822c9ae,thumb,sound_dump_thread_start,sound,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822c9ec,thumb,sound_dump_file_name_make,sound,L1,"inferred: from its code, what it calls and the texts it uses"

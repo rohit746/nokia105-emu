@@ -6,17 +6,77 @@ address,kind,name,module,level,evidence
 0x0805031e,thumb,profile_quick_open,profile,L1,opens window 0x9; inferred: it passes the table at 0x082a5c78
 0x08192a3e,thumb,call_volume_get,profile,L2,"int (void): the active profile's value 4, its byte 2, the volume of a call; inferred: from its code"
 0x081ad3d4,thumb,profile_active_load,profile,L1,"void (void): reads items 0xd9b and 0xd9c, the active profile and the one before; inferred: from its code"
+0x081ad49a,thumb,settings_old_profile_name_fill,profile,L1,inferred: from its code and what it calls
 0x081ad570,thumb,profile_copy,profile,L2,"void (profile, *to): copies a profile, 616 bytes; inferred: from its code"
+0x081ad58c,thumb,profile_rename,profile,L1,inferred: from its code and what it calls
+0x081ad600,thumb,settings_old_profiles_fill,profile,L1,inferred: from its code and what it calls
+0x081ad6aa,thumb,settings_old_profile_name_store,profile,L1,inferred: from its code and what it calls
+0x081ad822,thumb,profile_current_get,profile,L1,inferred: from its code
+0x081ad82e,thumb,profile_word_42fd08d_set,profile,L1,inferred: from its code: writes its argument there; what the value means is not known
 0x081ad834,thumb,profile_before_set,profile,L2,void (profile): writes item 0xd9c; inferred: from its code
+0x081ad844,thumb,profile_current_store,profile,L1,inferred: from its code and what it calls
+0x081ad868,thumb,profile_is_current,profile,L1,inferred: from its code
+0x081ad878,thumb,profile_current_set,profile,L1,inferred: from its code and what it calls
+0x081ad896,thumb,settings_old_profile_remove,profile,L1,inferred: from its code and what it calls
 0x081ad912,thumb,profile_own_set,profile,L2,int (void): marks the active profile as the owner's own at +0x263 and gives it a name when it has none; 1; inferred: from its code
+0x081ad9f2,thumb,settings_old_profile_of_line_get,profile,L1,inferred: from its code and what it calls
 0x081ada48,thumb,profile_counting_get,profile,L2,"byte (void): the profile whose values count: item 0xd9b, or 0xd9c when item 0xd63 is on; inferred: from its code"
+0x081ada56,thumb,profile_word_42fd08f_get,profile,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x081ada5c,thumb,profile_value_get,profile,L2,"int (_, profile, which): one value of a profile, by its number: 22 of them, the bytes 0 to 0x10 and 0x260 to 0x264 in another order; inferred: from its code"
+0x081adae6,thumb,profile_value_get_2,profile,L1,inferred: from its code and what it calls
+0x081adaee,thumb,profile_word_42fd08d_get,profile,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081adaf4,thumb,profile_word_4346c04_set,profile,L1,inferred: from its code: writes its argument there; what the value means is not known
 0x081adafa,thumb,profile_value_set,profile,L2,"void (profile, which, ...): writes one value of a profile, by its number; inferred: from its code"
+0x081adc2a,thumb,profile_edited_value_get,profile,L1,inferred: from its code and what it calls
+0x081adc32,thumb,profile_counting_value_get,profile,L1,inferred: from its code and what it calls
+0x081adc48,thumb,profile_edited_value_set,profile,L1,inferred: from its code and what it calls
+0x081adc5a,thumb,profile_current_value_set,profile,L1,inferred: from its code and what it calls
+0x081adc6e,thumb,profile_value_set_in,profile,L1,inferred: from its code and what it calls
 0x081adc7c,thumb,sound_volume_of_kind,profile,L2,"int (profile, kind): the volume for a kind of sound, from the profile or a fixed one; inferred: from its code"
+0x081adce8,thumb,profile_message_tone_number_get,profile,L1,inferred: from its code and what it calls
+0x081adcfc,thumb,profile_ring_tone_number_get,profile,L1,inferred: from its code and what it calls
 0x081add10,thumb,sound_tone_of_kind,profile,L2,"int (sim, profile, kind): the tone for a kind of sound; inferred: from its code"
+0x081adde0,thumb,profile_volume_of_sound_kind_get,profile,L1,inferred: from its code and what it calls
+0x081adde8,thumb,profile_tone_of_sound_kind_get,profile,L1,inferred: from its code and what it calls
+0x081addfe,thumb,profile_volume_counting_get,profile,L1,inferred: from its code and what it calls
+0x081ade0e,thumb,settings_old_tone_preview_ended,profile,L1,inferred: from its code
+0x081ade1a,thumb,settings_old_volume_preview,profile,L1,inferred: from its code and what it calls
+0x081aded8,thumb,settings_old_tone_line_preview,profile,L1,inferred: from its code and what it calls
+0x081adef8,thumb,settings_old_tone_preview,profile,L1,inferred: from its code and what it calls
+0x081adf24,thumb,settings_old_tone_lines_fill,profile,L1,inferred: from its code and what it calls
+0x081adfdc,thumb,profile_word_42fd089_set,profile,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081adfe2,thumb,settings_old_tone_timer_stop,profile,L1,inferred: from its code and what it calls
+0x081adff6,thumb,settings_old_tone_timer_start,profile,L1,inferred: from its code and what it calls
+0x081ae020,thumb,settings_old_ring_kind_preview,profile,L1,inferred: from its code and what it calls
+0x081ae0e2,thumb,settings_old_ring_preview_stop,profile,L1,inferred: from its code and what it calls
+0x081ae0f6,thumb,settings_old_ring_style_preview,profile,L1,inferred: from its code and what it calls
+0x081ae1be,thumb,settings_old_tone_kind_preview,profile,L1,inferred: from its code and what it calls
+0x081ae20e,thumb,settings_old_tone_kind_preview_stop,profile,L1,inferred: from its code and what it calls
+0x081ae248,thumb,settings_old_tone_preview_stop,profile,L1,inferred: from its code and what it calls
+0x081ae262,thumb,profile_nothing_1ae262,profile,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081ae264,thumb,settings_old_tone_timer_start_for,profile,L1,inferred: from its code and what it calls
+0x081ae27a,thumb,settings_old_tone_timer_is,profile,L1,inferred: from its code
+0x081ae294,thumb,profile_word_42fd089_get,profile,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081ae29a,thumb,profile_tone_of_kind_4_get,profile,L1,inferred: from its code and what it calls
 0x081ae2a4,thumb,profile_tone_file_read,profile,L2,"int (kind, profile, *to, more, *path): reads the name of a tone's file, 0x202 bytes, from envset.ini; inferred: from its code"
+0x081ae2fe,thumb,profile_tone_file_path_make,profile,L1,inferred: from its code and what it calls
+0x081ae330,thumb,profile_ring_tone_get,profile,L1,inferred: from its code and what it calls
+0x081ae3a0,thumb,profile_message_tone_get,profile,L1,inferred: from its code and what it calls
+0x081ae448,thumb,alarm_tone_number_store,profile,L1,inferred: from its code and what it calls
+0x081ae48c,thumb,alarm_tone_number_get,profile,L1,inferred: from its code and what it calls
 0x081ae4ac,thumb,profile_tone_file_write,profile,L2,"int (kind, profile, name by value, more, *path): writes it, and makes the file longer when it has to; inferred: from its code"
+0x081ae524,thumb,profile_ring_tone_file_set,profile,L1,inferred: from its code and what it calls
+0x081ae5ca,thumb,profile_message_tone_file_set,profile,L1,inferred: from its code and what it calls
+0x081ae664,thumb,profile_ring_tone_built_in_set,profile,L1,inferred: from its code and what it calls
+0x081ae6b2,thumb,profile_message_tone_built_in_set,profile,L1,inferred: from its code and what it calls
+0x081ae71e,thumb,settings_old_key_tone_keep_and_quiet,profile,L1,inferred: from its code and what it calls
+0x081ae754,thumb,settings_old_key_tone_restore,profile,L1,inferred: from its code and what it calls
+0x081ae774,thumb,test_profile_1_set,profile,L1,inferred: from its code and what it calls
+0x081ae77e,thumb,test_profile_0_set,profile,L1,inferred: from its code and what it calls
+0x081ae788,thumb,profile_tone_file_path_make_call,profile,L1,inferred: from its code and what it calls
+0x081ae790,thumb,profile_tone_file_read_call,profile,L1,inferred: from its code and what it calls
 0x081ae7a0,thumb,profile_kept_change,profile,L2,"void (profile, *from): changes the profile that is kept in memory; inferred: from its code"
+0x081ae7ba,thumb,profile_edited_tone_get,profile,L1,inferred: from its code and what it calls
 0x081d8ece,thumb,headset_profile_take,profile,L2,void (void): keeps the active profile in item 0xda5 and takes that of the headset; inferred: from its code
 0x081d8ef6,thumb,headset_profile_leave,profile,L2,void (void): takes the profile of item 0xda5 again; inferred: from its code
 0x082a5c78,label,profile_quick_table,profile,L1,"observed: the tags of window 0009, up to 0xf029; 0x081ac038 reads it"

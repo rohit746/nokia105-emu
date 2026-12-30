@@ -1,0 +1,280 @@
+address,kind,name,module,level,evidence
+0x0806f8cc,thumb,mn_sim_signal_1608_send,mm,L1,inferred: from its code and what it calls
+0x0806f93a,thumb,mn_sim_signal_1601_send,mm,L1,inferred: from its code and what it calls
+0x0806f970,thumb,mn_sim_signal_165a_send,mm,L1,inferred: from its code and what it calls
+0x0806f9a6,thumb,mm_identity_update_send,mm,L1,inferred: from its code and what it calls
+0x0806fade,thumb,mm_location_update_send,mm,L1,inferred: from its code and what it calls
+0x0806fbc6,thumb,mm_detach_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fc00,thumb,mm_plmn_list_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fc36,thumb,mm_plmn_list_stop_send,mm,L1,inferred: from its code and what it calls
+0x0806fc6c,thumb,rr_signal_1e11_send,mm,L1,inferred: from its code and what it calls
+0x0806fcaa,thumb,sim_pin_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fd20,thumb,mm_plmn_data_update_send,mm,L1,inferred: from its code and what it calls
+0x0806fd66,thumb,mm_deactivate_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fd9c,thumb,cc_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fde6,thumb,smr_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fe30,thumb,smc_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806fe80,thumb,ss_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806feca,thumb,rr_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806ff18,thumb,mm_routing_req_send,mm,L1,inferred: from its code and what it calls
+0x0806ffa4,thumb,mm_cipher_key_update_send,mm,L1,inferred: from its code and what it calls
+0x080857ac,thumb,mm_state_init,mm,L1,inferred: from its code and what it calls
+0x08085a3a,thumb,mm_returns_1_085a3a,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08085a3e,thumb,mm_detach_req,mm,L1,inferred: from its code and what it calls
+0x08085ac4,thumb,mm_plmn_list_req,mm,L1,inferred: from its code and what it calls
+0x08085cd6,thumb,mm_plmn_list_stop,mm,L1,inferred: from its code and what it calls
+0x08085cee,thumb,mm_identity_update,mm,L1,inferred: from its code and what it calls
+0x08085d26,thumb,mm_location_update,mm,L1,inferred: from its code and what it calls
+0x08085ea6,thumb,mm_cipher_key_update,mm,L1,inferred: from its code and what it calls
+0x08085ed4,thumb,mm_plmn_data_update,mm,L1,inferred: from its code and what it calls
+0x08085ef6,thumb,mm_deactivate_req,mm,L1,inferred: from its code and what it calls
+0x08085f14,thumb,mm_routing_req,mm,L1,inferred: from its code
+0x08085fa6,thumb,mm_rel_req,mm,L1,inferred: from its code and what it calls
+0x08085fe0,thumb,mm_data_req,mm,L1,inferred: from its code and what it calls
+0x08086008,thumb,mm_reest_req,mm,L1,inferred: from its code and what it calls
+0x08086042,thumb,mm_signal_5612,mm,L1,inferred: from its code and what it calls
+0x0808605e,thumb,mm_cipher_key_ind,mm,L1,inferred: from its code and what it calls
+0x080860da,thumb,mm_auth_cnf,mm,L1,inferred: from its code and what it calls
+0x08086156,thumb,mm_rr_est_ind,mm,L1,inferred: from its code and what it calls
+0x080861bc,thumb,mm_rr_est_cnf,mm,L1,inferred: from its code and what it calls
+0x080861f0,thumb,mm_rr_rel_ind,mm,L1,inferred: from its code and what it calls
+0x08086228,thumb,mm_rr_sync_ind,mm,L1,inferred: from its code and what it calls
+0x08086276,thumb,mm_rr_data_ind,mm,L1,inferred: from its code and what it calls
+0x0808629a,thumb,mm_rr_est_fail_ind,mm,L1,inferred: from its code and what it calls
+0x080862dc,thumb,mm_rr_cell_selected_ind,mm,L1,inferred: from its code and what it calls
+0x0808633c,thumb,mm_returns_1_08633c,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08086340,thumb,mm_returns_1_086340,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08086344,thumb,mm_rr_plmn_list_ind,mm,L1,inferred: from its code and what it calls
+0x08086396,thumb,mm_returns_1_086396,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0808639a,thumb,mm_signal_560c,mm,L1,inferred: from its code
+0x080863ba,thumb,mm_sms_failed_ind,mm,L1,inferred: from its code and what it calls
+0x080863e4,thumb,mm_test_data_req,mm,L1,inferred: from its code and what it calls
+0x08086414,thumb,mm_t3210_expired,mm,L1,inferred: from its code and what it calls
+0x08086438,thumb,mm_t3211_expired,mm,L1,inferred: from its code and what it calls
+0x08086472,thumb,mm_t3212_expired,mm,L1,inferred: from its code and what it calls
+0x080864bc,thumb,mm_t3213_expired,mm,L1,inferred: from its code and what it calls
+0x080864f6,thumb,mm_t3220_expired,mm,L1,inferred: from its code and what it calls
+0x0808651a,thumb,mm_t3230_expired,mm,L1,inferred: from its code and what it calls
+0x0808653e,thumb,mm_t3240_expired,mm,L1,inferred: from its code and what it calls
+0x08086590,thumb,mm_thplmn_expired,mm,L1,inferred: from its code and what it calls
+0x0808659e,thumb,mm_tacc_rej_expired,mm,L1,inferred: from its code and what it calls
+0x080865bc,thumb,mm_tacc_bar_expired,mm,L1,inferred: from its code and what it calls
+0x080865fe,thumb,mm_thplmn_reg_expired,mm,L1,inferred: from its code and what it calls
+0x08086618,thumb,mm_tlimit_search_plmn_expired,mm,L1,inferred: from its code and what it calls
+0x08086626,thumb,mm_tlu_acc_retry_expired,mm,L1,inferred: from its code and what it calls
+0x08086660,thumb,mm_tnetwork_fail_wait_expired,mm,L1,inferred: from its code and what it calls
+0x08086686,thumb,mm_t3214_expired,mm,L1,inferred: from its code and what it calls
+0x08086694,thumb,mm_t3216_expired,mm,L1,inferred: from its code and what it calls
+0x080866a4,thumb,mm_byte_8c_get,mm,L1,inferred: from its code
+0x080866b0,thumb,mm_word_bac_get,mm,L1,inferred: from its code
+0x080866c0,thumb,mm_state_name_make,mm,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080866f8,thumb,mm_state_trace,mm,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08086780,thumb,mm_own_state_get,mm,L1,inferred: from its code and what it calls
+0x080867bc,thumb,mm_hplmn_period_get,mm,L1,inferred: from its code and the texts it uses
+0x080dd34c,thumb,mm_registration_begin,mm,L1,inferred: from its code and what it calls
+0x080dd3b2,thumb,plmn_list_add,mm,L1,inferred: from its code and what it calls
+0x080dd41c,thumb,mm_home_plmn_get,mm,L1,inferred: from its code and what it calls
+0x080dd440,thumb,mm_areas_all_forbidden,mm,L1,inferred: from its code
+0x080dd50e,thumb,mm_found_plmn_choose,mm,L1,inferred: from its code and what it calls
+0x080dd5e2,thumb,mm_wanted_plmn_choose,mm,L1,inferred: from its code and what it calls
+0x080dd834,thumb,mm_found_plmn_add,mm,L1,inferred: from its code and what it calls
+0x080dd8b6,thumb,plmn_list_add_long,mm,L1,inferred: from its code and what it calls
+0x080dd920,thumb,mm_wanted_plmn_list_make_automatic,mm,L1,inferred: from its code and what it calls
+0x080dda6a,thumb,mm_wanted_plmn_list_make,mm,L1,inferred: from its code and what it calls
+0x080ddac6,thumb,mm_search_begin,mm,L1,inferred: from its code and what it calls
+0x080ddb4a,thumb,mm_hplmn_period_seconds_get,mm,L1,inferred: from its code
+0x080ddb7c,thumb,network_country_is_same,mm,L1,inferred: from its code
+0x080ddbcc,thumb,mm_hplmn_search_is_needed,mm,L1,inferred: from its code and what it calls
+0x080ddd22,thumb,mm_hplmn_timer_start,mm,L1,inferred: from its code and what it calls
+0x080dde32,thumb,mm_idle_state_begin,mm,L1,inferred: from its code and what it calls
+0x080de018,thumb,mm_cell_selected_start,mm,L1,inferred: from its code and what it calls
+0x080de074,thumb,mm_search_lists_clear,mm,L1,inferred: from its code
+0x080de08a,thumb,mm_search_begin_from,mm,L1,inferred: from its code and what it calls
+0x080de0dc,thumb,mm_plmn_is_equivalent,mm,L1,inferred: from its code and what it calls
+0x080de14e,thumb,mm_plmn_is_forbidden,mm,L1,inferred: from its code and what it calls
+0x080de26e,thumb,mm_cell_selected_normal,mm,L1,inferred: from its code and what it calls
+0x080de35a,thumb,mm_location_update_check,mm,L1,inferred: from its code and what it calls
+0x080de42e,thumb,mm_cell_selected_in_service,mm,L1,inferred: from its code and what it calls
+0x080de66c,thumb,mm_service_state_set_by,mm,L1,inferred: from its code
+0x080de69e,thumb,mm_location_is_unchanged,mm,L1,inferred: from its code and what it calls
+0x080de756,thumb,mm_cell_selected_manual,mm,L1,inferred: from its code and what it calls
+0x080de8f4,thumb,mm_cell_selected_by_state,mm,L1,inferred: from its code and what it calls
+0x080de952,thumb,mm_found_plmns_take,mm,L1,inferred: from its code and what it calls
+0x080de9aa,thumb,plmn_list_add_if_new,mm,L1,inferred: from its code
+0x080dea42,thumb,mm_sim_plmn_list_make,mm,L1,inferred: from its code and what it calls
+0x080deb2a,thumb,mm_background_plmn_choose,mm,L1,inferred: from its code and what it calls
+0x080deca4,thumb,mm_background_search_result,mm,L1,inferred: from its code and what it calls
+0x080def76,thumb,mm_background_plmns_take,mm,L1,inferred: from its code and what it calls
+0x080defe4,thumb,mm_plmn_is_equivalent_2,mm,L1,inferred: from its code and what it calls
+0x080df02c,thumb,mm_connection_end_state,mm,L1,inferred: from its code and what it calls
+0x080df144,thumb,mm_next_plmn_choose,mm,L1,inferred: from its code and what it calls
+0x080df260,thumb,mm_cell_selected_while_updating,mm,L1,inferred: from its code and what it calls
+0x080df34e,thumb,mm_cell_selected_while_connected,mm,L1,inferred: from its code and what it calls
+0x080df48c,thumb,mm_cell_selected_while_detaching,mm,L1,inferred: from its code and what it calls
+0x080df4c4,thumb,mm_equal_plmns_clear,mm,L1,inferred: from its code and what it calls
+0x080df4ea,thumb,mm_thplmn_reg_do,mm,L1,inferred: from its code and what it calls
+0x080df530,thumb,mm_hplmn_search_do,mm,L1,inferred: from its code and what it calls
+0x080df572,thumb,mm_last_plmn_get,mm,L1,inferred: from its code
+0x080df58e,thumb,plmn_tried_list_has_call,mm,L1,inferred: from its code and what it calls
+0x080df5a0,thumb,mm_first_plmn_choose,mm,L1,inferred: from its code and what it calls
+0x080df60c,thumb,mm_limited_service_begin,mm,L1,inferred: from its code and what it calls
+0x080df644,thumb,mm_location_has_changed,mm,L1,inferred: from its code
+0x080df6d2,thumb,mm_cell_change_kind_get,mm,L1,inferred: from its code
+0x080df75c,thumb,mm_cm_service_request_fill,mm,L1,inferred: from its code and what it calls
+0x080df7da,thumb,mm_cm_service_request_start,mm,L1,inferred: from its code and what it calls
+0x080df820,thumb,mm_connection_count_add,mm,L1,inferred: from its code and what it calls
+0x080df878,thumb,mm_cm_service_request_send,mm,L1,inferred: from its code and what it calls
+0x080df8fe,thumb,mm_connection_keep,mm,L1,inferred: from its code and what it calls
+0x080df946,thumb,mm_connection_request_normal,mm,L1,inferred: from its code and what it calls
+0x080dfa2a,thumb,mm_connection_request_limited,mm,L1,inferred: from its code and what it calls
+0x080dfaae,thumb,mm_connection_request_searching,mm,L1,inferred: from its code and what it calls
+0x080dfbc6,thumb,mm_connection_count_remove,mm,L1,inferred: from its code and what it calls
+0x080dfc4c,thumb,mm_connection_waiting_fail,mm,L1,inferred: from its code and what it calls
+0x080dfc82,thumb,mm_cm_service_request_after_update,mm,L1,inferred: from its code and what it calls
+0x080dfcc2,thumb,mm_sync_state_keep,mm,L1,inferred: from its code
+0x080dfcf2,thumb,mm_sync_while_requesting,mm,L1,inferred: from its code and what it calls
+0x080dfd90,thumb,mm_sync_while_adding,mm,L1,inferred: from its code and what it calls
+0x080dfe04,thumb,mm_sync_while_connected,mm,L1,inferred: from its code and what it calls
+0x080dfe58,thumb,mm_reestablish_fill,mm,L1,inferred: from its code and what it calls
+0x080dfeb8,thumb,mm_reestablish_start,mm,L1,inferred: from its code and what it calls
+0x080dff1c,thumb,mm_connection_counts_clear,mm,L1,inferred: from its code and what it calls
+0x080dff4c,thumb,mm_connection_rel,mm,L1,inferred: from its code and what it calls
+0x080dffd6,thumb,mm_connection_next_start,mm,L1,inferred: from its code and what it calls
+0x080e003c,thumb,mm_connection_network_result,mm,L1,inferred: from its code and what it calls
+0x080e00e8,thumb,mm_connection_rr_est_cnf,mm,L1,inferred: from its code and what it calls
+0x080e011c,thumb,mm_connection_rr_est_ind_idle,mm,L1,inferred: from its code and what it calls
+0x080e016e,thumb,mm_connection_rr_est_ind,mm,L1,inferred: from its code and what it calls
+0x080e01e2,thumb,mm_connection_released,mm,L1,inferred: from its code and what it calls
+0x080e0312,thumb,mm_connection_fail_all,mm,L1,inferred: from its code and what it calls
+0x080e0374,thumb,mm_connection_rr_rel_ind,mm,L1,inferred: from its code and what it calls
+0x080e03de,thumb,mm_est_fail_cause_do,mm,L1,inferred: from its code and what it calls
+0x080e0552,thumb,mm_connection_est_fail,mm,L1,inferred: from its code and what it calls
+0x080e067e,thumb,mm_connection_first_message,mm,L1,inferred: from its code and what it calls
+0x080e0712,thumb,mm_connection_data,mm,L1,inferred: from its code and what it calls
+0x080e07c4,thumb,mm_abort_take,mm,L1,inferred: from its code and what it calls
+0x080e0844,thumb,mm_cm_service_reject_take,mm,L1,inferred: from its code and what it calls
+0x080e094a,thumb,mm_cm_service_accept_take,mm,L1,inferred: from its code and what it calls
+0x080e0a04,thumb,mm_connection_data_ind,mm,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e0b04,thumb,mm_t3230_request_timeout,mm,L1,inferred: from its code and what it calls
+0x080e0b66,thumb,mm_t3230_add_timeout,mm,L1,inferred: from its code and what it calls
+0x080e0baa,thumb,mm_connection_rel_in_dedicated_state,mm,L1,inferred: from its code and what it calls
+0x080e0c0c,thumb,mm_connection_rel_connected,mm,L1,inferred: from its code and what it calls
+0x080e0c74,thumb,mm_connection_rel_requesting,mm,L1,inferred: from its code and what it calls
+0x080e0ce0,thumb,mm_connection_rel_adding,mm,L1,inferred: from its code and what it calls
+0x080e0d50,thumb,mm_connection_first_message_check,mm,L1,inferred: from its code and what it calls
+0x080ff010,thumb,mm_emergency_numbers_decode,mm,L1,inferred: from its code and what it calls
+0x080ff09e,thumb,mm_network_name_decode,mm,L1,inferred: from its code and what it calls
+0x080ff148,thumb,mm_information_decode,mm,L1,inferred: from its code and what it calls
+0x080ff270,thumb,mm_emergency_number_decode,mm,L1,inferred: from its code and what it calls
+0x080ff2f2,thumb,mm_time_decode,mm,L1,inferred: from its code
+0x080ff36e,thumb,classmark_band_bit_get,mm,L1,inferred: from its code and what it calls
+0x08248d68,thumb,mm_rr_est_req_send,mm,L1,inferred: from its code and what it calls
+0x08248dba,thumb,mm_rr_data_req_send,mm,L1,inferred: from its code and what it calls
+0x08248df0,thumb,mm_rr_abort_req_send,mm,L1,inferred: from its code and what it calls
+0x08248e16,thumb,mm_rr_activate_req_send,mm,L1,inferred: from its code and what it calls
+0x08248e76,thumb,mm_rr_deactivate_req_send,mm,L1,inferred: from its code and what it calls
+0x08248e98,thumb,mm_rr_plmn_list_req_send,mm,L1,inferred: from its code and what it calls
+0x08248eba,thumb,mm_rr_identity_send,mm,L1,inferred: from its code and what it calls
+0x08248f02,thumb,mm_rr_sim_data_send,mm,L1,inferred: from its code and what it calls
+0x08248fb2,thumb,mm_rr_equal_plmns_send,mm,L1,inferred: from its code and what it calls
+0x08248fe2,thumb,mm_location_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249018,thumb,mm_detached_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249042,thumb,mm_failure_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249088,thumb,mm_plmn_list_ind_send,mm,L1,inferred: from its code and what it calls
+0x082490c2,thumb,mm_registration_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249138,thumb,mm_signal_1335_send,mm,L1,inferred: from its code and what it calls
+0x08249188,thumb,mm_equal_plmns_ind_send,mm,L1,inferred: from its code and what it calls
+0x082491b6,thumb,mm_network_name_ind_send,mm,L1,inferred: from its code and what it calls
+0x082491f4,thumb,mm_sim_signal_1675_send,mm,L1,inferred: from its code and what it calls
+0x08249214,thumb,mm_sim_auth_req_send,mm,L1,inferred: from its code and what it calls
+0x0824926e,thumb,mm_sim_cipher_key_write_send,mm,L1,inferred: from its code and what it calls
+0x082492ac,thumb,mm_sim_location_write_send,mm,L1,inferred: from its code and what it calls
+0x08249300,thumb,mm_sim_bcch_list_write_send,mm,L1,inferred: from its code and what it calls
+0x08249374,thumb,mm_test_command_send,mm,L1,inferred: from its code and what it calls
+0x082493a6,thumb,mm_test_routing_send,mm,L1,inferred: from its code and what it calls
+0x08249470,thumb,mm_est_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249538,thumb,mm_est_cnf_send,mm,L1,inferred: from its code and what it calls
+0x08249556,thumb,mm_rel_ind_to_cc_send,mm,L1,inferred: from its code and what it calls
+0x0824959c,thumb,mm_rel_ind_to_ss_send,mm,L1,inferred: from its code and what it calls
+0x082495c4,thumb,mm_rel_ind_to_smc_send,mm,L1,inferred: from its code and what it calls
+0x082495ec,thumb,mm_rel_ind_send,mm,L1,inferred: from its code and what it calls
+0x082496f2,thumb,mm_data_ind_send,mm,L1,inferred: from its code and what it calls
+0x08249732,thumb,mm_reest_cnf_send,mm,L1,inferred: from its code and what it calls
+0x08249766,thumb,mm_error_ind_to_cc_send,mm,L1,inferred: from its code and what it calls
+0x08249790,thumb,mm_error_ind_to_ss_send,mm,L1,inferred: from its code and what it calls
+0x082497ba,thumb,mm_error_ind_to_smc_send,mm,L1,inferred: from its code and what it calls
+0x082497e4,thumb,mm_error_ind_send,mm,L1,inferred: from its code and what it calls
+0x0824984a,thumb,mm_sync_ind_send,mm,L1,inferred: from its code and what it calls
+0x0824987a,thumb,mm_sms_signal_4206_send,mm,L1,inferred: from its code and what it calls
+0x082498a0,thumb,mm_service_kind_get,mm,L1,inferred: from its code
+0x082498f8,thumb,mm_timer_stop,mm,L1,inferred: from its code and what it calls
+0x0824991e,thumb,mm_timers_stop,mm,L1,inferred: from its code and what it calls
+0x0824993e,thumb,mm_timer_is_running,mm,L1,inferred: from its code and what it calls
+0x0824996a,thumb,mm_seconds_get,mm,L1,inferred: from its code and what it calls
+0x08249972,thumb,mm_timer_index_get,mm,L1,inferred: from its code
+0x0824999c,thumb,mm_location_update_request_send,mm,L1,inferred: from its code and what it calls
+0x08249a40,thumb,mm_location_update_begin,mm,L1,inferred: from its code and what it calls
+0x08249a88,thumb,mm_location_update_connected,mm,L1,inferred: from its code and what it calls
+0x08249ab0,thumb,mm_t3212_start,mm,L1,inferred: from its code and what it calls
+0x08249ad2,thumb,mm_sim_location_delete,mm,L1,inferred: from its code and what it calls
+0x08249b08,thumb,mm_location_update_failed_do,mm,L1,inferred: from its code and what it calls
+0x08249c78,thumb,mm_location_update_end_after_failure,mm,L1,inferred: from its code and what it calls
+0x08249cf4,thumb,mm_location_area_not_allowed,mm,L1,inferred: from its code and what it calls
+0x08249d92,thumb,mm_location_area_not_allowed_2,mm,L1,inferred: from its code and what it calls
+0x08249e0a,thumb,mm_plmn_not_allowed,mm,L1,inferred: from its code and what it calls
+0x08249ebe,thumb,mm_subscriber_not_allowed,mm,L1,inferred: from its code and what it calls
+0x08249f2e,thumb,mm_location_update_reject_do,mm,L1,inferred: from its code and what it calls
+0x08249fa2,thumb,mm_location_update_released,mm,L1,inferred: from its code and what it calls
+0x08249fc0,thumb,mm_location_update_no_answer,mm,L1,inferred: from its code and what it calls
+0x0824a100,thumb,mm_location_update_est_fail,mm,L1,inferred: from its code and what it calls
+0x0824a11c,thumb,mm_location_update_est_ind,mm,L1,inferred: from its code and what it calls
+0x0824a18a,thumb,mm_status_send,mm,L1,inferred: from its code and what it calls
+0x0824a1be,thumb,mm_common_message_take,mm,L1,inferred: from its code and what it calls
+0x0824a260,thumb,mm_location_update_reject_take,mm,L1,inferred: from its code and what it calls
+0x0824a374,thumb,mm_location_update_accept_take,mm,L1,inferred: from its code and what it calls
+0x0824a578,thumb,mm_location_update_data_ind,mm,L1,inferred: from its code and what it calls
+0x0824a63a,thumb,mm_location_update_rel_ind,mm,L1,inferred: from its code and what it calls
+0x0824a660,thumb,mm_t3212_update,mm,L1,inferred: from its code and what it calls
+0x0824a6c8,thumb,mm_auth_answer_send,mm,L1,inferred: from its code and what it calls
+0x0824a752,thumb,mm_auth_answer_send_call,mm,L1,inferred: from its code and what it calls
+0x0824a754,thumb,mm_network_auth_failed,mm,L1,inferred: from its code and what it calls
+0x0824a832,thumb,mm_auth_failure_send,mm,L1,inferred: from its code and what it calls
+0x0824a916,thumb,mm_detach_done,mm,L1,inferred: from its code and what it calls
+0x0824a99a,thumb,mm_detach_finish,mm,L1,inferred: from its code and what it calls
+0x0824a9ec,thumb,mm_detach_message_send,mm,L1,inferred: from its code and what it calls
+0x0824aa80,thumb,mm_detach_from_idle,mm,L1,inferred: from its code and what it calls
+0x0824aacc,thumb,mm_detach_by_state,mm,L1,inferred: from its code and what it calls
+0x0824aaf6,thumb,mm_detach_from_connected,mm,L1,inferred: from its code and what it calls
+0x0824ab6e,thumb,mm_detach_from_updating,mm,L1,inferred: from its code and what it calls
+0x0824ab94,thumb,mm_detach_from_connection,mm,L1,inferred: from its code and what it calls
+0x0824abf8,thumb,mm_detach_connected,mm,L1,inferred: from its code and what it calls
+0x0824ac18,thumb,mm_detach_est_ind,mm,L1,inferred: from its code and what it calls
+0x0824ac8c,thumb,mm_detach_rel_ind,mm,L1,inferred: from its code and what it calls
+0x0824ac96,thumb,mm_detach_end,mm,L1,inferred: from its code and what it calls
+0x0824ad12,thumb,mm_detach_abort_and_end,mm,L1,inferred: from its code and what it calls
+0x0824ad24,thumb,mm_auth_reject_take,mm,L1,inferred: from its code and what it calls
+0x0824adc2,thumb,mm_tmsi_complete_send,mm,L1,inferred: from its code and what it calls
+0x0824ade6,thumb,mm_tmsi_command_take,mm,L1,inferred: from its code and what it calls
+0x0824ae6e,thumb,mm_identity_answer_send,mm,L1,inferred: from its code and what it calls
+0x0824aee6,thumb,mm_auth_request_take,mm,L1,inferred: from its code and what it calls
+0x0826f9f0,thumb,mm_mobile_identity_encode,mm,L1,inferred: from its code and what it calls
+0x0826fc10,thumb,mm_mobile_identity_decode,mm,L1,inferred: from its code
+0x0826fd60,thumb,mm_message_type_check,mm,L1,inferred: from its code
+0x0826fdfc,thumb,mm_cm_service_request_make,mm,L1,inferred: from its code and what it calls
+0x0826fe8c,thumb,mm_detach_make,mm,L1,inferred: from its code and what it calls
+0x0826fec8,thumb,mm_location_update_accept_decode,mm,L1,inferred: from its code and what it calls
+0x0827006e,thumb,mm_location_update_reject_decode,mm,L1,inferred: from its code
+0x08270080,thumb,mm_location_update_request_make,mm,L1,inferred: from its code and what it calls
+0x08270102,thumb,mm_auth_request_decode,mm,L1,inferred: from its code
+0x08270166,thumb,mm_auth_response_make,mm,L1,inferred: from its code and what it calls
+0x082701d0,thumb,mm_auth_failure_make,mm,L1,inferred: from its code and what it calls
+0x08270226,thumb,mm_identity_request_decode,mm,L1,inferred: from its code
+0x0827024a,thumb,mm_identity_response_make,mm,L1,inferred: from its code and what it calls
+0x08270278,thumb,mm_information_message_decode,mm,L1,inferred: from its code and what it calls
+0x0827028c,thumb,mm_tmsi_command_decode,mm,L1,inferred: from its code and what it calls
+0x082702bc,thumb,mm_tmsi_complete_make,mm,L1,inferred: from its code and what it calls
+0x082702d6,thumb,mm_cm_service_reject_decode,mm,L1,inferred: from its code
+0x082702e8,thumb,mm_cm_service_abort_make,mm,L1,inferred: from its code and what it calls
+0x08270308,thumb,mm_reestablishment_request_make,mm,L1,inferred: from its code and what it calls
+0x0827038c,thumb,mm_abort_decode,mm,L1,inferred: from its code
+0x0827039e,thumb,mm_status_make,mm,L1,inferred: from its code and what it calls

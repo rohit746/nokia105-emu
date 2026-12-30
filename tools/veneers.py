@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The jump stubs (veneers) of ps and kern: a row of the ledger for each, in
+"""The jump stubs (veneers) of ps, kern and user: a row of the ledger for each, in
 symbols/veneer.csv, made from the firmware alone.
 
 usage: .venv/bin/python -I tools/veneers.py write    write the rows
@@ -8,7 +8,9 @@ usage: .venv/bin/python -I tools/veneers.py write    write the rows
 Needs the dump (docs/DUMPING.md), not Ghidra. A veneer is the ARM word
 0xe51ff004, ldr pc, [pc, #-4], and behind it the address it jumps to. What the
 first boot stage copies or decodes to run elsewhere holds some too: those are no
-code of the main program, and have no row here.
+code of the main program, and have no row here. Neither have those that jump into
+the flash at its second address (AGAIN): no function starts where they go, so what
+is to be said of them is in the rows of the module that calls them.
 
 A row's name has the veneer's address and that of its target, never the
 target's name, so naming a function leaves this file as it is. All are L2, also
@@ -28,7 +30,8 @@ import options  # noqa: E402
 import segments  # noqa: E402
 import tracks  # noqa: E402
 
-SEGMENTS = "ps", "kern"
+SEGMENTS = "ps", "kern", "user"
+AGAIN = segments.Segment("flash again", 0x10000000, 0, bytes(0x400000))
 
 
 def find(parts):
@@ -39,8 +42,11 @@ def find(parts):
             continue
         for at in tracks.veneers([s]):
             word = s.data[at + 4 - s.address:][:4]
-            if len(word) == 4 and not any(start <= at < end for start, end in images):
-                found[at], = struct.unpack("<I", word)
+            if len(word) < 4 or any(start <= at < end for start, end in images):
+                continue
+            target, = struct.unpack("<I", word)
+            if not tracks.inside([AGAIN], target):
+                found[at] = target
     return found
 
 
@@ -100,10 +106,10 @@ def main():
     found = differences(rows, wanted)
     if args.command == "check":
         ledger.stop_on(found and [*found, "tools/veneers.py write makes the rows"])
-        print(f"{len(made)} veneers in {' and '.join(SEGMENTS)} are in the ledger as the firmware has them")
+        print(f"{len(made)} veneers in {', '.join(SEGMENTS)} are in the ledger as the firmware has them")
     else:
         ledger.save(wanted)
-        print(f"{len(made)} veneers in {' and '.join(SEGMENTS)}, {len(found)} rows changed")
+        print(f"{len(made)} veneers in {', '.join(SEGMENTS)}, {len(found)} rows changed")
 
 
 if __name__ == "__main__":

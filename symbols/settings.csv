@@ -4,19 +4,33 @@ address,kind,name,module,level,evidence
 0x04301164,label,settings_date_format,settings,L1,observed: item 0xd66 as 0x0804c746 keeps it
 0x04304780,label,settings_wallpaper_use_lines,settings,L1,observed: four such lines; 0x080a6946 reads it
 0x043065f8,label,settings_menu_lines,settings,L1,observed: ten such lines; 0x080e99ec reads it
+0x08000000,thumb,private_code_check_or_write,settings,L1,"inferred: from its code, what it calls and the texts it uses: writes the private code of the older settings, after comparing the one there with the old, the usual digits when there is none"
+0x08027060,thumb,profile_option_add,settings,L1,inferred: from its code and what it calls
 0x0802709c,thumb,settings_old_profile_options_window,settings,L1,"int (window, message, argument): the menu of a sound profile; the function of window 26:0130; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829c9e8, what it calls and the texts it shows"
+0x0802717c,thumb,profile_list_place_get,settings,L1,inferred: from its code and what it calls
 0x080271cc,thumb,settings_old_profiles_window,settings,L1,"int (window, message, argument): the list of the sound profiles; the function of window 26:00d9; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117a3c, what it calls and the texts it shows"
 0x080272ba,thumb,settings_old_profile_window,settings,L1,"int (window, message, argument): the menu with the settings of one profile; the function of window 26:00db; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ca14, what it calls and the texts it shows"
 0x0802737e,thumb,settings_old_profile_name_window,settings,L1,"int (window, message, argument): the name of a profile; the function of window 26:00dd; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ca4c, what it calls and the texts it shows"
+0x080273f0,thumb,settings_old_volume_form_fill,settings,L1,inferred: from its code and what it calls
+0x0802750e,thumb,settings_old_volume_changed,settings,L1,inferred: from its code and what it calls
+0x08027578,thumb,settings_old_tone_list_window,settings,L1,inferred: from its code and what it calls
 0x0802781e,thumb,settings_old_tone_0_window,settings,L1,"int (window, message, argument): the choice of a tone, by 0x08027578 with kind 0; the function of window 26:00e7; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cd58, what it calls and the texts it shows"
 0x08027836,thumb,settings_old_tone_3_window,settings,L1,"int (window, message, argument): the choice of a tone, by 0x08027578 with kind 3; the function of window 26:00e8; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cd90, what it calls and the texts it shows"
 0x0802784e,thumb,settings_old_tone_10_window,settings,L1,"int (window, message, argument): the choice of a tone, by 0x08027578 with kind 10; the function of window 26:00e9; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cdc8, what it calls and the texts it shows"
 0x08027866,thumb,settings_old_tone_4_window,settings,L1,"int (window, message, argument): the choice of a tone, by 0x08027578 with kind 4; the function of window 26:00ea; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ce00, what it calls and the texts it shows"
+0x0802787e,thumb,settings_old_tone_list_window_type_5,settings,L1,inferred: from its code and what it calls
 0x08027896,thumb,settings_old_volume_window,settings,L1,"int (window, message, argument): the volumes of a profile, not during a call; the function of window 26:010e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829ca98, what it calls and the texts it shows"
+0x08027a8c,thumb,settings_old_tones_form_fill,settings,L1,inferred: from its code and what it calls
 0x08027b8c,thumb,settings_old_tones_window,settings,L1,"int (window, message, argument): the form with a profile's tones; the function of window 26:00e4; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cc04, what it calls and the texts it shows"
+0x08027c38,thumb,settings_old_alerts_store,settings,L1,inferred: from its code and what it calls
 0x08027c8a,thumb,settings_old_alerts_window,settings,L1,"int (window, message, argument): a form with three choices of a profile, each kept as it changes; the function of window 26:010f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cc3c, what it calls and the texts it shows"
+0x08027dec,thumb,settings_old_profile_window_is_open,settings,L1,inferred: from its code and what it calls
 0x08027df6,thumb,settings_old_profile_options_open,settings,L1,opens window 26:0130; inferred: it passes the table at 0x0829c9e8
+0x08027e7c,thumb,settings_old_profile_delete,settings,L1,inferred: from its code and what it calls
 0x08027f0e,thumb,settings_old_profile_choose,settings,L2,"void (control): opens the window for the item of the menu with a profile's settings: name, tones, alerts, volumes or 0x081d7a50; inferred: from its code"
+0x08027f66,thumb,settings_old_alert_row_1_fill,settings,L1,inferred: from its code and what it calls
+0x08027fd6,thumb,settings_old_alert_row_2_fill,settings,L1,inferred: from its code and what it calls
+0x08028046,thumb,settings_old_alert_row_3_fill,settings,L1,inferred: from its code and what it calls
 0x08049ba8,thumb,caller_id_get,settings,L2,"int (sim): item 0xd92, whether the own number is sent; 2 without one; inferred: from its code"
 0x08049bf0,thumb,call_minute_note_get,settings,L2,byte (void): item 0xd56: the second of each minute of a call at which the phone makes a sound; inferred: from its code
 0x08049c12,thumb,automatic_redial_get,settings,L2,byte (void): item 0xd91; inferred: from its code
@@ -26,27 +40,56 @@ address,kind,name,module,level,evidence
 0x0804b7bc,thumb,settings_menu_groups_register,settings,L2,void (void): 0x08000a0c with module 0x26 and the groups at 0x0811ae7c; inferred: from its code
 0x0804ba0a,thumb,settings_old_rows_window,settings,L1,"int (window, message, argument): a form of five rows with a label and a button each; what they set isn't known, as its texts are empty; the function of window 26:0082; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a56dc, what it calls and the texts it shows"
 0x0804bbfe,thumb,settings_old_rows_open,settings,L1,opens window 26:0082; inferred: it passes the table at 0x082a56dc
+0x0804bd10,thumb,settings_old_time_show,settings,L1,inferred: from its code and what it calls
+0x0804bda4,thumb,settings_old_clock_edit_setup,settings,L1,inferred: from its code and what it calls
+0x0804be24,thumb,settings_old_date_edit_setup,settings,L1,inferred: from its code and what it calls
+0x0804bef6,thumb,settings_old_date_store,settings,L1,inferred: from its code and what it calls
+0x0804bf62,thumb,settings_old_clock_store,settings,L1,inferred: from its code and what it calls
+0x0804bfba,thumb,settings_old_time_store,settings,L1,inferred: from its code and what it calls
+0x0804c000,thumb,settings_old_time_update_row_show,settings,L1,inferred: from its code and what it calls
+0x0804c054,thumb,settings_old_clock_was_changed,settings,L1,inferred: from its code and what it calls
+0x0804c08c,thumb,settings_old_date_was_changed,settings,L1,inferred: from its code and what it calls
+0x0804c0d2,thumb,settings_old_time_edits_refresh,settings,L1,inferred: from its code and what it calls
+0x0804c0f6,thumb,settings_time_change_done,settings,L1,inferred: from its code and what it calls
+0x0804c172,thumb,settings_window_ask_window,settings,L1,inferred: from its code and what it calls
+0x0804c1e2,thumb,settings_returns_26011b_04c1e2,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x0804c1e6,thumb,settings_window_open_asking,settings,L1,"void (*table, argument): opens a window of the old settings, or asks first when the time comes from the network; inferred: from its code"
 0x0804c232,thumb,settings_old_time_window,settings,L1,"int (window, message, argument): the form for time and date; the function of window 26:0085; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bb40, what it calls and the texts it shows"
 0x0804c4d0,thumb,settings_old_time_type_window,settings,L1,"int (window, message, argument): the time to type; the function of window 26:0088; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bc98, what it calls and the texts it shows"
 0x0804c5fa,thumb,settings_old_time_type_open,settings,L1,opens window 26:0088; inferred: it passes the table at 0x0811bc98
 0x0804c606,thumb,settings_old_date_type_window,settings,L1,"int (window, message, argument): the date to type; the function of window 26:0089; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bccc, what it calls and the texts it shows"
 0x0804c6c6,thumb,settings_old_date_type_open,settings,L1,opens window 26:0089; inferred: it passes the table at 0x0811bccc
+0x0804c6d4,thumb,settings_clock_type_choice_window,settings,L1,inferred: from its code and what it calls
 0x0804c740,thumb,date_format_get,settings,L2,uint (void): item 0xd66 as kept at 0x04301164; inferred: from its code
 0x0804c746,thumb,date_format_load,settings,L2,"void (void): reads item 0xd66 to 0x04301164, and writes 0 when it is missing; observed: runs; inferred: the rest, from its code"
+0x0804c768,thumb,settings_date_type_choice_window,settings,L1,inferred: from its code and what it calls
 0x0804c830,thumb,settings_old_time_open,settings,L1,opens window 26:0085; inferred: it passes the table at 0x0811bb40
+0x0804c83c,thumb,settings_date_format_set_call,settings,L1,inferred: from its code and what it calls
+0x0804c844,thumb,settings_old_clock_type_row_fill,settings,L1,inferred: from its code and what it calls
+0x0804c8bc,thumb,settings_old_date_type_row_fill,settings,L1,inferred: from its code and what it calls
+0x0804c932,thumb,settings_date_format_set,settings,L1,inferred: from its code and what it calls
+0x0804c980,thumb,settings_backlight_store,settings,L1,inferred: from its code and what it calls
 0x0804c990,thumb,wallpaper_name_show,settings,L1,"void (void): shows the name of the wallpaper: a text for one of the firmware, else the name of the file; inferred: from its code"
 0x0804ca14,thumb,settings_old_backlight_window,settings,L1,"int (window, message, argument): the form for brightness and the light's time; the function of window 26:007f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bd44, what it calls and the texts it shows"
+0x0804cbce,thumb,settings_wallpaper_name_show,settings,L1,inferred: from its code and what it calls
 0x0804cbd0,thumb,chosen_file_get,settings,L2,"void (*to, which): reads item 0xd6e for 0, else 0xd6d; a file that is gone or missing becomes none; inferred: from its code"
 0x0804cc4c,thumb,settings_old_backlight_choice_window,settings,L1,"int (window, message, argument): a list to tick one of four in, for the form of the light; the function of window 26:0099; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bd0c, what it calls and the texts it shows"
+0x0804ccee,thumb,settings_colour_square_draw,settings,L1,inferred: from its code and what it calls
 0x0804ce6a,thumb,settings_old_backlight_open,settings,L1,opens window 26:007f; inferred: it passes the table at 0x0811bd44
+0x0804ce76,thumb,settings_old_keypad_light_row_fill,settings,L1,inferred: from its code and what it calls
 0x0804f888,thumb,settings_codes_change,settings,L1,void (void): the line Change access codes: opens the choice of the code to change; inferred: from what it calls and the texts it shows
+0x0804f974,thumb,settings_date_edit_done,settings,L1,inferred: from its code and what it calls
 0x0804f9e2,thumb,settings_date_set,settings,L2,"void (void): the line Date setting: opens the box for a date with today's, and 0x0804f974 for what is typed; inferred: from its code"
+0x0804fa22,thumb,settings_clock_show_choice_done,settings,L1,inferred: from its code and what it calls
 0x0804fa68,thumb,settings_clock_show,settings,L1,void (void): the line Display of time and date: the choice between Show clock and Hide clock; inferred: from what it calls and the texts it shows
+0x0804fab8,thumb,settings_time_update_flag_take,settings,L1,inferred: from its code
+0x0804fac2,thumb,settings_time_update_choice_done,settings,L1,inferred: from its code and what it calls
 0x0804fb22,thumb,settings_time_update,settings,L1,"void (void): the line Auto-update of date and time: On, Confirm first or Off; inferred: from what it calls and the texts it shows"
 0x0804fb86,thumb,settings_time_fill,settings,L1,void (void): fills the list of window 26:001a; inferred: from what it calls and the texts it shows
 0x0804fdf8,thumb,settings_time_window,settings,L1,"int (window, message, argument): the time settings; the function of window 26:001a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bef0, what it calls and the texts it shows"
 0x0804fea2,thumb,settings_time_open,settings,L1,opens window 26:001a; inferred: it passes the table at 0x0811bef0
+0x0804fecc,thumb,language_first_start_note_window,settings,L1,inferred: from its code and what it calls
+0x0804ff06,thumb,settings_language_list_fill,settings,L1,inferred: from its code and what it calls
 0x08050042,thumb,settings_language_window,settings,L1,"int (window, message, argument): the choice of the language; the function of window 26:0025; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5c30, what it calls and the texts it shows"
 0x08050108,thumb,settings_language_open,settings,L1,opens window 26:0025; inferred: it passes the table at 0x082a5c30
 0x0805011c,thumb,settings_language_open_2,settings,L1,opens window 26:0025; inferred: it passes the table at 0x082a5c30
@@ -55,26 +98,100 @@ address,kind,name,module,level,evidence
 0x080a67c8,thumb,settings_wallpaper_set,settings,L1,"void (void): the lines Centre, Fit to display, Rotate left and Rotate right: makes the picture the wallpaper in that way; inferred: from what it calls and the texts it shows"
 0x080a6858,thumb,settings_wallpaper_use_window,settings,L1,"int (window, message, argument): what to do with a picture as wallpaper: centre, fit, turn; the function of window 26:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aff4, what it calls and the texts it shows"
 0x080a68fc,thumb,settings_wallpaper_use_open,settings,L1,opens window 26:000d; inferred: it passes the table at 0x0812aff4
+0x080a6940,thumb,settings_word_4304774_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
 0x080a6946,thumb,settings_wallpaper_use_fill,settings,L1,void (void): fills the list of window 26:000d by the table at 0x04304780; inferred: from what it calls and the texts it shows
+0x080a69f8,thumb,barring_state_note_show,settings,L1,inferred: from its code and what it calls
+0x080a6b1e,thumb,barring_answer_note_show,settings,L1,inferred: from its code and what it calls
+0x080a6c10,thumb,barring_answer_window,settings,L1,inferred: from its code and what it calls
+0x080a6d5c,thumb,barring_code_set_kind,settings,L1,inferred: from its code and what it calls
+0x080a6e8c,thumb,barring_request_make,settings,L1,inferred: from its code and what it calls
+0x080a6eca,thumb,barring_state_ask,settings,L1,inferred: from its code and what it calls
+0x080a6f76,thumb,barring_switch_on_ask,settings,L1,inferred: from its code and what it calls
+0x080a7020,thumb,barring_all_off_ask,settings,L1,inferred: from its code and what it calls
+0x080a70c8,thumb,barring_code_take,settings,L1,inferred: from its code and what it calls
+0x080a714a,thumb,barring_action_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a71a6,thumb,barring_action_do,settings,L1,inferred: from its code and what it calls
 0x080a71de,thumb,settings_barring_choose,settings,L1,void (void): the line Call barring service: the choice of the calls to bar; inferred: from what it calls and the texts it shows
+0x080a7256,thumb,barring_sim_choice_done,settings,L1,inferred: from its code and what it calls
 0x080a725e,thumb,settings_barring_sim,settings,L2,"void (void): the line Call barring service when there is a choice of the SIM: asks for it, and calls 0x080a7256 for the one chosen; inferred: from its code"
+0x080a7294,thumb,barring_sim_choice_done_2,settings,L1,inferred: from its code and what it calls
 0x080a7296,thumb,settings_barring_sim_2,settings,L1,void (void): the line Call barring service when only some SIMs can be asked: the choice of the SIM; inferred: from what it calls and the texts it shows
+0x080a72c2,thumb,barring_code_ask_open,settings,L1,inferred: from its code and what it calls
+0x080a72d2,thumb,barring_action_choice_open,settings,L1,inferred: from its code and what it calls
+0x080a7364,thumb,settings_time_half_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a73ea,thumb,settings_time_edit_done,settings,L1,inferred: from its code and what it calls
 0x080a74ac,thumb,settings_clock_set,settings,L2,"void (void): the line Set the time: opens the box for the time with the clock's, and 0x080a73ea for what is typed; inferred: from its code"
+0x080a74ea,thumb,settings_clock_format_choice_done,settings,L1,inferred: from its code and what it calls
 0x080a752c,thumb,settings_clock_format,settings,L1,void (void): the line Time format: 24-hour or 12-hour; inferred: from what it calls and the texts it shows
 0x080a757c,thumb,settings_clock_window,settings,L1,"int (window, message, argument): the clock: set the time, its format; the function of window 26:001b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812b044, what it calls and the texts it shows"
 0x080a75f6,thumb,settings_clock_line,settings,L2,void (void): the line Clock: opens window 26:001b; inferred: from its code
 0x080a7604,thumb,settings_clock_fill,settings,L1,void (void): fills the list of window 26:001b; inferred: from what it calls and the texts it shows
+0x080a76c8,thumb,sim_name_edit_free,settings,L1,inferred: from its code and what it calls
+0x080a770c,thumb,settings_word_4304808_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080a7712,thumb,sim_name_edit_new,settings,L1,inferred: from its code and what it calls
+0x080a771e,thumb,sim_name_edit_nothing,settings,L1,inferred: from its code and what it calls
+0x080a775a,thumb,settings_nothing_0a775a,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080a775c,thumb,settings_nothing_0a775c,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080a775e,thumb,sim_name_edit_free_2,settings,L1,inferred: from its code and what it calls
+0x080a7760,thumb,sim_name_edit_alloc,settings,L1,inferred: from its code and what it calls
+0x080a77bc,thumb,sim_name_edit_window,settings,L1,inferred: from its code and what it calls
+0x080a784e,thumb,sim_name_list_fill,settings,L1,inferred: from its code and what it calls
 0x080a7900,thumb,settings_sim_name_window,settings,L1,"int (window, message, argument): the SIMs' names; the function of window 26:0033; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812b0a4, what it calls and the texts it shows"
 0x080a799e,thumb,settings_sim_name_line,settings,L2,void (void): the line SIM name: opens window 26:0033; inferred: from its code
+0x080a79ac,thumb,sim_name_edit_open,settings,L1,inferred: from its code and what it calls
+0x080a7a44,thumb,profile_timed_is_over,settings,L1,inferred: from its code and what it calls
+0x080a7aa2,thumb,profile_timed_end,settings,L1,inferred: from its code and what it calls
+0x080a7ad4,thumb,profile_timed_note_window,settings,L1,inferred: from its code and what it calls
+0x080a7aea,thumb,profile_timed_start,settings,L1,inferred: from its code and what it calls
+0x080a7bcc,thumb,profile_timed_half_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a7c4c,thumb,profile_timed_edit_done,settings,L1,inferred: from its code and what it calls
 0x080a7cc2,thumb,settings_profile_options_window,settings,L1,"int (window, message, argument): what to do with a profile: activate, personalise, timed; the function of window 26:0038; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb328, what it calls and the texts it shows"
 0x080a7d42,thumb,settings_profile_options_open,settings,L1,opens window 26:0038; inferred: it passes the table at 0x082bb328
+0x080a7d50,thumb,profile_timed_cancel,settings,L1,inferred: from its code and what it calls
+0x080a7d96,thumb,settings_profile_options_fill,settings,L1,inferred: from its code and what it calls
+0x080a7e2e,thumb,settings_profile_options_do,settings,L1,inferred: from its code and what it calls
+0x080a7f28,thumb,divert_number_text_make,settings,L1,inferred: from its code and what it calls
+0x080a8010,thumb,divert_state_note_window,settings,L1,inferred: from its code and what it calls
+0x080a80ec,thumb,divert_state_note_show,settings,L1,inferred: from its code and what it calls
+0x080a83ec,thumb,divert_changed_note_show,settings,L1,inferred: from its code and what it calls
+0x080a86e0,thumb,divert_answer_window,settings,L1,inferred: from its code and what it calls
+0x080a8aa0,thumb,divert_number_box_open,settings,L1,inferred: from its code and what it calls
+0x080a8b18,thumb,divert_voice_mail_number_window,settings,L1,inferred: from its code and what it calls
+0x080a8b32,thumb,divert_voice_mail_note_window,settings,L1,inferred: from its code and what it calls
+0x080a8b4e,thumb,divert_voice_mail_state_window,settings,L1,inferred: from its code and what it calls
+0x080a8b6c,thumb,divert_to_voice_mail_start,settings,L1,inferred: from its code and what it calls
+0x080a8b92,thumb,divert_to_number_open,settings,L1,inferred: from its code and what it calls
+0x080a8baa,thumb,divert_action_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a8d46,thumb,divert_kind_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a8dd8,thumb,divert_all_off_start,settings,L1,inferred: from its code and what it calls
+0x080a8e6c,thumb,divert_kind_choice_open,settings,L1,inferred: from its code and what it calls
+0x080a8ef8,thumb,divert_time_choice_open,settings,L1,inferred: from its code and what it calls
+0x080a8f9c,thumb,divert_voice_mail_number_take,settings,L1,inferred: from its code and what it calls
+0x080a9038,thumb,call_waiting_state_note_show,settings,L1,inferred: from its code and what it calls
+0x080a91f2,thumb,call_waiting_failed_note_show,settings,L1,inferred: from its code and what it calls
+0x080a9298,thumb,call_waiting_answer_window,settings,L1,inferred: from its code and what it calls
+0x080a93ee,thumb,call_waiting_choice_done,settings,L1,inferred: from its code and what it calls
+0x080a94ea,thumb,call_waiting_choice_open,settings,L1,inferred: from its code and what it calls
 0x080e9944,thumb,settings_enhancement_shown,settings,L2,int (void): whether the line Enhancement settings shows: with a headset now or before; inferred: from its code
 0x080e995a,thumb,settings_menu_window,settings,L1,"int (window, message, argument): the settings' first list; the function of window 26:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a790, what it calls and the texts it shows"
 0x080e99e0,thumb,settings_menu_open,settings,L1,opens window 26:0001; inferred: it passes the table at 0x0813a790
 0x080e99ec,thumb,settings_menu_fill,settings,L1,void (void): fills the list of window 26:0001 by the table at 0x043065f8; inferred: from what it calls and the texts it shows
+0x080e9aa4,thumb,settings_word_43066d4_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080e9aaa,thumb,settings_security_open_2,settings,L1,inferred: from its code and what it calls
+0x080e9ac8,thumb,settings_security_fill_2,settings,L1,inferred: from its code and what it calls
+0x080e9b58,thumb,settings_nothing_0e9b58,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080e9b5a,thumb,settings_security_close,settings,L1,inferred: from its code and what it calls
+0x080e9b62,thumb,settings_security_data_free,settings,L1,inferred: from its code and what it calls
 0x080e9b84,thumb,closed_group_number_store,settings,L2,"void (*text): keeps the number of a closed group that was typed, up to five characters, in item 0xd93; inferred: from its code"
+0x080e9be8,thumb,settings_default_sim_set,settings,L1,inferred: from its code and what it calls
+0x080e9c82,thumb,settings_default_sim_chosen,settings,L1,inferred: from its code and what it calls
 0x080e9cdc,thumb,settings_groups_open,settings,L1,"void (void): the line Closed user group: On, Off or by default; inferred: from what it calls and the texts it shows"
+0x080e9d74,thumb,settings_default_sim_open,settings,L1,inferred: from its code and what it calls
+0x080e9d7a,thumb,settings_default_sim_text_get,settings,L1,inferred: from its code and what it calls
 0x080e9db0,thumb,settings_groups_sim,settings,L2,void (void): the line Closed user group when there is a choice of the SIM: asks for it; inferred: from its code
+0x080e9df8,thumb,settings_pin_switch_result,settings,L1,inferred: from its code and what it calls
+0x080e9eb8,thumb,settings_pin_switch_code_entered,settings,L1,inferred: from its code and what it calls
+0x080e9ff6,thumb,settings_pin_switch_chosen,settings,L1,inferred: from its code and what it calls
 0x080ea05c,thumb,settings_pin_switch,settings,L1,void (void): the line PIN code request: On or Off; inferred: from what it calls and the texts it shows
 0x080ea0ce,thumb,settings_pin_switch_for,settings,L1,void (sim): the line PIN code request for the SIM that was chosen; inferred: from what it calls and the texts it shows
 0x080ea0d4,thumb,settings_pin_switch_sim,settings,L2,"void (void): the line PIN code request when there is a choice of the SIM: asks for it, and calls 0x080ea0ce for the one chosen; inferred: from its code"
@@ -84,32 +201,91 @@ address,kind,name,module,level,evidence
 0x080ea1aa,thumb,settings_go_to_menu_fill,settings,L1,void (void): fills the list of window 26:0020; inferred: from what it calls and the texts it shows
 0x080ea268,thumb,settings_sim_icons_window,settings,L1,"int (window, message, argument): the icons to choose one from for a SIM; the function of window 26:0035; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a838, what it calls and the texts it shows"
 0x080ea2ec,thumb,settings_sim_icons_open,settings,L1,opens window 26:0035; inferred: it passes the table at 0x0813a838
+0x080ea326,thumb,settings_sim_icons_fill,settings,L1,inferred: from its code and what it calls
+0x080ea3cc,thumb,settings_sim_icon_choose,settings,L1,inferred: from its code and what it calls
+0x080ea460,thumb,settings_text_data_free,settings,L1,inferred: from its code and what it calls
+0x080ea486,thumb,settings_text_chosen,settings,L1,inferred: from its code and what it calls
 0x080ea4b8,thumb,settings_text_window,settings,L1,"int (window, message, argument): a list or a text of the settings with a title that the caller gives; inferred: from what it calls and the texts it shows"
 0x080ea544,thumb,settings_text_window_open,settings,L1,"void (window, title, ...): opens the window of 0x080ea4b8; inferred: from what it calls and the texts it shows"
+0x080ea61e,thumb,settings_text_open,settings,L1,inferred: from its code and what it calls
+0x080ea654,thumb,settings_text_data_make,settings,L1,inferred: from its code and what it calls
+0x080ea6c0,thumb,settings_text_fill,settings,L1,inferred: from its code and what it calls
+0x080fcb3c,arm,settings_returns_0_0fcb3c,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080fcb44,arm,settings_returns_0_0fcb44,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080fcb4c,arm,settings_returns_0_0fcb4c,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080fcb58,thumb,settings_nothing_0fcb58,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080fcb5a,thumb,settings_nothing_0fcb5a,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080fcb5c,thumb,settings_nothing_0fcb5c,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080fcb5e,thumb,settings_nothing_0fcb5e,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080fcb60,thumb,settings_standby_chosen,settings,L1,inferred: from its code and what it calls
 0x080fcb86,thumb,settings_standby,settings,L1,"void (void): the line Standby screen: On, Off or Time-out; inferred: from what it calls and the texts it shows"
 0x080fcbe2,thumb,settings_display_fill,settings,L1,void (void): fills the list of window 26:000b; inferred: from what it calls and the texts it shows
 0x080fcd38,thumb,settings_display_window,settings,L1,"int (window, message, argument): the display settings; the function of window 26:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081528c8, what it calls and the texts it shows"
 0x080fcdcc,thumb,settings_display_open,settings,L1,opens window 26:000b; inferred: it passes the table at 0x081528c8
+0x080fce18,thumb,settings_go_to_order_save,settings,L1,inferred: from its code and what it calls
+0x080fce64,thumb,settings_go_to_order_save_chosen,settings,L1,inferred: from its code and what it calls
+0x080fce9e,thumb,settings_go_to_order_moved,settings,L1,inferred: from its code and what it calls
+0x080fceb4,thumb,settings_go_to_order_line_chosen,settings,L1,inferred: from its code and what it calls
+0x080fceca,thumb,settings_go_to_order_open,settings,L1,inferred: from its code and what it calls
+0x080fcfae,thumb,settings_go_to_order_move,settings,L1,inferred: from its code and what it calls
+0x080fd13e,thumb,settings_go_to_order_moves_open,settings,L1,inferred: from its code and what it calls
+0x080fd1e4,thumb,settings_network_register_result,settings,L1,inferred: from its code and what it calls
+0x080fd2b4,thumb,settings_network_chosen,settings,L1,inferred: from its code and what it calls
+0x080fd314,thumb,settings_networks_show,settings,L1,inferred: from its code and what it calls
+0x080fd3e6,thumb,settings_networks_found,settings,L1,inferred: from its code and what it calls
+0x080fd4ae,thumb,settings_network_way_chosen,settings,L1,inferred: from its code and what it calls
+0x080fd528,thumb,settings_network_way_open,settings,L1,inferred: from its code and what it calls
+0x080fd5c2,thumb,settings_network_way_text_get,settings,L1,inferred: from its code and what it calls
+0x080fd63a,thumb,settings_nothing_0fd63a,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x080fd63c,thumb,settings_network_select,settings,L1,"void (void): the line Network selection: automatic or by hand, not during a call; inferred: from what it calls and the texts it shows"
+0x080fd694,thumb,settings_start_tone_chosen,settings,L1,inferred: from its code and what it calls
 0x080fd6ca,thumb,settings_start_tone,settings,L1,void (void): the line Start-up tone: On or Off; inferred: from what it calls and the texts it shows
+0x080fd716,thumb,settings_welcome_note_changed,settings,L1,inferred: from its code and what it calls
+0x080fd76e,thumb,settings_welcome_note_open,settings,L1,inferred: from its code and what it calls
 0x080fd7d2,thumb,settings_welcome_note,settings,L2,"void (void): the line Welcome note: opens the box with the note, and 0x080fd76e for what is typed; inferred: from its code"
 0x080fd802,thumb,settings_phone_fill,settings,L1,void (void): fills the list of window 26:0024; inferred: from what it calls and the texts it shows
 0x080fd986,thumb,settings_phone_window,settings,L1,"int (window, message, argument): the phone settings; the function of window 26:0024; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c9344, what it calls and the texts it shows"
 0x080fda74,thumb,settings_phone_open,settings,L1,opens window 26:0024; inferred: it passes the table at 0x082c9344
+0x080fda80,thumb,settings_network_name_get,settings,L1,inferred: from its code and what it calls
 0x080fdaf4,thumb,settings_profiles_window,settings,L1,"int (window, message, argument): the profiles; the function of window 26:0037; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08152940, what it calls and the texts it shows"
 0x080fdb90,thumb,settings_profiles_open,settings,L1,opens window 26:0037; inferred: it passes the table at 0x08152940
+0x080fdb9c,thumb,settings_profiles_fill,settings,L1,inferred: from its code and what it calls
+0x080fdc54,thumb,settings_caller_id_chosen,settings,L1,inferred: from its code and what it calls
+0x080fdc92,thumb,settings_caller_id_open,settings,L1,inferred: from its code and what it calls
+0x080fdd10,thumb,settings_reset_code_entered,settings,L1,inferred: from its code and what it calls
 0x080fdd6a,thumb,settings_reset,settings,L1,"void (void): the line Restore factory set.: asks for the security code, or goes on when the code is still the one the phone came with; inferred: from what it calls and the texts it shows"
+0x080fde48,thumb,settings_redial_chosen,settings,L1,inferred: from its code and what it calls
 0x080fde78,thumb,settings_redial,settings,L1,void (void): the line Automatic redial: On or Off; inferred: from what it calls and the texts it shows
+0x08105400,arm,settings_nothing_105400,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08105404,arm,settings_nothing_105404,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x08105408,thumb,settings_notifications_set,settings,L2,"void (void): the lines On and Off: keeps whether notifications show, closes window 26:0010 and says Done; inferred: from its code"
 0x08105440,thumb,settings_notifications_window,settings,L1,"int (window, message, argument): the switch of the notifications on the home screen; the function of window 26:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082ca98c, what it calls and the texts it shows"
 0x081054ba,thumb,settings_notifications_open,settings,L1,opens window 26:0010; inferred: it passes the table at 0x082ca98c
 0x081054c6,thumb,settings_notifications_fill,settings,L1,void (void): fills the list of window 26:0010; inferred: from what it calls and the texts it shows
+0x08105578,thumb,settings_word_4308c04_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0810557e,thumb,settings_phone_open_2,settings,L1,inferred: from its code and what it calls
 0x0810559c,thumb,settings_phone_texts_make,settings,L2,"void (void): the texts behind the lines of the phone's settings, among them Yes or No by item 0xda9; inferred: from its code"
+0x08105650,thumb,settings_nothing_105650,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08105652,thumb,settings_phone_close,settings,L1,inferred: from its code and what it calls
+0x0810565a,thumb,settings_nothing_10565a,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810565c,thumb,settings_phone_data_free,settings,L1,inferred: from its code and what it calls
+0x08105680,thumb,settings_keyguard_code_use_chosen,settings,L1,inferred: from its code and what it calls
+0x081056c0,thumb,settings_keyguard_code_entered,settings,L1,inferred: from its code and what it calls
 0x08105740,thumb,settings_keyguard_code,settings,L2,"void (void): the line Keyguard code: asks for the security code, with 0x081056c0 for the answer; inferred: from its code"
+0x08105752,thumb,settings_keyguard_delay_entered,settings,L1,inferred: from its code and what it calls
+0x081057ea,thumb,settings_keyguard_automatic_chosen,settings,L1,inferred: from its code and what it calls
 0x08105868,thumb,settings_keyguard_automatic,settings,L1,void (void): the line Automatic keyguard: On or Off; inferred: from what it calls and the texts it shows
 0x081058b4,thumb,settings_keyguard_window,settings,L1,"int (window, message, argument): the settings of the key lock; the function of window 26:0026; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082ca9d4, what it calls and the texts it shows"
 0x08105948,thumb,settings_keyguard_open,settings,L1,opens window 26:0026; inferred: it passes the table at 0x082ca9d4
 0x08105956,thumb,settings_keyguard_fill,settings,L1,void (void): fills the list of window 26:0026; inferred: from what it calls and the texts it shows
+0x0810a490,thumb,settings_headset_data_free,settings,L1,inferred: from its code and what it calls
+0x0810a4b4,thumb,settings_word_4308f6c_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0810a4ba,thumb,settings_headset_profile_line_make,settings,L1,inferred: from its code and what it calls
+0x0810a552,thumb,settings_headset_open_2,settings,L1,inferred: from its code and what it calls
+0x0810a570,thumb,settings_headset_fill_2,settings,L1,inferred: from its code and what it calls
+0x0810a594,thumb,settings_nothing_10a594,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810a596,thumb,settings_nothing_10a596,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810a598,thumb,settings_headset_close,settings,L1,inferred: from its code and what it calls
 0x081117f4,label,settings_old_phone_code_table,settings,L1,"observed: the tags of window 26:00a7, up to 0xf029; 0x081ac038 reads it"
 0x0811182c,label,settings_old_private_table,settings,L1,"observed: the tags of window 26:00a5, up to 0xf029; 0x081ac038 reads it"
 0x08111864,label,settings_old_private_code_table,settings,L1,"observed: the tags of window 26:00a6, up to 0xf029; 0x081ac038 reads it"
@@ -185,25 +361,53 @@ address,kind,name,module,level,evidence
 0x0813a870,label,settings_call_table,settings,L1,"observed: the tags of window 26:0036, up to 0xf029; 0x081ac038 reads it"
 0x081528c8,label,settings_display_table,settings,L1,"observed: the tags of window 26:000b, up to 0xf029; 0x081ac038 reads it"
 0x08152940,label,settings_profiles_table,settings,L1,"observed: the tags of window 26:0037, up to 0xf029; 0x081ac038 reads it"
+0x0817a6e6,thumb,settings_old_blacklist_contacts_chosen,settings,L1,inferred: from its code and what it calls
+0x0817a71c,thumb,settings_old_whitelist_contacts_chosen,settings,L1,inferred: from its code and what it calls
 0x0817a72e,thumb,settings_old_pin_wait_on_window,settings,L1,"int (window, message, argument): a box that waits while the PIN is switched on; the function of window 26:00bb; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111fc0, what it calls and the texts it shows"
 0x0817a74e,thumb,settings_old_pin_result_window,settings,L1,"int (window, message, argument): a box that says that a PIN was changed; the function of window 26:00be; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08112040, what it calls and the texts it shows"
 0x0817a7f6,thumb,settings_old_pin_wait_off_window,settings,L1,"int (window, message, argument): a box that waits while the PIN is switched off; the function of window 26:00bc; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08112000, what it calls and the texts it shows"
 0x0817a816,thumb,settings_old_pin_wait_change_window,settings,L1,"int (window, message, argument): a box that waits while the PIN is changed; the function of window 26:00ba; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111f80, what it calls and the texts it shows"
 0x0817a836,thumb,settings_old_lock_delay_window,settings,L1,"int (window, message, argument): the choice of the time until the keys lock, up to 10 minutes, kept in NV; the function of window 26:0136; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08112124, what it calls and the texts it shows"
+0x0817a904,thumb,settings_old_two_line_add,settings,L1,inferred: from its code and what it calls
+0x0817a9b6,thumb,settings_old_heading_add,settings,L1,inferred: from its code and what it calls
+0x0817a9fa,thumb,phone_code_is_on,settings,L1,inferred: from its code and what it calls
+0x0817aa14,thumb,settings_old_security_fill,settings,L1,inferred: from its code and what it calls
 0x0817ac3e,thumb,settings_old_fixed_open,settings,L1,opens window 26:00bf; inferred: it passes the table at 0x0811197c
 0x0817ac80,thumb,settings_old_pin_result_open,settings,L1,opens window 26:00be; inferred: it passes the table at 0x08112040
 0x0817acc4,thumb,settings_old_pin_open,settings,L1,opens window 26:00b9; inferred: it passes the table at 0x08111ee4
 0x0817acfe,thumb,settings_old_security_window,settings,L1,"int (window, message, argument): the list of the security settings; the function of window 26:00b8; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111eac, what it calls and the texts it shows"
 0x0817ae3a,thumb,settings_old_pin_window,settings,L1,"int (window, message, argument): the form that switches a SIM's PIN and changes it; the function of window 26:00b9; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111ee4, what it calls and the texts it shows"
+0x0817afd6,thumb,settings_old_private_fill,settings,L1,inferred: from its code and what it calls
+0x0817b054,thumb,settings_old_private_store,settings,L1,inferred: from its code and what it calls
+0x0817b0ae,thumb,sha256_block_2,settings,L1,inferred: from its code
+0x0817d514,thumb,sha256_update_2,settings,L1,inferred: from its code and what it calls
+0x0817d584,thumb,sha256_final_2,settings,L1,inferred: from its code and what it calls
 0x0817d6ac,thumb,security_code_hash,settings,L2,"void (*code, *to): the SHA-256 of the code's characters, by 0x0818195a; inferred: from its code"
+0x0817d6c8,thumb,phone_code_check,settings,L1,inferred: from its code and what it calls
+0x0817d736,thumb,phone_code_check_call,settings,L1,inferred: from its code and what it calls
+0x0817d738,thumb,phone_code_store,settings,L1,inferred: from its code and what it calls
+0x0817d7a0,thumb,settings_old_private_reset,settings,L1,inferred: from its code and what it calls
+0x0817d7ca,thumb,settings_old_code_26_reset,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0817d814,thumb,phone_code_reset,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0817d868,thumb,settings_old_code_window_part,settings,L1,inferred: from its code and what it calls
 0x0817d8ca,thumb,settings_sim_lock_open,settings,L3,"void (void): 0x081a27ec, then window 26:0132; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x0817d8da,thumb,settings_old_sim_lock_line_add,settings,L1,inferred: from its code and what it calls
+0x0817d91c,thumb,settings_old_sim_lock_fill,settings,L1,inferred: from its code and what it calls
 0x0817d950,thumb,settings_sim_lock_window,settings,L1,"int (window, message, argument): the menu of the SIM lock; the function of window 26:0132; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08112080, what it calls and the texts it shows"
+0x0817d9ea,thumb,settings_old_sim_lock_info_text_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0817e3aa,thumb,settings_sim_lock_info_window,settings,L1,"int (window, message, argument): which locks are on, as text; the function of window 26:0133; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081120f0, what it calls and the texts it shows"
+0x0817e4bc,thumb,settings_old_sim_lock_switch_fill,settings,L1,inferred: from its code and what it calls
 0x0817e5ca,thumb,settings_sim_lock_switch_window,settings,L1,"int (window, message, argument): the switches of the five locks; the function of window 26:0134; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081120b8, what it calls and the texts it shows"
 0x0817e67a,thumb,settings_old_security_open,settings,L1,opens window 26:00b8; inferred: it passes the table at 0x08111eac
+0x0817e686,thumb,settings_old_code_layout,settings,L1,inferred: from its code and what it calls
+0x0817e6c4,thumb,settings_old_code_background_draw,settings,L1,inferred: from its code and what it calls
 0x0817e796,thumb,settings_old_phone_code_window,settings,L1,"int (window, message, argument): the phone's code, asked before something else is done; the function of window 26:00a7; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081117f4, what it calls and the texts it shows"
 0x0817e908,thumb,settings_old_phone_code_open,settings,L1,opens window 26:00a7; inferred: it passes the table at 0x081117f4
 0x0817e928,thumb,settings_old_private_window,settings,L1,"int (window, message, argument): a list with a switch for each application that asks for the code; the function of window 26:00a5; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811182c, what it calls and the texts it shows"
+0x0817e9be,thumb,settings_old_switch_line_add,settings,L1,inferred: from its code and what it calls
+0x0817ea7e,thumb,settings_old_fixed_fill,settings,L1,inferred: from its code and what it calls
+0x0817eade,thumb,settings_old_blacklist_switch_fill,settings,L1,inferred: from its code and what it calls
+0x0817eb42,thumb,settings_old_whitelist_switch_fill,settings,L1,inferred: from its code and what it calls
 0x0817eba2,thumb,settings_old_fixed_window,settings,L1,"int (window, message, argument): the menu of the fixed numbers: whether only they can be called, which PIN2 guards, and their list; the function of window 26:00bf; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811197c, what it calls and the texts it shows"
 0x0817eca6,thumb,settings_old_fixed_switch_window,settings,L1,"int (window, message, argument): whether only the fixed numbers can be called, after PIN2; the function of window 26:00c0; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081119b4, what it calls and the texts it shows"
 0x0817ee24,thumb,settings_old_code_kind_window,settings,L1,"int (window, message, argument): the menu for which of two codes to change; inferred: from what it calls and the texts it shows"
@@ -217,64 +421,217 @@ address,kind,name,module,level,evidence
 0x0817f59c,thumb,settings_old_blacklist_menu_window,settings,L1,"int (window, message, argument): the menu of the list of refused numbers; the function of window 26:0120; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111a2c, what it calls and the texts it shows"
 0x0817f62c,thumb,settings_old_blacklist_switch_window,settings,L1,"int (window, message, argument): whether the refused numbers hold for calls and for messages; the function of window 26:0121; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111a64, what it calls and the texts it shows"
 0x0817f6f2,thumb,settings_old_number_line_show,settings,L2,"void (list, which, change): the line of a number of the old lists: up to 20 characters of its name and 40 of the number; inferred: from its code"
+0x0817f790,thumb,settings_old_blacklist_fill,settings,L1,inferred: from its code and what it calls
+0x0817f7c6,thumb,settings_old_blacklist_contacts_add,settings,L1,inferred: from its code and what it calls
 0x0817f96e,thumb,settings_old_blacklist_window,settings,L1,"int (window, message, argument): the refused numbers; the function of window 26:0122; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111a9c, what it calls and the texts it shows"
+0x0817fa64,thumb,settings_old_blacklist_delete_all_answer,settings,L1,inferred: from its code and what it calls
 0x0817fac2,thumb,settings_old_blacklist_add_open,settings,L1,opens window 26:0124; inferred: it passes the table at 0x08111b0c
+0x0817fb62,thumb,settings_old_blacklist_delete_answer,settings,L1,inferred: from its code and what it calls
 0x0817fbc6,thumb,blacklist_choose,settings,L1,"void (item): the menu of a refused number: change, add, delete one or all, take from the phone book or the call log; inferred: from what it calls and the texts it shows"
 0x0817fc92,thumb,settings_old_blacklist_options_window,settings,L1,"int (window, message, argument): the menu of a refused number; the function of window 26:0123; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111ad4, what it calls and the texts it shows"
+0x0817fd3c,thumb,settings_old_blacklist_number_from_contacts,settings,L1,inferred: from its code and what it calls
+0x0817fdda,thumb,settings_old_blacklist_number_store,settings,L1,inferred: from its code and what it calls
 0x0817ff4a,thumb,settings_old_blacklist_add_window,settings,L1,"int (window, message, argument): the form for a new refused number; the function of window 26:0124; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111b0c, what it calls and the texts it shows"
+0x081800ac,thumb,settings_old_blacklist_edit_fill,settings,L1,inferred: from its code and what it calls
 0x0818019a,thumb,settings_old_blacklist_edit_window,settings,L1,"int (window, message, argument): the form to change one; the function of window 26:0125; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111bbc, what it calls and the texts it shows"
+0x08180386,thumb,old_blacklist_number_add,settings,L1,inferred: from its code and what it calls
+0x081804e0,thumb,old_blacklist_number_check,settings,L1,inferred: from its code and what it calls
+0x081805ce,thumb,old_blacklist_number_add_and_show,settings,L1,inferred: from its code and what it calls
+0x08180608,thumb,old_blacklist_add_answer,settings,L1,inferred: from its code and what it calls
+0x081806d0,thumb,old_blacklist_number_add_ask,settings,L1,inferred: from its code and what it calls
 0x0818078a,thumb,blacklist_number_add,settings,L1,int (*number): puts a number on the list of refused numbers; 0 when it holds 50; inferred: from what it calls and the texts it shows
 0x0818083e,thumb,settings_old_whitelist_menu_window,settings,L1,"int (window, message, argument): the menu of the list of allowed numbers; the function of window 26:0128; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111c6c, what it calls and the texts it shows"
 0x081808d0,thumb,settings_old_whitelist_switch_window,settings,L1,"int (window, message, argument): whether only the allowed numbers can call and write; the function of window 26:0129; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111ca4, what it calls and the texts it shows"
+0x081809a6,thumb,settings_old_whitelist_line_show,settings,L1,inferred: from its code and what it calls
+0x08180a42,thumb,settings_old_whitelist_fill,settings,L1,inferred: from its code and what it calls
+0x08180a78,thumb,settings_old_whitelist_contacts_add,settings,L1,inferred: from its code and what it calls
 0x08180c56,thumb,settings_old_whitelist_window,settings,L1,"int (window, message, argument): the allowed numbers; the function of window 26:012a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111cdc, what it calls and the texts it shows"
+0x08180d0c,thumb,settings_old_whitelist_delete_all_answer,settings,L1,inferred: from its code and what it calls
+0x08180d7e,thumb,settings_old_whitelist_delete_answer,settings,L1,inferred: from its code and what it calls
 0x08180dfa,thumb,settings_old_whitelist_options_window,settings,L1,"int (window, message, argument): the menu of an allowed number; the function of window 26:012b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111d14, what it calls and the texts it shows"
+0x08180ea2,thumb,settings_old_whitelist_number_from_contacts,settings,L1,inferred: from its code and what it calls
+0x08180f80,thumb,settings_old_whitelist_number_store,settings,L1,inferred: from its code and what it calls
 0x081810aa,thumb,settings_old_whitelist_add_window,settings,L1,"int (window, message, argument): the form for a new allowed number; the function of window 26:012c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111d4c, what it calls and the texts it shows"
+0x081811de,thumb,settings_old_whitelist_edit_fill,settings,L1,inferred: from its code and what it calls
 0x081812ca,thumb,settings_old_whitelist_edit_window,settings,L1,"int (window, message, argument): the form to change one; the function of window 26:012d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08111dfc, what it calls and the texts it shows"
+0x08181484,thumb,old_whitelist_number_add,settings,L1,inferred: from its code and what it calls
+0x081815d8,thumb,old_whitelist_number_check,settings,L1,inferred: from its code and what it calls
+0x081816c2,thumb,old_whitelist_number_add_and_show,settings,L1,inferred: from its code and what it calls
+0x081816f6,thumb,old_whitelist_add_answer,settings,L1,inferred: from its code and what it calls
+0x08181788,thumb,old_whitelist_number_add_ask,settings,L1,inferred: from its code and what it calls
+0x08181870,thumb,settings_old_fixed_open_first,settings,L1,inferred: from its code and what it calls
+0x0818187a,thumb,settings_old_lock_delay_fill,settings,L1,inferred: from its code and what it calls
+0x081818dc,thumb,settings_old_pin_fill,settings,L1,inferred: from its code and what it calls
+0x081819ca,thumb,settings_old_private_marks_set,settings,L1,inferred: from its code and what it calls
+0x08181a48,thumb,old_blacklist_entry_remove,settings,L1,inferred: from its code and what it calls
+0x08181a88,thumb,settings_old_blacklist_add_fill,settings,L1,inferred: from its code and what it calls
+0x08181af2,thumb,old_whitelist_entry_remove,settings,L1,inferred: from its code and what it calls
 0x08181b32,thumb,whitelist_choose,settings,L1,"void (item): the menu of an allowed number: change, add, delete one or all, take from the phone book or the call log; inferred: from what it calls and the texts it shows"
+0x08181bae,thumb,settings_old_whitelist_add_fill,settings,L1,inferred: from its code and what it calls
 0x0818e3e0,thumb,settings_erase_ask,settings,L3,"void (void): asks whether to erase everything and restore the settings, with 0x0818e3b2 for the answer; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
 0x0818f560,thumb,language_is_present,settings,L2,"int (language): whether the phone has a language, by a byte in its record of 42 bytes, which NV item 0x195 fills; not 0 for the 13 of docs/RESOURCES.md; inferred: from its code"
+0x0818f59c,thumb,old_whitelist_free,settings,L1,inferred: from its code and what it calls
 0x0818f5b0,thumb,old_whitelist_room_get,settings,L2,"int (void): the same for the whitelist, item 0xd7f; inferred: from its code"
+0x0818f5d8,thumb,old_blacklist_free,settings,L1,inferred: from its code and what it calls
 0x0818f5ec,thumb,old_blacklist_room_get,settings,L2,"int (void): gets 0x183a bytes for the blacklist, item 0xd7b, unless it has them; 1 when they are there; inferred: from its code"
 0x0818f614,thumb,security_code_load,settings,L2,"void (*to): reads item 0xd94, 0x23 bytes, or writes that of the first code; inferred: from its code"
 0x0818f694,thumb,settings_version_check,settings,L2,"int (void): compares item 0xd84 with the firmware's version of the settings, and writes it; inferred: from its code"
+0x0818f6d8,thumb,text_direction_set_for_language,settings,L1,inferred: from its code and what it calls
+0x0818f70e,thumb,language_by_nv_get,settings,L1,inferred: from its code and what it calls
+0x0818f74e,thumb,language_by_sim_get,settings,L1,inferred: from its code and what it calls
+0x0818f912,thumb,language_choose_2,settings,L1,inferred: from its code and what it calls
 0x0818f9ae,thumb,language_load,settings,L1,"byte (void): reads item 0xdaa, the phone's language; inferred: from its code"
 0x0818f9e0,thumb,settings_load,settings,L1,void (void): reads the settings of the phone at its start and writes the missing ones; inferred: from its code
+0x0818fb12,thumb,settings_begin,settings,L1,inferred: from its code and what it calls
+0x0818fb32,thumb,settings_old_two_choice_done,settings,L1,inferred: from its code and what it calls
+0x0818fb58,thumb,settings_old_on_off_fill,settings,L1,inferred: from its code and what it calls
 0x0818fb98,thumb,flight_mode_set,settings,L1,void (on): writes item 0xd6c; inferred: from its code
+0x0818fbe0,thumb,flight_mode_is_changing,settings,L1,inferred: from its code
+0x0818fbfa,thumb,language_get,settings,L1,inferred: from its code
+0x0818fc06,thumb,language_is_present_or_automatic,settings,L1,inferred: from its code and what it calls
 0x0818fc28,thumb,language_set,settings,L2,"void (language): when 0x0818f560 says the phone has it: writes its number to 0x042fa1cc and to NV, and tells what depends on it; inferred: from its code"
+0x0818fc70,thumb,language_is_right_to_left,settings,L1,inferred: from its code and what it calls
 0x0818fc96,thumb,keypad_light_way_get,settings,L2,void *(*to): the two numbers of item 0xd5c as kept at 0x042fb508; inferred: from its code
 0x0818fccc,thumb,keypad_light_way_set,settings,L2,"void (milliseconds, when): writes item 0xd5c; inferred: from its code"
+0x0818fce6,thumb,date_unset_set,settings,L1,inferred: from its code and what it calls
+0x0818fcf4,thumb,time_unset_set,settings,L1,inferred: from its code and what it calls
+0x0818fd02,thumb,date_and_time_unset_set,settings,L1,inferred: from its code and what it calls
+0x0818fd12,thumb,whitelist_messages_set,settings,L1,inferred: from its code and what it calls
+0x0818fd20,thumb,whitelist_calls_set,settings,L1,inferred: from its code and what it calls
+0x0818fd2e,thumb,whitelist_reset,settings,L1,inferred: from its code and what it calls
+0x0818fd7e,thumb,blacklist_messages_set,settings,L1,inferred: from its code and what it calls
+0x0818fdbc,thumb,blacklist_calls_set,settings,L1,inferred: from its code and what it calls
+0x0818fdc8,thumb,blacklist_reset,settings,L1,inferred: from its code and what it calls
+0x0818fe96,thumb,settings_returns_1_18fe96,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0818fe9a,thumb,time_update_choice_set,settings,L1,inferred: from its code and what it calls
+0x0818feb2,thumb,time_update_choice_reset,settings,L1,inferred: from its code and what it calls
+0x0818fee2,thumb,settings_values_reset,settings,L1,inferred: from its code and what it calls
+0x0818ffb2,thumb,settings_quick_message_706_post,settings,L1,inferred: from its code and what it calls
+0x0818ffc4,thumb,clock_reset,settings,L1,inferred: from its code and what it calls
+0x0818fffe,thumb,settings_quick_message_70f_post,settings,L1,inferred: from its code and what it calls
+0x08190010,thumb,factory_settings_restore_do,settings,L1,inferred: from its code and what it calls
+0x0819016e,thumb,language_index_get,settings,L1,inferred: from its code
+0x08190198,thumb,settings_old_language_list_fill,settings,L1,inferred: from its code and what it calls
+0x0819026a,thumb,settings_language_automatic_text_get,settings,L1,inferred: from its code and what it calls
+0x081902b2,thumb,date_format_of_language_get,settings,L1,inferred: from its code and what it calls
+0x08190404,thumb,date_format_set_by_language,settings,L1,inferred: from its code and what it calls
+0x08190410,thumb,language_input_get,settings,L1,inferred: from its code and what it calls
+0x0819043e,thumb,language_input_set,settings,L1,inferred: from its code and what it calls
+0x08190466,thumb,settings_old_language_chosen,settings,L1,inferred: from its code and what it calls
 0x08190482,thumb,input_setting_read,settings,L2,"byte (void): item 0xdb1, from item 0x294 at first; inferred: from its code"
+0x081904b8,thumb,input_setting_for_language_get,settings,L1,inferred: from its code and what it calls
+0x081904d8,thumb,settings_old_input_languages_fill,settings,L1,inferred: from its code and what it calls
+0x0819056c,thumb,language_name_get,settings,L1,inferred: from its code and what it calls
 0x081905ac,thumb,keypad_light_choose,settings,L2,"void (which): one of five ways of the keypad's light for item 0xd5c: three times, only at night, or never; inferred: from its code"
+0x0819064a,thumb,settings_old_network_mode_fill,settings,L1,inferred: from its code and what it calls
+0x081906b2,thumb,settings_old_network_wait_message,settings,L1,inferred: from its code and what it calls
+0x08190702,thumb,settings_old_network_result_message,settings,L1,inferred: from its code and what it calls
+0x0819072c,thumb,settings_old_network_mode_chosen,settings,L1,inferred: from its code and what it calls
 0x0819079a,thumb,app_code_asked,settings,L2,"byte (app): whether one of 7 apps asks for the code first, item 0xd61; inferred: from its code"
+0x081907e8,thumb,settings_old_code_way_back_do,settings,L1,inferred: from its code and what it calls
+0x081907fe,thumb,code_ask_before,settings,L1,inferred: from its code and what it calls
+0x08190876,thumb,settings_old_code_window_is_for,settings,L1,inferred: from its code and what it calls
+0x08190896,thumb,settings_word_42fb4eb_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0819089c,thumb,settings_word_42fb504_put_7,settings,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x081908a4,thumb,settings_old_network_chosen,settings,L1,inferred: from its code and what it calls
+0x081908f8,thumb,phone_code_switch_set,settings,L1,inferred: from its code and what it calls
+0x0819091e,thumb,settings_old_phone_code_is_on,settings,L1,inferred: from its code and what it calls
 0x08190940,thumb,old_lock_delay_get,settings,L2,"int (void): item 0xd5f, 0 without one; inferred: from its code"
+0x08190964,thumb,settings_old_lock_delay_set,settings,L1,inferred: from its code and what it calls
+0x08190972,thumb,settings_register,settings,L1,inferred: from its code and what it calls
 0x08190988,thumb,flight_mode_ask_get,settings,L2,"byte (void): item 0xd70, 0 without one; inferred: from its code"
 0x081909ae,thumb,end_key_locks_get,settings,L2,"byte (void): item 0xd60, 0 without it; inferred: from its code"
+0x081909d4,thumb,end_key_locks_set,settings,L1,inferred: from its code and what it calls
 0x081909e2,thumb,time_unset_get,settings,L2,byte (void): item 0xd74; inferred: from its code
 0x08190a3a,thumb,date_unset_get,settings,L2,byte (void): item 0xd73; inferred: from its code
+0x08190a60,thumb,clock_is_unset,settings,L1,inferred: from its code and what it calls
+0x08190a84,thumb,flight_mode_begin_nothing,settings,L1,inferred: from its code
+0x08190a8c,thumb,settings_old_input_language_chosen,settings,L1,inferred: from its code and what it calls
+0x08190ac8,thumb,settings_returns_0_190ac8,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08190acc,thumb,settings_returns_0_190acc,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08190ad0,thumb,settings_old_language_label_set,settings,L1,inferred: from its code and what it calls
+0x08190b1a,thumb,settings_old_input_language_label_set,settings,L1,inferred: from its code and what it calls
 0x08190b52,thumb,clock_update_get,settings,L1,int (void): item 0xd8b: 1 when the network may set the clock; inferred: from its code
+0x08190ba2,thumb,clock_reset_call,settings,L1,inferred: from its code and what it calls
 0x08190baa,thumb,blacklist_calls_get,settings,L1,"int (void): whether the refused numbers hold for calls, from NV; inferred: from what it calls and the texts it shows"
 0x08190bd0,thumb,blacklist_calls_2_get,settings,L2,"byte (void): item 0xd79, 0 without it; inferred: from its code"
 0x08190bf6,thumb,blacklist_messages_get,settings,L1,"int (void): whether the refused numbers hold for messages, from NV; inferred: from what it calls and the texts it shows"
 0x08190c1c,thumb,old_blacklist_load,settings,L2,"byte (void): reads item 0xd7b, or writes an empty one; inferred: from its code"
+0x08190c50,thumb,old_blacklist_store,settings,L1,inferred: from its code and what it calls
+0x08190c5e,thumb,old_blacklist_find,settings,L1,inferred: from its code and what it calls
 0x08190d2c,thumb,blacklist_has,settings,L2,"int (*number, kind): whether the list of 0xd7b refuses a number; kind 2 goes by item 0xd79, others by 0xd78; inferred: from its code"
+0x08190d80,thumb,blacklist_has_for_message,settings,L1,inferred: from its code and what it calls
+0x08190dc8,thumb,blacklist_all_set,settings,L1,inferred: from its code and what it calls
 0x08190dea,thumb,whitelist_calls_get,settings,L2,"byte (void): item 0xd7c, 0 without one; inferred: from its code"
 0x08190e10,thumb,whitelist_calls_2_get,settings,L2,"byte (void): item 0xd7d, 0 without it; inferred: from its code"
+0x08190e54,thumb,old_whitelist_byte_29_set,settings,L1,inferred: from its code and what it calls
 0x08190e60,thumb,whitelist_messages_get,settings,L2,"byte (void): item 0xd7e, 0 without one; inferred: from its code"
 0x08190e86,thumb,old_whitelist_load,settings,L2,byte (void): the same for item 0xd7f; inferred: from its code
+0x08190eba,thumb,old_whitelist_store,settings,L1,inferred: from its code and what it calls
+0x08190ec8,thumb,old_whitelist_find,settings,L1,inferred: from its code and what it calls
 0x08190f94,thumb,whitelist_has,settings,L2,"int (*number, kind): the same for the list of 0xd7f; inferred: from its code"
+0x08190fe8,thumb,whitelist_has_for_message,settings,L1,inferred: from its code and what it calls
+0x08191030,thumb,whitelist_all_set,settings,L1,inferred: from its code and what it calls
+0x08191050,thumb,languages_count_get,settings,L1,inferred: from its code
+0x08191078,thumb,settings_item_19_write,settings,L1,inferred: from its code and what it calls
+0x08191092,thumb,settings_word_42fb4e9_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08191098,thumb,word_method_reset,settings,L1,inferred: from its code and what it calls
+0x081910c2,thumb,word_method_set_2,settings,L1,inferred: from its code and what it calls
+0x081910d2,thumb,input_text_language_get,settings,L1,inferred: from its code and what it calls
 0x081910de,thumb,headset_changed,settings,L2,void (message): a headset came: notes it in item 0xda2 and takes its profile; or it went: takes the one before; inferred: from its code
+0x08191106,thumb,language_index_get_call,settings,L1,inferred: from its code and what it calls
+0x0819110e,thumb,language_by_index_get_call,settings,L1,inferred: from its code and what it calls
 0x08191116,thumb,start_up_tone_get,settings,L2,byte (void): item 0xda8; inferred: from its code
 0x0819113c,thumb,welcome_note_get,settings,L2,"void (*to): reads item 0xdab, a length and 36 characters; inferred: from its code"
+0x0819115e,thumb,languages_list_make,settings,L1,inferred: from its code and what it calls
+0x081911a4,thumb,whitelist_load,settings,L1,inferred: from its code and what it calls
+0x0819122c,thumb,blacklist_load,settings,L1,inferred: from its code and what it calls
 0x081912d4,thumb,settings_code_load,settings,L1,"void (void): reads item 0xd68, a code and its length, or writes the first one; inferred: from its code"
+0x08191330,thumb,language_by_index_get,settings,L1,inferred: from its code
+0x08191354,thumb,wallpapers_reset,settings,L1,inferred: from its code and what it calls
+0x08191390,thumb,wallpaper_record_set,settings,L1,inferred: from its code and what it calls
+0x081913ee,thumb,wallpaper_record_set_now,settings,L1,inferred: from its code and what it calls
 0x081913f8,thumb,wallpaper_get,settings,L2,"int (which, _, *to): reads item 0xd96: a picture's number, and its kind at +4; inferred: from its code"
+0x08191444,thumb,wallpaper_record_read,settings,L1,inferred: from its code and what it calls
+0x0819144e,thumb,display_settings_load,settings,L1,inferred: from its code and what it calls
 0x0819161a,thumb,home_screen_shows_reset,settings,L2,void (void): item 0xd8c as it is at first; inferred: from its code
+0x08191644,thumb,time_format_set_by_setting,settings,L1,inferred: from its code and what it calls
+0x0819165c,thumb,settings_word_42fb52c_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08191662,thumb,time_format_set_call,settings,L1,inferred: from its code and what it calls
+0x0819166a,thumb,settings_place_432a7e0_get,settings,L1,inferred: from its code: gives that address; what the value means is not known
 0x0819166e,thumb,wallpaper_record_get,settings,L2,void (*to): all 12 bytes of item 0xd96; inferred: from its code
+0x081916b4,thumb,wallpaper_record_store,settings,L1,inferred: from its code and what it calls
+0x081916c6,thumb,wallpaper_default_store,settings,L1,inferred: from its code and what it calls
+0x081916f8,thumb,backlight_times_get,settings,L1,inferred: from its code
 0x08191706,thumb,backlight_time_set,settings,L2,"void (milliseconds, second number): writes item 0xd9a; inferred: from its code"
 0x0819171e,thumb,brightness_get,settings,L2,byte (void): item 0xd99; inferred: from its code
+0x08191742,thumb,brightness_store,settings,L1,inferred: from its code and what it calls
+0x08191750,thumb,brightness_apply,settings,L1,inferred: from its code and what it calls
+0x0819177c,thumb,time_text_24_hours_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081917a0,thumb,time_text_24_hours_seconds_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081917c8,thumb,time_text_12_hours_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08191816,thumb,time_text_12_hours_seconds_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08191870,thumb,settings_word_42fb528_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x08191876,thumb,main_menu_look_set,settings,L2,void (look): writes item 0xd55 when it is one of 12 numbers; inferred: from its code
+0x081918ba,thumb,settings_old_wallpapers_fill,settings,L1,inferred: from its code and what it calls
+0x08191954,thumb,settings_old_wallpaper_built_in_chosen,settings,L1,inferred: from its code and what it calls
 0x08191986,thumb,home_screen_lines_show,settings,L2,"void (list): the four lines of what the home screen shows, each on or off; inferred: from its code"
 0x08191a18,thumb,home_screen_line_turn,settings,L2,void (which): turns one of them on or off; inferred: from its code
+0x08191a28,thumb,settings_word_42fb518_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08191a2e,thumb,brightness_set,settings,L1,inferred: from its code and what it calls
+0x08191a94,thumb,settings_old_brightness_step,settings,L1,inferred: from its code and what it calls
+0x08191b14,thumb,brightness_reload,settings,L1,inferred: from its code and what it calls
+0x08191b30,thumb,settings_word_42fb51c_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08191b36,thumb,week_first_day_get,settings,L1,inferred: from its code and what it calls
+0x08191b50,thumb,week_column_get,settings,L1,inferred: from its code and what it calls
+0x08191b64,thumb,settings_word_42fb520_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08191c24,thumb,backlight_time_store,settings,L1,inferred: from its code and what it calls
+0x08191c28,thumb,backlight_time_reset,settings,L1,inferred: from its code
+0x08191c2e,thumb,wallpaper_file_is_changed,settings,L1,inferred: from its code and what it calls
 0x08191cb8,thumb,date_text_make,settings,L2,"void (year, month, day, _, *to, size): a date as text, in the order of item 0xd66; inferred: from its code"
+0x08191d2a,thumb,time_text_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08191ddc,thumb,date_text_today_make,settings,L1,inferred: from its code and what it calls
+0x08191e06,thumb,wallpapers_reset_call,settings,L1,inferred: from its code and what it calls
 0x08191e0e,thumb,date_text_make_2,settings,L2,"void (year, month, day, _, *to, size, long): the same, with four digits for the year or two; inferred: from its code"
 0x08191e9e,thumb,home_screen_shows_load,settings,L1,"void (void): reads item 0xd8c, what the home screen shows; inferred: from its code"
 0x08191ed8,thumb,time_format_set,settings,L2,"void (format): writes item 0xdac: 0 for 12 hours, 1 for 24; inferred: from its code"
@@ -283,10 +640,14 @@ address,kind,name,module,level,evidence
 0x081930fe,thumb,settings_code_2255462255_set,settings,L2,void (on): writes NV item 5 of module 0x26; inferred: from its code
 0x0819310a,thumb,settings_code_674462255_set,settings,L2,void (on): writes NV item 6 of module 0x26; inferred: from its code
 0x08193118,thumb,settings_code_377_set,settings,L2,"void (on): writes NV item 7 of module 0x26, for #*8378*377*1# and *0#; inferred: from its code"
+0x081937c0,thumb,settings_old_divert_contact_chosen,settings,L1,inferred: from its code and what it calls
+0x081937d0,thumb,settings_old_group_line_add,settings,L1,inferred: from its code and what it calls
+0x08193814,thumb,settings_old_network_fill,settings,L1,inferred: from its code and what it calls
 0x08193870,thumb,settings_old_network_mode_open,settings,L1,opens window 26:00b5; inferred: it passes the table at 0x08116a94
 0x0819388c,thumb,settings_old_divert_open,settings,L1,opens window 26:0106; inferred: it passes the table at 0x08116d24
 0x081938ba,thumb,settings_old_network_window,settings,L1,"int (window, message, argument): the list of the network settings; the function of window 26:0086; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116d5c, what it calls and the texts it shows"
 0x08193a04,thumb,settings_old_network_open,settings,L1,opens window 26:0086; inferred: it passes the table at 0x08116d5c
+0x08193a12,thumb,settings_old_divert_wait_message,settings,L1,inferred: from its code and what it calls
 0x08193a26,thumb,settings_old_divert_menu_window,settings,L1,"int (window, message, argument): the menu to choose where a divert goes; the function of window 26:00ab; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116944, what it calls and the texts it shows"
 0x08193b56,thumb,settings_old_divert_window,settings,L1,"int (window, message, argument): the kinds of divert, and the line that takes all back (service 0x20, operation 0x0b); the function of window 26:0106; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116d24, what it calls and the texts it shows"
 0x08193c80,thumb,settings_old_barring_window,settings,L1,"int (window, message, argument): the kinds of call barring, the password for it and the line that takes all back (service 0x90); the function of window 26:0107; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116cec, what it calls and the texts it shows"
@@ -294,6 +655,7 @@ address,kind,name,module,level,evidence
 0x08193dfc,thumb,settings_old_divert_switch_window,settings,L1,"int (window, message, argument): on, off or ask, for a divert: operations 0x0b and 0x0e; the function of window 26:0112; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116c2c, what it calls and the texts it shows"
 0x08193ec6,thumb,settings_old_waiting_switch_window,settings,L1,"int (window, message, argument): on, off or ask, for the call waiting: operations 0x0c, 0x0d and 0x0e; the function of window 26:0113; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116c6c, what it calls and the texts it shows"
 0x08193f8c,thumb,settings_old_caller_id_window,settings,L1,"int (window, message, argument): the choice between three ways to send the own number, kept in NV as settings_caller_id has it; the function of window 26:0109; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811690c, what it calls and the texts it shows"
+0x08194088,thumb,settings_old_divert_kind_get,settings,L1,inferred: from its code and what it calls
 0x081940c4,thumb,settings_old_divert_number_window,settings,L1,"int (window, message, argument): the number that a divert goes to; the function of window 26:00ac; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811697c, what it calls and the texts it shows"
 0x08194214,thumb,settings_old_divert_number_2_window,settings,L1,"int (window, message, argument): the number that a divert goes to, with the phone book to take it from; the function of window 26:00ad; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081169b4, what it calls and the texts it shows"
 0x081943e4,thumb,settings_old_barring_code_window,settings,L1,"int (window, message, argument): the password of the call barring, asked before it is changed; the function of window 26:00b2; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081169ec, what it calls and the texts it shows"
@@ -302,72 +664,260 @@ address,kind,name,module,level,evidence
 0x08194716,thumb,settings_old_network_mode_open_2,settings,L1,opens window 26:00b5; inferred: it passes the table at 0x08116a94
 0x08194740,thumb,settings_old_network_mode_window,settings,L1,"int (window, message, argument): the choice between two ways to look for a network; the function of window 26:00b5; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116a94, what it calls and the texts it shows"
 0x08194826,thumb,settings_old_minute_note_window,settings,L1,"int (window, message, argument): the second of each minute of a call at which the phone sounds, or none; the function of window 26:00c8; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116acc, what it calls and the texts it shows"
+0x081949d8,thumb,settings_old_minute_note_background_draw,settings,L1,inferred: from its code and what it calls
 0x08194aae,thumb,settings_old_minute_note_type_window,settings,L1,"int (window, message, argument): the second of each minute of a call at which the phone sounds, to type; the function of window 26:00c9; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116b04, what it calls and the texts it shows"
+0x08194cb2,thumb,settings_old_network_wait_note_message,settings,L1,inferred: from its code and what it calls
+0x08194cc6,thumb,settings_old_wait_note_open,settings,L1,inferred: from its code and what it calls
 0x08194d2c,thumb,settings_old_network_wait_window,settings,L1,"int (window, message, argument): a note while the network is asked; the function of window 26:00d7; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116b4c, what it calls and the texts it shows"
+0x08194df2,thumb,settings_old_redial_window,settings,L1,inferred: from its code and what it calls
+0x08194ea0,thumb,settings_old_call_switches_fill,settings,L1,inferred: from its code and what it calls
+0x08195034,thumb,settings_old_minute_note_line_update,settings,L1,inferred: from its code and what it calls
+0x08195170,thumb,settings_old_switch_line_set,settings,L1,inferred: from its code and what it calls
 0x081951a8,thumb,settings_old_call_switches_window,settings,L1,"int (window, message, argument): a list of switches for calls: redialling, the sound of each minute and others; the function of window 26:0116; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116b84, what it calls and the texts it shows"
 0x081953da,thumb,settings_old_flight_mode_window,settings,L1,"int (window, message, argument): the choice between the flight mode and the normal one, which restarts the phone's radio; the function of window 26:00fc; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116bbc, what it calls and the texts it shows"
+0x0819554c,thumb,settings_old_flight_switches_fill,settings,L1,inferred: from its code and what it calls
 0x08195644,thumb,settings_old_flight_switches_window,settings,L1,"int (window, message, argument): two switches, of which the first is the flight mode; the function of window 26:00fd; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08116bf4, what it calls and the texts it shows"
+0x081957ba,thumb,settings_returns_1_1957ba,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081957be,thumb,settings_old_call_vibration_window,settings,L1,inferred: from its code and what it calls
 0x0819582c,thumb,settings_old_flight_mode_open,settings,L1,opens window 26:00fc; inferred: it passes the table at 0x08116bbc
+0x0819583c,thumb,sim_problem_note_show_2,settings,L1,inferred: from its code and what it calls
+0x08195848,thumb,settings_old_networks_window,settings,L1,inferred: from its code and what it calls
 0x081958a0,thumb,settings_old_divert_time_window,settings,L1,"int (window, message, argument): the time after which a call that nobody answers is diverted, six choices (service 0x2a); the function of window 26:00ae; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829a57c, what it calls and the texts it shows"
+0x08195996,thumb,settings_old_rich_text_window,settings,L1,inferred: from its code and what it calls
+0x08195a1e,thumb,settings_old_window_260101_is_open,settings,L1,inferred: from its code and what it calls
+0x08195a28,thumb,text_has_line_break,settings,L1,inferred: from its code
+0x08195a58,thumb,settings_returns_0_195a58,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08195a5c,thumb,settings_old_network_answer_take,settings,L1,inferred: from its code and what it calls
 0x08195aa2,thumb,settings_old_flight_start_open,settings,L1,opens window 26:00fe; inferred: it passes the table at 0x081168d4
 0x08195aae,thumb,settings_old_flight_start_window,settings,L1,"int (window, message, argument): the choice between the flight mode and the normal one as the phone starts; the function of window 26:00fe; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081168d4, what it calls and the texts it shows"
+0x08195b7a,thumb,settings_old_barring_fill,settings,L1,inferred: from its code and what it calls
+0x08195bf2,thumb,settings_old_minute_note_layout,settings,L1,inferred: from its code and what it calls
+0x08195c48,thumb,settings_old_window_260101_close,settings,L1,inferred: from its code and what it calls
+0x08195c94,thumb,engineering_values_line_add,settings,L1,inferred: from its code and what it calls
+0x08195d1a,thumb,engineering_values_line_usual_add,settings,L1,inferred: from its code and what it calls
+0x08195d32,thumb,settings_returns_1_195d32,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08195d36,thumb,settings_returns_1_195d36,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08195d3a,thumb,sims_present_get_2,settings,L1,inferred: from its code and what it calls
+0x08195d70,thumb,settings_returns_0_195d70,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08195d74,thumb,settings_nothing_195d74,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08195d76,thumb,settings_returns_0_195d76,settings,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08195d7a,thumb,sim_item_3c_write,settings,L1,inferred: from its code and what it calls
+0x081ad250,thumb,settings_menu_groups_14_register,settings,L1,inferred: from its code and what it calls
 0x081ad43c,thumb,settings_old_profiles_open,settings,L1,opens window 26:00d9; inferred: it passes the table at 0x08117a3c
 0x081d3510,thumb,wallpaper_dots_write,settings,L2,"int (*path, length, *dots, size, *file): writes the wallpaper's dots, and behind them the 11 bytes of 0x08057e1e; inferred: from its code"
 0x081d3606,thumb,wallpaper_store,settings,L2,"int (*picture): writes a picture's dots to a drive with room for them, and its size, drive and kind to item 0x2c1; 0 when none has room; inferred: from its code"
 0x081d4ef2,thumb,text_language_get,settings,L3,"uint (void): reads the phone's language setting and returns the language its texts are written in; observed: tools/drivers.py day --module settings: returns 0x20; inferred: the rest, from its code"
 0x081d4fb6,thumb,keypad_method_get,settings,L2,"ushort (void): item 0x2d2, 1 without it; inferred: from its code"
 0x081d4fe8,thumb,input_settings_reset,settings,L2,void (void): writes the settings of the text input as they are at first; inferred: from its code
+0x081d6fcc,thumb,settings_old_divert_wait_event,settings,L1,inferred: from its code and what it calls
+0x081d7080,thumb,settings_old_ring_form_fill,settings,L1,inferred: from its code and what it calls
 0x081d7244,thumb,settings_old_ring_form_window,settings,L1,"int (window, message, argument): the form with a profile's ring and message tone; the function of window 26:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a54cc, what it calls and the texts it shows"
 0x081d730a,thumb,settings_old_message_tones_open,settings,L1,opens window 26:006e; inferred: it passes the table at 0x082a553c
 0x081d7338,thumb,settings_old_rings_window,settings,L1,"int (window, message, argument): the list of the rings, played while the list is on them; the function of window 26:006d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5504, what it calls and the texts it shows"
 0x081d75d4,thumb,settings_old_rings_built_in_window,settings,L1,"int (window, message, argument): the built-in rings; the function of window 26:006f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5574, what it calls and the texts it shows"
 0x081d76dc,thumb,settings_old_message_tones_window,settings,L1,"int (window, message, argument): the tones for messages; the function of window 26:006e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a553c, what it calls and the texts it shows"
 0x081d7828,thumb,settings_old_ring_kinds_window,settings,L1,"int (window, message, argument): where a ring comes from; the function of window 26:0073; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a55ac, what it calls and the texts it shows"
+0x081d7a4e,thumb,settings_nothing_1d7a4e,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x081d7a50,thumb,settings_old_ring_form_open,settings,L1,opens window 26:006c; inferred: it passes the table at 0x082a54cc
+0x081d7a92,thumb,flight_mode_leave_answer,settings,L1,inferred: from its code and what it calls
+0x081d7af6,thumb,settings_old_rings_built_in_fill,settings,L1,inferred: from its code and what it calls
+0x081d7bb4,thumb,display_setting_2c_get,settings,L1,inferred: from its code and what it calls
+0x081d7bdc,thumb,display_setting_2c_set,settings,L1,inferred: from its code and what it calls
 0x081d7c84,thumb,sos_message_send,settings,L2,"void (void): sends the text of item 0xd89 to the numbers of 0xd8a, when item 0xd87 is on and a SIM is there; inferred: from its code"
 0x081d8678,thumb,sos_settings_load,settings,L2,void (void): reads items 0xd86 to 0xd8a and writes the missing ones; inferred: from its code
 0x081d87e4,thumb,sos_call_start,settings,L2,void (void): calls the numbers for help when item 0xd86 is on; inferred: from its code
 0x081d8818,thumb,sos_key_get,settings,L2,int (void): whether item 0x2ac is 1; inferred: from its code
+0x081d8a5a,thumb,time_wide_text_make,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081d8b0e,thumb,time_wide_text_now_make,settings,L1,inferred: from its code and what it calls
 0x081d8b32,thumb,sending_ask_set,settings,L2,void (ask): writes item 0xd8e; inferred: from its code
 0x081d8b3e,thumb,settings_sending_ask_get,settings,L1,"int (void): an NV item of module 0x26, written with its first value when it isn't there; inferred: from what it calls and the texts it shows"
 0x081d8b5c,thumb,sim_name_reset,settings,L1,void (void): writes the first name of the SIM to item 0xd8f; inferred: from its code
 0x081d8bc8,thumb,sim_name_set,settings,L2,"void (*text, sim): writes the SIM's name to item 0xd8f; inferred: from its code"
 0x081d8c32,thumb,sim_name_get,settings,L1,"void (*to, sim): the SIM's name and its picture; inferred: from its code"
+0x081d8d50,thumb,settings_sims_values_read,settings,L1,inferred: from its code and what it calls
+0x081d8d80,thumb,settings_sims_values_store,settings,L1,inferred: from its code and what it calls
+0x081d8d8e,thumb,settings_standby_set,settings,L1,inferred: from its code and what it calls
 0x081d8da6,thumb,standby_screen_get,settings,L2,int (void): item 0xd97: 0 when the standby screen is on; inferred: from its code
+0x081d8dcc,thumb,settings_notifications_store,settings,L1,inferred: from its code and what it calls
 0x081d8dda,thumb,notifications_get,settings,L2,byte (void): item 0xd98; inferred: from its code
+0x081d8e02,thumb,settings_enhancement_get,settings,L1,inferred: from its code and what it calls
+0x081d8e28,thumb,settings_enhancement_set,settings,L1,inferred: from its code and what it calls
 0x081d8e36,thumb,headset_profile_get,settings,L2,"int (void): item 0xda3, 6 without one; inferred: from its code"
+0x081d8e5a,thumb,headset_profile_set,settings,L1,inferred: from its code and what it calls
+0x081d8e72,thumb,headset_profile_before_get,settings,L1,inferred: from its code and what it calls
+0x081d8ebc,thumb,headset_profile_before_set,settings,L1,inferred: from its code and what it calls
 0x081d8f1a,thumb,headset_answer_get,settings,L2,byte (void): item 0xda4; inferred: from its code
+0x081d8f40,thumb,headset_answer_set,settings,L1,inferred: from its code and what it calls
 0x081d8f4e,thumb,key_guard_delay_get,settings,L2,"int (void): item 0xda6, ms; inferred: from its code"
+0x081d8f7a,thumb,key_guard_delay_set,settings,L1,inferred: from its code and what it calls
 0x081d8f9e,thumb,key_guard_code_get,settings,L2,byte (void): item 0xda7; inferred: from its code
+0x081d8fc4,thumb,key_guard_code_set,settings,L1,inferred: from its code and what it calls
 0x081d8fd2,thumb,security_code_asked_set,settings,L2,void (on): writes the first byte of item 0xd94 and says whether the phone is unlocked; inferred: from its code
+0x081d9006,thumb,start_tone_set,settings,L1,inferred: from its code and what it calls
+0x081d9014,thumb,settings_word_55_get,settings,L1,inferred: from its code and what it calls
+0x081d903a,thumb,settings_word_55_set,settings,L1,inferred: from its code and what it calls
+0x081d9048,thumb,welcome_note_set,settings,L1,inferred: from its code and what it calls
+0x081d9068,thumb,divert_delay_get,settings,L1,inferred: from its code and what it calls
+0x081d908e,thumb,divert_delay_set,settings,L1,inferred: from its code and what it calls
+0x081d909c,thumb,settings_go_to_order_set,settings,L1,inferred: from its code and what it calls
+0x081d90c2,thumb,settings_go_to_order_get,settings,L1,inferred: from its code and what it calls
 0x081d90e8,thumb,go_to_shown_set,settings,L2,"void (*shown): takes 28 marks for the entries of Go to, moves the new ones to the front or the end of the order and writes both, items 0xdaf and 0xdb0; inferred: from its code"
+0x081d9194,thumb,settings_order_5c_get,settings,L1,inferred: from its code and what it calls
+0x081d91c0,thumb,profile_name_get,settings,L1,inferred: from its code and what it calls
+0x081d9298,thumb,profile_timed_store,settings,L1,inferred: from its code and what it calls
 0x081d92bc,thumb,timed_profile_get,settings,L1,"void (*to): reads item 0xdae, until when a profile is active; inferred: from its code"
+0x081d931a,thumb,phone_code_store_2,settings,L1,inferred: from its code and what it calls
+0x081d9394,thumb,profile_timed_clear,settings,L1,inferred: from its code and what it calls
+0x081d93d4,thumb,profile_chosen_note_event,settings,L1,inferred: from its code and what it calls
+0x081d93ea,thumb,profile_choose_and_show,settings,L1,inferred: from its code and what it calls
+0x081d945a,thumb,profiles_choice_reset,settings,L1,inferred: from its code and what it calls
+0x081d9552,thumb,settings_display_reset,settings,L1,inferred: from its code and what it calls
+0x081d959c,thumb,settings_headset_reset,settings,L1,inferred: from its code and what it calls
+0x081d95b6,thumb,settings_phone_reset,settings,L1,inferred: from its code and what it calls
+0x081d95ec,thumb,settings_time_reset,settings,L1,inferred: from its code and what it calls
+0x081d9622,thumb,settings_calls_reset,settings,L1,inferred: from its code and what it calls
+0x081d964c,thumb,settings_network_reset,settings,L1,inferred: from its code and what it calls
+0x081d9690,thumb,settings_reset_all,settings,L1,inferred: from its code and what it calls
+0x081d9718,thumb,alarm_tone_file_get,settings,L1,inferred: from its code and what it calls
+0x081d97aa,thumb,settings_word_43011b4_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d97b0,thumb,settings_word_43011b4_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d97b6,thumb,settings_word_43011b0_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d97bc,thumb,settings_word_43011b0_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d97c2,thumb,product_number_is_prefix,settings,L1,inferred: from its code and what it calls
+0x081d97ee,thumb,settings_orders_write,settings,L1,inferred: from its code and what it calls
+0x081d9818,thumb,phone_code_reset_2,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081d98a0,thumb,settings_word_430125d_put_0,settings,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x081d98a8,thumb,settings_tones_timer_expired,settings,L1,inferred: from its code and what it calls
+0x081d98e2,thumb,settings_tones_service_close,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081d98fa,thumb,settings_tones_timer_start,settings,L1,inferred: from its code and what it calls
+0x081d993c,thumb,settings_tones_preview_stop,settings,L1,inferred: from its code and what it calls
+0x081d9960,thumb,settings_tones_preview_play,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081d9a0e,thumb,settings_tones_service_close_later,settings,L1,inferred: from its code and what it calls
+0x081d9a34,thumb,settings_tones_profile_name_get,settings,L1,inferred: from its code and what it calls
+0x081d9a5c,thumb,settings_tones_title_get,settings,L1,inferred: from its code and what it calls
+0x081d9a8a,thumb,settings_tones_ring_index_get,settings,L1,inferred: from its code and what it calls
+0x081d9aba,thumb,settings_tones_ring_text_id_get,settings,L1,inferred: from its code and what it calls
+0x081d9adc,thumb,settings_tones_ring_text_get,settings,L1,inferred: from its code and what it calls
+0x081d9ae6,thumb,settings_tones_media_volume_get,settings,L1,inferred: from its code
+0x081d9af2,thumb,settings_tones_message_index_get,settings,L1,inferred: from its code and what it calls
+0x081d9b28,thumb,settings_tones_message_text_id_get,settings,L1,inferred: from its code and what it calls
+0x081d9bb6,thumb,settings_tones_message_text_get,settings,L1,inferred: from its code and what it calls
+0x081d9bc0,thumb,settings_tones_message_kind_get,settings,L1,inferred: from its code and what it calls
+0x081d9c0c,thumb,settings_tones_vibration_text_id_get,settings,L1,inferred: from its code and what it calls
+0x081d9c46,thumb,settings_tones_key_volume_get,settings,L1,inferred: from its code
+0x081d9c52,thumb,settings_tones_switch_15_is_off,settings,L1,inferred: from its code and what it calls
+0x081d9c6e,thumb,settings_tones_switch_15_text_id_get,settings,L1,inferred: from its code and what it calls
+0x081d9cb8,thumb,settings_tones_ring_style_index_get,settings,L1,inferred: from its code and what it calls
+0x081d9ce0,thumb,settings_word_4301264_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d9ce6,thumb,settings_tones_ring_of_index_get,settings,L1,inferred: from its code
+0x081d9cf4,thumb,settings_tones_index_of_ring_get,settings,L1,inferred: from its code
+0x081d9d12,thumb,settings_tones_tone_of_index_get,settings,L1,inferred: from its code
+0x081d9d20,thumb,settings_tones_index_of_tone_get,settings,L1,inferred: from its code
+0x081d9d3e,thumb,settings_tones_ring_preview,settings,L1,inferred: from its code and what it calls
+0x081d9d54,thumb,settings_tones_ring_step,settings,L1,inferred: from its code and what it calls
+0x081d9dc4,thumb,settings_tones_key_volume_step,settings,L1,inferred: from its code and what it calls
+0x081d9e2c,thumb,settings_word_4301264_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d9e32,thumb,settings_tones_ring_set,settings,L1,inferred: from its code and what it calls
+0x081d9e56,thumb,settings_tones_message_tone_set,settings,L1,inferred: from its code and what it calls
+0x081d9eb6,thumb,settings_tones_message_kind_set,settings,L1,inferred: from its code and what it calls
+0x081d9f12,thumb,settings_tones_ring_volume_store,settings,L1,inferred: from its code and what it calls
+0x081d9f52,thumb,settings_tones_key_volume_store,settings,L1,inferred: from its code and what it calls
+0x081d9f92,thumb,settings_tones_vibration_set,settings,L1,inferred: from its code and what it calls
+0x081da00e,thumb,settings_tones_switch_15_set,settings,L1,inferred: from its code and what it calls
+0x081da032,thumb,settings_tones_profile_rename,settings,L1,inferred: from its code and what it calls
+0x081da10c,thumb,settings_tones_ring_index_preview,settings,L1,inferred: from its code and what it calls
+0x081da12a,thumb,settings_tones_alarm_index_preview,settings,L1,inferred: from its code and what it calls
+0x081da140,thumb,settings_tones_message_index_preview,settings,L1,inferred: from its code and what it calls
+0x081da156,thumb,settings_tones_message_kind_preview,settings,L1,inferred: from its code and what it calls
+0x081da17a,thumb,settings_tones_begin,settings,L1,inferred: from its code and what it calls
+0x081da1d0,thumb,settings_nothing_1da1d0,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081da1d2,thumb,settings_tones_end,settings,L1,inferred: from its code and what it calls
+0x081da1e8,thumb,sound_note_tone_play,settings,L1,inferred: from its code and what it calls
+0x081da218,thumb,settings_tones_flag_take,settings,L1,inferred: from its code
+0x081da22e,thumb,profile_message_tone_usual_set,settings,L1,inferred: from its code and what it calls
+0x081da266,thumb,sound_ring_count_choose,settings,L1,inferred: from its code
+0x081da276,thumb,settings_tones_data_free,settings,L1,inferred: from its code and what it calls
+0x081da28c,thumb,settings_tones_profile_get,settings,L1,inferred: from its code and what it calls
+0x081da2b0,thumb,phone_code_ask_answer,settings,L1,inferred: from its code and what it calls
+0x081da312,thumb,phone_code_ask_then,settings,L1,inferred: from its code and what it calls
 0x081da33c,thumb,settings_dual_sim_window,settings,L1,"int (window, message, argument): the settings for two SIMs; the function of window 26:0030; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811bf50, what it calls and the texts it shows"
 0x081da3cc,thumb,settings_dual_sim_open,settings,L1,opens window 26:0030; inferred: it passes the table at 0x0811bf50
+0x081da3d8,thumb,settings_word_43012fb_put_0,settings,L1,inferred: from its code: writes that constant there; what the value means is not known
 0x081da3e0,thumb,settings_dual_sim_fill,settings,L1,void (void): fills the list of window 26:0030; inferred: from what it calls and the texts it shows
 0x082129d4,thumb,settings_choice_window,settings,L1,"int (window, message, argument): the choices of a setting of a list, which theme_setting_list_choose opens; the function of window 0x20; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x082aab80, 0x082aabb8, what it calls and the texts it shows"
 0x08212b32,thumb,settings_choice_open,settings,L1,"opens window 0x20; inferred: it passes the tables at 0x082aabb8, 0x082aab80"
+0x0821def8,thumb,engineering_audio_test_draw,settings,L1,inferred: from its code and what it calls
+0x0821e204,thumb,engineering_audio_test_key,settings,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0821e790,thumb,settings_old_wallpapers_open,settings,L1,opens window 26:0096; inferred: it passes the table at 0x0812ade4
 0x0821e79c,thumb,settings_old_wallpapers_window,settings,L1,"int (window, message, argument): the list of wallpapers and other pictures; the function of window 26:0096; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ade4, what it calls and the texts it shows"
 0x0821e936,thumb,settings_old_wallpaper_built_in_window,settings,L1,"int (window, message, argument): the list of the built-in pictures; the function of window 26:0097; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ae1c, what it calls and the texts it shows"
+0x0821e9f0,thumb,text_id_to_resource,settings,L1,inferred: from its code
 0x0821e9fc,thumb,settings_old_wallpaper_view_window,settings,L1,"int (window, message, argument): a built-in picture, full size; the function of window 26:009e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812adc0, what it calls and the texts it shows"
+0x0821eb44,thumb,settings_word_4304718_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x0821eb8c,thumb,settings_old_language_window,settings,L1,"int (window, message, argument): the form with the languages for the texts and for typing; the function of window 26:008c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082baebc, what it calls and the texts it shows"
 0x0821ec54,thumb,settings_old_language_texts_window,settings,L1,"int (window, message, argument): the languages of the texts; the function of window 26:0110; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bae80, what it calls and the texts it shows"
 0x0821ecfe,thumb,settings_old_language_input_window,settings,L1,"int (window, message, argument): the languages for typing; the function of window 26:0111; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bae44, what it calls and the texts it shows"
+0x0821ed72,thumb,settings_old_reset_note_message,settings,L1,inferred: from its code and what it calls
+0x0821eda2,thumb,settings_old_reset_wait_message,settings,L1,inferred: from its code and what it calls
 0x0821ee24,thumb,settings_old_reset_window,settings,L1,"int (window, message, argument): the code that is asked before the settings are reset; the function of window 26:00d8; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bae0c, what it calls and the texts it shows"
 0x0821efc8,thumb,settings_old_reset_open,settings,L3,"void (which): opens window 26:00d8, which asks for the code before the settings are reset; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
 0x0821efd4,thumb,settings_old_phone_open,settings,L1,opens window 26:0081; inferred: it passes the table at 0x082baf70
+0x0821efec,thumb,settings_old_phone_line_add,settings,L1,inferred: from its code and what it calls
 0x0821f02e,thumb,settings_old_phone_window,settings,L1,"int (window, message, argument): the list of the phone settings; the function of window 26:0081; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082baf70, what it calls and the texts it shows"
+0x0821f0f6,thumb,settings_old_phone_fill,settings,L1,inferred: from its code and what it calls
+0x0821f37c,thumb,settings_tones_ring_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f3b4,thumb,settings_tones_message_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f3ee,thumb,settings_tones_vibration_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f40c,thumb,settings_tones_switch_15_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f42a,thumb,settings_tones_message_kind_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f476,thumb,settings_tones_name_entered,settings,L1,inferred: from its code and what it calls
+0x0821f4c6,thumb,settings_tones_line_open,settings,L1,inferred: from its code and what it calls
+0x0821f518,thumb,settings_tones_fill,settings,L1,inferred: from its code and what it calls
 0x0821f68e,thumb,settings_tones_window,settings,L1,"int (window, message, argument): the tone settings; the function of window 26:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aec0, what it calls and the texts it shows"
 0x0821f7a4,thumb,settings_tones_open,settings,L1,opens window 26:0002; inferred: it passes the table at 0x0812aec0
 0x0821f7b0,thumb,settings_tones_open_2,settings,L1,opens window 26:0002; inferred: it passes the table at 0x0812aec0
+0x0821f7d8,thumb,settings_contact_ring_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f822,thumb,settings_contact_ring_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821f89a,thumb,settings_contact_ring_choice_close,settings,L1,inferred: from its code and what it calls
+0x0821f8a4,thumb,settings_alarm_tone_choice_event,settings,L1,inferred: from its code and what it calls
+0x0821f8ee,thumb,settings_alarm_tone_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821f96a,thumb,settings_alarm_tone_choice_close,settings,L1,inferred: from its code and what it calls
+0x0821f976,thumb,settings_tones_stored_note_show,settings,L1,inferred: from its code and what it calls
+0x0821f99a,thumb,settings_tones_ring_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821f9fe,thumb,settings_tones_message_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821fa5c,thumb,settings_tones_vibration_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821fab8,thumb,settings_tones_switch_15_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821fb14,thumb,settings_tones_message_kind_choice_open,settings,L1,inferred: from its code and what it calls
+0x0821fb78,thumb,settings_tones_name_box_open,settings,L1,inferred: from its code and what it calls
+0x0821fc30,thumb,sim_is_of_network_104_6,settings,L1,inferred: from its code and what it calls
 0x0821fc5a,thumb,settings_security_fill,settings,L1,void (void): fills the list of window 26:0012; inferred: from what it calls and the texts it shows
 0x0821fe24,thumb,settings_security_window,settings,L1,"int (window, message, argument): the security settings; the function of window 26:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb278, what it calls and the texts it shows"
 0x0821feb6,thumb,settings_security_open,settings,L1,opens window 26:0012; inferred: it passes the table at 0x082bb278
+0x0821ff04,thumb,settings_time_data_free,settings,L1,inferred: from its code and what it calls
+0x0821ff38,thumb,settings_word_4304800_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0821ff3e,thumb,settings_time_open_call,settings,L1,inferred: from its code and what it calls
+0x0821ff46,thumb,settings_time_fill_2,settings,L1,inferred: from its code and what it calls
+0x08220002,thumb,settings_nothing_220002,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08220004,thumb,settings_nothing_220004,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08220006,thumb,settings_time_close,settings,L1,inferred: from its code and what it calls
+0x08220008,thumb,settings_time_open_2,settings,L1,inferred: from its code and what it calls
 0x0825b82c,thumb,settings_old_reset_done_window,settings,L1,"int (window, message, argument): a note that ends the reset of the settings; the function of window 26:0137; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c5e78, what it calls and the texts it shows"
 0x0825b8ba,thumb,settings_old_reset_done_open,settings,L1,opens window 26:0137; inferred: it passes the table at 0x082c5e78
+0x0825b8c6,thumb,window_message_ignore,settings,L1,inferred: from its code
+0x0825b8cc,thumb,settings_old_reset_done_fill,settings,L1,inferred: from its code and what it calls
+0x0825b948,thumb,settings_wallpaper_fill,settings,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0825ba34,thumb,settings_wallpaper_window,settings,L1,"int (window, message, argument): the list of wallpapers, with a preview; the function of window 26:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a7e0, what it calls and the texts it shows"
 0x0825bada,thumb,settings_wallpaper_open,settings,L1,opens window 26:000c; inferred: it passes the table at 0x0813a7e0
+0x0825baee,thumb,settings_wallpaper_counter_show,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825bb52,thumb,settings_wallpaper_use_ask,settings,L1,inferred: from its code and what it calls
+0x0825bbe8,thumb,settings_nothing_25bbe8,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825bbea,thumb,settings_nothing_25bbea,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825bbec,thumb,settings_nothing_25bbec,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825bbee,thumb,settings_nothing_25bbee,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825bbf0,thumb,settings_nothing_25bbf0,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825bbf4,thumb,settings_phone_security_chosen,settings,L1,inferred: from its code and what it calls
+0x0825bc28,thumb,settings_phone_security_open,settings,L1,inferred: from its code and what it calls
+0x0825bc78,thumb,settings_phone_security_code_entered,settings,L1,inferred: from its code and what it calls
 0x0825bcf2,thumb,settings_phone_security,settings,L2,"void (void): the line Phone security: asks for the security code, with 0x0825bc78 for the answer; inferred: from its code"
 0x0825bd2c,thumb,settings_caller_id,settings,L2,void (void): the line Send my caller identity: 0x080fdc92 for the SIM; inferred: from its code
 0x0825bd48,thumb,settings_fixed_dialling,settings,L2,void (void): the line Fixed dialling: 0x0827c400 for the SIM; inferred: from its code
@@ -377,20 +927,72 @@ address,kind,name,module,level,evidence
 0x0825bdc2,thumb,settings_call_fill,settings,L1,void (void): fills the list of window 26:0036; inferred: from what it calls and the texts it shows
 0x0825bf4c,thumb,settings_call_window,settings,L1,"int (window, message, argument): the call settings; the function of window 26:0036; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0813a870, what it calls and the texts it shows"
 0x0825bfde,thumb,settings_call_open,settings,L1,opens window 26:0036; inferred: it passes the table at 0x0813a870
+0x0827bd56,thumb,chinese_table_choose,settings,L1,inferred: from its code
+0x0827bdc8,thumb,settings_go_to_choice_event,settings,L1,inferred: from its code and what it calls
 0x0827be2c,thumb,settings_go_to_choice_fill,settings,L1,void (void): fills the list of window 26:0021 with the entries of the Go to list; inferred: from what it calls and the texts it shows
 0x0827bee0,thumb,settings_go_to_choice_window,settings,L1,"int (window, message, argument): which entries the Go to list has; the function of window 26:0021; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c92ec, what it calls and the texts it shows"
 0x0827bf98,thumb,settings_go_to_choice_open,settings,L1,opens window 26:0021; inferred: it passes the table at 0x082c92ec
+0x0827bfa6,thumb,settings_go_to_choice_fill_2,settings,L1,inferred: from its code and what it calls
+0x0827c040,thumb,settings_word_4308214_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0827c046,thumb,settings_call_memory_take,settings,L1,inferred: from its code and what it calls
+0x0827c064,thumb,settings_call_values_get,settings,L1,inferred: from its code and what it calls
+0x0827c0d0,thumb,settings_nothing_27c0d0,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0827c0d2,thumb,settings_nothing_27c0d2,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0827c0d4,thumb,settings_call_memory_give,settings,L1,inferred: from its code and what it calls
+0x0827c0dc,thumb,settings_call_memory_free,settings,L1,inferred: from its code and what it calls
 0x0827c0fc,thumb,settings_enhancement_window,settings,L1,"int (window, message, argument): the enhancements: the headset; the function of window 26:003a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082c93ec, what it calls and the texts it shows"
 0x0827c1c6,thumb,settings_enhancement_open,settings,L1,opens window 26:003a; inferred: it passes the table at 0x082c93ec
+0x0827c1f4,thumb,settings_fixed_dialling_switch,settings,L1,inferred: from its code and what it calls
+0x0827c236,thumb,settings_fixed_dialling_pin_done,settings,L1,inferred: from its code and what it calls
+0x0827c2da,thumb,settings_fixed_dialling_pin_event,settings,L1,inferred: from its code and what it calls
+0x0827c3a4,thumb,settings_fixed_dialling_chosen,settings,L1,inferred: from its code and what it calls
+0x0827c400,thumb,settings_fixed_dialling_open,settings,L1,inferred: from its code and what it calls
+0x0827c468,thumb,settings_fixed_dialling_pin_ask,settings,L1,inferred: from its code and what it calls
+0x0828cce8,thumb,settings_display_memory_free,settings,L1,inferred: from its code and what it calls
+0x0828cd0c,thumb,settings_wallpaper_name_make,settings,L1,inferred: from its code and what it calls
+0x0828ce02,thumb,settings_word_4308bfc_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0828ce08,thumb,settings_display_memory_take,settings,L1,inferred: from its code and what it calls
+0x0828ce26,thumb,settings_display_values_get,settings,L1,inferred: from its code and what it calls
+0x0828ce70,thumb,settings_nothing_28ce70,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0828ce72,thumb,settings_nothing_28ce72,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0828ce74,thumb,settings_display_memory_give,settings,L1,inferred: from its code and what it calls
+0x0828ce8c,thumb,settings_word_4308c02_set,settings,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0828ce92,thumb,settings_backlight_time_chosen,settings,L1,inferred: from its code and what it calls
+0x0828cea4,thumb,settings_backlight_time_open,settings,L1,inferred: from its code and what it calls
 0x0828d0f4,thumb,settings_backlight_set,settings,L1,void (void): a line of window 26:000e: keeps the time or the strength of the light; inferred: from what it calls and the texts it shows
+0x0828d15c,thumb,settings_backlight_line_get,settings,L1,inferred: from its code and what it calls
 0x0828d16e,thumb,settings_backlight_fill,settings,L1,void (void): fills the list of window 26:000e; inferred: from what it calls and the texts it shows
 0x0828d30c,thumb,settings_backlight_window,settings,L1,"int (window, message, argument): the time and the strength of the light; the function of window 26:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082ca938, what it calls and the texts it shows"
 0x0828d400,thumb,settings_backlight_open,settings,L1,opens window 26:000e; inferred: it passes the table at 0x082ca938
+0x0828d434,thumb,settings_headset_profile_chosen,settings,L1,inferred: from its code and what it calls
 0x0828d49c,thumb,settings_headset_profile,settings,L1,void (void): the line Default profile: the profile with a headset; inferred: from what it calls and the texts it shows
+0x0828d56a,thumb,settings_headset_answer_chosen,settings,L1,inferred: from its code and what it calls
 0x0828d5a6,thumb,settings_headset_answer,settings,L1,void (void): the line Automatic answer: On or Off; inferred: from what it calls and the texts it shows
 0x0828d5f4,thumb,settings_headset_window,settings,L1,"int (window, message, argument): the settings with a headset: profile and automatic answer; the function of window 26:003b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082caa34, what it calls and the texts it shows"
 0x0828d688,thumb,settings_headset_open,settings,L1,opens window 26:003b; inferred: it passes the table at 0x082caa34
 0x0828d696,thumb,settings_headset_fill,settings,L1,void (void): fills the list of window 26:003b; inferred: from what it calls and the texts it shows
+0x08291724,arm,settings_nothing_291724,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08291728,thumb,settings_backlight_time_text_set,settings,L1,inferred: from its code and what it calls
+0x08291760,thumb,settings_word_4308f64_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08291766,thumb,settings_backlight_memory_take,settings,L1,inferred: from its code and what it calls
+0x08291784,thumb,settings_backlight_values_get,settings,L1,inferred: from its code and what it calls
+0x082917a6,thumb,settings_nothing_2917a6,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x082917a8,thumb,settings_nothing_2917a8,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x082917aa,thumb,settings_backlight_less,settings,L1,inferred: from its code and what it calls
+0x082917d2,thumb,settings_backlight_more,settings,L1,inferred: from its code and what it calls
+0x082917fe,thumb,settings_backlight_undo_1,settings,L1,inferred: from its code and what it calls: one of two identical functions that load the brightness again
+0x08291808,thumb,settings_backlight_undo_2,settings,L1,inferred: from its code and what it calls: one of two identical functions that load the brightness again
+0x08291812,thumb,settings_backlight_memory_give,settings,L1,inferred: from its code and what it calls
+0x0829181a,thumb,settings_backlight_memory_free,settings,L1,inferred: from its code and what it calls
+0x0829182e,thumb,settings_backlight_time_text_get,settings,L1,inferred: from its code and what it calls
+0x082918b4,thumb,settings_word_4308f68_get,settings,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x082918ba,thumb,settings_keyguard_state_text_get,settings,L1,inferred: from its code and what it calls
+0x082918e0,thumb,settings_keyguard_memory_take,settings,L1,inferred: from its code and what it calls
+0x082918fe,thumb,settings_keyguard_values_get,settings,L1,inferred: from its code and what it calls
+0x0829191e,thumb,settings_nothing_29191e,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08291920,thumb,settings_nothing_291920,settings,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08291922,thumb,settings_keyguard_memory_give,settings,L1,inferred: from its code and what it calls
+0x0829192a,thumb,settings_keyguard_memory_free,settings,L1,inferred: from its code and what it calls
 0x0829a57c,label,settings_old_divert_time_table,settings,L1,"observed: the tags of window 26:00ae, up to 0xf029; 0x081ac038 reads it"
 0x0829c9e8,label,settings_old_profile_options_table,settings,L1,"observed: the tags of window 26:0130, up to 0xf029; 0x081ac038 reads it"
 0x0829ca14,label,settings_old_profile_table,settings,L1,"observed: the tags of window 26:00db, up to 0xf029; 0x081ac038 reads it"

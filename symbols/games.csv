@@ -1,21 +1,76 @@
 address,kind,name,module,level,evidence
+0x08052ba0,thumb,games_returns_80_052ba0,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08052ba4,thumb,games_returns_a0_052ba4,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08052ba8,thumb,games_memory_alloc,games,L1,inferred: from its code and what it calls
+0x08052bc2,thumb,games_memory_free,games,L1,inferred: from its code and what it calls
+0x08052bce,thumb,games_wide_length,games,L1,inferred: from its code and what it calls
+0x08052bd6,thumb,games_wide_from_bytes,games,L1,inferred: from its code and what it calls
+0x08052bf2,thumb,games_wide_to_utf8,games,L1,inferred: from its code and what it calls
+0x08052bfa,thumb,games_wide_number_text_make,games,L1,inferred: from its code and what it calls
+0x08052c70,thumb,games_display_hold,games,L1,inferred: from its code and what it calls
+0x08052c7a,thumb,games_display_release,games,L1,inferred: from its code and what it calls
+0x08052c84,thumb,games_picture_size_get,games,L1,inferred: from its code and what it calls
+0x08052ca8,thumb,games_rectangle_set,games,L1,inferred: from its code
+0x08052cb6,thumb,games_rectangle_intersect,games,L1,inferred: from its code
+0x08052d2c,thumb,games_picture_draw_cut,games,L1,inferred: from its code and what it calls
+0x08052db6,thumb,games_time_ms_get,games,L1,inferred: from its code and what it calls
+0x08052dc2,thumb,games_timer_stop_call,games,L1,inferred: from its code and what it calls
+0x08052dca,thumb,games_display_update,games,L1,inferred: from its code and what it calls
+0x08052dd2,thumb,games_line_draw,games,L1,inferred: from its code and what it calls
+0x08052e1a,thumb,games_rectangle_fill,games,L1,inferred: from its code and what it calls
+0x08052e5a,thumb,games_random,games,L1,inferred: from its code and what it calls
+0x08052e62,thumb,games_text_draw_in,games,L1,inferred: from its code and what it calls
+0x08052e9a,thumb,games_font_get,games,L1,inferred: from its code
+0x08052eb2,thumb,games_text_size_get,games,L1,inferred: from its code and what it calls
+0x08052eec,thumb,games_text_draw,games,L1,inferred: from its code and what it calls
+0x08052f98,thumb,games_tiles_draw,games,L1,inferred: from its code and what it calls
+0x08053060,thumb,games_menu_lines_draw,games,L1,inferred: from its code and what it calls
+0x080531a8,thumb,games_menu_lines_draw_2,games,L1,inferred: from its code and what it calls
+0x080531ac,thumb,games_ok_button_draw,games,L1,inferred: from its code and what it calls
+0x08053220,thumb,games_is_paused,games,L1,inferred: from its code
+0x0805323a,thumb,games_paused_set,games,L1,inferred: from its code
+0x08053262,thumb,games_menu_buy_item_show,games,L1,inferred: from its code and what it calls
+0x08053286,thumb,games_two_buttons_draw,games,L1,inferred: from its code and what it calls
+0x08053322,thumb,games_pause_menu_3_draw,games,L1,inferred: from its code and what it calls
+0x0805333e,thumb,games_pause_menu_5_draw,games,L1,inferred: from its code and what it calls
+0x08053362,thumb,games_pause_menu_draw,games,L1,inferred: from its code and what it calls
+0x080533b6,thumb,games_over_menu_draw,games,L1,inferred: from its code and what it calls
+0x080533d8,thumb,games_trial_menu_draw,games,L1,inferred: from its code and what it calls
+0x080533f6,thumb,games_start_step,games,L1,inferred: from its code and what it calls
+0x08053406,thumb,games_ranges_sort,games,L1,inferred: from its code
+0x080534c8,thumb,games_boxes_touch,games,L1,inferred: from its code and what it calls
 0x08053592,thumb,game_begun_get,games,L2,byte (void): byte 1 of the game's state; nothing calls it; inferred: from its code
 0x080535a8,thumb,game_begun_set,games,L2,void (value): writes that byte; inferred: from its code
+0x080535c8,thumb,games_sound_is_on,games,L1,inferred: from its code and what it calls
+0x080535f0,thumb,games_word_4357db1_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080535f8,thumb,games_word_4357db0_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08053600,thumb,games_word_4357db0_set,games,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08053608,thumb,games_setting_1f_get,games,L1,inferred: from its code and what it calls
 0x0805360a,thumb,game_score_set,games,L2,"void (score, which): keeps a better result of one of the game's three; inferred: from its code"
+0x08053636,thumb,games_radio_pause,games,L1,inferred: from its code and what it calls
+0x08053654,thumb,games_radio_resume,games,L1,inferred: from its code and what it calls
+0x0805366e,thumb,games_sound_stop,games,L1,inferred: from its code and what it calls
+0x08053678,thumb,games_sound_play,games,L1,inferred: from its code and what it calls
+0x080536dc,thumb,games_menu_close,games,L1,inferred: from its code and what it calls
 0x080536e6,thumb,games_window_open,games,L2,"void (*table): ends what the pack of games does, then opens a window; inferred: from its code"
+0x080536fc,thumb,games_start_run,games,L1,inferred: from its code
 0x08053714,thumb,games_resume,games,L2,void (void): the item Resume: turns the pause of the game at 0x04357d88 around and calls the game's function for it; inferred: from its code
 0x08053732,thumb,game_scores_clear,games,L2,"void (void): clears the game's results and the bytes 1 and 2 of its state, and says so; inferred: from its code"
+0x08053776,thumb,games_scores_clear_ask_window,games,L1,inferred: from its code and what it calls
+0x080537de,thumb,games_scores_clear_ask_open,games,L1,inferred: from its code and what it calls
 0x080537f2,thumb,games_scores_window,games,L1,"int (window, message, argument): the high scores of a game of the pack; the function of window 21:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c00c, what it calls and the texts it shows"
 0x0805393a,thumb,games_scores_open,games,L1,opens window 21:0002; inferred: it passes the table at 0x0811c00c
 0x08053946,thumb,games_nothing_window,games,L1,"int (window, message, argument): nothing: returns 1; the function of window 21:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c044, what it calls and the texts it shows"
 0x0805394a,thumb,games_nothing_open,games,L1,opens window 21:0005; inferred: it passes the table at 0x0811c044
 0x08053958,thumb,game_sound_set,games,L2,void (on): writes byte 3 of the game's state and says so; inferred: from its code
+0x0805397e,thumb,games_scores_clear,games,L1,inferred: from its code and what it calls
 0x08053a16,thumb,games_sound_window,games,L1,"int (window, message, argument): the switch of a game's sound; the function of window 21:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c080, what it calls and the texts it shows"
 0x08053afe,thumb,games_sound_open,games,L1,opens window 21:0004; inferred: it passes the table at 0x0811c080
 0x08053b0c,thumb,games_help_window,games,L1,"int (window, message, argument): the help of a game of the pack; the function of window 21:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c0bc, what it calls and the texts it shows"
 0x08053b86,thumb,games_help_open,games,L1,opens window 21:0003; inferred: it passes the table at 0x0811c0bc
 0x08053b94,thumb,games_play,games,L2,"void (void): the items that start a game of the pack: 0x080535a8, then 0x080536fc; inferred: from its code"
 0x08053ba0,thumb,games_menu_window,games,L1,"int (window, message, argument): the menu of Doodle Jump, Crossy Road and Racing Attack; the function of window 21:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811c0f4, 0x0811c130, 0x0811c16c, what it calls and the texts it shows"
+0x08053ce4,thumb,games_word_430136a_set,games,L1,inferred: from its code: writes its argument there; what the value means is not known
 0x08053cea,thumb,games_menu_open,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c0f4
 0x08053d30,thumb,games_doodle_start,games,L2,"void (void): game 0 of the pack, whose menu 0x08053cea opens; inferred: from its code"
 0x08053d42,thumb,games_menu_open_2,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c130
@@ -23,34 +78,130 @@ address,kind,name,module,level,evidence
 0x08053da0,thumb,games_menu_open_3,games,L1,opens window 21:0001; inferred: it passes the table at 0x0811c16c
 0x08053de8,thumb,games_racing_start,games,L2,"void (void): game 10 of the pack, whose menu 0x08053da0 opens; inferred: from its code"
 0x08053dfe,thumb,games_item_start,games,L2,"int (item): the main menu's items 0x20 to 0x22: starts Doodle Jump, Racing Attack or Crossy Road; 0 for others; inferred: from its code"
+0x08053ee0,thumb,games_items_store,games,L1,inferred: from its code and what it calls
+0x08053f4c,thumb,games_timer_run,games,L1,inferred: from its code and what it calls
+0x080b2b10,thumb,games_nothing_0b2b10,games,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x080b2b14,thumb,games_menu_groups_register,games,L2,void (void): 0x08000a0c with module 0x21 and the groups at 0x0812d3f0; inferred: from its code
+0x080b2b24,thumb,games_word_437338e_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b2b2a,thumb,game_buy_is_not_started,games,L1,inferred: from its code
+0x080b2b40,thumb,game_buy_can_be_offered,games,L1,inferred: from its code and what it calls
+0x080b2b58,thumb,game_buy_price_find,games,L1,inferred: from its code and what it calls
+0x080b2c02,thumb,games_buy_prices_find,games,L1,inferred: from its code and what it calls
+0x080b2c08,thumb,games_word_437332c_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b2c10,thumb,games_word_4373344_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b2c18,thumb,game_buy_price_place_get,games,L1,inferred: from its code
+0x080b2c1e,thumb,game_buy_currency_place_get,games,L1,inferred: from its code
+0x080b2c24,thumb,game_buy_price_text_make,games,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b2c58,thumb,games_word_4373348_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b2c60,thumb,game_buy_title_get,games,L1,inferred: from its code and what it calls
+0x080b2c6e,thumb,game_buy_text_place_get,games,L1,inferred: from its code
+0x080b2c74,thumb,games_word_437338b_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b2c7a,thumb,game_buy_number_place_get,games,L1,inferred: from its code
+0x080b2c80,thumb,game_buy_choice_do,games,L1,inferred: from its code and what it calls
 0x080b2cf4,thumb,game_trial_use,games,L1,takes one of a trial's free games away; inferred: from its code
+0x080b2d5e,thumb,game_buy_start,games,L1,inferred: from its code and what it calls
+0x080b2da4,thumb,game_code_check,games,L1,inferred: from its code and what it calls
 0x080b2e22,thumb,game_bought,games,L1,"void (void): writes 0x2f7c to +0x10 of the game's state, which says that it was bought; inferred: from its code"
+0x080b2e58,thumb,game_buy_failed,games,L1,inferred: from its code and what it calls
+0x080b2ea6,thumb,game_buy_timer_stop,games,L1,inferred: from its code and what it calls
+0x080b2ec0,thumb,game_buy_timer_out,games,L1,inferred: from its code and what it calls
 0x080b2efe,thumb,game_buy_send,games,L1,"void (void): makes the number for buying a game, writes it to +0x12 of the state and sends the message; inferred: from its code"
+0x080b32c2,thumb,game_buy_next_price_try,games,L1,inferred: from its code and what it calls
+0x080b332e,thumb,game_buy_refused_check,games,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b34dc,thumb,game_buy_answer_check,games,L1,inferred: from its code and what it calls
+0x080b35b4,thumb,game_code_take,games,L1,inferred: from its code and what it calls
+0x080b35f0,thumb,game_buy_again,games,L1,inferred: from its code and what it calls
+0x080b3612,thumb,games_word_4304bf9_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b3618,thumb,games_word_4304bf9_set,games,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x080b361e,thumb,games_word_4304bf8_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b3624,thumb,games_word_4304bf8_set,games,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x080b362a,thumb,games_word_4304c04_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b3630,thumb,game_buy_begin,games,L1,inferred: from its code and what it calls
 0x080b3654,thumb,games_time_count,games,L2,void (void): starts its timer again and counts +0x18 of each bought game up; at the game's limit it is no longer bought; inferred: from its code
+0x080b36e4,thumb,games_returns_f_0b36e4,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x080b36e8,thumb,game_bought_set,games,L2,"void (game, value): writes the halfword +0x10 of a game's state; inferred: from its code"
+0x080b370e,thumb,game_state_word_10_get,games,L1,inferred: from its code and what it calls
 0x080b3728,thumb,game_code_set,games,L2,"void (game, value): writes the halfword +0x12 of a game's state; inferred: from its code"
+0x080b374c,thumb,game_state_word_e_get,games,L1,inferred: from its code and what it calls
+0x080b3764,thumb,game_state_read_and_write,games,L1,inferred: from its code and what it calls
+0x080b3788,thumb,game_state_word_c_get,games,L1,inferred: from its code and what it calls
 0x080b37a0,thumb,game_asked_times_set,games,L2,"void (game, value): writes the halfword +0x16 of a game's state; inferred: from its code"
+0x080b37c4,thumb,game_state_word_a_get,games,L1,inferred: from its code and what it calls
+0x080b37dc,thumb,games_returns_1_0b37dc,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x080b37e0,thumb,game_time_used_set,games,L2,"void (game, value): writes the halfword +0x18 of a game's state; inferred: from its code"
+0x080b3804,thumb,game_state_word_8_get,games,L1,inferred: from its code and what it calls
+0x080b381c,thumb,games_returns_2d0_0b381c,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b3822,thumb,game_short_name_get,games,L1,inferred: from its code and the texts it uses
+0x080b383e,thumb,game_brand_get,games,L1,inferred: from its code and the texts it uses
+0x080b3842,thumb,game_country_none_get,games,L1,inferred: from its code
+0x080b3846,thumb,game_project_number_get,games,L1,inferred: from its code
+0x080b3866,thumb,game_price_number_get,games,L1,inferred: from its code
+0x080b3882,thumb,game_name_text_get,games,L1,inferred: from its code
+0x080b38a2,thumb,games_returns_1739f_0b38a2,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b38a6,thumb,game_text_5_get,games,L1,inferred: from its code
+0x080b38aa,thumb,games_returns_1_0b38aa,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b38ae,thumb,game_buy_price_is_zero,games,L1,inferred: from its code and what it calls
+0x080b38c6,thumb,game_buy_block_timer_out,games,L1,inferred: from its code and what it calls
+0x080b38de,thumb,game_buy_block_start,games,L1,inferred: from its code and what it calls
+0x080b38f4,thumb,games_word_4304c08_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b38fa,thumb,games_buy_line_add,games,L1,inferred: from its code and what it calls
 0x080b3938,thumb,games_buy_menu_window,games,L1,"int (window, message, argument): the menu of a game that isn't bought: free trials, code and price; the function of window 21:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6a8, what it calls and the texts it shows"
 0x080b3b10,thumb,games_buy_menu_open,games,L1,opens window 21:000a; inferred: it passes the table at 0x0812d6a8
 0x080b3b1c,thumb,games_buy_help_window,games,L1,"int (window, message, argument): how buying works; the function of window 21:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d6e4, what it calls and the texts it shows"
 0x080b3bf6,thumb,games_buy_help_open,games,L1,opens window 21:000d; inferred: it passes the table at 0x0812d6e4
 0x080b3c60,thumb,games_text_open,games,L1,opens window 21:000b; inferred: it passes the table at 0x0812d758
+0x080b3c70,thumb,game_code_result_show,games,L1,inferred: from its code and what it calls
 0x080b3c88,thumb,games_code_window,games,L1,"int (window, message, argument): the box for the code that unlocks a game; the function of window 21:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d71c, what it calls and the texts it shows"
 0x080b3d8e,thumb,games_code_open,games,L1,opens window 21:000c; inferred: it passes the table at 0x0812d71c
+0x080b3d9c,thumb,games_buy_windows_close,games,L1,inferred: from its code and what it calls
 0x080b3dd0,thumb,games_text_window,games,L1,"int (window, message, argument): a text with Back and Exit; the function of window 21:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d758, what it calls and the texts it shows"
 0x080b3e68,thumb,games_text_open_2,games,L1,opens window 21:000b; inferred: it passes the table at 0x0812d758
+0x080b3e6e,thumb,games_buy_text_open,games,L1,inferred: from its code and what it calls
+0x080b3e90,thumb,game_buy_confirmed,games,L1,inferred: from its code and what it calls
 0x080b3eaa,thumb,games_buy_confirm_window,games,L1,"int (window, message, argument): the price to agree to; the function of window 21:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d790, what it calls and the texts it shows"
 0x080b3fd8,thumb,games_buy_confirm_open,games,L1,opens window 21:000e; inferred: it passes the table at 0x0812d790
+0x080b3fe6,thumb,game_buy_answer_timer_out,games,L1,inferred: from its code and what it calls
 0x080b4012,thumb,games_buy_wait_window,games,L1,"int (window, message, argument): the wait while a purchase goes on; the function of window 21:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d7c8, what it calls and the texts it shows"
 0x080b40fe,thumb,games_buy_wait_open,games,L1,opens window 21:000f; inferred: it passes the table at 0x0812d7c8
+0x080b410a,thumb,games_buy_wait_close,games,L1,inferred: from its code and what it calls
+0x080b411c,thumb,games_buy_failed_open,games,L1,inferred: from its code and what it calls
+0x080b412e,thumb,game_buy_answer_timer_stop,games,L1,inferred: from its code and what it calls
+0x080b4142,thumb,game_buy_send_timer_stop,games,L1,inferred: from its code and what it calls
+0x080b4156,thumb,game_buy_sent_event,games,L1,inferred: from its code and what it calls
+0x080b4214,thumb,game_language_code_get,games,L1,inferred: from its code and what it calls
+0x080b4260,thumb,game_buy_done_show,games,L1,inferred: from its code and what it calls
+0x080b427c,thumb,game_buy_message_take,games,L1,inferred: from its code and what it calls
+0x080b4342,thumb,games_returns_e10_0b4342,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b4348,thumb,games_returns_0_0b4348,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b434c,thumb,game_project_text_make,games,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b4368,thumb,games_returns_80b3c08_0b4368,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x080b436c,thumb,games_projects_window,games,L1,"int (window, message, argument): the numbers of the games and what is bought, to be reset; the function of window 21:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d800, what it calls and the texts it shows"
 0x080b45a8,thumb,games_projects_open,games,L3,"void (void): opens window 21:000b with the games' numbers; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x080b45d6,thumb,game_text_empty_get,games,L1,inferred: from its code
+0x080b45ec,thumb,games_word_4304c1c_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b45f2,thumb,game_revive_timer_stop,games,L1,inferred: from its code and what it calls
+0x080b460c,thumb,game_revive_timer_out,games,L1,inferred: from its code and what it calls
+0x080b469e,thumb,games_place_43733a4_get,games,L1,inferred: from its code: gives that address; what the value means is not known
+0x080b46a2,thumb,games_word_43733a4_set,games,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x080b46a8,thumb,games_word_43733a4_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b46ae,thumb,game_revive_place_get,games,L1,inferred: from its code
+0x080b46b4,thumb,games_word_4373402_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b46bc,thumb,games_word_43733ff_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b46c4,thumb,game_revive_buy_send,games,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b4976,thumb,game_revive_buy_begin,games,L1,inferred: from its code and what it calls
+0x080b4998,thumb,game_revive_prices_find,games,L1,inferred: from its code and what it calls
 0x080b5d20,thumb,games_doodle_window,games,L1,"int (window, message, argument): Doodle Jump itself; the function of window 21:0014; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb9bc, what it calls and the texts it shows"
 0x080b5e2c,thumb,games_doodle_open,games,L1,opens window 21:0014; inferred: it passes the table at 0x082bb9bc
 0x080b826a,thumb,games_racing_window,games,L1,"int (window, message, argument): Racing Attack itself; the function of window 21:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d858, what it calls and the texts it shows"
 0x080b8358,thumb,games_racing_open,games,L1,opens window 21:0016; inferred: it passes the table at 0x0812d858
+0x080eaa14,thumb,games_nothing_0eaa14,games,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080eaa28,thumb,bcd_to_digits_text,games,L1,inferred: from its code
+0x080eaa66,thumb,games_sim_digits_text_get,games,L1,inferred: from its code and what it calls
+0x080eaa9e,thumb,games_sim_digits_get,games,L1,inferred: from its code and what it calls
+0x080eaad4,thumb,games_text_replace,games,L1,inferred: from its code and what it calls
+0x080eab4c,thumb,games_packed_table_open,games,L1,inferred: from its code and what it calls
+0x080eabfc,thumb,games_price_find_first_table,games,L1,inferred: from its code and what it calls
+0x080ead0a,thumb,games_price_find_second_table,games,L1,inferred: from its code and what it calls
 0x0811c00c,label,games_scores_table,games,L1,"observed: the tags of window 21:0002, up to 0xf029; 0x081ac038 reads it"
 0x0811c044,label,games_nothing_table,games,L1,"observed: the tags of window 21:0005, up to 0xf029; 0x081ac038 reads it"
 0x0811c080,label,games_sound_table,games,L1,"observed: the tags of window 21:0004, up to 0xf029; 0x081ac038 reads it"
@@ -67,8 +218,31 @@ address,kind,name,module,level,evidence
 0x0812d7c8,label,games_buy_wait_table,games,L1,"observed: the tags of window 21:000f, up to 0xf029; 0x081ac038 reads it"
 0x0812d800,label,games_projects_table,games,L1,"observed: the tags of window 21:000b, up to 0xf029; 0x081ac038 reads it"
 0x0812d858,label,games_racing_table,games,L1,"observed: the tags of window 21:0016, up to 0xf029; 0x081ac038 reads it"
+0x081da470,thumb,old_games_start,games,L1,inferred: from its code and what it calls
+0x081da47c,thumb,old_games_reset,games,L1,inferred: from its code and what it calls
+0x081db5f8,thumb,games_timer_start,games,L1,inferred: from its code and what it calls
+0x081db5fe,thumb,games_timer_stop,games,L1,inferred: from its code and what it calls
+0x081db630,thumb,games_timer_expired_do,games,L1,inferred: from its code and what it calls
+0x081db672,thumb,games_timer_expired,games,L1,inferred: from its code and what it calls
+0x081db688,thumb,games_nothing_1db688,games,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08228f54,thumb,game_revive_prices_find_in_table,games,L1,inferred: from its code and what it calls
+0x08228f62,thumb,games_revive_place_is_zero,games,L1,inferred: from its code and what it calls
+0x08228f7a,thumb,game_revive_kind_convert,games,L1,inferred: from its code
+0x08228f96,thumb,games_trial_state_is_on,games,L1,inferred: from its code
+0x08228fae,thumb,games_buy_is_offered,games,L1,inferred: from its code and what it calls
 0x08228fd2,thumb,game_byte_1a_set,games,L2,"void (game, value): writes the byte +0x1a of a game's state; inferred: from its code"
+0x08228ff8,thumb,games_revive_price_load,games,L1,inferred: from its code and what it calls
 0x0822901c,thumb,game_byte_1b_set,games,L2,"void (game, value): writes the byte +0x1b of a game's state; inferred: from its code"
+0x08229040,thumb,game_revive_price_number_get,games,L1,inferred: from its code and what it calls
+0x0822905e,thumb,games_word_4304c20_get,games,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08229064,thumb,games_revive_count_set,games,L1,inferred: from its code and what it calls
+0x08229080,thumb,games_wide_text_format,games,L1,inferred: from its code and what it calls
+0x0822913e,thumb,games_revive_wait_close,games,L1,inferred: from its code and what it calls
+0x08229148,thumb,games_revive_windows_close,games,L1,inferred: from its code and what it calls
+0x0822916a,thumb,game_revive_send_timer_expired,games,L1,inferred: from its code and what it calls
+0x082291a8,thumb,games_state_restore,games,L1,inferred: from its code and what it calls
+0x082291ce,thumb,games_revive_buy_chosen,games,L1,inferred: from its code and what it calls
+0x082291f0,thumb,games_revive_confirm_chosen,games,L1,inferred: from its code and what it calls
 0x0822921c,thumb,games_revive_wait_window,games,L1,"int (window, message, argument): the wait while a purchase goes on; the function of window 21:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb8d0, what it calls and the texts it shows"
 0x0822929e,thumb,games_revive_confirm_window,games,L1,"int (window, message, argument): the price of a pack of lives; the function of window 21:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb904, what it calls and the texts it shows"
 0x082293c2,thumb,games_revive_confirm_open,games,L1,opens window 21:0012; inferred: it passes the table at 0x082bb904
@@ -76,8 +250,31 @@ address,kind,name,module,level,evidence
 0x082294d8,thumb,games_revive_buy_open,games,L1,opens window 21:0011; inferred: it passes the table at 0x082bb938
 0x082294e6,thumb,games_revive_menu_window,games,L1,"int (window, message, argument): whether to use a life or to buy more; the function of window 21:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb96c, what it calls and the texts it shows"
 0x08229622,thumb,games_revive_menu_open,games,L1,opens window 21:0010; inferred: it passes the table at 0x082bb96c
+0x08229650,thumb,crossy_window_pause,games,L1,inferred: from its code and what it calls
+0x0822965c,thumb,crossy_world_draw_waiting,games,L1,inferred: from its code and what it calls
+0x082297b8,thumb,crossy_menu_lines_draw,games,L1,inferred: from its code and what it calls
+0x082297d6,thumb,crossy_window_continue,games,L1,inferred: from its code and what it calls
 0x08229826,thumb,games_crossy_window,games,L1,"int (window, message, argument): Crossy Road itself; the function of window 21:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb9f0, what it calls and the texts it shows"
 0x08229956,thumb,games_crossy_open,games,L1,opens window 21:0015; inferred: it passes the table at 0x082bb9f0
+0x0825d934,thumb,games_memset,games,L1,inferred: from its code and what it calls
+0x0825d93c,thumb,games_memcpy,games,L1,inferred: from its code and what it calls
+0x0825d944,thumb,games_sim_number_get,games,L1,inferred: from its code and what it calls
+0x0825d96a,thumb,games_sim_number_from_index,games,L1,inferred: from its code
+0x0825d97e,thumb,games_sim_index_from_number,games,L1,inferred: from its code
+0x0825d992,thumb,games_imsi_text_get,games,L1,inferred: from its code and what it calls
+0x0825d9f0,thumb,games_network_code_get,games,L1,inferred: from its code and what it calls
+0x0825da92,thumb,games_imei_text_get,games,L1,inferred: from its code and what it calls
+0x0825daba,thumb,games_message_send,games,L1,inferred: from its code and what it calls
+0x0825dbb8,thumb,games_price_find_in_revive_table,games,L1,inferred: from its code and what it calls
+0x0825dcdc,thumb,games_aes_key_expand,games,L1,inferred: from its code
+0x0825dd90,thumb,games_aes_round_key_add,games,L1,inferred: from its code
+0x0825ddca,thumb,games_aes_bytes_substitute,games,L1,inferred: from its code
+0x0825ddf6,thumb,games_aes_rows_shift,games,L1,inferred: from its code
+0x0825de2c,thumb,games_aes_columns_mix,games,L1,inferred: from its code
+0x0825debe,thumb,games_aes_block_encrypt,games,L1,inferred: from its code and what it calls
+0x0825def4,thumb,games_aes_encrypt,games,L1,inferred: from its code and what it calls
+0x0825df6c,thumb,games_base64_encode,games,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825e018,thumb,games_aes_block_xor,games,L1,inferred: from its code
 0x082bb8d0,label,games_revive_wait_table,games,L1,"observed: the tags of window 21:0013, up to 0xf029; 0x081ac038 reads it"
 0x082bb904,label,games_revive_confirm_table,games,L1,"observed: the tags of window 21:0012, up to 0xf029; 0x081ac038 reads it"
 0x082bb938,label,games_revive_buy_table,games,L1,"observed: the tags of window 21:0011, up to 0xf029; 0x081ac038 reads it"

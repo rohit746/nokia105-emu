@@ -1,0 +1,230 @@
+address,kind,name,module,level,evidence
+0x08106aec,thumb,jpeglib_compress_start,jpeglib,L1,inferred: from its code and what it calls
+0x08106b56,thumb,jpeglib_lines_write,jpeglib,L1,inferred: from its code
+0x08106bec,thumb,jpeglib_output_pass_prepare,jpeglib,L1,inferred: from its code
+0x08106c38,thumb,jpeglib_decompress_start,jpeglib,L1,inferred: from its code and what it calls
+0x08106f2a,thumb,jpeglib_lines_read,jpeglib,L1,inferred: from its code
+0x08106f98,thumb,jpeglib_error_exit,jpeglib,L1,inferred: from its code and what it calls
+0x08106fac,thumb,jpeglib_nothing_106fac,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08106fae,thumb,jpeglib_nothing_106fae,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08106fb0,thumb,jpeglib_nothing_106fb0,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08106fb2,thumb,jpeglib_error_reset,jpeglib,L1,inferred: from its code
+0x08106fbe,thumb,jpeglib_error_functions_set,jpeglib,L1,inferred: from its code
+0x0810a61c,thumb,jpeglib_compress_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810a6b4,thumb,jpeglib_byte_put,jpeglib,L1,inferred: from its code
+0x0810a6e4,thumb,jpeglib_quant_table_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a780,thumb,jpeglib_huffman_table_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a80c,thumb,jpeglib_frame_marker_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a892,thumb,jpeglib_marker_header_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a8c2,thumb,jpeglib_marker_byte_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a8c4,thumb,jpeglib_file_header_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a8f8,thumb,jpeglib_frame_header_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810a998,thumb,jpeglib_scan_header_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810aa2e,thumb,jpeglib_file_end_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810aa38,thumb,jpeglib_tables_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810aa9c,thumb,jpeglib_marker_writer_init,jpeglib,L1,inferred: from its code
+0x0810aad4,thumb,jpeglib_marker_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810aaea,thumb,jpeglib_two_bytes_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810ab06,thumb,jpeglib_scan_marker_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810abc8,thumb,jpeglib_jfif_marker_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810ac46,thumb,jpeglib_adobe_marker_put,jpeglib,L1,inferred: from its code and what it calls
+0x0810acb4,thumb,jpeglib_picture_setup,jpeglib,L1,inferred: from its code and what it calls
+0x0810adf8,thumb,jpeglib_scan_setup,jpeglib,L1,inferred: from its code and what it calls
+0x0810af00,thumb,jpeglib_input_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810af2e,thumb,jpeglib_markers_take,jpeglib,L1,inferred: from its code and what it calls
+0x0810afb8,thumb,jpeglib_input_pass_end,jpeglib,L1,inferred: from its code
+0x0810afc4,thumb,jpeglib_input_reset,jpeglib,L1,inferred: from its code
+0x0810aff4,thumb,jpeglib_input_init,jpeglib,L1,inferred: from its code
+0x0810b026,thumb,jpeglib_quant_tables_keep,jpeglib,L1,inferred: from its code and what it calls
+0x0810b0a4,thumb,jpeglib_output_size_find,jpeglib,L1,inferred: from its code and what it calls
+0x0810b1f2,thumb,jpeglib_decompress_modules_choose,jpeglib,L1,inferred: from its code and what it calls
+0x0810b38e,thumb,jpeglib_output_pass_start,jpeglib,L1,inferred: from its code
+0x0810b48a,thumb,jpeglib_output_pass_end,jpeglib,L1,inferred: from its code
+0x0810b4ae,thumb,jpeglib_decompress_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810b4e4,thumb,jpeglib_progressive_restart,jpeglib,L1,inferred: from its code
+0x0810b542,thumb,jpeglib_progressive_ac_refine,jpeglib,L1,inferred: from its code and what it calls
+0x0810b7f6,thumb,jpeglib_progressive_dc_refine,jpeglib,L1,inferred: from its code and what it calls
+0x0810b89c,thumb,jpeglib_progressive_ac_first,jpeglib,L1,inferred: from its code and what it calls
+0x0810ba1e,thumb,jpeglib_progressive_dc_first,jpeglib,L1,inferred: from its code and what it calls
+0x0810bba4,thumb,jpeglib_progressive_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810bcbe,thumb,jpeglib_progressive_scan_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810bdd2,thumb,jpeglib_progressive_scan_restore,jpeglib,L1,inferred: from its code and what it calls
+0x0810be68,thumb,jpeglib_progressive_init,jpeglib,L1,inferred: from its code
+0x0810be94,thumb,jpeglib_progressive_scans_init,jpeglib,L1,inferred: from its code
+0x0810bed4,thumb,jpeglib_sample_array_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810bf4a,thumb,jpeglib_block_array_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810bfc6,thumb,jpeglib_virtual_samples_request,jpeglib,L1,inferred: from its code and what it calls
+0x0810c00e,thumb,jpeglib_virtual_blocks_request,jpeglib,L1,inferred: from its code and what it calls
+0x0810c056,thumb,jpeglib_virtual_arrays_make,jpeglib,L1,inferred: from its code and what it calls
+0x0810c186,thumb,jpeglib_virtual_samples_swap,jpeglib,L1,inferred: from its code
+0x0810c1fe,thumb,jpeglib_virtual_blocks_swap,jpeglib,L1,inferred: from its code
+0x0810c276,thumb,jpeglib_virtual_samples_get,jpeglib,L1,inferred: from its code and what it calls
+0x0810c370,thumb,jpeglib_virtual_blocks_get,jpeglib,L1,inferred: from its code and what it calls
+0x0810c468,thumb,jpeglib_memory_close,jpeglib,L1,inferred: from its code
+0x0810c488,thumb,jpeglib_memory_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810c508,thumb,jpeglib_small_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810c522,thumb,jpeglib_large_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810c53c,thumb,jpeglib_nothing_10c53c,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810c53e,thumb,jpeglib_out_of_memory,jpeglib,L1,inferred: from its code
+0x0810c580,thumb,crypto_base64_decode,jpeglib,L1,inferred: from its code
+0x0810c6a8,thumb,crypto_base64_char_put,jpeglib,L1,inferred: from its code
+0x0810c756,thumb,crypto_base64_encode_do,jpeglib,L1,inferred: from its code and what it calls
+0x0810c976,thumb,crypto_base64_encode,jpeglib,L1,inferred: from its code and what it calls
+0x0810c98c,thumb,crypto_bytes_wipe,jpeglib,L1,inferred: from its code
+0x0810c99a,thumb,crypto_number_length_get,jpeglib,L1,inferred: from its code
+0x0810c9a2,thumb,crypto_number_digit_get,jpeglib,L1,inferred: from its code
+0x0810c9bc,thumb,jpeglib_coefficients_row_start,jpeglib,L1,inferred: from its code
+0x0810c9f2,thumb,jpeglib_coefficients_output,jpeglib,L1,inferred: from its code and what it calls
+0x0810cb00,thumb,jpeglib_coefficients_first_pass,jpeglib,L1,inferred: from its code and what it calls
+0x0810cc62,thumb,jpeglib_coefficients_compress,jpeglib,L1,inferred: from its code and what it calls
+0x0810cdd6,thumb,jpeglib_coefficients_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810ce4c,thumb,jpeglib_coefficients_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810cef4,thumb,jpeglib_rgb_to_ycc_tables_make,jpeglib,L1,inferred: from its code
+0x0810cf78,thumb,jpeglib_rgb_to_ycc,jpeglib,L1,inferred: from its code
+0x0810d040,thumb,jpeglib_rgb_to_gray,jpeglib,L1,inferred: from its code
+0x0810d0ac,thumb,jpeglib_cmyk_to_ycck,jpeglib,L1,inferred: from its code
+0x0810d192,thumb,jpeglib_gray_copy,jpeglib,L1,inferred: from its code
+0x0810d1c6,thumb,jpeglib_colors_copy,jpeglib,L1,inferred: from its code
+0x0810d208,thumb,jpeglib_nothing_10d208,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810d20a,thumb,jpeglib_color_converter_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810d398,thumb,jpeglib_prepare_pass_start,jpeglib,L1,inferred: from its code
+0x0810d3be,thumb,jpeglib_prepare_lines,jpeglib,L1,inferred: from its code and what it calls
+0x0810d4c0,thumb,jpeglib_prepare_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810d54c,thumb,jpeglib_bottom_edge_repeat,jpeglib,L1,inferred: from its code and what it calls
+0x0810d580,thumb,jpeglib_nothing_10d580,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810d582,thumb,jpeglib_downsample,jpeglib,L1,inferred: from its code
+0x0810d5cc,thumb,jpeglib_downsample_any,jpeglib,L1,inferred: from its code and what it calls
+0x0810d68a,thumb,jpeglib_downsample_none,jpeglib,L1,inferred: from its code and what it calls
+0x0810d6ba,thumb,jpeglib_downsample_width,jpeglib,L1,inferred: from its code and what it calls
+0x0810d70e,thumb,jpeglib_downsample_both,jpeglib,L1,inferred: from its code and what it calls
+0x0810d78e,thumb,jpeglib_downsample_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810d850,thumb,jpeglib_right_edge_repeat,jpeglib,L1,inferred: from its code
+0x0810d898,thumb,jpeglib_decode_row_start,jpeglib,L1,inferred: from its code
+0x0810d8ce,thumb,jpeglib_decode_input_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810d8d8,thumb,jpeglib_decode_output_pass_start,jpeglib,L1,inferred: from its code
+0x0810d8e0,thumb,jpeglib_decode_row_progressive,jpeglib,L1,inferred: from its code and what it calls
+0x0810daf4,thumb,jpeglib_decode_row,jpeglib,L1,inferred: from its code and what it calls
+0x0810dc7e,thumb,jpeglib_returns_0_10dc7e,jpeglib,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0810dc82,thumb,jpeglib_decode_coefficients_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810dd44,thumb,jpeglib_ycc_to_rgb_tables_make,jpeglib,L1,inferred: from its code
+0x0810ddd2,thumb,jpeglib_ycc_to_rgb,jpeglib,L1,inferred: from its code
+0x0810de7a,thumb,jpeglib_planes_to_pixels,jpeglib,L1,inferred: from its code
+0x0810ded0,thumb,jpeglib_gray_to_gray,jpeglib,L1,inferred: from its code and what it calls
+0x0810deee,thumb,jpeglib_gray_to_ycc,jpeglib,L1,inferred: from its code
+0x0810df22,thumb,jpeglib_gray_to_rgb,jpeglib,L1,inferred: from its code
+0x0810df54,thumb,jpeglib_ycck_to_cmyk,jpeglib,L1,inferred: from its code
+0x0810e01a,thumb,jpeglib_nothing_10e01a,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810e01c,thumb,jpeglib_decode_color_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810e15c,thumb,jpeglib_inverse_transform_pass_start,jpeglib,L1,inferred: from its code
+0x0810e248,thumb,jpeglib_inverse_transform_init,jpeglib,L1,inferred: from its code and what it calls
+0x0810e2b8,thumb,jpeglib_huffman_table_make,jpeglib,L1,inferred: from its code and what it calls
+0x0810e522,thumb,jpeglib_huffman_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x0810e616,thumb,jpeglib_huffman_bits_fill,jpeglib,L1,inferred: from its code
+0x0810e6f4,thumb,jpeglib_huffman_symbol_read,jpeglib,L1,inferred: from its code and what it calls
+0x0810e784,thumb,jpeglib_huffman_blocks_decode,jpeglib,L1,inferred: from its code and what it calls
+0x0810ea48,thumb,jpeglib_huffman_init,jpeglib,L1,inferred: from its code
+0x0810ea7a,thumb,jpeglib_huffman_restart,jpeglib,L1,inferred: from its code
+0x0810eae8,thumb,jpeglib_pool_small_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810eafc,thumb,jpeglib_nothing_10eafc,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810eafe,thumb,jpeglib_pool_large_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x0810eb12,thumb,jpeglib_returns_7d000_10eb12,jpeglib,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0810eb18,thumb,jpeglib_backing_store_refuse,jpeglib,L1,inferred: from its code
+0x0810eb24,thumb,jpeglib_returns_0_10eb24,jpeglib,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0810eb28,thumb,jpeglib_nothing_10eb28,jpeglib,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0810eb2a,thumb,jpeglib_pool_take,jpeglib,L1,inferred: from its code
+0x0810eb50,thumb,jpeglib_divide_round_up,jpeglib,L1,inferred: from its code and what it calls
+0x0810eb5c,thumb,jpeglib_round_up,jpeglib,L1,inferred: from its code and what it calls
+0x0810eb6c,thumb,jpeglib_rows_copy,jpeglib,L1,inferred: from its code and what it calls
+0x0810eb8e,thumb,jpeglib_blocks_clear,jpeglib,L1,inferred: from its code and what it calls
+0x0810eb96,thumb,jpeglib_forward_transform_fast,jpeglib,L1,inferred: from its code
+0x0828e144,thumb,jpeglib_compress_make,jpeglib,L1,inferred: from its code and what it calls
+0x0828e1f6,thumb,jpeglib_compress_free,jpeglib,L1,inferred: from its code and what it calls
+0x0828e1fe,thumb,jpeglib_tables_sent_set,jpeglib,L1,inferred: from its code
+0x0828e23c,thumb,jpeglib_compress_finish,jpeglib,L1,inferred: from its code and what it calls
+0x0828e2f8,thumb,jpeglib_quant_table_add,jpeglib,L1,inferred: from its code and what it calls
+0x0828e392,thumb,jpeglib_quality_tables_set,jpeglib,L1,inferred: from its code and what it calls
+0x0828e3b6,thumb,jpeglib_quality_to_scale,jpeglib,L1,inferred: from its code and what it calls
+0x0828e3de,thumb,jpeglib_quality_set,jpeglib,L1,inferred: from its code and what it calls
+0x0828e3f6,thumb,jpeglib_huffman_table_add,jpeglib,L1,inferred: from its code and what it calls
+0x0828e450,thumb,jpeglib_colour_space_set,jpeglib,L1,inferred: from its code and what it calls
+0x0828e5d8,thumb,jpeglib_colour_space_default_set,jpeglib,L1,inferred: from its code and what it calls
+0x0828e60e,thumb,jpeglib_defaults_set,jpeglib,L1,inferred: from its code and what it calls
+0x0828e700,thumb,jpeglib_decompress_make,jpeglib,L1,inferred: from its code and what it calls
+0x0828e7ca,thumb,jpeglib_decompress_free,jpeglib,L1,inferred: from its code and what it calls
+0x0828e7d2,thumb,jpeglib_decompress_defaults_set,jpeglib,L1,inferred: from its code
+0x0828e8d0,thumb,jpeglib_input_consume,jpeglib,L1,inferred: from its code and what it calls
+0x0828e948,thumb,jpeglib_header_read,jpeglib,L1,inferred: from its code and what it calls
+0x0828e99a,thumb,jpeglib_decompress_finish,jpeglib,L1,inferred: from its code and what it calls
+0x0829194c,thumb,jpeglib_abort,jpeglib,L1,inferred: from its code
+0x08291982,thumb,jpeglib_free,jpeglib,L1,inferred: from its code
+0x0829199a,thumb,jpeglib_quant_table_alloc,jpeglib,L1,inferred: from its code
+0x082919ae,thumb,jpeglib_huffman_table_alloc,jpeglib,L1,inferred: from its code
+0x082919c8,thumb,jpeglib_marker_frame_read,jpeglib,L1,inferred: from its code
+0x08291c10,thumb,jpeglib_marker_scan_read,jpeglib,L1,inferred: from its code
+0x08291e28,thumb,jpeglib_marker_huffman_read,jpeglib,L1,inferred: from its code and what it calls
+0x0829203a,thumb,jpeglib_marker_quant_read,jpeglib,L1,inferred: from its code and what it calls
+0x082921fa,thumb,jpeglib_marker_app0_look,jpeglib,L1,inferred: from its code
+0x08292338,thumb,jpeglib_marker_app_read,jpeglib,L1,inferred: from its code and what it calls
+0x08292418,thumb,jpeglib_marker_skip,jpeglib,L1,inferred: from its code
+0x08292496,thumb,jpeglib_marker_next,jpeglib,L1,inferred: from its code
+0x08292550,thumb,jpeglib_markers_read,jpeglib,L1,inferred: from its code and what it calls
+0x082926e0,thumb,jpeglib_marker_restart_read,jpeglib,L1,inferred: from its code and what it calls
+0x0829274c,thumb,jpeglib_restart_resync,jpeglib,L1,inferred: from its code and what it calls
+0x082927fa,thumb,jpeglib_marker_reader_reset,jpeglib,L1,inferred: from its code
+0x08292820,thumb,jpeglib_marker_reader_make,jpeglib,L1,inferred: from its code and what it calls
+0x0829286e,thumb,jpeglib_marker_start_read,jpeglib,L1,inferred: from its code
+0x082928e4,thumb,jpeglib_marker_restart_interval_read,jpeglib,L1,inferred: from its code
+0x08292996,thumb,jpeglib_marker_app14_look,jpeglib,L1,inferred: from its code
+0x08292a16,thumb,jpeglib_marker_first_read,jpeglib,L1,inferred: from its code
+0x0829499c,thumb,jpeglib_forward_pass_start,jpeglib,L1,inferred: from its code
+0x08294a2e,thumb,jpeglib_forward_blocks_do,jpeglib,L1,inferred: from its code and what it calls
+0x08294b02,thumb,jpeglib_forward_make,jpeglib,L1,inferred: from its code
+0x08294b64,thumb,jpeglib_encode_table_make,jpeglib,L1,inferred: from its code and what it calls
+0x08294cf6,thumb,jpeglib_encode_bits_put,jpeglib,L1,inferred: from its code and what it calls
+0x08294d7c,thumb,jpeglib_encode_pass_finish,jpeglib,L1,inferred: from its code and what it calls
+0x08294dd4,thumb,jpeglib_encode_block,jpeglib,L1,inferred: from its code and what it calls
+0x08294f02,thumb,jpeglib_encode_mcu,jpeglib,L1,inferred: from its code and what it calls
+0x08294fee,thumb,jpeglib_encode_best_table_make,jpeglib,L1,inferred: from its code and what it calls
+0x0829518a,thumb,jpeglib_encode_pass_finish_count,jpeglib,L1,inferred: from its code and what it calls
+0x08295230,thumb,jpeglib_encode_mcu_count,jpeglib,L1,inferred: from its code and what it calls
+0x082952c2,thumb,jpeglib_encode_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x082953b2,thumb,jpeglib_encode_make,jpeglib,L1,inferred: from its code
+0x0829540c,thumb,jpeglib_encode_buffer_empty,jpeglib,L1,inferred: from its code
+0x08295428,thumb,jpeglib_encode_bits_flush,jpeglib,L1,inferred: from its code and what it calls
+0x08295442,thumb,jpeglib_encode_restart_put,jpeglib,L1,inferred: from its code and what it calls
+0x082954a8,thumb,jpeglib_encode_block_count,jpeglib,L1,inferred: from its code
+0x0829555c,thumb,jpeglib_main_out_process,jpeglib,L1,inferred: from its code
+0x082955e2,thumb,jpeglib_main_out_pass_start,jpeglib,L1,inferred: from its code
+0x08295612,thumb,jpeglib_main_out_make,jpeglib,L1,inferred: from its code
+0x08295688,thumb,jpeglib_master_out_sizes_count,jpeglib,L1,inferred: from its code and what it calls
+0x082957c4,thumb,jpeglib_master_out_scan_choose,jpeglib,L1,inferred: from its code
+0x08295820,thumb,jpeglib_master_out_scan_sizes_count,jpeglib,L1,inferred: from its code and what it calls
+0x08295948,thumb,jpeglib_master_out_pass_prepare,jpeglib,L1,inferred: from its code and what it calls
+0x08295a86,thumb,jpeglib_master_out_pass_startup,jpeglib,L1,inferred: from its code
+0x08295aac,thumb,jpeglib_master_out_pass_finish,jpeglib,L1,inferred: from its code
+0x08295afa,thumb,jpeglib_master_out_make,jpeglib,L1,inferred: from its code and what it calls
+0x08295b94,thumb,jpeglib_main_in_process,jpeglib,L1,inferred: from its code
+0x08295bee,thumb,jpeglib_main_in_process_with_neighbours,jpeglib,L1,inferred: from its code and what it calls
+0x08295cd2,thumb,jpeglib_main_in_pass_start,jpeglib,L1,inferred: from its code and what it calls
+0x08295d12,thumb,jpeglib_main_in_make,jpeglib,L1,inferred: from its code and what it calls
+0x08295dbc,thumb,jpeglib_main_in_pointers_alloc,jpeglib,L1,inferred: from its code and what it calls
+0x08295e40,thumb,jpeglib_main_in_pointers_make,jpeglib,L1,inferred: from its code and what it calls
+0x08295f00,thumb,jpeglib_main_in_pointers_wrap,jpeglib,L1,inferred: from its code and what it calls
+0x08295f8a,thumb,jpeglib_main_in_pointers_bottom,jpeglib,L1,inferred: from its code and what it calls
+0x08296020,thumb,jpeglib_post_process,jpeglib,L1,inferred: from its code
+0x08296078,thumb,jpeglib_post_pass_start,jpeglib,L1,inferred: from its code
+0x082960c6,thumb,jpeglib_post_make,jpeglib,L1,inferred: from its code
+0x08296130,thumb,jpeglib_upsample_pass_start,jpeglib,L1,inferred: from its code
+0x0829614a,thumb,jpeglib_upsample_process,jpeglib,L1,inferred: from its code
+0x08296204,thumb,jpeglib_upsample_as_it_is,jpeglib,L1,inferred: from its code
+0x08296208,thumb,jpeglib_upsample_not_wanted,jpeglib,L1,inferred: from its code
+0x0829620e,thumb,jpeglib_upsample_any,jpeglib,L1,inferred: from its code and what it calls
+0x08296292,thumb,jpeglib_upsample_two_across,jpeglib,L1,inferred: from its code
+0x082962ca,thumb,jpeglib_upsample_two_both,jpeglib,L1,inferred: from its code and what it calls
+0x08296320,thumb,jpeglib_upsample_two_across_smooth,jpeglib,L1,inferred: from its code
+0x0829639c,thumb,jpeglib_upsample_two_both_smooth,jpeglib,L1,inferred: from its code
+0x08296482,thumb,jpeglib_upsample_make,jpeglib,L1,inferred: from its code and what it calls
+0x08296618,thumb,jpeglib_inverse_transform_slow,jpeglib,L1,inferred: from its code
+0x082968f0,thumb,jpeglib_inverse_transform_fast,jpeglib,L1,inferred: from its code
+0x08296b18,thumb,jpeglib_inverse_transform_4,jpeglib,L1,inferred: from its code
+0x08296c52,thumb,jpeglib_inverse_transform_1,jpeglib,L1,inferred: from its code

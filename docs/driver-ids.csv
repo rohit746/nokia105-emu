@@ -1,10 +1,4 @@
 module,function,name,kind,id,calls
-,0x081ee7ac,,log,0x20100115 *,0x081ee7ce
-,0x081ee7ac,,log,0x20100116 *,0x081ee7da
-,0x081fe114,,log,0x50802727 *,0x081fe1ec
-,0x081fe114,,log,0x50802741 *,0x081fe14c
-,0x081fe322,,log,0x50802737 *,0x081fe3de
-,0x081fe322,,log,0x50802740 *,0x081fe36a
 adc,0x000179b2,adc_open,assert,,0x000179c0
 adc,0x000179f4,adc_channel_set,assert,,0x000179fc
 adc,0x04015728,adc_calibration_build,assert,,0x0401581e
@@ -50,8 +44,83 @@ audio,0x040790e0,audio_play_done,log,0xaa000001 0x7ea5a5a5,0x04079106
 audio,0x040790e0,audio_play_done,log,0xaa800001 0x7ea5a5a5,0x04079146
 audio,0x0407915e,audio_record_done,log,0xaa000002 0x7ea5a5a5,0x04079186
 audio,0x0407915e,audio_record_done,log,0xaa800002 0x7ea5a5a5,0x040791c6
+audio,0x0800a422,audio_players_open,assert,,0x0800a478 0x0800a490 0x0800a4a8 0x0800a4c0 0x0800a4d8 0x0800a4f0 0x0800a508 0x0800a520 0x0800a538 0x0800a550 0x0800a568 0x0800a580 0x0800a598 0x0800a5b0 0x0800a5c8 0x0800a5e0 0x0800a5f8 0x0800a610 0x0800a628 0x0800a640 0x0800a660 0x0800a72e 0x0800a79a 0x0800a814 0x0800a8de
+audio,0x0800aa9e,voice_loopback_switch,assert,,0x0800aac6
+audio,0x0800ab66,audio_loopback_test,assert,,0x0800ab92
+audio,0x0806173a,speech_mute_by_mode,assert,,0x0806176c
+audio,0x0806ca2a,audio_handle_new,assert,,0x0806ca38 0x0806ca42
+audio,0x0806cb22,audio_handle_check,assert,,0x0806cb2e 0x0806cb36
+audio,0x0806cef6,key_tone_player_register,assert,,0x0806cf0a
+audio,0x080845e0,resampler_run,assert,,0x080845ee 0x080845f8 0x08084602 0x0808460c 0x08084616 0x0808461e 0x0808465e
+audio,0x08084794,voice_player_rate_give,assert,,0x0808479a
+audio,0x080847b2,voice_player_stop,assert,,0x080847ba
+audio,0x080847d2,voice_player_start,assert,,0x080847d8
+audio,0x080847ee,voice_player_register,assert,,0x08084802
+audio,0x080850f0,dsp_audio_service_init,assert,,0x0808516e
+audio,0x080c9a8a,audio_out_samples_process,assert,,0x080c9b56 0x080c9c1a 0x080c9c64
+audio,0x080c9d98,audio_out_samples_put,assert,,0x080c9ec4 0x080ca0c4 0x080ca10a
+audio,0x080ca12e,audio_out_open,assert,,0x080ca33a
+audio,0x080ca39e,audio_out_waiting_get,assert,,0x080ca3a6
+audio,0x080ca858,codec_mode_name_of_value,assert,,0x080ca860
+audio,0x080ca97c,codec_record_nv_read,assert,,0x080ca9aa 0x080ca9c6 0x080ca9e6
+audio,0x080caa40,codec_record_nv_write,assert,,0x080caa6e 0x080caa8a 0x080caaaa
+audio,0x080cad10,speech_mode_name_get,assert,,0x080cad18
+audio,0x080cadc2,speech_record_nv_read,assert,,0x080cadf0 0x080cae0c 0x080cae2c
+audio,0x080cae7c,speech_record_nv_write,assert,,0x080caeaa 0x080caec6 0x080caee6
 audio,0x080caf60,vbc_filters_set,assert,,0x080cafbc 0x080cafc8
+audio,0x080d22ce,dsp_input_samples_put,assert,,0x080d232a
+audio,0x080d57e4,voice_mixer_open,assert,,0x080d5802
+audio,0x081e81ae,aud_pcm_begin,assert,,0x081e81c8 0x081e81fa
+audio,0x081e84e2,aud_vb_play_buffer_give,assert,,0x081e8534
+audio,0x081e8ab0,aud_vb_record_callback_add,assert,,0x081e8aba 0x081e8ad2
+audio,0x081e8aee,aud_vb_record_callback_remove,assert,,0x081e8b06
+audio,0x081e8b58,aud_vb_record_read_do,assert,,0x081e8b6a
+audio,0x081ee7ac,audio_mode_set_request,log,0x20100115 *,0x081ee7ce
+audio,0x081ee7ac,audio_mode_set_request,log,0x20100116 *,0x081ee7da
+audio,0x081ef090,aud_uplink_give,assert,,0x081ef0b4 0x081ef0c0 0x081ef0cc 0x081ef13a
+audio,0x081ef16a,aud_uplink_take,assert,,0x081ef17e 0x081ef18e 0x081ef19a 0x081ef1a6 0x081ef1b0
+audio,0x081ef3d2,aud_uplink_free,assert,,0x081ef3d8
+audio,0x081ef43c,aud_uplink_stop,assert,,0x081ef474 0x081ef484
+audio,0x081ef4c2,aud_uplink_pause,assert,,0x081ef4ee 0x081ef4fe
+audio,0x081ef566,aud_uplink_rate_get,assert,,0x081ef56c
+audio,0x081ef688,aud_uplink_music_put,assert,,0x081ef6a8
+audio,0x081ef78c,aud_uplink_prepare,assert,,0x081ef7b0 0x081ef7c0
+audio,0x081ef8c8,aud_downlink_put,assert,,0x081ef968
+audio,0x081efa22,aud_downlink_rate_get,assert,,0x081efa28
+audio,0x081efe86,aud_custom_tone_register,assert,,0x081efe9a
+audio,0x081f04a8,aud_dsp_register,assert,,0x081f04bc
+audio,0x081f099c,aud_generic_tone_register,assert,,0x081f09b0
+audio,0x08202800,aud_mp3_register,assert,,0x08202814
+audio,0x082028c8,aud_wav_codec_command,assert,,0x082028ec
+audio,0x082028f8,aud_wav_repeat_command,assert,,0x0820291a 0x0820292a
+audio,0x08202936,aud_wav_signal_send,assert,,0x082029ce 0x08202a52
+audio,0x08202b38,aud_wav_progress_get,assert,,0x08202b40 0x08202b4e
+audio,0x08202cc8,aud_wav_information_read,assert,,0x08202cec
+audio,0x08202ec4,aud_wav_seek,assert,,0x08202ece
+audio,0x08202ee6,aud_wav_resume,assert,,0x08202eec
+audio,0x08202f04,aud_wav_pause,assert,,0x08202f0e
+audio,0x08202f2c,aud_wav_stop,assert,,0x08202f38
+audio,0x08202f56,aud_wav_play,assert,,0x08202f5c
+audio,0x08202f8a,aud_wav_unprepare,assert,,0x08202f98
+audio,0x08202fda,aud_wav_decoder_begin,assert,,0x08202fea
+audio,0x08203008,aud_wav_decoder_end,assert,,0x08203016
+audio,0x08203058,aud_wav_reader_begin,assert,,0x08203068
+audio,0x08203086,aud_wav_buffers_free,assert,,0x0820308c
+audio,0x0820318a,aud_wav_close,assert,,0x08203190
+audio,0x0820363c,aud_wav_samples_give,assert,,0x0820364e
+audio,0x08203f6a,aud_wav_open,assert,,0x08203f72
+audio,0x082041ba,aud_wav_byte_position_set,assert,,0x082041ca 0x082041de 0x082041f0
+audio,0x0820435a,aud_wav_dsp_begin,assert,,0x08204364 0x082043ba
+audio,0x082043de,aud_wav_dsp_begin_keeping,assert,,0x082043e8 0x082043f4 0x0820445a
+audio,0x082044ac,aud_null_register,assert,,0x082044c0
+audio,0x082045a2,aud_clone_open,assert,,0x082045a8
+audio,0x0820473a,aud_clone_register,assert,,0x08204758
+audio,0x08204ad0,aud_input_to_output_give,assert,,0x08204b4a
 audio,0x0822bf20,audio_mix,assert,,0x0822bf3a 0x0822bf6a 0x0822bf78 0x0822c058 0x0822c068
+audio,0x08233534,audio_device_stream_remove,assert,,0x08233568 0x0823358c
+audio,0x0823441c,audio_controllers_init,assert,,0x0823442c
+audio,0x08234438,audio_controller_register,assert,,0x0823444e
+audio,0x08234518,audio_controller_run,assert,,0x0823452c 0x08234536 0x0823453e 0x08234548 0x08234550
 battery,0x0001b39a,charge_state_switch,assert,,0x0001b3d4
 battery,0x0001ba56,charge_thread,assert,,0x0001bb06
 battery,0x0001bb12,charge_request,assert,,0x0001bb44
@@ -276,9 +345,6 @@ flash,0x040c4a60,sfc_wait_idle,assert,,0x040c4a84
 flash,0x040c4f88,flash_program_check,assert,,0x040c4fba
 flash,0x040c4fc8,flash_program_check_32,assert,,0x040c5006
 flash,0x040c529a,flash_protect_set,assert,,0x040c52c2
-flash,0x0800ae62,,assert,,0x0800ae88
-flash,0x081ed5cc,,assert,,0x081ed608
-flash,0x081ed626,,assert,,0x081ed662
 fm,0x040379f0,fm_test_scan,assert,,0x04037a04
 fm,0x04037afe,fm_test_tune,assert,,0x04037b12 0x04037b20
 fm,0x04037bd2,fm_test_switch,assert,,0x04037c62
@@ -362,22 +428,45 @@ jpeg,0x0407a00c,jpeg_decode_start,assert,,0x0407a028
 jpeg,0x0407a00c,jpeg_decode_start,log,0x20090506 0x0,0x0407a018
 jpeg,0x080128b0,convert_slice_done,assert,,0x08012a2e
 jpeg,0x08013690,capture_open,assert,,0x080136cc 0x080136de 0x080136f6 0x08013708 0x080137ac
+jpeg,0x080cbf48,jpeg_decode_end,assert,,0x080cbf7a
+jpeg,0x080cbf90,jpeg_head_information_get,assert,,0x080cbfa4 0x080cbfb4 0x080cbfc4 0x080cbfce
+jpeg,0x080cc0cc,jpeg_decode_parts_begin,assert,,0x080cc0e0 0x080cc0ea
+jpeg,0x080cc172,jpeg_encode_picture,assert,,0x080cc188 0x080cc192 0x080cc1ec
+jpeg,0x080cc29c,jpeg_file_to_rgb,assert,,0x080cc2d0 0x080cc2da 0x080cc2e4 0x080cc2ee 0x080cc2fe
+jpeg,0x080cc3e2,jpeg_decode_picture,assert,,0x080cc3fc 0x080cc406 0x080cc410 0x080cc41a
+jpeg,0x080cc586,jpeg_semaphores_create,assert,,0x080cc59e 0x080cc5b6
+jpeg,0x080cc5ce,jpeg_decode_step,assert,,0x080cc5d8 0x080cc5e0
+jpeg,0x080cc612,jpeg_free_semaphore_get,assert,,0x080cc624
+jpeg,0x080cc634,jpeg_free_semaphore_put,assert,,0x080cc646
 jpeg,0x080fe308,jpeg_convert_software,assert,,0x080fe31e 0x080fe338
 jpeg,0x080fe98e,jpeg_decode_part_start,assert,,0x080fe99e 0x080fe9a6
 jpeg,0x080fea56,jpeg_decode_bands,assert,,0x080fea72 0x080fea7c 0x080feaba
+jpeg,0x080fed40,jpeg_encode_begin,assert,,0x080fed52 0x080fed5a
 jpeg,0x080fedba,jpeg_encode_rows,assert,,0x080fedc8
+jpeg,0x08105a90,jpeg_decode_state_set,assert,,0x08105a9c
 jpeg,0x08105ac0,jpeg_quant_load,assert,,0x08105ace
+jpeg,0x08105e9c,jpeg_pool_alloc,assert,,0x08105eb2
+jpeg,0x08105ec2,jpeg_pool_init,assert,,0x08105ec8
 jpeg,0x08106750,jpeg_encode_dcam_setup,assert,,0x0810675a
 jpeg,0x08106816,jpeg_encode_vlc_setup,assert,,0x08106820
 jpeg,0x08106856,jpeg_encode_quant_load,assert,,0x08106864
+jpeg,0x0810692c,jpeg_encode_parameters_set,assert,,0x08106938 0x08106940
+jpeg,0x08264902,jpeg_source_read,assert,,0x08264918
+jpeg,0x08264936,jpeg_file_decode_to_rgb,assert,,0x0826495e 0x08264966 0x08264970 0x0826497a
+jpeg,0x08264aca,jpeg_file_decode_parts,assert,,0x08264ae6 0x08264aee 0x08264af8 0x08264b02
+jpeg,0x082800ba,jpeg_soft_decode,assert,,0x082800c4 0x082800cc 0x082800d6 0x082800e0
+jpeg,0x082801a4,jpeg_soft_shrink_file,assert,,0x0828020e 0x0828021c 0x08280226 0x08280230
 jpeg,0x08281734,jpeg_clock_on,assert,,0x0828174e
 jpeg,0x0828d93a,jpeg_huffman_valid_put,assert,,0x0828d944
 jpeg,0x0828d98c,jpeg_huffman_setup,assert,,0x0828d996
+jpeg,0x0828da6a,jpeg_huffman_symbols_set,assert,,0x0828da74
 jpeg,0x0828dae4,jpeg_huffman_codes,assert,,0x0828db54 0x0828db5e
+jpeg,0x0828dc4a,jpeg_huffman_codes_set,assert,,0x0828dc54
 jpeg,0x0828dd38,jpeg_restart_put,assert,,0x0828dd42
 jpeg,0x0828dde6,jpeg_frame_put,assert,,0x0828ddf2
 jpeg,0x0828de6c,jpeg_scan_put,assert,,0x0828de78
 jpeg,0x0828dee4,jpeg_quant_put,assert,,0x0828def4
+jpeg,0x0828e062,jpeg_huffman_tables_put,assert,,0x0828e06c
 jpeg,0x0828e0b2,jpeg_restart_interval_put,assert,,0x0828e0bc
 keypad,0x0001ee32,keypad_slot_index,assert,,0x0001ee40
 keypad,0x0001efd8,keypad_init,assert,,0x0001eff6 0x0001f020
@@ -591,7 +680,53 @@ sim,0x0400716c,sim_open,assert,,0x04007192 0x040071f0 0x0400721c
 sim,0x040073d4,sim_setup,assert,,0x0400744e
 sim,0x0400778e,sim_close,assert,,0x04007802 0x04007806
 sim,0x04007a7e,sim_event_handle,assert,,0x04007a88 0x04007adc
+sim,0x0800239c,network_service_event,assert,,0x08002710
+sim,0x08065df6,sim_mutex_get,assert,,0x08065e1c
+sim,0x08067452,sim_mutexes_create,assert,,0x08067476 0x0806748e
+sim,0x0807dd38,sim_file_written_keep,assert,,0x0807dd54
+sim,0x0807df7c,sim_file_write_answer_take,assert,,0x0807dfce 0x0807e020 0x0807e04a 0x0807e076 0x0807e0a2 0x0807e0c4 0x0807e11c
+sim,0x0807e150,sim_file_of_place,assert,,0x0807e158
+sim,0x0807e29a,sim_user_plmns_take,assert,,0x0807e2b2
+sim,0x0807e376,sim_flags_unpack,assert,,0x0807e380 0x0807e388
+sim,0x0807e3ce,sim_file_read_answer_take,assert,,0x0807e478 0x0807e4b8 0x0807e4f2 0x0807e510 0x0807e54e
+sim,0x0807e5b6,recent_calls_write_next,assert,,0x0807e612
+sim,0x0807e6cc,phonebook_delete_answer_take,assert,,0x0807e84c
+sim,0x0807e866,recent_calls_insert_and_write,assert,,0x0807e8b8
+sim,0x0807eb4a,phonebook_read_answer_take,assert,,0x0807ecfa
+sim,0x0807ed64,fixed_dialling_switch_answer_take,assert,,0x0807ee12
+sim,0x0807ee18,phonebook_store_alloc,assert,,0x0807ee68 0x0807ee92
+sim,0x0807eeae,phonebook_info_answer_take,assert,,0x0807ef8c
+sim,0x0807f27c,sim_place_of_file,assert,,0x0807f284
+sim,0x0807f35e,sim_file_6f9f_written_take,assert,,0x0807f368
+sim,0x0807f3fa,sim_plmn_selector_take,assert,,0x0807f412
+sim,0x0807f46a,sim_customer_profile_take,assert,,0x0807f478
+sim,0x0807f4f0,sim_divert_flags_take,assert,,0x0807f4fa
+sim,0x0807f564,sim_plmn_name_take,assert,,0x0807f570
+sim,0x0807f5da,sim_plmn_short_name_take,assert,,0x0807f5e8
+sim,0x0807f65c,sim_info_flags_take,assert,,0x0807f666
+sim,0x0807f6c8,sim_waiting_indication_answer_take,assert,,0x0807f6d2
+sim,0x0807f966,sim_file_write_req_send,assert,,0x0807f99e
+sim,0x0807fe5c,sim_signal_1663_send,assert,,0x0807fe70
+sim,0x080bf18a,sim_command_head_make,assert,,0x080bf196
+sim,0x080bf1ec,sim_command_raw_run,assert,,0x080bf1fe 0x080bf280
+sim,0x080bf77c,sim_binary_read,assert,,0x080bfa64 0x080bfb3c 0x080bfbc4 0x080bfc70
+sim,0x080c0614,sim_file_select,assert,,0x080c0632 0x080c07a4 0x080c07ec 0x080c0852 0x080c0b02
+sim,0x080c14f8,sim_file_search,assert,,0x080c1504
+sim,0x080c237e,sim_application_select,assert,,0x080c239c
+sim,0x080c264e,sim_profile_download,assert,,0x080c265c
+sim,0x080c2754,sim_envelope_send,assert,,0x080c2796 0x080c27a6 0x080c2930
+sim,0x080c297c,sim_terminal_response_send,assert,,0x080c298a 0x080c29ca 0x080c29d8
+sim,0x080c2ab6,sim_file_read_by_path_2g,assert,,0x080c2df0
+sim,0x080c2e4c,sim_file_read_by_path,assert,,0x080c2fec
+sim,0x080c46bc,sim_phonebook_files_get,assert,,0x080c47e4
+sim,0x080c5ca2,sim_phonebook_load,assert,,0x080c5dee 0x080c5ea6
+sim,0x080c5fb0,sim_phonebook_block_get,assert,,0x080c5ff4
+sim,0x080c613e,sim_phonebook_service_get,assert,,0x080c6146
+sim,0x080c6226,sim_phonebook_file_get,assert,,0x080c622e
+sim,0x080c623c,sim_phonebook_word_4_get,assert,,0x080c6244
+sim,0x080c6254,sim_phonebook_extension_file_get,assert,,0x080c625c
 sim,0x080c6536,sim_answer_wait_2,assert,,0x080c655c
+sim,0x080c67fa,sim_activate_2,assert,,0x080c681e
 sim,0x080c7524,sim_receive_done_2,assert,,0x080c754c 0x080c75a2
 sim,0x080c75a8,sim_send_done_2,assert,,0x080c75cc
 sim,0x080c7688,sim_receive_done_1,assert,,0x080c76f6
@@ -600,11 +735,59 @@ sim,0x080c7da2,sim_received_handle,assert,,0x080c80c6
 sim,0x080c86a8,sim_event,assert,,0x080c8776
 sim,0x080c877c,sim_start_late_2,assert,,0x080c87a4
 sim,0x080c8ca6,sim_command_send,assert,,0x080c8cb8
+sim,0x080ec990,sim_file_decode,assert,,0x080ec9c8 0x080ec9d0
+sim,0x080eefa0,sim_file_tag_80_data_decode,assert,,0x080eefaa 0x080eefb2
+sim,0x081a2784,sim_on_request,assert,,0x081a278e
+sim,0x081a2abc,sim_emergency_numbers_get,assert,,0x081a2aca
+sim,0x081a2af0,sim_home_plmn_get,assert,,0x081a2afa
+sim,0x081a2b1a,sim_imsi_get,assert,,0x081a2b26
+sim,0x081a2b48,pin_tries_left_get,assert,,0x081a2b54
+sim,0x081a2b8c,pin_is_switched_on,assert,,0x081a2b94
+sim,0x081a2ba0,pin_state_get,assert,,0x081a2baa
+sim,0x081a2bec,sim_iccid_get,assert,,0x081a2bf8
+sim,0x081a2c12,sim_provider_name_get,assert,,0x081a2c20
+sim,0x081a2c42,sim_cphs_diverts_get,assert,,0x081a2c4c 0x081a2c54
+sim,0x081a2c92,sim_cphs_divert_store,assert,,0x081a2c9e
+sim,0x081a2d04,sim_cphs_network_name_get,assert,,0x081a2d0e
+sim,0x081a2d1c,sim_cphs_waiting_indication_store,assert,,0x081a2d26 0x081a2d2e
+sim,0x081a2d64,sim_cphs_waiting_indication_read,assert,,0x081a2d6c
+sim,0x081a2d88,sim_signal_1673_send_call,assert,,0x081a2d94
+sim,0x081a2da6,sim_signal_1674_send_call,assert,,0x081a2db4
+sim,0x081a2de2,sim_service_numbers_are_there,assert,,0x081a2dec
+sim,0x081a2e00,sim_languages_get,assert,,0x081a2e0a
+sim,0x081a2e18,sim_service_state_read,assert,,0x081a2e24
+sim,0x081a2e76,sim_service_file_read,assert,,0x081a2e84
+sim,0x081a2eee,sim_display_plmns_get,assert,,0x081a2efc
+sim,0x081a2f48,sim_cphs_network_name_copy,assert,,0x081a2f54
+sim,0x081fcf1a,sim_plmn_is_home_or_equal,assert,,0x081fcf40
+sim,0x081fd52e,sim_file_write_request_make,assert,,0x081fd540
+sim,0x081fd5e0,sim_location_keep,assert,,0x081fd5e8
+sim,0x081fd61c,sim_user_plmns_get,assert,,0x081fd63a
+sim,0x081fd738,sim_operator_plmns_get,assert,,0x081fd758
+sim,0x081fd954,sim_plmn_selector_list_make,assert,,0x081fd96c
+sim,0x08232216,sim_file_level_get,assert,,0x08232246
+sim,0x08232432,sim_file_path_from_current_make,assert,,0x0823243c
 sim,0x0823f4f0,sim_abilities_get,assert,,0x0823f4fc 0x0823f506 0x0823f534
+sim,0x08259150,sim_lock_data_length_read,assert,,0x0825915a
+sim,0x08259186,sim_lock_data_read,assert,,0x08259192
+sim,0x082591f4,sim_lock_head_96_write,assert,,0x082591fe
+sim,0x08259226,sim_lock_length_write,assert,,0x08259236
+sim,0x08259254,sim_lock_salt_write,assert,,0x08259264
+sim,0x08259282,sim_lock_salt_read,assert,,0x0825928c
+sim,0x082592aa,sim_lock_digest_write,assert,,0x082592b4
 sim,0x082592d2,sim_lock_cards_get,assert,,0x082592d8
 sim,0x0825931a,sim_lock_head_get,assert,,0x08259320
+sim,0x08259360,sim_lock_signature_read,assert,,0x0825936a
+sim,0x0825938a,sim_lock_signature_write,assert,,0x08259394
+sim,0x082593b4,sim_lock_codes_read,assert,,0x082593be
+sim,0x082593de,sim_lock_codes_write,assert,,0x082593e8
 sim,0x08259408,sim_lock_settings_get,assert,,0x08259410
 sim,0x082594de,sim_lock_record_hash,assert,,0x082594fe
+sim,0x0825e05c,sim_file_encode,assert,,0x0825e096 0x0825e0a0 0x0825e0ac
+sim,0x0825e40e,sim_file_forbidden_plmns_encode,assert,,0x0825e430
+sim,0x0825e5ec,sim_file_mailbox_number_encode,assert,,0x0825e67e
+sim,0x0825e7be,sim_number_record_encode,assert,,0x0825e844
+sim,0x0825ee7a,sim_file_number_with_length_encode,assert,,0x0825ef1a
 spi,0x040659dc,spi_device_open,assert,,0x04065a02
 spi,0x04065a42,spi_open,assert,,0x04065a48 0x04065a52
 spi,0x04065ab6,spi_send,assert,,0x04065ac4 0x04065acc 0x04065ad4 0x04065ae8
@@ -655,6 +838,9 @@ timer,0x00022c60,alarm_open,assert,,0x00022c90
 timer,0x00022c96,alarm_set,assert,,0x00022ca0 0x00022ca8 0x00022cc4
 timer,0x0403bff8,watchdog_alarm_hit,assert,,0x0403bffa
 timer,0x0403c012,watchdog_check,assert,,0x0403c03a
+timer,0x081a13da,timer_slot_find,assert,,0x081a1442
+timer,0x081a1466,timer_make,assert,,0x081a147a 0x081a148a
+timer,0x081a170a,timer_signal,assert,,0x081a173a
 uart,0x00016982,uart_frame_receive,assert,,0x000169a2 0x000169d2
 uart,0x000169e2,uart_download_loop,assert,,0x00016a4a 0x00016a6e 0x00016a9c 0x00016aae
 uart,0x00016ac2,uart_frame_data,assert,,0x00016ae8 0x00016b10
@@ -744,5 +930,9 @@ usb,0x0403a638,usb_port_read,assert,,0x0403a64c 0x0403a654
 usb,0x0403a710,usb_port_write,assert,,0x0403a728
 usb,0x0403a710,usb_port_write,log,0xa1a10000 *,0x0403a7b4
 usb,0x0403a9a8,usb_port_getc,assert,,0x0403a9b0
+voice,0x081fe114,voice_down_block_do,log,0x50802727 *,0x081fe1ec
+voice,0x081fe114,voice_down_block_do,log,0x50802741 *,0x081fe14c
 voice,0x081fe26c,voice_up_piece,log,0x50802737 *,0x081fe2e8
 voice,0x081fe26c,voice_up_piece,log,0x50802740 *,0x081fe2b4
+voice,0x081fe322,voice_up_from_dsp,log,0x50802737 *,0x081fe3de
+voice,0x081fe322,voice_up_from_dsp,log,0x50802740 *,0x081fe36a

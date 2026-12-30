@@ -1,0 +1,252 @@
+address,kind,name,module,level,evidence
+0x0808a744,arm,midi_player_free,midi,L1,inferred: from its code and what it calls
+0x0808a824,arm,midi_event_is_vendor,midi,L1,inferred: from its code
+0x0808a844,arm,midi_vendor_event_callback,midi,L1,inferred: from its code
+0x0808a884,arm,midi_player_open,midi,L1,inferred: from its code and what it calls
+0x0808ab10,arm,midi_player_close,midi,L1,inferred: from its code and what it calls
+0x0808add0,arm,midi_player_play,midi,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808af1c,arm,midi_player_stop,midi,L1,inferred: from its code and what it calls
+0x0808afe0,arm,midi_player_resume,midi,L1,inferred: from its code and what it calls
+0x0808b05c,arm,midi_player_pause,midi,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808b0f8,arm,midi_player_stop_extension,midi,L1,inferred: from its code and what it calls
+0x0808b1ac,arm,midi_player_speed_set,midi,L1,inferred: from its code and what it calls
+0x0808b210,arm,midi_returns_0_08b210,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0808b218,arm,midi_returns_0_08b218,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0808b220,arm,midi_player_information_get,midi,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808b37c,arm,midi_player_position_get,midi,L1,inferred: from its code and what it calls
+0x0808b42c,arm,midi_player_rate_get,midi,L1,inferred: from its code
+0x0808b444,arm,midi_extension_key_shift,midi,L1,inferred: from its code and what it calls
+0x0808b45c,arm,midi_key_shift_set,midi,L1,inferred: from its code and what it calls
+0x0808b4ac,arm,midi_extension_nothing_1,midi,L1,inferred: from its code
+0x0808b4c8,arm,midi_extension_nothing_2,midi,L1,inferred: from its code
+0x0808b4e4,arm,midi_extension_nothing_3,midi,L1,inferred: from its code
+0x0808b500,arm,midi_extension_nothing_4,midi,L1,inferred: from its code
+0x0808b51c,arm,midi_extension_nothing_5,midi,L1,inferred: from its code
+0x0808b538,arm,midi_extension_byte_438,midi,L1,inferred: from its code and what it calls
+0x0808b550,arm,midi_byte_438_set,midi,L1,inferred: from its code and what it calls
+0x0808b580,arm,midi_extension_byte_448,midi,L1,inferred: from its code and what it calls
+0x0808b598,arm,midi_byte_448_set,midi,L1,inferred: from its code and what it calls
+0x0808b5cc,arm,midi_extension_note_callback,midi,L1,inferred: from its code and what it calls
+0x0808b5e4,arm,midi_note_callback_set,midi,L1,inferred: from its code and what it calls
+0x0808b63c,arm,midi_extension_channel_callback,midi,L1,inferred: from its code and what it calls
+0x0808b654,arm,midi_channel_callback_set,midi,L1,inferred: from its code and what it calls
+0x0808b69c,arm,midi_extension_vendor_callback,midi,L1,inferred: from its code and what it calls
+0x0808b6b4,arm,midi_vendor_callback_set,midi,L1,inferred: from its code and what it calls
+0x0808b6ec,arm,midi_player_register,midi,L1,inferred: from its code and what it calls
+0x0808b85c,arm,midi_player_speed_request,midi,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808b8a4,arm,midi_player_position_set,midi,L1,inferred: from its code and what it calls
+0x080e4f38,arm,midi_parser_value_set,midi,L1,inferred: from its code
+0x080e4f54,arm,midi_parser_value_get,midi,L1,inferred: from its code
+0x080e4f70,arm,midi_stream_is_usable,midi,L1,inferred: from its code and what it calls
+0x080e4fa8,arm,midi_stream_parameter_set,midi,L1,inferred: from its code and what it calls
+0x080e50a4,arm,midi_stream_parameter_get,midi,L1,inferred: from its code and what it calls
+0x080e5160,arm,midi_returns_82c4db0_0e5160,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080e5168,arm,midi_stream_volume_set,midi,L1,inferred: from its code and what it calls
+0x080e5200,arm,midi_engine_open,midi,L1,inferred: from its code and what it calls
+0x080e536c,arm,midi_engine_close,midi,L1,inferred: from its code and what it calls
+0x080e5460,arm,midi_file_open,midi,L1,inferred: from its code and what it calls
+0x080e55b8,arm,midi_file_open_other,midi,L1,inferred: from its code and what it calls
+0x080e56f4,arm,midi_stream_value_10_get,midi,L1,inferred: from its code and what it calls
+0x080e571c,arm,midi_file_type_get,midi,L1,inferred: from its code and what it calls
+0x080e5754,arm,midi_file_prepare,midi,L1,inferred: from its code and what it calls
+0x080e57cc,arm,midi_stream_parse,midi,L1,inferred: from its code and what it calls
+0x080e5950,arm,midi_render,midi,L1,inferred: from its code and what it calls
+0x080e5b6c,arm,midi_repeat_set,midi,L1,inferred: from its code
+0x080e5b78,arm,midi_repeat_get,midi,L1,inferred: from its code
+0x080e5b88,arm,midi_playback_rate_set,midi,L1,inferred: from its code
+0x080e5bd8,arm,midi_transposition_set,midi,L1,inferred: from its code and what it calls
+0x080e5c28,arm,midi_position_get,midi,L1,inferred: from its code and what it calls
+0x080e5c58,arm,midi_length_find,midi,L1,inferred: from its code and what it calls
+0x080e5d4c,arm,midi_metadata_callback_set,midi,L1,inferred: from its code and what it calls
+0x080e5dc0,arm,midi_note_count_get,midi,L1,inferred: from its code and what it calls
+0x080e5df8,arm,midi_stream_shutdown,midi,L1,inferred: from its code
+0x080e5e2c,arm,midi_event_stream_close,midi,L1,inferred: from its code and what it calls
+0x080e5e78,arm,midi_event_stream_open,midi,L1,inferred: from its code and what it calls
+0x080e5ff0,arm,midi_event_stream_write,midi,L1,inferred: from its code and what it calls
+0x080e603c,arm,midi_state_get,midi,L1,inferred: from its code and what it calls
+0x080e60cc,arm,midi_stream_polyphony_set,midi,L1,inferred: from its code and what it calls
+0x080e6104,arm,midi_stream_polyphony_get,midi,L1,inferred: from its code and what it calls
+0x080e613c,arm,midi_synth_polyphony_set,midi,L1,inferred: from its code and what it calls
+0x080e6144,arm,midi_synth_polyphony_get,midi,L1,inferred: from its code and what it calls
+0x080e614c,arm,midi_priority_set,midi,L1,inferred: from its code and what it calls
+0x080e6184,arm,midi_priority_get,midi,L1,inferred: from its code and what it calls
+0x080e61bc,arm,midi_volume_get,midi,L1,inferred: from its code and what it calls
+0x080e61e4,arm,midi_max_load_set,midi,L1,inferred: from its code
+0x080e61f8,arm,midi_stream_value_11_set,midi,L1,inferred: from its code and what it calls
+0x080e6230,arm,midi_position_set,midi,L1,inferred: from its code and what it calls
+0x080e6374,arm,midi_render_time_get,midi,L1,inferred: from its code
+0x080e6388,arm,midi_pause,midi,L1,inferred: from its code
+0x080e63fc,arm,midi_resume,midi,L1,inferred: from its code
+0x080e6470,arm,midi_effect_parameter_get,midi,L1,inferred: from its code
+0x080e64b0,arm,midi_effect_parameter_set,midi,L1,inferred: from its code
+0x080e64f0,arm,midi_sound_library_set,midi,L1,inferred: from its code and what it calls
+0x080e6540,arm,midi_engine_word_c4_set,midi,L1,inferred: from its code
+0x080e654c,arm,midi_stream_value_13_set,midi,L1,inferred: from its code and what it calls
+0x080e6558,arm,midi_stream_synth_values_get,midi,L1,inferred: from its code and what it calls
+0x080e65c8,arm,midi_stream_synth_value_get,midi,L1,inferred: from its code and what it calls
+0x080e6630,arm,midi_file_four_bytes_find,midi,L1,inferred: from its code and what it calls
+0x080e66b8,arm,midi_engine_free,midi,L1,inferred: from its code and what it calls
+0x080f978c,arm,midi_parser_state_init,midi,L1,inferred: from its code
+0x080f97a4,arm,midi_sysex_parse,midi,L1,inferred: from its code and what it calls
+0x080f9a58,arm,midi_message_do,midi,L1,inferred: from its code and what it calls
+0x080f9ba4,arm,midi_byte_parse,midi,L1,inferred: from its code and what it calls
+0x080f9cb4,arm,midi_voice_init,midi,L1,inferred: from its code
+0x080f9cf0,arm,midi_voices_init,midi,L1,inferred: from its code and what it calls
+0x080f9e3c,arm,midi_program_set,midi,L1,inferred: from its code and what it calls
+0x080f9f64,arm,midi_channels_defaults_set,midi,L1,inferred: from its code
+0x080f9fd8,arm,midi_channels_init,midi,L1,inferred: from its code and what it calls
+0x080fa0a8,arm,midi_voice_mute,midi,L1,inferred: from its code and what it calls
+0x080fa108,arm,midi_voices_mute,midi,L1,inferred: from its code and what it calls
+0x080fa164,arm,midi_voices_detach,midi,L1,inferred: from its code
+0x080fa1e8,arm,midi_synth_reset,midi,L1,inferred: from its code and what it calls
+0x080fa2d4,arm,midi_synth_release,midi,L1,inferred: from its code and what it calls
+0x080fa32c,arm,midi_sound_library_check,midi,L1,inferred: from its code
+0x080fa360,arm,midi_synth_sound_library_set,midi,L1,inferred: from its code
+0x080fa3a0,arm,midi_synth_make,midi,L1,inferred: from its code and what it calls
+0x080fa54c,arm,midi_synth_hold,midi,L1,inferred: from its code
+0x080fa55c,arm,midi_voice_release,midi,L1,inferred: from its code and what it calls
+0x080fa5c0,arm,midi_mip_table_clear,midi,L1,inferred: from its code
+0x080fa5f4,arm,midi_mip_entry_set,midi,L1,inferred: from its code
+0x080fa614,arm,midi_mip_muting_update,midi,L1,inferred: from its code and what it calls
+0x080fa704,arm,midi_mip_table_update,midi,L1,inferred: from its code and what it calls
+0x080fa7c4,arm,midi_sustained_notes_release,midi,L1,inferred: from its code and what it calls
+0x080fa83c,arm,midi_sustained_notes_release_all,midi,L1,inferred: from its code and what it calls
+0x080fa95c,arm,midi_channel_notes_off,midi,L1,inferred: from its code and what it calls
+0x080fa9f4,arm,midi_waiting_notes_off,midi,L1,inferred: from its code and what it calls
+0x080faaa0,arm,midi_notes_keep_for_sustain,midi,L1,inferred: from its code and what it calls
+0x080fab1c,arm,midi_voice_ages_reduce,midi,L1,inferred: from its code
+0x080fab54,arm,midi_voice_steal_for,midi,L1,inferred: from its code and what it calls
+0x080fac50,arm,midi_key_group_release,midi,L1,inferred: from its code and what it calls
+0x080fad3c,arm,midi_note_repeats_check,midi,L1,inferred: from its code and what it calls
+0x080fae3c,arm,midi_voice_steal_find,midi,L1,inferred: from its code
+0x080faf8c,arm,midi_voice_free_find,midi,L1,inferred: from its code
+0x080fafc8,arm,midi_voice_start,midi,L1,inferred: from its code and what it calls
+0x080fb1fc,arm,midi_note_on,midi,L1,inferred: from its code and what it calls
+0x080fb338,arm,midi_note_off,midi,L1,inferred: from its code and what it calls
+0x080fb454,arm,midi_channel_pressure_set,midi,L1,inferred: from its code
+0x080fb470,arm,midi_pitch_bend_set,midi,L1,inferred: from its code
+0x080fb564,arm,midi_control_change,midi,L1,inferred: from its code and what it calls
+0x080fb7f4,arm,midi_channels_update,midi,L1,inferred: from its code and what it calls
+0x080fb87c,arm,midi_voices_mix,midi,L1,inferred: from its code and what it calls
+0x080fbe14,arm,midi_synth_render,midi,L1,inferred: from its code and what it calls
+0x080fc004,arm,midi_load_clear,midi,L1,inferred: from its code
+0x080fc014,arm,midi_field_1018_set_0fc014,midi,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
+0x080fc020,arm,midi_load_is_reached,midi,L1,inferred: from its code
+0x080fc048,arm,midi_field_1da_get_0fc048,midi,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x080fc054,arm,midi_polyphony_set_do,midi,L1,inferred: from its code and what it calls
+0x080fc1d8,arm,midi_polyphony_get_do,midi,L1,inferred: from its code
+0x080fc1f8,arm,midi_synth_voices_max_set,midi,L1,inferred: from its code and what it calls
+0x080fc368,arm,midi_synth_voices_max_get,midi,L1,inferred: from its code
+0x080fc37c,arm,midi_synth_priority_set_do,midi,L1,inferred: from its code
+0x080fc388,arm,midi_synth_priority_get_do,midi,L1,inferred: from its code
+0x080fc398,arm,midi_synth_volume_set_do,midi,L1,inferred: from its code
+0x080fc3b0,arm,midi_engine_effect_set,midi,L1,inferred: from its code
+0x080fc408,arm,midi_field_20f_set_0fc408,midi,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
+0x080fc410,arm,midi_synth_byte_20f_get,midi,L1,inferred: from its code
+0x080fc420,arm,midi_field_1d4_get_0fc420,midi,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x080fc428,arm,midi_voices_free,midi,L1,inferred: from its code and what it calls
+0x080fc46c,arm,midi_synth_callback_set,midi,L1,inferred: from its code
+0x080fc47c,arm,midi_channel_program_get,midi,L1,inferred: from its code
+0x080fc4b0,arm,midi_voice_pool_leave,midi,L1,inferred: from its code
+0x080fc514,arm,midi_program_find,midi,L1,inferred: from its code
+0x080fc5d8,arm,midi_voice_free,midi,L1,inferred: from its code and what it calls
+0x080fc670,arm,midi_memory_fill,midi,L1,inferred: from its code and what it calls
+0x080fc684,arm,midi_memory_open,midi,L1,inferred: from its code and what it calls
+0x080fc6b8,arm,midi_memory_close,midi,L1,inferred: from its code and what it calls
+0x080fc6c8,arm,midi_memory_alloc,midi,L1,inferred: from its code and what it calls
+0x080fc6f4,arm,midi_memory_free,midi,L1,inferred: from its code and what it calls
+0x080fc704,arm,midi_memory_copy,midi,L1,inferred: from its code and what it calls
+0x080fc718,arm,midi_memory_compare,midi,L1,inferred: from its code and what it calls
+0x080fc71c,arm,midi_source_open,midi,L1,inferred: from its code
+0x080fc788,arm,midi_source_read,midi,L1,inferred: from its code and what it calls
+0x080fc7ec,arm,midi_source_byte_read,midi,L1,inferred: from its code
+0x080fc834,arm,midi_source_half_word_read,midi,L1,inferred: from its code and what it calls
+0x080fc8b4,arm,midi_source_word_read,midi,L1,inferred: from its code and what it calls
+0x080fc994,arm,midi_source_position_get,midi,L1,inferred: from its code
+0x080fc9b0,arm,midi_source_position_set,midi,L1,inferred: from its code
+0x080fc9e0,arm,midi_source_position_move,midi,L1,inferred: from its code
+0x080fca18,arm,midi_source_size_get,midi,L1,inferred: from its code
+0x080fca34,arm,midi_source_copy,midi,L1,inferred: from its code
+0x080fca9c,arm,midi_source_close,midi,L1,inferred: from its code
+0x080fcb1c,arm,midi_trace_do_nothing,midi,L1,inferred: from its code
+0x08104b80,arm,midi_tone_sequence_header_read,midi,L1,inferred: from its code and what it calls
+0x08104cec,arm,midi_tone_sequence_check,midi,L1,inferred: from its code and what it calls
+0x08104d94,arm,midi_tone_sequence_prepare,midi,L1,inferred: from its code and what it calls
+0x08104ddc,arm,midi_tone_sequence_time_get,midi,L1,inferred: from its code
+0x08104df0,arm,midi_tone_sequence_event,midi,L1,inferred: from its code and what it calls
+0x08105238,arm,midi_tone_sequence_state_get,midi,L1,inferred: from its code
+0x08105298,arm,midi_tone_sequence_close,midi,L1,inferred: from its code and what it calls
+0x081052e4,arm,midi_tone_sequence_reset,midi,L1,inferred: from its code and what it calls
+0x08105340,arm,midi_tone_sequence_pause,midi,L1,inferred: from its code and what it calls
+0x08105374,arm,midi_tone_sequence_resume,midi,L1,inferred: from its code
+0x08105390,arm,midi_tone_sequence_value_set,midi,L1,inferred: from its code
+0x081053ac,arm,midi_tone_sequence_value_get,midi,L1,inferred: from its code
+0x081053d4,arm,midi_tone_sequence_byte_read,midi,L1,inferred: from its code and what it calls
+0x081053fc,arm,midi_nothing_1053fc,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08109ff4,arm,midi_wave_gain_apply,midi,L1,inferred: from its code
+0x0810a080,arm,midi_wave_loop_read,midi,L1,inferred: from its code and what it calls
+0x0810a154,arm,midi_wave_once_read,midi,L1,inferred: from its code
+0x0810a1e0,arm,midi_wave_filter_apply,midi,L1,inferred: from its code
+0x0810a24c,arm,midi_wave_noise_make,midi,L1,inferred: from its code
+0x0810a2e0,arm,midi_wave_voice_render,midi,L1,inferred: from its code and what it calls
+0x08276ef4,arm,midi_cents_to_factor,midi,L1,inferred: from its code
+0x08276f54,arm,midi_centibels_to_gain,midi,L1,inferred: from its code
+0x08276f8c,arm,midi_volume_to_gain,midi,L1,inferred: from its code
+0x0827703c,arm,midi_mix_buffer_take,midi,L1,inferred: from its code and what it calls
+0x0827708c,arm,midi_mix_buffer_clear,midi,L1,inferred: from its code and what it calls
+0x0827709c,arm,midi_mix_gain_mono,midi,L1,inferred: from its code
+0x08277100,arm,midi_mix_to_output,midi,L1,inferred: from its code
+0x0827717c,arm,midi_mix_buffer_free,midi,L1,inferred: from its code and what it calls
+0x082771ac,arm,midi_returns_0_2771ac,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082771b4,arm,midi_parser_by_index,midi,L1,inferred: from its code
+0x082771c8,arm,midi_returns_0_2771c8,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082771d0,arm,midi_effect_by_index,midi,L1,inferred: from its code
+0x082771e4,arm,midi_effect_value_by_index,midi,L1,inferred: from its code
+0x082771f8,arm,midi_parser_first_by_index,midi,L1,inferred: from its code
+0x0827720c,arm,midi_tone_parser_by_index,midi,L1,inferred: from its code
+0x0828b2ac,arm,synth_interrupt,midi,L1,inferred: from its code and what it calls
+0x0828b2d4,arm,synth_open,midi,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0828b3ac,arm,synth_close,midi,L1,inferred: from its code and what it calls
+0x0828b3f8,arm,synth_format_to_word,midi,L1,inferred: from its code
+0x0828b558,arm,synth_format_set,midi,L1,inferred: from its code and what it calls
+0x0828b590,arm,synth_format_get,midi,L1,inferred: from its code
+0x0828b5b4,arm,synth_render,midi,L1,inferred: from its code and what it calls
+0x0828b6ac,arm,midi_file_look,midi,L1,inferred: from its code and what it calls
+0x0828b7e4,arm,midi_file_delta_time_read,midi,L1,inferred: from its code and what it calls
+0x0828b8c4,arm,midi_file_head_read,midi,L1,inferred: from its code and what it calls
+0x0828bbb8,arm,midi_file_open_tracks,midi,L1,inferred: from its code and what it calls
+0x0828bc00,arm,midi_file_time_get,midi,L1,inferred: from its code
+0x0828bc20,arm,midi_file_event_next,midi,L1,inferred: from its code and what it calls
+0x0828bd8c,arm,midi_file_state_get,midi,L1,inferred: from its code
+0x0828bdec,arm,midi_file_close,midi,L1,inferred: from its code and what it calls
+0x0828bea0,arm,midi_file_rewind,midi,L1,inferred: from its code and what it calls
+0x0828bf94,arm,midi_file_pause,midi,L1,inferred: from its code and what it calls
+0x0828bfc8,arm,midi_file_resume,midi,L1,inferred: from its code
+0x0828bfe4,arm,midi_file_word_set,midi,L1,inferred: from its code and what it calls
+0x0828c010,arm,midi_file_word_get,midi,L1,inferred: from its code
+0x0828c048,arm,midi_file_event_read,midi,L1,inferred: from its code and what it calls
+0x0828c428,arm,synth_voices_init,midi,L1,inferred: from its code
+0x0828c490,arm,synth_voice_release,midi,L1,inferred: from its code
+0x0828c4cc,arm,synth_voice_mute,midi,L1,inferred: from its code
+0x0828c4f0,arm,synth_voice_sustain_later,midi,L1,inferred: from its code
+0x0828c540,arm,synth_channel_values_count,midi,L1,inferred: from its code
+0x0828c5d4,arm,synth_voice_start,midi,L1,inferred: from its code and what it calls
+0x0828c750,arm,synth_voice_position_next,midi,L1,inferred: from its code and what it calls
+0x0828c7b0,arm,synth_filter_values_count,midi,L1,inferred: from its code and what it calls
+0x0828c854,arm,synth_triangle_next,midi,L1,inferred: from its code
+0x0828c890,arm,synth_voice_update,midi,L1,inferred: from its code and what it calls
+0x08290b48,arm,synth_pan_to_gains,midi,L1,inferred: from its code
+0x08290bdc,arm,midi_nothing_290bdc,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08290be0,arm,synth_sine_like_next,midi,L1,inferred: from its code
+0x08290c28,arm,synth_wave_end_check,midi,L1,inferred: from its code and what it calls
+0x08290cb8,arm,synth_wave_samples_read,midi,L1,inferred: from its code and what it calls
+0x08290dac,arm,synth_wave_voice_mix,midi,L1,inferred: from its code and what it calls
+0x08291064,arm,synth_registers_init,midi,L1,inferred: from its code
+0x08291098,arm,synth_soft_run,midi,L1,inferred: from its code and what it calls
+0x082916b8,arm,midi_nothing_2916b8,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x082916bc,arm,synth_interrupt_enable,midi,L1,inferred: from its code
+0x082916d8,arm,synth_interrupt_clear,midi,L1,inferred: from its code
+0x082916ec,arm,synth_interrupt_is_waiting,midi,L1,inferred: from its code
+0x08291700,arm,midi_word_4397ec4_get,midi,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0829170c,arm,midi_word_4397ec4_set,midi,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08291718,arm,midi_word_4397ed4_get,midi,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known

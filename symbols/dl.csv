@@ -1,0 +1,114 @@
+address,kind,name,module,level,evidence
+0x0808694e,thumb,dl_t200_expired,dl,L1,inferred: from its code and what it calls
+0x08086972,thumb,dl_connect_ind,dl,L1,inferred: from its code and what it calls
+0x080869f2,thumb,dl_est_req,dl,L1,inferred: from its code and what it calls
+0x08086a60,thumb,dl_rel_req,dl,L1,inferred: from its code and what it calls
+0x08086aae,thumb,dl_suspend_req,dl,L1,inferred: from its code and what it calls
+0x08086af2,thumb,dl_resume_req,dl,L1,inferred: from its code and what it calls
+0x08086b1e,thumb,dl_reconnect_req,dl,L1,inferred: from its code and what it calls
+0x08086b4a,thumb,dl_data_req,dl,L1,inferred: from its code and what it calls
+0x08086b90,thumb,dl_unitdata_req,dl,L1,inferred: from its code and what it calls
+0x08086bfe,thumb,dl_reset_req,dl,L1,inferred: from its code and what it calls
+0x08086c40,thumb,dl_signal_1b02,dl,L1,inferred: from its code and what it calls
+0x08086c96,thumb,dl_block_ind,dl,L1,inferred: from its code and what it calls
+0x08086d16,thumb,dl_results_join,dl,L1,inferred: from its code
+0x08253468,thumb,dl_state_set,dl,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082534c0,thumb,dl_channel_connected,dl,L1,inferred: from its code and what it calls
+0x082534f6,thumb,dl_establish,dl,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082535a6,thumb,dl_rel_cnf_send,dl,L1,inferred: from its code and what it calls
+0x082535d6,thumb,dl_release,dl,L1,inferred: from its code and what it calls
+0x08253648,thumb,dl_sms_failed_ind_send,dl,L1,inferred: from its code and what it calls
+0x08253676,thumb,dl_suspend_cnf_send,dl,L1,inferred: from its code and what it calls
+0x0825369c,thumb,dl_suspend,dl,L1,inferred: from its code and what it calls
+0x082536fa,thumb,dl_resume,dl,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825377c,thumb,dl_reconnect,dl,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08253806,thumb,dl_data_give,dl,L1,inferred: from its code and what it calls
+0x082538ea,thumb,dl_error_ind_send,dl,L1,inferred: from its code and what it calls
+0x08253916,thumb,dl_unitdata_give,dl,L1,inferred: from its code and what it calls
+0x082539b4,thumb,dl_reset,dl,L1,inferred: from its code and what it calls
+0x082539d6,thumb,dl_signal_1b02_do,dl,L1,inferred: from its code and what it calls
+0x08253a02,thumb,dl_rel_ind_send,dl,L1,inferred: from its code and what it calls
+0x08253a3c,thumb,dl_dm_frame_take,dl,L1,inferred: from its code and what it calls
+0x08253ae0,thumb,dl_unitdata_ind_send,dl,L1,inferred: from its code and what it calls
+0x08253b2c,thumb,dl_est_ind_send,dl,L1,inferred: from its code and what it calls
+0x08253b5e,thumb,dl_sabm_frame_take,dl,L1,inferred: from its code and what it calls
+0x08253cf4,thumb,dl_est_cnf_send,dl,L1,inferred: from its code and what it calls
+0x08253d24,thumb,dl_disc_frame_take,dl,L1,inferred: from its code and what it calls
+0x08253e3a,thumb,dl_ua_frame_take,dl,L1,inferred: from its code and what it calls
+0x08253f48,thumb,dl_block_take,dl,L1,inferred: from its code and what it calls
+0x08253fd6,thumb,dl_t200_expired_do,dl,L1,inferred: from its code and what it calls
+0x08254032,thumb,dl_signal_1246_send,dl,L1,inferred: from its code and what it calls
+0x0825405c,thumb,dl_data_ind_send,dl,L1,inferred: from its code and what it calls
+0x082540a4,thumb,dl_link_clear,dl,L1,inferred: from its code and what it calls
+0x082540c4,thumb,dl_release_connected,dl,L1,inferred: from its code and what it calls
+0x0825411e,thumb,dl_suspend_connected,dl,L1,inferred: from its code and what it calls
+0x0825419c,thumb,dl_ui_frame_take,dl,L1,inferred: from its code and what it calls
+0x08254206,thumb,dl_sabm_frame_take_idle,dl,L1,inferred: from its code and what it calls
+0x08254290,thumb,dl_t200_expired_releasing,dl,L1,inferred: from its code and what it calls
+0x082542ea,thumb,dl_t200_expired_connecting,dl,L1,inferred: from its code and what it calls
+0x08254370,thumb,dl_t200_expired_resuming,dl,L1,inferred: from its code and what it calls
+0x082543c4,thumb,dl_t200_expired_connected,dl,L1,inferred: from its code and what it calls
+0x08254438,thumb,dl_frame_waiting_clear,dl,L1,inferred: from its code
+0x08254446,thumb,dl_entry_4305fb3_set,dl,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x0825444c,thumb,dl_send_state_init,dl,L1,inferred: from its code and what it calls
+0x082544a2,thumb,dl_frame_put,dl,L1,inferred: from its code and what it calls
+0x082544f6,thumb,dl_message_sent_remove,dl,L1,inferred: from its code and what it calls
+0x0825452c,thumb,dl_message_received_remove,dl,L1,inferred: from its code and what it calls
+0x08254550,thumb,dl_send_again_from_start,dl,L1,inferred: from its code
+0x08254592,thumb,dl_frame_data_length_most_get,dl,L1,inferred: from its code
+0x082545d2,thumb,dl_message_split,dl,L1,inferred: from its code and what it calls
+0x08254660,thumb,dl_message_queue_add,dl,L1,inferred: from its code and what it calls
+0x082546b8,thumb,dl_message_queue_add_first,dl,L1,inferred: from its code and what it calls
+0x08254706,thumb,dl_message_join,dl,L1,inferred: from its code and what it calls
+0x08254758,thumb,dl_frames_acknowledge,dl,L1,inferred: from its code and what it calls
+0x08254824,thumb,dl_frame_mark_sent,dl,L1,inferred: from its code and what it calls
+0x08254840,thumb,dl_frame_received_take,dl,L1,inferred: from its code and what it calls
+0x082548ee,thumb,dl_sequence_clear,dl,L1,inferred: from its code
+0x0825491a,thumb,dl_queues_clear,dl,L1,inferred: from its code and what it calls
+0x08254964,thumb,dl_message_is_waiting,dl,L1,inferred: from its code
+0x08254974,thumb,dl_word_4305fa8_set,dl,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0825497c,thumb,dl_reject_note,dl,L1,inferred: from its code
+0x0825498a,thumb,dl_entry_4305fb3_get,dl,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08254992,thumb,dl_word_4305fbc_set,dl,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0825499a,thumb,dl_message_is_partly_sent,dl,L1,inferred: from its code and what it calls
+0x082549ac,thumb,dl_address_field_decode,dl,L1,inferred: from its code
+0x082549ea,thumb,dl_length_field_decode,dl,L1,inferred: from its code
+0x08254a04,thumb,dl_control_field_decode,dl,L1,inferred: from its code
+0x08254a90,thumb,dl_frame_waiting_get,dl,L1,inferred: from its code and what it calls
+0x08254ac2,thumb,dl_information_frame_make,dl,L1,inferred: from its code and what it calls
+0x08254b48,thumb,dl_supervisory_frame_make,dl,L1,inferred: from its code and what it calls
+0x08254bce,thumb,dl_next_frame_prepare,dl,L1,inferred: from its code and what it calls
+0x08254d2a,thumb,dl_next_frame_get,dl,L1,inferred: from its code and what it calls
+0x08254d8a,thumb,dl_fill_frame_make,dl,L1,inferred: from its code and what it calls
+0x08254dd4,thumb,dl_frame_copy,dl,L1,inferred: from its code and what it calls
+0x08254e00,thumb,dl_block_for_slow_channel_give,dl,L1,inferred: from its code and what it calls
+0x08254ee0,thumb,dl_block_for_control_channel_give,dl,L1,inferred: from its code and what it calls
+0x08254f9a,thumb,dl_block_for_stolen_frames_give,dl,L1,inferred: from its code and what it calls
+0x0825501a,thumb,dl_sapi_to_index,dl,L1,inferred: from its code and what it calls
+0x0825503a,thumb,dl_frame_length_is_too_much,dl,L1,inferred: from its code and what it calls
+0x08255060,thumb,dl_frame_length_is_allowed,dl,L1,inferred: from its code and what it calls
+0x08255076,thumb,dl_unnumbered_frame_make,dl,L1,inferred: from its code and what it calls
+0x08255116,thumb,dl_ui_frame_make,dl,L1,inferred: from its code and what it calls
+0x0825516e,thumb,dl_plain_frame_make,dl,L1,inferred: from its code and what it calls
+0x082551aa,thumb,dl_sabm_send,dl,L1,inferred: from its code and what it calls
+0x082551fc,thumb,dl_sabm_send_again,dl,L1,inferred: from its code and what it calls
+0x0825522c,thumb,dl_disc_send,dl,L1,inferred: from its code and what it calls
+0x08255256,thumb,dl_ua_or_dm_send,dl,L1,inferred: from its code and what it calls
+0x0825528c,thumb,dl_ui_send,dl,L1,inferred: from its code and what it calls
+0x082552c6,thumb,dl_ui_send_on_slow_channel,dl,L1,inferred: from its code and what it calls
+0x08255310,thumb,dl_contention_check,dl,L1,inferred: from its code and what it calls
+0x0825533e,thumb,dl_first_message_head_take,dl,L1,inferred: from its code and what it calls
+0x0825536e,thumb,dl_reject_is_not_needed,dl,L1,inferred: from its code
+0x0825538e,thumb,dl_frame_is_waiting,dl,L1,inferred: from its code
+0x082553a2,thumb,dl_message_node_alloc,dl,L1,inferred: from its code and what it calls
+0x082553bc,thumb,dl_message_parts_free,dl,L1,inferred: from its code and what it calls
+0x082553ce,thumb,dl_message_part_state_get,dl,L1,inferred: from its code
+0x082553e8,thumb,dl_signal_1b02_send,dl,L1,inferred: from its code and what it calls
+0x0825540e,thumb,dl_slow_channel_ui_get,dl,L1,inferred: from its code
+0x08272030,thumb,dl_frame_u_check,dl,L1,inferred: from its code and what it calls
+0x082720a4,thumb,dl_frame_check,dl,L1,inferred: from its code and what it calls
+0x08272140,thumb,dl_frame_head_decode,dl,L1,inferred: from its code and what it calls
+0x08272254,thumb,dl_frame_acknowledge_take,dl,L1,inferred: from its code and what it calls
+0x082722b0,thumb,dl_frame_data_take,dl,L1,inferred: from its code and what it calls
+0x082722fa,thumb,dl_frame_error_report,dl,L1,inferred: from its code and what it calls
+0x0827230a,thumb,dl_frame_is_good,dl,L1,inferred: from its code and what it calls

@@ -1,20 +1,189 @@
 address,kind,name,module,level,evidence
 0x04372b00,label,tetris_state,tetris,L1,"observed: 0x080ae5c4 reads item 0xd4e to it, 0x2c bytes"
+0x080ae5a0,thumb,tetris_state_store,tetris,L1,inferred: from its code and what it calls
 0x080ae5ae,thumb,tetris_state_reset,tetris,L2,"void (void): the state at 0x04372b00 as it is at first: sound, and 5 free games; inferred: from its code"
 0x080ae5c4,thumb,tetris_state_load,tetris,L2,"void (void): reads item 0xd4e to 0x04372b00, or resets it; inferred: from its code"
 0x080ae5e6,thumb,tetris_start,tetris,L2,"void (void): the item Tetris: 0x080ae5c4, then 0x081da5b6 with 8; inferred: from its code"
+0x080ae604,thumb,tetris_start_step,tetris,L1,inferred: from its code and what it calls
+0x080ae610,thumb,tetris_picture_draw_part,tetris,L1,inferred: from its code and what it calls
+0x080ae63e,thumb,tetris_number_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae692,thumb,tetris_digit_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae6b4,thumb,tetris_text_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae730,thumb,tetris_resource_text_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae7b6,thumb,tetris_shape_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae80e,thumb,tetris_buttons_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae87a,thumb,tetris_two_buttons_draw,tetris,L1,inferred: from its code and what it calls
+0x080ae892,thumb,tetris_background_draw,tetris,L1,inferred: from its code and what it calls
 0x080ae8b0,thumb,tetris_sound_play,tetris,L2,"void (which): plays one of three sounds, when byte 1 of the state is set; inferred: from its code"
 0x080ae8f4,thumb,tetris_score_keep,tetris,L2,"void (void): writes the last result and, when it is better, the best one; inferred: from its code"
+0x080ae912,thumb,tetris_over_screen_draw,tetris,L1,inferred: from its code and what it calls
 0x080aebda,thumb,tetris_best_score_draw,tetris,L1,"draws the best result, +0x18 of the state; inferred: from its code"
+0x080aed60,thumb,tetris_block_draw,tetris,L1,inferred: from its code and what it calls
+0x080aed84,thumb,tetris_next_piece_draw,tetris,L1,inferred: from its code and what it calls
+0x080aee66,thumb,tetris_top_is_reached,tetris,L1,inferred: from its code
+0x080aee82,thumb,tetris_field_background_draw,tetris,L1,inferred: from its code and what it calls
+0x080aef0a,thumb,tetris_field_draw,tetris,L1,inferred: from its code and what it calls
+0x080aef82,thumb,tetris_trial_reset,tetris,L1,inferred: from its code and what it calls
+0x080aefa8,thumb,tetris_menu_return,tetris,L1,inferred: from its code and what it calls
+0x080aeff8,thumb,tetris_pause,tetris,L1,inferred: from its code and what it calls
+0x080af030,thumb,tetris_field_draw_changes,tetris,L1,inferred: from its code and what it calls
+0x080af09c,thumb,tetris_piece_put,tetris,L1,inferred: from its code
+0x080af0d4,thumb,tetris_game_over,tetris,L1,inferred: from its code and what it calls
+0x080af0fe,thumb,tetris_bag_shuffle,tetris,L1,inferred: from its code and what it calls
+0x080af14e,thumb,tetris_next_piece_choose,tetris,L1,inferred: from its code and what it calls
+0x080af18e,thumb,tetris_piece_new,tetris,L1,inferred: from its code and what it calls
+0x080af2fe,thumb,tetris_field_clear,tetris,L1,inferred: from its code
+0x080af330,thumb,tetris_game_begin,tetris,L1,inferred: from its code and what it calls
+0x080af362,thumb,tetris_trial_time_tick,tetris,L1,inferred: from its code and what it calls
+0x080af3ea,thumb,tetris_timer_stop,tetris,L1,inferred: from its code and what it calls
+0x080af3fe,thumb,tetris_full_lines_remove,tetris,L1,inferred: from its code and what it calls
+0x080af4dc,thumb,tetris_field_keep,tetris,L1,inferred: from its code
+0x080af502,thumb,tetris_piece_down,tetris,L1,inferred: from its code
+0x080af51c,thumb,tetris_piece_lift,tetris,L1,inferred: from its code
+0x080af54e,thumb,tetris_piece_has_landed,tetris,L1,inferred: from its code
+0x080af5d6,thumb,tetris_fall_step,tetris,L1,inferred: from its code and what it calls
+0x080af686,thumb,tetris_fall_timer_start,tetris,L1,inferred: from its code and what it calls
 0x080af71e,thumb,tetris_trial_use,tetris,L2,void (void): takes one of the free games away; inferred: from its code
+0x080af756,thumb,tetris_count_down_step,tetris,L1,inferred: from its code and what it calls
+0x080af7e4,thumb,tetris_count_down_start,tetris,L1,inferred: from its code and what it calls
+0x080af7fe,thumb,tetris_count_down_begin,tetris,L1,inferred: from its code and what it calls
+0x080af806,thumb,tetris_back_key,tetris,L1,inferred: from its code and what it calls
+0x080af89e,thumb,tetris_rotation_draw,tetris,L1,inferred: from its code and what it calls
+0x080af994,thumb,tetris_word_4304abc_put_1,tetris,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x080af99c,thumb,tetris_piece_rotate_left,tetris,L1,inferred: from its code and what it calls
+0x080afc70,thumb,tetris_piece_rotate_right,tetris,L1,inferred: from its code and what it calls
+0x080aff2e,thumb,tetris_piece_rotate_try,tetris,L1,inferred: from its code and what it calls
+0x080b0194,thumb,tetris_piece_up,tetris,L1,inferred: from its code
+0x080b01ae,thumb,tetris_piece_left,tetris,L1,inferred: from its code
+0x080b01c6,thumb,tetris_piece_right,tetris,L1,inferred: from its code
+0x080b01de,thumb,tetris_sound_toggle,tetris,L1,inferred: from its code and what it calls
+0x080b020c,thumb,tetris_key_down,tetris,L1,inferred: from its code and what it calls
+0x080b0374,thumb,tetris_level_start,tetris,L1,inferred: from its code and what it calls
+0x080b039c,thumb,tetris_key_select,tetris,L1,inferred: from its code and what it calls
+0x080b048c,thumb,tetris_leave_ask_window,tetris,L1,inferred: from its code and what it calls
+0x080b04e0,thumb,tetris_leave_ask_open,tetris,L1,inferred: from its code and what it calls
+0x080b0500,thumb,tetris_level_screen_draw,tetris,L1,inferred: from its code and what it calls
+0x080b0690,thumb,tetris_button_draw,tetris,L1,inferred: from its code and what it calls
+0x080b06bc,thumb,tetris_pause_menu_draw,tetris,L1,inferred: from its code and what it calls
+0x080b07d2,thumb,tetris_trial_menu_draw,tetris,L1,inferred: from its code and what it calls
+0x080b090e,thumb,tetris_revive_screen_draw,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b0b3c,thumb,tetris_logo_screen_draw,tetris,L1,inferred: from its code and what it calls
+0x080b0c5e,thumb,tetris_screen_draw,tetris,L1,inferred: from its code and what it calls
+0x080b0ce4,thumb,tetris_window_begin,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b0dd2,thumb,tetris_suspend,tetris,L1,inferred: from its code and what it calls
+0x080b0de0,thumb,tetris_rotation_draw_other,tetris,L1,inferred: from its code and what it calls
+0x080b0ed2,thumb,tetris_can_go_left,tetris,L1,inferred: from its code
+0x080b0f3a,thumb,tetris_can_go_right,tetris,L1,inferred: from its code
+0x080b0fa0,thumb,tetris_key_down_step,tetris,L1,inferred: from its code and what it calls
+0x080b1034,thumb,tetris_key_drop,tetris,L1,inferred: from its code and what it calls
+0x080b10d8,thumb,tetris_key_left,tetris,L1,inferred: from its code and what it calls
+0x080b111a,thumb,tetris_key_right,tetris,L1,inferred: from its code and what it calls
+0x080b115c,thumb,tetris_key_rotate,tetris,L1,inferred: from its code and what it calls
+0x080b122a,thumb,tetris_key_down_begin,tetris,L1,inferred: from its code and what it calls
+0x080b1276,thumb,tetris_window_end,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b12f2,thumb,tetris_window_end_2,tetris,L1,inferred: from its code and what it calls
+0x080b12f4,thumb,tetris_window_paint,tetris,L1,inferred: from its code and what it calls
 0x080b130a,thumb,tetris_scores_clear,tetris,L2,void (void): clears the results of Tetris in NV; inferred: from its code
 0x0812c448,label,tetris_pack_game_table,tetris,L1,"observed: the tags of window 23:0002, up to 0xf029; 0x081ac038 reads it"
 0x0812c460,label,tetris_pack_help_table,tetris,L1,"observed: the tags of window 23:0004, up to 0xf029; 0x081ac038 reads it"
 0x0812c498,label,tetris_pack_about_table,tetris,L1,"observed: the tags of window 23:0005, up to 0xf029; 0x081ac038 reads it"
+0x081da488,thumb,tetris_buy_state_init,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081da4c4,thumb,tetris_returns_0_1da4c4,tetris,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081da4c8,thumb,tetris_nothing_1da4c8,tetris,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081da4ca,thumb,tetris_returns_1_1da4ca,tetris,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081da4ce,thumb,tetris_game_open,tetris,L1,inferred: from its code and what it calls
+0x081da4f2,thumb,tetris_common_state_defaults,tetris,L1,inferred: from its code and what it calls
+0x081da508,thumb,tetris_common_state_read,tetris,L1,inferred: from its code and what it calls
+0x081da52c,thumb,tetris_buy_way_find,tetris,L1,inferred: from its code and what it calls
+0x081da594,thumb,tetris_buy_way_find_first,tetris,L1,inferred: from its code and what it calls
+0x081da5b6,thumb,tetris_begin,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081da6d0,thumb,tetris_help_text_make,tetris,L1,inferred: from its code and what it calls
+0x081da720,thumb,tetris_revive_text_make,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081da788,thumb,tetris_buy_failed,tetris,L1,inferred: from its code and what it calls
+0x081da7c8,thumb,text_has_five_digits,tetris,L1,inferred: from its code and what it calls
+0x081da80a,thumb,tetris_word_430132d_get,tetris,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081da812,thumb,tetris_word_430132d_set,tetris,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081da81a,thumb,tetris_buy_message_take,tetris,L1,inferred: from its code and what it calls
+0x081da990,thumb,tetris_nothing_1da990,tetris,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081da992,thumb,tetris_buy_try_next,tetris,L1,inferred: from its code and what it calls
+0x081da9a0,thumb,tetris_buy_try_first,tetris,L1,inferred: from its code and what it calls
+0x081da9ac,thumb,tetris_buy_wait_open,tetris,L1,inferred: from its code and what it calls
+0x081da9e0,thumb,tetris_buy_code_make,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
 0x081daaf4,thumb,tetris_buy_send,tetris,L1,"int (...): makes the number for buying a game, keeps it in the state at +8 and sends the message; inferred: from its code"
+0x081daf86,thumb,tetris_buy_start,tetris,L1,inferred: from its code and what it calls
+0x081daf96,thumb,tetris_buy_help_text_make,tetris,L1,inferred: from its code and what it calls
+0x081db0f4,thumb,tetris_trial_time_show,tetris,L1,inferred: from its code and what it calls
+0x081db1c6,thumb,tetris_pack_game_time_show,tetris,L1,inferred: from its code and what it calls
 0x081db284,thumb,tetris_code_check,tetris,L2,int (code): whether a typed code belongs to the number that was sent; inferred: from its code
 0x081db31a,thumb,tetris_code_take,tetris,L2,"int (void): takes the typed code: when it is right, writes that the game was bought, and when; inferred: from its code"
+0x081db3c8,thumb,tetris_buy_again_text_make,tetris,L1,inferred: from its code and what it calls
+0x081db45a,thumb,tetris_pause_or_buy_open,tetris,L1,inferred: from its code and what it calls
+0x081db500,thumb,tetris_bought_keep,tetris,L1,inferred: from its code and what it calls
+0x081db512,thumb,game_sound_is_playing,tetris,L1,inferred: from its code and what it calls
+0x081db548,thumb,game_window_is_focused,tetris,L1,inferred: from its code and what it calls
 0x081db56e,thumb,tetris_code_open,tetris,L3,"void (void): writes 8 to 0x0430134c and opens Tetris by 0x08228454; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x0822521c,thumb,tetris_memory_alloc,tetris,L1,inferred: from its code and what it calls
+0x08225236,thumb,tetris_memory_free,tetris,L1,inferred: from its code and what it calls
+0x08225242,thumb,tetris_word_4304a38_set,tetris,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08225248,thumb,tetris_word_4304a38_put_0xc,tetris,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x08225250,thumb,tetris_word_4304a34_set,tetris,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08225256,thumb,tetris_line_draw,tetris,L1,inferred: from its code and what it calls
+0x0822527c,thumb,tetris_rectangle_draw,tetris,L1,inferred: from its code and what it calls
+0x0822529c,thumb,tetris_shape_fill,tetris,L1,inferred: from its code and what it calls
+0x082252d4,thumb,tetris_text_place_set,tetris,L1,inferred: from its code
+0x082252f8,thumb,tetris_word_4304a2c_set,tetris,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x082252fe,thumb,tetris_text_draw_do,tetris,L1,inferred: from its code and what it calls
+0x08225370,thumb,tetris_text_draw_measured,tetris,L1,inferred: from its code and what it calls
+0x082253ac,thumb,tetris_resource_text_draw_do,tetris,L1,inferred: from its code and what it calls
+0x082253f0,thumb,tetris_text_height_get,tetris,L1,inferred: from its code and what it calls
+0x082253fc,thumb,tetris_text_width_get,tetris,L1,inferred: from its code and what it calls
+0x08225416,thumb,tetris_text_size_get,tetris,L1,inferred: from its code and what it calls
+0x0822542e,thumb,tetris_resource_text_height_get,tetris,L1,inferred: from its code and what it calls
+0x0822543a,thumb,tetris_resource_text_width_get,tetris,L1,inferred: from its code and what it calls
+0x0822545c,thumb,tetris_resource_text_size_get,tetris,L1,inferred: from its code and what it calls
+0x08225474,thumb,tetris_resource_text_get,tetris,L1,inferred: from its code and what it calls
+0x08225496,thumb,tetris_resource_text_length_get,tetris,L1,inferred: from its code and what it calls
+0x082254b8,thumb,tetris_picture_draw,tetris,L1,inferred: from its code and what it calls
+0x0822555a,thumb,tetris_picture_draw_part_do,tetris,L1,inferred: from its code and what it calls
+0x08225616,thumb,tetris_color_make,tetris,L1,inferred: from its code
+0x08225630,thumb,tetris_profile_is_1,tetris,L1,inferred: from its code and what it calls
+0x0822563e,thumb,old_games_sound_play,tetris,L1,inferred: from its code and what it calls
+0x08225672,thumb,old_games_radio_pause,tetris,L1,inferred: from its code and what it calls
+0x08225692,thumb,old_games_radio_continue,tetris,L1,inferred: from its code and what it calls
+0x082256ae,thumb,tetris_window_flag_d0_set,tetris,L1,inferred: from its code and what it calls
+0x082256da,thumb,tetris_timer_stop_2,tetris,L1,inferred: from its code and what it calls
+0x082256f4,thumb,tetris_buy_data_fill,tetris,L1,inferred: from its code and what it calls
+0x08225738,thumb,tetris_buy_data_egypt,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082257ae,thumb,tetris_buy_data_morocco,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822581c,thumb,tetris_buy_data_nigeria,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225890,thumb,tetris_buy_data_zambia,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225904,thumb,tetris_buy_data_bangladesh,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225968,thumb,tetris_buy_data_india,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225cc8,thumb,tetris_buy_data_indonesia,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225d68,thumb,tetris_buy_data_pakistan,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225df2,thumb,tetris_buy_data_sri_lanka,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225e5c,thumb,tetris_buy_data_thailand,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225ed6,thumb,tetris_buy_data_vietnam,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225f50,thumb,tetris_buy_data_france,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08225ff2,thumb,tetris_buy_data_iraq,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08226054,thumb,tetris_buy_data_jordan,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08226278,thumb,tetris_buy_data_saudi_arabia,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082262d6,thumb,tetris_buy_data_emirates,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08226316,thumb,tetris_buy_data_by_network,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227088,thumb,tetris_buy_data_in_central_africa,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082270e4,thumb,tetris_buy_data_in_west_africa,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227136,thumb,tetris_buy_data_ghana,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822734e,thumb,tetris_buy_data_kenya,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082273a4,thumb,tetris_buy_data_uganda,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082273f8,thumb,tetris_buy_data_malaysia,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227450,thumb,tetris_buy_data_myanmar,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082274a6,thumb,tetris_buy_data_germany,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227520,thumb,tetris_buy_data_monaco_and_kosovo,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227562,thumb,tetris_buy_data_poland,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082275bc,thumb,tetris_buy_data_romania,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227620,thumb,tetris_buy_data_slovenia,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227676,thumb,tetris_buy_data_united_kingdom,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08227888,thumb,tetris_buy_data_israel,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0822790c,thumb,tetris_menu_open,tetris,L1,opens window 22:0001; inferred: it passes the table at 0x082bb4b0
 0x0822794a,thumb,tetris_menu_trial_open,tetris,L1,opens window 22:0002; inferred: it passes the table at 0x082bb4e0
 0x0822798a,thumb,tetris_level_open,tetris,L1,opens window 22:0003; inferred: it passes the table at 0x082bb510
@@ -23,7 +192,10 @@ address,kind,name,module,level,evidence
 0x082279b4,thumb,tetris_sound_open,tetris,L1,opens window 22:0006; inferred: it passes the table at 0x082bb5b4
 0x082279c0,thumb,tetris_revive_open,tetris,L1,opens window 22:000b; inferred: it passes the table at 0x082bb71c
 0x082279cc,thumb,tetris_menu_pause_open,tetris,L1,opens window 22:000c; inferred: it passes the table at 0x082bb750
+0x08227a0c,thumb,tetris_softkey_text_id_get,tetris,L1,inferred: from its code
 0x08227a34,thumb,tetris_level_window,tetris,L1,"int (window, message, argument): the choice of the level; the function of window 22:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb510, what it calls and the texts it shows"
+0x08227b10,thumb,tetris_scores_fill,tetris,L1,inferred: from its code and what it calls
+0x08227be0,thumb,tetris_scores_clear_answer,tetris,L1,inferred: from its code and what it calls
 0x08227c48,thumb,tetris_scores_window,tetris,L1,"int (window, message, argument): the high scores; the function of window 22:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb548, what it calls and the texts it shows"
 0x08227cf4,thumb,tetris_help_window,tetris,L1,"int (window, message, argument): the help; the function of window 22:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb57c, what it calls and the texts it shows"
 0x08227dc8,thumb,tetris_sound_window,tetris,L1,"int (window, message, argument): the switch of the sound; the function of window 22:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb5b4, what it calls and the texts it shows"
@@ -32,11 +204,15 @@ address,kind,name,module,level,evidence
 0x082282e8,thumb,tetris_buy_help_window,tetris,L1,"int (window, message, argument): how buying works; the function of window 22:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb5ec, what it calls and the texts it shows"
 0x082283ac,thumb,tetris_code_window,tetris,L1,"int (window, message, argument): the box for the code that unlocks it; the function of window 22:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb620, what it calls and the texts it shows"
 0x08228454,thumb,tetris_code_2_open,tetris,L1,opens window 22:0008; inferred: it passes the table at 0x082bb664
+0x08228462,thumb,tetris_code_2_fill,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08228544,thumb,tetris_code_check_2,tetris,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08228618,thumb,tetris_code_take_2,tetris,L1,inferred: from its code and what it calls
 0x082286c0,thumb,tetris_code_2_window,tetris,L1,"int (window, message, argument): the box for the code that unlocks Tetris, with the number to tell the shop; the function of window 22:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb664, what it calls and the texts it shows"
 0x0822876e,thumb,tetris_buy_again_window,tetris,L1,"int (window, message, argument): a question to buy it again; the function of window 22:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb6b4, what it calls and the texts it shows"
 0x08228836,thumb,tetris_text_window,tetris,L1,"int (window, message, argument): a text; the function of window 22:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb6e8, what it calls and the texts it shows"
 0x082288ac,thumb,tetris_revive_window,tetris,L1,"int (window, message, argument): a question to buy another life; the function of window 22:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb71c, what it calls and the texts it shows"
 0x08228962,thumb,tetris_menu_pause_window,tetris,L1,"int (window, message, argument): the menu while a game is stopped; the function of window 22:000c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082bb750, what it calls and the texts it shows"
+0x08228bbc,thumb,tetris_code_fill,tetris,L1,inferred: from its code and what it calls
 0x08228c5c,thumb,tetris_pack_game_open,tetris,L1,opens window 23:0002; inferred: it passes the table at 0x0812c448
 0x08228c72,thumb,tetris_pack_help_open,tetris,L1,opens window 23:0004; inferred: it passes the table at 0x0812c460
 0x08228c84,thumb,tetris_pack_about_open,tetris,L1,opens window 23:0005; inferred: it passes the table at 0x0812c498

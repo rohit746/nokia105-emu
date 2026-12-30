@@ -1,27 +1,437 @@
 address,kind,name,module,level,evidence
+0x08047918,thumb,stk_nothing_047918,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0804791c,thumb,stk_begin,stk,L1,inferred: from its code and what it calls
 0x08047928,thumb,stk_is_there,stk,L2,int (void): 0x08099e8e for the SIM 0: whether the SIM has a menu of its own and can be used; inferred: from its code
+0x08047930,thumb,stk_sms_answer_take_call,stk,L1,inferred: from its code and what it calls
 0x08047938,thumb,stk_start,stk,L1,"void (sim): opens the SIM's menu, if a SIM can be used and it is ready; else says why not; inferred: from what it calls and the texts it shows"
+0x08047980,thumb,stk_idle_screen_send,stk,L1,inferred: from its code and what it calls
+0x08047996,thumb,stk_language_send,stk,L1,inferred: from its code and what it calls
+0x080479b8,thumb,stk_user_activity_send,stk,L1,inferred: from its code and what it calls
+0x080479ce,thumb,stk_ussd_end_call,stk,L1,inferred: from its code and what it calls
+0x080479d6,thumb,stk_ussd_answer_call,stk,L1,inferred: from its code and what it calls
+0x080479de,thumb,stk_browser_end_call,stk,L1,inferred: from its code and what it calls
+0x080479e6,thumb,stk_ss_answer_call,stk,L1,inferred: from its code and what it calls
+0x080479ee,thumb,stk_call_control_answer_call,stk,L1,inferred: from its code and what it calls
+0x080479f6,thumb,stk_menu_title_text_get_call,stk,L1,inferred: from its code and what it calls
+0x080479fe,thumb,stk_event,stk,L1,inferred: from its code and what it calls
 0x08047af4,thumb,stk_sim_get,stk,L2,"int (*sim, size): 1 and the SIM 0 if 0x08099e8e says that it has a menu, else 0; inferred: from its code"
+0x0807abe4,thumb,stk_local_info_timing_advance_send,stk,L1,inferred: from its code and what it calls
+0x0807ac22,thumb,stk_local_info_measurements_send,stk,L1,inferred: from its code and what it calls
+0x0807ac62,thumb,stk_local_info_location_send,stk,L1,inferred: from its code and what it calls
+0x0807aca0,thumb,stk_location_event_send,stk,L1,inferred: from its code and what it calls
+0x0807acec,thumb,stk_call_disconnected_event_send,stk,L1,inferred: from its code and what it calls
+0x0807ad38,thumb,stk_call_connected_event_send,stk,L1,inferred: from its code and what it calls
+0x0807ada2,thumb,stk_incoming_call_event_send,stk,L1,inferred: from its code and what it calls
+0x0807adee,thumb,stk_call_control_send,stk,L1,inferred: from its code and what it calls
+0x0807ae34,thumb,stk_send_dtmf_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807ae74,thumb,stk_call_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807af00,thumb,stk_ussd_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807af44,thumb,stk_ss_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807af8a,thumb,stk_sms_control_send,stk,L1,inferred: from its code and what it calls
+0x0807afca,thumb,stk_cbs_download_send,stk,L1,inferred: from its code and what it calls
+0x0807b020,thumb,stk_sms_download_send,stk,L1,inferred: from its code and what it calls
+0x0807b064,thumb,stk_sms_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b0a2,thumb,stk_language_event_send,stk,L1,inferred: from its code and what it calls
+0x0807b0ee,thumb,stk_idle_screen_event_send,stk,L1,inferred: from its code and what it calls
+0x0807b134,thumb,stk_user_activity_event_send,stk,L1,inferred: from its code and what it calls
+0x0807b17a,thumb,stk_menu_selection_send,stk,L1,inferred: from its code and what it calls
+0x0807b1ba,thumb,stk_setup_idle_text_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b1fa,thumb,stk_local_info_imei_send,stk,L1,inferred: from its code and what it calls
+0x0807b238,thumb,stk_local_info_language_send,stk,L1,inferred: from its code and what it calls
+0x0807b278,thumb,stk_local_info_send,stk,L1,inferred: from its code and what it calls
+0x0807b2b6,thumb,stk_select_item_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b2f6,thumb,stk_setup_menu_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b336,thumb,stk_play_tone_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b376,thumb,stk_get_input_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b3bc,thumb,stk_get_inkey_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b410,thumb,stk_display_text_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b44e,thumb,stk_setup_event_list_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b48e,thumb,stk_nothing_07b48e,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b490,thumb,stk_call_control_is_on,stk,L1,inferred: from its code and what it calls
+0x0807b4a4,thumb,stk_sms_control_is_on,stk,L1,inferred: from its code and what it calls
+0x0807b4e4,thumb,stk_refresh_answer_send,stk,L1,inferred: from its code and what it calls
+0x0807b524,thumb,stk_nothing_07b524,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b526,thumb,stk_nothing_07b526,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b528,thumb,stk_nothing_07b528,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b52a,thumb,stk_nothing_07b52a,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b52c,thumb,stk_nothing_07b52c,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0807b52e,thumb,stk_note_d19_give,stk,L1,inferred: from its code and what it calls
+0x0807b570,thumb,stk_mo_state_set,stk,L1,inferred: from its code and what it calls
+0x0807b590,thumb,stk_event_list_ask,stk,L1,inferred: from its code and what it calls
+0x0807b5a8,thumb,stk_mo_state_get,stk,L1,inferred: from its code and what it calls
+0x0807b5cc,thumb,stk_element_unknown_skip,stk,L1,inferred: from its code and what it calls
+0x0807b61a,thumb,stk_element_decode_by_tag,stk,L1,inferred: from its code and what it calls
+0x0807b666,thumb,stk_element_address_decode,stk,L1,inferred: from its code and what it calls
+0x0807b710,thumb,sim_text_length_get,stk,L1,inferred: from its code and what it calls
+0x0807b786,thumb,stk_element_alpha_decode,stk,L1,inferred: from its code and what it calls
+0x0807b816,thumb,stk_element_subaddress_decode,stk,L1,inferred: from its code and what it calls
+0x0807b8b8,thumb,stk_element_capability_decode,stk,L1,inferred: from its code and what it calls
+0x0807b946,thumb,stk_element_cb_page_decode,stk,L1,inferred: from its code and what it calls
+0x0807b9da,thumb,stk_returns_4_07b9da,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807b9de,thumb,stk_element_devices_decode,stk,L1,inferred: from its code and what it calls
+0x0807ba56,thumb,stk_element_duration_decode,stk,L1,inferred: from its code and what it calls
+0x0807bae8,thumb,stk_element_item_decode,stk,L1,inferred: from its code and what it calls
+0x0807bb7c,thumb,stk_element_item_id_decode,stk,L1,inferred: from its code and what it calls
+0x0807bbea,thumb,stk_element_response_length_decode,stk,L1,inferred: from its code and what it calls
+0x0807bc5c,thumb,stk_element_result_decode,stk,L1,inferred: from its code and what it calls
+0x0807bcf0,thumb,stk_element_sms_tpdu_decode,stk,L1,inferred: from its code and what it calls
+0x0807bd7c,thumb,stk_element_ss_string_decode,stk,L1,inferred: from its code and what it calls
+0x0807be12,thumb,stk_text_string_length_get,stk,L1,inferred: from its code and what it calls
+0x0807be88,thumb,stk_element_text_string_decode,stk,L1,inferred: from its code and what it calls
+0x0807bf34,thumb,stk_element_tone_decode,stk,L1,inferred: from its code and what it calls
+0x0807bfa2,thumb,stk_element_ussd_string_decode,stk,L1,inferred: from its code and what it calls
+0x0807c03c,thumb,stk_element_file_list_decode,stk,L1,inferred: from its code and what it calls
+0x0807c1ac,thumb,stk_element_location_decode,stk,L1,inferred: from its code and what it calls
+0x0807c234,thumb,stk_element_imei_decode,stk,L1,inferred: from its code and what it calls
+0x0807c2a6,thumb,stk_element_help_request_decode,stk,L1,inferred: from its code and what it calls
+0x0807c304,thumb,stk_element_measurements_decode,stk,L1,inferred: from its code and what it calls
+0x0807c376,thumb,stk_element_default_text_decode,stk,L1,inferred: from its code and what it calls
+0x0807c400,thumb,stk_element_next_actions_decode,stk,L1,inferred: from its code and what it calls
+0x0807c484,thumb,stk_element_event_list_decode,stk,L1,inferred: from its code and what it calls
+0x0807c52c,thumb,stk_element_cause_decode,stk,L1,inferred: from its code and what it calls
+0x0807c5bc,thumb,stk_element_location_status_decode,stk,L1,inferred: from its code and what it calls
+0x0807c62c,thumb,stk_element_transaction_id_decode,stk,L1,inferred: from its code and what it calls
+0x0807c6ae,thumb,stk_element_bcch_list_decode,stk,L1,inferred: from its code and what it calls
+0x0807c73c,thumb,stk_element_call_control_action_decode,stk,L1,inferred: from its code and what it calls
+0x0807c7ca,thumb,stk_element_icon_decode,stk,L1,inferred: from its code and what it calls
+0x0807c84e,thumb,stk_element_item_icons_decode,stk,L1,inferred: from its code and what it calls
+0x0807c91a,thumb,stk_returns_4_07c91a,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807c91e,thumb,stk_returns_4_07c91e,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807c922,thumb,stk_returns_4_07c922,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807c926,thumb,stk_returns_4_07c926,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807c92a,thumb,stk_element_timer_id_decode,stk,L1,inferred: from its code and what it calls
+0x0807c998,thumb,stk_element_timer_value_decode,stk,L1,inferred: from its code and what it calls
+0x0807ca4a,thumb,stk_element_date_time_decode,stk,L1,inferred: from its code and what it calls
+0x0807cabc,thumb,stk_returns_4_07cabc,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807cac0,thumb,stk_returns_4_07cac0,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807cac4,thumb,stk_element_repeat_indicator_decode,stk,L1,inferred: from its code and what it calls
+0x0807cb3c,thumb,stk_element_immediate_response_decode,stk,L1,inferred: from its code and what it calls
+0x0807cb96,thumb,stk_element_dtmf_decode,stk,L1,inferred: from its code and what it calls
+0x0807cc1a,thumb,stk_element_language_decode,stk,L1,inferred: from its code and what it calls
+0x0807cc8c,thumb,stk_element_timing_advance_decode,stk,L1,inferred: from its code and what it calls
+0x0807cd0e,thumb,stk_element_channel_data_decode,stk,L1,inferred: from its code and what it calls
+0x0807cd9a,thumb,stk_element_channel_data_length_decode,stk,L1,inferred: from its code and what it calls
+0x0807ce08,thumb,stk_element_browser_id_decode,stk,L1,inferred: from its code and what it calls
+0x0807ce86,thumb,stk_element_url_decode,stk,L1,inferred: from its code and what it calls
+0x0807cf04,thumb,stk_element_bearer_decode,stk,L1,inferred: from its code and what it calls
+0x0807cf82,thumb,stk_element_provisioning_file_decode,stk,L1,inferred: from its code and what it calls
+0x0807d000,thumb,stk_element_browser_end_cause_decode,stk,L1,inferred: from its code and what it calls
+0x0807d062,thumb,stk_element_channel_status_decode,stk,L1,inferred: from its code and what it calls
+0x0807d0d4,thumb,stk_element_skip_1,stk,L1,inferred: from its code and what it calls
+0x0807d122,thumb,stk_returns_4_07d122,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807d126,thumb,stk_element_skip_2,stk,L1,inferred: from its code and what it calls
+0x0807d174,thumb,stk_element_bearer_description_decode,stk,L1,inferred: from its code and what it calls
+0x0807d210,thumb,stk_element_buffer_size_decode,stk,L1,inferred: from its code and what it calls
+0x0807d28a,thumb,name_labels_to_dots,stk,L1,inferred: from its code and what it calls
+0x0807d2ee,thumb,stk_element_access_name_decode,stk,L1,inferred: from its code and what it calls
+0x0807d38e,thumb,stk_element_other_address_decode,stk,L1,inferred: from its code and what it calls
+0x0807d42a,thumb,stk_element_transport_level_decode,stk,L1,inferred: from its code and what it calls
+0x0807d4a8,thumb,stk_element_aid_decode,stk,L1,inferred: from its code and what it calls
+0x0807d540,thumb,stk_element_44_decode,stk,L1,inferred: from its code and what it calls
+0x0807d64c,thumb,stk_returns_4_07d64c,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807d650,thumb,stk_returns_4_07d650,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807d654,thumb,stk_returns_4_07d654,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807d658,thumb,stk_returns_4_07d658,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0807d65c,thumb,stk_element_46_decode,stk,L1,inferred: from its code and what it calls
+0x0807d6e8,thumb,stk_element_network_name_decode,stk,L1,inferred: from its code and what it calls
+0x0807d77a,thumb,stk_element_48_decode,stk,L1,inferred: from its code and what it calls
+0x0807d7ea,thumb,stk_returns_4_07d7ea,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080951d4,thumb,stk_nothing_0951d4,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080951d6,thumb,stk_nothing_0951d6,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080951d8,thumb,stk_nothing_0951d8,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080951dc,thumb,stk_is_idle_for,stk,L1,inferred: from its code and what it calls
+0x0809522c,thumb,stk_text_to_wide,stk,L1,inferred: from its code and what it calls
+0x080952d2,thumb,stk_input_text_make,stk,L1,inferred: from its code and what it calls
+0x08095404,thumb,stk_item_text_get,stk,L1,inferred: from its code and what it calls
+0x080954a2,thumb,stk_menu_lines_add,stk,L1,inferred: from its code and what it calls
+0x080954d4,thumb,stk_softkeys_make,stk,L1,inferred: from its code and what it calls
 0x0809551e,thumb,stk_page_menu_window,stk,L1,"int (window, message, argument): the menu over the SIM toolkit's first list, window 0e:000e; inferred: from what it calls and the texts it shows"
 0x0809563c,thumb,stk_page_menu_open,stk,L1,void (void): opens window 0e:000e; inferred: from what it calls and the texts it shows
+0x08095718,thumb,stk_menu_line_draw,stk,L1,inferred: from its code and what it calls
 0x0809577c,thumb,stk_menu_window,stk,L1,"int (window, message, argument): the menu that the SIM gives, window 0e:0001; inferred: from what it calls and the texts it shows"
 0x0809596c,thumb,stk_menu_open,stk,L1,"void (sim, *menu): opens window 0e:0001; inferred: from what it calls and the texts it shows"
+0x08095aba,thumb,stk_setup_menu_store,stk,L1,inferred: from its code and what it calls
+0x08095c28,thumb,stk_setup_menu_do,stk,L1,inferred: from its code and what it calls
+0x08095cfa,thumb,stk_other_windows_close,stk,L1,inferred: from its code and what it calls
+0x08095d80,thumb,stk_error_note_show,stk,L1,inferred: from its code and what it calls
 0x08095db0,thumb,stk_list_menu_window,stk,L1,"int (window, message, argument): the menu over a list of the SIM, window 0e:000d; inferred: from what it calls and the texts it shows"
 0x08095fdc,thumb,stk_list_menu_open,stk,L1,void (void): opens window 0e:000d; inferred: from what it calls and the texts it shows
 0x080960b8,thumb,stk_list_window,stk,L1,"int (window, message, argument): a list from which the SIM wants one chosen, window 0e:0002; inferred: from what it calls and the texts it shows"
+0x0809640e,thumb,stk_wait_windows_close,stk,L1,inferred: from its code and what it calls
+0x08096452,thumb,stk_windows_close,stk,L1,inferred: from its code and what it calls
 0x080964b6,thumb,stk_list_open,stk,L1,void (...): opens window 0e:0002; inferred: from what it calls and the texts it shows
+0x080969f0,thumb,stk_icon_picture_get,stk,L1,inferred: from its code and what it calls
+0x08096a4a,thumb,stk_title_set,stk,L1,inferred: from its code and what it calls
 0x08096a98,thumb,stk_text_window,stk,L1,"int (window, message, argument): a text that the SIM shows, window 0e:0005; inferred: from what it calls and the texts it shows"
 0x08096cc4,thumb,stk_text_open,stk,L1,void (...): opens window 0e:0005; inferred: from what it calls and the texts it shows
+0x08096dbc,thumb,stk_display_text_do,stk,L1,inferred: from its code and what it calls
 0x08096f5e,thumb,stk_key_window,stk,L1,"int (window, message, argument): a text of the SIM that wants an answer, window 0e:0004; inferred: from what it calls and the texts it shows"
 0x08097218,thumb,stk_key_open,stk,L1,void (...): opens window 0e:0004; inferred: from what it calls and the texts it shows
+0x08097528,thumb,stk_get_inkey_do,stk,L1,inferred: from its code and what it calls
 0x08097618,thumb,stk_input_window,stk,L1,"int (window, message, argument): the box for what the SIM wants typed, with the lengths it allows, window 0e:0003; inferred: from what it calls and the texts it shows"
 0x08097996,thumb,stk_input_open,stk,L1,void (...): opens window 0e:0003; inferred: from what it calls and the texts it shows
+0x08097cba,thumb,stk_get_input_do,stk,L1,inferred: from its code and what it calls
+0x08097de2,thumb,stk_nothing_097de2,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x08097de4,thumb,stk_send_window,stk,L1,"int (window, message, argument): the wait while a command of the SIM is carried out, window 0e:0006; inferred: from what it calls and the texts it shows"
 0x08097e7c,thumb,stk_send_open,stk,L1,void (...): opens window 0e:0006; inferred: from what it calls and the texts it shows
+0x08097f6c,thumb,stk_send_sms_do,stk,L1,inferred: from its code and what it calls
+0x080980c0,thumb,stk_call_is_setting_up,stk,L1,inferred: from its code
+0x080980de,thumb,stk_timer_list_do,stk,L1,inferred: from its code and what it calls
+0x080981f4,thumb,stk_dtmf_next_send,stk,L1,inferred: from its code and what it calls
+0x080982cc,thumb,stk_timer_out,stk,L1,inferred: from its code and what it calls
+0x0809835e,thumb,stk_call_answer,stk,L1,inferred: from its code and what it calls
+0x080984e8,thumb,stk_call_confirmed,stk,L1,inferred: from its code and what it calls
 0x08098596,thumb,stk_note_window,stk,L1,"int (window, message, argument): a note of the SIM that a timer closes, window 0e:000c; inferred: from what it calls and the texts it shows"
 0x08098682,thumb,stk_note_open,stk,L1,void (...): opens window 0e:000c; inferred: from what it calls and the texts it shows
+0x08098770,thumb,stk_setup_call_do,stk,L1,inferred: from its code and what it calls
 0x080989c4,thumb,stk_tone_window,stk,L1,"int (window, message, argument): the note while a tone of the SIM plays, window 0e:0007; inferred: from what it calls and the texts it shows"
 0x08098b16,thumb,stk_tone_open,stk,L1,void (sim): opens window 0e:0007; inferred: from what it calls and the texts it shows
+0x08098c0e,thumb,stk_play_tone_do,stk,L1,inferred: from its code and what it calls
+0x08098d68,thumb,stk_language_code_get,stk,L1,inferred: from its code and what it calls
+0x08098daa,thumb,stk_local_info_do,stk,L1,inferred: from its code and what it calls
 0x08098f2c,thumb,stk_wait_window,stk,L1,"int (window, message, argument): an empty window while a command of the SIM goes on, window 0e:000a; inferred: from what it calls and the texts it shows"
 0x08098faa,thumb,stk_wait_open,stk,L1,void (...): opens window 0e:000a; inferred: from what it calls and the texts it shows
+0x080990c0,thumb,stk_send_ss_do,stk,L1,inferred: from its code and what it calls
+0x080992ce,thumb,stk_send_ussd_do,stk,L1,inferred: from its code and what it calls
+0x080993f2,thumb,stk_refresh_note_window,stk,L1,inferred: from its code and what it calls
+0x08099406,thumb,stk_refresh_do,stk,L1,inferred: from its code and what it calls
+0x08099564,thumb,stk_refresh_done,stk,L1,inferred: from its code and what it calls
+0x08099678,thumb,stk_setup_event_list_do,stk,L1,inferred: from its code and what it calls
+0x080996c4,thumb,stk_setup_idle_text_do,stk,L1,inferred: from its code and what it calls
+0x0809978e,thumb,stk_dtmf_note_window,stk,L1,inferred: from its code and what it calls
+0x080997d8,thumb,stk_send_dtmf_do,stk,L1,inferred: from its code and what it calls
+0x080999cc,thumb,stk_language_notification_do,stk,L1,inferred: from its code and what it calls
+0x08099a48,thumb,stk_call_control_note_do,stk,L1,inferred: from its code and what it calls
+0x08099ad4,thumb,stk_sms_control_nothing,stk,L1,inferred: from its code
+0x08099aee,thumb,stk_ss_control_nothing,stk,L1,inferred: from its code
+0x08099b08,thumb,stk_call_control_changed_do,stk,L1,inferred: from its code and what it calls
+0x08099bee,thumb,stk_nothing_099bee,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08099bf0,thumb,stk_nothing_099bf0,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08099bf2,thumb,stk_end_session_do,stk,L1,inferred: from its code and what it calls
+0x08099cb2,thumb,stk_ussd_answer_take,stk,L1,inferred: from its code and what it calls
+0x08099d44,thumb,stk_ss_answer_take,stk,L1,inferred: from its code and what it calls
+0x08099e46,thumb,stk_ussd_end_take,stk,L1,inferred: from its code and what it calls
+0x08099e8e,thumb,stk_menu_is_ready,stk,L1,inferred: from its code and what it calls
+0x08099ec2,thumb,stk_sms_answer_take,stk,L1,inferred: from its code and what it calls
+0x08099f42,thumb,stk_menu_open_for_sim,stk,L1,inferred: from its code and what it calls
+0x08099f82,thumb,stk_init,stk,L1,inferred: from its code
+0x08099fcc,thumb,stk_open_channel_do,stk,L1,inferred: from its code
+0x08099ff6,thumb,stk_timer_do,stk,L1,inferred: from its code and what it calls
+0x0809a136,thumb,stk_close_channel_do,stk,L1,inferred: from its code and what it calls
+0x0809a166,thumb,stk_receive_data_do,stk,L1,inferred: from its code and what it calls
+0x0809a1ac,thumb,stk_send_data_do,stk,L1,inferred: from its code and what it calls
+0x0809a1de,thumb,stk_channel_status_do,stk,L1,inferred: from its code and what it calls
+0x0809a216,thumb,stk_browser_end_take,stk,L1,inferred: from its code and what it calls
+0x0809a278,thumb,stk_wait_windows_close_call,stk,L1,inferred: from its code and what it calls
+0x0809a280,thumb,stk_menu_title_text_get,stk,L1,inferred: from its code and what it calls
+0x0809a2c8,thumb,stk_grid_name_get,stk,L1,inferred: from its code
+0x0809a2f6,thumb,stk_call_is_active,stk,L1,inferred: from its code and what it calls
+0x0809a300,thumb,stk_sim_text_to_wide,stk,L1,inferred: from its code and what it calls
+0x0809a31a,thumb,stk_text_free,stk,L1,inferred: from its code and what it calls
+0x0809a330,thumb,stk_text_alloc,stk,L1,inferred: from its code and what it calls
+0x0809a34a,thumb,stk_menu_help_flag_clear,stk,L1,inferred: from its code
+0x0809a36a,thumb,stk_no_window_open,stk,L1,inferred: from its code and what it calls
+0x0809a41a,thumb,stk_timers_tick,stk,L1,inferred: from its code and what it calls
+0x0809a43c,thumb,stk_tone_end,stk,L1,inferred: from its code and what it calls
+0x080cc8a0,thumb,stk_waiting_list_init,stk,L1,inferred: from its code and what it calls
+0x080cc8ae,thumb,stk_sms_download_envelope,stk,L1,inferred: from its code and what it calls
+0x080cc9d4,thumb,stk_cbs_download_envelope,stk,L1,inferred: from its code and what it calls
+0x080ccab8,thumb,stk_menu_selection_envelope,stk,L1,inferred: from its code and what it calls
+0x080ccbc2,thumb,stk_call_control_envelope,stk,L1,inferred: from its code and what it calls
+0x080ccdec,thumb,stk_signal_1118_envelope,stk,L1,inferred: from its code and what it calls
+0x080ccf72,thumb,stk_signal_1119_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd0ee,thumb,stk_sms_control_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd238,thumb,stk_incoming_call_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd39a,thumb,stk_call_connected_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd4bc,thumb,stk_call_disconnected_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd5fe,thumb,stk_location_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd762,thumb,stk_user_activity_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd83c,thumb,stk_idle_screen_envelope,stk,L1,inferred: from its code and what it calls
+0x080cd916,thumb,stk_language_envelope,stk,L1,inferred: from its code and what it calls
+0x080cda22,thumb,stk_other_event_envelope,stk,L1,inferred: from its code and what it calls
+0x080cdb28,thumb,stk_sms_control_answer,stk,L1,inferred: from its code and what it calls
+0x080cdd00,thumb,stk_call_control_answer_decode,stk,L1,inferred: from its code and what it calls
+0x080cdf64,thumb,stk_call_control_answer,stk,L1,inferred: from its code and what it calls
+0x080ce19e,thumb,stk_menu_selection_answer,stk,L1,inferred: from its code and what it calls
+0x080ce20c,thumb,stk_sms_download_answer,stk,L1,inferred: from its code and what it calls
+0x080ce2a6,thumb,stk_envelope_answer,stk,L1,inferred: from its code and what it calls
+0x080ce3bc,thumb,stk_network_code_encode,stk,L1,inferred: from its code and what it calls
+0x080ce47a,thumb,stk_waiting_state_init,stk,L1,inferred: from its code and what it calls
+0x080ce498,thumb,stk_waiting_next_send,stk,L1,inferred: from its code and what it calls
+0x080ce4e0,thumb,stk_language_answer,stk,L1,inferred: from its code and what it calls
+0x080ce542,thumb,stk_idle_screen_answer,stk,L1,inferred: from its code and what it calls
+0x080ce5a4,thumb,stk_user_activity_answer,stk,L1,inferred: from its code and what it calls
+0x080ce606,thumb,stk_location_answer,stk,L1,inferred: from its code and what it calls
+0x080ce63c,thumb,stk_call_disconnected_answer,stk,L1,inferred: from its code and what it calls
+0x080ce672,thumb,stk_call_connected_answer,stk,L1,inferred: from its code and what it calls
+0x080ce6a8,thumb,stk_incoming_call_answer,stk,L1,inferred: from its code and what it calls
+0x080ce6de,thumb,stk_cbs_download_answer,stk,L1,inferred: from its code and what it calls
+0x080ce714,thumb,stk_other_event_answer,stk,L1,inferred: from its code and what it calls
+0x080ce786,thumb,stk_items_append,stk,L1,inferred: from its code and what it calls
+0x080ce84a,thumb,stk_length_decode,stk,L1,inferred: from its code and what it calls
+0x080ce896,thumb,stk_element_decode_next,stk,L1,inferred: from its code and what it calls
+0x080ce924,thumb,stk_element_decode_expected,stk,L1,inferred: from its code and what it calls
+0x080ce956,thumb,stk_length_encode,stk,L1,inferred: from its code and what it calls
+0x080ce986,thumb,stk_command_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080ceacc,thumb,stk_refresh_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080ced6c,thumb,stk_simple_answer_send,stk,L1,inferred: from its code and what it calls
+0x080cede8,thumb,stk_more_time_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cee84,thumb,stk_poll_interval_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cef84,thumb,stk_polling_off_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cf03c,thumb,stk_setup_event_list_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cf1c6,thumb,stk_setup_call_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cf6aa,thumb,stk_send_ss_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cf956,thumb,stk_send_ussd_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cfc0a,thumb,stk_send_sms_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cff16,thumb,stk_send_dtmf_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d01ea,thumb,stk_play_tone_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d0424,thumb,stk_display_text_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d063a,thumb,stk_get_inkey_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d0818,thumb,stk_get_input_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d0be0,thumb,stk_select_item_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d1076,thumb,stk_setup_menu_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d145a,thumb,stk_local_info_answer,stk,L1,inferred: from its code and what it calls
+0x080d172a,thumb,stk_local_info_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d1842,thumb,stk_timer_management_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d1aba,thumb,stk_setup_idle_text_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d1c68,thumb,stk_card_apdu_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1c88,thumb,stk_card_power_on_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1ca8,thumb,stk_card_power_off_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1cc8,thumb,stk_reader_status_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1ce8,thumb,stk_at_command_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1d08,thumb,stk_language_notification_decode,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d1e8c,thumb,stk_launch_browser_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1eac,thumb,stk_open_channel_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1ecc,thumb,stk_close_channel_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1eec,thumb,stk_receive_data_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1f0c,thumb,stk_send_data_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1f2c,thumb,stk_channel_status_refuse,stk,L1,inferred: from its code and what it calls
+0x080d1f4c,thumb,stk_event_is_wanted,stk,L1,inferred: from its code
+0x080d1f7c,thumb,stk_event_forget,stk,L1,inferred: from its code
+0x080d1fb0,thumb,stk_events_clear,stk,L1,inferred: from its code and what it calls
+0x080d1fca,thumb,stk_sim_state_clear,stk,L1,inferred: from its code and what it calls
+0x080d1fe6,thumb,stk_event_list_get,stk,L1,inferred: from its code and what it calls
+0x080d1ffe,thumb,stk_imei_get,stk,L1,inferred: from its code and what it calls
 0x08190982,thumb,flight_mode_get,stk,L2,int (void): the byte at 0x042fb4e8: whether the flight mode is on; inferred: from its code
+0x0823e12c,thumb,ss_register_req_send,stk,L1,inferred: from its code and what it calls
+0x0823e1a0,thumb,ss_facility_req_send,stk,L1,inferred: from its code and what it calls
+0x0823e200,thumb,ss_release_req_send,stk,L1,inferred: from its code and what it calls
+0x0823e28c,thumb,stk_poll_interval_signal_send,stk,L1,inferred: from its code and what it calls
+0x0823e2b8,thumb,stk_poll_interval_limit,stk,L1,inferred: from its code
+0x0823e2ca,thumb,stk_timer_start,stk,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823e32c,thumb,stk_timer_left_get,stk,L1,inferred: from its code and what it calls
+0x0823e37c,thumb,stk_timer_stop,stk,L1,inferred: from its code and what it calls
+0x0823e3b6,thumb,stk_timer_time_get,stk,L1,inferred: from its code and what it calls
+0x0823e400,thumb,stk_timers_clear,stk,L1,inferred: from its code and what it calls
+0x0823e464,thumb,stk_answer_buffer_get,stk,L1,inferred: from its code
+0x0823e470,thumb,stk_address_make,stk,L1,inferred: from its code and what it calls
+0x0823e4b6,thumb,stk_control_answer_make,stk,L1,inferred: from its code and what it calls
+0x0823e6f6,thumb,stk_nothing_23e6f6,stk,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0823e6f8,thumb,stk_command_is_waiting,stk,L1,inferred: from its code
+0x0823e716,thumb,stk_command_details_keep,stk,L1,inferred: from its code and what it calls
+0x0823e746,thumb,stk_command_details_get,stk,L1,inferred: from its code and what it calls
+0x0823e766,thumb,stk_command_queue_add,stk,L1,inferred: from its code and what it calls
+0x0823e7aa,thumb,stk_command_queue_take,stk,L1,inferred: from its code and what it calls
+0x0823e812,thumb,stk_answer_head_make,stk,L1,inferred: from its code and what it calls
+0x0823e988,thumb,stk_answer_head_make_kept,stk,L1,inferred: from its code and what it calls
+0x0823eafa,thumb,stk_answer_send_simple,stk,L1,inferred: from its code and what it calls
+0x0823eb96,thumb,stk_answer_send_simple_kept,stk,L1,inferred: from its code and what it calls
+0x0823ec30,thumb,stk_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823ecb8,thumb,stk_event_list_answer,stk,L1,inferred: from its code and what it calls
+0x0823ecd2,thumb,stk_call_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823edca,thumb,stk_ss_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823eef0,thumb,stk_ussd_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f054,thumb,stk_sms_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f086,thumb,stk_dtmf_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f0a0,thumb,stk_tone_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f0ba,thumb,stk_display_text_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f0d4,thumb,stk_inkey_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f124,thumb,stk_input_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f194,thumb,stk_select_item_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f1e4,thumb,stk_setup_menu_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f1fe,thumb,stk_local_info_location_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f24a,thumb,stk_local_info_imei_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f296,thumb,stk_local_info_measurements_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f302,thumb,stk_local_info_time_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f34e,thumb,stk_local_info_language_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f39a,thumb,stk_local_info_timing_advance_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f3e6,thumb,stk_idle_text_answer_send,stk,L1,inferred: from its code and what it calls
+0x0823f400,thumb,stk_refresh_answer_send_2,stk,L1,inferred: from its code and what it calls
+0x0823f41a,thumb,stk_command_queue_clear,stk,L1,inferred: from its code and what it calls
+0x0823f468,thumb,stk_command_queue_is_empty,stk,L1,inferred: from its code
+0x0823f47e,thumb,stk_command_queue_has,stk,L1,inferred: from its code
+0x0823f4a6,thumb,stk_refresh_done_give,stk,L1,inferred: from its code and what it calls
+0x08265244,thumb,stk_encode,stk,L1,inferred: from its code and what it calls
+0x08265288,thumb,stk_encode_address,stk,L1,inferred: from its code and what it calls
+0x082652e2,thumb,stk_encode_alpha,stk,L1,inferred: from its code and what it calls
+0x08265312,thumb,stk_encode_subaddress,stk,L1,inferred: from its code and what it calls
+0x08265366,thumb,stk_encode_capability,stk,L1,inferred: from its code and what it calls
+0x082653a0,thumb,stk_encode_cb_page,stk,L1,inferred: from its code and what it calls
+0x082653da,thumb,stk_returns_0_2653da,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082653de,thumb,stk_encode_device_identities,stk,L1,inferred: from its code and what it calls
+0x0826540a,thumb,stk_encode_duration,stk,L1,inferred: from its code and what it calls
+0x0826548c,thumb,stk_encode_item,stk,L1,inferred: from its code and what it calls
+0x082654c8,thumb,stk_encode_item_identifier,stk,L1,inferred: from its code and what it calls
+0x082654f0,thumb,stk_encode_response_length,stk,L1,inferred: from its code and what it calls
+0x0826551c,thumb,stk_returns_0_26551c,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265520,thumb,stk_encode_sms,stk,L1,inferred: from its code and what it calls
+0x0826555e,thumb,stk_encode_ss_string,stk,L1,inferred: from its code and what it calls
+0x082655ae,thumb,stk_encode_text_string,stk,L1,inferred: from its code and what it calls
+0x08265602,thumb,stk_encode_tone,stk,L1,inferred: from its code and what it calls
+0x0826562a,thumb,stk_encode_ussd_string,stk,L1,inferred: from its code and what it calls
+0x08265688,thumb,stk_encode_file_list,stk,L1,inferred: from its code and what it calls
+0x08265772,thumb,stk_encode_location_information,stk,L1,inferred: from its code and what it calls
+0x082657be,thumb,stk_encode_imei,stk,L1,inferred: from its code and what it calls
+0x082657f2,thumb,stk_encode_help_request,stk,L1,inferred: from its code
+0x08265802,thumb,stk_encode_network_measurements,stk,L1,inferred: from its code and what it calls
+0x0826582e,thumb,stk_encode_default_text,stk,L1,inferred: from its code and what it calls
+0x0826586a,thumb,stk_encode_next_actions,stk,L1,inferred: from its code and what it calls
+0x0826589a,thumb,stk_encode_event_list,stk,L1,inferred: from its code and what it calls
+0x082658dc,thumb,stk_encode_cause,stk,L1,inferred: from its code and what it calls
+0x08265916,thumb,stk_encode_location_status,stk,L1,inferred: from its code and what it calls
+0x0826593e,thumb,stk_encode_transaction,stk,L1,inferred: from its code and what it calls
+0x0826596e,thumb,stk_encode_bcch_list,stk,L1,inferred: from its code and what it calls
+0x082659a8,thumb,stk_encode_control_action,stk,L1,inferred: from its code and what it calls
+0x082659d8,thumb,stk_encode_icon,stk,L1,inferred: from its code and what it calls
+0x08265a0e,thumb,stk_encode_icon_list,stk,L1,inferred: from its code and what it calls
+0x08265a54,thumb,stk_returns_0_265a54,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265a58,thumb,stk_returns_0_265a58,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265a5c,thumb,stk_returns_0_265a5c,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265a60,thumb,stk_returns_0_265a60,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265a64,thumb,stk_encode_timer_identifier,stk,L1,inferred: from its code and what it calls
+0x08265a8c,thumb,stk_encode_timer_value,stk,L1,inferred: from its code and what it calls
+0x08265b12,thumb,stk_encode_date_and_time,stk,L1,inferred: from its code and what it calls
+0x08265b7c,thumb,stk_returns_0_265b7c,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265b80,thumb,stk_returns_0_265b80,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265b84,thumb,stk_encode_tag_2a,stk,L1,inferred: from its code and what it calls
+0x08265bac,thumb,stk_encode_immediate_response,stk,L1,inferred: from its code and what it calls
+0x08265bca,thumb,stk_encode_dtmf_string,stk,L1,inferred: from its code and what it calls
+0x08265bfa,thumb,stk_encode_language,stk,L1,inferred: from its code and what it calls
+0x08265c26,thumb,stk_encode_timing_advance,stk,L1,inferred: from its code and what it calls
+0x08265c5c,thumb,stk_encode_browser_identity,stk,L1,inferred: from its code and what it calls
+0x08265c84,thumb,stk_encode_url,stk,L1,inferred: from its code and what it calls
+0x08265cc0,thumb,stk_encode_bearer,stk,L1,inferred: from its code and what it calls
+0x08265cfc,thumb,stk_encode_provisioning_file,stk,L1,inferred: from its code and what it calls
+0x08265d38,thumb,stk_encode_browser_end_cause,stk,L1,inferred: from its code and what it calls
+0x08265d60,thumb,stk_returns_0_265d60,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265d64,thumb,stk_returns_0_265d64,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265d68,thumb,stk_encode_transport_level,stk,L1,inferred: from its code and what it calls
+0x08265dac,thumb,stk_returns_0_265dac,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265db0,thumb,stk_encode_channel_data,stk,L1,inferred: from its code and what it calls
+0x08265df2,thumb,stk_encode_channel_data_length,stk,L1,inferred: from its code and what it calls
+0x08265e2a,thumb,stk_encode_bearer_description,stk,L1,inferred: from its code and what it calls
+0x08265e78,thumb,stk_encode_buffer_size,stk,L1,inferred: from its code and what it calls
+0x08265eb2,thumb,stk_encode_other_address,stk,L1,inferred: from its code and what it calls
+0x08265f02,thumb,stk_encode_channel_status,stk,L1,inferred: from its code and what it calls
+0x08265f54,thumb,stk_returns_0_265f54,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265f58,thumb,stk_encode_access_technology,stk,L1,inferred: from its code and what it calls
+0x08265f90,thumb,stk_encode_tag_62,stk,L1,inferred: from its code and what it calls
+0x08265fc2,thumb,stk_returns_0_265fc2,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fc6,thumb,stk_returns_0_265fc6,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fca,thumb,stk_returns_0_265fca,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fce,thumb,stk_returns_0_265fce,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fd2,thumb,stk_returns_0_265fd2,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fd6,thumb,stk_returns_0_265fd6,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fda,thumb,stk_returns_0_265fda,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fde,thumb,stk_returns_0_265fde,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08265fe2,thumb,stk_returns_0_265fe2,stk,L1,inferred: from its code: only gives that constant; nothing tells what it stands for

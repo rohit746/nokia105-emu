@@ -1,5 +1,28 @@
 address,kind,name,module,level,evidence
+0x08047b2c,thumb,radio_begin,radio,L1,inferred: from its code and what it calls
+0x08047b34,thumb,radio_register_call,radio,L1,inferred: from its code and what it calls
+0x08047b3c,thumb,radio_is_on,radio,L1,inferred: from its code
 0x08047b44,thumb,radio_start,radio,L2,"void (void): 0x0821925e, which opens the radio; inferred: from its code"
+0x08047b4c,thumb,radio_channel_store_call,radio,L1,inferred: from its code and what it calls
+0x08047b60,thumb,radio_resume_after_alarm,radio,L1,inferred: from its code and what it calls
+0x08047b74,thumb,radio_stop,radio,L1,inferred: from its code and what it calls
+0x08047b7e,thumb,radio_headset_gone,radio,L1,inferred: from its code and what it calls
+0x08047ba0,thumb,radio_nothing_047ba0,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08047ba2,thumb,radio_note_6_close_call,radio,L1,inferred: from its code and what it calls
+0x08047baa,thumb,radio_channel_next,radio,L1,inferred: from its code and what it calls
+0x08047bc2,thumb,radio_pause_call,radio,L1,inferred: from its code and what it calls
+0x08047bca,thumb,radio_headset_changed_call,radio,L1,inferred: from its code and what it calls
+0x08047bd2,thumb,radio_channel_text_make,radio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08047cc2,thumb,radio_test_stop,radio,L1,inferred: from its code and what it calls
+0x08047cca,thumb,radio_channel_choice_open_call,radio,L1,inferred: from its code and what it calls
+0x08047cd2,thumb,radio_defaults_set,radio,L1,inferred: from its code and what it calls
+0x08047cda,thumb,radio_is_off,radio,L1,inferred: from its code
+0x08047cec,thumb,radio_is_idle_or_on,radio,L1,inferred: from its code
+0x08047d2c,thumb,radio_returns_0_047d2c,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d30,thumb,radio_returns_0_047d30,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d34,thumb,radio_returns_0_047d34,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d38,thumb,radio_returns_0_047d38,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08047d3c,thumb,radio_nothing_047d3c,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x0812aa2c,label,radio_main_table,radio,L1,"observed: the tags of window 07:0001, up to 0xf029; 0x081ac038 reads it"
 0x0812aa90,label,radio_channels_table,radio,L1,"observed: the tags of window 07:0003, up to 0xf029; 0x081ac038 reads it"
 0x0812aacc,label,radio_channel_choice_table,radio,L1,"observed: the tags of window 0078, up to 0xf029; 0x081ac038 reads it"
@@ -9,27 +32,144 @@ address,kind,name,module,level,evidence
 0x0812ac1c,label,radio_channel_options_table,radio,L1,"observed: the tags of window 07:0004, up to 0xf029; 0x081ac038 reads it"
 0x0812ac48,label,radio_frequency_table,radio,L1,"observed: the tags of window 07:0012, up to 0xf029; 0x081ac038 reads it"
 0x081d58a4,thumb,radio_test_set,radio,L2,void (on): the word at 0x043010f0; inferred: from its code
+0x081d58aa,thumb,radio_word_43010fc_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d58b0,thumb,radio_output_choose,radio,L1,inferred: from its code and what it calls
+0x081d58e0,thumb,radio_output_by_headset_set,radio,L1,inferred: from its code and what it calls
+0x081d590e,thumb,radio_output_off,radio,L1,inferred: from its code and what it calls
+0x081d5994,thumb,radio_output_keep,radio,L1,inferred: from its code and what it calls
+0x081d59a2,thumb,radio_output_is_loudspeaker,radio,L1,inferred: from its code and what it calls
+0x081d59c6,thumb,radio_word_4356ba9_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d59cc,thumb,radio_returns_1_1d59cc,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x081d59d0,thumb,radio_byte_d_set,radio,L2,void (value): writes the byte +0xd of the state of the radio; inferred: from its code
+0x081d59e0,thumb,radio_service_event,radio,L1,inferred: from its code and what it calls
+0x081d5a96,thumb,radio_service_close,radio,L1,inferred: from its code and what it calls
+0x081d5aaa,thumb,radio_service_open,radio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081d5b02,thumb,radio_mute,radio,L1,inferred: from its code and what it calls
+0x081d5b12,thumb,radio_unmute,radio,L1,inferred: from its code and what it calls
+0x081d5b28,thumb,radio_volume_step,radio,L1,inferred: from its code and what it calls
+0x081d5b7a,thumb,radio_volume_set_2,radio,L1,inferred: from its code and what it calls
+0x081d5bd0,thumb,radio_begin_2,radio,L1,inferred: from its code and what it calls
+0x081d5c3a,thumb,radio_close,radio,L1,inferred: from its code and what it calls
+0x081d5c4a,thumb,radio_word_4356b9c_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d5c50,thumb,radio_word_4356b9c_set,radio,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d5c56,thumb,radio_register,radio,L1,inferred: from its code and what it calls
+0x081d5c62,thumb,radio_frequency_is_in_band,radio,L1,inferred: from its code
+0x081d5d04,thumb,radio_station_of_frequency_find,radio,L1,inferred: from its code and what it calls
+0x081d5d3e,thumb,radio_may_play,radio,L1,inferred: from its code
+0x081d5d4c,thumb,radio_frequency_step,radio,L1,inferred: from its code and what it calls
+0x081d5dd6,thumb,radio_word_43010f1_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d5ddc,thumb,radio_station_is_in_band,radio,L1,inferred: from its code
+0x081d5df8,thumb,radio_station_is_there,radio,L1,inferred: from its code and what it calls
+0x081d5e2a,thumb,radio_station_step,radio,L1,inferred: from its code and what it calls
 0x081d5f18,thumb,radio_station_next,radio,L2,int (direction): looks for the next station from the frequency on and keeps it in the state of the radio; inferred: from its code
+0x081d5fc4,thumb,radio_stop_and_save,radio,L1,inferred: from its code and what it calls
 0x081d5fec,thumb,radio_pause,radio,L2,int (byte): stops the radio for another sound when it plays; 1; inferred: from its code
 0x081d601a,thumb,radio_window_left,radio,L1,"int (goes on): switches the radio off for 0, else notes that it goes on without its window; 1; inferred: from its code"
+0x081d6200,thumb,radio_station_clear,radio,L1,inferred: from its code and what it calls
+0x081d6224,thumb,radio_stations_clear,radio,L1,inferred: from its code and what it calls
+0x081d6246,thumb,radio_station_store,radio,L1,inferred: from its code and what it calls
+0x081d6266,thumb,radio_state_get,radio,L1,inferred: from its code
+0x081d626c,thumb,radio_frequency_play,radio,L1,inferred: from its code and what it calls
+0x081d62e8,thumb,radio_station_play,radio,L1,inferred: from its code and what it calls
+0x081d6320,thumb,radio_stations_count_get,radio,L1,inferred: from its code and what it calls
+0x081d6344,thumb,radio_station_current_set,radio,L1,inferred: from its code and what it calls
+0x081d635e,thumb,radio_channel_choose,radio,L1,inferred: from its code and what it calls
+0x081d63b8,thumb,radio_window_7000c_is_open,radio,L1,inferred: from its code and what it calls
+0x081d63c4,thumb,radio_reset,radio,L1,inferred: from its code and what it calls
+0x081d63de,thumb,radio_stations_sorted_get,radio,L1,inferred: from its code and what it calls
+0x081d64ba,thumb,radio_station_next_by_frequency,radio,L1,inferred: from its code and what it calls
+0x081d6580,thumb,radio_search_results_clear,radio,L1,inferred: from its code and what it calls
+0x081d65aa,thumb,radio_station_free_find,radio,L1,inferred: from its code and what it calls
+0x081d65d2,thumb,radio_word_43010f2_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d65d8,thumb,radio_frequency_store,radio,L1,inferred: from its code and what it calls
+0x081d65e6,thumb,radio_word_4356ba2_get,radio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d65ec,thumb,radio_station_number_store,radio,L1,inferred: from its code and what it calls
+0x081d65fa,thumb,radio_search_results_count,radio,L1,inferred: from its code
+0x081d661c,thumb,radio_search_results_store,radio,L1,inferred: from its code and what it calls
+0x081d66cc,thumb,radio_station_free_or_first_find,radio,L1,inferred: from its code and what it calls
+0x081d6720,thumb,radio_station_step_find,radio,L1,inferred: from its code and what it calls
+0x081d6784,thumb,radio_search_results_sort,radio,L1,inferred: from its code
+0x081d67ea,thumb,radio_returns_4c4_1d67ea,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d67f8,thumb,radio_nothing_1d67f8,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d67fa,thumb,radio_nothing_1d67fa,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d67fc,thumb,radio_nothing_1d67fc,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d67fe,thumb,radio_returns_0_1d67fe,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d6802,thumb,radio_returns_0_1d6802,radio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d6806,thumb,radio_nothing_1d6806,radio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08219244,thumb,radio_preview_is_on,radio,L1,inferred: from its code
 0x0821925e,thumb,radio_main_open,radio,L1,opens window 07:0001; inferred: it passes the table at 0x0812aa2c
+0x082192f4,thumb,radio_note_message,radio,L1,inferred: from its code and what it calls
+0x08219336,thumb,radio_volume_bar_draw,radio,L1,inferred: from its code and what it calls
+0x082193f4,thumb,radio_channel_save_frequency,radio,L1,inferred: from its code and what it calls
+0x082194e6,thumb,radio_channel_name_make,radio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0821986c,thumb,radio_channel_replace_ask,radio,L1,inferred: from its code and what it calls
+0x08219900,thumb,radio_channel_chosen,radio,L1,inferred: from its code and what it calls
+0x08219976,thumb,radio_channel_delete_answer,radio,L1,inferred: from its code and what it calls
+0x08219a06,thumb,radio_channel_delete_ask,radio,L1,inferred: from its code and what it calls
+0x08219aea,thumb,radio_channels_list_open,radio,L1,inferred: from its code and what it calls
+0x08219cf2,thumb,radio_channel_replace_answer,radio,L1,inferred: from its code and what it calls
+0x08219d4a,thumb,radio_channel_name_replace_ask,radio,L1,inferred: from its code and what it calls
+0x08219df0,thumb,radio_search_store_answer,radio,L1,inferred: from its code and what it calls
+0x0821a022,thumb,radio_labels_set,radio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0821a178,thumb,radio_frequency_draw,radio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0821a364,thumb,radio_scale_draw,radio,L1,inferred: from its code and what it calls
+0x0821a424,thumb,radio_layout_make,radio,L1,inferred: from its code and what it calls
+0x0821a560,thumb,radio_background_draw,radio,L1,inferred: from its code and what it calls
+0x0821a5c0,thumb,radio_window_draw,radio,L1,inferred: from its code and what it calls
+0x0821a6b2,thumb,radio_tune_note_event,radio,L1,inferred: from its code and what it calls
+0x0821a816,thumb,radio_tune_store_note_event,radio,L1,inferred: from its code and what it calls
+0x0821a916,thumb,radio_tune_note_open,radio,L1,inferred: from its code and what it calls
+0x0821a988,thumb,radio_tune_ask_answer,radio,L1,inferred: from its code and what it calls
 0x0821a9f2,thumb,radio_main_window,radio,L1,"int (window, message, argument): the FM radio; the function of window 07:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa2c, what it calls and the texts it shows"
+0x0821b22e,thumb,radio_headset_note_close,radio,L1,inferred: from its code and what it calls
 0x0821b246,thumb,radio_channels_window,radio,L1,"int (window, message, argument): the kept channels; the function of window 07:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa90, what it calls and the texts it shows"
+0x0821b422,thumb,radio_name_edit_make,radio,L1,inferred: from its code and what it calls
+0x0821b508,thumb,radio_channel_delete_answer_2,radio,L1,inferred: from its code and what it calls
 0x0821b580,thumb,radio_channel_options_window,radio,L1,"int (window, message, argument): the menu of a channel; the function of window 07:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac1c, what it calls and the texts it shows"
+0x0821b632,thumb,radio_frequency_from_text_2,radio,L1,inferred: from its code and what it calls
 0x0821b6fc,thumb,radio_name_window,radio,L1,"int (window, message, argument): the name of a channel; the function of window 07:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab04, what it calls and the texts it shows"
+0x0821b850,thumb,radio_help_window,radio,L1,inferred: from its code and what it calls
+0x0821b91e,thumb,radio_channel_edit_fill,radio,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0821ba06,thumb,radio_channel_edit_window,radio,L1,"int (window, message, argument): the form with frequency and name of a channel; the function of window 07:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab30, what it calls and the texts it shows"
+0x0821bb7e,thumb,radio_channel_name_by_frequency_get,radio,L1,inferred: from its code and what it calls
+0x0821bbf4,thumb,radio_windows_close,radio,L1,inferred: from its code and what it calls
+0x0821bc04,thumb,radio_headset_changed,radio,L1,inferred: from its code and what it calls
+0x0821bcc4,thumb,radio_note_6_close,radio,L1,inferred: from its code and what it calls
+0x0821bcd0,thumb,radio_channel_choices_fill,radio,L1,inferred: from its code and what it calls
 0x0821be1e,thumb,radio_channel_choice_window,radio,L1,"int (window, message, argument): the kept channels, to choose one for that alarm; the function of window 0x78; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aacc, what it calls and the texts it shows"
 0x0821bf5c,thumb,radio_channel_choice_open,radio,L1,opens window 0x78; inferred: it passes the table at 0x0812aacc
+0x0821bf6a,thumb,radio_state_event,radio,L1,inferred: from its code and what it calls
+0x0821c046,thumb,radio_scale_moves,radio,L1,inferred: from its code
+0x0821c056,thumb,radio_loud_note_answer,radio,L1,inferred: from its code and what it calls
+0x0821c092,thumb,radio_loud_note_open,radio,L1,inferred: from its code and what it calls
+0x0821c0c0,thumb,radio_loud_note_is_wanted,radio,L1,inferred: from its code
 0x0821c0cc,thumb,radio_channel_name_set,radio,L1,void (*text): takes the name for a channel and opens window 07:0003 for its place; inferred: from what it calls and the texts it shows
 0x0821c160,thumb,radio_off,radio,L2,void (void): the line Switch off: stops the radio and says so; inferred: from its code
 0x0821c186,thumb,radio_tuning_switch,radio,L2,void (void): the lines Manual tuning and Select channel: turns the byte at 0x043046b6 around and closes window 07:0002; inferred: from its code
 0x0821c1e8,thumb,radio_auto_tune,radio,L2,"void (void): the line Auto tuning: 0x081d6580, then 0x0821a916; inferred: from its code"
+0x0821c1f8,thumb,radio_frequency_edit_fill,radio,L1,inferred: from its code and what it calls
+0x0821c32e,thumb,radio_frequency_edit_message,radio,L1,inferred: from its code and what it calls
+0x0821c3ca,thumb,radio_frequency_whole_part_key,radio,L1,inferred: from its code and what it calls
+0x0821c552,thumb,radio_frequency_decimal_part_key,radio,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0821c988,thumb,radio_frequency_window,radio,L1,"int (window, message, argument): the frequency to set; the function of window 07:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac48, what it calls and the texts it shows"
 0x0821d150,thumb,radio_channels_open,radio,L1,opens window 07:0003; inferred: it passes the table at 0x0812aa90
+0x0821d15c,thumb,radio_channel_rename_done,radio,L1,inferred: from its code and what it calls
 0x0821d1de,thumb,radio_channel_rename,radio,L1,void (void): the line Rename: the box with the channel's name; inferred: from what it calls and the texts it shows
 0x0821d256,thumb,radio_output_line,radio,L1,void (void): the lines Headset and Loudspeaker: takes the sound there and says so; inferred: from what it calls and the texts it shows
 0x0821d2b2,thumb,radio_options_window,radio,L1,"int (window, message, argument): the radio's list of what can be done; the function of window 07:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812abe0, what it calls and the texts it shows"
+0x0821d542,thumb,radio_search_window_is_focused,radio,L1,inferred: from its code and what it calls
+0x0821d562,thumb,radio_timer_2_stop,radio,L1,inferred: from its code and what it calls
+0x0821d576,thumb,radio_timer_1_stop,radio,L1,inferred: from its code and what it calls
 0x0821d58a,thumb,radio_frequency_open,radio,L1,opens window 07:0012; inferred: it passes the table at 0x0812ac48
+0x0821d596,thumb,radio_channel_by_digits_choose,radio,L1,inferred: from its code and what it calls
+0x0821d5fa,thumb,radio_timer_1_start,radio,L1,inferred: from its code and what it calls
+0x0821d61a,thumb,radio_timer_2_start,radio,L1,inferred: from its code and what it calls
+0x0821d638,thumb,radio_play_button_draw,radio,L1,inferred: from its code and what it calls
+0x0821d694,thumb,radio_no_channel_draw,radio,L1,inferred: from its code and what it calls
+0x0821d6fe,thumb,radio_switch_on_with_button,radio,L1,inferred: from its code and what it calls
+0x0821d72e,thumb,radio_timer_0_stop,radio,L1,inferred: from its code and what it calls
+0x0821d742,thumb,radio_key_down,radio,L1,inferred: from its code and what it calls
 0x0821d7ec,thumb,radio_name_open,radio,L1,opens window 07:0008; inferred: it passes the table at 0x0812ab04
+0x0821d8ba,thumb,radio_channel_options_make,radio,L1,inferred: from its code and what it calls
 0x0821d964,thumb,radio_channel_save,radio,L2,"void (void): the line Save channel: the box for the channel's name, with 0x0821c0cc for what is typed; inferred: from its code"
+0x0821d98c,thumb,radio_frequency_layout_make,radio,L1,inferred: from its code and what it calls

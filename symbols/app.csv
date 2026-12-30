@@ -95,5 +95,22 @@ address,kind,name,module,level,evidence
 0x08000ec2,thumb,applet_classes_get,app,L3,"*table (*count): the table of the modules' applet classes, 8 bytes for each of 64; observed: tools/drivers.py tour --module app: returns an address; inferred: the rest, from its code"
 0x0803cc60,thumb,fm_observe_text,app,L2,"int (*text, size): what the engineering menu shows as ""Fm Observe State"": a label and a number for each of eleven values of the FM tuner's driver; inferred: from its code"
 0x0804beb4,thumb,keypad_light_by_hour,app,L2,"void (void): puts the light of the keypad on or off, by the second number of item 0xd5c and the hour; inferred: from its code"
+0x080ef39c,thumb,app_field_4_get_0ef39c,app,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x080ef3a0,thumb,applet_word_4_set,app,L1,inferred: from its code
+0x080ef3a6,thumb,applet_release,app,L1,inferred: from its code and what it calls
+0x080ef3da,thumb,applet_hold,app,L1,inferred: from its code
+0x080ef3e4,thumb,applet_interface_get,app,L1,inferred: from its code and what it calls
+0x080ef424,thumb,applet_node_make,app,L1,inferred: from its code and what it calls
+0x080ef4b8,thumb,pack_instance_release,app,L1,inferred: from its code and what it calls
+0x080ef4da,thumb,pack_instance_hold,app,L1,inferred: from its code
+0x080ef4e4,thumb,pack_interface_get,app,L1,inferred: from its code and what it calls
+0x080ef50e,thumb,pack_instance_make,app,L1,inferred: from its code and what it calls
+0x081a4b80,thumb,applications_start_steps,app,L1,inferred: from its code and what it calls
+0x081a4b96,thumb,applications_menu_groups_register,app,L1,inferred: from its code and what it calls
+0x081a4bac,thumb,app_returns_1_1a4bac,app,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a4bb0,thumb,app_returns_1_1a4bb0,app,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d5024,thumb,app_memory_size_choose,app,L1,inferred: from its code
 0x081d5ed2,thumb,radio_output_switch,app,L2,"int (void): takes the radio's sound to the loudspeaker or back, between 0x04018356 and 0x040183a6; inferred: from its code"
 0x081d604e,thumb,radio_search_step,app,L2,"int (n): a step of the search for all stations: from the last one found, or from below the band for n 0, on to the next by 0x0401746c; 1 when there was one, 2 when it is done, as the frequency came out no higher than the last; inferred: from its code"
+0x082066ee,thumb,pack_applet_node_make,app,L1,inferred: from its code and what it calls
+0x0820676a,thumb,pack_instance_make_with_tables,app,L1,inferred: from its code and what it calls
