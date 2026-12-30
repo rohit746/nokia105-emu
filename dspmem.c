@@ -33,6 +33,8 @@ struct dsp_mem {
 	written_fn written;          /* after a write to one of those two words */
 	looked_fn looked;            /* a look at the ROM's answer, which the ARM waits for in a loop */
 	int32_t pc_id;
+	uint32_t watch_from, watch_to;           /* the bus monitor's places (busmon.py), without the last */
+	written_fn watched;          /* after a write to one of them */
 };
 
 static void note_first(struct dsp_mem *p, void *uc, uint32_t off) {
@@ -69,4 +71,6 @@ void dsp_mem_write(void *uc, uint64_t offset, unsigned size, uint64_t value, voi
 	*at = (*at & ~mask) | ((uint32_t)value << shift & mask);
 	if (word == REQUEST || word == FRAMES_END)
 		p->written(word, *at);
+	if (off >= p->watch_from && off < p->watch_to)
+		p->watched(off, (uint32_t)value & size_mask(size));
 }

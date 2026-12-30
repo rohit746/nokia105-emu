@@ -1940,6 +1940,7 @@ marked `?` unless its call names the right function.
 | Interrupt controller (2 banks) | `0x80000000`, `0x80001000` | | `irq.py` |
 | Timers (32 kHz / 26 MHz) | `0x81000000`, `0x81001000` | 4, 6, 7 to 9, FIQ 5 | `irq.py` |
 | ms counter and its alarm | `0x81003000` | FIQ 24 | `counter.py` |
+| Bus monitor | `0x20400000` | FIQ 27 | `busmon.py` |
 | PSRAM controller | `0x20000000` | | `psram.py` (the chip's mode registers) |
 | SPI flash controller | `0x20a00000` | | `sfc.py` |
 | LZMA decompressor | `0x20e00000` | 45, never raised (below) | `lzma_engine.py` |
@@ -1985,7 +1986,7 @@ status, `+0x28` enable, `+0x2c` disable (observed: `0x0001669c` reads the
 first, `0x000115e4` and `0x000115ec` write the others). The driver turns a line
 off on the one side when it turns it on on the other (`0x000166d6`,
 `0x000167bc`). Lines 21 and 24 are on as FIQs in every run, 21 as an IRQ too
-(`0x040099f8`; observed). The alarm of the ms counter is the only model that raises a FIQ; the cases of
+(`0x040099f8`; observed). Two models raise a FIQ: the alarm of the ms counter and the bus monitor. The cases of
 `tools/drivers.py` raise others. A FIQ goes before an IRQ and masks both, as in every ARM core. IRQ n is
 bank n / 32, bit n % 32. The kernel's handler table (RAM `0x42f90f0`) has
 24-byte records: id, bank, bit mask, handler, callback, default;
@@ -2152,6 +2153,41 @@ The counters are read 0.7 to 1 million times in each scenario (observed), so C a
 registers go through Python like any other. The flash controller is the only other block that C answers for
 (`sfcregs.c`), and it counts its accesses too: the scenarios touch the same registers with `--slow`, where
 Python sees every access, as without (observed).
+
+### Bus monitor (`0x20400000`)
+
+It watches the writes to a range of addresses, and interrupts when one brings a value of a certain
+range (`busmon.py`):
+
+| | |
+|---|---|
+| `+0x00` | bit 0 on, bit 28 its interrupt on, bit 31 it interrupts, by FIQ 27, until a 1 is written to bit 29 (`0x0001aea0`, `0x0001ae1c`) |
+| `+0x04` | what to watch for: bit 0 always, the kind from bit 1 on, more in bits 4, 5, 16 and 17 (`0x0001aea0`) |
+| `+0x08`, `+0x0c` | the first and the last address |
+| `+0x10`, `+0x1c` | always 0 (`0x0001552c`) |
+| `+0x14`, `+0x18` | the lowest and the highest value |
+| `+0x20`, `+0x24` | the address of the hit and what was written, kept by `0x0001ae1c` |
+
+Bits 2 to 5 of `0x205000b0` choose the bus it watches.
+
+It has one use. Layer 1's task turns it on as the last step of its start (`0x0402cd44`,
+`0x0402f544`; observed in every run) for the halfword at `+0x23e` of the memory shared with the DSP:
+the place in the ring of 26 frames that the DSP is at ([DSP.md](DSP.md)). It writes 3 to `+0x04`,
+that address twice, and 0, 26, 0xffffffff and 0 from `+0x10` on. A hit calls `0x0402f53c`, which is
+an assertion, so the phone restarts instead of going on with a frame that isn't there. Observed in
+the emulator, with the case `dsp-place` of `tools/drivers.py`, in which the DSP says that it is at
+place 26: FIQ 27 comes, the handler reads the address and 26, the assertion follows, and the
+watchdog restarts the phone. With the places 0 to 25, which are all that the scenarios have, nothing
+happens. Every assertion turns the monitor off (`0x00011032`, observed).
+
+Inferred: that `+0x14` and `+0x18` are the wrong values' range, as no other reading of the four
+words lets 0 to 25 pass and catches 26; that the kind 1 is a write; that a halfword is compared as a
+number, wherever in the bus's word it goes by; and from the handler, what bits 28, 29 and 31 do. Not
+known: what the two words that are always 0 and the other kinds do, as nothing calls `0x0001552c`
+but `0x0402f544`, nor anything but that calls `0x0001aea0` (from a search of all programs). The
+model watches nothing with other values there, and says so in `unmodelled.log`. Nor is it known
+which bus carries whose writes: the model takes the DSP's and the ARM's. Its decisions: the first
+hit stays until it is cleared, others until then are lost, and bit 29 reads 0.
 
 ### Digital EIC (`0x8a001000`)
 
@@ -3411,13 +3447,6 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
   turns its line on: the made-up network has no packet data to cipher.
 - **EICs** `0x8a0010a0` and `0x8a0010c0` (IRQ 11): 8 lines each
   (`0x0403e2e8`), of which nothing opens one ("Digital EIC"), so none can interrupt.
-- **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,
-  bit 31 a hit; kinds `+0x04`, range `+0x08` and `+0x0c`, value `+0x10` to
-  `+0x1c`, address and value of the hit `+0x20` and `+0x24` (`0x0001aea0`,
-  `0x0001ae1c`). Bits 2 to 5 of `0x205000b0` choose the bus it watches. The code gets
-  there in two ways. Layer 1's task turns it on as the last step of its start
-  (`0x0402cd44`, `0x0402f544`), to stop the phone when the word at `+0x23e` of the DSP's
-  shared memory gets a wrong value (observed: that it is turned on). And every assertion turns it off (`0x00011032`, observed in a run with one).
 - **Parallel LCD bus** `0x20800000`, LCM in the table of clocks ("Clocks, resets and
   sleep"): bit 1 of `+0x08` while it is busy, and a word to write for each of four
   chip selects, `+0x10` to `+0x40`: 0x28 or 1, to start a picture. Dead on this phone
