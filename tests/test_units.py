@@ -46,6 +46,7 @@ import below_l2  # noqa: E402
 import boot  # noqa: E402
 import buildcache  # noqa: E402
 import busmon  # noqa: E402
+import callcontrol  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
 import codec  # noqa: E402
@@ -91,6 +92,7 @@ import setup_worktree  # noqa: E402
 import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
+import speech  # noqa: E402
 import storage  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
@@ -240,12 +242,24 @@ class Options(TempDir):
         args = self.parse("--uart-send", r'9:0:AT+X="1,2:3"\r', "--uart-send", r"0x10:1:\x7e", "--terminal", "1")
         self.assertEqual((args.uart_send, args.terminal), ([(9, 0, b'AT+X="1,2:3"\r'), (16, 1, b"~")], [1]))
 
+    def test_calls_and_their_sound(self):
+        with wave.open(str(self.dir / "a.wav"), "wb") as file:
+            file.setparams((1, 2, 8000, 0, "NONE", ""))
+            file.writeframes(b"\7\0")
+        args = self.parse("--cell", "--ring", "9000", "--ring", "20000:+15550100123", "--voice", str(self.dir / "a.wav"),
+                          "--microphone", "440hz")
+        self.assertEqual(args.ring, [(9000, callcontrol.NUMBER), (20000, "+15550100123")])
+        self.assertEqual((args.voice.next()[:2].tolist(), max(args.microphone.next())), ([7, 0], speech.TONE_PEAK))
+        self.assertEqual(set(self.parse().voice.next()), {0})
+
     def test_bad_values_are_usage_errors(self):
         for argv in (["--keys", "10000"], ["--keys", "x:up"], ["--keys", "1:up:2:3"], ["--break", "zzz"],
                      ["--adc", "5"], ["--trace-addrs", "5"], ["--trace-blocks", "a:b"],
                      ["--charge-minutes", "0"], ["--max-blocks", "-1"],
                      ["--keys", "10:unknown"], ["--uart-send", "1:2:x"], ["--uart-send", "1:0"], ["--uart-send", "-1:0:x"],
-                     ["--uart-send", r"1:0:\x"], ["--uart-send", "1:0:\u00e9"], ["--terminal", "2"], ["--tasks", "soon"], ["--tasks", ","], ["--tasks", "-5"]):
+                     ["--uart-send", r"1:0:\x"], ["--uart-send", "1:0:\u00e9"], ["--terminal", "2"], ["--tasks", "soon"], ["--tasks", ","], ["--tasks", "-5"],
+                     ["--ring", "9000"], ["--cell", "--ring", "9000:"], ["--cell", "--ring", "9000:mum"], ["--cell", "--ring", "soon"],
+                     ["--voice", "nothing.wav"], ["--voice", "9000hz"], ["--microphone", str(self.dir / "flash.bin")]):
             with self.subTest(argv), contextlib.redirect_stderr(io.StringIO()) as err:
                 with self.assertRaises(SystemExit) as stop:
                     self.parse(*argv)
@@ -386,6 +400,33 @@ class Sound(TempDir):
             m.nblocks = 5 * MS
             vbc.flush()
             self.assertEqual(list(array("h", heard[0]))[:2], wanted)
+
+    def test_the_speech_of_a_call(self):
+        """While the codec works for the DSP, it is what is heard, on both sides and at the DACs' rate; the state is that
+        of a call (0x0407f7b2)."""
+        m, vbc = self.vbc()
+        m.regs |= {audio.ROUTE: 0x77c, audio.VBC_CTL: 0, audio.DAC_RATE: 0x81aa, audio.AUD_CTL: 0xf}
+        vbc.hear([1000] * 160)
+        self.assertEqual((vbc.is_dsps(), vbc.listens()), (False, False))
+        m.regs[audio.ROUTE] = 0x778
+        self.assertEqual((vbc.is_dsps(), vbc.listens()), (True, True))
+        heard = []
+        vbc.record = heard.append
+        m.nblocks = 100 * MS
+        vbc.flush()
+        heard.clear()
+        vbc.hear([2000] * 160)
+        m.nblocks = 120 * MS
+        vbc.flush()
+        samples = array("h", heard[0])
+        self.assertEqual((len(samples), samples[1000:1002].tolist()), (2 * 640, [2000, 2000]))      # 8 kHz as 32
+        m.regs[audio.AUD_CTL] = 5
+        self.assertFalse(vbc.listens())
+        m.regs[audio.OUT_AMPS] = 0
+        vbc.hear([2000] * 160)
+        m.nblocks = 140 * MS
+        vbc.flush()
+        self.assertEqual(set(array("h", heard[1])[20:]), {0})
 
     def test_samples_and_gap(self):
         m, vbc = self.vbc()
@@ -2753,6 +2794,32 @@ class Coverage(MachineCase):
         for wrong in ("-111", "-46", "loud"):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 self.machine(LOOP_WFI, "--cell", wrong)
+
+    def test_somebody_calls(self):
+        """--ring, and the live window's key, by inject(): nobody is called who isn't registered."""
+        for options_, wanted in ((["--cell", "--ring", "1"], "+15550100199 calls, but the phone isn't registered"), ([], "there is no network")):
+            m = self.machine(LOOP_WFI, *options_, "--max-blocks", str(5 * MS))
+            m.inject("ring", callcontrol.NUMBER)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                m.run()
+            self.assertEqual(out.getvalue().count(wanted), 1 + ("--ring" in options_))
+        m = self.machine(LOOP_WFI, "--cell")
+        m.network.members["001010000000001"].registered = True
+        m.ring("5550123")
+        self.assertEqual(len(m.network.called["001010000000001"]), 1)
+
+    def test_what_is_heard_and_said(self):
+        """The two ends of a call get the sounds of the command line, and what comes there goes to files, in each start."""
+        m = self.machine(LOOP_WFI, "--cell", "--voice", "1000hz", "--microphone", "440hz")
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.finish()
+            after = m.successor()
+        calls_ = after.network.calls
+        self.assertEqual((calls_.voice, after.dsp.speech.microphone), (m.args.voice, m.args.microphone))
+        calls_.heard([1, 2, 3])
+        after.heard.close()
+        self.assertEqual(speech.voice(str(after.args.out / "heard.wav")).all.tolist(), [1, 2, 3])
+        self.assertFalse((m.args.out / "heard.wav").exists())
 
     def test_stays_when_the_phone_starts_again(self):
         """The same network, which knows who registered, and whose time went on."""

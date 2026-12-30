@@ -23,6 +23,9 @@ Who the codec works for is in 0x8b0001c4, one of the chip's global registers:
   bits 5, 6   DAC 0 and DAC 1 belong to the ARM, else to the DSP (0x0407f344; which
               is which by 0x0407f648, that gives the same two sides their FIFOs)
   bits 9, 10  what the codec plays comes from the ARM's side (0x0002083c)
+  bit 2       the codec works for the ARM. The firmware clears it when the sound of a call
+              begins (0x0407f7b2), with all of those set and +0x18 at 0, and sets it at its
+              end: from then to there the codec is the DSP's (observed)
 The FIFO of a DAC that isn't the ARM's takes nothing from it and asks the DMA
 for nothing, and sound from the ARM's side is only heard while the codec plays
 that side. The driver sets all four before it starts the DMA (observed).
@@ -93,6 +96,8 @@ EARPIECE_AMP, EARPIECE_MIX, EARPIECE_GAIN, EARPIECE_MUTED = 1 << 1 | 1 << 5, 1 <
 ROUTE = 0x8b0001c4
 ROUTE_DAC = (1 << 5, 1 << 6)
 ROUTE_CODEC = 1 << 9 | 1 << 10
+ROUTE_ARM = 1 << 2
+AUD_ADC = 1 << 1 | 1 << 3                   # of AUD_CTL: the recording side
 DAC_LINES = dma.PLAY_0, dma.PLAY_1      # the DMA's request lines
 FIFO_SAMPLES = 160
 OUT_RATE = 32000
@@ -162,9 +167,17 @@ class Vbc:
     def now(self):
         return self.m.nblocks * OUT_RATE // (1000 * self.m.blocks_per_ms)
 
-    def audible(self):
-        """Whether the codec is on, plays the ARM's side and passes it on to an output."""
-        if not self.m.regs.get(ROUTE, 0) & ROUTE_CODEC or not self.m.regs.get(VBC_CTL, 0) & VBC_ON:
+    def is_dsps(self):
+        """Whether the codec works for the DSP, as in a call."""
+        return not self.m.regs.get(ROUTE, ROUTE_ARM) & ROUTE_ARM
+
+    def audible(self, dsp=False):
+        """Whether the codec passes on to an output what the ARM plays, for which it has to be on and play the ARM's
+        side, or what the DSP does."""
+        if dsp:
+            if not self.is_dsps():
+                return False
+        elif not self.m.regs.get(ROUTE, 0) & ROUTE_CODEC or not self.m.regs.get(VBC_CTL, 0) & VBC_ON:
             return False
         amps, mix, gain = (self.m.regs.get(a, 0) for a in (OUT_AMPS, OUT_MIX, OUT_GAIN))
         return bool(amps & OUT_DAC) and (
@@ -174,10 +187,19 @@ class Vbc:
     def dac_on(self, ch):
         return bool(self.m.regs.get(AUD_CTL, 0) & AUD_DAC[ch])
 
-    def push(self, ch, samples):
+    def hear(self, samples):
+        """The DSP plays the speech of a call, the same on both DACs."""
+        for ch in range(len(VBC_DA)):
+            self.push(ch, samples, dsp=True)
+
+    def listens(self):
+        """Whether the DSP gets what the microphone hears."""
+        return self.is_dsps() and bool(self.m.regs.get(AUD_CTL, 0) & AUD_ADC)
+
+    def push(self, ch, samples, dsp=False):
         """Queue samples on DAC ch. Returns the block time at which the last
         one enters the FIFO, i.e. when a DMA block feeding them completes."""
-        samples = self.codec.play(ch, samples) if self.dac_on(ch) and self.audible() else [0] * len(samples)
+        samples = self.codec.play(ch, samples) if self.dac_on(ch) and self.audible(dsp) else [0] * len(samples)
         rate = self.rate()
         self.flush()
         self.samples += len(samples)

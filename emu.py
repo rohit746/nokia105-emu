@@ -62,6 +62,7 @@ import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
 import sms  # noqa: E402
+import speech  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
 import tuner  # noqa: E402
@@ -303,6 +304,12 @@ class Machine:
         self.vbc = audio.Vbc(self, args.out / "audio.wav")
         self.dma = dma.Dma(self)
         self.vbc.connect(self.dma)
+        self.dsp.speech = speech.Phone(args.microphone, self.vbc.hear, self.vbc.listens)
+        self.heard = speech.Recording(args.out / "heard.wav")       # by the other party of a call
+        if self.network:
+            self.network.calls.voice, self.network.calls.heard = args.voice, self.heard.add
+        for at_ms, number in args.ring:
+            self.schedule(at_ms * BLOCKS_PER_MS, lambda n=number: self.ring(n))
         self.aud = audio.AudCtl(self)
         self.keypad = keypad.Keypad(self, args.dump / "unpacked" / "keymap.bin",
                                     log=lambda line: print(f"[block {self.nblocks}] {line}"))
@@ -686,7 +693,8 @@ class Machine:
 
     def inject(self, action, arg):
         """Queue a key press/release, a headset or charger plug change, a
-        battery voltage, bytes for a UART or a message (sender, text); safe to call from another thread."""
+        battery voltage, bytes for a UART, a message (sender, text) or a call from a number; safe to call from another
+        thread."""
         self.inputs.append((action, arg))
         self.input_ready.set()
         self.clock.deadline = 0     # stop at the next block to take it
@@ -704,6 +712,8 @@ class Machine:
                 self.uarts.give(*arg)
             elif action == "message":
                 self.centre.send(*arg)
+            elif action == "ring":
+                self.ring(arg)
             else:
                 (self.keypad.press if action == "press" else self.keypad.release)(arg)
 
@@ -712,6 +722,15 @@ class Machine:
         if not self.message_log.closed:         # the live window can send one while the phone is off
             self.message_log.write(f"{self.nblocks // BLOCKS_PER_MS:8d} ms  {message}\n")
             self.message_log.flush()
+
+    def ring(self, number):
+        """Somebody calls the phone."""
+        if not self.network:
+            print(f"[block {self.nblocks}] nobody can call: there is no network (--cell)")
+        else:
+            why = self.network.calls.ring(number)
+            if why:
+                print(f"[block {self.nblocks}] {number} calls, but the phone {why}")
 
     # looking at the kernel (threadx.py)
 
@@ -1274,7 +1293,7 @@ class Machine:
             steps += [self.save_calls, self.save_state, lambda: self.saved.save_battery(self.battery.mv)]
             steps.append(self.explain_end)
         steps += [self.trace.close, self.flash_log.close, self.exc_log.close, self.lcd_log.close,
-                  self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close, self.uarts.close]
+                  self.g2d_log.close, self.vbc.close, self.heard.close, self.unmodelled_log.close, self.usb_log.close, self.uarts.close]
         if self.sim_log:
             steps.append(self.sim_log.close)
         if self.network_log:
@@ -1318,6 +1337,7 @@ class Machine:
         args.force = []
         args.uart_send = []
         args.sms = []
+        args.ring = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals,
                           sim_card=self.sim.card, network=self.network, centre=self.centre)
         machine.regs.update(self.pmic.kept(self.restarted))

@@ -153,5 +153,6 @@ address,kind,name,module,level,evidence
 0x0819285c,thumb,sound_of_kind_play,sound,L2,"void (sim, _, _, _, kind, then): plays a sound by its kind, with the tone and the volume of the profile; the kinds 0x14 to 0x16 are short tones in a call; inferred: from its code"
 0x081e85fa,thumb,sound_codec_volume_set,sound,L2,"int (step, kind): sets the codec's gain and the gain of the samples from a record of item 0x1aa, +0x40 on, for a step of the volume; inferred: from its code"
 0x081e8fd2,thumb,radio_volume_set,sound,L2,"void (step, kind): the same for the radio, whose codec gains are from +0x19a on; inferred: from its code"
+0x081f0a2a,thumb,tones_next,sound,L2,"void (void): plays the next tone of a table through 0x04050a5c, a frequency and a time each, and sets a timer for the time; after the last one it begins again; inferred: from its code"
 0x0822c53a,thumb,sound_dump_file_open,sound,L2,"int (on, which): opens or closes a file of samples for a test; inferred: from its code"
 0x0822c762,thumb,sound_dump_settings_load,sound,L2,"int (void): how the test's files of samples are written, from +0x1f2 and +0x1f6 of a record of item 0x1aa; inferred: from its code"

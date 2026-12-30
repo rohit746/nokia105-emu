@@ -25,6 +25,8 @@ libdspmem.dylib
 libdspmem.so
 libtracehook.dylib
 libtracehook.so
+libfullrate.dylib
+libfullrate.so
 .venv/
 __pycache__/
 *.pyc

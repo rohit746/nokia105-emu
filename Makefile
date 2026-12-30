@@ -6,7 +6,7 @@ EXT = so
 endif
 CC ?= cc
 
-all: liblzma_sprd.$(EXT) liblzma_pack.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libdspmem.$(EXT) libtracehook.$(EXT)
+all: liblzma_sprd.$(EXT) liblzma_pack.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libdspmem.$(EXT) libtracehook.$(EXT) libfullrate.$(EXT)
 
 liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 	$(CC) -O2 -shared -fPIC -Ithird_party -o $@ lzma_sprd.c
@@ -28,13 +28,16 @@ libdspmem.$(EXT): dspmem.c
 libtracehook.$(EXT): tracehook.c
 	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $@ tracehook.c
 
+libfullrate.$(EXT): fullrate.c
+	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $@ fullrate.c
+
 PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox, its program and its ROM, the resources, the
-# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network and its messages
-# against your dump, then the regression scenarios
+# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
+# its messages and its calls against your dump, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms
+test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms calls
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -58,6 +61,7 @@ unit: all
 	$(PYTHON) -I tests/test_simcard.py
 	$(PYTHON) -I tests/test_network.py
 	$(PYTHON) -I tests/test_messages.py
+	$(PYTHON) -I tests/test_calls.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -142,6 +146,10 @@ cell: all
 sms: all
 	$(PYTHON) -I tools/message_runs.py check
 
+# and with calls: it calls and is called, either side ends them, and a tone reaches the other end both ways
+calls: all
+	$(PYTHON) -I tools/call_runs.py check
+
 # symbols/veneer.csv against the firmware
 veneers: all
 	$(PYTHON) -I tools/veneers.py check
@@ -159,6 +167,7 @@ test-update: all
 
 clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
-		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
+		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so \
+		libfullrate.dylib libfullrate.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls veneers rebuild test-update

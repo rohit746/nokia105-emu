@@ -24,6 +24,7 @@ PAGING_REQUEST_1, PAGING_RESPONSE = 0x21, 0x27
 IMMEDIATE_ASSIGNMENT, IMMEDIATE_REJECT = 0x3f, 0x3a
 CHANNEL_RELEASE = 0x0d
 CIPHER_COMMAND, CIPHER_COMPLETE = 0x35, 0x32
+ASSIGNMENT_COMMAND, ASSIGNMENT_COMPLETE, ASSIGNMENT_FAILURE = 0x2e, 0x29, 0x2f
 MEASUREMENT_REPORT, CLASSMARK_CHANGE, RADIO_STATUS = 0x15, 0x16, 0x12
 DETACH, UPDATE_ACCEPT, UPDATE_REJECT, UPDATE_REQUEST = 0x01, 0x02, 0x04, 0x08
 AUTHENTICATION_REJECT, AUTHENTICATION_REQUEST, AUTHENTICATION_RESPONSE = 0x11, 0x12, 0x14
@@ -37,6 +38,8 @@ NAMES = {
     (RADIO, PAGING_RESPONSE): "PAGING RESPONSE", (RADIO, CIPHER_COMMAND): "CIPHERING MODE COMMAND",
     (RADIO, CIPHER_COMPLETE): "CIPHERING MODE COMPLETE", (RADIO, CHANNEL_RELEASE): "CHANNEL RELEASE",
     (RADIO, IMMEDIATE_ASSIGNMENT): "IMMEDIATE ASSIGNMENT", (RADIO, IMMEDIATE_REJECT): "IMMEDIATE ASSIGNMENT REJECT",
+    (RADIO, ASSIGNMENT_COMMAND): "ASSIGNMENT COMMAND", (RADIO, ASSIGNMENT_COMPLETE): "ASSIGNMENT COMPLETE",
+    (RADIO, ASSIGNMENT_FAILURE): "ASSIGNMENT FAILURE",
     (RADIO, PAGING_REQUEST_1): "PAGING REQUEST TYPE 1", (RADIO, MEASUREMENT_REPORT): "MEASUREMENT REPORT",
     (RADIO, CLASSMARK_CHANGE): "CLASSMARK CHANGE", (RADIO, RADIO_STATUS): "RR STATUS",
     (MOBILITY, DETACH): "IMSI DETACH INDICATION", (MOBILITY, UPDATE_ACCEPT): "LOCATION UPDATING ACCEPT",
@@ -162,6 +165,8 @@ class Dedicated(NamedTuple):
 
 
 SDCCH_4 = 0b00100           # the first of the four beside the common channel; the last two bits say which
+TRAFFIC = 0b00001           # a full rate traffic channel, a slot of its own
+FULL_RATE_SPEECH = 0x01     # what it carries: 10.5.2.6, speech of the version 1 (06.10)
 
 
 def block(message, rest=b"", size=BLOCK):
@@ -256,6 +261,11 @@ def channel_release(cause=0):
 def cipher_command(algorithm):
     """9.1.9: start with A5/algorithm. The phone isn't asked for its serial number."""
     return bytes([RADIO, CIPHER_COMMAND, algorithm - 1 << 1 | 1])
+
+
+def assignment_command(channel, power, mode=FULL_RATE_SPEECH):
+    """9.1.2: go to another channel, a Dedicated, and what it is for. The cipher stays as it is."""
+    return bytes([RADIO, ASSIGNMENT_COMMAND]) + channel.pack() + bytes([power, 0x63, mode])
 
 
 # for one phone: mobility

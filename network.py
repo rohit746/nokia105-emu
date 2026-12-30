@@ -24,6 +24,10 @@ and doesn't need to know of cells or of the DSP:
   connection.release()                    the end; the handler has to say so
   connection.hold(), connection.done()    or it says when it begins and ends something, and the last one's end is the
                                           connection's. What the phone asked for holds it already
+  connection.assign(then)                 a traffic channel in place of the one it has: then(whether that worked)
+  connection.speech                       what it carries besides messages: an object with down(), 20 ms of speech for
+                                          the phone in the bytes of its codec or None, and up(frame) (callcontrol.py)
+  connection.later(seconds, function)     while it lasts
   connection.ended                        a list of functions to call when it is over
 """
 import collections
@@ -38,6 +42,7 @@ AREA = gsm.Area("001", "01", 0x0101)
 FRAMES = 1000 * 26 / 120                    # in a second
 PATIENCE = round(10 * FRAMES)               # how long a phone has for an answer; T3260 and its like are 12 s at most
 ALGORITHM = 1                               # A5/1
+FULL_POWER = 5                              # what a phone is told to send with: 33 dBm (45.005 4.1.1)
 SERVICE_OF = {1: gsm.CALLS, 2: gsm.CALLS, 4: gsm.SHORT_MESSAGES, 8: gsm.SERVICES}    # 24.008 10.5.3.3
 UNKNOWN_SUBSCRIBER, SERVICE_NOT_SUPPORTED = 2, 32       # 24.008 10.5.3.6
 
@@ -55,7 +60,8 @@ class Member:
 
 class Connection:
     """One phone on a channel of its own. The channel (cell.py) has
-    send(message, sapi), cipher(algorithm, key), release(), its cell, and now, a count of frames."""
+    send(message, sapi), cipher(algorithm, key), release(), its cell, now, a count of frames, and
+    traffic(), a description of another channel that the phone may go to. channel changes when it is there."""
 
     def __init__(self, network, channel):
         self.network, self.channel = network, channel
@@ -68,6 +74,8 @@ class Connection:
         self.uses = 0               # how many things go on
         self.promised = None        # the protocol that the phone asked for last; whoever takes it may clear it
         self.ended = []
+        self.speech = None
+        self.due = []               # (frame, function) of later()
 
     def send(self, message, sapi=lapdm.SIGNALLING):
         self.network.note("network", message, self)
@@ -87,6 +95,22 @@ class Connection:
         if self.uses < 1:
             self.release()
 
+    def later(self, seconds, function):
+        self.due.append((self.channel.now + round(seconds * FRAMES), function))
+
+    def assign(self, then):
+        self._go_on(self._assignment(then))
+
+    def _assignment(self, then):
+        """44.018 3.4.3: a phone that doesn't get to the new channel comes back to the old one and says so."""
+        channel = self.channel.traffic()
+        if not channel:
+            then(False)
+            return
+        self.send(gsm.assignment_command(channel, FULL_POWER))
+        answer = yield gsm.RADIO, gsm.ASSIGNMENT_COMPLETE
+        then(gsm.kind_of(answer) == (gsm.RADIO, gsm.ASSIGNMENT_COMPLETE))
+
     # what the channel says
 
     def received(self, message, sapi=lapdm.SIGNALLING):
@@ -98,7 +122,7 @@ class Connection:
             return
         if self.work is None and self.member is None:
             self._go_on(network.first(self, message))
-        elif kind == self.wanted:
+        elif kind == self.wanted or self.wanted == (gsm.RADIO, gsm.ASSIGNMENT_COMPLETE) and kind == (gsm.RADIO, gsm.ASSIGNMENT_FAILURE):
             self._go_on(self.work, message)
         elif kind == (gsm.MOBILITY, gsm.SERVICE_REQUEST) and self.work is None:     # another one on the same channel
             self._go_on(network.service(self, gsm.request_of(message)))
@@ -117,12 +141,17 @@ class Connection:
         if self.work and self.channel.now - self.since > PATIENCE:
             self.work = self.wanted = None
             self.release(cause=3)               # timer expired: 44.018 10.5.2.31
+        for item in [item for item in self.due if item[0] <= self.channel.now]:
+            if item in self.due and not self.releasing:
+                self.due.remove(item)
+                item[1]()
 
     def over(self):
         """The channel is gone."""
         self.releasing = True
         self.work = self.wanted = None
         self.network.connections.remove(self)
+        self.due.clear()
         for function in self.ended:
             function()
         self.ended = []

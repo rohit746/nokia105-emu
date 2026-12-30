@@ -223,7 +223,7 @@ class Messages(unittest.TestCase):
         """Every second one of a phone has bit 7 set: 3GPP TS 24.007 11.2.3.2."""
         self.assertEqual(gsm.kind_of(b"\x05\x5b"), (gsm.MOBILITY, gsm.IDENTITY_COMPLETE))
         self.assertEqual(gsm.name_of(b"\x05\x54"), "AUTHENTICATION RESPONSE")
-        self.assertEqual((gsm.name_of(b"\x03\x45"), gsm.name_of(b"\x05")), ("message 05 of the protocol 3", "a message that is too short"))
+        self.assertEqual((gsm.name_of(b"\x03\x7f"), gsm.name_of(b"\x05")), ("message 3f of the protocol 3", "a message that is too short"))
 
     def test_a_measurement_report(self):
         """Of the firmware too: 44.018 10.5.2.20."""

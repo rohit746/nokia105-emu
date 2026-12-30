@@ -13,6 +13,9 @@ usage: .venv/bin/python -I tools/dspplay.py run SESSION [--without ANSWER] [--ms
   cell      the network of cell.py, with a card that asks for no PIN: the phone finds its cells, reads them,
             registers and rests again; its file begins when the second sweep is reported, as all before
             goes as in "search". It is a phone with nothing of its owner (nv_items.home)
+  call      the same phone calls a made-up number, a key is pressed, another cell gets loud enough to be
+            heard, and the phone ends the call; its file begins when layer 1 is sent to the traffic channel, and
+            ends when it goes back to its cell
   late      the same phone on its cell, whose request for more frames comes too late once: its file begins
             when the DSP says that it slept for want of them, and ends with the next paging block, which is whole
 
@@ -141,14 +144,27 @@ class Plan(NamedTuple):
     until: object
     ms: int
     late: tuple = None  # of Forgetful
+    keys: str = ""      # what is pressed: --keys
+    before: object = lambda phone: None     # what is done to the phone and its network first
+
+
+def another_cell_later(phone):
+    """The second cell is heard from the first second of the call on."""
+    phone.network.calls.picks_up = 1
+    other, level = phone.network.cells[1], phone.network.cells[1].level
+    other.level = 0
+    phone.schedule(17_700 * MS, lambda: setattr(other, "level", level))
 
 
 SLEPT = "message", "1a", "0", "0", "0", "0"
 SESSIONS = {"silent": Plan(False, ("tables",), None, 12_000), "search": Plan(False, (), found("1e19"), 6_000),
             "cell": Plan(True, (), found("1e14", 4), 30_000),
+            "call": Plan(True, (), found("121a", 3), 40_000,
+                         keys="13000:5,13500:5,14000:5,14500:0,15000:1,15500:call,19300:7,19800:rsoft,20300:end",
+                         before=another_cell_later),
             "late": Plan(True, (), lambda lines: lines[-1][1:3] == ("block", "9") and SLEPT in (line[1:] for line in lines),
                          30_000, late=(14_000, 28))}
-SKIPPED = {"cell": ("signal", "1e13"), "late": SLEPT}      # what a file begins with
+SKIPPED = {"cell": ("signal", "1e13"), "call": ("signal", "120d"), "late": SLEPT}      # what a file begins with
 
 
 def play(name, without=(), ms=None):
@@ -163,9 +179,10 @@ def play(name, without=(), ms=None):
             saved.save(nv_items.home(dump.read_bytes()))
             card = simcard.Card()
             card.pins[simcard.PIN].on = False
-            more, given = ["--state", str(saved.path), "--sim-card"], dict(sim_card=card, network=cell.made_up())
+            more, given = ["--state", str(saved.path), "--sim-card", "--keys", plan.keys], dict(sim_card=card, network=cell.made_up())
         machine = Session(options.parse_args(["--rtc-time", RTC, "--out", out, "--max-blocks", str((ms or plan.ms) * MS), *more]),
                           (*plan.without, *without), None if ms else plan.until, plan.late, **given)
+        plan.before(machine)
         machine.run()
     if machine.failed:
         raise SystemExit(f"{name}: the emulator failed: {machine.stop_reason}")
