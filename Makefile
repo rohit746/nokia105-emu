@@ -50,6 +50,7 @@ unit: all
 	$(PYTHON) -I tests/test_dsp.py
 	$(PYTHON) -I tests/test_mailbox.py
 	$(PYTHON) -I tests/test_dspdis.py
+	$(PYTHON) -I tests/test_teaksleigh.py
 	$(PYTHON) -I tests/test_flashimage.py
 	$(PYTHON) -I tests/test_phonefiles.py
 	$(PYTHON) -I tests/test_filepack.py
@@ -81,6 +82,17 @@ mailbox: all
 # what docs/DSP-CODE.md counts in the DSP's program
 dspcode: all
 	$(PYTHON) -I tools/dspdis.py check
+
+# the processor module for the DSP: Ghidra's reading of every first word and of the DSP's program
+# against ours. Needs Ghidra (GHIDRA_HOME), so make test leaves it out
+dspghidra: all
+	$(PYTHON) -I tools/dspghidra.py words
+	$(PYTHON) -I tools/dspghidra.py check
+
+# what its instructions do, in Ghidra's emulator against teakra's interpreter; TEAKRA is a checkout
+# of that outside of this repository (docs/DSP-CODE.md)
+dspeffects:
+	$(PYTHON) -I tools/teak_effects.py $(TEAKRA)
 
 # the resource image and its dictionaries parsed and built again, byte for byte, and
 # docs/resources.csv
@@ -137,4 +149,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode resources interface storage records formats image sim cell veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dspghidra dspeffects resources interface storage records formats image sim cell veneers rebuild test-update

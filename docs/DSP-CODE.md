@@ -2,7 +2,7 @@
 
 The DSP of the SC6531E runs a program that the firmware brings along: 24,578 words of code and,
 behind them, 50 tables. This is about its instruction set: which one it is, how that was measured,
-the disassembler, and what a Ghidra processor module needs. What the DSP and the ARM say to each
+the disassembler, and the processor module for Ghidra. What the DSP and the ARM say to each
 other is in [DSP.md](DSP.md).
 
 ## In short
@@ -15,6 +15,9 @@ other is in [DSP.md](DSP.md).
 - `tools/dspdis.py` disassembles the program. On all 65,536 first words, and at each word of the
   image, it says the same as another disassembler of the family, except where that takes words that
   the public list of the encodings leaves undefined.
+- Ghidra 12.1.4 disassembles and decompiles the program with a processor module that
+  `tools/dspghidra.py` makes from the same table ("In Ghidra"). It reads all 17,317 instructions as
+  `tools/dspdis.py` does, and what they do agrees with another emulator of the family.
 - `make dspcode`, a part of `make test`, checks the two tables under "The program" against your dump.
 
 ## The variants
@@ -157,8 +160,8 @@ settled by the same table: the low byte of a word comes first.
   would have failed, not that each of the 283 places is right.
 - 203 jumps take their address from a register. Where they go isn't followed.
 - What `ext0` to `ext3` and the user bits do in this chip.
-- What the instructions do. The table has their encoding, their operands and where they go on, not
-  their effect.
+- What the instructions do, where [teak-effects.csv](teak-effects.csv) says inferred: that wasn't
+  measured on any chip of the family. None of it was measured on this one.
 
 ## The disassembler
 
@@ -236,45 +239,122 @@ and notation of the operands are ours, close to both.
 teakra isn't in this repository. To repeat the comparison, get it somewhere else and build
 `tools/teakra_dump.cpp` against it, as that file says; `tools/teakra_check.py` compares.
 
-## What a Ghidra module needs
+## In Ghidra
 
-There is no public module for this program that is complete.
-[TeakLite-SLEIGH](https://github.com/SachinVin/TeakLite-SLEIGH) (MIT licence) is a start, but it is
-made for Teak: 18 bits of `pc`, two words for a return address, and many instructions without an
-effect. What the module has to have:
+```
+export GHIDRA_HOME=...                                          Ghidra 12.1.4
+.venv/bin/python -I tools/dspghidra.py import                   the project out/dsp/dsp.gpr
+.venv/bin/python -I tools/dspghidra.py decompile OUT.c          all of its functions
+.venv/bin/python -I tools/dspghidra.py install                  the module for Ghidra's window
+make dspghidra                                                  the checks below
+```
 
-**Memory**
-- Two spaces, program and data, both with 16-bit addresses that count words (`wordsize=2`), the low
-  byte first. The image goes to 0 of the program space.
-- `pc` has 16 bits, and a call pushes one word. The stack is in data memory; a push takes 1 from
-  `sp` and then writes.
-- Calls to 0x60c1 and above go to places that the image lacks. They need an empty block there, with
-  names.
+`import` makes a project of its own, with the program of your dump and nothing of the ARM's. The module is an
+extension: `import` puts it into a settings folder under `out/`, `install` into yours, where the window finds
+it as `TeakLite:LE:16:default` from its next start. Neither writes into Ghidra's own folder. The project, a
+listing and decompiled code are firmware: keep them out of git.
 
-**Encoding**
-- One constructor for each `tl` and `old` row of the table: 139 rows, 97 of them in use. The pattern
-  gives the token's fields, the kinds the `attach` lists, and `except` the constraints. TeakLite's
-  reading leaves out the `extended` values.
-- The second word is a token of its own and depends on nothing in the first, except that `{far}`
-  takes two address bits from it, which are 0 here.
-- No context register is needed to decode.
+### What is made from what
 
-**Registers**
-- `a0`, `a1`, `b0`, `b1` with 36 bits and their parts `l`, `h`, `e`. A half that is written alone
-  clears or extends the rest. The extension of `a0` and `a1` is also in `st0` and `st1`, together
-  with flags; `st1` has the page for operands such as `[page:0x12]`.
-- `x0`, `y0`, the product `p0` and the shifter that sits between it and the accumulators, set in `st1`.
-- `sv`, the count of the shifts; `lc`, `r0` to `r5`, `r7`, `cfgi`, `cfgj`, `st0` to `st2`, `icr`.
-- The second set of registers that `cntx`, `banke` and `swap` exchange.
+| | |
+|---|---|
+| [teak-instructions.csv](teak-instructions.csv), [teak-operands.csv](teak-operands.csv) | every encoding, text and target |
+| [teak-effects.csv](teak-effects.csv) | what each instruction does, a line of SLEIGH for each of the 139 rows that a TeakLite has, and what that rests on |
+| `tools/teaklite/teaklite.sinc` | the registers, and the arithmetic that the effects name |
+| `tools/teaklite/teaklite.pspec`, `.cspec` | what the decompiler assumes (below) |
+| `tools/teaksleigh.py` | makes the specification of them: 479 constructors |
+| `tools/ghidra/Teak.java` | follows the code in Ghidra, by the rules of `tools/dspdis.py`, and makes the functions |
 
-**Flow**
-- The 16 conditions, from the flags of `st0` to `st2`.
-- `push ADDRESS` with a jump behind it is a call. All 223 are of this kind: `mov` of a register or a
-  constant to `pc`, 203 and 20 times.
-- `retd` and `retid` run two more words. This program has neither.
-- `rep` repeats the next instruction and `bkrep` a block, here at most two deep. The block's end jumps back,
-  so p-code needs that at its last word. `break` leaves the block's count, but doesn't jump.
-- Entry points: 0 (reset), 2 (trap), 4 (not maskable), 6, 0xe, 0x16 (interrupts).
+There are two memories, `code` and `data`, with 64K words each. `outside` is an empty block behind the image,
+with a function for each of the 131 places there that something goes to.
 
-**Check.** `dspdis.py list` and `targets` give each instruction and each target to hold against
-Ghidra's: 17,317 instructions, none invalid. The effects need tests of their own.
+- **Accumulators** are kept with their sign in 40 bits, though they have 36. What goes above 36 bits isn't cut
+  off; rotations and the logical shift to the right do end at bit 35.
+- **`rep` and `bkrep`** mark the instruction that jumps back: the one behind `rep`, and the last one of the
+  block. A repeated `nop` does nothing.
+- **A jump by loading `pc` behind a `push` of a constant** is a call. All 223 are. That it returns to the
+  constant, and not always right behind the jump, is set by `Teak.java`.
+- **The words behind `retd` and `retid`** are delay slots. The program has neither.
+
+### What the effects rest on
+
+| | rows | in use | instructions of the program |
+|---|---:|---:|---:|
+| observed: measured on the DSP of a 3DS | 92 | 69 | 11,808 |
+| inferred | 46 | 28 | 5,509 |
+| missing | 1 | 0 | 0 |
+
+"Observed" is teakra's: its author ran random cases of these instructions on a 3DS, whose DSP is a later
+variant that runs TeakLite code, and compared the results with teakra's interpreter. We didn't repeat that,
+and nothing was run on this phone's DSP. "Inferred" is what teakra or the public list says without such a
+case, or what the program shows:
+
+- **Jumps, calls, returns, the stack, `rep`, `bkrep`, `break`, `cntx`, `banke` and interrupts** can't be
+  tested one by one on a chip that way. An address on the stack has one word here ("What else speaks for
+  TeakLite").
+- **Products of two words of memory** and `pop`, `push`, `movp`, `movd`: their parts are measured in other
+  rows.
+- **36 bits** are from the public list. teakra has 40, as the later variants do.
+- **`dvm`, `ext0` to `ext3`** are registers that only keep what they are given.
+
+Missing is `movr` with an address from `ar0` or `ar1`, which a TeakLite lacks. So are the few operands that no
+source describes: `a0`, `a1` or `pc` changed by `set`, `rst`, `addv` and their like, and `a0`, `a1` or `p0h`
+with `addh`, `subl`, `msu` and theirs. The program has none of these. In Ghidra they show as
+`undefined_effect()`.
+
+### What the decompiler assumes
+
+- **The modes** (observed in the code): stores don't saturate, page 0, no shift of the product, arithmetic
+  shifts, no address that wraps, no block around the function. The code of the interrupts sets just these
+  before it goes on, and so does the start of the program. Four places set something else, which the
+  decompiler sees in the function that does so, but not in those it calls: page 6 from 0x1da to 0x238, twice
+  the product from 0x273 to 0x279 and from 0x621 on, and `r4` and `r5` in a ring from 0x54ca to 0x550e. The
+  function at 0x60f, with 0x621 in it, doesn't set the product back. What it calls in the image, 0x64d, has no
+  products. For a range with other modes, set the registers in Ghidra ("Set Register Values").
+- **Calls** (inferred from what callers load and functions save): `a0`, `a1`, `b0`, `b1`, then the stack; the
+  result in `a0`; `r2` and the accumulators are lost, `r0`, `r1`, `r3` to `r5`, `r7`, `y0` and `sv` kept. A
+  function that ends with `rets` takes its arguments off the stack, which the decompiler knows if it sees
+  which function it is, but not for a call through a table.
+
+### How it was checked
+
+- **The program**: `dspghidra.py check` has Ghidra follow it by itself and compares with `tools/dspdis.py`.
+  All 17,317 instructions are at the same places with the same text, length and next address, none is invalid,
+  and all 1,652 targets are the same: 1,538 of jumps and calls and 114 of blocks. "The same text" is up to
+  zeros in front of a number and the space behind a comma, which Ghidra leaves out.
+- **The table**: `dspghidra.py words` does so for all 65,536 first words: 57,582 instructions, 7,954 that are
+  none, no difference. It needs no dump.
+- **The effects**: `tools/teak_effects.py` runs made-up instructions with random registers, flags and memory
+  in Ghidra's emulator and in teakra's interpreter, and compares every register, flag and written word:
+
+  | | cases | the same | teakra stops | above 36 bits | no effect here | different |
+  |---|---:|---:|---:|---:|---:|---:|
+  | teakra as it is, the module with 40 bits | 16,180 | 15,532 | 608 | | 40 | 0 |
+  | teakra changed to 36 bits and one word for an address, the module as it is | 16,630 | 15,845 | 627 | 118 | 40 | 0 |
+
+  138 of the 139 rows came out the same, all but the missing one. What teakra can't do, such as `mov` to `pc`,
+  `trap`, `retd` and `dvm`, is among them as examples worked out by hand. Six faults put into the effects on
+  purpose all showed. `[0x1234]` as an operand and what an instruction says of a later one need help in
+  Ghidra's emulator, which `tools/ghidra/TeakEffects.java` gives. In the project `Teak.java` sets the second
+  for each instruction.
+- **A random tenth** of the effects, 10 of the 97 rows in use and 5 of the others, was derived again from
+  teakra's code and the public list. All were right.
+- `tests/test_teaksleigh.py` has what can be tested without Ghidra: that each first word has just the one
+  constructor of its own row, for one.
+
+For the effects teakra has to be somewhere outside of this repository, at the commit above: `make dspeffects
+TEAKRA=...`.
+
+### What the decompiler makes of it
+
+All 343 functions come out: those that are called or a vector, and those that start behind the end of another
+one, some of which may be parts of one. 911 words of data memory have a label where the code names them.
+Loops, tables, stack buffers and arguments are there to read. What to know when reading:
+
+- `int5` is an accumulator. Most of them hold 16 bits, and a halved or rounded product shows as shifts.
+- `while (true) { ...; if (n == 0) break; n--; }` is a block: it runs once more than its count says.
+- A number such as `0x40a5` stored on the stack before a call is the address to return to. It shows where the
+  function called takes its arguments off the stack and Ghidra doesn't know which function it is.
+- The function at 0x5ffe runs out of the image: that is the data at the end.
+- 66 functions have code removed that can't run: the other half of a shift by a known number, for the most
+  part (inferred).
