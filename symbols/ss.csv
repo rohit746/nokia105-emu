@@ -1,0 +1,175 @@
+address,kind,name,module,level,evidence
+0x080dc808,thumb,ss_register_make,ss,L1,inferred: from its code and what it calls
+0x080dc866,thumb,ss_facility_make,ss,L1,inferred: from its code and what it calls
+0x080dc8a8,thumb,ss_release_complete_make,ss,L1,inferred: from its code and what it calls
+0x080dc916,thumb,ss_facility_decode,ss,L1,inferred: from its code and what it calls
+0x080dc990,thumb,ss_facility_message_decode,ss,L1,inferred: from its code and what it calls
+0x080dc9f8,thumb,ss_release_complete_decode,ss,L1,inferred: from its code and what it calls
+0x081f97d4,thumb,ss_state_clear,ss,L1,inferred: from its code and what it calls
+0x081f97fc,thumb,ss_sim_state_init,ss,L1,inferred: from its code and what it calls
+0x081f989c,thumb,ss_state_set,ss,L1,inferred: from its code
+0x081f98ba,thumb,ss_text_part_take,ss,L1,inferred: from its code
+0x081f98f8,thumb,ss_password_text_parse,ss,L1,inferred: from its code and what it calls
+0x081f99da,thumb,ss_text_parts_take,ss,L1,inferred: from its code and what it calls
+0x081f9b0c,thumb,ss_service_code_convert,ss,L1,inferred: from its code
+0x081f9b38,thumb,ss_number_from_text,ss,L1,inferred: from its code and what it calls
+0x081f9b9c,thumb,ss_text_parameters_take,ss,L1,inferred: from its code and what it calls
+0x081f9cfa,thumb,ss_text_is_ussd,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f9d7c,thumb,ss_text_parse,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f9f50,thumb,ss_ussd_from_network_take,ss,L1,inferred: from its code and what it calls
+0x081f9ffe,thumb,ss_register_ind_idle,ss,L1,inferred: from its code and what it calls
+0x081fa088,thumb,ss_request_keep,ss,L1,inferred: from its code and what it calls
+0x081fa108,thumb,ss_register_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa1da,thumb,ss_erase_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa2b0,thumb,ss_activate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa386,thumb,ss_deactivate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa45c,thumb,ss_interrogate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa560,thumb,ss_password_register_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa632,thumb,ss_ussd_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fa764,thumb,ss_ussd_rsp_idle,ss,L1,inferred: from its code and what it calls
+0x081fa788,thumb,ss_register_ind_busy,ss,L1,inferred: from its code and what it calls
+0x081fa808,thumb,ss_error_decode,ss,L1,inferred: from its code and what it calls
+0x081faa7c,thumb,ss_answer_give,ss,L1,inferred: from its code and what it calls
+0x081fac32,thumb,ss_invoke_from_network_take,ss,L1,inferred: from its code and what it calls
+0x081facea,thumb,ss_invoke_repeat_answer,ss,L1,inferred: from its code and what it calls
+0x081fad7e,thumb,ss_facility_take,ss,L1,inferred: from its code and what it calls
+0x081fae5c,thumb,ss_facility_ind,ss,L1,inferred: from its code and what it calls
+0x081faf04,thumb,ss_failure_give,ss,L1,inferred: from its code and what it calls
+0x081fafd0,thumb,ss_no_answer_give,ss,L1,inferred: from its code and what it calls
+0x081fb026,thumb,ss_ussd_send_again,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fb110,thumb,ss_release_ind,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fb370,thumb,ss_cancel_req,ss,L1,inferred: from its code and what it calls
+0x081fb3d8,thumb,ss_password_rsp,ss,L1,inferred: from its code and what it calls
+0x081fb41c,thumb,ss_ussd_rsp,ss,L1,inferred: from its code and what it calls
+0x081fb4b4,thumb,ss_signal_1408,ss,L1,inferred: from its code and what it calls
+0x081fb518,thumb,ss_timer_expired,ss,L1,inferred: from its code and what it calls
+0x081fb59a,thumb,ss_is_busy,ss,L1,inferred: from its code
+0x081fb5b2,thumb,ss_facility_keep,ss,L1,inferred: from its code and what it calls
+0x081fb5f2,thumb,ss_facility_kept_get,ss,L1,inferred: from its code and what it calls
+0x081fb604,thumb,ss_code_text_get,ss,L1,inferred: from its code and what it calls
+0x081fb64c,thumb,ss_basic_service_text_get,ss,L1,inferred: from its code and what it calls
+0x081fb692,thumb,ss_register_text_make,ss,L1,inferred: from its code and what it calls
+0x081fb7d8,thumb,ss_code_with_service_text_make,ss,L1,inferred: from its code and what it calls
+0x081fb882,thumb,ss_password_change_text_make,ss,L1,inferred: from its code and what it calls
+0x081fb90e,thumb,ss_text_make_from_request,ss,L1,inferred: from its code and what it calls
+0x081fbb08,thumb,ss_retry_timer_expired,ss,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081fbbdc,thumb,ss_invoke_state_set,ss,L1,inferred: from its code
+0x081fbbea,thumb,ss_invoke_number_next,ss,L1,inferred: from its code
+0x081fbbfc,thumb,number_text_and_length_make,ss,L1,inferred: from its code and what it calls
+0x081fbc40,thumb,ss_event_c00_notify,ss,L1,inferred: from its code and what it calls
+0x081fbc56,thumb,ss_event_c01_notify,ss,L1,inferred: from its code and what it calls
+0x081fbc68,thumb,ss_event_c02_notify,ss,L1,inferred: from its code and what it calls
+0x081fbc7c,thumb,ss_event_c03_notify,ss,L1,inferred: from its code and what it calls
+0x081fbc90,thumb,ss_event_c04_notify,ss,L1,inferred: from its code and what it calls
+0x081fbca4,thumb,ss_event_c05_notify,ss,L1,inferred: from its code and what it calls
+0x081fbcb8,thumb,ss_register_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbd52,thumb,ss_erase_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbde6,thumb,ss_activate_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbe7a,thumb,ss_deactivate_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbf0e,thumb,ss_interrogate_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbfae,thumb,ss_password_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fbff0,thumb,ss_event_c0d_notify,ss,L1,inferred: from its code and what it calls
+0x081fc008,thumb,ss_ussd_request_notify,ss,L1,inferred: from its code and what it calls
+0x081fc048,thumb,ss_ussd_note_notify,ss,L1,inferred: from its code and what it calls
+0x081fc078,thumb,ss_ussd_result_notify,ss,L1,inferred: from its code and what it calls
+0x081fc0cc,thumb,ss_event_c11_notify,ss,L1,inferred: from its code and what it calls
+0x081fc20c,thumb,ss_nothing_1fc20c,ss,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081fc20e,thumb,stk_control_off,ss,L1,inferred: from its code and what it calls
+0x081fca40,thumb,stk_sim_state_init,ss,L1,inferred: from its code and what it calls
+0x081fca74,thumb,stk_tag_from_byte,ss,L1,inferred: from its code
+0x081fcac0,thumb,stk_tag_43_convert,ss,L1,inferred: from its code
+0x081fcacc,thumb,stk_control_is_possible,ss,L1,inferred: from its code
+0x081ff52c,thumb,ss_transaction_make,ss,L1,inferred: from its code
+0x081ff55a,thumb,ss_mm_est_ind,ss,L1,inferred: from its code and what it calls
+0x081ff638,thumb,ss_mm_rel_ind,ss,L1,inferred: from its code and what it calls
+0x081ff6fc,thumb,ss_mm_data_ind,ss,L1,inferred: from its code and what it calls
+0x081ff968,thumb,ss_transaction_find,ss,L1,inferred: from its code
+0x081ff988,thumb,ss_task_register_req,ss,L1,inferred: from its code and what it calls
+0x081ffa28,thumb,ss_task_facility_req,ss,L1,inferred: from its code and what it calls
+0x081ffab4,thumb,ss_task_release_req,ss,L1,inferred: from its code and what it calls
+0x0823a1b0,thumb,ss_encode_basic_service,ss,L1,inferred: from its code
+0x0823a1da,thumb,ss_encode_register_argument,ss,L1,inferred: from its code and what it calls
+0x0823a298,thumb,ss_encode_register,ss,L1,inferred: from its code and what it calls
+0x0823a2f6,thumb,ss_encode_code_and_service,ss,L1,inferred: from its code and what it calls
+0x0823a376,thumb,ss_encode_password_register,ss,L1,inferred: from its code and what it calls
+0x0823a3b2,thumb,ss_encode_password_answer,ss,L1,inferred: from its code and what it calls
+0x0823a400,thumb,ss_encode_ussd_argument,ss,L1,inferred: from its code and what it calls
+0x0823a46a,thumb,ss_encode_ussd_request,ss,L1,inferred: from its code and what it calls
+0x0823a4d6,thumb,ss_encode_ussd_phase_1,ss,L1,inferred: from its code and what it calls
+0x0823a562,thumb,ss_encode_ussd_answer,ss,L1,inferred: from its code and what it calls
+0x0823a5da,thumb,ss_encode_empty_result,ss,L1,inferred: from its code and what it calls
+0x0823a606,thumb,ss_coding_scheme_decode,ss,L1,inferred: from its code
+0x0823a684,thumb,ss_decode_ussd_argument,ss,L1,inferred: from its code and what it calls
+0x0823a80c,thumb,ss_decode_basic_service_group,ss,L1,inferred: from its code and what it calls
+0x0823a91c,thumb,ss_decode_forwarding_feature,ss,L1,inferred: from its code and what it calls
+0x0823ab52,thumb,ss_decode_barring_feature,ss,L1,inferred: from its code and what it calls
+0x0823ac62,thumb,ss_decode_forwarding_features,ss,L1,inferred: from its code and what it calls
+0x0823ade4,thumb,ss_decode_forwarding_info,ss,L1,inferred: from its code and what it calls
+0x0823af36,thumb,ss_decode_barring_info,ss,L1,inferred: from its code and what it calls
+0x0823b08c,thumb,ss_decode_basic_services,ss,L1,inferred: from its code and what it calls
+0x0823b1b2,thumb,ss_decode_interrogate_result,ss,L1,inferred: from its code and what it calls
+0x0823b2b2,thumb,ss_decode_ussd_result,ss,L1,inferred: from its code and what it calls
+0x0823b426,thumb,ss_decode_ss_data,ss,L1,inferred: from its code and what it calls
+0x0823b5d0,thumb,ss_decode_ss_info,ss,L1,inferred: from its code and what it calls
+0x0823b660,thumb,ss_decode_result_by_operation,ss,L1,inferred: from its code and what it calls
+0x0823b854,thumb,ss_decode_invoke,ss,L1,inferred: from its code and what it calls
+0x0823b9cc,thumb,ss_decode_return_result,ss,L1,inferred: from its code and what it calls
+0x0823bae4,thumb,ss_decode_return_error,ss,L1,inferred: from its code and what it calls
+0x0823bbde,thumb,ss_decode_reject,ss,L1,inferred: from its code and what it calls
+0x0823bcdc,thumb,ss_decode_component,ss,L1,inferred: from its code and what it calls
+0x0823bd88,thumb,ss_decode_password_guidance,ss,L1,inferred: from its code and what it calls
+0x0823bdd8,thumb,ss_encode_number,ss,L1,inferred: from its code and what it calls
+0x0823be22,thumb,ss_encode_subaddress,ss,L1,inferred: from its code and what it calls
+0x0823be7a,thumb,ss_encode_return_error,ss,L1,inferred: from its code and what it calls
+0x0823bea8,thumb,ss_encode_reject,ss,L1,inferred: from its code and what it calls
+0x0823bed8,thumb,ss_decode_length,ss,L1,inferred: from its code and what it calls
+0x0823bf60,thumb,ss_decode_name_text,ss,L1,inferred: from its code and what it calls
+0x0823c01a,thumb,ss_decode_service_code,ss,L1,inferred: from its code and what it calls
+0x0823c064,thumb,ss_decode_status,ss,L1,inferred: from its code
+0x0823c096,thumb,ss_decode_clir_option,ss,L1,inferred: from its code
+0x0823c0be,thumb,ss_decode_address,ss,L1,inferred: from its code and what it calls
+0x0823c110,thumb,ss_decode_subaddress,ss,L1,inferred: from its code and what it calls
+0x0823c16c,thumb,ss_stk_control_ask,ss,L1,inferred: from its code and what it calls
+0x0823c1c8,thumb,ss_text_for_control_make,ss,L1,inferred: from its code and what it calls
+0x0823c26e,thumb,ss_password_register_request,ss,L1,inferred: from its code and what it calls
+0x0823c34e,thumb,ss_interrogate_request,ss,L1,inferred: from its code and what it calls
+0x0823c42c,thumb,ss_deactivate_request,ss,L1,inferred: from its code and what it calls
+0x0823c53c,thumb,ss_activate_request,ss,L1,inferred: from its code and what it calls
+0x0823c65a,thumb,ss_erase_request,ss,L1,inferred: from its code and what it calls
+0x0823c73e,thumb,ss_register_request,ss,L1,inferred: from its code and what it calls
+0x0823c87e,thumb,ss_request_by_operation,ss,L1,inferred: from its code and what it calls
+0x0823c90a,thumb,ss_ussd_request_send,ss,L1,inferred: from its code and what it calls
+0x0823c9d8,thumb,ss_failure_by_operation,ss,L1,inferred: from its code and what it calls
+0x0823ca90,thumb,ss_request_after_control,ss,L1,inferred: from its code and what it calls
+0x0823cb28,thumb,ss_request,ss,L1,inferred: from its code and what it calls
+0x0823cc28,thumb,ss_password_give,ss,L1,inferred: from its code and what it calls
+0x0823cc40,thumb,gsm_7_bits_pack_with_end,ss,L1,inferred: from its code and what it calls
+0x0823cc74,thumb,ss_ussd_request,ss,L1,inferred: from its code and what it calls
+0x0823cd8a,thumb,ss_ussd_request_after_control,ss,L1,inferred: from its code and what it calls
+0x0823cdec,thumb,ss_ussd_answer_send,ss,L1,inferred: from its code and what it calls
+0x0823ce58,thumb,ss_ussd_answer_empty_send,ss,L1,inferred: from its code and what it calls
+0x0823ce9a,thumb,ss_cancel_request,ss,L1,inferred: from its code and what it calls
+0x0823ceec,thumb,ss_facility_kept_read,ss,L1,inferred: from its code and what it calls
+0x0823cf10,thumb,ss_ussd_refused_notify,ss,L1,inferred: from its code and what it calls
+0x0823cf42,thumb,ss_stk_control_is_on,ss,L1,inferred: from its code and what it calls
+0x0823cf4e,thumb,ss_password_req_send,ss,L1,inferred: from its code and what it calls
+0x0823cfbc,thumb,mncall_facility_encode_addresses,ss,L1,inferred: from its code and what it calls
+0x0823d084,thumb,mncall_facility_encode_argument,ss,L1,inferred: from its code and what it calls
+0x0823d14a,thumb,mncall_facility_encode,ss,L1,inferred: from its code and what it calls
+0x0823d1ae,thumb,mncall_facility_decode_address,ss,L1,inferred: from its code and what it calls
+0x0823d3bc,thumb,mncall_facility_decode_forwarding,ss,L1,inferred: from its code and what it calls
+0x0823d564,thumb,mncall_facility_decode_notify,ss,L1,inferred: from its code and what it calls
+0x0823d70a,thumb,mncall_facility_decode_charge_items,ss,L1,inferred: from its code and what it calls
+0x0823d83c,thumb,mncall_facility_decode_charge,ss,L1,inferred: from its code and what it calls
+0x0823d94c,thumb,mncall_facility_decode_result_argument,ss,L1,inferred: from its code and what it calls
+0x0823daa4,thumb,mncall_facility_decode_invoke,ss,L1,inferred: from its code and what it calls
+0x0823dbe0,thumb,mncall_facility_decode_result,ss,L1,inferred: from its code and what it calls
+0x0823dcda,thumb,mncall_facility_decode_error,ss,L1,inferred: from its code and what it calls
+0x0823ddd4,thumb,mncall_facility_decode_reject,ss,L1,inferred: from its code and what it calls
+0x0823ded2,thumb,mncall_facility_decode,ss,L1,inferred: from its code and what it calls
+0x0823df96,thumb,mncall_facility_encode_user_data,ss,L1,inferred: from its code and what it calls
+0x0823e03a,thumb,mncall_facility_encode_invoke,ss,L1,inferred: from its code and what it calls
+0x0823e0c2,thumb,mncall_facility_decode_by_operation,ss,L1,inferred: from its code and what it calls
+0x08248814,thumb,ss_register_ind_send,ss,L1,inferred: from its code and what it calls
+0x08248848,thumb,ss_facility_ind_send,ss,L1,inferred: from its code and what it calls
+0x0824887e,thumb,ss_release_ind_send,ss,L1,inferred: from its code and what it calls

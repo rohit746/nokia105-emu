@@ -70,45 +70,419 @@ address,kind,name,module,level,evidence
 0x042f9c80,label,sim_state,sim,L1,"observed: the ring of events, the clock, the DMA channels and, at +0x20, the two blocks' addresses; 0x04006f46 works on it"
 0x0436ece8,label,sim_lock_settings,sim,L1,"inferred: the SIM lock's settings, 0x744 bytes, as 0x08259408 copies them"
 0x0436f700,label,sim_lock_codes,sim,L1,inferred: item 0x1f2 as 0x080819ce reads it
+0x08000ef4,thumb,home_nothing_ef4,sim,L1,inferred: from its code
+0x08000ef6,thumb,home_returns_0_ef6,sim,L1,inferred: from its code
+0x08000efa,thumb,home_returns_0_efa,sim,L1,inferred: from its code
+0x08000efe,thumb,home_nothing_efe,sim,L1,inferred: from its code
+0x08000f00,thumb,fixed_dialling_word_set,sim,L1,inferred: from its code
+0x08000f06,thumb,fixed_dialling_word_get,sim,L1,inferred: from its code
+0x08000f0c,thumb,fixed_dialling_next_set,sim,L1,inferred: from its code
+0x08000f12,thumb,fixed_dialling_entry_event,sim,L1,inferred: from its code and what it calls
+0x08000f7c,thumb,fixed_dialling_list_load,sim,L1,inferred: from its code and what it calls
+0x08001016,thumb,fixed_dialling_init,sim,L1,inferred: from its code and what it calls
+0x0800102c,thumb,fixed_dialling_ready_event,sim,L1,inferred: from its code and what it calls
+0x08001058,thumb,fixed_dialling_state_get,sim,L1,inferred: from its code
+0x08001068,thumb,fixed_dialling_is_on,sim,L1,inferred: from its code
+0x08001088,thumb,fixed_dialling_is_present,sim,L1,inferred: from its code
+0x080010a2,thumb,fixed_dialling_switched_event,sim,L1,inferred: from its code and what it calls
+0x0800113c,thumb,sims_all_started,sim,L1,inferred: from its code
+0x0800115e,thumb,sim_lock_code_keep,sim,L1,inferred: from its code and what it calls
+0x08001194,thumb,sim_lock_code_clear,sim,L1,inferred: from its code and what it calls
+0x080011d0,thumb,sim_problem_window,sim,L1,inferred: from its code and what it calls
+0x0800136c,thumb,sim_presence_set,sim,L1,inferred: from its code and what it calls
+0x0800138c,thumb,sims_start_when_waiting,sim,L1,inferred: from its code and what it calls
+0x080013ae,thumb,sim_switch_on,sim,L1,inferred: from its code and what it calls
+0x080013e6,thumb,sim_presence_get,sim,L1,inferred: from its code
+0x080013f6,thumb,sim_lock_state_refresh,sim,L1,inferred: from its code and what it calls
+0x08001402,thumb,sim_lock_state_place,sim,L1,inferred: from its code
+0x08001408,thumb,sims_switch,sim,L1,inferred: from its code and what it calls
+0x080014d0,thumb,sim_absent_take,sim,L1,inferred: from its code and what it calls
+0x080014fe,thumb,sim_state_get,sim,L1,inferred: from its code
+0x08001514,thumb,sim_any_unusable,sim,L1,inferred: from its code and what it calls
+0x080015a8,thumb,sim_network_lost_take,sim,L1,inferred: from its code and what it calls
+0x080015ce,thumb,sim_service_get,sim,L1,inferred: from its code
+0x080015e0,thumb,sim_code_waiting_clear,sim,L1,inferred: from its code and what it calls
+0x08001602,thumb,sim_switch_off_start,sim,L1,inferred: from its code and what it calls
+0x0800163a,thumb,sim_problem_to_state,sim,L1,inferred: from its code and what it calls
+0x0800169c,thumb,sim_problem_event,sim,L1,inferred: from its code and what it calls
+0x08001812,thumb,sim_identity_take,sim,L1,inferred: from its code and what it calls
+0x080019bc,thumb,sim_ready_event,sim,L1,inferred: from its code and what it calls
+0x08001bc2,thumb,pin_change_answer_message,sim,L1,inferred: from its code and what it calls
+0x08001c24,thumb,pin_change_send,sim,L1,inferred: from its code and what it calls
+0x08001c38,thumb,pin_change_event,sim,L1,inferred: from its code and what it calls
+0x08001cee,thumb,pin_ask_event,sim,L1,inferred: from its code and what it calls
+0x08001d60,thumb,sim_started_event,sim,L1,inferred: from its code and what it calls
+0x08001f92,thumb,network_service_changed,sim,L1,inferred: from its code and what it calls
+0x0800202a,thumb,roaming_icon_clear,sim,L1,inferred: from its code and what it calls
+0x08002038,thumb,network_is_home,sim,L1,inferred: from its code
+0x08002160,thumb,network_status_take,sim,L1,inferred: from its code and what it calls
+0x08002290,thumb,network_status_event,sim,L1,inferred: from its code and what it calls
+0x0800239c,thumb,network_service_event,sim,L1,inferred: from its code and what it calls
+0x080027da,thumb,network_state_init,sim,L1,inferred: from its code and what it calls
+0x0800288a,thumb,network_code_get,sim,L1,inferred: from its code
+0x0800289e,thumb,sim_network_code_get,sim,L1,inferred: from its code
+0x080028ba,thumb,network_name_text_find,sim,L1,inferred: from its code
+0x08002906,thumb,network_name_get,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080029c6,thumb,network_name_with_sim_get,sim,L1,inferred: from its code and what it calls
+0x08002a40,thumb,sim_unlock_note_window,sim,L1,inferred: from its code
+0x08002a66,thumb,sim_unlock_done_window,sim,L1,inferred: from its code and what it calls
+0x08002a9e,thumb,sim_unlock_failed_window,sim,L1,inferred: from its code and what it calls
+0x08002acc,thumb,sim_word_4319260_get,sim,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08002ad4,thumb,sim_unlock_code_window,sim,L1,inferred: from its code and what it calls
+0x08002bf6,thumb,sim_unlock_code_repeat_check,sim,L1,inferred: from its code and what it calls
+0x08002cac,thumb,sim_unlock_code_new_take,sim,L1,inferred: from its code and what it calls
+0x08002cf2,thumb,sim_unlock_code_again_window,sim,L1,inferred: from its code and what it calls
+0x08002d12,thumb,sim_unlock_code_take,sim,L1,inferred: from its code and what it calls
+0x08002dc6,thumb,sim_unlock_wrong_window,sim,L1,inferred: from its code
+0x08002df8,thumb,sim_unlock_right_window,sim,L1,inferred: from its code and what it calls
+0x08002e12,thumb,sim_unlock_note_key,sim,L1,inferred: from its code
+0x08002e28,thumb,sim_unlock_tries_write,sim,L1,inferred: from its code and what it calls
+0x08002e36,thumb,sim_unlock_tries_reset,sim,L1,inferred: from its code and what it calls
+0x08002e52,thumb,sim_lock_passed,sim,L1,inferred: from its code and what it calls
+0x0800318a,thumb,sim_unlock_key_window,sim,L1,inferred: from its code and what it calls
+0x08003264,thumb,sim_unlock_tries_load,sim,L1,inferred: from its code and what it calls
+0x08003374,thumb,sim_unlock_start,sim,L1,inferred: from its code and what it calls
+0x080033b2,thumb,sim_byte_2fa0fd_get,sim,L1,inferred: from its code
+0x080033c2,thumb,power_on_is_locked,sim,L1,inferred: from its code
+0x08003506,thumb,phone_switch_on,sim,L1,inferred: from its code and what it calls
+0x08003532,thumb,sim_brand_number_get,sim,L1,inferred: from its code
+0x08003588,thumb,network_brand_number_get,sim,L1,inferred: from its code
+0x080035f8,thumb,network_brand_numbers_get,sim,L1,inferred: from its code and what it calls
+0x080036be,thumb,sim_code_can_ask,sim,L1,inferred: from its code and what it calls
+0x08003762,thumb,network_country_text_make,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080037e8,thumb,network_names_join_new,sim,L1,inferred: from its code and what it calls
+0x0800392c,thumb,network_names_join,sim,L1,inferred: from its code and what it calls
+0x080039b4,thumb,sim_service_is_ending,sim,L1,inferred: from its code and what it calls
+0x080039de,thumb,sim_returns_0_0039de,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080039e2,thumb,sim_state_text_get,sim,L1,inferred: from its code and what it calls
+0x08003ace,thumb,sim_calls_allowed,sim,L1,inferred: from its code and what it calls
+0x08003afa,thumb,sim_calls_allowed_2,sim,L1,inferred: from its code and what it calls
+0x08003afc,thumb,sim_is_ready_or_2,sim,L1,inferred: from its code and what it calls
+0x08003b20,thumb,sim_is_usable,sim,L1,inferred: from its code and what it calls
 0x08003b4e,thumb,sims_usable_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003b20 says that it can be used, else 0; inferred: from its code"
+0x08003b78,thumb,sim_first_calls_allowed,sim,L1,inferred: from its code and what it calls
 0x08003ba2,thumb,sims_ready_get,sim,L2,"int (*first, size): 1 and the slot 0 if 0x08003afc says that it is ready, else 0; inferred: from its code"
+0x08003bcc,thumb,sims_present_get,sim,L1,inferred: from its code and what it calls
+0x08003bf6,thumb,sims_flight_get,sim,L1,inferred: from its code
+0x08003c1c,thumb,sim_problem_note_show,sim,L1,inferred: from its code and what it calls
 0x08003ce6,thumb,sim_problem_show,sim,L1,"void (void): shows why no SIM can be used: the flight mode, no card or a lock; inferred: from what it calls and the texts it shows"
+0x08003d88,thumb,sim_service_reset,sim,L1,inferred: from its code and what it calls
+0x08003dda,thumb,sims_flight_mode_leave,sim,L1,inferred: from its code and what it calls
+0x08003e3e,thumb,sim_byte_2fa101_get,sim,L1,inferred: from its code
+0x08003e4e,thumb,sim_byte_2fa102_get,sim,L1,inferred: from its code
+0x08003e5e,thumb,sim_word_42fa128_get,sim,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08003e66,thumb,sim_word_42fa128_set,sim,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08003e6e,thumb,sim_nothing_003e6e,sim,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08003e70,thumb,network_status_get,sim,L1,inferred: from its code and what it calls
+0x08003e88,thumb,sim_place_431927c_get,sim,L1,inferred: from its code: gives that address; what the value means is not known
+0x08003e8c,thumb,network_listener_add,sim,L1,inferred: from its code and what it calls
+0x08003ef2,thumb,sim_has_service,sim,L1,inferred: from its code and what it calls
+0x08003f28,thumb,sims_ready_for_messages,sim,L1,inferred: from its code and what it calls
+0x08003f4e,thumb,sim_word_42fa12c_get,sim,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08003f56,thumb,sim_word_42fa12c_set,sim,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x08003f5e,thumb,sims_problems_seen,sim,L1,inferred: from its code and what it calls
+0x08003f92,thumb,sim_word_42fa130_get,sim,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08003f9a,thumb,first_start_flag_take,sim,L1,inferred: from its code and what it calls
+0x08003fbe,thumb,first_start_flag_write,sim,L1,inferred: from its code and what it calls
+0x08003fca,thumb,sim_service_lost_event,sim,L1,inferred: from its code and what it calls
+0x08004062,thumb,sim_registration_failed_event,sim,L1,inferred: from its code and what it calls
+0x080040ba,thumb,network_listeners_call,sim,L1,inferred: from its code
+0x080040e8,thumb,signal_level_event,sim,L1,inferred: from its code and what it calls
+0x0800417c,thumb,sim_problem_note_queue,sim,L1,inferred: from its code and what it calls
+0x080043dc,thumb,number_box_window_2,sim,L1,inferred: from its code
+0x080043f2,thumb,phone_code_check_window,sim,L1,inferred: from its code and what it calls
+0x080627c8,thumb,sim_read_place_is_allowed,sim,L1,inferred: from its code and what it calls
+0x08062808,thumb,sim_write_place_is_allowed,sim,L1,inferred: from its code and what it calls
+0x08062848,thumb,sim_service_is_on,sim,L1,inferred: from its code
+0x0806286c,thumb,sim_file_to_place,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080629a8,thumb,sim_file_to_place_usim,sim,L1,inferred: from its code and what it calls
+0x080629ee,thumb,sim_message_waiting_read,sim,L1,inferred: from its code and what it calls
+0x08062b7c,thumb,sim_divert_flags_read,sim,L1,inferred: from its code and what it calls
+0x08062e68,thumb,sim_message_waiting_write,sim,L1,inferred: from its code and what it calls
+0x08063006,thumb,sim_divert_flags_write,sim,L1,inferred: from its code and what it calls
+0x08063338,thumb,sim_card_2g_select,sim,L1,inferred: from its code and what it calls
+0x0806337c,thumb,sim_start_files_read,sim,L1,inferred: from its code and what it calls
+0x0806375c,thumb,sim_pin_command_run,sim,L1,inferred: from its code and what it calls
+0x0806390e,thumb,sim_pin_counts_after,sim,L1,inferred: from its code and what it calls
+0x08063a28,thumb,sim_start_identity_check,sim,L1,inferred: from its code and what it calls
+0x08063b80,thumb,sim_start_abilities_read,sim,L1,inferred: from its code and what it calls
+0x08063f52,thumb,sim_start_answer_make,sim,L1,inferred: from its code and what it calls
+0x08064354,thumb,sim_poll_time_set,sim,L1,inferred: from its code and what it calls
+0x080644d0,thumb,sim_signal_a1f3_send,sim,L1,inferred: from its code and what it calls
+0x0806455a,thumb,sim_restore_after_reset,sim,L1,inferred: from its code and what it calls
+0x08064650,thumb,sim_usim_application_find,sim,L1,inferred: from its code and what it calls
+0x080648cc,thumb,sim_card_usim_select,sim,L1,inferred: from its code and what it calls
+0x08064c7a,thumb,sim_isim_application_find,sim,L1,inferred: from its code and what it calls
+0x08065090,thumb,sim_state_clear,sim,L1,inferred: from its code and what it calls
+0x080655fe,thumb,sim_error_is_card_gone,sim,L1,inferred: from its code
+0x08065616,thumb,sim_home_plmns_read,sim,L1,inferred: from its code and what it calls
+0x080656c6,thumb,sim_location_read,sim,L1,inferred: from its code and what it calls
+0x08065738,thumb,sim_imsi_read,sim,L1,inferred: from its code and what it calls
+0x08065788,thumb,sim_restart_flags_set,sim,L1,inferred: from its code
 0x080657ac,thumb,sim_result_send,sim,L3,"void (*result): sends T_P_SIM what the driver has: how the start of a card went, the answer to a command, or an error; observed: tools/drivers.py sim: runs once for each answer and each start of the test card"
+0x08065892,thumb,sim_present_check_timer_out,sim,L1,inferred: from its code and what it calls
+0x080658ba,thumb,sim_idle_timer_out,sim,L1,inferred: from its code and what it calls
+0x080658ea,thumb,sim_restart_wait_timer_out,sim,L1,inferred: from its code and what it calls
+0x08065914,thumb,sim_poll_timer_out,sim,L1,inferred: from its code and what it calls
 0x08065944,thumb,sim_place_get,sim,L2,int (sim): the place of a SIM: the other one when item 0x1e7 swaps them; inferred: from its code
+0x0806595c,thumb,sim_data_clear,sim,L1,inferred: from its code and what it calls
 0x08065aa0,thumb,sim_prepare,sim,L2,"void (sim): prepares a SIM: item 0x25f, its place and its five timers; inferred: from its code"
+0x08065c4c,thumb,sim_sleep_allow,sim,L1,inferred: from its code and what it calls
+0x08065c5e,thumb,sim_idle_begin,sim,L1,inferred: from its code and what it calls
+0x08065d1c,thumb,sim_power_off_wait,sim,L1,inferred: from its code and what it calls
+0x08065df6,thumb,sim_mutex_get,sim,L1,inferred: from its code and what it calls
+0x08065e22,thumb,sim_task_absent_loop,sim,L1,inferred: from its code and what it calls
+0x08065ee4,thumb,sim_poll_restart_slow,sim,L1,inferred: from its code and what it calls
+0x08065f0e,thumb,sim_answer_3_clear,sim,L1,inferred: from its code and what it calls
+0x08065f1a,thumb,sim_answer_1_clear,sim,L1,inferred: from its code and what it calls
+0x08065f26,thumb,sim_answer_2_clear,sim,L1,inferred: from its code and what it calls
+0x08065f32,thumb,sim_restore,sim,L1,inferred: from its code and what it calls
+0x08066194,thumb,sim_reset_retry,sim,L1,inferred: from its code and what it calls
+0x08066242,thumb,sim_error_event,sim,L1,inferred: from its code and what it calls
+0x080662ac,thumb,sim_task_error_loop,sim,L1,inferred: from its code and what it calls
+0x08066336,thumb,sim_present_note_send,sim,L1,inferred: from its code and what it calls
+0x08066378,thumb,sim_card_start_failed,sim,L1,inferred: from its code and what it calls
+0x08066436,thumb,sim_present_check_period_read,sim,L1,inferred: from its code and what it calls
 0x0806650c,thumb,sim_card_begin,sim,L1,"inferred: starts a card: finds out whether it is a USIM first, or last when item 0x1e7 says so"
+0x08066952,thumb,sim_task_begin_loop,sim,L1,inferred: from its code and what it calls
+0x080671c8,thumb,sim_task_restart_loop,sim,L1,inferred: from its code and what it calls
+0x08067272,thumb,sim_restart_wait_timer_start,sim,L1,inferred: from its code and what it calls
+0x080672ae,thumb,sim_restart_wait_timer_stop,sim,L1,inferred: from its code and what it calls
+0x080672c8,thumb,sim_restart_wait_is_on,sim,L1,inferred: from its code and what it calls
+0x080672de,thumb,sim_call_control_is_on,sim,L1,inferred: from its code and what it calls
 0x08067302,thumb,cphs_is_off,sim,L2,int (void): 1 when item 0x25f is 0; inferred: from its code
 0x08067314,thumb,sim_cphs_service_has,sim,L2,"int (sim, file): whether the SIM has a file of CPHS, by the services it told; 0 for all of them when they are off; inferred: from its code"
+0x080673fc,thumb,sim_card_event_wait,sim,L1,inferred: from its code and what it calls
+0x08067408,thumb,sim_begin_signal_send,sim,L1,inferred: from its code and what it calls
+0x08067430,thumb,sim_sleep_forbid,sim,L1,inferred: from its code and what it calls
+0x08067452,thumb,sim_mutexes_create,sim,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08067494,thumb,sim_places_load,sim,L2,"void (void): takes from item 0x1e7, once, whether the two SIMs are swapped and how a card is tried; inferred: from its code"
+0x08067502,thumb,sim_idle_timer_stop,sim,L1,inferred: from its code and what it calls
+0x08067524,thumb,sim_mutex_put,sim,L1,inferred: from its code and what it calls
+0x08067544,thumb,sim_signal_wait,sim,L1,inferred: from its code and what it calls
+0x0806755e,thumb,sim_card_gone_report,sim,L1,inferred: from its code and what it calls
+0x080675aa,thumb,sim_card_off_for,sim,L1,inferred: from its code and what it calls
+0x0807d918,thumb,phonebook_note_e03_give,sim,L1,inferred: from its code and what it calls
+0x0807d936,thumb,phonebook_note_e00_give,sim,L1,inferred: from its code and what it calls
+0x0807d95c,thumb,phonebook_note_e01_give,sim,L1,inferred: from its code and what it calls
+0x0807d980,thumb,phonebook_note_e02_give,sim,L1,inferred: from its code and what it calls
+0x0807d9a4,thumb,phonebook_note_e04_give,sim,L1,inferred: from its code and what it calls
+0x0807d9c2,thumb,phonebook_note_e0d_give,sim,L1,inferred: from its code and what it calls
+0x0807d9d2,thumb,phonebook_note_e11_give,sim,L1,inferred: from its code and what it calls
+0x0807da02,thumb,sim_file_record_note_give,sim,L1,inferred: from its code and what it calls
+0x0807dae8,thumb,sim_file_note_give,sim,L1,inferred: from its code and what it calls
+0x0807db4a,thumb,sim_file_write_note_give,sim,L1,inferred: from its code and what it calls
+0x0807db9a,thumb,sim_provider_name_note_give,sim,L1,inferred: from its code and what it calls
+0x0807dcf0,thumb,phonebook_ready_give,sim,L1,inferred: from its code and what it calls
+0x0807dd38,thumb,sim_file_written_keep,sim,L1,inferred: from its code and what it calls
+0x0807df7c,thumb,sim_file_write_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807e150,thumb,sim_file_of_place,sim,L1,inferred: from its code and what it calls
+0x0807e29a,thumb,sim_user_plmns_take,sim,L1,inferred: from its code and what it calls
+0x0807e33a,thumb,sim_name_bytes_copy,sim,L1,inferred: from its code and what it calls
+0x0807e376,thumb,sim_flags_unpack,sim,L1,inferred: from its code and what it calls
+0x0807e3ce,thumb,sim_file_read_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807e5b6,thumb,recent_calls_write_next,sim,L1,inferred: from its code and what it calls
+0x0807e6cc,thumb,phonebook_delete_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807e866,thumb,recent_calls_insert_and_write,sim,L1,inferred: from its code and what it calls
+0x0807e986,thumb,phonebook_write_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807eb4a,thumb,phonebook_read_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807ed64,thumb,fixed_dialling_switch_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807ee18,thumb,phonebook_store_alloc,sim,L1,inferred: from its code and what it calls
+0x0807eeae,thumb,phonebook_info_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807f27c,thumb,sim_place_of_file,sim,L1,inferred: from its code and what it calls
+0x0807f35e,thumb,sim_file_6f9f_written_take,sim,L1,inferred: from its code and what it calls
+0x0807f3b4,thumb,sim_file_record_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807f3fa,thumb,sim_plmn_selector_take,sim,L1,inferred: from its code and what it calls
+0x0807f46a,thumb,sim_customer_profile_take,sim,L1,inferred: from its code and what it calls
+0x0807f4f0,thumb,sim_divert_flags_take,sim,L1,inferred: from its code and what it calls
+0x0807f564,thumb,sim_plmn_name_take,sim,L1,inferred: from its code and what it calls
+0x0807f5da,thumb,sim_plmn_short_name_take,sim,L1,inferred: from its code and what it calls
+0x0807f65c,thumb,sim_info_flags_take,sim,L1,inferred: from its code and what it calls
+0x0807f6c8,thumb,sim_waiting_indication_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807f722,thumb,recent_calls_count_set,sim,L1,inferred: from its code
+0x0807f736,thumb,recent_calls_delete_answer_take,sim,L1,inferred: from its code and what it calls
+0x0807f7d4,thumb,phonebook_write_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f824,thumb,phonebook_read_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f868,thumb,phonebook_delete_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f8ac,thumb,sim_signal_161b_send,sim,L1,inferred: from its code and what it calls
+0x0807f8ea,thumb,phonebook_info_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f928,thumb,sim_file_read_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f966,thumb,sim_file_write_req_send,sim,L1,inferred: from its code and what it calls
+0x0807f9c0,thumb,sim_signal_1603_send,sim,L1,inferred: from its code and what it calls
+0x0807fa08,thumb,sim_sms_info_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fa3e,thumb,sim_sms_read_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fa78,thumb,sim_sms_write_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fac6,thumb,sim_sms_overwrite_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fb12,thumb,sim_sms_status_set_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fb50,thumb,sim_sms_params_read_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fb8a,thumb,sim_sms_params_write_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fbe0,thumb,sim_sms_status_read_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fc14,thumb,sim_sms_status_write_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fc52,thumb,sim_poll_mode_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fc8c,thumb,sim_application_req_send,sim,L1,inferred: from its code and what it calls
+0x0807fe5c,thumb,sim_signal_1663_send,sim,L1,inferred: from its code and what it calls
+0x0807feb0,thumb,sim_signal_1673_send,sim,L1,inferred: from its code and what it calls
+0x0807feee,thumb,sim_signal_1674_send,sim,L1,inferred: from its code and what it calls
 0x080817e0,thumb,sim_lock_settings_store,sim,L2,int (*from): writes 0x744 bytes as item 0x1f0; inferred: from its code
+0x080817f6,thumb,sim_lock_bit_first_get,sim,L1,inferred: from its code
+0x0808182c,thumb,sim_lock_code_digest_make,sim,L1,inferred: from its code and what it calls
 0x08081954,thumb,sim_lock_state_reset,sim,L2,"int (void): switches on the locks that the record has, without wrong codes, and writes item 0x1f1; inferred: from its code"
 0x080819ce,thumb,sim_lock_load,sim,L2,"int (void): checks the SIM lock's record in the parameter sector, copies its settings to 0x0436ece8, and joins them with items 0x1f1 and 0x1f2; 1, or 0 for a broken one; inferred: from its code"
 0x08081b06,thumb,sim_lock_state_get,sim,L2,"int (*to): how many tries there are, and of each lock whether it is on, its wrong codes and its wait; inferred: from its code"
+0x08081b9c,thumb,sim_lock_records_copy,sim,L1,inferred: from its code and what it calls
 0x08081bb8,thumb,sim_lock_counts_set,sim,L2,"int (lock, a, b): changes the two numbers of one of the locks 1, 2, 4, 8 and 16 in item 0x1f1; inferred: from its code"
 0x08081c18,thumb,sim_lock_code_check,sim,L2,"int (sim, lock, *code): whether a code ends a lock, in one of two ways by the third word of item 0x1f2; inferred: from its code"
+0x08081c82,thumb,sim_lock_unlock_try,sim,L1,inferred: from its code and what it calls
+0x08081de0,thumb,sim_lock_lock_try,sim,L1,inferred: from its code and what it calls
 0x08081f4a,thumb,sim_lock_check,sim,L2,"int (sim, country and network, digits, group 1, group 2, *subscriber): whether a card gets past the locks that are on; 0x1b when it does; inferred: from its code"
+0x080821ea,thumb,sim_lock_own_card_bind,sim,L1,inferred: from its code and what it calls
+0x08082252,thumb,sim_lock_identity_4_get,sim,L1,inferred: from its code and what it calls
+0x08082262,thumb,sim_lock_settings_are_good,sim,L1,inferred: from its code and what it calls
+0x08082278,thumb,sim_lock_cards_are_good,sim,L1,inferred: from its code and what it calls
 0x0808228e,thumb,sim_lock_state_store,sim,L2,"int (*from): writes item 0x1f1, 104 bytes; inferred: from its code"
+0x080822ac,thumb,sim_lock_network_listed,sim,L1,inferred: from its code and what it calls
+0x08082330,thumb,sim_lock_identity_listed,sim,L1,inferred: from its code and what it calls
+0x080823b6,thumb,imei_to_hex_text,sim,L1,inferred: from its code
 0x08082410,thumb,sim_lock_code_set,sim,L2,"int (*record, *code, lock, keep): copies a code of 17 bytes to its lock's place and writes item 0x1f2; inferred: from its code"
+0x08082490,thumb,sim_lock_card_can_bind,sim,L1,inferred: from its code and what it calls
+0x080beac4,thumb,sim_status_words_note,sim,L1,inferred: from its code and what it calls
+0x080beb24,thumb,sim_error_of_answer,sim,L1,inferred: from its code and what it calls
+0x080becaa,thumb,sim_status_words_check,sim,L1,inferred: from its code and what it calls
+0x080beefc,thumb,sim_waiting_signals_sort,sim,L1,inferred: from its code and what it calls
+0x080befca,thumb,sim_signals_kept_clear,sim,L1,inferred: from its code and what it calls
+0x080befe4,thumb,sim_signals_waiting_clear,sim,L1,inferred: from its code and what it calls
+0x080bf000,thumb,sim_answer_wait,sim,L1,inferred: from its code and what it calls
+0x080bf14e,thumb,sim_command_start,sim,L1,inferred: from its code and what it calls
+0x080bf18a,thumb,sim_command_head_make,sim,L1,inferred: from its code and what it calls
+0x080bf1ec,thumb,sim_command_raw_run,sim,L1,inferred: from its code and what it calls
+0x080bf29c,thumb,sim_command_raw_do,sim,L1,inferred: from its code and what it calls
+0x080bf326,thumb,sim_signal_lists_init,sim,L1,inferred: from its code and what it calls
+0x080bf33e,thumb,sim_status_words_join,sim,L1,inferred: from its code and what it calls
+0x080bf376,thumb,sim_command_memory_take,sim,L1,inferred: from its code
+0x080bf39c,thumb,sim_file_access_read,sim,L1,inferred: from its code
+0x080bf732,thumb,sim_answer_keep,sim,L1,inferred: from its code and what it calls
+0x080bf77c,thumb,sim_binary_read,sim,L1,inferred: from its code and what it calls
+0x080bfcb4,thumb,sim_file_access_check,sim,L1,inferred: from its code and what it calls
+0x080bff7c,thumb,sim_pin_command_send,sim,L1,inferred: from its code and what it calls
+0x080c00aa,thumb,sim_file_access_compact_read,sim,L1,inferred: from its code
+0x080c0154,thumb,sim_file_security_read,sim,L1,inferred: from its code and what it calls
+0x080c0192,thumb,sim_file_life_read,sim,L1,inferred: from its code
+0x080c01e6,thumb,sim_file_id_read,sim,L1,inferred: from its code
+0x080c0204,thumb,sim_file_descriptor_read,sim,L1,inferred: from its code
+0x080c0256,thumb,sim_file_pin_state_read,sim,L1,inferred: from its code
+0x080c036a,thumb,sim_file_control_read,sim,L1,inferred: from its code and what it calls
+0x080c05a0,thumb,sim_file_head_2g_read,sim,L1,inferred: from its code and what it calls
+0x080c0614,thumb,sim_file_select,sim,L1,inferred: from its code and what it calls
+0x080c0db6,thumb,sim_signal_kept_take,sim,L1,inferred: from its code and what it calls
+0x080c0dc4,thumb,sim_signal_waiting_take,sim,L1,inferred: from its code and what it calls
+0x080c0de0,thumb,sim_signals_waiting_drop_until,sim,L1,inferred: from its code and what it calls
+0x080c0e04,thumb,sim_signal_waiting_put,sim,L1,inferred: from its code and what it calls
+0x080c0e14,thumb,sim_signals_waiting_filter,sim,L1,inferred: from its code and what it calls
+0x080c0e68,thumb,sim_card_kind_find,sim,L1,inferred: from its code and what it calls
+0x080c0f64,thumb,sim_file_update,sim,L1,inferred: from its code and what it calls
+0x080c12d0,thumb,sim_file_increase,sim,L1,inferred: from its code and what it calls
+0x080c13f0,thumb,sim_file_rehabilitate,sim,L1,inferred: from its code and what it calls
+0x080c14f8,thumb,sim_file_search,sim,L1,inferred: from its code and what it calls
+0x080c1768,thumb,sim_pin_verify,sim,L1,inferred: from its code and what it calls
+0x080c1918,thumb,sim_pin_change,sim,L1,inferred: from its code and what it calls
+0x080c1aba,thumb,sim_pin_disable,sim,L1,inferred: from its code and what it calls
+0x080c1bf8,thumb,sim_pin_enable,sim,L1,inferred: from its code and what it calls
+0x080c1d36,thumb,sim_pin_unblock,sim,L1,inferred: from its code and what it calls
+0x080c1f2a,thumb,sim_authenticate_3g,sim,L1,inferred: from its code and what it calls
+0x080c217a,thumb,sim_authenticate_2g,sim,L1,inferred: from its code and what it calls
+0x080c237e,thumb,sim_application_select,sim,L1,inferred: from its code and what it calls
+0x080c264e,thumb,sim_profile_download,sim,L1,inferred: from its code and what it calls
+0x080c2754,thumb,sim_envelope_send,sim,L1,inferred: from its code and what it calls
+0x080c297c,thumb,sim_terminal_response_send,sim,L1,inferred: from its code and what it calls
+0x080c2ab6,thumb,sim_file_read_by_path_2g,sim,L1,inferred: from its code and what it calls
+0x080c2e4c,thumb,sim_file_read_by_path,sim,L1,inferred: from its code and what it calls
+0x080c32b8,thumb,sim_file_read_any,sim,L1,inferred: from its code and what it calls
+0x080c32ea,thumb,sim_file_access_state_clear,sim,L1,inferred: from its code
+0x080c3324,thumb,sim_file_kept_clear,sim,L1,inferred: from its code and what it calls
+0x080c3338,thumb,sim_error_to_class,sim,L1,inferred: from its code
+0x080c3366,thumb,sim_answer_wait_and_stop,sim,L1,inferred: from its code and what it calls
+0x080c337a,thumb,sim_command_memory_clear,sim,L1,inferred: from its code
+0x080c3396,thumb,sim_file_reference_read,sim,L1,inferred: from its code
+0x080c341a,thumb,sim_life_status_tag_read,sim,L1,inferred: from its code
+0x080c3440,thumb,sim_file_head_get,sim,L1,inferred: from its code and what it calls
+0x080c3474,thumb,sim_file_read,sim,L1,inferred: from its code and what it calls
+0x080c3514,thumb,sim_record_read,sim,L1,inferred: from its code and what it calls
+0x080c35ba,thumb,sim_file_search_checked,sim,L1,inferred: from its code and what it calls
+0x080c3688,thumb,sim_file_write,sim,L1,inferred: from its code and what it calls
+0x080c372a,thumb,sim_record_write,sim,L1,inferred: from its code and what it calls
+0x080c37d4,thumb,sim_file_increase_checked,sim,L1,inferred: from its code and what it calls
+0x080c3818,thumb,sim_file_rehabilitate_checked,sim,L1,inferred: from its code and what it calls
+0x080c385a,thumb,sim_records_info_get,sim,L1,inferred: from its code and what it calls
+0x080c3970,thumb,sim_entry_4305932_set,sim,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x080c3976,thumb,sim_entry_4305932_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080c4270,thumb,sim_phonebook_state_get,sim,L1,inferred: from its code and what it calls
+0x080c42a4,thumb,sim_phonebook_used_find,sim,L1,inferred: from its code and what it calls
+0x080c43a0,thumb,sim_phonebook_extension_users,sim,L1,inferred: from its code and what it calls
+0x080c445c,thumb,sim_entry_4305952_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080c4464,thumb,sim_phonebook_2_files_get,sim,L1,inferred: from its code and the texts it uses
+0x080c4584,thumb,sim_phonebook_place_get,sim,L1,inferred: from its code
+0x080c4590,thumb,sim_phonebook_1_files_get,sim,L1,inferred: from its code and the texts it uses
+0x080c46bc,thumb,sim_phonebook_files_get,sim,L1,inferred: from its code and what it calls
+0x080c4b32,thumb,sim_phonebook_number_write,sim,L1,inferred: from its code and what it calls
+0x080c549e,thumb,sim_phonebook_is_hidden,sim,L1,inferred: from its code and what it calls
+0x080c552a,thumb,sim_fixed_dialling_is_on,sim,L1,inferred: from its code and what it calls
+0x080c567a,thumb,sim_returns_0_0c567a,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080c5680,thumb,sim_phonebook_1_files_set,sim,L1,inferred: from its code and the texts it uses
+0x080c5786,thumb,sim_phonebook_flags_set,sim,L1,inferred: from its code and what it calls
+0x080c5892,thumb,sim_phonebook_2_files_set,sim,L1,inferred: from its code and the texts it uses
+0x080c59b6,thumb,sim_phonebook_files_read,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080c5ca2,thumb,sim_phonebook_load,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080c5fb0,thumb,sim_phonebook_block_get,sim,L1,inferred: from its code and what it calls
+0x080c603c,thumb,sim_phonebook_state_clear,sim,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080c60d8,thumb,sim_phonebook_used_clear,sim,L1,inferred: from its code and what it calls
+0x080c6124,thumb,sim_phonebook_used_clear_1,sim,L1,inferred: from its code and what it calls
+0x080c613e,thumb,sim_phonebook_service_get,sim,L1,inferred: from its code and what it calls
+0x080c6156,thumb,sim_phonebook_extension_free_find,sim,L1,inferred: from its code and what it calls
+0x080c6226,thumb,sim_phonebook_file_get,sim,L1,inferred: from its code and what it calls
+0x080c623c,thumb,sim_phonebook_word_4_get,sim,L1,inferred: from its code and what it calls
+0x080c6254,thumb,sim_phonebook_extension_file_get,sim,L1,inferred: from its code and what it calls
+0x080c626c,thumb,sim_phonebook_number_length_get,sim,L1,inferred: from its code
+0x080c62e4,thumb,sim_phonebook_extension_bytes_mark,sim,L1,inferred: from its code
+0x080c6318,thumb,sim_speed_choose,sim,L1,inferred: from its code
 0x080c63fa,thumb,sim_answer_clear,sim,L3,"void (card): forgets the bytes that came; observed: tools/drivers.py sim: runs, returns 0x1"
 0x080c641c,thumb,sim_answer_send,sim,L3,"void (card): hands on the answer to a command, data and two bytes of status (0x080657ac), and stops the waits (0x0400780c); observed: tools/drivers.py sim: writes 0x8900002c, 0x89000018 and 0x89000024, calls 0x080657ac, 0x080c63fa and 0x0400780c"
+0x080c650c,thumb,sim_reset_release,sim,L1,inferred: from its code and what it calls
 0x080c6536,thumb,sim_answer_wait_2,sim,L2,"void (void): a timer's function for the second card: lets the card run (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c70a4); inferred: from its code"
 0x080c659c,thumb,sim_answer_wait_1,sim,L3,"void (void): a timer's function for the first card: lets the card run (0x04007370), turns receiving on and gives it 300 ms to answer (0x080c6ef2); observed: tools/drivers.py tour: writes 0x89000018, 0x89000010 and 0x81000008 first, reads 0x89000018 and 0x89000010"
 0x080c65fa,thumb,sim_clock_stop_set,sim,L3,"void (card, high): 0x04007466 for the pins of that card; observed: tools/drivers.py tour: writes 0x8b000220, calls 0x04007466"
 0x080c661a,thumb,sim_card_select,sim,L3,"void (card): turns the block to one of two cards, if it had the other: stops the clock, puts that card's settings back into +0x18 and changes the pins (0x04007970); observed: tools/drivers.py tour: writes 0x8b0001e0 and 0x89000018, calls 0x0400728a, 0x04007970 and 0x040074f2, as nothing was chosen before; no run chooses the second card"
 0x080c66f2,thumb,sim_card_off,sim,L3,"void (card): stops all and switches a card off: reset down, clock off, contacts low, supply off, with a pause after each; observed: tools/drivers.py tour: writes 0x89000010, 0x89000018, 0x8b000220, 0x8900001c and 0x82001448, calls 0x04007370, 0x04007276 and others"
+0x080c67ec,thumb,sim_coding_toggle_for,sim,L1,inferred: from its code and what it calls
+0x080c67fa,thumb,sim_activate_2,sim,L1,inferred: from its code and what it calls
+0x080c6840,thumb,sim_activate_1,sim,L1,inferred: from its code and what it calls
+0x080c6876,thumb,sim_card_settings_reset,sim,L1,inferred: from its code
 0x080c689e,thumb,sim_card_start,sim,L3,"int (step, card, why): starts a card once its supply is on; why is 0 for the first time, else what to try another way: 1 the voltage, 2 the coding of the bits, 3 the parity; 0 when no tries are left; observed: tools/drivers.py sim-retry: returns 0x1, calls 0x04007518, 0x040073d4, 0x040075a0 and 0x040073a0"
+0x080c6aaa,thumb,sim_atr_byte_take,sim,L1,inferred: from its code and what it calls
 0x080c6b70,thumb,sim_start_result,sim,L3,"void (card, result): tells T_P_SIM how the start of a card went: 0 it works; observed: tools/drivers.py sim: runs with result 0, calls 0x080657ac; without a card (tour) the result is 3"
+0x080c6bac,thumb,sim_atr_is_whole,sim,L1,inferred: from its code and what it calls
+0x080c6d2e,thumb,sim_atr_dma_check,sim,L1,inferred: from its code and what it calls
 0x080c6ef2,thumb,sim_answer_timeout_1,sim,L3,"void (what): a timer's function for the first card: its time is up: by what was waited for, tries again another way or gives up; observed: tools/drivers.py tour: writes 0x20e0000c, 0x20e00014 and 0x20e00010 first, reads 0x20e00004 and 0x20e00008"
+0x080c6ff6,thumb,sim_atr_unknown_check,sim,L1,inferred: from its code and what it calls
 0x080c70a4,thumb,sim_answer_timeout_2,sim,L2,"void (what): a timer's function for the second card: its time is up: by what was waited for, tries again another way or gives up; inferred: from its code"
+0x080c7188,thumb,sim_answer_dma_done,sim,L1,inferred: from its code and what it calls
+0x080c72d8,thumb,sim_send_dma_rest,sim,L1,inferred: from its code and what it calls
+0x080c7348,thumb,sim_send_dma_next,sim,L1,inferred: from its code and what it calls
+0x080c73ea,thumb,sim_procedure_byte_take,sim,L1,inferred: from its code and what it calls
 0x080c7524,thumb,sim_receive_done_2,sim,L2,void (void): what the DMA calls when all came from the second card: stops the channel and the timer and hands the answer on; inferred: from its code
 0x080c75a8,thumb,sim_send_done_2,sim,L2,"void (void): what the DMA calls when all is sent to the second card: stops the channel and sets it up for the answer, with a timer; inferred: from its code"
 0x080c7688,thumb,sim_receive_done_1,sim,L2,void (void): what the DMA calls when all came from the first card: stops the channel and the timer and hands the answer on; inferred: from its code
 0x080c76fc,thumb,sim_send_done_1,sim,L2,"void (void): what the DMA calls when all is sent to the first card: stops the channel and sets it up for the answer, with a timer; inferred: from its code"
 0x080c77cc,thumb,sim_dma_settings_make,sim,L3,"void (card, send_done, receive_done, ...): the settings of the SIM's two DMA channels, from and to 0x89000000, and takes the channels; observed: tools/drivers.py tour: writes 0x20102018, 0x2010201c and 0x2010108c first, reads 0x2010108c and 0x201010cc"
+0x080c78b4,thumb,sim_card_start_with_voltage,sim,L1,inferred: from its code and what it calls
 0x080c78e4,thumb,sim_card_silent,sim,L3,"void (card): interrupt bit 4: error 4 while a command waits, else another try 300 ms later; observed: tools/drivers.py sim-retry: calls 0x080c9166 with error 4, for the card that is silent after its first command"
+0x080c79a4,thumb,sim_timers_stop,sim,L1,inferred: from its code and what it calls
 0x080c7a8c,thumb,sim_card_end,sim,L3,void (card): stops the timers and switches the card off (0x080c66f2); observed: tools/drivers.py tour: calls 0x080c66f2
 0x080c7ac0,thumb,sim_byte_wrong,sim,L2,"void (card): interrupt bit 2, a byte with a wrong parity: error 4 while a command waits, else another try 300 ms later; inferred: from its code"
+0x080c7bbe,thumb,sim_entry_4305aac_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080c7bc8,thumb,sim_status_words_are_known,sim,L1,inferred: from its code
 0x080c7d16,thumb,sim_send_more,sim,L3,"void (card): interrupt bit 1: puts what is left of a command, or as much as has place, into the FIFO; observed: tools/drivers.py sim: writes 0x89000000, 0x89000018 and 0x89000010, reads 0x89000040, calls 0x040072a0"
+0x080c7d94,thumb,sim_entry_43059b5_set,sim,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x080c7d9a,thumb,sim_entry_43059b3_set,sim,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
 0x080c7da2,thumb,sim_received_handle,sim,L3,"void (card): goes through the bytes that came: the answer to reset, the card's yes to a faster rate, or the answer to a command, until it is complete; observed: tools/drivers.py sim: runs with the 6 bytes of the test card's answer to reset, and with its answers to commands"
 0x080c844e,thumb,sim_bytes_take,sim,L3,"void (card): takes the bytes from the ring: the instruction sent back lets the data follow (0x080c7d16), 0x60 is a card that needs time, others are its answer (0x080c7da2); observed: tools/drivers.py sim: calls 0x04006e46, 0x04006e02 and 0x080c7da2"
 0x080c86a8,thumb,sim_event,sim,L3,"void (*event): line 17's callback: a switch over what the SIM's handler saw, which tells the task of the card; observed: tools/drivers.py sim: runs once for each event, calls 0x04006e46 and 0x04006e02"
@@ -117,12 +491,364 @@ address,kind,name,module,level,evidence
 0x080c87f2,thumb,sim_driver_open,sim,L3,"int (card): the SIM's driver for its task: opens the block, line 17 and the DMA the first time, with 0x080c86a8 as its callback; observed: tools/drivers.py tour: writes 0x82001448, 0x82001454 and 0x8b0010a8 first, reads 0x82001448 and 0x82001454, returns 0x0"
 0x080c8bbe,thumb,sim_card_power,sim,L3,"void (step, card): switches a card's supply on, and has a timer start the block; observed: tools/drivers.py tour: writes 0x82001448, calls 0x0400749e and 0x04007980"
 0x080c8ca6,thumb,sim_command_send,sim,L3,"void (card, *command): starts the clock and sends a command's five bytes, through the FIFO, or the DMA with a card that agreed to a faster rate; observed: tools/drivers.py sim: runs for each of the six commands that the test card gets, calls 0x080c932c, 0x04007616 and 0x040072a0"
+0x080c8f34,thumb,sim_answer_byte_2_get,sim,L1,inferred: from its code and what it calls
+0x080c8f42,thumb,sim_byte_8_get,sim,L1,inferred: from its code
+0x080c8f56,thumb,sim_returns_0_0c8f56,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080c8f5a,thumb,sim_driver_state_clear,sim,L1,inferred: from its code
+0x080c8f8c,thumb,sim_place_get_for_1,sim,L1,inferred: from its code and what it calls
+0x080c8f9e,thumb,sim_place_get_for_2,sim,L1,inferred: from its code and what it calls
+0x080c8fb0,thumb,sim_nothing_0c8fb0,sim,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080c8fb2,thumb,sim_levels_get_for,sim,L1,inferred: from its code and what it calls
+0x080c8fc0,thumb,sim_card_restart_state,sim,L1,inferred: from its code and what it calls
+0x080c9028,thumb,sim_card_restart,sim,L1,inferred: from its code and what it calls
+0x080c9138,thumb,sim_byte_43059a5_put_1,sim,L1,inferred: from its code
+0x080c9142,thumb,sim_entry_43059c9_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080c914a,thumb,sim_entry_43059c9_set,sim,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x080c9152,thumb,sim_slot_get,sim,L1,inferred: from its code
 0x080c9166,thumb,sim_error_send,sim,L3,"void (card, error): tells T_P_SIM of an error; observed: tools/drivers.py sim-retry: runs with error 4, calls 0x080657ac"
+0x080c918a,thumb,sim_voltage_set_for,sim,L1,inferred: from its code and what it calls
+0x080c91aa,thumb,sim_answer_state_clear,sim,L1,inferred: from its code
+0x080c91c2,thumb,sim_send_state_clear,sim,L1,inferred: from its code and what it calls
+0x080c91dc,thumb,sim_card_off_if_known,sim,L1,inferred: from its code and what it calls
+0x080c91f2,thumb,sim_card_state_clear,sim,L1,inferred: from its code and what it calls
 0x080c9242,thumb,sim_byte_refused,sim,L2,"void (card): interrupt bit 3, the card refused a byte: error 3 while a command waits, and the card goes off; else another try; inferred: from its code"
+0x080c92ae,thumb,sim_send_byte_next,sim,L1,inferred: from its code and what it calls
 0x080c932c,thumb,sim_clock_on_wait,sim,L3,"void (card): starts the card's clock (0x04007262) and waits 2 ms; observed: tools/drivers.py sim: writes 0x8900001c, calls 0x04007262"
+0x080ec990,thumb,sim_file_decode,sim,L1,inferred: from its code and what it calls: the table it calls through has a decoder for each kind of file
+0x080ec9e2,thumb,sim_file_iccid_decode,sim,L1,inferred: from its code and what it calls
+0x080ec9fc,thumb,sim_file_dir_decode,sim,L1,inferred: from its code and what it calls
+0x080eca9e,thumb,sim_file_language_pairs_decode,sim,L1,inferred: from its code and what it calls
+0x080ecaf0,thumb,sim_file_language_codes_decode,sim,L1,inferred: from its code
+0x080ecb2c,thumb,sim_imsi_decode,sim,L1,inferred: from its code and what it calls
+0x080ecc74,thumb,sim_file_imsi_decode,sim,L1,inferred: from its code and what it calls
+0x080eccf0,thumb,sim_file_cipher_key_decode,sim,L1,inferred: from its code and what it calls
+0x080ecd14,thumb,sim_plmn_decode,sim,L1,inferred: from its code
+0x080ecdb0,thumb,sim_file_plmn_list_decode,sim,L1,inferred: from its code and what it calls
+0x080ece5a,thumb,sim_file_one_byte_decode,sim,L1,"inferred: from its code: the period of the home network search, by its place in the table"
+0x080ece6a,thumb,sim_file_meter_maximum_decode,sim,L1,inferred: from its code
+0x080ece86,thumb,sim_file_service_table_decode,sim,L1,inferred: from its code and what it calls
+0x080ecf4c,thumb,sim_file_meter_decode,sim,L1,inferred: from its code
+0x080ecf68,thumb,sim_file_group_1_decode,sim,L1,inferred: from its code and what it calls
+0x080ecf86,thumb,sim_file_group_2_decode,sim,L1,inferred: from its code and what it calls
+0x080ecfa4,thumb,sim_file_unit_price_decode,sim,L1,inferred: from its code and what it calls
+0x080ecfde,thumb,sim_file_cb_ids_decode,sim,L1,inferred: from its code and what it calls
+0x080ed036,thumb,sim_file_provider_name_decode,sim,L1,inferred: from its code and what it calls
+0x080ed04a,thumb,sim_file_cb_download_ids_decode,sim,L1,inferred: from its code and what it calls
+0x080ed0a2,thumb,sim_file_bcch_decode,sim,L1,inferred: from its code and what it calls
+0x080ed0ce,thumb,sim_file_access_class_decode,sim,L1,inferred: from its code
+0x080ed0e4,thumb,sim_file_forbidden_plmns_decode,sim,L1,inferred: from its code and what it calls
+0x080ed172,thumb,sim_file_location_decode,sim,L1,inferred: from its code and what it calls
+0x080ed216,thumb,sim_file_admin_data_decode,sim,L1,inferred: from its code
+0x080ed29c,thumb,sim_file_phase_decode,sim,L1,inferred: from its code
+0x080ed2c0,thumb,sim_returns_2b_0ed2c0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2c4,thumb,sim_returns_2b_0ed2c4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2c8,thumb,sim_returns_2b_0ed2c8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2cc,thumb,sim_returns_2b_0ed2cc,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2d0,thumb,sim_returns_2b_0ed2d0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2d4,thumb,sim_returns_2b_0ed2d4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed2d8,thumb,sim_file_emergency_numbers_decode,sim,L1,inferred: from its code and what it calls
+0x080ed332,thumb,sim_file_cb_ranges_decode,sim,L1,inferred: from its code and what it calls
+0x080ed396,thumb,sim_file_sixteen_bytes_decode,sim,L1,"inferred: from its code and what it calls: four parts of four bytes, each marked when it is not empty"
+0x080ed45a,thumb,sim_returns_2b_0ed45a,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed45e,thumb,sim_returns_0_0ed45e,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed462,thumb,sim_returns_0_0ed462,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed466,thumb,sim_file_tag_length_value_decode,sim,L1,inferred: from its code and what it calls
+0x080ed4d4,thumb,sim_file_network_name_decode,sim,L1,inferred: from its code and what it calls
+0x080ed66a,thumb,sim_file_operator_list_decode,sim,L1,inferred: from its code and what it calls
+0x080ed6c2,thumb,sim_file_mailbox_number_decode,sim,L1,inferred: from its code and what it calls
+0x080ed766,thumb,sim_file_mailbox_ids_decode,sim,L1,inferred: from its code
+0x080ed788,thumb,sim_file_message_waiting_decode,sim,L1,inferred: from its code and what it calls
+0x080ed824,thumb,sim_file_divert_flags_decode,sim,L1,inferred: from its code
+0x080ed858,thumb,sim_file_display_plmns_decode,sim,L1,inferred: from its code and what it calls
+0x080ed904,thumb,sim_returns_2b_0ed904,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed908,thumb,sim_returns_2b_0ed908,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed90c,thumb,sim_returns_2b_0ed90c,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed910,thumb,sim_returns_2b_0ed910,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed914,thumb,sim_returns_2b_0ed914,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed918,thumb,sim_returns_2b_0ed918,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed91c,thumb,sim_returns_2b_0ed91c,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ed920,thumb,sim_number_record_decode,sim,L1,inferred: from its code and what it calls
+0x080ed9d2,thumb,sim_file_adn_decode,sim,L1,inferred: from its code and what it calls
+0x080eda06,thumb,sim_file_fdn_decode,sim,L1,inferred: from its code and what it calls
+0x080eda3a,thumb,sim_file_sms_decode,sim,L1,inferred: from its code and what it calls
+0x080eda98,thumb,sim_file_capability_decode,sim,L1,inferred: from its code and what it calls
+0x080edae0,thumb,sim_file_own_number_decode,sim,L1,inferred: from its code and what it calls
+0x080edb14,thumb,sim_file_sms_parameters_decode,sim,L1,inferred: from its code and what it calls
+0x080edc24,thumb,sim_file_sms_status_decode,sim,L1,inferred: from its code
+0x080edc42,thumb,sim_file_last_dialled_decode,sim,L1,inferred: from its code and what it calls
+0x080edc76,thumb,sim_file_sms_report_decode,sim,L1,inferred: from its code and what it calls
+0x080edc94,thumb,sim_file_service_number_decode,sim,L1,inferred: from its code and what it calls
+0x080edcca,thumb,sim_file_number_extension_decode,sim,L1,inferred: from its code and what it calls
+0x080edd34,thumb,sim_file_barred_number_decode,sim,L1,inferred: from its code and what it calls
+0x080ede0e,thumb,sim_file_nine_byte_items_decode,sim,L1,inferred: from its code: what the items hold isn't clear from the code
+0x080ede98,thumb,sim_returns_38_0ede98,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ede9c,thumb,sim_file_sixty_bytes_decode,sim,L1,"inferred: from its code and what it calls: a copy with its length, the content isn't clear from the code"
+0x080edebe,thumb,sim_file_ten_bytes_decode,sim,L1,"inferred: from its code and what it calls: a copy, the content isn't clear from the code"
+0x080edede,thumb,sim_file_two_bit_fields_decode,sim,L1,"inferred: from its code: four fields of two bits after a type byte, their meaning isn't clear"
+0x080edf1e,thumb,sim_file_half_bytes_high_first_decode,sim,L1,"inferred: from its code: up to four half bytes, their meaning isn't clear"
+0x080edf58,thumb,sim_file_number_with_length_decode,sim,L1,inferred: from its code and what it calls
+0x080ee010,thumb,sim_file_number_and_text_decode,sim,L1,inferred: from its code and what it calls
+0x080ee0bc,thumb,sim_returns_2e_0ee0bc,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee0c0,thumb,sim_file_tagged_pairs_decode,sim,L1,inferred: from its code and what it calls: pairs of a tag up to 6 and a value
+0x080ee2ca,thumb,sim_file_half_bytes_low_first_decode,sim,L1,"inferred: from its code: up to four half bytes, their meaning isn't clear"
+0x080ee308,thumb,sim_file_user_plmns_decode,sim,L1,inferred: from its code and what it calls
+0x080ee3f8,thumb,sim_file_operator_plmns_decode,sim,L1,inferred: from its code and what it calls
+0x080ee4e6,thumb,sim_file_home_plmns_decode,sim,L1,inferred: from its code and what it calls
+0x080ee5c6,thumb,sim_returns_2b_0ee5c6,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5ca,thumb,sim_returns_2b_0ee5ca,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5ce,thumb,sim_returns_2b_0ee5ce,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5d2,thumb,sim_returns_2b_0ee5d2,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5d6,thumb,sim_returns_2b_0ee5d6,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5da,thumb,sim_returns_2b_0ee5da,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5de,thumb,sim_returns_2b_0ee5de,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5e2,thumb,sim_returns_2b_0ee5e2,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5e6,thumb,sim_returns_2b_0ee5e6,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080ee5ea,thumb,sim_file_usim_services_decode,sim,L1,inferred: from its code and what it calls
+0x080eea3a,thumb,sim_file_enabled_services_decode,sim,L1,inferred: from its code
+0x080eea66,thumb,sim_returns_0_0eea66,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080eea6a,thumb,sim_file_text_with_type_decode,sim,L1,"inferred: from its code and what it calls: three bytes, a text and a byte, their meaning isn't clear"
+0x080eeab6,thumb,sim_file_phonebook_reference_decode,sim,L1,inferred: from its code
+0x080eeef6,thumb,sim_file_plmn_list_200_decode,sim,L1,inferred: from its code and what it calls
+0x080eef80,thumb,sim_file_byte_with_length_check_decode,sim,L1,"inferred: from its code and what it calls: one byte, its meaning isn't clear"
+0x080eefa0,thumb,sim_file_tag_80_data_decode,sim,L1,inferred: from its code and what it calls
+0x080eeff8,thumb,sim_returns_0_0eeff8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080eeffc,thumb,sim_file_bit_0_decode,sim,L1,"inferred: from its code: one flag, its meaning isn't clear"
+0x080ef00a,thumb,sim_file_tagged_pairs_7_decode,sim,L1,inferred: from its code and what it calls: pairs of a tag up to 7 and a value
+0x080ef222,thumb,sim_file_bit_0_decode_2,sim,L1,"inferred: from its code: one flag, its meaning isn't clear"
+0x080ef230,thumb,sim_file_tag_a0_decode,sim,L1,inferred: from its code and what it calls
+0x080ef342,thumb,sim_file_apn_list_decode,sim,L1,inferred: from its code and what it calls
+0x080ef36c,thumb,sim_file_up_to_ten_bytes_decode,sim,L1,inferred: from its code and what it calls
+0x081a2784,thumb,sim_on_request,sim,L1,inferred: from its code and what it calls
+0x081a27c4,thumb,sim_lock_load_call,sim,L1,inferred: from its code and what it calls
 0x081a27cc,thumb,sim_lock_state_get_2,sim,L2,int (*to): 0x08081b06; inferred: from its code
+0x081a27d8,thumb,sim_lock_records_get,sim,L1,inferred: from its code and what it calls
+0x081a27ec,thumb,sim_lock_state_check,sim,L1,inferred: from its code and what it calls
+0x081a2848,thumb,sim_lock_counts_set_call,sim,L1,inferred: from its code and what it calls
+0x081a2850,thumb,sim_lock_unlock_and_restart,sim,L1,inferred: from its code and what it calls
+0x081a28e2,thumb,sim_lock_lock_try_call,sim,L1,inferred: from its code and what it calls
+0x081a28fa,thumb,sim_lock_own_card_bind_call,sim,L1,inferred: from its code and what it calls
+0x081a2902,thumb,sim_lock_settings_are_good_call,sim,L1,inferred: from its code and what it calls
+0x081a290a,thumb,sim_lock_cards_are_good_call,sim,L1,inferred: from its code and what it calls
+0x081a2912,thumb,network_status_81f8d62_call,sim,L1,inferred: from its code and what it calls
+0x081a291a,thumb,sim_word_42fc440_get,sim,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a2930,thumb,ss_text_send,sim,L1,inferred: from its code and what it calls
+0x081a29b6,thumb,network_forbidden_list_read,sim,L1,inferred: from its code and what it calls
+0x081a2a26,thumb,network_forbidden_list_write,sim,L1,inferred: from its code and what it calls
+0x081a2abc,thumb,sim_emergency_numbers_get,sim,L1,inferred: from its code and what it calls
+0x081a2af0,thumb,sim_home_plmn_get,sim,L1,inferred: from its code and what it calls
+0x081a2b1a,thumb,sim_imsi_get,sim,L1,inferred: from its code and what it calls
+0x081a2b48,thumb,pin_tries_left_get,sim,L1,inferred: from its code and what it calls
+0x081a2b8c,thumb,pin_is_switched_on,sim,L1,inferred: from its code and what it calls
+0x081a2ba0,thumb,pin_state_get,sim,L1,inferred: from its code and what it calls
+0x081a2bec,thumb,sim_iccid_get,sim,L1,inferred: from its code and what it calls
+0x081a2c12,thumb,sim_provider_name_get,sim,L1,inferred: from its code and what it calls
+0x081a2c42,thumb,sim_cphs_diverts_get,sim,L1,inferred: from its code and what it calls
+0x081a2c92,thumb,sim_cphs_divert_store,sim,L1,inferred: from its code and what it calls
+0x081a2d04,thumb,sim_cphs_network_name_get,sim,L1,inferred: from its code and what it calls
+0x081a2d1c,thumb,sim_cphs_waiting_indication_store,sim,L1,inferred: from its code and what it calls
+0x081a2d64,thumb,sim_cphs_waiting_indication_read,sim,L1,inferred: from its code and what it calls
+0x081a2d88,thumb,sim_signal_1673_send_call,sim,L1,inferred: from its code and what it calls
+0x081a2da6,thumb,sim_signal_1674_send_call,sim,L1,inferred: from its code and what it calls
+0x081a2dc8,thumb,sim_reset_request,sim,L1,inferred: from its code and what it calls
+0x081a2de2,thumb,sim_service_numbers_are_there,sim,L1,inferred: from its code and what it calls
+0x081a2e00,thumb,sim_languages_get,sim,L1,inferred: from its code and what it calls
+0x081a2e18,thumb,sim_service_state_read,sim,L1,inferred: from its code and what it calls
+0x081a2e76,thumb,sim_service_file_read,sim,L1,inferred: from its code and what it calls
+0x081a2eee,thumb,sim_display_plmns_get,sim,L1,inferred: from its code and what it calls
+0x081a2f42,thumb,sim_returns_400007_1a2f42,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a2f48,thumb,sim_cphs_network_name_copy,sim,L1,inferred: from its code and what it calls
+0x081fcae0,thumb,sim_service_flag_get,sim,L1,inferred: from its code
+0x081fcb02,thumb,sim_word_8_set,sim,L1,inferred: from its code
+0x081fcb0e,thumb,sim_emergency_numbers_copy,sim,L1,inferred: from its code and what it calls
+0x081fcb24,thumb,sim_emergency_numbers_keep,sim,L1,inferred: from its code and what it calls
+0x081fcb3c,thumb,sim_status_keep,sim,L1,inferred: from its code and what it calls
+0x081fcbd0,thumb,sim_last_plmn_get,sim,L1,inferred: from its code
+0x081fcbf8,thumb,sim_ready_data_keep,sim,L1,inferred: from its code and what it calls
+0x081fcdfc,thumb,sim_plmn_is_home,sim,L1,inferred: from its code and what it calls
+0x081fcf1a,thumb,sim_plmn_is_home_or_equal,sim,L1,inferred: from its code and what it calls
+0x081fcfb6,thumb,sim_imsi_keep,sim,L1,inferred: from its code and what it calls
+0x081fcfce,thumb,sim_ready_data_make,sim,L1,inferred: from its code and what it calls
+0x081fd0d6,thumb,sim_data_clear_2,sim,L1,inferred: from its code and what it calls
+0x081fd124,thumb,sim_pin_state_keep,sim,L1,inferred: from its code and what it calls
+0x081fd160,thumb,sim_pin_state_get,sim,L1,inferred: from its code and what it calls
+0x081fd19c,thumb,sim_home_search_period_get,sim,L1,inferred: from its code
+0x081fd1ae,thumb,sim_access_class_get,sim,L1,inferred: from its code
+0x081fd1c0,thumb,sim_cipher_key_get,sim,L1,inferred: from its code and what it calls
+0x081fd1d6,thumb,sim_plmn_selector_get,sim,L1,inferred: from its code and what it calls
+0x081fd1f2,thumb,sim_plmn_selector_keep,sim,L1,inferred: from its code and what it calls
+0x081fd20a,thumb,sim_absence_cause_get,sim,L1,inferred: from its code
+0x081fd21c,thumb,sim_home_plmn_of_imsi_get,sim,L1,inferred: from its code and what it calls
+0x081fd258,thumb,sim_imsi_copy,sim,L1,inferred: from its code and what it calls
+0x081fd2a2,thumb,sim_bcch_list_get,sim,L1,inferred: from its code and what it calls
+0x081fd324,thumb,sim_bcch_list_keep,sim,L1,inferred: from its code and what it calls
+0x081fd38c,thumb,sim_is_ready_flag_get,sim,L1,inferred: from its code
+0x081fd396,thumb,sim_is_present_flag_get,sim,L1,inferred: from its code
+0x081fd3a2,thumb,sim_absence_cause_set,sim,L1,inferred: from its code
+0x081fd3b4,thumb,sim_word_8_get,sim,L1,inferred: from its code
+0x081fd3c0,thumb,sim_byte_d55_set,sim,L1,inferred: from its code
+0x081fd3d2,thumb,sim_is_ready_flag_set,sim,L1,inferred: from its code
+0x081fd3dc,thumb,sim_is_present_flag_set,sim,L1,inferred: from its code
+0x081fd3e8,thumb,sim_forbidden_plmns_get,sim,L1,inferred: from its code and what it calls
+0x081fd400,thumb,sim_forbidden_plmns_keep,sim,L1,inferred: from its code and what it calls
+0x081fd418,thumb,fixed_dialling_number_allowed_call,sim,L1,inferred: from its code and what it calls
+0x081fd420,thumb,sim_service_word_22c_get,sim,L1,inferred: from its code
+0x081fd432,thumb,sim_cb_channels_get,sim,L1,inferred: from its code and what it calls
+0x081fd454,thumb,sim_languages_make,sim,L1,inferred: from its code
+0x081fd51a,thumb,sim_location_code_get,sim,L1,inferred: from its code
+0x081fd52e,thumb,sim_file_write_request_make,sim,L1,inferred: from its code and what it calls
+0x081fd55a,thumb,sim_iccid_copy,sim,L1,inferred: from its code and what it calls
+0x081fd576,thumb,sim_provider_name_copy,sim,L1,inferred: from its code and what it calls
+0x081fd5a8,thumb,sim_display_plmns_copy,sim,L1,inferred: from its code and what it calls
+0x081fd5c4,thumb,sim_cphs_diverts_copy,sim,L1,inferred: from its code and what it calls
+0x081fd5e0,thumb,sim_location_keep,sim,L1,inferred: from its code and what it calls
+0x081fd604,thumb,sim_location_get,sim,L1,inferred: from its code and what it calls
+0x081fd61c,thumb,sim_user_plmns_get,sim,L1,inferred: from its code and what it calls
+0x081fd6a8,thumb,sim_user_plmns_keep,sim,L1,inferred: from its code and what it calls
+0x081fd6c0,thumb,sim_user_plmns_keep_short,sim,L1,inferred: from its code and what it calls
+0x081fd738,thumb,sim_operator_plmns_get,sim,L1,inferred: from its code and what it calls
+0x081fd7c6,thumb,sim_home_plmns_get,sim,L1,inferred: from its code and what it calls
+0x081fd81e,thumb,sim_plmn_order_byte_is_2,sim,L1,inferred: from its code
+0x081fd83a,thumb,sim_is_of_test_or_listed_network,sim,L1,inferred: from its code
+0x081fd884,thumb,sim_sms_download_is_on,sim,L1,inferred: from its code
+0x081fd8a6,thumb,sim_cb_download_is_on,sim,L1,inferred: from its code
+0x081fd8c8,thumb,sim_flags_6c_6d_are_set_call,sim,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x081fd8d0,thumb,sim_word_2_get,sim,L1,inferred: from its code
+0x081fd8dc,thumb,sim_group_level_1_get,sim,L1,inferred: from its code
+0x081fd904,thumb,sim_group_level_2_get,sim,L1,inferred: from its code
+0x081fd926,thumb,sim_group_level_1_is_there,sim,L1,inferred: from its code
+0x081fd954,thumb,sim_plmn_selector_list_make,sim,L1,inferred: from its code and what it calls
+0x08231634,thumb,sim_auth_answer_make,sim,L1,inferred: from its code and what it calls
+0x08231ba4,thumb,sim_nothing_231ba4,sim,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08231ba6,thumb,sim_entry_4305930_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08231bac,thumb,sim_returns_0_231bac,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08231bc0,thumb,sim_file_kind_get,sim,L1,inferred: from its code
+0x08231bd6,thumb,sim_file_linked_get,sim,L1,inferred: from its code and what it calls
+0x08231bf0,thumb,sim_file_id_usim_get,sim,L1,inferred: from its code and what it calls
+0x0823215c,thumb,sim_file_id_get,sim,L1,inferred: from its code and what it calls
+0x08232186,thumb,sim_entry_4305934_set,sim,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
+0x0823218c,thumb,sim_file_number_by_id,sim,L1,inferred: from its code
+0x082321a8,thumb,sim_file_parent_get,sim,L1,inferred: from its code
+0x082321c2,thumb,sim_entry_4305938_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x082321cc,thumb,sim_folder_current_set,sim,L1,inferred: from its code and what it calls
+0x082321fa,thumb,sim_entry_4305940_get,sim,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08232204,thumb,sim_file_current_set,sim,L1,inferred: from its code
+0x08232216,thumb,sim_file_level_get,sim,L1,inferred: from its code and what it calls
+0x0823224e,thumb,sim_file_is_in_gsm_group,sim,L1,inferred: from its code
+0x0823226e,thumb,sim_file_is_in_telecom_group,sim,L1,inferred: from its code
+0x08232290,thumb,sim_file_is_in_usim_group,sim,L1,inferred: from its code
+0x082322ae,thumb,sim_file_path_make,sim,L1,inferred: from its code and what it calls
+0x08232432,thumb,sim_file_path_from_current_make,sim,L1,inferred: from its code and what it calls
+0x08232452,thumb,sim_file_id_from_kind,sim,L1,inferred: from its code and what it calls
+0x08232896,thumb,sim_files_are_in_groups,sim,L1,inferred: from its code and what it calls
 0x0823f4f0,thumb,sim_abilities_get,sim,L2,"void (*to, *size): the bits of what the phone can do for a SIM card: item 0x28, or the firmware's own table at 0x082c46c8; inferred: from its code"
+0x082590c0,thumb,sim_lock_key_text_read,sim,L1,inferred: from its code and what it calls
+0x082590ea,thumb,sim_lock_key_bytes_read,sim,L1,inferred: from its code and what it calls
+0x08259126,thumb,sim_lock_key_text_write,sim,L1,inferred: from its code and what it calls
+0x08259150,thumb,sim_lock_data_length_read,sim,L1,inferred: from its code and what it calls
+0x08259186,thumb,sim_lock_data_read,sim,L1,inferred: from its code and what it calls
+0x082591ae,thumb,sim_lock_identities_read,sim,L1,inferred: from its code and what it calls
+0x082591f4,thumb,sim_lock_head_96_write,sim,L1,inferred: from its code and what it calls
+0x08259226,thumb,sim_lock_length_write,sim,L1,inferred: from its code and what it calls
+0x08259254,thumb,sim_lock_salt_write,sim,L1,inferred: from its code and what it calls
+0x08259282,thumb,sim_lock_salt_read,sim,L1,inferred: from its code and what it calls
+0x082592aa,thumb,sim_lock_digest_write,sim,L1,inferred: from its code and what it calls
 0x082592d2,thumb,sim_lock_cards_get,sim,L2,"int (*to): the cards of the SIM lock's settings, +0x724, 541 bytes; inferred: from its code"
 0x0825931a,thumb,sim_lock_head_get,sim,L2,int (*to): the first three words of the SIM lock's settings; inferred: from its code
+0x08259360,thumb,sim_lock_signature_read,sim,L1,inferred: from its code and what it calls
+0x0825938a,thumb,sim_lock_signature_write,sim,L1,inferred: from its code and what it calls
+0x082593b4,thumb,sim_lock_codes_read,sim,L1,inferred: from its code and what it calls
+0x082593de,thumb,sim_lock_codes_write,sim,L1,inferred: from its code and what it calls
 0x08259408,thumb,sim_lock_settings_get,sim,L2,"int (*to): the locks, the tries and the four lists of networks of the SIM lock's settings; inferred: from its code"
 0x082594de,thumb,sim_lock_record_hash,sim,L2,"int (kind, _, *to): a checksum of the SIM lock's settings, an identity and a part of the record; inferred: from its code"
+0x08259602,thumb,sim_lock_signature_check,sim,L1,inferred: from its code and what it calls
+0x082596d2,thumb,sim_lock_code_digest_check,sim,L1,inferred: from its code and what it calls
+0x08259782,thumb,sim_returns_1_259782,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825978c,thumb,secure_storage_chip_key_make,sim,L1,inferred: from its code and what it calls
+0x0825e05c,thumb,sim_file_encode,sim,L1,inferred: from its code and what it calls
+0x0825e0c0,thumb,sim_returns_0_25e0c0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e0c4,thumb,sim_returns_2d_25e0c4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e0c8,thumb,sim_file_language_pairs_encode,sim,L1,inferred: from its code and what it calls
+0x0825e102,thumb,sim_file_language_codes_encode,sim,L1,inferred: from its code and what it calls
+0x0825e13c,thumb,sim_returns_0_25e13c,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e140,thumb,sim_file_cipher_key_encode,sim,L1,inferred: from its code and what it calls
+0x0825e160,thumb,sim_plmn_encode,sim,L1,inferred: from its code and what it calls
+0x0825e232,thumb,sim_file_plmn_list_encode,sim,L1,inferred: from its code and what it calls
+0x0825e298,thumb,sim_returns_0_25e298,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e29c,thumb,sim_file_meter_maximum_encode,sim,L1,inferred: from its code and what it calls
+0x0825e2c6,thumb,sim_returns_0_25e2c6,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e2ca,thumb,sim_file_meter_encode,sim,L1,inferred: from its code and what it calls
+0x0825e2f4,thumb,sim_returns_0_25e2f4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e2f8,thumb,sim_returns_0_25e2f8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e2fc,thumb,sim_file_unit_price_encode,sim,L1,inferred: from its code and what it calls
+0x0825e342,thumb,sim_file_cb_ids_encode,sim,L1,inferred: from its code and what it calls
+0x0825e3a8,thumb,sim_returns_0_25e3a8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e3ac,thumb,sim_file_cb_download_ids_encode,sim,L1,inferred: from its code and what it calls
+0x0825e3e6,thumb,sim_file_bcch_encode,sim,L1,inferred: from its code and what it calls
+0x0825e40a,thumb,sim_returns_0_25e40a,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e40e,thumb,sim_file_forbidden_plmns_encode,sim,L1,inferred: from its code and what it calls
+0x0825e48a,thumb,sim_file_location_encode,sim,L1,inferred: from its code and what it calls
+0x0825e50e,thumb,sim_returns_0_25e50e,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e512,thumb,sim_returns_0_25e512,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e516,thumb,sim_returns_0_25e516,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e51a,thumb,sim_returns_0_25e51a,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e51e,thumb,sim_returns_0_25e51e,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e522,thumb,sim_returns_0_25e522,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e52a,thumb,sim_returns_2e_25e52a,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e52e,thumb,sim_returns_0_25e52e,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e532,thumb,sim_file_cb_ranges_encode,sim,L1,inferred: from its code and what it calls
+0x0825e568,thumb,sim_file_sixteen_bytes_encode,sim,L1,inferred: from its code and what it calls
+0x0825e5d0,thumb,sim_returns_0_25e5d0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5d4,thumb,sim_returns_0_25e5d4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5d8,thumb,sim_returns_0_25e5d8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5dc,thumb,sim_returns_0_25e5dc,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5e0,thumb,sim_returns_0_25e5e0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5e4,thumb,sim_returns_2d_25e5e4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5e8,thumb,sim_returns_2d_25e5e8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e5ec,thumb,sim_file_mailbox_number_encode,sim,L1,inferred: from its code and what it calls
+0x0825e6b2,thumb,sim_file_mailbox_ids_encode,sim,L1,inferred: from its code
+0x0825e6ec,thumb,sim_file_message_waiting_encode,sim,L1,inferred: from its code and what it calls
+0x0825e756,thumb,sim_file_divert_flags_encode,sim,L1,inferred: from its code and what it calls
+0x0825e7b2,thumb,sim_returns_2d_25e7b2,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e7b6,thumb,sim_returns_0_25e7b6,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e7ba,thumb,sim_returns_2e_25e7ba,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825e7be,thumb,sim_number_record_encode,sim,L1,inferred: from its code and what it calls
+0x0825e870,thumb,sim_file_adn_encode,sim,L1,inferred: from its code and what it calls
+0x0825e8a8,thumb,sim_file_fdn_encode,sim,L1,inferred: from its code and what it calls
+0x0825e8e0,thumb,sim_file_sms_encode,sim,L1,inferred: from its code and what it calls
+0x0825e942,thumb,sim_file_capability_encode,sim,L1,inferred: from its code and what it calls
+0x0825e978,thumb,sim_file_own_number_encode,sim,L1,inferred: from its code and what it calls
+0x0825e9b0,thumb,sim_file_sms_parameters_encode,sim,L1,inferred: from its code and what it calls
+0x0825eaa4,thumb,sim_file_sms_status_encode,sim,L1,inferred: from its code and what it calls
+0x0825eada,thumb,sim_file_last_dialled_encode,sim,L1,inferred: from its code and what it calls
+0x0825eb12,thumb,sim_file_sms_report_encode,sim,L1,inferred: from its code and what it calls
+0x0825eb42,thumb,sim_returns_0_25eb42,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825eb46,thumb,sim_file_number_extension_encode,sim,L1,inferred: from its code and what it calls
+0x0825eb9a,thumb,sim_file_barred_number_encode,sim,L1,inferred: from its code and what it calls
+0x0825ec5e,thumb,sim_returns_0_25ec5e,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825ec62,thumb,sim_file_half_bytes_low_first_encode,sim,L1,inferred: from its code and what it calls
+0x0825eca8,thumb,sim_file_half_bytes_high_first_encode,sim,L1,inferred: from its code and what it calls
+0x0825ecf0,thumb,sim_file_tagged_pairs_encode,sim,L1,inferred: from its code and what it calls
+0x0825ee7a,thumb,sim_file_number_with_length_encode,sim,L1,inferred: from its code and what it calls
+0x0825ef4e,thumb,sim_file_number_and_text_encode,sim,L1,inferred: from its code and what it calls
+0x0825efd0,thumb,sim_returns_2e_25efd0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825efd4,thumb,sim_file_user_plmns_encode,sim,L1,inferred: from its code and what it calls
+0x0825f098,thumb,sim_returns_0_25f098,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0a0,thumb,sim_returns_2e_25f0a0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0a8,thumb,sim_returns_2e_25f0a8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0ac,thumb,sim_returns_0_25f0ac,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0b0,thumb,sim_returns_0_25f0b0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0b4,thumb,sim_returns_0_25f0b4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0b8,thumb,sim_returns_0_25f0b8,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0bc,thumb,sim_returns_0_25f0bc,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0c0,thumb,sim_returns_0_25f0c0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0c4,thumb,sim_returns_0_25f0c4,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0c8,thumb,sim_file_enabled_services_encode,sim,L1,inferred: from its code
+0x0825f0f0,thumb,sim_returns_0_25f0f0,sim,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0825f0f4,thumb,sim_file_bit_0_encode,sim,L1,inferred: from its code
+0x0825f114,thumb,sim_file_tagged_pairs_7_encode,sim,L1,inferred: from its code and what it calls
+0x0825f2b0,thumb,sim_file_bit_0_encode_2,sim,L1,inferred: from its code
+0x0825f2cc,thumb,sim_file_two_keys_encode_a,sim,L1,inferred: from its code and what it calls
+0x0825f2f6,thumb,sim_file_two_keys_encode_b,sim,L1,inferred: from its code and what it calls
+0x0825f320,thumb,sim_file_tag_a0_encode,sim,L1,inferred: from its code and what it calls
+0x0825f3cc,thumb,sim_file_apn_list_encode,sim,L1,inferred: from its code and what it calls
+0x0825f3fc,thumb,sim_file_up_to_ten_bytes_encode,sim,L1,inferred: from its code and what it calls

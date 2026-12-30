@@ -1,0 +1,29 @@
+address,kind,name,module,level,evidence
+0x080b4a54,thumb,doodle_state_keep,doodle,L1,inferred: from its code and what it calls
+0x080b4a62,thumb,doodle_state_restore,doodle,L1,inferred: from its code and what it calls
+0x080b4a7a,thumb,doodle_is_over,doodle,L1,inferred: from its code
+0x080b4a8a,thumb,doodle_begin,doodle,L1,inferred: from its code and what it calls
+0x080b4bda,thumb,doodle_platform_free_find,doodle,L1,inferred: from its code and what it calls
+0x080b4c04,thumb,doodle_monster_free_find,doodle,L1,inferred: from its code and what it calls
+0x080b4c36,thumb,doodle_world_grow,doodle,L1,inferred: from its code and what it calls
+0x080b502e,thumb,doodle_object_draw,doodle,L1,inferred: from its code and what it calls
+0x080b5154,thumb,doodle_sound_play,doodle,L1,inferred: from its code and what it calls
+0x080b5162,thumb,doodle_boxes_touch,doodle,L1,inferred: from its code and what it calls
+0x080b51c6,thumb,doodle_monster_touched,doodle,L1,inferred: from its code and what it calls
+0x080b5218,thumb,doodle_platform_under_find,doodle,L1,inferred: from its code and what it calls
+0x080b533e,thumb,doodle_world_scroll,doodle,L1,inferred: from its code and what it calls
+0x080b544a,thumb,doodle_pause,doodle,L1,inferred: from its code and what it calls
+0x080b546e,thumb,doodle_word_4373424_put_0,doodle,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x080b5476,thumb,doodle_key_left,doodle,L1,inferred: from its code
+0x080b549a,thumb,doodle_key_right,doodle,L1,inferred: from its code
+0x080b54be,thumb,doodle_man_move_sideways,doodle,L1,inferred: from its code and what it calls
+0x080b5518,thumb,doodle_step,doodle,L1,inferred: from its code and what it calls
+0x080b5b1a,thumb,doodle_resume,doodle,L1,inferred: from its code and what it calls
+0x080b5b44,thumb,doodle_is_paused,doodle,L1,inferred: from its code
+0x080b5b5e,thumb,doodle_timer_stop,doodle,L1,inferred: from its code and what it calls
+0x080b5b94,thumb,doodle_leave,doodle,L1,inferred: from its code and what it calls
+0x080b5ba0,thumb,doodle_background_draw,doodle,L1,inferred: from its code and what it calls
+0x080b5c24,thumb,doodle_score_draw,doodle,L1,inferred: from its code and what it calls
+0x080b5cb2,thumb,doodle_help_lines_draw,doodle,L1,inferred: from its code and what it calls
+0x080b5cd0,thumb,doodle_key_select,doodle,L1,inferred: from its code and what it calls
+0x080b5e54,thumb,doodle_returns_5_0b5e54,doodle,L1,inferred: from its code: only gives that constant; nothing tells what it stands for

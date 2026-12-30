@@ -1,14 +1,46 @@
 address,kind,name,module,level,evidence
+0x080b1350,thumb,snake_start_step,snake,L1,inferred: from its code and what it calls
+0x080b1360,thumb,snake_level_walls_make_call,snake,L1,inferred: from its code and what it calls
+0x080b136e,thumb,snake_picture_draw_part,snake,L1,inferred: from its code and what it calls
+0x080b13c2,thumb,snake_body_draw,snake,L1,inferred: from its code and what it calls
+0x080b1494,thumb,snake_body_new,snake,L1,inferred: from its code and what it calls
+0x080b14ee,thumb,snake_food_new,snake,L1,inferred: from its code and what it calls
+0x080b15ba,thumb,snake_body_free,snake,L1,inferred: from its code and what it calls
 0x080b15ea,thumb,snake_settings_load,snake,L1,"void (void): reads the level and the kind of the game, items 0xd4f and 0xd50, or writes the first ones; inferred: from its code"
+0x080b1672,thumb,snake_places_are_equal,snake,L1,inferred: from its code
+0x080b1692,thumb,snake_hits_wall,snake,L1,inferred: from its code
+0x080b16e6,thumb,snake_hits_itself,snake,L1,inferred: from its code and what it calls
+0x080b170e,thumb,snake_eats_food,snake,L1,inferred: from its code and what it calls
+0x080b1714,thumb,snake_eats_bonus,snake,L1,inferred: from its code and what it calls
+0x080b1738,thumb,snake_tail_remove,snake,L1,inferred: from its code and what it calls
+0x080b176c,thumb,snake_sound_get,snake,L1,inferred: from its code and what it calls
+0x080b179a,thumb,snake_sound_play,snake,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b17c8,thumb,snake_text_draw,snake,L1,inferred: from its code and what it calls
+0x080b1836,thumb,snake_rectangle_fill,snake,L1,inferred: from its code and what it calls
 0x080b186c,thumb,snake_score_keep,snake,L1,"void (void): puts a result among the five best of its kind, item 0xd51; inferred: from its code"
+0x080b18ec,thumb,snake_step,snake,L1,inferred: from its code and what it calls
+0x080b1a44,thumb,snake_number_draw,snake,L1,inferred: from its code and what it calls
+0x080b1a86,thumb,snake_score_draw,snake,L1,inferred: from its code and what it calls
+0x080b1ad8,thumb,snake_bonus_count_down,snake,L1,inferred: from its code and what it calls
+0x080b1b4c,thumb,snake_food_draw,snake,L1,inferred: from its code and what it calls
+0x080b1bea,thumb,snake_walls_draw,snake,L1,inferred: from its code and what it calls
+0x080b1c54,thumb,snake_screen_draw,snake,L1,inferred: from its code and what it calls
+0x080b1c70,thumb,snake_window_end,snake,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080b1c94,thumb,snake_timer_out,snake,L1,inferred: from its code and what it calls
+0x080b1d8e,thumb,snake_level_walls_make,snake,L1,inferred: from its code and what it calls
+0x080b1de2,thumb,snake_over,snake,L1,inferred: from its code and what it calls
+0x080b1e6e,thumb,snake_background_draw,snake,L1,inferred: from its code and what it calls
 0x080b1ebc,thumb,snake_menu_open,snake,L1,opens window 24:0001; inferred: it passes the table at 0x0812d284
 0x080b1efc,thumb,snake_kind_open,snake,L1,opens window 24:0006; inferred: it passes the table at 0x0812d334
 0x080b1f34,thumb,snake_sound_open,snake,L1,opens window 24:0008; inferred: it passes the table at 0x0812d364
+0x080b1f6c,thumb,snake_items_reset,snake,L1,inferred: from its code and what it calls
 0x080b1fd0,thumb,snake_menu_window,snake,L1,"int (window, message, argument): the menu of Snake; the function of window 24:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d284, what it calls and the texts it shows"
 0x080b21a0,thumb,snake_kind_window,snake,L1,"int (window, message, argument): the choice of the kind of game; the function of window 24:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d334, what it calls and the texts it shows"
 0x080b2372,thumb,snake_game_window,snake,L1,"int (window, message, argument): Snake itself; the function of window 24:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d2b4, what it calls and the texts it shows"
 0x080b2572,thumb,snake_scores_window,snake,L1,"int (window, message, argument): the high scores; the function of window 24:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d2cc, what it calls and the texts it shows"
+0x080b27f8,thumb,snake_level_bars_draw,snake,L1,inferred: from its code and what it calls
 0x080b285c,thumb,snake_level_window,snake,L1,"int (window, message, argument): the choice of the level; the function of window 24:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d304, what it calls and the texts it shows"
+0x080b2956,thumb,snake_sound_is_allowed,snake,L1,inferred: from its code and what it calls
 0x080b2964,thumb,snake_sound_window,snake,L1,"int (window, message, argument): the switch of the sound; the function of window 24:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d364, what it calls and the texts it shows"
 0x080eaa18,thumb,snake_menu_groups_register,snake,L2,void (void): 0x08000a0c with module 0x24 and the groups at 0x0813aa14; inferred: from its code
 0x0812d284,label,snake_menu_table,snake,L1,"observed: the tags of window 24:0001, up to 0xf029; 0x081ac038 reads it"
@@ -18,3 +50,4 @@ address,kind,name,module,level,evidence
 0x0812d334,label,snake_kind_table,snake,L1,"observed: the tags of window 24:0006, up to 0xf029; 0x081ac038 reads it"
 0x0812d364,label,snake_sound_table,snake,L1,"observed: the tags of window 24:0008, up to 0xf029; 0x081ac038 reads it"
 0x0813aa14,label,snake_menu_groups,snake,L1,observed: 4 groups of 28 bytes for the menus of module 0x24; 0x08000a22 reads it
+0x0825d91c,thumb,snake_nothing_25d91c,snake,L1,inferred: from its code: returns at once; nothing tells what it was for

@@ -14,9 +14,17 @@ address,kind,name,module,level,evidence
 0x040357e6,thumb,dialer_window,dialer,L3,"int (window, message, argument): the window's function: keeps the soft keys as the number needs them, tries the codes after a #, calls, and keeps the number while the window is away; observed: tools/drivers.py ""call dial"" --module dialer: returns 0x1, calls 0x04035774"
 0x04035dda,thumb,dialer_state_changed,dialer,L2,"void (state): called when something it was registered for changes (0 to 2): posts 0xc0f to the window if it has the focus; observed: tools/drivers.py ""app messages"" --module dialer: runs"
 0x04035e00,thumb,dialer_open,dialer,L2,"void (key, by key, *text, with text): opens the window with its box, texts and soft keys, or brings it to the front; the key that opened it, or a text, goes into the box; observed: tools/drivers.py ""app messages"" --module dialer: runs"
+0x0801421e,thumb,signal_data_free,dialer,L1,inferred: from its code and what it calls
+0x08014250,thumb,pin_code_text_split,dialer,L1,inferred: from its code and what it calls
+0x0801433c,thumb,pin_change_code_do,dialer,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08014446,thumb,setting_code_try,dialer,L3,"int (unused, *text): the eight codes that switch four settings of NV on or off; 1 when it was one; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
+0x080144e8,thumb,dialled_code_record_make,dialer,L1,inferred: from its code and what it calls
 0x08014522,thumb,imei_code_is,dialer,L2,"int (*text, length): whether the text is *#06#; inferred: from its code"
 0x08014554,thumb,dialled_code_try,dialer,L1,"int (*text): for a call by its digits: the codes of the two tables, then those that code compares by itself; 1 when it was one; inferred: from what it calls and the texts it shows"
+0x0801467a,thumb,product_is_listed,dialer,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080146ce,thumb,dialled_text_keep,dialer,L1,inferred: from its code and what it calls
+0x08014700,thumb,service_code_begins,dialer,L1,inferred: from its code and what it calls
+0x0801486a,thumb,dialled_text_do,dialer,L1,inferred: from its code and what it calls
 0x08040184,thumb,password_code_run,dialer,L1,"void (*text, length): the codes with a password of 8 or 16 digits: what they do is behind a check of the password; inferred: from what it calls and the texts it shows"
 0x080544c0,thumb,funbox_code_try,dialer,L2,"int (*text, length): *#236452187#: calls 0x08229ca2, which does nothing; 1 when it was that; inferred: from its code"
 0x080b45b4,thumb,games_code_try,dialer,L2,"int (*text, length): *#13795#: opens the numbers of the games; 1 when it was that; inferred: from its code"
@@ -28,5 +36,8 @@ address,kind,name,module,level,evidence
 0x0818d2a2,thumb,phone_code_run,dialer,L2,"void (number): calls the function of a code by its number; during a call only number 8, and number 15 not while the phone is a disk; inferred: from its code"
 0x0818fca4,thumb,reset_code_is,dialer,L2,"int (*text, length): whether the text is *#7370# or ####7777#; inferred: from its code"
 0x0819105a,thumb,sim_lock_code_is,dialer,L2,"int (*text, length): whether the text is ####8888#; inferred: from its code"
+0x0820a160,thumb,favourite_digit_call_checked,dialer,L1,inferred: from its code and what it calls
 0x0820a1ac,thumb,favourite_digit_call,dialer,L2,"int (_, digit): dials the favourite of a digit from 2 to 9 when item 0x525 allows it; inferred: from its code"
+0x0820a20e,thumb,favourite_do,dialer,L1,inferred: from its code and what it calls
+0x0820a2a6,thumb,favourite_do_or_note,dialer,L1,inferred: from its code and what it calls
 0x08229ca2,thumb,funbox_code_nothing,dialer,L3,"void (void): does nothing: the code is left of something this phone doesn't have; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"

@@ -1,0 +1,312 @@
+address,kind,name,module,level,evidence
+0x080734e0,thumb,sms_write_req_send,sms,L1,inferred: from its code and what it calls
+0x08073554,thumb,sms_record_write,sms,L1,inferred: from its code and what it calls
+0x0807360e,thumb,sms_stk_control_answer,sms,L1,inferred: from its code and what it calls
+0x08073722,thumb,sms_service_f8074a30_call,sms,L1,inferred: from its code and what it calls
+0x0807372e,thumb,sms_service_f8074a38_call,sms,L1,inferred: from its code and what it calls
+0x0807373a,thumb,sms_service_f8074a40_call,sms,L1,inferred: from its code and what it calls
+0x08073746,thumb,sms_service_f8074a48_call,sms,L1,inferred: from its code and what it calls
+0x080737ae,thumb,sms_stk_send_control_ask,sms,L1,inferred: from its code and what it calls
+0x0807388e,thumb,sms_memory_available_check,sms,L1,inferred: from its code and what it calls
+0x080738ec,thumb,sms_stk_message_send,sms,L1,inferred: from its code and what it calls
+0x08073b08,thumb,sms_stk_write_control_ask,sms,L1,inferred: from its code and what it calls
+0x08073b9e,thumb,sms_record_check,sms,L1,inferred: from its code and what it calls
+0x08073cce,thumb,sms_overwrite_req_send,sms,L1,inferred: from its code and what it calls
+0x08073d44,thumb,sms_record_to_sim_format,sms,L1,inferred: from its code and what it calls
+0x08073d8c,thumb,sms_counts_get,sms,L1,inferred: from its code and what it calls
+0x08073db2,thumb,sms_numbers_list_get,sms,L1,inferred: from its code and what it calls
+0x08073e20,thumb,sms_read_req_send,sms,L1,inferred: from its code and what it calls
+0x08073e7c,thumb,sms_result_set_to_assert,sms,L1,inferred: from its code and what it calls
+0x08073e94,thumb,sms_status_write_req_send,sms,L1,inferred: from its code and what it calls
+0x08073ef8,thumb,sms_submit,sms,L1,inferred: from its code and what it calls
+0x08073f34,thumb,sms_stk_message_submit,sms,L1,inferred: from its code and what it calls
+0x08073f66,thumb,sms_submit_with_status,sms,L1,inferred: from its code and what it calls
+0x08073f8c,thumb,sms_overwrite,sms,L1,inferred: from its code and what it calls
+0x08073fb6,thumb,sms_deliver_store,sms,L1,inferred: from its code and what it calls
+0x08074026,thumb,sms_memory_available_send,sms,L1,inferred: from its code and what it calls
+0x0807406a,thumb,sms_returns_100007_07406a,sms,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08074070,thumb,sms_validity_make,sms,L1,inferred: from its code and what it calls
+0x080740ac,thumb,sms_signal_13f4_send,sms,L1,inferred: from its code and what it calls
+0x080740f4,thumb,sms_text_pack,sms,L1,inferred: from its code and what it calls
+0x0807413a,thumb,sms_user_data_split,sms,L1,inferred: from its code and what it calls
+0x08074178,thumb,sms_header_read,sms,L1,inferred: from its code and what it calls
+0x080741b6,thumb,sms_start,sms,L1,inferred: from its code and what it calls
+0x080741d4,thumb,sms_more_to_send_set,sms,L1,inferred: from its code and what it calls
+0x0807422a,thumb,sms_service_centre_store,sms,L1,inferred: from its code and what it calls
+0x0807425c,thumb,sms_stk_result_send,sms,L1,inferred: from its code and what it calls
+0x08074274,thumb,sms_header_free,sms,L1,inferred: from its code and what it calls
+0x080742aa,thumb,sms_flash_flag_set,sms,L1,inferred: from its code and what it calls
+0x080742c0,thumb,sms_memory_choice_get,sms,L1,inferred: from its code and what it calls
+0x080742e2,thumb,sms_signal_13f6_send,sms,L1,inferred: from its code and what it calls
+0x08074340,thumb,sms_submit_checked,sms,L1,inferred: from its code and what it calls
+0x080743da,thumb,sms_overwrite_checked,sms,L1,inferred: from its code and what it calls
+0x08074480,thumb,sms_store_checked,sms,L1,inferred: from its code and what it calls
+0x08074504,thumb,sms_counts_read,sms,L1,inferred: from its code and what it calls
+0x08074598,thumb,sms_note_a00_give,sms,L1,inferred: from its code and what it calls
+0x080745ba,thumb,sms_note_a01_give,sms,L1,inferred: from its code and what it calls
+0x080745c8,thumb,sms_note_a02_give,sms,L1,inferred: from its code and what it calls
+0x0807463e,thumb,sms_note_a05_give,sms,L1,inferred: from its code and what it calls
+0x0807464e,thumb,sms_note_a10_give,sms,L1,inferred: from its code and what it calls
+0x0807465e,thumb,sms_note_a08_give,sms,L1,inferred: from its code and what it calls
+0x0807466e,thumb,sms_note_a0a_give,sms,L1,inferred: from its code and what it calls
+0x0807467e,thumb,sms_note_a0b_give,sms,L1,inferred: from its code and what it calls
+0x0807468e,thumb,sms_note_a0c_give,sms,L1,inferred: from its code and what it calls
+0x080746c2,thumb,sms_note_a13_give,sms,L1,inferred: from its code and what it calls
+0x080746d2,thumb,sms_note_a07_give,sms,L1,inferred: from its code and what it calls
+0x080746e2,thumb,sms_note_a0d_give,sms,L1,inferred: from its code and what it calls
+0x080746f2,thumb,sms_note_a0e_give,sms,L1,inferred: from its code and what it calls
+0x08074702,thumb,sms_note_a12_give,sms,L1,inferred: from its code and what it calls
+0x08074864,thumb,sms_status_table_clear,sms,L1,inferred: from its code and what it calls
+0x080749c6,thumb,sms_nv_load_ask,sms,L1,inferred: from its code and what it calls
+0x08074a2e,thumb,sms_state_clear,sms,L1,inferred: from its code and what it calls
+0x08074a30,thumb,nvsms_f8081618_call,sms,L1,inferred: from its code and what it calls
+0x08074a38,thumb,nvsms_f8081624_call,sms,L1,inferred: from its code and what it calls
+0x08074a40,thumb,nvsms_f8081630_call,sms,L1,inferred: from its code and what it calls
+0x08074a48,thumb,nvsms_f808163c_call,sms,L1,inferred: from its code and what it calls
+0x08074a50,thumb,sms_memory_choice_set,sms,L1,inferred: from its code and what it calls
+0x08074a6a,thumb,sms_memory_choice_read,sms,L1,inferred: from its code
+0x08074a74,thumb,sms_ready_set,sms,L1,inferred: from its code and what it calls
+0x08074aec,thumb,sms_status_table_alloc,sms,L1,inferred: from its code and what it calls
+0x08074b0c,thumb,sms_memory_state_find,sms,L1,inferred: from its code and what it calls
+0x08074b9a,thumb,sms_memory_state_note,sms,L1,inferred: from its code and what it calls
+0x08074bd6,thumb,sms_memory_full_mark,sms,L1,inferred: from its code and what it calls
+0x08074c14,thumb,sms_sim_info_take,sms,L1,inferred: from its code and what it calls
+0x08074ce8,thumb,sms_address_decode,sms,L1,inferred: from its code and what it calls
+0x08074db4,thumb,sms_service_centre_decode,sms,L1,inferred: from its code and what it calls
+0x08074e8c,thumb,sms_address_at_decode,sms,L1,inferred: from its code and what it calls
+0x08074eae,thumb,sms_parameters_record_decode,sms,L1,inferred: from its code and what it calls
+0x08074fd2,thumb,sms_parameters_take,sms,L1,inferred: from its code and what it calls
+0x08075080,thumb,sms_used_count_change,sms,L1,inferred: from its code and what it calls
+0x080750d4,thumb,sms_status_take,sms,L1,inferred: from its code and what it calls
+0x080751bc,thumb,sms_header_free_elements,sms,L1,inferred: from its code and what it calls
+0x0807529a,thumb,sms_user_data_read,sms,L1,inferred: from its code and what it calls
+0x080753c8,thumb,sms_user_data_at_read,sms,L1,inferred: from its code and what it calls
+0x0807548c,thumb,sms_validity_field_read,sms,L1,inferred: from its code and what it calls
+0x08075630,thumb,sms_submit_decode,sms,L1,inferred: from its code and what it calls
+0x080758e2,thumb,sms_header_has_waiting_note,sms,L1,inferred: from its code and what it calls
+0x08075950,thumb,sms_message_waiting_find,sms,L1,inferred: from its code and what it calls
+0x08075a94,thumb,sms_deliver_decode,sms,L1,inferred: from its code and what it calls
+0x08075d48,thumb,sms_deliver_or_report_decode,sms,L1,inferred: from its code and what it calls
+0x08075dac,thumb,sms_sim_record_decode,sms,L1,inferred: from its code and what it calls
+0x08075e52,thumb,sms_sim_record_note,sms,L1,inferred: from its code and what it calls
+0x08075f06,thumb,sms_sim_read_take,sms,L1,inferred: from its code and what it calls
+0x08075f3c,thumb,sms_store_waiting_count_lower,sms,L1,inferred: from its code
+0x08075f48,thumb,sms_deliver_error_report_make,sms,L1,inferred: from its code and what it calls
+0x08075f82,thumb,sms_memory_full_report,sms,L1,inferred: from its code and what it calls
+0x08075fa6,thumb,sms_store_result_note,sms,L1,inferred: from its code and what it calls
+0x08075fbe,thumb,sms_waiting_indication_note,sms,L1,inferred: from its code and what it calls
+0x0807605c,thumb,sms_deliver_note,sms,L1,inferred: from its code and what it calls
+0x08076090,thumb,sms_sim_write_result,sms,L1,inferred: from its code and what it calls
+0x080762c0,thumb,sms_sim_write_cnf,sms,L1,inferred: from its code and what it calls
+0x08076318,thumb,sms_sim_overwrite_cnf,sms,L1,inferred: from its code and what it calls
+0x080763f8,thumb,sms_status_list_unread_find,sms,L1,inferred: from its code and what it calls
+0x08076462,thumb,sms_sim_status_set_cnf,sms,L1,inferred: from its code and what it calls
+0x080765a6,thumb,sms_sim_status_write_cnf,sms,L1,inferred: from its code and what it calls
+0x080765c4,thumb,sms_sim_parameters_write_cnf,sms,L1,inferred: from its code and what it calls
+0x08076616,thumb,sms_sim_download_answer,sms,L1,inferred: from its code and what it calls
+0x0807669e,thumb,sms_read_req,sms,L1,inferred: from its code and what it calls
+0x08076716,thumb,sms_store_record_decode,sms,L1,inferred: from its code and what it calls
+0x08076840,thumb,sms_status_change_refused,sms,L1,inferred: from its code and what it calls
+0x0807685e,thumb,sms_status_change_is_allowed,sms,L1,inferred: from its code
+0x080768ae,thumb,sms_status_write_req,sms,L1,inferred: from its code and what it calls
+0x08076918,thumb,sms_status_change_req,sms,L1,inferred: from its code and what it calls
+0x08076982,thumb,sms_ports_read,sms,L1,inferred: from its code and what it calls
+0x08076a3c,thumb,sms_record_with_centre_make,sms,L1,inferred: from its code and what it calls
+0x08076a92,thumb,sms_record_ports_read,sms,L1,inferred: from its code and what it calls
+0x08076b10,thumb,sms_free_sim_place_find,sms,L1,inferred: from its code and what it calls
+0x08076eee,thumb,sms_store_write_cnf,sms,L1,inferred: from its code and what it calls
+0x08076f24,thumb,sms_overwrite_req,sms,L1,inferred: from its code and what it calls
+0x08077010,thumb,sms_store_overwrite_cnf,sms,L1,inferred: from its code and what it calls
+0x08077054,thumb,sms_time_encode,sms,L1,inferred: from its code and what it calls
+0x08077124,thumb,sms_address_to_centre_encode,sms,L1,inferred: from its code and what it calls
+0x080771cc,thumb,sms_address_encode,sms,L1,inferred: from its code and what it calls
+0x0807724e,thumb,sms_deliver_encode,sms,L1,inferred: from its code and what it calls
+0x080772be,thumb,sms_centre_record_encode,sms,L1,inferred: from its code and what it calls
+0x080772d8,thumb,sms_deliver_store_record_make,sms,L1,inferred: from its code and what it calls
+0x0807736c,thumb,sms_centre_encode,sms,L1,inferred: from its code and what it calls
+0x080773ae,thumb,sms_deliver_ready_note,sms,L1,inferred: from its code and what it calls
+0x0807741c,thumb,sms_centre_decode_raw,sms,L1,inferred: from its code and what it calls
+0x080774c2,thumb,sms_centre_decode,sms,L1,inferred: from its code and what it calls
+0x080774f4,thumb,sms_deliver_take,sms,L1,inferred: from its code and what it calls
+0x080775d6,thumb,sms_waiting_bits_make,sms,L1,inferred: from its code and what it calls
+0x0807761e,thumb,sms_waiting_bits_put,sms,L1,inferred: from its code and what it calls
+0x0807766a,thumb,sms_store_place_choose,sms,L1,inferred: from its code and what it calls
+0x08077794,thumb,sms_header_element_find,sms,L1,inferred: from its code
+0x08077acc,thumb,sms_deliver_to_sim_download,sms,L1,inferred: from its code and what it calls
+0x08077c70,thumb,sms_deliver_ind,sms,L1,inferred: from its code and what it calls
+0x08077ce4,thumb,sms_sent_store,sms,L1,inferred: from its code and what it calls
+0x08077db6,thumb,sms_send_failed_note,sms,L1,inferred: from its code and what it calls
+0x08077dec,thumb,sms_send_request_keep,sms,L1,inferred: from its code and what it calls
+0x08077e64,thumb,sms_send_req,sms,L1,inferred: from its code and what it calls
+0x08077f42,thumb,sms_command_send_req,sms,L1,inferred: from its code and what it calls
+0x08077fd8,thumb,sms_send_refused,sms,L1,inferred: from its code and what it calls
+0x08078014,thumb,sms_more_messages_req,sms,L1,inferred: from its code and what it calls
+0x0807808e,thumb,sms_validity_encode,sms,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080780ec,thumb,sms_centre_field_encode,sms,L1,inferred: from its code and what it calls
+0x0807812e,thumb,sms_parameters_record_encode,sms,L1,inferred: from its code and what it calls
+0x080781c6,thumb,sms_parameters_write_req,sms,L1,inferred: from its code and what it calls
+0x08078260,thumb,sms_parameters_write_refused,sms,L1,inferred: from its code and what it calls
+0x0807827e,thumb,sms_retry_timer_out,sms,L1,inferred: from its code and what it calls
+0x080782c2,thumb,sms_retry_timer_start,sms,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08078308,thumb,sms_result_ind,sms,L1,inferred: from its code and what it calls
+0x08078534,thumb,sms_store_deliver_cnf,sms,L1,inferred: from its code and what it calls
+0x080785c2,thumb,sms_store_counts_get,sms,L1,inferred: from its code and what it calls
+0x080785ce,thumb,sms_sim_counts_get,sms,L1,inferred: from its code
+0x080785f2,thumb,sms_store_capacity_get,sms,L1,inferred: from its code and what it calls
+0x08078608,thumb,sms_parameters_record_place,sms,L1,inferred: from its code
+0x08078622,thumb,sms_store_read_cnf,sms,L1,inferred: from its code and what it calls
+0x080786a8,thumb,sms_store_status_cnf,sms,L1,inferred: from its code and what it calls
+0x08078706,thumb,sms_store_space_ind,sms,L1,inferred: from its code and what it calls
+0x0807874c,thumb,sms_coding_encode,sms,L1,inferred: from its code and what it calls
+0x080787a8,thumb,sms_user_data_pack,sms,L1,inferred: from its code and what it calls
+0x0807898e,thumb,sms_user_data_append,sms,L1,inferred: from its code and what it calls
+0x080789e2,thumb,sms_user_data_bytes_count,sms,L1,inferred: from its code and what it calls
+0x08078a62,thumb,sms_submit_encode,sms,L1,inferred: from its code and what it calls
+0x08078b5e,thumb,sms_deliver_encode_2,sms,L1,inferred: from its code and what it calls
+0x08078c00,thumb,sms_parameters_get,sms,L1,inferred: from its code and what it calls
+0x08078c32,thumb,sms_parameters_set,sms,L1,inferred: from its code and what it calls
+0x08078ce6,thumb,sms_sim_capacity_get,sms,L1,inferred: from its code and what it calls
+0x08078d0e,thumb,sms_sim_status_list_get,sms,L1,inferred: from its code
+0x08078d32,thumb,sms_is_busy_or_unready,sms,L1,inferred: from its code
+0x08078d4a,thumb,sms_store_capacity_get_2,sms,L1,inferred: from its code and what it calls
+0x08078d5e,thumb,sms_store_status_list_get,sms,L1,inferred: from its code and what it calls
+0x08078d66,thumb,sms_stk_result_encode,sms,L1,inferred: from its code
+0x08078d74,thumb,sms_store_ready_ind,sms,L1,inferred: from its code and what it calls
+0x08078dd6,thumb,sms_sim_state_end,sms,L1,inferred: from its code and what it calls
+0x08078dee,thumb,sms_validity_is_valid,sms,L1,inferred: from its code and what it calls
+0x08078e3c,thumb,sms_stk_user_data_read,sms,L1,inferred: from its code and what it calls
+0x08078f74,thumb,sms_stk_submit_decode,sms,L1,inferred: from its code and what it calls
+0x080790dc,thumb,sms_entry_430359a_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080790e2,thumb,sms_entry_430359e_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080790ea,thumb,sms_send_abort_req,sms,L1,inferred: from its code and what it calls
+0x0807916c,thumb,sms_is_sending,sms,L1,inferred: from its code
+0x08079184,thumb,sms_entry_430359a_get_079184,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x0807918a,thumb,sms_parameters_alloc,sms,L1,inferred: from its code and what it calls
+0x080791ce,thumb,sms_parameters_count_get,sms,L1,inferred: from its code
+0x080791e4,thumb,sms_deliver_answer_req,sms,L1,inferred: from its code and what it calls
+0x08079230,thumb,sms_entry_4303598_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08079238,thumb,bcd_swapped_to_number,sms,L1,inferred: from its code
+0x08079250,thumb,sms_sim_submit_record_note,sms,L1,inferred: from its code and what it calls
+0x080792fe,thumb,sms_sim_write_sent_cnf,sms,L1,inferred: from its code and what it calls
+0x0807935c,thumb,sms_status_is_unread_of_kind,sms,L1,inferred: from its code and what it calls
+0x080793ca,thumb,sms_sim_status_write_begin,sms,L1,inferred: from its code and what it calls
+0x0807943c,thumb,sms_free_place_find_in_order,sms,L1,inferred: from its code and what it calls
+0x080794a8,thumb,sms_deliver_store_begin,sms,L1,inferred: from its code and what it calls
+0x0807955e,thumb,sms_deliver_flash_note,sms,L1,inferred: from its code and what it calls
+0x080795d0,thumb,sms_sim_is_first,sms,L1,inferred: from its code
+0x080795e2,thumb,sms_retry_is_allowed,sms,L1,inferred: from its code and what it calls
+0x08079688,thumb,text_to_gsm_7_with_flags,sms,L1,inferred: from its code and what it calls
+0x08079742,thumb,bits_shift_right,sms,L1,inferred: from its code and what it calls
+0x08081038,thumb,nvsms_store_init_req,sms,L1,inferred: from its code and what it calls
+0x08081068,thumb,nvsms_store_read_req,sms,L1,inferred: from its code and what it calls
+0x080810e6,thumb,nvsms_store_write_req,sms,L1,inferred: from its code and what it calls
+0x08081178,thumb,nvsms_store_overwrite_req,sms,L1,inferred: from its code and what it calls
+0x08081208,thumb,nvsms_store_read_req_send,sms,L1,inferred: from its code and what it calls
+0x0808124a,thumb,nvsms_store_write_req_send,sms,L1,inferred: from its code and what it calls
+0x0808128c,thumb,nvsms_store_overwrite_req_send,sms,L1,inferred: from its code and what it calls
+0x08081306,thumb,nvsms_store_status_req_send,sms,L1,inferred: from its code and what it calls
+0x0808136c,thumb,nvsms_store_status_req,sms,L1,inferred: from its code and what it calls
+0x080813a6,thumb,nvsms_store_init_req_send,sms,L1,inferred: from its code and what it calls
+0x080813cc,thumb,sms_word_436ecc8_get,sms,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080813d2,thumb,nvsms_signal_142b_send,sms,L1,inferred: from its code and what it calls
+0x08081436,thumb,nvsms_signal_142b,sms,L1,inferred: from its code and what it calls
+0x080814de,thumb,nvsms_signal_142c_send,sms,L1,inferred: from its code and what it calls
+0x0808152e,thumb,nvsms_signal_142c,sms,L1,inferred: from its code and what it calls
+0x080815ce,thumb,nvsms_capacity_get,sms,L1,inferred: from its code
+0x080815f6,thumb,nvsms_counts_get,sms,L1,inferred: from its code
+0x08081618,thumb,nvsms_word_436ecd8_set_if,sms,L1,inferred: from its code
+0x08081624,thumb,nvsms_word_436ecdc_set_if,sms,L1,inferred: from its code
+0x08081630,thumb,nvsms_word_436ece0_set_if,sms,L1,inferred: from its code
+0x0808163c,thumb,nvsms_word_436ece4_set_if,sms,L1,inferred: from its code
+0x08081648,thumb,nvsms_ready_get,sms,L1,inferred: from its code
+0x08081662,thumb,nvsms_free_place_find,sms,L1,inferred: from its code
+0x080816a0,thumb,nvsms_is_full,sms,L1,inferred: from its code
+0x080816b8,thumb,nvsms_status_list_get,sms,L1,inferred: from its code and what it calls
+0x0808170c,thumb,nvsms_free_place_find_in_order,sms,L1,inferred: from its code
+0x08081762,thumb,nvsms_status_place_set,sms,L1,inferred: from its code
+0x0808176c,thumb,nvsms_status_place_clear,sms,L1,inferred: from its code
+0x08081778,thumb,nvsms_status_change,sms,L1,inferred: from its code and what it calls
+0x080cc690,thumb,smr_send_req_send,sms,L1,inferred: from its code and what it calls
+0x080cc71e,thumb,smr_deliver_accept_send,sms,L1,inferred: from its code and what it calls
+0x080cc764,thumb,smr_deliver_reject_send,sms,L1,inferred: from its code and what it calls
+0x080cc7b8,thumb,smr_memory_available_req_send,sms,L1,inferred: from its code and what it calls
+0x080cc7f8,thumb,smr_deliver_accept_with_data_send,sms,L1,inferred: from its code and what it calls
+0x080cc85a,thumb,smr_signal_4105_send,sms,L1,inferred: from its code and what it calls
+0x080dcb50,thumb,smc_event_transaction_find,sms,L1,inferred: from its code and what it calls
+0x080dcbb4,thumb,smc_event_class_get,sms,L1,inferred: from its code and what it calls
+0x080dcbee,thumb,smc_signal_word_14_get,sms,L1,inferred: from its code
+0x080dcc02,thumb,smc_cp_data_make,sms,L1,inferred: from its code and what it calls
+0x080dcc22,thumb,smc_cp_ack_make,sms,L1,inferred: from its code
+0x080dcc32,thumb,smc_cp_message_check,sms,L1,inferred: from its code
+0x080dcc8c,thumb,smr_signal_410b_send,sms,L1,inferred: from its code and what it calls
+0x080dccbc,thumb,smr_signal_410a_send,sms,L1,inferred: from its code and what it calls
+0x080dccfe,thumb,smc_mm_est_req_send,sms,L1,inferred: from its code and what it calls
+0x080dcd2c,thumb,smc_mm_rel_req_send,sms,L1,inferred: from its code and what it calls
+0x080dcd56,thumb,smc_mm_data_req_send,sms,L1,inferred: from its code and what it calls
+0x080dcdaa,thumb,smc_mm_data_req_send_2,sms,L1,inferred: from its code and what it calls
+0x080dcdf6,thumb,smc_cp_error_send,sms,L1,inferred: from its code and what it calls
+0x080dce66,thumb,smc_data_send_again_3,sms,L1,inferred: from its code and what it calls
+0x080dceba,thumb,smc_data_send_again_6,sms,L1,inferred: from its code and what it calls
+0x080dcf16,thumb,smc_mm_rel_req_send_if_idle,sms,L1,inferred: from its code and what it calls
+0x080dcf22,thumb,smc_error_to_cause,sms,L1,inferred: from its code and what it calls
+0x080dcfa4,thumb,smc_failure_report,sms,L1,inferred: from its code and what it calls
+0x080dd030,thumb,smc_data_give_410a,sms,L1,inferred: from its code and what it calls
+0x080dd07a,thumb,smc_data_give_4109,sms,L1,inferred: from its code and what it calls
+0x080dd0e2,thumb,smc_cp_error_cause_convert,sms,L1,inferred: from its code
+0x080dd114,thumb,smc_transaction_side_get,sms,L1,inferred: from its code
+0x080dd130,thumb,smr_send_state_set,sms,L1,inferred: from its code
+0x080dd140,thumb,smr_send_wait_event,sms,L1,inferred: from its code and what it calls
+0x080dd1e6,thumb,smr_send_event,sms,L1,inferred: from its code and what it calls
+0x080dd246,thumb,smr_send_answer_event,sms,L1,inferred: from its code and what it calls
+0x080dd2c4,thumb,smr_deliver_state_set,sms,L1,inferred: from its code
+0x080dd2d0,thumb,smr_deliver_event,sms,L1,inferred: from its code and what it calls
+0x080f5d78,thumb,smc_send_first,sms,L1,inferred: from its code and what it calls
+0x080f5ddc,thumb,smc_send_connected,sms,L1,inferred: from its code and what it calls
+0x080f5e18,thumb,smc_send_data_ind,sms,L1,inferred: from its code and what it calls
+0x080f5f88,thumb,smc_message_refuse,sms,L1,inferred: from its code and what it calls
+0x080f5fa6,thumb,smc_deliver_first,sms,L1,inferred: from its code and what it calls
+0x080f6044,thumb,smc_deliver_data_req,sms,L1,inferred: from its code and what it calls
+0x080f60b8,thumb,smc_deliver_data_ind,sms,L1,inferred: from its code and what it calls
+0x080f61d4,thumb,smc_deliver_mm_event,sms,L1,inferred: from its code and what it calls
+0x080f623c,thumb,smr_signal_410c_send,sms,L1,inferred: from its code and what it calls
+0x080f6274,thumb,smc_signal_420d_send,sms,L1,inferred: from its code and what it calls
+0x080f62a4,thumb,smr_result_send,sms,L1,inferred: from its code and what it calls
+0x080f62d4,thumb,smc_rel_req_send,sms,L1,inferred: from its code and what it calls
+0x080f6304,thumb,smc_data_req_send,sms,L1,inferred: from its code and what it calls
+0x080f6346,thumb,smr_message_length_check,sms,L1,inferred: from its code
+0x080f6364,thumb,smr_data_message_make,sms,L1,inferred: from its code and what it calls
+0x080f63cc,thumb,smr_error_message_make,sms,L1,inferred: from its code and what it calls
+0x080f64a0,thumb,smr_message_type_get,sms,L1,inferred: from its code
+0x080f64aa,thumb,smr_message_cause_get,sms,L1,inferred: from its code
+0x080f64e6,thumb,sm_timer_stop,sms,L1,inferred: from its code and what it calls
+0x081ffb44,thumb,smc_transaction_next,sms,L1,inferred: from its code
+0x081ffbe6,thumb,smc_state_init,sms,L1,inferred: from its code and what it calls
+0x082488d4,thumb,smc_send_state_set,sms,L1,inferred: from its code
+0x082488e8,thumb,smc_send_event_connected,sms,L1,inferred: from its code and what it calls
+0x08248a16,thumb,smc_send_event,sms,L1,inferred: from its code and what it calls
+0x08248a46,thumb,smc_deliver_state_set,sms,L1,inferred: from its code
+0x08248a56,thumb,smc_deliver_event_waiting,sms,L1,inferred: from its code and what it calls
+0x08248b1e,thumb,smc_deliver_event,sms,L1,inferred: from its code and what it calls
+0x08248b74,thumb,smc_event,sms,L1,inferred: from its code and what it calls
+0x08248baa,thumb,smc_send_event_idle,sms,L1,inferred: from its code and what it calls
+0x08248c02,thumb,smc_send_event_connecting,sms,L1,inferred: from its code and what it calls
+0x08248c5e,thumb,smc_send_event_waiting,sms,L1,inferred: from its code and what it calls
+0x08248cf6,thumb,smc_deliver_event_established,sms,L1,inferred: from its code and what it calls
+0x0826f48c,thumb,smr_message_note,sms,L1,inferred: from its code
+0x0826f498,thumb,smr_memory_available_begin,sms,L1,inferred: from its code and what it calls
+0x0826f502,thumb,smr_answer_reference_check,sms,L1,inferred: from its code and what it calls
+0x0826f548,thumb,smr_send_answer_take,sms,L1,inferred: from its code and what it calls
+0x0826f61e,thumb,smr_send_link_lost,sms,L1,inferred: from its code and what it calls
+0x0826f64e,thumb,smr_send_timed_out,sms,L1,inferred: from its code and what it calls
+0x0826f66e,thumb,smr_memory_available_send,sms,L1,inferred: from its code and what it calls
+0x0826f6aa,thumb,smr_memory_available_retry,sms,L1,inferred: from its code and what it calls
+0x0826f6e4,thumb,smr_memory_available_end,sms,L1,inferred: from its code and what it calls
+0x0826f710,thumb,smr_memory_available_answer_take,sms,L1,inferred: from its code and what it calls
+0x0826f7b8,thumb,smr_memory_available_link_lost,sms,L1,inferred: from its code and what it calls
+0x0826f7ca,thumb,smr_memory_available_timed_out,sms,L1,inferred: from its code and what it calls
+0x0826f812,thumb,smr_memory_available_again,sms,L1,inferred: from its code and what it calls
+0x0826f83c,thumb,smr_send_abort_to_smc,sms,L1,inferred: from its code and what it calls
+0x0826f874,thumb,smr_deliver_take,sms,L1,inferred: from its code and what it calls
+0x0826f94a,thumb,smr_deliver_answer_send,sms,L1,inferred: from its code and what it calls
+0x0826f9a4,thumb,smr_deliver_link_lost,sms,L1,inferred: from its code and what it calls
+0x0826f9c8,thumb,smr_deliver_timed_out,sms,L1,inferred: from its code and what it calls

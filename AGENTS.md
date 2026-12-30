@@ -54,7 +54,8 @@ closes, and reads an address that does not start a function as a file offset:
 check that `selection.procedure_address` is the function you asked for.
 
 To see which functions of a range are still below L2, run `tools/below_l2.py`
-(README, "What is left below L2"). `tools/veneers.py` writes `symbols/veneer.csv`;
+(README, "What is left below L2"). A new function of user gets the module of its
+stretch in `docs/modules.csv` (docs/MODULES.md). `tools/veneers.py` writes `symbols/veneer.csv`;
 don't edit it by hand.
 
 Use Ghidra 12.1.4, the version REA is set to. Another version may convert the

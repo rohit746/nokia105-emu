@@ -1,72 +1,305 @@
 address,kind,name,module,level,evidence
 0x04391c7c,label,pay_settings,pay,L1,inferred: the 0x1e8 bytes behind the first word of item 0x2d5
 0x04391e98,label,pay_payments,pay,L1,"inferred: how many payments there are, and the last five, 220 bytes each; 0x080f30cc fills it"
+0x08067a48,thumb,bits_7_from_8_unpack,pay,L1,inferred: from its code and what it calls
+0x08067b56,thumb,bits_8_from_7_pack,pay,L1,inferred: from its code and what it calls
+0x08067c02,thumb,bits_8_from_7_pack_message,pay,L1,inferred: from its code and what it calls
+0x08067c70,thumb,pay_applet_message,pay,L1,inferred: from its code and what it calls
 0x08067cc2,thumb,pay_applet_make,pay,L1,"void (*object, applet): makes the object of GS Pay; inferred: from the class at 0x0811c698"
+0x08067cc4,thumb,pay_applet_is_open,pay,L1,inferred: from its code
+0x08067cd0,thumb,pay_applet_start_2,pay,L1,inferred: from its code and what it calls
+0x08067d08,thumb,pay_applet_handle_get,pay,L1,inferred: from its code
 0x08067d10,thumb,pay_applet_classes_register,pay,L2,"void (void): 0x08000eac with module 0x04 and the applets at 0x082a6e18, then calls two other functions; inferred: from its code"
+0x08067d24,thumb,pay_applet_open,pay,L1,inferred: from its code and what it calls
 0x08067d32,thumb,pay_applet_start,pay,L2,void (void): the item GS Pay: starts the applet 01:0001 or brings it to the front; inferred: from its code
+0x08067d34,thumb,pay_applet_close,pay,L1,inferred: from its code and what it calls
+0x08067d3e,thumb,pay_mutex_get,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08067d78,thumb,pay_mutex_put,pay,L1,inferred: from its code and what it calls
+0x08067d94,thumb,pay_state_word_get,pay,L1,inferred: from its code and what it calls
+0x08067da2,thumb,pay_applet_message_send,pay,L1,inferred: from its code and what it calls
+0x08067db6,thumb,pay_registration_check,pay,L1,inferred: from its code and what it calls
+0x08067e10,thumb,pay_applet_close_or_back,pay,L1,inferred: from its code and what it calls
+0x08067e34,thumb,pay_state_place,pay,L1,inferred: from its code
+0x08067e6c,thumb,pay_word_4302770_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x08067e72,thumb,pay_start_open,pay,L1,opens window 04:0001; inferred: it passes the table at 0x082a6e34
 0x08067e90,thumb,pay_charges_open,pay,L1,opens window 04:0002; inferred: it passes the table at 0x082a7604
 0x08067eb0,thumb,pay_menu_open,pay,L1,opens window 04:0003; inferred: it passes the table at 0x082a6e78
+0x08067ed2,thumb,pay_rich_text_pair_add,pay,L1,inferred: from its code and what it calls
+0x08067f8a,thumb,pay_list_line_put,pay,L1,inferred: from its code and what it calls
+0x0806800a,thumb,pay_list_text_line_add,pay,L1,inferred: from its code and what it calls
 0x08068040,thumb,pay_start_window,pay,L1,"int (window, message, argument): the first screen of GS Pay; the function of window 04:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e34, what it calls and the texts it shows"
+0x08068120,thumb,pay_note_answer,pay,L1,inferred: from its code and what it calls
+0x08068128,thumb,pay_window_close_id,pay,L1,inferred: from its code and what it calls
+0x08068140,thumb,pay_softkeys_set,pay,L1,inferred: from its code and what it calls
+0x08068150,thumb,pay_wait_note_window,pay,L1,inferred: from its code and what it calls
+0x080681b0,thumb,pay_note_open_with,pay,L1,inferred: from its code and what it calls
+0x08068284,thumb,pay_note_open,pay,L1,inferred: from its code and what it calls
+0x080682bc,thumb,pay_wait_note_open,pay,L1,inferred: from its code and what it calls
 0x080682ce,thumb,pay_pin_form_open,pay,L1,opens window 04:000f; inferred: it passes the table at 0x082a7410
 0x0806832c,thumb,pay_question_window,pay,L1,"int (window, message, argument): a question of GS Pay, after which it opens or shows a payment; inferred: from what it calls and the texts it shows"
+0x080683f0,thumb,pay_failed_note_window,pay,L1,inferred: from its code and what it calls
+0x08068444,thumb,pay_failed_note_open,pay,L1,inferred: from its code and what it calls
+0x080684b0,thumb,pay_wait_registration_open,pay,L1,inferred: from its code and what it calls
+0x080684c8,thumb,pay_menu_fill,pay,L1,inferred: from its code and what it calls
 0x080685e8,thumb,pay_menu_window,pay,L1,"int (window, message, argument): the menu of GS Pay; the function of window 04:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e78, what it calls and the texts it shows"
+0x0806873a,thumb,pay_ways_fill,pay,L1,inferred: from its code and what it calls
 0x08068836,thumb,pay_ways_window,pay,L1,"int (window, message, argument): the choice between paying a number and a UPI ID; the function of window 04:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6ec4, what it calls and the texts it shows"
 0x08068916,thumb,pay_pin_form_open_2,pay,L1,opens window 04:000f; inferred: it passes the table at 0x082a7410
+0x0806892e,thumb,pay_register_ask_window,pay,L1,inferred: from its code and what it calls
+0x0806896a,thumb,pay_registration_continue,pay,L1,inferred: from its code and what it calls
+0x080689d6,thumb,pay_options_fill,pay,L1,inferred: from its code and what it calls
 0x08068b04,thumb,pay_options_window,pay,L1,"int (window, message, argument): more options: register, set the PIN, deregister; the function of window 04:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a72b0, what it calls and the texts it shows"
+0x08068b96,thumb,pay_sim_fill,pay,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08068d18,thumb,pay_sim_window,pay,L1,"int (window, message, argument): the choice of the SIM for the registration; the function of window 04:001d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7574, what it calls and the texts it shows"
 0x08068d7e,thumb,pay_otp_open,pay,L1,opens window 04:0010; inferred: it passes the table at 0x082a73a0
+0x08068d96,thumb,pay_register_done_window,pay,L1,inferred: from its code and what it calls
 0x08068de6,thumb,pay_ways_open,pay,L1,opens window 04:0013; inferred: it passes the table at 0x082a6ec4
+0x08068e4c,thumb,pay_result_note_window,pay,L1,inferred: from its code and what it calls
+0x08068e96,thumb,pay_id_note_window,pay,L1,inferred: from its code and what it calls
+0x08068ebe,thumb,pay_error_note_show,pay,L1,inferred: from its code and what it calls
+0x08068ed8,thumb,pay_id_form_setup,pay,L1,inferred: from its code and what it calls
 0x080690b6,thumb,pay_id_form_window,pay,L1,"int (window, message, argument): the form with UPI ID, amount and PIN; the function of window 04:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6f20, what it calls and the texts it shows"
+0x0806938c,thumb,pay_number_form_setup,pay,L1,inferred: from its code and what it calls
 0x0806953c,thumb,pay_number_form_window,pay,L1,"int (window, message, argument): the form with phone number, amount and PIN; the function of window 04:0014; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7020, what it calls and the texts it shows"
+0x080698bc,thumb,pay_contact_chosen,pay,L1,inferred: from its code and what it calls
+0x080698d2,thumb,pay_number_choice_fill,pay,L1,inferred: from its code and what it calls
 0x08069aa2,thumb,pay_number_choice_window,pay,L1,"int (window, message, argument): a number to pay: typed or from the contacts; the function of window 04:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7120, what it calls and the texts it shows"
+0x08069de0,thumb,pay_id_choice_fill,pay,L1,inferred: from its code and what it calls
 0x08069f9e,thumb,pay_id_choice_window,pay,L1,"int (window, message, argument): a UPI ID to pay: typed or an earlier one; the function of window 04:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a717c, what it calls and the texts it shows"
+0x0806a188,thumb,pay_date_text_make,pay,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0806a1f0,thumb,pay_outgoing_window,pay,L1,"int (window, message, argument): the outgoing payments; the function of window 04:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a71d8, what it calls and the texts it shows"
 0x0806a2bc,thumb,pay_history_window,pay,L1,"int (window, message, argument): the history of payments; the function of window 04:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7210, what it calls and the texts it shows"
+0x0806a356,thumb,pay_details_fill,pay,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0806a626,thumb,pay_details_window,pay,L1,"int (window, message, argument): one payment, which can be repeated; the function of window 04:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7248, what it calls and the texts it shows"
+0x0806a756,thumb,pay_account_fill,pay,L1,inferred: from its code and what it calls
 0x0806a912,thumb,pay_account_window,pay,L1,"int (window, message, argument): the account's data; the function of window 04:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a727c, what it calls and the texts it shows"
 0x0806aa28,thumb,pay_bank_code_open,pay,L1,opens window 04:000e; inferred: it passes the table at 0x082a7344
+0x0806aa3e,thumb,pay_step_note_window,pay,L1,inferred: from its code
+0x0806aa52,thumb,pay_step_note_open,pay,L1,inferred: from its code and what it calls
+0x0806aa90,thumb,pay_step_note_bank_open,pay,L1,inferred: from its code and what it calls
+0x0806aa9a,thumb,pay_bank_list_fill,pay,L1,inferred: from its code and what it calls
 0x0806ab66,thumb,pay_bank_list_window,pay,L1,"int (window, message, argument): the banks to link an account of; the function of window 04:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a730c, what it calls and the texts it shows"
+0x0806ac0a,thumb,pay_bank_code_softkeys_window,pay,L1,inferred: from its code and what it calls
 0x0806ac32,thumb,pay_bank_code_window,pay,L1,"int (window, message, argument): the first letters of a bank's code; the function of window 04:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7344, what it calls and the texts it shows"
+0x0806ad6e,thumb,pay_otp_softkeys_window,pay,L1,inferred: from its code and what it calls
+0x0806ad96,thumb,pay_step_note_otp_open,pay,L1,inferred: from its code and what it calls
 0x0806ada0,thumb,pay_otp_window,pay,L1,"int (window, message, argument): the password that came by message; the function of window 04:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a73a0, what it calls and the texts it shows"
+0x0806afd2,thumb,pay_pin_form_setup,pay,L1,inferred: from its code and what it calls
+0x0806b180,thumb,pay_step_note_pin_open,pay,L1,inferred: from its code and what it calls
 0x0806b190,thumb,pay_pin_form_window,pay,L1,"int (window, message, argument): the form that sets the PIN; the function of window 04:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7410, what it calls and the texts it shows"
 0x0806b35a,thumb,pay_help_window,pay,L1,"int (window, message, argument): where to ask for help; the function of window 04:001f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a75d0, what it calls and the texts it shows"
 0x0806b3ac,thumb,pay_charges_window,pay,L1,"int (window, message, argument): a note that the application sends messages that cost; the function of window 04:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7604, what it calls and the texts it shows"
 0x0806b424,thumb,pay_bank_list_open,pay,L1,opens window 04:0011; inferred: it passes the table at 0x082a730c
+0x0806b44c,thumb,pay_question_close,pay,L1,inferred: from its code and what it calls
 0x0806b464,thumb,pay_id_form_open,pay,L1,opens window 04:0004; inferred: it passes the table at 0x082a6f20
 0x0806b47e,thumb,pay_number_form_open,pay,L1,opens window 04:0014; inferred: it passes the table at 0x082a7020
+0x0806b4b8,thumb,pay_start_windows_close,pay,L1,inferred: from its code and what it calls
 0x0806b4e4,thumb,pay_sim_open,pay,L1,opens window 04:001d; inferred: it passes the table at 0x082a7574
 0x0806b4fc,thumb,pay_history_open,pay,L1,opens window 04:0006; inferred: it passes the table at 0x082a7210
+0x0806b50a,thumb,pay_window_close_if_open,pay,L1,inferred: from its code and what it calls
+0x0806b52c,thumb,pay_step_notes_close,pay,L1,inferred: from its code and what it calls
+0x0806b5a8,thumb,pay_done_note_show,pay,L1,inferred: from its code and what it calls
+0x0806b5c2,thumb,pay_step_note_a_open,pay,L1,inferred: from its code and what it calls
+0x0806b5d2,thumb,pay_step_note_12_open,pay,L1,inferred: from its code and what it calls
+0x0806b5e2,thumb,pay_step_note_b_open,pay,L1,inferred: from its code and what it calls
+0x0806b5f2,thumb,pay_step_note_9_open,pay,L1,inferred: from its code and what it calls
+0x0806b602,thumb,pay_step_note_20_open,pay,L1,inferred: from its code and what it calls
+0x0806b612,thumb,pay_step_note_c_open,pay,L1,inferred: from its code and what it calls
+0x0806b622,thumb,pay_register_done_open,pay,L1,inferred: from its code and what it calls
+0x0806b63a,thumb,pay_pin_done_open,pay,L1,inferred: from its code and what it calls
+0x0806b698,thumb,pay_result_note_open,pay,L1,inferred: from its code and what it calls
+0x0806b6ac,thumb,pay_result_text_note_open,pay,L1,inferred: from its code and what it calls
+0x0806b754,thumb,pay_failed_text_note_open,pay,L1,inferred: from its code and what it calls
+0x0806b7c8,thumb,pay_question_open,pay,L1,inferred: from its code and what it calls
+0x0806b828,thumb,pay_payment_question_open,pay,L1,inferred: from its code and what it calls
+0x0806ba2e,thumb,pay_failed_all_close,pay,L1,inferred: from its code and what it calls
+0x0806ba68,thumb,pay_register_ask_note_window,pay,L1,inferred: from its code and what it calls
+0x0806bae0,thumb,pay_register_ask_open,pay,L1,inferred: from its code and what it calls
+0x0806bb0c,thumb,pay_payment_request_take,pay,L1,inferred: from its code and what it calls
+0x0806bba0,thumb,pay_otp_ask_window,pay,L1,inferred: from its code and what it calls
+0x0806bc00,thumb,pay_otp_ask_open,pay,L1,inferred: from its code and what it calls
+0x0806bc46,thumb,pay_account_note_open,pay,L1,inferred: from its code and what it calls
 0x0806bce8,thumb,pay_window_open,pay,L2,"void (*table, argument): opens a window of GS Pay's applet; inferred: from its code"
+0x0806bd0a,thumb,pay_outgoing_fill,pay,L1,inferred: from its code and what it calls
+0x0806bd92,thumb,pay_history_fill,pay,L1,inferred: from its code and what it calls
+0x0806be18,thumb,pay_help_fill,pay,L1,inferred: from its code and what it calls
+0x080c9340,thumb,character_is_letter_2,pay,L1,inferred: from its code
+0x080c9362,thumb,pay_time_zone_get,pay,L1,inferred: from its code and what it calls
+0x080c93ce,thumb,pay_time_now_get,pay,L1,inferred: from its code and what it calls
+0x080c93f0,thumb,pay_time_to_local,pay,L1,inferred: from its code and what it calls
+0x080c941c,thumb,pay_id_text_is_valid,pay,L1,inferred: from its code and what it calls
+0x080c9490,thumb,pay_amount_text_is_valid,pay,L1,inferred: from its code and what it calls
+0x080c9542,thumb,pay_bank_code_text_is_valid,pay,L1,inferred: from its code and what it calls
+0x080c95ae,thumb,pay_text_is_digits,pay,L1,inferred: from its code and what it calls
+0x080c960c,thumb,pay_phone_number_is_valid,pay,L1,inferred: from its code and what it calls
+0x080c967c,thumb,pay_card_date_is_valid,pay,L1,inferred: from its code and what it calls
+0x080c9744,thumb,pay_ascii_text_is_digits,pay,L1,inferred: from its code and what it calls
+0x080c97a0,thumb,pay_number_text_clean,pay,L1,inferred: from its code and what it calls
+0x080c981c,thumb,pay_sim_is_usable,pay,L1,inferred: from its code and what it calls
+0x080c983e,thumb,pay_sim_name_get,pay,L1,inferred: from its code and what it calls
+0x080c986c,thumb,pay_imei_text_get,pay,L1,inferred: from its code and what it calls
+0x080c98b0,thumb,pay_nothing_0c98b0,pay,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080c98c2,thumb,pay_item_0_write,pay,L1,inferred: from its code and what it calls
 0x080c98d6,thumb,bank_item_1_read,pay,L2,"int (*to): reads item 0x2d4, 0x450 bytes; inferred: from its code"
+0x080c98fe,thumb,pay_item_1_write,pay,L1,inferred: from its code and what it calls
 0x080c9910,thumb,bank_item_2_read,pay,L2,"int (*to): reads item 0x2d5, 0x1f8 bytes; inferred: from its code"
+0x080f2ff8,thumb,pay_place_4391834_get,pay,L1,inferred: from its code: gives that address; what the value means is not known
+0x080f2ffc,thumb,pay_place_4391c7c_get,pay,L1,inferred: from its code: gives that address; what the value means is not known
 0x080f3000,thumb,pay_settings_store,pay,L2,"int (void): writes the 0x1e8 bytes at 0x04391c7c to item 0x2d5, with their size in front; inferred: from its code"
+0x080f3038,thumb,pay_word_4391834_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x080f303e,thumb,pay_settings_load,pay,L2,int (*to): reads item 0x2d5 when its first word is 0x1e8; inferred: from its code
 0x080f3096,thumb,pay_payments_store,pay,L2,"int (void): writes the payments at 0x04391e98 to item 0x2d4, with their size in front; inferred: from its code"
 0x080f30cc,thumb,pay_payments_load,pay,L2,int (void): reads item 0x2d4 when its first word is 0x450; inferred: from its code
+0x080f3116,thumb,pay_account_buffer_get,pay,L1,inferred: from its code
 0x080f311c,thumb,pay_server_1_get,pay,L2,"char *(void): the first number for messages of GS Pay, a fixed one without it; inferred: from its code"
 0x080f3134,thumb,pay_server_2_get,pay,L2,char *(void): the second; inferred: from its code
 0x080f314e,thumb,pay_sim_get,pay,L2,byte (void): the SIM that is registered; inferred: from its code
+0x080f3156,thumb,pay_word_4391836_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080f315c,thumb,pay_place_4391b6c_get,pay,L1,inferred: from its code: gives that address; what the value means is not known
+0x080f3160,thumb,pay_payment_buffer_get,pay,L1,inferred: from its code
+0x080f3166,thumb,pay_word_4391a88_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080f316e,thumb,pay_state_c_set,pay,L1,inferred: from its code
+0x080f3178,thumb,pay_status_byte_set,pay,L1,inferred: from its code
+0x080f3180,thumb,pay_word_4391837_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080f3186,thumb,pay_registration_state_set,pay,L1,inferred: from its code
+0x080f3190,thumb,pay_word_4391a84_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080f3198,thumb,pay_account_state_set,pay,L1,inferred: from its code
+0x080f31a2,thumb,pay_word_4391a8c_get,pay,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080f31aa,thumb,pay_register_data_get,pay,L1,inferred: from its code
+0x080f31b0,thumb,pay_register_data_set,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f31f2,thumb,pay_data_clear_all,pay,L1,inferred: from its code and what it calls
 0x080f327c,thumb,pay_registration_go_on,pay,L2,"int (void): the next step of the registration, by the account's status and whether it has a PIN; inferred: from its code"
 0x080f346c,thumb,pay_card_check,pay,L2,int (void): 0 when the SIM's subscriber is the one that was registered; inferred: from its code
 0x080f34c8,thumb,pay_start,pay,L2,"int (sim): loads the settings, or makes them with fixed numbers, and the payments; inferred: from its code"
 0x080f359a,thumb,pay_account_check,pay,L2,"int (void): what can be done with the account, by its SIM, its status and its PIN; inferred: from its code"
+0x080f3722,thumb,pay_app_status_get,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f377a,thumb,pay_registration_stop,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f3798,thumb,pay_registration_reset,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f37aa,thumb,pay_timer_expired,pay,L1,inferred: from its code and what it calls
+0x080f380e,thumb,pay_timer_set,pay,L1,inferred: from its code and what it calls
 0x080f3864,thumb,pay_registered,pay,L2,"int (size, *answer, ...): keeps that the phone is registered, with its SIM and subscriber, unless the key was wrong; inferred: from its code"
 0x080f3a00,thumb,pay_account_set,pay,L2,"int (by value: the account, delete): keeps the account that the server told, or forgets it; inferred: from its code"
 0x080f3b36,thumb,pay_bank_set,pay,L2,"int (by value: PIN set, kind of PIN, bank, account): keeps the bank of the account; inferred: from its code"
 0x080f3b9e,thumb,pay_pin_answer,pay,L2,int (by value: the answer): notes that the account has a PIN when the server says success; inferred: from its code
+0x080f3c12,thumb,pay_event_4a_send,pay,L1,inferred: from its code and what it calls
+0x080f3c22,thumb,pay_history_from_payment,pay,L1,"inferred: from its code, what it calls and the texts it uses"
 0x080f3c80,thumb,pay_payment_answer,pay,L2,"int (time, by value: the answer): finds a payment by its own number and keeps the bank's, the status and the text; inferred: from its code"
 0x080f3dae,thumb,pay_payment_enquiry_answer,pay,L2,int (by value: the answer): the same by the bank's number; inferred: from its code
 0x080f4002,thumb,pay_payment_add,pay,L2,int (*payment): puts a payment in front of the last five; inferred: from its code
+0x080f4048,thumb,pay_history_answer_take,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f410a,thumb,pay_event_51_send,pay,L1,inferred: from its code and what it calls
+0x080f4116,thumb,pay_event_52_send,pay,L1,inferred: from its code and what it calls
+0x080f4122,thumb,pay_event_53_send,pay,L1,inferred: from its code and what it calls
+0x080f412e,thumb,pay_event_54_send,pay,L1,inferred: from its code and what it calls
 0x080f415e,thumb,pay_servers_set,pay,L2,"void (*numbers): keeps the two numbers for messages, 32 bytes; inferred: from its code"
 0x080f4174,thumb,pay_help_set,pay,L2,"void (which, *help): keeps a number and an address for help, 57 bytes; inferred: from its code"
 0x080f419a,thumb,pay_help_get,pay,L2,"int (*{which, to}): a number and an address for help, fixed ones without them; inferred: from its code"
 0x080f4226,thumb,pay_account_get,pay,L2,"int (*to): the account for the windows: SIM, UPI ID, bank and account; inferred: from its code"
 0x080f4282,thumb,pay_payments_get,pay,L2,int (*to): the payments for the windows; inferred: from its code
+0x080f430c,thumb,pay_started_flag_set,pay,L1,inferred: from its code
+0x080f4314,thumb,pay_sim_slot_set,pay,L1,inferred: from its code
+0x0810ee60,arm,pay_number_subtract,pay,L1,inferred: from its code
+0x0810eea8,arm,pay_number_multiply_add,pay,L1,inferred: from its code
 0x0811c698,label,pay_applet_class,pay,L1,"observed: the class of GS Pay, as 0x08299840"
+0x08232a3c,thumb,pay_failed_note_open_by_code,pay,L1,inferred: from its code and what it calls
+0x08232aca,thumb,pay_history_show,pay,L1,inferred: from its code and what it calls
+0x08232b96,thumb,pay_event_do,pay,L1,inferred: from its code and what it calls
+0x08232f84,thumb,pay_event_0_send,pay,L1,inferred: from its code and what it calls
+0x08232f90,thumb,pay_event_9d_send,pay,L1,inferred: from its code and what it calls
+0x08232f9c,thumb,pay_event_10_send,pay,L1,inferred: from its code and what it calls
+0x08232fa8,thumb,pay_pin_form_give,pay,L1,inferred: from its code and what it calls
+0x08232fb6,thumb,pay_state_get,pay,L1,inferred: from its code and what it calls
+0x08232fc4,thumb,pay_event_a6_send,pay,L1,inferred: from its code and what it calls
+0x08232fd0,thumb,pay_sim_give,pay,L1,inferred: from its code and what it calls
+0x0823303a,thumb,pay_registration_begin,pay,L1,inferred: from its code and what it calls
+0x0823307a,thumb,pay_registration_ask,pay,L1,inferred: from its code and what it calls
+0x082330a6,thumb,pay_event_1f_send,pay,L1,inferred: from its code and what it calls
+0x082330b2,thumb,pay_bank_code_give,pay,L1,inferred: from its code and what it calls
+0x082330be,thumb,pay_bank_choice_give,pay,L1,inferred: from its code and what it calls
+0x082330ca,thumb,pay_pin_give,pay,L1,inferred: from its code and what it calls
+0x082330d6,thumb,pay_otp_give,pay,L1,inferred: from its code and what it calls
+0x082330e2,thumb,pay_start_with_form,pay,L1,inferred: from its code and what it calls
+0x0823316c,thumb,pay_event_a7_send,pay,L1,inferred: from its code and what it calls
+0x08233178,thumb,pay_history_ask,pay,L1,inferred: from its code and what it calls
+0x08233184,thumb,pay_word_101_get,pay,L1,inferred: from its code and what it calls
+0x082331a2,thumb,pay_account_texts_get,pay,L1,inferred: from its code and what it calls
+0x08233202,thumb,pay_payees_texts_get,pay,L1,inferred: from its code and what it calls
+0x082332e8,thumb,pay_message_send,pay,L1,inferred: from its code and what it calls
+0x0823334c,thumb,pay_number_multiply_reduced,pay,L1,inferred: from its code and what it calls
+0x082333a6,thumb,pay_number_power,pay,L1,inferred: from its code and what it calls
+0x0825f42c,thumb,pay_message_text_find,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825f5be,thumb,pay_message_text_take,pay,L1,inferred: from its code and what it calls
+0x0825f6bc,thumb,pay_message_take,pay,L1,inferred: from its code and what it calls
+0x0825f88c,thumb,pay_message_text_without_code_make,pay,L1,inferred: from its code and what it calls
+0x0825f9ae,thumb,pay_message_part_keep,pay,L1,inferred: from its code and what it calls
+0x0826bd84,thumb,pay_key_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826bdc8,thumb,pay_register_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826be4e,thumb,pay_all_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826be60,thumb,pay_otp_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826be80,thumb,pay_payment_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826bebc,thumb,pay_register_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c00e,thumb,pay_registration_start,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c0ae,thumb,pay_link_bank_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c39c,thumb,pay_link_bank_kind_3,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c3be,thumb,pay_link_bank_kind_4,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c3e0,thumb,pay_set_pin_values_check,pay,L1,inferred: from its code and what it calls
+0x0826c4da,thumb,pay_set_pin_begin,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c522,thumb,pay_set_pin_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c63c,thumb,pay_otp_entered,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c68c,thumb,pay_deregister_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of the requests the service gets by message"
+0x0826c710,thumb,pay_payment_values_check,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826c8d8,thumb,pay_payment_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
 0x0826c9ac,thumb,pay_payment_start,pay,L2,uint (*form): sends a payment and keeps it as Pending; inferred: from its code
+0x0826cab4,thumb,pay_history_request_sent,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826cada,thumb,pay_history_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826cbb2,thumb,pay_history_begin,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826cbc0,thumb,pay_key_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826cc68,thumb,pay_otp_request_send,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826cd74,thumb,pay_text_has_space,pay,L1,inferred: from its code
+0x0826cd90,thumb,pay_text_spaces_to_plus,pay,L1,inferred: from its code
+0x0826cdb6,thumb,pay_answer_action_get,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826ceb2,thumb,pay_answer_banks_split,pay,L1,inferred: from its code and what it calls
+0x0826cf74,thumb,pay_answer_registration_parse,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826d36a,thumb,pay_answer_text_parse_1,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of several parsers of an answer that starts with the mark of the service"
+0x0826d560,thumb,pay_answer_text_parse_2,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of several parsers of an answer that starts with the mark of the service"
+0x0826d68c,thumb,pay_answer_number_parse,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826d90e,thumb,pay_answer_text_parse_3,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of several parsers of an answer that starts with the mark of the service"
+0x0826da94,thumb,pay_answer_history_entry_parse,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826dcf8,thumb,pay_answer_history_parse,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826df0e,thumb,pay_answer_action_parse_1,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of two parsers of an answer with the word action"
+0x0826e07e,thumb,pay_answer_action_parse_2,pay,L1,"inferred: from its code, what it calls and the texts it uses: one of two parsers of an answer with the word action"
 0x0826e1f0,thumb,pay_answer_take,pay,L2,"int (*answer): does what an answer of the server is for, by its kind; inferred: from its code"
+0x0826e6e0,thumb,pay_answer_decrypt,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826e95a,thumb,pay_answer_parse,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826ea7c,thumb,pay_answer_take_if_complete,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826eae6,thumb,pay_bank_message_parse,pay,L1,inferred: from its code and what it calls
+0x0826ebac,thumb,pay_answer_kind_by_words,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826ec1c,thumb,pay_amount_after_rupees_get,pay,L1,inferred: from its code and what it calls
+0x08281850,thumb,pay_log,pay,L1,inferred: from its code and what it calls
+0x0828187a,thumb,pay_memory_size_get,pay,L1,inferred: from its code
+0x082818a4,thumb,pay_memory_free,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0828190a,thumb,pay_text_find_any_case,pay,L1,inferred: from its code and what it calls
+0x082819a2,thumb,pay_memory_take,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082819e4,thumb,pay_random_word,pay,L1,inferred: from its code and what it calls
+0x082819f0,thumb,pay_random_bytes,pay,L1,inferred: from its code and what it calls
 0x08281a20,thumb,pay_time_get,pay,L2,uint (void): the time for GS Pay; inferred: from its code
+0x08281a3a,thumb,pay_timer_start_log,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08281a74,thumb,pay_text_is_digits_2,pay,L1,inferred: from its code
+0x08281a8e,thumb,pay_text_is_letters,pay,L1,inferred: from its code
+0x08281ab0,thumb,pay_number_is_indian,pay,L1,"inferred: from its code and what it calls: ten digits, or ten after 0, 91 or +91"
+0x08281af8,thumb,pay_address_is_good,pay,L1,inferred: from its code and what it calls
+0x08281b44,thumb,pay_amount_is_good,pay,L1,inferred: from its code and what it calls
+0x08281b7a,thumb,pay_key_text_get,pay,L1,inferred: from its code and what it calls
+0x08281bbe,thumb,pay_secret_hash,pay,L1,inferred: from its code and what it calls
+0x08281bdc,thumb,pay_keys_prepare,pay,L1,inferred: from its code and what it calls
+0x08281d58,thumb,pay_keys_prepare_call,pay,L1,inferred: from its code and what it calls
+0x08281d5a,thumb,pay_keys_make,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08281ee4,thumb,pay_keys_init,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08281ef8,thumb,pay_encrypt,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08281f22,thumb,pay_decrypt,pay,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08281f50,thumb,pay_shared_secret_make,pay,L1,inferred: from its code and what it calls
+0x082820ec,thumb,pay_base64_encode,pay,L1,inferred: from its code and what it calls
+0x082821d8,thumb,pay_base64_decode,pay,L1,inferred: from its code
 0x082a6e18,label,pay_applet_classes,pay,L1,"observed: the same as 0x08112518 for module 4, whose applet is 01:0001"
 0x082a6e34,label,pay_start_table,pay,L1,"observed: the tags of window 04:0001, up to 0xf029; 0x081ac038 reads it"
 0x082a6e78,label,pay_menu_table,pay,L1,"observed: the tags of window 04:0003, up to 0xf029; 0x081ac038 reads it"

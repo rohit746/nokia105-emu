@@ -1,0 +1,50 @@
+address,kind,name,module,level,evidence
+0x080b7470,thumb,racing_place_437510c_get,racing,L1,inferred: from its code: gives that address; what the value means is not known
+0x080b7474,thumb,racing_word_4304c9f_put_0,racing,L1,inferred: from its code: writes that constant there; what the value means is not known
+0x080b747c,thumb,racing_state_keep,racing,L1,inferred: from its code and what it calls
+0x080b748a,thumb,racing_state_restore,racing,L1,inferred: from its code and what it calls
+0x080b74aa,thumb,racing_is_over,racing,L1,inferred: from its code
+0x080b74ba,thumb,racing_count_down,racing,L1,inferred: from its code and what it calls
+0x080b74e6,thumb,racing_trial_check,racing,L1,inferred: from its code and what it calls
+0x080b752c,thumb,racing_begin,racing,L1,inferred: from its code and what it calls
+0x080b7736,thumb,racing_sound_play,racing,L1,inferred: from its code and what it calls
+0x080b7744,thumb,racing_cars_place,racing,L1,inferred: from its code and what it calls
+0x080b7832,thumb,racing_cars_draw,racing,L1,inferred: from its code and what it calls
+0x080b7984,thumb,racing_over,racing,L1,inferred: from its code and what it calls
+0x080b799a,thumb,racing_car_change_lane,racing,L1,inferred: from its code and what it calls
+0x080b79ce,thumb,racing_cars_move,racing,L1,inferred: from its code and what it calls
+0x080b7af2,thumb,racing_ranges_touch,racing,L1,inferred: from its code
+0x080b7b1a,thumb,racing_hit_check,racing,L1,inferred: from its code and what it calls
+0x080b7bae,thumb,racing_screen_draw,racing,L1,inferred: from its code and what it calls
+0x080b7be2,thumb,racing_move,racing,L1,inferred: from its code and what it calls
+0x080b7c02,thumb,racing_pause,racing,L1,inferred: from its code and what it calls
+0x080b7c2c,thumb,racing_key_right,racing,L1,inferred: from its code
+0x080b7c74,thumb,racing_key_left,racing,L1,inferred: from its code
+0x080b7cc0,thumb,racing_key_up,racing,L1,inferred: from its code
+0x080b7cde,thumb,racing_key_down,racing,L1,inferred: from its code
+0x080b7d06,thumb,racing_step,racing,L1,inferred: from its code and what it calls
+0x080b7d84,thumb,racing_resume,racing,L1,inferred: from its code and what it calls
+0x080b7db6,thumb,racing_is_paused,racing,L1,inferred: from its code
+0x080b7dd0,thumb,racing_timer_stop,racing,L1,inferred: from its code and what it calls
+0x080b7de4,thumb,racing_count_timer_stop,racing,L1,inferred: from its code and what it calls
+0x080b7e08,thumb,racing_word_4304ca8_set,racing,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x080b7e0e,thumb,racing_word_4304ca9_get,racing,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080b7e14,thumb,racing_state_save,racing,L1,inferred: from its code and what it calls
+0x080b7e32,thumb,racing_state_load,racing,L1,inferred: from its code and what it calls
+0x080b7e4e,thumb,racing_returns_5_0b7e4e,racing,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b7e52,thumb,racing_state_kind_load,racing,L1,inferred: from its code and what it calls
+0x080b7ea2,thumb,racing_nothing_0b7ea2,racing,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080b7ea4,thumb,racing_nothing_0b7ea4,racing,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080b8092,thumb,racing_road_draw,racing,L1,inferred: from its code and what it calls
+0x080b80a0,thumb,racing_speed_of_level,racing,L1,inferred: from its code
+0x080b80ba,thumb,racing_level_most_get,racing,L1,inferred: from its code
+0x080b80c8,thumb,racing_leave,racing,L1,inferred: from its code and what it calls
+0x080b80e4,thumb,racing_key_select,racing,L1,inferred: from its code and what it calls
+0x080b8134,thumb,racing_score_draw,racing,L1,inferred: from its code and what it calls
+0x080b81c2,thumb,racing_count_draw,racing,L1,inferred: from its code and what it calls
+0x080b825e,thumb,racing_help_lines_draw,racing,L1,inferred: from its code and what it calls
+0x080b83aa,thumb,number_times_20,racing,L1,inferred: from its code
+0x080b83b4,thumb,games_half_height_get,racing,L1,inferred: from its code
+0x080b83be,thumb,racing_returns_3_0b83be,racing,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b83c2,thumb,racing_returns_23_0b83c2,racing,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080b83c6,thumb,racing_returns_0_0b83c6,racing,L1,inferred: from its code: only gives that constant; nothing tells what it stands for

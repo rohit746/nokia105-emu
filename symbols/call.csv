@@ -1,13 +1,85 @@
 address,kind,name,module,level,evidence
 0x04346938,label,message_after_call_number,call,L1,inferred: the number that 0x080249ce asks about
 0x08001f0c,thumb,forwarding_ask_next,call,L2,"void (sim): asks the network once whether calls are diverted, when item 0xd1a allows it and the SIM is ready; inferred: from its code"
+0x0801ef76,thumb,call_items_size_get,call,L1,inferred: from its code
+0x0801ef98,thumb,call_headset_changed,call,L1,inferred: from its code and what it calls
+0x0801efb0,thumb,call_option_lines_choose,call,L1,inferred: from its code and what it calls
+0x0801f07e,thumb,call_options_group_choose,call,L1,inferred: from its code and what it calls
 0x0801f116,thumb,call_options_2_open,call,L1,opens window 0b:0008; inferred: it passes the table at 0x0811784c
+0x0801f194,thumb,call_timers_state_new,call,L1,inferred: from its code and what it calls
+0x0801f208,thumb,call_name_free,call,L1,inferred: from its code and what it calls
+0x0801f24e,thumb,call_name_keep,call,L1,inferred: from its code and what it calls
+0x0801f2a0,thumb,call_window_softkeys_set,call,L1,inferred: from its code and what it calls
+0x0801f2e6,thumb,call_window_softkeys_set_locked,call,L1,inferred: from its code and what it calls
+0x0801f316,thumb,call_headset_key_applies,call,L1,inferred: from its code and what it calls
+0x0801f33a,thumb,call_window_sound_softkey_set,call,L1,inferred: from its code and what it calls
 0x0801f3ce,thumb,call_digits_open,call,L1,opens window 0b:0011; inferred: it passes the table at 0x0811781c
+0x0801f444,thumb,call_wait_digits_note_window,call,L1,inferred: from its code and what it calls
+0x0801f468,thumb,call_pause_digits_ask_window,call,L1,inferred: from its code and what it calls
+0x0801f5c8,thumb,call_pause_digits_ask_open,call,L1,inferred: from its code and what it calls
+0x0801f704,thumb,call_pause_digits_next,call,L1,inferred: from its code and what it calls
+0x0801f89a,thumb,call_digit_key_event,call,L1,inferred: from its code and what it calls
+0x0801f926,thumb,call_byte_242_set,call,L1,inferred: from its code and what it calls
+0x0801f940,thumb,call_label_text_put,call,L1,inferred: from its code and what it calls
+0x0801f9b2,thumb,call_label_string_put,call,L1,inferred: from its code and what it calls
+0x0801fa58,thumb,call_label_picture_put,call,L1,inferred: from its code and what it calls
+0x0801fab6,thumb,call_textbox_text_put,call,L1,inferred: from its code and what it calls
+0x0801fb42,thumb,call_kind_text_get,call,L1,inferred: from its code and what it calls
+0x0801fb9a,thumb,call_kind_line_draw,call,L1,inferred: from its code and what it calls
+0x0801fd1c,thumb,call_window_controls_remove,call,L1,inferred: from its code and what it calls
+0x0801fdae,thumb,call_conference_line_draw,call,L1,inferred: from its code and what it calls
+0x0801feca,thumb,call_party_lines_draw,call,L1,inferred: from its code and what it calls
+0x08020198,thumb,call_volume_timer_start,call,L1,inferred: from its code and what it calls
+0x080201c6,thumb,call_volume_timer_stop,call,L1,inferred: from its code and what it calls
+0x080201f8,thumb,call_volume_note_window,call,L1,inferred: from its code and what it calls
+0x0802028c,thumb,call_volume_draw,call,L1,inferred: from its code and what it calls
+0x08020402,thumb,call_window_draw,call,L1,inferred: from its code and what it calls
 0x08020770,thumb,call_window_open,call,L1,"void (function, *data, kind): opens window 0b:0001 with its status bar and soft keys; inferred: from what it calls and the texts it shows"
+0x080207ee,thumb,call_picture_show,call,L1,inferred: from its code and what it calls
+0x08020990,thumb,call_two_calls_draw,call,L1,inferred: from its code and what it calls
+0x08020c3a,thumb,call_waiting_picture_place,call,L1,inferred: from its code and what it calls
+0x08020cae,thumb,call_one_call_draw,call,L1,inferred: from its code and what it calls
+0x08020f6c,thumb,call_state_line_draw,call,L1,inferred: from its code and what it calls
+0x0802116a,thumb,call_loudspeaker_ask_window,call,L1,inferred: from its code and what it calls
 0x080211c2,thumb,call_loudspeaker_ask,call,L1,int (on): switches the sound between the loudspeaker and the earpiece for a menu's item; inferred: from what it calls and the texts it shows
+0x08021288,thumb,call_mute_toggle_note,call,L1,inferred: from its code and what it calls
 0x080212dc,thumb,call_options_open,call,L1,"opens window 0b:0005; inferred: it passes the tables at 0x081178bc, 0x081178fc"
+0x08021314,thumb,call_time_text_make,call,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08021382,thumb,call_time_label_set,call,L1,inferred: from its code and what it calls
+0x080213ea,thumb,call_number_text_get,call,L1,inferred: from its code and what it calls
+0x08021428,thumb,call_window_softkeys_choose,call,L1,inferred: from its code and what it calls
+0x0802158c,thumb,call_key_guard_changed,call,L1,inferred: from its code and what it calls
+0x080215b4,thumb,call_failed_note_show,call,L1,inferred: from its code and what it calls
+0x08021790,thumb,call_waiting_tone_again,call,L1,inferred: from its code and what it calls
+0x080217b4,thumb,call_window_background_draw,call,L1,inferred: from its code and what it calls
+0x0802186e,thumb,call_auto_answer_check,call,L1,inferred: from its code and what it calls
+0x08021936,thumb,call_screened_reject_check,call,L1,inferred: from its code and what it calls
+0x080219f2,thumb,call_window_second_tick,call,L1,inferred: from its code and what it calls
 0x08021a4e,thumb,call_window,call,L1,"int (window, message, argument): the window of a call: what it says, its soft keys and its keys; inferred: from what it calls and the texts it shows"
+0x0802223c,thumb,call_window_reopen,call,L1,inferred: from its code and what it calls
+0x080223e8,thumb,call_state_text_get,call,L1,inferred: from its code and what it calls
+0x08022454,thumb,call_window_state_update,call,L1,inferred: from its code and what it calls
 0x08022648,thumb,call_window_dialling,call,L1,"int (window, message, argument): the window while a call is made or comes in; inferred: from what it calls and the texts it shows"
+0x08022cd0,thumb,call_window_open_for_state,call,L1,inferred: from its code and what it calls
+0x08022f3a,thumb,home_missed_calls_changed,call,L1,inferred: from its code and what it calls
+0x08022f52,thumb,call_missed_note_window,call,L1,inferred: from its code and what it calls
+0x08023014,thumb,call_missed_note_allowed,call,L1,inferred: from its code and what it calls
+0x08023044,thumb,call_missed_note_open,call,L1,inferred: from its code and what it calls
+0x08023192,thumb,call_missed_note_open_waiting,call,L1,inferred: from its code and what it calls
+0x080231b8,thumb,call_missed_note_close,call,L1,inferred: from its code and what it calls
+0x080231ce,thumb,call_ended_windows_close,call,L1,inferred: from its code and what it calls
+0x080232d8,thumb,call_state_label_update,call,L1,inferred: from its code and what it calls
+0x0802331a,thumb,call_byte_22f_set,call,L1,inferred: from its code and what it calls
+0x08023334,thumb,call_byte_22f_get,call,L1,inferred: from its code and what it calls
+0x0802334c,thumb,call_redial_text_make,call,L1,inferred: from its code and what it calls
+0x08023400,thumb,call_redial_ask_window,call,L1,inferred: from its code and what it calls
+0x0802369a,thumb,call_redial_ask_open,call,L1,inferred: from its code and what it calls
+0x08023748,thumb,call_ended_note_window,call,L1,inferred: from its code and what it calls
+0x0802375e,thumb,call_reminder_tone_step,call,L1,inferred: from its code and what it calls
+0x080237de,thumb,call_ended_window,call,L1,inferred: from its code and what it calls
+0x08023b86,thumb,call_retry_state_take,call,L1,inferred: from its code and what it calls
+0x08023bc8,thumb,call_ended_event,call,L1,inferred: from its code and what it calls
+0x08023e0a,thumb,call_window_covers_radio,call,L1,inferred: from its code and what it calls
 0x08023eee,thumb,call_wait_show,call,L2,"void (text): opens the box that waits over the call, for the call's applet; inferred: from its code"
 0x08023f34,thumb,call_timer_restart,call,L1,void (time): lets the call's note stay for a time; inferred: from what it calls and the texts it shows
 0x08023f50,thumb,call_note_show,call,L2,void (text): the box of 0x08023eee without its time; inferred: from its code
@@ -15,20 +87,118 @@ address,kind,name,module,level,evidence
 0x08023fee,thumb,call_action_choose,call,L1,"int (action): does something with a call, or opens the list of the calls to choose one when there are several; inferred: from what it calls and the texts it shows"
 0x080240ae,thumb,call_options_window,call,L1,"int (window, message, argument): the menu during a call; the function of window 0b:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x08117884, 0x081178bc, 0x081178fc, what it calls and the texts it shows"
 0x08024342,thumb,call_list_window,call,L1,"int (window, message, argument): the list of the calls that are on, to choose one for an action; the function of window 0b:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081177e0, what it calls and the texts it shows"
+0x080243e4,thumb,call_volume_changed,call,L1,inferred: from its code and what it calls
+0x080243f6,thumb,call_volume_open,call,L1,inferred: from its code and what it calls
+0x08024450,thumb,dialer_windows_close,call,L1,inferred: from its code and what it calls
+0x08024460,thumb,dialer_ip_number_call,call,L1,inferred: from its code and what it calls
+0x080244d0,thumb,dialer_ip_number_window,call,L1,inferred: from its code and what it calls
+0x080245b8,thumb,dialer_ip_number_open,call,L1,inferred: from its code and what it calls
 0x080248d0,thumb,call_options_2_window,call,L1,"int (window, message, argument): a menu that code fills with what can be done in a call; the function of window 0b:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811784c, what it calls and the texts it shows"
+0x08024934,thumb,call_screened_reject_check_2,call,L1,inferred: from its code and what it calls
+0x0802493c,thumb,call_volume_key,call,L1,inferred: from its code and what it calls
 0x08024972,thumb,message_after_call_answer,call,L2,"int (window, message): opens a new message to the number at 0x04346938 when the question is answered with yes; inferred: from its code"
 0x080249ce,thumb,message_after_call_ask,call,L2,"void (*number, length): asks whether to write to a number after a call, when item 0xd58 says so; inferred: from its code"
+0x08024a2a,thumb,call_digits_form_setup,call,L1,inferred: from its code and what it calls
+0x08024b3a,thumb,call_digits_timer_out,call,L1,inferred: from its code and what it calls
 0x08024b50,thumb,call_digits_window,call,L1,"int (window, message, argument): the box for digits typed during a call; the function of window 0b:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811781c, what it calls and the texts it shows"
+0x08024cf6,thumb,call_digits_timer_restart,call,L1,inferred: from its code and what it calls
+0x08024d26,thumb,call_digits_timer_stop,call,L1,inferred: from its code and what it calls
+0x08024d58,thumb,call_auto_connect_timer_out,call,L1,inferred: from its code and what it calls
+0x08024d78,thumb,call_auto_connect_timer_start,call,L1,inferred: from its code and what it calls
+0x08024db0,thumb,call_auto_connect_timer_stop,call,L1,inferred: from its code and what it calls
+0x08024de2,thumb,call_second_count,call,L1,inferred: from its code
+0x08024df0,thumb,call_second_timer_start,call,L1,inferred: from its code and what it calls
+0x08024e3a,thumb,call_word_48_set,call,L1,inferred: from its code and what it calls
+0x08024e4e,thumb,call_word_248_set,call,L1,inferred: from its code and what it calls
+0x08024e68,thumb,call_byte_41_set,call,L1,inferred: from its code and what it calls
+0x08024e7e,thumb,call_picture_bytes_clear,call,L1,inferred: from its code and what it calls
+0x08024e8e,thumb,call_ended_event_if_open,call,L1,inferred: from its code and what it calls
+0x08024eaa,thumb,call_sim_choice_event,call,L1,inferred: from its code and what it calls
+0x08024f62,thumb,call_sim_choice_open,call,L1,inferred: from its code and what it calls
 0x08024fbc,thumb,call_connected_vibrate,call,L2,int (void): vibrates for 300 ms when item 0xd57 is set; 1; inferred: from its code
+0x08024fda,thumb,call_loudspeaker_key_call,call,L1,inferred: from its code and what it calls
+0x08024fe2,thumb,call_incoming_note_closed,call,L1,inferred: from its code and what it calls
+0x08024ffc,thumb,call_incoming_draw,call,L1,inferred: from its code and what it calls
 0x080252ec,thumb,call_incoming_open,call,L1,void (which): opens window 0b:0014 for a call that comes in; inferred: from what it calls and the texts it shows
 0x08025532,thumb,call_outgoing_open,call,L1,void (which): opens window 0b:0014 for a call that is made; inferred: from what it calls and the texts it shows
+0x080257ac,thumb,call_state_event,call,L1,inferred: from its code and what it calls
+0x08025988,thumb,call_wait_note_window,call,L1,inferred: from its code and what it calls
+0x080259a8,thumb,dialer_key_takes_volume,call,L1,inferred: from its code and what it calls
+0x08025a04,thumb,call_picture_bytes_clear_2,call,L1,inferred: from its code and what it calls
+0x08025a1a,thumb,call_options_menu_make,call,L1,inferred: from its code and what it calls
+0x08025a34,thumb,dial_window_open_for_key,call,L1,inferred: from its code and what it calls
+0x08025a4a,thumb,colour_to_565_2,call,L1,inferred: from its code
 0x08025a62,thumb,call_waiting_open,call,L1,"void (window, *data, function): opens a window of a call, for one that waits; inferred: from what it calls and the texts it shows"
+0x08025ae4,thumb,call_button_make,call,L1,inferred: from its code and what it calls
+0x08025b7a,thumb,call_text_offset_get,call,L1,inferred: from its code and what it calls
+0x08025bc0,thumb,call_line_number_text_make,call,L1,inferred: from its code and what it calls
+0x08025c56,thumb,call_window_softkeys_clear,call,L1,inferred: from its code and what it calls
+0x08025c8a,thumb,call_waiting_pictures_blink,call,L1,inferred: from its code and what it calls
 0x08025cec,thumb,call_ended_open,call,L1,"void (window, *data, function): opens a window of a call, for one that ended; inferred: from what it calls and the texts it shows"
+0x08025d68,thumb,call_redial_automatic_start,call,L1,inferred: from its code and what it calls
 0x08025e2a,thumb,call_name_get,call,L1,"void (which, *text): the name or the number of a call, or Private no.; inferred: from what it calls and the texts it shows"
+0x08025ec8,thumb,call_digits_timer_forget,call,L1,inferred: from its code and what it calls
+0x08025edc,thumb,call_loudspeaker_key,call,L1,inferred: from its code and what it calls
+0x08025f52,thumb,call_options_menu_fill_dialler,call,L1,inferred: from its code and what it calls
+0x08025fca,thumb,call_options_menu_fill,call,L1,inferred: from its code and what it calls
+0x08026088,thumb,call_applet_close,call,L1,inferred: from its code and what it calls
+0x0802609a,thumb,call_applet_end,call,L1,inferred: from its code and what it calls
 0x08026128,thumb,call_applet_make,call,L1,"void (*object, applet): makes the object of the applet of the calls; inferred: from the class at 0x081179e4"
+0x080262ae,thumb,call_applet_events_register,call,L1,inferred: from its code and what it calls
 0x080262bc,thumb,call_applet_classes_register,call,L2,"void (void): 0x08000eac with module 0x0b and the applets at 0x081179dc, after 0x0820a150 and two other functions; inferred: from its code"
 0x080262d4,thumb,call_applet_get,call,L2,"void *(void): the object of the call's applet, the word at 0x042fd078; inferred: from its code"
+0x080262da,thumb,call_applet_open,call,L1,inferred: from its code and what it calls
+0x08026304,thumb,call_applet_reset,call,L1,inferred: from its code and what it calls
+0x0802631a,thumb,call_applet_message_send,call,L1,inferred: from its code and what it calls
+0x08026330,thumb,call_applet_begin,call,L1,inferred: from its code and what it calls
+0x08049be2,thumb,call_minute_note_set,call,L1,inferred: from its code and what it calls
+0x08049c38,thumb,call_service_retry_clear,call,L1,inferred: from its code and what it calls
+0x08049c56,thumb,call_service_retry_timer_out,call,L1,inferred: from its code and what it calls
+0x08049d30,thumb,call_service_retry_start,call,L1,inferred: from its code and what it calls
+0x08049db8,thumb,call_service_retry_not_needed,call,L1,inferred: from its code and what it calls
+0x08049df8,thumb,forwarding_ask_answer,call,L1,inferred: from its code and what it calls
+0x08049ed8,thumb,call_service_event,call,L1,inferred: from its code and what it calls
+0x08049ff0,thumb,call_service_events_register,call,L1,inferred: from its code and what it calls
+0x0804a06c,thumb,call_service_wait_close,call,L1,inferred: from its code and what it calls
+0x0804a078,thumb,call_returns_0_04a078,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0804a07c,thumb,caller_id_set,call,L1,inferred: from its code and what it calls
+0x0804a0b6,thumb,call_service_is_busy,call,L1,inferred: from its code and what it calls
+0x0804a0ea,thumb,divert_time_ask,call,L1,inferred: from its code and what it calls
+0x0804a232,thumb,call_service_wait_open,call,L1,inferred: from its code and what it calls
+0x0804a3aa,thumb,forwarding_ask_mark,call,L1,inferred: from its code and what it calls
+0x0804a3c0,thumb,call_word_4301144_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x0804a3f8,thumb,call_entry_4301145_get,call,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x0804a3fe,thumb,forwarding_state_set,call,L1,inferred: from its code
 0x0804a422,thumb,forwarding_ask,call,L2,"void (sim, kind): asks the network with code 0x21 whether calls are diverted; inferred: from its code"
+0x0804a552,thumb,settings_old_divert_time_fill,call,L1,inferred: from its code and what it calls
+0x0804a5b8,thumb,divert_switch_ask,call,L1,inferred: from its code and what it calls
+0x0804a680,thumb,call_service_off_ask,call,L1,inferred: from its code and what it calls
+0x0804a724,thumb,divert_all_off_ask,call,L1,inferred: from its code and what it calls
+0x0804a7f8,thumb,call_service_on_ask,call,L1,inferred: from its code and what it calls
+0x0804a888,thumb,barring_code_change_ask,call,L1,inferred: from its code and what it calls
+0x0804a912,thumb,call_service_state_ask,call,L1,inferred: from its code and what it calls
+0x0804a9a2,thumb,barring_ask,call,L1,inferred: from its code and what it calls
+0x0804aa56,thumb,call_service_failed_note,call,L1,inferred: from its code and what it calls
+0x0804aafa,thumb,call_service_state_note,call,L1,inferred: from its code and what it calls
+0x0804ab9c,thumb,call_service_answer_window,call,L1,inferred: from its code and what it calls
+0x0804ac74,thumb,call_service_code_send,call,L1,inferred: from its code and what it calls
+0x0804ae82,thumb,call_service_of_code,call,L1,inferred: from its code
+0x0804aec2,thumb,call_service_group_of_code,call,L1,inferred: from its code and what it calls
+0x0804b08c,thumb,call_service_code_split,call,L1,inferred: from its code and what it calls
+0x0804b1fe,thumb,service_code_part_get,call,L1,inferred: from its code
+0x0804b248,thumb,barring_code_split,call,L1,inferred: from its code and what it calls
+0x0804b32c,thumb,call_service_code_try,call,L1,inferred: from its code and what it calls
+0x0804b54e,thumb,call_waiting_retry_stop,call,L1,inferred: from its code and what it calls
+0x0804b564,thumb,call_returns_2_04b564,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0804b568,thumb,call_waiting_ask_again,call,L1,inferred: from its code and what it calls
+0x0804b61c,thumb,call_waiting_retry_timer_out,call,L1,inferred: from its code and what it calls
+0x0804b628,thumb,call_returns_1_04b628,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0804b646,thumb,call_vibration_get,call,L1,inferred: from its code and what it calls
+0x0804b66a,thumb,message_after_call_get,call,L1,inferred: from its code and what it calls
+0x0804b692,thumb,call_service_request_keep,call,L1,inferred: from its code
+0x0804b6a8,thumb,call_returns_0_04b6a8,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0804b6b2,thumb,call_service_answer_event,call,L1,inferred: from its code and what it calls
+0x0804b73e,thumb,dialled_code_is_pin_change,call,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08070ab2,thumb,bearer_capability_answer_make,call,L2,"void (*call, repeated, *to, *theirs): the bearer capability for a call that comes in: speech in the kinds that item 3 and the other side have; inferred: from its code"
 0x08070e2e,thumb,bearer_capability_make,call,L2,"void (*call, repeated, *to, _): the bearer capability for a call: speech in the kinds that item 3 has; inferred: from its code"
 0x08071c40,thumb,bearer_capability_check,call,L2,"int (*first, *second, two, *kind): whether the phone can take a call of such a kind, by the speech and data of item 3; inferred: from its code"
@@ -44,22 +214,224 @@ address,kind,name,module,level,evidence
 0x081178fc,label,call_options_table_3,call,L1,"observed: the tags of window 0b:0005, up to 0xf029; 0x081ac038 reads it"
 0x081179dc,label,call_applet_classes,call,L1,"observed: the same as 0x08112518 for module 0x0b, whose applet is 0x8012"
 0x081179e4,label,call_applet_class,call,L1,"observed: the class of the calls, as 0x08299840"
+0x081a4bb4,thumb,call_service_reset,call,L1,inferred: from its code and what it calls
+0x081a4be4,thumb,call_record_make,call,L1,inferred: from its code and what it calls
+0x081a4c76,thumb,service_number_is_emergency,call,L1,inferred: from its code and what it calls
 0x081a4d0e,thumb,service_number_find_3,call,L2,"int (*number, length): 1 when a number is one of the texts of item 0x2a6; inferred: from its code"
 0x081a4d8c,thumb,service_number_find,call,L2,"int (*number, length): the same for item 0x299 or 0x29a, by the SIM; inferred: from its code"
+0x081a4e56,thumb,service_number_find_none,call,L1,inferred: from its code and what it calls
+0x081a4e70,thumb,call_dial_start,call,L1,inferred: from its code and what it calls
+0x081a4fde,thumb,call_entry_make,call,L1,inferred: from its code and what it calls
 0x081a51fe,thumb,call_is_held,call,L2,"int (void): whether the byte at 0x0434599f, the held calls, isn't 0; inferred: from its code"
 0x081a520a,thumb,call_is_active,call,L2,"int (void): whether the byte at 0x0434599e, the active calls, isn't 0; inferred: from its code"
+0x081a5216,thumb,call_number_is_emergency,call,L1,inferred: from its code and what it calls
+0x081a5422,thumb,call_pause_digits_begin,call,L1,inferred: from its code and what it calls
+0x081a546e,thumb,call_number_split_at_pause,call,L1,inferred: from its code and what it calls
+0x081a5540,thumb,call_dial_request,call,L1,inferred: from its code and what it calls
+0x081a5780,thumb,call_dial_do,call,L1,inferred: from its code and what it calls
+0x081a5832,thumb,call_dial_check,call,L1,inferred: from its code and what it calls
+0x081a5caa,thumb,call_redial_last,call,L1,inferred: from its code and what it calls
+0x081a5d60,thumb,call_word_42fca8c_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a5d66,thumb,call_state_is,call,L1,inferred: from its code and what it calls
+0x081a5dbe,thumb,call_emergency_start,call,L1,inferred: from its code and what it calls
 0x081a5e70,thumb,call_end_all,call,L1,int (how): ends every call with the cause 16; inferred: from what it calls and the texts it shows
+0x081a5edc,thumb,call_current_state_get,call,L1,inferred: from its code
+0x081a5efc,thumb,call_sos_start_do,call,L1,inferred: from its code and what it calls
+0x081a5fe6,thumb,call_wait_entry_make,call,L1,inferred: from its code and what it calls
+0x081a60c0,thumb,call_wait_note_open,call,L1,inferred: from its code and what it calls
+0x081a61e8,thumb,call_entry_find,call,L1,inferred: from its code
+0x081a6220,thumb,call_current_choose_next,call,L1,inferred: from its code and what it calls
+0x081a626c,thumb,call_byte_3f4_is_set,call,L1,inferred: from its code
+0x081a62c8,thumb,call_conference_split_cnf,call,L1,inferred: from its code and what it calls
+0x081a6390,thumb,call_conference_build_cnf,call,L1,inferred: from its code and what it calls
+0x081a6482,thumb,call_retrieve_cnf,call,L1,inferred: from its code and what it calls
+0x081a65a4,thumb,sim_choice_limit,call,L1,inferred: from its code
+0x081a65b0,thumb,call_deflect_do,call,L1,inferred: from its code and what it calls
+0x081a6612,thumb,call_number_may_be_dialled,call,L1,inferred: from its code and what it calls
+0x081a66c2,thumb,call_request_is_waiting,call,L1,inferred: from its code
+0x081a66ec,thumb,call_join_do,call,L1,inferred: from its code and what it calls
+0x081a676a,thumb,call_active_and_held_are_there,call,L1,inferred: from its code
+0x081a6782,thumb,calls_held_are_several,call,L1,inferred: from its code
+0x081a6794,thumb,calls_active_are_several,call,L1,inferred: from its code
 0x081a67a6,thumb,calls_are_several,call,L2,int (void): whether 0x081a6794 or 0x081a6782 says that several calls are held or active; inferred: from its code
+0x081a67bc,thumb,call_split_do,call,L1,inferred: from its code and what it calls
+0x081a6812,thumb,call_hold_swap_do,call,L1,inferred: from its code and what it calls
+0x081a6900,thumb,call_audio_switch,call,L1,inferred: from its code and what it calls
+0x081a6944,thumb,call_answer_do,call,L1,inferred: from its code and what it calls
+0x081a69cc,thumb,call_waiting_is_there,call,L1,inferred: from its code
+0x081a69fc,thumb,call_answer_waiting_do,call,L1,inferred: from its code and what it calls
+0x081a6aba,thumb,call_end_do,call,L1,inferred: from its code and what it calls
+0x081a6b28,thumb,calls_active_end,call,L1,inferred: from its code and what it calls
+0x081a6b9e,thumb,calls_held_end,call,L1,inferred: from its code and what it calls
+0x081a6c14,thumb,call_supplementary_digits_do,call,L1,inferred: from its code and what it calls
 0x081a6cdc,thumb,call_start,call,L1,"int (sim, *digits, count, 0, *name, kind, flags, 0): calls a number, unless it is a code of the phone's (0x08014554); inferred: from what it calls and the texts it shows"
+0x081a6e38,thumb,call_word_434599b_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a6e3e,thumb,call_hold_cnf,call,L1,inferred: from its code and what it calls
+0x081a712c,thumb,call_incoming_refuse_check,call,L1,inferred: from its code and what it calls
 0x081a71e6,thumb,call_place_get,call,L2,int (void): the byte at 0x04345964; inferred: from its code
+0x081a71ee,thumb,call_entry_remove,call,L1,inferred: from its code and what it calls
+0x081a72b6,thumb,call_redial_prepare,call,L1,inferred: from its code and what it calls
+0x081a7348,thumb,call_ended_do,call,L1,inferred: from its code and what it calls
+0x081a74f8,thumb,call_total_time_store,call,L1,inferred: from its code and what it calls
+0x081a7508,thumb,call_log_number_fill,call,L1,inferred: from its code and what it calls
+0x081a7556,thumb,call_ended_log,call,L1,inferred: from its code and what it calls
+0x081a7968,thumb,call_reminder_tone_repeat,call,L1,inferred: from its code and what it calls
+0x081a799e,thumb,call_progress_tone_choose,call,L1,inferred: from its code and what it calls
+0x081a7a80,thumb,call_ended_ind,call,L1,inferred: from its code and what it calls
+0x081a7b94,thumb,call_connected_ind,call,L1,inferred: from its code and what it calls
+0x081a7dc4,thumb,call_digits_are_allowed,call,L1,inferred: from its code
+0x081a7e04,thumb,call_connected_out_ind,call,L1,inferred: from its code and what it calls
+0x081a7f28,thumb,call_word_434599c_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a7f2e,thumb,call_incoming_entry_make,call,L1,inferred: from its code and what it calls
+0x081a8118,thumb,call_started_ind,call,L1,inferred: from its code and what it calls
+0x081a82ae,thumb,call_test_state_step,call,L1,inferred: from its code and what it calls
+0x081a8356,thumb,call_signal_event,call,L1,inferred: from its code and what it calls
+0x081a873a,thumb,call_entries_clear,call,L1,inferred: from its code and what it calls
+0x081a8798,thumb,call_returns_0_1a8798,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a879c,thumb,call_end_do_call,call,L1,inferred: from its code and what it calls
+0x081a87a4,thumb,call_pause_digits_clear_call,call,L1,inferred: from its code and what it calls
+0x081a87ac,thumb,call_dtmf_stop,call,L1,inferred: from its code and what it calls
+0x081a87fe,thumb,call_dtmf_start,call,L1,inferred: from its code and what it calls
+0x081a889a,thumb,call_key_to_digit,call,L1,inferred: from its code and what it calls
+0x081a88cc,thumb,call_dtmf_key_down,call,L1,inferred: from its code and what it calls
+0x081a890a,thumb,call_number_begins_emergency_without_sim,call,L1,inferred: from its code and what it calls
+0x081a8974,thumb,call_number_begins_nothing,call,L1,inferred: from its code and what it calls
 0x081a898e,thumb,service_number_begins,call,L2,"int (*text, length): 1 when one of those texts begins with what was typed; notes how long that one is; inferred: from its code"
+0x081a8a58,thumb,call_number_begins_emergency_of_country,call,L1,inferred: from its code and what it calls
+0x081a8af2,thumb,call_number_begins_emergency,call,L1,inferred: from its code and what it calls
 0x081a8c36,thumb,call_end_active,call,L2,"void (void): 0x081a6b28: ends each call in the state 4, active, with the cause 16; inferred: from its code"
 0x081a8c3e,thumb,call_end_held,call,L2,"void (void): 0x081a6b9e: ends each call in the state 6, held, with the cause 16; inferred: from its code"
+0x081a8c46,thumb,call_hold_and_answer,call,L1,inferred: from its code and what it calls
+0x081a8ce8,thumb,call_hold_and_answer_call,call,L1,inferred: from its code and what it calls
 0x081a8cea,thumb,call_answer_and_hold,call,L1,int (void): takes a waiting call and holds the one that is on; not with a held one too; inferred: from what it calls and the texts it shows
 0x081a8cec,thumb,call_answer_and_end,call,L1,"int (void): ends the active calls, or else the held ones, and takes the waiting call; inferred: from what it calls and the texts it shows"
 0x081a8d28,thumb,call_hold_or_swap,call,L2,"int (void): holds the active call, takes the held one back, or changes between them when there are both; inferred: from its code"
 0x081a8d50,thumb,call_join,call,L2,void (void): 0x081a66ec: joins the active and the held call; inferred: from its code
 0x081a8d58,thumb,call_join_for_waiting,call,L2,"int (void): closes window 0b:000c and joins the two calls, so that a waiting one can be taken; inferred: from its code"
+0x081a8d78,thumb,call_request_is_waiting_call,call,L1,inferred: from its code and what it calls
+0x081a8d80,thumb,call_entry_find_by_state_call,call,L1,inferred: from its code and what it calls
+0x081a8d88,thumb,call_dtmf_start_if_allowed,call,L1,inferred: from its code and what it calls
+0x081a8da6,thumb,call_dtmf_stop_if_allowed,call,L1,inferred: from its code and what it calls
+0x081a8dbe,thumb,call_current_number_get,call,L1,inferred: from its code and what it calls
+0x081a8e84,thumb,call_current_number_get_call,call,L1,inferred: from its code and what it calls
+0x081a8e86,thumb,calls_missed_clear,call,L1,inferred: from its code and what it calls
+0x081a8eae,thumb,call_end_cause_to_note,call,L1,inferred: from its code and what it calls
+0x081a8f54,thumb,call_returns_0_1a8f54,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a8f58,thumb,call_seconds_get,call,L1,inferred: from its code
+0x081a8f72,thumb,call_wait_window_close,call,L1,inferred: from its code and what it calls
+0x081a8f7e,thumb,call_current_end_with_cause,call,L1,inferred: from its code and what it calls
+0x081a8f9c,thumb,call_redial_ask_start,call,L1,inferred: from its code and what it calls
+0x081a902c,thumb,network_country_name_choose,call,L1,inferred: from its code and what it calls
+0x081a9088,thumb,call_word_43459ac_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a908e,thumb,call_end_cause_asks_redial,call,L1,inferred: from its code and what it calls
+0x081a90e2,thumb,call_end_cause_forbids_redial,call,L1,inferred: from its code and what it calls
+0x081a9148,thumb,sim_byte_2fca8d_get,call,L1,inferred: from its code
+0x081a9156,thumb,sim_byte_2fca8d_set,call,L1,inferred: from its code
+0x081a9160,thumb,call_digits_is_emergency,call,L1,inferred: from its code and what it calls
+0x081a92dc,thumb,number_text_is_emergency,call,L1,inferred: from its code and what it calls
+0x081a9380,thumb,call_dtmf_digits_send,call,L1,inferred: from its code and what it calls
+0x081a939e,thumb,call_private_is_there,call,L1,inferred: from its code
+0x081a93d2,thumb,calls_are_conference_active,call,L1,inferred: from its code and what it calls
+0x081a93f4,thumb,call_name_kept_clear,call,L1,inferred: from its code and what it calls
+0x081a93fc,thumb,call_end_current,call,L1,inferred: from its code and what it calls
+0x081a9496,thumb,call_word_4345960_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a949c,thumb,call_word_4345968_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a94a2,thumb,calls_missed_seen,call,L1,inferred: from its code and what it calls
+0x081a94f2,thumb,call_test_is_not_on,call,L1,inferred: from its code
+0x081a9504,thumb,call_current_is_there,call,L1,inferred: from its code
+0x081a9512,thumb,call_send_key_do,call,L1,inferred: from its code and what it calls
+0x081a956c,thumb,call_from_stk_begin,call,L1,inferred: from its code and what it calls
+0x081a984e,thumb,call_word_434599f_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9856,thumb,call_word_434599e_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9874,thumb,calls_conference_count_get,call,L1,inferred: from its code
 0x081a9894,thumb,call_kind_get,call,L2,"int (which): a byte of the record of one of 7 calls, 0 for others; inferred: from its code"
+0x081a98b2,thumb,call_hold_is_allowed,call,L1,inferred: from its code and what it calls
+0x081a98fa,thumb,call_word_4345970_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9902,thumb,call_word_4345965_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a990a,thumb,call_word_4345966_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9912,thumb,call_dialled_digits_get,call,L1,inferred: from its code and what it calls
+0x081a9940,thumb,call_note_text_get,call,L1,inferred: from its code
+0x081a995e,thumb,call_dialled_name_get,call,L1,inferred: from its code
+0x081a9986,thumb,call_word_4345b67_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a998c,thumb,call_entry_digits_get,call,L1,inferred: from its code and what it calls
+0x081a99ea,thumb,call_entry_name_find,call,L1,inferred: from its code and what it calls
+0x081a9a54,thumb,call_entry_name_get,call,L1,inferred: from its code and what it calls
+0x081a9b04,thumb,call_entry_state_get,call,L1,inferred: from its code
+0x081a9b22,thumb,call_entry_request_get,call,L1,inferred: from its code
+0x081a9b40,thumb,call_entry_byte_1fb_get,call,L1,inferred: from its code
+0x081a9b5e,thumb,call_pause_digits_get,call,L1,inferred: from its code
+0x081a9b64,thumb,call_word_434596c_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9b6c,thumb,call_word_434596c_set,call,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081a9b74,thumb,call_word_42fca97_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9b7a,thumb,call_word_42fca97_set,call,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081a9b80,thumb,call_byte_3f4_set,call,L1,inferred: from its code and what it calls
+0x081a9bd2,thumb,call_word_42fca96_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081a9bd8,thumb,call_sos_start_if_kept,call,L1,inferred: from its code and what it calls
+0x081a9bec,thumb,call_sim_kept_is_other,call,L1,inferred: from its code
+0x081a9c02,thumb,call_test_flag_set,call,L1,inferred: from its code
+0x081a9c10,thumb,call_pause_digits_clear,call,L1,inferred: from its code and what it calls
+0x081a9c34,thumb,sim_calls_are_impossible,call,L1,inferred: from its code and what it calls
+0x081a9c4a,thumb,call_name_kept_clear_do,call,L1,inferred: from its code and what it calls
+0x081a9c7c,thumb,call_entry_find_by_state,call,L1,inferred: from its code
+0x081a9ca8,thumb,network_is_australian_or_gulf,call,L1,inferred: from its code and what it calls
+0x081a9cda,thumb,call_network_name_ind,call,L1,inferred: from its code and what it calls
+0x081a9d4a,thumb,calls_active_end_and_take_other,call,L1,inferred: from its code and what it calls
+0x081a9d9c,thumb,calls_waiting_end,call,L1,inferred: from its code and what it calls
+0x081a9e12,thumb,call_sound_mode_choose,call,L1,inferred: from its code and what it calls
+0x081a9e24,thumb,call_progress_tone_stop,call,L1,inferred: from its code and what it calls
+0x081a9e3e,thumb,call_setup_kept_clear,call,L1,inferred: from its code and what it calls
+0x081a9e52,thumb,call_progress_ind,call,L1,inferred: from its code and what it calls
+0x081a9ec0,thumb,call_alerting_ind,call,L1,inferred: from its code and what it calls
+0x081a9f40,thumb,call_setup_complete_ind,call,L1,inferred: from its code and what it calls
+0x081a9fa0,thumb,call_state_reset,call,L1,inferred: from its code and what it calls
+0x081a9fee,thumb,call_number_begins_kept_emergency,call,L1,inferred: from its code and what it calls
+0x081aa094,thumb,call_network_name_unpack,call,L1,inferred: from its code and what it calls
 0x081aa110,thumb,call_sound_to,call,L1,"int (sim, where): sends the sound of a call to the earpiece, the loudspeaker or a headset; inferred: from what it calls and the texts it shows"
+0x081aa1e8,thumb,call_volume_set,call,L1,inferred: from its code and what it calls
+0x081aa210,thumb,call_volume_current_get,call,L1,inferred: from its code and what it calls
+0x081aa22a,thumb,call_sound_route_get,call,L1,inferred: from its code and what it calls
+0x081aa258,thumb,call_sound_reserve,call,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081aa2b2,thumb,call_sound_reserve_end,call,L1,inferred: from its code and what it calls
+0x081aa2ca,thumb,call_sound_is_reserved,call,L1,inferred: from its code
+0x081aa2d6,thumb,call_returns_1_1aa2d6,call,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081aa2e6,thumb,call_sound_open,call,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081aa37c,thumb,call_sound_close,call,L1,inferred: from its code and what it calls
+0x081aa392,thumb,call_sound_switch,call,L1,inferred: from its code and what it calls
+0x081aa3d0,thumb,call_word_434692a_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081aa3d6,thumb,call_microphone_mute_set,call,L1,inferred: from its code and what it calls
+0x081aa3f4,thumb,call_sound_mode_set,call,L1,inferred: from its code and what it calls
+0x081aa412,thumb,call_ring_ended,call,L1,inferred: from its code and what it calls
+0x081aa456,thumb,call_ring_start,call,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081aa786,thumb,call_ring_repeat,call,L1,inferred: from its code and what it calls
+0x081aa868,thumb,call_ring_begin,call,L1,inferred: from its code and what it calls
+0x081aa928,thumb,call_ring_quiet,call,L1,inferred: from its code and what it calls
+0x081aa980,thumb,call_ring_stop,call,L1,inferred: from its code and what it calls
+0x081aa9b6,thumb,call_ring_is_heard,call,L1,inferred: from its code and what it calls
+0x081aa9e4,thumb,call_voice_loop_tone_set,call,L1,inferred: from its code and what it calls
+0x081aa9f0,thumb,call_word_4346926_set,call,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081aa9f6,thumb,call_word_4346926_get,call,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081aa9fc,thumb,call_sound_service_get,call,L1,inferred: from its code
+0x081aaa0a,thumb,call_sound_route_choose,call,L1,inferred: from its code and what it calls
+0x08209708,thumb,call_service_ended_check,call,L1,inferred: from its code and what it calls
+0x08209852,thumb,call_service_note_event,call,L1,inferred: from its code and what it calls
+0x082098b0,thumb,call_service_note_open,call,L1,inferred: from its code and what it calls
+0x082098e6,thumb,call_service_text_answer,call,L1,inferred: from its code and what it calls
+0x08209950,thumb,call_service_wait_event,call,L1,inferred: from its code and what it calls
+0x0820999e,thumb,call_service_wait_open_2,call,L1,inferred: from its code and what it calls
+0x08209b8c,thumb,call_service_question_answer,call,L1,inferred: from its code and what it calls
+0x08209c24,thumb,call_service_text_show,call,L1,inferred: from its code and what it calls
+0x08209d62,thumb,call_service_note_take,call,L1,inferred: from its code and what it calls
+0x08209d88,thumb,call_service_question_take,call,L1,inferred: from its code and what it calls
+0x08209db2,thumb,call_service_result_take,call,L1,inferred: from its code and what it calls
+0x08209e6a,thumb,call_service_code_send_2,call,L1,inferred: from its code and what it calls
+0x08209f22,thumb,call_service_wait_is_open,call,L1,inferred: from its code and what it calls
+0x08209f2e,thumb,call_service_wait_close_2,call,L1,inferred: from its code and what it calls
+0x08209f3a,thumb,call_service_window_5_close,call,L1,inferred: from its code and what it calls
+0x08209f46,thumb,call_service_question_close,call,L1,inferred: from its code and what it calls
+0x08209f52,thumb,call_service_windows_raise,call,L1,inferred: from its code and what it calls
+0x08209ffe,thumb,call_service_text_open,call,L1,inferred: from its code and what it calls
+0x0820a00e,thumb,call_service_answer_send,call,L1,inferred: from its code and what it calls
+0x0820a092,thumb,call_service_question_open,call,L1,inferred: from its code and what it calls
+0x0820a0a2,thumb,call_service_tone_play,call,L1,inferred: from its code and what it calls
+0x0820a0ca,thumb,call_service_code_keep,call,L1,inferred: from its code and what it calls
 0x0826ef44,thumb,service_version_put,call,L2,"int (version, *to): the information element with the version of the supplementary services; inferred: from its code"

@@ -77,6 +77,7 @@ import lights  # noqa: E402
 import lzma_engine  # noqa: E402
 import messages  # noqa: E402
 import mkelf  # noqa: E402
+import modules  # noqa: E402
 import options  # noqa: E402
 import pmic  # noqa: E402
 import psram  # noqa: E402
@@ -8903,11 +8904,11 @@ class Citations(TempDir):
         cited, rows = list(citations.in_repository()), ledger.load()
         addresses = {c.address for c in cited}
         self.assertGreater(len(addresses), 100)
-        for row in rows:
-            if row.address in addresses:
-                found = citations.problems(cited, [r for r in rows if r != row])
-                self.assertEqual(len(found), 1, row)
-                self.assertTrue(found[0].startswith(f"{row.address} has no row in the ledger: "), found)
+        needed = [r.address for r in rows if r.address in addresses]
+        for missing in (needed[:1], needed[::2], needed[1::2]):
+            gone = set(missing)
+            found = citations.problems(cited, [r for r in rows if r.address not in gone])
+            self.assertEqual(sorted(line.partition(" has no row in the ledger: ")[0] for line in found), sorted(missing))
 
     def test_new_files_are_read(self):
         subprocess.run(["git", "init", "-q", str(self.dir)], check=True)
@@ -8978,7 +8979,7 @@ class Veneers(unittest.TestCase):
             struct.pack_into("<2I", kern, at, tracks.VENEER, target)
         struct.pack_into("<I", kern, 0x22, tracks.VENEER)           # not aligned
         struct.pack_into("<I", kern, 0x40, tracks.VENEER)           # nothing behind it
-        user = struct.pack("<2I", tracks.VENEER, 0x201).ljust(0x40, b"\0")
+        user = struct.pack("<4I", tracks.VENEER, 0x201, tracks.VENEER, veneers.AGAIN.address + 0x101).ljust(0x40, b"\0")
         flash = segments.Segment("ps", 0, self.RX, bytes(ps))
         self.parts = [flash, segments.Segment("kern", self.KERN, self.RX, bytes(kern)),
                       segments.Segment("user", self.USER, self.RX, user)]
@@ -8991,9 +8992,9 @@ class Veneers(unittest.TestCase):
                 for at, word in veneers.find(self.parts).items()]
 
     def test_find(self):
-        """Those of ps and kern: aligned, with a target, and not in an image."""
+        """Aligned, with a target that isn't the flash again, and not in an image."""
         self.assertEqual(veneers.find(self.parts), {0x100: self.IRAM + 0x10, 0x5800: self.IRAM + 0x21,
-                                                    self.KERN + 0x10: self.USER | 1, self.KERN + 0x18: 0x200})
+                                                    self.KERN + 0x10: self.USER | 1, self.KERN + 0x18: 0x200, self.USER: 0x201})
 
     def test_rows(self):
         """The target's program and mode are those the jump finds."""
@@ -9002,7 +9003,8 @@ class Veneers(unittest.TestCase):
                          [("veneer_00000100_to_40000010", "jumps to boot1:0x40000010 (ARM)"),
                           ("veneer_00005800_to_40000020", "jumps to iram:0x40000020 (Thumb)"),
                           ("veneer_04000010_to_08000000", "jumps to 0x08000000 (Thumb)"),
-                          ("veneer_04000018_to_00000200", "jumps to 0x00000200 (ARM)")])
+                          ("veneer_04000018_to_00000200", "jumps to 0x00000200 (ARM)"),
+                          ("veneer_08000000_to_00000200", "jumps to 0x00000200 (Thumb)")])
         self.assertEqual({(r.kind, r.module, r.level) for r in rows}, {("arm", ledger.VENEER, "L2")})
         self.assertEqual(ledger.problems([("", r) for r in rows]), [])
 
@@ -9016,7 +9018,7 @@ class Veneers(unittest.TestCase):
         row of a veneer that isn't there goes, and naming a target changes
         nothing."""
         made = self.made()
-        other = ledger.Row("0x08000000", "thumb", "", "unsorted", "L0", "")
+        other = ledger.Row("0x08000020", "thumb", "", "unsorted", "L0", "")
         settled = ledger.Row(made[0].address, "arm", "to_kernel", "boot", "L3", "observed: here")
         rows = [settled, ledger.Row(made[1].address, "label", "place", "boot", "L2", "inferred: here"),
                 ledger.Row(made[2].address, "arm", "", "unsorted", "L0", "a veneer"), other,
@@ -9032,7 +9034,7 @@ class Veneers(unittest.TestCase):
         made = self.made()
         wrong = made[1]._replace(name="veneer_00005800_to_40000024")
         gone = veneers.row(self.KERN + 0x20, "0x08000000", 1)
-        rows = [made[0], wrong, gone, made[3]]
+        rows = [made[0], wrong, gone, *made[3:]]
         found = veneers.differences(rows, veneers.plan(rows, made))
         self.assertEqual([line.partition(" ")[0].rstrip(":") for line in found], [wrong.address, made[2].address, gone.address])
         for line, says in zip(found, ("the row doesn't say what the firmware has", "without a row at L2", "is no veneer")):
@@ -9045,6 +9047,85 @@ class Veneers(unittest.TestCase):
         for r in rows:
             target, mode = r.evidence.removeprefix("jumps to ").split(" ")[:2]
             self.assertEqual(r, veneers.row(r.key[1], target, mode == "(Thumb)"))
+
+
+class Modules(TempDir):
+    """tools/modules.py, with made-up code: three functions of a file, then two
+    of another, and a stub."""
+    USER, RAM = 0x08000000, 0x04100000
+
+    def setUp(self):
+        super().setUp()
+        def bl(at, to):
+            far = to - at - 4
+            return struct.pack("<2H", 0xf000 | far >> 12 & 0x7ff, 0xf800 | far >> 1 & 0x7ff)
+        push, pop = b"\x10\xb5", b"\x10\xbd"
+        code = bytearray(0x68)
+        code[0x00:] = push + bl(0x02, 0x20) + pop + code[8:]                                # calls the third
+        code[0x10:] = struct.pack("<2HI", 0x4800, 0x4770, self.RAM) + code[0x18:]           # a word of RAM
+        code[0x20:] = struct.pack("<2HI", 0x4800, 0x4770, self.RAM) + code[0x28:]           # the same one
+        code[0x30:] = push + bl(0x32, 0x40) + pop + code[0x38:]                             # calls the stub of the next
+        code[0x40:] = struct.pack("<2I", tracks.VENEER, self.USER + 0x50 | 1) + code[0x48:]
+        code[0x50:] = struct.pack("<3I", 0xe59f0000, 0xe12fff1e, self.USER + 0x30 | 1) + code[0x5c:]   # ARM: a literal
+        self.parts = [segments.Segment("user", self.USER, segments.PF_R | segments.PF_X, bytes(code[:0x68]))]
+        self.rows = [ledger.Row(f"0x{self.USER + at:08x}", "arm" if at in (0x40, 0x50) else "thumb", f"f_{at:x}",
+                                ledger.VENEER if at == 0x40 else "menu", "L2" if at == 0x40 else "L1", "inferred: here")
+                     for at in (0, 0x10, 0x20, 0x30, 0x40, 0x50)]
+        self.known = modules.functions(self.rows, self.parts[0])
+
+    def stretch(self, first, last, module="menu", crossing=0):
+        return modules.Stretch(module, self.USER + first, self.USER + last, crossing, "a, b")
+
+    def test_functions(self):
+        self.assertEqual([a - self.USER for a in self.known], [0, 0x10, 0x20, 0x30, 0x50])
+
+    def test_references(self):
+        """Calls and literals, in Thumb and in ARM."""
+        def of(at, end, thumb=True):
+            return modules.references(self.USER + at, self.USER + end, thumb, self.parts[0])
+        self.assertEqual(of(0, 0x10), ([self.USER + 0x20], []))
+        self.assertEqual(of(0x10, 0x20), ([], [self.RAM]))
+        self.assertEqual(of(0x50, 0x68, False), ([], [self.USER + 0x30 | 1]))
+
+    def test_crossings(self):
+        """Nothing crosses the border between the files; a call through the stub
+        and the literal back cross the one before the last function."""
+        found = modules.crossings(self.known, self.parts)
+        self.assertEqual({a - self.USER: n for a, n in found.items()}, {0: 0, 0x10: 1, 0x20: 2, 0x30: 0, 0x50: 2})
+
+    def test_problems(self):
+        good = [self.stretch(0, 0x20), self.stretch(0x30, 0x50, "list")]
+        self.assertEqual(modules.problems(good, self.known), [])
+        for wrong, says in {(self.stretch(0, 0x10), good[1]): "0x08000020: the function is in no stretch",
+                            (self.stretch(0, 0x22), good[1]): "ends at no function",
+                            (self.stretch(0, 0x30), good[1]): "isn't after the one before it"}.items():
+            self.assertIn(says, "\n".join(modules.problems(wrong, self.known)))
+
+    def test_table(self):
+        """Written and read back, with the core's stretches between them."""
+        found = [self.stretch(0, 0x20, crossing=3), self.stretch(0x30, 0x30, "list")]
+        table, core = self.dir / "modules.csv", self.dir / "core.csv"
+        table.write_text(modules.text(found))
+        core.write_text("part,first,last,what\nend,0x08000050,0x08000050,the last\n")
+        read = modules.stretches(table, core)
+        self.assertEqual(read, [*found, modules.Stretch("core", self.USER + 0x50, self.USER + 0x50, None, "end: the last")])
+        self.assertEqual(modules.text(read), table.read_text())
+        self.assertEqual([line.split()[:3] for line in modules.show(read, self.known, [])[1:]],
+                         [["core", "1", "1"], ["list", "1", "1"], ["menu", "1", "3"], ["all", "3", "5"]])
+        self.assertEqual(modules.show(read, self.known, ["0x08000010"]), ["0x08000000-0x08000020     3  menu: a, b"])
+        with self.assertRaises(SystemExit):
+            modules.show(read, self.known, ["nothing"])
+
+    def test_committed_table(self):
+        """Without the firmware: every function of user has a row and lies in one
+        stretch, and none is without a module."""
+        found, rows = modules.stretches(), ledger.load()
+        user = [r for r in rows if r.program == ledger.MAIN and r.kind != "label" and self.USER <= r.key[1] < self.USER + 0x1000000]
+        self.assertGreater(len(user), 17000)
+        self.assertEqual([r for r in user if r.level == "L0"], [])
+        known = {r.key[1]: r for r in user if r.module != ledger.VENEER and "flash at its second address" not in r.evidence}
+        self.assertEqual(modules.problems(found, known), [])
+        self.assertEqual({s.module for s in found} - {"core"} - {r.module for r in rows}, set())
 
 
 class BelowL2(TempDir):
@@ -9063,6 +9144,15 @@ class BelowL2(TempDir):
         for text in "kernel", "04000010-04000020", "0x04000020-0x04000010", "0x05000000-":
             with self.assertRaises(SystemExit, msg=text):
                 below_l2.asked(text, self.PARTS)
+
+    def test_named(self):
+        """A segment's name, the core, a module of user, or a range as it is."""
+        self.assertEqual(below_l2.named("kern", self.PARTS), ["kern"])
+        self.assertEqual(below_l2.named("core", self.PARTS), below_l2.core())
+        own = below_l2.named("alarm", self.PARTS)
+        self.assertEqual([below_l2.RANGE.fullmatch(r)[1] for r in own],
+                         [f"0x{s.first:08x}" for s in modules.stretches() if s.module == "alarm"])
+        self.assertEqual(below_l2.named("0x10-", self.PARTS), ["0x10-"])
 
     def test_core(self):
         """The core's ranges are those of its table, whose parts are functions

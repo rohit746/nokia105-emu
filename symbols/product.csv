@@ -1,0 +1,26 @@
+address,kind,name,module,level,evidence
+0x0807d832,thumb,imei_bytes_read,product,L1,inferred: from its code and what it calls
+0x081a1968,thumb,product_name_text_get,product,L1,inferred: from its code
+0x081a1a06,thumb,product_model_text_get,product,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a1a20,thumb,product_version_text_get,product,L1,inferred: from its code and the texts it uses
+0x081a1a26,thumb,product_release_text_get,product,L1,inferred: from its code and the texts it uses
+0x081d4cb2,thumb,product_serial_number_get,product,L1,inferred: from its code and what it calls
+0x081d4d88,thumb,product_nothing_1d4d88,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d8a,thumb,product_nothing_1d4d8a,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d8c,thumb,product_nothing_1d4d8c,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d8e,thumb,product_nothing_1d4d8e,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d90,thumb,product_nothing_1d4d90,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d92,thumb,product_nothing_1d4d92,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d94,thumb,product_nothing_1d4d94,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d96,thumb,product_nothing_1d4d96,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d98,thumb,product_returns_0_1d4d98,product,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d4d9c,thumb,product_nothing_1d4d9c,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4d9e,thumb,product_returns_0_1d4d9e,product,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d4da2,thumb,product_nothing_1d4da2,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4da4,thumb,product_nothing_1d4da4,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4da6,thumb,product_nothing_1d4da6,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4da8,thumb,product_returns_0_1d4da8,product,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081d4dac,thumb,product_nothing_1d4dac,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4dae,thumb,product_nothing_1d4dae,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4db0,thumb,product_nothing_1d4db0,product,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081d4db2,thumb,product_nothing_1d4db2,product,L1,inferred: from its code: returns at once; nothing tells what it was for

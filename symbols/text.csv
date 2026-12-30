@@ -72,6 +72,71 @@ address,kind,name,module,level,evidence
 0x043079a8,label,dictionary_parts,text,L1,observed: 0x082773ec writes the addresses of the parts of the dictionaries into it
 0x0432b024,label,character_widths,text,L1,"inferred: 256 entries of 4 bytes: character, width and font, that 0x08006e7a keeps"
 0x08000a96,thumb,resource_text_by_id,text,L2,"void (id, *text): the text of a number with bit 30, by the first applet; nothing for others; inferred: from its code"
+0x0800513c,thumb,power_on_ask_note_open,text,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080052f0,thumb,error_note_short_show,text,L1,inferred: from its code and what it calls
+0x080053fa,thumb,bcd_number_to_text,text,L1,inferred: from its code
+0x08005478,thumb,bcd_number_convert,text,L1,inferred: from its code and what it calls
+0x080055e6,thumb,bcd_number_convert_abc,text,L1,inferred: from its code
+0x0800560a,thumb,text_number_to_bcd,text,L1,inferred: from its code
+0x0800566c,thumb,dial_text_to_bcd,text,L1,inferred: from its code
+0x08005706,thumb,text_number_to_bcd_plus,text,L1,inferred: from its code
+0x080057a8,thumb,text_number_to_bcd_by_kind,text,L1,inferred: from its code and what it calls
+0x080057e4,thumb,number_prefix_is_service_code,text,L1,inferred: from its code and what it calls
+0x0800589c,thumb,character_is_dialled,text,L1,inferred: from its code
+0x080058d0,thumb,number_is_valid,text,L1,inferred: from its code and what it calls
+0x080059ee,thumb,number_box_text_is_valid,text,L1,inferred: from its code and what it calls
+0x08005aba,thumb,divide_round_up,text,L1,inferred: from its code and what it calls
+0x08005ad6,thumb,bytes_to_hex_text,text,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08005b26,thumb,hex_digit_value,text,L1,inferred: from its code
+0x08005b54,thumb,hex_text_to_bytes,text,L1,inferred: from its code and what it calls
+0x08005be0,thumb,text_compare_any_case_n,text,L1,inferred: from its code
+0x08005c10,thumb,character_to_gsm_extension,text,L1,inferred: from its code
+0x08005c60,thumb,text_to_gsm,text,L1,inferred: from its code and what it calls
+0x08005cba,thumb,gsm_to_text,text,L1,inferred: from its code
+0x08005d06,thumb,wide_texts_join,text,L1,inferred: from its code and what it calls
+0x08005dd2,thumb,wide_text_append_counted,text,L1,inferred: from its code and what it calls
+0x08005e00,thumb,bytes_text_append_counted,text,L1,inferred: from its code and what it calls
+0x08005e2e,thumb,wide_compare_any_case,text,L1,inferred: from its code and what it calls
+0x08005ed8,thumb,wide_compare_with_case,text,L1,inferred: from its code and what it calls
+0x08005ee8,thumb,file_name_has_bad_character,text,L1,inferred: from its code and the texts it uses
+0x08005f28,thumb,text_copy_padded_ff,text,L1,inferred: from its code and what it calls
+0x08005f64,thumb,wide_find,text,L1,inferred: from its code and what it calls
+0x08005fa4,thumb,wide_find_from_start,text,L1,inferred: from its code
+0x08005fee,thumb,wide_contains_any_case,text,L1,inferred: from its code and what it calls
+0x08006074,thumb,text_find_character,text,L1,inferred: from its code and what it calls
+0x080060ba,thumb,wide_texts_are_equal,text,L1,inferred: from its code and what it calls
+0x080060e0,thumb,number_from_wide_digits,text,L1,inferred: from its code
+0x0800611c,thumb,wide_to_gsm_extension,text,L1,inferred: from its code
+0x08006176,thumb,text_last_dot_remove,text,L1,inferred: from its code and what it calls
+0x08006192,thumb,number_to_decimal_text,text,L1,inferred: from its code and what it calls
+0x080061f2,thumb,wide_is_not_ascii,text,L1,inferred: from its code
+0x080061fa,thumb,wide_text_is_ascii,text,L1,inferred: from its code
+0x0800621c,thumb,wide_text_is_printable_ascii,text,L1,inferred: from its code
+0x0800623e,thumb,text_compare_any_case_2,text,L1,inferred: from its code and what it calls
+0x08006262,thumb,wide_text_from_bytes_new,text,L1,inferred: from its code and what it calls
+0x080062a0,thumb,bytes_compare_call,text,L1,inferred: from its code and what it calls
+0x080062a8,thumb,gsm_to_wide,text,L1,inferred: from its code
+0x08006302,thumb,sim_text_to_wide,text,L1,"inferred: from its code and what it calls: the coding is in the first byte: 0x80, 0x81, 0x82 or the plain one"
+0x08006466,thumb,sim_text_length_find,text,L1,inferred: from its code
+0x08006530,thumb,wide_text_copy_limited,text,L1,inferred: from its code and what it calls
+0x0800655a,thumb,wide_texts_join_new,text,L1,inferred: from its code and what it calls
+0x080065b2,thumb,wide_greek_to_gsm,text,L1,inferred: from its code
+0x08006622,thumb,sim_text_coding_choose,text,L1,inferred: from its code
+0x080066b0,thumb,wide_to_sim_text,text,L1,inferred: from its code and what it calls
+0x080068bc,thumb,sim_text_make,text,L1,inferred: from its code and what it calls
+0x08006912,thumb,sim_text_82_to_wide,text,L1,inferred: from its code and what it calls
+0x080069e8,thumb,sim_text_81_to_wide,text,L1,inferred: from its code and what it calls
+0x08006aa4,thumb,sim_text_decode,text,L1,inferred: from its code and what it calls
+0x08006b42,thumb,wide_to_gsm,text,L1,inferred: from its code and what it calls
+0x08006bb6,thumb,character_is_gsm_extension,text,L1,inferred: from its code
+0x08006bd6,thumb,character_is_gsm_basic,text,L1,inferred: from its code
+0x08006bf6,thumb,wide_text_is_gsm,text,L1,inferred: from its code and what it calls
+0x08006c2a,thumb,text_find_any_case,text,L1,inferred: from its code and what it calls
+0x08006c6a,thumb,texts_compare_with_lengths,text,L1,inferred: from its code and what it calls
+0x08006ca8,thumb,wide_text_replace,text,L1,inferred: from its code and what it calls
+0x08006dbc,thumb,resource_text_replace,text,L1,inferred: from its code and what it calls
+0x08006de4,thumb,bytes_start_alike,text,L1,inferred: from its code
+0x08006e28,thumb,list_softkeys_ok_back_set,text,L1,inferred: from its code and what it calls
 0x08089780,arm,text_direction_get,text,L2,"int (*text, length): which way a text is written, by its first letter with a direction; observed: runs; inferred: the rest, from its code"
 0x080897d0,arm,text_break_get,text,L3,"uint (*layout, *text, length, width, *break): how many characters fit into a width, up to a line end, broken where the language allows it; observed: tools/drivers.py tour --module text: returns 0xe, calls 0x080e3fc4, 0x080e39b4 and 0x080e3b58; inferred: the rest, from its code"
 0x08089a10,arm,text_position_x,text,L3,"int (*layout, *text, length, position, *place): where a character is, in pixels; observed: tools/drivers.py ""app messages"" --module text: returns 0x19, calls 0x082567f0; inferred: the rest, from its code"
@@ -97,6 +162,21 @@ address,kind,name,module,level,evidence
 0x080f8a90,arm,runs_order,text,L2,"void (*line): links the runs of a line in the order they are drawn; observed: runs; inferred: the rest, from its code"
 0x080f8d90,arm,runs_order_level,text,L3,"uint (level, *runs, *order, first, count, turned): turns the runs of a level; calls itself for the levels above; observed: tools/drivers.py ""language 2"" --module text: returns 0x1; inferred: the rest, from its code"
 0x081d8a02,thumb,text_is_taller,text,L2,"bool (void): 1 for the language 16, Urdu, while a note or the radio's window has the focus; lines are 2 dots higher then; observed: runs; inferred: the rest, from its code"
+0x081db6b8,thumb,utf8_or_other_to_wide,text,L1,inferred: from its code and what it calls
+0x081db6c0,thumb,multibyte_to_wide_call,text,L1,inferred: from its code and what it calls
+0x081db6cc,thumb,wide_to_utf8,text,L1,inferred: from its code
+0x081db72e,thumb,utf8_to_wide_checked,text,L1,inferred: from its code
+0x081db83c,thumb,utf8_to_wide,text,L1,inferred: from its code and what it calls
+0x081db84c,thumb,big_endian_to_wide_checked,text,L1,inferred: from its code
+0x081db88a,thumb,big_endian_to_wide,text,L1,inferred: from its code and what it calls
+0x081db89a,thumb,wide_to_big_endian_checked,text,L1,inferred: from its code
+0x081db8d8,thumb,wide_to_big_endian,text,L1,inferred: from its code and what it calls
+0x081db8e8,thumb,bytes_to_wide_by_encoding_do,text,L1,inferred: from its code and what it calls
+0x081db964,thumb,bytes_to_wide_by_encoding,text,L1,inferred: from its code and what it calls
+0x081db97c,thumb,utf8_byte_is_following,text,L1,inferred: from its code
+0x081db98a,thumb,text_is_utf8,text,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081dbb02,thumb,text_encoding_find,text,L1,inferred: from its code and what it calls
+0x081dbc46,thumb,text_encoding_find_without_mark,text,L1,inferred: from its code and what it calls
 0x081dbfd8,thumb,character_is_letter,text,L2,bool (character): a to z or A to Z; inferred: from its code
 0x081dbffa,thumb,character_is_path,text,L2,bool (character): whether it may stand in the path of a web address; inferred: from its code
 0x081dc042,thumb,text_compare_any_case,text,L2,"int (*text, *other, length): compares characters without regard to capitals; inferred: from its code"
@@ -121,6 +201,8 @@ address,kind,name,module,level,evidence
 0x081dc746,thumb,path_part_match,text,L2,"bool (*text, *length): one part of a path between two /; inferred: from its code"
 0x081dc7b0,thumb,character_is_hexadecimal,text,L2,bool (character): a hexadecimal digit; inferred: from its code
 0x081dc7cc,thumb,ip_address_match,text,L2,"bool (*text, *length): four numbers up to 255 with points between them; inferred: from its code"
+0x08247390,thumb,number_text_to_bcd,text,L1,inferred: from its code
+0x08247464,thumb,number_text_from_bcd,text,L1,inferred: from its code and what it calls
 0x08255fd0,arm,line_runs_make,text,L3,"void (*line, *layout, *text, length, *marks, count): divides a line into runs of one script, direction, font and style, and shapes each; observed: tools/drivers.py tour --module text: calls 0x080e3f10, 0x080e3f64 and 0x08257258; inferred: the rest, from its code"
 0x08256624,arm,line_runs_free,text,L2,"void (*line): frees them; observed: runs; inferred: the rest, from its code"
 0x08256698,arm,line_measure,text,L3,"uint (*line, *out): the size of a line, 14 bytes, and its width; observed: tools/drivers.py tour --module text: returns 0x3c, calls 0x08256f9c; inferred: the rest, from its code"

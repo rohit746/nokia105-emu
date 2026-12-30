@@ -4,7 +4,8 @@ Every application of the Nokia 105 (TA-1423, Series 30+ / MOCOR) opens windows, 
 controls into them and waits for messages. This file is for whoever explains an
 application next: what a window's function gets and returns, which messages come in
 which order, which calls show a list, an edit box or a text, and the structures behind
-them. What the windows of this phone are is in [INTERFACE.md](INTERFACE.md); numbers of
+them. What the windows of this phone are is in [INTERFACE.md](INTERFACE.md); which code
+outside the core belongs to which application is in [MODULES.md](MODULES.md); numbers of
 texts, pictures and fonts are in [RESOURCES.md](RESOURCES.md).
 
 **Observed** means that a run showed it, and the example at the end can be run again.
@@ -40,8 +41,8 @@ Why the line is there:
   even if it only draws.
 
 Outside, though near: the functions for strings and file names, the window's function that
-draws the battery's popup (`0x08005198`), the questions for a PIN, 1,182 jumps of at most 8
-bytes from `user` to `kern`, the compiler's helpers, and the JPEG decoder's entries.
+draws the battery's popup (`0x08005198`), the questions for a PIN, 1,188 jumps of at most 8
+bytes from `user` to `kern` and `ps`, the compiler's helpers, and the JPEG decoder's entries.
 
 The two largest parts are the engine that guesses words while one types (444 functions, module
 `predict`) and the font engine (modules `font` and `text`): scripts with joined letters

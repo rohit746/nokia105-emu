@@ -1,0 +1,190 @@
+address,kind,name,module,level,evidence
+0x080041e2,thumb,network_list_event,network,L1,inferred: from its code and what it calls
+0x08004264,thumb,network_info_event,network,L1,inferred: from its code and what it calls
+0x080042ba,thumb,sim_name_is_tata_docomo,network,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0800432e,thumb,network_signal_check,network,L1,inferred: from its code and what it calls
+0x08026f60,thumb,network_returns_0_026f60,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08026f64,thumb,network_returns_0_026f64,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08026f68,thumb,network_nothing_026f68,network,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08026f6a,thumb,network_mode_menu_open_old,network,L1,inferred: from its code and what it calls
+0x08026fee,thumb,network_nothing_026fee,network,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x08026ff0,thumb,network_returns_0_026ff0,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08026ff4,thumb,network_returns_0_026ff4,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08026ff8,thumb,network_returns_0_026ff8,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08035598,thumb,network_place_4347fdc_get,network,L1,inferred: from its code: gives that address; what the value means is not known
+0x0803559c,thumb,sim_provider_name_load,network,L1,inferred: from its code and what it calls
+0x08035626,thumb,network_word_43480c8_set,network,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0803563e,thumb,sim_provider_name_event,network,L1,inferred: from its code and what it calls
+0x08035662,thumb,cphs_network_name_event,network,L1,inferred: from its code and what it calls
+0x08035692,thumb,network_name_list_event,network,L1,inferred: from its code and what it calls
+0x0803576c,thumb,network_name_store,network,L1,inferred: from its code and what it calls
+0x080357e6,thumb,network_name_place_find,network,L1,inferred: from its code
+0x0803586c,thumb,network_name_choose,network,L1,inferred: from its code and what it calls
+0x08035936,thumb,network_name_entry_event,network,L1,inferred: from its code and what it calls
+0x08035af6,thumb,network_name_record_copy,network,L1,inferred: from its code and what it calls
+0x08035b0e,thumb,sim_brand_is_listed,network,L1,inferred: from its code and what it calls
+0x08035b48,thumb,network_name_text_decode,network,L1,inferred: from its code and what it calls
+0x08035b7c,thumb,network_state_name_get,network,L1,inferred: from its code and what it calls
+0x08035bf0,thumb,network_and_provider_text_make,network,L1,inferred: from its code and what it calls
+0x08035e3a,thumb,network_listed_name_get,network,L1,inferred: from its code and what it calls
+0x08035ea8,thumb,sim_provider_text_get,network,L1,inferred: from its code and what it calls
+0x08035ecc,thumb,network_name_with_sim_text_get,network,L1,inferred: from its code and what it calls
+0x08036066,thumb,cphs_network_name_load,network,L1,inferred: from its code and what it calls
+0x080360ce,thumb,sim_name_allowed,network,L1,inferred: from its code and what it calls
+0x0806f6e4,thumb,cells_radio_status_make,network,L1,inferred: from its code and what it calls
+0x0806f77c,thumb,cells_quality_status_make,network,L1,inferred: from its code and what it calls
+0x0806f808,thumb,serving_cell_radio_status_make,network,L1,inferred: from its code and what it calls
+0x0806f86e,thumb,channel_status_make,network,L1,inferred: from its code and what it calls
+0x0806f8ac,thumb,cells_status_commands_register,network,L1,inferred: from its code and what it calls
+0x0807ff50,thumb,last_network_item_get,network,L1,inferred: from its code
+0x0807ff5e,thumb,equal_networks_item_get,network,L1,inferred: from its code
+0x080801de,thumb,network_entry_430382c_get,network,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080801f2,thumb,network_entry_4303828_get,network,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x080801fa,thumb,stack_setting_word_set,network,L1,inferred: from its code
+0x08080204,thumb,band_state_get,network,L1,inferred: from its code and what it calls
+0x08080214,thumb,band_state_set,network,L1,inferred: from its code and what it calls
+0x08080246,thumb,sms_memory_item_get,network,L1,inferred: from its code
+0x08080254,thumb,sms_memory_item_read,network,L1,inferred: from its code and what it calls
+0x080802a0,thumb,nv_item_2c_read,network,L1,inferred: from its code and what it calls
+0x080802b8,thumb,nv_item_14_read,network,L1,inferred: from its code and what it calls
+0x080802d0,thumb,nv_item_12_read,network,L1,inferred: from its code and what it calls
+0x080802e8,thumb,nv_item_1a_write,network,L1,inferred: from its code and what it calls
+0x08080302,thumb,nv_item_1a_read,network,L1,inferred: from its code and what it calls
+0x0808031a,thumb,sms_memory_item_write,network,L1,inferred: from its code and what it calls
+0x08080384,thumb,location_item_get,network,L1,inferred: from its code
+0x08080396,thumb,location_item_read,network,L1,inferred: from its code and what it calls
+0x080803b4,thumb,location_item_write,network,L1,inferred: from its code and what it calls
+0x080803e0,thumb,equal_networks_item_read,network,L1,inferred: from its code and what it calls
+0x08080418,thumb,equal_networks_item_write,network,L1,inferred: from its code and what it calls
+0x08080446,thumb,last_network_item_read,network,L1,inferred: from its code and what it calls
+0x0808047e,thumb,last_network_item_write,network,L1,inferred: from its code and what it calls
+0x080804be,thumb,network_word_430382f_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080804c4,thumb,calibration_is_set_once,network,L1,inferred: from its code and what it calls
+0x080804de,thumb,calibration_afc_store_once,network,L1,inferred: from its code and what it calls
+0x08080504,thumb,facility_text_copy,network,L1,inferred: from its code and what it calls
+0x08080540,thumb,facility_text_copy_long,network,L1,inferred: from its code and what it calls
+0x0808057a,thumb,facility_text_copy_2,network,L1,inferred: from its code and what it calls
+0x080805b4,thumb,sms_address_copy,network,L1,inferred: from its code and what it calls
+0x080805e2,thumb,sms_submit_record_convert,network,L1,inferred: from its code and what it calls
+0x08080690,thumb,sms_submit_record_convert_back,network,L1,inferred: from its code and what it calls
+0x08080740,thumb,sms_deliver_record_convert,network,L1,inferred: from its code and what it calls
+0x080807ba,thumb,sms_deliver_record_convert_back,network,L1,inferred: from its code and what it calls
+0x08080838,thumb,sms_address_copy_wide,network,L1,inferred: from its code and what it calls
+0x08080864,thumb,call_number_record_copy,network,L1,inferred: from its code and what it calls
+0x08080896,thumb,sim_mailbox_record_copy,network,L1,inferred: from its code and what it calls
+0x0808090e,thumb,contact_stack_record_copy,network,L1,inferred: from its code and what it calls
+0x0808098c,thumb,sms_flags_copy,network,L1,inferred: from its code
+0x080809a6,thumb,ss_number_copy,network,L1,inferred: from its code and what it calls
+0x080809d2,thumb,call_subaddress_copy,network,L1,inferred: from its code and what it calls
+0x080809fe,thumb,call_progress_copy,network,L1,inferred: from its code
+0x08080a0c,thumb,emergency_numbers_record_copy,network,L1,inferred: from its code and what it calls
+0x08080a6c,thumb,byte_copy,network,L1,inferred: from its code
+0x08080a84,thumb,network_code_copy,network,L1,inferred: from its code and what it calls
+0x08080a9e,thumb,network_code_copy_2,network,L1,inferred: from its code and what it calls
+0x08080ab8,thumb,network_code_unpack,network,L1,inferred: from its code
+0x08080ae6,thumb,identity_copy,network,L1,inferred: from its code and what it calls
+0x08080b06,thumb,location_copy,network,L1,inferred: from its code and what it calls
+0x08080b5e,thumb,pairs_102_copy,network,L1,inferred: from its code and what it calls
+0x08080b9e,thumb,text_100_copy,network,L1,inferred: from its code and what it calls
+0x08080bc2,thumb,text_100_copy_2,network,L1,inferred: from its code and what it calls
+0x08080be4,thumb,band_choice_convert,network,L1,inferred: from its code and what it calls
+0x08080c0e,thumb,network_mode_convert,network,L1,inferred: from its code and what it calls
+0x08080c26,thumb,network_mode_convert_back,network,L1,inferred: from its code and what it calls
+0x08080c3e,thumb,service_kind_convert,network,L1,inferred: from its code and what it calls
+0x08080c5e,thumb,service_kind_convert_back,network,L1,inferred: from its code and what it calls
+0x08080c7e,thumb,flag_convert_checked,network,L1,inferred: from its code and what it calls
+0x08080c96,thumb,band_choice_convert_back,network,L1,inferred: from its code and what it calls
+0x08080cca,thumb,sms_bytes_copy_254,network,L1,inferred: from its code and what it calls
+0x08080cf2,thumb,sim_name_record_copy,network,L1,inferred: from its code and what it calls
+0x08080d20,thumb,sim_text_record_copy,network,L1,inferred: from its code and what it calls
+0x08080d54,thumb,words_big_endian_copy,network,L1,inferred: from its code
+0x08080d82,thumb,word_pairs_big_endian_copy,network,L1,inferred: from its code
+0x080d9ba8,thumb,plmn_kept_list_has,network,L1,inferred: from its code and what it calls
+0x080d9bfc,thumb,plmn_kept_list_change,network,L1,inferred: from its code and what it calls
+0x080d9d28,thumb,plmn_forbidden_list_has,network,L1,inferred: from its code and what it calls
+0x080d9d70,thumb,plmn_forbidden_list_change,network,L1,inferred: from its code and what it calls
+0x080d9e64,thumb,plmn_to_bcd,network,L1,inferred: from its code and what it calls
+0x080d9ef2,thumb,plmn_from_bcd,network,L1,inferred: from its code
+0x080d9f64,thumb,lai_from_bcd,network,L1,inferred: from its code and what it calls
+0x080d9fa8,thumb,lai_list_change,network,L1,inferred: from its code and what it calls
+0x080d9fda,thumb,plmn_list_has,network,L1,inferred: from its code and what it calls
+0x080da01c,thumb,lai_list_has,network,L1,inferred: from its code and what it calls
+0x080da076,thumb,plmn_list_from_bcd,network,L1,inferred: from its code and what it calls
+0x080da0d6,thumb,plmn_list_remove_forbidden,network,L1,inferred: from its code and what it calls
+0x080da1a2,thumb,plmn_list_has_2,network,L1,inferred: from its code and what it calls
+0x080da1a4,thumb,plmn_tried_list_has,network,L1,inferred: from its code and what it calls
+0x080da1f0,thumb,plmn_record_list_has,network,L1,inferred: from its code and what it calls
+0x081a1a54,thumb,cell_radio_status_copy,network,L1,inferred: from its code and what it calls
+0x081a1ab2,thumb,cell_quality_status_copy,network,L1,inferred: from its code and what it calls
+0x081a1b50,thumb,serving_cell_status_copy,network,L1,inferred: from its code and what it calls
+0x081a1c5a,thumb,channel_quality_status_copy,network,L1,inferred: from its code and what it calls
+0x081a1d1c,thumb,cells_status_answer_make,network,L1,inferred: from its code and what it calls
+0x081a1d4c,thumb,cells_status_command_do,network,L1,inferred: from its code and what it calls
+0x081a2034,thumb,network_signal_133e_send_first,network,L1,inferred: from its code and what it calls
+0x081a2040,thumb,network_signal_133e_send_to,network,L1,inferred: from its code and what it calls
+0x081a2056,thumb,network_selection_request,network,L1,inferred: from its code and what it calls
+0x081a20b2,thumb,network_list_request,network,L1,inferred: from its code and what it calls
+0x081a20f4,thumb,network_list_stop,network,L1,inferred: from its code and what it calls
+0x081a2130,thumb,pin_enter_request,network,L1,inferred: from its code and what it calls
+0x081a21d0,thumb,sim_switch_off_request,network,L1,inferred: from its code and what it calls
+0x081a220c,thumb,pin_operation_request,network,L1,inferred: from its code and what it calls
+0x081a22b6,thumb,network_band_choice_set,network,L1,inferred: from its code and what it calls
+0x081a22dc,thumb,network_band_choice_get,network,L1,inferred: from its code and what it calls
+0x081a23c2,thumb,network_status_get_2,network,L1,inferred: from its code and what it calls
+0x081a2428,thumb,network_cell_status_get,network,L1,inferred: from its code and what it calls
+0x081a249a,thumb,network_selection_get,network,L1,inferred: from its code and what it calls
+0x081a24ec,thumb,network_selection_store,network,L1,inferred: from its code and what it calls
+0x081a2542,thumb,network_mode_request,network,L1,inferred: from its code and what it calls
+0x081a258a,thumb,network_service_request,network,L1,inferred: from its code and what it calls
+0x081a25da,thumb,network_neighbour_cells_get,network,L1,inferred: from its code and what it calls
+0x081a267c,thumb,network_forbidden_list_get,network,L1,inferred: from its code and what it calls
+0x081a269e,thumb,network_forbidden_list_set,network,L1,inferred: from its code and what it calls
+0x081a26c0,thumb,network_lost_times_get,network,L1,inferred: from its code and what it calls
+0x081a26d4,thumb,network_lost_causes_get,network,L1,inferred: from its code and what it calls
+0x081a26e8,thumb,ss_text_send_call,network,L1,inferred: from its code and what it calls
+0x081a2708,thumb,network_on_request,network,L1,inferred: from its code and what it calls
+0x081a2748,thumb,network_off_request,network,L1,inferred: from its code and what it calls
+0x081a473c,thumb,sim_threads_start,network,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a4884,thumb,network_returns_be_1a4884,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a4888,thumb,serving_cell_status_make,network,L1,inferred: from its code
+0x081a4936,thumb,neighbour_cell_status_make,network,L1,inferred: from its code
+0x081a496a,thumb,cells_status_make,network,L1,inferred: from its code and what it calls
+0x081a49da,thumb,network_report_forward,network,L1,inferred: from its code and what it calls
+0x081a4a08,thumb,network_start_step_nothing,network,L1,inferred: from its code
+0x081a4a10,thumb,stack_base_start,network,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a4aac,thumb,stack_assert_fail,network,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081a4b70,thumb,network_returns_57_1a4b70,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081a4b74,thumb,network_place_42fc5d8_get,network,L1,inferred: from its code: gives that address; what the value means is not known
+0x081a4b78,thumb,network_returns_12_1a4b78,network,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081bc6e8,thumb,clock_set_by_network,network,L1,inferred: from its code and what it calls
+0x081bc872,thumb,network_time_keep,network,L1,inferred: from its code and what it calls
+0x081bc8e0,thumb,network_time_now_get,network,L1,inferred: from its code and what it calls
+0x081bc962,thumb,network_time_apply,network,L1,inferred: from its code and what it calls
+0x081bca3e,thumb,network_time_zone_get,network,L1,inferred: from its code and what it calls
+0x081bca9e,thumb,network_time_event,network,L1,inferred: from its code and what it calls
+0x081bcaea,thumb,clock_update_by_network,network,L1,inferred: from its code and what it calls
+0x081bcb72,thumb,clock_update_by_network_once,network,L1,inferred: from its code and what it calls
+0x081bcbc8,thumb,network_word_4347eb8_set,network,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081bcbce,thumb,network_time_load,network,L1,inferred: from its code and what it calls
+0x081bcc38,thumb,network_names_kept_get,network,L1,inferred: from its code
+0x081bce22,thumb,clock_set_by_network_kept,network,L1,inferred: from its code and what it calls
+0x081bced4,thumb,clock_update_ask_answer,network,L1,inferred: from its code and what it calls
+0x081bcf3c,thumb,clock_update_ask_open,network,L1,inferred: from its code and what it calls
+0x081bcf84,thumb,network_word_42fd344_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081bcf8c,thumb,network_time_ind,network,L1,inferred: from its code and what it calls
+0x081bd094,thumb,clock_time_zone_changed,network,L1,inferred: from its code and what it calls
+0x081d5820,thumb,network_word_43010ec_set,network,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d5826,thumb,network_word_43010ec_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d582c,thumb,network_word_43010ed_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081d5832,thumb,network_word_43010ed_set,network,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081d5838,thumb,clock_update_is_wanted,network,L1,inferred: from its code and what it calls
+0x081d5852,thumb,clock_update_window_close,network,L1,inferred: from its code and what it calls
+0x081d5884,thumb,clock_update_state_init,network,L1,inferred: from its code and what it calls
+0x08219108,thumb,clock_set_from_seconds,network,L1,inferred: from its code and what it calls
+0x0821918a,thumb,clock_update_state_clear,network,L1,inferred: from its code and what it calls
+0x082191b4,thumb,network_word_43046a0_set,network,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x082191ba,thumb,clock_update_state_reset,network,L1,inferred: from its code and what it calls
+0x082191ea,thumb,network_country_time_zone_get,network,L1,inferred: from its code and what it calls
+0x0821922c,thumb,network_nothing_21922c,network,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0821922e,thumb,network_word_43046a0_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x08219234,thumb,network_nothing_219234,network,L1,inferred: from its code: returns at once; nothing tells what it was for

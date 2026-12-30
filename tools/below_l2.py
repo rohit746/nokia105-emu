@@ -8,6 +8,7 @@ usage: .venv/bin/python -I tools/below_l2.py [--counts] [RANGE ...]
              0x8000-          to the end of its segment
              ps               a segment
              core             the parts of the user interface's core (docs/ui-core.csv, docs/UI-CORE.md)
+             calendar         the stretches of a module of user (docs/modules.csv, docs/MODULES.md)
              without any: ps and kern
 
 One line for each function: its address, the bytes of its body, whether a
@@ -37,11 +38,12 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import buildcache  # noqa: E402
 import headless  # noqa: E402
 import ledger  # noqa: E402
+import modules  # noqa: E402
 import options  # noqa: E402
 import tracks  # noqa: E402
 
 DEFAULT = "ps", "kern"
-CORE = ROOT / "docs/ui-core.csv"
+CORE = modules.CORE
 RANGE = re.compile(r"(0x[0-9a-f]{1,8})-(0x[0-9a-f]{1,8})?", re.IGNORECASE)
 HEAD = "", "functions", "below L2", "bytes", "executed"
 
@@ -65,6 +67,16 @@ def core(path=CORE):
         return [f"{row['first']}-{row['last']}" for row in csv.DictReader(f)]
 
 
+def named(name, parts):
+    """The RANGEs a word on the command line stands for: the core's, those of a
+    module of user, or just this one. A segment's name goes first."""
+    if any(s.name == name for s in parts):
+        return [name]
+    if name == "core":
+        return core()
+    return [f"0x{s.first:08x}-0x{s.last:08x}" for s in modules.stretches(core=None) if s.module == name] or [name]
+
+
 def asked(text, parts):
     """(start, end) of a RANGE; the end is not in it."""
     segment = next((s for s in parts if s.name == text), None)
@@ -72,7 +84,7 @@ def asked(text, parts):
         return segment.address, segment.address + len(segment.data)
     m = RANGE.fullmatch(text)
     if not m:
-        raise SystemExit(f"{text!r} is neither a segment nor a range like 0x8000-0xbfff")
+        raise SystemExit(f"{text!r} is no segment, no module of user and no range like 0x8000-0xbfff")
     start = int(m[1], 16)
     segment = next((s for s in parts if s.address <= start < s.address + len(s.data)), None)
     if not segment:
@@ -142,12 +154,12 @@ def build(program, runs, dump):
 def main():
     p = argparse.ArgumentParser(description=__doc__.partition("\n\n")[0])
     p.add_argument("ranges", nargs="*", metavar="RANGE", default=DEFAULT,
-                   help="0x8000-0xbfff, 0x8000-, a segment or core (default: ps kern)")
+                   help="0x8000-0xbfff, 0x8000-, a segment, core or a module of user (default: ps kern)")
     p.add_argument("--counts", action="store_true", help="print only the counts")
     args = p.parse_args()
     dump = options.default_dump()
     program = tracks.main_program(dump)
-    ranges = [asked(text, program.parts) for name in args.ranges for text in (core() if name == "core" else [name])]
+    ranges = [asked(text, program.parts) for name in args.ranges for text in named(name, program.parts)]
     rows = ledger.load()
     runs, _ = tracks.cached_runs(dump)
     stats, same = build(program, runs, dump)

@@ -1,0 +1,351 @@
+module,first,last,crossing,what
+settings,0x08000000,0x08000000,0,the private code of the older settings
+sfs,0x08000094,0x080009ee,3,"requests to the file task: open, read, write, find, format; the drives' states"
+sim,0x08000ef4,0x0800417c,14,"fixed dialling, PINs and SIM locks as the rest of the phone asks for them; the notes about a missing or locked SIM; names of the networks"
+network,0x080041e2,0x0800432e,12,the list of networks and the signal's strength reach the screen
+sim,0x080043dc,0x080043f2,5,windows for a number and for the phone's code
+power,0x080044b0,0x08005032,7,"turning on and off: welcome, the last question, animation, an alarm that turns the phone on"
+text,0x0800513c,0x08006e28,1,"texts of all kinds: wide, GSM alphabet, UTF-8, BCD numbers, hexadecimal"
+audio,0x0800a420,0x0800ad8c,0,"opens the players and recorders at start; loops, amplifier, codec settings"
+factory,0x0800ada4,0x0800be8e,5,"test commands of the factory's computer; the secure data's digest, and what starts at boot"
+image,0x0800becc,0x0800c01e,0,"pictures from files and memory: opens, reads and runs a decoder under a lock"
+contacts,0x0800c06c,0x0800d28e,0,"contacts as the protocol stack has them: records, numbers, fixed dialling"
+sfs,0x0800d318,0x0800f28c,0,"handles of open files; masks, dates and names of a search; short and long file names"
+isp,0x0800f300,0x080141d4,0,"the camera's image block: capture, pictures on the screen, scaling and rows of JPEG blocks"
+dialer,0x080141e8,0x0801486a,0,"what a dialled text means: codes for PINs, codes of the phone, calls"
+alarm,0x080149ec,0x0801b36e,0,"alarms: windows, tones, snoozing, repeats, and the clock chip's alarm"
+calendar,0x0801b3b8,0x0801ef44,1,"the calendar's month, its lunar days and its view"
+call,0x0801ef68,0x08026330,0,"calls on the screen: incoming, held, missed, volume, options, end"
+calls,0x080263c8,0x08026ed2,0,"how long calls took; the log of calls, read and written"
+network,0x08026f60,0x08026ffc,0,what is left of the menu for the kind of network
+settings,0x08027060,0x08028046,0,"older windows for profiles, tones and volumes"
+files,0x080280e0,0x0802adcc,0,reads folders in the background; the lists and tabs in which one chooses a file
+sfs,0x0802ae6c,0x0802c46a,34,"files and folders by path: drives, names, copies, sizes, free space"
+phonebook,0x0802c498,0x08032198,0,"the phone book's list: edit, search, groups, marks, copies between storages"
+contacts,0x0803222c,0x0803550a,24,"contacts in files and on the SIM: read, written, searched, sorted; index by number"
+network,0x08035598,0x080360ce,0,names of networks and providers
+home,0x080360ec,0x08036f8c,0,"the battery: charging, low, empty, and its windows"
+messages,0x08036fcc,0x08037e60,0,"messages in memory: counts, lists, drafts, settings, the number of the centre"
+usb,0x08037f28,0x08038328,0,"what one can choose when the cable is in, and the drive shown to the computer"
+statusbar,0x08039b8e,0x0803b15c,2,the status bar's icons and clock
+engineering,0x0803b1fc,0x08044282,0,"the engineering menu: radio, audio, versions, logs, switches"
+factory,0x08044322,0x080478f0,3,"the factory's menus and tests, and their results"
+stk,0x08047918,0x08047af4,3,what the applications ask of the SIM toolkit
+radio,0x08047b2c,0x08047d3c,3,"the radio's service as the others call it, and its settings"
+home,0x08047d3e,0x08047dce,0,starts the messages and answers a set of messages with nothing
+files,0x080497ac,0x08049b62,0,"lists of files: read, compared, sorted"
+call,0x08049ba8,0x0804b73e,0,"call settings as network requests: diverts, barring, own number, waiting"
+home,0x0804b7bc,0x0804bc76,0,"keys that open something from the home screen: arrows, and others whose choice is kept in an item"
+settings,0x0804bd10,0x0804ce76,0,"older settings: date, time, backlight"
+pin,0x0804e8c6,0x0804f752,31,"asks for PIN, PIN2, PUK and the barring password, and changes them"
+settings,0x0804f888,0x0805011c,1,"settings of codes, clock and languages"
+profile,0x08050160,0x0805031e,0,"profiles: which one is on, and the short window for it"
+contacts,0x08050350,0x08052094,0,"contacts: favourites, own number, blocked callers, fixed dialling numbers"
+calls,0x080520f0,0x08052b82,1,"the lists of calls: missed, received, dialled"
+games,0x08052ba0,0x08053f4c,0,"what all games share: drawing, scores, menus, pauses, prices"
+funbox,0x08053f94,0x0805452e,1,the shop of the third party's services: its list and codes
+audio,0x0806161c,0x0806272e,0,"the path of sound in a call; recording a call, playing into it, loops"
+sim,0x080627c8,0x080675aa,0,"the SIM card's task: selects files, reads, restarts, polls"
+pay,0x08067a48,0x0806be18,0,"payments by message: windows, timers, history, PIN, accounts"
+factory,0x0806beec,0x0806c228,0,test tones and test recordings
+player,0x0806c2a0,0x0806ca12,0,which players there are and which one is running
+audio,0x0806ca2a,0x0806e60c,7,"tones of keys, equalizer, and the improvement of speech"
+image,0x0806e674,0x0806f63c,0,"pictures as files: BMP and others, one at a time, with events"
+network,0x0806f6e4,0x0806f8ac,0,commands that ask for the state of the cells
+mm,0x0806f8cc,0x0806ffa4,0,sends requests to the thread for mobility
+mn,0x08070030,0x080734a4,0,"calls between the applications and call control: requests, records, conferences, notes"
+sms,0x080734e0,0x08079742,0,"messages between the applications and the network or SIM: encoded, decoded, stored, sent"
+cbs,0x080797bc,0x0807abb4,0,"cell broadcast: channels, languages, pages"
+stk,0x0807abe4,0x0807d7ea,1,"the SIM toolkit's answers, and the decoder of its elements"
+product,0x0807d7f0,0x0807d8c2,0,"the applications' block of the NV, the IMEI's text"
+sim,0x0807d918,0x0807feee,0,"requests to the SIM task and its answers: phone book, messages, files"
+network,0x0807ff50,0x08080ed4,2,network settings kept in the NV; copies records between the applications' and the stack's form
+sms,0x08080ee8,0x08081778,2,"messages in the NV: reads, writes and counts them in a task of their own"
+sim,0x080817e0,0x08082490,0,"SIM locks: state, codes, locking, unlocking"
+player,0x08082528,0x08082e8a,0,"records sound into a file or for a caller: start, pause, stop, sizes, times"
+fat,0x08083130,0x080845c8,0,"the FAT driver's sector buffers, long names and folder entries"
+audio,0x080845e0,0x0808561e,0,changes the sample rate; plays speech to the DSP; its audio channels
+factory,0x08085664,0x08085758,0,the network tester's loops
+mm,0x080857ac,0x080867bc,0,"the task for mobility: activation, timers, choice of the network"
+dl,0x08086864,0x08086d16,0,the task of the data link
+rr,0x08086d34,0x08089558,0,"between the layers for radio resources and the physical layer: sweeps, blocks, requests"
+secure,0x08089ff4,0x0808a69a,0,keeps secrets in files with a digest and a salt
+midi,0x0808a744,0x0808b8a4,0,"the MIDI player for the audio service, with a task"
+sfs,0x0808b90c,0x0808cddc,0,"copies, deletes and renames files and folders in a task, step by step"
+files,0x0808ceb4,0x0808d84c,0,shows a picture and the ones next to it
+home,0x0808d874,0x0808ddc0,0,the main menu's window and the shortcuts
+contacts,0x0808de8c,0x0808e334,0,"the task of the contacts, and its memory for contacts and groups"
+messages,0x0808e3b4,0x0809516a,0,"messages: parts, reports, voice mail, storing what comes in, sending, waiting notes"
+stk,0x080951d4,0x0809a43c,0,"the SIM toolkit's windows: menus, lists, input, questions, tones"
+calendar,0x0809a488,0x0809ed20,0,"the calendar's reminders: days, lists, edit, missed ones"
+files,0x080a1464,0x080a27c0,0,"arrays larger than the memory, with a file behind them, and their sorting"
+settings,0x080a67c8,0x080a94ea,4,"windows for diverts, barring, call waiting, the clock's setting and timed profiles"
+contacts,0x080a9580,0x080aac88,0,"the contacts' notes, questions and options; sends a contact as a message"
+calls,0x080aacdc,0x080ab4ac,0,the numbers of the voice mail and the message centre
+contacts,0x080ab5fc,0x080ade4c,0,the contacts' list with its search box; blocked callers
+calls,0x080ade78,0x080ae548,0,"what one can do with a number of the log: edit, delete, send, block"
+tetris,0x080ae5a0,0x080b130a,0,"the falling blocks: drawing, moves, scores"
+snake,0x080b1350,0x080b2964,0,"the snake: drawing, moves, levels"
+games,0x080b2b10,0x080b4998,0,"games' trials, prices, buying by message, and codes"
+doodle,0x080b4a54,0x080b5e54,2,the jumping figure
+crossy,0x080b5e88,0x080b7450,3,the road to cross
+racing,0x080b7470,0x080b83c6,3,the car race
+funbox,0x080b83f0,0x080b99a0,0,"the third party's services: messages in parts, links, paths of menus, texts"
+at,0x080bd748,0x080bea64,0,"the parser of AT commands, and calls by command"
+sim,0x080beac4,0x080c932c,0,"the SIM card's protocol: selects files, reads and writes them, PINs, authentication, bytes of the interface"
+pay,0x080c9340,0x080c9910,0,"checks a payment's texts: address, name, number; the bank's items in the NV"
+audio,0x080c9940,0x080cb3e4,0,loads the secure data; the codec's modes; gives recorded speech on; filters of the codec
+image,0x080cb468,0x080cbdda,0,smaller and larger pictures by weights
+jpeg,0x080cbe80,0x080cc634,0,"JPEG for the applications: decodes and encodes a file or a part of one, under a semaphore"
+sms,0x080cc690,0x080cc85a,0,requests to the layer that relays messages
+stk,0x080cc8a0,0x080d1ffe,0,"the SIM toolkit's commands: decoded, kept waiting, refused"
+player,0x080d2088,0x080d21a4,0,samples from an audio device that has a function of its own for them
+audio,0x080d222c,0x080d24e2,0,samples from the DSP as an input
+fat,0x080d2564,0x080d4d44,0,"FAT tables of 12, 16 and 32 bits: chains, free clusters, caches"
+audio,0x080d4d6c,0x080d74c0,0,"queues of frames between encoders, decoders and the DSP; mixes two voices; the encoder's task; MD5"
+crypto,0x080d74fc,0x080d9b76,0,SHA-256
+network,0x080d9ba8,0x080da1f0,0,lists of networks and location areas
+cc,0x080da23c,0x080dc796,0,call control's messages: made and decoded
+ss,0x080dc808,0x080dc9f8,0,supplementary services' messages: made and decoded
+sms,0x080dcb50,0x080dd2d0,0,"the two lower layers for short messages: causes, transactions, signals"
+mm,0x080dd34c,0x080e0d50,0,"mobility: registration, choice of a cell, connections, by state"
+rr,0x080e0dd4,0x080e35b4,0,"messages for radio resources: commands decoded, answers made"
+player,0x080e4c60,0x080e4dc2,0,reads a WAV file for its decoder
+secure,0x080e4e3c,0x080e4eba,0,AES for the secure storage
+midi,0x080e4f38,0x080e66b8,0,"the MIDI engine's outer functions: open, state, pitch, tempo, values of a stream"
+pc,0x080e6720,0x080e6b50,0,contacts for a program on the computer
+vcard,0x080e6b7c,0x080e8214,0,vCard and vCalendar: parsed and written
+pc,0x080e8230,0x080e8658,0,reminders for a program on the computer
+settings,0x080e9944,0x080ea6c0,0,"settings: security, the menu of shortcuts, SIM icons and names"
+contacts,0x080ea738,0x080ea99a,0,the list of service numbers
+games,0x080eaa14,0x080ead0a,0,games' prices by country and the SIM's digits
+crypto,0x080eb964,0x080eb964,0,base64
+sdio,0x080eba54,0x080ec914,0,the memory card
+sim,0x080ec990,0x080ef36c,0,"decoders of the SIM's files, by a table"
+app,0x080ef39c,0x080ef50e,0,"applets with an interface, and packs of them"
+audio,0x080ef574,0x080ef8fc,0,the design of the equalizer's filters
+image,0x080efe98,0x080f2cc0,2,GIF: blocks and the scaling of lines
+audio,0x080f2f68,0x080f2fe4,0,an audio channel of the modem
+pay,0x080f2ff8,0x080f4314,0,"payments: settings, events, start"
+crypto,0x080f43a0,0x080f4f6e,0,AES
+cc,0x080f5008,0x080f5d12,0,"call control: timers, and what the network's messages lead to"
+sms,0x080f5d78,0x080f64e6,0,"the two lower layers for short messages: first message of each, with timers"
+rrc,0x080f6528,0x080f7002,0,the quick search of a network: which cells and blocks first; a timer of the data link
+gzip,0x080f8e6c,0x080f9466,0,"gzip, compress and zip files: heads, windows, errors"
+sim,0x080f96bc,0x080f9706,0,the SIM lock's record in the NV
+midi,0x080f978c,0x080fcb1c,0,"the MIDI engine: channels, notes, controllers, sound library, memory, sources"
+settings,0x080fcb3c,0x080fde78,0,"settings: display, home screen, networks, reset"
+voice,0x080fdedc,0x080fdf30,0,a power and a logarithm for the voice engine
+isp,0x080fdfd4,0x080fe290,1,smaller copies of a picture's colour planes
+image,0x080fe308,0x080fe768,1,converts pictures in software where the block can't
+jpeg,0x080fe814,0x080feec4,1,"the JPEG block: tables, rows, start and end"
+mm,0x080ff010,0x080ff36e,1,"mobility messages with emergency numbers, names of networks and the time"
+gzip,0x08103390,0x08104ae0,1,"gzip: packing's trees and blocks, unpacking"
+midi,0x08104b80,0x081053fc,0,a format of short tone sequences for the MIDI engine
+settings,0x08105400,0x08105956,0,"settings: notifications, the phone, the key guard"
+jpeg,0x08105a40,0x0810692c,0,"JPEG: memory for tables, head's markers, set up of the blocks"
+jpeglib,0x08106aec,0x08106fbe,0,the outer functions of the JPEG library in software
+isp,0x08107004,0x08107cd8,0,the image block scales a picture
+image,0x08107d18,0x08108134,0,mixes and converts rows of pixels
+crypto,0x081081f4,0x08109878,0,"elliptic curves: points, keys, shared secrets; a random number"
+midi,0x08109ff4,0x0810a2e0,0,"the MIDI synthesizer's inner loops: waves, noise, filter"
+settings,0x0810a490,0x0810a598,0,settings of the headset
+jpeg,0x0810a5a8,0x0810a5cc,0,a bit stream's register for JPEG
+jpeglib,0x0810a61c,0x0810eb96,0,"the JPEG library in software: markers, Huffman, transforms, colours, buffers"
+libc,0x0810ed18,0x0810ed3c,0,setjmp and longjmp
+image,0x0810ed68,0x0810edf8,0,turns a picture's planes for the image block
+pay,0x0810ee60,0x0810eea8,0,numbers for the payments' random
+maths,0x08110818,0x081109cc,0,"the compiler's help for floating point, and remainders"
+maths,0x08110a34,0x081117a4,2,the compiler's help for floating point
+settings,0x0817a6e6,0x08181bae,0,"older settings: SIM locks, fixed dialling, private lists, allowed and blocked numbers"
+calls,0x08181c90,0x08184bf0,6,"older windows of the call log: tabs, marks, private numbers"
+home,0x08184ca0,0x08185ddc,0,"the home screen: signals, keys, timers, notes about messages, the display's light"
+pin,0x08185dfc,0x08188acc,2,"windows of PIN and PUK, the SIM lock's and the IMEI's; numbers of an assertion"
+messages,0x0818a516,0x0818b19c,3,"templates, the centre's number, the language of a message's text, a popup's progress"
+engineering,0x0818b1e4,0x0818eb4a,0,"engineering settings, tests by hand and the monkey; the engineering menu's lists"
+contacts,0x0818ebf0,0x0818ee16,0,contacts and phone book as the others call them
+sound,0x0818ee28,0x0818f4e2,0,"sounds as the others call them: play, stop, volume, route"
+settings,0x0818f560,0x08191f34,0,"settings in memory: languages, flight mode, allowed and blocked numbers, wallpapers, texts of time and date"
+sound,0x08191f5c,0x08193780,3,"what sounds when: ring tones, vibration, messages, keys, volume"
+settings,0x081937c0,0x08195d7a,12,"older settings of networks, diverts and barring"
+factory,0x081a135c,0x081a135c,1,clears a tester's answers
+factory,0x081a18e8,0x081a18e8,0,makes a tester's answer
+at,0x081a1910,0x081a1910,0,starts the task of the AT commands
+product,0x081a1968,0x081a1a26,0,"the product's name, model and version"
+network,0x081a1a54,0x081a2748,0,states of the cells for others; turns network and SIM on and off
+sim,0x081a2784,0x081a2f48,4,SIM and locks as the applications call them; networks the operator put on the card
+mn,0x081a2fac,0x081a3218,0,"the task of the network layer for the applications, and the start of the stack's tasks"
+sfs,0x081a3308,0x081a40c8,0,"the file task's outer functions, with a trace of the path"
+network,0x081a410c,0x081a4b78,0,starts the tasks of each SIM's stack; states of the cells; a check that fails
+app,0x081a4b80,0x081a4bb0,0,the applications' start
+call,0x081a4bb4,0x081aaa0a,0,"calls: dial, answer, hold, join, emergency, sounds, records, by state and by SIM"
+home,0x081aaa78,0x081abf88,0,"the home screen's notes, key guard and locked screen"
+settings,0x081ad250,0x081ad250,0,registers the settings' menus
+files,0x081ad25c,0x081ad2bc,0,an address box of a browser that isn't there
+profile,0x081ad3d4,0x081ae7ba,0,"profiles: tones, volumes, vibration of each, and their files"
+files,0x081ae7e0,0x081b8a78,0,"the file manager: lists, details, move, copy, delete, folders, formats"
+contacts,0x081b8aac,0x081bc6bc,0,"contacts' tasks one after another: read, write, delete, copy, import; groups"
+network,0x081bc6e8,0x081bd094,3,"the time and the name the network sends, and the question whether to take them"
+messages,0x081bd124,0x081d292a,3,"messages: lists, options, editor, settings, broadcast, templates"
+files,0x081d2968,0x081d2968,0,asks whether a drive is there
+usb,0x081d299c,0x081d3172,0,"the cable: drive for the computer or charging only, with its windows"
+home,0x081d31b4,0x081d383c,3,the home screen's wallpaper; the popup of the volume
+home,0x081d4044,0x081d475c,0,"draws the home screen: clock, networks, icons, texts"
+factory,0x081d477c,0x081d47a6,0,the factory's display test
+torch,0x081d47c8,0x081d48e4,0,the torch
+engineering,0x081d491c,0x081d4c32,0,the engineering window with the versions
+product,0x081d4cb2,0x081d4db2,0,"the product's serial number, and entries with nothing in them"
+home,0x081d4db4,0x081d4dc4,0,starts the settings of the input methods
+engineering,0x081d4e86,0x081d4eae,1,four settings of the input methods
+app,0x081d5024,0x081d5024,0,how much memory an application gets
+network,0x081d5820,0x081d5884,0,whether the clock follows the network
+radio,0x081d58a4,0x081d6806,0,"the radio: stations, search, volume, output"
+home,0x081d6808,0x081d6d10,0,"the locked home screen with a large clock, also while it charges"
+sound,0x081d6d24,0x081d6f98,0,opens the sound services by name
+settings,0x081d6fcc,0x081d7bdc,0,older settings of rings and diverts; leaving flight mode
+sos,0x081d7c14,0x081d88f6,1,"emergency messages: numbers, texts, keys"
+settings,0x081d8a38,0x081da3e0,1,"settings: tones, home screen, headset, two SIMs, shortcuts, phone code"
+games,0x081da470,0x081da47c,0,starts the old games
+tetris,0x081da488,0x081db56e,0,"the falling blocks: trial, buying, codes"
+games,0x081db5f8,0x081db6a4,3,the games' timer; starts the third party's services
+text,0x081db6b8,0x081dbc46,2,"UTF-8, UTF-16 and others to wide text and back"
+audio,0x081e8154,0x081e9936,0,"audio devices by kind: PCM, voice band, radio, codec"
+at,0x081e99c4,0x081eb114,0,"the task of the AT commands: lines, prompts, errors"
+secure,0x081ed588,0x081ed626,0,the secure data's parts
+factory,0x081ed684,0x081ed7cc,0,a tester's commands for the version
+player,0x081ed7d0,0x081ee668,0,"a player's requests: open, start, pause, position"
+audio,0x081ee670,0x081f0a94,0,"audio modes, uplink and downlink, tones, the DSP's queues"
+image,0x081f0be4,0x081f2116,0,"decoders of JPEG, GIF and BMP as objects, each with its functions"
+image,0x081f40f8,0x081f48b0,0,draws a picture turned or slanted
+mn,0x081f49f4,0x081f95d4,0,"the network layer for the applications by state: on, off, SIM ready, SIM gone; notes"
+cbs,0x081f95e0,0x081f9716,1,notes of the cell broadcast
+ss,0x081f97d4,0x081fcacc,2,"supplementary services: requests, retries, answers, notes, codes from a dialled text"
+sim,0x081fcae0,0x081fd954,0,"what is kept of the SIM's files: services, languages, networks"
+rrc,0x081fd9ba,0x081fda7e,0,bands and other items of the NV for the radio
+fat,0x081fda98,0x081fde9e,0,"the FAT driver's task, a function for each request"
+voice,0x081fdf18,0x081fee14,0,"blocks of speech for the voice engine, up and down"
+audio,0x081feeb8,0x081fef06,0,gives recorded frames on; index of a signal
+cc,0x081fef24,0x081ff502,0,"the task of call control, a function for each request"
+ss,0x081ff52c,0x081ffab4,0,the task of the supplementary services
+sms,0x081ffb44,0x081ffc2c,0,the tasks of the two layers for short messages
+rrc,0x081ffcf0,0x08202396,0,"radio resources: lists of channels, cells of the operator, barred ones, timers, tests"
+audio,0x082023c4,0x08204cf2,0,"audio devices by kind: MP3, WAV, a copy of the output, an input for the output"
+pc,0x08204de4,0x0820669c,0,"answers a program on the computer: contacts, messages, files"
+app,0x082066d4,0x0820676a,0,packs of windows with their tables
+calendar,0x08206788,0x08206d90,0,"weekdays, weeks, and the lunar calendar with its holidays"
+calculator,0x08206db8,0x082096e4,0,the calculator
+call,0x082096f4,0x0820a0ca,0,"codes for network services: questions, notes, waiting, results"
+calls,0x0820a150,0x0820a150,0,registers the menus of the calls
+dialer,0x0820a160,0x0820a2a6,0,calls or opens the favourite of a digit
+files,0x0820a34c,0x0820a35c,0,registers the menus of the files
+push,0x0820d1a0,0x0820f6fc,0,"messages with links: list, details, open, delete, settings"
+phonebook,0x0820f7a4,0x08212936,0,"the phone book's windows: options, edit, choice of the storage, details"
+messages,0x082129d4,0x08216372,0,"sends a message in parts, to several receivers, with a contact in it"
+vcard,0x0821639c,0x08217082,2,contacts as vCard files
+event,0x08217150,0x082171ee,0,"tells the others: the cable, the time, the contacts"
+calendar,0x082171f0,0x082171f0,0,whether a day has a reminder
+app,0x08217220,0x08217234,0,registers the input methods' items and menus
+network,0x08219108,0x08219234,0,sets the clock; the time zone of a country
+radio,0x08219244,0x0821d98c,0,"the radio's windows: scale, channels, frequency, search"
+home,0x0821da54,0x0821dac4,2,what the home screen does when nothing happens
+settings,0x0821db28,0x0821f0f6,5,"older settings: wallpapers, reset, the phone's state"
+settings,0x0821f37c,0x08220008,2,"settings of tones, security and time"
+home,0x08220070,0x08220352,1,the shortcuts' menu
+contacts,0x082203a4,0x08223556,0,"the stages of storing, copying and moving contacts"
+tetris,0x0822521c,0x08228e68,0,"the falling blocks: prices by country, scores, help; the old games' sounds and texts"
+games,0x08228f54,0x08229956,0,buying another life in a game; the crossing's menu
+funbox,0x0822997e,0x0822a08a,0,"the third party's services: numbers, network codes, texts, messages"
+sound,0x0822bee4,0x0822c9ec,0,mixes sounds; dumps samples for a test
+at,0x0822cae4,0x082312a2,0,"the AT commands, a function for each"
+sim,0x082315dc,0x08232896,0,"SIM: signals handled by the task, tree of the files, cipher keys"
+contacts,0x082328f0,0x08232a24,0,a growing array for contacts
+pay,0x08232a3c,0x082333a6,0,"payments: registration's steps, notes for errors"
+audio,0x08233488,0x0823476c,0,"the audio services: devices, controllers, volume, mode"
+voice,0x082347b8,0x08234a84,0,the voice engine's settings in the NV
+audio,0x08234b48,0x08234f90,0,gains of the codec and the equalizer
+image,0x082350d8,0x082378a0,0,"BMP and GIF: rows, colours, dithering, scaling"
+jpeg,0x082378cc,0x082379a0,0,encodes a picture as JPEG
+image,0x082379b8,0x08237bec,0,which pixels lie in a polygon
+mn,0x08239158,0x082399e2,0,"requests for calls, tones and their answers"
+cc,0x08239a00,0x08239fd8,0,requests to the thread for call control
+cbs,0x0823a03c,0x0823a138,0,requests to the cell broadcast
+ss,0x0823a1b0,0x0823e0c2,0,"the encoding of supplementary services, both ways, and of what comes with a call"
+stk,0x0823e12c,0x0823f4a6,1,"the SIM toolkit's answers, timers and waiting commands"
+sim,0x0823f4f0,0x0823f4f0,0,what the SIM task can do
+engineering,0x0823f58c,0x0823f58c,0,when and how the firmware was built
+player,0x0823f5d0,0x0823f956,0,"the recorder's file, WAV or AMR"
+fat,0x0823f9d8,0x08243a0a,0,"FAT: finds, makes, reads, writes and deletes files and folders"
+voice,0x08243a98,0x0824415e,0,the voice engine's task
+audio,0x08244228,0x08244c16,0,the tasks that split and decode MP3 and speech; the DSP's decoder
+crypto,0x08244c54,0x08247324,0,"numbers of many digits: add, multiply, divide, powers, primes"
+text,0x08247390,0x08247464,0,a number as text and as BCD
+factory,0x082474e0,0x08247588,0,a tester's loop command
+cc,0x082475c0,0x082487e6,0,"call control by state, and what it sends to the others"
+ss,0x08248814,0x0824887e,0,what the supplementary services tell the others
+sms,0x082488d4,0x08248cf6,0,short messages: the state machine of the lower layer
+mm,0x08248d68,0x0824aee6,0,"mobility by state: location updates, detach, authentication, connections"
+rrc,0x0824af5c,0x0824ffbc,0,"radio resources: search and choice of cells, measurements, lists of networks"
+rr,0x0824fff6,0x082533f4,0,"messages for radio resources: system information, paging, channels, decoded"
+dl,0x08253468,0x0825540e,0,"the data link: frames, timers, acknowledgements, queues"
+audio,0x08257430,0x08257c28,0,the MP3 decoder's reader and its part in the DSP
+player,0x08257c94,0x08258950,0,"decodes WAV, plain and ADPCM"
+gzip,0x0825899c,0x08259088,0,unpacks a gzip member
+sim,0x082590c0,0x0825978c,0,"the SIM lock's data: keys, salts, digests, codes, signature"
+crypto,0x082597bc,0x08259a38,1,RSA and the check of a signature
+push,0x08259b90,0x08259e08,0,"the files of the messages with links, and their menus"
+vcard,0x08259e18,0x0825a3ce,0,quoted-printable and properties of a vCard
+push,0x0825a3d8,0x0825a868,0,"menus for a number, a link or an address found in a text"
+event,0x0825a894,0x0825aa68,0,a list of who wants to be told what
+settings,0x0825b82c,0x0825bfde,0,"settings: reset, wallpapers, calls, the phone"
+contacts,0x0825c030,0x0825d282,0,"contacts: voice mail, settings, favourites"
+calls,0x0825d2b8,0x0825d886,0,clears and opens the call log
+snake,0x0825d91c,0x0825d920,0,registers the snake's items
+games,0x0825d934,0x0825e018,0,"games: network codes, prices, AES for codes"
+funbox,0x0825e03c,0x0825e044,0,three texts for the third party's services
+sim,0x0825e05c,0x0825f3fc,0,"encoders of the SIM's files, by a table"
+pay,0x0825f42c,0x0825f9ae,0,takes a payment's part of a message
+maths,0x0825fa14,0x0825fe34,0,a transform for 128 values; sine and cosine in fixed point
+image,0x0825fe9c,0x0826033e,0,reads rows of a plain BMP
+isp,0x08260350,0x08264872,0,"JPEG on the image block: head, plan, memory, rows, bands, thumbnails"
+jpeg,0x082648d4,0x08264bdc,0,decodes a JPEG file for the applications
+image,0x08264c8c,0x08265214,0,turns a picture
+stk,0x08265244,0x08265fe2,0,encoders of the SIM toolkit's elements
+player,0x08265fe8,0x08266272,0,encodes WAV as ADPCM
+fat,0x082662d0,0x0826b0f4,0,"FAT: cache of blocks, formatting, partitions, chains of open folders"
+player,0x0826b1c4,0x0826bd0a,0,a stream over a file with a buffer
+pay,0x0826bd84,0x0826ec1c,0,"payments: requests by message, and the answers' parser"
+cc,0x0826ed82,0x0826f46e,0,"elements of call control's messages, encoded"
+sms,0x0826f48c,0x0826f9c8,0,"the relay layer: sends, receives, says that memory is free"
+mm,0x0826f9f0,0x0827039e,0,mobility's messages: made and decoded
+rrc,0x082703cc,0x08271ff4,0,"which cell is better: the criteria, and lists of neighbours"
+dl,0x08272030,0x0827230a,0,the data link's frames: heads and checks
+player,0x08273db0,0x08274f0e,0,"MP3: heads, names of title and artist, length"
+gzip,0x08274f74,0x08275af2,0,"older packed formats, and the head of a packed file"
+crypto,0x08275b5c,0x08276ebc,0,SHA-1
+midi,0x08276ef4,0x0827720c,0,"the MIDI engine's volumes, pitches and mixing buffer"
+vcard,0x08277234,0x082773a4,0,lists of texts for a vCard
+settings,0x0827bd56,0x0827c468,3,"settings: shortcuts, calls, fixed dialling"
+contacts,0x0827c4ac,0x0827c890,0,"contacts: memory, settings and favourites, and what their windows keep"
+calls,0x0827c8b8,0x0827cd68,0,how long calls took: the window
+sdio,0x0827ce18,0x0827d30a,0,the card slot's driver
+image,0x0827d340,0x0827e786,0,"the image block's scaler, done in software in slices"
+jpeg,0x0827e7a0,0x082807e4,11,"JPEG in software: reads EXIF, decodes and shrinks a file with the library"
+image,0x082807fc,0x082817e6,1,"scales pictures in a task; turns them, by the block or in software"
+pay,0x08281850,0x082821d8,0,"payments: memory, random, keys, encryption, base64, checks of texts"
+gzip,0x0828aaac,0x0828b1a2,0,gzip: the search for matches
+midi,0x0828b2ac,0x0828c890,0,MIDI files read event by event; the synthesizer's voices
+settings,0x0828cce8,0x0828d696,1,"settings: display, backlight, headset"
+jpeg,0x0828d784,0x0828e130,1,"JPEG: bit stream, Huffman tables and markers for the block"
+jpeglib,0x0828e144,0x0828e99a,1,"the JPEG library: begins, sets and ends a picture"
+jpeg,0x0828ea30,0x0828ec80,0,the JPEG library's input and output
+image,0x0828ecd4,0x0828f994,0,scales in software; mixes pixels of two formats
+crypto,0x0828fa8c,0x08290b3c,0,keys in DER and PEM
+midi,0x08290b48,0x08291718,0,"the synthesizer in software: panorama, waves, voices"
+settings,0x08291724,0x0829192a,0,"settings: how long the light stays on, the key guard"
+jpeglib,0x0829194c,0x08292a16,0,the JPEG library: markers of a file
+crypto,0x08292aa0,0x0829495c,0,numbers of 640 bits for the elliptic curves
+jpeglib,0x0829499c,0x08296c52,0,"the JPEG library: encoder's passes, upsampling, slow and small transforms"
+maths,0x082978bc,0x08297ab4,0,"floating point: polynomial and classes; remainders, how a size fits in another"
+maths,0x08297bf4,0x08297bf4,9,splits a floating point number
+image,0x08297c64,0x08297c64,10,a GIF's next byte
+maths,0x08297cb0,0x08299024,10,logarithm and the compiler's help for floating point

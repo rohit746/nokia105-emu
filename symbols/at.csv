@@ -1,0 +1,161 @@
+address,kind,name,module,level,evidence
+0x080bd748,thumb,at_returns_0_0bd748,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bd74c,thumb,at_sms_counts_get,at,L1,inferred: from its code and what it calls
+0x080bd7e0,thumb,at_cpms,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080bd956,thumb,at_csmp,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080bd9d0,thumb,at_returns_0_0bd9d0,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bd9d4,thumb,at_returns_0_0bd9d4,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bd9d8,thumb,at_returns_0_0bd9d8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bd9dc,thumb,at_cnmi,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080bda70,thumb,at_returns_0_0bda70,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bda74,thumb,at_returns_0_0bda74,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bda78,thumb,at_returns_0_0bda78,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bda7c,thumb,at_returns_0_0bda7c,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080bda80,thumb,at_sms_pdu_send,at,L1,inferred: from its code and what it calls
+0x080bdb70,thumb,at_sms_text_send,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080bddb4,thumb,at_sms_text_line_take,at,L1,inferred: from its code and what it calls
+0x080bde48,thumb,at_sms_result_event,at,L1,inferred: from its code and what it calls
+0x080bde7a,thumb,at_sms_parameters_event,at,L1,inferred: from its code and what it calls
+0x080bde9e,thumb,at_sms_full_event,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080bdede,thumb,at_memory_name_find,at,L1,inferred: from its code and what it calls
+0x080bdf4c,thumb,at_parse_pool_new,at,L1,inferred: from its code and what it calls
+0x080bdfd2,thumb,at_parse_pool_init,at,L1,inferred: from its code and what it calls
+0x080be006,thumb,at_parse_pool_clear,at,L1,inferred: from its code and what it calls
+0x080be048,thumb,at_parse_pool_take,at,L1,inferred: from its code and what it calls
+0x080be0ec,thumb,at_parse_end,at,L1,inferred: from its code and what it calls
+0x080be0f8,thumb,at_parse_string_token,at,L1,inferred: from its code and what it calls
+0x080be13a,thumb,at_parse_number_token,at,L1,inferred: from its code and what it calls
+0x080be16c,thumb,at_parse_command_node,at,L1,inferred: from its code and what it calls
+0x080be1d2,thumb,at_parse_text_token,at,L1,inferred: from its code and what it calls
+0x080be214,thumb,at_parse,at,L1,inferred: from its code and what it calls
+0x080be474,thumb,at_token_quoted_copy,at,L1,inferred: from its code and what it calls
+0x080be4e0,thumb,at_token_number_get,at,L1,inferred: from its code and what it calls
+0x080be512,thumb,at_token_copy,at,L1,inferred: from its code and what it calls
+0x080be572,thumb,at_parse_list_append,at,L1,inferred: from its code and what it calls
+0x080be5b8,thumb,at_gsm_to_text,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080be606,thumb,at_bytes_to_hex,at,L1,inferred: from its code and what it calls
+0x080be650,thumb,at_bytes_to_wide_hex,at,L1,inferred: from its code and what it calls
+0x080be6b4,thumb,at_hex_to_bytes,at,L1,inferred: from its code and what it calls
+0x080be736,thumb,at_wide_hex_to_bytes,at,L1,inferred: from its code and what it calls
+0x080be79a,thumb,at_nothing_0be79a,at,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080be806,thumb,at_number_to_bcd,at,L1,inferred: from its code and what it calls
+0x080be8d8,thumb,at_hex_to_bytes_checked,at,L1,inferred: from its code
+0x080be940,thumb,at_number_text_make,at,L1,inferred: from its code
+0x080be98c,thumb,at_number_text_make_2,at,L1,inferred: from its code and what it calls
+0x080be9dc,thumb,atc_data_event_send,at,L1,inferred: from its code and what it calls
+0x080bea2e,thumb,at_call_find,at,L1,inferred: from its code
+0x080bea64,thumb,at_text_to_wide_hex,at,L1,inferred: from its code and what it calls
+0x081e99ec,thumb,at_input_take,at,L1,inferred: from its code and what it calls
+0x081e9a5c,thumb,at_error_write_2,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ea108,thumb,at_answer_write,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ea172,thumb,at_cfun_answer_write,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ea1b6,thumb,at_csys_write,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ea1d2,thumb,at_command_test_answer,at,L1,inferred: from its code and what it calls
+0x081ea5bc,thumb,at_command_check,at,L1,inferred: from its code and what it calls
+0x081ea6b2,thumb,at_line_event,at,L1,inferred: from its code and what it calls
+0x081eaa90,thumb,at_channel_init,at,L1,inferred: from its code and what it calls
+0x081eb00a,thumb,at_prompt_write,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081eb0a0,thumb,at_commands_run,at,L1,inferred: from its code and what it calls
+0x081eb114,thumb,at_command_run,at,L1,inferred: from its code and what it calls
+0x0822cae4,thumb,at_answer,at,L1,inferred: from its code and what it calls
+0x0822cb50,thumb,at_dial,at,L1,inferred: from its code and what it calls
+0x0822ccd6,thumb,at_call_started,at,L1,inferred: from its code and what it calls
+0x0822cd70,thumb,at_returns_0_22cd70,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822cd74,thumb,at_copn,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822ce1c,thumb,at_sdmut,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822ce5c,thumb,at_hang_up,at,L1,inferred: from its code and what it calls
+0x0822cf46,thumb,at_call_incoming_2,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822d136,thumb,at_call_ended,at,L1,inferred: from its code and what it calls
+0x0822d2c2,thumb,at_ring_timer_expired,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822d3fc,thumb,at_nothing_22d3fc,at,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0822d3fe,thumb,at_call_sound_switch,at,L1,inferred: from its code and what it calls
+0x0822d440,thumb,at_returns_0_22d440,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d444,thumb,at_returns_0_22d444,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d448,thumb,at_call_active_find,at,L1,inferred: from its code
+0x0822d5b4,thumb,at_returns_0_22d5b4,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d5b8,thumb,at_returns_0_22d5b8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d5bc,thumb,at_ussd_send,at,L1,inferred: from its code and what it calls
+0x0822d66c,thumb,at_ussd_text_make,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822d75e,thumb,at_ussd_request_ind,at,L1,inferred: from its code and what it calls
+0x0822d7c6,thumb,at_ussd_note_ind,at,L1,inferred: from its code and what it calls
+0x0822d88a,thumb,at_ussd_result_ind,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822d93e,thumb,at_returns_0_22d93e,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d942,thumb,at_returns_0_22d942,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822d946,thumb,at_cusd,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822db84,thumb,text_compare_any_case_by_shorter,at,L1,inferred: from its code and what it calls
+0x0822dbcc,thumb,at_confirm_answer,at,L1,inferred: from its code and what it calls
+0x0822dd04,thumb,at_csq,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822dd5e,thumb,at_s0,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822dda8,thumb,at_returns_0_22dda8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822ddac,thumb,at_ring_sound_start,at,L1,inferred: from its code and what it calls
+0x0822ddf8,thumb,at_returns_1_22ddf8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822de3e,thumb,at_returns_0_22de3e,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822de42,thumb,at_vgr,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822de9a,thumb,at_ssea,at,L1,inferred: from its code and what it calls
+0x0822debe,thumb,hex_four_digits_read,at,L1,inferred: from its code and what it calls
+0x0822df1e,thumb,at_ssea_data_take,at,L1,inferred: from its code and what it calls
+0x0822e0ac,thumb,at_cced_answer_write,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822e204,thumb,at_cced,at,L1,inferred: from its code and what it calls
+0x0822e272,thumb,at_returns_0_22e272,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822e276,thumb,at_cfun,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822e300,thumb,at_ssam,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822e352,thumb,at_ssap,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822e528,thumb,at_sadmdsp,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822e760,thumb,at_sadm,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822eb56,thumb,at_spadlvve,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822ecd4,thumb,at_sadm_data_take,at,L1,inferred: from its code and what it calls
+0x0822ed92,thumb,at_sadm_nv_data_take,at,L1,inferred: from its code and what it calls
+0x0822ee74,thumb,at_spadlvve_data_take,at,L1,inferred: from its code and what it calls
+0x0822ef28,thumb,at_spadlvve_nv_data_take,at,L1,inferred: from its code and what it calls
+0x0822efc4,thumb,at_sim_error_take,at,L1,inferred: from its code and what it calls
+0x0822f056,thumb,at_sim_ready_take,at,L1,inferred: from its code and what it calls
+0x0822f0b0,thumb,at_returns_0_22f0b0,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822f0b4,thumb,at_stptest_fail,at,L1,inferred: from its code and what it calls
+0x0822f0d2,thumb,at_stptest_ended,at,L1,inferred: from its code and what it calls
+0x0822f0e8,thumb,at_returns_3e80007_22f0e8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822f0ee,thumb,at_confirm_answer_2,at,L1,inferred: from its code and what it calls
+0x0822f10c,thumb,at_sband,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f1e8,thumb,at_returns_0_22f1e8,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822f26c,thumb,at_sups,at,L1,inferred: from its code and what it calls
+0x0822f296,thumb,at_returns_3e80007_22f296,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822f29a,thumb,at_returns_0_22f29a,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0822f29e,thumb,at_ssys,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f2e2,thumb,at_scinf,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f56a,thumb,at_speqpara,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f702,thumb,at_sftin,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f788,thumb,at_sytin,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822f80e,thumb,at_spref,at,L1,inferred: from its code and what it calls
+0x0822f83c,thumb,at_spenha,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0822fa5a,thumb,at_spenha_nv_data_take,at,L1,inferred: from its code and what it calls
+0x0822faf0,thumb,at_spenha_nv_data_2_take,at,L1,inferred: from its code and what it calls
+0x0822fbc4,thumb,at_spenha_data_take,at,L1,inferred: from its code and what it calls
+0x0822fc5a,thumb,at_spenha_data_2_take,at,L1,inferred: from its code and what it calls
+0x0822fcf2,thumb,at_network_on_failed,at,L1,inferred: from its code and what it calls
+0x0822fd1a,thumb,at_sadm_codec_data_take,at,L1,inferred: from its code and what it calls
+0x0822fde0,thumb,at_sadm_codec_nv_data_take,at,L1,inferred: from its code and what it calls
+0x0822fe98,thumb,at_sadmdsp_data_take,at,L1,inferred: from its code and what it calls
+0x0822ff84,thumb,at_sadmdsp_nv_data_take,at,L1,inferred: from its code and what it calls
+0x08230052,thumb,at_returns_1_230052,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08230056,thumb,at_spdiag,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082300f0,thumb,at_input_kept_give,at,L1,inferred: from its code and what it calls
+0x08230116,thumb,at_returns_0_230116,at,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0823021c,thumb,at_rwrfreg,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082305cc,thumb,at_etsreset,at,L1,inferred: from its code and what it calls
+0x082305d6,thumb,at_spdataencrypt_data_take,at,L1,inferred: from its code and what it calls
+0x0823062c,thumb,at_spdataencrypt,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08230692,thumb,at_spsimlockdatawrite,at,L1,inferred: from its code and what it calls
+0x082306c2,thumb,at_spsimlockimei,at,L1,inferred: from its code
+0x082306e0,thumb,at_sphuk,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823072c,thumb,at_spfacauthpubkey,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823078c,thumb,at_spidentifystart,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082307de,thumb,at_spidentifyend,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823082a,thumb,at_spsmpn,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08230930,thumb,at_spsmnw,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08230c26,thumb,at_scwtest,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08230c82,thumb,at_scfg,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08230ff0,thumb,at_spactcard,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082310aa,thumb,at_stptest,at,L1,inferred: from its code and what it calls
+0x082311bc,thumb,at_spsimlockcheck,at,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08231270,thumb,at_scanner_reset,at,L1,inferred: from its code
+0x0823127e,thumb,at_line_begin_find,at,L1,inferred: from its code
+0x082312a2,thumb,at_token_next,at,L1,inferred: from its code and what it calls

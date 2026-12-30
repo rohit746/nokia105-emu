@@ -1,0 +1,168 @@
+address,kind,name,module,level,evidence
+0x08086d34,thumb,rra_state_init,rr,L1,inferred: from its code and what it calls
+0x08086df2,thumb,rra_sim_of_radio_place,rr,L1,inferred: from its code and what it calls
+0x08086e28,thumb,rra_power_sweep_list_make,rr,L1,inferred: from its code and what it calls
+0x0808700e,thumb,rra_power_sweep_list_send,rr,L1,inferred: from its code and what it calls
+0x08087176,thumb,rra_power_sweep_end,rr,L1,inferred: from its code and what it calls
+0x080871b8,thumb,rra_cbs_req,rr,L1,inferred: from its code and what it calls
+0x08087278,thumb,rra_rach_sent_ind_send,rr,L1,inferred: from its code and what it calls
+0x080872be,thumb,rra_power_sweep_empty_answer,rr,L1,inferred: from its code and what it calls
+0x080872fc,thumb,rra_idle_power_sweep_req,rr,L1,inferred: from its code and what it calls
+0x080873da,thumb,rra_idle_meas_ind,rr,L1,inferred: from its code and what it calls
+0x08087668,thumb,rra_dedicated_meas_ind,rr,L1,inferred: from its code and what it calls
+0x08087756,thumb,rra_ccch_is_wanted,rr,L1,inferred: from its code
+0x080877ac,thumb,rra_bcch_loss_ind,rr,L1,inferred: from its code and what it calls
+0x0808789e,thumb,rra_ccch_block_ind,rr,L1,inferred: from its code and what it calls
+0x0808792c,thumb,rra_bcch_block_ind,rr,L1,inferred: from its code and what it calls
+0x08087b08,thumb,rra_bsic_decode_end_ind,rr,L1,inferred: from its code and what it calls
+0x08087bbc,thumb,rra_bsic_decode_ind,rr,L1,inferred: from its code and what it calls
+0x08087c6e,thumb,rra_power_sweep_cnf,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08087dae,thumb,rra_scan_protect_start,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08087df4,thumb,rra_l1_stop_req,rr,L1,inferred: from its code and what it calls
+0x08088070,thumb,rra_l1_back_req,rr,L1,inferred: from its code and what it calls
+0x0808812a,thumb,rra_rach_start_req,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080883e2,thumb,rra_page_mode_req,rr,L1,inferred: from its code and what it calls
+0x0808849a,thumb,rra_frequency_list_take,rr,L1,inferred: from its code and what it calls
+0x08088666,thumb,rra_cbs_switch_for_sim,rr,L1,inferred: from its code and what it calls
+0x08088726,thumb,rra_bcch_camp_req,rr,L1,inferred: from its code and what it calls
+0x0808886a,thumb,rra_power_sweep_req,rr,L1,inferred: from its code and what it calls
+0x08088bba,thumb,rra_l1_start_req,rr,L1,inferred: from its code and what it calls
+0x08089276,thumb,rra_other_sim_camps_call,rr,L1,inferred: from its code and what it calls
+0x0808927e,thumb,rr_entry_43701f0_get,rr,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x08089286,thumb,rra_other_sim_is_dedicated,rr,L1,inferred: from its code
+0x080892ae,thumb,rra_power_sweep_keep,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808930e,thumb,rra_cbs_block_ind,rr,L1,inferred: from its code and what it calls
+0x080893d8,thumb,rra_rach_expired,rr,L1,inferred: from its code and what it calls
+0x08089452,thumb,rra_other_sim_sweeps,rr,L1,inferred: from its code
+0x0808947a,thumb,rra_bcch_is_wanted,rr,L1,inferred: from its code
+0x080894be,thumb,rra_other_sim_camps,rr,L1,inferred: from its code
+0x080894e6,thumb,rra_rach_stop_req,rr,L1,inferred: from its code and what it calls
+0x08089558,thumb,rra_bsic_list_take,rr,L1,inferred: from its code and what it calls
+0x080e0dd4,thumb,rr_cipher_mode_setting_decode,rr,L1,inferred: from its code and what it calls
+0x080e0e4e,thumb,rr_channel_mode_decode,rr,L1,inferred: from its code
+0x080e0ed8,thumb,rr_multirate_configuration_decode,rr,L1,inferred: from its code
+0x080e0fc2,thumb,rr_power_command_decode,rr,L1,inferred: from its code
+0x080e0fe4,thumb,rr_multislot_allocation_decode,rr,L1,inferred: from its code
+0x080e10ea,thumb,rr_frequency_channel_sequence_decode,rr,L1,inferred: from its code
+0x080e1198,thumb,rr_frequency_list_decode,rr,L1,inferred: from its code and what it calls
+0x080e1226,thumb,rr_cell_description_decode,rr,L1,inferred: from its code and what it calls
+0x080e126e,thumb,rr_handover_reference_decode,rr,L1,inferred: from its code
+0x080e128c,thumb,rr_power_and_access_type_decode,rr,L1,inferred: from its code
+0x080e12c0,thumb,rr_synchronization_indication_decode,rr,L1,inferred: from its code
+0x080e1304,thumb,rr_cell_channels_decode,rr,L1,inferred: from its code and what it calls
+0x080e1372,thumb,rr_time_difference_decode,rr,L1,inferred: from its code
+0x080e1392,thumb,rr_cause_decode,rr,L1,inferred: from its code
+0x080e13b0,thumb,rr_ba_range_decode,rr,L1,inferred: from its code and what it calls
+0x080e146e,thumb,rr_cell_selection_indicator_decode,rr,L1,inferred: from its code and what it calls
+0x080e150e,thumb,rr_ciphering_mode_command_decode,rr,L1,inferred: from its code and what it calls
+0x080e1556,thumb,rr_channel_release_decode,rr,L1,inferred: from its code and what it calls
+0x080e1678,thumb,rr_channel_mode_modify_decode,rr,L1,inferred: from its code and what it calls
+0x080e1760,thumb,rr_frequency_redefinition_decode,rr,L1,inferred: from its code and what it calls
+0x080e1864,thumb,rr_assignment_command_decode,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e1d9c,thumb,rr_handover_command_decode,rr,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e24b2,thumb,rr_timing_advance_decode,rr,L1,inferred: from its code
+0x080e24cc,thumb,rr_nothing_decode,rr,L1,inferred: from its code
+0x080e24d2,thumb,rr_measurement_info_change_mark_check,rr,L1,inferred: from its code
+0x080e250a,thumb,rr_measurement_info_is_repeat,rr,L1,inferred: from its code
+0x080e253c,thumb,rr_measurement_info_parameters_decode,rr,L1,inferred: from its code and what it calls
+0x080e2744,thumb,rr_header_byte_convert,rr,L1,inferred: from its code
+0x080e2768,thumb,rr_measurement_info_header_decode,rr,L1,inferred: from its code and what it calls
+0x080e2970,thumb,rr_measurement_info_decode,rr,L1,inferred: from its code and what it calls
+0x080e2ad0,thumb,rr_power_class_by_band,rr,L1,inferred: from its code and what it calls
+0x080e2b5c,thumb,rr_identity_put,rr,L1,inferred: from its code and what it calls
+0x080e2c70,thumb,rr_classmark_2_put,rr,L1,inferred: from its code and what it calls
+0x080e2d98,thumb,rr_time_difference_put,rr,L1,inferred: from its code
+0x080e2ddc,thumb,rr_random_bits_add,rr,L1,inferred: from its code and what it calls
+0x080e2dfe,thumb,rr_cipher_algorithms_put,rr,L1,inferred: from its code and what it calls
+0x080e2e70,thumb,rr_classmark_3_put,rr,L1,inferred: from its code and what it calls
+0x080e3072,thumb,rr_cause_put,rr,L1,inferred: from its code
+0x080e3082,thumb,rr_channel_description_put,rr,L1,inferred: from its code and what it calls
+0x080e3134,thumb,rr_channel_mode_put,rr,L1,inferred: from its code
+0x080e3172,thumb,rr_ciphering_mode_complete_make,rr,L1,inferred: from its code and what it calls
+0x080e31ea,thumb,rr_status_make,rr,L1,inferred: from its code and what it calls
+0x080e3210,thumb,rr_channel_mode_modify_ack_make,rr,L1,inferred: from its code and what it calls
+0x080e323e,thumb,rr_channel_request_make,rr,L1,inferred: from its code and what it calls
+0x080e331e,thumb,rr_assignment_complete_make,rr,L1,inferred: from its code and what it calls
+0x080e3340,thumb,rr_assignment_failure_make,rr,L1,inferred: from its code and what it calls
+0x080e3366,thumb,rr_handover_complete_make,rr,L1,inferred: from its code and what it calls
+0x080e339c,thumb,rr_handover_failure_make,rr,L1,inferred: from its code and what it calls
+0x080e33c2,thumb,rr_measurement_report_make,rr,L1,inferred: from its code and what it calls
+0x080e3556,thumb,rr_paging_response_make,rr,L1,inferred: from its code and what it calls
+0x080e35b4,thumb,rr_enhanced_measurement_report_make,rr,L1,inferred: from its code and what it calls
+0x0824fff6,thumb,rr_message_head_decode_plain,rr,L1,inferred: from its code and what it calls
+0x08250030,thumb,rr_range_channels_decode,rr,L1,inferred: from its code and what it calls
+0x08250142,thumb,rr_range_list_decode,rr,L1,inferred: from its code and what it calls
+0x08250238,thumb,rr_bitmap_0_decode,rr,L1,inferred: from its code and what it calls
+0x082502c8,thumb,rr_variable_bitmap_decode,rr,L1,inferred: from its code and what it calls
+0x082503a6,thumb,rr_mobile_allocation_decode,rr,L1,inferred: from its code and what it calls
+0x08250416,thumb,rr_cause_check,rr,L1,inferred: from its code and what it calls
+0x08250678,thumb,rr_arfcn_is_supported,rr,L1,inferred: from its code and what it calls
+0x08250706,thumb,rr_channel_lists_join,rr,L1,inferred: from its code and what it calls
+0x08250778,thumb,rr_neighbour_channels_decode,rr,L1,inferred: from its code and what it calls
+0x08250800,thumb,rr_neighbour_channels_decode_call,rr,L1,inferred: from its code and what it calls
+0x08250810,thumb,rr_neighbour_channels_decode_new,rr,L1,inferred: from its code and what it calls
+0x08250846,thumb,rr_neighbour_channels_decode_join,rr,L1,inferred: from its code and what it calls
+0x0825088c,thumb,rr_extended_channels_decode,rr,L1,inferred: from its code and what it calls
+0x08250912,thumb,rr_extended_channels_decode_join,rr,L1,inferred: from its code and what it calls
+0x08250972,thumb,rr_random_access_parameters_decode,rr,L1,inferred: from its code
+0x082509d0,thumb,rr_cell_identity_decode,rr,L1,inferred: from its code
+0x082509f6,thumb,rr_location_area_decode,rr,L1,inferred: from its code
+0x08250a7a,thumb,rr_control_channel_description_decode,rr,L1,inferred: from its code and what it calls
+0x08250b18,thumb,rr_cell_options_decode,rr,L1,inferred: from its code
+0x08250b62,thumb,rr_cell_selection_parameters_decode,rr,L1,inferred: from its code
+0x08250baa,thumb,rr_cell_selection_parameters_4_decode,rr,L1,inferred: from its code
+0x08250bf2,thumb,rr_si3_rest_octets_decode,rr,L1,inferred: from its code and what it calls
+0x08250d42,thumb,rr_si4_rest_octets_decode,rr,L1,inferred: from its code and what it calls
+0x08250e24,thumb,rr_si6_rest_octets_decode,rr,L1,inferred: from its code and what it calls
+0x08250ef0,thumb,rr_channel_description_decode,rr,L1,inferred: from its code
+0x08250fa8,thumb,rr_cb_channel_decode,rr,L1,inferred: from its code and what it calls
+0x08251094,thumb,rr_si3_decode,rr,L1,inferred: from its code and what it calls
+0x082511b4,thumb,rr_si4_decode,rr,L1,inferred: from its code and what it calls
+0x082512a8,thumb,rr_neighbour_lists_decode_again,rr,L1,inferred: from its code and what it calls
+0x0825133a,thumb,rr_si3_check,rr,L1,inferred: from its code and what it calls
+0x082514bc,thumb,rr_si4_check,rr,L1,inferred: from its code and what it calls
+0x0825161c,thumb,rr_si3_or_si4_check,rr,L1,inferred: from its code and what it calls
+0x0825162c,thumb,rr_request_reference_decode,rr,L1,inferred: from its code
+0x08251664,thumb,rr_request_references_are_equal,rr,L1,inferred: from its code
+0x0825168c,thumb,rr_channel_description_decode_call,rr,L1,inferred: from its code and what it calls
+0x0825169c,thumb,rr_mobile_allocation_part_decode,rr,L1,inferred: from its code and what it calls
+0x082516e4,thumb,rr_starting_time_decode,rr,L1,inferred: from its code and what it calls
+0x08251728,thumb,rr_immediate_assignment_rest_decode,rr,L1,inferred: from its code and what it calls
+0x08251812,thumb,rr_timing_advance_element_decode,rr,L1,inferred: from its code
+0x0825183c,thumb,rr_channels_needed_decode,rr,L1,inferred: from its code
+0x0825188a,thumb,rr_paging_tmsi_compare,rr,L1,inferred: from its code and what it calls
+0x082518de,thumb,rr_paging_identity_compare,rr,L1,inferred: from its code and what it calls
+0x08251976,thumb,rr_paging_1_rest_decode,rr,L1,inferred: from its code and what it calls
+0x08251aee,thumb,rr_paging_2_rest_decode,rr,L1,inferred: from its code and what it calls
+0x08251c3e,thumb,rr_group_channel_element_decode,rr,L1,inferred: from its code
+0x08251c60,thumb,rr_paging_3_rest_decode,rr,L1,inferred: from its code and what it calls
+0x08251d30,thumb,rr_neighbour_list_flag_get,rr,L1,inferred: from its code and what it calls
+0x0825210a,thumb,rr_location_area_from_message,rr,L1,inferred: from its code and what it calls
+0x08252132,thumb,rr_immediate_assignment_decode,rr,L1,inferred: from its code and what it calls
+0x0825236e,thumb,rr_immediate_assignment_extended_decode,rr,L1,inferred: from its code and what it calls
+0x082524d4,thumb,rr_immediate_assignment_reject_decode,rr,L1,inferred: from its code and what it calls
+0x082525d4,thumb,rr_channel_list_copy,rr,L1,inferred: from its code
+0x082525fc,thumb,rr_neighbour_channels_of_information_get,rr,L1,inferred: from its code and what it calls
+0x082526b8,thumb,rr_paging_request_3_decode,rr,L1,inferred: from its code and what it calls
+0x0825276a,thumb,rr_paging_request_2_decode,rr,L1,inferred: from its code and what it calls
+0x08252888,thumb,rr_paging_request_1_decode,rr,L1,inferred: from its code and what it calls
+0x082529b0,thumb,rr_paging_request_decode,rr,L1,inferred: from its code and what it calls
+0x08252a02,thumb,rr_channel_release_options_decode,rr,L1,inferred: from its code and what it calls
+0x08252a48,thumb,rr_measurement_info_part_skip,rr,L1,inferred: from its code and what it calls
+0x08252b32,thumb,rr_measurement_info_neighbours_decode,rr,L1,inferred: from its code and what it calls
+0x08252c4c,thumb,rr_measurement_info_part_skip_2,rr,L1,inferred: from its code and what it calls
+0x08252c7c,thumb,rr_measurement_info_neighbours_remove,rr,L1,inferred: from its code and what it calls
+0x08252d62,thumb,rr_cb_channel_decode_short,rr,L1,inferred: from its code and what it calls
+0x08252e08,thumb,rr_si1_decode,rr,L1,inferred: from its code and what it calls
+0x08252eb2,thumb,rr_si2_decode,rr,L1,inferred: from its code and what it calls
+0x08252f64,thumb,rr_si2bis_decode,rr,L1,inferred: from its code and what it calls
+0x0825300e,thumb,rr_si2ter_decode,rr,L1,inferred: from its code and what it calls
+0x0825308c,thumb,rr_si5_decode,rr,L1,inferred: from its code and what it calls
+0x08253104,thumb,rr_si5bis_decode,rr,L1,inferred: from its code and what it calls
+0x08253188,thumb,rr_si5ter_decode,rr,L1,inferred: from its code and what it calls
+0x08253202,thumb,rr_si6_decode,rr,L1,inferred: from its code and what it calls
+0x082532ce,thumb,rr_si13_decode,rr,L1,inferred: from its code and what it calls
+0x08253330,thumb,rr_request_reference_is_ours,rr,L1,inferred: from its code and what it calls
+0x0825335a,thumb,rr_page_mode_decode,rr,L1,inferred: from its code
+0x08253374,thumb,rr_starting_time_to_frame,rr,L1,inferred: from its code and what it calls
+0x082533f4,thumb,rr_cell_options_dedicated_decode,rr,L1,inferred: from its code and what it calls

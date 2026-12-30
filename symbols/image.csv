@@ -85,12 +85,180 @@ address,kind,name,module,level,evidence
 0x040a5328,label,image_user_tables,image,L1,"inferred: 0x081ed044 compares the image's name with those of its entries, 16 bytes each"
 0x040a7b5a,label,abm_half_strengths,image,L1,"observed: 16 halfwords, 2 to 254; 0x04068c68 looks a strength of four bits up in it"
 0x04368a90,label,image_last_images,image,L1,"observed: two places of 0x80 bytes, each a flag, the address, the size and the first 16 bytes of an image; 0x0405aed0 writes them"
+0x0800becc,thumb,image_data_is_jpeg,image,L1,inferred: from its code and what it calls
+0x0800bf60,thumb,image_decoder_open_locked,image,L1,inferred: from its code and what it calls
+0x0800bf98,thumb,image_head_read_locked,image,L1,inferred: from its code and what it calls
+0x0800bfcc,thumb,image_decoder_run_locked,image,L1,inferred: from its code and what it calls
+0x0800c01e,thumb,image_decoder_close_locked,image,L1,inferred: from its code and what it calls
 0x08057e1e,thumb,dated_picture_write,image,L2,"int (*data, size, *view): writes a picture that was made of a file, and behind it 11 bytes with that file's size, date and time; inferred: from its code"
 0x08058308,thumb,dated_picture_check,image,L2,"int (*path, length, *picture): whether these 11 bytes behind a picture still fit the file it was made of; inferred: from its code"
+0x0806e674,thumb,image_mutex_create,image,L1,inferred: from its code and what it calls
+0x0806e688,thumb,image_mutex_get,image,L1,inferred: from its code and what it calls
+0x0806e698,thumb,image_mutex_put,image,L1,inferred: from its code and what it calls
+0x0806e6a4,thumb,image_thread_priority_get,image,L1,inferred: from its code and what it calls
+0x0806e6d2,thumb,own_thread_priority_get,image,L1,inferred: from its code and what it calls
+0x0806e6fe,thumb,image_decode_step_done,image,L1,inferred: from its code and what it calls
+0x0806e752,thumb,image_decode_step_result,image,L1,inferred: from its code and what it calls
+0x0806e81e,thumb,image_decode_next_start,image,L1,inferred: from its code and what it calls
+0x0806e90c,thumb,image_decoder_open_take,image,L1,inferred: from its code and what it calls
+0x0806ea5e,thumb,image_decoder_signal_send,image,L1,inferred: from its code and what it calls
+0x0806eabc,thumb,image_decoder_init,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0806eb38,thumb,image_decoder_open,image,L1,inferred: from its code and what it calls
+0x0806eb6c,thumb,image_decoder_run,image,L1,inferred: from its code and what it calls
+0x0806ebb0,thumb,image_decoder_close,image,L1,inferred: from its code and what it calls
+0x0806ebf4,thumb,image_thread_priority_set,image,L1,inferred: from its code and what it calls
+0x0806ec1c,thumb,image_event_set,image,L1,inferred: from its code and what it calls
+0x0806ec30,thumb,image_event_wait,image,L1,inferred: from its code and what it calls
+0x0806ec52,thumb,image_decode_request_add,image,L1,inferred: from its code and what it calls
+0x0806ece4,thumb,image_decode_request_end,image,L1,inferred: from its code and what it calls
+0x0806ed5c,thumb,image_decoder_close_take,image,L1,inferred: from its code and what it calls
+0x0806ee38,thumb,image_file_open,image,L1,inferred: from its code and what it calls
+0x0806ee46,thumb,image_file_read,image,L1,inferred: from its code and what it calls
+0x0806ee5c,thumb,image_file_size_get,image,L1,inferred: from its code and what it calls
+0x0806ee72,thumb,image_file_close,image,L1,inferred: from its code and what it calls
+0x0806ee80,thumb,image_file_position_set,image,L1,inferred: from its code and what it calls
+0x0806ee98,thumb,image_bmp_mutex_create,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0806eeac,thumb,image_bmp_head_read,image,L1,inferred: from its code and what it calls
+0x0806ef8c,thumb,image_bmp_head_read_size,image,L1,inferred: from its code and what it calls
+0x0806f0a6,thumb,image_bmp_thread_end,image,L1,inferred: from its code and what it calls
+0x0806f0e8,thumb,image_bmp_file_decoder_new,image,L1,inferred: from its code and what it calls
+0x0806f13a,thumb,image_bmp_data_decoder_new,image,L1,inferred: from its code and what it calls
+0x0806f18c,thumb,image_bmp_file_read_locked,image,L1,inferred: from its code and what it calls
+0x0806f1b6,thumb,image_bmp_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0806f4d0,thumb,image_bmp_decode_ask,image,L1,inferred: from its code and what it calls
+0x0806f57c,thumb,image_bmp_decode_stop,image,L1,inferred: from its code and what it calls
+0x0806f60c,thumb,image_bmp_format_convert,image,L1,inferred: from its code
+0x0806f628,thumb,image_bmp_event_set,image,L1,inferred: from its code and what it calls
+0x0806f63c,thumb,image_bmp_thread_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cb468,thumb,picture_scale_memory_take,image,L1,inferred: from its code and what it calls
+0x080cb4a0,thumb,picture_scale_weights_correct,image,L1,inferred: from its code and what it calls
+0x080cb544,thumb,picture_scale_weights_make,image,L1,inferred: from its code and what it calls
+0x080cb770,thumb,picture_scale_weights_across,image,L1,inferred: from its code and what it calls
+0x080cb7a0,thumb,picture_scale_weights_down,image,L1,inferred: from its code and what it calls
+0x080cb7ca,thumb,picture_scale_order_make,image,L1,inferred: from its code
+0x080cb832,thumb,picture_scale_weights_turn,image,L1,inferred: from its code
+0x080cb862,thumb,picture_scale_words_across_make,image,L1,inferred: from its code and what it calls
+0x080cb93a,thumb,picture_scale_words_down_make,image,L1,inferred: from its code and what it calls
+0x080cba20,thumb,picture_scale_weights_spread,image,L1,inferred: from its code and what it calls
+0x080cbb1c,thumb,picture_scale_table_make,image,L1,inferred: from its code and what it calls
+0x080cbd30,thumb,picture_scale_weights_normalize,image,L1,inferred: from its code and what it calls
+0x080cbdba,thumb,halfwords_sum,image,L1,inferred: from its code
+0x080cbdda,thumb,picture_scale_words_down_make_2,image,L1,inferred: from its code and what it calls
+0x080efe98,arm,voice_parameters_get,image,L1,inferred: from its code
+0x080efeb4,arm,voice_parameters_store,image,L1,inferred: from its code and what it calls
+0x080eff70,arm,image_returns_4_0eff70,image,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080eff80,thumb,image_word_43072e4_set,image,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x080eff86,thumb,gif_color_dither,image,L1,inferred: from its code and the texts it uses
+0x080effca,thumb,gif_table_make,image,L1,inferred: from its code and what it calls
+0x080f0008,thumb,gif_table_free,image,L1,inferred: from its code and what it calls
+0x080f003c,thumb,gif_codes_read,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f01d8,thumb,gif_block_read,image,L1,inferred: from its code and what it calls
+0x080f0250,thumb,gif_trailer_find,image,L1,inferred: from its code
+0x080f02bc,thumb,gif_scale_steps_make,image,L1,inferred: from its code and what it calls
+0x080f03bc,thumb,gif_scale_steps_make_2,image,L1,inferred: from its code and what it calls
+0x080f04ce,thumb,gif_picture_put_rgb565,image,L1,inferred: from its code and what it calls
+0x080f0668,thumb,gif_picture_put_rgb888,image,L1,inferred: from its code and what it calls
+0x080f0818,thumb,gif_picture_put_argb,image,L1,inferred: from its code and what it calls
+0x080f09d8,thumb,gif_line_next,image,L1,inferred: from its code
+0x080f0a4a,thumb,gif_line_put_16_bit,image,L1,inferred: from its code and what it calls
+0x080f0afa,thumb,gif_line_put_32_bit,image,L1,inferred: from its code and what it calls
+0x080f0b60,thumb,gif_line_put,image,L1,inferred: from its code and what it calls
+0x080f0da4,thumb,gif_picture_decode_2,image,L1,inferred: from its code and what it calls
+0x080f103a,thumb,gif_extension_read,image,L1,inferred: from its code and what it calls
+0x080f113e,thumb,gif_next_picture_find,image,L1,inferred: from its code and what it calls
+0x080f116c,thumb,gif_decoder_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f1362,thumb,gif_decode,image,L1,inferred: from its code and what it calls
+0x080f163c,thumb,gif_decode_start,image,L1,inferred: from its code and what it calls
+0x080f1680,thumb,gif_frame_give,image,L1,inferred: from its code and what it calls
+0x080f18f4,thumb,gif_lzw_tables_clear,image,L1,inferred: from its code and what it calls
+0x080f1940,thumb,gif_palette_make,image,L1,inferred: from its code
+0x080f1970,thumb,scale_down_free,image,L1,inferred: from its code and what it calls
+0x080f19b6,thumb,scale_down_line_get,image,L1,inferred: from its code
+0x080f1a00,thumb,scale_down_run,image,L1,inferred: from its code and what it calls
+0x080f1df8,thumb,scale_down_line_sum_3,image,L1,inferred: from its code
+0x080f1fbe,thumb,scale_down_line_first_3,image,L1,inferred: from its code and what it calls
+0x080f21b0,thumb,scale_down_line_sum_1,image,L1,inferred: from its code
+0x080f21f2,thumb,scale_down_line_first_1,image,L1,inferred: from its code and what it calls
+0x080f22f8,thumb,scale_down_functions_choose,image,L1,inferred: from its code
+0x080f231c,thumb,scale_down_way_choose,image,L1,inferred: from its code and what it calls
+0x080f234c,thumb,scale_down_buffer_size_set,image,L1,inferred: from its code
+0x080f2368,thumb,scale_down_factors_choose,image,L1,inferred: from its code and what it calls
+0x080f23da,thumb,scale_down_color_to_565,image,L1,inferred: from its code
+0x080f23f0,thumb,scale_down_line_565_to_888,image,L1,inferred: from its code
+0x080f2422,thumb,scale_down_format_set,image,L1,inferred: from its code
+0x080f2480,thumb,scale_down_fraction_find,image,L1,inferred: from its code and what it calls
+0x080f24d0,thumb,scale_down_begin,image,L1,inferred: from its code and what it calls
+0x080f26d4,thumb,scale_down,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f275e,thumb,scale_down_mutex_get,image,L1,inferred: from its code and what it calls
+0x080f276e,thumb,scale_down_mutex_put,image,L1,inferred: from its code and what it calls
+0x080f27a4,arm,fixed_cosine,image,L1,inferred: from its code
+0x080f28e0,arm,fixed_sine,image,L1,inferred: from its code and the texts it uses
+0x080f2a4c,arm,picture_scale_done,image,L1,inferred: from its code and what it calls
+0x080f2ae4,arm,picture_scale_start,image,L1,inferred: from its code and what it calls
+0x080f2c50,thumb,voice_level_gain_parameters_make,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x080f2cc0,thumb,voice_level_gain_run,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x080fe34c,thumb,image_encode_planes_pad,image,L1,inferred: from its code and what it calls
+0x080fe43a,thumb,image_yuv_cut,image,L1,inferred: from its code and what it calls
+0x080fe616,thumb,image_convert_software,image,L1,inferred: from its code and what it calls
+0x080fe6ce,thumb,image_plane_pad,image,L1,inferred: from its code and what it calls
+0x080fe768,thumb,image_plane_pad_pairs,image,L1,inferred: from its code and what it calls
+0x08107d18,arm,pixels_blend_rgb565_on_argb,image,L1,inferred: from its code
+0x0810806c,arm,pixels_blend_argb_on_argb,image,L1,inferred: from its code
+0x08108134,arm,pixels_argb_on_black,image,L1,inferred: from its code
+0x0810ed68,arm,isp_rotate_y_bytes_pack,image,L1,inferred: from its code
+0x0810edf8,arm,isp_rotate_planes_join,image,L1,inferred: from its code
 0x081ebdf4,arm,sabm_size_get,image,L3,"int (*data, size, *{width, height}): 1 and the size, high byte first at 8 and 10, when the data starts with sabm; observed: tools/drivers.py tour --module image: returns 0x0"
 0x081ebe5c,arm,sabm_draw,image,L3,"int (which target, *data, size, *place, *place in the picture, *part, width, height, *dots): fills a place with a picture sabm: byte 4 says how, 1 repeats it, 2, 4 and 8 stretch the line and the column in its middle; byte 6 says whether an ABM follows its 12 bytes or plain dots of 32 bits; observed: tools/drivers.py tour --module image: returns 0x1, calls 0x0405b090"
 0x081ecf40,arm,drawn_picture_find,image,L3,"int (*data, size, *found): whether the data starts with user; looks for the name at 12 in a table of the pictures that code draws and gives its four words; observed: tools/drivers.py tour --module image: returns 0x0"
 0x081ed044,arm,image_user_draw,image,L3,"bool (32 bits, *image, size, *place, *part, width, height, *pixels): draws an image of the kind ""user"": rectangles and shapes of corners, by one of the tables at 0x040a5328, in the theme's colours; observed: tools/drivers.py ""app messages"" --module image: returns 0x1; inferred: the rest, from its code"
+0x081f0be4,thumb,image_decoder_find,image,L1,inferred: from its code
+0x081f0c06,thumb,image_thread_name_read,image,L1,inferred: from its code and what it calls
+0x081f0c34,thumb,image_memory_alloc,image,L1,inferred: from its code and what it calls
+0x081f0c44,thumb,image_memory_free,image,L1,inferred: from its code and what it calls
+0x081f0c58,thumb,image_kind_by_data,image,L1,inferred: from its code
+0x081f0cca,thumb,image_information_get,image,L1,inferred: from its code and what it calls
+0x081f0d0a,thumb,image_decoder_make,image,L1,inferred: from its code and what it calls
+0x081f0d34,thumb,image_decoder_start,image,L1,inferred: from its code and what it calls
+0x081f0d56,thumb,image_decoder_stop,image,L1,inferred: from its code and what it calls
+0x081f0d78,thumb,image_decoder_alloc,image,L1,inferred: from its code and what it calls
+0x081f0d80,thumb,image_decoder_free,image,L1,inferred: from its code and what it calls
+0x081f0d8c,thumb,image_header_read_2,image,L1,inferred: from its code and what it calls
+0x081f0dd0,thumb,image_jpeg_data_read,image,L1,inferred: from its code and what it calls
+0x081f0e26,thumb,image_jpeg_buffers_free,image,L1,inferred: from its code and what it calls
+0x081f0e62,thumb,image_error_of_jpeg_get,image,L1,inferred: from its code and what it calls
+0x081f0e9a,thumb,image_jpeg_information_read,image,L1,inferred: from its code and what it calls
+0x081f0f2c,thumb,image_jpeg_part_decode,image,L1,inferred: from its code and what it calls
+0x081f0fd6,thumb,image_jpeg_decode,image,L1,inferred: from its code and what it calls
+0x081f1228,thumb,image_jpeg_parts_begin,image,L1,inferred: from its code and what it calls
+0x081f1468,thumb,image_jpeg_init,image,L1,inferred: from its code and what it calls
+0x081f1476,thumb,image_jpeg_make,image,L1,inferred: from its code and what it calls
+0x081f14c6,thumb,image_jpeg_start,image,L1,inferred: from its code and what it calls
+0x081f1588,thumb,image_jpeg_stop,image,L1,inferred: from its code and what it calls
+0x081f15fa,thumb,image_jpeg_information_get,image,L1,inferred: from its code and what it calls
+0x081f16d6,thumb,image_jpeg_event_set,image,L1,inferred: from its code and what it calls
+0x081f16e6,thumb,image_jpeg_event_wait,image,L1,inferred: from its code and what it calls
+0x081f16fe,thumb,image_jpeg_events_clear,image,L1,inferred: from its code and what it calls
+0x081f170e,thumb,image_jpeg_mutex_get,image,L1,inferred: from its code and what it calls
+0x081f171e,thumb,image_jpeg_mutex_put,image,L1,inferred: from its code and what it calls
+0x081f172a,thumb,image_jpeg_objects_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f1764,thumb,image_jpeg_thread_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f17c0,thumb,image_jpeg_thread_end,image,L1,inferred: from its code and what it calls
+0x081f185c,thumb,image_gif_mutex_get,image,L1,inferred: from its code and what it calls
+0x081f1868,thumb,image_gif_mutex_put,image,L1,inferred: from its code and what it calls
+0x081f1874,thumb,image_gif_memory_read,image,L1,inferred: from its code and what it calls
+0x081f18b4,thumb,image_gif_file_read,image,L1,inferred: from its code and what it calls
+0x081f18ea,thumb,image_gif_priority_set,image,L1,inferred: from its code and what it calls
+0x081f190a,thumb,image_gif_decode,image,L1,inferred: from its code and what it calls
+0x081f1b2c,thumb,image_gif_buffers_free,image,L1,inferred: from its code and what it calls
+0x081f1b82,thumb,image_gif_information_get,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f1d0c,thumb,image_gif_make,image,L1,inferred: from its code and what it calls
+0x081f1dd6,thumb,image_gif_stop,image,L1,inferred: from its code and what it calls
+0x081f1e80,thumb,image_gif_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f1fda,thumb,image_gif_objects_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f1ffc,thumb,image_gif_event_set,image,L1,inferred: from its code and what it calls
+0x081f2010,thumb,image_gif_event_wait,image,L1,inferred: from its code and what it calls
+0x081f2034,thumb,image_gif_first_picture_find,image,L1,inferred: from its code and what it calls
+0x081f2116,thumb,image_gif_buffers_make,image,L1,inferred: from its code
 0x081f21ac,arm,shape_clip,image,L2,"void (*clip, *rectangle): cuts a rectangle, as left, top, width and height, at another one; inferred: from its code"
 0x081f2298,arm,shape_mask_clip,image,L2,"void (*shape, *source, *target): cuts a mask at the clip: which part of it goes where; inferred: from its code"
 0x081f2404,arm,shape_fill,image,L2,"void (*rectangle, colour, *pixels, *size, format, alpha way): fills a rectangle in one colour, in 16 bits, in 32 bits, or in 32 bits with their opacity kept; inferred: from its code"
@@ -103,3 +271,109 @@ address,kind,name,module,level,evidence
 0x081f3b6c,arm,shape_request_check,image,L2,"uint (*request, *shape): checks size, format and buffer and fills in the shape; 0x21 if something doesn't fit; inferred: from its code"
 0x081f3ce4,arm,rounded_frame_draw,image,L2,"uint (*request, *result): draws the frame of a round rectangle; inferred: from its code"
 0x081f3dd4,arm,rounded_shape_fill,image,L2,"uint (*request, *result): fills a round rectangle and draws its frame; inferred: from its code"
+0x081f40f8,arm,picture_transform_line_draw,image,L1,inferred: from its code
+0x081f46b0,arm,picture_transform_edges_make,image,L1,inferred: from its code and what it calls
+0x081f4844,arm,picture_transform_buffers_free,image,L1,inferred: from its code and what it calls
+0x081f48b0,arm,picture_transform_draw,image,L1,inferred: from its code and what it calls
+0x082350d8,thumb,bmp_color_dither,image,L1,inferred: from its code
+0x0823511c,thumb,image_place_438c614_get,image,L1,inferred: from its code: gives that address; what the value means is not known
+0x08235120,thumb,bmp_bytes_get,image,L1,inferred: from its code and what it calls
+0x082351a0,thumb,bmp_byte_next,image,L1,inferred: from its code
+0x082351f4,thumb,bmp_lines_of_1_bit_read,image,L1,inferred: from its code and what it calls
+0x0823548c,thumb,bmp_lines_of_4_bits_read,image,L1,inferred: from its code and what it calls
+0x0823574a,thumb,bmp_lines_of_8_bits_read,image,L1,inferred: from its code and what it calls
+0x082358d8,thumb,bmp_lines_of_16_bits_read,image,L1,inferred: from its code and what it calls
+0x08235a98,thumb,bmp_lines_of_32_bits_read,image,L1,inferred: from its code and what it calls
+0x08235bd6,thumb,bmp_lines_of_24_bits_read,image,L1,inferred: from its code and what it calls
+0x08235d20,thumb,bmp_lines_packed_read,image,L1,inferred: from its code and what it calls
+0x082361ea,thumb,bmp_head_and_palette_read,image,L1,inferred: from its code and what it calls
+0x082363d2,thumb,bmp_lines_read,image,L1,inferred: from its code
+0x082363f4,thumb,bmp_scale_lines_give,image,L1,inferred: from its code
+0x082365bc,thumb,bmp_head_parse,image,L1,inferred: from its code and what it calls
+0x0823668e,thumb,bmp_half_word_read,image,L1,inferred: from its code
+0x082366a8,thumb,bmp_word_read,image,L1,inferred: from its code
+0x082366d4,thumb,bmp_buffers_make,image,L1,inferred: from its code and what it calls
+0x08236792,thumb,picture_turn_upside_down,image,L1,inferred: from its code and what it calls
+0x082367fe,thumb,bmp_output_buffer_check,image,L1,inferred: from its code and what it calls
+0x08236850,thumb,bmp_lines_to_output,image,L1,inferred: from its code and what it calls
+0x08236a02,thumb,bmp_buffers_free,image,L1,inferred: from its code and what it calls
+0x08236a6c,thumb,bmp_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08236cac,thumb,bmp_raw_lines_to_output,image,L1,inferred: from its code and what it calls
+0x08236df6,thumb,bmp_raw_buffers_free,image,L1,inferred: from its code and what it calls
+0x08236e3c,thumb,bmp_raw_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08237074,thumb,image_gif_decoder_free,image,L1,inferred: from its code and what it calls
+0x082370c2,thumb,image_gif_scaler_free,image,L1,inferred: from its code and what it calls
+0x082370e4,thumb,image_gif_scale_lines_give,image,L1,inferred: from its code and what it calls
+0x082371bc,thumb,image_gif_lines_to_output,image,L1,inferred: from its code and what it calls
+0x08237374,thumb,image_gif_lines_to_output_2,image,L1,inferred: from its code and what it calls
+0x082374a6,thumb,image_gif_decode_do,image,L1,inferred: from its code and what it calls
+0x08237840,thumb,image_gif_decoder_make,image,L1,inferred: from its code and what it calls
+0x08237886,thumb,image_gif_decoder_free_call,image,L1,inferred: from its code and what it calls
+0x08237892,thumb,image_gif_decode_do_call,image,L1,inferred: from its code and what it calls
+0x082378a0,thumb,image_gif_error_convert,image,L1,inferred: from its code
+0x082379b8,arm,polygon_edges_step,image,L1,inferred: from its code and what it calls
+0x08237b9c,arm,polygon_point_is_lower,image,L1,inferred: from its code
+0x08237bec,arm,polygon_cover_make,image,L1,inferred: from its code and what it calls
+0x0825fe9c,thumb,bmp_raw_reader_make,image,L1,inferred: from its code
+0x08260008,thumb,bmp_raw_reader_state_get,image,L1,inferred: from its code
+0x0826001c,thumb,bmp_raw_reader_fill,image,L1,inferred: from its code and what it calls
+0x08260052,thumb,bmp_raw_lines_read_cut,image,L1,inferred: from its code and what it calls
+0x0826011a,thumb,bmp_raw_lines_read,image,L1,inferred: from its code and what it calls
+0x082601c0,thumb,bmp_raw_lines_dither_give,image,L1,inferred: from its code and what it calls
+0x0826033e,thumb,bmp_raw_lines_give,image,L1,inferred: from its code and what it calls
+0x08264fc8,arm,picture_turn_right_angles,image,L1,inferred: from its code and what it calls
+0x08265214,arm,picture_turn_any_angle,image,L1,inferred: from its code and what it calls
+0x0827d340,thumb,scale_memory_part_take,image,L1,inferred: from its code and what it calls
+0x0827d37c,thumb,scale_split_even_odd,image,L1,inferred: from its code and what it calls
+0x0827d3e6,thumb,scale_format_registers_set,image,L1,inferred: from its code and what it calls
+0x0827d468,thumb,scale_factor_registers_set,image,L1,inferred: from its code and what it calls
+0x0827d508,thumb,scale_step_choose,image,L1,inferred: from its code and what it calls
+0x0827d586,thumb,scale_begin,image,L1,inferred: from its code and what it calls
+0x0827d85e,thumb,scale_word_50_set,image,L1,inferred: from its code
+0x0827d876,thumb,scale_functions_choose,image,L1,inferred: from its code and what it calls
+0x0827d8d8,thumb,image_place_43952cc_get,image,L1,inferred: from its code: gives that address; what the value means is not known
+0x0827d8dc,thumb,scale_line_horizontal_smooth,image,L1,inferred: from its code and what it calls
+0x0827da26,thumb,scale_line_vertical_smooth,image,L1,inferred: from its code and what it calls
+0x0827db36,thumb,scale_line_horizontal_double,image,L1,inferred: from its code and what it calls
+0x0827de0e,thumb,scale_lines_vertical_even,image,L1,inferred: from its code and what it calls
+0x0827df04,thumb,scale_line_vertical_double,image,L1,inferred: from its code and what it calls
+0x0827df5a,thumb,scale_planes_place_get,image,L1,inferred: from its code and what it calls
+0x0827dfaa,thumb,scale_slice_do,image,L1,inferred: from its code and what it calls
+0x0827e754,thumb,scale_state_get,image,L1,inferred: from its code
+0x0827e770,thumb,scale_buffer_swap,image,L1,inferred: from its code
+0x0827e786,thumb,scale_position_next,image,L1,inferred: from its code
+0x082807fc,thumb,rotate_hardware_start,image,L1,inferred: from its code and what it calls
+0x082808ba,thumb,rotate_format_registers_set,image,L1,inferred: from its code and what it calls
+0x0828090a,thumb,rotate_step_start,image,L1,inferred: from its code and what it calls
+0x08280a22,thumb,image_scale_task_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08280a9e,thumb,image_scale_request_send,image,L1,inferred: from its code and what it calls
+0x08280b3e,thumb,image_scale_isp_done,image,L1,inferred: from its code and what it calls
+0x08280b58,thumb,image_scale_by_isp,image,L1,inferred: from its code and what it calls
+0x08280dd0,thumb,image_scale_run,image,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08280eae,thumb,rotate_hardware_begin,image,L1,inferred: from its code and what it calls
+0x08280ebc,thumb,rotate_check_and_run,image,L1,inferred: from its code and what it calls
+0x08280f2a,thumb,image_scale_event_set,image,L1,inferred: from its code and what it calls
+0x08280f3a,thumb,image_scale_event_wait,image,L1,inferred: from its code and what it calls
+0x08280f52,thumb,image_scale_request_end,image,L1,inferred: from its code and what it calls
+0x08280f68,thumb,rotate_functions_get,image,L1,inferred: from its code
+0x08280f74,thumb,rotate_picture_check,image,L1,inferred: from its code and what it calls
+0x08280ff6,thumb,rotate_cut_check,image,L1,inferred: from its code and what it calls
+0x082810e4,arm,picture_turn_cover_make,image,L1,inferred: from its code and what it calls
+0x082813c4,arm,picture_turn_draw,image,L1,inferred: from its code and what it calls
+0x082816c0,arm,image_returns_8000_2816c0,image,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082816c8,arm,picture_turned_size_get,image,L1,inferred: from its code and what it calls
+0x0828ecd4,thumb,soft_scale_run,image,L1,inferred: from its code and what it calls
+0x0828f2ce,thumb,soft_scale_rectangles_fit,image,L1,inferred: from its code and what it calls
+0x0828f450,thumb,soft_scale_size_is_good,image,L1,inferred: from its code
+0x0828f464,thumb,soft_scale_start,image,L1,inferred: from its code and what it calls
+0x0828f470,arm,blit_argb_on_rgb565,image,L1,inferred: from its code
+0x0828f694,arm,blit_argb_on_argb,image,L1,inferred: from its code
+0x0828f75c,arm,blit_argb_on_rgb565_with_key,image,L1,inferred: from its code
+0x0828f8c8,arm,blit_a5_on_a8,image,L1,inferred: from its code: widens the low five bits of each byte to eight
+0x0828f994,arm,blit_rgb565_and_argb_convert,image,L1,inferred: from its code
+0x0829784c,arm,picture_turn_draw_16_one_colour,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on both sides and one colour around it"
+0x08297854,arm,picture_turn_draw_16,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on both sides"
+0x0829785c,arm,picture_turn_draw_mixed,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on one side and 32 on the other"
+0x08297864,arm,picture_turn_draw_32_cleared,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 32 bits a pixel on both sides and the rest cleared"
+0x0829786c,arm,picture_turn_draw_32,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 32 bits a pixel on both sides"
+0x08297c64,thumb,gif_byte_get,image,L1,inferred: from its code

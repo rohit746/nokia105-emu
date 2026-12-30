@@ -1,0 +1,203 @@
+address,kind,name,module,level,evidence
+0x080d74fc,thumb,sha256_init,crypto,L1,inferred: from its code
+0x080d754c,thumb,sha256_block,crypto,L1,inferred: from its code
+0x080d99de,thumb,sha256_update,crypto,L1,inferred: from its code and what it calls
+0x080d9a4e,thumb,sha256_final,crypto,L1,inferred: from its code and what it calls
+0x080d9b76,thumb,sha256_make,crypto,L1,inferred: from its code and what it calls
+0x080eb964,thumb,base64_encode,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080f43a0,thumb,aes_tables_make,crypto,L1,inferred: from its code and what it calls
+0x080f4550,thumb,aes_encrypt_key_set,crypto,L1,inferred: from its code and what it calls
+0x080f46f0,thumb,aes_decrypt_key_set,crypto,L1,inferred: from its code and what it calls
+0x080f47e6,thumb,aes_block,crypto,L1,inferred: from its code
+0x080f4f6e,thumb,aes_cbc,crypto,L1,inferred: from its code and what it calls
+0x081081f4,thumb,ecc_curve_number_get,crypto,L1,inferred: from its code and what it calls
+0x0810823a,thumb,ecc_curve_load,crypto,L1,inferred: from its code and what it calls
+0x081082ea,thumb,ecc_curve_set,crypto,L1,inferred: from its code
+0x08108350,thumb,ecc_point_double,crypto,L1,inferred: from its code and what it calls
+0x08108634,thumb,ecc_points_add,crypto,L1,inferred: from its code and what it calls
+0x08108a98,thumb,ecc_point_map,crypto,L1,inferred: from its code and what it calls
+0x08108ba4,thumb,ecc_point_free,crypto,L1,inferred: from its code and what it calls
+0x08108bc8,thumb,ecc_point_make,crypto,L1,inferred: from its code and what it calls
+0x08108c08,thumb,ecc_point_multiply,crypto,L1,inferred: from its code and what it calls
+0x08108f70,thumb,ecc_curve_index_is_valid,crypto,L1,inferred: from its code
+0x08108f92,thumb,ecc_shared_secret_make_do,crypto,L1,inferred: from its code and what it calls
+0x0810905e,thumb,ecc_shared_secret_make_curve,crypto,L1,inferred: from its code and what it calls
+0x081090be,thumb,ecc_shared_secret_make_point,crypto,L1,inferred: from its code and what it calls
+0x0810913e,thumb,ecc_shared_secret_make,crypto,L1,inferred: from its code and what it calls
+0x081091a2,thumb,ecc_random_number_make,crypto,L1,inferred: from its code and what it calls
+0x08109216,thumb,ecc_public_key_make,crypto,L1,inferred: from its code and what it calls
+0x08109328,thumb,ecc_key_make,crypto,L1,inferred: from its code and what it calls
+0x08109402,thumb,ecc_key_init,crypto,L1,inferred: from its code and what it calls
+0x0810940a,thumb,ecc_key_free,crypto,L1,inferred: from its code and what it calls
+0x08109436,thumb,ecc_public_key_export,crypto,L1,inferred: from its code and what it calls
+0x0810952c,thumb,ecc_public_key_import,crypto,L1,inferred: from its code and what it calls
+0x081095f6,thumb,ecc_private_key_export,crypto,L1,inferred: from its code and what it calls
+0x08109654,thumb,ecc_private_key_import,crypto,L1,inferred: from its code and what it calls
+0x081096ba,thumb,ecc_curve_oid_get,crypto,L1,inferred: from its code
+0x0810970c,thumb,ecc_curve_free,crypto,L1,inferred: from its code and what it calls
+0x0810976c,thumb,ecc_random_init,crypto,L1,inferred: from its code
+0x08109774,thumb,ecc_random_make,crypto,L1,inferred: from its code and what it calls
+0x0810979a,thumb,ecc_random_free,crypto,L1,inferred: from its code
+0x081097a8,thumb,pay_payload_encrypt,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08109878,thumb,pay_payload_decrypt,crypto,L1,inferred: from its code and what it calls
+0x08244c54,thumb,mpi_init_many,crypto,L1,inferred: from its code
+0x08244c72,thumb,mpi_free_many,crypto,L1,inferred: from its code and what it calls
+0x08244cae,thumb,mpi_grow,crypto,L1,inferred: from its code and what it calls
+0x08244cfa,thumb,mpi_copy,crypto,L1,inferred: from its code and what it calls
+0x08244d46,thumb,mpi_swap,crypto,L1,inferred: from its code
+0x08244d60,thumb,mpi_set_int,crypto,L1,inferred: from its code and what it calls
+0x08244d96,thumb,mpi_low_zero_bits,crypto,L1,inferred: from its code
+0x08244dc4,thumb,mpi_bits,crypto,L1,inferred: from its code
+0x08244df2,thumb,mpi_bytes,crypto,L1,inferred: from its code and what it calls
+0x08244dfe,thumb,mpi_digit_value,crypto,L1,inferred: from its code
+0x08244e34,thumb,mpi_add_absolute,crypto,L1,inferred: from its code and what it calls
+0x08244ee4,thumb,mpi_subtract_inner,crypto,L1,inferred: from its code
+0x08244f30,thumb,mpi_compare_absolute,crypto,L1,inferred: from its code
+0x08244f92,thumb,mpi_subtract_absolute,crypto,L1,inferred: from its code and what it calls
+0x08245002,thumb,mpi_add,crypto,L1,inferred: from its code and what it calls
+0x08245052,thumb,mpi_add_int,crypto,L1,inferred: from its code and what it calls
+0x0824507c,thumb,mpi_multiply_add_inner,crypto,L1,inferred: from its code
+0x08245ba2,thumb,mpi_multiply,crypto,L1,inferred: from its code and what it calls
+0x08245c5e,thumb,mpi_multiply_int,crypto,L1,inferred: from its code and what it calls
+0x08245c76,thumb,mpi_read_text,crypto,L1,inferred: from its code and what it calls
+0x08245d82,thumb,mpi_compare,crypto,L1,inferred: from its code
+0x08245e0c,thumb,mpi_compare_int,crypto,L1,inferred: from its code and what it calls
+0x08245e36,thumb,mpi_shift_right,crypto,L1,inferred: from its code
+0x08245eaa,thumb,mpi_shift_left,crypto,L1,inferred: from its code and what it calls
+0x08245f4a,thumb,mpi_subtract,crypto,L1,inferred: from its code and what it calls
+0x08245f9a,thumb,mpi_divide,crypto,L1,inferred: from its code and what it calls
+0x082462d8,thumb,mpi_divide_int,crypto,L1,inferred: from its code and what it calls
+0x08246300,thumb,mpi_remainder_int,crypto,L1,inferred: from its code and what it calls
+0x08246376,thumb,mpi_write_digits,crypto,L1,inferred: from its code and what it calls
+0x082463da,thumb,mpi_write_text,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082464ae,thumb,mpi_read_file,crypto,L1,inferred: from its code and what it calls
+0x0824652e,thumb,mpi_write_file,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082465cc,thumb,mpi_read_bytes,crypto,L1,inferred: from its code and what it calls
+0x08246634,thumb,mpi_write_bytes,crypto,L1,inferred: from its code and what it calls
+0x08246680,thumb,mpi_subtract_int,crypto,L1,inferred: from its code and what it calls
+0x082466a8,thumb,mpi_remainder,crypto,L1,inferred: from its code and what it calls
+0x082466f6,thumb,mpi_montgomery_multiply,crypto,L1,inferred: from its code and what it calls
+0x08246798,thumb,mpi_power_remainder,crypto,L1,inferred: from its code and what it calls
+0x08246ade,thumb,mpi_greatest_common_divisor,crypto,L1,inferred: from its code and what it calls
+0x08246bac,thumb,mpi_inverse_remainder,crypto,L1,inferred: from its code and what it calls
+0x08246de8,thumb,mpi_is_prime,crypto,L1,inferred: from its code and what it calls
+0x08246fbe,thumb,mpi_prime_make,crypto,L1,inferred: from its code and what it calls
+0x082470d6,thumb,mpi_self_test,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08247324,thumb,mpi_montgomery_reduce,crypto,L1,inferred: from its code and what it calls
+0x082597bc,thumb,rsa_key_init,crypto,L1,inferred: from its code and what it calls
+0x082597da,thumb,rsa_public,crypto,L1,inferred: from its code and what it calls
+0x08259856,thumb,rsa_private,crypto,L1,inferred: from its code and what it calls
+0x0825993a,thumb,rsa_encrypt,crypto,L1,inferred: from its code and what it calls
+0x082599b4,thumb,rsa_decrypt,crypto,L1,inferred: from its code and what it calls
+0x08259a38,thumb,rsa_signature_check,crypto,L1,inferred: from its code and what it calls
+0x08275b5c,thumb,sha1_init_2,crypto,L1,inferred: from its code
+0x08275b7c,thumb,sha1_block_do,crypto,L1,inferred: from its code
+0x08276d88,thumb,sha1_update_2,crypto,L1,inferred: from its code and what it calls
+0x08276df8,thumb,sha1_finish,crypto,L1,inferred: from its code and what it calls
+0x08276ebc,thumb,sha1_of_bytes,crypto,L1,inferred: from its code and what it calls
+0x0828fa8c,thumb,asn1_length_get,crypto,L1,inferred: from its code
+0x0828fadc,thumb,asn1_tag_and_length_get,crypto,L1,inferred: from its code and what it calls
+0x0828fb1c,thumb,asn1_sequence_get,crypto,L1,inferred: from its code and what it calls
+0x0828fb2c,thumb,asn1_length_put,crypto,L1,inferred: from its code and what it calls
+0x0828fb68,thumb,asn1_version_get,crypto,L1,inferred: from its code
+0x0828fb9c,thumb,asn1_bit_string_head_get,crypto,L1,inferred: from its code and what it calls
+0x0828fc34,thumb,asn1_algorithm_oid_get,crypto,L1,inferred: from its code and what it calls
+0x0828fde4,thumb,asn1_oid_head_get,crypto,L1,inferred: from its code and what it calls
+0x0828fe24,thumb,asn1_oid_get,crypto,L1,inferred: from its code and what it calls
+0x0828fea6,thumb,asn1_algorithm_get,crypto,L1,inferred: from its code and what it calls
+0x0828ff1e,thumb,asn1_pkcs8_head_get,crypto,L1,inferred: from its code and what it calls
+0x0828ffa2,thumb,asn1_pkcs8_to_key,crypto,L1,inferred: from its code and what it calls
+0x0828ffde,thumb,asn1_sequence_put,crypto,L1,inferred: from its code and what it calls
+0x0828ffee,thumb,asn1_algorithm_put,crypto,L1,inferred: from its code and what it calls
+0x0829009a,thumb,asn1_version_put,crypto,L1,inferred: from its code
+0x082900c8,thumb,ecc_private_key_der_decode,crypto,L1,inferred: from its code and what it calls
+0x0829025c,thumb,ecc_curve_oid_put,crypto,L1,inferred: from its code and what it calls
+0x0829028e,thumb,ecc_public_key_der_decode,crypto,L1,inferred: from its code and what it calls
+0x0829034c,thumb,pem_header_get,crypto,L1,inferred: from its code and what it calls
+0x082903be,thumb,pem_der_free,crypto,L1,inferred: from its code and what it calls
+0x082903e8,thumb,pem_header_and_footer_get,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08290466,thumb,pem_encode_with_information,crypto,L1,inferred: from its code and what it calls
+0x082905b2,thumb,pem_encode,crypto,L1,inferred: from its code and what it calls
+0x082905ca,thumb,pem_decode,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08290748,thumb,pem_private_key_decode,crypto,L1,inferred: from its code and what it calls
+0x082907a6,thumb,ecc_public_key_der_make,crypto,L1,inferred: from its code and what it calls
+0x0829089c,thumb,ecc_public_key_der_encode,crypto,L1,inferred: from its code and what it calls
+0x08290aaa,thumb,ecc_private_key_der_encode,crypto,L1,inferred: from its code and what it calls
+0x08290aae,thumb,asn1_octet_string_get,crypto,L1,inferred: from its code and what it calls
+0x08290abe,thumb,asn1_bytes_needed,crypto,L1,inferred: from its code
+0x08290ad2,thumb,asn1_bit_string_put,crypto,L1,inferred: from its code and what it calls
+0x08290aec,thumb,asn1_oid_put,crypto,L1,inferred: from its code and what it calls
+0x08290afc,thumb,asn1_oid_skip,crypto,L1,inferred: from its code and what it calls
+0x08290b20,thumb,ecc_curve_by_oid,crypto,L1,inferred: from its code and what it calls
+0x08290b3c,thumb,asn1_octet_string_put,crypto,L1,inferred: from its code
+0x08292aa0,thumb,mpi_small_square_8,crypto,L1,inferred: from its code and what it calls
+0x08292f36,thumb,mpi_small_multiply_8,crypto,L1,inferred: from its code
+0x082935ac,thumb,mpi_small_subtract_absolute,crypto,L1,inferred: from its code
+0x08293622,thumb,mpi_small_compare_absolute,crypto,L1,inferred: from its code
+0x08293656,thumb,mpi_small_add_absolute,crypto,L1,inferred: from its code
+0x082936d8,thumb,mpi_small_add,crypto,L1,inferred: from its code and what it calls
+0x0829371c,thumb,mpi_small_subtract,crypto,L1,inferred: from its code and what it calls
+0x08293766,thumb,mpi_small_copy,crypto,L1,inferred: from its code and what it calls
+0x08293786,thumb,mpi_small_zero,crypto,L1,inferred: from its code and what it calls
+0x08293798,thumb,mpi_small_multiply_any,crypto,L1,inferred: from its code and what it calls
+0x08293878,thumb,mpi_small_multiply,crypto,L1,inferred: from its code and what it calls
+0x082938c2,thumb,mpi_small_double,crypto,L1,inferred: from its code
+0x08293920,thumb,mpi_small_multiply_digit,crypto,L1,inferred: from its code
+0x0829398c,thumb,mpi_small_shift_left_digits,crypto,L1,inferred: from its code
+0x082939e2,thumb,mpi_small_shift_left,crypto,L1,inferred: from its code and what it calls
+0x08293a60,thumb,mpi_small_shift_right_bits,crypto,L1,inferred: from its code
+0x08293ac2,thumb,mpi_small_shift_right_digits,crypto,L1,inferred: from its code and what it calls
+0x08293b1a,thumb,mpi_small_keep_low_bits,crypto,L1,inferred: from its code and what it calls
+0x08293b7c,thumb,mpi_small_shift_right,crypto,L1,inferred: from its code and what it calls
+0x08293c06,thumb,mpi_small_compare,crypto,L1,inferred: from its code and what it calls
+0x08293c3c,thumb,mpi_small_bits_count,crypto,L1,inferred: from its code
+0x08293c5e,thumb,mpi_small_copy_clean,crypto,L1,inferred: from its code and what it calls
+0x08293c78,thumb,mpi_small_divide,crypto,L1,inferred: from its code and what it calls
+0x08293eea,thumb,mpi_small_halve,crypto,L1,inferred: from its code
+0x08293f54,thumb,mpi_small_modulo,crypto,L1,inferred: from its code and what it calls
+0x08293f96,thumb,mpi_small_compare_digit,crypto,L1,inferred: from its code
+0x08293fcc,thumb,mpi_small_set_digit,crypto,L1,inferred: from its code and what it calls
+0x08293fe4,thumb,mpi_small_inverse_slow,crypto,L1,inferred: from its code and what it calls
+0x082941d2,thumb,mpi_small_inverse,crypto,L1,inferred: from its code and what it calls
+0x0829433e,thumb,mpi_small_multiply_modulo,crypto,L1,inferred: from its code and what it calls
+0x08294366,thumb,mpi_small_montgomery_reduce,crypto,L1,inferred: from its code and what it calls
+0x08294462,thumb,mpi_small_square_any,crypto,L1,inferred: from its code and what it calls
+0x08294588,thumb,mpi_small_square,crypto,L1,inferred: from its code and what it calls
+0x082945c0,thumb,mpi_small_set_power_of_two,crypto,L1,inferred: from its code and what it calls
+0x082945f0,thumb,mpi_small_montgomery_one_make,crypto,L1,inferred: from its code and what it calls
+0x08294656,thumb,mpi_small_montgomery_prepare,crypto,L1,inferred: from its code
+0x0829468e,thumb,mpi_small_from_bytes,crypto,L1,inferred: from its code and what it calls
+0x082946ea,thumb,mpi_small_to_bytes_reversed,crypto,L1,inferred: from its code and what it calls
+0x08294710,thumb,mpi_small_bytes_reverse,crypto,L1,inferred: from its code
+0x08294728,thumb,mpi_small_to_bytes,crypto,L1,inferred: from its code and what it calls
+0x0829474c,thumb,mpi_small_bytes_count,crypto,L1,inferred: from its code and what it calls
+0x08294764,thumb,ecc_mpi_init,crypto,L1,inferred: from its code and what it calls
+0x08294784,thumb,mpi_small_wipe,crypto,L1,inferred: from its code and what it calls
+0x08294796,thumb,ecc_mpi_wipe,crypto,L1,inferred: from its code and what it calls
+0x08294798,thumb,ecc_mpi_clear,crypto,L1,inferred: from its code and what it calls
+0x082947a0,thumb,ecc_mpi_init_several,crypto,L1,inferred: from its code and what it calls
+0x082947e8,thumb,ecc_mpi_add,crypto,L1,inferred: from its code and what it calls
+0x082947f2,thumb,ecc_mpi_subtract,crypto,L1,inferred: from its code and what it calls
+0x082947fc,thumb,ecc_mpi_multiply,crypto,L1,inferred: from its code and what it calls
+0x08294806,thumb,ecc_mpi_multiply_digit,crypto,L1,inferred: from its code and what it calls
+0x08294810,thumb,ecc_mpi_multiply_modulo,crypto,L1,inferred: from its code and what it calls
+0x08294818,thumb,ecc_mpi_modulo,crypto,L1,inferred: from its code and what it calls
+0x08294820,thumb,ecc_mpi_inverse,crypto,L1,inferred: from its code and what it calls
+0x08294828,thumb,ecc_mpi_compare,crypto,L1,inferred: from its code and what it calls
+0x08294830,thumb,ecc_mpi_compare_digit,crypto,L1,inferred: from its code and what it calls
+0x08294838,thumb,ecc_mpi_bytes_count,crypto,L1,inferred: from its code and what it calls
+0x0829483a,thumb,ecc_mpi_to_bytes,crypto,L1,inferred: from its code and what it calls
+0x08294844,thumb,ecc_mpi_from_bytes,crypto,L1,inferred: from its code and what it calls
+0x0829484e,thumb,ecc_mpi_copy,crypto,L1,inferred: from its code and what it calls
+0x08294858,thumb,ecc_mpi_is_odd,crypto,L1,inferred: from its code
+0x0829486c,thumb,ecc_mpi_is_zero,crypto,L1,inferred: from its code
+0x0829487a,thumb,ecc_mpi_montgomery_one_make,crypto,L1,inferred: from its code and what it calls
+0x08294884,thumb,mpi_small_add_digit,crypto,L1,inferred: from its code and what it calls
+0x082948aa,thumb,ecc_mpi_from_text,crypto,L1,inferred: from its code and what it calls
+0x082948b2,thumb,ecc_mpi_square,crypto,L1,inferred: from its code and what it calls
+0x082948bc,thumb,ecc_mpi_montgomery_reduce,crypto,L1,inferred: from its code and what it calls
+0x082948c6,thumb,ecc_mpi_montgomery_prepare,crypto,L1,inferred: from its code and what it calls
+0x082948c8,thumb,ecc_mpi_halve,crypto,L1,inferred: from its code and what it calls
+0x082948d2,thumb,ecc_mpi_set_digit,crypto,L1,inferred: from its code and what it calls
+0x082948dc,thumb,mpi_small_from_text,crypto,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0829495c,thumb,pem_text_find,crypto,L1,inferred: from its code and what it calls

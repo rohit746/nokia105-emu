@@ -54,3 +54,147 @@ address,kind,name,module,level,evidence
 0x04302ccc,label,players,player,L1,observed: the first of the open sounds; 0x0403efa6 goes through it
 0x04308f5c,label,synth_tick_function,player,L1,"observed: the function that 0x04081344 jumps to, or 0; 0x04081314 sets it"
 0x04308f60,label,synth_tick_count,player,L1,observed: how often that was set and not taken back; 0x04081314 and 0x0408132c count it
+0x0806c2a0,thumb,secure_boot_is_on,player,L1,inferred: from its code and what it calls
+0x0806c306,thumb,secure_data_digest_compare,player,L1,inferred: from its code and what it calls
+0x0806c37a,thumb,secure_boot_is_on_call,player,L1,inferred: from its code and what it calls
+0x0806c38c,thumb,players_list_init,player,L1,inferred: from its code and what it calls
+0x0806c3ac,thumb,player_node_find,player,L1,inferred: from its code and what it calls
+0x0806c3e8,thumb,player_node_free,player,L1,inferred: from its code and what it calls
+0x0806c45e,thumb,player_register,player,L1,inferred: from its code and what it calls
+0x0806c688,thumb,player_controller_is_added,player,L1,inferred: from its code and what it calls
+0x0806c6b6,thumb,player_controller_add,player,L1,inferred: from its code and what it calls
+0x0806c738,thumb,player_controller_remove,player,L1,inferred: from its code and what it calls
+0x0806c798,thumb,player_first_get,player,L1,inferred: from its code
+0x0806c7a6,thumb,player_next_get,player,L1,inferred: from its code and what it calls
+0x0806c7c6,thumb,player_information_place_get,player,L1,inferred: from its code and what it calls
+0x0806c7d4,thumb,player_word_10_get,player,L1,inferred: from its code and what it calls
+0x0806c7e2,thumb,player_controller_first_get,player,L1,inferred: from its code and what it calls
+0x0806c804,thumb,player_controller_next_get,player,L1,inferred: from its code and what it calls
+0x0806c844,thumb,player_find_by_name,player,L1,inferred: from its code and what it calls
+0x0806c890,thumb,player_word_c_get,player,L1,inferred: from its code and what it calls
+0x0806c89e,thumb,player_operations_place_get,player,L1,inferred: from its code and what it calls
+0x0806c8ac,thumb,player_extension_call,player,L1,inferred: from its code and what it calls
+0x0806c966,thumb,player_word_14_get,player,L1,inferred: from its code and what it calls
+0x0806c97c,thumb,number_range_join,player,L1,inferred: from its code
+0x0806c99e,thumb,number_ranges_join,player,L1,inferred: from its code and what it calls
+0x0806c9ec,thumb,number_range_grow,player,L1,inferred: from its code
+0x0806ca12,thumb,number_range_has,player,L1,inferred: from its code
+0x08082528,thumb,player_returns_0_082528,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0808252c,thumb,recorder_callback_run,player,L1,inferred: from its code
+0x0808254e,thumb,recorder_free,player,L1,inferred: from its code and what it calls
+0x08082628,thumb,recorder_alloc,player,L1,inferred: from its code and what it calls
+0x0808266e,thumb,recorder_close,player,L1,inferred: from its code and what it calls
+0x08082680,thumb,recorder_open,player,L1,inferred: from its code and what it calls
+0x0808294e,thumb,recorder_current_set,player,L1,inferred: from its code
+0x0808295a,thumb,player_returns_0_08295a,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0808295e,thumb,recorder_continue,player,L1,inferred: from its code and what it calls
+0x080829a0,thumb,recorder_stop,player,L1,inferred: from its code and what it calls
+0x080829dc,thumb,recorder_rate_give,player,L1,inferred: from its code
+0x080829f4,thumb,recorder_close_2,player,L1,inferred: from its code and what it calls
+0x08082a06,thumb,recorder_pause,player,L1,inferred: from its code and what it calls
+0x08082a34,thumb,recorder_start,player,L1,inferred: from its code and what it calls
+0x08082a62,thumb,player_returns_ff_082a62,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08082a66,thumb,player_returns_ff_082a66,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08082a6a,thumb,recorder_time_get,player,L1,inferred: from its code and what it calls
+0x08082af8,thumb,recorder_settings_set,player,L1,inferred: from its code and what it calls
+0x08082c68,thumb,recorder_level_get,player,L1,inferred: from its code and what it calls
+0x08082cae,thumb,recorder_level_set,player,L1,inferred: from its code and what it calls
+0x08082ce4,thumb,recorder_time_to_size,player,L1,inferred: from its code and what it calls
+0x08082d58,thumb,recorder_position_get,player,L1,inferred: from its code and what it calls
+0x08082dac,thumb,recorder_frame_put,player,L1,inferred: from its code and what it calls
+0x08082e0a,thumb,recorder_size_get,player,L1,inferred: from its code and what it calls
+0x08082e60,thumb,recorder_word_100_set,player,L1,inferred: from its code
+0x08082e8a,thumb,record_player_register,player,L1,inferred: from its code and what it calls
+0x080d2088,thumb,device_input_samples_read,player,L1,inferred: from its code
+0x080d20f2,thumb,device_input_data_event,player,L1,inferred: from its code and what it calls
+0x080d2122,thumb,device_input_start,player,L1,inferred: from its code
+0x080d2150,thumb,device_input_stop,player,L1,inferred: from its code
+0x080d217a,thumb,device_input_close,player,L1,inferred: from its code and what it calls
+0x080d21a4,thumb,device_input_open,player,L1,inferred: from its code and what it calls
+0x080e4c60,thumb,wav_source_read,player,L1,inferred: from its code and what it calls
+0x080e4cf2,thumb,wav_source_seek,player,L1,inferred: from its code and what it calls
+0x080e4d84,thumb,wav_source_size_get,player,L1,inferred: from its code and what it calls
+0x080e4dc2,thumb,wav_source_position_get,player,L1,inferred: from its code and what it calls
+0x081ed7d0,thumb,player_reader_register,player,L1,inferred: from its code and what it calls
+0x081ed850,thumb,player_output_register,player,L1,inferred: from its code and what it calls
+0x081ed898,thumb,player_decoder_register,player,L1,inferred: from its code and what it calls
+0x081ed94c,thumb,player_steps_find,player,L1,inferred: from its code and what it calls
+0x081eda60,thumb,player_steps_free,player,L1,inferred: from its code and what it calls
+0x081edb46,thumb,player_step_hold,player,L1,inferred: from its code and what it calls
+0x081edb80,thumb,audio_init_call,player,L1,inferred: from its code and what it calls
+0x081edb90,thumb,player_open_from_file_request,player,L1,inferred: from its code and what it calls
+0x081edcbe,thumb,player_open_from_memory_request,player,L1,inferred: from its code and what it calls
+0x081eddb0,thumb,player_open_from_buffer_request,player,L1,inferred: from its code and what it calls
+0x081edeaa,thumb,player_close_request,player,L1,inferred: from its code and what it calls
+0x081edf0c,thumb,player_play_request,player,L1,inferred: from its code and what it calls
+0x081edf74,thumb,player_play_post,player,L1,inferred: from its code and what it calls
+0x081edfde,thumb,player_stop_request,player,L1,inferred: from its code and what it calls
+0x081ee05c,thumb,player_pause_request,player,L1,inferred: from its code and what it calls
+0x081ee0da,thumb,player_resume_request,player,L1,inferred: from its code and what it calls
+0x081ee13e,thumb,player_seek_request,player,L1,inferred: from its code and what it calls
+0x081ee1a6,thumb,player_signal_a610_request,player,L1,inferred: from its code and what it calls
+0x081ee20e,thumb,player_information_get_call,player,L1,inferred: from its code and what it calls
+0x081ee216,thumb,player_progress_request,player,L1,inferred: from its code and what it calls
+0x081ee284,thumb,player_rate_set_call,player,L1,inferred: from its code and what it calls
+0x081ee28c,thumb,player_open_recorder_request,player,L1,inferred: from its code and what it calls
+0x081ee3ea,thumb,player_open_recorder_to_buffer_request,player,L1,inferred: from its code and what it calls
+0x081ee4dc,thumb,player_open_extension_request,player,L1,inferred: from its code and what it calls
+0x081ee5be,thumb,player_extension_call_call,player,L1,inferred: from its code and what it calls
+0x081ee5ce,thumb,player_decoder_get_call,player,L1,inferred: from its code and what it calls
+0x081ee5d6,thumb,player_device_set_request,player,L1,inferred: from its code and what it calls
+0x081ee668,thumb,player_waiting_samples_call,player,L1,inferred: from its code and what it calls
+0x0823f5d0,thumb,recorder_frame_put_2,player,L1,inferred: from its code and what it calls
+0x0823f69c,thumb,recorder_size_get_2,player,L1,inferred: from its code
+0x0823f6ae,thumb,recorder_close_3,player,L1,inferred: from its code and what it calls
+0x0823f7c8,thumb,recorder_open_writer,player,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823f8e8,thumb,recorder_encoder_is_ready,player,L1,inferred: from its code
+0x0823f8fc,thumb,recorder_encoder_frame_encode,player,L1,inferred: from its code and what it calls
+0x0823f932,thumb,player_returns_0_23f932,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0823f936,thumb,recorder_encoder_free,player,L1,inferred: from its code and what it calls
+0x0823f956,thumb,recorder_encoder_make,player,L1,inferred: from its code and what it calls
+0x08257c94,thumb,player_returns_0_257c94,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08257c98,thumb,player_returns_0_257c98,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08257c9c,thumb,player_returns_0_257c9c,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08257ca0,thumb,player_returns_0_257ca0,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08257ca4,thumb,wav_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08257f54,thumb,wav_adpcm_mono_blocks_decode,player,L1,inferred: from its code and what it calls
+0x08258052,thumb,wav_adpcm_stereo_blocks_decode,player,L1,inferred: from its code and what it calls
+0x0825817c,thumb,wav_adpcm_stereo_block_decode,player,L1,inferred: from its code
+0x08258478,thumb,wav_adpcm_mono_block_decode,player,L1,inferred: from its code and what it calls
+0x082585b0,thumb,wav_samples_decode,player,L1,inferred: from its code and what it calls
+0x08258950,thumb,wav_adpcm_nibble_decode,player,L1,inferred: from its code
+0x08265fe8,thumb,adpcm_encode,player,L1,inferred: from its code
+0x0826613a,thumb,adpcm_encode_init,player,L1,inferred: from its code
+0x08266154,thumb,player_word_4307424_set,player,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x0826615a,thumb,adpcm_encode_rate_set,player,L1,inferred: from its code
+0x082661e8,thumb,adpcm_wav_head_make,player,L1,inferred: from its code and what it calls
+0x08266272,thumb,adpcm_encode_end,player,L1,inferred: from its code
+0x0826b1c4,thumb,stream_buffers_set,player,L1,inferred: from its code and what it calls
+0x0826b230,thumb,stream_next_part_load,player,L1,inferred: from its code and what it calls
+0x0826b364,thumb,stream_next_bytes_get,player,L1,inferred: from its code and what it calls
+0x0826b3e0,thumb,stream_bytes_peek,player,L1,inferred: from its code and what it calls
+0x0826b4a4,thumb,stream_write,player,L1,inferred: from its code and what it calls
+0x0826b58e,thumb,stream_read,player,L1,inferred: from its code and what it calls
+0x0826b6a6,thumb,stream_position_set,player,L1,inferred: from its code and what it calls
+0x0826b7f4,thumb,stream_read_whole,player,L1,inferred: from its code and what it calls
+0x0826b8d0,thumb,stream_peek_whole,player,L1,inferred: from its code and what it calls
+0x0826b9e0,thumb,stream_free_space_get,player,L1,inferred: from its code and what it calls
+0x0826ba2a,thumb,stream_skip,player,L1,inferred: from its code and what it calls
+0x0826bb82,thumb,stream_make,player,L1,inferred: from its code and what it calls
+0x0826bc6a,thumb,stream_free,player,L1,inferred: from its code and what it calls
+0x0826bcba,thumb,stream_length_get,player,L1,inferred: from its code
+0x0826bce8,thumb,player_field_48_get_26bce8,player,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x0826bcec,thumb,stream_word_10_get_when_kind_2,player,L1,inferred: from its code
+0x0826bd00,thumb,stream_stop_flag_set,player,L1,inferred: from its code
+0x0826bd0a,thumb,stream_flush,player,L1,inferred: from its code and what it calls
+0x08273db0,thumb,mp3_frame_head_parse,player,L1,inferred: from its code and what it calls
+0x08273f2c,thumb,mp3_frame_samples_get,player,L1,inferred: from its code and what it calls
+0x08273f84,thumb,mp3_id3v2_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0827451c,thumb,mp3_frame_sync_find,player,L1,inferred: from its code and what it calls
+0x08274570,thumb,mp3_first_frame_find,player,L1,inferred: from its code and what it calls
+0x082748c2,thumb,mp3_vbri_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082749fe,thumb,mp3_id3v1_read,player,L1,inferred: from its code and what it calls
+0x08274b64,thumb,mp3_xing_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08274cf0,thumb,mp3_information_fill,player,L1,inferred: from its code and what it calls
+0x08274e98,thumb,mp3_year_to_text,player,L1,inferred: from its code and what it calls
+0x08274f0e,thumb,mp3_digits_to_number,player,L1,inferred: from its code

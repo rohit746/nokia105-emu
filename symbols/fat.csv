@@ -1,0 +1,196 @@
+address,kind,name,module,level,evidence
+0x08083130,thumb,fat_buffer_init,fat,L1,inferred: from its code and what it calls
+0x08083164,thumb,fat_buffer_sector_read,fat,L1,inferred: from its code and what it calls
+0x080831c4,thumb,fat_buffer_sector_write,fat,L1,inferred: from its code and what it calls
+0x08083204,thumb,fat_buffer_free,fat,L1,inferred: from its code and what it calls
+0x0808322c,thumb,fat_folder_sector_place,fat,L1,inferred: from its code and what it calls
+0x080832a0,thumb,fat_entry_read_backwards,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08083628,thumb,fat_entry_read_next,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08083a62,thumb,fat_entry_find_by_name,fat,L1,inferred: from its code and what it calls
+0x08083aa6,thumb,fat_time_now_get,fat,L1,inferred: from its code and what it calls
+0x08083ad6,thumb,fat_long_name_entries_make,fat,L1,inferred: from its code and what it calls
+0x08083bae,thumb,fat_entry_init,fat,L1,inferred: from its code and what it calls
+0x08083c08,thumb,fat_entry_create,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08084104,thumb,fat_entries_delete,fat,L1,inferred: from its code and what it calls
+0x08084202,thumb,fat_times_compare,fat,L1,inferred: from its code
+0x0808425e,thumb,fat_entry_matches_find,fat,L1,inferred: from its code and what it calls
+0x080843c6,thumb,fat_attributes_change,fat,L1,inferred: from its code and what it calls
+0x080845ba,thumb,fat_buffer_forget,fat,L1,inferred: from its code
+0x080845c8,thumb,fat_buffer_holds,fat,L1,inferred: from its code
+0x080d2564,thumb,fat_cache_settings_make,fat,L1,inferred: from its code and what it calls
+0x080d26b2,thumb,fat_volume_init,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d26e4,thumb,fat_volume_close,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d27b8,thumb,fat_volume_mount,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d2a32,thumb,fat_volume_sizes_get,fat,L1,inferred: from its code and what it calls
+0x080d2aec,thumb,fat_size_multiply,fat,L1,inferred: from its code and what it calls
+0x080d2afc,thumb,fat12_entry_get,fat,L1,inferred: from its code and what it calls
+0x080d2b6a,thumb,fat12_entry_set,fat,L1,inferred: from its code and what it calls
+0x080d2bfc,thumb,fat_table_cache_free,fat,L1,inferred: from its code and what it calls
+0x080d2c42,thumb,fat_free_clusters_count,fat,L1,inferred: from its code and what it calls
+0x080d2dfa,thumb,fat_table_cache_open,fat,L1,inferred: from its code and what it calls
+0x080d2eae,thumb,fat_table_block_flush,fat,L1,inferred: from its code and what it calls
+0x080d2f1a,thumb,fat_table_block_to_front,fat,L1,inferred: from its code
+0x080d2f4c,thumb,fat_table_block_get,fat,L1,inferred: from its code and what it calls
+0x080d2fba,thumb,fat_table_blocks_flush,fat,L1,inferred: from its code and what it calls
+0x080d307e,thumb,fat12_entry_flush,fat,L1,inferred: from its code and what it calls
+0x080d30b0,thumb,fat16_entry_flush,fat,L1,inferred: from its code and what it calls
+0x080d30e2,thumb,fat32_entry_flush,fat,L1,inferred: from its code and what it calls
+0x080d3114,thumb,fat_entry_flush,fat,L1,inferred: from its code and what it calls
+0x080d31be,thumb,fat12_chain_free,fat,L1,inferred: from its code and what it calls
+0x080d33aa,thumb,fat16_chain_free,fat,L1,inferred: from its code and what it calls
+0x080d34e6,thumb,fat32_chain_free,fat,L1,inferred: from its code and what it calls
+0x080d3636,thumb,fat_chain_free,fat,L1,inferred: from its code and what it calls
+0x080d36ec,thumb,fat12_chain_follow,fat,L1,inferred: from its code and what it calls
+0x080d37e6,thumb,fat16_chain_follow,fat,L1,inferred: from its code and what it calls
+0x080d38c8,thumb,fat32_chain_follow,fat,L1,inferred: from its code and what it calls
+0x080d39bc,thumb,fat_chain_follow,fat,L1,inferred: from its code and what it calls
+0x080d3a8a,thumb,fat_cluster_clear,fat,L1,inferred: from its code and what it calls
+0x080d3afa,thumb,fat12_chain_extend,fat,L1,inferred: from its code and what it calls
+0x080d3f8e,thumb,fat16_chain_extend,fat,L1,inferred: from its code and what it calls
+0x080d4250,thumb,fat32_chain_extend,fat,L1,inferred: from its code and what it calls
+0x080d4506,thumb,fat_chain_extend,fat,L1,inferred: from its code and what it calls
+0x080d4610,thumb,fat12_clusters_take,fat,L1,inferred: from its code and what it calls
+0x080d4802,thumb,fat16_clusters_take,fat,L1,inferred: from its code and what it calls
+0x080d4934,thumb,fat32_clusters_take,fat,L1,inferred: from its code and what it calls
+0x080d4a64,thumb,fat_clusters_take,fat,L1,inferred: from its code and what it calls
+0x080d4b0e,thumb,fat_table_cache_close,fat,L1,inferred: from its code and what it calls
+0x080d4bb6,thumb,fat_table_sector_read,fat,L1,inferred: from its code and what it calls
+0x080d4bc8,thumb,fat_table_sectors_read,fat,L1,inferred: from its code and what it calls
+0x080d4bda,thumb,fat16_value_get,fat,L1,inferred: from its code and what it calls
+0x080d4bf6,thumb,fat16_value_set,fat,L1,inferred: from its code and what it calls
+0x080d4c1a,thumb,fat32_value_get,fat,L1,inferred: from its code and what it calls
+0x080d4c3a,thumb,fat32_value_set,fat,L1,inferred: from its code and what it calls
+0x080d4c62,thumb,fat_table_cache_alloc,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d4ce6,thumb,fat_table_cache_fill,fat,L1,inferred: from its code and what it calls
+0x080d4d44,thumb,fat_clusters_erase,fat,L1,inferred: from its code and what it calls
+0x081fdaa4,thumb,fat_mount_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdae8,thumb,fat_sizes_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdb2c,thumb,fat_unmount_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdb58,thumb,fat_label_get_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdb8e,thumb,fat_label_set_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdbbe,thumb,fat_rename_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdc00,thumb,fat_attributes_set_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdc3c,thumb,fat_information_get_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdc7a,thumb,fat_delete_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdcb4,thumb,fat_open_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdcf6,thumb,fat_find_first_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdd48,thumb,fat_close_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdd62,thumb,fat_read_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdd84,thumb,fat_write_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdda6,thumb,fat_flush_request_do,fat,L1,inferred: from its code and what it calls
+0x081fddc0,thumb,fat_position_set_request_do,fat,L1,inferred: from its code and what it calls
+0x081fdde4,thumb,fat_position_get_request_do,fat,L1,inferred: from its code and what it calls
+0x081fde06,thumb,fat_size_set_request_do,fat,L1,inferred: from its code and what it calls
+0x081fde26,thumb,fat_size_get_request_do,fat,L1,inferred: from its code and what it calls
+0x081fde44,thumb,fat_find_previous_request_do,fat,L1,inferred: from its code and what it calls
+0x081fde64,thumb,fat_find_next_request_do,fat,L1,inferred: from its code and what it calls
+0x081fde84,thumb,fat_find_close_request_do,fat,L1,inferred: from its code and what it calls
+0x0823f9d8,thumb,fat_entry_from_bytes,fat,L1,inferred: from its code and what it calls
+0x0823fad4,thumb,fat_entry_to_bytes,fat,L1,inferred: from its code and what it calls
+0x0823fbd0,thumb,fat_long_name_entry_from_bytes,fat,L1,inferred: from its code
+0x0823fc2c,thumb,fat_long_name_entry_to_bytes,fat,L1,inferred: from its code and what it calls
+0x0823fcca,thumb,fat_nothing_23fcca,fat,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0823fccc,thumb,fat_nothing_23fccc,fat,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0823fcce,thumb,fat_nothing_23fcce,fat,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0823fcd0,thumb,fat_boot_sector_parse,fat,L1,inferred: from its code and what it calls
+0x0823feb2,thumb,fat_nothing_23feb2,fat,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0823febc,thumb,fat_file_table_buffer_init,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0823ff16,thumb,fat_cluster_list_get,fat,L1,inferred: from its code and what it calls
+0x0823ff58,thumb,fat_cluster_list_set,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0824007e,thumb,fat_cluster_list_add_chain,fat,L1,inferred: from its code and what it calls
+0x082400d8,thumb,fat_cluster_list_cut,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08240200,thumb,fat_open_file_unlink,fat,L1,inferred: from its code
+0x08240234,thumb,fat_open_files_clear,fat,L1,inferred: from its code
+0x0824023e,thumb,fat_entry_sector_read,fat,L1,inferred: from its code and what it calls
+0x082402e2,thumb,fat_entry_update,fat,L1,inferred: from its code and what it calls
+0x0824039e,thumb,fat_extents_copy,fat,L1,inferred: from its code and what it calls
+0x082403ca,thumb,fat_position_cache_use,fat,L1,inferred: from its code and what it calls
+0x082403f8,thumb,fat_extents_bytes_left,fat,L1,inferred: from its code and what it calls
+0x08240436,thumb,fat_clusters_needed_get,fat,L1,inferred: from its code and what it calls
+0x0824045a,thumb,fat_cluster_of_position_find,fat,L1,inferred: from its code and what it calls
+0x0824060a,thumb,fat_file_flush,fat,L1,inferred: from its code and what it calls
+0x082406be,thumb,fat_file_write,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08241072,thumb,fat_file_block_open,fat,L1,inferred: from its code and what it calls
+0x0824149e,thumb,fat_file_share_check,fat,L1,inferred: from its code and what it calls
+0x08241516,thumb,fat_file_place_get,fat,L1,inferred: from its code
+0x08241520,thumb,fat_file_read,fat,L1,inferred: from its code and what it calls
+0x082417d0,thumb,fat_file_size_set,fat,L1,inferred: from its code and what it calls
+0x08241a30,thumb,fat_files_table_blocks_changed,fat,L1,inferred: from its code and what it calls
+0x08241ac4,thumb,fat_file_block_close,fat,L1,inferred: from its code and what it calls
+0x08241bd6,thumb,fat_files_close_all,fat,L1,inferred: from its code and what it calls
+0x08241bfc,thumb,fat_cluster_bytes_left,fat,L1,inferred: from its code and what it calls
+0x08241c28,thumb,fat_folder_stack_push,fat,L1,inferred: from its code and what it calls
+0x08241c7c,thumb,fat_folder_stack_pop,fat,L1,inferred: from its code and what it calls
+0x08241cc4,thumb,fat_folder_stack_free,fat,L1,inferred: from its code and what it calls
+0x08241ce6,thumb,fat_open,fat,L1,inferred: from its code and what it calls
+0x08242488,thumb,fat_folder_delete_with_content,fat,L1,inferred: from its code and what it calls
+0x08242722,thumb,fat_delete,fat,L1,inferred: from its code and what it calls
+0x08242a6e,thumb,fat_label_get,fat,L1,inferred: from its code and what it calls
+0x08242b90,thumb,fat_label_set,fat,L1,inferred: from its code and what it calls
+0x08242d34,thumb,fat_rename,fat,L1,inferred: from its code and what it calls
+0x0824300a,thumb,fat_attributes_set,fat,L1,inferred: from its code and what it calls
+0x08243288,thumb,fat_information_get,fat,L1,inferred: from its code and what it calls
+0x08243478,thumb,fat_close,fat,L1,inferred: from its code and what it calls
+0x082434ae,thumb,fat_read,fat,L1,inferred: from its code and what it calls
+0x08243572,thumb,fat_write,fat,L1,inferred: from its code and what it calls
+0x0824363a,thumb,fat_flush,fat,L1,inferred: from its code and what it calls
+0x08243664,thumb,fat_position_set,fat,L1,inferred: from its code and what it calls
+0x08243734,thumb,fat_position_get,fat,L1,inferred: from its code and what it calls
+0x08243778,thumb,fat_size_get,fat,L1,inferred: from its code and what it calls
+0x0824379e,thumb,fat_size_set,fat,L1,inferred: from its code and what it calls
+0x082437c6,thumb,fat_find_close,fat,L1,inferred: from its code and what it calls
+0x08243808,thumb,fat_find_first,fat,L1,inferred: from its code and what it calls
+0x08243984,thumb,fat_find_previous,fat,L1,inferred: from its code and what it calls
+0x08243a0a,thumb,fat_find_next,fat,L1,inferred: from its code and what it calls
+0x082662d0,thumb,fat_cache_place_is_data,fat,L1,inferred: from its code and what it calls
+0x0826630c,thumb,fat_cache_sectors_read,fat,L1,inferred: from its code and what it calls
+0x0826635a,thumb,fat_cache_sectors_write,fat,L1,inferred: from its code and what it calls
+0x082663a6,thumb,fat_cache_extents_write,fat,L1,inferred: from its code and what it calls
+0x08266432,thumb,fat_cache_extents_read,fat,L1,inferred: from its code and what it calls
+0x082664bc,thumb,fat_cache_extents_read_one_by_one,fat,L1,inferred: from its code and what it calls
+0x082664f8,thumb,fat_cache_extents_write_one_by_one,fat,L1,inferred: from its code and what it calls
+0x08266534,thumb,fat_cache_write_around,fat,L1,inferred: from its code and what it calls
+0x08266a38,thumb,fat_cache_read_around,fat,L1,inferred: from its code and what it calls
+0x08266ec6,thumb,fat_cache_block_use,fat,L1,inferred: from its code
+0x08266ef4,thumb,fat_cache_block_fill,fat,L1,inferred: from its code and what it calls
+0x08266fdc,thumb,fat_cache_block_clear,fat,L1,inferred: from its code
+0x0826700e,thumb,fat_cache_block_write_back,fat,L1,inferred: from its code and what it calls
+0x08267080,thumb,fat_cache_block_take_for_read,fat,L1,inferred: from its code and what it calls
+0x082670ca,thumb,fat_cache_block_take_for_write,fat,L1,inferred: from its code and what it calls
+0x08267168,thumb,fat_cache_block_change,fat,L1,inferred: from its code and what it calls
+0x082671ee,thumb,fat_cache_make,fat,L1,inferred: from its code and what it calls
+0x0826729c,thumb,fat_cache_flush,fat,L1,inferred: from its code and what it calls
+0x08267360,thumb,fat_cache_free,fat,L1,inferred: from its code and what it calls
+0x082673fc,thumb,fat_cache_request_split,fat,L1,inferred: from its code and what it calls
+0x082675d8,thumb,fat_cache_blocks_for_write_find,fat,L1,inferred: from its code and what it calls
+0x082678ca,thumb,fat_cache_write,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08268738,thumb,fat_cache_blocks_for_read_find,fat,L1,inferred: from its code and what it calls
+0x082688e4,thumb,fat_cache_read,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826a04c,thumb,fat_cache_drop_from,fat,L1,inferred: from its code and what it calls
+0x0826a138,thumb,fat_cache_block_sectors_read,fat,L1,inferred: from its code and what it calls
+0x0826a1ba,thumb,fat_cache_block_sectors_write,fat,L1,inferred: from its code and what it calls
+0x0826a23a,thumb,fat_cache_block_is_filled,fat,L1,inferred: from its code and what it calls
+0x0826a250,thumb,fat_disk_open,fat,L1,inferred: from its code and what it calls
+0x0826a2b2,thumb,fat_disk_close,fat,L1,inferred: from its code and what it calls
+0x0826a2c6,thumb,fat_disk_read,fat,L1,inferred: from its code and what it calls
+0x0826a2da,thumb,fat_disk_write,fat,L1,inferred: from its code and what it calls
+0x0826a2ee,thumb,fat_disk_erase,fat,L1,inferred: from its code and what it calls
+0x0826a302,thumb,fat_disk_read_extents,fat,L1,inferred: from its code and what it calls
+0x0826a33a,thumb,fat_disk_write_extents,fat,L1,inferred: from its code and what it calls
+0x0826a374,thumb,fat_format_boot_sector_make,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826a5ea,thumb,fat_format_tables_write,fat,L1,inferred: from its code and what it calls
+0x0826a730,thumb,fat_format_root_clear,fat,L1,inferred: from its code and what it calls
+0x0826a852,thumb,fat_format,fat,L1,inferred: from its code and what it calls
+0x0826a9a0,thumb,fat_format_information_sector_write,fat,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0826aa54,thumb,fat_partition_table_read,fat,L1,inferred: from its code and what it calls
+0x0826abd8,thumb,fat_partitions_find,fat,L1,inferred: from its code and what it calls
+0x0826ac30,thumb,fat_partition_place_get,fat,L1,inferred: from its code and what it calls
+0x0826ac80,thumb,fat_wait_nothing,fat,L1,inferred: from its code
+0x0826ac90,thumb,fat_folder_chains_init,fat,L1,inferred: from its code and what it calls
+0x0826ace4,thumb,fat_folder_chain_clear,fat,L1,inferred: from its code and what it calls
+0x0826ad3e,thumb,fat_folder_chains_free,fat,L1,inferred: from its code and what it calls
+0x0826ad98,thumb,fat_folder_chain_new,fat,L1,inferred: from its code and what it calls
+0x0826ade6,thumb,fat_folder_chain_add,fat,L1,inferred: from its code and what it calls
+0x0826af76,thumb,fat_folder_chain_take,fat,L1,inferred: from its code and what it calls
+0x0826afde,thumb,fat_folder_is_open,fat,L1,inferred: from its code and what it calls
+0x0826b0f4,thumb,fat_folder_chain_end_get,fat,L1,inferred: from its code and what it calls

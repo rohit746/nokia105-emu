@@ -1,0 +1,94 @@
+address,kind,name,module,level,evidence
+0x080e6b7c,thumb,vcard_returns_0_0e6b7c,vcard,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080e6b80,thumb,vcard_returns_0_0e6b80,vcard,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080e6b84,thumb,vcard_returns_0_0e6b84,vcard,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080e6b88,thumb,vcard_returns_0_0e6b88,vcard,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x080e6b8c,thumb,vcal_strlen,vcard,L1,inferred: from its code and what it calls
+0x080e6b94,thumb,vcal_strcpy,vcard,L1,inferred: from its code and what it calls
+0x080e6b9c,thumb,vcal_strcmp,vcard,L1,inferred: from its code and what it calls
+0x080e6ba4,thumb,vcal_strcat,vcard,L1,inferred: from its code and what it calls
+0x080e6bac,thumb,vcal_strstr,vcard,L1,inferred: from its code and what it calls
+0x080e6bb4,thumb,vcal_compare_any_case,vcard,L1,inferred: from its code and what it calls
+0x080e6be8,thumb,vcal_find_any_case,vcard,L1,inferred: from its code and what it calls
+0x080e6c28,thumb,vcal_copy,vcard,L1,inferred: from its code
+0x080e6c3c,thumb,vcal_fill,vcard,L1,inferred: from its code and what it calls
+0x080e6c42,thumb,vcal_fill_inner,vcard,L1,inferred: from its code
+0x080e6c48,thumb,vcal_property_free,vcard,L1,inferred: from its code and what it calls
+0x080e6cae,thumb,vcal_object_free,vcard,L1,inferred: from its code and what it calls
+0x080e6cf4,thumb,vcal_parser_make,vcard,L1,inferred: from its code and what it calls
+0x080e6d2c,thumb,vcal_object_make,vcard,L1,inferred: from its code and what it calls
+0x080e6d6c,thumb,vcal_property_add,vcard,L1,inferred: from its code and what it calls
+0x080e6dd6,thumb,vcal_line_end,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e6f2c,thumb,vcal_object_is_ended,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e6f7a,thumb,vcal_base64_decode,vcard,L1,inferred: from its code and what it calls
+0x080e7032,thumb,vcal_hex_digit_value,vcard,L1,inferred: from its code
+0x080e7060,thumb,vcal_name_append,vcard,L1,inferred: from its code and what it calls
+0x080e70b8,thumb,vcal_parse,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e747e,thumb,vcal_parse_card,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e7760,thumb,vcal_parser_end,vcard,L1,inferred: from its code and what it calls
+0x080e7784,thumb,vcal_memory_functions_set,vcard,L1,inferred: from its code
+0x080e778a,thumb,vcal_alloc,vcard,L1,inferred: from its code and what it calls
+0x080e779c,thumb,vcal_realloc,vcard,L1,inferred: from its code and what it calls
+0x080e77ae,thumb,vcal_free,vcard,L1,inferred: from its code and what it calls
+0x080e77c0,thumb,vcal_find_first_inner,vcard,L1,inferred: from its code and what it calls
+0x080e794a,thumb,vcal_find_first,vcard,L1,inferred: from its code and what it calls
+0x080e7966,thumb,vcal_find_next,vcard,L1,inferred: from its code
+0x080e7984,thumb,chain_item_is,vcard,L1,inferred: from its code
+0x080e7994,thumb,vcal_memory_alloc,vcard,L1,inferred: from its code and what it calls
+0x080e79ac,thumb,vcal_memory_free,vcard,L1,inferred: from its code and what it calls
+0x080e79be,thumb,vcal_memory_realloc,vcard,L1,inferred: from its code and what it calls
+0x080e7a18,thumb,vcard_charset_get,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e7a46,thumb,vcard_name_parts_join,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e7d56,thumb,vcard_name_is_gb2312,vcard,L1,inferred: from its code and what it calls
+0x080e7ec8,thumb,vcard_name_part_take,vcard,L1,inferred: from its code and what it calls
+0x080e7f60,thumb,vcard_name_take,vcard,L1,inferred: from its code and what it calls
+0x080e8054,thumb,vcard_parts_text_take,vcard,L1,inferred: from its code and what it calls
+0x080e8116,thumb,vcard_text_free,vcard,L1,inferred: from its code and what it calls
+0x080e812e,thumb,text_blanks_count,vcard,L1,inferred: from its code
+0x080e8150,thumb,vcard_name_has_high_bytes,vcard,L1,inferred: from its code and what it calls
+0x080e8214,thumb,bytes_are_gbk,vcard,L1,inferred: from its code
+0x0821639c,thumb,vcard_folder_make,vcard,L1,inferred: from its code and what it calls
+0x08216416,thumb,vcard_folders_make,vcard,L1,inferred: from its code and what it calls
+0x0821644e,thumb,vcard_name_from_contact,vcard,L1,inferred: from its code and what it calls
+0x08216484,thumb,vcard_buffer_free,vcard,L1,inferred: from its code and what it calls
+0x08216498,thumb,vcard_buffer_make,vcard,L1,inferred: from its code and what it calls
+0x082164c4,thumb,vcard_word_4304284_get,vcard,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x082164ca,thumb,vcard_text_make,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08216612,thumb,vcard_text_make_kept,vcard,L1,inferred: from its code and what it calls
+0x08216632,thumb,vcard_file_name_make,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08216722,thumb,vcard_file_path_make,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082168c4,thumb,vcard_version_get,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082168ec,thumb,vcard_text_parse,vcard,L1,inferred: from its code and what it calls
+0x082169ec,thumb,vcard_kind_by_name,vcard,L1,inferred: from its code and what it calls
+0x08216a22,thumb,vcard_field_text_take,vcard,L1,inferred: from its code and what it calls
+0x08216a66,thumb,vcard_number_take,vcard,L1,inferred: from its code and what it calls
+0x08216aa6,thumb,vcard_property_numbers_take,vcard,L1,inferred: from its code and what it calls
+0x08216c0e,thumb,vcard_property_numbers_take_all,vcard,L1,inferred: from its code and what it calls
+0x08216c22,thumb,vcard_object_is_empty,vcard,L1,inferred: from its code and what it calls
+0x08216c48,thumb,vcard_text_to_contact,vcard,L1,inferred: from its code and what it calls
+0x08216db8,thumb,vcard_text_to_contact_usual,vcard,L1,inferred: from its code and what it calls
+0x08216dce,thumb,vcard_text_from_contact,vcard,L1,inferred: from its code and what it calls
+0x08216df4,thumb,vcard_object_to_contact,vcard,L1,inferred: from its code and what it calls
+0x08216f16,thumb,vcard_file_next_contact_read,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08217082,thumb,vcard_digits_clean,vcard,L1,inferred: from its code and what it calls
+0x08259e18,thumb,vcard_property_take_by_kind,vcard,L1,inferred: from its code and what it calls
+0x08259e66,thumb,quoted_printable_flush,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08259f38,thumb,quoted_printable_put_first,vcard,L1,inferred: from its code and the texts it uses
+0x08259fc2,thumb,quoted_printable_put_after_blank,vcard,L1,inferred: from its code and the texts it uses
+0x0825a04c,thumb,quoted_printable_encode_step,vcard,L1,inferred: from its code and what it calls
+0x0825a194,thumb,quoted_printable_encode_init,vcard,L1,inferred: from its code and what it calls
+0x0825a1ce,thumb,quoted_printable_encode,vcard,L1,inferred: from its code and what it calls
+0x0825a23a,thumb,vcard_text_escape_and_encode,vcard,L1,inferred: from its code and what it calls
+0x0825a2e2,thumb,quoted_printable_byte_put,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825a35c,thumb,vcal_property_value_get,vcard,L1,inferred: from its code
+0x0825a376,thumb,vcal_object_child_get,vcard,L1,inferred: from its code
+0x0825a38c,thumb,vcal_property_charset_find,vcard,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0825a3bc,thumb,vcal_c_alloc,vcard,L1,inferred: from its code and what it calls
+0x0825a3c4,thumb,vcard_nothing_25a3c4,vcard,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0825a3c6,thumb,vcal_c_realloc,vcard,L1,inferred: from its code and what it calls
+0x0825a3ce,thumb,vcal_c_free,vcard,L1,inferred: from its code and what it calls
+0x08277234,thumb,vcal_list_find,vcard,L1,inferred: from its code and what it calls
+0x082772a8,thumb,vcal_list_add,vcard,L1,inferred: from its code and what it calls
+0x08277302,thumb,vcal_list_free,vcard,L1,inferred: from its code and what it calls
+0x0827733a,thumb,vcal_text_append,vcard,L1,inferred: from its code and what it calls
+0x082773a4,thumb,vcal_list_last_append,vcard,L1,inferred: from its code and what it calls

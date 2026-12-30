@@ -408,18 +408,585 @@ address,kind,name,module,level,evidence
 0x0438bc4c,label,pcm_state,audio,L1,observed: 0x04065664 clears it
 0x04390d00,label,audio_silence,audio,L1,observed: the source 0x0407999c sets when bit 12 of 0x04390f80 + 0x0c is clear
 0x04390f80,label,audio_hal,audio,L1,observed: starts with the text AUDIO_HAL in a run
+0x0800a420,thumb,audio_nothing_00a420,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0800a422,thumb,audio_players_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0800aa6c,thumb,audio_settings_ask,audio,L1,inferred: from its code and what it calls
+0x0800aa94,thumb,audio_settings_get,audio,L1,inferred: from its code and what it calls
+0x0800aa9e,thumb,voice_loopback_switch,audio,L1,inferred: from its code and what it calls
+0x0800ab0c,thumb,voice_loopback_test,audio,L1,inferred: from its code and what it calls
+0x0800ab66,thumb,audio_loopback_test,audio,L1,inferred: from its code and what it calls
+0x0800abbe,thumb,audio_nothing_00abbe,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0800abc0,thumb,audio_nothing_00abc0,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0800abc2,thumb,audio_returns_0_00abc2,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0800abc6,thumb,player_is_not_voice,audio,L1,inferred: from its code
+0x0800abea,thumb,audio_nothing_00abea,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0800abec,thumb,audio_returns_1f40_00abec,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0800abf2,thumb,audio_record_mode_set,audio,L1,inferred: from its code and what it calls
+0x0800abfa,thumb,codec_player_volume_ask,audio,L1,inferred: from its code and what it calls
+0x0800ac20,thumb,codec_player_volume_check,audio,L1,inferred: from its code and what it calls
+0x0800ac4e,thumb,audio_enhancement_number_get,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0800ac78,thumb,player_output_is_other,audio,L1,inferred: from its code
+0x0800ad4c,thumb,audio_returns_0_00ad4c,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0800ad50,thumb,audio_amplifier_state_set,audio,L1,inferred: from its code and what it calls
+0x0800ad8c,thumb,audio_amplifier_state_get,audio,L1,inferred: from its code
+0x0806161c,thumb,audio_path_nothing_ask,audio,L1,inferred: from its code and what it calls
+0x0806162a,thumb,speech_uplink_mute_ask,audio,L1,inferred: from its code and what it calls
+0x08061682,thumb,speech_downlink_mute_ask,audio,L1,inferred: from its code and what it calls
+0x080616da,thumb,speech_volume_ask,audio,L1,inferred: from its code and what it calls
+0x0806173a,thumb,speech_mute_by_mode,audio,L1,inferred: from its code and what it calls
+0x08061960,thumb,speech_streams_start,audio,L1,inferred: from its code and what it calls
+0x0806199a,thumb,call_sample_rate_set,audio,L1,inferred: from its code
+0x080619ac,thumb,call_volume_apply,audio,L1,inferred: from its code and what it calls
+0x080619e6,thumb,record_volume_apply,audio,L1,inferred: from its code and what it calls
+0x08061a08,thumb,mp4_record_volume_apply,audio,L1,inferred: from its code and what it calls
+0x08061a3c,thumb,loopback_volume_apply,audio,L1,inferred: from its code and what it calls
+0x08061a5e,thumb,audio_path_state_get,audio,L1,inferred: from its code and what it calls
+0x08061a76,thumb,call_mute_apply,audio,L1,inferred: from its code and what it calls
+0x08061ab6,thumb,call_uplink_mute_apply,audio,L1,inferred: from its code and what it calls
+0x08061ae8,thumb,record_mute_apply,audio,L1,inferred: from its code and what it calls
+0x08061b18,thumb,mp4_record_mute_apply,audio,L1,inferred: from its code and what it calls
+0x08061b48,thumb,call_path_apply,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08061bf6,thumb,record_path_apply,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08061c54,thumb,mp4_record_path_apply,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08061cb2,thumb,loopback_path_apply,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08061d68,thumb,call_path_start,audio,L1,inferred: from its code and what it calls
+0x08061df6,thumb,call_path_pause,audio,L1,inferred: from its code and what it calls
+0x08061e26,thumb,call_path_stop,audio,L1,inferred: from its code and what it calls
+0x08061e52,thumb,call_path_continue,audio,L1,inferred: from its code and what it calls
+0x08061ec4,thumb,record_path_start,audio,L1,inferred: from its code and what it calls
+0x08061f2e,thumb,record_path_pause,audio,L1,inferred: from its code and what it calls
+0x08061fb4,thumb,record_path_stop,audio,L1,inferred: from its code and what it calls
+0x08061fd2,thumb,record_path_continue,audio,L1,inferred: from its code and what it calls
+0x0806203c,thumb,mp4_record_path_start,audio,L1,inferred: from its code and what it calls
+0x080620ac,thumb,mp4_record_path_pause,audio,L1,inferred: from its code and what it calls
+0x080620ca,thumb,mp4_record_path_stop,audio,L1,inferred: from its code and what it calls
+0x080620e8,thumb,mp4_record_path_continue,audio,L1,inferred: from its code and what it calls
+0x08062158,thumb,loopback_path_start,audio,L1,inferred: from its code and what it calls
+0x080621e4,thumb,loopback_path_stop,audio,L1,inferred: from its code and what it calls
+0x08062214,thumb,call_audio_path_register,audio,L1,inferred: from its code and what it calls
+0x0806227c,thumb,record_audio_path_register,audio,L1,inferred: from its code and what it calls
+0x080622da,thumb,mp4_record_audio_path_register,audio,L1,inferred: from its code and what it calls
+0x08062338,thumb,loopback_audio_path_register,audio,L1,inferred: from its code and what it calls
+0x08062392,thumb,dsp_data_path_start,audio,L1,inferred: from its code and what it calls
+0x080624d2,thumb,dsp_data_path_pause,audio,L1,inferred: from its code and what it calls
+0x080624f2,thumb,dsp_data_path_stop,audio,L1,inferred: from its code and what it calls
+0x08062512,thumb,dsp_data_path_continue,audio,L1,inferred: from its code and what it calls
+0x08062574,thumb,dsp_data_audio_path_register,audio,L1,inferred: from its code and what it calls
+0x080625c8,thumb,call_mode_of_output,audio,L1,inferred: from its code
+0x080625e8,thumb,record_mode_of_output,audio,L1,inferred: from its code
+0x08062608,thumb,mp4_record_mode_of_output,audio,L1,inferred: from its code
+0x08062628,thumb,loopback_mode_of_output,audio,L1,inferred: from its code
+0x08062648,thumb,speech_codec_gains_ask,audio,L1,inferred: from its code and what it calls
+0x080626d0,thumb,ticks_busy_wait,audio,L1,inferred: from its code and what it calls
+0x080626e6,thumb,dsp_mute_apply,audio,L1,inferred: from its code and what it calls
+0x080626f0,thumb,codec_output_gain_set,audio,L1,inferred: from its code and what it calls
+0x080626fe,thumb,speech_codec_volume_apply,audio,L1,inferred: from its code and what it calls
+0x08062712,thumb,loopback_mute_apply,audio,L1,inferred: from its code and what it calls
+0x0806272e,thumb,codec_amplifier_bits_apply,audio,L1,inferred: from its code and what it calls
+0x0806ca2a,thumb,audio_handle_new,audio,L1,inferred: from its code and what it calls
+0x0806cb22,thumb,audio_handle_check,audio,L1,inferred: from its code and what it calls
+0x0806cb6a,thumb,audio_handle_kind_get,audio,L1,inferred: from its code
+0x0806cb7c,thumb,audio_handle_range_remove,audio,L1,inferred: from its code and what it calls
+0x0806cc0c,thumb,audio_handle_free,audio,L1,inferred: from its code and what it calls
+0x0806cc6c,thumb,key_tone_rate_give,audio,L1,inferred: from its code
+0x0806cc84,thumb,audio_returns_0_06cc84,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0806cc88,thumb,key_tone_stop,audio,L1,inferred: from its code and what it calls
+0x0806ccee,thumb,key_tone_timer_expired,audio,L1,"inferred: from its code and what it calls: the timer of the tone's length runs out, and the sound is at its end"
+0x0806ccfc,thumb,key_tone_objects_create,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0806cd4a,thumb,key_tone_stop_extension,audio,L1,inferred: from its code and what it calls
+0x0806cdea,thumb,key_tone_play_extension,audio,L1,inferred: from its code and what it calls
+0x0806cef6,thumb,key_tone_player_register,audio,L1,inferred: from its code and what it calls
+0x0806d020,arm,enhancement_state_apply,audio,L1,inferred: from its code and what it calls
+0x0806dd00,arm,enhancement_begin,audio,L1,inferred: from its code and what it calls
+0x0806dec8,arm,enhancement_end,audio,L1,inferred: from its code and what it calls
+0x0806df0c,arm,enhancement_register,audio,L1,inferred: from its code and what it calls
+0x0806e080,arm,equalizer_mode_record_get,audio,L1,inferred: from its code and what it calls
+0x0806e0cc,arm,equalizer_mode_record_set,audio,L1,inferred: from its code and what it calls
+0x0806e1c0,arm,equalizer_mode_record_read,audio,L1,inferred: from its code and what it calls
+0x0806e260,arm,equalizer_mode_record_write,audio,L1,inferred: from its code and what it calls
+0x0806e320,arm,enhancement_mode_record_get,audio,L1,inferred: from its code and what it calls
+0x0806e370,arm,enhancement_mode_record_set,audio,L1,inferred: from its code and what it calls
+0x0806e468,arm,enhancement_mode_record_read,audio,L1,inferred: from its code and what it calls
+0x0806e510,arm,enhancement_mode_record_write,audio,L1,inferred: from its code and what it calls
+0x0806e5dc,arm,equalizer_mode_count_get,audio,L1,inferred: from its code and what it calls
+0x080845e0,thumb,resampler_run,audio,L1,inferred: from its code and what it calls
+0x080846b0,thumb,resampler_open,audio,L1,inferred: from its code and what it calls
+0x08084700,thumb,resampler_close,audio,L1,inferred: from its code and what it calls
+0x0808472c,thumb,resampler_register,audio,L1,inferred: from its code and what it calls
+0x08084794,thumb,voice_player_rate_give,audio,L1,inferred: from its code and what it calls
+0x080847b2,thumb,voice_player_stop,audio,L1,inferred: from its code and what it calls
+0x080847d2,thumb,voice_player_start,audio,L1,inferred: from its code and what it calls
+0x080847ee,thumb,voice_player_register,audio,L1,inferred: from its code and what it calls
+0x08084b7c,thumb,dsp_audio_start_event,audio,L1,inferred: from its code and what it calls
+0x08084b90,thumb,dsp_audio_stop_event,audio,L1,inferred: from its code and what it calls
+0x08084ba6,thumb,dsp_audio_answer_event,audio,L1,inferred: from its code and what it calls
+0x08084bbc,thumb,dsp_audio_data_event,audio,L1,inferred: from its code and what it calls
+0x08084bf8,thumb,dsp_audio_value_event,audio,L1,inferred: from its code and what it calls
+0x08084c10,thumb,dsp_audio_event_400,audio,L1,inferred: from its code and what it calls
+0x08084c26,thumb,dsp_audio_event_800,audio,L1,inferred: from its code and what it calls
+0x080850f0,thumb,dsp_audio_service_init,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0808517a,thumb,dsp_audio_channel_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080852a0,thumb,dsp_audio_channel_close,audio,L1,inferred: from its code and what it calls
+0x0808539e,thumb,dsp_audio_channel_control,audio,L1,inferred: from its code and what it calls
+0x0808561e,thumb,dsp_audio_event_wait,audio,L1,inferred: from its code and what it calls
+0x080c9940,thumb,secure_data_load,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080c9964,thumb,audio_word_4305ab4_get,audio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080c996a,thumb,audio_nothing_0c996a,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080c996c,thumb,secure_data_read,audio,L1,inferred: from its code and what it calls
+0x080c99a4,thumb,secure_data_write,audio,L1,inferred: from its code and what it calls
+0x080c9a58,thumb,audio_out_mute_timer_out,audio,L1,inferred: from its code and what it calls
+0x080c9a8a,thumb,audio_out_samples_process,audio,L1,inferred: from its code and what it calls
+0x080c9d28,thumb,audio_out_buffer_open,audio,L1,inferred: from its code and what it calls
+0x080c9d98,thumb,audio_out_samples_put,audio,L1,inferred: from its code and what it calls
+0x080ca12e,thumb,audio_out_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080ca39e,thumb,audio_out_waiting_get,audio,L1,inferred: from its code and what it calls
+0x080ca3c2,thumb,audio_out_clear,audio,L1,inferred: from its code and what it calls
+0x080ca40c,thumb,wide_bytes_length,audio,L1,inferred: from its code
+0x080ca43a,thumb,wide_bytes_copy,audio,L1,inferred: from its code and what it calls
+0x080ca472,thumb,wide_names_compare,audio,L1,inferred: from its code
+0x080ca4f0,thumb,player_byte_43c_put_1,audio,L1,inferred: from its code and what it calls
+0x080ca51c,thumb,player_byte_43c_put_0,audio,L1,inferred: from its code and what it calls
+0x080ca548,thumb,player_captured_samples_take,audio,L1,inferred: from its code and what it calls
+0x080ca754,thumb,codec_record_count_get,audio,L1,inferred: from its code and what it calls
+0x080ca766,thumb,codec_record_get,audio,L1,inferred: from its code and what it calls
+0x080ca7bc,thumb,codec_record_set,audio,L1,inferred: from its code and what it calls
+0x080ca81c,thumb,codec_record_name_get,audio,L1,inferred: from its code and what it calls
+0x080ca858,thumb,codec_mode_name_of_value,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080ca89c,thumb,codec_mode_value_of_name,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080ca97c,thumb,codec_record_nv_read,audio,L1,inferred: from its code and what it calls
+0x080caa40,thumb,codec_record_nv_write,audio,L1,inferred: from its code and what it calls
+0x080cac36,thumb,speech_record_count_get,audio,L1,inferred: from its code and what it calls
+0x080cac48,thumb,audio_word_4305c98_get,audio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x080cac4e,thumb,speech_record_next_get,audio,L1,inferred: from its code
+0x080cac5a,thumb,speech_record_get,audio,L1,inferred: from its code and what it calls
+0x080cacb0,thumb,speech_record_set,audio,L1,inferred: from its code and what it calls
+0x080cad10,thumb,speech_mode_name_get,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cad44,thumb,speech_mode_of_name,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080cadac,thumb,speech_record_word_get,audio,L1,inferred: from its code and what it calls
+0x080cadc2,thumb,speech_record_nv_read,audio,L1,inferred: from its code and what it calls
+0x080cae7c,thumb,speech_record_nv_write,audio,L1,inferred: from its code and what it calls
 0x080caf60,arm,vbc_filters_set,audio,L2,"int (*settings, rate): designs the six filters for a rate (0x080ef8fc the first, 0x080ef574 the others) and writes them: the gains go down to 0 in ten steps of 1 ms, then the numbers with the filters' memory cleared, then the gains up; 1; observed: runs; inferred: the rest, from its code"
 0x080cb3e4,arm,vbc_filters_off,audio,L2,"int (void): all seven gains to 0, clears the filters' memory, and switches the filters, the level control, both digital gains and the side tone off; 1; observed: runs; inferred: the rest, from its code"
+0x080d222c,thumb,dsp_input_samples_take,audio,L1,inferred: from its code and what it calls
+0x080d22ac,thumb,dsp_input_data_event,audio,L1,inferred: from its code and what it calls
+0x080d22ce,thumb,dsp_input_samples_put,audio,L1,inferred: from its code and what it calls
+0x080d234a,thumb,dsp_input_state_refresh,audio,L1,inferred: from its code and what it calls
+0x080d2462,thumb,dsp_input_start,audio,L1,inferred: from its code and what it calls
+0x080d248e,thumb,dsp_input_stop,audio,L1,inferred: from its code and what it calls
+0x080d24c8,thumb,dsp_input_close,audio,L1,inferred: from its code and what it calls
+0x080d24e2,thumb,dsp_input_open,audio,L1,inferred: from its code and what it calls
+0x080d4d6c,thumb,resampler_state_clear,audio,L1,inferred: from its code
+0x080d4d82,thumb,resampler_rate_set,audio,L1,inferred: from its code and what it calls
+0x080d4da0,thumb,resampler_samples_make,audio,L1,inferred: from its code and what it calls
+0x080d4f20,thumb,md5_block,audio,L1,inferred: from its code
+0x080d5644,thumb,md5_update,audio,L1,inferred: from its code and what it calls
+0x080d56c6,thumb,md5_final,audio,L1,inferred: from its code and what it calls
+0x080d5750,thumb,md5_init,audio,L1,inferred: from its code
+0x080d57e4,thumb,voice_mixer_open,audio,L1,inferred: from its code and what it calls
+0x080d581c,thumb,voice_mixer_close,audio,L1,inferred: from its code and what it calls
+0x080d5838,thumb,voice_mixer_down_put,audio,L1,inferred: from its code and what it calls
+0x080d5896,thumb,voice_mixer_up_put,audio,L1,inferred: from its code and what it calls
+0x080d58f6,thumb,voice_mixer_down_from_task,audio,L1,inferred: from its code and what it calls
+0x080d5920,thumb,voice_mixer_up_from_task,audio,L1,inferred: from its code and what it calls
+0x080d5950,thumb,frame_queue_new,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d5a76,thumb,frame_queue_delete,audio,L1,inferred: from its code and what it calls
+0x080d5aaa,thumb,frame_queue_full_take_wait,audio,L1,inferred: from its code and what it calls
+0x080d5b62,thumb,frame_queue_full_peek,audio,L1,inferred: from its code and what it calls
+0x080d5bba,thumb,frame_queue_full_take,audio,L1,inferred: from its code and what it calls
+0x080d5c3e,thumb,frame_queue_full_take_unlocked,audio,L1,inferred: from its code
+0x080d5ca4,thumb,frame_queue_flush,audio,L1,inferred: from its code and what it calls
+0x080d5da8,thumb,frame_queue_flush_unlocked,audio,L1,inferred: from its code and what it calls
+0x080d5e42,thumb,frame_queue_full_put,audio,L1,inferred: from its code and what it calls
+0x080d5eda,thumb,frame_queue_full_put_unlocked,audio,L1,inferred: from its code and what it calls
+0x080d5f58,thumb,frame_queue_full_wake,audio,L1,inferred: from its code and what it calls
+0x080d5f92,thumb,audio_field_40_get_0d5f92,audio,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x080d5f96,thumb,audio_field_44_get_0d5f96,audio,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
+0x080d5f9a,thumb,frame_queue_free_take_wait,audio,L1,inferred: from its code and what it calls
+0x080d6036,thumb,frame_queue_free_take,audio,L1,inferred: from its code and what it calls
+0x080d60a2,thumb,frame_queue_free_take_unlocked,audio,L1,inferred: from its code
+0x080d60ee,thumb,frame_queue_free_wake,audio,L1,inferred: from its code and what it calls
+0x080d6126,thumb,frame_queue_free_put,audio,L1,inferred: from its code and what it calls
+0x080d619e,thumb,frame_queue_free_put_unlocked,audio,L1,inferred: from its code and what it calls
+0x080d61fc,thumb,frame_queue_is_empty,audio,L1,inferred: from its code
+0x080d6212,thumb,frame_queue_full_count,audio,L1,inferred: from its code
+0x080d6230,thumb,frame_queue_word_48_get,audio,L1,inferred: from its code
+0x080d6238,thumb,frame_list_delete,audio,L1,inferred: from its code and what it calls
+0x080d627c,thumb,aud_output_mix_step,audio,L1,inferred: from its code and what it calls
+0x080d643c,thumb,aud_output_mix_buffers_free,audio,L1,inferred: from its code and what it calls
+0x080d64b6,thumb,aud_output_delete,audio,L1,inferred: from its code and what it calls
+0x080d6504,thumb,aud_output_mix_buffers_alloc,audio,L1,inferred: from its code and what it calls
+0x080d65a2,thumb,aud_output_new,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d665c,thumb,aud_output_wake,audio,L1,inferred: from its code and what it calls
+0x080d6670,thumb,aud_output_drain_wait,audio,L1,inferred: from its code and what it calls
+0x080d669c,thumb,aud_output_waiting_get,audio,L1,inferred: from its code and what it calls
+0x080d66d4,thumb,aud_output_buffer_take,audio,L1,inferred: from its code and what it calls
+0x080d66f2,thumb,aud_output_buffer_put,audio,L1,inferred: from its code and what it calls
+0x080d670e,thumb,aud_output_samples_put,audio,L1,inferred: from its code and what it calls
+0x080d675c,thumb,aud_output_flush,audio,L1,inferred: from its code and what it calls
+0x080d6798,thumb,aud_output_start,audio,L1,inferred: from its code and what it calls
+0x080d67be,thumb,aud_output_stop,audio,L1,inferred: from its code and what it calls
+0x080d6848,thumb,capture_queue_samples_put,audio,L1,inferred: from its code and what it calls
+0x080d69d2,thumb,capture_queue_close,audio,L1,inferred: from its code and what it calls
+0x080d6a2c,thumb,capture_queue_open,audio,L1,inferred: from its code and what it calls
+0x080d6b2e,thumb,capture_input_start,audio,L1,inferred: from its code
+0x080d6b4e,thumb,capture_input_stop,audio,L1,inferred: from its code
+0x080d6b68,thumb,capture_queue_words_38_set,audio,L1,inferred: from its code
+0x080d6b7a,thumb,capture_queue_words_48_set,audio,L1,inferred: from its code
+0x080d6b9c,thumb,capture_queue_word_28_get,audio,L1,inferred: from its code
+0x080d6bb0,thumb,capture_queue_move_step,audio,L1,inferred: from its code and what it calls
+0x080d6eee,thumb,aud_encode_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d6fbe,thumb,aud_encode_close,audio,L1,inferred: from its code and what it calls
+0x080d6fea,thumb,aud_encode_start,audio,L1,inferred: from its code and what it calls
+0x080d7008,thumb,aud_encode_stop,audio,L1,inferred: from its code and what it calls
+0x080d7068,thumb,aud_encode_pause,audio,L1,inferred: from its code and what it calls
+0x080d70c8,thumb,aud_encode_size_get,audio,L1,inferred: from its code
+0x080d70e0,thumb,aud_encode_word_84_set,audio,L1,inferred: from its code
+0x080d70f4,thumb,aud_encode_level_get,audio,L1,inferred: from its code
+0x080d70fe,thumb,aud_encode_level_set,audio,L1,inferred: from its code
+0x080d710a,thumb,aud_encode_level_apply,audio,L1,inferred: from its code
+0x080d737a,thumb,aud_mux_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080d7416,thumb,aud_mux_close,audio,L1,inferred: from its code and what it calls
+0x080d7434,thumb,aud_mux_start,audio,L1,inferred: from its code and what it calls
+0x080d7456,thumb,aud_mux_pause,audio,L1,inferred: from its code and what it calls
+0x080d7480,thumb,aud_mux_stop,audio,L1,inferred: from its code and what it calls
+0x080d74aa,thumb,aud_mux_word_40_set,audio,L1,inferred: from its code
+0x080d74c0,thumb,aud_mux_size_get,audio,L1,inferred: from its code
 0x080ef574,arm,filter_band_design,audio,L2,"int (*band, rate, *numbers, *gain): a biquad for one band, with gains in tenths of a dB from -72.0 to +18.0; gain 0x1000 and first number 0x4000 for one that does nothing; halves numbers too large for 16 bits and doubles the gain instead; 1, or 0 for what it can't do; observed: runs; inferred: the rest, from its code"
 0x080ef8fc,arm,filter_first_design,audio,L2,"int (*settings, q, rate, *numbers, *gain): the same for the first filter, which has two shelves or cuts what is low; observed: runs; inferred: the rest, from its code"
+0x080f2f68,thumb,aud_dsp_channel_open,audio,L1,inferred: from its code and what it calls
+0x080f2f72,thumb,aud_dsp_channel_start,audio,L1,inferred: from its code and what it calls
+0x080f2f9e,thumb,aud_dsp_channel_state_check,audio,L1,inferred: from its code and what it calls
+0x080f2fe4,thumb,aud_dsp_channel_close,audio,L1,inferred: from its code and what it calls
 0x0818f272,thumb,vibration_play,audio,L2,"void *(importance): plays a sound of type 15, the vibration (0x081ee9e0), unless one more important does; its handle; observed: runs; inferred: the rest, from its code"
+0x081e8154,thumb,audio_returns_1f40_1e8154,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081e815a,thumb,audio_nothing_1e815a,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e815c,thumb,aud_pcm_receive,audio,L1,inferred: from its code and what it calls
+0x081e816a,thumb,aud_pcm_callback_remove,audio,L1,inferred: from its code
+0x081e8186,thumb,aud_pcm_callback_add,audio,L1,inferred: from its code
+0x081e81a8,thumb,audio_nothing_1e81a8,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e81aa,thumb,audio_nothing_1e81aa,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e81ac,thumb,audio_nothing_1e81ac,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e81ae,thumb,aud_pcm_begin,audio,L1,inferred: from its code and what it calls
+0x081e822e,thumb,aud_pcm_end,audio,L1,inferred: from its code and what it calls
+0x081e827a,thumb,aud_pcm_device_register,audio,L1,inferred: from its code and what it calls
+0x081e8304,thumb,aud_pcm_play_buffer_give,audio,L1,inferred: from its code and what it calls
+0x081e834c,thumb,aud_pcm_record_ready,audio,L1,inferred: from its code
+0x081e835c,thumb,audio_nothing_1e835c,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e835e,thumb,audio_nothing_1e835e,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081e83ac,thumb,codec_mode_of_path_get,audio,L1,inferred: from its code and what it calls
+0x081e83d2,thumb,aud_codec_output_switch,audio,L1,inferred: from its code and what it calls
+0x081e842a,thumb,aud_codec_input_switch,audio,L1,inferred: from its code and what it calls
+0x081e8482,thumb,aud_codec_gain_set,audio,L1,inferred: from its code and what it calls
+0x081e84e2,thumb,aud_vb_play_buffer_give,audio,L1,inferred: from its code and what it calls
+0x081e854c,thumb,aud_vb_play_mute_set,audio,L1,inferred: from its code and what it calls
+0x081e855e,thumb,aud_vb_play_outputs_set,audio,L1,inferred: from its code and what it calls
+0x081e8692,thumb,aud_codec_amplifier_set,audio,L1,inferred: from its code and what it calls
+0x081e871a,thumb,aud_play_ear_volume_refresh,audio,L1,inferred: from its code and what it calls
+0x081e8740,thumb,aud_vb_play_path_apply,audio,L1,inferred: from its code and what it calls
+0x081e87ac,thumb,aud_codec_path_ask,audio,L1,inferred: from its code and what it calls
+0x081e87dc,thumb,aud_vb_play_buffer_samples_get,audio,L1,inferred: from its code
+0x081e87f0,thumb,aud_vb_play_delay_get,audio,L1,inferred: from its code and what it calls
+0x081e8816,thumb,aud_vb_play_begin,audio,L1,inferred: from its code and what it calls
+0x081e893e,thumb,aud_vb_play_end,audio,L1,inferred: from its code and what it calls
 0x081e89a6,thumb,output_vibration_set,audio,L2,"int (on): what 0x082343a8 calls for the loudspeaker's output: 0x0403ee5e, and at 32,000 Hz the numbers of the audio mode (0x081e94b2); observed: runs; inferred: the rest, from its code"
+0x081e89da,thumb,aud_vb_play_device_register,audio,L1,inferred: from its code and what it calls
+0x081e8a4e,thumb,aud_vb_record_path_apply,audio,L1,inferred: from its code and what it calls
+0x081e8ab0,thumb,aud_vb_record_callback_add,audio,L1,inferred: from its code and what it calls
+0x081e8aee,thumb,aud_vb_record_callback_remove,audio,L1,inferred: from its code and what it calls
+0x081e8b20,thumb,samples_copy_or_mix,audio,L1,inferred: from its code and what it calls
+0x081e8b58,thumb,aud_vb_record_read_do,audio,L1,inferred: from its code and what it calls
+0x081e8c34,thumb,aud_vb_record_read,audio,L1,inferred: from its code and what it calls
+0x081e8c7c,thumb,aud_vb_record_taken,audio,L1,inferred: from its code and what it calls
+0x081e8d0c,thumb,aud_vb_record_buffer_ready,audio,L1,inferred: from its code and what it calls
+0x081e8d50,thumb,aud_vb_record_begin,audio,L1,inferred: from its code and what it calls
+0x081e8dd6,thumb,aud_vb_record_end,audio,L1,inferred: from its code and what it calls
+0x081e8e02,thumb,aud_vb_record_device_register,audio,L1,inferred: from its code and what it calls
+0x081e8e6a,thumb,aud_device_none_register,audio,L1,inferred: from its code and what it calls
+0x081e8e7e,thumb,aud_fm_device_none_register,audio,L1,inferred: from its code and what it calls
+0x081e8e90,thumb,aud_controller_add,audio,L1,inferred: from its code and what it calls
+0x081e8ecc,thumb,aud_controller_remove,audio,L1,inferred: from its code and what it calls
+0x081e8f08,thumb,audio_returns_7d00_1e8f08,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081e8f0e,thumb,aud_vb_fm_outputs_set,audio,L1,inferred: from its code and what it calls
+0x081e90ce,thumb,aud_vb_fm_path_apply,audio,L1,inferred: from its code and what it calls
+0x081e913c,thumb,aud_vb_fm_begin,audio,L1,inferred: from its code and what it calls
+0x081e9198,thumb,aud_vb_fm_input_path_apply,audio,L1,inferred: from its code and what it calls
+0x081e9204,thumb,aud_vb_fm_end,audio,L1,inferred: from its code and what it calls
+0x081e9250,thumb,aud_vb_fm_device_register,audio,L1,inferred: from its code and what it calls
+0x081e92b8,thumb,aud_device_none_register_2,audio,L1,inferred: from its code and what it calls
+0x081e92ca,thumb,aud_fm_record_device_none_register,audio,L1,inferred: from its code and what it calls
+0x081e92dc,thumb,aud_vb_fm_record_volume_apply,audio,L1,inferred: from its code and what it calls
+0x081e9326,thumb,aud_vb_fm_record_begin,audio,L1,inferred: from its code and what it calls
+0x081e93de,thumb,aud_vb_fm_record_end,audio,L1,inferred: from its code and what it calls
+0x081e9414,thumb,aud_vb_fm_record_device_register,audio,L1,inferred: from its code and what it calls
+0x081e947e,thumb,aud_fm_device_register,audio,L1,inferred: from its code and what it calls
+0x081e9494,thumb,aud_fm_record_device_register,audio,L1,inferred: from its code and what it calls
+0x081e94aa,thumb,sound_codec_volume_set_call,audio,L1,inferred: from its code and what it calls
 0x081e94b2,thumb,vibration_tone_load,audio,L2,"int (void): the vibration's nine numbers from the settings of the audio mode, to 0x0403ee78; 0, or 0xff; observed: runs; inferred: the rest, from its code"
+0x081e95aa,thumb,audio_hal_record_buffer_call,audio,L1,inferred: from its code and what it calls
+0x081e95b2,thumb,aud_vb_record_gain_set_call,audio,L1,inferred: from its code and what it calls
+0x081e95ba,thumb,aud_vb_fm_record_outputs_set,audio,L1,inferred: from its code and what it calls
+0x081e95c8,thumb,aud_vb_record_gain_set,audio,L1,inferred: from its code and what it calls
+0x081e9628,thumb,player_steps_connect_decoder,audio,L1,inferred: from its code and what it calls
+0x081e96b0,thumb,player_steps_check_2,audio,L1,inferred: from its code and what it calls
+0x081e96f6,thumb,player_steps_connect_source,audio,L1,inferred: from its code and what it calls
+0x081e9780,thumb,audio_returns_1f40_1e9780,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081e9786,thumb,aud_dsp_music_give,audio,L1,inferred: from its code and what it calls
+0x081e98ae,thumb,aud_dsp_music_begin,audio,L1,inferred: from its code and what it calls
+0x081e98dc,thumb,aud_dsp_music_end,audio,L1,inferred: from its code and what it calls
+0x081e98f2,thumb,aud_dsp_music_end_2,audio,L1,inferred: from its code and what it calls
+0x081e9908,thumb,aud_dsp_music_begin_2,audio,L1,inferred: from its code and what it calls
+0x081e9936,thumb,aud_dsp_music_device_register,audio,L1,inferred: from its code and what it calls
+0x081ee670,thumb,audio_controller_ask_call,audio,L1,inferred: from its code and what it calls
+0x081ee678,thumb,audio_enhancement_get_call,audio,L1,inferred: from its code and what it calls
+0x081ee680,thumb,audio_volume_set_request,audio,L1,inferred: from its code and what it calls
+0x081ee6d6,thumb,player_volume_set_request,audio,L1,inferred: from its code and what it calls
+0x081ee73c,thumb,audio_mute_get_call,audio,L1,inferred: from its code and what it calls
+0x081ee744,thumb,audio_mute_is_on,audio,L1,inferred: from its code and what it calls
+0x081ee752,thumb,player_handle_volume_set_request,audio,L1,inferred: from its code and what it calls
+0x081ee7ac,thumb,audio_mode_set_request,audio,L1,inferred: from its code and what it calls
+0x081ee838,thumb,audio_amplifier_set_request,audio,L1,inferred: from its code and what it calls
+0x081ee890,thumb,audio_mode_get_call,audio,L1,inferred: from its code and what it calls
+0x081ee898,thumb,audio_signal_a663_request,audio,L1,inferred: from its code and what it calls
+0x081ee8ec,thumb,audio_signal_a664_request,audio,L1,inferred: from its code and what it calls
+0x081ee940,thumb,audio_volume_get_call,audio,L1,inferred: from its code and what it calls
+0x081ee948,thumb,audio_signal_a66b_request,audio,L1,inferred: from its code and what it calls
+0x081ee9a0,thumb,player_byte_43c_put_1_call,audio,L1,inferred: from its code and what it calls
+0x081ee9a8,thumb,player_byte_43c_put_0_call,audio,L1,inferred: from its code and what it calls
+0x081ee9b0,thumb,player_captured_samples_take_call,audio,L1,inferred: from its code and what it calls
+0x081ee9b8,thumb,player_priority_set_call,audio,L1,inferred: from its code and what it calls
+0x081ee9c0,thumb,player_steps_count_call,audio,L1,inferred: from its code and what it calls
+0x081ee9c8,thumb,player_step_dump_set_call,audio,L1,inferred: from its code and what it calls
+0x081ee9d0,thumb,player_dump_set_call,audio,L1,inferred: from its code and what it calls
+0x081ee9d8,thumb,player_dump_files_open_call,audio,L1,inferred: from its code and what it calls
 0x081ee9e0,thumb,sound_vibration_set,audio,L2,"int (on): 0x04042cd6; 0x040367fe and 0x04036a04 call it to start and stop a sound of type 15, the vibration; observed: runs; inferred: the rest, from its code"
 0x081ee9fc,thumb,audio_mode_choose,audio,L2,"int (*name, *switches): takes the record of item 7 with a name for the sound, and sets its switches at +0x10, +0x14 and +0x5a; inferred: from its code"
+0x081eebf4,thumb,audio_word_4302ce4_get,audio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081eebfa,thumb,audio_word_4302ce0_get,audio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081eec00,thumb,codec_record_next_get,audio,L1,inferred: from its code
+0x081eec0e,thumb,codec_record_add,audio,L1,inferred: from its code and what it calls
+0x081eec74,thumb,codec_record_remove,audio,L1,inferred: from its code and what it calls
+0x081eecf4,thumb,audio_word_4302ce8_get,audio,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x081eecfa,thumb,codec_output_gain_ask,audio,L1,inferred: from its code and what it calls
+0x081eed3c,thumb,audio_nothing_1eed3c,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x081eed3e,thumb,audio_mode_get,audio,L2,"int (*name, *to): copies the record of item 7 with that name; 0, 2 or 8; inferred: from its code"
+0x081eed8c,thumb,codec_record_change,audio,L1,inferred: from its code and what it calls
+0x081eede4,thumb,codec_mode_number_by_name,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081eee36,thumb,codec_mode_name_by_number,audio,L1,inferred: from its code and the texts it uses
+0x081eee62,thumb,dsp_volume_listener_add,audio,L1,inferred: from its code and what it calls
+0x081eefaa,thumb,dsp_volume_listener_remove,audio,L1,inferred: from its code and what it calls
+0x081ef090,thumb,aud_uplink_give,audio,L1,inferred: from its code and what it calls
+0x081ef16a,thumb,aud_uplink_take,audio,L1,inferred: from its code and what it calls
+0x081ef390,thumb,aud_uplink_make,audio,L1,inferred: from its code and what it calls
+0x081ef3d2,thumb,aud_uplink_free,audio,L1,inferred: from its code and what it calls
+0x081ef3f8,thumb,aud_uplink_prepare_call,audio,L1,inferred: from its code and what it calls
+0x081ef400,thumb,aud_uplink_prepare_call_2,audio,L1,inferred: from its code and what it calls
+0x081ef408,thumb,aud_uplink_start,audio,L1,inferred: from its code and what it calls
+0x081ef43c,thumb,aud_uplink_stop,audio,L1,inferred: from its code and what it calls
+0x081ef4c2,thumb,aud_uplink_pause,audio,L1,inferred: from its code and what it calls
+0x081ef52a,thumb,aud_uplink_resume,audio,L1,inferred: from its code and what it calls
+0x081ef54e,thumb,aud_uplink_rate_set,audio,L1,inferred: from its code
+0x081ef566,thumb,aud_uplink_rate_get,audio,L1,inferred: from its code and what it calls
+0x081ef582,thumb,audio_word_4302dc8_set,audio,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081ef588,thumb,aud_uplink_command,audio,L1,inferred: from its code and what it calls
+0x081ef594,thumb,aud_uplink_device_choose,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081ef5fc,thumb,aud_uplink_register,audio,L1,inferred: from its code and what it calls
+0x081ef688,thumb,aud_uplink_music_put,audio,L1,inferred: from its code and what it calls
+0x081ef718,thumb,aud_uplink_mixer_put,audio,L1,inferred: from its code and what it calls
+0x081ef78c,thumb,aud_uplink_prepare,audio,L1,inferred: from its code and what it calls
+0x081ef8c8,thumb,aud_downlink_put,audio,L1,inferred: from its code and what it calls
+0x081ef96e,thumb,aud_downlink_is_mixed,audio,L1,inferred: from its code
+0x081ef982,thumb,aud_downlink_mix_off,audio,L1,inferred: from its code
+0x081ef990,thumb,aud_downlink_start,audio,L1,inferred: from its code and what it calls
+0x081ef9f0,thumb,aud_downlink_stop,audio,L1,inferred: from its code and what it calls
+0x081efa22,thumb,aud_downlink_rate_get,audio,L1,inferred: from its code and what it calls
+0x081efa3e,thumb,aud_downlink_rate_set,audio,L1,inferred: from its code
+0x081efa56,thumb,audio_word_4302de4_set,audio,L1,inferred: from its code: writes its argument there; what the value means is not known
+0x081efa5c,thumb,aud_downlink_command,audio,L1,inferred: from its code and what it calls
+0x081efa68,thumb,aud_downlink_device_choose,audio,L1,inferred: from its code and what it calls
+0x081efa8c,thumb,aud_downlink_register,audio,L1,inferred: from its code and what it calls
+0x081efb10,thumb,aud_downlink_ready,audio,L1,inferred: from its code and what it calls
+0x081efbe8,thumb,aud_custom_tone_rate_set,audio,L1,inferred: from its code
+0x081efc00,thumb,audio_returns_0_1efc00,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081efc04,thumb,aud_custom_tone_stop,audio,L1,inferred: from its code and what it calls
+0x081efc80,thumb,aud_custom_tone_timer_expired,audio,L1,"inferred: from its code and what it calls: the timer of the tone's length runs out, and the sound is at its end"
+0x081efc8e,thumb,aud_custom_tone_make,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081efcdc,thumb,aud_custom_tone_ended,audio,L1,inferred: from its code and what it calls
+0x081efd7c,thumb,aud_custom_tone_play,audio,L1,inferred: from its code and what it calls
+0x081efe86,thumb,aud_custom_tone_register,audio,L1,inferred: from its code and what it calls
+0x081effb4,thumb,aud_dsp_record_ready,audio,L1,inferred: from its code and what it calls
+0x081f010e,thumb,aud_dsp_record_thread_end,audio,L1,inferred: from its code and what it calls
+0x081f017c,thumb,aud_dsp_play_command,audio,L1,inferred: from its code and what it calls
+0x081f0188,thumb,aud_dsp_play_start,audio,L1,inferred: from its code and what it calls
+0x081f01f4,thumb,aud_dsp_play_stop,audio,L1,inferred: from its code and what it calls
+0x081f0230,thumb,aud_dsp_play_give_command,audio,L1,inferred: from its code and what it calls
+0x081f023c,thumb,aud_dsp_play_give,audio,L1,inferred: from its code and what it calls
+0x081f025e,thumb,aud_dsp_record_start,audio,L1,inferred: from its code and what it calls
+0x081f02c4,thumb,aud_dsp_record_stop,audio,L1,inferred: from its code and what it calls
+0x081f0306,thumb,aud_dsp_record_read,audio,L1,inferred: from its code and what it calls
+0x081f031c,thumb,aud_dsp_record_queue_start,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f042a,thumb,aud_dsp_record_queue_stop,audio,L1,inferred: from its code and what it calls
+0x081f045e,thumb,aud_dsp_stop_all,audio,L1,inferred: from its code and what it calls
+0x081f04a8,thumb,aud_dsp_register,audio,L1,inferred: from its code and what it calls
+0x081f0730,thumb,aud_generic_tone_ended,audio,L1,inferred: from its code and what it calls
+0x081f073e,thumb,aud_generic_tone_make,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x081f07a6,thumb,aud_generic_tone_rate_set,audio,L1,inferred: from its code
+0x081f07be,thumb,audio_returns_0_1f07be,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x081f07c2,thumb,aud_generic_tone_stop,audio,L1,inferred: from its code and what it calls
+0x081f07fe,thumb,aud_generic_tone_stop_by_timer,audio,L1,inferred: from its code and what it calls
+0x081f0860,thumb,aud_generic_tone_play,audio,L1,inferred: from its code and what it calls
+0x081f099c,thumb,aud_generic_tone_register,audio,L1,inferred: from its code and what it calls
+0x081f0a94,thumb,aud_generic_tone_end,audio,L1,inferred: from its code and what it calls
+0x081feeb8,thumb,aud_dsp_record_next_give,audio,L1,inferred: from its code and what it calls
+0x081feefc,thumb,audio_nothing_1feefc,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x081feefe,thumb,audio_returns_2_1feefe,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x082023c4,thumb,aud_mp3_open,audio,L1,inferred: from its code and what it calls
+0x082024ca,thumb,aud_mp3_close,audio,L1,inferred: from its code and what it calls
+0x08202516,thumb,aud_mp3_prepare,audio,L1,inferred: from its code and what it calls
+0x08202588,thumb,audio_returns_0_202588,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x0820258c,thumb,audio_returns_0_20258c,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08202590,thumb,aud_mp3_unprepare,audio,L1,inferred: from its code and what it calls
+0x082025d4,thumb,aud_mp3_pause,audio,L1,inferred: from its code and what it calls
+0x082025f6,thumb,aud_mp3_resume,audio,L1,inferred: from its code and what it calls
+0x08202610,thumb,aud_mp3_seek,audio,L1,inferred: from its code and what it calls
+0x0820265e,thumb,aud_mp3_progress_get,audio,L1,inferred: from its code and what it calls
+0x08202756,thumb,aud_mp3_play,audio,L1,inferred: from its code and what it calls
+0x082027aa,thumb,aud_mp3_stop,audio,L1,inferred: from its code and what it calls
+0x082027cc,thumb,aud_mp3_information_get,audio,L1,inferred: from its code and what it calls
+0x08202800,thumb,aud_mp3_register,audio,L1,inferred: from its code and what it calls
+0x082028c8,thumb,aud_wav_codec_command,audio,L1,inferred: from its code and what it calls
+0x082028f8,thumb,aud_wav_repeat_command,audio,L1,inferred: from its code and what it calls
+0x08202936,thumb,aud_wav_signal_send,audio,L1,inferred: from its code and what it calls
+0x08202b24,thumb,aud_wav_position_set,audio,L1,inferred: from its code and what it calls
+0x08202b38,thumb,aud_wav_progress_get,audio,L1,inferred: from its code and what it calls
+0x08202cc8,thumb,aud_wav_information_read,audio,L1,inferred: from its code and what it calls
+0x08202eb8,thumb,audio_returns_0_202eb8,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08202ebc,thumb,audio_returns_0_202ebc,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08202ec0,thumb,audio_returns_0_202ec0,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08202ec4,thumb,aud_wav_seek,audio,L1,inferred: from its code and what it calls
+0x08202ee6,thumb,aud_wav_resume,audio,L1,inferred: from its code and what it calls
+0x08202f04,thumb,aud_wav_pause,audio,L1,inferred: from its code and what it calls
+0x08202f2c,thumb,aud_wav_stop,audio,L1,inferred: from its code and what it calls
+0x08202f56,thumb,aud_wav_play,audio,L1,inferred: from its code and what it calls
+0x08202f8a,thumb,aud_wav_unprepare,audio,L1,inferred: from its code and what it calls
+0x08202fda,thumb,aud_wav_decoder_begin,audio,L1,inferred: from its code and what it calls
+0x08203008,thumb,aud_wav_decoder_end,audio,L1,inferred: from its code and what it calls
+0x08203058,thumb,aud_wav_reader_begin,audio,L1,inferred: from its code and what it calls
+0x08203086,thumb,aud_wav_buffers_free,audio,L1,inferred: from its code and what it calls
+0x0820318a,thumb,aud_wav_close,audio,L1,inferred: from its code and what it calls
+0x08203250,thumb,aud_wav_read_done,audio,L1,inferred: from its code and what it calls
+0x08203270,thumb,aud_wav_decode_done,audio,L1,inferred: from its code and what it calls
+0x0820363c,thumb,aud_wav_samples_give,audio,L1,inferred: from its code and what it calls
+0x08203f6a,thumb,aud_wav_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08204112,thumb,aud_wav_register,audio,L1,inferred: from its code and what it calls
+0x082041ba,thumb,aud_wav_byte_position_set,audio,L1,inferred: from its code and what it calls
+0x0820435a,thumb,aud_wav_dsp_begin,audio,L1,inferred: from its code and what it calls
+0x082043de,thumb,aud_wav_dsp_begin_keeping,audio,L1,inferred: from its code and what it calls
+0x0820448c,thumb,audio_returns_0_20448c,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08204490,thumb,audio_returns_0_204490,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08204494,thumb,aud_null_rate_set,audio,L1,inferred: from its code
+0x082044ac,thumb,aud_null_register,audio,L1,inferred: from its code and what it calls
+0x0820453c,thumb,audio_returns_0_20453c,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08204540,thumb,audio_returns_0_204540,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
+0x08204544,thumb,aud_clone_rate_clear,audio,L1,inferred: from its code
+0x0820455a,thumb,aud_clone_buffers_free,audio,L1,inferred: from its code and what it calls
+0x082045a2,thumb,aud_clone_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820467e,thumb,aud_clone_close,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x082046bc,thumb,aud_clone_handle_set,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08204700,thumb,aud_clone_samples_give,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0820473a,thumb,aud_clone_register,audio,L1,inferred: from its code and what it calls
+0x082047ca,thumb,audio_nothing_2047ca,audio,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x0820491c,thumb,aud_input_read_command,audio,L1,inferred: from its code
+0x0820493a,thumb,aud_input_callback_set,audio,L1,inferred: from its code and what it calls
+0x0820495c,thumb,aud_input_open,audio,L1,inferred: from its code and what it calls
+0x0820498a,thumb,aud_input_close,audio,L1,inferred: from its code and what it calls
+0x0820499e,thumb,aud_input_start,audio,L1,inferred: from its code and what it calls
+0x082049dc,thumb,aud_input_stop,audio,L1,inferred: from its code and what it calls
+0x08204a00,thumb,aud_input_rate_set,audio,L1,inferred: from its code
+0x08204a18,thumb,aud_input_register,audio,L1,inferred: from its code and what it calls
+0x08204ad0,thumb,aud_input_to_output_give,audio,L1,inferred: from its code and what it calls
+0x08204ba2,thumb,aud_input_output_device_set,audio,L1,inferred: from its code and what it calls
+0x08204bc4,thumb,aud_input_output_open,audio,L1,inferred: from its code and what it calls
+0x08204bf2,thumb,aud_input_output_close,audio,L1,inferred: from its code and what it calls
+0x08204c06,thumb,aud_input_output_start,audio,L1,inferred: from its code and what it calls
+0x08204c9e,thumb,aud_input_output_stop,audio,L1,inferred: from its code and what it calls
+0x08204cda,thumb,aud_input_output_rate_set,audio,L1,inferred: from its code
+0x08204cf2,thumb,aud_input_output_register,audio,L1,inferred: from its code and what it calls
 0x0822bf20,thumb,audio_mix,audio,L2,"void (*sources, *out, *out, ...): adds the 16-bit samples of a list of sources, each the number of one of 16, and clamps the sum; leaves a source without enough of them out; observed: tools/drivers.py day: runs"
+0x08233488,thumb,audio_device_register,audio,L1,inferred: from its code and what it calls
+0x08233512,thumb,audio_device_find,audio,L1,inferred: from its code
+0x08233534,thumb,audio_device_stream_remove,audio,L1,inferred: from its code and what it calls
+0x082335c0,thumb,audio_device_stream_add,audio,L1,inferred: from its code and what it calls
+0x0823362a,thumb,audio_device_start,audio,L1,inferred: from its code and what it calls
+0x0823373a,thumb,audio_stream_release,audio,L1,inferred: from its code and what it calls
+0x08233772,thumb,audio_device_stop,audio,L1,inferred: from its code and what it calls
+0x082338c0,thumb,audio_device_controller_add,audio,L1,inferred: from its code and what it calls
+0x082338f0,thumb,audio_device_controller_remove,audio,L1,inferred: from its code and what it calls
+0x08233936,thumb,audio_device_pause,audio,L1,inferred: from its code and what it calls
+0x08233a2c,thumb,audio_stream_steps_set,audio,L1,inferred: from its code and what it calls
+0x08233a96,thumb,audio_device_resume,audio,L1,inferred: from its code and what it calls
+0x08233b6c,thumb,audio_device_by_name_find,audio,L1,inferred: from its code and what it calls
+0x08233b9a,thumb,audio_device_rate_ask,audio,L1,inferred: from its code and what it calls
+0x08233bd0,thumb,player_device_change,audio,L1,inferred: from its code and what it calls
+0x08233f10,thumb,audio_stream_take,audio,L1,inferred: from its code and what it calls
+0x08233f4c,thumb,audio_state_init,audio,L1,inferred: from its code
+0x08233f7a,thumb,audio_stream_is_taken_get,audio,L1,inferred: from its code
+0x08233f92,thumb,audio_mode_set_do,audio,L1,inferred: from its code
+0x08233fd6,thumb,audio_mode_set_for,audio,L1,inferred: from its code and what it calls
+0x08234072,thumb,audio_mode_get_2,audio,L1,inferred: from its code
+0x0823407c,thumb,audio_mute_set_do,audio,L1,inferred: from its code and what it calls
+0x082340e2,thumb,audio_mute_set_for,audio,L1,inferred: from its code and what it calls
+0x082341a6,thumb,audio_mute_get,audio,L1,inferred: from its code
+0x082341c0,thumb,audio_word_14_set,audio,L1,inferred: from its code
+0x08234204,thumb,audio_volume_set_do,audio,L1,inferred: from its code and what it calls
+0x08234248,thumb,audio_volume_get,audio,L1,inferred: from its code
+0x08234252,thumb,audio_volumes_set_do,audio,L1,inferred: from its code
+0x0823429c,thumb,audio_word_c_set,audio,L1,inferred: from its code
+0x082342e0,thumb,audio_rate_word_set,audio,L1,inferred: from its code
+0x08234320,thumb,audio_rate_word_get,audio,L1,inferred: from its code
+0x0823432a,thumb,audio_device_value_110_ask,audio,L1,inferred: from its code and what it calls
+0x08234356,thumb,audio_device_value_114_ask,audio,L1,inferred: from its code and what it calls
+0x08234382,thumb,audio_device_rate_get,audio,L1,inferred: from its code and what it calls
 0x082343a8,thumb,outputs_vibration_set,audio,L2,"int (on): calls the function at +0x124 of each of up to 16 outputs; 0, or 0xff; observed: runs; inferred: the rest, from its code"
+0x082343e6,thumb,audio_device_active_add,audio,L1,inferred: from its code
+0x0823441c,thumb,audio_controllers_init,audio,L1,inferred: from its code and what it calls
+0x08234438,thumb,audio_controller_register,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08234518,thumb,audio_controller_run,audio,L1,inferred: from its code and what it calls
+0x082345c8,thumb,audio_controller_find_by_name,audio,L1,inferred: from its code and what it calls
+0x08234600,thumb,audio_controller_command,audio,L1,inferred: from its code and what it calls
+0x0823464a,thumb,audio_controller_value_get,audio,L1,inferred: from its code and what it calls
+0x08234682,thumb,audio_controller_step_add,audio,L1,inferred: from its code and what it calls
+0x082346e4,thumb,audio_controller_step_remove,audio,L1,inferred: from its code and what it calls
+0x08234746,thumb,audio_controller_find,audio,L1,inferred: from its code
+0x0823476c,thumb,audio_controller_free,audio,L1,inferred: from its code and what it calls
+0x08234b48,arm,equalizer_band_set,audio,L1,inferred: from its code and what it calls
 0x08234ed0,arm,codec_sound_change,audio,L2,"int (*level_control, *filters, rate): gives the codec new settings while it plays: the last gain, the level control and the filters; observed: runs; inferred: the rest, from its code"
 0x08234f50,arm,codec_gains_change,audio,L2,"int (*gains): the digital gains of both DACs and of the side tone by 0x00020e96; 1; observed: runs; inferred: the rest, from its code"
 0x08234f90,arm,codec_sound_start,audio,L2,"int (_, *gains, *level_control, *filters, rate): sets the codec up for a sound: gains, level control, filters; with a mark in the settings no filters: their gains 0 and the filters off, so that the gains don't count then; observed: runs; inferred: the rest, from its code"
+0x082443f0,thumb,aud_mp3_demux_make,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x08244492,thumb,aud_mp3_demux_free,audio,L1,inferred: from its code and what it calls
+0x082444b0,thumb,aud_mp3_demux_run,audio,L1,inferred: from its code and what it calls
+0x082444da,thumb,aud_mp3_demux_stop,audio,L1,inferred: from its code and what it calls
+0x08244534,thumb,aud_mp3_demux_seek,audio,L1,inferred: from its code and what it calls
+0x08244566,thumb,aud_mp3_demux_position_get,audio,L1,inferred: from its code
+0x082445c0,thumb,aud_decode_input_get,audio,L1,inferred: from its code and what it calls
+0x082448c2,thumb,aud_mp3_decoder_make,audio,L1,"inferred: from its code, what it calls and the texts it uses"
+0x0824496a,thumb,aud_mp3_decoder_free,audio,L1,inferred: from its code and what it calls
+0x08244988,thumb,aud_mp3_decoder_run,audio,L1,inferred: from its code and what it calls
+0x082449ac,thumb,aud_mp3_decoder_stop,audio,L1,inferred: from its code and what it calls
+0x082449dc,thumb,aud_mp3_decoder_pause,audio,L1,inferred: from its code and what it calls
+0x08244a0c,thumb,aud_mp3_decoder_position_get,audio,L1,inferred: from its code
+0x08244a1e,thumb,aud_mp3_decoder_seek,audio,L1,inferred: from its code and what it calls
+0x08244bc8,thumb,aud_dsp_record_write,audio,L1,inferred: from its code and what it calls
+0x08244bf2,thumb,aud_dsp_record_start_ask,audio,L1,inferred: from its code and what it calls
+0x08244c16,thumb,aud_dsp_record_block_ask,audio,L1,inferred: from its code and what it calls
+0x08257430,thumb,aud_mp3_file_length_find,audio,L1,inferred: from its code and what it calls
+0x082574d8,thumb,aud_mp3_file_frame_next,audio,L1,inferred: from its code and what it calls
+0x08257796,thumb,aud_mp3_file_position_get,audio,L1,inferred: from its code and what it calls
+0x0825786c,thumb,aud_mp3_file_position_set,audio,L1,inferred: from its code and what it calls
+0x082579c6,thumb,aud_mp3_file_reader_make,audio,L1,inferred: from its code and what it calls
+0x08257b60,thumb,aud_mp3_file_reader_free,audio,L1,inferred: from its code and what it calls
+0x08257b8c,thumb,aud_mp3_dsp_begin,audio,L1,inferred: from its code and what it calls
+0x08257baa,thumb,aud_mp3_dsp_decode,audio,L1,inferred: from its code and what it calls
+0x08257bfa,thumb,aud_mp3_dsp_end,audio,L1,inferred: from its code and what it calls
+0x08257c0e,thumb,aud_mp3_dsp_free,audio,L1,inferred: from its code and what it calls
+0x08257c28,thumb,aud_mp3_dsp_make,audio,L1,inferred: from its code and what it calls

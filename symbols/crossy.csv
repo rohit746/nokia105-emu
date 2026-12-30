@@ -1,0 +1,41 @@
+address,kind,name,module,level,evidence
+0x080b5e88,thumb,crossy_timer_stop_2,crossy,L1,inferred: from its code and what it calls
+0x080b5e9c,thumb,crossy_state_keep,crossy,L1,inferred: from its code and what it calls
+0x080b5eaa,thumb,crossy_state_restore,crossy,L1,inferred: from its code and what it calls
+0x080b5ec8,thumb,crossy_is_over,crossy,L1,inferred: from its code
+0x080b5eda,thumb,crossy_sound_play,crossy,L1,inferred: from its code and what it calls
+0x080b5ef6,thumb,crossy_begin,crossy,L1,inferred: from its code and what it calls
+0x080b6066,thumb,crossy_nothing_0b6066,crossy,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x080b6076,thumb,crossy_key_1,crossy,L1,inferred: from its code
+0x080b607a,thumb,crossy_key_2,crossy,L1,inferred: from its code
+0x080b607e,thumb,crossy_key_3,crossy,L1,inferred: from its code
+0x080b6082,thumb,crossy_key_4,crossy,L1,inferred: from its code
+0x080b6086,thumb,crossy_pause,crossy,L1,inferred: from its code and what it calls
+0x080b60a4,thumb,crossy_camera_move,crossy,L1,inferred: from its code and what it calls
+0x080b620e,thumb,crossy_place_add,crossy,L1,inferred: from its code
+0x080b62d0,thumb,crossy_place_to_screen,crossy,L1,inferred: from its code and what it calls
+0x080b6328,thumb,crossy_hits_tree,crossy,L1,inferred: from its code and what it calls
+0x080b63b4,thumb,crossy_chicken_move,crossy,L1,inferred: from its code and what it calls
+0x080b6548,thumb,crossy_cars_move,crossy,L1,inferred: from its code and what it calls
+0x080b65d6,thumb,crossy_logs_move,crossy,L1,inferred: from its code and what it calls
+0x080b666a,thumb,crossy_coin_taken,crossy,L1,inferred: from its code and what it calls
+0x080b6726,thumb,crossy_car_hits,crossy,L1,inferred: from its code and what it calls
+0x080b680a,thumb,crossy_train_hits,crossy,L1,inferred: from its code and what it calls
+0x080b6898,thumb,crossy_chicken_draw,crossy,L1,inferred: from its code and what it calls
+0x080b699e,thumb,crossy_car_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6a20,thumb,crossy_log_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6b06,thumb,crossy_train_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6b9c,thumb,crossy_tree_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6c16,thumb,crossy_row_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6dca,thumb,crossy_world_draw,crossy,L1,inferred: from its code and what it calls
+0x080b6e9c,thumb,crossy_car_new,crossy,L1,inferred: from its code and what it calls
+0x080b6ecc,thumb,crossy_train_new,crossy,L1,inferred: from its code and what it calls
+0x080b6efc,thumb,crossy_coin_new,crossy,L1,inferred: from its code and what it calls
+0x080b6f2e,thumb,crossy_tree_new,crossy,L1,inferred: from its code and what it calls
+0x080b6f60,thumb,crossy_row_fill,crossy,L1,inferred: from its code and what it calls
+0x080b7212,thumb,crossy_row_new,crossy,L1,inferred: from its code
+0x080b723a,thumb,crossy_world_grow,crossy,L1,inferred: from its code and what it calls
+0x080b72e4,thumb,crossy_step,crossy,L1,inferred: from its code and what it calls
+0x080b7426,thumb,crossy_resume,crossy,L1,inferred: from its code and what it calls
+0x080b7436,thumb,crossy_is_paused,crossy,L1,inferred: from its code
+0x080b7450,thumb,crossy_timer_stop,crossy,L1,inferred: from its code and what it calls
