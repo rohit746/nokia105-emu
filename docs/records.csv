@@ -147,8 +147,8 @@ sim_abilities,0x000,2,length,how many bytes follow,inferred,0x0823f4f0
 sim_abilities,0x002,256,abilities,a bit for each thing that the phone can do for the SIM card's applications,inferred,0x0823f4f0
 stack_messages_count,0x000,1,count,the number,inferred,0x080802a0 0x08080f86
 stack_messages messages,0x000,4,sim,"which SIM, from 0",inferred,0x08076c7c
-stack_messages messages,0x004,1,state,"0 free, 1 read, 2 unread, 3 draft, 4 to 7 in the list of sent ones: 4 is sent, what tells the others apart isn't known",observed,0x08076c7c 0x08080f40
-stack_messages messages,0x005,1,reference,"the packet's reference, which the network's report repeats; 0xff for a received one",inferred,0x080777f0
+stack_messages messages,0x004,1,state,"0 free, 1 read, 2 unread, 3 draft, 4 to 7 in the list of sent ones: 4 no report is wanted, 5 it hasn't come, 6 it has, what 7 is for isn't known",observed,0x08076c7c 0x08080f40
+stack_messages messages,0x005,1,reference,"the packet's reference, which the network's report repeats; 0 for one that came over the air, and 0xff for one that message_record_make makes",observed,0x080777f0 0x08076c7c
 stack_messages messages,0x006,12,centre,"the message centre: a length, the kind of number and its digits; empty when none",inferred,0x08076d40 0x08074e1c
 stack_messages messages,0x012,175,packet,"the message as it goes over the air, 3GPP 23.040: who, when, the alphabet, the header of a part and the text",observed,0x080777f0 0x08076768 0x080751f8
 stack_messages messages,0x0c1,30,unknown_c1,0 in all that the phone wrote,,0x08076c7c
@@ -388,7 +388,7 @@ cphs_on,0x000,1,on,0 leaves those files alone,inferred,0x08065aa0 0x08067302 0x0
 broadcasts_on_default,0x000,1,on,whether broadcasts are on at first,inferred,0x081cc6ee
 delivery_reports_default,0x000,1,on,whether delivery reports are on at first,inferred,0x08037306
 character_support_default,0x000,1,value,"1 or 2 starts it with 0, any other with 1",inferred,0x080372ac
-network_time_in_messages,0x000,1,on,0 writes the phone's clock over it,inferred,0x08213c2c 0x080377b6 0x08075730
+network_time_in_messages,0x000,1,on,0 writes the phone's clock over it,observed,0x08213c2c 0x080377b6 0x08075730
 radio_band,0x000,2,settings,the settings of the radio's search,inferred,0x04017c86
 input_setting_default,0x000,1,value,what item 0xdb1 starts with,inferred,0x08190482
 time_format_default,0x000,4,value,what item 0xdac starts with,inferred,0x0819144e

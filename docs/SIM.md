@@ -76,14 +76,13 @@ With the made-up network ([NETWORK.md](NETWORK.md)) the phone also asks for thes
   `SUBSCRIBER.authenticate(challenge)` with 16 random bytes and gets the 4 bytes that the
   card will answer with and the 8 of the key for the air. The algorithm (HMAC-SHA-256, cut
   short) and the key are made up: every operator has its own.
+- **Messages that come in**, while the phone has no room of its own for them: it writes them on the card (`6f3c`, `make sms`).
 - **Writing** the key for the air (`6f20`), where the phone registered (`6f7e`) and the channels
   of the cells (`6f74`).
 
 The card can do these, but nothing in the runs asks for them:
 
 - **Writing** forbidden networks (`6f7b`).
-- **A message that comes in** and is saved on the card. What is written in the phone it keeps
-  itself.
 - SEEK and SLEEP, which the firmware has not used at all.
 
 Not on the card: call charges (so there is no INCREASE), cell broadcast settings,

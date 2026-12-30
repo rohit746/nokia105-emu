@@ -61,12 +61,14 @@ import sdio  # noqa: E402
 import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
+import sms  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
 import tuner  # noqa: E402
 import uart  # noqa: E402
 import usb  # noqa: E402
 import usbhost  # noqa: E402
+import ussd  # noqa: E402
 import watchdog  # noqa: E402
 from options import BLOCKS_PER_MS, DEFAULT_BATTERY_MV, NO_BLOCKS, ROOT, SWITCHES, parse_args  # noqa: E402
 
@@ -194,9 +196,10 @@ ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
 
 
 class Machine:
-    def __init__(self, args, boot=1, base_out=None, terminals=None, sim_card=None, network=None):
+    def __init__(self, args, boot=1, base_out=None, terminals=None, sim_card=None, network=None, centre=None):
         """boot counts the times the phone was switched on in this session, and
-        terminals, sim_card and network are those of the boot before; see successor()."""
+        terminals, sim_card, network and centre (its short messages) are those of the boot before; see successor().
+        A network that is given has the services that it came with."""
         self.boot = boot
         self.base_out = base_out or args.out
         if boot > 1:
@@ -274,8 +277,12 @@ class Machine:
         self.explain = faults.Explainer(faults.Code(self.read_code), ROOT / "symbols", args.out / "fault.txt")
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
-        self.network = network or (cell.made_up(args.cell) if args.cell is not None else None)
-        self.network_log = None
+        self.network, self.centre = network, centre
+        if not network and args.cell is not None:
+            self.network = cell.made_up(args.cell)
+            self.centre = sms.Centre(self.network)
+            ussd.Services(self.network)
+        self.network_log = self.message_log = None
         self.dsp = self.make_dsp()
         if self.network:
             if network:
@@ -283,6 +290,9 @@ class Machine:
             self.network_log = open(args.out / "network.log", "w")
             self.network.log = lambda line: self.network_log.write(f"{self.nblocks // BLOCKS_PER_MS:8d} ms  {line}\n")
             self.dsp.cells.update({its.channel: its for its in self.network.cells})
+        if self.centre:
+            self.message_log = open(args.out / "messages.log", "w", encoding="utf-8")
+            self.centre.clock, self.centre.changed = lambda: self.pmic.clock(), self.message_changed
         if self.sfc.page:
             self.dsp.use_native(self.uc, self._guard, ctypes.addressof(self.sfc.page) + sfc.Page.epoch.offset)
         self.busmon = busmon.BusMonitor(self)
@@ -311,6 +321,8 @@ class Machine:
         for terminal in self.terminals if boot == 1 else ():
             print(f"UART {terminal.number}: {terminal.path}")
         self.uarts = uart.Uarts(self, args.out, self.terminals)
+        for at_ms, sender, text in args.sms:
+            self.schedule(at_ms * BLOCKS_PER_MS, lambda s=sender, t=text: self.centre.send(s, t))
         for at_ms, number, data in args.uart_send:
             self.schedule(at_ms * BLOCKS_PER_MS, lambda n=number, d=data: self.uarts.give(n, d))
         self.usb_log = open(args.out / "usb.log", "w")
@@ -674,7 +686,7 @@ class Machine:
 
     def inject(self, action, arg):
         """Queue a key press/release, a headset or charger plug change, a
-        battery voltage or bytes for a UART; safe to call from another thread."""
+        battery voltage, bytes for a UART or a message (sender, text); safe to call from another thread."""
         self.inputs.append((action, arg))
         self.input_ready.set()
         self.clock.deadline = 0     # stop at the next block to take it
@@ -690,8 +702,16 @@ class Machine:
                 self.battery.set_mv(arg)
             elif action == "uart":
                 self.uarts.give(*arg)
+            elif action == "message":
+                self.centre.send(*arg)
             else:
                 (self.keypad.press if action == "press" else self.keypad.release)(arg)
+
+    def message_changed(self, message):
+        """OUT/messages.log has the short messages both ways, a line each time that one's state changes."""
+        if not self.message_log.closed:         # the live window can send one while the phone is off
+            self.message_log.write(f"{self.nblocks // BLOCKS_PER_MS:8d} ms  {message}\n")
+            self.message_log.flush()
 
     # looking at the kernel (threadx.py)
 
@@ -1259,6 +1279,8 @@ class Machine:
             steps.append(self.sim_log.close)
         if self.network_log:
             steps.append(self.network_log.close)
+        if self.message_log:
+            steps.append(self.message_log.close)
         if not getattr(self, "_skip_outputs", False):
             steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
@@ -1295,8 +1317,9 @@ class Machine:
         args.tasks = []
         args.force = []
         args.uart_send = []
+        args.sms = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals,
-                          sim_card=self.sim.card, network=self.network)
+                          sim_card=self.sim.card, network=self.network, centre=self.centre)
         machine.regs.update(self.pmic.kept(self.restarted))
         if self.restarted:       # the RAM never lost its power, and the firmware runs code it left there
             for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)):

@@ -7,6 +7,7 @@ from pathlib import Path
 import adi
 import cell
 import keypad
+import sms
 import uart
 
 ROOT = Path(__file__).resolve().parent
@@ -79,6 +80,19 @@ def uart_script(text):
         return uart.script(text)
     except (ValueError, SyntaxError):
         raise argparse.ArgumentTypeError(f"expected MS:N:TEXT, for UART 0 or 1, got {text!r}") from None
+
+
+def short_message(text):
+    """MS:FROM:TEXT -> (ms, sender, text)"""
+    ms, _, rest = text.partition(":")
+    sender, colon, words = rest.partition(":")
+    if not colon:
+        raise argparse.ArgumentTypeError(f"expected MS:FROM:TEXT, got {text!r}")
+    try:
+        sms.check(sender, words)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+    return number(ms), sender, words
 
 
 def adc_reading(text):
@@ -157,6 +171,10 @@ def parse_args(argv=None, parser=None, **defaults):
                    help="start a made-up GSM network around the phone, which exists only in the emulator (cell.py, "
                         "network.py) and knows the card of --sim-card; DBM is how loud the nearer of its two cells is, "
                         "-110 to -47 (default: no cell, so no coverage; -60 without DBM); OUT/network.log has what they say")
+    p.add_argument("--sms", type=short_message, action="append", default=[], metavar="MS:FROM:TEXT",
+                   help="with --cell, send the phone a short message at emulated time MS; FROM is a number or a name of up "
+                        "to 11 letters, and a long TEXT goes in parts; give the option again for more; OUT/messages.log "
+                        "has what the phone got and sent")
     p.add_argument("--memory-card", action="store_true",
                    help="start with an empty made-up memory card in the slot that the firmware looks for "
                         "(sdcard.py), though this phone has none (default: no card)")
@@ -197,6 +215,8 @@ def parse_args(argv=None, parser=None, **defaults):
             p.error(f"{args.dump / name} not found: dump your phone first (docs/DUMPING.md) or pass --dump DIR")
     if args.max_blocks < 1:
         p.error("--max-blocks must be at least 1")
+    if args.sms and args.cell is None:
+        p.error("--sms needs the network of --cell")
     if args.charge_minutes <= 0:
         p.error("--charge-minutes must be more than 0")
     args.adc = {adi.ADC_BATTERY_TEMP: adi.BATTERY_TEMP_RAW, **dict(args.adc)}

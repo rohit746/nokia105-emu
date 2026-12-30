@@ -83,6 +83,9 @@ Works:
 - A made-up GSM network, with `--cell`: the phone finds a cell, registers with that card, shows the signal's bars and
   the network's name, answers when it is called and moves on to a louder cell. The network exists only in the emulator
   ([docs/NETWORK.md](docs/NETWORK.md)).
+- Short messages on that network, both ways: long ones in parts, delivery reports, and codes such as `*100#`. Send the
+  phone one from the live window (`m`) or with `--sms`, and see there what it sent
+  ([docs/NETWORK.md](docs/NETWORK.md#short-messages)).
 - USB: with `--computer` a small simulated computer is plugged in, which finds the
   phone's two serial ports. It isn't a connection to your own computer.
 - A console: the phone takes AT commands and diagnostic packets on its two UARTs, and after an
@@ -104,7 +107,7 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No messages, USSD or calls: the made-up network refuses them. The DSP's program doesn't run; `dsp.py` answers in
+- No calls: the made-up network refuses them. The DSP's program doesn't run; `dsp.py` answers in
   its place, without speech. Without `--cell` there is no cell to find: "No service" with `--sim-card`, else "No SIM card".
 - No camera.
 - No vibration. The codec makes a low tone for it, whose strength isn't known;
@@ -156,6 +159,7 @@ Click the keys on the phone in the window, or use the keyboard:
 | `p` | plug / unplug the charger |
 | `-` / `=` | battery 0.1 V lower / higher |
 | `t` | show / hide a second window with what the phone's kernel is doing, brought up to date twice a second |
+| `m` | show / hide a window with the short messages, and a line to send the phone one (with `--sim-card --cell`) |
 
 The Screenshot and Record buttons under the phone do the same.
 
@@ -171,6 +175,7 @@ same options and saves every new screen to `out/frames/`.
 | `--headset` | boot with a headset plugged in |
 | `--sim-card [FILE]` | boot with a made-up SIM card in the slot, whose PIN is 1234; FILE keeps what the phone writes on it for the next run ([more](docs/SIM.md)) |
 | `--cell [DBM]` | start a made-up GSM network around the phone, only in the emulator, which knows that card; DBM is how loud its nearer cell is, -110 to -47 (default -60); `out/network.log` has what they say ([more](docs/NETWORK.md)) |
+| `--sms MS:FROM:TEXT` | with `--cell`: send the phone a short message at emulated time MS; FROM is a number or a name of up to 11 letters; give the option again for more; `out/messages.log` has what the phone got and sent ([more](docs/NETWORK.md#short-messages)) |
 | `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
 | `--computer` | start with the cable to a simulated computer plugged in, which reads what the phone is over USB; `out/usb.log` says what it asked ([more](docs/HARDWARE.md#usb-0x90000000)) |
 | `--serial-ports` | have the phone open its AT port on UART 0 and its diagnostic port on UART 1, which its own settings leave closed ([more](#talking-to-the-phone)) |
@@ -476,10 +481,11 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
 | `dsp.py`, `dspmem.c` | what the DSP answers: its upload, the start, the power sweep, the search for a cell, and blocks to and from one ([docs/DSP.md](docs/DSP.md)) |
 | `cell.py`, `lapdm.py`, `network.py`, `gsm.py` | the made-up GSM network, in layers: its cells, the link, who is registered, and the messages ([docs/NETWORK.md](docs/NETWORK.md)) |
+| `sms.py`, `ussd.py` | its short messages, and the codes and supplementary services that it answers |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py`, `tests/test_teaksleigh.py`, `tests/test_dsprom.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_messages.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py`, `tests/test_teaksleigh.py`, `tests/test_dsprom.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -500,6 +506,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
 | `tools/cell_runs.py` | what the phone does with the made-up network: that it registers, step by step, and what it shows (`make cell`) |
+| `tools/message_runs.py` | what the phone does with that network's short messages and codes (`make sms`) |
 | `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |
 | `tools/flashimage.py`, `tools/lzma_pack.py`, `tools/dspimage.py` | the firmware in the flash and the DSP's programs in it: taken apart and built again, byte for byte, compressed streams included (`make image`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |

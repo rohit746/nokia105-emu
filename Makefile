@@ -31,10 +31,10 @@ libtracehook.$(EXT): tracehook.c
 PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox, its program and its ROM, the resources, the
-# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card and the made-up network
+# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network and its messages
 # against your dump, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell
+test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -57,6 +57,7 @@ unit: all
 	$(PYTHON) -I tests/test_filepack.py
 	$(PYTHON) -I tests/test_simcard.py
 	$(PYTHON) -I tests/test_network.py
+	$(PYTHON) -I tests/test_messages.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -137,6 +138,10 @@ sim: all
 cell: all
 	$(PYTHON) -I tools/cell_runs.py check
 
+# and with its short messages and codes: gets and sends them, in parts, with reports, and asks and answers
+sms: all
+	$(PYTHON) -I tools/message_runs.py check
+
 # symbols/veneer.csv against the firmware
 veneers: all
 	$(PYTHON) -I tools/veneers.py check
@@ -156,4 +161,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms veneers rebuild test-update
