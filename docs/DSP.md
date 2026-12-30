@@ -3,7 +3,8 @@
 How the ARM of the Nokia 105 (TA-1423, SC6531E) and its DSP talk: the memory they share at
 `0x30000000`, the commands and answers in it, the interrupts, and who waits for what. It is
 written from the ARM's side. The DSP's own code is in [DSP-CODE.md](DSP-CODE.md). It doesn't run in the
-emulator: `dsp.py` answers in its place, as far as layer 1 needs until it searches a cell.
+emulator: `dsp.py` answers in its place, as far as layer 1 needs to register with a network and to rest on a cell. Speech
+and sound aren't there.
 
 - [dsp-memory.csv](dsp-memory.csv): the layout, a row for each field, with the functions of the
   firmware that write and read it.
@@ -18,7 +19,7 @@ emulator: `dsp.py` answers in its place, as far as layer 1 needs until it search
 | `seen` | |
 |---|---|
 | `observed` | the phone does it in the emulator |
-| `played` | it does it only in the session of `tools/dspplay.py` that has a made-up cell |
+| `played` | it does it only with the made-up network ([NETWORK.md](NETWORK.md)), in the sessions `cell` and `late` of `tools/dspplay.py` |
 | `inferred` | read in the code only |
 
 What `dsp.py` answers is made up from what the firmware does with it. So `observed` and `played` say how the
@@ -37,7 +38,7 @@ as to a copy. Every access has to fall into a field whose row names its function
 
 Before this page none had one: there was no list of messages, and 72 of the 337 were at places
 that no page named. 40 more instructions, in the copies and in the functions for speech, only get
-the pointer from their callers. The sessions agree: each of the 62 blocks of code that touch the
+the pointer from their callers. The sessions agree: each of the 90 blocks of code that touch the
 memory in them is one that the finder has, at the place it says.
 
 What it can't see are pointers that come in a structure of another task and calls of a function
@@ -67,7 +68,7 @@ writes is written until it reads back right and read until two readings agree, s
 | `+0xfa0` | levels by receive path | 7 of 4 bytes | `+0xfbc`, `+0xfbe` |
 | `+0xfda` | words for the start, the sleep, and the two ways past layer 1 (`+0xfe0`, `+0xff0`) | | |
 
-**The rings** work alike (observed for commands, messages, frames and levels, played for received blocks). The number behind the
+**The rings** work alike (observed for commands, messages, frames and levels, played for blocks both ways). The number behind the
 entries is the place of the last one written, so the writer adds one, fills that entry and then
 moves the number; the other side keeps the place of the last one it took. A ring is empty when both
 are the same.
@@ -125,10 +126,21 @@ next. So these two, the number that moves and the message 04, keep layer 1 going
 A mark is one of the bits 9 to 14 of the frame's first halfword, together with bit 15. That the DSP hands
 the six bits back as they are is inferred. It fits everything that sets one: the frame of an access
 burst has the bit whose signal says that the burst was sent (`0x0404b4be`, `0x0404840e`), the last
-one before a change of the channel the bit whose signal starts that change (`0x0402de56`).
+one before a change of the channel the bit whose signal starts that change (`0x0402de56`). With such marks the
+phone registers.
 
 The kinds of frames are in the catalogue. Two of them are what a phone without a network does:
-`0b` measures up to six channels, and `09` searches a cell for 13 frames.
+`0b` measures up to six channels, and `09` searches a cell for 13 frames. On a cell it receives (`02`), sends (`05`) and
+asks for a channel (`06`, or `07` when the frame is also to receive).
+
+**Whose numbers.** After a search the ARM works out by how much the cell's numbers differ from its own (`0x040491ec`). When it
+camps on a cell it takes the cell's as its own and changes those of the queued frames as well (`0x04046270`). So the number in a
+frame isn't what the DSP can listen by. `dsp.py` goes by the time: it counts frames from the moment the phone is switched on, and a
+cell knows what it sends in each.
+
+**A block takes four frames**, and their bursts are numbered in bits 0 and 1 of `+2` for a received one, 2 and 3 for one that is
+sent. Which block is sent is in bits 12 to 15 of `+6`, by the kinds of the ring at `+0x240`: 1 the slow channel's, 2 an SDCCH's
+(`0x0404c786`).
 
 **Frames that last.** A sleep and a search are one frame in the ring and take the time of many. Their number is
 that of the last frame they cover: the next one queued has the number behind it, and the first one queued
@@ -155,6 +167,8 @@ Played here means the search session with one answer left out, `tools/dspplay.py
 | `+0x23e` moving, or the message 04 | nothing is queued any more, no limit (played for 30 s) |
 | levels in the ring at `+0x5c0` | the sweep goes round for 3 s and ends with nothing; radio resources stops layer 1 and tries again 3 s later (played) |
 | message 05 for levels that are there | the sweep takes them all the same with the message 04, a little later; what comes while 29 of them wait is lost (played) |
+| the byte and the frame of an access burst in the message 04 | with another number of the frame the phone stops (inferred, `0x0404840e`) |
+| the level of the cell that a paging block came from | the bars stay as they were when the phone camped (played) |
 | message 08, or a block, for a search | layer 1 waits; radio resources asks again after 1 s and then 9 s (played) |
 | `+0xfda` other than 0x5a5a | 2.6 ms are lost at each wake (inferred, `0x400000c0`) |
 | the answer at `+0xfe4` | after 30 ms the DSP counts as dead: an assertion's dump leaves its memory out (observed) |
@@ -183,13 +197,21 @@ channels, reports them (0x1e13), gets the request to search (0x0c08) and queues 
    (`0x04055af2`).
 7. The commands 1d, 27, 2f and 3b have to be taken from the ring; nothing waits for an answer.
 
-Then the search itself:
+Then the search itself, and the cell:
 
-8. **Frames of the kind 09**: the message 08 with the cell's place, from the frame's `+0x14`, when
-   nothing is there. When there is, a block of the type 1 and the message 01. The session `cell` does that for one
-   made-up cell, whose code layer 1 reports (0x1e18).
-9. **Frames of the kind 02** with a type at `+0x02`: a block of that type after the fourth burst.
-   In the session `cell` they ask for its system information, and radio resources gets it (0x1e16).
+8. **Frames of the kind 09**: the message 08 with the cell's place, from the frame's `+0x14`, when nothing is there. When there is, a
+   block of the type 1 and the message 01. The block says in which of the 13 frames the burst came, from 1, as the ARM works out the
+   cell's time from that (`0x040491ec`), and at `+0x0e` how much later than here the cell's frames begin.
+9. **Frames of the kind 02** with a type at `+0x02`: a block of that type after the fourth burst, or one that says that it came
+   broken. A paging block has to name the SIMs of the frame's `+0x14` from bit 12 of `+0x0a` on, or it isn't counted (`0x04049c56`).
+10. **A level for each channel in any frame**, that of the received one included. Layer 1 leaves its own cell out when it chooses
+    what else to measure (`0x04055466`), so without it the signal's bars never change while the phone rests (played).
+11. **Command 04**: take the block at `+0x240`. It goes out with the next four frames that send its kind.
+12. **Frames of the kinds 06 to 08**: the message 04 with the mark 0x10, the burst's byte in b and the number of its frame in c and d.
+    With another number than the one asked for the phone stops (`0x0404840e`).
+13. **Commands 05 and 1e**: a cipher, which counts from the frame with bit 8 of `+0x02` on.
+14. **Bit 15 of a frame's `+0x08`**: the message 03 with the level and the quality of the own channel, for the report to the
+    network (`0x04048ab2`).
 
 **Without a cell** (observed): every channel is as loud as noise, -105 dBm. The phone sweeps all channels three
 times, searches 140 of them one after another, 87 ms for each, and rests for 3 s. Then it begins again. A whole
@@ -202,12 +224,18 @@ So would 06, and 19, whose function nothing sets.
 
 ## A cell
 
-`dsp.py` hears what is in `Dsp.cells`, by channel; a run has none. The top of the file says what a cell has: a level, its
-synchronisation burst and its blocks, both by the number of the frame. The session `cell` plugs in the least of them.
+`dsp.py` hears what is in `Dsp.cells`, by channel; a run has none unless `--cell` asks for them. The top of the file says what a cell has.
+The one of `cell.py` belongs to a whole network, which the phone registers with: [NETWORK.md](NETWORK.md). To it goes what the phone sends:
+access bursts and blocks, each with the frame of its last burst as the cell counts them.
 
-What a fake cell needs beyond that are the content of its system information, the blocks of the common channel,
-and the access burst: a frame of the kinds 06 to 08 has to end in the message 04 with the exact number of the burst's frame,
-or the phone stops (`0x0404840e`). `dsp.py` hands nothing of what the phone sends to a cell yet.
+**No frame in time** (played, the session `late`). When a phone on a cell hasn't queued the next frame, the DSP can't wait, or
+the phone's numbers would fall behind the cell's. So `dsp.py` sleeps for four frames and sends the message 1a in the last of them. Layer 1
+drops what it queued meanwhile, adds 4 to its number and sends the command 01 with a = 1 (`0x0402e9d8`, `0x040548e8`), and the next paging
+block is whole. When a second 1a comes with no message 04 that wants frames between them, the phone stops (seen with a
+request that was 40 ms late; NV item 0x1f has how many it bears). In no run without such a delay did the ring run dry.
+
+**One SIM's frames** (command 02 with less than 0xff). `dsp.py` makes empty frames of those in the ring that are for no other SIM. Layer 1
+goes on with the marks of the others (`0x04051542`), so the marks have to stay. No run sends it, as this phone has one SIM.
 
 ## The sessions
 
@@ -218,10 +246,11 @@ or the phone stops (`0x0404840e`). `dsp.py` hands nothing of what the phone send
 |---|---|
 | `silent.txt` | with a DSP that answers no table, 12 s: one command, and no answer |
 | `search.txt` | the phone as it is, which finds nothing: the start, layer 1's own sweep, the one that radio resources asks for, and the first search |
-| `cell.txt` | one made-up cell: from the second sweep's report to its first block of system information |
+| `cell.txt` | the made-up network and a card without a PIN: from the second sweep's report until the phone has registered and rests |
+| `late.txt` | the same phone at rest, whose request for more frames comes 28 ms late once |
 
 There is nothing of the firmware's in them. The program, the patch and the tables show only as a number of
-halfwords in a command, and gains are left out. The blocks and levels are ours.
+halfwords in a command, and gains are left out. The blocks and levels are ours, and the last two are of a phone with nothing of its owner.
 
 ## What is uncertain
 
@@ -232,12 +261,12 @@ halfwords in a command, and gains are left out. The blocks and levels are ours.
   them and by their numbers, not by what the DSP does. Several belong to sound. None of them is waited for.
 - **Three messages do nothing** (22 to 24), and two only become signals that layer 1 ignores
   (02 and 07). The phone never says what they are.
-- **Message 1a** is about frames that went by in the DSP's sleep. When exactly it sends one can't
-  be read here, and too many of them stop the phone. `dsp.py` does without it.
-- **Quality and time in a received block**, `+0x0a`, `+0x0e` and `+0x10`: `dsp.py` leaves them 0.
-  Neighbours and a camped cell will need real ones.
+- **When a real DSP sends the message 1a.** What the phone does with one fits a DSP that found no frame ready, and four
+  frames for each. That it happens then, and not at other times too, is inferred.
+- **The quality in a received block.** The low byte of `+0x0a` is kept for each cell, and one that has any, among the strongest, is read again
+  first (`0x04046b3c`). That of `+0x10` counts wrong bits (`0x04049aa8`). `dsp.py` leaves both 0: nothing is ever wrong.
+- **The time in it**, `+0x0e`, is only used for a handover, which no run has (`0x040484a2`).
 - **The halves of a sweep.** `dsp.py` gives the levels of a frame at once. A real DSP is
   likely to be a frame or two late, and layer 1 takes them with either message.
 - **How long an answer takes.** The 2 ms for a table, 1 ms for a stop and 0.1 ms until a command is taken are made up.
   Nothing in the code says what a real DSP needs.
-- **The command 02 for one SIM**, with less than 0xff: no run sends it. `dsp.py` reports it and lets the frames go on.

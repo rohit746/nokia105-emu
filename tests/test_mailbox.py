@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tests")]
+import cell  # noqa: E402
 import dsp  # noqa: E402
 import dspaccess  # noqa: E402
 import dspplay  # noqa: E402
@@ -215,10 +216,23 @@ class Forgetful(unittest.TestCase):
         self.assertEqual(self.said("levels"), ([0x0f, 0x0a, 0, 5, 4, 8], 0))
         self.assertEqual({"frames", "levels", *dspplay.MESSAGES_LEFT_OUT}, set(dspplay.WITHOUT))
 
+    def test_one_that_comes_late(self):
+        machine = test_dsp.Arm()
+        machine.dsp = dspplay.Forgetful(machine, late=(20, 28))
+        machine.writes = machine.dsp.registers()[1]
+        machine.reset(rom=False)
+        machine.send(1)
+        for _ in range(8):
+            machine.queue(0x8200)
+        machine.run(60)
+        times = [ms for ms, *_ in machine.heard]
+        self.assertEqual(len(times), 8)
+        self.assertAlmostEqual(times[-1] - (times[3] + dsp.FRAME_MS), 28, 1)        # the fifth, by so much
+
     def test_a_burst(self):
         """By the formula of 0x0405767e."""
         for frame in (11, 1326 + 21, 2715647 - 50 + 31, 51 * 26 * 700 + 51 * 3 + 41):
-            a, b, c, d = dspplay.sync_burst(0x15, frame)
+            a, b, c, d = cell.sync_burst(0x15, frame)
             t1, t2, t3 = (a & 3) << 9 | b << 1 | c >> 7, c >> 2 & 0x1f, ((c & 3) << 1 | d & 1) * 10 + 1
             self.assertEqual((a >> 2, t1, t2, t3), (0x15, frame // 1326, frame % 26, frame % 51))
 
@@ -272,7 +286,7 @@ class Sessions(unittest.TestCase):
     def test_no_words_of_the_firmware(self):
         """A command says how many words lie ready, and nothing holds the words."""
         self.assertEqual({line[1] for lines in self.sessions.values() for line in lines},
-                         {"command", "message", "frame", "level", "block", "state", "signal"})
+                         {"command", "message", "frame", "level", "block", "sent", "access", "state", "signal"})
         for lines in self.sessions.values():
             for line in lines:
                 self.assertLessEqual(len(line), 2 + 14)

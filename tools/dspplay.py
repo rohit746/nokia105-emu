@@ -10,8 +10,11 @@ usage: .venv/bin/python -I tools/dspplay.py run SESSION [--without ANSWER] [--ms
 
   silent    the DSP answers no table: layer 1 waits for the first answer
   search    the phone as it is, with no cell anywhere: both power sweeps, and the search for a cell on the first channel
-  cell      one cell, made up: its synchronisation burst is found and its system information is read;
-            its file begins when the second sweep is reported, as all before goes as in "search"
+  cell      the network of cell.py, with a card that asks for no PIN: the phone finds its cells, reads them,
+            registers and rests again; its file begins when the second sweep is reported, as all before
+            goes as in "search". It is a phone with nothing of its owner (nv_items.home)
+  late      the same phone on its cell, whose request for more frames comes too late once: its file begins
+            when the DSP says that it slept for want of them, and ends with the next paging block, which is whole
 
 --without leaves one kind of answer out: tables, slept, stopped, frames, wanted,
 levels, measured or search.
@@ -24,6 +27,8 @@ A line of a session's file is the time in ms, what it is, and numbers in hexadec
             channels in it without their gains, "-" where there is none
   level     channel, level, and how the measurement went, from the ring at +0x5c0
   block     the type, whether it is broken, the frame, and the cell, from the ring at +0x40c
+  sent      the kind of a block that the phone sent, and how many bytes it has, from the ring at +0x240
+  access    the byte of an access burst, and its frame
   state     layer 1's state, from now on
   signal    a signal of layer 1's, of T_P_RRA's or for T_P_RRC, by its number
 
@@ -40,12 +45,16 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
+import cell  # noqa: E402
 import dsp  # noqa: E402
 import dsp_extract  # noqa: E402
 import emu  # noqa: E402
 import ledger  # noqa: E402
+import nv_items  # noqa: E402
 import options  # noqa: E402
+import savedphone  # noqa: E402
+import simcard  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn import arm_const as arm  # noqa: E402
 
@@ -58,39 +67,19 @@ WITHOUT = "tables", "slept", "stopped", "frames", "wanted", "levels", "measured"
 MESSAGES_LEFT_OUT = {"tables": 0x0f, "slept": 0x0a, "stopped": 0x00, "measured": 0x05, "search": 0x08, "wanted": 0x04}
 
 
-class MadeUpCell:
-    """A cell that is there, and no more: its bursts say which one it is, and
-    all its blocks are empty."""
-    level = 60 << 4
-
-    def __init__(self, code):
-        self.code = code
-
-    def sync(self, number):
-        """As if the phone's frames were the cell's own: the second of the five such bursts in 51 frames."""
-        return sync_burst(self.code, number - number % 51 + 11)
-
-    def block(self, kind, number):
-        return bytes([0x55, 0x06, 0x1b])
-
-
-CHANNEL, CELL = 20, MadeUpCell(5)
-
-
-def sync_burst(code, frame):
-    """The bytes of a synchronisation burst, as 0x0405767e takes them apart."""
-    t1, t2, t3 = frame // 1326, frame % 26, (frame % 51 - 1) // 10
-    return bytes([code << 2 | t1 >> 9 & 3, t1 >> 1 & 0xff, (t1 & 1) << 7 | t2 << 2 | t3 >> 1 & 3, t3 & 1])
-
-
 class Forgetful(dsp.Dsp):
-    """The DSP without some of its answers."""
+    """The DSP without some of its answers. late: from when on one message 04 that
+    wants frames comes late, and by how much, in ms."""
 
-    def __init__(self, machine, cells=None, without=()):
-        self.without = set(without)
+    def __init__(self, machine, cells=None, without=(), late=None):
+        self.without, self.late = set(without), late
         super().__init__(machine, cells)
 
     def message(self, number, *values):
+        if self.late and number == 0x04 and values[0] & 1 and self.m.nblocks >= self.late[0] * MS:
+            (_, ms), self.late = self.late, None
+            self.later(ms, lambda: self.message(number, *values))
+            return
         if not any(MESSAGES_LEFT_OUT.get(what) == number for what in self.without):
             super().message(number, *values)
 
@@ -105,11 +94,11 @@ class Forgetful(dsp.Dsp):
 class Session(emu.Machine):
     """The phone, and what goes by between it and its DSP."""
 
-    def __init__(self, args, cells=None, without=(), until=None):
+    def __init__(self, args, without=(), until=None, late=None, **given):
         args.trace_limit, args.trace_after = 1, 1 << 62     # so that every access comes through Python
         self.lines, self.touched, self.until = [], set(), until
-        self.make_dsp = lambda: Forgetful(self, cells, without)
-        super().__init__(args)
+        self.make_dsp = lambda: Forgetful(self, without=without, late=late)
+        super().__init__(args, **given)
         self.dsp.note = self.note
         for address, function in ((SIGNAL_SEND, self.signal), (STATE_SET, self.state)):
             self.uc.hook_add(UC_HOOK_CODE, self._guard(function), begin=address, end=address)
@@ -140,31 +129,43 @@ class Session(emu.Machine):
 
 
 def found(signal, times=1):
-    """Whether a session has had a signal so often: its end."""
+    """Whether a session has had a signal so often: its end. One that T_P_RRA hands on counts twice."""
     return lambda lines: lines[-1][1:3] == ("signal", signal) and sum(x[1:3] == ("signal", signal) for x in lines) == times
 
 
 class Plan(NamedTuple):
-    """What a session is: the cells there are, the answers left out, when it
-    ends, and after how many ms at the latest."""
-    cells: dict
+    """What a session is: whether there is a network, and a card in the phone, the
+    answers left out, when it ends, and after how many ms at the latest."""
+    network: bool
     without: tuple
     until: object
     ms: int
+    late: tuple = None  # of Forgetful
 
 
-SESSIONS = {"silent": Plan({}, ("tables",), None, 12_000), "search": Plan({}, (), found("1e19"), 6_000),
-            "cell": Plan({CHANNEL: CELL}, (), found("1e16"), 6_000)}
-SKIPPED = {"cell": ("signal", "1e13")}      # what a file begins with
+SLEPT = "message", "1a", "0", "0", "0", "0"
+SESSIONS = {"silent": Plan(False, ("tables",), None, 12_000), "search": Plan(False, (), found("1e19"), 6_000),
+            "cell": Plan(True, (), found("1e14", 4), 30_000),
+            "late": Plan(True, (), lambda lines: lines[-1][1:3] == ("block", "9") and SLEPT in (line[1:] for line in lines),
+                         30_000, late=(14_000, 28))}
+SKIPPED = {"cell": ("signal", "1e13"), "late": SLEPT}      # what a file begins with
 
 
 def play(name, without=(), ms=None):
     """(the lines of a session, the places it touched, why it ended, the DSP's
     program)"""
     plan = SESSIONS[name]
+    more, given = [], {}
     with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()):
-        machine = Session(options.parse_args(["--rtc-time", RTC, "--out", out, "--max-blocks", str((ms or plan.ms) * MS)]),
-                          plan.cells, (*plan.without, *without), None if ms else plan.until)
+        if plan.network:
+            dump = options.default_dump() / "flash.bin"
+            saved = savedphone.SavedPhone(Path(out) / "phone", dump, log=lambda _: None)
+            saved.save(nv_items.home(dump.read_bytes()))
+            card = simcard.Card()
+            card.pins[simcard.PIN].on = False
+            more, given = ["--state", str(saved.path), "--sim-card"], dict(sim_card=card, network=cell.made_up())
+        machine = Session(options.parse_args(["--rtc-time", RTC, "--out", out, "--max-blocks", str((ms or plan.ms) * MS), *more]),
+                          (*plan.without, *without), None if ms else plan.until, plan.late, **given)
         machine.run()
     if machine.failed:
         raise SystemExit(f"{name}: the emulator failed: {machine.stop_reason}")
