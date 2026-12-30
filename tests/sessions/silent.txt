@@ -1,6 +1,6 @@
 1706.24 signal 1e12
 1706.49 signal 1e12
-1773.52 command 0 0 10 0 0
+1773.57 command 0 0 10 0 0
 1926.09 signal 1e09
 3368.92 signal 1e08
 3369.11 signal 1202

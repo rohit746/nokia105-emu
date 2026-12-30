@@ -26,7 +26,7 @@ first,last,size,fixed,name,owner,holds,seen,readers,writers,evidence
 0x001b,0x001b,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
 0x001c,0x001c,9,yes,camping_bonus,protocol stack,setting,observed,0x0807ff7e,,what makes a weak cell more welcome: 0x0824b19c reads it by the pointer that the stack keeps
 0x001d,0x001e,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
-0x001f,0x001f,1,yes,sleep_limit,layer1,factory,inferred,0x0404a6ce,,up to 4: from which number layer 1 counts the DSP's messages 0x1a down
+0x001f,0x001f,1,yes,sleep_limit,layer1,factory,observed,0x0404a6ce,,up to 4: from which number layer 1 counts the DSP's messages 0x1a down
 0x0020,0x0022,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"
 0x0023,0x0023,1,yes,,unknown,unknown,,,,"the fixed NV has it, and only what copies all of that is known to read it"
 0x0024,0x0027,,,,unknown,unknown,,,,"no function is known to read or write it, and the phone has none"

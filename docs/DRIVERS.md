@@ -99,9 +99,8 @@ Lines 66 and 69 are the RTC and the EIC of the PMIC, which share line 36.
 Lines 18 and 19 are registered only when a UART is opened, and the phone's
 serial ports are the USB's unless `--serial-ports` says otherwise ([HARDWARE.md](HARDWARE.md), "UARTs"). Line 44 is registered
 while the radio is on. FIQ 27 is registered at the end of what the DSP's
-thread does first, to watch a word of the shared memory (inferred, from
-`0x0402cd44`): no run gets there without a DSP, but for those of `tools/dspplay.py`, which plays
-one ([DSP.md](DSP.md)). The cases `uart`, `eic` and
+thread does first, to watch a word of the shared memory (`0x0402cd44`,
+[DSP.md](DSP.md)). The cases `uart`, `eic` and
 `bus-monitor` open them. The firmware registers all the others itself, by the
 time the home screen is there.
 

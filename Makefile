@@ -6,7 +6,7 @@ EXT = so
 endif
 CC ?= cc
 
-all: liblzma_sprd.$(EXT) liblzma_pack.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libtracehook.$(EXT)
+all: liblzma_sprd.$(EXT) liblzma_pack.$(EXT) libblockclock.$(EXT) libsfcregs.$(EXT) libdspmem.$(EXT) libtracehook.$(EXT)
 
 liblzma_sprd.$(EXT): lzma_sprd.c third_party/lzmadec.h
 	$(CC) -O2 -shared -fPIC -Ithird_party -o $@ lzma_sprd.c
@@ -21,6 +21,9 @@ libblockclock.$(EXT): blockclock.c
 
 libsfcregs.$(EXT): sfcregs.c
 	$(CC) -O2 -shared -fPIC -o $@ sfcregs.c
+
+libdspmem.$(EXT): dspmem.c
+	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $@ dspmem.c
 
 libtracehook.$(EXT): tracehook.c
 	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $@ tracehook.c
@@ -43,6 +46,7 @@ unit: all
 	$(PYTHON) -I tests/test_nvstore.py
 	$(PYTHON) -I tests/test_records.py
 	$(PYTHON) -I tests/test_formats.py
+	$(PYTHON) -I tests/test_dsp.py
 	$(PYTHON) -I tests/test_mailbox.py
 	$(PYTHON) -I tests/test_dspdis.py
 	$(PYTHON) -I tests/test_flashimage.py
@@ -125,6 +129,6 @@ test-update: all
 
 clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
-		libsfcregs.dylib libsfcregs.so libtracehook.dylib libtracehook.so
+		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
 
 .PHONY: all clean test unit regress progress tracks messages mailbox dspcode resources interface storage records formats image sim veneers rebuild test-update
