@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<compiler_spec>
+  <data_organization>
+    <machine_alignment value="2"/>
+    <default_alignment value="2"/>
+    <default_pointer_alignment value="2"/>
+    <pointer_size value="2"/>
+    <short_size value="2"/>
+    <integer_size value="2"/>
+    <long_size value="4"/>
+    <long_long_size value="8"/>
+    <float_size value="4"/>
+    <double_size value="8"/>
+  </data_organization>
+  <global>
+    <range space="code"/>
+    <range space="data"/>
+  </global>
+  <stackpointer register="sp" space="data"/>
+  <returnaddress>
+    <varnode space="stack" offset="0" size="2"/>
+  </returnaddress>
+  <!-- inferred from the program: what callers load and what functions save -->
+  <default_proto>
+    <prototype name="default" extrapop="1" stackshift="1">
+      <input>
+        <pentry minsize="1" maxsize="5"><register name="a0"/></pentry>
+        <pentry minsize="1" maxsize="5"><register name="a1"/></pentry>
+        <pentry minsize="1" maxsize="5"><register name="b0"/></pentry>
+        <pentry minsize="1" maxsize="5"><register name="b1"/></pentry>
+        <pentry minsize="1" maxsize="500" align="2"><addr offset="2" space="stack"/></pentry>
+      </input>
+      <output>
+        <pentry minsize="1" maxsize="5"><register name="a0"/></pentry>
+      </output>
+      <unaffected>
+        <register name="sp"/>
+        <register name="r0"/>
+        <register name="r1"/>
+        <register name="r3"/>
+        <register name="r4"/>
+        <register name="r5"/>
+        <register name="r7"/>
+        <register name="y0"/>
+        <register name="sv"/>
+        <register name="cfgi"/>
+        <register name="cfgj"/>
+        <register name="sat"/>
+        <register name="page"/>
+        <register name="ps"/>
+        <register name="s"/>
+        <register name="md0"/>
+        <register name="md1"/>
+        <register name="md2"/>
+        <register name="md3"/>
+        <register name="md4"/>
+        <register name="md5"/>
+        <register name="bcn"/>
+        <register name="lc"/>
+        <register name="lc1"/>
+        <register name="lc2"/>
+        <register name="lc3"/>
+      </unaffected>
+      <killedbycall>
+        <register name="a1"/>
+        <register name="b0"/>
+        <register name="b1"/>
+        <register name="r2"/>
+        <register name="p0"/>
+        <register name="x0"/>
+        <register name="repc"/>
+        <register name="mixp"/>
+        <register name="zf"/>
+        <register name="mf"/>
+        <register name="nf"/>
+        <register name="vf"/>
+        <register name="cf"/>
+        <register name="ef"/>
+        <register name="lf"/>
+        <register name="rf"/>
+      </killedbycall>
+    </prototype>
+  </default_proto>
+</compiler_spec>

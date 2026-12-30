@@ -1,0 +1,140 @@
+pattern,evidence,effect,note
+0000 0000 0000 0000,inferred,,
+0000 0000 0010 0000,inferred,push(inst_next); call [2:2];,a call of the vector 2; nothing says what it does with interrupts
+0100 1001 1000 xxxx,observed,swap({x});,
+1001 010a 110s snnn,observed,if (nf) goto <end>; twice({a}); build {n}; rf = {n:reg} == 0; <end>,
+101o oooa pppp pppp,observed,"{o}({a}, {p});",
+100o oooa 100s snnn,observed,"{o}({a}, {n});",
+1000 oooa 101r rrrr,observed,"{o}({a}, {r});",
+100o oooa 101r rrrr,observed,"{o}({a}, {r});","no source says what tst0, msu, addh and their like do with a0, a1 and p0h: no effect"
+1011 1010 pppp pppp,observed,sqr({p});,
+1001 1010 100s snnn,observed,sqr({n});,
+1001 1010 101r rrrr,observed,sqr({r});,
+1101 010a 1111 1ooo,observed,"{o}({a}, {w});",
+1101 010a 1101 1ooo,observed,"{o}({a}, {w});",
+1000 oooa 1100 0000,observed,"{o}({a}, {w});",
+1100 oooa vvvv vvvv,observed,"{o}({a}, {v});",and leaves bits 8 to 15 as they are
+0100 oooa 0vvv vvvv,observed,"{o}({a}, {v});",
+1110 ooo1 pppp pppp,observed,"{o}({p}, {w});",
+1000 ooo0 111s snnn,observed,"{o}({n}, {w});",
+1000 ooo1 111r rrrr,observed,"{o}({r}, {w});","no source says what this does with a0, a1 and pc: no effect"
+1111 bbbb pppp pppp,observed,zf = (({p} >> {b}) & 1) != 0;,
+1001 bbbb 001s snnn,observed,zf = (({n} >> {b}) & 1) != 0;,
+1001 bbbb 000r rrrr,observed,zf = (({r} >> {b}) & 1) != 0;,
+1001 bbbb 0001 1000,inferred,zf = ((a0l >> {b}) & 1) != 0;,"the lower half, as with every other register"
+1000 aooo 000s snnn,observed,y0 = {n}; x0 = {w}; {o}({a});,
+1000 000o 000s snnn,observed,y0 = {n}; x0 = {w}; {o}();,
+1000 000o 001s snnn,observed,x0 = {n}; {o}();,
+1000 000o 010r rrrr,observed,x0 = {r}; {o}();,
+1101 000o 0tts syxx,inferred,y0 = {y}; x0 = {x}; {o}();,"the parts are measured, but not with two addresses"
+1110 0000 pppp pppp,observed,x0 = {p}; mpy();,
+1000 aooo 001s snnn,observed,x0 = {n}; {o}({a});,
+1000 aooo 010r rrrr,observed,x0 = {r}; {o}({a});,
+1101 aooo 0tts syxx,inferred,y0 = {y}; x0 = {x}; {o}({a});,"the parts are measured, but not with two addresses"
+1110 aoo0 pppp pppp,observed,x0 = {p}; {o}({a});,
+0000 1000 vvvv vvvv,observed,x0 = {v}; mpy();,
+1101 000a 1tts syxx,inferred,subtract_product({a}); y0 = {y}; x0 = {x}; mul_ss();,"the parts are measured, but not with two addresses"
+1001 000a 110s snnn,observed,subtract_product({a}); y0 = {n}; x0 = {w}; mul_ss();,
+011a 0111 oooo cccc,observed,when({c}); {o}({a}); <end>,
+011b 1111 0ooo cccc,observed,when({c}); {o}({b}); <end>,
+0100 1001 11ab 0000,observed,"limited({b}, {a});",
+0000 111a pppp pppp,observed,"divide_step({a}, {p});",
+1101 aa10 1bb0 cccc,observed,"when({c}); shift_sv({b}, {a}); <end>",
+1001 aa1b b1vv vvvv,observed,"shift({b}, {a}, {v});",
+1001 0100 0110 000b,observed,exponent({b});,
+1001 000a 0110 000b,observed,exponent({b}); {a} = sext(sv);,
+1001 1100 010s snnn,observed,local v:5 = sext({n}) << 16; exponent(v);,
+1001 100a 010s snnn,observed,local v:5 = sext({n}) << 16; exponent(v); {a} = sext(sv);,
+1001 0100 010r rrrr,observed,exponent({r:high});,
+1001 000a 010r rrrr,observed,exponent({r:high}); {a} = sext(sv);,
+1000 010a 011s s000,observed,"local at:2 = r0; build {s}; choose({a}, {a:other}, {a} s<= {a:other}, at);",
+1000 011a 011s s000,observed,"local at:2 = r0; build {s}; choose({a}, {a:other}, {a} s< {a:other}, at);",
+1000 100a 011s s000,observed,"local at:2 = r0; build {s}; choose({a}, {a:other}, {a:other} s<= {a}, at);",
+1000 101a 011s s000,observed,"local at:2 = r0; build {s}; choose({a}, {a:other}, {a:other} s< {a}, at);",
+1000 000a 011s s000,observed,"local at:2 = r0; build {s}; local v:5 = sext(*[data]:2 at); choose({a}, v, {a} s<= v, at);",
+1000 001a 011s s000,observed,"local at:2 = r0; build {s}; local v:5 = sext(*[data]:2 at); choose({a}, v, {a} s< v, at);",
+0100 0001 10hh cccc,inferred,"jump({c}, {far});",
+0101 0ddd dddd cccc,inferred,"jump({c}, {d});",
+0100 0001 11hh cccc,inferred,when({c}); push(inst_next); call {far}; <end>,"one word for the address, as the program has it"
+0001 0ddd dddd cccc,inferred,when({c}); push(inst_next); call {d}; <end>,"one word for the address, as the program has it"
+1101 010a 1000 0000,inferred,local to:2 = {a}; push(inst_next); call [to];,"one word for the address, as the program has it"
+0100 0101 1000 cccc,inferred,when({c}); local to:2; pop(to); return [to]; <end>,"one word for the address, as the program has it"
+0100 0101 1100 cccc,inferred,when({c}); local to:2; pop(to); ie = 1; return [to]; <end>,"one word for the address, as the program has it"
+0100 0101 1101 cccc,inferred,when({c}); local to:2; pop(to); ie = 1; context_restore(); return [to]; <end>,"one word for the address, as the program has it"
+1101 0111 1000 0000,inferred,local to:2; pop(to); delayslot(4); return [to];,the two words behind it run first; when it reads the stack is a guess
+1101 0111 1100 0000,inferred,local to:2; pop(to); ie = 1; delayslot(4); return [to];,the two words behind it run first; when it reads the stack is a guess
+0000 1001 vvvv vvvv,inferred,local to:2; pop(to); sp = sp + {v}; return [to];,"one word for the address, as the program has it"
+0101 1100 vvvv vvvv,inferred,enter_block({v});,the jump back is in the effect of the last instruction of the block
+0101 1101 0hhr rrrr,inferred,enter_block({r});,the jump back is in the effect of the last instruction of the block
+1101 0011 1100 0000,inferred,leave_block();,the program always jumps out of the block next
+0000 1100 vvvv vvvv,inferred,repc = {v};,the jump back is in the effect of the next instruction; repc counts down behind it and not before it
+0000 1101 000r rrrr,inferred,repc = {r};,the jump back is in the effect of the next instruction; repc counts down behind it and not before it
+1101 0011 1000 0000,inferred,context_store();,which registers change places is from teakra
+1101 0011 1001 0000,inferred,context_restore();,which registers change places is from teakra
+0100 0011 1100 0000,inferred,ie = 0;,
+0100 0011 1000 0000,inferred,ie = 1;,
+0100 1011 10vv vvvv,inferred,bank({v});,
+0100 1101 1000 00vv,observed,local n:2 = {v}; ps = n:1;,
+1101 1011 1vvv vvvv,observed,cfgi = (cfgi & 0xff80) | ({v} & 0x7f);,
+1101 1111 1vvv vvvv,observed,cfgj = (cfgj & 0xff80) | ({v} & 0x7f);,
+0000 0100 vvvv vvvv,observed,local n:2 = {v}; page = n:1;,
+0000 001v vvvv vvvv,observed,cfgi = (cfgi & 0x7f) | ({v} << 7);,
+0000 101v vvvv vvvv,observed,cfgj = (cfgj & 0x7f) | ({v} << 7);,
+0101 1111 0100 0000,inferred,push({w});,
+0101 1110 010r rrrr,inferred,push({r:sat});,
+0101 1110 011r rrrr,inferred,"local v:2; pop(v); load({r}, v);",
+0000 0000 100s snnn,observed,build {n}; rf = {n:reg} == 0;,
+0000 0000 101s snnn,observed,build {n}; rf = {n:reg} == 0;,
+1101 aa10 1bb1 0000,observed,{b} = {a}; flags({b});,
+1101 aa10 1001 1000,inferred,dvm = {a:sat};,a register that only keeps its value: teakra has no effect for it
+1101 aa10 1101 1000,observed,x0 = {a:sat};,
+0011 aaa0 pppp pppp,observed,{p} = {a:sat};,
+1101 010a 1011 1100,observed,{w} = {a:sat};,
+1101 010a 1001 1100,observed,{w} = {a:sat};,
+1101 110a 1vvv vvvv,observed,{v} = {a:sat};,
+1101 010a 1011 1000,observed,"load({a}, {w});",
+011a a001 pppp pppp,observed,"load({a}, {p});",
+011a aa10 pppp pppp,observed,"load({a}, {p});",
+011a 0101 pppp pppp,inferred,{a:whole} = ({a:whole} & 0xff00000000) | (zext({p}) << 16); flags({a:whole});,the extension stays and the lower half is cleared
+011r rr00 pppp pppp,observed,"load({r}, {p});",
+0110 1101 pppp pppp,observed,sv = {p};,
+1101 0100 1aa1 0001,inferred,"load({a}, dvm);",a register that only keeps its value: teakra has no effect for it
+1101 0100 1aa1 0010,inferred,"local v:2; get_icr(v); load({a}, v);",
+0101 111b 0010 0000,observed,"load({b}, {w});",
+0101 1110 000r rrrr,observed,"load({r}, {w});",
+0100 1111 100v vvvv,inferred,local v:2; get_icr(v); v = (v & 0xffe0) | {v}; set_icr(v);,only the lowest five bits
+001a 0101 vvvv vvvv,observed,"load({a}, {v});",
+0010 1001 vvvv vvvv,inferred,ext0 = {v};,what the register does in this chip is unknown
+0010 1101 vvvv vvvv,inferred,ext1 = {v};,what the register does in this chip is unknown
+0011 1001 vvvv vvvv,inferred,ext2 = {v};,what the register does in this chip is unknown
+0011 1101 vvvv vvvv,inferred,ext3 = {v};,what the register does in this chip is unknown
+001r rr11 vvvv vvvv,observed,"load({r}, {v});",
+0000 0101 vvvv vvvv,observed,sv = {v};,
+001a 0001 vvvv vvvv,observed,"load({a}, {v});",
+1101 010a 1001 1000,observed,"load({a}, {w});",
+1101 100a 1vvv vvvv,observed,"load({a}, {v});",
+1001 100b 110s snnn,observed,"load({b}, {n});",
+0001 11rr rrrs snnn,observed,"load({r}, {n});",
+0100 0111 111r rrrr,inferred,"local v:2 = *[data]:2 sp; load({r}, v);",
+0100 0111 110r rrrr,observed,"load({r}, mixp);",
+0010 rrr0 pppp pppp,observed,{p} = {r};,
+0100 1111 110r rrrr,inferred,local v:2 = {r:sat}; set_icr(v);,
+0101 1110 100r rrrr,observed,mixp = {r:sat};,
+0001 10rr rrrs snnn,observed,local v:2 = {r:sat}; build {n}; {n} = v;,
+0001 1011 00as snnn,inferred,local v:2 = {a:low}; build {n}; {n} = v;,"the lower half, as with every other register"
+0101 1110 11br rrrr,observed,"load({b}, {r:sat});",
+0101 10dd dddr rrrr,observed,"load({d}, {r:sat});","the product goes to a0 or a1, by the lowest bit of the other register"
+0101 10dd ddd1 100a,inferred,"load({d}, {a:low});","the lower half, as with every other register"
+1101 0100 1aa1 0000,observed,"load({a}, repc);",
+0111 1101 pppp pppp,observed,{p} = sv;,
+1101 0100 1aa1 0011,observed,"load({a}, x0);",
+0101 1111 1tts syxx,inferred,{y} = {x};,
+0000 0000 01ar rrrr,inferred,"load({r}, *[code]:2 {a});",
+0000 011t txxs snnn,inferred,local v:2 = {n}; build {x}; {x} = v;,
+011a a011 pppp pppp,observed,"local v:5 = sext({p}); shift_sv({a}, v);",
+0000 0001 1aas snnn,observed,"local v:5 = sext({n}); shift_sv({a}, v);",
+0000 0001 0aar rrrr,observed,"local v:5 = sext({r}); shift_sv({a}, v);",
+0100 rrr0 1aav vvvv,observed,"local v:5 = sext({r}); shift({a}, v, {v});",
+1000 10aa 011m m1ss,missing,undefined_effect();,"its address registers are named by ar0 and ar1, which a TeakLite lacks"
+1001 110a 111s snnn,observed,"local v:4 = zext({n}) + 0x8000; cf = v[16,1]; vf = 0; {a} = zext(v:2); flags({a});",
+1001 110a 110r rrrr,observed,"round({a}, {r});",

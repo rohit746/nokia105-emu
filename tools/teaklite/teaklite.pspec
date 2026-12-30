@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<processor_spec>
+  <programcounter register="pc"/>
+  <data_space space="data"/>
+  <!-- What the DSP's program sets at its start and in nearly all functions, for the decompiler: stores
+       don't saturate, the page is 0, products aren't shifted, shifts are arithmetic, addresses don't
+       wrap and no block repeats yet. docs/DSP-CODE.md says where that doesn't hold; there, set these
+       registers for the range (Set Register Values). -->
+  <context_data>
+    <tracked_set space="code">
+      <set name="sat" val="1"/>
+      <set name="page" val="0"/>
+      <set name="ps" val="0"/>
+      <set name="s" val="0"/>
+      <set name="md0" val="0"/>
+      <set name="md1" val="0"/>
+      <set name="md2" val="0"/>
+      <set name="md3" val="0"/>
+      <set name="md4" val="0"/>
+      <set name="md5" val="0"/>
+      <set name="bcn" val="0"/>
+    </tracked_set>
+  </context_data>
+  <register_data>
+    <register name="contextreg" hidden="true"/>
+    <register name="repeated" hidden="true"/>
+    <register name="end1" hidden="true"/>
+    <register name="end2" hidden="true"/>
+    <register name="pushed" hidden="true"/>
+    <register name="start" hidden="true"/>
+  </register_data>
+  <default_symbols>
+    <symbol name="reset" address="code:0000" entry="true"/>
+    <symbol name="trap" address="code:0002" entry="true"/>
+    <symbol name="nmi" address="code:0004" entry="true"/>
+    <symbol name="int0" address="code:0006" entry="true"/>
+    <symbol name="int1" address="code:000e" entry="true"/>
+    <symbol name="int2" address="code:0016" entry="true"/>
+  </default_symbols>
+  <default_memory_blocks>
+    <memory_block name="data" start_address="data:0000" length="131072" initialized="false"/>
+  </default_memory_blocks>
+</processor_spec>

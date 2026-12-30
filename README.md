@@ -425,7 +425,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 |---|---|
 | [docs/DUMPING.md](docs/DUMPING.md) | Dumping `flash.bin` and `bootrom.bin` from an SC6531E phone with `spd_dump`, and unpacking the firmware for Ghidra |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | SC6531E memory map, peripheral register layouts, interrupts, ThreadX internals and firmware addresses |
-| [docs/DSP-CODE.md](docs/DSP-CODE.md) | The DSP's program: CEVA TeakLite code, how that was measured, the disassembler and its instruction table |
+| [docs/DSP-CODE.md](docs/DSP-CODE.md) | The DSP's program: CEVA TeakLite code, how that was measured, the disassembler and its instruction table, and the processor module for Ghidra |
 | [docs/NETWORK.md](docs/NETWORK.md) | The made-up GSM network: its cells and layers, and how the phone registers |
 | [docs/BOOT.md](docs/BOOT.md) | Cold boot path from the SC6531E boot ROM and first boot stage to the first ThreadX task |
 | [docs/FLASH.md](docs/FLASH.md) | Byte-by-byte map of the 4 MB NOR flash, LZMA pages and NV item storage |
@@ -477,7 +477,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py`, `tests/test_teaksleigh.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -491,7 +491,8 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/mailbox.py`, `tools/dspaccess.py` | every access to the memory shared with the DSP: checks `docs/dsp-memory.csv` and `docs/dsp-messages.csv` against the code (`make mailbox`) |
 | `tools/dspplay.py` | what goes by between the phone and its DSP, also with an answer left out or with the made-up network; `tests/sessions/` has it |
 | `tools/dspdis.py`, `tools/teak.py` | disassembles the DSP's program, and measures which instruction set it has (`make dspcode`); the table of its instructions, `docs/teak-instructions.csv` ([docs/DSP-CODE.md](docs/DSP-CODE.md)) |
-| `tools/teakra_check.py`, `tools/teakra_dump.cpp` | compare that table with another disassembler, which isn't part of the repository |
+| `tools/dspghidra.py`, `tools/teaksleigh.py`, `tools/teaklite/` | the processor module of the DSP for Ghidra, made from that table and `docs/teak-effects.csv`; the DSP's program in a project of its own; `make dspghidra` checks both |
+| `tools/teakra_check.py`, `tools/teakra_dump.cpp`, `tools/teak_effects.py`, `tools/teakra_effects.cpp` | compare that table and those effects with teakra, which isn't part of the repository (`make dspeffects`) |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
@@ -520,8 +521,9 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
   peripherals that made this possible.
 - [GBATEK](https://problemkaputt.de/gbatek.htm) by Martin Korth: the
   encodings of the DSP's instructions. And
-  [teakra](https://github.com/wwylele/teakra): the disassembler that ours is
-  compared with.
+  [teakra](https://github.com/wwylele/teakra) by wwylele: the disassembler and
+  the interpreter that ours are compared with, and most of what is known here
+  of what the instructions do.
 - [Unicorn](https://www.unicorn-engine.org/),
   [Capstone](https://www.capstone-engine.org/) and
   [Pillow](https://python-pillow.org/).

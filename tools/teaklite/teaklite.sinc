@@ -1,0 +1,422 @@
+# The registers of a TeakLite and what its operations do, for the SLEIGH specification that
+# tools/teaksleigh.py makes from docs/teak-instructions.csv, docs/teak-operands.csv and
+# docs/teak-effects.csv. docs/DSP-CODE.md says where the effects are from.
+#
+# An accumulator has ACC bits, kept here with their sign in the 40 bits of a register. A result
+# that needs more than ACC bits isn't cut off: only rotations and the logical shift to the right
+# depend on where the accumulator ends. The specification has ACC, and what follows from it: SIGN, the
+# number of the highest bit; PAD, the bits above; MASK, all bits; LEAST, the lowest number.
+
+define endian=little;
+define alignment=2;
+define space code     type=ram_space      size=2 wordsize=2 default;
+define space data     type=ram_space      size=2 wordsize=2;
+define space register type=register_space size=2;
+
+define register offset=0x00 size=5 [ a0 ];
+define register offset=0x00 size=2 [ a0l a0h ];
+define register offset=0x04 size=1 [ a0e ];
+define register offset=0x08 size=5 [ a1 ];
+define register offset=0x08 size=2 [ a1l a1h ];
+define register offset=0x0c size=1 [ a1e ];
+define register offset=0x10 size=5 [ b0 ];
+define register offset=0x10 size=2 [ b0l b0h ];
+define register offset=0x14 size=1 [ b0e ];
+define register offset=0x18 size=5 [ b1 ];
+define register offset=0x18 size=2 [ b1l b1h ];
+define register offset=0x1c size=1 [ b1e ];
+# the product: 32 bits and their sign
+define register offset=0x20 size=5 [ p0 ];
+
+define register offset=0x40 size=2 [ r0 r1 r2 r3 r4 r5 r6 r7 x0 y0 sp pc sv lc repc mixp
+                                     cfgi cfgj dvm ext0 ext1 ext2 ext3 ];
+# the counts of the blocks around the one that lc counts
+define register offset=0x70 size=2 [ lc1 lc2 lc3 ];
+# what banke exchanges
+define register offset=0x78 size=2 [ r0b r1b r4b cfgib ];
+
+# The parts of st0, st1, st2 and icr. Z M N V C E L R are the flags; sat is 1 where a store of an
+# accumulator doesn't saturate; s selects the logical shift; md0 to md5 turn on modulo addressing;
+# bcn is how many blocks repeat
+define register offset=0x100 size=1 [ zf mf nf vf cf ef lf rf
+                                      sat ie im0 im1 im2 ps page s
+                                      md0 md1 md2 md3 md4 md5 ou0 ou1
+                                      iu0 iu1 ip0 ip1 ip2 nmic ic0 ic1 ic2 bcn ];
+# what cntx keeps
+define register offset=0x140 size=1 [ zfs mfs nfs vfs cfs efs lfs rfs
+                                      sats im0s im1s im2s pss pages ss
+                                      md0s md1s md2s md3s md4s md5s ];
+
+define register offset=0x200 size=4 [ contextreg ];
+# all of these hold for one address only
+define context contextreg
+    repeated=(0,0)   noflow         # rep is right before
+    end1=(1,1)       noflow         # a block ends here, if this instruction has one word
+    end2=(2,2)       noflow         # a block ends here, if it has two
+    pushed=(3,3)     noflow         # push of a constant is right before: a jump to a register calls
+    start=(8,23)     noflow         # where the block begins that ends here
+;
+
+define pcodeop undefined_effect;
+
+
+# flags and stores
+
+macro flags(v) {
+    zf = v == 0;
+    mf = v s< 0;
+    ef = v != sext(v:4);
+    nf = zf | (!ef & ((((v >> 31) ^ (v >> 30)) & 1) != 0));
+}
+
+macro overflow(v) {
+    vf = v;
+    lf = lf | vf;
+}
+
+# one of the halves of an accumulator on its way to a register or to memory
+macro saturated(v, acc, by) {
+    local over:1 = !sat & (acc != sext(acc:4));
+    local pick:4 = 0 - zext(over);
+    local limit:4 = 0x7fffffff ^ (0 - zext(acc s< 0));
+    local all:4 = (acc:4 & ~pick) | (limit & pick);
+    lf = lf | over;
+    v = all(by);
+}
+
+macro limited(to, from) {
+    local over:1 = from != sext(from:4);
+    local limit:4 = 0x7fffffff ^ (0 - zext(from s< 0));
+    local v:5 = from;
+    if (!over) goto <fits>;
+    v = sext(limit);
+    lf = 1;
+    <fits>
+    flags(v);
+    to = v;
+}
+
+
+# arithmetic: the second operand has all 40 bits here, and 16 in those below
+
+macro add40(acc, v) {
+    cf = carry(acc, v);
+    overflow(scarry(acc, v));
+    acc = acc + v;
+    flags(acc);
+}
+
+macro cmp40(acc, v) {
+    local d:5 = acc - v;
+    cf = acc < v;
+    overflow(sborrow(acc, v));
+    zf = acc == v;
+    mf = acc s< v;
+    ef = d != sext(d:4);
+    nf = zf | (!ef & ((((d >> 31) ^ (d >> 30)) & 1) != 0));
+}
+
+macro sub40(acc, v) {
+    local by:5 = v;
+    cmp40(acc, by);
+    acc = acc - by;
+}
+
+macro or40(acc, v)  { acc = acc | v; flags(acc); }
+macro and40(acc, v) { acc = acc & v; flags(acc); }
+macro xor40(acc, v) { acc = acc ^ v; flags(acc); }
+
+macro add(acc, v)  { local w:5 = sext(v); add40(acc, w); }
+macro sub(acc, v)  { local w:5 = sext(v); sub40(acc, w); }
+macro cmp(acc, v)  { local w:5 = sext(v); cmp40(acc, w); }
+macro cmpu(acc, v) { local w:5 = zext(v); cmp40(acc, w); }
+macro addl(acc, v) { local w:5 = zext(v); add40(acc, w); }
+macro subl(acc, v) { local w:5 = zext(v); sub40(acc, w); }
+macro addh(acc, v) { local w:5 = sext(v) << 16; add40(acc, w); }
+macro subh(acc, v) { local w:5 = sext(v) << 16; sub40(acc, w); }
+macro or(acc, v)   { local w:5 = zext(v); or40(acc, w); }
+macro and(acc, v)  { local w:5 = zext(v); and40(acc, w); }
+macro xor(acc, v)  { local w:5 = zext(v); xor40(acc, w); }
+macro tst0(acc, v) { zf = (acc:2 & v) == 0; }
+macro tst1(acc, v) { zf = (acc:2 & ~v) == 0; }
+
+# and with eight bits leaves bits 8 to 15 as they are, but the flags say otherwise
+macro and_short(acc, v) {
+    local w:5 = acc & zext(v);
+    flags(w);
+    acc = w | (acc & 0xff00);
+}
+
+
+# sixteen bits of memory or a register: v is replaced, and w is the constant
+
+macro set(v, w)  { local t:2 = v | w;  v = t; zf = t == 0; mf = t s< 0; }
+macro rst(v, w)  { local t:2 = v & ~w; v = t; zf = t == 0; mf = t s< 0; }
+macro chng(v, w) { local t:2 = v ^ w;  v = t; zf = t == 0; mf = t s< 0; }
+macro addv(v, w) {
+    local t:2 = v;
+    local wide:4 = sext(t) + sext(w:2);
+    cf = carry(t, w);
+    t = t + w;
+    v = t;
+    zf = t == 0;
+    mf = wide s< 0;
+}
+macro cmpv(v, w)  { local t:2 = v; cf = t < w; zf = t == w; mf = t s< w; }
+macro subv(v, w)  { local u:2 = v; cmpv(u, w); v = u - w; }
+macro tst0v(v, w) { zf = (v & w) == 0; }
+macro tst1v(v, w) { zf = (~v & w) == 0; }
+
+
+# products
+
+macro product(v) { v = (p0 s>> zext(ps == 1)) << ((ps >> 1) + zext(ps == 3)); }
+
+macro mul_ss() { local t:4 = sext(x0) * sext(y0); p0 = sext(t); }
+macro mul_us() { local t:4 = zext(x0) * sext(y0); p0 = sext(t); }     # x0 has no sign
+macro mul_su() { local t:4 = sext(x0) * zext(y0); p0 = sext(t); }     # y0 has none
+macro mul_uu() { local t:4 = zext(x0) * zext(y0); p0 = zext(t); }
+
+# first the product of before goes to the accumulator, then the factors are multiplied
+macro mpy()       { mul_ss(); }
+macro mpysu()     { mul_us(); }
+macro mac(acc)    { local v:5; product(v); add40(acc, v); mul_ss(); }
+macro macsu(acc)  { local v:5; product(v); add40(acc, v); mul_us(); }
+macro macus(acc)  { local v:5; product(v); add40(acc, v); mul_su(); }
+macro macuu(acc)  { local v:5; product(v); add40(acc, v); mul_uu(); }
+macro maa(acc)    { local v:5; product(v); v = v s>> 16; add40(acc, v); mul_ss(); }
+macro maasu(acc)  { local v:5; product(v); v = v s>> 16; add40(acc, v); mul_us(); }
+macro subtract_product(acc) { local v:5; product(v); sub40(acc, v); }
+
+macro msu(acc, v)  { local x:2 = v; subtract_product(acc); x0 = x; mul_ss(); }
+macro sqr(v)       { x0 = v; y0 = x0; mul_ss(); }
+macro sqra(acc, v) { local x:2 = v; local w:5; product(w); add40(acc, w); sqr(x); }
+
+
+# shifts of v into an accumulator; n is how far
+
+macro shift_left(to, v, n) {
+    local from:5 = v;
+    local over:1 = !s & (((from << (n + $(PAD))) s>> (n + $(PAD))) != from);
+    vf = (vf & s) | over;
+    lf = lf | over;
+    cf = (((from & $(MASK)) >> ($(ACC) - n)) & 1) != 0;
+    to = from << n;
+    flags(to);
+}
+
+macro shift_right(to, v, n) {
+    local from:5 = v;
+    local pick:5 = 0 - zext(s);
+    local whole:5 = from & $(MASK);
+    vf = vf & s;
+    cf = (!s & (((from s>> (n - 1)) & 1) != 0)) | (s & (((whole >> (n - 1)) & 1) != 0));
+    to = ((from s>> n) & ~pick) | ((whole >> n) & pick);
+    flags(to);
+}
+
+macro shift_sv(to, v) {
+    local by:2 = sv;
+    if (by s< 0) goto <right>;
+    shift_left(to, v, by);
+    cf = cf & (by != $(ACC));       # the last bit shifted out counts only below that
+    goto <done>;
+    <right>
+    by = 0 - by;
+    shift_right(to, v, by);
+    cf = cf & !(s & (by == $(ACC)));
+    <done>
+}
+
+macro shr(acc)  { shift_right(acc, acc, 1:2); }
+macro shr4(acc) { shift_right(acc, acc, 4:2); }
+macro shl(acc)  { shift_left(acc, acc, 1:2); }
+macro shl4(acc) { shift_left(acc, acc, 4:2); }
+
+macro twice(acc) {
+    overflow(((acc << ($(PAD) + 1)) s>> ($(PAD) + 1)) != acc);
+    cf = acc s< 0;
+    acc = acc << 1;
+    flags(acc);
+}
+
+# through the carry flag, so ACC + 1 bits
+macro ror(acc) {
+    local top:5 = (0 - zext(cf)) << $(SIGN);
+    cf = (acc & 1) != 0;
+    acc = ((acc & $(MASK)) >> 1) | top;
+    flags(acc);
+}
+macro rol(acc) {
+    local low:5 = zext(cf);
+    cf = ((acc >> $(SIGN)) & 1) != 0;
+    acc = (((acc << 1) | low) << $(PAD)) s>> $(PAD);
+    flags(acc);
+}
+
+
+# what an accumulator does by itself
+
+macro clr(acc)  { acc = 0; flags(acc); }
+macro clrr(acc) { acc = 0x8000; flags(acc); }
+macro not(acc)  { acc = ~acc; flags(acc); }
+macro neg(acc)  {
+    cf = acc != 0;
+    overflow(acc == $(LEAST));
+    acc = -acc;
+    flags(acc);
+}
+macro inc(acc)  { add40(acc, 1:5); }
+macro dec(acc)  { sub40(acc, 1:5); }
+macro rnd(acc)  { add40(acc, 0x8000:5); }
+macro pacr(acc) { local v:5; product(v); add40(v, 0x8000:5); acc = v; }
+macro copy(acc, other) { acc = other; flags(acc); }
+
+# how far a value can be shifted to the left; less than 0 where it already fills the extension
+macro exponent(v) { sv = lzcount(v ^ (v s>> 39)) - 9; }
+
+macro divide_step(acc, by) {
+    local d:5 = acc - (zext(by) << 15);
+    local fits:1 = d s>= 0;
+    local pick:5 = 0 - zext(fits);
+    acc = (((acc & ~pick) | (d & pick)) << 1) | zext(fits);
+    flags(acc);
+}
+
+# the bigger or the smaller of two; mixp gets where it was
+macro choose(acc, other, better, where) {
+    mf = better;
+    if (!better) goto <same>;
+    acc = other;
+    mixp = where;
+    <same>
+}
+
+
+# addresses
+
+# n steps on, in the buffer that cfg gives if md says so. The buffer has as many bits as its last
+# place or the step needs, whichever is more, and starts where all of these bits are 0
+macro step(reg, by, md, cfg) {
+    local n:2 = by;
+    local plain:2 = reg + n;
+    local last:2 = cfg >> 7;
+    local bits:2 = last | (n ^ (n s>> 15));
+    bits = bits | (bits >> 1);
+    bits = bits | (bits >> 2);
+    bits = bits | (bits >> 4);
+    bits = bits | (bits >> 8);
+    local back:2 = n s>> 15;
+    local place:2 = reg & bits;
+    local wraps:2 = 0 - zext(place == (last & ~back));
+    local next:2 = (plain & bits & ~wraps) | (last & back & wraps);
+    local stays:2 = 0 - zext((last == 0) | (n == 0));
+    local round:2 = (reg & stays) | (((reg & ~bits) | next) & ~stays);
+    local on:2 = zext(md);
+    reg = (plain & (on - 1)) | (round & (0 - on));
+}
+macro config_step(v, cfg) { v = ((cfg & 0x7f) ^ 0x40) - 0x40; }
+
+
+# where an accumulator is read as it is, but p0h only behind the shifter
+macro get_p0h(v) { local w:5; product(w); v = w(2); }
+macro set_p0h(w) { local v:2 = w; p0 = (p0 & 0xffff) | (sext(v) << 16); }
+
+# rounded to the upper half. Sixteen bits are added up without a sign, and the carry is their own
+macro round40(acc, v) { local w:5 = v; add40(w, 0x8000:5); acc = w; }
+macro round16(acc, v) {
+    local w:4 = zext(v) + 0x8000;
+    cf = (w >> 16) != 0;
+    vf = 0;
+    acc = zext(w:2);
+    flags(acc);
+}
+
+
+# the status registers
+
+macro get_st0(v) {
+    v = zext(sat) | (zext(ie) << 1) | (zext(im0) << 2) | (zext(im1) << 3) | (zext(rf) << 4) | (zext(lf) << 5)
+      | (zext(ef) << 6) | (zext(cf) << 7) | (zext(vf) << 8) | (zext(nf) << 9) | (zext(mf) << 10) | (zext(zf) << 11)
+      | (zext(a0e) << 12);
+}
+macro get_st1(v) { v = zext(page) | (zext(ps) << 10) | (zext(a1e) << 12); }
+macro get_st2(v) {
+    v = zext(md0) | (zext(md1) << 1) | (zext(md2) << 2) | (zext(md3) << 3) | (zext(md4) << 4) | (zext(md5) << 5)
+      | (zext(im2) << 6) | (zext(s) << 7) | (zext(ou0) << 8) | (zext(ou1) << 9) | (zext(iu0) << 10)
+      | (zext(iu1) << 11) | (zext(ip2) << 13) | (zext(ip0) << 14) | (zext(ip1) << 15);
+}
+macro get_icr(v) {
+    v = zext(nmic) | (zext(ic0) << 1) | (zext(ic1) << 2) | (zext(ic2) << 3) | (zext(bcn != 0) << 4) | (zext(bcn) << 5);
+}
+macro bit(flag, v, n) { flag = ((v >> n) & 1) != 0; }
+macro set_st0(w) {
+    local v:2 = w;
+    bit(sat, v, 0); bit(ie, v, 1); bit(im0, v, 2); bit(im1, v, 3); bit(rf, v, 4); bit(lf, v, 5);
+    bit(ef, v, 6); bit(cf, v, 7); bit(vf, v, 8); bit(nf, v, 9); bit(mf, v, 10); bit(zf, v, 11);
+    local top:2 = v s>> 12;
+    a0e = top:1;
+}
+macro set_st1(w) {
+    local v:2 = w;
+    page = v:1;
+    local shift:2 = (v >> 10) & 3;
+    ps = shift:1;
+    local top:2 = v s>> 12;
+    a1e = top:1;
+}
+macro set_st2(w) {
+    local v:2 = w;
+    bit(md0, v, 0); bit(md1, v, 1); bit(md2, v, 2); bit(md3, v, 3); bit(md4, v, 4); bit(md5, v, 5);
+    bit(im2, v, 6); bit(s, v, 7); bit(ou0, v, 8); bit(ou1, v, 9);
+}
+# a 1 for the block bit ends all blocks
+macro set_icr(w) {
+    local v:2 = w;
+    bit(nmic, v, 0); bit(ic0, v, 1); bit(ic1, v, 2); bit(ic2, v, 3);
+    bcn = bcn * zext((v & 0x10) == 0);
+}
+
+macro exchange1(x, y) { local t:1 = x; x = y; y = t; }
+macro exchange2(x, y) { local t:2 = x; x = y; y = t; }
+macro exchange5(x, y) { local t:5 = x; x = y; y = t; }
+macro exchange_modes() {
+    exchange1(sat, sats); exchange1(im0, im0s); exchange1(im1, im1s); exchange1(im2, im2s);
+    exchange1(ps, pss); exchange1(page, pages); exchange1(s, ss);
+    exchange1(md0, md0s); exchange1(md1, md1s); exchange1(md2, md2s);
+    exchange1(md3, md3s); exchange1(md4, md4s); exchange1(md5, md5s);
+    exchange5(a1, b1);
+}
+macro context_store() {
+    zfs = zf; mfs = mf; nfs = nf; vfs = vf; cfs = cf; efs = ef; lfs = lf; rfs = rf;
+    exchange_modes();
+    flags(a1);
+}
+macro context_restore() {
+    zf = zfs; mf = mfs; nf = nfs; vf = vfs; cf = cfs; ef = efs; lf = lfs; rf = rfs;
+    exchange_modes();
+}
+
+
+# the stack and blocks
+
+macro push(v) { local w:2 = v; sp = sp - 1; *[data]:2 sp = w; }
+macro pop(v)  { v = *[data]:2 sp; sp = sp + 1; }
+
+macro enter_block(count) {
+    local n:2 = count;
+    lc3 = lc2;
+    lc2 = lc1;
+    lc1 = lc;
+    lc = n;
+    bcn = bcn + 1;
+}
+# lc counts the block around this one again, if there is one
+macro leave_block() {
+    if (bcn < 2) goto <last>;
+    lc = lc1;
+    lc1 = lc2;
+    lc2 = lc3;
+    <last>
+    bcn = bcn - 1;
+}

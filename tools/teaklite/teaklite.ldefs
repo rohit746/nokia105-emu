@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+  <language processor="TeakLite"
+            endian="little"
+            size="16"
+            variant="default"
+            version="1.0"
+            slafile="teaklite.sla"
+            processorspec="teaklite.pspec"
+            id="TeakLite:LE:16:default">
+    <description>CEVA TeakLite, 16-bit DSP</description>
+    <compiler name="default" spec="teaklite.cspec" id="default"/>
+  </language>
+</language_definitions>
