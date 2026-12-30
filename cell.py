@@ -236,11 +236,13 @@ class Cell:
         self.network.asked(asked, frame)
         free = next((n for n, channel in enumerate(self.channels) if not channel), None)
         if free is None:
-            self.common.append(gsm.immediate_reject(asked, frame))
-            return
-        self.channels[free] = Channel(self, free)
-        self.common.append(gsm.immediate_assignment(gsm.Dedicated(gsm.SDCCH_4 + free, 0, self.colours & 7, self.channel),
-                                                    asked, frame, ADVANCE))
+            answer = gsm.immediate_reject(asked, frame)
+        else:
+            self.channels[free] = Channel(self, free)
+            channel = gsm.Dedicated(gsm.SDCCH_4 + free, 0, self.colours & 7, self.channel)
+            answer = gsm.immediate_assignment(channel, asked, frame, ADVANCE)
+        self.common.append(answer)
+        self.network.note("network", answer[1:])
 
     def uplink(self, frame, data, cipher=None, slot=0):
         """A block whose last burst was sent in a frame, with the cipher (algorithm, key) or None."""

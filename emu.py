@@ -37,6 +37,7 @@ import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
 import calls  # noqa: E402
+import cell  # noqa: E402
 import counter  # noqa: E402
 import dma  # noqa: E402
 import dsp  # noqa: E402
@@ -192,9 +193,9 @@ ARM_EXCEPTIONS = {1: "undefined instruction", 2: "SWI", 3: "prefetch abort",
 
 
 class Machine:
-    def __init__(self, args, boot=1, base_out=None, terminals=None, sim_card=None):
+    def __init__(self, args, boot=1, base_out=None, terminals=None, sim_card=None, network=None):
         """boot counts the times the phone was switched on in this session, and
-        terminals and sim_card are those of the boot before; see successor()."""
+        terminals, sim_card and network are those of the boot before; see successor()."""
         self.boot = boot
         self.base_out = base_out or args.out
         if boot > 1:
@@ -272,7 +273,15 @@ class Machine:
         self.explain = faults.Explainer(faults.Code(self.read_code), ROOT / "symbols", args.out / "fault.txt")
         self.wfi_count = 0      # wait-for-interrupt sleeps skipped over
         self.wfi_blocks = 0     # emulated time skipped while asleep, in blocks
+        self.network = network or (cell.made_up(args.cell) if args.cell is not None else None)
+        self.network_log = None
         self.dsp = self.make_dsp()
+        if self.network:
+            if network:
+                network.phone_is_on_again()
+            self.network_log = open(args.out / "network.log", "w")
+            self.network.log = lambda line: self.network_log.write(f"{self.nblocks // BLOCKS_PER_MS:8d} ms  {line}\n")
+            self.dsp.cells.update({its.channel: its for its in self.network.cells})
         if self.sfc.page:
             self.dsp.use_native(self.uc, self._guard, ctypes.addressof(self.sfc.page) + sfc.Page.epoch.offset)
         self.pmic = pmic.Pmic(self, args.rtc_time)
@@ -1244,6 +1253,8 @@ class Machine:
                   self.g2d_log.close, self.vbc.close, self.unmodelled_log.close, self.usb_log.close, self.uarts.close]
         if self.sim_log:
             steps.append(self.sim_log.close)
+        if self.network_log:
+            steps.append(self.network_log.close)
         if not getattr(self, "_skip_outputs", False):
             steps += [lambda: self.panel.save_png(self.args.out / "screen.png"), self.save_listings, self.report]
         for step in steps:
@@ -1281,7 +1292,7 @@ class Machine:
         args.force = []
         args.uart_send = []
         machine = Machine(args, boot=self.boot + 1, base_out=self.base_out, terminals=self.terminals,
-                          sim_card=self.sim.card)
+                          sim_card=self.sim.card, network=self.network)
         machine.regs.update(self.pmic.kept(self.restarted))
         if self.restarted:       # the RAM never lost its power, and the firmware runs code it left there
             for base, size in ((PSRAM_BASE, PSRAM_SIZE), (IRAM_BASE, IRAM_SIZE)):
@@ -1372,6 +1383,8 @@ class Machine:
         out.append(f"mmu: sctlr={arm_exc.cp15(uc, 1):08x} ttbr={arm_exc.cp15(uc, 2):08x} "
                    f"dacr={arm_exc.cp15(uc, 3):08x}; exceptions delivered: {self.exc.counts}")
         out.append(self.dsp.summary())
+        if self.network:
+            out.append(self.network.summary())
         out.append("code at pc:")
         out += self.disasm_at(vals[15])
         last = self.blocks if not self.fast else [self.clock.last_addr]
@@ -1388,7 +1401,7 @@ class Machine:
         (self.args.out / "report.txt").write_text(text + "\n")
         (self.args.out / "psram.bin").write_bytes(bytes(uc.mem_read(PSRAM_BASE, PSRAM_SIZE)))
         (self.args.out / "iram.bin").write_bytes(bytes(uc.mem_read(IRAM_BASE, IRAM_SIZE)))
-        print(text if len(stats) < 80 else "\n".join(out[:13] + [
+        print(text if len(stats) < 80 else "\n".join(out[:13 + bool(self.network)] + [
             f"... full register table in {self.args.out / 'report.txt'}"]))
 
 

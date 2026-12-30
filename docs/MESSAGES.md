@@ -130,8 +130,9 @@ T_P_RRC keeps everything about one SIM in one context, 0x5b44 bytes on its
 stack (`0x04303c04`). A function gets each signal with that context, by the state
 at its start, and answers 0 when it is done, 1 when the signal means nothing in
 this state and 2 when it has to wait: then the task sets it aside and tries again
-after the next one (`0x0405d358`). No run has a network, so all but the search for
-a cell is inferred from the code.
+after the next one (`0x0405d358`). None of the runs above has a network, so all but the search for
+a cell is inferred from the code here. With the made-up one ([NETWORK.md](NETWORK.md)) the phone goes through the states 1 to 3,
+from CHAN_REQ to NORM_DEDICATED_MODE and back, and `tests/sessions/cell.txt` has the signals of these tasks from it.
 
 | State | What | Substates, by the firmware's own names |
 |---|---|---|

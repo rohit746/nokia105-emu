@@ -2630,6 +2630,39 @@ class SimCard(MachineCase):
         self.assertIn("reset", (after.args.out / "sim.log").read_text())
 
 
+class Coverage(MachineCase):
+    """The made-up network around the phone (cell.py)."""
+
+    def test_only_when_asked_for(self):
+        """--cell starts it, as loud as it says; without it there is no cell, and not even a log."""
+        for options_, level in (([], None), (["--cell"], 50), (["--cell", "-90"], 20)):
+            with self.subTest(options_):
+                m = self.machine(LOOP_WFI, *options_)
+                self.assertEqual(m.network is None, level is None)
+                self.assertEqual([channel for channel in m.dsp.cells], [20, 33] if options_ else [])
+                self.assertEqual((m.args.out / "network.log").exists(), bool(options_))
+                if options_:
+                    self.assertEqual(m.dsp.cells[20].level, level << 4)
+        for wrong in ("-111", "-46", "loud"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.machine(LOOP_WFI, "--cell", wrong)
+
+    def test_stays_when_the_phone_starts_again(self):
+        """The same network, which knows who registered, and whose time went on."""
+        m = self.machine(LOOP_WFI, "--cell")
+        m.network.cells[0].downlink(1_234_567)
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.finish()
+            after = m.successor()
+        self.assertIn("network: Made-up Net, registered: nobody", (m.args.out / "report.txt").read_text())
+        self.assertIs(after.network, m.network)
+        self.assertIs(after.dsp.cells[20], m.network.cells[0])
+        self.assertEqual(after.dsp.cells[20].frame(0), 1_234_567)
+        after.network.note("phone", b"\x05\x1b")
+        after.network_log.flush()
+        self.assertIn("phone    TMSI REALLOCATION COMPLETE  051b", (after.args.out / "network.log").read_text())
+
+
 class SdHost(unittest.TestCase):
     """sdio.py, with the registers written as the firmware's driver does
     (user 0x827d094, kern 0x4080466, 0x408053e), and the card of sdcard.py."""

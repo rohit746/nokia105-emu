@@ -31,9 +31,10 @@ libtracehook.$(EXT): tracehook.c
 PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox and its program, the resources, the
-# interface's tables, the storage and its records, the list of formats, the firmware's image and the SIM card against your dump, then the regression scenarios
+# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card and the made-up network
+# against your dump, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox dspcode resources interface storage records formats image sim
+test: unit veneers messages mailbox dspcode resources interface storage records formats image sim cell
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -53,6 +54,7 @@ unit: all
 	$(PYTHON) -I tests/test_phonefiles.py
 	$(PYTHON) -I tests/test_filepack.py
 	$(PYTHON) -I tests/test_simcard.py
+	$(PYTHON) -I tests/test_network.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -112,6 +114,10 @@ image: all
 sim: all
 	$(PYTHON) -I tools/sim_runs.py check
 
+# what the firmware does with the made-up network: finds its cells, registers, is called
+cell: all
+	$(PYTHON) -I tools/cell_runs.py check
+
 # symbols/veneer.csv against the firmware
 veneers: all
 	$(PYTHON) -I tools/veneers.py check
@@ -131,4 +137,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode resources interface storage records formats image sim veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode resources interface storage records formats image sim cell veneers rebuild test-update
