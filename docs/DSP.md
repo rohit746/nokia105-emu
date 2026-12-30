@@ -3,8 +3,8 @@
 How the ARM of the Nokia 105 (TA-1423, SC6531E) and its DSP talk: the memory they share at
 `0x30000000`, the commands and answers in it, the interrupts, and who waits for what. It is
 written from the ARM's side. The DSP's own code is in [DSP-CODE.md](DSP-CODE.md). It doesn't run in the
-emulator: `dsp.py` answers in its place, as far as layer 1 needs to register with a network and to rest on a cell. Speech
-and sound aren't there.
+emulator: `dsp.py` answers in its place, as far as layer 1 needs to register with a network, to rest on a cell and to
+have a call there, with its speech. Of the other sounds that the DSP can play and record, none is there.
 
 - [dsp-memory.csv](dsp-memory.csv): the layout, a row for each field, with the functions of the
   firmware that write and read it.
@@ -19,7 +19,7 @@ and sound aren't there.
 | `seen` | |
 |---|---|
 | `observed` | the phone does it in the emulator |
-| `played` | it does it only with the made-up network ([NETWORK.md](NETWORK.md)), in the sessions `cell` and `late` of `tools/dspplay.py` |
+| `played` | it does it only with the made-up network ([NETWORK.md](NETWORK.md)), in the sessions `cell`, `late` and `call` of `tools/dspplay.py` |
 | `inferred` | read in the code only |
 
 What `dsp.py` answers is made up from what the firmware does with it. So `observed` and `played` say how the
@@ -38,7 +38,7 @@ as to a copy. Every access has to fall into a field whose row names its function
 
 Before this page none had one: there was no list of messages, and 72 of the 337 were at places
 that no page named. 40 more instructions, in the copies and in the functions for speech, only get
-the pointer from their callers. The sessions agree: each of the 90 blocks of code that touch the
+the pointer from their callers. The sessions agree: each of the 97 blocks of code that touch the
 memory in them is one that the finder has, at the place it says.
 
 What it can't see are pointers that come in a structure of another task and calls of a function
@@ -131,7 +131,7 @@ phone registers.
 
 The kinds of frames are in the catalogue. Two of them are what a phone without a network does:
 `0b` measures up to six channels, and `09` searches a cell for 13 frames. On a cell it receives (`02`), sends (`05`) and
-asks for a channel (`06`, or `07` when the frame is also to receive).
+asks for a channel (`06`, or `07` when the frame is also to receive). In a call it is `04`, with `03` for the slow channel.
 
 **Whose numbers.** After a search the ARM works out by how much the cell's numbers differ from its own (`0x040491ec`). When it
 camps on a cell it takes the cell's as its own and changes those of the queued frames as well (`0x04046270`). So the number in a
@@ -218,7 +218,8 @@ times, searches 140 of them one after another, 87 ms for each, and rests for 3 s
 round takes 17.6 s. The screen says "No service" with a SIM card and "No SIM card" without, as it did before.
 
 **What `dsp.py` can't answer** it says once in the log, in `unmodelled.log` and in the line `dsp:` of `report.txt`: a number
-that isn't in the catalogue, and those that need speech, sound, sending or the calibration's lists. The ARM hears
+that isn't in the catalogue, and those that need the player and the recorder, a test loop, another codec than the full rate one
+or the calibration's lists. The ARM hears
 nothing then: no command has an answer that says so, and a message the ARM doesn't know stops the phone.
 So would 06, and 19, whose function nothing sets.
 
@@ -237,6 +238,48 @@ request that was 40 ms late; NV item 0x1f has how many it bears). In no run with
 **One SIM's frames** (command 02 with less than 0xff). `dsp.py` makes empty frames of those in the ring that are for no other SIM. Layer 1
 goes on with the marks of the others (`0x04051542`), so the marks have to stay. No run sends it, as this phone has one SIM.
 
+## A call
+
+Played, in the session `call` and in the runs of `make calls`; the network's side is in [NETWORK.md](NETWORK.md#a-call). An
+ASSIGNMENT COMMAND sends layer 1 to a full rate traffic channel.
+
+**The frames** (`0x0404cb6c`, `0x0404e0b2`). Of 26, 24 have the kind `04`: a burst each way of one of six blocks, with the type 2 at `+0x02`
+and the kind 3 at `+0x06`. One has the kind `03` for the slow channel, and one is idle. Where those two are depends on the slot.
+In the idle frame the phone reads a neighbour's synchronisation burst (`0a`), or searches one that it doesn't know yet: a frame of the kind
+`0c`, and in the idle frames after it the kind `0d`. `dsp.py` answers these only when the burst comes. Without one layer 1 gives up by itself,
+after some 13 of them (`0x04057fd2`).
+
+**What a block is.** Speech stays with the DSP: the ARM hears nothing of it, neither that it came nor that it went. A message in its
+place comes to the ARM as a block of the type 4. The other way layer 1 puts one at `+0x240` with the kind 3 when the DSP asks for it, by the
+mark 4 in the third burst of each block (`0x0404a070`). It goes out with the next four frames, and all others have speech.
+
+**The codec** is the mode at `+0x3e8`, which counts from a frame with bit 12 of `+0x08` on (`0x04057b18`): 1 the full rate one, 2 the better full rate
+one, 4 and 5 AMR, 6 half rate, 7 and 8 no speech. `dsp.py` has the first. The network never asks for another.
+
+**The commands** in the order they come:
+
+| | |
+|---|---|
+| `37` with 1 | speech goes through the ARM from now on |
+| `06` with 0, 0, 1 | off, whatever was before; the phone waits for the message 31 |
+| `00` with 2, twice | 370 halfwords of settings for sound, at most 250 at a time |
+| `0a` | the step of the volume, 5 at first |
+| `2e`, `14` with 0 | a number of the sound's way, and that the microphone isn't muted |
+| `07` with 1, 1, `06` with 1, 1 | speech each way |
+| `0f` with 450, `12` | a tone of the phone's own: when it begins to ring there, but the call's window (`0x08021a4e`) stops all sounds when it opens, 2 ms later, so nobody hears it; and for 200 ms when a short message comes |
+| `0b`, `12` | the two tones of a key; the network hears of it by a message |
+| `14` with 1 | Mute |
+| `07` with 0, `06` with 0, 0, `37` with 0 | the end |
+
+**Speech goes through the ARM**, in pieces of 20 ms: 160 samples of 16 bits at 8 kHz, one each way. The DSP puts what the microphone hears at
+`+0x836` and what the network says at `+0xab6`, and sends the message 14 twice for each piece. With every second one the ARM takes both
+(`0x0405117a`, `0x04051198`), runs its voice library over them ([DECODERS.md](DECODERS.md#the-voice-of-a-call)), and puts them back at `+0x6f6` and `+0x976`,
+with a count for each at `+0xbf6` and `+0xbfa`. So the coding, the channel and the sound's converters are the DSP's part, and echo, noise, gain
+and volume the ARM's. In the runs every piece comes back before the next one, but for the first two, which have none before them.
+
+What `dsp.py` makes up: that the messages come 10 ms apart, that a piece goes on 20 ms after it was given, and that a tone is mixed
+in before the ARM's part.
+
 ## The sessions
 
 `tests/sessions/` holds what goes by between the firmware and the DSP, for tests that have no dump. The top of
@@ -247,17 +290,18 @@ goes on with the marks of the others (`0x04051542`), so the marks have to stay. 
 | `silent.txt` | with a DSP that answers no table, 12 s: one command, and no answer |
 | `search.txt` | the phone as it is, which finds nothing: the start, layer 1's own sweep, the one that radio resources asks for, and the first search |
 | `cell.txt` | the made-up network and a card without a PIN: from the second sweep's report until the phone has registered and rests |
+| `call.txt` | the same phone calls a number that is made up, one key is pressed, another cell gets loud enough to be heard, and the phone ends the call: from the way to the traffic channel to the way back |
 | `late.txt` | the same phone at rest, whose request for more frames comes 28 ms late once |
 
 There is nothing of the firmware's in them. The program, the patch and the tables show only as a number of
-halfwords in a command, and gains are left out. The blocks and levels are ours, and the last two are of a phone with nothing of its owner.
+halfwords in a command, and gains are left out. The blocks and levels are ours, and speech isn't in it. The last three are of a phone with nothing of its owner.
 
 ## What is uncertain
 
 - **How a real DSP behaves.** Everything it sends is known only from what the ARM does with it: the order
   and the time of its messages, whether it sends several at once, and what it puts into numbers that
   the ARM doesn't read.
-- **Nine commands have no meaning here**: 09, 0a, 14, 1a, 26, 27, 2e, 38 and 39 are known by who sends
+- **Seven commands have no meaning here**: 09, 1a, 26, 27, 2e, 38 and 39 are known by who sends
   them and by their numbers, not by what the DSP does. Several belong to sound. None of them is waited for.
 - **Three messages do nothing** (22 to 24), and two only become signals that layer 1 ignores
   (02 and 07). The phone never says what they are.
@@ -266,6 +310,9 @@ halfwords in a command, and gains are left out. The blocks and levels are ours, 
 - **The quality in a received block.** The low byte of `+0x0a` is kept for each cell, and one that has any, among the strongest, is read again
   first (`0x04046b3c`). That of `+0x10` counts wrong bits (`0x04049aa8`). `dsp.py` leaves both 0: nothing is ever wrong.
 - **The time in it**, `+0x0e`, is only used for a handover, which no run has (`0x040484a2`).
+- **What a tone is like.** That the numbers of the command 0f are frequencies fits its 450, which is in use for that tone, and the table that
+  `0x081f0a2a` takes them from with a time for each. How loud 0x800 and 0x1000 are is a guess: `dsp.py` takes them as the peak of a sample.
+- **What the DSP does with the step of the volume.** The ARM's voice library changes its gain too, and that is what is heard here.
 - **The halves of a sweep.** `dsp.py` gives the levels of a frame at once. A real DSP is
   likely to be a frame or two late, and layer 1 takes them with either message.
 - **How long an answer takes.** The 2 ms for a table, 1 ms for a stop and 0.1 ms until a command is taken are made up.

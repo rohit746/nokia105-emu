@@ -2618,6 +2618,17 @@ FIFO that isn't the ARM's or, from the DMA, doesn't ask for samples, and is sile
 the DSP's side. Which bit is whose follows from `0x0407f648`, which gives the same two sides their
 FIFOs. That `0x82003000` is the left one is inferred.
 
+**In a call** the DSP has the codec (observed, over the made-up network). The driver sets up both sides as for the ARM, with bits 3 to 6 and 8 to 10 of
+`0x8b0001c4`, and leaves `+0x18` at 0, so the DMA does nothing. Then it clears bit 2, by `0x0407f7b2`, and sets it again when the call is
+over. From one to the other `audio.py` takes sound from the DSP. The rates are 8,000 a second for the DACs, code 10 in
+`0x8a00200c`, and for recording, 2 in `0x8a002018`.
+
+- **The microphone**: its supply and its gain, step 6 in bits 6 to 8 of `0x82001398`, in the PMIC, then the converters of the recording side, bits 1 and 3 of
+  `0x8a002000`. While they are off the DSP gets silence in the emulator. The loop from there to the loudspeaker, the side tone, is off.
+- **What is heard** goes through both DACs to the loudspeaker's output, bits 0 and 13 of `0x8200139c`, and not to the earpiece's, which stays
+  muted. "Loudspeaker" in the call's menu raises the gain in bits 12 and 13 of `0x820013a4` from 1 to 2 and gives the DSP two pieces of settings.
+  So this phone has one speaker for both (inferred).
+
 Between the codec and the amplifiers the DACs have a switch each: bits 0 and 2 of `0x8a002000`, and bits 1
 and 3 for recording (`0x000223c0`, `0x000223dc`). A DAC that is off plays silence in the emulator; in the
 runs both are on for every sound (observed). Four more registers of that block get

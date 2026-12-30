@@ -74,14 +74,17 @@ Type one on the home screen and press the green key (USSD):
 | `gsm.py` | the messages of layer 3 as bytes |
 | `sms.py` | the service centre for short messages, and the two layers that carry them (3GPP TS 23.040, 24.011) |
 | `ussd.py` | supplementary services and codes (3GPP TS 24.080, 24.090) |
+| `callcontrol.py` | calls and their other party (3GPP TS 24.008, clause 5) |
+| `speech.py`, `fullrate.c` | the speech of a call: its codec (3GPP TS 06.10) and the sounds at both ends |
 
 `network.py` knows nothing of frames or of the DSP, and `cell.py` nothing of the ARM. What comes on top plugs in here:
 
 - `network.services[protocol] = handler` takes the messages of calls, short messages or supplementary services; until
-  somebody does, the network refuses these services with "service option not supported". Nobody takes calls yet (#60);
+  somebody does, the network refuses these services with "service option not supported";
 - `network.page(imsi, then, lost)` calls a phone, and `then` gets the connection, the one that is there if there is one; `lost` is called
   when nobody answers;
-- `connection.send(message, sapi)`, with SAPI 3 for short messages;
+- `connection.send(message, sapi)`, with SAPI 3 for short messages, `connection.assign(then)` for a traffic channel, and `connection.speech`
+  for what it carries;
 - `connection.hold()` when something begins and `connection.done()` when it ends: the last one to end releases the connection.
   `connection.release()` ends it at once.
 
@@ -136,7 +139,7 @@ relay layer (RP) that the other end has taken it. On `out/network.log` only the 
   connection.
 - **From the phone**: CM SERVICE REQUEST, then the same the other way. For the next part of a long message the phone asks for the
   service again before it ends the last one, so that the connection stays (24.011 5.4); the network answers with CM SERVICE ACCEPT.
-- **SAPI 3** has a link of its own on the SDCCH, as 24.011 2.2 has it while there is no traffic channel. The end that has something to send opens it.
+- **SAPI 3** has a link of its own on the SDCCH, as 24.011 2.2 has it while there is no traffic channel, and during a call on the slow channel. The end that has something to send opens it.
 - **The report** is wanted for a whole message, and of one in parts for the last one only.
 - **The time** in a message that came is the phone's own when it came, not that of the network: item 0x26f is 0, and `0x08075730` then
   writes the phone's clock over it. With 1 the network's stays.
@@ -151,12 +154,60 @@ A message waits in the network while the phone is off or has no room, and comes 
 its storage and what the network got. `make cell`, a part of `make test`, runs these with a phone that has nothing of its owner, but for the switching off. It checks what
 the phone sends, the bars, the name, the card and what the network has at the end; `--screens DIR` keeps the screens.
 
+## A call
+
+```sh
+./run.sh --sim-card --cell --voice 1000hz --microphone hello.wav    # dial a number, or press i to be called
+.venv/bin/python -I emu.py --sim-card --cell --ring 25000 --voice hello.wav --keys ... --max-blocks ...
+```
+
+![The phone calls, talks, is called, and says that it missed a call](screenshots/call.png)
+
+Any number that the phone dials rings for three seconds, in silence ([why](DSP.md#a-call)), and then somebody picks up. The other way somebody calls from +15550100199, or from the number
+of `--ring MS:NUMBER`, and gives up after 30 s. All numbers are made up.
+
+| | From | |
+|---|---|---|
+| 1 | phone | CM SERVICE REQUEST, or PAGING RESPONSE when it is called; the cipher as above |
+| 2 | phone | SETUP with the number; CALL PROCEEDING answers it. To a called phone the network says SETUP, and the phone CALL CONFIRMED |
+| 3 | network | ASSIGNMENT COMMAND: a full rate traffic channel in a slot of its own, with speech of the version 1 |
+| 4 | phone | ASSIGNMENT COMPLETE, on the new channel, in place of speech |
+| 5 | | ALERTING from the side that rings |
+| 6 | | CONNECT from there, and CONNECT ACKNOWLEDGE |
+| 7 | phone | START DTMF and STOP DTMF for each key |
+| 8 | | DISCONNECT from the side that ends it, RELEASE from the other, RELEASE COMPLETE |
+| 9 | network | CHANNEL RELEASE |
+
+**Codecs.** For speech the phone offers five in its SETUP and CALL CONFIRMED (observed): AMR, enhanced full rate and full rate on a full rate channel, and AMR and half rate
+on a half rate one, in this order. The network always takes full rate, the one that every phone has to have.
+
+**The sound.** Both ends of the codec are in `fullrate.c`: the network's, and the phone's in place of the one in the DSP. It is written from the
+specification. The test sequences 01 to 05 that belong to that came out the same, bit for bit: 2,724 frames coded and 2,788 decoded. They aren't in this
+repository. A codec that is told to start again by a special frame ("homing") isn't there, so the sequences for that differ.
+
+| | |
+|---|---|
+| `--voice SOUND` | what the other party says, from when the call is connected |
+| `--microphone SOUND` | what the phone's microphone hears, from when its sound is on: with the first ring at the other end when it calls, and when it answers |
+| `out/audio.wav` | what the phone plays, all of it, also the ringtone |
+| `out/heard.wav` | what the other party hears |
+
+A sound is a WAV file of 16 bits, of any rate, or a tone such as `1000hz`. Without one there is silence, and so it is behind a file's end.
+The live window plays what the phone plays. It doesn't take your computer's microphone.
+What the phone's own code does to the sound on its way is in [DSP.md](DSP.md#a-call).
+
+`make calls`, a part of `make test`, has six calls: made and ended by the phone; taken, and ended by the other party; one in which a short message comes; one with a
+key and Mute; refused; and missed. In the first four a tone goes each way, 440 Hz from the phone and 1000 Hz to it. Every quarter of a second has to be at least 90 % that tone, by
+its power: at the phone behind its DACs from the first second of the call on, and at the other party from the third, until one side hangs up, the key is pressed or the message is there. Then no
+channel is taken, the codec is the ARM's again, and the phone is on its home screen.
+
 ## What isn't real
 
 - **The air.** Nothing gets lost, no bit is wrong, and every distance is 0. A level is one number for each cell, and it stays.
 - **The cipher.** A5/1 isn't computed. A block carries which algorithm and key it was sent with, and who has others gets a broken one.
-- **The capacity.** A cell has one channel with four SDCCHs. There are no traffic channels yet (#60), no hopping, no packet data and no cell broadcast.
-- **The other subscribers.** Nobody answers a message, and none comes but those that you send.
-- **Supplementary services** have a state, which is "not provisioned" for all, and can't be switched on. The network doesn't begin a USSD dialogue itself.
+- **The capacity.** A cell has one channel with four SDCCHs. Its other seven slots are a traffic channel each. There is no hopping, no packet data and no cell broadcast.
+- **A block of a traffic channel** takes four frames, and not eight that it shares with its neighbours (45.003 3.1.3), so it is over 20 ms early.
+- **Pauses.** Who says nothing sends silence: the network allows no phone to save power that way.
+- **Calls.** There is one at a time, it can't be put on hold, and nobody is busy.
 - **Handover** isn't there: a connection stays on its cell, however weak that is.
 - **Time.** The network doesn't say what time it is, which would set the phone's clock.

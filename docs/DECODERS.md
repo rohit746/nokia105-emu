@@ -109,7 +109,13 @@ hand, into all three kinds of target, and drew what this page says (observed).
 
 The library calls itself LVVE_3.12.01 (`0x0408fff0`). T_LVVE (`0x08243a98`) waits
 for five signals: open, new settings, a block of the microphone, a block of the
-received voice, and close. No run has a call, so no run executes it.
+received voice, and close. It runs in each call over the made-up network ([DSP.md](DSP.md#a-call)), over 20 ms of each side at a time.
+
+In the calls of `make calls`, with the settings of a phone that is new and without a headset, the stages 1 to 4 and 6 to 8 of sending
+ran, and 2, 3, 6 and 8 to 10 of receiving (observed). Three parts did not: the filter with coefficients of the settings (`0x040843e0`),
+the noise suppression that the stage 3 of receiving has (`0x04093720`), and the noise for a muted voice (`0x0408a1f0`). What the microphone hears, a tone of
+440 Hz, goes out 1.6 times as strong, after two seconds in which the stages settle. What comes in, one of 1000 Hz at the step 5 of the volume, is played 1.2 times as
+strong in a call that the phone makes and 0.7 times in one that it takes. Why these two differ wasn't looked into.
 
 Samples have 16 bits at 8 or 16 kHz, and a block 10 ms. Each side works through
 its stages in this order, those that the settings turn on:
