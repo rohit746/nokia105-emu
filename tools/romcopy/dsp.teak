@@ -1,0 +1,107 @@
+; Copies the DSP's memories to the memory it shares with the ARM, a block at a time, as the ARM asks.
+; tools/dsprom.py assembles it (tools/teakrun.py) and docs/DSP-ROM.md has the whole. A source stands
+; before its destination, as in docs/DSP-CODE.md. It only reads the ROM, and it writes its own data memory,
+; the shared memory and the two registers that choose the banks.
+;
+; The shared memory, in words from 0xa800 on. The ARM writes 1 to 5, then 0:
+;   0  the number of the question        7  the number of the last answer, written last
+;   1  0 for program memory, else data   8  the sum of the words
+;   2  the bank of the program ROM       9  the sum of the sums, so that the order counts
+;   3  the address of the first word    10  how often this program has started
+;   4  how many words, 1 to 0x200     0x100 and on  the words
+;   5  the bits 13 and 14 of 0xbf23
+
+        br at_start
+org 0x02                        ; the vectors: nothing should come
+        reti
+org 0x04
+        reti
+org 0x06
+        reti
+org 0x0e
+        reti
+org 0x16
+        reti
+
+org 0x20
+at_start:
+        dint
+        mov 0x1, st0            ; no interrupts, and stores of an accumulator don't saturate
+        mov 0x0, st1            ; page 0, products as they are
+        mov 0x0, st2            ; no address wraps around
+        mov 0x0, cfgi
+        mov 0x0, cfgj
+        nop
+        nop
+        mov 0x0, r4             ; the number answered last
+        mov 0xa80a, r3
+        addv 0x1, [r3]
+
+at_wait:
+        mov 0xa800, r5
+        mov [r5], r1
+        mov [r5+], a0
+        cmp r1, a0              ; read until two readings agree
+        brr at_wait, neq
+        cmp r4, a0
+        brr at_wait, eq
+        mov r1, r4
+        mov [r5+], r2           ; the kind
+
+        mov [r5+], a1           ; the bank, as the DSP's own program sets it
+        mov 0xbf29, r3
+        mov [r3], a0
+        and 0xfffc, a0
+        or a1l, a0
+        mov a0l, [r3]
+
+        mov [r5+], r0           ; the address
+        mov [r5+], a1           ; the count: a block runs once more than its number
+        sub 0x1, a1
+        mov a1l, y0
+
+        mov [r5+], a1           ; the other bank
+        mov 0xbf23, r3
+        mov [r3], a0
+        and 0x9fff, a0
+        or a1l, a0
+        mov a0l, [r3]
+        rep 0x3                 ; the DSP's own program waits as long
+        nop
+
+        mov 0x1000, r1          ; first into its own memory
+        cmpv 0x0, r2
+        brr at_data, neq
+        bkrep y0, at_code_end
+        movp [code:r0+], [r1+]
+at_code_end:
+        nop
+        brr at_sum
+at_data:
+        bkrep y0, at_data_end
+        mov [r0+], r3
+at_data_end:
+        mov r3, [r1+]
+
+at_sum:
+        mov 0x1000, r0
+        mov 0xa900, r1
+        clr a0
+        clr a1
+        bkrep y0, at_sum_end
+        mov [r0+], r2
+        mov r2, [r1+]
+        addl r2, a0
+at_sum_end:
+        addl a0l, a1
+
+        mov 0xa808, r3
+        mov a0l, [r3+]
+        mov a1l, [r3]
+        mov 0xa807, r3
+at_answer:
+        mov r4, [r3]            ; written until it reads back right
+        mov [r3], a0
+        cmp r4, a0
+        brr at_answer, neq
+        br at_wait
