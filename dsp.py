@@ -113,7 +113,8 @@ class Memory(ctypes.Structure):
                 ("first_pc", ctypes.c_uint32 * SIZE),
                 ("last_read", ctypes.c_uint32 * SIZE), ("last_write", ctypes.c_uint32 * SIZE),
                 ("epoch", ctypes.c_void_p), ("reg_read", ctypes.c_void_p), ("written", ctypes.c_void_p),
-                ("looked", ctypes.c_void_p), ("pc_id", ctypes.c_int32)]
+                ("looked", ctypes.c_void_p), ("pc_id", ctypes.c_int32),
+                ("watch_from", ctypes.c_uint32), ("watch_to", ctypes.c_uint32), ("watched", ctypes.c_void_p)]
 
 
 class Dsp:
@@ -121,6 +122,7 @@ class Dsp:
         self.m = machine
         self.cells = {} if cells is None else cells
         self.memory = None      # a Memory after use_native()
+        self.watched, self.saw = range(0), None         # see watch()
         self.interrupts = 0
         self.mode = None        # None while it is held in reset, "rom" or "program"
         self.request = 0        # what the ROM saw at +0 last
@@ -150,8 +152,10 @@ class Dsp:
         call = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_uint32)
         self._written = call(guard(self.on_word))
         self._looked = call(guard(lambda place, value: self.m.sample_wait(SHARED + place, value)))
+        self._watched = call(guard(lambda place, value: self.saw(SHARED + place, value)))
         memory.written = ctypes.cast(self._written, ctypes.c_void_p).value
         memory.looked = ctypes.cast(self._looked, ctypes.c_void_p).value
+        memory.watched = ctypes.cast(self._watched, ctypes.c_void_p).value
         self.memory = memory
         self._words = memory.words      # ctypes makes a new array object per access
         user = ctypes.c_void_p(ctypes.addressof(memory))
@@ -197,6 +201,15 @@ class Dsp:
             self._words[place >> 2] = word
         else:
             self.m.regs[SHARED + (place & ~3)] = word
+        if SHARED + place in self.watched:
+            self.saw(SHARED + place, value & 0xffff)
+
+    def watch(self, addresses, saw):
+        """Have saw(address, value) called at each write to a range of addresses: the DSP's,
+        and with use_native the ARM's too, which come to Machine._mmio_write otherwise."""
+        self.watched, self.saw = addresses, saw
+        if self.memory:
+            self.memory.watch_from, self.memory.watch_to = (addresses.start - SHARED, addresses.stop - SHARED) if addresses else (0, 0)
 
     def words(self, place, count):
         return b"".join(self.get(place + 2 * i).to_bytes(2, "little") for i in range(count))

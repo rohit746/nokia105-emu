@@ -456,6 +456,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `arm_exc.py` | exception entry and page-table walks |
 | `irq.py` | interrupt controller and timers |
 | `counter.py` | the millisecond counter and its alarm |
+| `busmon.py` | the bus monitor: stops the phone when a watched address gets a wrong value |
 | `sfc.py`, `sfcregs.c`, `lzma_engine.py`, `lzma_sprd.c` | SPI flash, LZMA engine |
 | `lcd.py` | LCD controller, SPI1, panel |
 | `jpeg_hw.py` | JPEG decoder and colour converter |

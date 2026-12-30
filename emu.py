@@ -36,6 +36,7 @@ import adi  # noqa: E402
 import arm_exc  # noqa: E402
 import audio  # noqa: E402
 import battery  # noqa: E402
+import busmon  # noqa: E402
 import calls  # noqa: E402
 import cell  # noqa: E402
 import counter  # noqa: E402
@@ -284,6 +285,7 @@ class Machine:
             self.dsp.cells.update({its.channel: its for its in self.network.cells})
         if self.sfc.page:
             self.dsp.use_native(self.uc, self._guard, ctypes.addressof(self.sfc.page) + sfc.Page.epoch.offset)
+        self.busmon = busmon.BusMonitor(self)
         self.pmic = pmic.Pmic(self, args.rtc_time)
         # the power key is let go after --power-key-ms: the EIC sees the change
         self.schedule(args.power_key_ms * BLOCKS_PER_MS, self.pmic.update)
@@ -357,7 +359,7 @@ class Machine:
         self.psram = psram.Psram(self)
         for device in (self.pmic, self.battery, self.watchdog):
             self.adi.readers.update(device.analog_reads())
-        self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.counter, self.dsp, self.pmic, self.eic,
+        self._connect(self.sfc, self.lzma, self.intc, *self.timers, self.counter, self.dsp, self.busmon, self.pmic, self.eic,
                       self.vbc, self.dma, self.aud, self.keypad, self.gpio, self.lights, self.battery, self.efuse, self.jpeg,
                       self.rotator, self.sim, self.sdio, self.uarts, self.usb, self.spi1, self.lcdc, self.adi, self.watchdog,
                       self.tuner, self.psram, syscon.Syscon(self))
@@ -985,6 +987,8 @@ class Machine:
         handler = self.write_handlers.get(word)
         if handler:
             handler(self.regs[word])
+        if addr in self.busmon.watched:
+            self.busmon.wrote(addr, value & mask >> shift)
         st = self.stats[addr]
         st[1] += 1
         if st[2] is None:

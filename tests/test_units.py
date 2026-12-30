@@ -45,6 +45,7 @@ import audio  # noqa: E402
 import below_l2  # noqa: E402
 import boot  # noqa: E402
 import buildcache  # noqa: E402
+import busmon  # noqa: E402
 import calls  # noqa: E402
 import citations  # noqa: E402
 import codec  # noqa: E402
@@ -1630,6 +1631,25 @@ class DspOfThePhone(MachineCase):
             self.assertEqual(m.dsp.seen, other.dsp.seen)
         self.assertIsNone(traced.dsp.memory)
 
+    def test_the_bus_monitor_sees_both_sides(self):
+        """The ARM's writes to the shared memory, in C and in Python, those to other registers, and the DSP's."""
+        place, control = dsp.SHARED + dsp.FRAMES_AT, busmon.ON | busmon.INT_ON
+        register, halfword = 0x8a000100, poke(place, 26)[:-1] + [0xe1c100b0]     # strh r0, [r1]
+        for first, last, wrong, value in ((place, place, halfword, 26), (place, place, [], 0xffff),
+                                          (register, register + 3, poke(register, 0x12345678), 0x12345678)):
+            for argv in (), ("--trace-limit", "1"), ("--slow",):
+                m = self.machine([*(i for n, setting in enumerate((3, first, last, 0, 26, 0xffffffff, 0))
+                                    for i in poke(busmon.KIND + 4 * n, setting)),
+                                  *poke(busmon.CONTROL, control), *poke(first & ~3, 25 << 8 * (first & 3)), *wrong,
+                                  *peek(busmon.CONTROL, emu.PSRAM_BASE), *LOOP_WFI], "--max-blocks", str(20 * MS), *argv)
+                if not wrong:
+                    m.schedule(10 * MS, lambda m=m: m.dsp.put(dsp.FRAMES_AT, 0xffff))
+                self.run_machine(m)
+                self.assertFalse(m.failed, m.stop_reason)
+                self.assertEqual(m.busmon.hit, (first, value))
+                self.assertEqual(m.intc.fiqs[0], 1 << busmon.FIQ_LINE)
+                self.assertEqual(self.word(m, emu.PSRAM_BASE), control | (busmon.INT if wrong else 0))
+
     def test_a_wait_for_the_rom_is_seen(self):
         """A loop that looks for the ROM's answer counts as one that waits."""
         m = self.machine([0xe3a00203,               # mov r0, #0x30000000
@@ -1637,6 +1657,93 @@ class DspOfThePhone(MachineCase):
                          "--max-blocks", str(20 * MS))
         self.run_machine(m)
         self.assertEqual({read.register for read in m.waits.seen}, {dsp.SHARED + dsp.ANSWER})
+
+
+class BusMonitor(unittest.TestCase):
+    """The bus monitor, used as the firmware does (0x0001aea0, 0x0001ae1c, 0x0001ae62)."""
+    PLACE = dsp.SHARED + dsp.FRAMES_AT
+    IDLE = busmon.ON | busmon.INT_ON
+
+    def setUp(self):
+        self.m = FakeMachine()
+        self.m.dsp = dsp.Dsp(self.m)
+        self.b = busmon.BusMonitor(self.m)
+        self.reads, self.writes = self.b.registers()
+
+    def write(self, addr, value):
+        self.m.regs[addr] = value
+        self.writes[addr](value)
+
+    def change(self, on=0, off=0):
+        self.write(busmon.CONTROL, (self.reads[busmon.CONTROL]() | on) & ~off)
+
+    def set(self, first=PLACE, last=PLACE, lowest=dsp.FRAMES, highest=0xffffffff, kind=busmon.WRITES, zeros=(0, 0)):
+        for n, value in enumerate((first, last, zeros[0], lowest, highest, zeros[1])):
+            self.write(busmon.FIRST + 4 * n, value)
+        self.write(busmon.KIND, kind)
+        for bit in busmon.INT_CLEAR, busmon.INT_ON, busmon.ON:
+            self.change(on=bit)
+
+    def state(self):
+        """(the control register, the address and the value of the hit, whether the FIQ asks)"""
+        return *(self.reads[a]() for a in (busmon.CONTROL, busmon.HIT_ADDRESS, busmon.HIT_VALUE)), self.m.lines["FIQ", 27]
+
+    def test_the_places_of_the_ring_are_no_hit(self):
+        self.set()
+        for place in range(dsp.FRAMES):
+            self.m.dsp.put(dsp.FRAMES_AT, place)
+        self.assertEqual(self.state(), (self.IDLE, 0, 0, False))
+        self.assertEqual(self.m.notes, [])
+
+    def test_a_wrong_one_is(self):
+        for wrong in dsp.FRAMES, 0xffff:
+            self.set()
+            self.m.dsp.put(dsp.FRAMES_AT, wrong)
+            self.m.dsp.put(dsp.FRAMES_AT, 0x1234)       # the first one stays
+            self.assertEqual(self.state(), (self.IDLE | busmon.INT, self.PLACE, wrong, True))
+            self.change(on=busmon.INT_CLEAR)            # as the handler: it goes on watching
+            self.assertEqual(self.state(), (self.IDLE, self.PLACE, wrong, False))
+            self.m.dsp.put(dsp.FRAMES_AT, 0x1234)
+            self.assertEqual(self.state(), (self.IDLE | busmon.INT, self.PLACE, 0x1234, True))
+
+    def test_other_places_are_not_watched(self):
+        self.set()
+        for place in dsp.FRAMES_AT - 2, dsp.FRAMES_AT + 2:
+            self.m.dsp.put(place, 0xffff)
+        self.assertFalse(self.state()[-1])
+
+    def test_a_range(self):
+        for first, last, place, value, hit in ((4, 8, 4, 5, True), (4, 8, 8, 7, True), (4, 8, 2, 6, False), (4, 8, 10, 6, False),
+                                               (4, 8, 6, 4, False), (4, 8, 6, 8, False)):
+            self.set(dsp.SHARED + first, dsp.SHARED + last, 5, 7)
+            self.m.dsp.put(place, value)
+            self.assertEqual(self.state()[-1], hit, (place, value))
+
+    def test_off(self):
+        self.m.dsp.put(dsp.FRAMES_AT, 0xffff)
+        self.set()
+        self.change(off=busmon.ON)
+        self.m.dsp.put(dsp.FRAMES_AT, 0xffff)
+        self.assertEqual(self.state(), (busmon.INT_ON, 0, 0, False))
+
+    def test_without_its_interrupt(self):
+        self.set()
+        self.change(off=busmon.INT_ON)
+        self.m.dsp.put(dsp.FRAMES_AT, 0xffff)
+        self.assertEqual(self.state()[::3], (busmon.ON, False))
+        self.change(on=busmon.INT_ON)
+        self.assertEqual(self.state()[::3], (self.IDLE | busmon.INT, True))
+
+    def test_says_what_it_cannot_do(self):
+        for settings, what in (({"kind": 1}, "the kind 0x1,"), ({"zeros": (0xffff, 0)}, "with 0xffff and 0x0"),
+                               ({"zeros": (0, 1)}, "with 0x0 and 0x1"),
+                               ({"first": 0x04000000, "last": 0x04000003}, "watches 0x04000000 to 0x04000003: it sees no")):
+            self.m.notes.clear()
+            self.set(**settings)
+            self.assertTrue(self.m.notes)
+            self.assertIn(what, self.m.notes[-1])
+            self.m.dsp.put(dsp.FRAMES_AT, 0xffff)
+            self.assertFalse(self.state()[-1])
 
 
 class Clocks(unittest.TestCase):

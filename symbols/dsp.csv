@@ -105,8 +105,8 @@ address,kind,name,module,level,evidence
 0x0402f50c,thumb,dsp_stream_in_put,dsp,L2,"void (*samples): puts 0x140 bytes, the speech from the microphone, back at the address at 0x042fc3ec, and adds one to the count at +0x500; inferred: from its code"
 0x0402f526,thumb,dsp_stream_in_place,dsp,L2,"void *(void): where the DSP puts the speech from the microphone, +0x140 behind the address at 0x042fc3ec; inferred: from its code"
 0x0402f530,thumb,dsp_stream_out_place,dsp,L2,"void *(void): where it puts the speech from the network, +0x3c0 behind that address; inferred: from its code"
-0x0402f53c,thumb,dsp_ring_written_wrong,dsp,L2,void (void): stops the phone: the bus monitor saw something wrong written to the ring of frames; inferred: from its code
-0x0402f544,thumb,dsp_ring_watch,dsp,L2,void (void): has the bus monitor stop the phone when +0x23e of the shared memory gets a number that is no place in the ring of 26; inferred: from its code
+0x0402f53c,thumb,dsp_ring_written_wrong,dsp,L3,"void (void): stops the phone: the bus monitor saw something wrong written to the ring of frames; observed: tools/drivers.py dsp-place: called by 0x0001ae1c, an assertion follows, no return"
+0x0402f544,thumb,dsp_ring_watch,dsp,L3,"void (void): has the bus monitor stop the phone when +0x23e of the shared memory gets a number that is no place in the ring of 26; observed: tools/drivers.py dsp-place: writes 0x20400008, 0x2040000c and 0x20400010 first, calls 0x0001552c"
 0x0402f568,thumb,shared_write_sure,dsp,L2,"void (*word, value): writes a halfword of the shared memory until it reads back right, at most 7 times; observed: runs; inferred: the rest, from its code"
 0x0402f57e,thumb,shared_read_sure,dsp,L2,"uint (*word): reads a halfword of the shared memory until two readings are the same, at most 7 times; observed: runs; inferred: the rest, from its code"
 0x0402f5b0,thumb,dsp_patch_address,dsp,L2,"void *(void): the address of the DSP's patch, at 0x04330138; observed: runs; inferred: the rest, from its code"

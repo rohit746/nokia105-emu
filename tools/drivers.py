@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 import adi  # noqa: E402
 import coverage  # noqa: E402
+import dsp  # noqa: E402
 import eic  # noqa: E402
 import emu  # noqa: E402
 import irq  # noqa: E402
@@ -80,7 +81,6 @@ CARD_OPERATE, CARD_STATE = 0x04025b44, 0x04025b28
 HARMLESS = 0x0402a38a       # a function that returns 0, to be a driver's callback
 USB_KIND_START, USB_KIND_STOP, DISK_CLASS = 0x0403b6da, 0x0403b734, 8
 LZMA, GEA = 0x20e00000, 0x8d101000
-BUS_MONITOR = 0x20400000
 QUEUE, TRACE_SETTING = 0x040e33c4, 0x04318720   # a queue that a key press uses; whether the log is on
 GPIO_PINS = 40, 41          # two inputs that the phone doesn't use
 UNUSED = 13, 19                                 # a line and a FIQ without a handler
@@ -108,6 +108,7 @@ CASES = {
     "hang": "the thread of the timers never comes back, so nothing sets the alarm again: FIQ 24",
     "dsp": "the DSP says how long the chip may sleep: FIQ 21",
     "dsp-assert": "the DSP reports an assertion of its own: FIQ 21",
+    "dsp-place": "the DSP says it is at a frame that its ring doesn't have, which the bus monitor watches for: FIQ 27",
     "uart": "the phone opens its serial ports on the UARTs, and a computer asks something at each: lines 18, 19 and 31",
     "assertion": "the same, with the log on, and an assertion: its menu lists the tasks on the second UART",
     "bus-monitor": "an address that the bus monitor watches is written: FIQ 27",
@@ -475,16 +476,13 @@ class CaseRun(DriverRun):
         self.at(READY + 4_000, self.uarts.give, 1, b"6\n")
 
     def case_bus_monitor(self):
-        def hit(_):
-            self.regs[BUS_MONITOR] |= 1 << 31
-            self.regs[BUS_MONITOR + 0x20], self.regs[BUS_MONITOR + 0x24] = GEA, 1
-            self.on_write(BUS_MONITOR, lambda value: value >> 29 & 1 and self.fiq(27, False))
-            self.fiq(27)
-
         def start(memory):
-            self.uc.mem_write(memory, struct.pack("<4I", GEA, GEA + 4, 0, 0))
-            self.call(0x0001552c, 1, memory, HARMLESS | 1, then=hit)
+            self.uc.mem_write(memory, struct.pack("<4I", GEA, GEA + 4, 1, 9))
+            self.call(0x0001552c, 1, memory, HARMLESS | 1, then=lambda _: self.busmon.wrote(GEA, 1))
         self.call(0x0400bb6e, 0x10, then=start)
+
+    def case_dsp_place(self):
+        self.at(READY, self.dsp.put, dsp.FRAMES_AT, dsp.FRAMES)
 
     def case_dma(self):
         """The second serial port, the panel's bus and the USB each send 64
