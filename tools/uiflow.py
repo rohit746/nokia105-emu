@@ -11,7 +11,8 @@ compare or switch on it is where the code tells the choices apart.
 import struct
 from typing import NamedTuple
 
-SWITCH8 = 0x040c3310                # the switch helper: the case in r3, its table behind the call
+import tracks
+
 STACK = 0x70000000                  # where the stack of a followed call begins; no memory of the phone is there
 STEPS = 20000                       # instructions of one function, on all its paths together
 ROUNDS = 4                          # of a loop with what the code says; from then on what changes in it is unknown
@@ -247,7 +248,7 @@ class Flow:
                     pc += 2
                     to = pc + (signed(op & 0x7ff, 11) << 12) + ((low & 0x7ff) << 1) & MASK
                     to = to & ~3 if low >> 11 == 29 else to | 1
-                    if self.target(to)[0] == SWITCH8:
+                    if self.target(to)[0] == tracks.SWITCH8:     # the case in r3, its table behind the call
                         pc, cases = self.switch(pc, regs[3])
                         if isinstance(regs[3], Chosen):
                             after = True
