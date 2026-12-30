@@ -1,7 +1,7 @@
 """The DSP, the GSM baseband core, as the ARM sees it: its program isn't run
 here, but it takes the ARM's upload and commands and answers them, as far as
-layer 1 needs until it searches a cell. docs/DSP.md has all of what the two
-say to each other, and how sure that is.
+layer 1 needs to live on a cell and to have a call there. docs/DSP.md has all of
+what the two say to each other, and how sure that is.
 
 Both share the memory at 0x30000000. The ARM interrupts the DSP with bit 0 of
 0x8b000160 (flash 0x1dc16); the DSP interrupts the ARM with bit 2 of
@@ -26,7 +26,8 @@ cell (cell.py has whole ones) is an object with
   frame(ticks)                the number of its frame, so many frames after the phone was switched on
   sync(frame)                 the 4 bytes of the synchronisation burst in one of its frames, or None
   downlink(frame, slot)       (the 23 bytes of the block whose last burst is in that frame, the cipher it was
-                              sent with), or None when nothing is there
+                              sent with), or None when nothing is there. On a traffic channel it may be the 33 bytes
+                              of a frame of speech (speech.py)
   uplink(frame, data, cipher, slot)
                               takes the block whose last burst the phone sent in that frame
   access(frame, byte, colours, slot)
@@ -44,10 +45,13 @@ the log, in unmodelled.log and in the report, and the ARM hears nothing.
 import collections
 import ctypes
 import sys
+from array import array
 from pathlib import Path
 
 import unicorn.arm_const as arm
 from unicorn.unicorn_py3.unicorn import uclib
+
+from speech import SAMPLES, SILENCE
 
 LIB = Path(__file__).resolve().parent / ("libdspmem.dylib" if sys.platform == "darwin" else "libdspmem.so")
 
@@ -72,32 +76,40 @@ SENDS = 0x240, 4, 62
 SEND_BYTES = 8                  # where the bytes of a block to send begin
 FRAMES, FRAME, FRAMES_END, FRAMES_AT, MORE = 26, 0x16, 0x23c, 0x23e, 0xeea
 TABLE = 0x6f6                   # where a table or a piece of the patch lies
+# 20 ms of speech each way, when it goes through the ARM: where the DSP puts it, where the ARM puts it back, and
+# how often it did (0x0402f50c, 0x0402f4ee)
+SPEECH_UP, SPEECH_DOWN = (0x836, 0x6f6, 0xbf6), (0xab6, 0x976, 0xbfa)
 
 REPLY_MS = 1                    # until a piece of the program is taken
 TAKE_MS, TABLE_MS, STOP_MS = 0.1, 2, 1      # until a command is taken, and until some are answered
 FRAME_MS = 120 / 26             # 3GPP TS 45.002, 4.3.1
+PIECE_MS = 20                   # of speech
+# the two tones of a key, by its row and its column of four: ITU-T Q.23
+KEY_TONES = [(row, column) for row in (697, 770, 852, 941) for column in (1209, 1336, 1477, 1633)]
 NONE = 0x3ff                    # no channel, in the 10 bits below its gain
 NOISE = 5 << 4                  # the level where nobody sends, in sixteenths of a dB over -110 dBm
 
 # commands that nothing is waited for: the DSP takes them, and what they set has no use here
-TAKEN = {0x07, 0x08, 0x09, 0x0a, 0x0d, 0x10, 0x12, 0x14, 0x1a, 0x1d, 0x21, 0x25, 0x26, 0x27,
+TAKEN = {0x07, 0x08, 0x09, 0x0a, 0x0d, 0x10, 0x1a, 0x1d, 0x21, 0x25, 0x26, 0x27,
          0x2d, 0x2e, 0x2f, 0x33, 0x34, 0x38, 0x39, 0x3b, 0x40}
-# and those that want something the DSP can't do here: speech, sound, sending, calibration
-UNANSWERED = {0x06, 0x0b, 0x0c, 0x0f, 0x11, 0x13, 0x1c, 0x22, 0x28, 0x29, 0x2b, 0x2c, 0x35, 0x36, 0x37, 0x3a}
+# and those that want something the DSP can't do here: a test loop, the player and the recorder, calibration
+UNANSWERED = {0x0c, 0x11, 0x13, 0x1c, 0x22, 0x28, 0x29, 0x2b, 0x2c, 0x35, 0x36, 0x3a}
 
 # the kinds of frames
-EMPTY, SLEEP, RECEIVE, RECEIVE_AND_SEND, SEND, ACCESS, ACCESS_AND_RECEIVE, ACCESS_TRAFFIC = 0, 1, 2, 3, 5, 6, 7, 8
-SEARCH, READ_SYNC, MEASURE = 9, 0xa, 0xb
-UNMODELLED_FRAMES = {4, ACCESS_TRAFFIC, 0xc, 0xe, 0xf}      # but for the access burst in the kind 8
-RECEIVES, SENDS_BLOCK = {RECEIVE, RECEIVE_AND_SEND, ACCESS_AND_RECEIVE}, {RECEIVE_AND_SEND, SEND}
+EMPTY, SLEEP, RECEIVE, RECEIVE_AND_SEND, TRAFFIC, SEND, ACCESS, ACCESS_AND_RECEIVE, ACCESS_TRAFFIC = range(9)
+SEARCH, READ_SYNC, MEASURE, SEARCH_IDLE, SEARCH_ON = 9, 0xa, 0xb, 0xc, 0xd
+UNMODELLED_FRAMES = {ACCESS_TRAFFIC, 0xe, 0xf}      # but for the access burst in the kind 8
+RECEIVES, SENDS_BLOCK = {RECEIVE, RECEIVE_AND_SEND, TRAFFIC, ACCESS_AND_RECEIVE}, {RECEIVE_AND_SEND, TRAFFIC, SEND}
 ACCESSES = {ACCESS, ACCESS_AND_RECEIVE, ACCESS_TRAFFIC}
 # where a frame gives the channel to send on, it isn't one to measure. That it receives on is one: layer 1 leaves
 # its own cell out where it chooses what else to measure (0x04055466)
-MEASURED = {MEASURE, RECEIVE, RECEIVE_AND_SEND, SEND, ACCESS_AND_RECEIVE}
-SENDS_ON = {RECEIVE_AND_SEND, SEND, ACCESS, ACCESS_AND_RECEIVE, ACCESS_TRAFFIC}
-NEW_CIPHER, PERIOD_ENDS = 1 << 8, 1 << 15       # of a frame's halfwords 1 and 4
+MEASURED = {MEASURE, RECEIVE, RECEIVE_AND_SEND, TRAFFIC, SEND, ACCESS_AND_RECEIVE}
+SENDS_ON = {RECEIVE_AND_SEND, TRAFFIC, SEND, ACCESS, ACCESS_AND_RECEIVE, ACCESS_TRAFFIC}
+NEW_CIPHER, PERIOD_ENDS, NEW_MODE = 1 << 8, 1 << 15, 1 << 12    # of a frame's halfwords 1, 4 and 4
+CHANNEL_MODE, FULL_RATE, OTHER_SPEECH = 0x3e8, 1, {2, 4, 5, 6}  # what a traffic channel carries (0x04057b18)
 BLOCK_ACCESS = 0                # the kind of a block to send that is an access burst
-OWN_BLOCKS, PAGING = {3, 5}, 9  # types of received blocks: those of a channel of the phone's own, slow and SDCCH
+FAST, FAST_BYTES = 4, 23        # the type of a received one that came in place of speech, and its size
+OWN_BLOCKS, PAGING, SPEECH = {2, 3, 5}, 9, 2    # types of received blocks: speech, slow and SDCCH, of the phone's own channel
 
 
 def slot_of(words):
@@ -130,6 +142,7 @@ class Dsp:
         self.patch = bytearray()
         self.seen = collections.Counter()       # what it was asked for, for the report
         self.reported = []
+        self.speech = None      # what makes speech of the frames of a call, and frames of it: speech.Phone
         self.own = None         # the channel of the cell that the phone lives by: paging, or a connection
         self._forget()
 
@@ -138,6 +151,12 @@ class Dsp:
         self.sends = {}         # kind -> the bytes of the block to send next
         self.sending = {}       # and of the one whose first bursts were sent
         self.cipher_wanted, self.key, self.cipher = None, bytes(8), None
+        self.carries = 0        # what the traffic channel carries
+        self.speaks = False, False      # whether speech goes to the earpiece, and from the microphone
+        self.muted = False      # whether the network gets silence for what the microphone hears
+        self.by_arm = False     # whether it goes through the ARM on its way
+        self.given = [0, 0]     # how many pieces that has given back, by way
+        self.piece = None       # the event for the next 20 ms of it
         self._stop_frames()
 
     def use_native(self, uc, guard, epoch):
@@ -334,6 +353,24 @@ class Dsp:
             self._take_blocks()
         elif number == 0x05:
             self.cipher_wanted = b + 1 if a else None     # 0 is A5/1
+        elif number == 0x06:
+            self._speak(bool(a), bool(b))
+            if c:
+                self.later(STOP_MS, lambda: self.message(0x31))
+        elif number == 0x0b:
+            if self.speech:
+                self.speech.tone(KEY_TONES[a & 15], c)
+        elif number == 0x14:
+            self.muted = bool(a)
+        elif number == 0x0f:
+            if self.speech:
+                self.speech.tone([value for value in (a, b, c) if value], d)
+        elif number == 0x12:
+            if self.speech:
+                self.speech.tone()
+        elif number == 0x37:
+            self.by_arm = bool(a)
+            self.given = [self.get(way[2]) for way in (SPEECH_UP, SPEECH_DOWN)]
         elif number == 0x1e:
             self.key = b"".join(value.to_bytes(2, "big") for value in (a, b, c, d))
         elif number == 0x1b:
@@ -441,6 +478,12 @@ class Dsp:
         kind, count, cell, number = words[0] & 0x1f, words[3] & 0xfff, words[10] >> 10, (words[1] >> 9) << 16 | words[2]
         if words[1] & NEW_CIPHER:
             self.cipher = None if self.cipher_wanted is None else (self.cipher_wanted, self.key)
+        if words[4] & NEW_MODE:
+            self.carries = self.get(CHANNEL_MODE)
+            if self.carries in OTHER_SPEECH:
+                self.report(f"speech of the kind {self.carries} isn't modelled: nothing is heard")
+            elif self.speech:
+                self.speech.begin()
         if kind == SLEEP:
             if self.waking == at:       # it was told not to: one frame has gone by
                 self.waking = None
@@ -456,6 +499,8 @@ class Dsp:
                 result()
             else:
                 self.at(self.m.nblocks + round((frames - 1) * FRAME_MS * self.m.blocks_per_ms), self._unless_stopped(result))
+        elif kind in (SEARCH_IDLE, SEARCH_ON):
+            self._heard(cell, channels[0], words[4] & 0xff, number, 0, quiet=True)()
         elif kind in UNMODELLED_FRAMES:
             self.report(f"a frame of the kind {kind:x} isn't modelled: it goes by")
         elif kind not in MEASURED and kind not in (EMPTY, ACCESS):
@@ -463,7 +508,7 @@ class Dsp:
         if kind in RECEIVES and words[1] & 3 == 3:      # the last burst of a block
             self._received(words, channels[0], cell, number)
         if kind in SENDS_BLOCK:
-            self._send(words, channels[1])
+            self._send(words, channels[1], kind == TRAFFIC)
         if kind in MEASURED:
             self._measure(kind, channels if kind not in SENDS_ON else channels[:1] + channels[2:])
         if words[4] & PERIOD_ENDS:
@@ -480,6 +525,12 @@ class Dsp:
             data = None
         if kind in OWN_BLOCKS or kind == PAGING:
             self.own = channel
+        if kind == SPEECH:
+            if data is None or len(data) != FAST_BYTES:
+                if self.speech and any(self.speaks) and self.carries == FULL_RATE:
+                    self.speech.hear(data)
+                return
+            kind = FAST
         self.block(kind, number, cell, 0, data, sims=words[10] & 3 if kind == PAGING else 0)
 
     def _measure(self, kind, channels):
@@ -504,8 +555,9 @@ class Dsp:
             self.put(end + 2, at)
             self.sends[self.get(begin)] = data[:4 if self.get(begin) == BLOCK_ACCESS else 23]
 
-    def _send(self, words, channel):
-        """A burst of a block: with the last one the cell has it."""
+    def _send(self, words, channel, traffic):
+        """A burst of a block: with the last one the cell has it. A traffic channel
+        has speech when no block lies ready."""
         which, burst, here = words[3] >> 12, words[1] >> 2 & 3, self.cells.get(channel)
         if burst == 0:
             self.sending[which] = self.sends.pop(which, None)
@@ -513,8 +565,10 @@ class Dsp:
             data = self.sending.pop(which, None)
             if data is not None:
                 self.note("sent", (which, len(data)))
-                if here:
-                    here.uplink(here.frame(self.ticks()), data, self.cipher, slot_of(words))
+            elif traffic and self.speech and self.carries == FULL_RATE:
+                data = self.speech.say()
+            if data is not None and here:
+                here.uplink(here.frame(self.ticks()), data, self.cipher, slot_of(words))
 
     def _access(self, words, channel, number):
         """An access burst. The mark that says so carries the burst's byte and its
@@ -525,6 +579,51 @@ class Dsp:
             here.access(here.frame(self.ticks()), data[3], data[1], slot_of(words))
         return data[3], number >> 16, number & 0xffff
 
+    # speech, past the frames
+
+    def _speak(self, down, up):
+        """The command 06. While speech is on, 20 ms of it go by at a time."""
+        self.speaks = down, up
+        if not (down or up):
+            self.piece = None
+        elif self.piece is None and self.speech:
+            self._pieces(self.m.nblocks)
+
+    def _pieces(self, block):
+        """At a block, and every 20 ms from there."""
+        event = self.piece = object()
+
+        def go():
+            if self.piece is event:
+                self._pieces(block + PIECE_MS * self.m.blocks_per_ms)
+                self._next_piece()
+        self.at(block, go)
+
+    def _next_piece(self):
+        said = self.speech.next_said() if self.speaks[1] and not self.muted else SILENCE
+        heard = self.speech.next_heard() if self.speaks[0] else SILENCE
+        if self.by_arm:                 # what comes out is 20 ms older: what the ARM made of the last piece
+            back = [self._given_back(n, way) for n, way in enumerate((SPEECH_UP, SPEECH_DOWN))]
+            for way, samples in ((SPEECH_UP, said), (SPEECH_DOWN, heard)):
+                for i, sample in enumerate(samples):
+                    self.put(way[0] + 2 * i, sample)
+            for ms in (0, PIECE_MS / 2):        # it takes them with every second one
+                self.later(ms, lambda: self.by_arm and self.message(0x14))
+            said, heard = back
+        if said:
+            self.speech.said.append(said)
+        if heard:
+            self.speech.play(heard)
+
+    def _given_back(self, n, way):
+        """The piece that the ARM gave back, or None when it wasn't in time."""
+        _, place, count = way
+        if self.get(count) == self.given[n]:
+            self.seen["late piece"] += 1
+            return None
+        self.given[n] = self.get(count)
+        return array("h", self.words(place, SAMPLES))
+
     def _unless_stopped(self, function):
         origin = self.origin
 
@@ -533,10 +632,11 @@ class Dsp:
                 function()
         return call
 
-    def _heard(self, cell, channel, before, number, frames):
+    def _heard(self, cell, channel, before, number, frames, quiet=False):
         """The end of a search: the synchronisation burst, or that there was none.
         It comes behind a frequency burst, which has to be heard first, so in so
-        many frames from the second one on. Without a search it is in this frame."""
+        many frames from the second one on. Without a search it is in this frame.
+        quiet: the search goes on in another idle frame of a call, up to the 13th (0x04057fd2)."""
         first = self.ticks()
 
         def end():
@@ -547,7 +647,8 @@ class Dsp:
                     self.block(1, number, cell, before, burst, search=frames << 8 | n + 1 if frames else 0,
                                time=self._time_of(here))
                     return
-            self.message(0x08, cell)
+            if not quiet:
+                self.message(0x08, cell)
         return end
 
     def _time_of(self, cell):

@@ -2,12 +2,16 @@
 import argparse
 import datetime
 import os
+import re
+import wave
 from pathlib import Path
 
 import adi
+import callcontrol
 import cell
 import keypad
 import sms
+import speech
 import uart
 
 ROOT = Path(__file__).resolve().parent
@@ -95,6 +99,22 @@ def short_message(text):
     return number(ms), sender, words
 
 
+def call(text):
+    """MS or MS:NUMBER -> (ms, number)"""
+    ms, colon, caller = text.partition(":")
+    if colon and not re.fullmatch(r"\+?[0-9*#]{1,20}", caller):
+        raise argparse.ArgumentTypeError(f"expected MS or MS:NUMBER, got {text!r}")
+    return number(ms), caller or callcontrol.NUMBER
+
+
+def voice(text):
+    """What somebody says in a call: a WAV file or a tone."""
+    try:
+        return speech.voice(text)
+    except (ValueError, OSError, EOFError, wave.Error) as e:
+        raise argparse.ArgumentTypeError(f"no sound to use: {e}") from None
+
+
 def adc_reading(text):
     """CH=RAW -> (ch, raw)"""
     channel, sep, raw = text.partition("=")
@@ -175,6 +195,15 @@ def parse_args(argv=None, parser=None, **defaults):
                    help="with --cell, send the phone a short message at emulated time MS; FROM is a number or a name of up "
                         "to 11 letters, and a long TEXT goes in parts; give the option again for more; OUT/messages.log "
                         "has what the phone got and sent")
+    p.add_argument("--ring", type=call, action="append", default=[], metavar="MS[:NUMBER]",
+                   help=f"with --cell, have somebody call the phone at emulated time MS, from NUMBER (default: {callcontrol.NUMBER}); "
+                        "give the option again for more")
+    p.add_argument("--voice", type=voice, default=speech.Voice(), metavar="SOUND",
+                   help="what the other party of a call says: a WAV file of 16 bits, or a tone as 1000hz (default: nothing); "
+                        "OUT/audio.wav has it as the phone plays it")
+    p.add_argument("--microphone", type=voice, default=speech.Voice(), metavar="SOUND",
+                   help="what the phone's microphone hears during a call, in the same way; OUT/heard.wav has it as the other "
+                        "party gets it")
     p.add_argument("--memory-card", action="store_true",
                    help="start with an empty made-up memory card in the slot that the firmware looks for "
                         "(sdcard.py), though this phone has none (default: no card)")
@@ -217,6 +246,8 @@ def parse_args(argv=None, parser=None, **defaults):
         p.error("--max-blocks must be at least 1")
     if args.sms and args.cell is None:
         p.error("--sms needs the network of --cell")
+    if args.ring and args.cell is None:
+        p.error("--ring needs the network of --cell")
     if args.charge_minutes <= 0:
         p.error("--charge-minutes must be more than 0")
     args.adc = {adi.ADC_BATTERY_TEMP: adi.BATTERY_TEMP_RAW, **dict(args.adc)}

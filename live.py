@@ -11,7 +11,7 @@ usage: .venv/bin/python -I live.py [--scale N] [--no-skin] [emu.py options]
 Keys: arrows = navigate, Enter/space = select, [ and ] (or F1/F2) = left
 and right soft keys, Backspace = right soft key, c = call (green),
 Escape = end/power (red), 0-9 * # = keypad, h = plug/unplug a headset,
-p = plug/unplug the charger, - and = = battery 0.1 V lower/higher,
+i = somebody calls the phone (with --cell), p = plug/unplug the charger, - and = = battery 0.1 V lower/higher,
 s = screenshot, r = start/stop recording, t = show/hide what the kernel is
 doing: a second window with its tasks, queues, timers and memory pools,
 m = short messages, with --sim-card and --cell: a window with what the phone
@@ -50,6 +50,7 @@ from pathlib import Path
 from PIL import Image, ImageTk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import callcontrol  # noqa: E402
 import emu  # noqa: E402
 import lcd  # noqa: E402
 import lights  # noqa: E402
@@ -67,7 +68,7 @@ KEYS = {
     **{f"KP_{d}": str(d) for d in range(10)},
 }
 HELP = ("arrows  Enter=select  [ ]=soft keys  c=call  Esc=end  0-9 * #  h=headset  p=charger  "
-        "-/= battery  s=screenshot  r=record  t=tasks  m=messages")
+        "-/= battery  i=incoming call  s=screenshot  r=record  t=tasks  m=messages")
 BATTERY_KEYS = {"minus": -100, "KP_Subtract": -100, "equal": 100, "plus": 100, "KP_Add": 100}
 # a key release this soon after its press is taken as autorepeat
 REPEAT_MS = 40
@@ -256,6 +257,9 @@ class Window:
             return
         if event.keysym in ("s", "r"):
             (self.screenshot if event.keysym == "s" else self.toggle_recording)()
+            return
+        if event.keysym == "i":
+            self.m.inject("ring", callcontrol.NUMBER)
             return
         if event.keysym in ("t", "m"):
             (self.toggle_tasks if event.keysym == "t" else self.toggle_messages)()

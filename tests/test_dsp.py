@@ -9,12 +9,14 @@ import contextlib
 import io
 import sys
 import unittest
+from array import array
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import dsp  # noqa: E402
 import mailbox  # noqa: E402
+import speech  # noqa: E402
 
 MS = 4000
 FRAME_MS = dsp.FRAME_MS
@@ -657,11 +659,11 @@ class Program(unittest.TestCase):
 
     def test_other_frames_go_by(self):
         self.awake()
-        for first in (0x8204, 0x821e):
+        for first in (0x820e, 0x821e):
             self.arm.queue(first)
         self.frames(3)
         self.assertEqual((self.arm.get(0x23e), self.arm.said()), (2, [(4, 1, 0, 0, 0)] * 2))
-        self.assertEqual(self.arm.dsp.reported, ["a frame of the kind 4 isn't modelled: it goes by",
+        self.assertEqual(self.arm.dsp.reported, ["a frame of the kind e isn't modelled: it goes by",
                                                  "a frame of the unknown kind 1e goes by"])
 
     def test_the_word_past_layer_1(self):
@@ -671,6 +673,182 @@ class Program(unittest.TestCase):
         self.assertEqual((self.arm.get(0xfe4), len(self.arm.unmodelled_notes)), (0, 1))
 
 
+class Call(unittest.TestCase):
+    """A traffic channel, and the speech on its way (0x04053dee, 0x0405117a, 0x04051198)."""
+
+    def setUp(self):
+        self.cell = Cell()
+        self.arm = Arm({0x14: self.cell})
+        self.played = []
+        self.phone = self.arm.dsp.speech = speech.Phone(speech.Tone(440), self.played.append)
+        self.arm.reset(rom=False)
+        self.arm.regs[dsp.INT_STS] = 0
+        self.arm.send(1)
+        self.arm.run(1)
+
+    def block(self, mode=None):
+        """The four frames of a block each way, as 0x0404e0b2 fills them; the first may have a new mode of the channel."""
+        if mode is not None:
+            self.arm.put(0x3e8, mode)
+        for n in range(4):
+            self.arm.queue(4 | (0x8800 if n == 2 else 0), how=2 << 4 | n << 2 | n, count=3 << 12 | 1 << 8,
+                           cell=(1 << 12) * (mode is not None and n == 0), channels=(0x14, 0x14, 0xffff, 0xffff))
+        self.arm.run(4 * FRAME_MS)
+        self.arm.put(0x6b2, self.arm.get(0x6b0))        # it takes the levels
+
+    def sent(self):
+        return [data for what, *rest in self.cell.got if what == "block" for data in rest[1:2]]
+
+    def test_speech_each_way(self):
+        """What the cell sends is heard, and what the microphone hears is sent, 20 ms at a time."""
+        theirs = speech.Coder()
+        tone = speech.Tone(1000)
+        self.cell.downlink = lambda frame, slot=0: (theirs.frame(tone.next()), None)
+        self.arm.send(6, 1, 1)
+        self.block(mode=1)
+        for n in range(1, 40):
+            if n % 3 == 0:              # the slow channel's frame, or an idle one
+                self.arm.queue(0)
+                self.arm.run(FRAME_MS)
+            self.block()
+        self.assertEqual({len(data) for data in self.sent()}, {speech.BYTES})
+        self.assertEqual(self.arm.noted("block"), [])               # the ARM hears nothing of it
+        self.assertIn((4, 4, 0, 0, 0), self.arm.said())             # but is asked for a block in each
+        ours = speech.Decoder()
+        heard = [sample for data in self.sent() for sample in ours.samples(data)]
+        for samples, hertz in ((heard, 440), ([sample for piece in self.played for sample in piece], 1000)):
+            pure, peak = speech.strength(samples[800:4800], hertz)
+            self.assertGreater(pure, 0.98)
+            self.assertAlmostEqual(peak, speech.TONE_PEAK, delta=0.1 * speech.TONE_PEAK)
+        self.assertEqual(self.arm.dsp.reported, [])
+
+    def test_nothing_is_said_before_speech_is_on(self):
+        self.cell.blocks = {1000 + n: (speech.Coder().frame(speech.Tone(1000).next()), None) for n in range(100)}
+        self.block(mode=1)
+        for _ in range(5):
+            self.block()
+        ours = speech.Decoder()
+        self.assertEqual({sample for data in self.sent() for sample in ours.samples(data)[80:] if abs(sample) > 50}, set())
+        self.assertEqual((self.played, len(self.sent())), ([], 6))
+
+    def test_the_channel_for_signalling_only(self):
+        self.arm.send(6, 1, 1)
+        self.block(mode=7)
+        self.block()
+        self.assertEqual((self.sent(), self.arm.dsp.reported), ([], []))
+
+    def test_another_codec(self):
+        self.block(mode=4)
+        self.assertEqual((self.sent(), self.arm.dsp.reported), ([], ["speech of the kind 4 isn't modelled: nothing is heard"]))
+
+    def test_a_message_in_place_of_speech(self):
+        """Both ways: the ARM gets it as a block of the type 4, and its own goes out once."""
+        message = bytes(range(1, 24))
+        self.cell.blocks = {1000 + n: (message, None) for n in range(100)}
+        self.block(mode=1)
+        self.arm.give(3, message[::-1])
+        self.block()
+        self.block()
+        self.assertEqual(self.arm.noted("block")[0][:2], [4, 0])
+        self.assertEqual(self.arm.block(1)[9], 0x0102)
+        self.assertEqual([data == message[::-1] for data in self.sent()], [False, True, False])
+        self.assertEqual(self.arm.noted("sent"), [[3, 23]])
+
+    def test_speech_with_another_cipher_isnt_heard(self):
+        self.cell.blocks = {1000 + n: (speech.Coder().frame(speech.Tone(1000).next()), (1, b"k" * 8)) for n in range(200)}
+        self.arm.send(6, 1, 1)
+        self.block(mode=1)
+        for _ in range(9):
+            self.block()
+        self.assertEqual({sample for piece in self.played for sample in piece}, {0})
+
+    def test_off_at_once(self):
+        """The command 06 with 1 as its third number is waited for (0x04050b00)."""
+        self.arm.send(6, 0, 0, 1)
+        self.arm.run(5)
+        self.assertEqual(self.arm.said(), [(0x31, 0, 0, 0, 0)])
+
+    def exchange(self, ms, gain=1):
+        """Time goes by, and the ARM gives back what it gets with every second message 14, louder."""
+        for _ in range(int(ms)):
+            seen = len(self.arm.heard)
+            self.arm.run(1)
+            for _ in [m for m in self.arm.heard[seen:] if m[1] == 0x14]:
+                self.count = self.count + 1
+                if self.count % 2 == 0:
+                    for place, back, counted in (dsp.SPEECH_UP, dsp.SPEECH_DOWN):
+                        for n in range(0, 2 * speech.SAMPLES, 2):
+                            sample = self.arm.get(place + n)
+                            self.arm.dsp.put(back + n, int(gain * (sample - (sample >> 15 << 16))))
+                        self.arm.dsp.put(counted, self.arm.get(counted) + 1)
+
+    def test_speech_through_the_arm(self):
+        """Two messages for each 20 ms; what the ARM gives back is what goes on."""
+        self.count = 0
+        self.arm.send(0x37, 1)
+        self.arm.send(6, 1, 1)
+        self.phone.heard.extend([array("h", [1000] * 160), array("h", [2000] * 160)])
+        self.exchange(101, gain=0.5)
+        self.assertEqual(self.count, 11)
+        self.assertEqual([piece[0] for piece in self.played], [500, 1000, 0, 0, 0])
+        said = [sample for piece in self.phone.said for sample in piece]
+        self.assertAlmostEqual(max(said), speech.TONE_PEAK / 2, delta=100)
+        self.assertEqual(self.arm.dsp.seen["late piece"], 2)        # the first of each way has none before it
+        self.arm.run(60)                                            # the ARM gives nothing back any more
+        self.assertEqual(self.arm.dsp.seen["late piece"], 8)
+        self.arm.send(0x37, 0)
+        self.arm.send(6, 0, 0)
+        self.arm.run(10)
+        heard = len(self.arm.heard)
+        self.arm.run(100)
+        self.assertEqual(len(self.arm.heard), heard)
+
+    def test_the_microphone_is_muted(self):
+        self.arm.send(6, 1, 1)
+        self.arm.run(50)
+        self.assertGreater(max(self.phone.said[-1]), 5000)
+        self.arm.send(0x14, 1)
+        self.arm.run(50)
+        self.assertEqual(set(self.phone.said[-1]), {0})
+        self.arm.send(0x14, 0)
+        self.arm.run(50)
+        self.assertGreater(max(self.phone.said[-1]), 5000)
+
+    def test_a_microphone_that_is_off(self):
+        self.phone.listens = lambda: False
+        self.arm.send(6, 1, 1)
+        self.arm.run(50)
+        self.assertEqual(set(self.phone.said[-1]), {0})
+
+    def test_tones(self):
+        """That the other party's phone rings, and those of a key."""
+        self.arm.send(6, 1, 1)
+        for command, tones, peak in (((0xf, 450, 0, 0, 0x800), (450,), 0x800), ((0xb, 8, 0, 0x1000), (852, 1209), 0x1000),
+                                     ((0xb, 13, 0, 0x1000), (941, 1336), 0x1000)):
+            self.arm.send(*command)
+            self.arm.run(20)
+            self.played.clear()
+            self.arm.run(1000)
+            samples = [sample for piece in self.played for sample in piece]
+            for hertz in tones:
+                self.assertAlmostEqual(speech.strength(samples, hertz)[1], peak, delta=0.05 * peak)
+            self.assertAlmostEqual(sum(speech.strength(samples, hertz)[0] for hertz in tones), 1, delta=0.02)
+        self.arm.send(0x12)
+        self.arm.run(20)
+        self.played.clear()
+        self.arm.run(100)
+        self.assertEqual({sample for piece in self.played for sample in piece}, {0})
+
+    def test_a_cell_is_searched_in_the_idle_frames(self):
+        """A frame of the kind c and up to 12 of the kind d: only a burst is told."""
+        self.arm.dsp.cells[0x21] = Cell(syncs=(1003,))
+        for kind in (0xc, 0xd, 0xd):
+            self.arm.queue(kind, count=13, cell=0x1f, channels=(0x21, *NO_CHANNELS[1:]), place=0x1e)
+        self.arm.run(3.5 * FRAME_MS)
+        self.assertEqual(([m[0] for m in self.arm.said()], [block[:2] for block in self.arm.noted("block")]), ([1], [[1, 0]]))
+        self.assertEqual(self.arm.block(1)[9], 0x1401)
+
+
 class Catalogue(unittest.TestCase):
     """dsp.py knows the commands and the frames of docs/dsp-messages.csv, and no others."""
 
@@ -678,11 +856,11 @@ class Catalogue(unittest.TestCase):
         return [int(m.number, 16) for m in mailbox.load_messages() if m.kind == kind and m.number != "any"]
 
     def test_the_commands(self):
-        answered = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x1b, 0x1e, 0x1f}
+        answered = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x0b, 0x0f, 0x12, 0x14, 0x1b, 0x1e, 0x1f, 0x37}
         self.assertEqual(sorted([*answered, *dsp.TAKEN, *dsp.UNANSWERED]), self.numbers("command"))
 
     def test_the_frames(self):
-        modelled = {dsp.EMPTY, dsp.SLEEP, dsp.SEARCH, dsp.READ_SYNC, dsp.ACCESS, *dsp.MEASURED}
+        modelled = {dsp.EMPTY, dsp.SLEEP, dsp.SEARCH, dsp.READ_SYNC, dsp.SEARCH_IDLE, dsp.SEARCH_ON, dsp.ACCESS, *dsp.MEASURED}
         self.assertEqual(sorted([*modelled, *dsp.UNMODELLED_FRAMES]), self.numbers("frame"))
 
 

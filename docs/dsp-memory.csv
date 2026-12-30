@@ -63,16 +63,16 @@ place,size,entries,step,name,what,written_by,arm_writes,arm_reads,rows,seen
 +0x6f6,640,2,640,loop_samples,"a loop through the ARM: pieces of 0x140 bytes, recorded ones to take and others to play",both,0x0402f01e,0x0402f03e,message 0e; command 36,inferred
 +0x6f6,640,1,640,recorded,"recorded pieces of sound, in a ring: of two for the codecs below 5, of as many as were asked for with the others",DSP,0x0402da70,0x0402f10e,message 0d,inferred
 +0x6f6,1536,1,1536,codec_samples,"up to three blocks of 128 samples to code, one or two channels; then up to three blocks of what the DSP made, 0x200 bytes apart",both,0x0402f34c,0x0402f3a4,command 29; message 16,inferred
-+0x6f6,1288,1,1288,speech_all,the four pieces of speech and their counts; cleared before the way to the network goes through the ARM,ARM,0x0402f4dc,,command 37,inferred
-+0x6f6,320,1,320,speech_up_back,"20 ms of speech for the network, as the ARM gives it back",ARM,0x0402f50c,,message 14,inferred
++0x6f6,1288,1,1288,speech_all,the four pieces of speech and their counts; cleared before the way to the network goes through the ARM,ARM,0x0402f4dc,,command 37,played
++0x6f6,320,1,320,speech_up_back,"20 ms of speech for the network, as the ARM gives it back",ARM,0x0402f50c,,message 14,played
 +0x70a,2,1,2,transmit_level,a level that the factory's transmit test starts with,DSP,,0x0402d5d0,value transmit_level,inferred
-+0x836,320,1,320,speech_up,20 ms of speech from the microphone,DSP,,0x0405117a,message 14,inferred
++0x836,320,1,320,speech_up,20 ms of speech from the microphone,DSP,,0x0405117a,message 14,played
 +0x976,640,1,640,to_play,"pieces to play, in a ring of two",ARM,0x0402f1bc,,message 11,inferred
-+0x976,320,1,320,speech_down_back,"20 ms of speech from the network, as the ARM gives it back",ARM,0x0402f4ee,,message 14,inferred
-+0xab6,320,1,320,speech_down,20 ms of speech from the network,DSP,,0x04051198,message 14,inferred
-+0xbf6,2,1,2,speech_up_count,how often the ARM gave speech for the network back,ARM,0x0402f4dc 0x0402f50c,0x0402f50c,message 14,inferred
-+0xbfa,2,1,2,speech_down_count,how often it gave speech from the network back,ARM,0x0402f4dc 0x0402f4ee,0x0402f4ee,message 14,inferred
-+0xcf6,500,1,500,memory_bytes,up to 500 bytes for the DSP to copy to its own memory,ARM,0x0402f23c,,command 00,inferred
++0x976,320,1,320,speech_down_back,"20 ms of speech from the network, as the ARM gives it back",ARM,0x0402f4ee,,message 14,played
++0xab6,320,1,320,speech_down,20 ms of speech from the network,DSP,,0x04051198,message 14,played
++0xbf6,2,1,2,speech_up_count,how often the ARM gave speech for the network back,ARM,0x0402f4dc 0x0402f50c,0x0402f50c,message 14,played
++0xbfa,2,1,2,speech_down_count,how often it gave speech from the network back,ARM,0x0402f4dc 0x0402f4ee,0x0402f4ee,message 14,played
++0xcf6,500,1,500,memory_bytes,up to 500 bytes for the DSP to copy to its own memory,ARM,0x0402f23c,,command 00,played
 +0xeea,6,26,6,frame.more,"for each frame: up to three more channels to measure, with their gains; 0xffff for none",ARM,0x0402dd52,,frame,observed
 +0xf88,16,1,16,cell_sims,"for each of 32 cells which SIM has it as a neighbour, 4 bits",ARM,0x0402f414,,value cell_sims,played
 +0xf9c,2,1,2,temperature,the converter's last value of the input 1,ARM,0x0402f43a,,value battery,observed
