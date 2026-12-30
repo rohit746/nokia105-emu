@@ -208,3 +208,6 @@ address,kind,name,module,level,evidence
 0x0002ba44,label,clock_clocks,clock,L1,"observed: 41 entries of 0x60 bytes: name, source's rate at +0x20, parent at +0x24, divider at +0x44, on at the start at +0x48, functions on, off, source, divider and reset from +0x4c on; 0x0001d31a returns it"
 0x04000708,thumb,speed_handle_ui,clock,L2,int (void): 0x0400f5fe: the user interface's handle for the bus speed; inferred: from its code
 0x043027cc,label,speed_table,clock,L1,observed: the phone's table of bus speeds; 0x0002177c writes it
+0x0430469c,label,clock_update_flag,clock,L1,inferred: 0x080a1454 sets it
+0x080a1450,thumb,clock_text_get_none,clock,L2,uint (void): text 0x11d of module 0x26; the window of the clock's update shows it; inferred: from its code
+0x080a1454,thumb,clock_update_flag_set,clock,L2,"void (value): sets the byte at 0x0430469c; observed: runs; inferred: the rest, from its code"

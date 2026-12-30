@@ -1,0 +1,12 @@
+address,kind,name,module,level,evidence
+0x0805fe58,thumb,tip_open,tip,L2,"bool (*tip, *both rectangles): opens a tip: theme, layer of the screen and rectangles; inferred: from its code"
+0x0805fe9e,thumb,tip_close,tip,L2,"bool (void): closes a tip; there is nothing to free, always 1; inferred: from its code"
+0x0805fea2,thumb,tip_message,tip,L2,"bool (*tip): the message function of a tip; it handles none, always 0; inferred: from its code"
+0x0805feb0,thumb,tip_place,tip,L2,"void (*tip, *rectangle of the line): sizes a tip by its text and puts it below the line it belongs to, or above it when it wouldn't fit; inferred: from its code"
+0x0805ffc2,thumb,tip_limits_set,tip,L2,"void (*old, window, right, bottom): changes how far to the right and down a tip may reach, and returns the old limits; inferred: from its code"
+0x08060006,thumb,tip_text_show,tip,L2,"void (window, *rectangle of the line, *text): shows a text of up to 40 characters in the window's tip; inferred: from its code"
+0x0806008e,thumb,tip_layer_set,tip,L2,"void (window, *layer): the layer a tip is drawn on; inferred: from its code"
+0x080600ba,thumb,tip_colour_set,tip,L2,"uint (window, colour): sets the text colour of a tip and returns the old one; inferred: from its code"
+0x080600ea,thumb,tip_is_open,tip,L2,"bool (window): the byte at 0x4c of the window's tip, 0 when there is none; inferred: from its code"
+0x08060114,thumb,tip_is_one,tip,L2,bool (*control): whether a control is of the type 0x3fa; inferred: from its code
+0x08060134,thumb,tip_text_paint,tip,L2,void (*tip): draws its text; inferred: from its code

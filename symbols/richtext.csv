@@ -1,0 +1,66 @@
+address,kind,name,module,level,evidence
+0x0805d2bc,thumb,rich_inner_width,richtext,L2,int (*rich text): the width of its rectangle less the margins; inferred: from its code
+0x0805d2e0,thumb,rich_inner_height,richtext,L2,int (*rich text): its height less the margins; inferred: from its code
+0x0805d304,thumb,rich_picture_height,richtext,L2,int (*rich text): the height for a picture from a file: three quarters of the width; inferred: from its code
+0x0805d330,thumb,rich_page_step,richtext,L2,int (*rich text): how far a page goes: the view less a line; inferred: from its code
+0x0805d362,thumb,rich_picture_side,richtext,L2,"uint (*rich text, *part): where the picture of a part stands: 3 alone, 4 or 5 on one side of the text, by the direction of the language; inferred: from its code"
+0x0805d3a8,thumb,rich_object_get,richtext,L2,rich text* (control): the object if the control is of the type 0x3f5; inferred: from its code
+0x0805d3c8,thumb,rich_part_find,richtext,L2,"bool (*rich text, number, **out): a part by its number; inferred: from its code"
+0x0805d3f6,thumb,rich_link_add,richtext,L2,"bool (*part, kind, first, last): notes a link of a part; the first and last character for one in the text; inferred: from its code"
+0x0805d446,thumb,rich_links_from_marks,richtext,L2,"bool (*part): takes the marks <s>, <p>, <e> and <u> out of a text and makes links of what is between them; \ takes a sign as it is; inferred: from its code"
+0x0805d64c,thumb,rich_links_make,richtext,L2,"bool (*rich text, *part): finds the links of a part: all of it, its picture, its text, by marks, or by searching for numbers and addresses; inferred: from its code"
+0x0805d71e,thumb,rich_set,richtext,L2,"bool (*rich text, what, *value): changes one of 23 settings: font, colour, rectangle, margins, background, links, current part, scroll bar; inferred: from its code"
+0x0805d94e,thumb,rich_begin,richtext,L2,"void (*rich text, *how to open): fills in a new object from the theme; inferred: from its code"
+0x0805da5a,thumb,rich_open,richtext,L2,"bool (*rich text, *how to open): opens it; inferred: from its code"
+0x0805da70,thumb,rich_part_free,richtext,L2,"void (*part): frees text, line table, file name and links of a part; inferred: from its code"
+0x0805daae,thumb,rich_parts_free,richtext,L2,"void (*rich text): the same for all parts, with their picture controls; inferred: from its code"
+0x0805dade,thumb,rich_close,richtext,L2,bool (*rich text): frees everything; inferred: from its code
+0x0805daec,thumb,rich_picture_paint,richtext,L2,"int (*rich text, *part): draws the picture of a part: 1 an image, 2 data, 3 a file, the last two in a picture control; returns 2 while that decodes; inferred: from its code"
+0x0805de28,thumb,rich_frame_paint,richtext,L2,"void (*rich text, left top, right bottom, colour): a round frame, three pixels outside; inferred: from its code"
+0x0805de72,thumb,rich_frames_paint,richtext,L2,"void (*rich text, *part): the frames of a part and of its picture and text; the current link has its own colour; inferred: from its code"
+0x0805e02c,thumb,rich_text_paint,richtext,L2,"void (*rich text, *part): draws the lines of a text that show, links underlined and the current one marked; inferred: from its code"
+0x0805e3aa,thumb,rich_part_place,richtext,L2,"void (*rich text, *part): places picture and text of a part, by the layout at 0x68, 2 to 5; inferred: from its code"
+0x0805e54e,thumb,rich_links_lines_find,richtext,L2,bool (*part): in which lines the links begin and end; inferred: from its code
+0x0805e604,thumb,rich_part_measure,richtext,L2,"bool (*rich text, *part): how large a part is: size of the picture and lines of the text; inferred: from its code"
+0x0805e880,thumb,rich_place,richtext,L2,"void (*rich text): places all parts below each other, and makes the scroll bar if they are higher than the view; inferred: from its code"
+0x0805e9c8,thumb,rich_place_again,richtext,L2,"void (*rich text): the same after a change, keeping the place in proportion; inferred: from its code"
+0x0805ea6e,thumb,rich_paint,richtext,L2,"void (*rich text): draws background, the parts that show, scroll bar and border; inferred: from its code"
+0x0805eb50,thumb,rich_scroll_to,richtext,L2,"bool (*rich text, y): scrolls to a place and paints; inferred: from its code"
+0x0805eb96,thumb,rich_part_at,richtext,L2,"void (*rich text, y, **out): the part at a height; inferred: from its code"
+0x0805ebc2,thumb,rich_line_cut,richtext,L2,"int (*rich text, y, below): how much of a line a place cuts off; inferred: from its code"
+0x0805ec24,thumb,rich_scroll_down,richtext,L2,"bool (*rich text, pixels): scrolls down by a page or some pixels, so that no line is cut; inferred: from its code"
+0x0805ecf0,thumb,rich_scroll_up,richtext,L2,"bool (*rich text, pixels): the same upwards; inferred: from its code"
+0x0805ed94,thumb,rich_link_rectangle,richtext,L2,"uint (*rich text, *part, link, *rectangle): where a link is, and how it lies to the view: 1 above, 2 and 5 over an edge, 3 inside, 4 larger, 6 below; inferred: from its code"
+0x0805eee6,thumb,rich_down_key,richtext,L2,"bool (*rich text): the next link if it shows, otherwise scrolls down; inferred: from its code"
+0x0805eff6,thumb,rich_up_key,richtext,L2,"bool (*rich text): the link before, otherwise scrolls up; inferred: from its code"
+0x0805f134,thumb,rich_slide_back,richtext,L2,"bool (*rich text, slowly): brings a view past an end back, in steps if wanted; inferred: from its code"
+0x0805f1ea,thumb,rich_message,richtext,L2,"bool (*rich text, message, *data): 0xfa01 and 0xfa02 move, 0xfa1b, 0xfa16 and 0xfa17 tell the window 0xe004, 0xe001 and 0xe002, 0xe070 is a picture that is ready, 0xe090 to 0xe094 scroll, 0xf036 paints; inferred: from its code"
+0x0805f336,thumb,rich_rectangle_put,richtext,L2,"bool (*rich text, *rectangle): moves it so that the current link still shows; inferred: from its code"
+0x0805f3b6,thumb,rich_part_fill,richtext,L2,"void (*rich text, *given, *part): fills in a part from 0x44 bytes: picture and text, copied; up to 10,240 characters; inferred: from its code"
+0x0805f4ca,thumb,rich_part_add,richtext,L2,"bool (control, *given, *number): adds a part at the end and returns its number; inferred: from its code"
+0x0805f566,thumb,rich_clear,richtext,L2,bool (control): takes all parts away; inferred: from its code
+0x0805f5ac,thumb,rich_paint_now,richtext,L2,bool (control): draws it by control; inferred: from its code
+0x0805f5be,thumb,rich_link_get,richtext,L2,"bool (control, *{kind, text, length}): the current link; a phone number without its dashes; inferred: from its code"
+0x0805f6b4,thumb,rich_current_part_get,richtext,L2,"bool (control, *number): the number of the part with the current link; inferred: from its code"
+0x0805f6d6,thumb,rich_colour_set,richtext,L2,"void (control, colour): the colour of the text; inferred: from its code"
+0x0805f6e2,thumb,rich_line_gap_set,richtext,L2,"void (control, pixels): the pixels between two lines; inferred: from its code"
+0x0805f6ee,thumb,rich_part_gap_set,richtext,L2,"void (control, pixels): the pixels between two parts; inferred: from its code"
+0x0805f6fa,thumb,rich_links_set,richtext,L2,"void (control, way): which links it knows: 0 none, 1 or 2; inferred: from its code"
+0x0805f706,thumb,rich_background_colour_set,richtext,L2,"void (control, colour): a colour as its background; inferred: from its code"
+0x0805f712,thumb,rich_link_colour_set,richtext,L2,"void (control, colour): the colour of the current link's frame; inferred: from its code"
+0x0805f71e,thumb,rich_current_part_set,richtext,L2,"void (control, number): makes the links of a part the current ones; inferred: from its code"
+0x0805f72a,thumb,rich_scroll_keep_set,richtext,L2,bool (control): keeps the scroll while its parts are changed; inferred: from its code
+0x0805f740,thumb,rich_scroll_keep_end,richtext,L2,bool (control): ends that and places the parts; inferred: from its code
+0x0805f75a,thumb,rich_is_in_view,richtext,L2,"bool (*rich text, left, top, right, bottom): whether a rectangle of the contents shows; inferred: from its code"
+0x0805f780,thumb,rich_font_get,richtext,L2,"font (*rich text, *part): the font of a part, or that of the control; inferred: from its code"
+0x0805f7a8,thumb,rich_view_bottom,richtext,L2,int (*rich text): the last height that shows; inferred: from its code
+0x0805f7be,thumb,rich_height_limit,richtext,L2,int (y): keeps a height between -1 and 0x400; inferred: from its code
+0x0805f7d6,thumb,rich_links_table_make,richtext,L2,"bool (*part): makes a table of the list of links, 16 bytes each; inferred: from its code"
+0x0805f838,thumb,rich_links_search,richtext,L2,"bool (*part): links by searching the text for numbers, mail and web addresses; inferred: from its code"
+0x0805f8cc,thumb,rich_links_free,richtext,L2,void (*part): frees the table of links; inferred: from its code
+0x0805f8e6,thumb,rich_picture_remove,richtext,L2,void (*part): removes the picture control of a part; inferred: from its code
+0x0805f900,thumb,rich_picture_next,richtext,L2,"void (*rich text): when a picture is ready, starts the next one that shows; inferred: from its code"
+0x0805f95e,thumb,rich_text_background_paint,richtext,L2,"void (*rich text, *part): the background of a part's text; inferred: from its code"
+0x0805fa00,thumb,rich_picture_size,richtext,L2,"bool (*rich text, kind, *picture, *width, *height): how large the picture of a part is; inferred: from its code"
+0x0805fa66,thumb,rich_slide_end,richtext,L2,void (*rich text): stops the timer at 0x111 and brings the view back; inferred: from its code
+0x0805fa84,thumb,rich_setting_set,richtext,L2,"void (control, what, *value): changes a setting by control; inferred: from its code"

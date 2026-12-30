@@ -1,14 +1,181 @@
 address,kind,name,module,level,evidence
+0x04300f24,label,text_languages,input,L1,inferred: 89 pairs of a language and its number in the resources; 0x080481f2 looks through them
+0x0430108a,label,input_dictionary_flag,input,L1,inferred: 0x081d5454 returns this halfword
+0x04301090,label,key_messages,input,L1,inferred: pairs of a key message and a key; 0x081d541e looks through them
+0x04304689,label,word_reload_wanted,input,L1,inferred: 0x08218ef6 sets it; the dictionary is opened again then
+0x0430468c,label,letter_shapes_chosen,input,L1,inferred: the address of the table of letters that 0x08217668 reads
+0x04304694,label,chinese_sorter,input,L1,inferred: 0x0809fd6a makes the engine's state it holds and 0x0809fdfe frees it
 0x04306152,label,dictionary_language_numbers,input,L1,inferred: 80 pairs of a language of the phone and the number that its dictionary has; 0x080e9212 reads it
-0x08047e66,thumb,input_candidates_open,input,L1,opens window 02:000b; inferred: it passes the table at 0x082a4aa8
-0x08047f14,thumb,input_methods_window,input,L1,"int (window, message, argument): the choice of the input method; the function of window 02:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a4a78, what it calls and the texts it shows"
-0x08049422,thumb,input_candidates_window,input,L1,"int (window, message, argument): the words to choose from while typing; the function of window 02:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a4aa8, what it calls and the texts it shows"
-0x0809ed24,thumb,input_symbols_open,input,L1,opens window 02:0007; inferred: it passes the table at 0x08120be4
-0x0809f6b4,thumb,input_symbols_window,input,L1,"int (window, message, argument): the grid of the symbols to put into a text; the function of window 02:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08120be4, what it calls and the texts it shows"
-0x0809fa84,thumb,input_symbols_choose,input,L1,"void (function, sort): opens the grid of the symbols; inferred: from what it calls and the texts it shows"
+0x043065d0,label,stroke_characters,input,L1,inferred: characters for the codes from 0x3105 on; 0x0825ab9c reads them
+0x04356b90,label,key_letters,input,L1,"inferred: 0x081d52f4 writes the letters of the keys here, for looking up names by digits"
+0x08047dd4,thumb,methods_list_free,input,L2,void (*list): frees the three tables of a list of input methods; inferred: from its code
+0x08047e66,thumb,input_candidates_open,input,L2,uint (*method): opens the window with the languages one can type in; inferred: from its code
+0x08047e9c,thumb,methods_menu_fill,input,L2,"void (control, *list): adds an item for every method that can be used, and puts the menu on the current one; inferred: from its code"
+0x08047f14,thumb,input_methods_window,input,L2,"int (window, message, *argument): the function of the window with the input methods: a menu; the choice is started in the box by 0x08047dfa; inferred: from its code"
+0x08047fd0,thumb,methods_of_language_get,input,L2,"*methods (*count, language): the table of the input methods for one of 90 languages, 12 bytes each: number, name and whether it is used; inferred: from its code"
+0x080481f2,thumb,language_to_text_language,input,L2,"uint (language): the number of a language in the resources for one of the input methods, by 89 pairs at 0x04300f24; 0 for none; inferred: from its code"
+0x08048218,thumb,methods_list_make,input,L2,"void (*list): the methods to offer for the language of the box, that of the phone, and English and digits, less those the box doesn't take; inferred: from its code"
+0x080492ac,thumb,text_language_to_language,input,L2,"uint (text language): the way back of 0x080481f2; observed: runs; inferred: the rest, from its code"
+0x080492d2,thumb,input_method_next,input,L2,"void (*method): the # key: starts the next method of the list in the box, small letters before capital ones where no sentence begins; inferred: from its code"
+0x08049422,thumb,input_candidates_window,input,L2,"int (window, message, *argument): the function of the window with the languages to type in; inferred: from its code"
+0x08049518,thumb,method_choose,input,L2,"void (window, control, *list): the choice in the menu: a method, or the window with other languages for the last item; inferred: from its code"
+0x080495a2,thumb,methods_menu_place_find,input,L2,void (*list): which item is the method in use; inferred: from its code
+0x0804961a,thumb,methods_menu_make,input,L2,"void (*list): makes the menu, a box of the kind 0xb, with title; inferred: from its code"
+0x08049696,thumb,language_choose,input,L2,"void (window, control, *list): takes a language, keeps it as the setting, and starts its first method; inferred: from its code"
+0x08049730,thumb,method_of_language_first,input,L2,"uint (*list, language): the first method offered for a language; inferred: from its code"
+0x0805c160,thumb,input_rectangle_ask,input,L2,"void (*input): asks the method for the place it takes on the screen (0x12) and keeps it at 0x14; 0 for none; observed: runs; inferred: the rest, from its code"
+0x0805c1a2,thumb,input_key_text_give,input,L2,"bool (*input, *entry): gives the method the characters of a key (0x14); observed: runs; inferred: the rest, from its code"
+0x0805c1d8,thumb,input_key_texts_give,input,L2,"void (*input): all those that were set for this language, or for all; observed: runs; inferred: the rest, from its code"
+0x0805c20a,thumb,input_method_take,input,L2,"bool (*input, method): makes a method the current one, with its language, kind, keypad and way of capitals; inferred: from its code"
+0x0805c26c,thumb,input_method_begin,input,L2,"bool (*input): starts the current method: looks for the three functions of its kind, calls the first with the place it belongs to, and gives it the keys' characters; another method if this one doesn't fit the screen; observed: runs; inferred: the rest, from its code"
+0x0805c344,thumb,input_kinds_excluded_make,input,L2,"void (*input): which kinds the box doesn't want, at 0x88, from its parameters; observed: runs; inferred: the rest, from its code"
+0x0805c370,thumb,input_open,input,L2,"int (*input, *parameters): the first function of the control type 0x3fb, which an edit box makes for typing: chooses keypad, language and method that the box and the settings allow, and starts it; observed: runs; inferred: the rest, from its code"
+0x0805c4d0,thumb,input_close,input,L2,"bool (*input): its second function: frees the keys' characters; observed: runs; inferred: the rest, from its code"
+0x0805c4fc,thumb,input_text_waiting_send,input,L2,"bool (*input): sends the box by 0x70 what a method has typed but not yet sent, up to 64 characters; observed: runs; inferred: the rest, from its code"
+0x0805c564,thumb,input_method_change,input,L2,"bool (*input, *method): ends the method, begins another, and tells the box with 0x73; inferred: from its code"
+0x0805c5a6,thumb,input_keypad_set,input,L2,"bool (*input, keypad): another keypad, with the method that fits it; inferred: from its code"
+0x0805c618,thumb,input_windows_close,input,L2,"void (*input): closes the windows the input has opened, as that of the signs; observed: runs; inferred: the rest, from its code"
+0x0805c648,thumb,input_capitals_set,input,L2,"bool (*input, way): another way of capitals: none, first letter, all; inferred: from its code"
+0x0805c692,thumb,input_kind_set,input,L2,"bool (*input, kind): another kind of method: letters one by one, words, digits; inferred: from its code"
+0x0805c6fe,thumb,input_language_set,input,L2,"bool (*input, language): another language, with a method for it; inferred: from its code"
+0x0805c790,thumb,input_action,input,L2,"bool (*input, *action): what a method asks for, by its first byte: 1 text for the box, 3 forget what is marked, 4 a new place, 6 to 12 another method, language, kind or capitals, 13 paint, 16 move the cursor, 18 select, 19 send what waits; passed on to the box as the messages 0x70 to 0x7b; observed: runs; inferred: the rest, from its code"
+0x0805c914,thumb,input_softkeys_show,input,L2,"bool (*input): asks the method for the soft keys it wants (0x13) and puts their texts on the window; 0 if it wants none; observed: runs; inferred: the rest, from its code"
+0x0805c99e,thumb,input_finish,input,L2,"void (control): what is typed so far goes into the box, and the method starts afresh (4); observed: runs; inferred: the rest, from its code"
+0x0805c9cc,thumb,input_message,input,L2,"int (*input, message, *argument): its message function: gives every message to the method first (1), then does the actions it left; 0xf026, a turned screen, starts the method again, 0xf031 ends it, 0xf033 and 0xf032 the focus, 0xf036 paints; a digit key for which the method has no use can change to the other keypad; observed: runs; inferred: the rest, from its code"
+0x0805cc6a,thumb,input_op_rectangle_set,input,L2,"bool (*input, *rectangle): 1; the method says where it is; observed: runs; inferred: the rest, from its code"
+0x0805cc7a,thumb,input_action_add,input,L2,"bool (control, *action): a method leaves an action, 0x10c bytes, to be done after the message; up to three; observed: runs; inferred: the rest, from its code"
+0x0805cccc,thumb,input_action_do,input,L2,"bool (control, *action): has one done at once; inferred: from its code"
+0x0805cce8,thumb,input_picture_get,input,L2,uint (control): the picture for the current method; inferred: from its code
+0x0805cd06,thumb,input_picture_2_get,input,L2,uint (control): its second picture; inferred: from its code
+0x0805cd24,thumb,input_symbols_picture_get,input,L2,"uint (void): the second picture of the method 0x2c20, the signs; inferred: from its code"
+0x0805cd2e,thumb,input_place_wanted_get,input,L2,"bool (control, *out): asks the method for the place it takes (0x11); observed: runs; inferred: the rest, from its code"
+0x0805cd6e,thumb,input_keypad_get,input,L2,uint (control): the keypad of the current method; inferred: from its code
+0x0805cd80,thumb,input_kind_get,input,L2,uint (control): its kind; inferred: from its code
+0x0805cd92,thumb,input_capitals_set_for,input,L2,"bool (control, way): 0x0805c648 by the handle; inferred: from its code"
+0x0805cdac,thumb,input_keypad_set_for,input,L2,"void (control, keypad): 0x0805c5a6 by the handle; inferred: from its code"
+0x0805cddc,thumb,input_kind_set_for,input,L2,"void (control, kind): 0x0805c692 by the handle; inferred: from its code"
+0x0805cdf0,thumb,input_line_end_allow,input,L2,"bool (control, on): the byte at 0x4dd, whether a line end can be typed; the signs' window leaves it out without; inferred: from its code"
+0x0805ce08,thumb,input_keypads_allow,input,L2,"bool (control, keypads): 0x0805d118 by the handle; inferred: from its code"
+0x0805ce1e,thumb,input_kinds_allow,input,L2,"bool (control, kinds): 0x0805d18e by the handle; inferred: from its code"
+0x0805ce34,thumb,input_marked_forget,input,L2,void (control): the method forgets what is marked (3); inferred: from its code
+0x0805ce62,thumb,input_has_softkeys,input,L2,"bool (control): whether the method has the soft keys; observed: runs; inferred: the rest, from its code"
+0x0805ce82,thumb,input_message_give,input,L2,"void (control, message, *argument): 0x0805c9cc by the handle; observed: runs; inferred: the rest, from its code"
+0x0805ce9a,thumb,input_key_text_set,input,L2,"void (control, language, key, *text, length): what characters a key gives, up to 18, for one language or all; observed: runs; inferred: the rest, from its code"
+0x0805cef0,thumb,input_only_digits,input,L2,bool (control): whether the box takes neither letters nor words; inferred: from its code
+0x0805cf0e,thumb,input_text_cleared,input,L2,void (control): tells the method that the box was emptied (0x17); inferred: from its code
+0x0805cf32,thumb,input_reload,input,L2,void (control): has the method read its dictionary again if it needs to (0x18); inferred: from its code
+0x0805cf56,thumb,input_text_changed,input,L2,"void (control): tells the method that text or cursor changed (9), for capitals; observed: runs; inferred: the rest, from its code"
+0x0805cf7a,thumb,input_window_note,input,L2,"void (control, window): notes a window that belongs to the input; inferred: from its code"
+0x0805cfb6,thumb,input_window_forget,input,L2,"void (control, window): takes it off that list; inferred: from its code"
+0x0805cff2,thumb,input_word_set,input,L2,"bool (control, value): the word at 0x8c, which the method gets; a new one starts it again; inferred: from its code"
+0x0805d01a,thumb,input_word_2_set,input,L2,"bool (control, value): the word at 0x90; bit 0 keeps three methods from being used; inferred: from its code"
+0x0805d034,thumb,input_method_state_get,input,L2,"*state (control): the eight bytes of the current method: number, language, kind, keypad, capitals, and its record; inferred: from its code"
+0x0805d042,thumb,input_line_end_allowed,input,L2,bool (control): the byte at 0x4dd; inferred: from its code
+0x0805d056,thumb,input_word_98_set,input,L2,"bool (control, value): the word at 0x98; observed: runs; inferred: the rest, from its code"
+0x0805d06a,thumb,input_object_get,input,L2,"*input (control): the object of the control type 0x3fb; 0 for another; observed: runs; inferred: the rest, from its code"
+0x0805d088,thumb,input_method_paint,input,L2,"void (*input): has the method paint (2); observed: runs; inferred: the rest, from its code"
+0x0805d0ac,thumb,input_kind_low,input,L2,"uint (kind): 4 in place of 0x10; observed: runs; inferred: the rest, from its code"
+0x0805d0b4,thumb,input_kinds_to_excluded,input,L2,"uint (kinds): turns the kinds a box takes into those it doesn't, as bits; observed: runs; inferred: the rest, from its code"
+0x0805d0d2,thumb,input_method_end,input,L2,"void (*input): calls the method's second function, and sends what was waiting; inferred: from its code"
+0x0805d0f4,thumb,input_actions_do,input,L2,"void (*input): does the actions a method has left; observed: runs; inferred: the rest, from its code"
+0x0805d118,thumb,input_keypads_set,input,L2,"bool (*input, keypads): which keypads the box allows; another method if the current one can't stay; inferred: from its code"
+0x0805d18e,thumb,input_kinds_set,input,L2,"bool (*input, kinds): the same for the kinds; inferred: from its code"
+0x0805d210,thumb,input_key_text_keep,input,L2,"void (*input, *entry): keeps the characters of a key, one entry for each key and language; observed: runs; inferred: the rest, from its code"
+0x0805d276,thumb,input_action_take,input,L2,"*action (*input): the next action left, of a ring of three; observed: runs; inferred: the rest, from its code"
+0x0809ed24,thumb,input_symbols_open,input,L2,"uint (control, which): opens the window for signs that no key has: a block of 0x318 bytes with the control and which of the lists, and notes the window with the input; inferred: from its code"
+0x0809ed58,thumb,signs_arrows_find,input,L2,"void (*signs): whether there are pages above and below, for its two arrows; inferred: from its code"
+0x0809ed86,thumb,signs_fill,input,L2,"void (*signs): the signs to show, up to 320, from the lists for a language or script; without the line end if the box doesn't take it; inferred: from its code"
+0x0809ef40,thumb,signs_window_place,input,L2,"void (*signs): places grid, title and arrows: 6 rows of 7; inferred: from its code"
+0x0809f06c,thumb,signs_cell_rectangle,input,L2,"bool (*signs, row, column, *out): the place of a sign; inferred: from its code"
+0x0809f13c,thumb,signs_place_get,input,L2,"bool (*signs, *row, *column): where the chosen sign is on the page; inferred: from its code"
+0x0809f17c,thumb,signs_paint,input,L2,"void (*signs): draws the page with the chosen one marked, codes as pictures or by their names; inferred: from its code"
+0x0809f4aa,thumb,signs_page_back,input,L2,"bool (*signs, where): the page before; where the choice goes on it; inferred: from its code"
+0x0809f566,thumb,signs_page_on,input,L2,"bool (*signs, where): the page after; inferred: from its code"
+0x0809f614,thumb,sign_put,input,L2,"void (*signs, index): types a sign into the box, and tells the method by 0xe035; inferred: from its code"
+0x0809f6b4,thumb,input_symbols_window,input,L2,"int (window, message, *argument): the function of the window for signs: the arrows move over the grid and its pages, select types one and stays open, the soft keys and back close it; inferred: from its code"
+0x0809f9aa,thumb,input_symbols_open_2,input,L2,"void (control, which): input_symbols_open; inferred: from its code"
+0x0809f9b2,thumb,input_symbols_open_3,input,L2,"void (control, which): the same; inferred: from its code"
+0x0809f9ba,thumb,signs_list_of_language,input,L2,uint (language): which list of signs a language gets; inferred: from its code
+0x0809fa84,thumb,input_symbols_choose,input,L2,"void (control, language): opens the window for signs with that list; inferred: from its code"
+0x0809fa98,thumb,letter_keys_clear,input,L2,"bool (*keys): clears 16 bytes: method, its record and tables; observed: runs; inferred: the rest, from its code"
+0x0809faaa,thumb,letter_keys_free,input,L2,"bool (*keys): frees its own copy of the table; observed: runs; inferred: the rest, from its code"
+0x0809fac4,thumb,letter_keys_set,input,L2,"bool (*keys, method): takes a method's table of keys; observed: runs; inferred: the rest, from its code"
+0x0809faf2,thumb,letter_key_count,input,L2,"uint (*keys, key): how many characters a key has, by its own copy if there is one; inferred: from its code"
+0x0809fb08,thumb,letter_key_character_get,input,L2,"uint (*keys, key, place): one of them; inferred: from its code"
+0x0809fb2e,thumb,letter_keys_function_get,input,L2,"bool (*keys, **out): the function that chooses the table by the character before, if this method has one; observed: runs; inferred: the rest, from its code"
+0x0809fb4e,thumb,letter_keys_character_put,input,L2,"bool (*keys, *entry): writes the characters a box wants into its own copy; observed: runs; inferred: the rest, from its code"
+0x0809fb88,thumb,chinese_method_set,input,L2,"bool (*method, method): typing by sounds or strokes, and the text around the cursor; inferred: from its code"
+0x0809fbe8,thumb,chinese_state_clear,input,L2,void (*method): nothing typed: the state 0 at 0xde4 and empty lists; inferred: from its code
+0x0809fc0e,thumb,chinese_method_fill,input,L2,"void (*parameters, *method): takes over what it is given at the start and places its lists; inferred: from its code"
+0x0809fcfc,thumb,chinese_method_open_command,input,L2,*method (*parameters): the first function of the methods for Chinese: 0x167c bytes and the engine; inferred: from its code
+0x0809fd6a,thumb,chinese_sorter_open,input,L2,"void (void): an engine of its own, at 0x04304694, to spell Chinese names; inferred: from its code"
+0x0809fdc8,thumb,chinese_method_close,input,L2,bool (*method): the second function; inferred: from its code
+0x0809fdfe,thumb,chinese_sorter_close,input,L2,void (void): frees the one at 0x04304694; inferred: from its code
+0x0809fe2c,thumb,chinese_sorter_timer,input,L2,void (void): frees it 30 seconds after it was last used; inferred: from its code
+0x0809fe4e,thumb,chinese_sorter_timer_start,input,L2,void (void): starts those 30 seconds; inferred: from its code
+0x0809fe72,thumb,chinese_character_spell,input,L2,"bool (character, *out): the letters of a Chinese character's sound, up to ten; 0 without the engine; inferred: from its code"
+0x0809fed8,thumb,chinese_list_width_find,input,L2,"void (*rectangle, *list): where a list goes: across the lower edge; inferred: from its code"
+0x0809ff2e,thumb,chinese_lists_place,input,L2,"void (*method, side): asks the box by 0x7c for the place and puts the lists of keys and characters there; inferred: from its code"
+0x080a0050,thumb,chinese_word_end,input,L2,"void (*method): ends what is typed, with a space for what was marked; inferred: from its code"
+0x080a00a4,thumb,chinese_choosing_begin,input,L2,void (*method): the state 2: the arrows choose a character; inferred: from its code
+0x080a00cc,thumb,chinese_typing_begin,input,L2,void (*method): the state 1: keys are typed; inferred: from its code
+0x080a0108,thumb,chinese_up_down,input,L2,"bool (*method, key): up and down: between the list of sounds and that of characters, and by pages of six; inferred: from its code"
+0x080a01fc,thumb,chinese_left_right,input,L2,"bool (*method, back): one character to the side, or the next page from the engine; inferred: from its code"
+0x080a027c,thumb,chinese_digit_put,input,L2,"bool (*method, key): a digit for a key that is held; inferred: from its code"
+0x080a02c8,thumb,chinese_delete,input,L2,"bool (*method): takes a key back, or a character of the box if none is typed; inferred: from its code"
+0x080a03a8,thumb,chinese_context_give,input,L2,int (*method): the text around the cursor for the engine; inferred: from its code
+0x080a0400,thumb,chinese_message_idle,input,L2,"int (*method, message, *argument): the messages in the state 0, and those the other states have in common; inferred: from its code"
+0x080a064a,thumb,chinese_message_next,input,L2,"int (*method, message, *argument): in the state 3, with characters offered that often follow; inferred: from its code"
+0x080a088a,thumb,chinese_next_begin,input,L2,void (*method): the state 3; inferred: from its code
+0x080a08b8,thumb,chinese_message_strokes,input,L2,"int (*method, message, *argument): in the states 1 and 2 when strokes are typed; inferred: from its code"
+0x080a0b14,thumb,chinese_sound_choose,input,L2,"bool (*method, key): left and right: another sound for the keys typed, or another character; inferred: from its code"
+0x080a0bc2,thumb,chinese_message_choosing,input,L2,"int (*method, message, *argument): in the state 2 for sounds; inferred: from its code"
+0x080a0e08,thumb,chinese_message_sounds,input,L2,"int (*method, message, *argument): in the state 1 for sounds; inferred: from its code"
+0x080a10b4,thumb,chinese_method_command,input,L2,"int (*method, command, *argument): the third function of these methods: gives a message (1) to the function for its state, paints (2), changes the method (5), and says its place (0x11, 0x12) and soft keys (0x13); inferred: from its code"
+0x080a11e8,thumb,chinese_lists_paint,input,L2,void (*method): places and draws both lists; inferred: from its code
+0x080a1286,thumb,chinese_character_put,input,L2,"void (*method, character): puts one character into the box; inferred: from its code"
+0x080a12b4,thumb,chinese_lists_paint_after_key,input,L2,"void (*method): the same after a key, if the lists changed; inferred: from its code"
+0x080a134c,thumb,chinese_cursor_give,input,L2,void (*method): tells the engine where the cursor is; inferred: from its code
+0x080a1366,thumb,chinese_key_split,input,L2,"void (*method, *message, *out): 0x0825aa78 for its message; inferred: from its code"
+0x080a1392,thumb,chinese_character_get,input,L2,"bool (*method, index, *out): one of the characters offered; inferred: from its code"
+0x080a13bc,thumb,chinese_place_send,input,L2,bool (*method): tells the box when the place it takes has changed; 0 while there is nothing new; inferred: from its code
+0x080e865c,thumb,input_timer_5_stop,input,L2,"void (*running): stops the timer 5, after which a letter is done; observed: runs; inferred: the rest, from its code"
+0x080e8672,thumb,input_half_rectangles,input,L2,"void (window, *out): two rectangles in the upper four fifths of a window, side by side; inferred: from its code"
+0x080e86e8,thumb,method_moves_by_word,input,L2,"uint (method): 1 for 0x2c03 and the methods of five other languages, whose keys left and right are the other way round; inferred: from its code"
+0x080e8774,thumb,signs_list_get,input,L2,"uint (which, *room, *out): copies one of 34 lists of signs, as many as fit; how many; inferred: from its code"
+0x080e87b2,thumb,sign_name_get,input,L2,"*text (code): the text shown for a sign's code: pictures of keys, and what stands for a line end or space; inferred: from its code"
+0x080e8834,thumb,letters_method_capitals_check,input,L2,"bool (*method, after the cursor): changes the letter method between capital and small letters where a sentence begins; observed: runs; inferred: the rest, from its code"
+0x080e88de,thumb,letters_method_open,input,L2,"*method (*parameters): the first function of the letter methods: 0x48 bytes and the keys' characters; observed: runs; inferred: the rest, from its code"
+0x080e897c,thumb,letters_method_close,input,L2,"bool (*method): the second; observed: runs; inferred: the rest, from its code"
+0x080e899a,thumb,letters_keys_by_context,input,L2,"void (*method): takes the table of keys that fits the character before the cursor; observed: runs; inferred: the rest, from its code"
+0x080e89f8,thumb,letters_text_put,input,L2,"void (*method, *text): sends typed text to the box: opens the window of signs for the code 0xe000, makes a letter a capital where a sentence begins, and writes out signs of several characters; inferred: from its code"
+0x080e8ba4,thumb,letters_letter_done,input,L2,"bool (*method): puts in the letter that several presses have chosen; observed: runs; inferred: the rest, from its code"
+0x080e8bec,thumb,letters_method_message,input,L2,"int (*method, *message): keys: each press of the same key turns to its next character until the timer 5 runs out or another key comes; held, * opens the signs, # changes the method, a digit key types the digit; observed: runs; inferred: the rest, from its code"
+0x080e90cc,thumb,letters_method_command,input,L2,"int (*method, command, *argument): the third function of the letter methods, by the same numbers as 0x08218bd6; observed: runs; inferred: the rest, from its code"
+0x080e91b6,thumb,letters_character_note,input,L2,"void (*method, character): notes the character typed last and changes the keys by it; inferred: from its code"
+0x080e91f4,thumb,prediction_event_none,input,L2,"int (*state, *event): a function the prediction calls when something changes; stops the timer 5 for the event 1; inferred: from its code"
 0x080e9212,thumb,dictionary_language_number,input,L2,"ushort (language): the maker's number for one of the phone's languages, from the 80 pairs at 0x04306152; 0 when it isn't there; inferred: from its code"
 0x080e9238,thumb,dictionary_open_for,input,L3,"int (*input): 0x08177dec with the maker's number of the input's language, from 0x080e9212; 1 when it has none; the input's own record begins at 0x24 of the argument; observed: tools/drivers.py ""messages options"" --module input: returns 0x0, calls 0x08177dec"
+0x080e9262,thumb,dictionary_close_none,input,L2,bool (*state): 1 without a state; there is nothing to close; inferred: from its code
 0x080e926e,thumb,input_start,input,L3,"void (*input): makes the input ready: clears its record and the text and keys it writes to, loads the parts of the dictionary (0x082773ec) and opens it; observed: tools/drivers.py ""messages options"" --module input: calls 0x081d4f02, 0x08000aec and 0x080e9238"
+0x080e9318,thumb,prediction_language_open,input,L2,"int (*method): opens the prediction for words (0x08178050) or for letters (0x08178498), by the kind; inferred: from its code"
+0x080e934a,thumb,prediction_capitals_set,input,L2,"int (*method): first letter, all or no capitals, by two of the engine's switches; inferred: from its code"
+0x080e9398,thumb,prediction_clear,input,L2,"int (*state): 0x0815efe8 with room for 1,024 characters; inferred: from its code"
+0x080e93ae,thumb,prediction_text_give,input,L2,"int (*state, *text, length): the text around the cursor (0x0815ef20); inferred: from its code"
+0x080e93c8,thumb,prediction_key,input,L2,"int (*state, key): gives the engine a key (0x08161ce0); inferred: from its code"
+0x080e93da,thumb,prediction_character,input,L2,"int (*state, character): a character typed as it is (0x08161c90); inferred: from its code"
+0x080e93ec,thumb,prediction_cursor_set,input,L2,"int (*state, way, index): where the cursor is (0x0815f064); inferred: from its code"
+0x080e93fe,thumb,prediction_letter_done,input,L2,"int (*state, way): 0x08162124; inferred: from its code"
+0x080e9410,thumb,chinese_script_open,input,L2,"int (*method): opens the engine for Chinese with the signs of one of its two scripts, 0x204 or 0x104; inferred: from its code"
+0x080e944a,thumb,prediction_buffers_lock_make,input,L2,"bool (*method): makes the semaphore for the buffers of the engine, and waits until they are free; 1 without a method; inferred: from its code"
+0x080e947a,thumb,chinese_method_open,input,L2,"void (*method): starts the engine for Chinese in buffers it shares with the word methods: keys or strokes, and the functions that read the dictionary; inferred: from its code"
+0x080e959a,thumb,chinese_method_open_small,input,L2,"void (*method): the same with 36 characters of its own, for making small letters and sorting names; inferred: from its code"
+0x080e96ce,thumb,prediction_buffers_lock_make_2,input,L2,bool (*method): only makes the semaphore; inferred: from its code
+0x080e96ee,thumb,chinese_way_set,input,L2,int (*method): typing by the sounds (0x081697d8) or by strokes (0x08169d1c); inferred: from its code
+0x080e9718,thumb,chinese_choice_take,input,L2,"int (*method, what): 0x08169c74; inferred: from its code"
+0x080e9730,thumb,chinese_lists_make,input,L2,"void (*method): the lists to show: up to six characters to choose, and the sounds or strokes of the keys pressed; inferred: from its code"
+0x080e98bc,thumb,prediction_buffers_put_back,input,L2,void (*method): puts the shared buffers back into the engine's state; inferred: from its code
+0x080e9928,thumb,dictionary_word_add,input,L2,"int (*method, *word, length): adds a word to the user's dictionary (0x081749a8); inferred: from its code"
 0x08120be4,label,input_symbols_table,input,L1,"observed: the tags of window 02:0007, up to 0xf029; 0x081ac038 reads it"
 0x0815f57c,arm,dictionary_format_check,input,L3,"int (format, wanted, older): 0 when a dictionary's format is the wanted one, or up to 16 later with its bit set in the third argument; else 0x27; observed: tools/drivers.py ""messages options"" --module input: returns 0x0"
 0x0815f764,arm,dictionary_seek,input,L3,"void (*input, place, window): goes to a place of the dictionary, in units of four bits, in one of two windows, and has 0x0827a004 say where its part is when the window doesn't hold it; observed: tools/drivers.py ""messages options"" --module input: calls 0x0827a004"
@@ -45,9 +212,110 @@ address,kind,name,module,level,evidence
 0x08177b7c,arm,dictionary_take,input,L3,"int (*input, second, *missing): opens a dictionary with 0x08161258 and 0x08176468 and marks the input as ready; observed: tools/drivers.py ""messages options"" --module input: returns 0x0, calls 0x08161258 and 0x08176468"
 0x08177dec,arm,dictionary_open_language,input,L3,"int (*input, language, _, *missing): takes the dictionary for the maker's number of a language; observed: tools/drivers.py ""messages options"" --module input: returns 0x0, calls 0x08177b7c"
 0x0817999c,arm,dictionary_longer_from,input,L3,"uchar (*input, others, count): the number of the last word of a list that no further key makes longer, 0 when each goes on; observed: tools/drivers.py ""messages options"" --module input: returns 0xc, calls 0x0816cad0, 0x081616ac and 0x081614d0"
+0x081d4ebc,thumb,input_method_number_read,input,L2,"void (*out): item 4 of module 2, the method used last; stores 0 if there is none; inferred: from its code"
+0x081d4ee4,thumb,input_method_number_store,input,L2,void (method): stores it; inferred: from its code
 0x081d4f02,thumb,input_language_get,input,L3,"uint (void): the number of the language of the text input, from an item of the storage; observed: tools/drivers.py ""messages options"" --module input: returns 0x20"
+0x081d4f46,thumb,input_setting_5_store,input,L2,void (value): stores item 5 of module 2; inferred: from its code
+0x081d4f54,thumb,input_language_present_get,input,L2,"uint (language): a language, or another of the pair of English and Chinese if the resources don't have it; inferred: from its code"
+0x081d4fda,thumb,input_keypad_store,input,L2,"void (value): stores item 6 of module 2, the keypad; inferred: from its code"
+0x081d505c,thumb,character_is_foreign,input,L2,"bool (character): 1 for one that is neither a letter from a to z nor a digit, also of double width; inferred: from its code"
+0x081d509e,thumb,character_lower,input,L2,"void (character, *out): the small letter of a capital in Latin, Greek, Cyrillic and Armenian; a Chinese character becomes what 0x0809fe72 gives; inferred: from its code"
+0x081d5286,thumb,language_has_no_latin,input,L2,"bool (language): 0 for the languages that are typed with other letters; observed: runs; inferred: the rest, from its code"
+0x081d52f4,thumb,key_letters_choose,input,L2,"void (void): the keys' letters for the language of the texts, at 0x04356b90, with which names are looked up by digits; observed: runs; inferred: the rest, from its code"
+0x081d5362,thumb,key_of_character,input,L2,"int (*keys, character): the key, as a character, on which a letter is; -1 if on none; inferred: from its code"
+0x081d53ae,thumb,text_to_keys,input,L2,"bool (*text, *out): a text as the keys one would press for it; inferred: from its code"
+0x081d541e,thumb,key_message_to_key,input,L2,"uint (message): the key of a key message by the table at 0x04301090; 0 for none; observed: runs; inferred: the rest, from its code"
+0x081d5454,thumb,input_dictionary_flag_get,input,L2,uint (void): the halfword at 0x0430108a; inferred: from its code
+0x081d545a,thumb,input_dictionary_flag_set,input,L2,"void (value): sets it: whether a method has the dictionary open; observed: runs; inferred: the rest, from its code"
+0x081d5474,thumb,character_ends_sentence,input,L2,"bool (character): 1 for a line end, a full stop, ! and ?; inferred: from its code"
+0x081d5486,thumb,edit_sentence_begins_2,input,L2,"bool (control): whether the cursor is where a sentence begins, past spaces; inferred: from its code"
+0x081d5522,thumb,edit_sentence_begins,input,L2,bool (control): the same; inferred: from its code
+0x081d55be,thumb,edit_word_before_length,input,L2,"int (control): how many characters the word before the cursor has, with the spaces after it; inferred: from its code"
+0x081d5644,thumb,edit_word_after_length,input,L2,int (control): the same for the one after it; inferred: from its code
+0x081d56b6,thumb,input_box_state_get,input,L2,"bool (*method, *out): asks the box for its text, cursor and selection by the function it gave; observed: runs; inferred: the rest, from its code"
+0x081d56dc,thumb,input_sentence_begins,input,L2,"bool (*method): whether a sentence begins at the cursor of its box; observed: runs; inferred: the rest, from its code"
+0x081d5742,thumb,input_sentence_begins_after,input,L2,bool (*method): the same with the character after the cursor; inferred: from its code
+0x081d5788,thumb,input_cursor_get,input,L2,uint (*method): the cursor of its box; inferred: from its code
+0x081d57b6,thumb,input_cursor_move,input,L2,"int (*method, way, by): has the box move its cursor, by the action 16; inferred: from its code"
+0x081d57f4,thumb,input_waiting_send,input,L2,"void (*method): has what waits sent to the box, by the action 19; inferred: from its code"
+0x081d581a,thumb,input_nothing_0,input,L2,int (void): 0; inferred: from its code
 0x08217234,thumb,input_menu_groups_register,input,L2,void (void): 0x08000a0c with module 0x02 and the groups at 0x082abc18; inferred: from its code
+0x08217244,thumb,vowel_is_vietnamese,input,L2,bool (character): 1 for the vowels of Vietnamese without a tone mark; inferred: from its code
+0x082172ae,thumb,vowel_is_dotted,input,L2,"bool (character): 1 for the five vowels and three pairs with a dot below, for the second set of methods; inferred: from its code"
+0x082172f8,thumb,key_letters_table_get,input,L2,table* (language): which of the tables of letters on the keys a language uses; inferred: from its code
+0x0821735a,thumb,keys_thai_get,input,L2,"*keys (character before): the characters of the 12 keys for Thai, 24 halfwords for each key: another table after one of the letters 0xc95 to 0xcb9; inferred: from its code"
+0x0821736e,thumb,keys_khmer_get,input,L2,"*keys (character before): the same for Khmer, by what kind of letter stands before; inferred: from its code"
+0x082173ae,thumb,keys_vietnamese_2e43_get,input,L2,"*keys (character before): for the method 0x2e43: tone marks after a vowel, else letters; inferred: from its code"
+0x082173c4,thumb,keys_vietnamese_2d43_get,input,L2,*keys (character before): for 0x2d43 and 0x2f43; inferred: from its code
+0x082173da,thumb,keys_2e45_get,input,L2,*keys (character before): for the method 0x2e45: another table after a vowel; inferred: from its code
+0x082173f0,thumb,keys_2d45_get,input,L2,*keys (character before): for 0x2d45 and 0x2f45; inferred: from its code
+0x08217406,thumb,input_keys_table_get,input,L2,"*keys (method): the characters of the keys for an input method, from 0x30b pairs of number and address at 0x082ae710; 0 for none; observed: runs; inferred: the rest, from its code"
+0x0821742e,thumb,input_keys_names_table_get,input,L2,"*keys (method): the same for looking up names by digits, from 0x185 pairs at 0x082aff68; one for a method it doesn't have; observed: runs; inferred: the rest, from its code"
+0x0821745e,thumb,input_keys_function_get,input,L2,"function (method): for seven methods the function that chooses the table by the character before; 0 for the rest; observed: runs; inferred: the rest, from its code"
+0x082174b2,thumb,key_characters_count,input,L2,"uint (*keys, key): how many characters a key has; inferred: from its code"
+0x082174c6,thumb,key_character_get,input,L2,"uint (*keys, key, place): one of them, from 1 on; inferred: from its code"
+0x082174de,thumb,keys_table_copy,input,L2,"int (*keys, **out): a copy, with the line end on a key that has nothing; 1; observed: runs; inferred: the rest, from its code"
+0x08217514,thumb,keys_table_free,input,L2,"int (*keys): 1; observed: runs; inferred: the rest, from its code"
+0x08217522,thumb,key_characters_put,input,L2,"bool (language, *entry, *keys): writes the characters that a box wants on a key into the copy, up to 18; observed: runs; inferred: the rest, from its code"
+0x082175b4,thumb,sign_text_get,input,L2,"*text (code): the text of one of 55 signs that stand for several characters, 0xe100 to 0xe136; inferred: from its code"
+0x08217668,thumb,letter_shape_get,input,L2,uint (character): another shape for a letter from the table that is chosen at 0x0430468c; 0 for none; inferred: from its code
+0x08217696,thumb,word_letter_check,input,L2,"int (*state, *character): called by the prediction for each letter: gives it the shape that fits what stands before, or refuses it with 0x2e; inferred: from its code"
+0x082176ec,thumb,word_capitals_check,input,L2,bool (*method): changes the word method between capital and small letters when a sentence begins or goes on; inferred: from its code
+0x08217788,thumb,word_context_give,input,L2,int (*method): gives the prediction the text around the cursor of the box; inferred: from its code
+0x082177e8,thumb,word_method_set,input,L2,"bool (*method, method): makes the prediction use a method: language, kind of keypad, capitals; inferred: from its code"
+0x08217866,thumb,word_state_reset,input,L2,void (*method): no word is being typed or chosen; inferred: from its code
+0x0821788c,thumb,word_method_open,input,L2,"*method (*parameters): the first function of the word methods: 0x1dd8 bytes, dictionary and language; 0 if the dictionary doesn't open; inferred: from its code"
+0x082178f8,thumb,word_method_close,input,L2,bool (*method): the second: frees them; inferred: from its code
+0x08217932,thumb,word_list_box_make,input,L2,"void (*method, side): how wide the box with words to choose has to be, and asks the edit box by 0x7c where it goes; inferred: from its code"
+0x08217a0c,thumb,word_method_reload,input,L2,bool (*method): opens the dictionary again after another method had it; 0 when it can't; inferred: from its code
+0x08217a70,thumb,word_method_end_word,input,L2,"void (*method, put it in): ends the word, with the space that was marked if asked to; inferred: from its code"
+0x08217abe,thumb,word_capitals_off,input,L2,"bool (*method): after a word, back to small letters; inferred: from its code"
+0x08217b26,thumb,word_cursor_right,input,L2,bool (*method): puts the word in and moves the cursor of the box one on; inferred: from its code
+0x08217b5c,thumb,word_cursor_left,input,L2,bool (*method): one back; inferred: from its code
+0x08217b92,thumb,word_digit_put,input,L2,"bool (*method, key): a digit, for a key that is held: puts the word in first; inferred: from its code"
+0x08217c40,thumb,word_choices_make,input,L2,"int (*method, key, at): lists up to 40 words that the keys pressed can mean, by turning the prediction's choice round; 1; inferred: from its code"
+0x08217cfa,thumb,word_choosing_message,input,L2,"int (*method, message, *argument): the messages while a word is chosen from the box: keys go on typing, the arrows change the word, held ones type digits; inferred: from its code"
+0x082182c8,thumb,word_choice_take,input,L2,"bool (*method): the select key: puts the word in with a space, or takes the one chosen; inferred: from its code"
+0x0821838a,thumb,letters_capitals_check,input,L2,bool (*method): the same as 0x082176ec for letters typed one by one with the prediction's tables; inferred: from its code
+0x08218404,thumb,word_select_before,input,L2,"bool (*method, one character): the left key in such a method: selects the word before the cursor, or moves by one; inferred: from its code"
+0x08218510,thumb,word_select_after,input,L2,"bool (*method, one character): the right key: the word after it; inferred: from its code"
+0x082185de,thumb,letter_done,input,L2,"bool (*method, *done): ends the letter that several presses of a key are choosing; inferred: from its code"
+0x08218626,thumb,letters_message,input,L2,"int (*method, message, *argument): the messages of the methods that type letter by letter over the dictionary's tables; inferred: from its code"
+0x08218910,thumb,words_message,input,L2,"int (*method, message, *argument): the messages of the word methods while nothing is chosen; inferred: from its code"
+0x08218bd6,thumb,word_method_command,input,L2,"int (*method, command, *argument): the third function of the word methods: 1 a message, 2 paint, 3 to 5 end and change of method, 9 the text changed, 0x11 and 0x12 its place, 0x13 its soft keys, 0x18 the dictionary again; inferred: from its code"
+0x08218dd6,thumb,word_add_window,input,L2,"int (window, message, *argument): the function of a window where a word is typed for the user's dictionary; adds it by 0x080e9928 and puts it into the text; inferred: from its code"
+0x08218ef6,thumb,word_reload_ask,input,L2,void (on): the byte at 0x04304689: the dictionary has to be opened again; inferred: from its code
+0x08218efc,thumb,word_cursor_give,input,L2,void (*method): tells the prediction where the cursor is; inferred: from its code
+0x08218f16,thumb,word_dictionary_open,input,L2,"int (*method): input_start, and notes that a method has the dictionary; 1 if it failed; inferred: from its code"
+0x08218f32,thumb,word_method_fill,input,L2,"void (*parameters, *method): takes over what the method is given at the start; inferred: from its code"
+0x08218fb0,thumb,word_place_send,input,L2,"bool (*method): tells the box when the place it takes has changed, by the action 4; inferred: from its code"
+0x08219054,thumb,word_list_show,input,L2,void (*method): draws the box with words; inferred: from its code
+0x082190aa,thumb,word_character_put,input,L2,"void (*method, character): puts one character into the box by the action 1; inferred: from its code"
+0x082190d8,thumb,word_key_split,input,L2,"void (*method, *message, *out): 0x0825aa78 for its message; inferred: from its code"
+0x0825aa78,thumb,key_message_split,input,L2,"void (*message, unused, *out): what a key message is: pressed (1, 0xfa), let go (2, 0xfb), held (3, 0xfc), and two more for 0xfd and 0xfe; and which key; observed: runs; inferred: the rest, from its code"
+0x0825ab0e,thumb,input_key_code_get,input,L2,"bool (*key, *out): a key as the prediction counts keys, from a table of 18; inferred: from its code"
+0x0825ab36,thumb,input_selection_set,input,L2,"void (*method, first, last): has the box select, by the action 18; inferred: from its code"
+0x0825ab6c,thumb,input_cursor_at_end,input,L2,bool (*method): whether the cursor of its box is behind the text; inferred: from its code
+0x0825ab9c,thumb,stroke_character_get,input,L2,"uint (code): a code of the prediction as a character, from the table at 0x043065d0, 0x3105 on; inferred: from its code"
+0x0825abc4,thumb,thai_marks_join,input,L2,"bool (character, next, *out): two marks that stand on one letter as one character of the fonts, for the codes 0xeeeb to 0xeef2; inferred: from its code"
+0x0825ac3a,thumb,input_sign_text_get,input,L2,"bool (code, *out): the text for a code of the prediction that stands for several characters; inferred: from its code"
+0x0825ac82,thumb,input_word_put,input,L2,"void (*method, *text, done, marked): puts what was typed into the box by the action 1: the part that is done and the part that is still marked, up to 64 characters; inferred: from its code"
+0x0825ae2e,thumb,input_list_side_reset,input,L2,void (void): forgets 0x0825ae3a's answer; inferred: from its code
+0x0825ae3a,thumb,input_list_side_ask,input,L2,bool (control): asks the box once by 0x7d on which side the list of words goes; inferred: from its code
+0x0825ae6e,thumb,script_shapes_get,input,L2,"*table (language, character before): the letters' other shapes for Khmer and Sinhala, by what stands before them; 0 for other languages; inferred: from its code"
+0x0825af34,thumb,word_list_split,input,L2,"int (*list, separator, unused): cuts a string of words into the list of up to 63, with the width of each; 0; inferred: from its code"
+0x0825afe6,thumb,word_list_nothing,input,L2,void (void): does nothing; inferred: from its code
+0x0825afe8,thumb,word_list_keys_paint,input,L2,"int (*list, unused, active, unused): draws the line with what the keys pressed can mean, six at a time with arrows; 0; inferred: from its code"
+0x0825b20e,thumb,word_list_words_paint,input,L2,"int (*list, box, at, whole): draws the line with the words to choose from, the chosen one marked; 0; inferred: from its code"
+0x0825b512,thumb,word_list_box_paint,input,L2,"int (*rectangle, *words, from the right, border): the same as a box beside the text; 0; inferred: from its code"
+0x0825b760,thumb,word_list_clear,input,L2,int (*list): empties a list of words; 0; inferred: from its code
+0x0825b7a8,thumb,word_list_box_clear,input,L2,bool (*box): clears 0x3b8 bytes; 1 without memory; inferred: from its code
+0x0825b7c0,thumb,word_list_arrows_place,input,L2,int (*box): where its two arrows are; 0; inferred: from its code
+0x0825b7f0,thumb,word_list_nothing_2,input,L2,void (void): does nothing; inferred: from its code
 0x0827a004,thumb,dictionary_part_find,input,L3,"uint (*input, offset, **part, *start): where the part of a dictionary with an offset is, by the language's number and the list at 0x043079a8, where it begins, and its size; observed: tools/drivers.py ""messages options"" --module input: returns 0x3c00"
+0x0827b58e,thumb,dictionary_parts_load,input,L2,"bool (*request): loads the parts of the dictionary for Chinese by the resources that are there, three layouts, and enters their addresses into its tables; inferred: from its code"
 0x082a4a78,label,input_methods_table,input,L1,"observed: the tags of window 02:000a, up to 0xf029; 0x081ac038 reads it"
 0x082a4aa8,label,input_candidates_table,input,L1,"observed: the tags of window 02:000b, up to 0xf029; 0x081ac038 reads it"
 0x082abc18,label,input_menu_groups,input,L1,observed: 1 group of 28 bytes for the menus of module 0x02; 0x08000a22 reads it
+0x082ae710,label,input_keys_tables,input,L1,inferred: 0x30b pairs of an input method and its table of characters; 0x08217406 looks through them
+0x082aff68,label,input_names_tables,input,L1,inferred: 0x185 pairs for looking up names by digits; 0x0821742e looks through them

@@ -1,0 +1,96 @@
+address,kind,name,module,level,evidence
+0x080bab18,thumb,icon_list_lines_make,iconlist,L2,"void (*icon list): how many icons fit beside and below each other (0x62, 0x64); inferred: from its code"
+0x080babba,thumb,icon_list_view_reset,iconlist,L2,"void (*icon list): the view on the beginning, as large as the inner rectangle; inferred: from its code"
+0x080babf6,thumb,icon_list_open,iconlist,L2,"bool (*icon list, *both rectangles): opens it: theme, layer, rectangles; inferred: from its code"
+0x080bac78,thumb,icon_groups_free,iconlist,L2,void (*icon list): frees the groups at 0x170; inferred: from its code
+0x080baca2,thumb,icon_free,iconlist,L2,"void (*icon list, *icon): frees both texts of an icon and removes its picture control; inferred: from its code"
+0x080bacee,thumb,icons_free,iconlist,L2,void (*icon list): the same for all icons and the table; inferred: from its code
+0x080bad2e,thumb,icon_list_close,iconlist,L2,bool (*icon list): stops the timer and frees everything; inferred: from its code
+0x080bad5a,thumb,icons_make,iconlist,L2,"void (*icon list): memory for the icons, 0x3c bytes each; inferred: from its code"
+0x080bad86,thumb,icon_picture_place,iconlist,L2,"void (paint, left top, right bottom, *control): moves the picture control of an icon and sets the part that shows; inferred: from its code"
+0x080badd0,thumb,icon_at_height,iconlist,L2,"uint (*icon list, first, y): the first or last icon at a height, with groups; inferred: from its code"
+0x080baf9c,thumb,icons_outside_free,iconlist,L2,"void (first, last, *icon list): frees the icons that were in the view and aren't any more; inferred: from its code"
+0x080bb130,thumb,icon_softkeys_set,iconlist,L2,"void (*icon list): the soft keys of the current icon, with mark or unmark in the middle; inferred: from its code"
+0x080bb18c,thumb,icon_group_background_paint,iconlist,L2,"void (*icon list, rectangle, whole): the background of a group's heading; inferred: from its code"
+0x080bb226,thumb,icon_group_rectangle,iconlist,L2,"void (*out, *icon list, *node): where a heading stands on the screen; inferred: from its code"
+0x080bb2cc,thumb,rectangle_words_cut,iconlist,L2,"bool (*out, rectangle, rectangle): the part two rectangles of whole words share; inferred: from its code"
+0x080bb30c,thumb,icon_groups_paint,iconlist,L2,"void (start, *icon list): draws the headings that show; inferred: from its code"
+0x080bb488,thumb,icon_list_background_paint,iconlist,L2,"void (left top, right bottom, *icon list): the background of a part; inferred: from its code"
+0x080bb50c,thumb,icon_text_paint,iconlist,L2,"void (icon, *icon list): draws the text below an icon, which it asks the window for with 0xe040, and moves it when it is too long; inferred: from its code"
+0x080bb856,thumb,icon_border_paint,iconlist,L2,"void (icon, *icon list): the border around the current icon; inferred: from its code"
+0x080bb8bc,thumb,icon_mark_paint,iconlist,L2,"void (icon, *icon list): the sign of a marked icon in its corner; inferred: from its code"
+0x080bb990,thumb,icon_wait_image_paint,iconlist,L2,"void (icon, left top, right bottom, *icon list): the image shown until the icon's picture is there; inferred: from its code"
+0x080bbac4,thumb,icon_picture_ask,iconlist,L2,"void (icon, *icon list): asks the window for the picture of an icon with 0xe041 or 0xe042; inferred: from its code"
+0x080bbb14,thumb,icon_paint,iconlist,L2,"void (start, icon, *icon list): draws an icon or asks for it; inferred: from its code"
+0x080bbbb6,thumb,icons_shown_find,iconlist,L2,void (*icon list): finds the first and last icon in the view and frees the others; inferred: from its code
+0x080bbd20,thumb,icon_columns_count,iconlist,L2,uint (*icon list): how many columns there are when it scrolls to the side; inferred: from its code
+0x080bbd56,thumb,icon_row_get,iconlist,L2,"uint (*icon list, icon): the row of an icon, counted through all groups; inferred: from its code"
+0x080bbdc6,thumb,icon_show,iconlist,L2,bool (*icon list): scrolls so that the current icon shows; inferred: from its code
+0x080bbf9a,thumb,icon_list_contents_measure,iconlist,L2,void (*icon list): how large all icons are together; inferred: from its code
+0x080bc062,thumb,icons_paint,iconlist,L2,"void (start, *icon list): draws the icons that show, or the text for an empty list; inferred: from its code"
+0x080bc1bc,thumb,icon_list_paint,iconlist,L2,"void (start, *icon list): draws everything, and puts name and number of the current icon into the title; inferred: from its code"
+0x080bc25a,thumb,icon_list_page_side,iconlist,L2,"bool (*icon list, key): a page to the side; inferred: from its code"
+0x080bc2c4,thumb,icon_last_page_first,iconlist,L2,uint (*icon list): the first icon of the last page; inferred: from its code
+0x080bc340,thumb,icon_next_get,iconlist,L2,"uint (*icon list, key): which icon an arrow or a page key leads to, going round at the ends; inferred: from its code"
+0x080bc57c,thumb,icon_list_page,iconlist,L2,"bool (*icon list, key): a page up or down; inferred: from its code"
+0x080bc6a6,thumb,icon_list_page_groups,iconlist,L2,"bool (*icon list, key): the same with groups; inferred: from its code"
+0x080bc710,thumb,icon_move,iconlist,L2,"bool (*icon list, key): makes the icon an arrow leads to the current one; inferred: from its code"
+0x080bc77c,thumb,icon_mark_set,iconlist,L2,"bool (control, icon, on): marks an icon, up to the most that is allowed; inferred: from its code"
+0x080bc7c4,thumb,icon_text_step,iconlist,L2,void (*icon list): moves the text of the current icon; inferred: from its code
+0x080bc862,thumb,icon_list_message,iconlist,L2,"bool (*icon list, message, *data): arrows, page keys 0xfa11 and 0xfa13, select 0xfa1b (0xe004 or a mark), soft keys, 0xe070 a picture that is ready, 0xf036 paints; inferred: from its code"
+0x080bca38,thumb,icon_list_title_set,iconlist,L2,"void (control, on): whether it writes into the title; inferred: from its code"
+0x080bca50,thumb,icon_list_background_set,iconlist,L2,"bool (control, *fill): its background; inferred: from its code"
+0x080bca6c,thumb,icon_list_rectangle_put,iconlist,L2,"bool (*icon list, *rectangle): moves it and works out everything again; inferred: from its code"
+0x080bcb44,thumb,icons_count_set,iconlist,L2,"void (control, count): a new list of so many icons, all still empty; inferred: from its code"
+0x080bcb96,thumb,icon_picture_on_top,iconlist,L2,"void (*request): draws border and mark on top of an icon's picture control, called by that; inferred: from its code"
+0x080bcc0a,thumb,icon_picture_show,iconlist,L2,"void (icon, *icon list, *source, *file name): shows the picture of an icon in a picture control; inferred: from its code"
+0x080bcd6e,thumb,icon_picture_set,iconlist,L2,"bool (icon, control, *source, *file name): the window's answer to 0xe041: the picture of an icon; inferred: from its code"
+0x080bcda2,thumb,icon_current_get,iconlist,L2,uint (control): the current icon; inferred: from its code
+0x080bcdb6,thumb,icon_current_set,iconlist,L2,"void (icon, control): makes an icon the current one and shows it; inferred: from its code"
+0x080bcde8,thumb,icon_size_set,iconlist,L2,"bool (control, width, height): how large the icons are; inferred: from its code"
+0x080bce1e,thumb,icon_list_direction_change,iconlist,L2,"bool (control, way): whether it scrolls to the side, by control; inferred: from its code"
+0x080bce38,thumb,icon_gaps_set,iconlist,L2,"bool (control, gaps, margins): the pixels between icons and around them, two halves of a word each; inferred: from its code"
+0x080bce62,thumb,icon_byte_17a_set,iconlist,L2,"bool (control, value): the byte at 0x17a, passed on with a picture from a file; inferred: from its code"
+0x080bce7c,thumb,icon_softkeys_off_set,iconlist,L2,"bool (control, on): whether it leaves the soft keys alone; inferred: from its code"
+0x080bce96,thumb,icon_control_shown_set,iconlist,L2,"void (*control, *rectangle, paint): sets the part of a picture control that shows, through its table of functions; inferred: from its code"
+0x080bceb4,thumb,icon_text_timer_stop,iconlist,L2,void (*icon list): stops the movement of a text; inferred: from its code
+0x080bcece,thumb,icon_last_view_first,iconlist,L2,"uint (*icon list): the first icon of the last view, counting rows cut at the edge; inferred: from its code"
+0x080bcf4a,thumb,icon_number_show,iconlist,L2,void (*icon list): the number of the current icon in the second text of the title; inferred: from its code
+0x080bcfc4,thumb,icon_second_text_rectangle,iconlist,L2,"void (*out, *icon list, icon): where the second text of an icon goes, at the right; inferred: from its code"
+0x080bd078,thumb,icon_list_scrolls,iconlist,L2,bool (*icon list): whether its contents are higher than the view; inferred: from its code
+0x080bd09c,thumb,icon_scroll_bar_paint,iconlist,L2,"void (paint, *icon list): makes the scroll bar when it is needed and paints it; inferred: from its code"
+0x080bd114,thumb,icon_mark_toggle,iconlist,L2,void (*icon list): marks the current icon or takes the mark away; inferred: from its code
+0x080bd176,thumb,icon_picture_next,iconlist,L2,"void (*icon list): when a picture is ready, asks for the next one that shows and tells the window 0xe045; inferred: from its code"
+0x080bd1f6,thumb,icon_scroll_bar_remove,iconlist,L2,void (*icon list): removes the scroll bar; inferred: from its code
+0x080bd212,thumb,icon_scroll_bar_make,iconlist,L2,"bool (*icon list): makes it, a control of the type 0x3ed inside the icon list; inferred: from its code"
+0x080eae30,thumb,icon_list_object_get,iconlist,L2,"icon list* (control): the object, with an assertion if it is something else than the type 0x3f4; inferred: from its code"
+0x080eae5a,thumb,icon_list_inner_rectangle,iconlist,L2,"void (*out, *icon list): its rectangle less the border; inferred: from its code"
+0x080eaec8,thumb,icon_scroll_bar_rectangle,iconlist,L2,"void (*out, *icon list): the scroll bar's place at the right edge, or the left one; inferred: from its code"
+0x080eaf1e,thumb,icon_list_icons_rectangle,iconlist,L2,"void (*out, *icon list): what is left for the icons; inferred: from its code"
+0x080eaf80,thumb,icon_step_x,iconlist,L2,"uint (with gap, *icon list): the width of an icon by the layout at 0xa8; inferred: from its code"
+0x080eafba,thumb,icon_step_y,iconlist,L2,"uint (with gap, *icon list): its height, with the text in the layouts 1 and 2; inferred: from its code"
+0x080eb022,thumb,icon_gap_x,iconlist,L2,uint (*icon list): the pixels between two columns; inferred: from its code
+0x080eb046,thumb,icon_gap_y,iconlist,L2,uint (*icon list): the pixels between two rows; inferred: from its code
+0x080eb06a,thumb,icon_width_get,iconlist,L2,uint (*icon list): the width of an icon's picture; inferred: from its code
+0x080eb08e,thumb,icon_height_get,iconlist,L2,uint (*icon list): its height; inferred: from its code
+0x080eb0b2,thumb,icon_list_is_sideways,iconlist,L2,bool (*icon list): whether it scrolls to the side; inferred: from its code
+0x080eb0cc,thumb,icon_place_get,iconlist,L2,"void (*out, icon, *icon list): where an icon is in the contents; inferred: from its code"
+0x080eb1d0,thumb,icon_group_find,iconlist,L2,"node* (*icon list, icon): the group an icon belongs to; inferred: from its code"
+0x080eb224,thumb,icon_place_in_group,iconlist,L2,"void (*out, *icon list, icon): the same place with groups and their headings; inferred: from its code"
+0x080eb2a6,thumb,icon_rectangle_get,iconlist,L2,"void (*out, icon, *icon list): where its picture is on the screen; inferred: from its code"
+0x080eb384,thumb,icon_text_rectangle,iconlist,L2,"void (*out, icon, *icon list): where its text is on the screen; inferred: from its code"
+0x080eb50e,thumb,icon_whole_place,iconlist,L2,"void (*out, icon, *icon list, with gap): the place of picture and text together; inferred: from its code"
+0x080eb5aa,thumb,icon_whole_place_in_group,iconlist,L2,"void (*out, *icon list, icon): the same with groups; inferred: from its code"
+0x080eb62c,thumb,icon_contents_height,iconlist,L2,int (*icon list): how high all icons are; inferred: from its code
+0x080eb63c,thumb,icon_view_width,iconlist,L2,uint (*icon list): how wide the view is; inferred: from its code
+0x080eb664,thumb,icon_view_height,iconlist,L2,uint (*icon list): how high the view is; inferred: from its code
+0x080eb68a,thumb,icon_scroll_put,iconlist,L2,"bool (place, *icon list): scrolls to a place; 0 if it is there already; inferred: from its code"
+0x080eb6d8,thumb,icon_contents_width,iconlist,L2,int (*icon list): how wide all icons are; inferred: from its code
+0x080eb6ec,thumb,icon_scroll_most_x,iconlist,L2,int (*icon list): how far it scrolls to the side; inferred: from its code
+0x080eb714,thumb,icon_scroll_most_y,iconlist,L2,int (*icon list): how far it scrolls down; inferred: from its code
+0x080eb73e,thumb,icon_list_direction_set,iconlist,L2,"bool (*icon list, way): whether it scrolls to the side (1 at 0x16c); inferred: from its code"
+0x080eb750,thumb,icon_group_node_free,iconlist,L2,void (*node): frees a group and its heading; inferred: from its code
+0x080eb772,thumb,icon_group_by_number,iconlist,L2,"node* (*icon list, group): a group by its number; inferred: from its code"
+0x080eb7a4,thumb,icon_group_count,iconlist,L2,"int (*icon list, *node): how many icons a group has, by where the next one begins; inferred: from its code"
+0x080eb7f0,thumb,icon_group_size,iconlist,L2,"void (*out, *icon list, group): how large a group is with its heading; inferred: from its code"
+0x080eb88a,thumb,icon_groups_place,iconlist,L2,void (*icon list): places all groups below each other; inferred: from its code

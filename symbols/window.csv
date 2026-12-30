@@ -312,16 +312,30 @@ address,kind,name,module,level,evidence
 0x0403d0d6,thumb,handle_objects_find,window,L3,"void *(function, argument, argument_2, handle, forward): asks a function about each object, from the one of the handle on, in one direction or the other; the first that it takes, or 0; observed: tools/drivers.py tour --module window: calls 0x0403d078, 0x0403d0c8 and 0x0403d062"
 0x0403d148,thumb,handle_new,window,L3,"uint (*object): takes a free place, puts it at the end of the ring of used ones, and makes the handle of the place and a counter; observed: tools/drivers.py tour --module window: returns 0xff0000 and 0x1000001"
 0x0403d1a4,thumb,handle_free,window,L3,"int (type, handle): takes the place out of the ring and gives it back; an assertion when the object has another type; 1; observed: tools/drivers.py tour --module window: returns 0x1"
+0x0409a4c8,label,known_nodes,window,L1,"inferred: 20 entries of 12 bytes, name, make function and a word; 0x080676a4 looks through them"
 0x042fbeac,label,applet_list,window,L1,the first of the applets; observed: 0x04027366 reads it
 0x042fbeb0,label,applet_current,window,L1,the current applet's handle; observed: 0x04027840 sets it
 0x042fbeb4,label,window_receiving,window,L1,the window whose message is handled; observed: 0x04029510 sets it
 0x042fbeb8,label,window_focused,window,L1,the window in focus; observed: 0x04029e70 sets it
 0x042fbebc,label,direction_wanted,window,L1,the direction of the screen last asked for; inferred: 0x0402978c sets it
+0x04302540,label,animation_windows,window,L1,inferred: sixteen handles that 0x081e80bc sends 0xf040 to
 0x04302744,label,window_slide_state,window,L1,"observed: whether windows slide, and the user of the bus speed; 0x0403ce16 and 0x0403ce30 write it"
+0x04302758,label,pack_numbers_wrapped,window,L1,inferred: 0x081eb3fe sets it when the numbers start over
+0x0430275c,label,pack_number_last,window,L1,inferred: 0x081eb3fe counts it up
+0x04302760,label,packs_list,window,L1,"inferred: 0x081eb3a2 returns its address; the number of packs, then the first one"
+0x04302768,label,loaded_packs,window,L1,inferred: 0x080676ec looks for a pack of controls or applets in this ring list before it opens one
 0x0432cf78,label,window_order,window,L1,"the windows from the top down, a ring; observed: 0x04028316 puts them in"
 0x0432cf7c,label,window_bottom,window,L1,the window that covers the screen; observed: 0x04027de0 sets it
+0x04358bb4,label,key_twice_state,window,L1,"inferred: 0x081e7a60 sets it, 0x081e7a6a reads it"
 0x0435c980,label,handles,window,L1,"observed: 1,024 places of 12 bytes; 0x0403d008 links them"
 0x08000eac,thumb,applet_classes_register,window,L2,"void (module, *classes): keeps where a module's applets are described at 0x04318c18; inferred: from its code"
+0x080675f4,thumb,pack_has_name,window,L2,"bool (*node, name): whether an entry of the list of open packs has this name; observed: runs; inferred: the rest, from its code"
+0x08067602,thumb,loaded_pack_find,window,L2,"pack* (name): the open pack with this name, 0 if there is none; observed: runs; inferred: the rest, from its code"
+0x08067626,thumb,loaded_pack_open,window,L2,"int (name, **object): opens a pack of controls or applets and puts it into the list; 1 if no such pack exists; observed: runs; inferred: the rest, from its code"
+0x080676a4,thumb,known_node_create,window,L2,"int (name, **node): makes a node of one of the 20 names built into the firmware, by the table 0x0409a4c8; 3 if it isn't there; observed: runs; inferred: the rest, from its code"
+0x080676ec,thumb,node_create_by_name,window,L2,"int (name, **node): makes a node by the built-in names, otherwise through the pack that has it; observed: runs; inferred: the rest, from its code"
+0x0806775e,thumb,pack_release,window,L2,"int (*node): closes a pack nothing uses any more; observed: runs; inferred: the rest, from its code"
+0x080677ac,thumb,packs_release,window,L2,"int (void): closes all packs that aren't in use, called at the messages no applet handles; observed: runs; inferred: the rest, from its code"
 0x081ac00c,thumb,window_tag_flags,window,L2,"int (window, **at): the tag 0xf018 and 0xe002 of a window's table: sets flags of the window, for bit 9 without the default style, and steps over its 1 word; inferred: from its code, and called through the table that 0x081ac038 looks into"
 0x081ac038,thumb,window_tags_read,window,L2,"int (window, *table): reads a window's table: each tag's words by the functions at 0x0829c7e0, 0x082c3f8c and 0x0829c928, seven tags itself, up to the tag 0xf029 or 0xefff; inferred: from its code"
 0x081ac134,thumb,window_tags_apply,window,L2,"int (window, *table): 0x081ac038, then the title and the soft keys that it kept, and the status bar; inferred: from its code"
@@ -381,6 +395,58 @@ address,kind,name,module,level,evidence
 0x081ad094,thumb,window_tag_placed_icons,window,L2,"int (window, **at): the tag 0xe012 of a window's table: makes a control of type 0x3f4 at the rectangle of its first words, and steps over its 5 words; inferred: from its code, and called through the table that 0x081ac038 looks into"
 0x081ad0f8,thumb,window_tag_placed_menu,window,L2,"int (window, **at): the tag 0xe013 of a window's table: makes a control of type 0x3eb at the rectangle of its first words, and steps over its 6 words; inferred: from its code, and called through the table that 0x081ac038 looks into"
 0x081ad176,thumb,window_tag_placed_menu_empty,window,L2,"int (window, **at): the tag 0xe014 of a window's table: makes a menu without a group, and steps over its 1 word; inferred: from its code, and called through the table that 0x081ac038 looks into"
+0x081ad1b8,thumb,window_tags_run,window,L2,"int (window, *tags): reads the table a window is opened with, tag by tag, and calls the function of each one; 0 as soon as one fails; observed: runs; inferred: the rest, from its code"
+0x081ad232,thumb,window_tags_skip,window,L2,"bool (**tags, words): goes on by so many words; observed: runs; inferred: the rest, from its code"
+0x081e7918,thumb,keys_held_get,window,L2,"int (*out, but not): the keys held now, as pressed ones (0xfa00) or, after two seconds, held ones (0xfc00); how many of at most three; observed: runs; inferred: the rest, from its code"
+0x081e7964,thumb,key_event_send,window,L2,"int (kind, key): what every key event goes through: key_event_before may stop it, the window with the focus gets kind and key as its message (window_input_send), then the key's tone, and if no window took it what the phone does with the key itself; 1; observed: runs; inferred: the rest, from its code"
+0x081e7a06,thumb,key_turned_put,window,L2,"void (pressed, *key): an arrow key by the way the screen is turned; when let go, by how it was turned when it was pressed; observed: runs; inferred: the rest, from its code"
+0x081e7a60,thumb,key_twice_watch,window,L2,void (void): sets the byte at 0x04358bb4: the next two presses are looked at together; the home screen does; inferred: from its code
+0x081e7a6a,thumb,key_twice_is_watched,window,L2,"bool (void): that byte; observed: runs; inferred: the rest, from its code"
+0x081e7a72,thumb,key_twice_end,window,L2,"void (late): stops watching; tells the window 0xf044 if the second press didn't come; observed: runs; inferred: the rest, from its code"
+0x081e7aa4,thumb,key_slot_free,window,L2,"bool (key, *was held): a key was let go: stops its timers and frees its place; observed: runs; inferred: the rest, from its code"
+0x081e7b36,thumb,key_slot_take,window,L2,"bool (key): a key was pressed: takes one of three places, with a timer of 500 that goes on, and one of 300 for its repeats; 0 if it was down or three are; observed: runs; inferred: the rest, from its code"
+0x081e7bb8,thumb,key_signal,window,L2,"void (*signal, thread): the keypad's signals 0x201 and 0x202: turns the code into a key; pressed sends 0xfa00, let go 0xfb00 or, after it was held, 0xfd00; two presses of one key while watched give 0xf045; observed: runs; inferred: the rest, from its code"
+0x081e7d18,thumb,key_hold_timer,window,L2,"void (timer): the timers 1 to 3, every 500: the first time sends 0xf100, the fourth 0xfc00, the eighth 0xf200, all plus the key, and stops at the eleventh; observed: runs; inferred: the rest, from its code"
+0x081e7daa,thumb,key_repeat_timer,window,L2,"void (void): the timer 9: sends 0xfe00 and the key 300 after the press, then every 200; observed: runs; inferred: the rest, from its code"
+0x081e7dea,thumb,key_repeat_stop,window,L2,void (void): stops that timer; inferred: from its code
+0x081e7e00,thumb,key_queue_check,window,L2,"bool (signal, code): whether a key's signal is taken: counts three keys down and those let go, so that a press the applications haven't got to isn't overtaken; observed: runs; inferred: the rest, from its code"
+0x081e7e7c,thumb,key_signal_wanted,window,L2,"bool (signal, code): the same called from the keypad's thread, before the signal is queued; four keys are always let through; observed: runs; inferred: the rest, from its code"
+0x081e7eb2,thumb,keys_start,window,L2,"void (void): forgets all keys; the timers 1, 2 and 3 are those of its three places, 9 that of the repeats; observed: runs; inferred: the rest, from its code"
+0x081e7ee8,thumb,key_of_message,window,L2,"uint (message): the key in a key message of any kind; 0 for others; observed: runs; inferred: the rest, from its code"
+0x081e7f3e,thumb,key_window_set,window,L2,"bool (window, message): notes the window that got a key's press, so that the rest of its events go there; observed: runs; inferred: the rest, from its code"
+0x081e7f76,thumb,key_window_get,window,L2,"handle (message): that window, for a key that is let go; observed: runs; inferred: the rest, from its code"
+0x081e7f90,thumb,key_window_forget,window,L2,bool (window): takes a window that goes away from all keys; inferred: from its code
+0x081e7fb6,thumb,message_is_key,window,L2,"bool (message): 1 for the seven kinds of key messages: 0xf1, 0xf2 and 0xfa to 0xfe in the high byte; observed: runs; inferred: the rest, from its code"
+0x081e8004,thumb,keys_wait,window,L2,"bool (void): whether two keys are waiting; the processor runs faster then; observed: runs; inferred: the rest, from its code"
+0x081e8014,thumb,key_is_usual,window,L2,"bool (key): 0 for the keys 0x1e, 0x20, 0x21 and 0x57, which don't take a place; observed: runs; inferred: the rest, from its code"
+0x081e802c,thumb,key_is_allowed,window,L2,"int (key, signal): 1; observed: runs; inferred: the rest, from its code"
+0x081e8030,thumb,key_of_hold_timer,window,L2,"uint (timer): the key of a timer 1 to 3, which is held now; 0 for none; observed: runs; inferred: the rest, from its code"
+0x081e8076,thumb,key_of_repeat_timer,window,L2,"uint (void): the key that repeats; observed: runs; inferred: the rest, from its code"
+0x081e80b4,thumb,call_key_0,window,L2,int (void): 0; inferred: from its code
+0x081e80b8,thumb,window_leave_0,window,L2,"int (void): 0; observed: runs; inferred: the rest, from its code"
+0x081e80bc,thumb,animation_signal,window,L2,void (*signal): the signal that an animation is done: sends 0xf040 with its number to the sixteen windows at 0x04302540; inferred: from its code
+0x081e80f4,thumb,animation_result,window,L2,"int (code): 1 to 13 above 65,536 as 0 to 12; 13 for another; inferred: from its code"
+0x081eb1d0,thumb,applet_pack_find,window,L2,"pack* (value, by contents): a pack by its number, or by a window table or control table in it; observed: runs; inferred: the rest, from its code"
+0x081eb216,thumb,pack_add,window,L2,"bool (*packs): makes a pack, 0x668 bytes, of the tables 0x082066d4 gives, and puts it at the end; observed: runs; inferred: the rest, from its code"
+0x081eb368,thumb,pack_item_free,window,L2,void (*node): frees an entry of a pack with its two parts; inferred: from its code
+0x081eb38e,thumb,packs_begin,window,L2,"packs* (void): empties the list of packs and makes the first one, of the firmware's own windows; observed: runs; inferred: the rest, from its code"
+0x081eb3a2,thumb,packs_get,window,L2,"packs* (void): the address of the list of packs; observed: runs; inferred: the rest, from its code"
+0x081eb3a6,thumb,pack_by_table,window,L2,"pack* (*packs, table): the pack whose windows or controls have this table; observed: runs; inferred: the rest, from its code"
+0x081eb3fe,thumb,pack_number_next,window,L2,"int (void): a number no pack has yet; observed: runs; inferred: the rest, from its code"
+0x081eb43e,thumb,packs_free,window,L2,"bool (void): frees all packs; observed: runs; inferred: the rest, from its code"
+0x081eb486,thumb,pack_has_table,window,L2,"bool (*ring, table): whether a table is in the ring list of a pack; observed: runs; inferred: the rest, from its code"
+0x081eb4a4,thumb,pack_free,window,L2,bool (*pack): frees what a pack holds; inferred: from its code
+0x081eb510,thumb,node_list_new,window,L2,"list* (void): a list that grows, with room for 32 entries; observed: runs; inferred: the rest, from its code"
+0x081eb52e,thumb,node_list_append,window,L2,"void (*list, entry): adds an entry, making more room if needed; observed: runs; inferred: the rest, from its code"
+0x081eb58e,thumb,node_list_free,window,L2,"void (*list): frees the list; observed: runs; inferred: the rest, from its code"
+0x081eb5b4,thumb,node_list_fill,window,L2,"void (*list, *node, flags): writes a node, the nodes beside it and, with the flag 2, those below into a list; the flag 1 begins with the first instead of the last one; observed: runs; inferred: the rest, from its code"
+0x081eb60e,thumb,node_insert,window,L2,"node* (make function, word, word, **root, *parent): makes a node of a tree: of applets, windows or controls; the last child of its parent; observed: runs; inferred: the rest, from its code"
+0x081eb6a6,thumb,node_search,window,L2,"item* (*node, compare function, word, word, flags): the first item of a tree the function answers 1 for; observed: runs; inferred: the rest, from its code"
+0x081eb6f4,thumb,nodes_call,window,L2,"void (*node, function, word, word, flags): calls a function for every item of a tree; observed: runs; inferred: the rest, from its code"
+0x081eb734,thumb,nodes_free,window,L2,"void (**root, function): takes a tree away and calls the function for every item; observed: runs; inferred: the rest, from its code"
+0x081eb776,thumb,node_remove,window,L2,"void (**root, function, *node): takes a node with all below it out of the tree; observed: runs; inferred: the rest, from its code"
+0x081eb7f2,thumb,nodes_common,window,L2,"node* (*node, *node): brings two nodes to the same height; the lower one if it is inside the other; observed: runs; inferred: the rest, from its code"
+0x082066d4,thumb,pack_tables_get,window,L2,"void (*out): what a pack is made of: a function that closes it, and the table of applets with their number; observed: runs; inferred: the rest, from its code"
 0x0822b0e2,thumb,window_tag_form_text,window,L2,"int (window, **at): the tag 0xf100 of a window's table: makes a control of type 0x3ee in the form that its last word names, and steps over its 3 words; inferred: from its code, and called through the table that 0x081ac038 looks into"
 0x0822b14c,thumb,window_tag_form_edit_1,window,L2,"int (window, **at): the tag 0xf101 of a window's table: makes a control of type 0x3e8, an edit box of one kind, in the form that its last word names, and steps over its 4 words; inferred: from its code, and called through the table that 0x081ac038 looks into"
 0x0822b1c0,thumb,window_tag_form_edit_2,window,L2,"int (window, **at): the tag 0xf102 of a window's table: makes a control of type 0x3e8, an edit box of one kind, in the form that its last word names, and steps over its 4 words; inferred: from its code, and called through the table that 0x081ac038 looks into"

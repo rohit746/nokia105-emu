@@ -1,0 +1,40 @@
+address,kind,name,module,level,evidence
+0x081dc844,thumb,button_open,button,L2,"bool (*button, *how to open): opens a button: rectangles, theme, layer and background; inferred: from its code"
+0x081dc89e,thumb,button_close,button,L2,bool (*button): frees its text; inferred: from its code
+0x081dc8ae,thumb,button_inner_rectangle,button,L2,"void (*out, *button): its rectangle less the border; inferred: from its code"
+0x081dc8fe,thumb,button_parts_place,button,L2,"void (*button, *image, *text): where image and text go: beside or below each other by the word at 0x64, 1 to 3; inferred: from its code"
+0x081dcaf0,thumb,button_text_get,button,L2,"void (*out, *button): its text and length, from the resources (0 at 0xc8) or its own (1); inferred: from its code"
+0x081dcb36,thumb,button_text_paint,button,L2,"void (*button): draws its text, grey when the button is off; inferred: from its code"
+0x081dcbee,thumb,button_fill_get,button,L2,"void (*button, *fill, background): the fill for its state: plain, focused, or off, for the background or the image on it; inferred: from its code"
+0x081dccb0,thumb,button_image_paint,button,L2,void (*button): draws the image on the button; inferred: from its code
+0x081dce06,thumb,button_background_paint,button,L2,void (*button): draws its background; inferred: from its code
+0x081dcf96,thumb,button_paint,button,L2,"void (*button, word): draws a button that isn't hidden, then calls its own drawing function at 0xe0; inferred: from its code"
+0x081dd06a,thumb,button_message,button,L2,"bool (*button, message, *data, word): 0xfa1b calls one of its functions at 0xd8 and 0xdc or tells the window 0xe004, 0xf032 and 0xf033 change the focus, 0xf036 paints; inferred: from its code"
+0x081dd10e,thumb,button_kept_screen_drop,button,L2,bool (*button): forgets the screen kept behind it; inferred: from its code
+0x081dd136,thumb,button_create,button,L2,"control (number, window, *how to open): makes a button and returns its handle; inferred: from its code"
+0x081dd166,thumb,button_object_get,button,L2,"button* (control): the object, with an assertion if it is something else; inferred: from its code"
+0x081dd18e,thumb,button_background_set,button,L2,"bool (control, *fill): its background when it is plain; inferred: from its code"
+0x081dd1ba,thumb,button_focused_background_set,button,L2,"bool (control, *fill): its background with the focus; inferred: from its code"
+0x081dd1e6,thumb,button_off_set,button,L2,"bool (control, on, *fill, paint): switches it off or on, with the background for that; inferred: from its code"
+0x081dd228,thumb,button_text_id_set,button,L2,"bool (control, text id): gives it a text from the resources; inferred: from its code"
+0x081dd24a,thumb,button_string_set,button,L2,"bool (control, *text, length): gives it a copy of a text; inferred: from its code"
+0x081dd294,thumb,button_align_set,button,L2,"bool (control, align): how its text is aligned; inferred: from its code"
+0x081dd2ac,thumb,button_byte_52_set,button,L2,"bool (control, value): the byte at 0x52; inferred: from its code"
+0x081dd2c4,thumb,button_keeps_screen_set,button,L2,"bool (control, on): whether it keeps the screen behind it (0xe8); inferred: from its code"
+0x081dd2e6,thumb,button_rectangle_put,button,L2,"bool (*button, *rectangle): moves it; inferred: from its code"
+0x081dd396,thumb,button_rectangle_set,button,L2,"bool (control, *rectangle): the same by control; inferred: from its code"
+0x081dd3b0,thumb,button_border_allow,button,L2,"bool (control, on): whether its border is drawn; inferred: from its code"
+0x081dd3c8,thumb,button_font_put,button,L2,"bool (*button, *{font, colour}): font and colour of its text; inferred: from its code"
+0x081dd3e0,thumb,button_font_set,button,L2,"bool (control, *{font, colour}): the same by control; inferred: from its code"
+0x081dd3fa,thumb,button_show,button,L2,"bool (control, on, paint): shows or hides it through its flag 0x80; inferred: from its code"
+0x081dd440,thumb,button_own_drawing_set,button,L2,"void (control, function): a function that draws on top of it; inferred: from its code"
+0x081dd468,thumb,button_paint_now,button,L2,bool (control): draws it by control; inferred: from its code
+0x081dd480,thumb,button_border_set,button,L2,"bool (*button, *border): its border; inferred: from its code"
+0x081dd48e,thumb,button_font_get,button,L2,"bool (*button, *{font, colour}): font and colour back; inferred: from its code"
+0x081dd49c,thumb,button_fill_height,button,L2,"uint (*fill, *image fill, *button): how high the image of a fill is; inferred: from its code"
+0x081dd4da,thumb,button_height_get,button,L2,"bool (*button, width, *height): how high it has to be for text and images; inferred: from its code"
+0x081dd5e6,thumb,button_shown_rectangle_get,button,L2,"bool (*button, *rectangle): the part that shows; inferred: from its code"
+0x081dd602,thumb,button_shown_rectangle_set,button,L2,"bool (*button, *rectangle, paint): changes that part; inferred: from its code"
+0x081dd622,thumb,button_flag_set,button,L2,"void (*button, flag, on): changes a flag through its table of functions; inferred: from its code"
+0x081dd640,thumb,button_string_free,button,L2,bool (*button): frees its own text; inferred: from its code
+0x081dd660,thumb,button_kept_screen_mark,button,L2,bool (*button): notes for the second way of keeping that the screen has to be kept again; inferred: from its code
