@@ -711,7 +711,7 @@ address,kind,name,module,level,evidence
 0x081fd83a,thumb,sim_is_of_test_or_listed_network,sim,L1,inferred: from its code
 0x081fd884,thumb,sim_sms_download_is_on,sim,L1,inferred: from its code
 0x081fd8a6,thumb,sim_cb_download_is_on,sim,L1,inferred: from its code
-0x081fd8c8,thumb,barred_dialling_is_active_call,sim,L1,inferred: from its code and what it calls
+0x081fd8c8,thumb,sim_flags_6c_6d_are_set_call,sim,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x081fd8d0,thumb,sim_word_2_get,sim,L1,inferred: from its code
 0x081fd8dc,thumb,sim_group_level_1_get,sim,L1,inferred: from its code
 0x081fd904,thumb,sim_group_level_2_get,sim,L1,inferred: from its code

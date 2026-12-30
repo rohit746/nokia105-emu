@@ -183,11 +183,11 @@ address,kind,name,module,level,evidence
 0x080e9b5a,thumb,settings_security_close,settings,L1,inferred: from its code and what it calls
 0x080e9b62,thumb,settings_security_data_free,settings,L1,inferred: from its code and what it calls
 0x080e9b84,thumb,closed_group_number_store,settings,L2,"void (*text): keeps the number of a closed group that was typed, up to five characters, in item 0xd93; inferred: from its code"
-0x080e9be8,thumb,settings_default_sim_set,settings,L1,inferred: from its code and what it calls
-0x080e9c82,thumb,settings_default_sim_chosen,settings,L1,inferred: from its code and what it calls
+0x080e9be8,thumb,settings_groups_choice_set,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e9c82,thumb,settings_groups_choice_done,settings,L1,"inferred: from its code, what it calls and the texts it uses"
 0x080e9cdc,thumb,settings_groups_open,settings,L1,"void (void): the line Closed user group: On, Off or by default; inferred: from what it calls and the texts it shows"
-0x080e9d74,thumb,settings_default_sim_open,settings,L1,inferred: from its code and what it calls
-0x080e9d7a,thumb,settings_default_sim_text_get,settings,L1,inferred: from its code and what it calls
+0x080e9d74,thumb,settings_groups_open_for_sim,settings,L1,"inferred: from its code, what it calls and the texts it uses"
+0x080e9d7a,thumb,settings_groups_choice_text_get,settings,L1,"inferred: from its code, what it calls and the texts it uses"
 0x080e9db0,thumb,settings_groups_sim,settings,L2,void (void): the line Closed user group when there is a choice of the SIM: asks for it; inferred: from its code
 0x080e9df8,thumb,settings_pin_switch_result,settings,L1,inferred: from its code and what it calls
 0x080e9eb8,thumb,settings_pin_switch_code_entered,settings,L1,inferred: from its code and what it calls
@@ -734,8 +734,8 @@ address,kind,name,module,level,evidence
 0x081d8b5c,thumb,sim_name_reset,settings,L1,void (void): writes the first name of the SIM to item 0xd8f; inferred: from its code
 0x081d8bc8,thumb,sim_name_set,settings,L2,"void (*text, sim): writes the SIM's name to item 0xd8f; inferred: from its code"
 0x081d8c32,thumb,sim_name_get,settings,L1,"void (*to, sim): the SIM's name and its picture; inferred: from its code"
-0x081d8d50,thumb,settings_sims_values_read,settings,L1,inferred: from its code and what it calls
-0x081d8d80,thumb,settings_sims_values_store,settings,L1,inferred: from its code and what it calls
+0x081d8d50,thumb,settings_groups_record_read,settings,L1,inferred: from its code and what it calls
+0x081d8d80,thumb,settings_groups_record_store,settings,L1,inferred: from its code and what it calls
 0x081d8d8e,thumb,settings_standby_set,settings,L1,inferred: from its code and what it calls
 0x081d8da6,thumb,standby_screen_get,settings,L2,int (void): item 0xd97: 0 when the standby screen is on; inferred: from its code
 0x081d8dcc,thumb,settings_notifications_store,settings,L1,inferred: from its code and what it calls

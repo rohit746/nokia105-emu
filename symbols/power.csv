@@ -92,10 +92,10 @@ address,kind,name,module,level,evidence
 0x0800493e,thumb,power_on_popup_step_2,power,L1,inferred: from its code and what it calls
 0x08004980,thumb,power_animation_end,power,L1,inferred: from its code and what it calls
 0x08004aa2,thumb,power_animation_start,power,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08004d92,thumb,alarm_power_on_ask_window,power,L1,inferred: from its code and what it calls
-0x08004dbe,thumb,alarm_power_on_window,power,L1,inferred: from its code and what it calls
+0x08004d92,thumb,power_on_question_window,power,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x08004dbe,thumb,power_on_wait_window,power,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x0800502c,thumb,power_word_42fa161_get,power,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
-0x08005032,thumb,battery_note_window,power,L1,inferred: from its code and what it calls
+0x08005032,thumb,power_on_ask_note_window,power,L1,"inferred: from its code, what it calls and the texts it uses"
 0x40000000,thumb,sleep_wfi,power,L3,"void (keep): jumps to ARM code that sets bits 3 and 4 of 0x205000d4 when keep is 0, cleans the data cache and waits for an interrupt; 0x0002012c calls it through the table at 0x0002cda4; observed: in the runs of tests/regress.py it writes 0x18 there before a deep sleep"
 0x400000a8,arm,program_start,power,L2,"void (address): clears the remap bit, so that memory is at address 0 again, and goes to a program that was loaded; inferred: from its code"
 iram:0x40000000,thumb,iram_sleep_wfi,power,L3,"void (keep): 0x40000000, in the program of the internal SRAM; observed: in the runs of tests/regress.py it writes 0x18 to 0x205000d4 before a deep sleep"

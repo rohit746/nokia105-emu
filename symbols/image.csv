@@ -195,8 +195,8 @@ address,kind,name,module,level,evidence
 0x080f28e0,arm,fixed_sine,image,L1,inferred: from its code and the texts it uses
 0x080f2a4c,arm,picture_scale_done,image,L1,inferred: from its code and what it calls
 0x080f2ae4,arm,picture_scale_start,image,L1,inferred: from its code and what it calls
-0x080f2c50,thumb,voice_agc_parameters_make,image,L1,inferred: from its code and what it calls
-0x080f2cc0,thumb,voice_agc_run,image,L1,inferred: from its code and what it calls
+0x080f2c50,thumb,voice_level_gain_parameters_make,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x080f2cc0,thumb,voice_level_gain_run,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x080fe34c,thumb,image_encode_planes_pad,image,L1,inferred: from its code and what it calls
 0x080fe43a,thumb,image_yuv_cut,image,L1,inferred: from its code and what it calls
 0x080fe616,thumb,image_convert_software,image,L1,inferred: from its code and what it calls

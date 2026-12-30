@@ -106,6 +106,24 @@ step: they return, give a constant, or read or write one word. Nothing tells wha
 so their rows say that, and the name has the shape and the address (`home_nothing_047d98`,
 `sim_word_8_get`).
 
+**Whether the subject is right** was checked by group, because a wrong word for a whole group misleads
+more than a wrong name. A group is the functions of one stretch whose names start with the same
+word, 1,182 in all. For each the evidence came first and the name after: a text or picture it
+shows, the window or menu that opens it, a file name, a signal, an NV item, a driver, or a
+standard's numbers and formats.
+
+| Groups | |
+|---|---:|
+| confirmed | 1,076 |
+| renamed, in whole or in part | 28 |
+| of these, left unconfirmed under a neutral word | 7 |
+| helpers whose names claim no subject, such as copying text | 78 |
+
+The 7 are `voice_level_gain_*`, `home_five_keys_*`, `rrc_given_cells_*`, the one range that
+`rrc_scan_*` leaves out, `power_on_question_window` with its neighbour, and
+`sim_flags_6c_6d_are_set` with its stub; their rows say so. A confirmed subject isn't a
+confirmed name: single functions in these groups can still be wrong, and the passes to L2 read each again.
+
 One group is worth knowing: the code that turns pictures by any angle (`0x082813c4`) calls 5
 stubs from `0x0829784c` on that go into the flash at its second address, where no function
 starts. What they lead to isn't in this firmware.

@@ -10,7 +10,7 @@ address,kind,name,module,level,evidence
 0x08028852,thumb,files_read_ask,files,L1,inferred: from its code and what it calls
 0x080288a4,thumb,files_read_ask_deep,files,L1,inferred: from its code and what it calls
 0x08028900,thumb,files_choose_message_do,files,L1,"int (window, message, argument): what the windows that choose a file do with the messages of the file system; inferred: from what it calls and the texts it shows"
-0x08028ab4,thumb,files_choose_empty_note_open,files,L1,inferred: from its code and what it calls
+0x08028ab4,thumb,files_choose_updating_note_open,files,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08028b04,thumb,files_choose_read_done,files,L1,inferred: from its code and what it calls
 0x08028b2c,thumb,files_choose_open,files,L1,inferred: from its code and what it calls
 0x08028ca6,thumb,files_choose_open_simple,files,L1,inferred: from its code and what it calls
@@ -261,8 +261,8 @@ address,kind,name,module,level,evidence
 0x081b4cfe,thumb,files_rename_window,files,L1,"int (window, message, argument): the new name of a file; the function of window 15:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117e54, what it calls and the texts it shows"
 0x081b4f40,thumb,files_details_window,files,L1,"int (window, message, argument): name, size and date of a file; the function of window 15:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117e8c, what it calls and the texts it shows"
 0x081b50ea,thumb,files_move_marked_answer,files,L1,inferred: from its code and what it calls
-0x081b516e,thumb,files_card_timer_expired,files,L1,inferred: from its code and what it calls
-0x081b517e,thumb,files_card_timer_start,files,L1,inferred: from its code and what it calls
+0x081b516e,thumb,files_folders_timer_expired,files,L1,inferred: from its code and what it calls
+0x081b517e,thumb,files_folders_timer_start,files,L1,inferred: from its code and what it calls
 0x081b51a8,thumb,files_open_at,files,L1,inferred: from its code and what it calls
 0x081b5406,thumb,files_open,files,L2,"void (void): 0x081b89d2, then the file manager's first window by 0x081b51a8; inferred: from its code"
 0x081b5424,thumb,files_replace_answer,files,L1,inferred: from its code and what it calls

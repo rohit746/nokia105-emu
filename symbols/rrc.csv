@@ -416,9 +416,9 @@ address,kind,name,module,level,evidence
 0x08200e52,thumb,rrc_timing_step,rrc,L1,inferred: from its code
 0x08200e94,thumb,rrc_cell_information_has_changed,rrc,L1,inferred: from its code and what it calls
 0x08200f0a,thumb,rrc_neighbour_list_from_information,rrc,L1,inferred: from its code and what it calls
-0x08200f84,thumb,rrc_test_cells_put,rrc,L1,inferred: from its code and what it calls
-0x08201098,thumb,rrc_test_cells_check,rrc,L1,inferred: from its code and what it calls
-0x08201102,thumb,rrc_test_cells_filter,rrc,L1,inferred: from its code and what it calls
+0x08200f84,thumb,rrc_given_cells_put,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x08201098,thumb,rrc_given_cells_check,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x08201102,thumb,rrc_given_cells_filter,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x082011a0,thumb,rrc_band_of_cell_correct,rrc,L1,inferred: from its code
 0x08201236,thumb,rrc_band_of_channel_get,rrc,L1,inferred: from its code
 0x08201286,thumb,rrc_band_of_channel_number_get,rrc,L1,inferred: from its code
@@ -426,8 +426,8 @@ address,kind,name,module,level,evidence
 0x0820132a,thumb,rrc_band_choice_join,rrc,L1,inferred: from its code
 0x0820134a,thumb,rrc_arfcns_filter_by_band,rrc,L1,inferred: from its code and what it calls
 0x08201422,thumb,rrc_neighbour_strengths_take,rrc,L1,inferred: from its code and what it calls
-0x082014b8,thumb,rrc_test_cells_set,rrc,L1,inferred: from its code and what it calls
-0x082014fe,thumb,rrc_test_cells_forget,rrc,L1,inferred: from its code
+0x082014b8,thumb,rrc_given_cells_set,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
+0x082014fe,thumb,rrc_given_cells_forget,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x0820151c,thumb,rrc_three_blocks_are_full,rrc,L1,inferred: from its code
 0x0820153e,thumb,rrc_handover_request_make,rrc,L1,inferred: from its code and what it calls
 0x0820161e,thumb,rrc_assignment_request_make,rrc,L1,inferred: from its code and what it calls
@@ -484,7 +484,7 @@ address,kind,name,module,level,evidence
 0x0824b43e,thumb,rrc_scan_bands_count,rrc,L1,inferred: from its code
 0x0824b48c,thumb,rrc_scan_list_make_from_strengths,rrc,L1,inferred: from its code and what it calls
 0x0824b9ce,thumb,rrc_scan_list_add_of_country,rrc,L1,inferred: from its code
-0x0824bc2a,thumb,rrc_scan_remove_test_range,rrc,L1,inferred: from its code and what it calls
+0x0824bc2a,thumb,rrc_scan_remove_kept_range,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
 0x0824bc70,thumb,rrc_information_block_bits_get,rrc,L1,inferred: from its code and what it calls
 0x0824bca2,thumb,rrc_scan_list_add_of_plmns,rrc,L1,inferred: from its code and what it calls
 0x0824bfaa,thumb,rrc_scan_list_add_known,rrc,L1,inferred: from its code

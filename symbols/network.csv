@@ -77,7 +77,7 @@ address,kind,name,module,level,evidence
 0x080809a6,thumb,ss_number_copy,network,L1,inferred: from its code and what it calls
 0x080809d2,thumb,call_subaddress_copy,network,L1,inferred: from its code and what it calls
 0x080809fe,thumb,call_progress_copy,network,L1,inferred: from its code
-0x08080a0c,thumb,cell_lists_copy,network,L1,inferred: from its code and what it calls
+0x08080a0c,thumb,emergency_numbers_record_copy,network,L1,inferred: from its code and what it calls
 0x08080a6c,thumb,byte_copy,network,L1,inferred: from its code
 0x08080a84,thumb,network_code_copy,network,L1,inferred: from its code and what it calls
 0x08080a9e,thumb,network_code_copy_2,network,L1,inferred: from its code and what it calls

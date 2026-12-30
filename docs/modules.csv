@@ -11,7 +11,7 @@ factory,0x0800ada4,0x0800be8e,5,"test commands of the factory's computer; the se
 image,0x0800becc,0x0800c01e,0,"pictures from files and memory: opens, reads and runs a decoder under a lock"
 contacts,0x0800c06c,0x0800d28e,0,"contacts as the protocol stack has them: records, numbers, fixed dialling"
 sfs,0x0800d318,0x0800f28c,0,"handles of open files; masks, dates and names of a search; short and long file names"
-isp,0x0800f300,0x080141d4,0,"the camera's image block: capture, preview, scaling and rows of JPEG blocks"
+isp,0x0800f300,0x080141d4,0,"the camera's image block: capture, pictures on the screen, scaling and rows of JPEG blocks"
 dialer,0x080141e8,0x0801486a,0,"what a dialled text means: codes for PINs, codes of the phone, calls"
 alarm,0x080149ec,0x0801b36e,0,"alarms: windows, tones, snoozing, repeats, and the clock chip's alarm"
 calendar,0x0801b3b8,0x0801ef44,1,"the calendar's month, its lunar days and its view"
@@ -35,9 +35,9 @@ radio,0x08047b2c,0x08047d3c,3,"the radio's service as the others call it, and it
 home,0x08047d3e,0x08047dce,0,starts the messages and answers a set of messages with nothing
 files,0x080497ac,0x08049b62,0,"lists of files: read, compared, sorted"
 call,0x08049ba8,0x0804b73e,0,"call settings as network requests: diverts, barring, own number, waiting"
-home,0x0804b7bc,0x0804bc76,0,"keys that open something from the home screen: arrows, the side key"
+home,0x0804b7bc,0x0804bc76,0,"keys that open something from the home screen: arrows, and others whose choice is kept in an item"
 settings,0x0804bd10,0x0804ce76,0,"older settings: date, time, backlight"
-pin,0x0804e8c6,0x0804f752,31,"asks for PIN, PIN2 and PUK, and changes them"
+pin,0x0804e8c6,0x0804f752,31,"asks for PIN, PIN2, PUK and the barring password, and changes them"
 settings,0x0804f888,0x0805011c,1,"settings of codes, clock and languages"
 profile,0x08050160,0x0805031e,0,"profiles: which one is on, and the short window for it"
 contacts,0x08050350,0x08052094,0,"contacts: favourites, own number, blocked callers, fixed dialling numbers"
@@ -80,7 +80,7 @@ stk,0x080951d4,0x0809a43c,0,"the SIM toolkit's windows: menus, lists, input, que
 calendar,0x0809a488,0x0809ed20,0,"the calendar's reminders: days, lists, edit, missed ones"
 files,0x080a1464,0x080a27c0,0,"arrays larger than the memory, with a file behind them, and their sorting"
 settings,0x080a67c8,0x080a94ea,4,"windows for diverts, barring, call waiting, the clock's setting and timed profiles"
-contacts,0x080a9580,0x080aac88,0,"the contacts' notes, questions and options; the voice mail's contact"
+contacts,0x080a9580,0x080aac88,0,"the contacts' notes, questions and options; sends a contact as a message"
 calls,0x080aacdc,0x080ab4ac,0,the numbers of the voice mail and the message centre
 contacts,0x080ab5fc,0x080ade4c,0,the contacts' list with its search box; blocked callers
 calls,0x080ade78,0x080ae548,0,"what one can do with a number of the log: edit, delete, send, block"
@@ -273,7 +273,7 @@ ss,0x0823a1b0,0x0823e0c2,0,"the encoding of supplementary services, both ways, a
 stk,0x0823e12c,0x0823f4a6,1,"the SIM toolkit's answers, timers and waiting commands"
 sim,0x0823f4f0,0x0823f4f0,0,what the SIM task can do
 engineering,0x0823f58c,0x0823f58c,0,when and how the firmware was built
-player,0x0823f5d0,0x0823f956,0,"the recorder's file as WAV, plain or ADPCM"
+player,0x0823f5d0,0x0823f956,0,"the recorder's file, WAV or AMR"
 fat,0x0823f9d8,0x08243a0a,0,"FAT: finds, makes, reads, writes and deletes files and folders"
 voice,0x08243a98,0x0824415e,0,the voice engine's task
 audio,0x08244228,0x08244c16,0,the tasks that split and decode MP3 and speech; the DSP's decoder
