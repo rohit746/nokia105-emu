@@ -194,7 +194,7 @@ def text_of(data):
     # what would need a linker or a place of its own: other code or data, and relocations of the code
     extra = [n for n, s in found.items() if n != ".text" and s[5] and s[2] & 2 and not n.startswith(".ARM.ex")]
     if ".text" not in found or ".rel.text" in found or extra:
-        raise SystemExit(f"arm.c can't do without a linker: {', '.join(extra) or 'relocations'}")
+        raise SystemExit(f"this code can't do without a linker: {', '.join(extra) or 'relocations'}")
     if [struct.unpack_from("<I", data, s[4] + i)[0] for n, s in found.items() if n == ".symtab"
             for i in range(4, s[5], 16) if data[s[4] + i + 8] == 0x12] != [0]:
         raise SystemExit("run() has to be the only function, and the first")
@@ -206,18 +206,19 @@ def compilers():
         name for name in ("clang", "/opt/homebrew/opt/llvm/bin/clang") if shutil.which(name)]
 
 
-def compile_arm():
-    """The ARM's part, or None if no compiler here can make it."""
+def compile_arm(source=SOURCES / "arm.c", defines=(f"-DJOB={JOB:#x}", f"-DRESULT={RESULT:#x}")):
+    """The code of a C file with one function, run(), for the ARM: as it stands, the ARM's part. None if no
+    compiler here can make it."""
     said = "no clang"
     for compiler in compilers():
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "arm.o"
-            done = subprocess.run([compiler, *FLAGS, f"-DJOB={JOB:#x}", f"-DRESULT={RESULT:#x}", "-c", SOURCES / "arm.c", "-o", out],
+            done = subprocess.run([compiler, *FLAGS, *defines, "-c", source, "-o", out],
                                   capture_output=True, text=True)
             if not done.returncode:
                 return text_of(out.read_bytes())
             said = done.stderr
-            if "error: " in said and "arm.c" in said:
+            if "error: " in said and source.name in said:
                 raise SystemExit(said)
     print(said.strip()[-500:], file=sys.stderr)
     return None

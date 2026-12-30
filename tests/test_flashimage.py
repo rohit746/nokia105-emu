@@ -121,8 +121,16 @@ class TheImage(unittest.TestCase):
     def test_no_room(self):
         image = Image.decode(self.flash)
         image.kernel = random.Random(4).randbytes(4 << 20)
+        image.kernel_part = {**image.kernel_part, "unpacked": len(image.kernel)}
         with self.assertRaisesRegex(ValueError, "than there is room for"):
             image.encode(self.flash)
+
+    def test_more_than_the_phone_has_addresses_for(self):
+        for name, (size, most) in self.image.rooms().items():
+            image = Image.decode(self.flash)
+            setattr(image, name, bytes(most + 1))
+            with self.assertRaisesRegex(ValueError, f"{name} has {most + 1} bytes, and the phone takes {most} at most"):
+                image.encode(self.flash)
 
     def test_every_header_comes_back(self):
         rnd = random.Random(5)

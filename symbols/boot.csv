@@ -24,6 +24,7 @@ address,kind,name,module,level,evidence
 0x00001340,arm,boot1_download_handler,boot,L2,"void *(command): the handler of a command, from the four records of the table at 0x00004a5c; the table's end if there is none; inferred: from its code"
 0x00001378,arm,boot1_loaded_image_checks,boot,L2,"int (void): 1 if what a download just wrote is signed right, by the 0x200 bytes at its end, or if the fuses don't ask for that; inferred: from its code"
 0x000013b4,arm,boot1_firmware_start,boot,L3,"void (image): copies the signature at 0x00010200 to internal SRAM, checks it if the fuses ask for that (a wrong one stops the phone in a loop), resets the DMA and the flash, cleans the cache, turns the MMU off and jumps to the image; observed: tools/boot.py --calls: the check is not asked for; secure: it passes, 5.7 million blocks later; both end in boot1:0x40008c84"
+0x00001410,label,boot1_signature_wrong,boot,L1,"in 0x000013b4, a loop on a word that nothing else changes; observed: tools/patch.py check: with the fuses set, a changed image goes round here until it is stopped"
 0x00001428,label,,boot,L0,"inferred: in 0x000013b4, which runs on into it; Ghidra takes the mark that 0x081620d8 compares with for the target of its call (INSIDE in tools/tracks.py)"
 0x00001484,arm,boot1_uart_send_bracket,boot,L2,"void (void): waits until the second UART, at 0x84000000, has sent what it holds, writes 0x5b and waits again; inferred: from its code"
 0x000014c4,arm,boot1_main,boot,L3,"int (void): the MMU, the hardware, the download checks, then the firmware; observed: tools/boot.py --calls: calls 0x00002b88, boot1:0x400088ac, boot1:0x40008bb4, boot1:0x40000320, 0x00000988, boot1:0x400003a0, boot1:0x400038bc twice and 0x000013b4"
@@ -483,6 +484,7 @@ bootrom:0x40000014,thumb,bootrom_leave,boot,L3,"void (void): writes 0 to 0x20500
 bootrom:0x40001d24,label,rom_stack_top,boot,L1,inferred: where bootrom:0x00000020 puts the stack
 bootrom:0x40001d4c,label,rom_libspace_data,boot,L1,inferred: what bootrom:0x00002a5c returns
 iram:0x400001a0,thumb,kernel_unpack,boot,L3,"int (void): finds the kernel's stream by 0x000229ca and 0x000229ea, its size by 0x00022a0a, and decodes it to 0x04000000; observed: tools/boot.py --calls: runs from block 527,542 to 527,758 and returns 0"
+iram:0x400001d0,label,kernel_too_long,boot,L1,"in iram:0x400001a0, the call of the assertion when the kernel is to decode to more than a constant, 771,604 bytes; observed: tools/patch.py check: a kernel of four bytes more ends here"
 iram:0x40000290,arm,iram_to_stream_address,boot,L3,a veneer to 0x000229ca; observed: tools/boot.py --calls: runs right before it
 iram:0x40000298,arm,iram_to_stream_size,boot,L3,a veneer to 0x000229ea; observed: tools/boot.py --calls: runs right before it
 iram:0x400002a0,arm,iram_to_stream_decoded_size,boot,L3,a veneer to 0x00022a0a; observed: tools/boot.py --calls: runs right before it
