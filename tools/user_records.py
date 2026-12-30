@@ -189,7 +189,7 @@ def came(text, number="+15550100123", reference=1):
 
 def message(packet, state):
     written = dict(year=22, month=12, day=31, hour=18, minute=45) if state > records.UNREAD else {}
-    return dict(packet=packet, state=state, reference=0xff if packet.kind == records.DELIVER else packet.reference,
+    return dict(packet=packet, state=state, reference=packet.reference,
                 written=written)
 
 

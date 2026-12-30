@@ -76,6 +76,8 @@ class Run(NamedTuple):
     card: tuple = ("--sim-card",)
     who: simcard.Subscriber = simcard.SUBSCRIBER    # who is on the card
     level: int = -60                                # dBm
+    items: dict = {}                                # what is in its storage at first: user_records.Show
+    more: tuple = ()                                # other options of the emulator
 
 
 def is_registered(phone, by=0, lit=5):
@@ -156,9 +158,9 @@ def went_by(log):
     return [" ".join(re.split(r"\s{2,}", line)[:2]) for line in log]
 
 
-def run(name, flash, screens=None):
+def run(name, flash, screens=None, runs=RUNS):
     """(the problems, the network's log, how many bars are lit at the end)"""
-    it, log, end = RUNS[name], [], []
+    it, log, end = runs[name], [], []
 
     def prepare(phone):
         write = phone.network.log
@@ -172,8 +174,8 @@ def run(name, flash, screens=None):
         end.extend((it.done(phone), bars(phone), phone.dsp.reported, phone.network.summary()))
         if screens:
             shutil.copytree(phone.args.out / "frames", screens / re.sub("[^A-Za-z0-9]+", "-", name), dirs_exist_ok=True)
-    texts = user_records.drawn(user_records.Show({}, it.keys, ()), flash, interface.load(),
-                               (*it.card, "--cell", str(it.level)), prepare, done)
+    texts = user_records.drawn(user_records.Show(it.items, it.keys, ()), flash, interface.load(),
+                               (*it.card, "--cell", str(it.level), *it.more), prepare, done)
     wrong, lit, reported, _ = end
     drawn, steps = " ".join(" ".join(texts).split()), went_by(line for _, line in log)
     problems = [f"{name}: the phone doesn't show {text!r}" for text in it.texts if text not in drawn]
@@ -190,19 +192,19 @@ def run(name, flash, screens=None):
     return problems, log, lit
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(runs=RUNS, do=run, doc=__doc__):
+    p = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["check", "show"])
     p.add_argument("names", nargs="*", metavar="NAME", help="some of the runs, by a part of their names")
     p.add_argument("--screens", type=Path, metavar="DIR")
     args = p.parse_args()
-    names = [name for name in RUNS if not args.names or any(part in name for part in args.names)]
+    names = [name for name in runs if not args.names or any(part in name for part in args.names)]
     if not names:
-        p.error(f"the runs are: {'; '.join(RUNS)}")
+        p.error(f"the runs are: {'; '.join(runs)}")
     flash, problems, found = (options.default_dump() / "flash.bin").read_bytes(), [], {}
     with concurrent.futures.ProcessPoolExecutor(max_workers=nv_items.JOBS) as pool:
         home = pool.submit(nv_items.home, flash).result()
-        for name, job in {name: pool.submit(run, name, home, args.screens) for name in names}.items():
+        for name, job in {name: pool.submit(do, name, home, args.screens) for name in names}.items():
             wrong, *found[name] = job.result()
             problems += wrong
     if args.command == "show":

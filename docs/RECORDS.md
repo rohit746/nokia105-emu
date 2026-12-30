@@ -66,9 +66,14 @@ up to 175 bytes, from +0x12 on) and, for one that was written here, when.
 | 0 | free |
 | 1, 2 | read, not read |
 | 3 | a draft |
-| 4 to 7 | in the list Sent items (observed); 4 is one that was sent, and what tells the others apart isn't known |
+| 4 | sent, without a report wanted (observed) |
+| 5 | sent, and a report is wanted that hasn't come (observed); the last part of a long message stays like this |
+| 6 | sent, and the report has come, whatever it says (observed) |
+| 7 | in the list Sent items too (observed); what it is for isn't known |
 
-A received message has its time in what came over the air, and 0xff as its reference. In
+A received message has its time in what came over the air, where the phone writes its own clock over that
+of the network unless item 0x26f is 1 (observed, `make sms`). Its reference is 0 when it
+came over the air (observed); `0x08076c7c` gives one 0xff (inferred). In
 RAM there are the states 8 and 9 too, for the network's report on a message; they are
 stored as 1 and 2.
 
