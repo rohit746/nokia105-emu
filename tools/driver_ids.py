@@ -39,13 +39,13 @@ import faults  # noqa: E402
 import ledger  # noqa: E402
 import options  # noqa: E402
 import segments  # noqa: E402
+import tracks  # noqa: E402
 
 FILE = ROOT / "docs" / "driver-ids.csv"
 HEADER = "module", "function", "name", "kind", "id", "calls"
 CODE = "ps", "kern", "kern_data", "user", "iram0"
 RAISED = {0x0400451a: "log", 0x0400446c: "trace", 0x040044c6: "trace",
           faults.ASSERT_WITHOUT_TEXT: "assert", faults.ASSERT_AT: "text"}
-SWITCH = 0x040c3310 | 1     # goes on at a case of the table behind its call (docs/HARDWARE.md)
 LATE_PUSH = 0x20    # how far behind its start a function can push lr
 
 
@@ -109,7 +109,7 @@ def after(code, regs, pc):
     if c >> 11 == 0b11110:                                      # bl, blx
         called = code.call_before(pc + 5)
         regs[:4] = [None] * 4
-        if called and called[1] == SWITCH:                      # its table is behind the call
+        if called and called[1] == tracks.SWITCH8:              # its table is behind the call
             return [pc + 4 + 2 * n for n in code.read(pc + 5, code.number(pc + 4, 1) + 1)]
         return [pc + 4]
     if c >> 8 == 0b10111101 or c >> 7 == 0b010001110 or c >> 7 == 0b010001101 and c & 7 == 7:

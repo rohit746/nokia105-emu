@@ -20,6 +20,7 @@ from typing import NamedTuple
 
 import driver_ids
 import faults
+import tracks
 
 SHARED = 0x30000000, 0x30002000         # 0x04009b08 clears so much of it
 WINDOW = 0x40019000, 0x4001b000         # the DSP's own memory, while bit 19 of 0x8b0001a0 opens it (0x04067550)
@@ -227,7 +228,7 @@ class Run:
             called = self.code.call_before(pc + 5)
             if not called:
                 return []
-            if called[1] | 1 == driver_ids.SWITCH:
+            if called[1] == tracks.SWITCH8:
                 regs[3] = regs[12] = regs[LR] = ANY
                 return [pc + 4 + 2 * n for n in self.code.read(pc + 5, self.code.number(pc + 4, 1) + 1)]
             self.call(pc, state, called[1])

@@ -20,6 +20,7 @@ import ledger  # noqa: E402
 import mailbox  # noqa: E402
 import segments  # noqa: E402
 import test_dsp  # noqa: E402
+import tracks  # noqa: E402
 
 CODE, DATA = 0x50001000, dspaccess.RAM[0] + 0xf8
 SHARED = dspaccess.SHARED[0]
@@ -108,6 +109,14 @@ class Accesses(unittest.TestCase):
         # cmp r2, #0; beq over; adds r0, #0x20; over: strh
         code = [ldr_literal(0, self.literal(0)), 0x2a00, 0xd000, 0x3020, half(STRH_R1_R0, 0), BX_LR]
         self.assertEqual(self.find([(code, [SHARED])]), {(0, "W", 0, False), (0, "W", 0, True)})
+
+    def test_switch(self):
+        """The helper keeps r0, and goes on at the cases of the table behind its call."""
+        veneer = struct.unpack("<4H", struct.pack("<2I", tracks.VENEER, tracks.SWITCH8))
+        call = 0xf000, 0xe800 | (0x40 - 8) >> 1                 # blx from 4 to 0x40
+        code = [PUSH, ldr_literal(0, self.literal(1)), *call, 2 << 8 | 1, 4,        # one case, and what else
+                half(STRH_R1_R0, 2), POP, half(LDRH_R1_R0, 4), POP]
+        self.assertEqual(self.find([(code, [SHARED]), (veneer, [])]), {(0, "W", 2, False), (0, "R", 4, False)})
 
     def test_meet(self):
         a, b = dspaccess.number(SHARED + 8), dspaccess.number(SHARED + 2)

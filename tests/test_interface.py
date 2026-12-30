@@ -16,6 +16,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import interface  # noqa: E402
+import tracks  # noqa: E402
 import uiflow  # noqa: E402
 import uirun  # noqa: E402
 import uitables as t  # noqa: E402
@@ -225,7 +226,7 @@ class FlowTest(unittest.TestCase):
 
     def switch(self, *parts, **options):
         """A call of the switch helper through a veneer, with the cases 0, 1 and any other."""
-        veneer = BASE + 0x100, words(uiflow.VENEER, uiflow.SWITCH8)
+        veneer = BASE + 0x100, words(uiflow.VENEER, tracks.SWITCH8)
         return run(PUSH, *parts, (BASE + 0x100, True), bytes([2, 2, 5, 8]),
                    0x2001, (F,), 0x2002, (F,), 0x2003, (F,), POP, more=[veneer], **options)
 

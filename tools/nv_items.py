@@ -136,8 +136,6 @@ COMPUTED = {
     0x08042f40: ([0xd2e], "number 0x17 of group 0xf, kept on the stack"),
     # one constant that the search loses, in a register it doesn't follow or on a way it can't tell
     0x0806e510: ([0x1b9], "kept in r9"), 0x081a1d4c: ([0x1f0, 0x1f1], "kept over the switch of the command"),
-    0x080b21a0: ([0xd50], "number 0x1 of group 0x24"), 0x081ca3e8: ([0x2ed], "number 0x17 of group 0x6"),
-    0x08205304: ([0xd1d], "number 0x6 of group 0xf"),
     # one of several constants, by the way taken
     0x0801848e: ([0xd32], "number 0x1 of group 0x12 and its argument, which is 0"),
     0x0804cbd0: ([(0xd6d, 0xd6e)], "either of two"), 0x08191078: ([(0xd6d, 0xd6e)], "either of two"),

@@ -5707,9 +5707,8 @@ class DriverIds(TempDir):
 
     def test_switch(self):
         """The cases are where the table behind the call of the helper says."""
-        helper = driver_ids.SWITCH & ~1
-        base = helper - 0x1000
-        code = [0xb500, 0x2009, *self.bl(base + 4, helper),
+        base = tracks.SWITCH8 - 0x1000
+        code = [0xb500, 0x2009, *self.bl(base + 4, tracks.SWITCH8, blx=True),
                 4 << 8 | 1, 4,                  # one case, 4 halfwords from here, and what else at the same
                 0xffff, 0xffff,
                 0x2106, *self.bl(base + 0x12, self.LOG), 0xbd00]
