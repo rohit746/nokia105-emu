@@ -18,6 +18,8 @@ other is in [DSP.md](DSP.md).
 - Ghidra 12.1.4 disassembles and decompiles the program with a processor module that
   `tools/dspghidra.py` makes from the same table ("In Ghidra"). It reads all 17,317 instructions as
   `tools/dspdis.py` does, and what they do agrees with another emulator of the family.
+- The ROM that it calls isn't in the dump. [DSP-ROM.md](DSP-ROM.md) has what is known of it, the sum in the program's
+  last two words, and how the ROM can be read.
 - `make dspcode`, a part of `make test`, checks the two tables under "The program" against your dump.
 
 ## The variants

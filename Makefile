@@ -30,11 +30,11 @@ libtracehook.$(EXT): tracehook.c
 
 PYTHON ?= .venv/bin/python
 
-# checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox and its program, the resources, the
+# checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox, its program and its ROM, the resources, the
 # interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card and the made-up network
 # against your dump, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox dspcode resources interface storage records formats image sim cell
+test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -51,6 +51,7 @@ unit: all
 	$(PYTHON) -I tests/test_mailbox.py
 	$(PYTHON) -I tests/test_dspdis.py
 	$(PYTHON) -I tests/test_teaksleigh.py
+	$(PYTHON) -I tests/test_dsprom.py
 	$(PYTHON) -I tests/test_flashimage.py
 	$(PYTHON) -I tests/test_phonefiles.py
 	$(PYTHON) -I tests/test_filepack.py
@@ -82,6 +83,12 @@ mailbox: all
 # what docs/DSP-CODE.md counts in the DSP's program
 dspcode: all
 	$(PYTHON) -I tools/dspdis.py check
+
+# what docs/DSP-ROM.md says of the DSP's ROM, and what would read it, against a chip with a made-up one
+# (needs clang)
+dsprom: all
+	$(PYTHON) -I tools/dsprom.py check
+	$(PYTHON) -I tools/dsprom.py try
 
 # the processor module for the DSP: Ghidra's reading of every first word and of the DSP's program
 # against ours. Needs Ghidra (GHIDRA_HOME), so make test leaves it out
@@ -149,4 +156,4 @@ clean:
 	rm -f liblzma_sprd.dylib liblzma_sprd.so liblzma_pack.dylib liblzma_pack.so libblockclock.dylib libblockclock.so \
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dspghidra dspeffects resources interface storage records formats image sim cell veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell veneers rebuild test-update
