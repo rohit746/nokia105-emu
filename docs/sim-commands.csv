@@ -20,7 +20,7 @@ file,commands,answers,what,note
 3f00/7f20/6f11,SELECT,9404,"messages in the voice mailbox, by CPHS","not on this card: a convention of some operators, not of GSM 11.11"
 3f00/7f20/6f13,SELECT,9404,"whether calls are diverted, by CPHS","not on this card, as 6f11"
 3f00/7f20/6f16,SELECT,9404,what the card has of CPHS,"not on this card, as 6f11: so the phone knows that it has none of them"
-3f00/7f20/6f20,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the key for the air, Kc",read as none; written once a network has asked who the card is (#58)
+3f00/7f20/6f20,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the key for the air, Kc",read as none; written once a network has asked who the card is (`--cell`)
 3f00/7f20/6f30,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"networks that are liked, PLMNsel",
 3f00/7f20/6f31,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,how often it looks for its own network,
 3f00/7f20/6f38,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"which services the card has, SST",
@@ -28,7 +28,7 @@ file,commands,answers,what,note
 3f00/7f20/6f74,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the channels of the last cells, BCCH",
 3f00/7f20/6f78,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the class for access, ACC",
 3f00/7f20/6f7b,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"networks that are forbidden, FPLMN",
-3f00/7f20/6f7e,GET RESPONSE; READ BINARY; REHABILITATE; SELECT,9000 9fxx,"where the subscriber was last, LOCI","read as nowhere; written once the phone has registered (#58); with fixed dialling on the card makes it invalid once, and the phone makes it valid again"
+3f00/7f20/6f7e,GET RESPONSE; READ BINARY; REHABILITATE; SELECT,9000 9fxx,"where the subscriber was last, LOCI","read as nowhere; written once the phone has registered (`--cell`); with fixed dialling on the card makes it invalid once, and the phone makes it valid again"
 3f00/7f20/6fad,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"what the card is for, and how many digits the network has: AD",
 3f00/7f20/6fae,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"the phase, 2+",
 3f00/7f20/6fb7,GET RESPONSE; READ BINARY; SELECT,9000 9fxx,"emergency numbers, ECC",

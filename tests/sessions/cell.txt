@@ -1,103 +1,3677 @@
-4219.77 signal 1e13
-4220.21 signal 1e13
-4222.27 frame 1 0 0 0 0 0 0 - - - - - - -
-4226.88 frame 2 8200 0 1 0 0 0 - - - - - - -
-4226.88 message 4 1 0 0 0
-4227.52 signal c3d
-4231.50 frame 3 0 0 2 0 0 0 - - - - - - -
-4236.12 frame 4 0 0 3 0 0 0 - - - - - - -
-4240.73 frame 5 0 0 4 0 0 0 - - - - - - -
-4245.35 frame 6 8200 0 5 0 0 0 - - - - - - -
-4245.35 message 4 1 0 0 0
-4245.41 signal c3d
-4249.96 frame 7 0 0 6 0 0 0 - - - - - - -
-4254.58 frame 8 0 0 7 0 0 0 - - - - - - -
-4259.19 frame 9 0 0 8 0 0 0 - - - - - - -
-4263.81 frame a 8200 0 9 0 0 0 - - - - - - -
-4263.81 message 4 1 0 0 0
-4263.87 signal c3d
-4268.42 frame b 0 0 a 0 0 0 - - - - - - -
-4273.04 frame c 0 0 b 0 0 0 - - - - - - -
-4277.65 frame d 0 0 c 0 0 0 - - - - - - -
-4282.27 frame e 8200 0 d 0 0 0 - - - - - - -
-4282.27 message 4 1 0 0 0
-4282.34 signal c3d
-4286.88 frame f 0 0 e 0 0 0 - - - - - - -
-4291.50 frame 10 0 0 f 0 0 0 - - - - - - -
-4296.12 frame 11 0 0 10 0 0 0 - - - - - - -
-4300.73 frame 12 8200 0 11 0 0 0 - - - - - - -
-4300.73 message 4 1 0 0 0
-4301.36 signal c3d
-4305.35 frame 13 0 0 12 0 0 0 - - - - - - -
-4309.96 frame 14 0 0 13 0 0 0 - - - - - - -
-4311.76 signal 1208
-4312.04 signal c08
-4312.66 state 3
-4314.58 frame 15 0 0 14 0 0 0 - - - - - - -
-4319.19 frame 16 8200 0 15 0 0 0 - - - - - - -
-4319.19 message 4 1 0 0 0
-4319.34 signal c3d
-4323.81 frame 17 0 0 16 0 0 0 - - - - - - -
-4328.42 frame 18 0 0 17 0 0 0 - - - - - - -
-4333.04 frame 19 8200 0 18 0 0 0 - - - - - - -
-4333.04 message 4 1 0 0 0
-4333.10 signal c3d
-4337.65 frame 0 0 0 19 0 0 0 - - - - - - -
-4342.27 frame 1 9 10 26 d ff 0 14 - - - - - -
-4397.65 block 1 0 26 1f
-4397.65 message 1 0 0 0 0
-4397.80 signal c3a
-4397.93 signal 1e18
-4398.16 signal 1e18
-4399.41 signal 1206
-4399.49 signal c06
-4399.63 state 3
-4402.27 frame 2 0 0 27 0 0 0 - - - - - - -
-4406.88 frame 3 8200 0 28 0 0 0 - - - - - - -
-4406.88 message 4 1 0 0 0
-4407.03 signal c3d
-4411.50 frame 4 0 0 29 0 0 0 - - - - - - -
-4416.12 frame 5 0 10 2a d ff 0 1 - - - - - -
-4420.73 frame 6 8200 0 2b 0 0 0 - - - - - - -
-4420.73 message 4 1 0 0 0
-4421.44 signal c3d
-4425.35 frame 7 0 0 2c 0 0 0 - - - - - - -
-4429.96 frame 8 9 10 39 d ff 0 1 - - - - - -
-4485.35 message 8 1e 0 0 0
-4485.49 signal c47
-4485.59 signal 1e19
-4485.75 signal 1e19
-4486.99 signal 1208
-4487.16 signal c08
-4487.42 state 3
-4489.96 frame 9 0 0 3a 0 0 0 - - - - - - -
-4494.58 frame a 8200 0 3b 0 0 0 - - - - - - -
-4494.58 message 4 1 0 0 0
-4494.72 signal c3d
-4499.19 frame b 0 0 3c 0 0 0 - - - - - - -
-4503.81 frame c 0 10 3d d ff 0 2 - - - - - -
-4508.42 frame d 8200 0 3e 0 0 0 - - - - - - -
-4508.42 message 4 1 0 0 0
-4508.57 signal c3d
-4513.04 frame e 0 0 3f 0 0 0 - - - - - - -
-4517.65 frame f 9 10 4c d ff 0 2 - - - - - -
-4573.04 message 8 1d 0 0 0
-4573.18 signal c47
-4573.28 signal 1e19
-4573.49 signal 1e19
-4574.47 signal 1208
-4574.62 signal c08
-4574.80 state 3
-4577.65 frame 10 0 0 4d 0 0 0 - - - - - - -
-4582.27 frame 11 0 0 4e 0 0 0 - - - - - - -
-4586.88 frame 12 0 0 4f 0 0 0 - - - - - - -
-4591.50 frame 13 8202 70 50 0 500 0 14 - - - - - -
-4591.50 message 4 1 0 0 0
-4591.65 signal c3d
-4596.12 frame 14 2 71 51 0 500 0 14 - - - - - -
-4600.73 frame 15 2 72 52 0 500 0 14 - - - - - -
-4605.35 frame 16 2 73 53 0 500 0 14 - - - - - -
-4605.35 block 7 0 53 1f
-4605.35 message 1 0 0 0 0
-4605.49 signal c3a
-4605.61 signal 1e16
+4169.28 signal 1e13
+4169.63 signal 1e13
+4171.90 frame 1 0 0 0 0 0 0 - - - - - - -
+4176.52 frame 2 8200 0 1 0 0 0 - - - - - - -
+4176.52 message 4 1 0 0 0
+4177.15 signal c3d
+4181.13 frame 3 0 0 2 0 0 0 - - - - - - -
+4185.75 frame 4 0 0 3 0 0 0 - - - - - - -
+4190.36 frame 5 0 0 4 0 0 0 - - - - - - -
+4194.98 frame 6 8200 0 5 0 0 0 - - - - - - -
+4194.98 message 4 1 0 0 0
+4195.05 signal c3d
+4199.59 frame 7 0 0 6 0 0 0 - - - - - - -
+4204.21 frame 8 0 0 7 0 0 0 - - - - - - -
+4208.82 frame 9 0 0 8 0 0 0 - - - - - - -
+4213.44 frame a 8200 0 9 0 0 0 - - - - - - -
+4213.44 message 4 1 0 0 0
+4213.51 signal c3d
+4218.06 frame b 0 0 a 0 0 0 - - - - - - -
+4222.67 frame c 0 0 b 0 0 0 - - - - - - -
+4227.29 frame d 0 0 c 0 0 0 - - - - - - -
+4231.90 frame e 8200 0 d 0 0 0 - - - - - - -
+4231.90 message 4 1 0 0 0
+4231.97 signal c3d
+4236.52 frame f 0 0 e 0 0 0 - - - - - - -
+4241.13 frame 10 0 0 f 0 0 0 - - - - - - -
+4245.75 frame 11 0 0 10 0 0 0 - - - - - - -
+4250.36 frame 12 8200 0 11 0 0 0 - - - - - - -
+4250.36 message 4 1 0 0 0
+4251.00 signal c3d
+4254.98 frame 13 0 0 12 0 0 0 - - - - - - -
+4259.59 frame 14 0 0 13 0 0 0 - - - - - - -
+4264.21 frame 15 0 0 14 0 0 0 - - - - - - -
+4266.19 signal 1208
+4266.45 signal c08
+4267.07 state 3
+4268.82 frame 16 8200 0 15 0 0 0 - - - - - - -
+4268.82 message 4 1 0 0 0
+4268.90 signal c3d
+4273.44 frame 17 0 0 16 0 0 0 - - - - - - -
+4278.06 frame 18 0 0 17 0 0 0 - - - - - - -
+4282.67 frame 19 8200 0 18 0 0 0 - - - - - - -
+4282.67 message 4 1 0 0 0
+4282.74 signal c3d
+4287.29 frame 0 0 0 19 0 0 0 - - - - - - -
+4291.90 frame 1 9 10 26 d ff 0 14 - - - - - -
+4347.29 block 1 0 26 1f
+4347.29 message 1 0 0 0 0
+4347.43 signal c3a
+4347.57 signal 1e18
+4347.91 signal 1e18
+4349.27 signal 1206
+4349.37 signal c06
+4349.51 state 3
+4351.90 frame 2 0 0 27 0 0 0 - - - - - - -
+4356.52 frame 3 8200 0 28 0 0 0 - - - - - - -
+4356.52 message 4 1 0 0 0
+4356.66 signal c3d
+4361.13 frame 4 0 0 29 0 0 0 - - - - - - -
+4365.75 frame 5 0 10 2a d ff 0 21 - - - - - -
+4370.36 frame 6 8200 0 2b 0 0 0 - - - - - - -
+4370.36 message 4 1 0 0 0
+4371.00 signal c3d
+4374.98 frame 7 0 0 2c 0 0 0 - - - - - - -
+4379.59 frame 8 9 10 39 d ff 0 21 - - - - - -
+4434.98 block 1 0 39 1e
+4434.98 message 1 0 0 0 0
+4435.12 signal c3a
+4435.26 signal 1e18
+4435.42 signal 1e18
+4436.22 signal 1206
+4436.29 signal c06
+4436.43 state 3
+4439.59 frame 9 0 0 3a 0 0 0 - - - - - - -
+4444.21 frame a 8200 0 3b 0 0 0 - - - - - - -
+4444.21 message 4 1 0 0 0
+4444.35 signal c3d
+4448.82 frame b 0 0 3c 0 0 0 - - - - - - -
+4453.44 frame c 0 10 3d d ff 0 2 - - - - - -
+4458.06 frame d 1 0 4a d 0 0 - - - - - - -
+4518.06 frame e 8202 70 4b 0 100 0 14 - - - - - -
+4518.06 level 14 320 1
+4518.06 message 5 0 0 0 0
+4518.06 message 4 1 0 0 0
+4518.20 signal c43
+4518.25 signal c3d
+4522.67 frame f 2 71 4c 0 100 0 14 - - - - - -
+4522.67 level 14 320 1
+4522.67 message 5 0 0 0 0
+4522.81 signal c43
+4527.29 frame 10 2 72 4d 0 100 0 14 - - - - - -
+4527.29 level 14 320 1
+4527.29 message 5 0 0 0 0
+4527.43 signal c43
+4531.90 frame 11 2 73 4e 0 100 0 14 - - - - - -
+4531.90 block 7 0 4e 1f
+4531.90 message 1 0 0 0 0
+4531.90 level 14 320 1
+4531.90 message 5 0 0 0 0
+4532.04 signal c3a
+4532.10 signal c43
+4532.33 signal 1e16
+4532.59 signal 1e16
+4534.77 signal 1206
+4534.81 signal c06
+4534.96 state 3
+4535.05 command 1f 3 1 12 0
+4535.54 signal 1208
+4535.71 signal c08
+4535.84 state 3
+4536.52 frame 12 1 0 52 4 0 0 - - - - - - -
+4536.52 message a 4 1 1 0
+4536.66 signal c48
+4541.13 frame 13 1 0 52 3 0 0 - - - - - - -
+4554.98 frame 14 8202 70 53 0 200 0 21 - - - - - -
+4554.98 level 21 230 1
+4554.98 message 5 0 0 0 0
+4554.98 message 4 1 0 0 0
+4555.12 signal c43
+4555.17 signal c3d
+4559.59 frame 15 2 71 54 0 200 0 21 - - - - - -
+4559.59 level 21 230 1
+4559.59 message 5 0 0 0 0
+4559.74 signal c43
+4564.21 frame 16 2 72 55 0 200 0 21 - - - - - -
+4564.21 level 21 230 1
+4564.21 message 5 0 0 0 0
+4564.30 signal c43
+4568.82 frame 17 2 73 56 0 200 0 21 - - - - - -
+4568.82 block 7 0 56 1e
+4568.82 message 1 0 0 0 0
+4568.82 level 21 230 1
+4568.82 message 5 0 0 0 0
+4568.97 signal c3a
+4569.02 signal c43
+4569.14 signal 1e16
+4569.36 signal 1e16
+4571.13 signal 1206
+4571.17 signal c06
+4571.30 state 3
+4573.44 frame 18 8200 0 57 0 0 0 - - - - - - -
+4573.44 message 4 1 0 0 0
+4574.15 signal c3d
+4578.06 frame 19 0 0 58 0 0 0 - - - - - - -
+4582.67 frame 0 0 10 59 d ff 0 2 - - - - - -
+4587.29 frame 1 0 0 5a 0 0 0 - - - - - - -
+4591.90 frame 2 8200 0 5b 0 0 0 - - - - - - -
+4591.90 message 4 1 0 0 0
+4592.05 signal c3d
+4596.52 frame 3 0 0 5c 0 0 0 - - - - - - -
+4601.13 frame 4 9 10 69 d ff 0 2 - - - - - -
+4656.52 message 8 1d 0 0 0
+4656.61 signal c47
+4656.72 signal 1e19
+4657.04 signal 1e19
+4658.50 signal 1208
+4658.67 signal c08
+4658.85 state 3
+4661.13 frame 5 0 0 6a 0 0 0 - - - - - - -
+4665.75 frame 6 8200 0 6b 0 0 0 - - - - - - -
+4665.75 message 4 1 0 0 0
+4665.89 signal c3d
+4670.36 frame 7 0 0 6c 0 0 0 - - - - - - -
+4674.98 frame 8 0 10 6d d ff 0 3 - - - - - -
+4679.59 frame 9 8200 0 6e 0 0 0 - - - - - - -
+4679.59 message 4 1 0 0 0
+4679.74 signal c3d
+4684.21 frame a 0 0 6f 0 0 0 - - - - - - -
+4688.82 frame b 9 10 7c d ff 0 3 - - - - - -
+4744.21 message 8 1c 0 0 0
+4744.35 signal c47
+4744.45 signal 1e19
+4744.67 signal 1e19
+4745.65 signal 1208
+4745.80 signal c08
+4745.97 state 3
+4748.82 frame c 0 0 7d 0 0 0 - - - - - - -
+4753.44 frame d 8202 70 7e 0 100 0 14 - - - - - -
+4753.44 level 14 320 1
+4753.44 message 5 0 0 0 0
+4753.44 message 4 1 0 0 0
+4753.58 signal c43
+4754.20 signal c3d
+4758.06 frame e 2 71 7f 0 100 0 14 - - - - - -
+4758.06 level 14 320 1
+4758.06 message 5 0 0 0 0
+4758.15 signal c43
+4762.67 frame f 2 72 80 0 100 0 14 - - - - - -
+4762.67 level 14 320 1
+4762.67 message 5 0 0 0 0
+4762.81 signal c43
+4767.29 frame 10 2 73 81 0 100 0 14 - - - - - -
+4767.29 block 7 0 81 1f
+4767.29 message 1 0 0 0 0
+4767.29 level 14 320 1
+4767.29 message 5 0 0 0 0
+4767.43 signal c3a
+4767.48 signal c43
+4767.60 signal 1e16
+4767.83 signal 1e16
+4770.24 signal 1206
+4770.28 signal c06
+4770.36 state 3
+4771.90 frame 11 1 0 85 4 0 0 - - - - - - -
+4790.36 frame 12 8202 70 86 0 200 0 21 - - - - - -
+4790.36 level 21 230 1
+4790.36 message 5 0 0 0 0
+4790.36 message 4 1 0 0 0
+4790.44 signal c43
+4790.49 signal c3d
+4794.98 frame 13 2 71 87 0 200 0 21 - - - - - -
+4794.98 level 21 230 1
+4794.98 message 5 0 0 0 0
+4795.12 signal c43
+4799.59 frame 14 2 72 88 0 200 0 21 - - - - - -
+4799.59 level 21 230 1
+4799.59 message 5 0 0 0 0
+4799.74 signal c43
+4804.21 frame 15 2 73 89 0 200 0 21 - - - - - -
+4804.21 block 7 0 89 1e
+4804.21 message 1 0 0 0 0
+4804.21 level 21 230 1
+4804.21 message 5 0 0 0 0
+4804.35 signal c3a
+4804.40 signal c43
+4804.52 signal 1e16
+4805.06 signal 1e16
+4807.06 signal 1206
+4807.10 signal c06
+4807.18 state 3
+4808.82 frame 16 8200 0 8a 0 0 0 - - - - - - -
+4808.82 message 4 1 0 0 0
+4808.97 signal c3d
+4813.44 frame 17 0 0 8b 0 0 0 - - - - - - -
+4818.06 frame 18 9 10 98 d ff 0 4 - - - - - -
+4873.44 message 8 1b 0 0 0
+4873.58 signal c47
+4873.68 signal 1e19
+4873.95 signal 1e19
+4874.96 signal 1208
+4875.18 signal c08
+4875.36 state 3
+4878.06 frame 19 0 0 99 0 0 0 - - - - - - -
+4882.67 frame 0 8200 0 9a 0 0 0 - - - - - - -
+4882.67 message 4 1 0 0 0
+4882.82 signal c3d
+4887.29 frame 1 0 0 9b 0 0 0 - - - - - - -
+4891.90 frame 2 0 10 9c d ff 0 5 - - - - - -
+4896.52 frame 3 8200 0 9d 0 0 0 - - - - - - -
+4896.52 message 4 1 0 0 0
+4897.23 signal c3d
+4901.13 frame 4 0 0 9e 0 0 0 - - - - - - -
+4905.75 frame 5 9 10 ab d ff 0 5 - - - - - -
+4961.13 message 8 1a 0 0 0
+4961.27 signal c47
+4961.37 signal 1e19
+4961.72 signal 1e19
+4963.22 signal 1208
+4963.39 signal c08
+4963.59 state 3
+4965.75 frame 6 0 0 ac 0 0 0 - - - - - - -
+4970.36 frame 7 8200 0 ad 4 0 0 - - - - - - -
+4970.36 message 4 1 0 0 0
+4970.51 signal c3d
+4974.98 frame 8 0 70 ae 0 100 0 14 - - - - - -
+4979.59 frame 9 0 71 af 0 100 0 14 - - - - - -
+4984.21 frame a 0 0 b0 0 0 0 - - - - - - -
+4988.82 frame b 8202 70 b1 0 100 0 14 - - - - - -
+4988.82 level 14 320 1
+4988.82 message 5 0 0 0 0
+4988.82 message 4 1 0 0 0
+4988.97 signal c43
+4989.02 signal c3d
+4993.44 frame c 2 71 b2 0 100 0 14 - - - - - -
+4993.44 level 14 320 1
+4993.44 message 5 0 0 0 0
+4993.58 signal c43
+4998.06 frame d 2 72 b3 0 100 0 14 - - - - - -
+4998.06 level 14 320 1
+4998.06 message 5 0 0 0 0
+4998.20 signal c43
+5002.67 frame e 2 73 b4 0 100 0 14 - - - - - -
+5002.67 block 7 0 b4 1f
+5002.67 message 1 0 0 0 0
+5002.67 level 14 320 1
+5002.67 message 5 0 0 0 0
+5002.81 signal c3a
+5002.86 signal c43
+5002.98 signal 1e16
+5003.22 signal 1e16
+5005.52 signal 1206
+5005.56 signal c06
+5005.63 state 3
+5007.29 frame f 1 0 b8 4 0 0 - - - - - - -
+5025.75 frame 10 8202 70 b9 0 200 0 21 - - - - - -
+5025.75 level 21 230 1
+5025.75 message 5 0 0 0 0
+5025.75 message 4 1 0 0 0
+5025.82 signal c43
+5025.88 signal c3d
+5030.36 frame 11 2 71 ba 0 200 0 21 - - - - - -
+5030.36 level 21 230 1
+5030.36 message 5 0 0 0 0
+5030.50 signal c43
+5034.98 frame 12 2 72 bb 0 200 0 21 - - - - - -
+5034.98 level 21 230 1
+5034.98 message 5 0 0 0 0
+5035.12 signal c43
+5039.59 frame 13 2 73 bc 0 200 0 21 - - - - - -
+5039.59 block 7 0 bc 1e
+5039.59 message 1 0 0 0 0
+5039.59 level 21 230 1
+5039.59 message 5 0 0 0 0
+5039.74 signal c3a
+5039.79 signal c43
+5039.90 signal 1e16
+5040.12 signal 1e16
+5041.99 signal 1206
+5042.03 signal c06
+5042.11 state 3
+5044.21 frame 14 8200 0 bd 0 0 0 - - - - - - -
+5044.21 message 4 1 0 0 0
+5044.92 signal c3d
+5048.82 frame 15 0 0 be 0 0 0 - - - - - - -
+5053.44 frame 16 9 10 cb d ff 0 6 - - - - - -
+5108.82 message 8 19 0 0 0
+5108.97 signal c47
+5109.06 signal 1e19
+5109.28 signal 1e19
+5110.27 signal 1208
+5110.42 signal c08
+5110.60 state 3
+5113.44 frame 17 0 0 cc 0 0 0 - - - - - - -
+5118.06 frame 18 8200 0 cd 0 0 0 - - - - - - -
+5118.06 message 4 1 0 0 0
+5118.20 signal c3d
+5122.67 frame 19 0 0 ce 0 0 0 - - - - - - -
+5127.29 frame 0 0 10 cf d ff 0 7 - - - - - -
+5131.90 frame 1 8200 0 d0 0 0 0 - - - - - - -
+5131.90 message 4 1 0 0 0
+5132.05 signal c3d
+5136.52 frame 2 0 0 d1 0 0 0 - - - - - - -
+5141.13 frame 3 9 10 de d ff 0 7 - - - - - -
+5196.52 message 8 1d 0 0 0
+5196.66 signal c47
+5196.76 signal 1e19
+5197.10 signal 1e19
+5198.76 signal 1208
+5198.93 signal c08
+5199.11 state 3
+5201.13 frame 4 0 0 df 0 0 0 - - - - - - -
+5205.75 frame 5 8200 0 e0 0 0 0 - - - - - - -
+5205.75 message 4 1 0 0 0
+5205.89 signal c3d
+5210.36 frame 6 0 0 e1 0 0 0 - - - - - - -
+5214.98 frame 7 0 10 e2 d ff 0 8 - - - - - -
+5219.59 frame 8 8200 0 e3 0 0 0 - - - - - - -
+5219.59 message 4 1 0 0 0
+5220.31 signal c3d
+5224.21 frame 9 0 0 e4 0 0 0 - - - - - - -
+5228.82 frame a 9 10 f1 d ff 0 8 - - - - - -
+5268.20 signal 1e5a
+5284.21 message 8 1c 0 0 0
+5284.35 signal c47
+5284.45 signal 1e19
+5284.67 signal 1e19
+5285.81 signal 1208
+5285.96 signal c08
+5286.14 state 3
+5288.82 frame b 0 0 f2 0 0 0 - - - - - - -
+5293.44 frame c 8200 0 f3 0 0 0 - - - - - - -
+5293.44 message 4 1 0 0 0
+5293.59 signal c3d
+5298.06 frame d 0 0 f4 0 0 0 - - - - - - -
+5302.67 frame e 0 10 f5 d ff 0 9 - - - - - -
+5307.29 frame f 8200 0 f6 0 0 0 - - - - - - -
+5307.29 message 4 1 0 0 0
+5307.43 signal c3d
+5311.90 frame 10 0 0 f7 0 0 0 - - - - - - -
+5316.52 frame 11 9 10 104 d ff 0 9 - - - - - -
+5371.90 message 8 1b 0 0 0
+5372.04 signal c47
+5372.14 signal 1e19
+5372.36 signal 1e19
+5373.35 signal 1208
+5373.50 signal c08
+5373.68 state 3
+5376.52 frame 12 0 0 105 0 0 0 - - - - - - -
+5381.13 frame 13 8200 0 106 0 0 0 - - - - - - -
+5381.13 message 4 1 0 0 0
+5381.24 signal c3d
+5385.75 frame 14 0 0 107 0 0 0 - - - - - - -
+5390.36 frame 15 0 10 108 d ff 0 a - - - - - -
+5394.98 frame 16 8200 0 109 0 0 0 - - - - - - -
+5394.98 message 4 1 0 0 0
+5395.69 signal c3d
+5399.59 frame 17 0 0 10a 0 0 0 - - - - - - -
+5404.21 frame 18 9 10 117 d ff 0 a - - - - - -
+5459.59 message 8 1a 0 0 0
+5459.74 signal c47
+5459.83 signal 1e19
+5460.05 signal 1e19
+5461.04 signal 1208
+5461.19 signal c08
+5461.36 state 3
+5464.21 frame 19 0 0 118 0 0 0 - - - - - - -
+5468.82 frame 0 8200 0 119 0 0 0 - - - - - - -
+5468.82 message 4 1 0 0 0
+5468.97 signal c3d
+5473.44 frame 1 0 0 11a 0 0 0 - - - - - - -
+5478.06 frame 2 0 10 11b d ff 0 b - - - - - -
+5482.67 frame 3 8200 0 11c 0 0 0 - - - - - - -
+5482.67 message 4 1 0 0 0
+5482.82 signal c3d
+5487.29 frame 4 0 0 11d 0 0 0 - - - - - - -
+5491.90 frame 5 9 10 12a d ff 0 b - - - - - -
+5547.29 message 8 19 0 0 0
+5547.43 signal c47
+5547.52 signal 1e19
+5547.74 signal 1e19
+5548.74 signal 1208
+5548.88 signal c08
+5549.06 state 3
+5551.90 frame 6 0 0 12b 0 0 0 - - - - - - -
+5556.52 frame 7 8200 0 12c 0 0 0 - - - - - - -
+5556.52 message 4 1 0 0 0
+5556.66 signal c3d
+5561.13 frame 8 0 0 12d 0 0 0 - - - - - - -
+5565.75 frame 9 0 10 12e d ff 0 c - - - - - -
+5570.36 frame a 8200 0 12f 0 0 0 - - - - - - -
+5570.36 message 4 1 0 0 0
+5571.07 signal c3d
+5574.98 frame b 0 0 130 0 0 0 - - - - - - -
+5579.59 frame c 9 10 13d d ff 0 c - - - - - -
+5634.98 message 8 1d 0 0 0
+5635.12 signal c47
+5635.22 signal 1e19
+5635.44 signal 1e19
+5636.43 signal 1208
+5636.57 signal c08
+5636.76 state 3
+5639.59 frame d 0 0 13e 0 0 0 - - - - - - -
+5644.21 frame e 8200 0 13f b 0 0 - - - - - - -
+5644.21 message 4 1 0 0 0
+5644.35 signal c3d
+5648.82 frame f 0 70 140 0 100 0 14 - - - - - -
+5653.44 frame 10 0 71 141 0 100 0 14 - - - - - -
+5658.06 frame 11 1 0 149 8 0 0 - - - - - - -
+5694.98 frame 12 8202 70 14a 0 100 0 14 - - - - - -
+5694.98 level 14 320 1
+5694.98 message 5 0 0 0 0
+5694.98 message 4 1 0 0 0
+5695.09 signal c43
+5695.15 signal c3d
+5699.59 frame 13 2 71 14b 0 100 0 14 - - - - - -
+5699.59 level 14 320 1
+5699.59 message 5 0 0 0 0
+5699.74 signal c43
+5704.21 frame 14 2 72 14c 0 100 0 14 - - - - - -
+5704.21 level 14 320 1
+5704.21 message 5 0 0 0 0
+5704.35 signal c43
+5708.82 frame 15 2 73 14d 0 100 0 14 - - - - - -
+5708.82 block 7 0 14d 1f
+5708.82 message 1 0 0 0 0
+5708.82 level 14 320 1
+5708.82 message 5 0 0 0 0
+5708.97 signal c3a
+5709.02 signal c43
+5709.14 signal 1e16
+5709.39 signal 1e16
+5711.98 signal 1206
+5712.02 signal c06
+5712.09 state 3
+5713.44 frame 16 1 0 151 4 0 0 - - - - - - -
+5731.90 frame 17 8202 70 152 0 200 0 21 - - - - - -
+5731.90 level 21 230 1
+5731.90 message 5 0 0 0 0
+5731.90 message 4 1 0 0 0
+5732.04 signal c43
+5732.10 signal c3d
+5736.52 frame 18 2 71 153 0 200 0 21 - - - - - -
+5736.52 level 21 230 1
+5736.52 message 5 0 0 0 0
+5736.66 signal c43
+5741.13 frame 19 2 72 154 0 200 0 21 - - - - - -
+5741.13 level 21 230 1
+5741.13 message 5 0 0 0 0
+5741.27 signal c43
+5745.75 frame 0 2 73 155 0 200 0 21 - - - - - -
+5745.75 block 7 0 155 1e
+5745.75 message 1 0 0 0 0
+5745.75 level 21 230 1
+5745.75 message 5 0 0 0 0
+5745.89 signal c3a
+5745.94 signal c43
+5746.06 signal 1e16
+5746.28 signal 1e16
+5748.22 signal 1206
+5748.26 signal c06
+5748.33 state 3
+5750.36 frame 1 8200 0 156 0 0 0 - - - - - - -
+5750.36 message 4 1 0 0 0
+5751.07 signal c3d
+5754.98 frame 2 0 0 157 0 0 0 - - - - - - -
+5759.59 frame 3 9 10 164 d ff 0 d - - - - - -
+5814.98 message 8 1c 0 0 0
+5815.12 signal c47
+5815.22 signal 1e19
+5815.43 signal 1e19
+5816.41 signal 1208
+5816.56 signal c08
+5816.74 state 3
+5819.59 frame 4 0 0 165 0 0 0 - - - - - - -
+5824.21 frame 5 8200 0 166 0 0 0 - - - - - - -
+5824.21 message 4 1 0 0 0
+5824.35 signal c3d
+5828.82 frame 6 0 0 167 0 0 0 - - - - - - -
+5833.44 frame 7 0 10 168 d ff 0 e - - - - - -
+5838.06 frame 8 8200 0 169 0 0 0 - - - - - - -
+5838.06 message 4 1 0 0 0
+5838.20 signal c3d
+5842.67 frame 9 0 0 16a 0 0 0 - - - - - - -
+5847.29 frame a 9 10 177 d ff 0 e - - - - - -
+5902.67 message 8 1b 0 0 0
+5902.81 signal c47
+5902.91 signal 1e19
+5903.13 signal 1e19
+5904.12 signal 1208
+5904.27 signal c08
+5904.46 state 3
+5907.29 frame b 0 0 178 0 0 0 - - - - - - -
+5911.90 frame c 8200 0 179 4 0 0 - - - - - - -
+5911.90 message 4 1 0 0 0
+5912.05 signal c3d
+5916.52 frame d 0 70 17a 0 100 0 14 - - - - - -
+5921.13 frame e 0 71 17b 0 100 0 14 - - - - - -
+5925.75 frame f 0 0 17c 0 0 0 - - - - - - -
+5930.36 frame 10 8202 70 17d 0 100 0 14 - - - - - -
+5930.36 level 14 320 1
+5930.36 message 5 0 0 0 0
+5930.36 message 4 1 0 0 0
+5930.51 signal c43
+5931.13 signal c3d
+5934.98 frame 11 2 71 17e 0 100 0 14 - - - - - -
+5934.98 level 14 320 1
+5934.98 message 5 0 0 0 0
+5935.12 signal c43
+5939.59 frame 12 2 72 17f 0 100 0 14 - - - - - -
+5939.59 level 14 320 1
+5939.59 message 5 0 0 0 0
+5939.74 signal c43
+5944.21 frame 13 2 73 180 0 100 0 14 - - - - - -
+5944.21 block 7 0 180 1f
+5944.21 message 1 0 0 0 0
+5944.21 level 14 320 1
+5944.21 message 5 0 0 0 0
+5944.35 signal c3a
+5944.40 signal c43
+5944.52 signal 1e16
+5945.03 signal 1e16
+5947.83 signal 1206
+5947.87 signal c06
+5947.94 state 3
+5948.82 frame 14 1 0 184 4 0 0 - - - - - - -
+5949.52 signal 1206
+5949.56 signal c06
+5949.63 state 3
+5949.90 signal 1204
+5949.97 signal c04
+5950.21 state 4
+5950.29 signal 1e14
+5950.35 command 3 1f 0 19 101
+5950.35 command 1a 0 0 0 0
+5950.48 signal 1e14
+5950.71 signal 1205
+5950.75 signal c05
+5953.61 signal 1e01
+5953.94 signal 120a
+5954.00 signal c0a
+5954.11 state 7
+5967.29 frame 15 8202 1e70 474d 0 200 0 21 - - - - - -
+5967.29 level 21 230 1
+5967.29 message 5 0 0 0 0
+5967.29 message 4 1 0 0 0
+5967.43 signal c43
+5967.48 signal c3d
+5971.90 frame 16 2 1e71 474e 0 200 0 21 - - - - - -
+5971.90 level 21 230 1
+5971.90 message 5 0 0 0 0
+5972.04 signal c43
+5976.52 frame 17 2 1e72 474f 0 200 0 21 - - - - - -
+5976.52 level 21 230 1
+5976.52 message 5 0 0 0 0
+5976.66 signal c43
+5981.13 frame 18 2 1e73 4750 0 200 0 21 - - - - - -
+5981.13 block 7 0 f4750 1e
+5981.13 message 1 0 0 0 0
+5981.13 level 21 230 1
+5981.13 message 5 0 0 0 0
+5981.27 signal c3a
+5981.32 signal c43
+5985.75 frame 19 8200 1e00 4751 0 0 0 - - - - - - -
+5985.75 message 4 1 0 0 0
+5985.89 signal c3d
+5986.16 command 4 0 1 0 0
+5990.36 frame 0 0 1e00 4752 0 0 0 - - - - - - -
+5994.98 frame 1 0 1e00 4753 0 0 0 - - - - - - -
+5999.59 frame 2 0 1e00 4754 0 0 0 - - - - - - -
+6004.21 frame 3 0 1e00 4755 0 0 0 - - - - - - -
+6008.82 frame 4 a006 1e00 4756 0 0 600 - 14 - - - - -
+6008.82 access 14 f4756
+6008.82 message 4 10 14 f 4756
+6008.97 signal c41
+6009.06 signal 1e1a
+6009.28 signal 1e1a
+6009.57 signal 120a
+6009.62 signal c0a
+6013.44 frame 5 1 1e00 477b 25 0 0 - - - - - - -
+6052.18 signal 1e57
+6184.21 frame 6 8202 1e80 477c 0 100 0 14 - - - - - -
+6184.21 level 14 320 1
+6184.21 message 5 0 0 0 0
+6184.21 message 4 1 0 0 0
+6184.35 signal c43
+6184.40 signal c3d
+6188.82 frame 7 2 1e81 477d 0 100 0 14 - - - - - -
+6188.82 level 14 320 1
+6188.82 message 5 0 0 0 0
+6188.97 signal c43
+6193.44 frame 8 2 1e82 477e 0 100 0 14 - - - - - -
+6193.44 level 14 320 1
+6193.44 message 5 0 0 0 0
+6193.58 signal c43
+6198.06 frame 9 2 1e83 477f 0 100 0 14 - - - - - -
+6198.06 block 8 0 f477f 1f
+6198.06 message 1 0 0 0 0
+6198.06 level 14 320 1
+6198.06 message 5 0 0 0 0
+6198.20 signal c3a
+6198.25 signal c43
+6198.36 signal 1e27
+6198.62 signal 1e27
+6199.45 signal 120b
+6199.59 signal c0b
+6199.80 signal 120c
+6199.86 signal c0c
+6200.13 signal 1e1b
+6200.28 command d 0 0 0 0
+6200.36 state 8
+6200.46 signal 1e1b
+6201.21 signal 1224
+6202.67 frame a 0 1e00 4780 0 0 0 - - - - - - -
+6207.29 frame b 0 1e00 4781 0 0 0 - - - - - - -
+6211.90 frame c 8202 1e80 4782 0 100 0 14 - - - - - -
+6211.90 level 14 320 1
+6211.90 message 5 0 0 0 0
+6211.90 message 4 1 0 0 0
+6212.04 signal c43
+6212.66 signal c3d
+6216.52 frame d 2 1e81 4783 0 100 0 14 - - - - - -
+6216.52 level 14 320 1
+6216.52 message 5 0 0 0 0
+6216.66 signal c43
+6221.13 frame e 2 1e82 4784 0 100 0 14 - - - - - -
+6221.13 level 14 320 1
+6221.13 message 5 0 0 0 0
+6221.27 signal c43
+6225.75 frame f 2 1e83 4785 0 100 0 14 - - - - - -
+6225.75 block 8 0 f4785 1f
+6225.75 message 1 0 0 0 0
+6225.75 level 14 320 1
+6225.75 message 5 0 0 0 0
+6225.89 signal c3a
+6225.94 signal c43
+6230.36 frame 10 b 1e00 4786 0 0 0 - - - - - - -
+6230.36 message 5 0 0 0 0
+6230.51 signal c43
+6234.98 frame 11 b 1e00 4787 0 0 0 - - - - - - -
+6234.98 message 5 0 0 0 0
+6235.12 signal c43
+6239.59 frame 12 b 1e00 4788 0 0 0 - - - - - - -
+6239.59 message 5 0 0 0 0
+6239.74 signal c43
+6244.21 frame 13 820b 1e00 4789 0 0 0 - - - - - - -
+6244.21 message 5 0 0 0 0
+6244.21 message 4 1 0 0 0
+6244.35 signal c43
+6244.41 signal c3d
+6248.82 frame 14 b 1e00 478a 0 0 0 - - - - - - -
+6248.82 message 5 0 0 0 0
+6248.97 signal c43
+6253.44 frame 15 b 1e00 478b 0 0 0 - - - - - - -
+6253.44 message 5 0 0 0 0
+6253.58 signal c43
+6258.06 frame 16 2 1e50 478c 0 1100 0 14 - - - - - -
+6258.06 level 14 320 1
+6258.06 message 5 0 0 0 0
+6258.20 signal c43
+6262.67 frame 17 8202 1e51 478d 0 100 0 14 - - - - - -
+6262.67 level 14 320 1
+6262.67 message 5 0 0 0 0
+6262.67 message 4 1 0 0 0
+6262.81 signal c43
+6262.87 signal c3d
+6267.29 frame 18 2 1e52 478e 0 100 0 14 - - - - - -
+6267.29 level 14 320 1
+6267.29 message 5 0 0 0 0
+6267.43 signal c43
+6271.90 frame 19 2 1e53 478f 0 100 0 14 - - - - - -
+6271.90 block 5 0 f478f 1f
+6271.90 message 1 0 0 0 0
+6271.90 level 14 320 1
+6271.90 message 5 0 0 0 0
+6272.04 signal c3a
+6272.09 signal c43
+6276.52 frame 0 b 1e00 4790 0 0 0 - - - - - - -
+6276.52 message 5 0 0 0 0
+6276.66 signal c43
+6281.13 frame 1 b 1e00 4791 0 0 0 - - - - - - -
+6281.13 message 5 0 0 0 0
+6281.27 signal c43
+6285.75 frame 2 b 1e00 4792 0 0 0 - - - - - - -
+6285.75 message 5 0 0 0 0
+6285.89 signal c43
+6290.36 frame 3 820b 1e00 4793 0 0 0 - - - - - - -
+6290.36 message 5 0 0 0 0
+6290.36 message 4 1 0 0 0
+6290.43 signal c43
+6290.48 signal c3d
+6294.98 frame 4 b 1e00 4794 0 0 0 - - - - - - -
+6294.98 message 5 0 0 0 0
+6295.12 signal c43
+6299.59 frame 5 b 1e00 4795 0 0 0 - - - - - - -
+6299.59 message 5 0 0 0 0
+6299.74 signal c43
+6304.21 frame 6 b 1e00 4796 0 0 0 - - - - - - -
+6304.21 message 5 0 0 0 0
+6304.35 signal c43
+6308.82 frame 7 b 1e00 4797 0 0 0 - - - - - - -
+6308.82 message 5 0 0 0 0
+6308.97 signal c43
+6313.44 frame 8 b 1e00 4798 0 0 0 - - - - - - -
+6313.44 message 5 0 0 0 0
+6313.58 signal c43
+6318.06 frame 9 920b 1e00 4799 0 0 0 - - - - - - -
+6318.06 message 5 0 0 0 0
+6318.06 message 4 9 0 0 0
+6318.20 signal c43
+6318.25 signal c40
+6318.85 signal c3d
+6319.52 command 4 2 1 0 0
+6322.67 frame a b 1e00 479a 0 8000 0 - - - - - - -
+6322.67 message 5 0 0 0 0
+6322.67 message 3 32 32 0 0
+6322.81 signal c43
+6322.86 signal c3c
+6323.36 signal 1e25
+6323.62 signal 1e25
+6323.95 signal 122a
+6327.29 frame b 5 1e00 479b 2000 100 40 - 14 - - - - -
+6331.90 frame c 8205 1e04 479c 2000 100 0 - 14 - - - - -
+6331.90 message 4 1 0 0 0
+6332.05 signal c3d
+6336.52 frame d 5 1e08 479d 2000 100 0 - 14 - - - - -
+6341.13 frame e 5 1e0c 479e 2000 100 0 - 14 - - - - -
+6341.13 sent 2 17
+6345.75 frame f b 1e00 479f 0 0 0 - - - - - - -
+6345.75 message 5 0 0 0 0
+6345.89 signal c43
+6350.36 frame 10 2 1e30 47a0 0 100 0 14 - - - - - -
+6350.36 level 14 320 1
+6350.36 message 5 0 0 0 0
+6350.51 signal c43
+6354.98 frame 11 8202 1e31 47a1 0 100 0 14 - - - - - -
+6354.98 level 14 320 1
+6354.98 message 5 0 0 0 0
+6354.98 message 4 1 0 0 0
+6355.12 signal c43
+6355.17 signal c3d
+6359.59 frame 12 2 1e32 47a2 0 100 0 14 - - - - - -
+6359.59 level 14 320 1
+6359.59 message 5 0 0 0 0
+6359.74 signal c43
+6364.21 frame 13 2 1e33 47a3 0 100 0 14 - - - - - -
+6364.21 block 3 0 f47a3 1f
+6364.21 message 1 0 0 0 0
+6364.21 level 14 320 1
+6364.21 message 5 0 0 0 0
+6364.35 signal c3a
+6364.40 signal c43
+6368.82 frame 14 b 1e00 47a4 0 0 0 - - - - - - -
+6368.82 message 5 0 0 0 0
+6368.97 signal c43
+6373.44 frame 15 b 1e00 47a5 0 0 0 - - - - - - -
+6373.44 message 5 0 0 0 0
+6373.58 signal c43
+6378.06 frame 16 b 1e00 47a6 0 0 0 - - - - - - -
+6378.06 message 5 0 0 0 0
+6378.20 signal c43
+6382.67 frame 17 820a 1e10 47a7 0 1f 0 21 - - - - - -
+6382.67 block 1 0 f47a7 1e
+6382.67 message 1 0 0 0 0
+6382.67 message 4 1 0 0 0
+6382.81 signal c3a
+6382.87 signal c3d
+6387.29 frame 18 b 1e00 47a8 0 0 0 - - - - - - -
+6387.29 message 5 0 0 0 0
+6387.43 signal c43
+6391.90 frame 19 b 1e00 47a9 0 0 0 - - - - - - -
+6391.90 message 5 0 0 0 0
+6392.04 signal c43
+6396.52 frame 0 b 1e00 47aa 0 0 0 - - - - - - -
+6396.52 message 5 0 0 0 0
+6396.66 signal c43
+6401.13 frame 1 b 1e00 47ab 0 0 0 - - - - - - -
+6401.13 message 5 0 0 0 0
+6401.27 signal c43
+6405.75 frame 2 b 1e00 47ac 0 0 0 - - - - - - -
+6405.75 message 5 0 0 0 0
+6405.81 signal c43
+6410.36 frame 3 860b 1e00 47ad 0 0 0 - - - - - - -
+6410.36 message 5 0 0 0 0
+6410.36 message 4 3 0 0 0
+6410.51 signal c43
+6410.55 signal c3e
+6411.16 signal c3d
+6411.45 command 4 1 1 0 0
+6414.98 frame 4 b 1e00 47ae 0 0 0 - - - - - - -
+6414.98 message 5 0 0 0 0
+6415.12 signal c43
+6419.59 frame 5 5 1e00 47af 1000 100 0 - 14 - - - - -
+6424.21 frame 6 8205 1e04 47b0 1000 100 0 - 14 - - - - -
+6424.21 message 4 1 0 0 0
+6424.35 signal c3d
+6428.82 frame 7 5 1e08 47b1 1000 100 0 - 14 - - - - -
+6433.44 frame 8 5 1e0c 47b2 1000 100 0 - 14 - - - - -
+6433.44 sent 1 17
+6438.06 frame 9 b 1e00 47b3 0 0 0 - - - - - - -
+6438.06 message 5 0 0 0 0
+6438.20 signal c43
+6442.67 frame a b 1e00 47b4 0 0 0 - - - - - - -
+6442.67 message 5 0 0 0 0
+6442.81 signal c43
+6447.29 frame b b 1e00 47b5 0 0 0 - - - - - - -
+6447.29 message 5 0 0 0 0
+6447.43 signal c43
+6451.90 frame c 820b 1e00 47b6 0 0 0 - - - - - - -
+6451.90 message 5 0 0 0 0
+6451.90 message 4 1 0 0 0
+6452.04 signal c43
+6452.10 signal c3d
+6456.52 frame d b 1e00 47b7 0 0 0 - - - - - - -
+6456.52 message 5 0 0 0 0
+6456.66 signal c43
+6461.13 frame e b 1e00 47b8 0 0 0 - - - - - - -
+6461.13 message 5 0 0 0 0
+6461.27 signal c43
+6465.75 frame f b 1e00 47b9 0 0 0 - - - - - - -
+6465.75 message 5 0 0 0 0
+6465.89 signal c43
+6470.36 frame 10 b 1e00 47ba 0 0 0 - - - - - - -
+6470.36 message 5 0 0 0 0
+6470.50 signal c43
+6474.98 frame 11 b 1e00 47bb 0 0 0 - - - - - - -
+6474.98 message 5 0 0 0 0
+6475.12 signal c43
+6479.59 frame 12 820b 1e00 47bc 0 0 0 - - - - - - -
+6479.59 message 5 0 0 0 0
+6479.59 message 4 1 0 0 0
+6479.74 signal c43
+6479.79 signal c3d
+6484.21 frame 13 b 1e00 47bd 0 0 0 - - - - - - -
+6484.21 message 5 0 0 0 0
+6484.35 signal c43
+6488.82 frame 14 b 1e00 47be 0 0 0 - - - - - - -
+6488.82 message 5 0 0 0 0
+6488.97 signal c43
+6493.44 frame 15 2 1e50 47bf 0 100 0 14 - - - - - -
+6493.44 level 14 320 1
+6493.44 message 5 0 0 0 0
+6493.58 signal c43
+6498.06 frame 16 8202 1e51 47c0 0 100 0 14 - - - - - -
+6498.06 level 14 320 1
+6498.06 message 5 0 0 0 0
+6498.06 message 4 1 0 0 0
+6498.20 signal c43
+6498.82 signal c3d
+6502.67 frame 17 2 1e52 47c1 0 100 0 14 - - - - - -
+6502.67 level 14 320 1
+6502.67 message 5 0 0 0 0
+6502.81 signal c43
+6507.29 frame 18 2 1e53 47c2 0 100 0 14 - - - - - -
+6507.29 block 5 0 f47c2 1f
+6507.29 message 1 0 0 0 0
+6507.29 level 14 320 1
+6507.29 message 5 0 0 0 0
+6507.43 signal c3a
+6507.48 signal c43
+6508.12 signal 1241
+6508.45 signal 1e2f
+6511.90 frame 19 b 1e00 47c3 0 0 0 - - - - - - -
+6511.90 message 5 0 0 0 0
+6512.04 signal c43
+6516.52 frame 0 b 1e00 47c4 0 0 0 - - - - - - -
+6516.52 message 5 0 0 0 0
+6516.66 signal c43
+6521.13 frame 1 b 1e00 47c5 0 0 0 - - - - - - -
+6521.13 message 5 0 0 0 0
+6521.27 signal c43
+6525.75 frame 2 820b 1e00 47c6 0 0 0 - - - - - - -
+6525.75 message 5 0 0 0 0
+6525.75 message 4 1 0 0 0
+6525.89 signal c43
+6525.94 signal c3d
+6530.36 frame 3 b 1e00 47c7 0 0 0 - - - - - - -
+6530.36 message 5 0 0 0 0
+6530.43 signal c43
+6534.98 frame 4 b 1e00 47c8 0 0 0 - - - - - - -
+6534.98 message 5 0 0 0 0
+6535.12 signal c43
+6539.59 frame 5 b 1e00 47c9 0 0 0 - - - - - - -
+6539.59 message 5 0 0 0 0
+6539.74 signal c43
+6544.21 frame 6 b 1e00 47ca 0 0 0 - - - - - - -
+6544.21 message 5 0 0 0 0
+6544.35 signal c43
+6548.82 frame 7 b 1e00 47cb 0 0 0 - - - - - - -
+6548.82 message 5 0 0 0 0
+6548.97 signal c43
+6553.44 frame 8 920b 1e00 47cc 0 0 0 - - - - - - -
+6553.44 message 5 0 0 0 0
+6553.44 message 4 9 0 0 0
+6553.58 signal c43
+6553.63 signal c40
+6553.67 signal c3d
+6554.00 command 4 2 1 0 0
+6558.06 frame 9 b 1e00 47cd 0 0 0 - - - - - - -
+6558.06 message 5 0 0 0 0
+6558.20 signal c43
+6562.67 frame a 5 1e00 47ce 2000 100 0 - 14 - - - - -
+6567.29 frame b 8205 1e04 47cf 2000 100 0 - 14 - - - - -
+6567.29 message 4 1 0 0 0
+6567.43 signal c3d
+6571.90 frame c 5 1e08 47d0 2000 100 0 - 14 - - - - -
+6576.52 frame d 5 1e0c 47d1 2000 100 0 - 14 - - - - -
+6576.52 sent 2 17
+6581.13 frame e b 1e00 47d2 0 0 0 - - - - - - -
+6581.13 message 5 0 0 0 0
+6581.27 signal c43
+6585.75 frame f b 1e00 47d3 0 0 0 - - - - - - -
+6585.75 message 5 0 0 0 0
+6585.89 signal c43
+6590.36 frame 10 b 1e00 47d4 0 0 0 - - - - - - -
+6590.36 message 5 0 0 0 0
+6590.50 signal c43
+6594.98 frame 11 820b 1e00 47d5 0 0 0 - - - - - - -
+6594.98 message 5 0 0 0 0
+6594.98 message 4 1 0 0 0
+6595.12 signal c43
+6595.74 signal c3d
+6599.59 frame 12 b 1e00 47d6 0 0 0 - - - - - - -
+6599.59 message 5 0 0 0 0
+6599.74 signal c43
+6604.21 frame 13 b 1e00 47d7 0 0 0 - - - - - - -
+6604.21 message 5 0 0 0 0
+6604.35 signal c43
+6608.82 frame 14 b 1e00 47d8 0 0 0 - - - - - - -
+6608.82 message 5 0 0 0 0
+6608.97 signal c43
+6613.44 frame 15 b 1e00 47d9 0 0 0 - - - - - - -
+6613.44 message 5 0 0 0 0
+6613.58 signal c43
+6618.06 frame 16 b 1e00 47da 0 0 0 - - - - - - -
+6618.06 message 5 0 0 0 0
+6618.20 signal c43
+6622.67 frame 17 820b 1e00 47db 0 0 0 - - - - - - -
+6622.67 message 5 0 0 0 0
+6622.67 message 4 1 0 0 0
+6622.81 signal c43
+6622.87 signal c3d
+6627.29 frame 18 b 1e00 47dc 0 0 0 - - - - - - -
+6627.29 message 5 0 0 0 0
+6627.43 signal c43
+6631.90 frame 19 b 1e00 47dd 0 0 0 - - - - - - -
+6631.90 message 5 0 0 0 0
+6632.04 signal c43
+6636.52 frame 0 b 1e00 47de 0 0 0 - - - - - - -
+6636.52 message 5 0 0 0 0
+6636.66 signal c43
+6641.13 frame 1 b 1e00 47df 0 0 0 - - - - - - -
+6641.13 message 5 0 0 0 0
+6641.27 signal c43
+6645.75 frame 2 b 1e00 47e0 0 0 0 - - - - - - -
+6645.75 message 5 0 0 0 0
+6645.81 signal c43
+6650.36 frame 3 820b 1e00 47e1 0 0 0 - - - - - - -
+6650.36 message 5 0 0 0 0
+6650.36 message 4 1 0 0 0
+6650.50 signal c43
+6650.56 signal c3d
+6654.98 frame 4 b 1e00 47e2 0 0 0 - - - - - - -
+6654.98 message 5 0 0 0 0
+6655.12 signal c43
+6659.59 frame 5 b 1e00 47e3 0 0 0 - - - - - - -
+6659.59 message 5 0 0 0 0
+6659.74 signal c43
+6664.21 frame 6 b 1e00 47e4 0 0 0 - - - - - - -
+6664.21 message 5 0 0 0 0
+6664.35 signal c43
+6668.82 frame 7 b 1e00 47e5 0 0 0 - - - - - - -
+6668.82 message 5 0 0 0 0
+6668.97 signal c43
+6673.44 frame 8 b 1e00 47e6 0 0 0 - - - - - - -
+6673.44 message 5 0 0 0 0
+6673.58 signal c43
+6678.06 frame 9 820b 1e00 47e7 0 0 0 - - - - - - -
+6678.06 message 5 0 0 0 0
+6678.06 message 4 1 0 0 0
+6678.20 signal c43
+6678.25 signal c3d
+6682.67 frame a b 1e00 47e8 0 0 0 - - - - - - -
+6682.67 message 5 0 0 0 0
+6682.81 signal c43
+6687.29 frame b b 1e00 47e9 0 0 0 - - - - - - -
+6687.29 message 5 0 0 0 0
+6687.43 signal c43
+6691.90 frame c b 1e00 47ea 0 0 0 - - - - - - -
+6691.90 message 5 0 0 0 0
+6692.04 signal c43
+6696.52 frame d b 1e00 47eb 0 0 0 - - - - - - -
+6696.52 message 5 0 0 0 0
+6696.66 signal c43
+6701.13 frame e b 1e00 47ec 0 0 0 - - - - - - -
+6701.13 message 5 0 0 0 0
+6701.19 signal c43
+6705.75 frame f 820b 1e00 47ed 0 0 0 - - - - - - -
+6705.75 message 5 0 0 0 0
+6705.75 message 4 1 0 0 0
+6705.89 signal c43
+6706.51 signal c3d
+6710.36 frame 10 b 1e00 47ee 0 0 0 - - - - - - -
+6710.36 message 5 0 0 0 0
+6710.50 signal c43
+6714.98 frame 11 b 1e00 47ef 0 0 0 - - - - - - -
+6714.98 message 5 0 0 0 0
+6715.12 signal c43
+6719.59 frame 12 b 1e00 47f0 0 0 0 - - - - - - -
+6719.59 message 5 0 0 0 0
+6719.74 signal c43
+6724.21 frame 13 b 1e00 47f1 0 0 0 - - - - - - -
+6724.21 message 5 0 0 0 0
+6724.35 signal c43
+6728.82 frame 14 2 1e50 47f2 0 100 0 14 - - - - - -
+6728.82 level 14 320 1
+6728.82 message 5 0 0 0 0
+6728.97 signal c43
+6733.44 frame 15 8202 1e51 47f3 0 100 0 14 - - - - - -
+6733.44 level 14 320 1
+6733.44 message 5 0 0 0 0
+6733.44 message 4 1 0 0 0
+6733.58 signal c43
+6733.64 signal c3d
+6738.06 frame 16 2 1e52 47f4 0 100 0 14 - - - - - -
+6738.06 level 14 320 1
+6738.06 message 5 0 0 0 0
+6738.20 signal c43
+6742.67 frame 17 2 1e53 47f5 0 100 0 14 - - - - - -
+6742.67 block 5 0 f47f5 1f
+6742.67 message 1 0 0 0 0
+6742.67 level 14 320 1
+6742.67 message 5 0 0 0 0
+6742.81 signal c3a
+6742.86 signal c43
+6743.35 signal 1247
+6743.61 signal 1e35
+6747.29 frame 18 b 1e00 47f6 0 0 0 - - - - - - -
+6747.29 message 5 0 0 0 0
+6747.43 signal c43
+6751.90 frame 19 b 1e00 47f7 0 0 0 - - - - - - -
+6751.90 message 5 0 0 0 0
+6752.04 signal c43
+6756.52 frame 0 b 1e00 47f8 0 0 0 - - - - - - -
+6756.52 message 5 0 0 0 0
+6756.66 signal c43
+6761.13 frame 1 820b 1e00 47f9 0 0 0 - - - - - - -
+6761.13 message 5 0 0 0 0
+6761.13 message 4 1 0 0 0
+6761.27 signal c43
+6761.33 signal c3d
+6765.75 frame 2 b 1e00 47fa 0 0 0 - - - - - - -
+6765.75 message 5 0 0 0 0
+6765.89 signal c43
+6770.36 frame 3 b 1e00 47fb 0 0 0 - - - - - - -
+6770.36 message 5 0 0 0 0
+6770.50 signal c43
+6774.98 frame 4 b 1e00 47fc 0 0 0 - - - - - - -
+6774.98 message 5 0 0 0 0
+6775.12 signal c43
+6779.59 frame 5 b 1e00 47fd 0 0 0 - - - - - - -
+6779.59 message 5 0 0 0 0
+6779.74 signal c43
+6784.21 frame 6 b 1e00 47fe 0 0 0 - - - - - - -
+6784.21 message 5 0 0 0 0
+6784.35 signal c43
+6788.82 frame 7 920b 1e00 47ff 0 0 0 - - - - - - -
+6788.82 message 5 0 0 0 0
+6788.82 message 4 9 0 0 0
+6788.97 signal c43
+6789.02 signal c40
+6789.05 signal c3d
+6789.39 command 4 2 1 0 0
+6793.44 frame 8 b 1e00 4800 0 8000 0 - - - - - - -
+6793.44 message 5 0 0 0 0
+6793.44 message 3 32 32 0 0
+6793.58 signal c43
+6793.63 signal c3c
+6794.13 signal 1e25
+6794.38 signal 1e25
+6794.73 signal 122a
+6798.06 frame 9 5 1e00 4801 2000 100 0 - 14 - - - - -
+6802.67 frame a 8205 1e04 4802 2000 100 0 - 14 - - - - -
+6802.67 message 4 1 0 0 0
+6803.38 signal c3d
+6807.29 frame b 5 1e08 4803 2000 100 0 - 14 - - - - -
+6811.90 frame c 5 1e0c 4804 2000 100 0 - 14 - - - - -
+6811.90 sent 2 17
+6816.52 frame d b 1e00 4805 0 0 0 - - - - - - -
+6816.52 message 5 0 0 0 0
+6816.66 signal c43
+6821.13 frame e 2 1e30 4806 0 100 0 14 - - - - - -
+6821.13 level 14 320 1
+6821.13 message 5 0 0 0 0
+6821.27 signal c43
+6825.75 frame f 8202 1e31 4807 0 100 0 14 - - - - - -
+6825.75 level 14 320 1
+6825.75 message 5 0 0 0 0
+6825.75 message 4 1 0 0 0
+6825.89 signal c43
+6825.94 signal c3d
+6830.36 frame 10 2 1e32 4808 0 100 0 14 - - - - - -
+6830.36 level 14 320 1
+6830.36 message 5 0 0 0 0
+6830.50 signal c43
+6834.98 frame 11 2 1e33 4809 0 100 0 14 - - - - - -
+6834.98 block 3 0 f4809 1f
+6834.98 message 1 0 0 0 0
+6834.98 level 14 320 1
+6834.98 message 5 0 0 0 0
+6835.12 signal c3a
+6835.17 signal c43
+6835.56 signal 1248
+6835.64 signal 1e36
+6836.43 signal 1217
+6836.47 signal c17
+6839.59 frame 12 b 1e00 480a 0 0 0 - - - - - - -
+6839.59 message 5 0 0 0 0
+6839.74 signal c43
+6844.21 frame 13 b 1e00 480b 0 0 0 - - - - - - -
+6844.21 message 5 0 0 0 0
+6844.35 signal c43
+6848.82 frame 14 b 1e00 480c 0 0 0 - - - - - - -
+6848.82 message 5 0 0 0 0
+6848.97 signal c43
+6853.44 frame 15 820b 1e00 480d 0 0 0 - - - - - - -
+6853.44 message 5 0 0 0 0
+6853.44 message 4 1 0 0 0
+6853.58 signal c43
+6853.64 signal c3d
+6858.06 frame 16 b 1e00 480e 0 0 0 - - - - - - -
+6858.06 message 5 0 0 0 0
+6858.20 signal c43
+6862.67 frame 17 b 1e00 480f 0 0 0 - - - - - - -
+6862.67 message 5 0 0 0 0
+6862.81 signal c43
+6867.29 frame 18 b 1e00 4810 0 0 0 - - - - - - -
+6867.29 message 5 0 0 0 0
+6867.43 signal c43
+6871.90 frame 19 b 1e00 4811 0 0 0 - - - - - - -
+6871.90 message 5 0 0 0 0
+6872.04 signal c43
+6876.52 frame 0 b 1e00 4812 0 0 0 - - - - - - -
+6876.52 message 5 0 0 0 0
+6876.66 signal c43
+6881.13 frame 1 860b 1e00 4813 0 0 0 - - - - - - -
+6881.13 message 5 0 0 0 0
+6881.13 message 4 3 0 0 0
+6881.27 signal c43
+6881.32 signal c3e
+6881.36 signal c3d
+6881.65 command 4 1 1 0 0
+6885.75 frame 2 b 1e00 4814 0 0 0 - - - - - - -
+6885.75 message 5 0 0 0 0
+6885.89 signal c43
+6890.36 frame 3 5 1e00 4815 1000 100 0 - 14 - - - - -
+6894.98 frame 4 8205 1e04 4816 1000 100 0 - 14 - - - - -
+6894.98 message 4 1 0 0 0
+6895.69 signal c3d
+6899.59 frame 5 5 1e08 4817 1000 100 0 - 14 - - - - -
+6904.21 frame 6 5 1e0c 4818 1000 100 0 - 14 - - - - -
+6904.21 sent 1 17
+6908.82 frame 7 b 1e00 4819 0 0 0 - - - - - - -
+6908.82 message 5 0 0 0 0
+6908.97 signal c43
+6913.44 frame 8 b 1e00 481a 0 0 0 - - - - - - -
+6913.44 message 5 0 0 0 0
+6913.58 signal c43
+6918.06 frame 9 b 1e00 481b 0 0 0 - - - - - - -
+6918.06 message 5 0 0 0 0
+6918.20 signal c43
+6922.67 frame a 820b 1e00 481c 0 0 0 - - - - - - -
+6922.67 message 5 0 0 0 0
+6922.67 message 4 1 0 0 0
+6922.81 signal c43
+6922.87 signal c3d
+6927.29 frame b b 1e00 481d 0 0 0 - - - - - - -
+6927.29 message 5 0 0 0 0
+6927.43 signal c43
+6931.90 frame c b 1e00 481e 0 0 0 - - - - - - -
+6931.90 message 5 0 0 0 0
+6932.04 signal c43
+6936.52 frame d b 1e00 481f 0 0 0 - - 14 - - - -
+6936.52 level 14 320 1
+6936.52 message 5 0 0 0 0
+6936.66 signal c43
+6941.13 frame e b 1e00 4820 0 0 0 - - - - - - -
+6941.13 message 5 0 0 0 0
+6941.27 signal c43
+6945.75 frame f b 1e00 4821 0 0 0 - - - - - - -
+6945.75 message 5 0 0 0 0
+6945.89 signal c43
+6950.36 frame 10 820b 1e00 4822 0 0 0 - - - - - - -
+6950.36 message 5 0 0 0 0
+6950.36 message 4 1 0 0 0
+6950.50 signal c43
+6950.56 signal c3d
+6951.28 signal 1e56
+6954.98 frame 11 b 1e00 4823 0 0 0 - - - - - - -
+6954.98 message 5 0 0 0 0
+6955.12 signal c43
+6959.59 frame 12 b 1e00 4824 0 0 0 - - - - - - -
+6959.59 message 5 0 0 0 0
+6959.66 signal c43
+6964.21 frame 13 2 1e50 4825 0 100 0 14 - - - - - -
+6964.21 level 14 320 1
+6964.21 message 5 0 0 0 0
+6964.27 signal c43
+6968.82 frame 14 8202 1e51 4826 0 100 0 14 - - - - - -
+6968.82 level 14 320 1
+6968.82 message 5 0 0 0 0
+6968.82 message 4 1 0 0 0
+6968.97 signal c43
+6969.02 signal c3d
+6973.44 frame 15 2 1e52 4827 0 100 0 14 - - - - - -
+6973.44 level 14 320 1
+6973.44 message 5 0 0 0 0
+6973.58 signal c43
+6978.06 frame 16 2 1e53 4828 0 100 0 14 - - - - - -
+6978.06 block 5 0 f4828 1f
+6978.06 message 1 0 0 0 0
+6978.06 level 14 320 1
+6978.06 message 5 0 0 0 0
+6978.13 signal c3a
+6978.18 signal c43
+6982.67 frame 17 b 1e00 4829 0 0 0 - - - - - - -
+6982.67 message 5 0 0 0 0
+6982.81 signal c43
+6987.29 frame 18 b 1e00 482a 0 0 0 - - - - - - -
+6987.29 message 5 0 0 0 0
+6987.43 signal c43
+6991.90 frame 19 b 1e00 482b 0 0 0 - - - - - - -
+6991.90 message 5 0 0 0 0
+6992.04 signal c43
+6996.52 frame 0 820b 1e00 482c 0 0 0 - - - - - - -
+6996.52 message 5 0 0 0 0
+6996.52 message 4 1 0 0 0
+6996.66 signal c43
+6997.28 signal c3d
+7001.13 frame 1 b 1e00 482d 0 0 0 - - - - - - -
+7001.13 message 5 0 0 0 0
+7001.27 signal c43
+7005.75 frame 2 b 1e00 482e 0 0 0 - - - - - - -
+7005.75 message 5 0 0 0 0
+7005.89 signal c43
+7010.36 frame 3 b 1e00 482f 0 0 0 - - 21 - - - -
+7010.36 level 21 230 1
+7010.36 message 5 0 0 0 0
+7010.51 signal c43
+7014.98 frame 4 b 1e00 4830 0 0 0 - - - - - - -
+7014.98 message 5 0 0 0 0
+7015.12 signal c43
+7019.59 frame 5 b 1e00 4831 0 0 0 - - - - - - -
+7019.59 message 5 0 0 0 0
+7019.74 signal c43
+7024.21 frame 6 920b 1e00 4832 0 0 0 - - - - - - -
+7024.21 message 5 0 0 0 0
+7024.21 message 4 9 0 0 0
+7024.35 signal c43
+7024.40 signal c40
+7024.44 signal c3d
+7024.93 command 4 2 1 0 0
+7028.82 frame 7 b 1e00 4833 0 0 0 - - - - - - -
+7028.82 message 5 0 0 0 0
+7028.97 signal c43
+7033.44 frame 8 5 1e00 4834 2000 100 0 - 14 - - - - -
+7038.06 frame 9 8205 1e04 4835 2000 100 0 - 14 - - - - -
+7038.06 message 4 1 0 0 0
+7038.20 signal c3d
+7042.67 frame a 5 1e08 4836 2000 100 0 - 14 - - - - -
+7047.29 frame b 5 1e0c 4837 2000 100 0 - 14 - - - - -
+7047.29 sent 2 17
+7051.90 frame c b 1e00 4838 0 0 0 - - - - - - -
+7051.90 message 5 0 0 0 0
+7052.04 signal c43
+7056.52 frame d b 1e00 4839 0 0 0 - - - - - - -
+7056.52 message 5 0 0 0 0
+7056.66 signal c43
+7061.13 frame e b 1e00 483a 0 0 0 - - - - - - -
+7061.13 message 5 0 0 0 0
+7061.27 signal c43
+7065.75 frame f 820b 1e00 483b 0 0 0 - - - - - - -
+7065.75 message 5 0 0 0 0
+7065.75 message 4 1 0 0 0
+7065.89 signal c43
+7065.94 signal c3d
+7070.36 frame 10 b 1e00 483c 0 0 0 - - - - - - -
+7070.36 message 5 0 0 0 0
+7070.50 signal c43
+7074.98 frame 11 b 1e00 483d 0 0 0 - - - - - - -
+7074.98 message 5 0 0 0 0
+7075.12 signal c43
+7079.59 frame 12 b 1e00 483e 0 0 0 - - - - - - -
+7079.59 message 5 0 0 0 0
+7079.74 signal c43
+7084.21 frame 13 b 1e00 483f 0 0 0 - - 14 - - - -
+7084.21 level 14 320 1
+7084.21 message 5 0 0 0 0
+7084.35 signal c43
+7088.82 frame 14 b 1e00 4840 0 0 0 - - - - - - -
+7088.82 message 5 0 0 0 0
+7088.97 signal c43
+7093.44 frame 15 820b 1e00 4841 0 0 0 - - - - - - -
+7093.44 message 5 0 0 0 0
+7093.44 message 4 1 0 0 0
+7093.58 signal c43
+7094.20 signal c3d
+7098.06 frame 16 b 1e00 4842 0 0 0 - - - - - - -
+7098.06 message 5 0 0 0 0
+7098.20 signal c43
+7102.67 frame 17 b 1e00 4843 0 0 0 - - - - - - -
+7102.67 message 5 0 0 0 0
+7102.81 signal c43
+7107.29 frame 18 b 1e00 4844 0 0 0 - - - - - - -
+7107.29 message 5 0 0 0 0
+7107.43 signal c43
+7111.90 frame 19 b 1e00 4845 0 0 0 - - - - - - -
+7111.90 message 5 0 0 0 0
+7112.04 signal c43
+7116.52 frame 0 b 1e00 4846 0 0 0 - - - - - - -
+7116.52 message 5 0 0 0 0
+7116.59 signal c43
+7121.13 frame 1 820b 1e00 4847 0 0 0 - - - - - - -
+7121.13 message 5 0 0 0 0
+7121.13 message 4 1 0 0 0
+7121.27 signal c43
+7121.33 signal c3d
+7125.75 frame 2 b 1e00 4848 0 0 0 - - - - - - -
+7125.75 message 5 0 0 0 0
+7125.89 signal c43
+7130.36 frame 3 b 1e00 4849 0 0 0 - - - - - - -
+7130.36 message 5 0 0 0 0
+7130.50 signal c43
+7134.98 frame 4 b 1e00 484a 0 0 0 - - - - - - -
+7134.98 message 5 0 0 0 0
+7135.12 signal c43
+7139.59 frame 5 b 1e00 484b 0 0 0 - - - - - - -
+7139.59 message 5 0 0 0 0
+7139.74 signal c43
+7144.21 frame 6 b 1e00 484c 0 0 0 - - - - - - -
+7144.21 message 5 0 0 0 0
+7144.35 signal c43
+7148.82 frame 7 820b 1e00 484d 0 0 0 - - - - - - -
+7148.82 message 5 0 0 0 0
+7148.82 message 4 1 0 0 0
+7148.97 signal c43
+7149.02 signal c3d
+7153.44 frame 8 b 1e00 484e 0 0 0 - - - - - - -
+7153.44 message 5 0 0 0 0
+7153.58 signal c43
+7158.06 frame 9 b 1e00 484f 0 0 0 - - 21 - - - -
+7158.06 level 21 230 1
+7158.06 message 5 0 0 0 0
+7158.20 signal c43
+7162.67 frame a b 1e00 4850 0 0 0 - - - - - - -
+7162.67 message 5 0 0 0 0
+7162.81 signal c43
+7167.29 frame b b 1e00 4851 0 0 0 - - - - - - -
+7167.29 message 5 0 0 0 0
+7167.43 signal c43
+7171.90 frame c b 1e00 4852 0 0 0 - - - - - - -
+7171.90 message 5 0 0 0 0
+7172.04 signal c43
+7176.52 frame d 820b 1e00 4853 0 0 0 - - - - - - -
+7176.52 message 5 0 0 0 0
+7176.52 message 4 1 0 0 0
+7176.66 signal c43
+7176.71 signal c3d
+7181.13 frame e b 1e00 4854 0 0 0 - - - - - - -
+7181.13 message 5 0 0 0 0
+7181.27 signal c43
+7185.75 frame f b 1e00 4855 0 0 0 - - - - - - -
+7185.75 message 5 0 0 0 0
+7185.89 signal c43
+7190.36 frame 10 b 1e00 4856 0 0 0 - - - - - - -
+7190.36 message 5 0 0 0 0
+7190.51 signal c43
+7194.98 frame 11 b 1e00 4857 0 0 0 - - - - - - -
+7194.98 message 5 0 0 0 0
+7195.12 signal c43
+7199.59 frame 12 2 1e50 4858 0 100 0 14 - - - - - -
+7199.59 level 14 320 1
+7199.59 message 5 0 0 0 0
+7199.74 signal c43
+7204.21 frame 13 8202 1e51 4859 0 100 0 14 - - - - - -
+7204.21 level 14 320 1
+7204.21 message 5 0 0 0 0
+7204.21 message 4 1 0 0 0
+7204.35 signal c43
+7204.97 signal c3d
+7208.82 frame 14 2 1e52 485a 0 100 0 14 - - - - - -
+7208.82 level 14 320 1
+7208.82 message 5 0 0 0 0
+7208.97 signal c43
+7213.44 frame 15 2 1e53 485b 0 100 0 14 - - - - - -
+7213.44 block 5 0 f485b 1f
+7213.44 message 1 0 0 0 0
+7213.44 level 14 320 1
+7213.44 message 5 0 0 0 0
+7213.58 signal c3a
+7213.63 signal c43
+7218.06 frame 16 b 1e00 485c 0 0 0 - - - - - - -
+7218.06 message 5 0 0 0 0
+7218.20 signal c43
+7222.67 frame 17 b 1e00 485d 0 0 0 - - - - - - -
+7222.67 message 5 0 0 0 0
+7222.81 signal c43
+7227.29 frame 18 b 1e00 485e 0 0 0 - - - - - - -
+7227.29 message 5 0 0 0 0
+7227.43 signal c43
+7231.90 frame 19 820b 1e00 485f 0 0 0 - - 14 - - - -
+7231.90 level 14 320 1
+7231.90 message 5 0 0 0 0
+7231.90 message 4 1 0 0 0
+7232.04 signal c43
+7232.10 signal c3d
+7236.52 frame 0 b 1e00 4860 0 0 0 - - - - - - -
+7236.52 message 5 0 0 0 0
+7236.69 signal c43
+7241.13 frame 1 b 1e00 4861 0 0 0 - - - - - - -
+7241.13 message 5 0 0 0 0
+7241.27 signal c43
+7245.75 frame 2 b 1e00 4862 0 0 0 - - - - - - -
+7245.75 message 5 0 0 0 0
+7245.89 signal c43
+7250.36 frame 3 b 1e00 4863 0 0 0 - - - - - - -
+7250.36 message 5 0 0 0 0
+7250.50 signal c43
+7254.98 frame 4 b 1e00 4864 0 0 0 - - - - - - -
+7254.98 message 5 0 0 0 0
+7255.12 signal c43
+7259.59 frame 5 920b 1e00 4865 0 0 0 - - - - - - -
+7259.59 message 5 0 0 0 0
+7259.59 message 4 9 0 0 0
+7259.86 signal c43
+7259.91 signal c40
+7259.95 signal c3d
+7260.27 command 4 2 1 0 0
+7264.21 frame 6 b 1e00 4866 0 8000 0 - - - - - - -
+7264.21 message 5 0 0 0 0
+7264.21 message 3 32 32 0 0
+7264.30 signal c43
+7264.35 signal c3c
+7264.85 signal 1e25
+7265.44 signal 1e25
+7266.17 signal 122a
+7268.82 frame 7 5 1e00 4867 2000 100 0 - 14 - - - - -
+7270.82 signal 1e09
+7271.09 signal 1e02
+7271.22 signal 1229
+7273.44 frame 8 8205 1e04 4868 2000 100 0 - 14 - - - - -
+7273.44 message 4 1 0 0 0
+7273.64 signal c3d
+7278.06 frame 9 5 1e08 4869 2000 100 0 - 14 - - - - -
+7282.67 frame a 5 1e0c 486a 2000 100 0 - 14 - - - - -
+7282.67 sent 2 17
+7287.29 frame b b 1e00 486b 0 0 0 - - - - - - -
+7287.29 message 5 0 0 0 0
+7287.35 signal c43
+7291.90 frame c 2 1e30 486c 0 100 0 14 - - - - - -
+7291.90 level 14 320 1
+7291.90 message 5 0 0 0 0
+7292.00 signal c43
+7296.52 frame d 8202 1e31 486d 0 100 0 14 - - - - - -
+7296.52 level 14 320 1
+7296.52 message 5 0 0 0 0
+7296.52 message 4 1 0 0 0
+7296.67 signal c43
+7297.30 signal c3d
+7301.13 frame e 2 1e32 486e 0 100 0 14 - - - - - -
+7301.13 level 14 320 1
+7301.13 message 5 0 0 0 0
+7301.19 signal c43
+7305.75 frame f 2 1e33 486f 0 100 0 14 - 21 - - - -
+7305.75 block 3 0 f486f 1f
+7305.75 message 1 0 0 0 0
+7305.75 level 14 320 1
+7305.75 level 21 230 1
+7305.75 message 5 0 0 0 0
+7305.81 signal c3a
+7305.86 signal c43
+7306.85 signal 1248
+7307.03 signal 1e36
+7308.03 signal 1215
+7308.06 signal c15
+7308.25 command d 0 0 0 0
+7310.36 frame 10 b 1e00 4870 0 0 0 - - - - - - -
+7310.36 message 5 0 0 0 0
+7310.43 signal c43
+7314.98 frame 11 b 1e00 4871 0 0 0 - - - - - - -
+7314.98 message 5 0 0 0 0
+7315.04 signal c43
+7319.59 frame 12 b 1e00 4872 0 0 0 - - - - - - -
+7319.59 message 5 0 0 0 0
+7319.66 signal c43
+7324.21 frame 13 820b 1e00 4873 0 0 0 - - - - - - -
+7324.21 message 5 0 0 0 0
+7324.21 message 4 1 0 0 0
+7324.44 signal c43
+7324.49 signal c3d
+7328.82 frame 14 b 1e00 4874 0 0 0 - - - - - - -
+7328.82 message 5 0 0 0 0
+7329.24 signal c43
+7333.44 frame 15 b 1e00 4875 0 0 0 - - - - - - -
+7333.44 message 5 0 0 0 0
+7333.50 signal c43
+7338.06 frame 16 b 1e00 4876 0 0 0 - - - - - - -
+7338.06 message 5 0 0 0 0
+7338.12 signal c43
+7342.67 frame 17 b 1e00 4877 0 0 0 - - - - - - -
+7342.67 message 5 0 0 0 0
+7342.74 signal c43
+7347.29 frame 18 b 1e00 4878 0 0 0 - - - - - - -
+7347.29 message 5 0 0 0 0
+7347.35 signal c43
+7351.90 frame 19 860b 1e00 4879 0 0 0 - - - - - - -
+7351.90 message 5 0 0 0 0
+7351.90 message 4 3 0 0 0
+7351.97 signal c43
+7352.02 signal c3e
+7352.06 signal c3d
+7352.46 command 4 1 1 0 0
+7356.52 frame 0 b 1e00 487a 0 0 0 - - - - - - -
+7356.52 message 5 0 0 0 0
+7356.58 signal c43
+7361.13 frame 1 5 1e00 487b 1000 100 0 - 14 - - - - -
+7365.75 frame 2 8205 1e04 487c 1000 100 0 - 14 - - - - -
+7365.75 message 4 1 0 0 0
+7365.82 signal c3d
+7370.36 frame 3 5 1e08 487d 1000 100 0 - 14 - - - - -
+7374.98 frame 4 5 1e0c 487e 1000 100 0 - 14 - - - - -
+7374.98 sent 1 17
+7379.59 frame 5 b 1e00 487f 0 0 0 - - 14 - - - -
+7379.59 level 14 320 1
+7379.59 message 5 0 0 0 0
+7379.66 signal c43
+7384.21 frame 6 b 1e00 4880 0 0 0 - - - - - - -
+7384.21 message 5 0 0 0 0
+7384.27 signal c43
+7388.82 frame 7 b 1e00 4881 0 0 0 - - - - - - -
+7388.82 message 5 0 0 0 0
+7388.89 signal c43
+7393.44 frame 8 820b 1e00 4882 0 0 0 - - - - - - -
+7393.44 message 5 0 0 0 0
+7393.44 message 4 1 0 0 0
+7393.55 signal c43
+7394.17 signal c3d
+7398.06 frame 9 b 1e00 4883 0 0 0 - - - - - - -
+7398.06 message 5 0 0 0 0
+7398.12 signal c43
+7402.67 frame a b 1e00 4884 0 0 0 - - - - - - -
+7402.67 message 5 0 0 0 0
+7402.73 signal c43
+7407.29 frame b b 1e00 4885 0 0 0 - - - - - - -
+7407.29 message 5 0 0 0 0
+7407.37 signal c43
+7411.90 frame c b 1e00 4886 0 0 0 - - - - - - -
+7411.90 message 5 0 0 0 0
+7412.04 signal c43
+7416.52 frame d b 1e00 4887 0 0 0 - - - - - - -
+7416.52 message 5 0 0 0 0
+7416.58 signal c43
+7421.13 frame e 820b 1e00 4888 0 0 0 - - - - - - -
+7421.13 message 5 0 0 0 0
+7421.13 message 4 1 0 0 0
+7421.20 signal c43
+7421.26 signal c3d
+7425.75 frame f b 1e00 4889 0 0 0 - - - - - - -
+7425.75 message 5 0 0 0 0
+7425.81 signal c43
+7430.36 frame 10 b 1e00 488a 0 0 0 - - - - - - -
+7430.36 message 5 0 0 0 0
+7430.43 signal c43
+7434.98 frame 11 2 1e50 488b 0 100 0 14 - - - - - -
+7434.98 level 14 320 1
+7434.98 message 5 0 0 0 0
+7435.04 signal c43
+7439.59 frame 12 8202 1e51 488c 0 100 0 14 - - - - - -
+7439.59 level 14 320 1
+7439.59 message 5 0 0 0 0
+7439.59 message 4 1 0 0 0
+7439.74 signal c43
+7439.79 signal c3d
+7444.21 frame 13 2 1e52 488d 0 100 0 14 - - - - - -
+7444.21 level 14 320 1
+7444.21 message 5 0 0 0 0
+7444.27 signal c43
+7448.82 frame 14 2 1e53 488e 0 100 0 14 - - - - - -
+7448.82 block 5 0 f488e 1f
+7448.82 message 1 0 0 0 0
+7448.82 level 14 320 1
+7448.82 message 5 0 0 0 0
+7448.89 signal c3a
+7448.94 signal c43
+7453.44 frame 15 b 1e00 488f 0 0 0 - - 21 - - - -
+7453.44 level 21 230 1
+7453.44 message 5 0 0 0 0
+7453.50 signal c43
+7458.06 frame 16 b 1e00 4890 0 0 0 - - - - - - -
+7458.06 message 5 0 0 0 0
+7458.12 signal c43
+7462.67 frame 17 b 1e00 4891 0 0 0 - - - - - - -
+7462.67 message 5 0 0 0 0
+7462.73 signal c43
+7467.29 frame 18 820b 1e00 4892 0 0 0 - - - - - - -
+7467.29 message 5 0 0 0 0
+7467.29 message 4 1 0 0 0
+7467.36 signal c43
+7467.42 signal c3d
+7471.90 frame 19 b 1e00 4893 0 0 0 - - - - - - -
+7471.90 message 5 0 0 0 0
+7471.98 signal c43
+7476.52 frame 0 b 1e00 4894 0 0 0 - - - - - - -
+7476.52 message 5 0 0 0 0
+7476.60 signal c43
+7481.13 frame 1 b 1e00 4895 0 0 0 - - - - - - -
+7481.13 message 5 0 0 0 0
+7481.19 signal c43
+7485.75 frame 2 b 1e00 4896 0 0 0 - - - - - - -
+7485.75 message 5 0 0 0 0
+7485.81 signal c43
+7490.36 frame 3 b 1e00 4897 0 0 0 - - - - - - -
+7490.36 message 5 0 0 0 0
+7490.46 signal c43
+7494.98 frame 4 920b 1e00 4898 0 0 0 - - - - - - -
+7494.98 message 5 0 0 0 0
+7494.98 message 4 9 0 0 0
+7495.08 signal c43
+7495.14 signal c40
+7495.74 signal c3d
+7496.50 command 4 2 1 0 0
+7499.59 frame 5 b 1e00 4899 0 0 0 - - - - - - -
+7499.59 message 5 0 0 0 0
+7499.74 signal c43
+7504.21 frame 6 5 1e00 489a 2000 100 0 - 14 - - - - -
+7508.82 frame 7 8205 1e04 489b 2000 100 0 - 14 - - - - -
+7508.82 message 4 1 0 0 0
+7508.89 signal c3d
+7513.44 frame 8 5 1e08 489c 2000 100 0 - 14 - - - - -
+7518.06 frame 9 5 1e0c 489d 2000 100 0 - 14 - - - - -
+7518.06 sent 2 17
+7522.67 frame a b 1e00 489e 0 0 0 - - - - - - -
+7522.67 message 5 0 0 0 0
+7523.02 signal c43
+7527.29 frame b b 1e00 489f 0 0 0 - - 14 - - - -
+7527.29 level 14 320 1
+7527.29 message 5 0 0 0 0
+7527.60 signal c43
+7531.90 frame c b 1e00 48a0 0 0 0 - - - - - - -
+7531.90 message 5 0 0 0 0
+7531.96 signal c43
+7536.52 frame d 820b 1e00 48a1 0 0 0 - - - - - - -
+7536.52 message 5 0 0 0 0
+7536.52 message 4 1 0 0 0
+7536.59 signal c43
+7536.64 signal c3d
+7541.13 frame e b 1e00 48a2 0 0 0 - - - - - - -
+7541.13 message 5 0 0 0 0
+7541.19 signal c43
+7545.75 frame f b 1e00 48a3 0 0 0 - - - - - - -
+7545.75 message 5 0 0 0 0
+7545.89 signal c43
+7550.36 frame 10 b 1e00 48a4 0 0 0 - - - - - - -
+7550.36 message 5 0 0 0 0
+7550.45 signal c43
+7554.98 frame 11 b 1e00 48a5 0 0 0 - - - - - - -
+7554.98 message 5 0 0 0 0
+7555.04 signal c43
+7559.59 frame 12 b 1e00 48a6 0 0 0 - - - - - - -
+7559.59 message 5 0 0 0 0
+7559.66 signal c43
+7564.21 frame 13 820b 1e00 48a7 0 0 0 - - - - - - -
+7564.21 message 5 0 0 0 0
+7564.21 message 4 1 0 0 0
+7564.27 signal c43
+7564.33 signal c3d
+7568.82 frame 14 b 1e00 48a8 0 0 0 - - - - - - -
+7568.82 message 5 0 0 0 0
+7568.97 signal c43
+7573.44 frame 15 b 1e00 48a9 0 0 0 - - - - - - -
+7573.44 message 5 0 0 0 0
+7573.50 signal c43
+7578.06 frame 16 b 1e00 48aa 0 0 0 - - - - - - -
+7578.06 message 5 0 0 0 0
+7578.13 signal c43
+7582.67 frame 17 b 1e00 48ab 0 0 0 - - - - - - -
+7582.67 message 5 0 0 0 0
+7582.73 signal c43
+7587.29 frame 18 b 1e00 48ac 0 0 0 - - - - - - -
+7587.29 message 5 0 0 0 0
+7587.35 signal c43
+7591.90 frame 19 820b 1e00 48ad 0 0 0 - - - - - - -
+7591.90 message 5 0 0 0 0
+7591.90 message 4 1 0 0 0
+7591.96 signal c43
+7592.58 signal c3d
+7596.52 frame 0 b 1e00 48ae 0 0 0 - - - - - - -
+7596.52 message 5 0 0 0 0
+7596.66 signal c43
+7601.13 frame 1 b 1e00 48af 0 0 0 - - 21 - - - -
+7601.13 level 21 230 1
+7601.13 message 5 0 0 0 0
+7601.21 signal c43
+7605.75 frame 2 b 1e00 48b0 0 0 0 - - - - - - -
+7605.75 message 5 0 0 0 0
+7605.81 signal c43
+7610.36 frame 3 b 1e00 48b1 0 0 0 - - - - - - -
+7610.36 message 5 0 0 0 0
+7610.43 signal c43
+7614.98 frame 4 b 1e00 48b2 0 0 0 - - - - - - -
+7614.98 message 5 0 0 0 0
+7615.05 signal c43
+7619.59 frame 5 820b 1e00 48b3 0 0 0 - - - - - - -
+7619.59 message 5 0 0 0 0
+7619.59 message 4 1 0 0 0
+7619.69 signal c43
+7619.74 signal c3d
+7624.21 frame 6 b 1e00 48b4 0 0 0 - - - - - - -
+7624.21 message 5 0 0 0 0
+7624.27 signal c43
+7628.82 frame 7 b 1e00 48b5 0 0 0 - - - - - - -
+7628.82 message 5 0 0 0 0
+7628.90 signal c43
+7633.44 frame 8 b 1e00 48b6 0 0 0 - - - - - - -
+7633.44 message 5 0 0 0 0
+7633.50 signal c43
+7638.06 frame 9 b 1e00 48b7 0 0 0 - - - - - - -
+7638.06 message 5 0 0 0 0
+7638.15 signal c43
+7642.67 frame a b 1e00 48b8 0 0 0 - - - - - - -
+7642.67 message 5 0 0 0 0
+7642.73 signal c43
+7647.29 frame b 820b 1e00 48b9 0 0 0 - - - - - - -
+7647.29 message 5 0 0 0 0
+7647.29 message 4 1 0 0 0
+7647.35 signal c43
+7647.41 signal c3d
+7651.90 frame c b 1e00 48ba 0 0 0 - - - - - - -
+7651.90 message 5 0 0 0 0
+7651.96 signal c43
+7656.52 frame d b 1e00 48bb 0 0 0 - - - - - - -
+7656.52 message 5 0 0 0 0
+7656.66 signal c43
+7661.13 frame e b 1e00 48bc 0 0 0 - - - - - - -
+7661.13 message 5 0 0 0 0
+7661.23 signal c43
+7665.75 frame f b 1e00 48bd 0 0 0 - - - - - - -
+7665.75 message 5 0 0 0 0
+7665.81 signal c43
+7670.36 frame 10 2 1e50 48be 0 100 0 14 - - - - - -
+7670.36 level 14 320 1
+7670.36 message 5 0 0 0 0
+7670.44 signal c43
+7674.98 frame 11 8202 1e51 48bf 0 100 0 14 - 14 - - - -
+7674.98 level 14 320 1
+7674.98 level 14 320 1
+7674.98 message 5 0 0 0 0
+7674.98 message 4 1 0 0 0
+7675.09 signal c43
+7675.14 signal c3d
+7679.59 frame 12 2 1e52 48c0 0 100 0 14 - - - - - -
+7679.59 level 14 320 1
+7679.59 message 5 0 0 0 0
+7679.66 signal c43
+7684.21 frame 13 2 1e53 48c1 0 100 0 14 - - - - - -
+7684.21 block 5 0 f48c1 1f
+7684.21 message 1 0 0 0 0
+7684.21 level 14 320 1
+7684.21 message 5 0 0 0 0
+7684.27 signal c3a
+7684.32 signal c43
+7688.82 frame 14 b 1e00 48c2 0 0 0 - - - - - - -
+7688.82 message 5 0 0 0 0
+7688.97 signal c43
+7693.44 frame 15 b 1e00 48c3 0 0 0 - - - - - - -
+7693.44 message 5 0 0 0 0
+7693.52 signal c43
+7698.06 frame 16 b 1e00 48c4 0 0 0 - - - - - - -
+7698.06 message 5 0 0 0 0
+7698.17 signal c43
+7702.67 frame 17 820b 1e00 48c5 0 0 0 - - - - - - -
+7702.67 message 5 0 0 0 0
+7702.67 message 4 1 0 0 0
+7702.73 signal c43
+7703.35 signal c3d
+7707.29 frame 18 b 1e00 48c6 0 0 0 - - - - - - -
+7707.29 message 5 0 0 0 0
+7707.36 signal c43
+7711.90 frame 19 b 1e00 48c7 0 0 0 - - - - - - -
+7711.90 message 5 0 0 0 0
+7711.99 signal c43
+7716.52 frame 0 b 1e00 48c8 0 0 0 - - - - - - -
+7716.52 message 5 0 0 0 0
+7716.66 signal c43
+7721.13 frame 1 b 1e00 48c9 0 0 0 - - - - - - -
+7721.13 message 5 0 0 0 0
+7721.27 signal c43
+7725.75 frame 2 b 1e00 48ca 0 0 0 - - - - - - -
+7725.75 message 5 0 0 0 0
+7725.89 signal c43
+7730.36 frame 3 920b 1e00 48cb 0 0 0 - - - - - - -
+7730.36 message 5 0 0 0 0
+7730.36 message 4 9 0 0 0
+7730.50 signal c43
+7730.55 signal c40
+7730.59 signal c3d
+7731.00 command 4 2 1 0 0
+7734.98 frame 4 b 1e00 48cc 0 8000 0 - - - - - - -
+7734.98 message 5 0 0 0 0
+7734.98 message 3 32 32 0 0
+7735.12 signal c43
+7735.17 signal c3c
+7735.67 signal 1e25
+7736.18 signal 1e25
+7736.91 signal 122a
+7739.59 frame 5 5 1e00 48cd 2000 100 0 - 14 - - - - -
+7744.21 frame 6 8205 1e04 48ce 2000 100 0 - 14 - - - - -
+7744.21 message 4 1 0 0 0
+7744.35 signal c3d
+7748.82 frame 7 5 1e08 48cf 2000 100 0 - 14 21 - - - -
+7748.82 level 21 230 1
+7748.82 message 5 0 0 0 0
+7748.97 signal c43
+7753.44 frame 8 5 1e0c 48d0 2000 100 0 - 14 - - - - -
+7753.44 sent 2 17
+7758.06 frame 9 b 1e00 48d1 0 0 0 - - - - - - -
+7758.06 message 5 0 0 0 0
+7758.20 signal c43
+7762.67 frame a 2 1e30 48d2 0 100 0 14 - - - - - -
+7762.67 level 14 320 1
+7762.67 message 5 0 0 0 0
+7762.75 signal c43
+7767.29 frame b 8202 1e31 48d3 0 100 0 14 - - - - - -
+7767.29 level 14 320 1
+7767.29 message 5 0 0 0 0
+7767.29 message 4 1 0 0 0
+7767.43 signal c43
+7767.48 signal c3d
+7771.90 frame c 2 1e32 48d4 0 100 0 14 - - - - - -
+7771.90 level 14 320 1
+7771.90 message 5 0 0 0 0
+7772.04 signal c43
+7776.52 frame d 2 1e33 48d5 0 100 0 14 - - - - - -
+7776.52 block 3 0 f48d5 1f
+7776.52 message 1 0 0 0 0
+7776.52 level 14 320 1
+7776.52 message 5 0 0 0 0
+7776.66 signal c3a
+7776.71 signal c43
+7777.15 signal 1248
+7777.23 signal 1e36
+7781.13 frame e b 1e00 48d6 0 0 0 - - - - - - -
+7781.13 message 5 0 0 0 0
+7781.27 signal c43
+7785.75 frame f b 1e00 48d7 0 0 0 - - - - - - -
+7785.75 message 5 0 0 0 0
+7785.89 signal c43
+7790.36 frame 10 b 1e00 48d8 0 0 0 - - - - - - -
+7790.36 message 5 0 0 0 0
+7790.50 signal c43
+7794.98 frame 11 820b 1e00 48d9 0 0 0 - - - - - - -
+7794.98 message 5 0 0 0 0
+7794.98 message 4 1 0 0 0
+7795.04 signal c43
+7795.66 signal c3d
+7799.59 frame 12 b 1e00 48da 0 0 0 - - - - - - -
+7799.59 message 5 0 0 0 0
+7799.74 signal c43
+7804.21 frame 13 b 1e00 48db 0 0 0 - - - - - - -
+7804.21 message 5 0 0 0 0
+7804.35 signal c43
+7808.82 frame 14 b 1e00 48dc 0 0 0 - - - - - - -
+7808.82 message 5 0 0 0 0
+7808.97 signal c43
+7813.44 frame 15 b 1e00 48dd 0 0 0 - - - - - - -
+7813.44 message 5 0 0 0 0
+7813.58 signal c43
+7818.06 frame 16 b 1e00 48de 0 0 0 - - - - - - -
+7818.06 message 5 0 0 0 0
+7818.20 signal c43
+7822.67 frame 17 860b 1e00 48df 0 0 0 - - 14 - - - -
+7822.67 level 14 320 1
+7822.67 message 5 0 0 0 0
+7822.67 message 4 3 0 0 0
+7822.73 signal c43
+7822.78 signal c3e
+7822.82 signal c3d
+7823.15 command 4 1 1 0 0
+7827.29 frame 18 b 1e00 48e0 0 0 0 - - - - - - -
+7827.29 message 5 0 0 0 0
+7827.43 signal c43
+7831.90 frame 19 5 1e00 48e1 1000 100 0 - 14 - - - - -
+7836.52 frame 0 8205 1e04 48e2 1000 100 0 - 14 - - - - -
+7836.52 message 4 1 0 0 0
+7836.59 signal c3d
+7841.13 frame 1 5 1e08 48e3 1000 100 0 - 14 - - - - -
+7845.75 frame 2 5 1e0c 48e4 1000 100 0 - 14 - - - - -
+7845.75 sent 1 17
+7850.36 frame 3 b 1e00 48e5 0 0 0 - - - - - - -
+7850.36 message 5 0 0 0 0
+7850.50 signal c43
+7854.98 frame 4 b 1e00 48e6 0 0 0 - - - - - - -
+7854.98 message 5 0 0 0 0
+7855.12 signal c43
+7859.59 frame 5 b 1e00 48e7 0 0 0 - - - - - - -
+7859.59 message 5 0 0 0 0
+7859.74 signal c43
+7864.21 frame 6 820b 1e00 48e8 0 0 0 - - - - - - -
+7864.21 message 5 0 0 0 0
+7864.21 message 4 1 0 0 0
+7864.35 signal c43
+7864.40 signal c3d
+7868.82 frame 7 b 1e00 48e9 0 0 0 - - - - - - -
+7868.82 message 5 0 0 0 0
+7868.97 signal c43
+7873.44 frame 8 b 1e00 48ea 0 0 0 - - - - - - -
+7873.44 message 5 0 0 0 0
+7873.58 signal c43
+7878.06 frame 9 b 1e00 48eb 0 0 0 - - - - - - -
+7878.06 message 5 0 0 0 0
+7878.20 signal c43
+7882.67 frame a b 1e00 48ec 0 0 0 - - - - - - -
+7882.67 message 5 0 0 0 0
+7882.81 signal c43
+7887.29 frame b b 1e00 48ed 0 0 0 - - - - - - -
+7887.29 message 5 0 0 0 0
+7887.43 signal c43
+7891.90 frame c 820b 1e00 48ee 0 0 0 - - - - - - -
+7891.90 message 5 0 0 0 0
+7891.90 message 4 1 0 0 0
+7892.04 signal c43
+7892.66 signal c3d
+7896.52 frame d b 1e00 48ef 0 0 0 - - 21 - - - -
+7896.52 level 21 230 1
+7896.52 message 5 0 0 0 0
+7896.60 signal c43
+7901.13 frame e b 1e00 48f0 0 0 0 - - - - - - -
+7901.13 message 5 0 0 0 0
+7901.27 signal c43
+7905.75 frame f 2 1e50 48f1 0 100 0 14 - - - - - -
+7905.75 level 14 320 1
+7905.75 message 5 0 0 0 0
+7905.89 signal c43
+7910.36 frame 10 8202 1e51 48f2 0 100 0 14 - - - - - -
+7910.36 level 14 320 1
+7910.36 message 5 0 0 0 0
+7910.36 message 4 1 0 0 0
+7910.50 signal c43
+7910.56 signal c3d
+7914.98 frame 11 2 1e52 48f3 0 100 0 14 - - - - - -
+7914.98 level 14 320 1
+7914.98 message 5 0 0 0 0
+7915.12 signal c43
+7919.59 frame 12 2 1e53 48f4 0 100 0 14 - - - - - -
+7919.59 block 5 0 f48f4 1f
+7919.59 message 1 0 0 0 0
+7919.59 level 14 320 1
+7919.59 message 5 0 0 0 0
+7919.74 signal c3a
+7919.79 signal c43
+7920.34 signal 1247
+7920.63 signal 1e35
+7920.99 signal 120f
+7921.02 signal c0f
+7921.19 signal 1e1e
+7921.21 command 5 1 0 0 0
+7921.21 command 1e d755 5045 140c bdea
+7921.28 signal 1e1e
+7921.55 signal 1229
+7924.21 frame 13 b 1e00 48f5 0 0 0 - - - - - - -
+7924.21 message 5 0 0 0 0
+7924.35 signal c43
+7928.82 frame 14 b 1e00 48f6 0 0 0 - - - - - - -
+7928.82 message 5 0 0 0 0
+7928.97 signal c43
+7933.44 frame 15 b 1f00 48f7 0 0 0 - - - - - - -
+7933.44 message 5 0 0 0 0
+7933.58 signal c43
+7938.06 frame 16 820b 1e00 48f8 0 0 0 - - - - - - -
+7938.06 message 5 0 0 0 0
+7938.06 message 4 1 0 0 0
+7938.20 signal c43
+7938.25 signal c3d
+7942.67 frame 17 b 1e00 48f9 0 0 0 - - - - - - -
+7942.67 message 5 0 0 0 0
+7942.75 signal c43
+7947.29 frame 18 b 1e00 48fa 0 0 0 - - - - - - -
+7947.29 message 5 0 0 0 0
+7947.43 signal c43
+7951.90 frame 19 b 1e00 48fb 0 0 0 - - - - - - -
+7951.90 message 5 0 0 0 0
+7952.04 signal c43
+7956.52 frame 0 b 1e00 48fc 0 0 0 - - - - - - -
+7956.52 message 5 0 0 0 0
+7956.66 signal c43
+7961.13 frame 1 b 1e00 48fd 0 0 0 - - - - - - -
+7961.13 message 5 0 0 0 0
+7961.27 signal c43
+7965.75 frame 2 920b 1e00 48fe 0 0 0 - - - - - - -
+7965.75 message 5 0 0 0 0
+7965.75 message 4 9 0 0 0
+7965.89 signal c43
+7965.94 signal c40
+7965.98 signal c3d
+7966.31 command 4 2 1 0 0
+7970.36 frame 3 b 1e00 48ff 0 0 0 - - 14 - - - -
+7970.36 level 14 320 1
+7970.36 message 5 0 0 0 0
+7970.51 signal c43
+7974.98 frame 4 5 1e00 4900 2000 100 0 - 14 - - - - -
+7979.59 frame 5 8205 1e04 4901 2000 100 0 - 14 - - - - -
+7979.59 message 4 1 0 0 0
+7980.31 signal c3d
+7984.21 frame 6 5 1e08 4902 2000 100 0 - 14 - - - - -
+7988.82 frame 7 5 1e0c 4903 2000 100 0 - 14 - - - - -
+7988.82 sent 2 17
+7993.44 frame 8 b 1e00 4904 0 0 0 - - - - - - -
+7993.44 message 5 0 0 0 0
+7993.58 signal c43
+7998.06 frame 9 b 1e00 4905 0 0 0 - - - - - - -
+7998.06 message 5 0 0 0 0
+7998.20 signal c43
+8002.67 frame a b 1e00 4906 0 0 0 - - - - - - -
+8002.67 message 5 0 0 0 0
+8002.81 signal c43
+8007.29 frame b 820b 1e00 4907 0 0 0 - - - - - - -
+8007.29 message 5 0 0 0 0
+8007.29 message 4 1 0 0 0
+8007.35 signal c43
+8007.40 signal c3d
+8011.90 frame c b 1e00 4908 0 0 0 - - - - - - -
+8011.90 message 5 0 0 0 0
+8012.04 signal c43
+8016.52 frame d b 1e00 4909 0 0 0 - - - - - - -
+8016.52 message 5 0 0 0 0
+8016.66 signal c43
+8021.13 frame e b 1e00 490a 0 0 0 - - - - - - -
+8021.13 message 5 0 0 0 0
+8021.27 signal c43
+8025.75 frame f b 1e00 490b 0 0 0 - - - - - - -
+8025.75 message 5 0 0 0 0
+8025.89 signal c43
+8030.36 frame 10 b 1e00 490c 0 0 0 - - - - - - -
+8030.36 message 5 0 0 0 0
+8030.50 signal c43
+8034.98 frame 11 820b 1e00 490d 0 0 0 - - - - - - -
+8034.98 message 5 0 0 0 0
+8034.98 message 4 1 0 0 0
+8035.12 signal c43
+8035.17 signal c3d
+8039.59 frame 12 b 1e00 490e 0 0 0 - - - - - - -
+8039.59 message 5 0 0 0 0
+8039.74 signal c43
+8044.21 frame 13 b 1e00 490f 0 0 0 - - 21 - - - -
+8044.21 level 21 230 1
+8044.21 message 5 0 0 0 0
+8044.35 signal c43
+8048.82 frame 14 b 1e00 4910 0 0 0 - - - - - - -
+8048.82 message 5 0 0 0 0
+8048.97 signal c43
+8053.44 frame 15 b 1e00 4911 0 0 0 - - - - - - -
+8053.44 message 5 0 0 0 0
+8053.58 signal c43
+8058.06 frame 16 b 1e00 4912 0 0 0 - - - - - - -
+8058.06 message 5 0 0 0 0
+8058.20 signal c43
+8062.67 frame 17 820b 1e00 4913 0 0 0 - - - - - - -
+8062.67 message 5 0 0 0 0
+8062.67 message 4 1 0 0 0
+8062.81 signal c43
+8062.87 signal c3d
+8067.29 frame 18 b 1e00 4914 0 0 0 - - - - - - -
+8067.29 message 5 0 0 0 0
+8067.43 signal c43
+8071.90 frame 19 b 1e00 4915 0 0 0 - - - - - - -
+8071.90 message 5 0 0 0 0
+8071.96 signal c43
+8076.52 frame 0 b 1e00 4916 0 0 0 - - - - - - -
+8076.52 message 5 0 0 0 0
+8076.66 signal c43
+8081.13 frame 1 b 1e00 4917 0 0 0 - - - - - - -
+8081.13 message 5 0 0 0 0
+8081.27 signal c43
+8085.75 frame 2 b 1e00 4918 0 0 0 - - - - - - -
+8085.75 message 5 0 0 0 0
+8085.89 signal c43
+8090.36 frame 3 820b 1e00 4919 0 0 0 - - - - - - -
+8090.36 message 5 0 0 0 0
+8090.36 message 4 1 0 0 0
+8090.50 signal c43
+8091.12 signal c3d
+8094.98 frame 4 b 1e00 491a 0 0 0 - - - - - - -
+8094.98 message 5 0 0 0 0
+8095.12 signal c43
+8099.59 frame 5 b 1e00 491b 0 0 0 - - - - - - -
+8099.59 message 5 0 0 0 0
+8099.74 signal c43
+8104.21 frame 6 b 1e00 491c 0 0 0 - - - - - - -
+8104.21 message 5 0 0 0 0
+8104.35 signal c43
+8108.82 frame 7 b 1e00 491d 0 0 0 - - - - - - -
+8108.82 message 5 0 0 0 0
+8108.97 signal c43
+8113.44 frame 8 b 1e00 491e 0 0 0 - - - - - - -
+8113.44 message 5 0 0 0 0
+8113.58 signal c43
+8118.06 frame 9 820b 1e00 491f 0 0 0 - - 14 - - - -
+8118.06 level 14 320 1
+8118.06 message 5 0 0 0 0
+8118.06 message 4 1 0 0 0
+8118.20 signal c43
+8118.25 signal c3d
+8122.67 frame a b 1e00 4920 0 0 0 - - - - - - -
+8122.67 message 5 0 0 0 0
+8122.81 signal c43
+8127.29 frame b b 1e00 4921 0 0 0 - - - - - - -
+8127.29 message 5 0 0 0 0
+8127.43 signal c43
+8131.90 frame c b 1e00 4922 0 0 0 - - - - - - -
+8131.90 message 5 0 0 0 0
+8132.04 signal c43
+8136.52 frame d b 1e00 4923 0 0 0 - - - - - - -
+8136.52 message 5 0 0 0 0
+8136.66 signal c43
+8141.13 frame e 2 1e50 4924 0 100 0 14 - - - - - -
+8141.13 level 14 320 1
+8141.13 message 5 0 0 0 0
+8141.27 signal c43
+8145.75 frame f 8202 1e51 4925 0 100 0 14 - - - - - -
+8145.75 level 14 320 1
+8145.75 message 5 0 0 0 0
+8145.75 message 4 1 0 0 0
+8145.89 signal c43
+8145.94 signal c3d
+8150.36 frame 10 2 1e52 4926 0 100 0 14 - - - - - -
+8150.36 level 14 320 1
+8150.36 message 5 0 0 0 0
+8150.51 signal c43
+8154.98 frame 11 2 1e53 4927 0 100 0 14 - - - - - -
+8154.98 block 5 0 f4927 1f
+8154.98 message 1 0 0 0 0
+8154.98 level 14 320 1
+8154.98 message 5 0 0 0 0
+8155.12 signal c3a
+8155.17 signal c43
+8159.59 frame 12 b 1e00 4928 0 0 0 - - - - - - -
+8159.59 message 5 0 0 0 0
+8159.74 signal c43
+8164.21 frame 13 b 1e00 4929 0 0 0 - - - - - - -
+8164.21 message 5 0 0 0 0
+8164.35 signal c43
+8168.82 frame 14 b 1e00 492a 0 0 0 - - - - - - -
+8168.82 message 5 0 0 0 0
+8168.92 signal c43
+8173.44 frame 15 820b 1e00 492b 0 0 0 - - - - - - -
+8173.44 message 5 0 0 0 0
+8173.44 message 4 1 0 0 0
+8173.58 signal c43
+8173.64 signal c3d
+8178.06 frame 16 b 1e00 492c 0 0 0 - - - - - - -
+8178.06 message 5 0 0 0 0
+8178.20 signal c43
+8182.67 frame 17 b 1e00 492d 0 0 0 - - - - - - -
+8182.67 message 5 0 0 0 0
+8182.73 signal c43
+8187.29 frame 18 b 1e00 492e 0 0 0 - - - - - - -
+8187.29 message 5 0 0 0 0
+8187.43 signal c43
+8191.90 frame 19 b 1e00 492f 0 0 0 - - 21 - - - -
+8191.90 level 21 230 1
+8191.90 message 5 0 0 0 0
+8192.04 signal c43
+8196.52 frame 0 b 1e00 4930 0 0 0 - - - - - - -
+8196.52 message 5 0 0 0 0
+8196.66 signal c43
+8201.13 frame 1 920b 1e00 4931 0 0 0 - - - - - - -
+8201.13 message 5 0 0 0 0
+8201.13 message 4 9 0 0 0
+8201.27 signal c43
+8201.32 signal c40
+8201.93 signal c3d
+8202.57 command 4 2 1 0 0
+8205.75 frame 2 b 1e00 4932 0 8000 0 - - - - - - -
+8205.75 message 5 0 0 0 0
+8205.75 message 3 32 32 0 0
+8205.89 signal c43
+8205.94 signal c3c
+8206.44 signal 1e25
+8206.74 signal 1e25
+8207.28 signal 122a
+8210.36 frame 3 5 1e00 4933 2000 100 0 - 14 - - - - -
+8214.98 frame 4 8205 1e04 4934 2000 100 0 - 14 - - - - -
+8214.98 message 4 1 0 0 0
+8215.12 signal c3d
+8219.59 frame 5 5 1e08 4935 2000 100 0 - 14 - - - - -
+8224.21 frame 6 5 1e0c 4936 2000 100 0 - 14 - - - - -
+8224.21 sent 2 17
+8228.82 frame 7 b 1e00 4937 0 0 0 - - - - - - -
+8228.82 message 5 0 0 0 0
+8228.97 signal c43
+8233.44 frame 8 2 1e30 4938 0 100 0 14 - - - - - -
+8233.44 level 14 320 1
+8233.44 message 5 0 0 0 0
+8233.58 signal c43
+8238.06 frame 9 8202 1e31 4939 0 100 0 14 - - - - - -
+8238.06 level 14 320 1
+8238.06 message 5 0 0 0 0
+8238.06 message 4 1 0 0 0
+8238.20 signal c43
+8238.25 signal c3d
+8242.67 frame a 2 1e32 493a 0 100 0 14 - - - - - -
+8242.67 level 14 320 1
+8242.67 message 5 0 0 0 0
+8242.81 signal c43
+8247.29 frame b 2 1e33 493b 0 100 0 14 - - - - - -
+8247.29 block 3 0 f493b 1f
+8247.29 message 1 0 0 0 0
+8247.29 level 14 320 1
+8247.29 message 5 0 0 0 0
+8247.43 signal c3a
+8247.48 signal c43
+8247.89 signal 1248
+8247.97 signal 1e36
+8251.90 frame c b 1e00 493c 0 0 0 - - - - - - -
+8251.90 message 5 0 0 0 0
+8252.04 signal c43
+8256.52 frame d b 1e00 493d 0 0 0 - - - - - - -
+8256.52 message 5 0 0 0 0
+8256.66 signal c43
+8261.13 frame e b 1e00 493e 0 0 0 - - - - - - -
+8261.13 message 5 0 0 0 0
+8261.27 signal c43
+8265.75 frame f 820b 1e00 493f 0 0 0 - - 14 - - - -
+8265.75 level 14 320 1
+8265.75 message 5 0 0 0 0
+8265.75 message 4 1 0 0 0
+8265.89 signal c43
+8265.94 signal c3d
+8270.36 frame 10 b 1e00 4940 0 0 0 - - - - - - -
+8270.36 message 5 0 0 0 0
+8270.50 signal c43
+8274.98 frame 11 b 1e00 4941 0 0 0 - - - - - - -
+8274.98 message 5 0 0 0 0
+8275.12 signal c43
+8279.59 frame 12 b 1e00 4942 0 0 0 - - - - - - -
+8279.59 message 5 0 0 0 0
+8279.74 signal c43
+8284.21 frame 13 b 1e00 4943 0 0 0 - - - - - - -
+8284.21 message 5 0 0 0 0
+8284.35 signal c43
+8288.82 frame 14 b 1e00 4944 0 0 0 - - - - - - -
+8288.82 message 5 0 0 0 0
+8288.97 signal c43
+8293.44 frame 15 860b 1e00 4945 0 0 0 - - - - - - -
+8293.44 message 5 0 0 0 0
+8293.44 message 4 3 0 0 0
+8293.58 signal c43
+8293.63 signal c3e
+8294.24 signal c3d
+8294.52 command 4 1 1 0 0
+8298.06 frame 16 b 1e00 4946 0 0 0 - - - - - - -
+8298.06 message 5 0 0 0 0
+8298.20 signal c43
+8302.67 frame 17 5 1e00 4947 1000 100 0 - 14 - - - - -
+8307.29 frame 18 8205 1e04 4948 1000 100 0 - 14 - - - - -
+8307.29 message 4 1 0 0 0
+8307.43 signal c3d
+8311.90 frame 19 5 1e08 4949 1000 100 0 - 14 - - - - -
+8316.52 frame 0 5 1e0c 494a 1000 100 0 - 14 - - - - -
+8316.52 sent 1 17
+8321.13 frame 1 b 1e00 494b 0 0 0 - - - - - - -
+8321.13 message 5 0 0 0 0
+8321.27 signal c43
+8325.75 frame 2 b 1e00 494c 0 0 0 - - - - - - -
+8325.75 message 5 0 0 0 0
+8325.89 signal c43
+8330.36 frame 3 b 1e00 494d 0 0 0 - - - - - - -
+8330.36 message 5 0 0 0 0
+8330.50 signal c43
+8334.98 frame 4 820b 1e00 494e 0 0 0 - - - - - - -
+8334.98 message 5 0 0 0 0
+8334.98 message 4 1 0 0 0
+8335.12 signal c43
+8335.17 signal c3d
+8339.59 frame 5 b 1e00 494f 0 0 0 - - 21 - - - -
+8339.59 level 21 230 1
+8339.59 message 5 0 0 0 0
+8339.74 signal c43
+8344.21 frame 6 b 1e00 4950 0 0 0 - - - - - - -
+8344.21 message 5 0 0 0 0
+8344.35 signal c43
+8348.82 frame 7 b 1e00 4951 0 0 0 - - - - - - -
+8348.82 message 5 0 0 0 0
+8348.97 signal c43
+8353.44 frame 8 b 1e00 4952 0 0 0 - - - - - - -
+8353.44 message 5 0 0 0 0
+8353.58 signal c43
+8358.06 frame 9 b 1e00 4953 0 0 0 - - - - - - -
+8358.06 message 5 0 0 0 0
+8358.20 signal c43
+8362.67 frame a 820b 1e00 4954 0 0 0 - - - - - - -
+8362.67 message 5 0 0 0 0
+8362.67 message 4 1 0 0 0
+8362.73 signal c43
+8362.79 signal c3d
+8367.29 frame b b 1e00 4955 0 0 0 - - - - - - -
+8367.29 message 5 0 0 0 0
+8367.43 signal c43
+8371.90 frame c b 1e00 4956 0 0 0 - - - - - - -
+8371.90 message 5 0 0 0 0
+8372.04 signal c43
+8376.52 frame d 2 1e50 4957 0 100 0 14 - - - - - -
+8376.52 level 14 320 1
+8376.52 message 5 0 0 0 0
+8376.58 signal c43
+8381.13 frame e 8202 1e51 4958 0 100 0 14 - - - - - -
+8381.13 level 14 320 1
+8381.13 message 5 0 0 0 0
+8381.13 message 4 1 0 0 0
+8381.27 signal c43
+8381.89 signal c3d
+8385.75 frame f 2 1e52 4959 0 100 0 14 - - - - - -
+8385.75 level 14 320 1
+8385.75 message 5 0 0 0 0
+8385.89 signal c43
+8390.36 frame 10 2 1e53 495a 0 100 0 14 - - - - - -
+8390.36 block 5 0 f495a 1f
+8390.36 message 1 0 0 0 0
+8390.36 level 14 320 1
+8390.36 message 5 0 0 0 0
+8390.50 signal c3a
+8390.56 signal c43
+8394.98 frame 11 b 1e00 495b 0 0 0 - - - - - - -
+8394.98 message 5 0 0 0 0
+8395.12 signal c43
+8399.59 frame 12 b 1e00 495c 0 0 0 - - - - - - -
+8399.59 message 5 0 0 0 0
+8399.74 signal c43
+8404.21 frame 13 b 1e00 495d 0 0 0 - - - - - - -
+8404.21 message 5 0 0 0 0
+8404.35 signal c43
+8408.82 frame 14 820b 1e00 495e 0 0 0 - - - - - - -
+8408.82 message 5 0 0 0 0
+8408.82 message 4 1 0 0 0
+8408.97 signal c43
+8409.02 signal c3d
+8413.44 frame 15 b 1e00 495f 0 0 0 - - 14 - - - -
+8413.44 level 14 320 1
+8413.44 message 5 0 0 0 0
+8413.58 signal c43
+8418.06 frame 16 b 1e00 4960 0 0 0 - - - - - - -
+8418.06 message 5 0 0 0 0
+8418.20 signal c43
+8422.67 frame 17 b 1e00 4961 0 0 0 - - - - - - -
+8422.67 message 5 0 0 0 0
+8422.81 signal c43
+8427.29 frame 18 b 1e00 4962 0 0 0 - - - - - - -
+8427.29 message 5 0 0 0 0
+8427.43 signal c43
+8431.90 frame 19 b 1e00 4963 0 0 0 - - - - - - -
+8431.90 message 5 0 0 0 0
+8432.04 signal c43
+8436.52 frame 0 920b 1e00 4964 0 0 0 - - - - - - -
+8436.52 message 5 0 0 0 0
+8436.52 message 4 9 0 0 0
+8436.66 signal c43
+8436.71 signal c40
+8436.75 signal c3d
+8437.07 command 4 2 1 0 0
+8441.13 frame 1 b 1e00 4965 0 0 0 - - - - - - -
+8441.13 message 5 0 0 0 0
+8441.27 signal c43
+8445.75 frame 2 5 1e00 4966 2000 100 0 - 14 - - - - -
+8450.36 frame 3 8205 1e04 4967 2000 100 0 - 14 - - - - -
+8450.36 message 4 1 0 0 0
+8450.51 signal c3d
+8454.98 frame 4 5 1e08 4968 2000 100 0 - 14 - - - - -
+8459.59 frame 5 5 1e0c 4969 2000 100 0 - 14 - - - - -
+8459.59 sent 2 17
+8464.21 frame 6 b 1e00 496a 0 0 0 - - - - - - -
+8464.21 message 5 0 0 0 0
+8464.35 signal c43
+8468.82 frame 7 b 1e00 496b 0 0 0 - - - - - - -
+8468.82 message 5 0 0 0 0
+8468.97 signal c43
+8473.44 frame 8 b 1e00 496c 0 0 0 - - - - - - -
+8473.44 message 5 0 0 0 0
+8473.58 signal c43
+8478.06 frame 9 820b 1e00 496d 0 0 0 - - - - - - -
+8478.06 message 5 0 0 0 0
+8478.06 message 4 1 0 0 0
+8478.20 signal c43
+8478.82 signal c3d
+8482.67 frame a b 1e00 496e 0 0 0 - - - - - - -
+8482.67 message 5 0 0 0 0
+8482.81 signal c43
+8487.29 frame b b 1e00 496f 0 0 0 - - 21 - - - -
+8487.29 level 21 230 1
+8487.29 message 5 0 0 0 0
+8487.43 signal c43
+8491.90 frame c b 1e00 4970 0 0 0 - - - - - - -
+8491.90 message 5 0 0 0 0
+8492.04 signal c43
+8496.52 frame d b 1e00 4971 0 0 0 - - - - - - -
+8496.52 message 5 0 0 0 0
+8496.66 signal c43
+8501.13 frame e b 1e00 4972 0 0 0 - - - - - - -
+8501.13 message 5 0 0 0 0
+8501.27 signal c43
+8505.75 frame f 820b 1e00 4973 0 0 0 - - - - - - -
+8505.75 message 5 0 0 0 0
+8505.75 message 4 1 0 0 0
+8505.89 signal c43
+8505.94 signal c3d
+8510.36 frame 10 b 1e00 4974 0 0 0 - - - - - - -
+8510.36 message 5 0 0 0 0
+8510.50 signal c43
+8514.98 frame 11 b 1e00 4975 0 0 0 - - - - - - -
+8514.98 message 5 0 0 0 0
+8515.12 signal c43
+8519.59 frame 12 b 1e00 4976 0 0 0 - - - - - - -
+8519.59 message 5 0 0 0 0
+8519.74 signal c43
+8524.21 frame 13 b 1e00 4977 0 0 0 - - - - - - -
+8524.21 message 5 0 0 0 0
+8524.35 signal c43
+8528.82 frame 14 b 1e00 4978 0 0 0 - - - - - - -
+8528.82 message 5 0 0 0 0
+8528.97 signal c43
+8533.44 frame 15 820b 1e00 4979 0 0 0 - - - - - - -
+8533.44 message 5 0 0 0 0
+8533.44 message 4 1 0 0 0
+8533.58 signal c43
+8533.64 signal c3d
+8538.06 frame 16 b 1e00 497a 0 0 0 - - - - - - -
+8538.06 message 5 0 0 0 0
+8538.20 signal c43
+8542.67 frame 17 b 1e00 497b 0 0 0 - - - - - - -
+8542.67 message 5 0 0 0 0
+8542.81 signal c43
+8547.29 frame 18 b 1e00 497c 0 0 0 - - - - - - -
+8547.29 message 5 0 0 0 0
+8547.43 signal c43
+8551.90 frame 19 b 1e00 497d 0 0 0 - - - - - - -
+8551.90 message 5 0 0 0 0
+8552.04 signal c43
+8556.52 frame 0 b 1e00 497e 0 0 0 - - - - - - -
+8556.52 message 5 0 0 0 0
+8556.66 signal c43
+8561.13 frame 1 820b 1e00 497f 0 0 0 - - 14 - - - -
+8561.13 level 14 320 1
+8561.13 message 5 0 0 0 0
+8561.13 message 4 1 0 0 0
+8561.27 signal c43
+8561.33 signal c3d
+8565.75 frame 2 b 1e00 4980 0 0 0 - - - - - - -
+8565.75 message 5 0 0 0 0
+8565.89 signal c43
+8570.36 frame 3 b 1e00 4981 0 0 0 - - - - - - -
+8570.36 message 5 0 0 0 0
+8570.50 signal c43
+8574.98 frame 4 b 1e00 4982 0 0 0 - - - - - - -
+8574.98 message 5 0 0 0 0
+8575.12 signal c43
+8579.59 frame 5 b 1e00 4983 0 0 0 - - - - - - -
+8579.59 message 5 0 0 0 0
+8579.74 signal c43
+8584.21 frame 6 b 1e00 4984 0 0 0 - - - - - - -
+8584.21 message 5 0 0 0 0
+8584.35 signal c43
+8588.82 frame 7 820b 1e00 4985 0 0 0 - - - - - - -
+8588.82 message 5 0 0 0 0
+8588.82 message 4 1 0 0 0
+8588.97 signal c43
+8589.59 signal c3d
+8593.44 frame 8 b 1e00 4986 0 0 0 - - - - - - -
+8593.44 message 5 0 0 0 0
+8593.58 signal c43
+8598.06 frame 9 b 1e00 4987 0 0 0 - - - - - - -
+8598.06 message 5 0 0 0 0
+8598.20 signal c43
+8602.67 frame a b 1e00 4988 0 0 0 - - - - - - -
+8602.67 message 5 0 0 0 0
+8602.81 signal c43
+8607.29 frame b b 1e00 4989 0 0 0 - - - - - - -
+8607.29 message 5 0 0 0 0
+8607.43 signal c43
+8611.90 frame c 2 1e50 498a 0 100 0 14 - - - - - -
+8611.90 level 14 320 1
+8611.90 message 5 0 0 0 0
+8612.04 signal c43
+8616.52 frame d 8202 1e51 498b 0 100 0 14 - - - - - -
+8616.52 level 14 320 1
+8616.52 message 5 0 0 0 0
+8616.52 message 4 1 0 0 0
+8616.66 signal c43
+8616.71 signal c3d
+8621.13 frame e 2 1e52 498c 0 100 0 14 - - - - - -
+8621.13 level 14 320 1
+8621.13 message 5 0 0 0 0
+8621.27 signal c43
+8625.75 frame f 2 1e53 498d 0 100 0 14 - - - - - -
+8625.75 block 5 0 f498d 1f
+8625.75 message 1 0 0 0 0
+8625.75 level 14 320 1
+8625.75 message 5 0 0 0 0
+8625.89 signal c3a
+8625.94 signal c43
+8626.55 signal 1247
+8626.77 signal 1e35
+8628.15 signal 1e02
+8628.28 signal 1229
+8630.36 frame 10 b 1e00 498e 0 0 0 - - - - - - -
+8630.36 message 5 0 0 0 0
+8630.67 signal c43
+8632.56 signal 1e0a
+8632.79 signal 1e09
+8634.98 frame 11 b 1e00 498f 0 0 0 - - 21 - - - -
+8634.98 level 21 230 1
+8634.98 message 5 0 0 0 0
+8635.06 signal c43
+8639.59 frame 12 b 1e00 4990 0 0 0 - - - - - - -
+8639.59 message 5 0 0 0 0
+8639.69 signal c43
+8644.21 frame 13 820b 1e00 4991 0 0 0 - - - - - - -
+8644.21 message 5 0 0 0 0
+8644.21 message 4 1 0 0 0
+8644.29 signal c43
+8644.34 signal c3d
+8648.82 frame 14 b 1e00 4992 0 0 0 - - - - - - -
+8648.82 message 5 0 0 0 0
+8648.89 signal c43
+8653.44 frame 15 b 1e00 4993 0 0 0 - - - - - - -
+8653.44 message 5 0 0 0 0
+8653.52 signal c43
+8658.06 frame 16 b 1e00 4994 0 0 0 - - - - - - -
+8658.06 message 5 0 0 0 0
+8658.12 signal c43
+8662.67 frame 17 b 1e00 4995 0 0 0 - - - - - - -
+8662.67 message 5 0 0 0 0
+8662.73 signal c43
+8667.29 frame 18 b 1e00 4996 0 0 0 - - - - - - -
+8667.29 message 5 0 0 0 0
+8667.50 signal c43
+8671.90 frame 19 920b 1e00 4997 0 0 0 - - - - - - -
+8671.90 message 5 0 0 0 0
+8671.90 message 4 9 0 0 0
+8671.97 signal c43
+8672.02 signal c40
+8672.05 signal c3d
+8672.53 command 4 2 1 0 0
+8676.52 frame 0 b 1e00 4998 0 8000 0 - - - - - - -
+8676.52 message 5 0 0 0 0
+8676.52 message 3 32 32 0 0
+8676.78 signal c43
+8676.83 signal c3c
+8677.33 signal 1e25
+8677.76 signal 1e25
+8678.82 signal 122a
+8681.13 frame 1 5 1e00 4999 2000 100 0 - 14 - - - - -
+8685.75 frame 2 8205 1e04 499a 2000 100 0 - 14 - - - - -
+8685.75 message 4 1 0 0 0
+8686.38 signal c3d
+8690.36 frame 3 5 1e08 499b 2000 100 0 - 14 - - - - -
+8694.98 frame 4 5 1e0c 499c 2000 100 0 - 14 - - - - -
+8694.98 sent 2 17
+8699.59 frame 5 b 1e00 499d 0 0 0 - - - - - - -
+8699.59 message 5 0 0 0 0
+8699.66 signal c43
+8704.21 frame 6 2 1e30 499e 0 100 0 14 - - - - - -
+8704.21 level 14 320 1
+8704.21 message 5 0 0 0 0
+8704.27 signal c43
+8708.82 frame 7 8202 1e31 499f 0 100 0 14 - 14 - - - -
+8708.82 level 14 320 1
+8708.82 level 14 320 1
+8708.82 message 5 0 0 0 0
+8708.82 message 4 1 0 0 0
+8708.89 signal c43
+8708.94 signal c3d
+8713.44 frame 8 2 1e32 49a0 0 100 0 14 - - - - - -
+8713.44 level 14 320 1
+8713.44 message 5 0 0 0 0
+8713.50 signal c43
+8718.06 frame 9 2 1e33 49a1 0 100 0 14 - - - - - -
+8718.06 block 3 0 f49a1 1f
+8718.06 message 1 0 0 0 0
+8718.06 level 14 320 1
+8718.06 message 5 0 0 0 0
+8718.12 signal c3a
+8718.17 signal c43
+8718.61 signal 1248
+8718.68 signal 1e36
+8722.67 frame a b 1e00 49a2 0 0 0 - - - - - - -
+8722.67 message 5 0 0 0 0
+8722.73 signal c43
+8727.29 frame b b 1e00 49a3 0 0 0 - - - - - - -
+8727.29 message 5 0 0 0 0
+8727.37 signal c43
+8731.90 frame c b 1e00 49a4 0 0 0 - - - - - - -
+8731.90 message 5 0 0 0 0
+8731.96 signal c43
+8736.52 frame d 820b 1e00 49a5 0 0 0 - - - - - - -
+8736.52 message 5 0 0 0 0
+8736.52 message 4 1 0 0 0
+8736.58 signal c43
+8736.64 signal c3d
+8741.13 frame e b 1e00 49a6 0 0 0 - - - - - - -
+8741.13 message 5 0 0 0 0
+8741.20 signal c43
+8745.75 frame f b 1e00 49a7 0 0 0 - - - - - - -
+8745.75 message 5 0 0 0 0
+8745.81 signal c43
+8750.36 frame 10 b 1e00 49a8 0 0 0 - - - - - - -
+8750.36 message 5 0 0 0 0
+8750.44 signal c43
+8754.98 frame 11 b 1e00 49a9 0 0 0 - - - - - - -
+8754.98 message 5 0 0 0 0
+8755.04 signal c43
+8759.59 frame 12 b 1e00 49aa 0 0 0 - - - - - - -
+8759.59 message 5 0 0 0 0
+8759.67 signal c43
+8764.21 frame 13 860b 1e00 49ab 0 0 0 - - - - - - -
+8764.21 message 5 0 0 0 0
+8764.21 message 4 3 0 0 0
+8764.31 signal c43
+8764.36 signal c3e
+8764.40 signal c3d
+8764.79 command 4 1 1 0 0
+8768.82 frame 14 b 1e00 49ac 0 0 0 - - - - - - -
+8768.82 message 5 0 0 0 0
+8768.89 signal c43
+8773.44 frame 15 5 1e00 49ad 1000 100 0 - 14 - - - - -
+8778.06 frame 16 8205 1e04 49ae 1000 100 0 - 14 - - - - -
+8778.06 message 4 1 0 0 0
+8778.70 signal c3d
+8782.67 frame 17 5 1e08 49af 1000 100 0 - 14 21 - - - -
+8782.67 level 21 230 1
+8782.67 message 5 0 0 0 0
+8782.73 signal c43
+8787.29 frame 18 5 1e0c 49b0 1000 100 0 - 14 - - - - -
+8787.29 sent 1 17
+8791.90 frame 19 b 1e00 49b1 0 0 0 - - - - - - -
+8791.90 message 5 0 0 0 0
+8791.96 signal c43
+8796.52 frame 0 b 1e00 49b2 0 0 0 - - - - - - -
+8796.52 message 5 0 0 0 0
+8796.58 signal c43
+8801.13 frame 1 b 1e00 49b3 0 0 0 - - - - - - -
+8801.13 message 5 0 0 0 0
+8801.22 signal c43
+8805.75 frame 2 820b 1e00 49b4 0 0 0 - - - - - - -
+8805.75 message 5 0 0 0 0
+8805.75 message 4 1 0 0 0
+8805.81 signal c43
+8805.87 signal c3d
+8810.36 frame 3 b 1e00 49b5 0 0 0 - - - - - - -
+8810.36 message 5 0 0 0 0
+8810.43 signal c43
+8814.98 frame 4 b 1e00 49b6 0 0 0 - - - - - - -
+8814.98 message 5 0 0 0 0
+8815.04 signal c43
+8819.59 frame 5 b 1e00 49b7 0 0 0 - - - - - - -
+8819.59 message 5 0 0 0 0
+8819.66 signal c43
+8824.21 frame 6 b 1e00 49b8 0 0 0 - - - - - - -
+8824.21 message 5 0 0 0 0
+8824.28 signal c43
+8828.82 frame 7 b 1e00 49b9 0 0 0 - - - - - - -
+8828.82 message 5 0 0 0 0
+8828.89 signal c43
+8833.44 frame 8 820b 1e00 49ba 0 0 0 - - - - - - -
+8833.44 message 5 0 0 0 0
+8833.44 message 4 1 0 0 0
+8833.52 signal c43
+8833.58 signal c3d
+8838.06 frame 9 b 1e00 49bb 0 0 0 - - - - - - -
+8838.06 message 5 0 0 0 0
+8838.12 signal c43
+8842.67 frame a b 1e00 49bc 0 0 0 - - - - - - -
+8842.67 message 5 0 0 0 0
+8842.78 signal c43
+8847.29 frame b 2 1e50 49bd 0 100 0 14 - - - - - -
+8847.29 level 14 320 1
+8847.29 message 5 0 0 0 0
+8847.35 signal c43
+8851.90 frame c 8202 1e51 49be 0 100 0 14 - - - - - -
+8851.90 level 14 320 1
+8851.90 message 5 0 0 0 0
+8851.90 message 4 1 0 0 0
+8851.96 signal c43
+8852.02 signal c3d
+8856.52 frame d 2 1e52 49bf 0 100 0 14 - 14 - - - -
+8856.52 level 14 320 1
+8856.52 level 14 320 1
+8856.52 message 5 0 0 0 0
+8856.58 signal c43
+8861.13 frame e 2 1e53 49c0 0 100 0 14 - - - - - -
+8861.13 block 5 0 f49c0 1f
+8861.13 message 1 0 0 0 0
+8861.13 level 14 320 1
+8861.13 message 5 0 0 0 0
+8861.20 signal c3a
+8861.25 signal c43
+8865.75 frame f b 1e00 49c1 0 0 0 - - - - - - -
+8865.75 message 5 0 0 0 0
+8866.00 signal c43
+8870.36 frame 10 b 1e00 49c2 0 0 0 - - - - - - -
+8870.36 message 5 0 0 0 0
+8870.43 signal c43
+8874.98 frame 11 b 1e00 49c3 0 0 0 - - - - - - -
+8874.98 message 5 0 0 0 0
+8875.04 signal c43
+8879.59 frame 12 820b 1e00 49c4 0 0 0 - - - - - - -
+8879.59 message 5 0 0 0 0
+8879.59 message 4 1 0 0 0
+8879.66 signal c43
+8880.28 signal c3d
+8884.21 frame 13 b 1e00 49c5 0 0 0 - - - - - - -
+8884.21 message 5 0 0 0 0
+8884.48 signal c43
+8888.82 frame 14 b 1e00 49c6 0 0 0 - - - - - - -
+8888.82 message 5 0 0 0 0
+8889.21 signal c43
+8893.44 frame 15 b 1e00 49c7 0 0 0 - - - - - - -
+8893.44 message 5 0 0 0 0
+8893.63 signal c43
+8898.06 frame 16 b 1e00 49c8 0 0 0 - - - - - - -
+8898.06 message 5 0 0 0 0
+8898.14 signal c43
+8902.67 frame 17 b 1e00 49c9 0 0 0 - - - - - - -
+8902.67 message 5 0 0 0 0
+8902.79 signal c43
+8907.29 frame 18 920b 1e00 49ca 0 0 0 - - - - - - -
+8907.29 message 5 0 0 0 0
+8907.29 message 4 9 0 0 0
+8907.52 signal c43
+8907.57 signal c40
+8907.61 signal c3d
+8908.29 command 4 2 1 0 0
+8911.90 frame 19 b 1e00 49cb 0 0 0 - - - - - - -
+8911.90 message 5 0 0 0 0
+8912.22 signal c43
+8916.52 frame 0 5 1e00 49cc 2000 100 0 - 14 - - - - -
+8921.13 frame 1 8205 1e04 49cd 2000 100 0 - 14 - - - - -
+8921.13 message 4 1 0 0 0
+8921.30 signal c3d
+8925.75 frame 2 5 1e08 49ce 2000 100 0 - 14 - - - - -
+8930.36 frame 3 5 1e0c 49cf 2000 100 0 - 14 21 - - - -
+8930.36 sent 2 17
+8930.36 level 21 230 1
+8930.36 message 5 0 0 0 0
+8930.58 signal c43
+8934.98 frame 4 b 1e00 49d0 0 0 0 - - - - - - -
+8934.98 message 5 0 0 0 0
+8935.04 signal c43
+8939.59 frame 5 b 1e00 49d1 0 0 0 - - - - - - -
+8939.59 message 5 0 0 0 0
+8939.87 signal c43
+8944.21 frame 6 b 1e00 49d2 0 0 0 - - - - - - -
+8944.21 message 5 0 0 0 0
+8944.36 signal c43
+8948.82 frame 7 820b 1e00 49d3 0 0 0 - - - - - - -
+8948.82 message 5 0 0 0 0
+8948.82 message 4 1 0 0 0
+8949.09 signal c43
+8949.15 signal c3d
+8953.44 frame 8 b 1e00 49d4 0 0 0 - - - - - - -
+8953.44 message 5 0 0 0 0
+8953.75 signal c43
+8958.06 frame 9 b 1e00 49d5 0 0 0 - - - - - - -
+8958.06 message 5 0 0 0 0
+8958.12 signal c43
+8962.67 frame a b 1e00 49d6 0 0 0 - - - - - - -
+8962.67 message 5 0 0 0 0
+8962.98 signal c43
+8967.29 frame b b 1e00 49d7 0 0 0 - - - - - - -
+8967.29 message 5 0 0 0 0
+8967.44 signal c43
+8971.90 frame c b 1e00 49d8 0 0 0 - - - - - - -
+8971.90 message 5 0 0 0 0
+8972.15 signal c43
+8976.52 frame d 820b 1e00 49d9 0 0 0 - - - - - - -
+8976.52 message 5 0 0 0 0
+8976.52 message 4 1 0 0 0
+8976.58 signal c43
+8977.20 signal c3d
+8981.13 frame e b 1e00 49da 0 0 0 - - - - - - -
+8981.13 message 5 0 0 0 0
+8981.43 signal c43
+8985.75 frame f b 1e00 49db 0 0 0 - - - - - - -
+8985.75 message 5 0 0 0 0
+8985.88 signal c43
+8990.36 frame 10 b 1e00 49dc 0 0 0 - - - - - - -
+8990.36 message 5 0 0 0 0
+8990.59 signal c43
+8994.98 frame 11 b 1e00 49dd 0 0 0 - - - - - - -
+8994.98 message 5 0 0 0 0
+8995.05 signal c43
+8999.59 frame 12 b 1e00 49de 0 0 0 - - - - - - -
+8999.59 message 5 0 0 0 0
+8999.87 signal c43
+9004.21 frame 13 820b 1e00 49df 0 0 0 - - 14 - - - -
+9004.21 level 14 320 1
+9004.21 message 5 0 0 0 0
+9004.21 message 4 1 0 0 0
+9004.32 signal c43
+9004.38 signal c3d
+9008.82 frame 14 b 1e00 49e0 0 0 0 - - - - - - -
+9008.82 message 5 0 0 0 0
+9009.03 signal c43
+9013.44 frame 15 b 1e00 49e1 0 0 0 - - - - - - -
+9013.44 message 5 0 0 0 0
+9013.86 signal c43
+9018.06 frame 16 b 1e00 49e2 0 0 0 - - - - - - -
+9018.06 message 5 0 0 0 0
+9018.15 signal c43
+9022.67 frame 17 b 1e00 49e3 0 0 0 - - - - - - -
+9022.67 message 5 0 0 0 0
+9023.01 signal c43
+9027.29 frame 18 b 1e00 49e4 0 0 0 - - - - - - -
+9027.29 message 5 0 0 0 0
+9027.35 signal c43
+9030.92 signal 126a
+9031.18 signal c33
+9031.90 frame 19 820b 1e00 49e5 0 0 0 - - - - - - -
+9031.90 message 5 0 0 0 0
+9031.90 message 4 1 0 0 0
+9031.96 signal c43
+9032.02 signal c3d
+9036.52 frame 0 b 1e00 49e6 0 0 0 - - - - - - -
+9036.52 message 5 0 0 0 0
+9036.58 signal c43
+9041.13 frame 1 b 1e00 49e7 0 0 0 - - - - - - -
+9041.13 message 5 0 0 0 0
+9041.54 signal c43
+9045.75 frame 2 b 1e00 49e8 0 0 0 - - - - - - -
+9045.75 message 5 0 0 0 0
+9046.13 signal c43
+9050.36 frame 3 b 1e00 49e9 0 0 0 - - - - - - -
+9050.36 message 5 0 0 0 0
+9050.44 signal c43
+9054.98 frame 4 b 1e00 49ea 0 0 0 - - - - - - -
+9054.98 message 5 0 0 0 0
+9055.09 signal c43
+9059.59 frame 5 820b 1e00 49eb 0 0 0 - - - - - - -
+9059.59 message 5 0 0 0 0
+9059.59 message 4 1 0 0 0
+9059.67 signal c43
+9059.73 signal c3d
+9064.21 frame 6 b 1e00 49ec 0 0 0 - - - - - - -
+9064.21 message 5 0 0 0 0
+9064.30 signal c43
+9068.82 frame 7 b 1e00 49ed 0 0 0 - - - - - - -
+9068.82 message 5 0 0 0 0
+9068.89 signal c43
+9073.44 frame 8 b 1e00 49ee 0 0 0 - - - - - - -
+9073.44 message 5 0 0 0 0
+9073.50 signal c43
+9078.06 frame 9 b 1e00 49ef 0 0 0 - - 21 - - - -
+9078.06 level 21 230 1
+9078.06 message 5 0 0 0 0
+9078.20 signal c43
+9082.67 frame a 2 1e50 49f0 0 100 0 14 - - - - - -
+9082.67 level 14 320 1
+9082.67 message 5 0 0 0 0
+9082.73 signal c43
+9087.29 frame b 8202 1e51 49f1 0 100 0 14 - - - - - -
+9087.29 level 14 320 1
+9087.29 message 5 0 0 0 0
+9087.29 message 4 1 0 0 0
+9087.35 signal c43
+9087.97 signal c3d
+9091.90 frame c 2 1e52 49f2 0 100 0 14 - - - - - -
+9091.90 level 14 320 1
+9091.90 message 5 0 0 0 0
+9091.96 signal c43
+9096.52 frame d 2 1e53 49f3 0 100 0 14 - - - - - -
+9096.52 block 5 0 f49f3 1f
+9096.52 message 1 0 0 0 0
+9096.52 level 14 320 1
+9096.52 message 5 0 0 0 0
+9096.58 signal c3a
+9096.63 signal c43
+9101.13 frame e b 1e00 49f4 0 0 0 - - - - - - -
+9101.13 message 5 0 0 0 0
+9101.27 signal c43
+9105.75 frame f b 1e00 49f5 0 0 0 - - - - - - -
+9105.75 message 5 0 0 0 0
+9105.83 signal c43
+9110.36 frame 10 b 1e00 49f6 0 0 0 - - - - - - -
+9110.36 message 5 0 0 0 0
+9110.44 signal c43
+9114.98 frame 11 820b 1e00 49f7 0 0 0 - - - - - - -
+9114.98 message 5 0 0 0 0
+9114.98 message 4 1 0 0 0
+9115.07 signal c43
+9115.12 signal c3d
+9119.59 frame 12 b 1e00 49f8 0 0 0 - - - - - - -
+9119.59 message 5 0 0 0 0
+9119.66 signal c43
+9124.21 frame 13 b 1e00 49f9 0 0 0 - - - - - - -
+9124.21 message 5 0 0 0 0
+9124.27 signal c43
+9128.82 frame 14 b 1e00 49fa 0 0 0 - - - - - - -
+9128.82 message 5 0 0 0 0
+9128.89 signal c43
+9133.44 frame 15 b 1e00 49fb 0 0 0 - - - - - - -
+9133.44 message 5 0 0 0 0
+9133.58 signal c43
+9138.06 frame 16 b 1e00 49fc 0 0 0 - - - - - - -
+9138.06 message 5 0 0 0 0
+9138.13 signal c43
+9142.67 frame 17 920b 1e00 49fd 0 0 0 - - - - - - -
+9142.67 message 5 0 0 0 0
+9142.67 message 4 9 0 0 0
+9142.73 signal c43
+9142.78 signal c40
+9142.82 signal c3d
+9143.32 command 4 2 1 0 0
+9147.29 frame 18 b 1e00 49fe 0 8000 0 - - - - - - -
+9147.29 message 5 0 0 0 0
+9147.29 message 3 32 32 0 0
+9147.35 signal c43
+9147.40 signal c3c
+9147.90 signal 1e25
+9148.41 signal 1e25
+9149.16 signal 122a
+9151.90 frame 19 5 1e00 49ff 2000 100 0 - 14 14 - - - -
+9151.90 level 14 320 1
+9151.90 message 5 0 0 0 0
+9151.99 signal c43
+9156.52 frame 0 8205 1e04 4a00 2000 100 0 - 14 - - - - -
+9156.52 message 4 1 0 0 0
+9156.62 signal c3d
+9161.13 frame 1 5 1e08 4a01 2000 100 0 - 14 - - - - -
+9165.75 frame 2 5 1e0c 4a02 2000 100 0 - 14 - - - - -
+9165.75 sent 2 17
+9170.36 frame 3 b 1e00 4a03 0 0 0 - - - - - - -
+9170.36 message 5 0 0 0 0
+9170.43 signal c43
+9174.98 frame 4 2 1e30 4a04 0 100 0 14 - - - - - -
+9174.98 level 14 320 1
+9174.98 message 5 0 0 0 0
+9175.04 signal c43
+9179.59 frame 5 8202 1e31 4a05 0 100 0 14 - - - - - -
+9179.59 level 14 320 1
+9179.59 message 5 0 0 0 0
+9179.59 message 4 1 0 0 0
+9179.66 signal c43
+9180.28 signal c3d
+9184.21 frame 6 2 1e32 4a06 0 100 0 14 - - - - - -
+9184.21 level 14 320 1
+9184.21 message 5 0 0 0 0
+9184.31 signal c43
+9188.82 frame 7 2 1e33 4a07 0 100 0 14 - - - - - -
+9188.82 block 3 0 f4a07 1f
+9188.82 message 1 0 0 0 0
+9188.82 level 14 320 1
+9188.82 message 5 0 0 0 0
+9188.91 signal c3a
+9188.96 signal c43
+9189.78 signal 1248
+9190.00 signal 1e36
+9193.44 frame 8 b 1e00 4a08 0 0 0 - - - - - - -
+9193.44 message 5 0 0 0 0
+9193.51 signal c43
+9198.06 frame 9 b 1e00 4a09 0 0 0 - - - - - - -
+9198.06 message 5 0 0 0 0
+9198.20 signal c43
+9202.67 frame a b 1e00 4a0a 0 0 0 - - - - - - -
+9202.67 message 5 0 0 0 0
+9202.75 signal c43
+9207.29 frame b 820b 1e00 4a0b 0 0 0 - - - - - - -
+9207.29 message 5 0 0 0 0
+9207.29 message 4 1 0 0 0
+9207.35 signal c43
+9207.40 signal c3d
+9211.90 frame c b 1e00 4a0c 0 0 0 - - - - - - -
+9211.90 message 5 0 0 0 0
+9211.98 signal c43
+9216.52 frame d b 1e00 4a0d 0 0 0 - - - - - - -
+9216.52 message 5 0 0 0 0
+9216.58 signal c43
+9221.13 frame e b 1e00 4a0e 0 0 0 - - - - - - -
+9221.13 message 5 0 0 0 0
+9221.21 signal c43
+9225.75 frame f b 1e00 4a0f 0 0 0 - - 21 - - - -
+9225.75 level 21 230 1
+9225.75 message 5 0 0 0 0
+9225.89 signal c43
+9230.36 frame 10 b 1e00 4a10 0 0 0 - - - - - - -
+9230.36 message 5 0 0 0 0
+9230.50 signal c43
+9234.98 frame 11 860b 1e00 4a11 0 0 0 - - - - - - -
+9234.98 message 5 0 0 0 0
+9234.98 message 4 3 0 0 0
+9235.12 signal c43
+9235.17 signal c3e
+9235.21 signal c3d
+9235.61 command 4 1 1 0 0
+9239.59 frame 12 b 1e00 4a12 0 0 0 - - - - - - -
+9239.59 message 5 0 0 0 0
+9239.74 signal c43
+9244.21 frame 13 5 1e00 4a13 1000 100 0 - 14 - - - - -
+9248.82 frame 14 8205 1e04 4a14 1000 100 0 - 14 - - - - -
+9248.82 message 4 1 0 0 0
+9248.89 signal c3d
+9253.44 frame 15 5 1e08 4a15 1000 100 0 - 14 - - - - -
+9258.06 frame 16 5 1e0c 4a16 1000 100 0 - 14 - - - - -
+9258.06 sent 1 17
+9262.67 frame 17 b 1e00 4a17 0 0 0 - - - - - - -
+9262.67 message 5 0 0 0 0
+9262.74 signal c43
+9267.29 frame 18 b 1e00 4a18 0 0 0 - - - - - - -
+9267.29 message 5 0 0 0 0
+9267.43 signal c43
+9271.90 frame 19 b 1e00 4a19 0 0 0 - - - - - - -
+9271.90 message 5 0 0 0 0
+9272.04 signal c43
+9276.52 frame 0 820b 1e00 4a1a 0 0 0 - - - - - - -
+9276.52 message 5 0 0 0 0
+9276.52 message 4 1 0 0 0
+9276.66 signal c43
+9277.28 signal c3d
+9281.13 frame 1 b 1e00 4a1b 0 0 0 - - - - - - -
+9281.13 message 5 0 0 0 0
+9281.27 signal c43
+9285.75 frame 2 b 1e00 4a1c 0 0 0 - - - - - - -
+9285.75 message 5 0 0 0 0
+9285.89 signal c43
+9290.36 frame 3 b 1e00 4a1d 0 0 0 - - - - - - -
+9290.36 message 5 0 0 0 0
+9290.50 signal c43
+9294.98 frame 4 b 1e00 4a1e 0 0 0 - - - - - - -
+9294.98 message 5 0 0 0 0
+9295.12 signal c43
+9299.59 frame 5 b 1e00 4a1f 0 0 0 - - 14 - - - -
+9299.59 level 14 320 1
+9299.59 message 5 0 0 0 0
+9299.74 signal c43
+9304.21 frame 6 820b 1e00 4a20 0 0 0 - - - - - - -
+9304.21 message 5 0 0 0 0
+9304.21 message 4 1 0 0 0
+9304.35 signal c43
+9304.41 signal c3d
+9308.82 frame 7 b 1e00 4a21 0 0 0 - - - - - - -
+9308.82 message 5 0 0 0 0
+9308.97 signal c43
+9313.44 frame 8 b 1e00 4a22 0 0 0 - - - - - - -
+9313.44 message 5 0 0 0 0
+9313.58 signal c43
+9318.06 frame 9 2 1e50 4a23 0 100 0 14 - - - - - -
+9318.06 level 14 320 1
+9318.06 message 5 0 0 0 0
+9318.20 signal c43
+9322.67 frame a 8202 1e51 4a24 0 100 0 14 - - - - - -
+9322.67 level 14 320 1
+9322.67 message 5 0 0 0 0
+9322.67 message 4 1 0 0 0
+9322.81 signal c43
+9322.87 signal c3d
+9327.29 frame b 2 1e52 4a25 0 100 0 14 - - - - - -
+9327.29 level 14 320 1
+9327.29 message 5 0 0 0 0
+9327.43 signal c43
+9331.90 frame c 2 1e53 4a26 0 100 0 14 - - - - - -
+9331.90 block 5 0 f4a26 1f
+9331.90 message 1 0 0 0 0
+9331.90 level 14 320 1
+9331.90 message 5 0 0 0 0
+9332.04 signal c3a
+9332.09 signal c43
+9336.52 frame d b 1e00 4a27 0 0 0 - - - - - - -
+9336.52 message 5 0 0 0 0
+9336.66 signal c43
+9341.13 frame e b 1e00 4a28 0 0 0 - - - - - - -
+9341.13 message 5 0 0 0 0
+9341.27 signal c43
+9345.75 frame f b 1e00 4a29 0 0 0 - - - - - - -
+9345.75 message 5 0 0 0 0
+9345.89 signal c43
+9350.36 frame 10 820b 1e00 4a2a 0 0 0 - - - - - - -
+9350.36 message 5 0 0 0 0
+9350.36 message 4 1 0 0 0
+9350.50 signal c43
+9350.56 signal c3d
+9354.98 frame 11 b 1e00 4a2b 0 0 0 - - - - - - -
+9354.98 message 5 0 0 0 0
+9355.12 signal c43
+9359.59 frame 12 b 1e00 4a2c 0 0 0 - - - - - - -
+9359.59 message 5 0 0 0 0
+9359.74 signal c43
+9364.21 frame 13 b 1e00 4a2d 0 0 0 - - - - - - -
+9364.21 message 5 0 0 0 0
+9364.35 signal c43
+9368.82 frame 14 b 1e00 4a2e 0 0 0 - - - - - - -
+9368.82 message 5 0 0 0 0
+9368.97 signal c43
+9373.44 frame 15 b 1e00 4a2f 0 0 0 - - 21 - - - -
+9373.44 level 21 230 1
+9373.44 message 5 0 0 0 0
+9373.58 signal c43
+9378.06 frame 16 920b 1e00 4a30 0 0 0 - - - - - - -
+9378.06 message 5 0 0 0 0
+9378.06 message 4 9 0 0 0
+9378.20 signal c43
+9378.25 signal c40
+9378.85 signal c3d
+9379.18 command 4 2 1 0 0
+9382.67 frame 17 b 1e00 4a31 0 0 0 - - - - - - -
+9382.67 message 5 0 0 0 0
+9382.81 signal c43
+9387.29 frame 18 5 1e00 4a32 2000 100 0 - 14 - - - - -
+9391.90 frame 19 8205 1e04 4a33 2000 100 0 - 14 - - - - -
+9391.90 message 4 1 0 0 0
+9392.05 signal c3d
+9396.52 frame 0 5 1e08 4a34 2000 100 0 - 14 - - - - -
+9401.13 frame 1 5 1e0c 4a35 2000 100 0 - 14 - - - - -
+9401.13 sent 2 17
+9405.75 frame 2 b 1e00 4a36 0 0 0 - - - - - - -
+9405.75 message 5 0 0 0 0
+9405.89 signal c43
+9410.36 frame 3 b 1e00 4a37 0 0 0 - - - - - - -
+9410.36 message 5 0 0 0 0
+9410.50 signal c43
+9414.98 frame 4 b 1e00 4a38 0 0 0 - - - - - - -
+9414.98 message 5 0 0 0 0
+9415.12 signal c43
+9419.59 frame 5 820b 1e00 4a39 0 0 0 - - - - - - -
+9419.59 message 5 0 0 0 0
+9419.59 message 4 1 0 0 0
+9419.74 signal c43
+9419.79 signal c3d
+9424.21 frame 6 b 1e00 4a3a 0 0 0 - - - - - - -
+9424.21 message 5 0 0 0 0
+9424.35 signal c43
+9428.82 frame 7 b 1e00 4a3b 0 0 0 - - - - - - -
+9428.82 message 5 0 0 0 0
+9428.97 signal c43
+9433.44 frame 8 b 1e00 4a3c 0 0 0 - - - - - - -
+9433.44 message 5 0 0 0 0
+9433.58 signal c43
+9438.06 frame 9 b 1e00 4a3d 0 0 0 - - - - - - -
+9438.06 message 5 0 0 0 0
+9438.20 signal c43
+9442.67 frame a b 1e00 4a3e 0 0 0 - - - - - - -
+9442.67 message 5 0 0 0 0
+9442.81 signal c43
+9447.29 frame b 820b 1e00 4a3f 0 0 0 - - 14 - - - -
+9447.29 level 14 320 1
+9447.29 message 5 0 0 0 0
+9447.29 message 4 1 0 0 0
+9447.43 signal c43
+9447.48 signal c3d
+9451.90 frame c b 1e00 4a40 0 0 0 - - - - - - -
+9451.90 message 5 0 0 0 0
+9452.04 signal c43
+9456.52 frame d b 1e00 4a41 0 0 0 - - - - - - -
+9456.52 message 5 0 0 0 0
+9456.66 signal c43
+9461.13 frame e b 1e00 4a42 0 0 0 - - - - - - -
+9461.13 message 5 0 0 0 0
+9461.27 signal c43
+9465.75 frame f b 1e00 4a43 0 0 0 - - - - - - -
+9465.75 message 5 0 0 0 0
+9465.89 signal c43
+9470.36 frame 10 b 1e00 4a44 0 0 0 - - - - - - -
+9470.36 message 5 0 0 0 0
+9470.51 signal c43
+9474.98 frame 11 820b 1e00 4a45 0 0 0 - - - - - - -
+9474.98 message 5 0 0 0 0
+9474.98 message 4 1 0 0 0
+9475.12 signal c43
+9475.74 signal c3d
+9479.59 frame 12 b 1e00 4a46 0 0 0 - - - - - - -
+9479.59 message 5 0 0 0 0
+9479.66 signal c43
+9484.21 frame 13 b 1e00 4a47 0 0 0 - - - - - - -
+9484.21 message 5 0 0 0 0
+9484.35 signal c43
+9488.82 frame 14 b 1e00 4a48 0 0 0 - - - - - - -
+9488.82 message 5 0 0 0 0
+9488.97 signal c43
+9493.44 frame 15 b 1e00 4a49 0 0 0 - - - - - - -
+9493.44 message 5 0 0 0 0
+9493.58 signal c43
+9498.06 frame 16 b 1e00 4a4a 0 0 0 - - - - - - -
+9498.06 message 5 0 0 0 0
+9498.20 signal c43
+9502.67 frame 17 820b 1e00 4a4b 0 0 0 - - - - - - -
+9502.67 message 5 0 0 0 0
+9502.67 message 4 1 0 0 0
+9502.81 signal c43
+9502.87 signal c3d
+9507.29 frame 18 b 1e00 4a4c 0 0 0 - - - - - - -
+9507.29 message 5 0 0 0 0
+9507.43 signal c43
+9511.90 frame 19 b 1e00 4a4d 0 0 0 - - - - - - -
+9511.90 message 5 0 0 0 0
+9512.04 signal c43
+9516.52 frame 0 b 1e00 4a4e 0 0 0 - - - - - - -
+9516.52 message 5 0 0 0 0
+9516.66 signal c43
+9521.13 frame 1 b 1e00 4a4f 0 0 0 - - 21 - - - -
+9521.13 level 21 230 1
+9521.13 message 5 0 0 0 0
+9521.27 signal c43
+9525.75 frame 2 b 1e00 4a50 0 0 0 - - - - - - -
+9525.75 message 5 0 0 0 0
+9525.89 signal c43
+9530.36 frame 3 820b 1e00 4a51 0 0 0 - - - - - - -
+9530.36 message 5 0 0 0 0
+9530.36 message 4 1 0 0 0
+9530.50 signal c43
+9530.56 signal c3d
+9534.98 frame 4 b 1e00 4a52 0 0 0 - - - - - - -
+9534.98 message 5 0 0 0 0
+9535.12 signal c43
+9539.59 frame 5 b 1e00 4a53 0 0 0 - - - - - - -
+9539.59 message 5 0 0 0 0
+9539.66 signal c43
+9544.21 frame 6 b 1e00 4a54 0 0 0 - - - - - - -
+9544.21 message 5 0 0 0 0
+9544.35 signal c43
+9548.82 frame 7 b 1e00 4a55 0 0 0 - - - - - - -
+9548.82 message 5 0 0 0 0
+9548.97 signal c43
+9553.44 frame 8 2 1e50 4a56 0 100 0 14 - - - - - -
+9553.44 level 14 320 1
+9553.44 message 5 0 0 0 0
+9553.58 signal c43
+9558.06 frame 9 8202 1e51 4a57 0 100 0 14 - - - - - -
+9558.06 level 14 320 1
+9558.06 message 5 0 0 0 0
+9558.06 message 4 1 0 0 0
+9558.20 signal c43
+9558.25 signal c3d
+9562.67 frame a 2 1e52 4a58 0 100 0 14 - - - - - -
+9562.67 level 14 320 1
+9562.67 message 5 0 0 0 0
+9562.81 signal c43
+9567.29 frame b 2 1e53 4a59 0 100 0 14 - - - - - -
+9567.29 block 5 0 f4a59 1f
+9567.29 message 1 0 0 0 0
+9567.29 level 14 320 1
+9567.29 message 5 0 0 0 0
+9567.43 signal c3a
+9567.48 signal c43
+9567.95 signal 1247
+9568.34 signal 1e35
+9571.90 frame c b 1e00 4a5a 0 0 0 - - - - - - -
+9571.90 message 5 0 0 0 0
+9572.18 signal c43
+9576.52 frame d b 1e00 4a5b 0 0 0 - - - - - - -
+9576.52 message 5 0 0 0 0
+9576.88 signal c43
+9581.13 frame e b 1e00 4a5c 0 0 0 - - - - - - -
+9581.13 message 5 0 0 0 0
+9581.25 signal c43
+9585.75 frame f 820b 1e00 4a5d 0 0 0 - - - - - - -
+9585.75 message 5 0 0 0 0
+9585.75 message 4 1 0 0 0
+9585.81 signal c43
+9586.43 signal c3d
+9590.36 frame 10 b 1e00 4a5e 0 0 0 - - - - - - -
+9590.36 message 5 0 0 0 0
+9590.44 signal c43
+9594.98 frame 11 b 1e00 4a5f 0 0 0 - - 14 - - - -
+9594.98 level 14 320 1
+9594.98 message 5 0 0 0 0
+9595.04 signal c43
+9599.59 frame 12 b 1e00 4a60 0 0 0 - - - - - - -
+9599.59 message 5 0 0 0 0
+9599.66 signal c43
+9604.21 frame 13 b 1e00 4a61 0 0 0 - - - - - - -
+9604.21 message 5 0 0 0 0
+9604.29 signal c43
+9608.82 frame 14 b 1e00 4a62 0 0 0 - - - - - - -
+9608.82 message 5 0 0 0 0
+9608.92 signal c43
+9613.44 frame 15 920b 1e00 4a63 0 0 0 - - - - - - -
+9613.44 message 5 0 0 0 0
+9613.44 message 4 9 0 0 0
+9613.51 signal c43
+9613.56 signal c40
+9613.60 signal c3d
+9614.07 command 4 2 1 0 0
+9618.06 frame 16 b 1e00 4a64 0 8000 0 - - - - - - -
+9618.06 message 5 0 0 0 0
+9618.06 message 3 32 32 0 0
+9618.15 signal c43
+9618.20 signal c3c
+9618.71 signal 1e25
+9619.14 signal 1e25
+9619.86 signal 122a
+9622.67 frame 17 5 1e00 4a65 2000 100 0 - 14 - - - - -
+9627.29 frame 18 8205 1e04 4a66 2000 100 0 - 14 - - - - -
+9627.29 message 4 1 0 0 0
+9627.35 signal c3d
+9631.90 frame 19 5 1e08 4a67 2000 100 0 - 14 - - - - -
+9636.52 frame 0 5 1e0c 4a68 2000 100 0 - 14 - - - - -
+9636.52 sent 2 17
+9641.13 frame 1 b 1e00 4a69 0 0 0 - - - - - - -
+9641.13 message 5 0 0 0 0
+9641.20 signal c43
+9645.75 frame 2 2 1e30 4a6a 0 100 0 14 - - - - - -
+9645.75 level 14 320 1
+9645.75 message 5 0 0 0 0
+9645.83 signal c43
+9650.36 frame 3 8202 1e31 4a6b 0 100 0 14 - - - - - -
+9650.36 level 14 320 1
+9650.36 message 5 0 0 0 0
+9650.36 message 4 1 0 0 0
+9650.43 signal c43
+9650.48 signal c3d
+9654.98 frame 4 2 1e32 4a6c 0 100 0 14 - - - - - -
+9654.98 level 14 320 1
+9654.98 message 5 0 0 0 0
+9655.04 signal c43
+9659.59 frame 5 2 1e33 4a6d 0 100 0 14 - - - - - -
+9659.59 block 3 0 f4a6d 1f
+9659.59 message 1 0 0 0 0
+9659.59 level 14 320 1
+9659.59 message 5 0 0 0 0
+9659.66 signal c3a
+9659.71 signal c43
+9660.30 signal 1248
+9660.51 signal 1e36
+9664.21 frame 6 b 1e00 4a6e 0 0 0 - - - - - - -
+9664.21 message 5 0 0 0 0
+9664.27 signal c43
+9668.82 frame 7 b 1e00 4a6f 0 0 0 - - 21 - - - -
+9668.82 level 21 230 1
+9668.82 message 5 0 0 0 0
+9668.89 signal c43
+9673.44 frame 8 b 1e00 4a70 0 0 0 - - - - - - -
+9673.44 message 5 0 0 0 0
+9673.55 signal c43
+9678.06 frame 9 820b 1e00 4a71 0 0 0 - - - - - - -
+9678.06 message 5 0 0 0 0
+9678.06 message 4 1 0 0 0
+9678.17 signal c43
+9678.79 signal c3d
+9682.67 frame a b 1e00 4a72 0 0 0 - - - - - - -
+9682.67 message 5 0 0 0 0
+9682.73 signal c43
+9687.29 frame b b 1e00 4a73 0 0 0 - - - - - - -
+9687.29 message 5 0 0 0 0
+9687.35 signal c43
+9691.90 frame c b 1e00 4a74 0 0 0 - - - - - - -
+9691.90 message 5 0 0 0 0
+9691.96 signal c43
+9696.52 frame d b 1e00 4a75 0 0 0 - - - - - - -
+9696.52 message 5 0 0 0 0
+9696.60 signal c43
+9701.13 frame e b 1e00 4a76 0 0 0 - - - - - - -
+9701.13 message 5 0 0 0 0
+9701.29 signal c43
+9705.75 frame f 860b 1e00 4a77 0 0 0 - - - - - - -
+9705.75 message 5 0 0 0 0
+9705.75 message 4 3 0 0 0
+9705.81 signal c43
+9705.86 signal c3e
+9705.90 signal c3d
+9706.30 command 4 1 1 0 0
+9710.36 frame 10 b 1e00 4a78 0 0 0 - - - - - - -
+9710.36 message 5 0 0 0 0
+9710.43 signal c43
+9714.98 frame 11 5 1e00 4a79 1000 100 0 - 14 - - - - -
+9719.59 frame 12 8205 1e04 4a7a 1000 100 0 - 14 - - - - -
+9719.59 message 4 1 0 0 0
+9719.66 signal c3d
+9724.21 frame 13 5 1e08 4a7b 1000 100 0 - 14 - - - - -
+9728.82 frame 14 5 1e0c 4a7c 1000 100 0 - 14 - - - - -
+9728.82 sent 1 17
+9733.44 frame 15 b 1e00 4a7d 0 0 0 - - - - - - -
+9733.44 message 5 0 0 0 0
+9733.53 signal c43
+9738.06 frame 16 b 1e00 4a7e 0 0 0 - - - - - - -
+9738.06 message 5 0 0 0 0
+9738.16 signal c43
+9742.67 frame 17 b 1e00 4a7f 0 0 0 - - 14 - - - -
+9742.67 level 14 320 1
+9742.67 message 5 0 0 0 0
+9742.76 signal c43
+9747.29 frame 18 820b 1e00 4a80 0 0 0 - - - - - - -
+9747.29 message 5 0 0 0 0
+9747.29 message 4 1 0 0 0
+9747.35 signal c43
+9747.40 signal c3d
+9751.90 frame 19 b 1e00 4a81 0 0 0 - - - - - - -
+9751.90 message 5 0 0 0 0
+9751.98 signal c43
+9756.52 frame 0 b 1e00 4a82 0 0 0 - - - - - - -
+9756.52 message 5 0 0 0 0
+9756.58 signal c43
+9761.13 frame 1 b 1e00 4a83 0 0 0 - - - - - - -
+9761.13 message 5 0 0 0 0
+9761.19 signal c43
+9765.75 frame 2 b 1e00 4a84 0 0 0 - - - - - - -
+9765.75 message 5 0 0 0 0
+9765.82 signal c43
+9770.36 frame 3 b 1e00 4a85 0 0 0 - - - - - - -
+9770.36 message 5 0 0 0 0
+9770.43 signal c43
+9774.98 frame 4 820b 1e00 4a86 0 0 0 - - - - - - -
+9774.98 message 5 0 0 0 0
+9774.98 message 4 1 0 0 0
+9775.06 signal c43
+9775.68 signal c3d
+9779.59 frame 5 b 1e00 4a87 0 0 0 - - - - - - -
+9779.59 message 5 0 0 0 0
+9779.74 signal c43
+9784.21 frame 6 b 1e00 4a88 0 0 0 - - - - - - -
+9784.21 message 5 0 0 0 0
+9784.28 signal c43
+9788.82 frame 7 2 1e50 4a89 0 100 0 14 - - - - - -
+9788.82 level 14 320 1
+9788.82 message 5 0 0 0 0
+9788.91 signal c43
+9793.44 frame 8 8202 1e51 4a8a 0 100 0 14 - - - - - -
+9793.44 level 14 320 1
+9793.44 message 5 0 0 0 0
+9793.44 message 4 1 0 0 0
+9793.50 signal c43
+9793.56 signal c3d
+9798.06 frame 9 2 1e52 4a8b 0 100 0 14 - - - - - -
+9798.06 level 14 320 1
+9798.06 message 5 0 0 0 0
+9798.12 signal c43
+9802.67 frame a 2 1e53 4a8c 0 100 0 14 - - - - - -
+9802.67 block 5 0 f4a8c 1f
+9802.67 message 1 0 0 0 0
+9802.67 level 14 320 1
+9802.67 message 5 0 0 0 0
+9802.79 signal c3a
+9802.84 signal c43
+9803.91 signal 1247
+9804.34 signal 1e35
+9804.94 signal 1225
+9805.10 signal 1243
+9805.38 signal 1e31
+9807.29 frame b b 1e00 4a8d 0 0 0 - - - - - - -
+9807.29 message 5 0 0 0 0
+9807.35 signal c43
+9811.90 frame c b 1e00 4a8e 0 0 0 - - - - - - -
+9811.90 message 5 0 0 0 0
+9811.97 signal c43
+9816.52 frame d b 1e00 4a8f 0 0 0 - - 21 - - - -
+9816.52 level 21 230 1
+9816.52 message 5 0 0 0 0
+9816.58 signal c43
+9821.13 frame e 820b 1e00 4a90 0 0 0 - - - - - - -
+9821.13 message 5 0 0 0 0
+9821.13 message 4 1 0 0 0
+9821.22 signal c43
+9821.27 signal c3d
+9825.75 frame f b 1e00 4a91 0 0 0 - - - - - - -
+9825.75 message 5 0 0 0 0
+9825.81 signal c43
+9830.36 frame 10 b 1e00 4a92 0 0 0 - - - - - - -
+9830.36 message 5 0 0 0 0
+9830.44 signal c43
+9834.98 frame 11 b 1e00 4a93 0 0 0 - - - - - - -
+9834.98 message 5 0 0 0 0
+9835.04 signal c43
+9839.59 frame 12 b 1e00 4a94 0 0 0 - - - - - - -
+9839.59 message 5 0 0 0 0
+9839.68 signal c43
+9844.21 frame 13 b 1e00 4a95 0 0 0 - - - - - - -
+9844.21 message 5 0 0 0 0
+9844.35 signal c43
+9848.82 frame 14 920b 1e00 4a96 0 0 0 - - - - - - -
+9848.82 message 5 0 0 0 0
+9848.82 message 4 9 0 0 0
+9848.89 signal c43
+9848.94 signal c40
+9848.98 signal c3d
+9849.67 command 4 2 1 0 0
+9853.44 frame 15 b 1e00 4a97 0 0 0 - - - - - - -
+9853.44 message 5 0 0 0 0
+9853.50 signal c43
+9858.06 frame 16 5 1e00 4a98 2000 100 0 - 14 - - - - -
+9862.67 frame 17 8205 1e04 4a99 2000 100 0 - 14 - - - - -
+9862.67 message 4 1 0 0 0
+9863.32 signal c3d
+9867.29 frame 18 5 1e08 4a9a 2000 100 0 - 14 - - - - -
+9871.90 frame 19 5 1e0c 4a9b 2000 100 0 - 14 - - - - -
+9871.90 sent 2 17
+9876.52 frame 0 b 1e00 4a9c 0 0 0 - - - - - - -
+9876.52 message 5 0 0 0 0
+9876.59 signal c43
+9881.13 frame 1 b 1e00 4a9d 0 0 0 - - - - - - -
+9881.13 message 5 0 0 0 0
+9881.19 signal c43
+9885.75 frame 2 b 1e00 4a9e 0 0 0 - - - - - - -
+9885.75 message 5 0 0 0 0
+9885.81 signal c43
+9890.36 frame 3 820b 1e00 4a9f 0 0 0 - - 14 - - - -
+9890.36 level 14 320 1
+9890.36 message 5 0 0 0 0
+9890.36 message 4 1 0 0 0
+9890.43 signal c43
+9890.48 signal c3d
+9894.98 frame 4 b 1e00 4aa0 0 0 0 - - - - - - -
+9894.98 message 5 0 0 0 0
+9895.04 signal c43
+9899.59 frame 5 b 1e00 4aa1 0 0 0 - - - - - - -
+9899.59 message 5 0 0 0 0
+9899.74 signal c43
+9904.21 frame 6 b 1e00 4aa2 0 0 0 - - - - - - -
+9904.21 message 5 0 0 0 0
+9904.27 signal c43
+9908.82 frame 7 b 1e00 4aa3 0 0 0 - - - - - - -
+9908.82 message 5 0 0 0 0
+9908.89 signal c43
+9913.44 frame 8 b 1e00 4aa4 0 0 0 - - - - - - -
+9913.44 message 5 0 0 0 0
+9913.50 signal c43
+9918.06 frame 9 820b 1e00 4aa5 0 0 0 - - - - - - -
+9918.06 message 5 0 0 0 0
+9918.06 message 4 1 0 0 0
+9918.12 signal c43
+9918.17 signal c3d
+9922.67 frame a b 1e00 4aa6 0 0 0 - - - - - - -
+9922.67 message 5 0 0 0 0
+9922.78 signal c43
+9927.29 frame b b 1e00 4aa7 0 0 0 - - - - - - -
+9927.29 message 5 0 0 0 0
+9927.43 signal c43
+9931.90 frame c b 1e00 4aa8 0 0 0 - - - - - - -
+9931.90 message 5 0 0 0 0
+9931.99 signal c43
+9936.52 frame d b 1e00 4aa9 0 0 0 - - - - - - -
+9936.52 message 5 0 0 0 0
+9936.66 signal c43
+9941.13 frame e b 1e00 4aaa 0 0 0 - - - - - - -
+9941.13 message 5 0 0 0 0
+9941.27 signal c43
+9945.75 frame f 820b 1e00 4aab 0 0 0 - - - - - - -
+9945.75 message 5 0 0 0 0
+9945.75 message 4 1 0 0 0
+9945.89 signal c43
+9945.94 signal c3d
+9950.36 frame 10 b 1e00 4aac 0 0 0 - - - - - - -
+9950.36 message 5 0 0 0 0
+9950.50 signal c43
+9954.98 frame 11 b 1e00 4aad 0 0 0 - - - - - - -
+9954.98 message 5 0 0 0 0
+9955.12 signal c43
+9959.59 frame 12 b 1e00 4aae 0 0 0 - - - - - - -
+9959.59 message 5 0 0 0 0
+9959.74 signal c43
+9964.21 frame 13 b 1e00 4aaf 0 0 0 - - 21 - - - -
+9964.21 level 21 230 1
+9964.21 message 5 0 0 0 0
+9964.35 signal c43
+9968.82 frame 14 b 1e00 4ab0 0 0 0 - - - - - - -
+9968.82 message 5 0 0 0 0
+9968.97 signal c43
+9973.44 frame 15 820b 1e00 4ab1 0 0 0 - - - - - - -
+9973.44 message 5 0 0 0 0
+9973.44 message 4 1 0 0 0
+9973.58 signal c43
+9974.20 signal c3d
+9978.06 frame 16 b 1e00 4ab2 0 0 0 - - - - - - -
+9978.06 message 5 0 0 0 0
+9978.20 signal c43
+9982.67 frame 17 b 1e00 4ab3 0 0 0 - - - - - - -
+9982.67 message 5 0 0 0 0
+9982.81 signal c43
+9987.29 frame 18 b 1e00 4ab4 0 0 0 - - - - - - -
+9987.29 message 5 0 0 0 0
+9987.43 signal c43
+9991.90 frame 19 b 1e00 4ab5 0 0 0 - - - - - - -
+9991.90 message 5 0 0 0 0
+9992.04 signal c43
+9996.52 frame 0 b 1e00 4ab6 0 0 0 - - - - - - -
+9996.52 message 5 0 0 0 0
+9996.66 signal c43
+10001.13 frame 1 820b 1e00 4ab7 0 0 0 - - - - - - -
+10001.13 message 5 0 0 0 0
+10001.13 message 4 1 0 0 0
+10001.27 signal c43
+10001.33 signal c3d
+10005.75 frame 2 b 1e00 4ab8 0 0 0 - - - - - - -
+10005.75 message 5 0 0 0 0
+10005.89 signal c43
+10010.36 frame 3 b 1e00 4ab9 0 0 0 - - - - - - -
+10010.36 message 5 0 0 0 0
+10010.50 signal c43
+10014.98 frame 4 b 1e00 4aba 0 0 0 - - - - - - -
+10014.98 message 5 0 0 0 0
+10015.12 signal c43
+10019.59 frame 5 b 1e00 4abb 0 0 0 - - - - - - -
+10019.59 message 5 0 0 0 0
+10019.74 signal c43
+10024.21 frame 6 2 1e50 4abc 0 100 0 14 - - - - - -
+10024.21 level 14 320 1
+10024.21 message 5 0 0 0 0
+10024.35 signal c43
+10028.82 frame 7 8202 1e51 4abd 0 100 0 14 - - - - - -
+10028.82 level 14 320 1
+10028.82 message 5 0 0 0 0
+10028.82 message 4 1 0 0 0
+10028.97 signal c43
+10029.02 signal c3d
+10033.44 frame 8 2 1e52 4abe 0 100 0 14 - - - - - -
+10033.44 level 14 320 1
+10033.44 message 5 0 0 0 0
+10033.58 signal c43
+10038.06 frame 9 2 1e53 4abf 0 100 0 14 - 14 - - - -
+10038.06 block 5 0 f4abf 1f
+10038.06 message 1 0 0 0 0
+10038.06 level 14 320 1
+10038.06 level 14 320 1
+10038.06 message 5 0 0 0 0
+10038.20 signal c3a
+10038.25 signal c43
+10039.15 signal 1243
+10039.47 signal 1e31
+10039.87 signal 121a
+10039.94 signal c1a
+10040.13 command 21 19 0 0 0
+10040.13 command d 0 0 0 0
+10040.17 command 5 0 0 0 0
+10040.29 state 6
+10040.44 signal 122b
+10042.25 signal 1204
+10042.38 signal c04
+10042.57 state 4
+10042.64 signal 1e14
+10042.67 frame a b 1e00 4ac0 0 0 0 - - - - - - -
+10042.67 message 5 0 0 0 0
+10042.71 command 3 1f 0 19 101
+10042.73 signal c43
+10043.05 signal 1e14

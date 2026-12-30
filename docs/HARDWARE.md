@@ -2989,12 +2989,12 @@ register (`0x0400379a`, the menu after an assertion) can reach these too.
 The DSP (GSM baseband) shares memory at `0x30000000`. While it starts, the ARM writes
 what it wants at `0x30000000` and the DSP acknowledges in `0x30000002`. Its program doesn't run
 here: `dsp.py` keeps it and answers in its place, so layer 1 measures all channels and searches a
-cell, and finds none. [DSP.md](DSP.md) has the whole of it: every field and every message, the
+cell. It finds none, or with `--cell` one of a made-up network, and registers ([NETWORK.md](NETWORK.md)). [DSP.md](DSP.md) has the whole of it: every field and every message, the
 interrupts, and what the firmware needs of a DSP to go on. Its program is CEVA TeakLite code (observed),
 and so the DSP most likely a TeakLite (inferred): [DSP-CODE.md](DSP-CODE.md).
 
 Once it runs, both talk through rings in that memory (observed for the commands, messages, frames and
-levels; for received blocks with the made-up cell of `tools/dspplay.py`; the others inferred):
+levels; for blocks both ways with the made-up network; the last one inferred):
 
 | From | Entries | Written, read | What | Function |
 |---|---|---|---|---|
@@ -3408,7 +3408,7 @@ scenario needs a model of it. I2C, which the phone doesn't use either, has a sec
 - **Ciphering for GPRS** `0x8d101000` (IRQ 23): bit 5 of `+0x00` starts, 0 to
   `+0x20` clears the interrupt, result at `+0x28`, `+0x2c` and `+0x34`
   (`0x0002191e`, `0x000218dc`). `0x0002192a` opens the driver, but nothing gives it work or
-  turns its line on; without a network there is nothing to cipher.
+  turns its line on: the made-up network has no packet data to cipher.
 - **EICs** `0x8a0010a0` and `0x8a0010c0` (IRQ 11): 8 lines each
   (`0x0403e2e8`), of which nothing opens one ("Digital EIC"), so none can interrupt.
 - **Bus monitor** `0x20400000` (FIQ 27): bit 0 on, bit 28 enable, bit 29 clear,

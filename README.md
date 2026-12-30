@@ -80,6 +80,9 @@ Works:
 - A made-up SIM card, with `--sim-card`: the phone asks for its PIN (1234), shows and
   writes its phone book and messages, and has its small menu among the applications
   ([docs/SIM.md](docs/SIM.md)).
+- A made-up GSM network, with `--cell`: the phone finds a cell, registers with that card, shows the signal's bars and
+  the network's name, answers when it is called and moves on to a louder cell. The network exists only in the emulator
+  ([docs/NETWORK.md](docs/NETWORK.md)).
 - USB: with `--computer` a small simulated computer is plugged in, which finds the
   phone's two serial ports. It isn't a connection to your own computer.
 - A console: the phone takes AT commands and diagnostic packets on its two UARTs, and after an
@@ -101,10 +104,8 @@ Works:
   screen in under 2 s).
 
 Doesn't work (yet):
-- No network: the DSP's program doesn't run. Something answers in its place, so the phone measures all
-  channels and searches them for a cell, but there is none. With `--sim-card` it is "No service", without one
-  "No SIM card".
-- Call audio is silent.
+- No messages, USSD or calls: the made-up network refuses them. The DSP's program doesn't run; `dsp.py` answers in
+  its place, without speech. Without `--cell` there is no cell to find: "No service" with `--sim-card`, else "No SIM card".
 - No camera.
 - No vibration. The codec makes a low tone for it, whose strength isn't known;
   the log only says when it is on.
@@ -169,6 +170,7 @@ same options and saves every new screen to `out/frames/`.
 | `--rtc-time 2026-10-27T10:09:00` | RTC time at power-on (default: now) |
 | `--headset` | boot with a headset plugged in |
 | `--sim-card [FILE]` | boot with a made-up SIM card in the slot, whose PIN is 1234; FILE keeps what the phone writes on it for the next run ([more](docs/SIM.md)) |
+| `--cell [DBM]` | start a made-up GSM network around the phone, only in the emulator, which knows that card; DBM is how loud its nearer cell is, -110 to -47 (default -60); `out/network.log` has what they say ([more](docs/NETWORK.md)) |
 | `--memory-card` | boot with an empty made-up memory card in the slot that the firmware looks for ([why](docs/HARDWARE.md#sd-host-controller-0x20700000)) |
 | `--computer` | start with the cable to a simulated computer plugged in, which reads what the phone is over USB; `out/usb.log` says what it asked ([more](docs/HARDWARE.md#usb-0x90000000)) |
 | `--serial-ports` | have the phone open its AT port on UART 0 and its diagnostic port on UART 1, which its own settings leave closed ([more](#talking-to-the-phone)) |
@@ -424,6 +426,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/DUMPING.md](docs/DUMPING.md) | Dumping `flash.bin` and `bootrom.bin` from an SC6531E phone with `spd_dump`, and unpacking the firmware for Ghidra |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | SC6531E memory map, peripheral register layouts, interrupts, ThreadX internals and firmware addresses |
 | [docs/DSP-CODE.md](docs/DSP-CODE.md) | The DSP's program: CEVA TeakLite code, how that was measured, the disassembler and its instruction table |
+| [docs/NETWORK.md](docs/NETWORK.md) | The made-up GSM network: its cells and layers, and how the phone registers |
 | [docs/BOOT.md](docs/BOOT.md) | Cold boot path from the SC6531E boot ROM and first boot stage to the first ThreadX task |
 | [docs/FLASH.md](docs/FLASH.md) | Byte-by-byte map of the 4 MB NOR flash, LZMA pages and NV item storage |
 | [docs/FORMATS.md](docs/FORMATS.md) | Every data format of the firmware, and which have a parser that builds the same bytes again |
@@ -469,11 +472,12 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `lights.py` | screen and keypad backlights, torch |
 | `battery.py`, `efuse.py` | battery and charger, and the fuses with the calibration the ADC needs |
 | `dma.py` | DMA controller: channels, request lines and lists of transfers |
-| `dsp.py`, `dspmem.c` | what the DSP answers: its upload, the start, the power sweep and the search for a cell ([docs/DSP.md](docs/DSP.md)) |
+| `dsp.py`, `dspmem.c` | what the DSP answers: its upload, the start, the power sweep, the search for a cell, and blocks to and from one ([docs/DSP.md](docs/DSP.md)) |
+| `cell.py`, `lapdm.py`, `network.py`, `gsm.py` | the made-up GSM network, in layers: its cells, the link, who is registered, and the messages ([docs/NETWORK.md](docs/NETWORK.md)) |
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -485,12 +489,13 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/boot.py` | the boot path as a run takes it: when each step runs, what it does, the memory map |
 | `tools/messages.py` | the messages between the phone's tasks: traces them, and checks `docs/messages.csv` and `docs/queues.csv` |
 | `tools/mailbox.py`, `tools/dspaccess.py` | every access to the memory shared with the DSP: checks `docs/dsp-memory.csv` and `docs/dsp-messages.csv` against the code (`make mailbox`) |
-| `tools/dspplay.py` | what goes by between the phone and its DSP, also with an answer left out or with a made-up cell; `tests/sessions/` has it |
+| `tools/dspplay.py` | what goes by between the phone and its DSP, also with an answer left out or with the made-up network; `tests/sessions/` has it |
 | `tools/dspdis.py`, `tools/teak.py` | disassembles the DSP's program, and measures which instruction set it has (`make dspcode`); the table of its instructions, `docs/teak-instructions.csv` ([docs/DSP-CODE.md](docs/DSP-CODE.md)) |
 | `tools/teakra_check.py`, `tools/teakra_dump.cpp` | compare that table with another disassembler, which isn't part of the repository |
 | `tools/nv_items.py` | who reads and writes each item of the storage: checks `docs/nv-items.csv` and `nvstore.py` (`make storage`) |
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
+| `tools/cell_runs.py` | what the phone does with the made-up network: that it registers, step by step, and what it shows (`make cell`) |
 | `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |
 | `tools/flashimage.py`, `tools/lzma_pack.py`, `tools/dspimage.py` | the firmware in the flash and the DSP's programs in it: taken apart and built again, byte for byte, compressed streams included (`make image`) |
 | `tools/drivers.py`, `tools/driver_ids.py` | what the drivers and interrupt handlers do in a run; which of them raises which log ID or assertion ([docs/DRIVERS.md](docs/DRIVERS.md)) |

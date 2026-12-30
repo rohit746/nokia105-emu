@@ -91,16 +91,29 @@ class Arm:
         self.put(0x38c, at)
         self.write(dsp.INT_CLR, 1)
 
-    def queue(self, first, number=0, count=0, cell=0, channels=NO_CHANNELS, place=0, more=(0xffff,) * 3):
+    def queue(self, first, number=0, count=0, cell=0, channels=NO_CHANNELS, place=0, more=(0xffff,) * 3, how=0, sims=0):
         """One frame, as 0x0402dd52 queues it; its place in the ring."""
         at = (self.get(0x23c) + 1) % 26
-        high = number >> 16 << 9
-        for i, word in enumerate((first, high, number & 0xffff, count, cell, 0, *channels, place << 10)):
+        high = number >> 16 << 9 | how
+        for i, word in enumerate((first, high, number & 0xffff, count, cell, 0, *channels, place << 10 | sims)):
             self.put(22 * at + 2 * i, word)
         for i, word in enumerate(more):
             self.put(0xeea + 6 * at + 2 * i, word)
         self.put(0x23c, at)
         return at
+
+    def give(self, kind, data):
+        """A block to send: 0x0402dece, and the command 04."""
+        at = (self.get(0x338) + 1) % 4
+        self.put(0x240 + 62 * at, kind)
+        for i, byte in enumerate(zip(data[::2], (*data[1::2], 0))):
+            self.put(0x248 + 62 * at + 2 * i, byte[0] << 8 | byte[1])
+        self.put(0x338, at)
+        self.send(4, kind, 1)
+
+    def block(self, at):
+        """The halfwords of a received block."""
+        return [self.get(0x40c + 72 * at + 2 * i) for i in range(36)]
 
     def said(self):
         return [message[1:] for message in self.heard]
@@ -110,17 +123,29 @@ class Arm:
 
 
 class Cell:
-    def __init__(self, level=0x3c0, burst=bytes([0x14, 1, 2, 3]), blocks=None):
-        self.level, self.burst, self.blocks = level, burst, blocks or {}
-        self.asked = []
+    """A cell whose frames have the number 1000 when the phone is switched on.
+    syncs: in which of them its burst is; blocks: frame -> what it sends."""
+    BURST = bytes([0x14, 1, 2, 3])
 
-    def sync(self, number):
-        self.asked.append(number)
-        return self.burst
+    def __init__(self, level=0x3c0, syncs=(), blocks=None, time=0):
+        self.level, self.syncs, self.blocks, self.time = level, syncs, blocks or {}, time
+        self.got = []
 
-    def block(self, kind, number):
-        self.asked.append((kind, number))
-        return self.blocks.get(kind)
+    def frame(self, ticks):
+        return 1000 + ticks
+
+    def sync(self, frame):
+        return self.BURST if frame in self.syncs else None
+
+    def downlink(self, frame, slot=0):
+        self.got.append(("asked", frame, slot))
+        return self.blocks.get(frame)
+
+    def uplink(self, frame, data, cipher=None, slot=0):
+        self.got.append(("block", frame, data, cipher, slot))
+
+    def access(self, frame, asked, colours, slot=0):
+        self.got.append(("access", frame, asked, colours, slot))
 
 
 class Upload(unittest.TestCase):
@@ -354,13 +379,20 @@ class Program(unittest.TestCase):
         self.arm.run(5)
         self.assertEqual((self.arm.get(0x23e), self.arm.said()), (0, [(0, 0, 0, 0, 0)]))
 
-    def test_the_frames_of_one_sim_cant_end(self):
-        self.awake()
+    def test_the_frames_of_one_sim_end(self):
+        """Those queued for no other become empty, but their marks and what comes later count."""
+        cell = Cell(blocks={})
+        self.start({0x14: cell})
+        own, both, sleep, nobodys = (self.arm.queue(kind, how=0x93, count=2 * (kind == 1), channels=(0x14, *NO_CHANNELS[1:]), sims=sims)
+                                     for kind, sims in ((0x8202, 1), (0x8202, 3), (0x8201, 1), (0x8202, 0)))
         self.arm.send(2, 1)
-        self.arm.queue(0x8200)
-        self.arm.run(10)
-        self.assertEqual(self.arm.get(0x23e), 1)
-        self.assertIn("command 02 (1 0 0 0) isn't modelled", self.arm.dsp.summary())
+        self.arm.run(1)
+        self.assertEqual([self.arm.get(22 * at) for at in (own, both, sleep, nobodys)], [0x8200, 0x8202, 0x8201, 0x8202])
+        self.arm.queue(0x8202, how=0x93, channels=(0x14, *NO_CHANNELS[1:]), sims=1)
+        self.awake()
+        self.frames(6)
+        self.assertEqual((len(self.arm.noted("block")), sum(said[0] == 4 for said in self.arm.said())), (3, 5))
+        self.assertEqual(self.arm.dsp.reported, [])
 
     def test_a_sleep(self):
         self.awake()
@@ -450,41 +482,186 @@ class Program(unittest.TestCase):
         self.assertEqual(self.arm.said(), [])
 
     def test_a_cell_is_found(self):
+        """The burst comes in the fourth frame of the search, the one before is the
+        frequency's; it says so, with the time of the cell inside the frame (0x040491ec)."""
+        cell = Cell(syncs=(1001, 1004, 1005), time=0x123)
+        self.start({0x14: cell})
+        self.awake()
+        self.arm.queue(9, number=5 << 16 | 0x26, count=13, cell=0xff, channels=(0x7814, *NO_CHANNELS[1:]), place=0x1f)
+        self.frames(14)
+        self.assertEqual((self.arm.get(0x5bc), self.arm.said()), (1, [(1, 0, 0, 0, 0)]))
+        self.assertEqual(self.arm.block(1)[:11], [1, 0, 0x26, 0x1f05, 13 << 8 | 4, 0, 0, 0x123, 0xff, 0x1401, 0x0203])
+
+    def test_a_burst_that_begins_a_search_isnt_found(self):
+        """Its frequency burst was over."""
+        self.start({0x14: Cell(syncs=(1001,))})
+        self.awake()
+        self.arm.queue(9, count=13, channels=(0x14, *NO_CHANNELS[1:]), place=2)
+        self.frames(14)
+        self.assertEqual(self.arm.said(), [(8, 2, 0, 0, 0)])
+
+    def test_a_burst_that_is_read_again(self):
+        self.start({0x14: Cell(syncs=(1002,))})
+        self.awake()
+        for _ in range(2):
+            self.arm.queue(0xa, channels=(0x14, *NO_CHANNELS[1:]), place=2)
+        self.frames(2)
+        self.assertEqual(self.arm.said(), [(8, 2, 0, 0, 0), (1, 0, 0, 0, 0)])
+        self.assertEqual(self.arm.block(1)[4], 0)           # there was no search
+
+    def read(self, kind, channel=0x14, frame=2, count=0, more=(0xffff,) * 3, others=NO_CHANNELS[1:], how=0, cell=0):
+        for n in range(4):
+            self.arm.queue(frame, number=0x50 + n, count=count, cell=cell * (n == 3), channels=(channel, *others), place=3,
+                           how=kind << 4 | n | how, sims=1, more=more)
+        self.frames(4)
+
+    def test_a_block(self):
+        """What the cell sent in these four frames, whatever number the phone has for them."""
+        cell = Cell(blocks={1004: (b"\x55\x06", None)})
+        self.start({0x14: cell})
+        self.awake()
+        for channel in (0x14, 0x15):
+            self.read(7, channel, count=5 << 8)
+        self.assertEqual(self.arm.noted("block"), [[7, 0, 0x53, 3], [7, 1, 0x53, 3]])       # by its last burst; the other broken
+        self.assertEqual((cell.got, self.arm.block(1)[9]), ([("asked", 1004, 5)], 0x5506))
+        self.assertEqual(self.arm.said().count((1, 0, 0, 0, 0)), 2)
+        self.assertEqual((self.arm.block(1)[5], self.arm.block(2)[5]), (0, 0))
+
+    def test_a_paging_block_says_for_which_sim(self):
+        """0x04049c56 counts it for none else."""
+        self.start({0x14: Cell(blocks={1004: (b"\x15", None)})})
+        self.awake()
+        self.read(9)
+        self.assertEqual(self.arm.block(1)[5], 1 << 12)
+
+    def test_levels_beside_a_block(self):
+        """Of the channel that it is read on too, as layer 1 leaves that out of the others (0x04055466)."""
+        self.start({0x14: Cell(level=0x3c0), 0x21: Cell(level=0x200)})
+        self.awake()
+        self.arm.queue(2, how=0x90, channels=(0x14, 0x21, 0x3ff, 0xffff), more=(0x7c22, 0x3ff, 0xffff))
+        self.frames()
+        self.assertEqual(self.arm.noted("level"), [[0x14, 0x3c0, 1], [0x21, 0x200, 1], [0x22, dsp.NOISE, 1]])
+        self.assertEqual(self.arm.said(), [(5, 0, 0, 0, 0)])
+
+    def test_a_block_that_is_sent(self):
+        """It goes out with the next four bursts of its kind, and once."""
         cell = Cell()
         self.start({0x14: cell})
         self.awake()
-        number = 5 << 16 | 0x26
-        self.arm.queue(9, number=number, count=13, cell=0xff, channels=(0x7814, *NO_CHANNELS[1:]), place=0x1f)
-        self.frames(14)
-        self.assertEqual((cell.asked, self.arm.said()), ([number], [(1, 0, 0, 0, 0)]))
-        block = [self.arm.get(0x40c + 72 + 2 * i) for i in range(11)]
-        self.assertEqual((self.arm.get(0x5bc), block), (1, [1, 0, 0x26, 0x1f05, 0, 0, 0, 0, 0xff, 0x1401, 0x0203]))
-
-    def test_a_burst_that_is_read_again(self):
-        self.start({0x14: Cell(burst=None)})
-        self.awake()
-        self.arm.queue(0xa, channels=(0x14, *NO_CHANNELS[1:]), place=2)
-        self.frames()
-        self.assertEqual(self.arm.said(), [(8, 2, 0, 0, 0)])
-
-    def test_a_block(self):
-        self.start({0x14: Cell(blocks={7: b"\x55\x06"})})
-        self.awake()
-        for channel in (0x14, 0x15):
+        data = bytes(range(1, 24))
+        self.arm.give(2, data)
+        self.arm.run(1)
+        self.assertEqual(self.arm.get(0x33a), 1)
+        for kind in (1, 2, 2):
             for n in range(4):
-                at = self.arm.queue(2, number=0x50 + n, channels=(channel, *NO_CHANNELS[1:]), place=3)
-                self.arm.put(22 * at + 2, 7 << 4 | n)
+                self.arm.queue(5, how=n << 2, count=kind << 12 | 3 << 8, channels=(0xffff, 0x14, 0xffff, 0xffff))
+        self.frames(12)
+        self.assertEqual(cell.got, [("block", 1008, data, None, 3)])
+        self.assertEqual(self.arm.noted("sent"), [[2, 23]])
+
+    def test_a_block_each_way_in_the_same_frames(self):
+        cell = Cell(blocks={1004: (b"\x03", None)})
+        self.start({0x14: cell})
+        self.awake()
+        self.arm.give(1, bytes(23))
+        for n in range(4):
+            self.arm.queue(3, how=5 << 4 | n << 2 | n, count=1 << 12, channels=(0x14, 0x14, 0xffff, 0xffff))
+        self.frames(4)
+        self.assertEqual([what for what, *_ in cell.got], ["asked", "block"])
+
+    def test_an_access_burst(self):
+        """The mark for it says the burst's byte and the number that its frame has
+        for the phone, or the phone stops (0x0404840e)."""
+        for kind in (6, 7, 8):
+            cell = Cell()
+            self.start({0x14: cell})
+            self.awake()
+            self.arm.give(0, bytes([0, 0o11, 0, 0x1d]))
+            self.arm.queue(0xa000 | kind, number=5 << 16 | 0x26, channels=(0xffff, 0x14, 0xffff, 0xffff))
+            self.frames()
+            self.assertEqual((cell.got, self.arm.said()[-1]), ([("access", 1001, 0x1d, 0o11, 0)], (4, 0x10, 0x1d, 5, 0x26)))
+            self.assertEqual(len(self.arm.dsp.reported), kind == 8)     # the traffic beside it
+
+    def test_a_block_with_another_cipher_is_broken(self):
+        key = bytes(range(8))
+        blocks = {1000 + 4 * n: (b"\x03", cipher) for n, cipher in enumerate((None, None, (1, key), (1, bytes(8)), None), 1)}
+        cell = Cell(blocks=blocks)
+        self.start({0x14: cell})
+        self.awake()
+        self.arm.send(5, 1, 0)
+        self.arm.send(0x1e, *(key[n] << 8 | key[n + 1] for n in range(0, 8, 2)))
+        self.arm.run(0.2)
+        self.read(5)                        # it counts from the marked frame on only: +2, bit 8
+        for how in (0x100, 0, 0):
+            self.read(5, how=how)
+        self.read(7)                        # what is for all is never ciphered
+        self.assertEqual([broken for _, broken, *_ in self.arm.noted("block")], [0, 1, 0, 1, 0])
+        self.arm.give(2, bytes(23))
+        for n in range(4):
+            self.arm.queue(5, how=n << 2, count=2 << 12, channels=(0xffff, 0x14, 0xffff, 0xffff))
+        self.frames(4)
+        self.assertEqual(cell.got[-1][3], (1, key))
+        self.arm.send(5, 0)
+        self.arm.run(0.2)
+        self.arm.queue(0, how=0x100)
+        self.frames()
+        self.assertIsNone(self.arm.dsp.cipher)
+
+    def test_a_period_ends(self):
+        """Bit 15 of a frame's +8: layer 1 makes its report of it (0x04048ab2)."""
+        cell = Cell(level=0x3c0, blocks={1004: (b"\5\0", None)})
+        self.start({0x14: cell})
+        self.awake()
+        self.read(3, cell=0x8000)
+        self.assertEqual(self.arm.said()[-1], (3, 60, 60, 0, 0))
+        self.arm.dsp.cells.clear()
+        self.read(3, cell=0x8000)
+        self.assertEqual(self.arm.said()[-1], (3, 0, 0, 7, 7))
+
+    def test_no_frame_in_time(self):
+        """On a cell the DSP sleeps for four frames then, and says so in the last;
+        with the command 01 it goes on where it would have been (0x0402e9d8)."""
+        self.awake()
+        self.arm.queue(0x8200)
+        self.frames(5)
+        self.assertEqual(self.arm.said(), [(4, 1, 0, 0, 0)])            # without a cell it only waits
+        self.arm.send(3, 2)
+        self.arm.queue(0x8200)
+        self.frames(2)
+        begin = self.arm.heard[-1][0]
+        late = self.arm.queue(0x8200)
         self.frames(8)
-        self.assertEqual(self.arm.noted("block"), [[7, 0, 0x53, 3], [7, 1, 0x53, 3]])       # by its last burst; the other broken
-        self.assertEqual((self.arm.get(0x40c + 72 + 18), self.arm.said()), (0x5506, [(1, 0, 0, 0, 0)] * 2))
+        (when, *said), = self.arm.heard[2:]
+        self.assertEqual((said, round((when - begin) / FRAME_MS, 2)), ([0x1a, 0, 0, 0, 0], 4))
+        self.assertIn("it slept 1 times for want of frames", self.arm.dsp.summary())
+        self.arm.put(0x23c, late - 1)       # the ARM drops what came too late
+        self.arm.queue(0x8400)
+        self.arm.send(1, 1)
+        self.frames(1.5)
+        self.assertEqual(self.arm.said()[-1], (4, 2, 0, 0, 0))
+        self.arm.send(2, 0xff)
+        self.frames(20)
+        self.assertEqual(self.arm.dsp.seen["sleep"], 1)
+
+    def test_cells_have_their_own_time(self):
+        """It goes on while the frames stand."""
+        cell = Cell()
+        self.start({0x14: cell})
+        self.awake()
+        self.read(7)
+        self.arm.send(2, 0xff)
+        self.frames(100)
+        self.awake()
+        self.read(7)
+        self.assertAlmostEqual(cell.got[1][1] - cell.got[0][1], 104, delta=1)
 
     def test_other_frames_go_by(self):
         self.awake()
-        for first in (0x8206, 0x821e):
+        for first in (0x8204, 0x821e):
             self.arm.queue(first)
         self.frames(3)
         self.assertEqual((self.arm.get(0x23e), self.arm.said()), (2, [(4, 1, 0, 0, 0)] * 2))
-        self.assertEqual(self.arm.dsp.reported, ["a frame of the kind 6 isn't modelled: it goes by",
+        self.assertEqual(self.arm.dsp.reported, ["a frame of the kind 4 isn't modelled: it goes by",
                                                  "a frame of the unknown kind 1e goes by"])
 
     def test_the_word_past_layer_1(self):
@@ -501,11 +678,11 @@ class Catalogue(unittest.TestCase):
         return [int(m.number, 16) for m in mailbox.load_messages() if m.kind == kind and m.number != "any"]
 
     def test_the_commands(self):
-        answered = {0x00, 0x01, 0x02, 0x1b, 0x1f}
+        answered = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x1b, 0x1e, 0x1f}
         self.assertEqual(sorted([*answered, *dsp.TAKEN, *dsp.UNANSWERED]), self.numbers("command"))
 
     def test_the_frames(self):
-        modelled = {dsp.EMPTY, dsp.SLEEP, dsp.RECEIVE, dsp.SEARCH, dsp.READ_SYNC, dsp.MEASURE}
+        modelled = {dsp.EMPTY, dsp.SLEEP, dsp.SEARCH, dsp.READ_SYNC, dsp.ACCESS, *dsp.MEASURED}
         self.assertEqual(sorted([*modelled, *dsp.UNMODELLED_FRAMES]), self.numbers("frame"))
 
 

@@ -68,17 +68,20 @@ Two things that the firmware does and a card has to get right (observed):
   REHABILITATE for both and goes on. A card whose status says that they are valid while they
   are not gets no REHABILITATE, and the firmware stops after its first read is refused.
 
-## What waits for a network
+## What a network asks for
 
-The card can do these, but nothing in the runs asks for them, as the phone has no
-service (#57, #58):
+With the made-up network ([NETWORK.md](NETWORK.md)) the phone also asks for these (observed, `make cell`):
 
 - **RUN GSM ALGORITHM.** `simcard.SUBSCRIBER` is who both sides know: a network calls
   `SUBSCRIBER.authenticate(challenge)` with 16 random bytes and gets the 4 bytes that the
   card will answer with and the 8 of the key for the air. The algorithm (HMAC-SHA-256, cut
   short) and the key are made up: every operator has its own.
-- **Writing** where the phone registered (`6f7e`), the key for the air (`6f20`), the channels
-  of the cells (`6f74`) and forbidden networks (`6f7b`).
+- **Writing** the key for the air (`6f20`), where the phone registered (`6f7e`) and the channels
+  of the cells (`6f74`).
+
+The card can do these, but nothing in the runs asks for them:
+
+- **Writing** forbidden networks (`6f7b`).
 - **A message that comes in** and is saved on the card. What is written in the phone it keeps
   itself.
 - SEEK and SLEEP, which the firmware has not used at all.

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import adi
+import cell
 import keypad
 import uart
 
@@ -35,6 +36,14 @@ def number_range(text):
     if not sep:
         raise argparse.ArgumentTypeError(f"expected LO:HI, got {text!r}")
     return number(lo), number(hi)
+
+
+def signal_level(text):
+    """A level in dBm, as a phone tells them apart."""
+    level = number(text)
+    if not cell.LEVELS[0] <= level <= cell.LEVELS[1]:
+        raise argparse.ArgumentTypeError("a phone hears from {} to {} dBm, got {!r}".format(*cell.LEVELS, text))
+    return level
 
 
 def number_set(text):
@@ -144,6 +153,10 @@ def parse_args(argv=None, parser=None, **defaults):
     p.add_argument("--sim-card", type=Path, nargs="?", const=Path(), default=None, metavar="FILE",
                    help="start with a made-up SIM card in the slot (simcard.py), whose PIN is 1234; FILE keeps what "
                         "the phone writes on it for the next run, else each run has a new one (default: no card)")
+    p.add_argument("--cell", type=signal_level, nargs="?", const=-60, default=None, metavar="DBM",
+                   help="start a made-up GSM network around the phone, which exists only in the emulator (cell.py, "
+                        "network.py) and knows the card of --sim-card; DBM is how loud the nearer of its two cells is, "
+                        "-110 to -47 (default: no cell, so no coverage; -60 without DBM); OUT/network.log has what they say")
     p.add_argument("--memory-card", action="store_true",
                    help="start with an empty made-up memory card in the slot that the firmware looks for "
                         "(sdcard.py), though this phone has none (default: no card)")
