@@ -385,6 +385,7 @@ builds anyway.
     .venv/bin/python -I tools/below_l2.py                        # ps and kern
     .venv/bin/python -I tools/below_l2.py ps 0x8000-0xbfff ...   # segments and ranges
     .venv/bin/python -I tools/below_l2.py --counts kern          # only the counts
+    .venv/bin/python -I tools/below_l2.py --counts core          # the core of the user interface (docs/ui-core.csv)
 
 lists the functions that have no row at L2 or L3 in the ledger: address, bytes,
 whether a scenario executes them (`ran`) and what their row has, then the counts
@@ -448,6 +449,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/DECODERS.md](docs/DECODERS.md) | Firmware image formats and the voice library used during calls |
 | [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
 | [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
+| [docs/UI-CORE.md](docs/UI-CORE.md) | What every application uses: event loop, windows, messages, controls, drawing and fonts, with an example that runs |
 | [symbols/README.md](symbols/README.md) | Firmware symbol ledger and Ghidra workflow |
 | [registers/README.md](registers/README.md) | Hardware registers proven to be plain storage |
 
@@ -524,6 +526,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/interface.py`, `docs/interface/` | the windows, menus, lists and dial codes with their functions and where they lead: for Python, and checked against the dump (`make interface`) |
 | `tools/uitables.py`, `tools/uiflow.py` | the formats of those tables; follows the firmware's code to see where an entry leads |
 | `tools/uirun.py` | opens windows, chooses items and dials codes in the emulator, and looks whether the function named runs |
+| `tools/uiwindow.py` | windows of our own on the firmware's window manager: a list, an edit box and a text, and whether the messages come as [docs/UI-CORE.md](docs/UI-CORE.md) says (`make interface`) |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |

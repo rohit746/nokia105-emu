@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests of the tables of the interface (tools/uitables.py, uiflow.py,
-interface.py, uirun.py). They need no dump: the tables and the code here are
+interface.py, uirun.py, uiwindow.py). They need no dump: the tables and the code here are
 made up, and docs/interface/ is only compared with the ledger.
 
 usage: .venv/bin/python -I tests/test_interface.py   (make unit)
@@ -20,6 +20,7 @@ import tracks  # noqa: E402
 import uiflow  # noqa: E402
 import uirun  # noqa: E402
 import uitables as t  # noqa: E402
+import uiwindow  # noqa: E402
 from uiflow import Chosen, Flow, Memory  # noqa: E402
 
 RES = 1 << 30                   # what a text's or a picture's number has set
@@ -423,6 +424,73 @@ class Runs(unittest.TestCase):
         job, = uirun.item_jobs(ui, ())
         self.assertEqual((job.table, job.choice, sorted(job.expected)), (0x20, (6, 3), [0x34, 0x40]))
         self.assertEqual([job.table for job in uirun.window_jobs(ui, {2})], [0x24])
+
+
+class OwnWindow(unittest.TestCase):
+    """uiwindow: calls the firmware from Python, and compares the messages."""
+
+    class Phone(uiwindow.Program):
+        """Its registers and its stack, without a processor."""
+        functions = {"add": F | 1, "many": G}
+
+        def __init__(self):
+            self.frames, self.scripts, self.regs, self.stack = [], [], {uiwindow.SP: 0x1000}, {}
+            self.uc = SimpleNamespace(reg_write=self.regs.__setitem__, mem_write=self.stack.__setitem__)
+
+        def reg(self, register):
+            return self.regs.get(register, 0)
+
+    def start(self, generator, kept):
+        phone = self.Phone()
+        phone.frames.append(uiwindow.Frame(generator, 0x1000, BASE, kept))
+        phone.go_on(None)
+        return phone
+
+    def test_calls(self):
+        """The arguments go into four registers and then onto the stack, which
+        stays a multiple of 8; what the function returned goes to the generator."""
+        got = []
+
+        def window():
+            got.append((yield "add", 1, -2))
+            got.append((yield "many", 1, 2, 3, 4, 5, 6, 7))
+            return 9
+        phone = self.start(window(), None)
+        self.assertEqual([phone.reg(r) for r in uiwindow.REGISTERS[:2]], [1, 0xfffffffe])
+        self.assertEqual((phone.reg(uiwindow.PC), phone.reg(uiwindow.LR)), (F | 1, uirun.RECEIVE | 1))
+        phone.go_on(30)
+        self.assertEqual((phone.reg(uiwindow.SP), phone.stack[0x1000 - 16]), (0x1000 - 16, words(5, 6, 7)))
+        phone.go_on(40)
+        self.assertEqual((got, phone.frames), ([30, 40], []))
+        self.assertEqual([phone.reg(r) for r in (uiwindow.REGISTERS[0], uiwindow.PC, uiwindow.SP)], [9, BASE, 0x1000])
+
+    def test_script(self):
+        """A thread that a script borrowed gets all its registers back."""
+        def script():
+            yield "add", 7
+        kept = list(range(100, 100 + len(uirun.KEPT)))
+        phone = self.start(script(), kept)
+        self.assertEqual(phone.reg(uiwindow.REGISTERS[0]), 7)
+        phone.go_on(0)
+        self.assertEqual([phone.reg(r) for r in uirun.KEPT], kept)
+
+    def test_order(self):
+        """The first step that is missing, or not after the one before it."""
+        steps = ("opens", [("list", 1), (5, 2)]), ("key", [(5, 3)]), ("closes", [(5, 4)])
+        log = [("bar", 1), ("list", 1), (5, 2), (5, 9), (5, 3), (5, 4)]
+        self.assertIsNone(uiwindow.missing(log, steps))
+        self.assertEqual(uiwindow.missing([log[2], log[1], *log[3:]], steps), "opens")
+        self.assertEqual(uiwindow.missing([log[4], *log[:4], log[5]], steps), "key")
+        self.assertEqual(uiwindow.missing(log[:-1], steps), "closes")
+        self.assertEqual(uiwindow.missing([], steps), "opens")
+
+    def test_types(self):
+        """Who gets a type's messages: the function at 0x14 of the type's own."""
+        at = uiwindow.CONTROL_TYPES
+        types = b"".join(words(0x3e8 + i, 0, 0, BASE + 32 * i) for i in range(uiwindow.TYPES))
+        functions = b"".join(words(*[0] * 5, F + 16 * i | 1, 0, 0) for i in range(uiwindow.TYPES))
+        parts = SimpleNamespace(address=at, data=types), SimpleNamespace(address=BASE, data=functions)
+        self.assertEqual(uiwindow.message_functions(parts), {F + 16 * i: 0x3e8 + i for i in range(uiwindow.TYPES)})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,72 @@
+part,first,last,what
+registry,0x08000a0c,0x08000ed4,"the modules' menus, applets and settings; animations by handle"
+label,0x08006e6c,0x08007efe,"control 0x3f0, and how wide a text is"
+menu,0x08007f60,0x0800a3de,control 0x3eb: menus of groups and menus made by code
+menu grid,0x0803832c,0x08039b10,"the main menu's grid, kinds 3 and 9"
+input menus,0x08047dd4,0x08049730,windows with the input methods and languages; which method a language has
+dialog password,0x0804cf3c,0x0804e87c,"popups: password, numbers, a text, notes"
+draw,0x0805461c,0x08057956,"layers, rectangles, borders, lines, text on the screen"
+picture,0x08057970,0x0805964c,"control 0x3ea: pictures and animations, and photos in smaller copies"
+edit count,0x080596d0,0x0805b6e0,"what still fits into an edit box, by the kind of its characters; lists of numbers and names"
+form parts,0x0805b6e4,0x0805c130,"control 0x3fd: sizes, scroll and focus of what is inside"
+input control,0x0805c160,0x0805d276,control 0x3fb: the input method of a box
+rich text,0x0805d2bc,0x0805fa84,"control 0x3f5: texts, pictures and links in one flow"
+tip title,0x0805fa9c,0x080615f4,controls 0x3fa and 0x3f9: the tip and the title
+nodes,0x080675f4,0x08067a32,rings of nodes for lists of any kind; the packs that name windows
+font api,0x080895fc,0x08089dac,what the controls ask the font engine
+input symbols,0x0809ed24,0x080a1454,the window with the signs; Chinese input
+dialog choice,0x080a27e4,0x080a3234,popup: a choice of lines
+dialog time,0x080a3314,0x080a6728,popup: date and time
+picture decode,0x080b99a8,0x080ba4a8,"which decoder reads a picture, and turning one"
+form scroll,0x080ba608,0x080baa82,"control 0x3fd: how large its controls want to be, and its scroll bar"
+icon list,0x080bab18,0x080bd212,control 0x3f4: a grid of icons
+softkey,0x080bd2a0,0x080bd724,soft keys made of buttons
+font a,0x080e39b4,0x080e4c14,"font engine: the direction of a text, mirrored signs, where a line may end"
+input main,0x080e865c,0x080e9928,input methods that type letter by letter; the calls to the engine that guesses words
+icon grid,0x080eae30,0x080eb88a,"control 0x3f4: sizes, places, groups and scroll of icons"
+font b,0x080f7060,0x080f8d90,"font engine: runs of one direction, their order, and the places of glyphs"
+font c,0x080ff398,0x08103028,"font engine: draws glyphs; plain, Hebrew, Thai and Tibetan texts"
+font d,0x081099c8,0x08109f00,"font engine: finds scripts, languages and features in OpenType tables"
+colour,0x081109e8,0x08110a0a,writes a pixel; a square root
+predict,0x0815ea64,0x0817a5e4,"the engine that guesses words, for Latin letters and Chinese"
+dialog popup,0x08188b6c,0x0818a4f0,"popup: texts, questions, waiting, progress"
+form,0x08195d98,0x081977ba,"control 0x3fd: focus, keys and painting"
+list,0x081977e4,0x0819dddc,control 0x3e9
+controls,0x0819de10,0x0819fea4,controls 0x3ec and 0x3fc: the message box and the setting with its choices
+text control,0x0819feb4,0x081a12de,control 0x3ee: a text that scrolls
+timers,0x081a1372,0x081a18b8,timers of windows and controls
+tags,0x081ac00c,0x081ad232,reads the table of a window and makes its controls
+dialog volume,0x081d3a9a,0x081d3e96,popup: the volume
+input settings,0x081d4ebc,0x081d4fe8,the input methods and languages that the settings keep
+input text,0x081d505c,0x081d581a,"letters and words around the cursor, and which key has a character"
+dialog note,0x081d88f8,0x081d8a02,popup: a note
+links,0x081dbcf0,0x081dc7cc,"finds numbers, mail and web addresses in a text"
+button,0x081dc844,0x081dd660,control 0x3f2
+edit,0x081dd674,0x081e0fda,control 0x3e8
+form layout,0x081e1050,0x081e2876,control 0x3fd: places its controls
+progress,0x081e2928,0x081e34a4,control 0x3ed: progress bars and scroll bars
+status bar,0x081e34c8,0x081e4ab2,control 0x3f7
+tabs,0x081e4ad0,0x081e7412,control 0x3f6
+text lines,0x081e74ba,0x081e7874,"control 0x3ee: its lines, background and scroll"
+keys,0x081e7918,0x081e80f4,from the keypad's signal to a key's message; held keys
+node tree,0x081eb1d0,0x081ed044,"the tree of applets, windows and controls; rows and columns of pixels"
+shapes,0x081f21ac,0x081f3dd4,draws round and framed shapes with a shadow
+menu views,0x0820a360,0x0820d12e,menus that fill the window (kinds 1 and 2) and that pop up
+input handlers,0x08217244,0x082190d8,input methods that guess words
+dialog sim,0x0821f184,0x0821f2e0,popup: which SIM
+list lines,0x08223734,0x0822520a,"lines of lists, ready made"
+animation,0x0822a0b4,0x0822aecc,"control 0x3ea: frames, borders and painting"
+form tags,0x0822aede,0x0822b99a,tags of controls inside a form
+own drawing,0x0822ba08,0x0822be54,control 0x3fe: drawn by its window
+font e,0x0825543c,0x08257288,"font engine: fonts by script, kept glyphs, lines and how wide they are"
+input draw,0x0825aa78,0x0825b7fa,"the list of words over a box, and its keys"
+font f,0x0827231c,0x08273d64,"font engine: a glyph of a size, and lists of glyphs"
+dictionary,0x082773ec,0x082773ec,loads a dictionary of the engine that guesses words
+dictionary parts,0x0827a004,0x0827b58e,finds the parts of such a dictionary
+font g,0x082822b4,0x08283a30,"font engine: OpenType, the places of glyphs"
+font h,0x08284488,0x08285a4c,"font engine: OpenType, the places and the other shapes of glyphs"
+font i,0x082864b0,0x08287344,"font engine: OpenType, other shapes; kerning; Arabic; the letters of Indian scripts"
+font j,0x08288e6c,0x08288e6c,font engine: Indian scripts
+font k,0x08289e4c,0x08289e4c,font engine: the syllables of Khmer
+font l,0x0828a678,0x0828a678,font engine: Khmer
+blend,0x08297b12,0x08297be8,mixes pixels

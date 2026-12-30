@@ -7,6 +7,7 @@ usage: .venv/bin/python -I tools/below_l2.py [--counts] [RANGE ...]
     RANGE    0x8000-0xbfff    from the first address to the last
              0x8000-          to the end of its segment
              ps               a segment
+             core             the parts of the user interface's core (docs/ui-core.csv, docs/UI-CORE.md)
              without any: ps and kern
 
 One line for each function: its address, the bytes of its body, whether a
@@ -25,6 +26,7 @@ tracks first; with GHIDRA_HOME set as for that, the note is gone.
 It prints addresses, sizes, counts and our own names: nothing of the firmware.
 """
 import argparse
+import csv
 import re
 import sys
 from pathlib import Path
@@ -39,6 +41,7 @@ import options  # noqa: E402
 import tracks  # noqa: E402
 
 DEFAULT = "ps", "kern"
+CORE = ROOT / "docs/ui-core.csv"
 RANGE = re.compile(r"(0x[0-9a-f]{1,8})-(0x[0-9a-f]{1,8})?", re.IGNORECASE)
 HEAD = "", "functions", "below L2", "bytes", "executed"
 
@@ -53,6 +56,13 @@ class Function(NamedTuple):
     @property
     def below(self):
         return not (self.row and self.row.kind != "label" and self.row.level in ("L2", "L3"))
+
+
+def core(path=CORE):
+    """The RANGEs of the user interface's core: from the first function of a
+    part to the last one."""
+    with open(path, newline="") as f:
+        return [f"{row['first']}-{row['last']}" for row in csv.DictReader(f)]
 
 
 def asked(text, parts):
@@ -132,12 +142,12 @@ def build(program, runs, dump):
 def main():
     p = argparse.ArgumentParser(description=__doc__.partition("\n\n")[0])
     p.add_argument("ranges", nargs="*", metavar="RANGE", default=DEFAULT,
-                   help="0x8000-0xbfff, 0x8000- or a segment (default: ps kern)")
+                   help="0x8000-0xbfff, 0x8000-, a segment or core (default: ps kern)")
     p.add_argument("--counts", action="store_true", help="print only the counts")
     args = p.parse_args()
     dump = options.default_dump()
     program = tracks.main_program(dump)
-    ranges = [asked(text, program.parts) for text in args.ranges]
+    ranges = [asked(text, program.parts) for name in args.ranges for text in (core() if name == "core" else [name])]
     rows = ledger.load()
     runs, _ = tracks.cached_runs(dump)
     stats, same = build(program, runs, dump)

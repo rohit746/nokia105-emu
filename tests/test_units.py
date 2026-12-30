@@ -9064,6 +9064,19 @@ class BelowL2(TempDir):
             with self.assertRaises(SystemExit, msg=text):
                 below_l2.asked(text, self.PARTS)
 
+    def test_core(self):
+        """The core's ranges are those of its table, whose parts are functions
+        of the ledger, in order and apart."""
+        path = self.dir / "core.csv"
+        path.write_text("part,first,last,what\nlist,0x04000010,0x04000020,a list\n")
+        self.assertEqual(below_l2.core(path), ["0x04000010-0x04000020"])
+        with open(below_l2.CORE, newline="") as f:
+            ends = [int(row[end], 16) for row in csv.DictReader(f) for end in ("first", "last")]
+        known = {row.key[1] for row in ledger.load() if row.program == ledger.MAIN and row.kind != "label"}
+        self.assertEqual([hex(a) for a in ends if a not in known], [])
+        self.assertEqual(ends, sorted(ends))
+        self.assertTrue(all(last < first for last, first in zip(ends[1::2], ends[2::2])))
+
     def test_functions(self):
         """Every function that starts in a range, once, with the size of all
         parts of its body; at L2 or better, and not as a label, it isn't below."""
