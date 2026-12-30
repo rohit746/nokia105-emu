@@ -82,8 +82,9 @@ DATA = {0x00000020: 0x38, 0x00010836: 0x96, 0x04015f0c: 8, 0x080d2970: 4, 0x0811
 ARM_SWITCHES = ((0x040844a8, 0x040849fc, 64),)
 # where a function goes on after a conditional branch, past the checks it makes
 # before its push, which Ghidra's search for function starts takes for a
-# function: the place -> the function it is in
-INSIDE = {0x0402579a: 0x0402578e, 0x081ef532: 0x081ef52a}
+# function, or where a number that code compares with leads when Ghidra takes it
+# for the target of a call: the place in the main program -> the function it is in
+INSIDE = {0x0402579a: 0x0402578e, 0x081ef532: 0x081ef52a, 0x00001428: 0x000013b4}
 VENEER = 0xe51ff004         # ldr pc, [pc, #-4]: jumps to the address behind it
 BUILDS = 5                  # at most
 # what a build takes of the machine's memory beside Ghidra's heap (headless.heap()):
@@ -791,7 +792,7 @@ def grow(ghidra, program, folder, accesses=(), ran=(), shared=None, also=(), cop
     sources = [s.name for s in parts if s.name != "rsrc"]
     found, tried, targets, made, to_clear, to_resume, resumed = {}, set(), [], set(), [], [], set()
     for n in range(ROUNDS + 1):
-        places = [(place, function) for place, function in INSIDE.items() if inside(parts, place)] if n == 0 else ()
+        places = [(place, function) for place, function in INSIDE.items() if inside(parts, place)] if n == 0 and program.name == ledger.MAIN else ()
         (folder / "grow").write_text(gaps.plan(found, targets=targets, inside=places, clear=to_clear, resume=to_resume))
         listing = folder / f"listing{n}"
         ghidra.run("Grow.java", folder / "grow", listing, "bin", answer=listing)

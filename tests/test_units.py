@@ -9896,7 +9896,8 @@ class GapsEvidence(unittest.TestCase):
         with (tempfile.TemporaryDirectory() as tmp,
               mock.patch.object(tracks, "INSIDE", {0x04000024: 0x04000020, 0x08000000: 0x08000004})):
             tracks.grow(Steps(run), segments.Program(ledger.MAIN, parts, [], []), Path(tmp))
-        self.assertEqual(plans, ["inside\t0x4000024\t0x4000020\n", ""])
+            tracks.grow(Steps(run), segments.Program("bootrom", parts, [], []), Path(tmp))      # other code there
+        self.assertEqual(plans, ["inside\t0x4000024\t0x4000020\n", "", "", ""])
 
     def test_contradicted(self):
         """Data over bytes that ran, and code in no function over bytes read
