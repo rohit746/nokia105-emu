@@ -314,7 +314,7 @@ address,kind,name,module,level,evidence
 0x081ad43c,thumb,settings_old_profiles_open,settings,L1,opens window 26:00d9; inferred: it passes the table at 0x08117a3c
 0x081d3510,thumb,wallpaper_dots_write,settings,L2,"int (*path, length, *dots, size, *file): writes the wallpaper's dots, and behind them the 11 bytes of 0x08057e1e; inferred: from its code"
 0x081d3606,thumb,wallpaper_store,settings,L2,"int (*picture): writes a picture's dots to a drive with room for them, and its size, drive and kind to item 0x2c1; 0 when none has room; inferred: from its code"
-0x081d4ef2,thumb,text_language_get,settings,L2,"uint (void): reads the phone's language setting and returns the language its texts are written in; observed: runs; inferred: the rest, from its code"
+0x081d4ef2,thumb,text_language_get,settings,L3,"uint (void): reads the phone's language setting and returns the language its texts are written in; observed: tools/drivers.py day --module settings: returns 0x20; inferred: the rest, from its code"
 0x081d4fb6,thumb,keypad_method_get,settings,L2,"ushort (void): item 0x2d2, 1 without it; inferred: from its code"
 0x081d4fe8,thumb,input_settings_reset,settings,L2,void (void): writes the settings of the text input as they are at first; inferred: from its code
 0x081d7244,thumb,settings_old_ring_form_window,settings,L1,"int (window, message, argument): the form with a profile's ring and message tone; the function of window 26:006c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a54cc, what it calls and the texts it shows"

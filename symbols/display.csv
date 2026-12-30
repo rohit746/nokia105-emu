@@ -48,5 +48,5 @@ address,kind,name,module,level,evidence
 0x04379380,label,display_layer_handles,display,L1,"inferred: five words, 0x0822a0b6 keeps a handle for each layer"
 0x0822a0b4,thumb,display_nothing,display,L2,void (void): empty; the kernel's painting of the display calls it; inferred: from its code
 0x0822a0b6,thumb,display_layer_note,display,L2,"bool (8, layer, handle): keeps the handle of one of five layers; inferred: from its code"
-0x0822a0ce,thumb,display_turn_value_get,display,L2,"uint (turn): the value the display driver has for one of three positions; observed: runs; inferred: the rest, from its code"
+0x0822a0ce,thumb,display_turn_value_get,display,L3,"uint (turn): the value the display driver has for one of three positions; observed: tools/drivers.py tour --module display: returns 0x1; inferred: the rest, from its code"
 0x0822a0f2,thumb,display_turn_byte_get,display,L2,uint (void): the byte at 0x04304ef0; inferred: from its code
