@@ -134,8 +134,8 @@ host is the end: after another 16,000 ticks main stays at `0x00001528`
 **Hand-over** (observed): `0x000013b4` copies the signature block from
 `0x00010200` to internal SRAM. With secure boot, `boot1:0x04231478` opens the
 RSA signature and compares its SHA-1 with that of the firmware from `0x00010400`
-on, 5.7 million blocks of work (`secure`); a wrong one ends in a loop
-(inferred). It then resets the flash, turns the MMU and the caches off
+on, 5.7 million blocks of work (`secure`); a wrong one ends in a loop at
+`0x00001410` ([PATCHING.md](PATCHING.md#what-the-start-checks)). It then resets the flash, turns the MMU and the caches off
 (`0x000049d4`) and `boot1:0x40008c84` jumps to `0x00010400`.
 
 ## Firmware, up to the kernel
@@ -165,7 +165,8 @@ starts the LZMA engine (`0x00022850`).
 
 `iram:0x400001a0` finds stream 0 in the flash (`0x00022956`), 441,185 bytes at
 `0x0030e108`, and has the engine decode it to 771,604 bytes at `0x04000000`
-(`0x00022a38`). It runs from internal SRAM.
+(`0x00022a38`). It runs from internal SRAM. That size is a constant in it: more ends in an
+assertion at `iram:0x400001d0`.
 
 ### Why the last run ended
 
@@ -309,6 +310,6 @@ module's matter, not the boot path's.
   (`0x00004b40`), and nothing in the firmware says which it is. The emulated chip gives 0,
   for which `0x00002e70` finds none, so the stage takes the first words of the flash for
   timings (docs/HARDWARE.md, "PSRAM controller").
-- The ends of failures: no run has a wrong RSA signature, a kernel that doesn't
+- The ends of failures: no run has a kernel that doesn't
   unpack or an address in no region.
 - The start modes other than 0 and the reasons to be on other than the power key.

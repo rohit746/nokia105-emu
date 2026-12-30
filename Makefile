@@ -35,9 +35,9 @@ PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, the messages, the DSP's mailbox, its program and its ROM, the resources, the
 # interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
-# its messages and its calls against your dump, then the regression scenarios
+# its messages and its calls against your dump, a changed image in the emulator, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms calls
+test: unit veneers messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms calls patch
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -62,6 +62,7 @@ unit: all
 	$(PYTHON) -I tests/test_network.py
 	$(PYTHON) -I tests/test_messages.py
 	$(PYTHON) -I tests/test_calls.py
+	$(PYTHON) -I tests/test_patch.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -152,6 +153,11 @@ sms: all
 calls: all
 	$(PYTHON) -I tools/call_runs.py check
 
+# a text, a picture and a function of ours in the firmware: the flash built again, started, and looked for each
+# (needs clang)
+patch: all
+	$(PYTHON) -I tools/patch.py check
+
 # symbols/veneer.csv against the firmware
 veneers: all
 	$(PYTHON) -I tools/veneers.py check
@@ -172,4 +178,4 @@ clean:
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so \
 		libfullrate.dylib libfullrate.so
 
-.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls veneers rebuild test-update
+.PHONY: all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update

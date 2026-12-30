@@ -10,11 +10,12 @@ streams (docs/FLASH.md). nvstore.py does the same for the storage behind it.
 usage: .venv/bin/python -I tools/flashimage.py check [--dump DIR]
                                          build the flash of the dump again and compare (make image)
 
-What encode() can't make is the signature: whoever changes the image needs a boot stage
-that doesn't ask for it. The code is one run of bytes for each segment. check prints
-sizes and yes or no, nothing of the firmware.
+What encode() can't make is the signature. The first stage asks for it only when the fuses say so
+(docs/PATCHING.md, which has the way to a changed image that starts). The code is one run of bytes for
+each segment. check prints sizes and yes or no, nothing of the firmware.
 """
 import argparse
+import concurrent.futures
 import struct
 import sys
 from dataclasses import dataclass
@@ -175,11 +176,15 @@ def read_pages(data):
     return b"".join(unpack_stream(data, place) for place in places), header
 
 
+PACKERS = 4                 # beside other work on the machine
+
+
 def write_pages(contents, header, page):
     out, places = bytearray(PAGES.size), []
-    for at in range(0, len(contents), page):
-        places.append(len(out))
-        out += filled(lzma_pack.pack(contents[at:at + page]))
+    with concurrent.futures.ThreadPoolExecutor(PACKERS) as pool:       # the encoder is in C, so they do run side by side
+        for stream in pool.map(lzma_pack.pack, (contents[at:at + page] for at in range(0, len(contents), page))):
+            places.append(len(out))
+            out += filled(stream)
     out[:PAGES.size] = PAGES.write({**header, "size": len(out), "count": len(places)})
     return bytes(out) + struct.pack(f"<{len(places)}I", *places)
 
@@ -190,6 +195,7 @@ CODE = ("boot1_vectors", "boot1_vector_targets", "boot1_code", "boot1_constants"
 STAGES = {"boot1_scatter_table": ("boot1_psram", "boot1_psram_data", "boot1_iram0", "boot1_iram0_data", "boot1_iram3", "boot1_iram9"),
           "segments_table": ("kern_data", "kern_data2", "iram0", "iram2")}      # what each table loads, in order
 PACKED = {"boot1_iram9", "kern_data2"}
+LARGEST = {"user": 0x500000, "rsrc": 0x400000}      # the regions at 0x00028ab4 have no more addresses for them
 
 
 @dataclass
@@ -243,8 +249,17 @@ class Image:
             parts=parts, kernel_part=KERNEL_PART.read(at("kern_descriptor")), pages=[user_pages, rsrc_pages],
             user=user, rsrc=rsrc, kernel=unpack_stream(flash, found["kern"][0]))
 
+    def rooms(self):
+        """name -> (how many bytes the part has, how many it can have) where it is decoded to. The code that unpacks
+        the kernel has its size as a constant and stops at a larger one (iram:0x400001a0)."""
+        return {"user": (len(self.user), LARGEST["user"]), "rsrc": (len(self.rsrc), LARGEST["rsrc"]),
+                "kernel": (len(self.kernel), self.kernel_part["unpacked"])}
+
     def encode(self, flash):
         """The 4 MB: the firmware from these parts, the storage and the IMEI backup from flash."""
+        for name, (size, most) in self.rooms().items():
+            if size > most:
+                raise ValueError(f"{name} has {size} bytes, and the phone takes {most} at most")
         limit = self.layouts[0]["parameters"]
         backup = slice(self.places["boot_header"] + BOOT_HEADER.size, self.places["boot_header"] + BOOT_HEADER.size + flashmap.IMEI_BACKUP)
         out = bytearray(b"\xff" * limit + flash[limit:])
