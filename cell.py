@@ -61,8 +61,7 @@ class Channel:
     def _link(self, sapi):
         if sapi not in self.links:
             self.links[sapi] = lapdm.Link(sapi, lambda message: self.connection.received(message, sapi),
-                                          lambda message: self._opened(message, sapi), lambda: self._closed(sapi),
-                                          lapdm.INFO_FAST if sapi == lapdm.SIGNALLING else lapdm.INFO_SLOW)
+                                          lambda message: self._opened(message, sapi), lambda: self._closed(sapi))
         return self.links[sapi]
 
     def _opened(self, message, sapi):
@@ -91,17 +90,18 @@ class Channel:
     # on the air
 
     def down(self):
-        """The next block for the phone."""
-        frame = self.links[lapdm.SIGNALLING].next(self.now)
-        return lapdm.pack(frame) if frame else lapdm.empty()
+        """The next block for the phone. While it has no traffic channel its short
+        messages go here too (24.011 2.2), and before the end of the connection."""
+        for sapi in sorted(self.links, reverse=True):
+            frame = self.links[sapi].next(self.now)
+            if frame:
+                return lapdm.pack(frame)
+        return lapdm.empty()
 
     def slow_down(self):
         """And on the slow channel, which begins with the power and the timing
-        advance: a message of the other link, or system information (44.018 3.4.1.1)."""
-        link = self.links.get(lapdm.SHORT_MESSAGES)
-        frame = link.next(self.now) if link else None
-        if not frame:
-            frame = lapdm.Frame(lapdm.SIGNALLING, True, lapdm.UI, self.cell.beside[self.cell.now // 102 % 2])
+        advance: system information (44.018 3.4.1.1)."""
+        frame = lapdm.Frame(lapdm.SIGNALLING, True, lapdm.UI, self.cell.beside[self.cell.now // 102 % 2])
         return bytes([FULL_POWER, ADVANCE]) + lapdm.pack(frame, 21)
 
     def came(self, data, cipher):

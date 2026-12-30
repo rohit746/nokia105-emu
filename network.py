@@ -17,9 +17,13 @@ and doesn't need to know of cells or of the DSP:
       handler(connection, message)        gets the messages of that protocol; the phone asks for the first
                                           connection itself (CM SERVICE REQUEST), which is refused while nobody
                                           takes its service
-  network.page(imsi, then)                calls a phone, and then(connection) when it has answered
+  network.page(imsi, then, lost)          calls a phone, and then(connection) when it has answered, or lost() when it hasn't;
+                                          at once if it is on a channel already
+  network.arrived                         a list of functions to call with the IMSI of a phone that has registered
   connection.send(message, sapi)          a message for the phone; sapi 3 for short messages (lapdm.py)
   connection.release()                    the end; the handler has to say so
+  connection.hold(), connection.done()    or it says when it begins and ends something, and the last one's end is the
+                                          connection's. What the phone asked for holds it already
   connection.ended                        a list of functions to call when it is over
 """
 import collections
@@ -60,6 +64,9 @@ class Connection:
         self.wanted = None          # (protocol, type), and since when
         self.since = 0
         self.releasing = False
+        self.secured = False        # it is known who the phone is, and the air is ciphered
+        self.uses = 0               # how many things go on
+        self.promised = None        # the protocol that the phone asked for last; whoever takes it may clear it
         self.ended = []
 
     def send(self, message, sapi=lapdm.SIGNALLING):
@@ -71,6 +78,14 @@ class Connection:
             self.releasing = True
             self.send(gsm.channel_release(cause))
             self.channel.release()
+
+    def hold(self):
+        self.uses += 1
+
+    def done(self):
+        self.uses -= 1
+        if self.uses < 1:
+            self.release()
 
     # what the channel says
 
@@ -107,6 +122,7 @@ class Connection:
         """The channel is gone."""
         self.releasing = True
         self.work = self.wanted = None
+        self.network.connections.remove(self)
         for function in self.ended:
             function()
         self.ended = []
@@ -121,7 +137,9 @@ class Network:
         self.members = {who.imsi: Member(who) for who in subscribers}
         self.services = {}
         self.cells = []
-        self.called = collections.defaultdict(list)     # IMSI -> what to do when the phone answers
+        self.connections = []
+        self.called = collections.defaultdict(list)     # IMSI -> what to do when the phone answers, and when it doesn't
+        self.arrived = []
         self.numbers = 0                                # how many challenges and TMSIs were made
 
     def note(self, who, message, connection=None):
@@ -146,7 +164,8 @@ class Network:
 
     def connect(self, channel):
         """A phone has got a channel of its own."""
-        return Connection(self, channel)
+        self.connections.append(Connection(self, channel))
+        return self.connections[-1]
 
     def made(self, what, size):
         """Bytes that nobody can guess, but the same in each run."""
@@ -210,6 +229,7 @@ class Network:
             connection.send(gsm.cipher_command(self.algorithm))
             connection.channel.cipher(self.algorithm, member.key)
             yield gsm.RADIO, gsm.CIPHER_COMPLETE
+        connection.secured = True
         return True
 
     def register(self, connection):
@@ -220,23 +240,35 @@ class Network:
         member.tmsi, member.registered, member.cell = tmsi.value, True, connection.channel.cell
         connection.send(gsm.information(self.name, self.short_name))
         connection.release()
+        for function in self.arrived:
+            function(member.subscriber.imsi)
 
     def service(self, connection, request):
         """The phone wants something: whoever takes it gets its messages."""
         if SERVICE_OF.get(request.service) not in self.services:
             connection.send(gsm.service_reject(SERVICE_NOT_SUPPORTED))
-            connection.release()
-        elif (yield from self.secure(connection, request)) and not self.algorithm:
-            connection.send(gsm.service_accept())       # else the cipher says it: 24.008 4.5.1.1
+            if not connection.uses:
+                connection.release()
+            return
+        ciphered = self.algorithm and not connection.secured
+        if connection.secured or (yield from self.secure(connection, request)):
+            connection.hold()
+            connection.promised = SERVICE_OF[request.service]
+            if not ciphered:                            # else the cipher says it: 24.008 4.5.1.1
+                connection.send(gsm.service_accept())
 
     # calling a phone
 
-    def page(self, imsi, then=lambda connection: connection.release()):
+    def page(self, imsi, then=lambda connection: connection.release(), lost=lambda: None):
         """Have the cells call a phone; whether it is registered, else nobody is called."""
         member = self.members.get(imsi)
         if not member or not member.registered:
             return False
-        self.called[imsi].append(then)
+        there = next((c for c in self.connections if c.member is member and c.secured and not (c.work or c.releasing)), None)
+        if there:
+            then(there)
+            return True
+        self.called[imsi].append((then, lost))
         identity = gsm.Identity(gsm.TMSI, member.tmsi) if member.tmsi else gsm.Identity(gsm.IMSI, imsi)
         for cell in self.cells:
             cell.page(imsi, identity)
@@ -244,15 +276,17 @@ class Network:
 
     def unanswered(self, imsi):
         """A cell has called for long enough."""
-        self.called.pop(imsi, None)
+        waiting = self.called.pop(imsi, [])
         for cell in self.cells:
             cell.page_ends(imsi)
+        for _, lost in waiting:
+            lost()
 
     def answered(self, connection):
         waiting = self.called.pop(connection.member.subscriber.imsi, [])
         for cell in self.cells:
             cell.page_ends(connection.member.subscriber.imsi)
-        for then in waiting:
+        for then, _ in waiting:
             then(connection)
         if not waiting:
             connection.release()

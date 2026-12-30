@@ -13,7 +13,9 @@ and right soft keys, Backspace = right soft key, c = call (green),
 Escape = end/power (red), 0-9 * # = keypad, h = plug/unplug a headset,
 p = plug/unplug the charger, - and = = battery 0.1 V lower/higher,
 s = screenshot, r = start/stop recording, t = show/hide what the kernel is
-doing: a second window with its tasks, queues, timers and memory pools.
+doing: a second window with its tasks, queues, timers and memory pools,
+m = short messages, with --sim-card and --cell: a window with what the phone
+sent and got, where you can send it one.
 
 The screen dims and darkens with the phone's backlight, the key labels
 glow while the keypad backlight is on, and the torch lights up on the top
@@ -52,6 +54,7 @@ import emu  # noqa: E402
 import lcd  # noqa: E402
 import lights  # noqa: E402
 import skin  # noqa: E402
+import sms  # noqa: E402
 
 KEYS = {
     "Up": "up", "Down": "down", "Left": "left", "Right": "right",
@@ -64,7 +67,7 @@ KEYS = {
     **{f"KP_{d}": str(d) for d in range(10)},
 }
 HELP = ("arrows  Enter=select  [ ]=soft keys  c=call  Esc=end  0-9 * #  h=headset  p=charger  "
-        "-/= battery  s=screenshot  r=record  t=tasks")
+        "-/= battery  s=screenshot  r=record  t=tasks  m=messages")
 BATTERY_KEYS = {"minus": -100, "KP_Subtract": -100, "equal": 100, "plus": 100, "KP_Add": 100}
 # a key release this soon after its press is taken as autorepeat
 REPEAT_MS = 40
@@ -117,6 +120,54 @@ class Tasks:
         if machine.stop_reason is None and time.monotonic() >= self.next_look:
             self.next_look = time.monotonic() + LOOK_S
             machine.request_look()
+
+
+class Messages:
+    """The window with the short messages of the made-up network (sms.py): what
+    the phone sent and got, and a line to send it one."""
+
+    def __init__(self, root, send, close, sender="+15550100101"):
+        self.top = tk.Toplevel(root)
+        self.top.title("Messages of the made-up network")
+        self.top.protocol("WM_DELETE_WINDOW", close)
+        self.top.bind("<Escape>", lambda _: close())
+        self.send, self.shown = send, None
+        self.list = tk.Text(self.top, font=("Menlo", 11), width=70, height=20, wrap="word", state="disabled")
+        self.list.pack(fill="both", expand=True)
+        line = tk.Frame(self.top)
+        line.pack(fill="x")
+        tk.Label(line, text="From").pack(side="left")
+        self.sender, self.text = tk.Entry(line, width=14), tk.Entry(line)
+        self.sender.insert(0, sender)
+        self.sender.pack(side="left")
+        self.text.pack(side="left", fill="x", expand=True)
+        self.text.bind("<Return>", lambda _: self.submit())
+        tk.Button(line, text="Send to the phone", command=self.submit).pack(side="right")
+        self.problem = tk.Label(self.top, anchor="w", fg="red")
+        self.problem.pack(fill="x")
+        self.text.focus_set()
+
+    def submit(self):
+        sender, text = self.sender.get().strip(), self.text.get()
+        if not text:
+            return
+        try:
+            sms.check(sender, text)
+        except ValueError as e:
+            self.problem.configure(text=str(e))
+            return
+        self.problem.configure(text="")
+        self.send(sender, text)
+        self.text.delete(0, "end")
+
+    def refresh(self, messages):
+        lines = [f"{m.time:%H:%M}  {m.way()}, {m.state}\n    {m.text}\n" for m in list(messages)]
+        if lines != self.shown:
+            self.shown = lines
+            self.list.configure(state="normal")
+            self.list.replace("1.0", "end", "".join(lines))
+            self.list.configure(state="disabled")
+            self.list.see("end")
 
 
 class Window:
@@ -177,6 +228,7 @@ class Window:
         self.screen_image = None    # and as shown in the window
         self.recording = None   # [(wall time, screen)] while recording
         self.tasks = None       # the window that shows them, while it is open
+        self.messages = None    # the window of messages, while it is open
         self.notice = None      # (text, until wall time) for the status line
         self.root.bind("<KeyPress>", self.on_press)
         self.root.bind("<KeyRelease>", self.on_release)
@@ -205,8 +257,8 @@ class Window:
         if event.keysym in ("s", "r"):
             (self.screenshot if event.keysym == "s" else self.toggle_recording)()
             return
-        if event.keysym == "t":
-            self.toggle_tasks()
+        if event.keysym in ("t", "m"):
+            (self.toggle_tasks if event.keysym == "t" else self.toggle_messages)()
             return
         name = KEYS.get(event.keysym)
         if name is None:
@@ -273,6 +325,22 @@ class Window:
             self.tasks.top.destroy()
             self.tasks = None
 
+    def toggle_messages(self):
+        if self.messages is not None:
+            self.messages.top.destroy()
+            self.messages = None
+        elif self.m.centre is None:
+            self.notice = ("no network: start with --sim-card --cell", time.monotonic() + 4)
+        else:
+            self.messages = Messages(self.root, self.send_message, self.toggle_messages)
+
+    def send_message(self, sender, text):
+        """A phone that is off gets it when it registers again."""
+        if self.m.stop_reason is None:
+            self.m.inject("message", (sender, text))
+        else:
+            self.m.centre.send(sender, text)
+
     def light(self, name, state):
         if name in self.lit:
             self.canvas.itemconfigure(self.lit[name], state=state)
@@ -337,6 +405,8 @@ class Window:
                                    + "  ".join([state] + notes))
         if self.tasks is not None:
             self.tasks.refresh(self.m)
+        if self.messages is not None:
+            self.messages.refresh(self.m.centre.messages)
         if not self.closing:
             self.root.after(40, self.refresh)
 
