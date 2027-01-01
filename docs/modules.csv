@@ -151,7 +151,9 @@ crypto,0x081081f4,0x08109878,0,"elliptic curves: points, keys, shared secrets; a
 midi,0x08109ff4,0x0810a2e0,0,"the MIDI synthesizer's inner loops: waves, noise, filter"
 settings,0x0810a490,0x0810a598,0,settings of the headset
 jpeg,0x0810a5a8,0x0810a5cc,0,a bit stream's register for JPEG
-jpeglib,0x0810a61c,0x0810eb96,0,"the JPEG library in software: markers, Huffman, transforms, colours, buffers"
+jpeglib,0x0810a61c,0x0810c53e,0,"the JPEG library in software: writer and reader of a file, entropy decoder in passes, memory"
+crypto,0x0810c580,0x0810c9a2,1,base64 for the keys in text; digits of large numbers
+jpeglib,0x0810c9bc,0x0810eb96,1,"the JPEG library in software: coefficients, colours, entropy decoder, transforms, memory of its own"
 libc,0x0810ed18,0x0810ed3c,0,setjmp and longjmp
 image,0x0810ed68,0x0810edf8,0,turns a picture's planes for the image block
 pay,0x0810ee60,0x0810eea8,0,numbers for the payments' random

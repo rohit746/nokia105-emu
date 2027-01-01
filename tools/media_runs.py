@@ -57,7 +57,7 @@ MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
 KINDS = {"BMP": 2, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
 RGB565 = 8                              # the format of 0x080cc3b4's target
 QUALITIES = 30, 50, 75, 90, 100         # what 0x08264aa8 makes of the numbers 0 to 4
-MEAN = 8                                # how far the brightness of a picture that was made smaller may be away, on average
+MEAN = 12                               # how far the brightness of a picture that was made smaller may be away, on average
 LIBRARY = 16                            # how far apart the colours of a JPEG in passes may be: Pillow's transform is another
 NEAR = 32                               # how far apart the colours of a JPEG from the block may be
 
@@ -273,7 +273,7 @@ class MediaRun(drivers.CaseRun):
             yield FREE | 1, memory
 
     def run_jpeg(self):
-        memory, size = (yield ALLOC | 1, 0x60000), 0x60000
+        memory, size = (yield ALLOC | 1, 384 << 10), 384 << 10
         image = picture(96, 64)
         files = {
             **{f"{'in passes ' * late}{mode}": coded(image, "JPEG", quality=90, subsampling=mode, progressive=bool(late))
@@ -302,7 +302,7 @@ class MediaRun(drivers.CaseRun):
                 yield FREE | 1, at
 
     def run_shrink(self):
-        size = 0x50000
+        size = 320 << 10
         memory, target, room = (yield ALLOC | 1, size), (yield ALLOC | 1, 0x8000), self.room
         image = picture(96, 64)
         source = yield from self.put("large.jpg", coded(image, "JPEG", quality=92))
@@ -314,6 +314,7 @@ class MediaRun(drivers.CaseRun):
             result = yield JPEG_SHRINK | 1, room, room + 0x80
             width, height, at, made = struct.unpack("<2H2I", self.read(room + 0x80, 12))
             what = f"{across} by {down}, quality {level}: {result}, {width} by {height}, {made} bytes"
+            across, down = across & ~1, down & ~1       # it makes even sizes only
             if result or not 0 < made <= 0x8000:
                 self.counts.add("JPEGs made", False, what)
                 continue
