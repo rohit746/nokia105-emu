@@ -374,9 +374,9 @@ address,kind,name,module,level,evidence
 0x0828f8c8,arm,blit_a5_on_a8,image,L2,"void (has_clear, clear, *to, *from, step_from, step_to, width, height, strength): turns strengths of 5 bits, the lowest of a half word, into 8 bits, by one strength for all; a clear value stays out if there is one; inferred: from its code"
 0x0828f994,arm,blit_rgb565_and_argb_convert,image,L2,"void (*to, *from, step_to, step_from, width, height, _, back): turns 16 bits into 32, or back; inferred: from its code"
 0x0829784c,arm,picture_turn_draw_16_one_colour,image,L2,"void (void): jumps into the flash at its second address, where no function starts: what should draw a line of a turned picture isn't in this firmware; inferred: from its code"
-0x08297854,arm,picture_turn_draw_16,image,L2,"void (void): the same, to another place there; inferred: from its code"
-0x0829785c,arm,picture_turn_draw_mixed,image,L2,"void (void): the same, to another place there; inferred: from its code"
-0x08297864,arm,picture_turn_draw_32_cleared,image,L2,"void (void): the same, to another place there; inferred: from its code"
-0x0829786c,arm,picture_turn_draw_32,image,L2,"void (void): the same, to another place there; inferred: from its code"
+0x08297854,arm,picture_turn_draw_16,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture on both sides with 16 bits a pixel; inferred: from its code"
+0x0829785c,arm,picture_turn_draw_mixed,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 16 bits a pixel on one side and 32 on the other; inferred: from its code"
+0x08297864,arm,picture_turn_draw_32_cleared,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 32 bits a pixel on both sides and the rest cleared; inferred: from its code"
+0x0829786c,arm,picture_turn_draw_32,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 32 bits a pixel on both sides; inferred: from its code"
 0x08297c64,thumb,gif_byte_get,image,L3,"int (void): the next byte of a GIF, filling the buffer when it is used up; -1 at the end; observed: tools/media_runs.py pictures: returns 0x2c; inferred: the rest, from its code"
 0x082c46c0,label,bmp_dither_table,image,L1,inferred: the same for 0x082350d8
