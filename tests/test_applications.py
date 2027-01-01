@@ -15,10 +15,10 @@ import applications as a  # noqa: E402
 import interface  # noqa: E402
 import ledger  # noqa: E402
 
-WINDOW, LINE, ITEM, CODE, SIGNAL = 0x08000010, 0x08000020, 0x08000030, 0x08000040, 0x08000050
+WINDOW, LINE, ITEM, CODE, SIGNAL = (0x50000000 + 16 * n for n in range(1, 6))
 
 
-def window(ident, function, table="0x0829c000", controls="", menus="", opened_by=""):
+def window(ident, function, table="0x50001000", controls="", menus="", opened_by=""):
     return interface.WindowRow(ident, table, function and f"0x{function:08x}", "", "", "", "", menus, controls, opened_by, "", "")
 
 
@@ -44,11 +44,11 @@ class List(unittest.TestCase):
         ways = {f: a.first_way(f, kinds, by, ui) for f, (kinds, by) in a.entry_points(ui, [(0x901, 0x904, SIGNAL)], []).items()}
         self.assertEqual(ways, {
             WINDOW: "open 12:0001; s; R", LINE: f"open 12:0001; call 0x{LINE:08x}; s",
-            ITEM: "open 12:0001@0x0829c000; choose 12:0006/12:0002; s", CODE: "dial *#1#", SIGNAL: "signal 0x901"})
+            ITEM: "open 12:0001@0x50001000; choose 12:0006/12:0002; s", CODE: "dial *#1#", SIGNAL: "signal 0x901"})
 
     def test_the_old_list_keeps_its_ways_and_loses_what_is_gone(self):
         row = SimpleNamespace(module="calendar", name="calendar_window")
-        gone = a.Entry("torch", "0x08000099", "line", "", "s", "ran")
+        gone = a.Entry("torch", "0x50000099", "line", "", "s", "ran")
         old = [a.Entry("torch", f"0x{WINDOW:08x}", "window", "12:0001", "s; s", "ran; s: opens 12:0001"), gone]
         found = {e.function: e for e in a.listed(made_up(), {WINDOW: row}, [], [], old)}
         self.assertNotIn(gone.function, found)

@@ -485,11 +485,14 @@ def counts(entries, rows):
                f"{len(some) - level['L2'] - level['L3']:9}{level['L2']:5}{level['L3']:5}{sum(bool(e.shows) for e in some):5}")
 
 
+CODE = re.compile(r" \(0x[0-9a-f]{8}\)|(, called| at| in)+ 0x[0-9a-f]{8}")       # where in the firmware: fault.txt is for that
+
+
 def result(found):
     """A run as the file has it: that the function ran, and what each step showed that none before it did."""
     end, ran, steps = found
     shown = [f"{step.split()[0]}: {said(log)}" for step, log in steps if said(log)]
-    return "; ".join(["ran" if ran else "did not run", *shown, *([f"the phone stopped: {end}"] if end else [])])
+    return "; ".join(["ran" if ran else "did not run", *shown, *([f"the phone stopped: {CODE.sub('', end)}"] if end else [])])
 
 
 def changed():
