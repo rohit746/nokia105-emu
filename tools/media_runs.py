@@ -17,6 +17,7 @@ Nothing here comes from the firmware: the pictures are gradients with a disc,
 the sounds are tones.
 """
 import argparse
+import cmath
 import concurrent.futures
 import contextlib
 import io
@@ -47,12 +48,15 @@ CASES = {
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
     "recorder": "a tone through the encoder of the recorder, which writes ADPCM: our decoder gets it back",
     "midi": "a MIDI file through the same: the pitch of its notes",
+    "voice": "a tone through parts of the library for the voice of a call, against the same arithmetic here",
 }
 ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
 HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
 JPEG_DECODE, JPEG_SHRINK = 0x080cc3b4, 0x080cc148
 SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
 ADPCM_START, ADPCM_RATE, ADPCM_ENCODE, ADPCM_HEAD = 0x0826613a, 0x0826615a, 0x08265fe8, 0x082661e8
+RX_MEMORY, RX_OPEN, RX_RUN = 0x04090778, 0x040903ac, 0x04090984        # ARM code, unlike the others
+BIQUAD_OPEN, BIQUAD, CLIP, FFT, FFT_BACK = 0x04089fb8, 0x04081428, 0x0408ad60, 0x0408a34c, 0x0408a724
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
 PIECE = 160                             # samples in one
 MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
@@ -245,6 +249,28 @@ def lines_of_file(what, height):
         file = [*range(0, height, 8), *range(4, height, 8), *range(2, height, 4), *range(1, height, 2)]
         return [file.index(y) for y in range(height)]
     return range(height)
+
+
+def high_pass(pitch, rate):
+    """(b, a) of a Butterworth filter of the second order: y[n] = b x[n...] - a[1:] y[n - 1...]."""
+    w = math.tan(math.pi * pitch / rate)
+    scale = 1 + math.sqrt(2) * w + w * w
+    return (1 / scale, -2 / scale, 1 / scale), (1, 2 * (w * w - 1) / scale, (1 - math.sqrt(2) * w + w * w) / scale)
+
+
+def filtered(samples, b, a):
+    x1 = x2 = y1 = y2 = 0
+    for x in samples:
+        y = b[0] * x + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2
+        x1, x2, y1, y2 = x, x1, y, y1
+        yield max(-0x8000, min(0x7fff, y))
+
+
+def transform(numbers, points):
+    """The Fourier transform of complex numbers, divided by how many there are."""
+    given = [complex(*numbers[2 * n:2 * n + 2]) for n in range(points)]
+    found = [sum(v * cmath.exp(-2j * math.pi * k * n / points) for n, v in enumerate(given)) / points for k in range(points)]
+    return [part for v in found for part in (v.real, v.imag)]
 
 
 def far(drawn, image):
@@ -506,6 +532,53 @@ class MediaRun(drivers.CaseRun):
         each = [abs(a - b) for a, b in zip(heard[20:], samples[20:])]       # it starts with the smallest step
         self.counts.add("its samples, within 2% of the peak on average", len(heard) > len(samples) - 2 * ima_samples(block, 1)
                         and sum(each) < 160 * len(each), f"{len(heard)} of {len(samples)}, {sum(each) / len(each):.0f}")
+
+    def run_voice(self):
+        room, counts = self.room, self.counts
+        sound = [a + b for a, b in zip(tone(8000, 1000, 40, 9000), tone(8000, 120, 40, 9000))]
+        source, target = (yield ALLOC | 1, 0x800), (yield ALLOC | 1, 0x800)
+
+        def put(samples, form="h"):
+            self.uc.mem_write(source, struct.pack(f"<{len(samples)}{form}", *samples))
+
+        def taken(count, at=target, form="h"):
+            return list(struct.unpack(f"<{count}{form}", self.read(at, struct.calcsize(form) * count)))
+        # the whole receiving side, as T_LVVE opens it, with everything off as it is at first
+        self.uc.mem_write(room, struct.pack("<I2H", 0, 8, 0))
+        result = yield RX_MEMORY, 0, room + 0x20, room
+        for i in range(4):
+            size, = self.words(room + 0x20 + 12 * i, 1)
+            if size:
+                self.uc.mem_write(room + 0x28 + 12 * i, struct.pack("<I", (yield ALLOC | 1, size)))
+        self.uc.mem_write(room + 0x10, bytes(4))
+        opened = yield RX_OPEN, room + 0x10, room + 0x20, room
+        put(sound)
+        ran = yield RX_RUN, self.words(room + 0x10, 1)[0], source, room + 0x80, target, len(sound)
+        counts.add("the receiving side with all off gives back what it got", (result, opened, ran) == (0, 0, 0) and taken(len(sound)) == sound,
+                   f"{result} {opened} {ran}")
+        # a high-pass filter of 300 Hz, its numbers with 30 bits behind the point
+        b, a = high_pass(300, 8000)
+        self.uc.mem_write(room, struct.pack("<5i", *(round(v * 2 ** 30) for v in b[::-1]), *(round(-v * 2 ** 30) for v in a[:0:-1])))
+        self.uc.mem_write(room + 0x40, bytes(0x40))
+        yield BIQUAD_OPEN, room + 0x20, room + 0x40, room
+        put(sound)
+        yield BIQUAD, room + 0x20, source, source, len(sound)
+        away = max(abs(x - y) for x, y in zip(taken(len(sound), source), filtered(sound, b, a)))
+        counts.add("its filter, within 2", away <= 2, f"{away:.1f}")
+        put(sound)
+        yield CLIP, source, target, 5000, len(sound)
+        counts.add("its limit, every sample", taken(len(sound)) == [max(-5000, min(5000, v)) for v in sound], "")
+        for points in 64, 128:
+            numbers = [v << 12 for n in range(points) for v in (sound[n], sound[n + 100])]
+            put(numbers, "i")
+            yield FFT, source, target, points
+            found, wanted = taken(2 * points, form="i"), transform(numbers, points)
+            away = max(abs(x - y) for x, y in zip(found, wanted))
+            counts.add("its transform, within a thousandth of the largest", away < max(map(abs, wanted)) / 1000, f"{points}: {away:.0f}")
+            put(found, "i")
+            yield FFT_BACK, source, target, points
+            away = max(abs(x - y) for x, y in zip(taken(2 * points, form="i"), numbers))
+            counts.add("and back, the same", away < max(map(abs, numbers)) / 1000, f"{points}: {away:.0f}")
 
     def run_midi(self):
         yield from self.play("notes.mid", MIDI_KIND, midi([(69, 480), (81, 480)]), 1300)
