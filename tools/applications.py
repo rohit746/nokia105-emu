@@ -22,7 +22,8 @@ that is on its home screen and has made-up messages, contacts, calls and so on:
     open 12:0003            opens a window by its table, with the argument 0; "open 12:0003@0x0829c168" for
                             one of several tables; "open 12:0003 0x100" with an argument
     call 0x0801aa88 1 2     has the applications' thread call a function
-    choose 26:0004/0001     the select key, while 0x080090f6 says that the menu is on this item
+    choose 26:0004/0001     the select key, while 0x080090f6 says that the menu is on this item; "choose 26:0004/0001 L"
+                            with another key
     dial *#06#              types a code; a c at the end is the call key
     signal 0xa116           gives the signal to the function that its range has, with 64 bytes of 0 behind its head
     s d u l r L R e c 0-9   a key as in nv_items.keys: select, arrows, soft keys, end, call
@@ -242,15 +243,14 @@ class Phone(uirun.Phone):
             self.noted["gives"][f"0x{self.reg(arm.UC_ARM_REG_R0):x}"] = None
         super().borrow(uc, address, size, _)
 
-    def choose(self, group, number):
-        """The select key while the menu is on an item."""
+    def choose(self, group, number, key="select"):
+        """A key while the menu is on an item."""
         def answer(uc, *_):
             for register, value in zip((arm.UC_ARM_REG_R1, arm.UC_ARM_REG_R2), (group, number)):
                 uc.mem_write(self.reg(register), struct.pack("<I", value))
             uc.reg_write(arm.UC_ARM_REG_PC, self.reg(arm.UC_ARM_REG_LR))
         hook = self.uc.hook_add(UC_HOOK_CODE, self._guard(answer), begin=interface.CHOICE, end=interface.CHOICE)
-        self.keypad.press("select")
-        self.at(uirun.KEY_MS, self.keypad.release, "select")
+        self.press(key)
         self.at(600, self.uc.hook_del, hook)
 
     def press(self, key):
@@ -290,7 +290,7 @@ def do_step(phone, step, tables, function):
         phone.call(*(int(w, 0) for w in words))
         phone.called = True
     elif verb == "choose":
-        phone.choose(*(interface.number(w) for w in words[0].split("/")))
+        phone.choose(*(interface.number(w) for w in words[0].split("/")), *(KEYS[w] for w in words[1:]))
     elif verb == "dial":
         for i, key in enumerate(words[0]):
             phone.at(uirun.STEP_MS * i, phone.press, KEYS[key])
