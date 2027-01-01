@@ -20,6 +20,7 @@ The phone has nothing of its owner and everything it meets is made up, so the
 numbers are too. Nothing leaves the emulator.
 """
 import argparse
+import bisect
 import collections
 import concurrent.futures
 import sys
@@ -44,10 +45,11 @@ SHOWN = 12          # how many results, and how many calls, are printed
 
 
 class Follower:
-    """Follows some functions of a phone: address -> drivers.Function."""
+    """Follows some functions of a phone: address -> drivers.Function. starts:
+    where all functions start, sorted, to tell which one a call comes from."""
 
-    def __init__(self, phone, functions):
-        self.phone, self.functions, self.open, self.back = phone, functions, [], set()
+    def __init__(self, phone, functions, starts):
+        self.phone, self.functions, self.starts, self.open, self.back = phone, functions, starts, [], set()
         for address in functions:
             self.watch(address, self.entered)
 
@@ -57,17 +59,27 @@ class Follower:
     def entered(self, uc, address, *_):
         function, sp = self.functions[address], self.phone.reg(arm.UC_ARM_REG_SP)
         function.runs += 1
-        for caller in drivers.innermost(self.open, sp)[-1:]:
+        call = drivers.Call(sp, self.phone.reg(arm.UC_ARM_REG_LR) & ~1, tuple(map(self.phone.reg, drivers.ARGUMENTS)))
+        caller = self.caller(call)
+        if caller:
             caller.calls[address] = function.name
         if function.runs > FIRST:
             return
-        call = drivers.Call(sp, self.phone.reg(arm.UC_ARM_REG_LR) & ~1, tuple(map(self.phone.reg, drivers.ARGUMENTS)))
         function.calls.append(call)
         self.open.append((function, call))
         if call.back not in self.back:
             self.back.add(call.back)
             self.watch(call.back, self.returned)
             uc.ctl_remove_cache(call.back, call.back + 4)       # Unicorn hooks no code it has translated
+
+    def caller(self, call):
+        """The open run that made a call itself: the call returns into its
+        code, or it ended with a jump there and left the return to it. None
+        when that one isn't followed."""
+        inside = self.starts[bisect.bisect_right(self.starts, call.back) - 1]
+        near = drivers.innermost(self.open, call.sp)
+        return next((c for f, c in reversed(self.open) if any(c is n for n in near)
+                     and (f.address == inside or (c.back, c.sp) == (call.back, call.sp))), None)
 
     def returned(self, uc, address, *_):
         sp = self.phone.reg(arm.UC_ARM_REG_SP)
@@ -87,14 +99,14 @@ def text(function):
             f" -> {results}" + (f"; calls {called}" if called else ""))
 
 
-def followed(name, flash, names):
+def followed(name, flash, names, starts):
     """(the problems, the functions that ran by address) of one run."""
     functions = {address: drivers.Function(address, title) for address, title in names.items()}
     it = RUNS[name]
 
     def before(phone):
         it.before(phone)
-        phone.follower = Follower(phone, functions)
+        phone.follower = Follower(phone, functions, starts)
     problems, *_ = cell_runs.run(name, flash, None, {name: it._replace(before=before)})
     return problems, {address: f for address, f in functions.items() if f.runs}
 
@@ -111,10 +123,11 @@ def main():
     rows = ledger.load()
     names = drivers.watched(rows, set(args.module))
     modules = {int(row.address, 16): row.module for row in rows if ":" not in row.address}
+    starts = sorted(int(row.address, 16) for row in rows if row.kind != "label" and ":" not in row.address)
     flash, wrong, ran = (options.default_dump() / "flash.bin").read_bytes(), [], collections.defaultdict(set)
     with concurrent.futures.ProcessPoolExecutor(max_workers=nv_items.JOBS) as pool:
         home = pool.submit(nv_items.home, flash).result()
-        for name, job in {name: pool.submit(followed, name, home, names) for name in wanted}.items():
+        for name, job in {name: pool.submit(followed, name, home, names, starts) for name in wanted}.items():
             problems, functions = job.result()
             wrong += problems
             for address in functions:
