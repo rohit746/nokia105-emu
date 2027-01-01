@@ -30,18 +30,18 @@ address,kind,name,module,level,evidence
 0x080b1d8e,thumb,snake_level_walls_make,snake,L1,inferred: from its code and what it calls
 0x080b1de2,thumb,snake_over,snake,L1,inferred: from its code and what it calls
 0x080b1e6e,thumb,snake_background_draw,snake,L1,inferred: from its code and what it calls
-0x080b1ebc,thumb,snake_menu_open,snake,L1,opens window 24:0001; inferred: it passes the table at 0x0812d284
+0x080b1ebc,thumb,snake_menu_open,snake,L2,"int (void): the item Snake: closes window 24:0001 if it is open and opens it with an empty menu; 1; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080b1efc,thumb,snake_kind_open,snake,L1,opens window 24:0006; inferred: it passes the table at 0x0812d334
 0x080b1f34,thumb,snake_sound_open,snake,L1,opens window 24:0008; inferred: it passes the table at 0x0812d364
 0x080b1f6c,thumb,snake_items_reset,snake,L1,inferred: from its code and what it calls
-0x080b1fd0,thumb,snake_menu_window,snake,L1,"int (window, message, argument): the menu of Snake; the function of window 24:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d284, what it calls and the texts it shows"
-0x080b21a0,thumb,snake_kind_window,snake,L1,"int (window, message, argument): the choice of the kind of game; the function of window 24:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d334, what it calls and the texts it shows"
-0x080b2372,thumb,snake_game_window,snake,L1,"int (window, message, argument): Snake itself; the function of window 24:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d2b4, what it calls and the texts it shows"
-0x080b2572,thumb,snake_scores_window,snake,L1,"int (window, message, argument): the high scores; the function of window 24:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d2cc, what it calls and the texts it shows"
+0x080b1fd0,thumb,snake_menu_window,snake,L2,"int (window, message, argument): the function of window 24:0001: Snake's menu, which code fills with 5 items, or 6 with Resume while a game is stopped, by the byte at 0x04304baf; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x080b21a0,thumb,snake_kind_window,snake,L2,"int (window, message, argument): the function of window 24:0006: the choice between Snake's six kinds of game, kept in item 0xd50; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x080b2372,thumb,snake_game_window,snake,L2,"int (window, message, argument): the function of window 24:0002: Snake itself: the keys, the timer with 0x080b1c94, a pause when the window loses the focus, and the sound by item 0xd52; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x080b2572,thumb,snake_scores_window,snake,L2,"int (window, message, argument): the function of window 24:0003: the best scores of Snake's six kinds, from item 0xd51; the left key asks before it clears them; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080b27f8,thumb,snake_level_bars_draw,snake,L1,inferred: from its code and what it calls
-0x080b285c,thumb,snake_level_window,snake,L1,"int (window, message, argument): the choice of the level; the function of window 24:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d304, what it calls and the texts it shows"
+0x080b285c,thumb,snake_level_window,snake,L2,"int (window, message, argument): the function of window 24:0004: the level from 1 to 8 as bars, changed by left and right and kept in item 0xd4f; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080b2956,thumb,snake_sound_is_allowed,snake,L1,inferred: from its code and what it calls
-0x080b2964,thumb,snake_sound_window,snake,L1,"int (window, message, argument): the switch of the sound; the function of window 24:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812d364, what it calls and the texts it shows"
+0x080b2964,thumb,snake_sound_window,snake,L2,"int (window, message, argument): the function of window 24:0008: Snake's sound on or off, kept in item 0xd52; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080eaa18,thumb,snake_menu_groups_register,snake,L2,void (void): 0x08000a0c with module 0x24 and the groups at 0x0813aa14; inferred: from its code
 0x0812d284,label,snake_menu_table,snake,L1,"observed: the tags of window 24:0001, up to 0xf029; 0x081ac038 reads it"
 0x0812d2b4,label,snake_game_table,snake,L1,"observed: the tags of window 24:0002, up to 0xf029; 0x081ac038 reads it"
