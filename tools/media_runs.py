@@ -45,12 +45,14 @@ CASES = {
     "jpeg": "JPEG files of each kind through the library in software, which takes the progressive ones, and through the block",
     "shrink": "JPEG files made smaller, or coded again, by the library in software",
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
+    "recorder": "a tone through the encoder of the recorder, which writes ADPCM: our decoder gets it back",
     "midi": "a MIDI file through the same: the pitch of its notes",
 }
 ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
 HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
 JPEG_DECODE, JPEG_SHRINK = 0x080cc3b4, 0x080cc148
 SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
+ADPCM_START, ADPCM_RATE, ADPCM_ENCODE, ADPCM_HEAD = 0x0826613a, 0x0826615a, 0x08265fe8, 0x082661e8
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
 PIECE = 160                             # samples in one
 MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
@@ -177,6 +179,19 @@ def ima_encode(sides, block):
             for row in codes:
                 out += bytes(row[i:i + 4])
     return bytes(out), heard
+
+
+def ima_decode(data, block):
+    """The samples of the whole blocks of one side."""
+    out = []
+    for start in range(0, len(data) - block + 1, block):
+        sample, index = struct.unpack_from("<hB", data, start)
+        out.append(sample)
+        for byte in data[start + 4:start + block]:
+            for code in byte & 15, byte >> 4:
+                sample, index = ima_next(code, sample, index)
+                out.append(sample)
+    return out
 
 
 def midi(notes, program=80, ticks=480):
@@ -470,6 +485,27 @@ class MediaRun(drivers.CaseRun):
             played = yield from self.play(f"{what}.wav", WAV_KIND, data, 700)
             right = played == 1 and all(got and got == side * (len(got) // len(side)) for got, side in zip(self.sides, wanted))
             self.counts.add("WAV files, every sample", right, f"{what}: {played}, {[len(s) for s in self.sides]} for {[len(s) for s in wanted]}")
+
+    def run_recorder(self):
+        rate, samples = 16000, tone(16000, 700, 500)
+        source, target = (yield ALLOC | 1, 2 * PIECE), (yield ALLOC | 1, 0x200)
+        yield (ADPCM_START | 1,)
+        yield ADPCM_RATE | 1, rate
+        data = b""
+        for i in range(0, len(samples) - PIECE + 1, PIECE):
+            self.uc.mem_write(source, struct.pack(f"<{PIECE}h", *samples[i:i + PIECE]))
+            self.uc.mem_write(self.room, bytes(4))
+            yield ADPCM_ENCODE | 1, source, PIECE, target, self.room
+            data += self.read(target, struct.unpack("<H", self.read(self.room, 2))[0])
+        yield ADPCM_HEAD | 1, target, self.room
+        head = self.read(target, struct.unpack("<H", self.read(self.room, 2))[0])
+        tag, channels, found, _, block, bits = struct.unpack_from("<2H2I2H", head, 20)
+        self.counts.add("its head", (head[:4], head[8:16], tag, channels, found, bits, len(head)) == (b"RIFF", b"WAVEfmt ", 0x11, 1, rate, 4, 60),
+                        head.hex())
+        heard = ima_decode(data, block)
+        each = [abs(a - b) for a, b in zip(heard[20:], samples[20:])]       # it starts with the smallest step
+        self.counts.add("its samples, within 2% of the peak on average", len(heard) > len(samples) - 2 * ima_samples(block, 1)
+                        and sum(each) < 160 * len(each), f"{len(heard)} of {len(samples)}, {sum(each) / len(each):.0f}")
 
     def run_midi(self):
         yield from self.play("notes.mid", MIDI_KIND, midi([(69, 480), (81, 480)]), 1300)
