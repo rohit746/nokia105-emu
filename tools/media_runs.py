@@ -83,6 +83,44 @@ def coded(image, kind, **settings):
     return out.getvalue()
 
 
+def runs(row):
+    """A line in pieces: dots that are equal, or three that aren't."""
+    while row:
+        count = next((i for i, dot in enumerate(row) if dot != row[0]), len(row))
+        if count == 1 and len(row) >= 3 and row[1] != row[2]:
+            count = 3
+        yield row[:count]
+        row = row[count:]
+
+
+def bmp(image, bits, packed=False):
+    """A BMP of 4 bits, of 16 (5 for each colour), or of 8 in runs, which Pillow doesn't write."""
+    across, down = image.size
+    if bits == 16:
+        palette, dots = b"", [r >> 3 << 10 | g >> 3 << 5 | b >> 3 for r, g, b in image.convert("RGB").get_flattened_data()]
+    else:
+        few = image.quantize(1 << bits)
+        colours = few.getpalette("RGB") + [0] * (3 << bits)
+        palette = b"".join(bytes([*colours[3 * i:3 * i + 3][::-1], 0]) for i in range(1 << bits))
+        dots = list(few.get_flattened_data())
+    data = bytearray()
+    for y in range(down - 1, -1, -1):
+        row = dots[y * across:(y + 1) * across]
+        if packed:
+            for run in runs(row):       # those that differ get a zero to an even end
+                data += bytes([len(run), run[0]] if len(set(run)) == 1 else [0, len(run), *run, 0])
+            data += bytes([0, 0])
+        else:
+            line = (struct.pack(f"<{across}H", *row) if bits == 16 else
+                    bytes(a << 4 | b for a, b in zip(row[::2], [*row[1::2], 0])))
+            data += line + bytes(-len(line) % 4)
+    if packed:
+        data += bytes([0, 1])
+    start = 54 + len(palette)
+    return (struct.pack("<2sI4xI", b"BM", start + len(data), start)
+            + struct.pack("<3I2H6I", 40, across, down, 1, bits, int(packed), len(data), 0, 0, 0, 0) + palette + data)
+
+
 def wbmp(image):
     """A picture of black and white as WAP pages had them: the kind 0, two sizes of 7 bits a byte, the dots."""
     image = image.convert("1")
@@ -169,6 +207,20 @@ def rgb565(data):
     return [(w >> 11, w >> 5 & 0x3f, w & 0x1f) for w, in struct.iter_unpack("<H", data)]
 
 
+def of_bmp(what, image):
+    """What the decoder of BMP makes of two kinds in its own ways: of 16 bits the highest bit of blue comes into the
+    lowest of green (0x082358d8 takes 0x7ff0 for the upper two colours, where 0x7fe0 would be theirs); of one in
+    runs the dither starts again with each run, and has one line of its table for all (0x08235d20)."""
+    dots = list(image.get_flattened_data())
+    if "16 bits" in what:
+        yield from ((r >> 3, g >> 3 << 1 | b >> 7, b >> 3) for r, g, b in dots)
+    for y in range(image.height) if "in runs" in what else ():
+        for run in runs(dots[y * image.width:(y + 1) * image.width]):
+            for i, (r, g, b) in enumerate(run):
+                add = DITHER[image.height & 3] >> 4 * (i & 3) & 15
+                yield r + add - (r >> 5) >> 3, g + (add >> 1) - (g >> 6) >> 2, b + add - (b >> 5) >> 3
+
+
 def lines_of_file(what, height):
     """For each line of a picture, which one of its file it is: a BMP has the lowest line first, and a GIF may
     have every eighth first, then those between."""
@@ -245,10 +297,10 @@ class MediaRun(drivers.CaseRun):
 
     def run_pictures(self):
         image = picture(64, 48)
-        few, sixteen = image.quantize(64), image.quantize(16)
+        few = image.quantize(64)
         files = {
             "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": coded(image.convert("RGBA"), "BMP"),
-            "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": coded(sixteen, "BMP"),
+            "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": bmp(image, 4), "BMP of 16 bits": bmp(image, 16), "BMP of 8 bits in runs": bmp(image, 8, True),
             "BMP of 1 bit": coded(image.convert("1"), "BMP"), "BMP of an odd width": coded(picture(37, 23), "BMP"),
             "GIF": coded(few, "GIF", interlace=0), "GIF with lines in turn": coded(few, "GIF", interlace=1),
             "GIF of 2 colours": coded(image.convert("1"), "GIF"),
@@ -301,7 +353,7 @@ class MediaRun(drivers.CaseRun):
             self.counts.add(f"pictures, no colour over {NEAR} of 255 away", not result and far(drawn, image) <= NEAR,
                             f"{what}: {result}, {far(drawn, image)}")
         else:
-            wanted = list(dithered(image, lines_of_file(what, full[1])))
+            wanted = list(of_bmp(what, image)) or list(dithered(image, lines_of_file(what, full[1])))
             self.counts.add("pictures, every dot", not result and drawn == wanted,
                             f"{what}: {result}, {sum(a != b for a, b in zip(drawn, wanted))} dots of {len(wanted)}")
         yield DECODER_CLOSE | 1, 0, decoder, 0
