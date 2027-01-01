@@ -34,10 +34,10 @@ libfullrate.$(EXT): fullrate.c
 PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, user's modules, the messages, the DSP's mailbox, its program and its ROM, the resources, the
-# interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
+# interface's tables, the entry points of the applications, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
 # its messages and its calls, and the decoders on files of ours against your dump, a changed image in the emulator, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers modules messages mailbox dspcode dsprom resources interface storage records formats image media sim cell sms calls patch
+test: unit veneers modules messages mailbox dspcode dsprom resources interface applications storage records formats image media sim cell sms calls patch
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -47,6 +47,7 @@ unit: all
 	$(PYTHON) -I tests/test_resources.py
 	$(PYTHON) -I tests/test_dictionaries.py
 	$(PYTHON) -I tests/test_interface.py
+	$(PYTHON) -I tests/test_applications.py
 	$(PYTHON) -I tests/test_nvstore.py
 	$(PYTHON) -I tests/test_records.py
 	$(PYTHON) -I tests/test_formats.py
@@ -120,6 +121,11 @@ interface: all
 	$(PYTHON) -I tools/interface.py check
 	$(PYTHON) -I tools/uiwindow.py
 
+# docs/applications.csv: every entry point of the applications is explained in the ledger, and some of the runs
+# that go in there again (tools/applications.py check --all: all of them)
+applications: all
+	$(PYTHON) -I tools/applications.py check
+
 # docs/nv-items.csv and nvstore.py against the firmware, the dump and the runs
 storage: all
 	$(PYTHON) -I tools/nv_items.py check
@@ -187,4 +193,4 @@ clean:
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so \
 		libfullrate.dylib libfullrate.so
 
-.PHONY: media modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update
+.PHONY: applications media modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update

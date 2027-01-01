@@ -27,6 +27,7 @@ that is on its home screen and has made-up messages, contacts, calls and so on:
     signal 0xa116           gives the signal to the function that its range has, with 64 bytes of 0 behind its head
     s d u l r L R e c 0-9   a key as in nv_items.keys: select, arrows, soft keys, end, call
     card                    first of all: a phone with the made-up card, registered with the made-up network
+    ring, sms               somebody calls the phone, or sends it a message: after card
     wait                    does nothing for a step
 
 What a run shows is what it does and a run without the steps doesn't: windows
@@ -201,7 +202,7 @@ class Phone(uirun.Phone):
     """A phone that notes what it does."""
 
     def begin(self, ui, function):
-        self.ran, self.noted = 0, collections.defaultdict(dict)
+        self.called, self.ran, self.noted = False, 0, collections.defaultdict(dict)
         self.ids = {int(r.table, 16): r.window for r in ui.tables["windows.csv"] if r.table}
         self.kept = []
         r0, r1 = arm.UC_ARM_REG_R0, arm.UC_ARM_REG_R1
@@ -232,6 +233,14 @@ class Phone(uirun.Phone):
         if function:
             note(function, entered)
         self.uc.ctl_flush_tb()      # code that was translated before has no hooks
+
+    def borrow(self, uc, address, size, _):
+        """As in uirun, and notes what a call gave back."""
+        sp = self.reg(arm.UC_ARM_REG_SP)
+        if sp in self.borrowed and self.called:
+            self.called = False
+            self.noted["gives"][f"0x{self.reg(arm.UC_ARM_REG_R0):x}"] = None
+        super().borrow(uc, address, size, _)
 
     def choose(self, group, number):
         """The select key while the menu is on an item."""
@@ -279,6 +288,7 @@ def do_step(phone, step, tables, function):
         phone.call(uirun.OPEN, at, int(words[1], 0) if len(words) > 1 else 0)
     elif verb == "call":
         phone.call(*(int(w, 0) for w in words))
+        phone.called = True
     elif verb == "choose":
         phone.choose(*(interface.number(w) for w in words[0].split("/")))
     elif verb == "dial":
@@ -289,6 +299,12 @@ def do_step(phone, step, tables, function):
         phone.signal(int(words[0], 0), function)
     elif verb in KEYS:
         phone.press(KEYS[verb])
+    elif verb == "ring":
+        phone.ring(user_records.SENT.digits)
+        return 4 * STEP_MS
+    elif verb == "sms":
+        phone.centre.send("+15550100123", "Made-up one")
+        return 6 * STEP_MS
     elif verb != "wait":
         raise ValueError(f"no step {step!r}")
     return STEP_MS
@@ -336,15 +352,16 @@ def started(card, out):
 
 # what the phone does by itself meanwhile, and when a window closes over its home screen: the torch's, whose own text
 # and id aren't part of it
-QUIET, OWN = ("wait; wait; wait", "open 11:0025; R; wait"), {"11:0025", "03d9"}
+QUIET, OWN = ("wait" + "; wait" * 7, "open 11:0025; R" + "; wait" * 8), {"11:0025", "03d9"}
 
 
 def run(entries, screens=None):
-    """function -> (how it ended, how often it ran, what it showed in each step) for each way in."""
-    found, ui = {}, interface.load()
+    """For each way in: (how it ended, how often the function ran, what it showed in each step)."""
+    found, ui = [None] * len(entries), interface.load()
     with tempfile.TemporaryDirectory() as tmp:
         for card in (False, True):
-            some = [e for e in entries if e.way.startswith("card; ") == card]
+            places = [n for n, e in enumerate(entries) if e.way.startswith("card; ") == card]
+            some = [entries[n] for n in places]
             if not some:
                 continue
             out = Path(tmp) / str(card)
@@ -355,13 +372,13 @@ def run(entries, screens=None):
             results = copies(phone, [*quiet, *some], ui, out, screens)
             known = {(kind, x) for _, _, logs in results[:len(quiet)] for _, log in logs for kind, xs in log.items() for x in xs} - {
                 (kind, x) for kind in MOST for x in OWN}
-            for entry, (end, ran, logs) in zip(some, results[len(quiet):]):
+            for n, (end, ran, logs) in zip(places, results[len(quiet):]):
                 seen, steps = set(known), []
                 for step, log in logs:
                     new = {kind: [x for x in xs if (kind, x) not in seen] for kind, xs in log.items()}
                     seen |= {(kind, x) for kind, xs in new.items() for x in xs}
                     steps.append((step, new))
-                found[entry.function] = end, ran, steps
+                found[n] = end, ran, steps
     return found
 
 
@@ -396,7 +413,7 @@ def copies(phone, entries, ui, out, screens):
     return [results[n] for n in range(len(entries))]
 
 
-MOST = {"opens": 8, "writes": 8, "deletes": 4, "reads": 6, "texts": 10}
+MOST = {"gives": 1, "opens": 8, "writes": 8, "deletes": 4, "reads": 6, "texts": 10}
 
 
 def said(log):
@@ -490,9 +507,8 @@ def check(entries, rows, ui, everything):
         problems += [f"docs/applications.csv: {'not the order, or ' if set(now) == set(entries) else ''}other entry points than the"
                      f" firmware's: {', '.join(sorted({e.function for e in set(now) ^ set(entries)})[:8])}"]
     again = entries if everything else entries[::EVERY]
-    found = run(again)
-    problems += [f"{e.function}: `{e.way}` shows `{result(found[e.function])}`, not `{e.shows}`" for e in again
-                 if result(found[e.function]) != e.shows]
+    found = list(map(result, run(again)))
+    problems += [f"{e.function}: `{e.way}` shows `{now}`, not `{e.shows}`" for e, now in zip(again, found) if now != e.shows]
     ledger.stop_on(problems)
     print(f"all {len(entries)} entry points are at L2 or L3, and {len(again)} of their runs showed the same again")
 
@@ -519,12 +535,13 @@ def main():
             some = [e._replace(way=args.way) for e in some]
         if args.screens:
             args.screens.mkdir(parents=True, exist_ok=True)
-        found = run(some, args.screens)
+        found = list(map(result, run(some, args.screens)))
         if args.command == "run":
-            for e in some:
-                print(f"{e.function} {ui.names.get(int(e.function, 16), '')} `{e.way}`: {result(found[e.function])}")
+            for e, now in zip(some, found):
+                print(f"{e.function} {ui.names.get(int(e.function, 16), '')} `{e.way}`: {now}")
             return
-        save([e._replace(shows=result(found[e.function])) if e.function in found else e for e in entries])
+        shown = dict(zip((e.function for e in some), found))
+        save([e._replace(shows=shown.get(e.function, e.shows)) for e in entries])
         print("\n".join(counts(load(), rows)))
 
 
