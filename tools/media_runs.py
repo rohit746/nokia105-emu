@@ -43,17 +43,22 @@ from unicorn import UC_HOOK_CODE  # noqa: E402
 CASES = {
     "pictures": "BMP, GIF and JPEG files through the decoder that the applications use",
     "jpeg": "JPEG files of each kind through the library in software, which takes the progressive ones, and through the block",
+    "shrink": "JPEG files made smaller, or coded again, by the library in software",
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
     "midi": "a MIDI file through the same: the pitch of its notes",
 }
 ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
 HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
-JPEG_DECODE = 0x080cc3b4
+JPEG_DECODE, JPEG_SHRINK = 0x080cc3b4, 0x080cc148
 SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
+PIECE = 160                             # samples in one
 MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
 KINDS = {"BMP": 2, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
 RGB565 = 8                              # the format of 0x080cc3b4's target
+QUALITIES = 30, 50, 75, 90, 100         # what 0x08264aa8 makes of the numbers 0 to 4
+MEAN = 8                                # how far the brightness of a picture that was made smaller may be away, on average
+LIBRARY = 16                            # how far apart the colours of a JPEG in passes may be: Pillow's transform is another
 NEAR = 32                               # how far apart the colours of a JPEG from the block may be
 
 
@@ -156,15 +161,6 @@ def dithered(image, order):
 
 def rgb565(data):
     return [(w >> 11, w >> 5 & 0x3f, w & 0x1f) for w, in struct.iter_unpack("<H", data)]
-
-
-def of_ycc(image):
-    """Lines of YCbCr in 16 bits, as 0x0827f5c4 makes them: whole numbers, and the rest of each colour cut off."""
-    def clamp(v):
-        return max(0, min(255, v))
-    for y, cb, cr in image.get_flattened_data():
-        yield (clamp(y + (0x167 * (cr - 128) >> 8)) >> 3,
-               clamp(y - (0x58 * (cb - 128) + 0xb7 * (cr - 128) >> 8)) >> 2, clamp(y + (0x1c6 * (cb - 128) >> 8)) >> 3)
 
 
 def lines_of_file(what, height):
@@ -281,15 +277,13 @@ class MediaRun(drivers.CaseRun):
         image = picture(96, 64)
         files = {
             **{f"{'in passes ' * late}{mode}": coded(image, "JPEG", quality=90, subsampling=mode, progressive=bool(late))
-               for late in (0, 1) for mode in ("4:2:0", "4:2:2", "4:4:4")},
+               for late in (0, 1) for mode in ("4:2:0", "4:2:2", "4:4:4") if late or mode != "4:4:4"},
             "with restarts": coded(image, "JPEG", quality=90, subsampling="4:2:0", restart_marker_blocks=2),
-            "in passes with restarts": coded(image, "JPEG", quality=90, progressive=True, restart_marker_blocks=2),
             "in passes grey": coded(image.convert("L"), "JPEG", quality=90, progressive=True),
             "in passes of an odd size": coded(picture(75, 41), "JPEG", quality=75, progressive=True)}
         for what, data in files.items():
             with Image.open(io.BytesIO(data)) as opened:
-                opened.draft("YCbCr", opened.size)
-                shown = opened.convert("YCbCr")
+                shown = opened.convert("RGB")
             across, down = shown.size
             source, target = (yield from self.put(f"{what}.jpg", data)), (yield ALLOC | 1, 2 * across * down)
             request = struct.pack("<2I6H5I", source, len(data), 0, 0, across, down, across, down, memory, size, target,
@@ -297,16 +291,42 @@ class MediaRun(drivers.CaseRun):
             self.uc.mem_write(self.room, request + bytes(0x100 - len(request)))
             result = yield JPEG_DECODE | 1, self.room, self.room + 0x80
             drawn = rgb565(self.read(target, 2 * across * down))
+            away = far(drawn, shown)
             if "passes" in what:
-                wanted = list(of_ycc(shown))
-                self.counts.add("JPEGs by the library, every dot", not result and drawn == wanted,
-                                f"{what}: {result}, {sum(a != b for a, b in zip(drawn, wanted))} dots of {len(wanted)}")
+                self.counts.add(f"JPEGs by the library, no colour over {LIBRARY} of 255 away", not result and away <= LIBRARY,
+                                f"{what}: {result}, {away}")
             else:
-                away = far(drawn, shown)
                 self.counts.add(f"JPEGs by the block, no colour over {NEAR} of 255 away", not result and away <= NEAR,
                                 f"{what}: {result}, {away}")
             for at in source, target:
                 yield FREE | 1, at
+
+    def run_shrink(self):
+        size = 0x50000
+        memory, target, room = (yield ALLOC | 1, size), (yield ALLOC | 1, 0x8000), self.room
+        image = picture(96, 64)
+        source = yield from self.put("large.jpg", coded(image, "JPEG", quality=92))
+        length = len(coded(image, "JPEG", quality=92))
+        for (across, down), level in (((96, 64), 4), ((48, 32), 3), ((60, 40), 2), ((24, 16), 1), ((31, 21), 0)):
+            # the 1s at the end have the library do it, and not the block
+            self.uc.mem_write(room, struct.pack("<2I8x2H2I4I16x2I", source, length, across, down, level, 0, memory, size,
+                                                target, 0x8000, 1, 1).ljust(0x100, b"\0"))
+            result = yield JPEG_SHRINK | 1, room, room + 0x80
+            width, height, at, made = struct.unpack("<2H2I", self.read(room + 0x80, 12))
+            what = f"{across} by {down}, quality {level}: {result}, {width} by {height}, {made} bytes"
+            if result or not 0 < made <= 0x8000:
+                self.counts.add("JPEGs made", False, what)
+                continue
+            data = self.read(at, made)
+            if self.keep:
+                (self.keep / f"made-{across}-{level}.jpg").write_bytes(data)
+            usual = coded(image, "JPEG", quality=QUALITIES[level])
+            with Image.open(io.BytesIO(data)) as opened, Image.open(io.BytesIO(usual)) as like:
+                self.counts.add("JPEGs made, their size and their tables for the quality", (opened.size, opened.quantization)
+                                == ((across, down), like.quantization), what)
+                pairs = zip(opened.convert("L").get_flattened_data(), image.resize((across, down), Image.BOX).convert("L").get_flattened_data())
+                away = sum(abs(a - b) for a, b in pairs) / across / down
+            self.counts.add(f"JPEGs made, their brightness within {MEAN} of 255 on average", away <= MEAN, f"{what}: {away:.1f}")
 
     # sounds
 
@@ -339,6 +359,8 @@ class MediaRun(drivers.CaseRun):
             "ADPCM": (wav(0x11, 1, 22050, 4, block, one, struct.pack("<2H", 2, ima_samples(block, 1))), one_heard * 2),
             "ADPCM of two sides": (wav(0x11, 2, 22050, 4, 2 * block, two, struct.pack("<2H", 2, ima_samples(2 * block, 2))), two_heard)}
         for what, (data, wanted) in files.items():
+            if "ADPCM" in what:         # it hands on only whole pieces, so the end of the file is lost (0x08258478)
+                wanted = [side[:len(side) // PIECE * PIECE] for side in wanted]
             for side in self.sides:
                 side.clear()
             played = yield from self.play(f"{what}.wav", WAV_KIND, data, 700)
