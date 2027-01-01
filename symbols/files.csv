@@ -23,7 +23,7 @@ address,kind,name,module,level,evidence
 0x08028fb2,thumb,files_choose_line_draw,files,L1,inferred: from its code and what it calls
 0x080291dc,thumb,files_choose_line_place_find,files,L1,inferred: from its code and what it calls
 0x0802925a,thumb,files_choose_list_fill,files,L1,inferred: from its code and what it calls
-0x08029356,thumb,files_choose_list_window,files,L1,"int (window, message, argument): the files of a folder, to take one or some; the function of window 15:0021; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08118224, what it calls and the texts it shows"
+0x08029356,thumb,files_choose_list_window,files,L2,"int (window, message, argument): the function of window 15:0021: the files of a folder, to take one or some of them for the caller, whose functions are at 0x042fd25c and 0x042fd264; a folder is entered, back goes up and closes at the top; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08029af0,thumb,files_entry_from_find_data,files,L1,inferred: from its code and what it calls
 0x08029b8a,thumb,files_entry_found,files,L1,inferred: from its code and what it calls
 0x08029c42,thumb,files_folder_read_filtered,files,L1,inferred: from its code and what it calls
@@ -41,13 +41,13 @@ address,kind,name,module,level,evidence
 0x0802a0f4,thumb,files_new_folder_name_window,files,L1,inferred: from its code and what it calls
 0x0802a354,thumb,files_new_folder_open,files,L1,inferred: from its code and what it calls
 0x0802a478,thumb,files_choose_folder_option_do,files,L1,inferred: from its code and what it calls
-0x0802a57a,thumb,files_choose_folder_window,files,L1,"int (window, message, argument): the folder tree to pick a target or a file in, on the phone and the memory card; the function of window 15:0043; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081181e8, what it calls and the texts it shows"
+0x0802a57a,thumb,files_choose_folder_window,files,L2,"int (window, message, argument): the function of window 15:0043: the folders and files of the phone and the card, to take one for the caller or to choose where to copy or move to; Add takes it, and a new folder can be made here; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0802ad5c,thumb,files_read_next_folder,files,L1,inferred: from its code and what it calls
 0x0802adcc,thumb,files_read_next_folder_filtered,files,L1,inferred: from its code and what it calls
 0x0802bc0c,thumb,file_open_path,files,L2,"int (*path, mode, _, _): opens a file by 0x081a353a unless the path is empty; the handle, or 0; inferred: from its code"
 0x0802bfb0,thumb,file_open_by_path,files,L2,"int (*path, mode, _, _, _, _, *handle): opens a file by its folder and name, by 0x081a366a; 0 when it did; inferred: from its code"
 0x08037f6e,thumb,usb_menu_open,files,L1,"int (void): opens window 11:0013 with what the phone can be for a computer, if 0x08037f28 says that there is a choice; 1 when it is open; x; inferred: from what it calls and the texts it shows"
-0x0803819e,thumb,files_memory_window,files,L1,"int (window, message, argument): the used and free space of the phone and the card; the function of window 15:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829f56c, what it calls and the texts it shows"
+0x0803819e,thumb,files_memory_window,files,L2,"int (window, message, argument): the function of window 15:0013: the used and the whole space of one drive, as text and bar, by 0x081d2f8a; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08038228,thumb,files_memory_open,files,L1,opens window 15:0013; inferred: it passes the table at 0x0829f56c
 0x080497ac,thumb,files_returns_0_0497ac,files,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x080497b0,thumb,files_returns_0_0497b0,files,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
@@ -85,7 +85,7 @@ address,kind,name,module,level,evidence
 0x0808d106,thumb,files_picture_next,files,L1,inferred: from its code and what it calls
 0x0808d16a,thumb,files_picture_buttons_place,files,L1,inferred: from its code and what it calls
 0x0808d30c,thumb,files_picture_number_place,files,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808d4ae,thumb,files_picture_window,files,L1,"int (window, message, argument): a picture of the folder, full size; the function of window 15:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811f390, what it calls and the texts it shows"
+0x0808d4ae,thumb,files_picture_window,files,L2,"int (window, message, argument): the function of window 15:0008: a picture of the folder, full size: up and down or left and right go to the one before and after (0x0808d0a0, 0x0808d106), with its number and buttons that a timer takes away; the left key opens window 15:0009; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0808d722,thumb,files_picture_buttons_timer_stop,files,L1,inferred: from its code and what it calls
 0x0808d738,thumb,files_picture_buttons_timer_start,files,L1,inferred: from its code and what it calls
 0x0808d78c,thumb,files_picture_buttons_show,files,L1,inferred: from its code and what it calls
@@ -126,11 +126,11 @@ address,kind,name,module,level,evidence
 0x08117d70,label,files_list_table,files,L1,"observed: the tags of window 15:001c, up to 0xf029; 0x081ac038 reads it"
 0x08117da0,label,files_animation_table,files,L1,"observed: the tags of window 15:002a, up to 0xf029; 0x081ac038 reads it"
 0x08117de8,label,files_wait_table,files,L1,"observed: the tags of window 15:0030, up to 0xf029; 0x081ac038 reads it"
-0x08117e1c,label,files_folder_name_table,files,L1,"observed: the tags of window 15:000e, up to 0xf029; 0x081ac038 reads it"
-0x08117e54,label,files_rename_table,files,L1,"observed: the tags of window 15:0011, up to 0xf029; 0x081ac038 reads it"
+0x08117e1c,label,files_find_table,files,L1,"observed: the tags of window 15:000e, up to 0xf029; 0x081ac038 reads it"
+0x08117e54,label,files_drive_name_table,files,L1,"observed: the tags of window 15:0011, up to 0xf029; 0x081ac038 reads it"
 0x08117e8c,label,files_details_table,files,L1,"observed: the tags of window 15:0016, up to 0xf029; 0x081ac038 reads it"
-0x08117ec0,label,files_work_table,files,L1,"observed: the tags of window 15:0018, up to 0xf029; 0x081ac038 reads it"
-0x08117eec,label,files_delete_marked_table,files,L1,"observed: the tags of window 15:0019, up to 0xf029; 0x081ac038 reads it"
+0x08117ec0,label,files_copy_work_table,files,L1,"observed: the tags of window 15:0018, up to 0xf029; 0x081ac038 reads it"
+0x08117eec,label,files_delete_work_table,files,L1,"observed: the tags of window 15:0019, up to 0xf029; 0x081ac038 reads it"
 0x08117f20,label,files_picture_options_table,files,L1,"observed: the tags of window 15:0003, up to 0xf029; 0x081ac038 reads it"
 0x08117f64,label,files_sound_options_table,files,L1,"observed: the tags of window 15:0004, up to 0xf029; 0x081ac038 reads it"
 0x08117fa8,label,files_folder_options_table,files,L1,"observed: the tags of window 15:0002, up to 0xf029; 0x081ac038 reads it"
@@ -138,7 +138,7 @@ address,kind,name,module,level,evidence
 0x08118030,label,files_other_options_table,files,L1,"observed: the tags of window 15:0006, up to 0xf029; 0x081ac038 reads it"
 0x08118074,label,files_document_options_table,files,L1,"observed: the tags of window 15:0007, up to 0xf029; 0x081ac038 reads it"
 0x081180b8,label,files_folder_options_table_2,files,L1,"observed: the tags of window 15:0002, up to 0xf029; 0x081ac038 reads it"
-0x081180fc,label,files_move_marked_table,files,L1,"observed: the tags of window 15:0032, up to 0xf029; 0x081ac038 reads it"
+0x081180fc,label,files_move_work_table,files,L1,"observed: the tags of window 15:0032, up to 0xf029; 0x081ac038 reads it"
 0x081181e8,label,files_choose_folder_table,files,L1,"observed: the tags of window 15:0043, up to 0xf029; 0x081ac038 reads it"
 0x08118224,label,files_choose_list_table,files,L1,"observed: the tags of window 15:0021, up to 0xf029; 0x081ac038 reads it"
 0x0811f390,label,files_picture_table,files,L1,"observed: the tags of window 15:0008, up to 0xf029; 0x081ac038 reads it"
@@ -219,7 +219,7 @@ address,kind,name,module,level,evidence
 0x081b1570,thumb,files_entry_open,files,L1,inferred: from its code and what it calls
 0x081b1782,thumb,file_name_has_bad_chars,files,L1,inferred: from its code and the texts it uses
 0x081b182c,thumb,files_folder_new_answer,files,L1,inferred: from its code and what it calls
-0x081b1b12,thumb,files_folder_new,files,L1,"void (...): the item Add folder: the box for the name, if the path isn't too deep; inferred: from what it calls and the texts it shows"
+0x081b1b12,thumb,files_folder_new,files,L2,"void (folder, list, *files, window, kind): the item Add folder: asks for the name, unless the path is too long or has 20 folders, or the folder holds 500 entries; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b1c56,thumb,files_entry_open_chosen,files,L1,inferred: from its code and what it calls
 0x081b1ce8,thumb,files_list_name_find,files,L1,inferred: from its code and what it calls
 0x081b1d36,thumb,files_drives_open,files,L1,opens window 15:0039; inferred: it passes the table at 0x08117d34
@@ -232,34 +232,34 @@ address,kind,name,module,level,evidence
 0x081b21fa,thumb,files_entries_unmark_all,files,L1,inferred: from its code and what it calls
 0x081b2248,thumb,files_options_items_set,files,L1,inferred: from its code and what it calls
 0x081b25c4,thumb,files_details_open_2,files,L1,opens window 15:0016; inferred: it passes the table at 0x08117e8c
-0x081b25ea,thumb,files_details_open,files,L1,"void (list, *folder): the item Details of the file that the list is on; inferred: from what it calls and the texts it shows"
+0x081b25ea,thumb,files_details_open,files,L2,"void (list, *files): the item Details: gathers size, date and path of the entry that the list is on and opens window 15:0016; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b2654,thumb,files_ring_tone_is,files,L1,inferred: from its code and what it calls
 0x081b269e,thumb,files_rename_answer,files,L1,inferred: from its code and what it calls
 0x081b2faa,thumb,files_rename_open,files,L1,inferred: from its code and what it calls
-0x081b3226,thumb,files_rename_start,files,L1,"void (list, ...): the item Rename: opens the box with the name; inferred: from what it calls and the texts it shows"
+0x081b3226,thumb,files_rename_start,files,L2,"void (list, window, message, *files): the item Rename: opens the box with the name of the entry that the list is on (0x081b2faa); observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b3268,thumb,files_windows_refresh,files,L1,inferred: from its code and what it calls
 0x081b32a8,thumb,files_format_answer,files,L1,"inferred: from its code, what it calls and the texts it uses"
 0x081b3432,thumb,files_order_set,files,L1,inferred: from its code and what it calls
-0x081b346a,thumb,files_copy_start,files,L1,"void (...): the item Copy: the choice of the folder, then window 15:0018 with how far it is; inferred: from what it calls and the texts it shows"
-0x081b3616,thumb,files_delete_marked_open,files,L1,opens window 15:0019; inferred: it passes the table at 0x08117eec
-0x081b3678,thumb,files_delete_ask,files,L1,"void (list, *folder, ...): the item Delete: asks, with the file's name; inferred: from what it calls and the texts it shows"
+0x081b346a,thumb,files_copy_start,files,L2,"void (*files, list): the items Copy and Move to the other drive: notes the source at 0x042fd218, asks for the folder and opens window 15:0018; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b3616,thumb,files_delete_answer,files,L2,"int (window, message, argument): the function of the question before deleting: yes opens window 15:0019; inferred: from its code"
+0x081b3678,thumb,files_delete_ask,files,L2,"void (*files, list): the item Delete: asks, with the name of the entry or for the marked ones; 0x081b3616 is the answer; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b3838,thumb,files_item_do,files,L1,"int (control, number, *folder, *path, window): does what the item of a menu of files says; inferred: from what it calls and the texts it shows"
-0x081b3b4e,thumb,files_folder_options_window,files,L1,"int (window, message, argument): the menu of a folder or a file; the function of window 15:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x08117fa8, 0x081180b8, what it calls and the texts it shows"
-0x081b3cfa,thumb,files_picture_options_window,files,L1,"int (window, message, argument): the menu of a picture; the function of window 15:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117f20, what it calls and the texts it shows"
-0x081b3e96,thumb,files_sound_options_window,files,L1,"int (window, message, argument): the menu of a sound; the function of window 15:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117f64, what it calls and the texts it shows"
-0x081b3fea,thumb,files_wait_window,files,L1,"int (window, message, argument): a note while something is played or shown, which keeps the light on; the function of window 15:0030; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117de8, what it calls and the texts it shows"
-0x081b4094,thumb,files_video_options_window,files,L1,"int (window, message, argument): the menu of a video; the function of window 15:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117fec, what it calls and the texts it shows"
+0x081b3b4e,thumb,files_folder_options_window,files,L2,"int (window, message, argument): the function of window 15:0002: the menu of a folder, or of a file that none of the other menus takes; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b3cfa,thumb,files_picture_options_window,files,L2,"int (window, message, argument): the function of window 15:0003: the menu of a picture; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b3e96,thumb,files_sound_options_window,files,L2,"int (window, message, argument): the function of window 15:0004: the menu of a sound; Use as tone is grey if the phone can't play the file; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b3fea,thumb,files_wait_window,files,L2,"int (window, message, argument): the function of window 15:0030: a window over something that plays or is shown: holds the timers of key lock and light; any key, or losing the focus, closes it; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b4094,thumb,files_video_options_window,files,L2,"int (window, message, argument): the function of window 15:0005: the menu of a video; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b4178,thumb,files_animation_show,files,L1,inferred: from its code and what it calls
-0x081b41d8,thumb,files_animation_window,files,L1,"int (window, message, argument): a picture that moves, full size; the function of window 15:002a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117da0, what it calls and the texts it shows"
-0x081b4334,thumb,files_picture_view_options_window,files,L1,"int (window, message, argument): the menu while a picture is shown; the function of window 15:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0829cecc, what it calls and the texts it shows"
+0x081b41d8,thumb,files_animation_window,files,L2,"int (window, message, argument): the function of window 15:002a: a picture that moves, full size, to look at before it is taken; the selection takes it with 0x081b8938 if it can be shown; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b4334,thumb,files_picture_view_options_window,files,L2,"int (window, message, argument): the function of window 15:0009: the menu while a picture is shown; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b447c,thumb,files_drive_options_window,files,L1,inferred: from its code and what it calls
 0x081b462a,thumb,files_find_read,files,L1,inferred: from its code and what it calls
 0x081b497c,thumb,files_find_pattern_make,files,L1,inferred: from its code and what it calls
 0x081b49d0,thumb,files_find_pattern_is_good,files,L1,inferred: from its code and the texts it uses
-0x081b4a30,thumb,files_folder_name_window,files,L1,"int (window, message, argument): the name for a new folder; the function of window 15:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117e1c, what it calls and the texts it shows"
+0x081b4a30,thumb,files_find_window,files,L2,"int (window, message, argument): the function of window 15:000e: the box for a name to search for in a folder: reads the names that fit (0x081b462a), sorts them and tells the window of the list; files of its own for that at 0x042fd1e8; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b4c42,thumb,files_task_error_show,files,L1,inferred: from its code and what it calls
-0x081b4cfe,thumb,files_rename_window,files,L1,"int (window, message, argument): the new name of a file; the function of window 15:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117e54, what it calls and the texts it shows"
-0x081b4f40,thumb,files_details_window,files,L1,"int (window, message, argument): name, size and date of a file; the function of window 15:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117e8c, what it calls and the texts it shows"
+0x081b4cfe,thumb,files_drive_name_window,files,L2,"int (window, message, argument): the function of window 15:0011: the name of the memory card, of up to 3 characters: shows the one it has and writes the new one with 0x0802bae8; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b4f40,thumb,files_details_window,files,L2,"int (window, message, argument): the function of window 15:0016: name, size, date and path of an entry as text (0x081af354); the size of a folder is counted while the window is open; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b50ea,thumb,files_move_marked_answer,files,L1,inferred: from its code and what it calls
 0x081b516e,thumb,files_folders_timer_expired,files,L1,inferred: from its code and what it calls
 0x081b517e,thumb,files_folders_timer_start,files,L1,inferred: from its code and what it calls
@@ -275,11 +275,11 @@ address,kind,name,module,level,evidence
 0x081b5b0e,thumb,files_question_open,files,L1,inferred: from its code and what it calls
 0x081b5e8c,thumb,files_copy_first_name_read,files,L1,inferred: from its code and what it calls
 0x081b5f12,thumb,files_copy_target_choose,files,L1,inferred: from its code and what it calls
-0x081b5fc2,thumb,files_work_window,files,L1,"int (window, message, argument): how far deleting, moving or copying is; the function of window 15:0018; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117ec0, what it calls and the texts it shows"
+0x081b5fc2,thumb,files_copy_work_window,files,L2,"int (window, message, argument): the function of window 15:0018: copies an entry or the marked ones, also for a move to the other drive: checks the room, that no folder goes into itself and the names, asks before it replaces, then starts the copy (0x0808ccac) and goes on with the next one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b649c,thumb,files_delete_marked_event,files,L1,inferred: from its code and what it calls
 0x081b64f0,thumb,files_delete_marked_note_event,files,L1,inferred: from its code and what it calls
 0x081b650a,thumb,files_delete_marked_end,files,L1,inferred: from its code and what it calls
-0x081b6562,thumb,files_delete_marked_window,files,L1,"int (window, message, argument): the list to mark files in, to delete; the function of window 15:0019; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117eec, what it calls and the texts it shows"
+0x081b6562,thumb,files_delete_work_window,files,L2,"int (window, message, argument): the function of window 15:0019: deletes an entry or the marked ones, one after another (0x0808cc14), and says Deleted or what went wrong; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b67ea,thumb,files_copy_pause_post,files,L1,inferred: from its code and what it calls
 0x081b680a,thumb,files_task_progress_post,files,L1,inferred: from its code and what it calls
 0x081b6846,thumb,files_contacts_import_done,files,L1,inferred: from its code and what it calls
@@ -290,9 +290,9 @@ address,kind,name,module,level,evidence
 0x081b6b12,thumb,files_mark_changed,files,L1,inferred: from its code and what it calls
 0x081b6bae,thumb,files_list_empty,files,L1,inferred: from its code and what it calls
 0x081b6bd2,thumb,files_list_line_give,files,L1,inferred: from its code and what it calls
-0x081b6c3c,thumb,files_list_window,files,L1,"int (window, message, argument): the files of a folder; the function of window 15:001c; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117d70, what it calls and the texts it shows"
-0x081b73aa,thumb,files_other_options_window,files,L1,"int (window, message, argument): the menu of a file of another kind; the function of window 15:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08118030, what it calls and the texts it shows"
-0x081b747e,thumb,files_document_options_window,files,L1,"int (window, message, argument): the menu of a document; the function of window 15:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08118074, what it calls and the texts it shows"
+0x081b6c3c,thumb,files_list_window,files,L2,"int (window, message, argument): the function of window 15:001c: the files of one kind in a folder: opens, marks, renames and deletes them; reads the folder with 0x081b1316; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b73aa,thumb,files_other_options_window,files,L2,"int (window, message, argument): the function of window 15:0006: the menu of a file of another kind; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081b747e,thumb,files_document_options_window,files,L2,"int (window, message, argument): the function of window 15:0007: the menu of a document; 0x081b3838 does the item; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b7544,thumb,files_work_stop_for_call,files,L1,inferred: from its code and what it calls
 0x081b75d4,thumb,files_are_working,files,L1,inferred: from its code and what it calls
 0x081b7606,thumb,files_copy_finished_post,files,L1,inferred: from its code and what it calls
@@ -306,19 +306,19 @@ address,kind,name,module,level,evidence
 0x081b78ee,thumb,files_choose_path_show,files,L1,inferred: from its code and what it calls
 0x081b794e,thumb,files_move_marked_take,files,L1,inferred: from its code and what it calls
 0x081b7a06,thumb,files_move_marked_note_event,files,L1,inferred: from its code and what it calls
-0x081b7a4c,thumb,files_move_marked_window,files,L1,"int (window, message, argument): the list to mark files in, to move or copy; the function of window 15:0032; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081180fc, what it calls and the texts it shows"
+0x081b7a4c,thumb,files_move_work_window,files,L2,"int (window, message, argument): the function of window 15:0032: moves an entry or the marked ones: renames them on the same drive, else copies and then deletes them; a call stops it; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b7f6e,thumb,files_search_progress_post,files,L1,inferred: from its code and what it calls
 0x081b7f9a,thumb,files_search_pause_post,files,L1,inferred: from its code and what it calls
 0x081b7fba,thumb,files_word_42fd1c6_get,files,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x081b7fc0,thumb,files_picture_state_get,files,L1,inferred: from its code
 0x081b7fc6,thumb,files_drives_free,files,L1,inferred: from its code and what it calls
-0x081b8062,thumb,files_drives_window,files,L1,"int (window, message, argument): the phone and the memory card, with their folders; the function of window 15:0039; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08117d34, what it calls and the texts it shows"
+0x081b8062,thumb,files_drives_window,files,L2,"int (window, message, argument): the function of window 15:0039: the file manager's list: the drives, then folders and files; enters, goes up, marks, and the left key opens the menu that fits (0x081b6a9c); reads the folder with 0x081b1316; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b8722,thumb,files_work_windows_close,files,L1,inferred: from its code and what it calls
 0x081b8758,thumb,files_list_lines_draw,files,L1,inferred: from its code and what it calls
 0x081b87c0,thumb,files_order_get,files,L2,"int (void): item 0xd48, 0 without one; inferred: from its code"
 0x081b87e4,thumb,files_sound_play_open,files,L1,inferred: from its code and what it calls
 0x081b889c,thumb,files_tab_drive_get,files,L1,inferred: from its code and what it calls
-0x081b88c6,thumb,files_move_choose,files,L1,"void (*folder, list): the item Move: the note Select target folder, then the folders; inferred: from what it calls and the texts it shows"
+0x081b88c6,thumb,files_move_choose,files,L2,"void (*files, list): the item Move: notes the entry and shows the note to choose the folder; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081b8938,thumb,files_animation_choose_ok,files,L1,inferred: from its code and what it calls
 0x081b89c6,thumb,file_attribute_is_folder,files,L1,inferred: from its code
 0x081b89d2,thumb,files_state_clear,files,L1,inferred: from its code and what it calls

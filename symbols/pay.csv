@@ -5,7 +5,7 @@ address,kind,name,module,level,evidence
 0x08067b56,thumb,bits_8_from_7_pack,pay,L1,inferred: from its code and what it calls
 0x08067c02,thumb,bits_8_from_7_pack_message,pay,L1,inferred: from its code and what it calls
 0x08067c70,thumb,pay_applet_message,pay,L1,inferred: from its code and what it calls
-0x08067cc2,thumb,pay_applet_make,pay,L1,"void (*object, applet): makes the object of GS Pay; inferred: from the class at 0x0811c698"
+0x08067cc2,thumb,pay_applet_event,pay,L2,"int (*object, message, *data): the function of GS Pay's applet: 0xf011 keeps the object at 0x0430276c and opens the first menu, 0xf012 forgets it, 0xf014 opens the first screen once, 0x1801 passes an event on to 0x08232fc4; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08067cc4,thumb,pay_applet_is_open,pay,L1,inferred: from its code
 0x08067cd0,thumb,pay_applet_start_2,pay,L1,inferred: from its code and what it calls
 0x08067d08,thumb,pay_applet_handle_get,pay,L1,inferred: from its code
@@ -27,7 +27,7 @@ address,kind,name,module,level,evidence
 0x08067ed2,thumb,pay_rich_text_pair_add,pay,L1,inferred: from its code and what it calls
 0x08067f8a,thumb,pay_list_line_put,pay,L1,inferred: from its code and what it calls
 0x0806800a,thumb,pay_list_text_line_add,pay,L1,inferred: from its code and what it calls
-0x08068040,thumb,pay_start_window,pay,L1,"int (window, message, argument): the first screen of GS Pay; the function of window 04:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e34, what it calls and the texts it shows"
+0x08068040,thumb,pay_start_window,pay,L2,"int (window, message, argument): the function of window 04:0001: the first screen of GS Pay, a picture; the selection goes on with 0x08067e90, back ends the applet; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08068120,thumb,pay_note_answer,pay,L1,inferred: from its code and what it calls
 0x08068128,thumb,pay_window_close_id,pay,L1,inferred: from its code and what it calls
 0x08068140,thumb,pay_softkeys_set,pay,L1,inferred: from its code and what it calls
@@ -41,16 +41,16 @@ address,kind,name,module,level,evidence
 0x08068444,thumb,pay_failed_note_open,pay,L1,inferred: from its code and what it calls
 0x080684b0,thumb,pay_wait_registration_open,pay,L1,inferred: from its code and what it calls
 0x080684c8,thumb,pay_menu_fill,pay,L1,inferred: from its code and what it calls
-0x080685e8,thumb,pay_menu_window,pay,L1,"int (window, message, argument): the menu of GS Pay; the function of window 04:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6e78, what it calls and the texts it shows"
+0x080685e8,thumb,pay_menu_window,pay,L2,"int (window, message, argument): the function of window 04:0003: the menu of GS Pay: pay, outgoing payments, history, account, options and help; paying and the history need a registered account, by 0x08232fb6; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806873a,thumb,pay_ways_fill,pay,L1,inferred: from its code and what it calls
-0x08068836,thumb,pay_ways_window,pay,L1,"int (window, message, argument): the choice between paying a number and a UPI ID; the function of window 04:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6ec4, what it calls and the texts it shows"
+0x08068836,thumb,pay_ways_window,pay,L2,"int (window, message, argument): the function of window 04:0013: the choice between paying a number and paying a UPI ID; opens the form, or first the earlier ones to choose from; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08068916,thumb,pay_pin_form_open_2,pay,L1,opens window 04:000f; inferred: it passes the table at 0x082a7410
 0x0806892e,thumb,pay_register_ask_window,pay,L1,inferred: from its code and what it calls
 0x0806896a,thumb,pay_registration_continue,pay,L1,inferred: from its code and what it calls
 0x080689d6,thumb,pay_options_fill,pay,L1,inferred: from its code and what it calls
-0x08068b04,thumb,pay_options_window,pay,L1,"int (window, message, argument): more options: register, set the PIN, deregister; the function of window 04:0015; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a72b0, what it calls and the texts it shows"
+0x08068b04,thumb,pay_options_window,pay,L2,"int (window, message, argument): the function of window 04:0015: more options: register (0x0806896a), set the PIN, which needs an account, and deregister (0x0823307a); observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08068b96,thumb,pay_sim_fill,pay,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08068d18,thumb,pay_sim_window,pay,L1,"int (window, message, argument): the choice of the SIM for the registration; the function of window 04:001d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7574, what it calls and the texts it shows"
+0x08068d18,thumb,pay_sim_window,pay,L2,"int (window, message, argument): the function of window 04:001d: the choice of the SIM for the registration; 0x08232fd0 takes it; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08068d7e,thumb,pay_otp_open,pay,L1,opens window 04:0010; inferred: it passes the table at 0x082a73a0
 0x08068d96,thumb,pay_register_done_window,pay,L1,inferred: from its code and what it calls
 0x08068de6,thumb,pay_ways_open,pay,L1,opens window 04:0013; inferred: it passes the table at 0x082a6ec4
@@ -58,40 +58,40 @@ address,kind,name,module,level,evidence
 0x08068e96,thumb,pay_id_note_window,pay,L1,inferred: from its code and what it calls
 0x08068ebe,thumb,pay_error_note_show,pay,L1,inferred: from its code and what it calls
 0x08068ed8,thumb,pay_id_form_setup,pay,L1,inferred: from its code and what it calls
-0x080690b6,thumb,pay_id_form_window,pay,L1,"int (window, message, argument): the form with UPI ID, amount and PIN; the function of window 04:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a6f20, what it calls and the texts it shows"
+0x080690b6,thumb,pay_id_form_window,pay,L2,"int (window, message, argument): the function of window 04:0004: the form with UPI ID, amount and PIN: checks them, asks, and sends the payment with 0x082330e2; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806938c,thumb,pay_number_form_setup,pay,L1,inferred: from its code and what it calls
-0x0806953c,thumb,pay_number_form_window,pay,L1,"int (window, message, argument): the form with phone number, amount and PIN; the function of window 04:0014; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7020, what it calls and the texts it shows"
+0x0806953c,thumb,pay_number_form_window,pay,L2,"int (window, message, argument): the function of window 04:0014: the form with phone number, amount and PIN: checks them, asks, and sends the payment with 0x082330e2; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080698bc,thumb,pay_contact_chosen,pay,L1,inferred: from its code and what it calls
 0x080698d2,thumb,pay_number_choice_fill,pay,L1,inferred: from its code and what it calls
-0x08069aa2,thumb,pay_number_choice_window,pay,L1,"int (window, message, argument): a number to pay: typed or from the contacts; the function of window 04:0016; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7120, what it calls and the texts it shows"
+0x08069aa2,thumb,pay_number_choice_window,pay,L2,"int (window, message, argument): the function of window 04:0016: a number to pay: typed, from the contacts, which answer with the message 0x500, or one of the earlier ones; opens the form with it; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08069de0,thumb,pay_id_choice_fill,pay,L1,inferred: from its code and what it calls
-0x08069f9e,thumb,pay_id_choice_window,pay,L1,"int (window, message, argument): a UPI ID to pay: typed or an earlier one; the function of window 04:0017; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a717c, what it calls and the texts it shows"
+0x08069f9e,thumb,pay_id_choice_window,pay,L2,"int (window, message, argument): the function of window 04:0017: a UPI ID to pay: typed or one of the earlier ones; opens the form with it; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806a188,thumb,pay_date_text_make,pay,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0806a1f0,thumb,pay_outgoing_window,pay,L1,"int (window, message, argument): the outgoing payments; the function of window 04:0005; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a71d8, what it calls and the texts it shows"
-0x0806a2bc,thumb,pay_history_window,pay,L1,"int (window, message, argument): the history of payments; the function of window 04:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7210, what it calls and the texts it shows"
+0x0806a1f0,thumb,pay_outgoing_window,pay,L2,"int (window, message, argument): the function of window 04:0005: the outgoing payments as a list; the selection opens one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0806a2bc,thumb,pay_history_window,pay,L2,"int (window, message, argument): the function of window 04:0006: the history of payments as a list, which its opener gives; the selection opens one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806a356,thumb,pay_details_fill,pay,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0806a626,thumb,pay_details_window,pay,L1,"int (window, message, argument): one payment, which can be repeated; the function of window 04:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7248, what it calls and the texts it shows"
+0x0806a626,thumb,pay_details_window,pay,L2,"int (window, message, argument): the function of window 04:0007: one payment, which its opener gives; Pay again opens the form with its number or UPI ID; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806a756,thumb,pay_account_fill,pay,L1,inferred: from its code and what it calls
-0x0806a912,thumb,pay_account_window,pay,L1,"int (window, message, argument): the account's data; the function of window 04:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a727c, what it calls and the texts it shows"
+0x0806a912,thumb,pay_account_window,pay,L2,"int (window, message, argument): the function of window 04:0008: the account's data, or that there is none yet; the selection then begins the registration; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806aa28,thumb,pay_bank_code_open,pay,L1,opens window 04:000e; inferred: it passes the table at 0x082a7344
 0x0806aa3e,thumb,pay_step_note_window,pay,L1,inferred: from its code
 0x0806aa52,thumb,pay_step_note_open,pay,L1,inferred: from its code and what it calls
 0x0806aa90,thumb,pay_step_note_bank_open,pay,L1,inferred: from its code and what it calls
 0x0806aa9a,thumb,pay_bank_list_fill,pay,L1,inferred: from its code and what it calls
-0x0806ab66,thumb,pay_bank_list_window,pay,L1,"int (window, message, argument): the banks to link an account of; the function of window 04:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a730c, what it calls and the texts it shows"
+0x0806ab66,thumb,pay_bank_list_window,pay,L2,"int (window, message, argument): the function of window 04:0011: the banks to link an account of, from the list at 0x0435f984; 0x082330be takes one; back goes to the box for a bank's code; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806ac0a,thumb,pay_bank_code_softkeys_window,pay,L1,inferred: from its code and what it calls
-0x0806ac32,thumb,pay_bank_code_window,pay,L1,"int (window, message, argument): the first letters of a bank's code; the function of window 04:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7344, what it calls and the texts it shows"
+0x0806ac32,thumb,pay_bank_code_window,pay,L2,"int (window, message, argument): the function of window 04:000e: the box for the first four letters of a bank's code; 0x082330b2 takes them; back asks before it ends the linking; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806ad6e,thumb,pay_otp_softkeys_window,pay,L1,inferred: from its code and what it calls
 0x0806ad96,thumb,pay_step_note_otp_open,pay,L1,inferred: from its code and what it calls
-0x0806ada0,thumb,pay_otp_window,pay,L1,"int (window, message, argument): the password that came by message; the function of window 04:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a73a0, what it calls and the texts it shows"
+0x0806ada0,thumb,pay_otp_window,pay,L2,"int (window, message, argument): the function of window 04:0010: the box for the password that came by message; 0x082330d6 takes it; back asks before it ends the applet; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806afd2,thumb,pay_pin_form_setup,pay,L1,inferred: from its code and what it calls
 0x0806b180,thumb,pay_step_note_pin_open,pay,L1,inferred: from its code and what it calls
-0x0806b190,thumb,pay_pin_form_window,pay,L1,"int (window, message, argument): the form that sets the PIN; the function of window 04:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7410, what it calls and the texts it shows"
-0x0806b35a,thumb,pay_help_window,pay,L1,"int (window, message, argument): where to ask for help; the function of window 04:001f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a75d0, what it calls and the texts it shows"
-0x0806b3ac,thumb,pay_charges_window,pay,L1,"int (window, message, argument): a note that the application sends messages that cost; the function of window 04:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a7604, what it calls and the texts it shows"
+0x0806b190,thumb,pay_pin_form_window,pay,L2,"int (window, message, argument): the function of window 04:000f: the form that sets the PIN: the card's last digits and expiry, the new PIN twice and, if the bank wants it, the card's own PIN; 0x082330ca takes them; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0806b35a,thumb,pay_help_window,pay,L2,"int (window, message, argument): the function of window 04:001f: where to ask for help: a phone number and an address; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0806b3ac,thumb,pay_charges_window,pay,L2,"int (window, message, argument): the function of window 04:0002: the note that the application sends messages that cost; back ends the applet; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806b424,thumb,pay_bank_list_open,pay,L1,opens window 04:0011; inferred: it passes the table at 0x082a730c
 0x0806b44c,thumb,pay_question_close,pay,L1,inferred: from its code and what it calls
-0x0806b464,thumb,pay_id_form_open,pay,L1,opens window 04:0004; inferred: it passes the table at 0x082a6f20
+0x0806b464,thumb,pay_id_form_open,pay,L2,"void (*payment): the item Pay of a message: opens the form for a UPI ID, unless it is open; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0806b47e,thumb,pay_number_form_open,pay,L1,opens window 04:0014; inferred: it passes the table at 0x082a7020
 0x0806b4b8,thumb,pay_start_windows_close,pay,L1,inferred: from its code and what it calls
 0x0806b4e4,thumb,pay_sim_open,pay,L1,opens window 04:001d; inferred: it passes the table at 0x082a7574
