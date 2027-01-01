@@ -46,6 +46,7 @@ CASES = {
     "jpeg": "JPEG files of each kind through the library in software, which takes the progressive ones, and through the block",
     "shrink": "JPEG files made smaller, or coded again, by the library in software",
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
+    "mp3": "the heads of MP3 frames of every rate: what the firmware reads out of them; the DSP decodes the rest",
     "recorder": "a tone through the encoder of the recorder, which writes ADPCM: our decoder gets it back",
     "midi": "a MIDI file through the same: the pitch of its notes",
     "voice": "a tone through parts of the library for the voice of a call, against the same arithmetic here",
@@ -54,6 +55,7 @@ ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
 HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
 JPEG_DECODE, JPEG_SHRINK = 0x080cc3b4, 0x080cc148
 SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
+MP3_HEAD = 0x08273db0
 ADPCM_START, ADPCM_RATE, ADPCM_ENCODE, ADPCM_HEAD = 0x0826613a, 0x0826615a, 0x08265fe8, 0x082661e8
 RX_MEMORY, RX_OPEN, RX_RUN = 0x04090778, 0x040903ac, 0x04090984        # ARM code, unlike the others
 BIQUAD_OPEN, BIQUAD, CLIP, FFT, FFT_BACK = 0x04089fb8, 0x04081428, 0x0408ad60, 0x0408a34c, 0x0408a724
@@ -511,6 +513,23 @@ class MediaRun(drivers.CaseRun):
             played = yield from self.play(f"{what}.wav", WAV_KIND, data, 700)
             right = played == 1 and all(got and got == side * (len(got) // len(side)) for got, side in zip(self.sides, wanted))
             self.counts.add("WAV files, every sample", right, f"{what}: {played}, {[len(s) for s in self.sides]} for {[len(s) for s in wanted]}")
+
+    def run_mp3(self):
+        """Layer III of MPEG 1, 2 and 2.5, with their numbers as the standards have them."""
+        source = yield ALLOC | 1, 16
+        low = 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160
+        high = 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320
+        for version, rates, kilobits in ((3, (44100, 48000, 32000), high), (2, (22050, 24000, 16000), low), (0, (11025, 12000, 8000), low)):
+            samples = 1152 if version == 3 else 576
+            for i, bits in enumerate(kilobits, 1):
+                for j, rate in enumerate(rates):
+                    for more in 0, 1:
+                        self.uc.mem_write(source, bytes([0xff, 0xe0 | version << 3 | 1 << 1 | 1, i << 4 | j << 2 | more << 1, 0x40]))
+                        result = yield MP3_HEAD | 1, source, 4, self.room
+                        found = self.words(self.room, 9)
+                        wanted = rate, samples, 1000 * bits, samples // 8 * 1000 * bits // rate + more
+                        self.counts.add("heads of MP3 frames", (result, found[4], found[5], found[6], found[8]) == (0, *wanted),
+                                        f"{version} {bits} {rate} {more}: {result}, {found} for {wanted}")
 
     def run_recorder(self):
         rate, samples = 16000, tone(16000, 700, 500)

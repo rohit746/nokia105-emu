@@ -856,34 +856,34 @@ address,kind,name,module,level,evidence
 0x082027aa,thumb,aud_mp3_stop,audio,L1,inferred: from its code and what it calls
 0x082027cc,thumb,aud_mp3_information_get,audio,L1,inferred: from its code and what it calls
 0x08202800,thumb,aud_mp3_register,audio,L1,inferred: from its code and what it calls
-0x082028c8,thumb,aud_wav_codec_command,audio,L1,inferred: from its code and what it calls
-0x082028f8,thumb,aud_wav_repeat_command,audio,L1,inferred: from its code and what it calls
-0x08202936,thumb,aud_wav_signal_send,audio,L1,inferred: from its code and what it calls
-0x08202b24,thumb,aud_wav_position_set,audio,L1,inferred: from its code and what it calls
-0x08202b38,thumb,aud_wav_progress_get,audio,L1,inferred: from its code and what it calls
-0x08202cc8,thumb,aud_wav_information_read,audio,L1,inferred: from its code and what it calls
-0x08202eb8,thumb,audio_returns_0_202eb8,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08202ebc,thumb,audio_returns_0_202ebc,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08202ec0,thumb,audio_returns_0_202ec0,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08202ec4,thumb,aud_wav_seek,audio,L1,inferred: from its code and what it calls
-0x08202ee6,thumb,aud_wav_resume,audio,L1,inferred: from its code and what it calls
-0x08202f04,thumb,aud_wav_pause,audio,L1,inferred: from its code and what it calls
-0x08202f2c,thumb,aud_wav_stop,audio,L1,inferred: from its code and what it calls
-0x08202f56,thumb,aud_wav_play,audio,L1,inferred: from its code and what it calls
-0x08202f8a,thumb,aud_wav_unprepare,audio,L1,inferred: from its code and what it calls
-0x08202fda,thumb,aud_wav_decoder_begin,audio,L1,inferred: from its code and what it calls
-0x08203008,thumb,aud_wav_decoder_end,audio,L1,inferred: from its code and what it calls
-0x08203058,thumb,aud_wav_reader_begin,audio,L1,inferred: from its code and what it calls
-0x08203086,thumb,aud_wav_buffers_free,audio,L1,inferred: from its code and what it calls
-0x0820318a,thumb,aud_wav_close,audio,L1,inferred: from its code and what it calls
-0x08203250,thumb,aud_wav_read_done,audio,L1,inferred: from its code and what it calls
-0x08203270,thumb,aud_wav_decode_done,audio,L1,inferred: from its code and what it calls
-0x0820363c,thumb,aud_wav_samples_give,audio,L1,inferred: from its code and what it calls
-0x08203f6a,thumb,aud_wav_open,audio,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08204112,thumb,aud_wav_register,audio,L1,inferred: from its code and what it calls
-0x082041ba,thumb,aud_wav_byte_position_set,audio,L1,inferred: from its code and what it calls
-0x0820435a,thumb,aud_wav_dsp_begin,audio,L1,inferred: from its code and what it calls
-0x082043de,thumb,aud_wav_dsp_begin_keeping,audio,L1,inferred: from its code and what it calls
+0x082028c8,thumb,aud_wav_codec_command,audio,L2,"int (kind, *{handle, by_dsp}): whether the DSP decodes a WAV instead of the ARM; 0, or 0xff; inferred: from its code"
+0x082028f8,thumb,aud_wav_repeat_command,audio,L2,"int (kind, *{handle, count}): how often a WAV is played; 0, 0xff for none, or 19; inferred: from its code"
+0x08202936,thumb,aud_wav_signal_send,audio,L3,"int (thread, signal, *data): sends T_WAV a signal: 0 play, 1 stop, 2 pause, 3 go on, 5 go to a place, 6 position in a file, 0x101 to 0x103 a piece was decoded or read; 0, 14 without memory, 0xff without a thread; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x08202b24,thumb,aud_wav_position_set,audio,L2,"void (*player, ms): goes to a place, by the bytes of a millisecond; inferred: from its code"
+0x08202b38,thumb,aud_wav_progress_get,audio,L2,"int (*player): how far a WAV is, in bytes and ms, less what waits in the output; 0; inferred: from its code"
+0x08202cc8,thumb,aud_wav_information_read,audio,L3,"int (*player): reads the head of a WAV (0x08257ca4), and fills in rate, sides, length in ms and the kind of samples; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403fd0a, 0x0403ef9e, 0x080e4d84 first; inferred: the rest, from its code"
+0x08202eb8,thumb,audio_returns_0_202eb8,audio,L2,int (void): 0; inferred: from its code
+0x08202ebc,thumb,audio_returns_0_202ebc,audio,L2,int (void): 0; inferred: from its code
+0x08202ec0,thumb,audio_returns_0_202ec0,audio,L2,int (void): 0; inferred: from its code
+0x08202ec4,thumb,aud_wav_seek,audio,L2,"int (*player, *place): has T_WAV go to a place; 0, or 0xff; inferred: from its code"
+0x08202ee6,thumb,aud_wav_resume,audio,L2,"int (*player): has it go on; 0, or 0xff; inferred: from its code"
+0x08202f04,thumb,aud_wav_pause,audio,L2,"int (*player): has it pause, or says at once that it has when it doesn't run; inferred: from its code"
+0x08202f2c,thumb,aud_wav_stop,audio,L3,"int (*player): has it stop, or says so at once; observed: tools/media_runs.py wav: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
+0x08202f56,thumb,aud_wav_play,audio,L3,"int (*player): has it play, and counts the repeats; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
+0x08202f8a,thumb,aud_wav_unprepare,audio,L2,"int (*player): gives the faster processor back after playing; 0, or 0xff; inferred: from its code"
+0x08202fda,thumb,aud_wav_decoder_begin,audio,L2,"int (*player): makes this the WAV that is being decoded, by the ARM or the DSP (0x0820435a); inferred: from its code"
+0x08203008,thumb,aud_wav_decoder_end,audio,L3,"int (*player): what 0x08202f8a does; observed: tools/media_runs.py wav: returns 0x0, calls 0x08257c98; inferred: the rest, from its code"
+0x08203058,thumb,aud_wav_reader_begin,audio,L3,"int (*player): what 0x08202fda does, for one that plays already, with T_WAV and its reader made first; observed: tools/media_runs.py wav: returns 0x0, calls 0x082043de; inferred: the rest, from its code"
+0x08203086,thumb,aud_wav_buffers_free,audio,L3,"int (*player): frees the buffers of a WAV; 0; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403ef9e; inferred: the rest, from its code"
+0x0820318a,thumb,aud_wav_close,audio,L3,"int (*player): closes it: ends its threads, frees their signals and the buffers; observed: tools/media_runs.py wav: returns 0x0, calls 0x08203086; inferred: the rest, from its code"
+0x08203250,thumb,aud_wav_read_done,audio,L2,void (size): tells T_WAV that a piece of the file was read; inferred: from its code
+0x08203270,thumb,aud_wav_decode_done,audio,L2,"void (error): tells T_WAV that a piece was decoded, 0x101, or not, 0x102; inferred: from its code"
+0x0820363c,thumb,aud_wav_samples_give,audio,L3,"void (*left, *right, count, argument): takes what 0x082585b0 and the ADPCM decoders make, counts the time, and hands it to the output 160 samples at a time (0x080c9d98); observed: tools/media_runs.py wav: calls 0x0403ef9e, 0x080c9d98; inferred: the rest, from its code"
+0x08203f6a,thumb,aud_wav_open,audio,L3,"int (*player): opens a WAV: its data, 2 by 2,560 bytes for the output, 16 KB for a file or 2 KB for another source, and reads the head; 0, 14 without memory, or an error; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403ef9e; inferred: the rest, from its code"
+0x08204112,thumb,aud_wav_register,audio,L3,"int (_, *outputs): registers the WAV player with the audio service under the name wav, with its rates, functions and extensions; its handle; observed: tools/media_runs.py wav: calls 0x0806c45e; inferred: the rest, from its code"
+0x082041ba,thumb,aud_wav_byte_position_set,audio,L2,"int (*player, place): goes to a byte of the data, back to the start of its block; 0; inferred: from its code"
+0x0820435a,thumb,aud_wav_dsp_begin,audio,L2,"int (*player, by_dsp): asks for a faster processor and notes the player for T_WAV; 0, or 0xff; inferred: from its code"
+0x082043de,thumb,aud_wav_dsp_begin_keeping,audio,L3,"int (*player, by_dsp): the same, after making the thread for it; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08257c94; inferred: the rest, from its code"
 0x0820448c,thumb,audio_returns_0_20448c,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x08204490,thumb,audio_returns_0_204490,audio,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x08204494,thumb,aud_null_rate_set,audio,L1,inferred: from its code
