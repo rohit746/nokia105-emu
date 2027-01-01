@@ -189,3 +189,206 @@ address,kind,name,module,level,evidence
 0x0821922c,thumb,network_nothing_21922c,network,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x0821922e,thumb,network_word_43046a0_get,network,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
 0x08219234,thumb,network_nothing_219234,network,L1,inferred: from its code: returns at once; nothing tells what it was for
+0x042fc5d8,label,network_words_42fc5d8,network,L1,inferred: what 0x081a4b74 gives to the order of the menus
+0x042fd344,label,network_time_waits,network,L1,inferred: a byte that 0x081bcf84 gives
+0x043010ec,label,clock_update_due,network,L1,inferred: a byte that 0x081d5820 sets
+0x043010ed,label,clock_update_asked,network,L1,inferred: a byte that 0x081d5832 sets
+0x04303828,label,stack_settings,network,L1,inferred: a byte for each SIM that 0x080801fa sets
+0x0430382f,label,network_centre_number_checked,network,L1,inferred: a byte that 0x080804be gives
+0x043046a0,label,clock_update_dark,network,L1,inferred: a byte that 0x082191b4 sets
+0x04319280,label,network_places,network,L1,"inferred: the state of the network and where it is, 0x20 bytes for each SIM (0x08004264)"
+0x04347e50,label,network_names_kept,network,L1,"inferred: the names that came from networks, as item 2 of the applications has them (0x081bcbce)"
+0x04347eb8,label,clock_update_done,network,L1,inferred: a byte that 0x081bcbc8 sets
+0x04347fdc,label,network_names,network,L1,"inferred: the names of the network now, 0xf0 bytes for each SIM (0x08035598)"
+0x043480c8,label,network_name_order,network,L1,inferred: what 0x08035626 sets
+0x0436ecac,label,network_selection_kept,network,L1,"inferred: how the network is chosen, 8 bytes for each SIM (0x08080204)"
+0x080041e2,thumb,network_list_event,network,L2,int (*event): the card's channels for broadcasts were read: gives them to the applications as a list; 1 when it did; inferred: from its code
+0x08004264,thumb,network_info_event,network,L2,"int (*event): the network's numbers changed: keeps state, country, network, area and cell of a SIM (0x04319280 on) and sends the front window 0xa104; 0 for another SIM; inferred: from its code"
+0x080042ba,thumb,sim_name_is_tata_docomo,network,L2,"int (sim): whether the provider's name on the card has TATA DOCOMO in it, for the numbers of its services; inferred: from its code"
+0x0800432e,thumb,network_signal_check,network,L2,"void (sim, level): the signal is gone or back, while the SIM is registered: tells those who listen, with 1 and 3 for gone, 0 and 2 for back; inferred: from its code"
+0x08026f60,thumb,network_returns_0_026f60,network,L3,"int (void): always 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08026f64,thumb,network_returns_0_026f64,network,L3,"int (void): always 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08026f68,thumb,network_nothing_026f68,network,L2,void (void): nothing; inferred: from its code
+0x08026f6a,thumb,network_mode_menu_open_old,network,L2,"void (void): opens the older window to choose the kind of network, with a menu of one item; inferred: from its code"
+0x08026fee,thumb,network_nothing_026fee,network,L2,void (void): nothing; inferred: from its code
+0x08026ff0,thumb,network_returns_0_026ff0,network,L2,int (void): always 0; inferred: from its code
+0x08026ff4,thumb,network_returns_0_026ff4,network,L2,int (void): always 0; inferred: from its code
+0x08026ff8,thumb,network_returns_0_026ff8,network,L2,int (void): always 0; inferred: from its code
+0x08035598,thumb,network_names_get,network,L2,"*names (void): where the names of networks are kept, 0xf0 bytes for each SIM (0x04347fdc); inferred: from its code"
+0x0803559c,thumb,sim_provider_name_load,network,L3,"int (sim): keeps the provider's name from the card, up to 16 bytes, and when it is to be shown; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08035626,thumb,network_name_order_set,network,L2,void (way): which name goes first when there are several (0x043480c8); the engineering menu sets it; inferred: from its code
+0x0803563e,thumb,sim_provider_name_event,network,L3,"int (*event): the provider's name was read: 0x0803559c; always 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0803559c; inferred: the rest, from its code"
+0x08035662,thumb,cphs_network_name_event,network,L3,"int (*event): the network's name in the CPHS files was read: 0x08036066; always 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08035692,thumb,network_name_list_event,network,L3,"int (*event): how many records the card has in its files of names (0x32) and of which network has which name (0x33): makes room and asks for the first; always 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0803576c,thumb,network_name_store,network,L2,"int (sim, *record, file): makes one of the card's names, the long one or else the short one, the network's name now; inferred: from its code"
+0x080357e6,thumb,network_name_place_find,network,L2,"int (sim, country and network, digits, area): which of the card's names belongs to a network and location area (51.011 10.3.42); 0 for none; inferred: from its code"
+0x0803586c,thumb,network_name_choose,network,L3,"int (sim, country and network, digits, area): after a move takes the name that belongs to the new place, and paints the status bar again; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08035936,thumb,network_name_entry_event,network,L2,int (*event): a record of those files: keeps it and asks for the next one; after the last one chooses the name; inferred: from its code
+0x08035af6,thumb,network_name_record_copy,network,L2,int (*event): copies an event of 0x108 bytes to its stack and does nothing with it; always 1; inferred: from its code
+0x08035b0e,thumb,sim_name_files_ask,network,L3,"int (sim): asks for the card's files 0x33, 0x32, 0x5a and 0x65 at the start; 1 when one of them can be read; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08035b48,thumb,network_name_text_decode,network,L3,"int (coding, size, *bytes, *to): a name of the network in 7 or 16 bits as the phone's text; its length; observed: tools/stack_runs.py ""the phone registers"": returns 0xb; inferred: the rest, from its code"
+0x08035b7c,thumb,network_state_name_get,network,L3,"void (sim, *text): the name of the network: from the network or the card, the CPHS files, a list in the phone, or the country and network as numbers; observed: tools/stack_runs.py ""the phone registers"": calls 0x08035b48; inferred: the rest, from its code"
+0x08035bf0,thumb,network_and_provider_text_make,network,L3,"void (sim, *text): what the home screen shows as the network: country, network and provider in the order the card wants it (51.011 10.3.11), with an exception for one provider of India; observed: tools/stack_runs.py ""the phone registers"": calls 0x08035b7c; inferred: the rest, from its code"
+0x08035e3a,thumb,network_listed_name_get,network,L2,"int (sim, number, *text): one of the card's names as a text; 0 for an empty one; inferred: from its code"
+0x08035ea8,thumb,sim_provider_text_get,network,L2,"int (sim, **text): the provider's name as a text; 0 when there is none; inferred: from its code"
+0x08035ecc,thumb,network_name_with_sim_text_get,network,L2,"int (sim, country and network, digits, area, *text): a name for a network in the list to choose from: the card's, or the provider's for the home network; 0 for none; inferred: from its code"
+0x08036066,thumb,cphs_network_name_load,network,L2,"int (sim): keeps the name from the CPHS files of the card, up to 60 letters; inferred: from its code"
+0x080360ce,thumb,sim_name_record_ask,network,L2,"int (sim, file, record): asks for a record of one of the card's files; 1 when it is on the way; inferred: from its code"
+0x0806f6e4,thumb,cells_radio_status_make,network,L2,"int (*to): channel, colours, place and level of the serving cell and six neighbours, for the engineering menu; 1 when the serving one isn't known; inferred: from its code"
+0x0806f77c,thumb,cells_quality_status_make,network,L2,int (*to): the same for what decides which cell is better; inferred: from its code
+0x0806f808,thumb,serving_cell_radio_status_make,network,L2,int (*to): the serving cell's settings from its system information; inferred: from its code
+0x0806f86e,thumb,channel_status_make,network,L2,"int (*to): the channel of a connection: levels, errors, timing and frequencies; inferred: from its code"
+0x0806f8ac,thumb,cells_status_commands_register,network,L3,"int (void): has 0x081a1d4c answer the commands 9 and 0x1a of a diagnostic tool; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0807ff50,thumb,last_network_item_get,network,L3,"int (sim): item 0x1ec or 0x1ed: the last network; observed: tools/stack_runs.py ""the phone registers"": returns 0x1ec; inferred: the rest, from its code"
+0x0807ff5e,thumb,equal_networks_item_get,network,L3,"int (sim): item 0x1d6 or 0x1d7: the networks that count as the own; observed: tools/stack_runs.py ""the phone registers"": returns 0x1d6; inferred: the rest, from its code"
+0x080801de,thumb,network_bands_choice_get,network,L2,int (sim): which bands are to be used (0x0430382c); inferred: from its code
+0x080801f2,thumb,stack_setting_get,network,L2,int (sim): the number of item 0xb (0x04303828); inferred: from its code
+0x080801fa,thumb,stack_setting_set,network,L2,"int (value, sim): keeps it; 1; inferred: from its code"
+0x08080204,thumb,network_selection_kept_get,network,L2,"void (*to, sim): how the network is chosen, and which one when it is by hand, 8 bytes (0x0436ecac); inferred: from its code"
+0x08080214,thumb,network_selection_kept_set,network,L2,"void (sim, unused, the 8 bytes): keeps it; inferred: from its code"
+0x08080246,thumb,sms_status_item_get,network,L2,int (sim): item 0x1d9 or 0x1da; inferred: from its code
+0x08080254,thumb,sms_status_item_read,network,L2,"int (sim, *reference, *full): reads the last reference of a message and whether the phone was full; inferred: from its code"
+0x080802a0,thumb,nv_item_2c_read,network,L3,"int (*to): reads item 0x2c, how many messages the stack keeps itself; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080802b8,thumb,nv_item_14_read,network,L3,"int (*to): reads item 0x14, whether it does; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080802d0,thumb,nv_item_12_read,network,L3,"int (*to): reads item 0x12, the version of the software in the IMEISV; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080802e8,thumb,nv_item_1a_write,network,L3,"int (which): writes item 0x1a, which memory comes first for messages; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08080302,thumb,nv_item_1a_read,network,L3,"int (*to): reads it; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0808031a,thumb,sms_status_item_write,network,L2,"int (sim, reference, full): writes what 0x08080254 reads; inferred: from its code"
+0x08080384,thumb,location_item_get,network,L3,"int (sim): item 0x11 or 0x189: the neighbours of the last cell; observed: tools/stack_runs.py ""the phone registers"": returns 0x11; inferred: the rest, from its code"
+0x08080396,thumb,location_item_read,network,L3,"int (sim, *to): reads that item, 16 bytes; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080384; inferred: the rest, from its code"
+0x080803b4,thumb,location_item_write,network,L3,"int (sim, *from): writes it; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08080384; inferred: the rest, from its code"
+0x080803e0,thumb,equal_networks_item_read,network,L3,"int (sim, *to): reads the networks that count as the own, 50 bytes; none when that fails; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0807ff5e; inferred: the rest, from its code"
+0x08080418,thumb,equal_networks_item_write,network,L3,"int (sim, *from): writes them; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0807ff5e; inferred: the rest, from its code"
+0x08080446,thumb,last_network_item_read,network,L3,"int (sim, *to): reads the last network, 8 bytes; zeros when that fails; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0807ff50; inferred: the rest, from its code"
+0x0808047e,thumb,last_network_item_write,network,L3,"int (sim, *from): writes it; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0807ff50; inferred: the rest, from its code"
+0x080804be,thumb,network_centre_number_is_checked,network,L3,"int (void): a flag (0x0430382f) that has fixed dialling check the number of the service centre too (0x08073752); observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x1; inferred: the rest, from its code"
+0x080804c4,thumb,calibration_is_set_once,network,L2,"int (void): whether the radio was calibrated, read once; inferred: from its code"
+0x080804de,thumb,calibration_afc_store_once,network,L2,"void (offset): keeps a correction of the clock, 1 to 15, once after the start; inferred: from its code"
+0x08080504,thumb,user_data_copy,network,L2,"void (*to, *from): copies what a call carries as user's data, up to 35 bytes, into the other form; inferred: from its code"
+0x08080540,thumb,user_data_copy_long,network,L2,"void (*to, *from): the same into one of 0x8c bytes; inferred: from its code"
+0x0808057a,thumb,user_data_copy_2,network,L2,"void (*to, *from): the same as 0x08080504; inferred: from its code"
+0x080805b4,thumb,sms_address_copy,network,L2,"void (*to, *from): a number from the applications' form (words) into the stack's (halfwords), up to 20 bytes; inferred: from its code"
+0x080805e2,thumb,sms_submit_record_convert,network,L3,"void (*to, *from): a message to send from the applications' form into the stack's, whose header and text are apart; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0807529a; inferred: the rest, from its code"
+0x08080690,thumb,sms_submit_record_convert_back,network,L3,"void (*to, *from): the other way round; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080787a8; inferred: the rest, from its code"
+0x08080740,thumb,sms_deliver_record_convert,network,L2,"void (*to, *from): a message that came from the applications' form into the stack's; inferred: from its code"
+0x080807ba,thumb,sms_deliver_record_convert_back,network,L3,"void (*to, *from): the other way round; observed: tools/stack_runs.py ""the phone registers"": calls 0x080787a8; inferred: the rest, from its code"
+0x08080838,thumb,sms_address_copy_wide,network,L2,"void (*to, *from): a number from the stack's form into the applications'; inferred: from its code"
+0x08080864,thumb,call_number_record_copy,network,L2,"void (*to, *from): a calling number, with whether it may be shown and who checked it, into the applications' form; inferred: from its code"
+0x08080896,thumb,sim_mailbox_record_copy,network,L2,"void (*to, *from): a record of a name and a number for the card, 0x52 bytes; inferred: from its code"
+0x0808090e,thumb,contact_stack_record_copy,network,L2,"void (*to, *from): an entry of the card's phone book into the applications' form: name up to 60, number up to 10 bytes, the record after it; inferred: from its code"
+0x0808098c,thumb,sms_flags_copy,network,L2,"void (*to, *from): the six flags of what waits; inferred: from its code"
+0x080809a6,thumb,ss_number_copy,network,L2,"void (*to, *from): a number between two forms of the applications; inferred: from its code"
+0x080809d2,thumb,call_subaddress_copy,network,L2,"void (*to, *from): a subaddress into the applications' form; inferred: from its code"
+0x080809fe,thumb,call_progress_copy,network,L2,"void (*to, *from): a progress indicator into the applications' form; inferred: from its code"
+0x08080a0c,thumb,emergency_numbers_record_copy,network,L2,"void (*to, *from): 15 emergency numbers, 0x1e1 bytes; inferred: from its code"
+0x08080a6c,thumb,word_copy,network,L2,int (*from): a word as it is; inferred: from its code
+0x08080a84,thumb,network_code_copy,network,L2,"void (*to, *from): a country and network, 6 bytes; inferred: from its code"
+0x08080a9e,thumb,network_code_copy_2,network,L2,"void (*to, *from): the same; inferred: from its code"
+0x08080ab8,thumb,network_code_unpack,network,L2,"*to (*to, *from): what the card says of its kind and of how many digits a network has, 2 without that; inferred: from its code"
+0x08080ae6,thumb,identity_copy,network,L2,"void (*to, *from): an IMSI, 9 bytes; inferred: from its code"
+0x08080b06,thumb,location_copy,network,L2,"void (*to, *from): where the card was last: TMSI, network, area and state; inferred: from its code"
+0x08080b5e,thumb,pairs_102_copy,network,L2,"void (*to, *from): 102 pairs of bytes: which services the card has and which are on; inferred: from its code"
+0x08080b9e,thumb,text_100_copy,network,L2,"void (*to, *from): a text of up to 100 bytes with its length; inferred: from its code"
+0x08080bc2,thumb,text_100_copy_2,network,L2,"void (*to, *from): the same; inferred: from its code"
+0x08080be4,thumb,pin_operation_convert,network,L2,"int (what): what to do with a PIN, 0 to 4, from the applications' number to the stack's, which is the same; an assertion for any other; inferred: from its code"
+0x08080c0e,thumb,network_mode_convert,network,L2,"int (how): how a network is chosen: 1 for 0 and 3 for 1, in the stack's numbers; inferred: from its code"
+0x08080c26,thumb,network_mode_convert_back,network,L2,int (how): the other way round; inferred: from its code
+0x08080c3e,thumb,service_kind_convert,network,L2,"int (kind): which services are wanted: 1, 2 or 3 for 0, 1 or 2; inferred: from its code"
+0x08080c5e,thumb,service_kind_convert_back,network,L2,int (kind): the other way round; inferred: from its code
+0x08080c7e,thumb,flag_convert_checked,network,L3,"int (flag): 0 or 1 as it is; an assertion for any other; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x08080c96,thumb,pin_operation_convert_back,network,L2,"int (what): the same as 0x08080be4, 0 to 6; inferred: from its code"
+0x08080cca,thumb,sms_bytes_copy_254,network,L2,"void (*to, *from): up to 251 bytes with their length; inferred: from its code"
+0x08080cf2,thumb,sim_name_record_copy,network,L2,"void (*to, *from): a name's record with its kind and number, up to 40 bytes; inferred: from its code"
+0x08080d20,thumb,sim_text_record_copy,network,L2,"int (*to, *from): a text that begins with 0x80 or 0x81, up to 250 bytes; 0 for another; inferred: from its code"
+0x08080d54,thumb,sim_cb_channels_copy,network,L2,"void (*to, *from): up to 30 channels for broadcasts, their bytes turned around; inferred: from its code"
+0x08080d82,thumb,sim_cb_ranges_copy,network,L2,"void (*to, *from): up to 8 ranges of them, first and last; inferred: from its code"
+0x080d9ba8,thumb,plmn_kept_list_has,network,L3,"int (country and network, digits, *list): whether a network is in the list of those forbidden that the card keeps; an entry has 8 bytes; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080d9bfc,thumb,plmn_kept_list_change,network,L3,"int (out, country and network, digits, *list): puts a network into that list, where the oldest falls out, or takes it out; 1 when the list changed; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080d9d28,thumb,plmn_forbidden_list_has,network,L3,"int (country and network, digits, *list): whether a network is in the phone's own list of forbidden ones, 128 entries; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080d9d70,thumb,plmn_forbidden_list_change,network,L3,"int (out, country and network, digits, *list): puts one in, or takes it out; 1 when the list changed; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080d9e64,thumb,plmn_to_bcd,network,L3,"int (country and network, digits and area, *to): five bytes of a location area (24.008 10.5.1.3); 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080d9ef2,thumb,plmn_from_bcd,network,L3,"int (*network, *bytes): country and network from three bytes; 0 when a digit is none; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080d9f64,thumb,lai_from_bcd,network,L3,"int (*area, *bytes): a location area from five bytes; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x080d9ef2; inferred: the rest, from its code"
+0x080d9fa8,thumb,lai_list_change,network,L3,"void (out, the area's 8 bytes, *list): puts a location area into a list of at most ten that are forbidden, or takes it out (24.008 4.4.4.7); observed: tools/stack_runs.py ""the phone registers"": calls 0x0826edd2; inferred: the rest, from its code"
+0x080d9fda,thumb,plmn_list_has,network,L3,"int (country and network, digits, *list): whether a network is in a list with entries of 6 bytes; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080da01c,thumb,lai_list_has,network,L3,"int (the area's 8 bytes, *list): whether a location area is in a list of ten; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080da076,thumb,plmn_list_from_bcd,network,L2,"int (*list, *bytes, size): up to 8 networks of three bytes each; 0 when one is none; inferred: from its code"
+0x080da0d6,thumb,plmn_list_remove_forbidden,network,L2,"void (*list, *forbidden, *own): takes forbidden networks out of a list of equivalent ones, and adds the own one (24.008 4.4.4.6); inferred: from its code"
+0x080da1a2,thumb,plmn_list_has_2,network,L3,"int (country and network, digits, *list): a jump to 0x080d9fda; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080d9fda; inferred: the rest, from its code"
+0x080da1a4,thumb,plmn_tried_list_has,network,L3,"int (country and network, digits, *list): the same for a list of at most 16 networks; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080da1f0,thumb,plmn_record_list_has,network,L2,"int (country and network, digits, *list): the same for 16 entries of 0x1a bytes; inferred: from its code"
+0x081a1a54,thumb,cell_radio_status_copy,network,L2,"void (*to, *cells, number): channel, colours, place and level of one of the radio resources' cells, 0x48c bytes each; inferred: from its code"
+0x081a1ab2,thumb,cell_quality_status_copy,network,L2,"void (*to, *cells, number): its level in dBm, its access settings and the criteria C1 and C2 (45.008 6.4); inferred: from its code"
+0x081a1b50,thumb,serving_cell_status_copy,network,L2,"void (*to, *cells, number): the serving cell's settings: channels for paging and access, timers, what the cell offers; inferred: from its code"
+0x081a1c5a,thumb,channel_quality_status_copy,network,L2,"void (*to, *channel, *state): the channel of a connection for the engineering menu; inferred: from its code"
+0x081a1d1c,thumb,cells_status_answer_make,network,L2,"void (**answer, *size, *command): the answer to a command that nobody knows: its head; inferred: from its code"
+0x081a1d4c,thumb,cells_status_command_do,network,L2,"int (**answer, *size, *command, size): commands 9 and 0x1a of a diagnostic tool: the cells, the network, the items 0x1f0 and 0x1f1 of the SIM lock to read or replace, their check; or cells to be held or forgotten; inferred: from its code"
+0x081a2034,thumb,network_signal_133e_send_first,network,L2,int (void): sends 0x133e for the first SIM; 0; inferred: from its code
+0x081a2040,thumb,network_signal_133e_send_to,network,L2,int (sim): sends 0x133e; 0; inferred: from its code
+0x081a2056,thumb,network_selection_request,network,L2,"int (sim, by itself, country and network): sends T_P_MN 0x13c7: choose a network by itself or this one; 0x300001 for another way; inferred: from its code"
+0x081a20b2,thumb,network_list_request,network,L2,int (sim): sends T_P_MN 0x13c6: list the networks that are there; inferred: from its code
+0x081a20f4,thumb,network_list_stop,network,L2,int (sim): sends T_P_MN 0x13c8: stop that; inferred: from its code
+0x081a2130,thumb,pin_enter_request,network,L3,"int (sim, which, has second, *code, *second): sends T_P_MN 0x13ca with one or two codes of up to 8 digits; 0x300000 without one, 0x300002 for a longer one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f78f8; inferred: the rest, from its code"
+0x081a21d0,thumb,sim_switch_off_request,network,L2,int (sim): sends T_P_MN 0x13cc: switch off; inferred: from its code
+0x081a220c,thumb,pin_operation_request,network,L2,"int (sim, what, which, *code, *second): sends T_P_MN 0x13cb: change, turn on or off or unblock a PIN; the same errors; inferred: from its code"
+0x081a22b6,thumb,network_band_choice_set,network,L2,"int (sim, which): has the bands changed; 0x300001 for more than 3; inferred: from its code"
+0x081a22dc,thumb,network_band_choice_get,network,L2,int (sim): which bands are in use; inferred: from its code
+0x081a23c2,thumb,network_status_get_2,network,L3,"void (*to, sim): the state of the network: service, country, network, digits, area, cell; zeros but for the service when there is none; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f61b2; inferred: the rest, from its code"
+0x081a2428,thumb,network_cell_status_get,network,L2,"void (*to, sim): the serving cell: channel, level, quality and colours; zeros without one; inferred: from its code"
+0x081a249a,thumb,network_selection_get,network,L2,"int (sim, *to): how the network is chosen, and which one it is when it is by hand; inferred: from its code"
+0x081a24ec,thumb,network_selection_store,network,L3,"int (sim, how): keeps that in its item; 0x300003 if it can't; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080204, 0x08080214; inferred: the rest, from its code"
+0x081a2542,thumb,network_mode_request,network,L2,"int (sim, how): sends T_P_MN 0x13d2; only the engineering menu; inferred: from its code"
+0x081a258a,thumb,network_service_request,network,L2,"int (sim, kind): sends T_P_MN 0x13d3; only the engineering menu; inferred: from its code"
+0x081a25da,thumb,network_neighbour_cells_get,network,L2,"int (sim, *cells, *serving): copies the six neighbours and the serving cell for the engineering menu; inferred: from its code"
+0x081a267c,thumb,network_forbidden_list_get,network,L2,"int (sim, *to): the phone's list of forbidden networks; 0x300000 without a place for it; inferred: from its code"
+0x081a269e,thumb,network_forbidden_list_set,network,L2,"int (sim, *from): writes it; inferred: from its code"
+0x081a26c0,thumb,network_lost_times_get,network,L2,int (sim): how often the network was lost (0x08202348); inferred: from its code
+0x081a26d4,thumb,network_lost_causes_get,network,L2,int (sim): why (0x0820233e); inferred: from its code
+0x081a26e8,thumb,ss_text_send_call,network,L3,"int (sim, *text, size, *request): reads a dialled code and sends it as a service, or as a code for the network; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x1; inferred: the rest, from its code"
+0x081a2708,thumb,network_on_request,network,L3,"int (sim): sends T_P_MN 0x13d5: look for a network and register; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081a2748,thumb,network_off_request,network,L2,int (sim): sends T_P_MN 0x13d6: leave the network; inferred: from its code
+0x081a473c,thumb,sim_threads_start,network,L2,"int (void): starts T_P_SIM, and T_P_SIM_2 when item 0x1e7 says that there are two; inferred: from its code"
+0x081a4884,thumb,network_returns_be_1a4884,network,L2,int (void): always 0xbe; inferred: from its code
+0x081a4888,thumb,serving_cell_status_make,network,L2,"void (*to, *cell): a cell's numbers and settings for a diagnostic tool; inferred: from its code"
+0x081a4936,thumb,neighbour_cell_status_make,network,L2,"void (*to, *cell): a neighbour's channel, colours, level and criteria for it; inferred: from its code"
+0x081a496a,thumb,cells_status_make,network,L2,void (*to): all seven cells for it; inferred: from its code
+0x081a49da,thumb,network_report_forward,network,L2,int (five words): a jump to 0x0820041a; inferred: from its code
+0x081a4a08,thumb,network_start_step_nothing,network,L2,void (void): only calls a function that does nothing; inferred: from its code
+0x081a4a10,thumb,stack_base_start,network,L2,"void (void): makes the mutex of the stack's tasks, and reads whether the log is on; inferred: from its code"
+0x081a4aac,thumb,stack_assert_fail,network,L2,"void (*file, line, *text): makes a text of where an assertion failed, and goes on; nothing shows it; inferred: from its code"
+0x081a4b70,thumb,network_returns_57_1a4b70,network,L3,"int (void): always 0x57; observed: tools/stack_runs.py ""the phone registers"": returns 0x57; inferred: the rest, from its code"
+0x081a4b74,thumb,network_place_42fc5d8_get,network,L2,*place (void): 0x042fc5d8; inferred: from its code
+0x081a4b78,thumb,network_returns_12_1a4b78,network,L2,int (void): always 0x12; inferred: from its code
+0x081bc6e8,thumb,clock_set_by_network,network,L2,"int (*time): sets the clock from what the network said: date, time and zone, or only another zone; leaves it when it shows that already; 1 when it did; inferred: from its code"
+0x081bc872,thumb,network_time_keep,network,L2,"void (*event): keeps the network's time and zone, with the phone's own time of then; inferred: from its code"
+0x081bc8e0,thumb,network_time_now_get,network,L3,"int (void): the network's time now, in seconds, 0 without one; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x081bc962,thumb,network_time_apply,network,L3,"int (void): sets the clock by the time kept and how long ago that was, and its zone; 1 when there was one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081bca3e,thumb,network_time_zone_get,network,L3,"int (and a word): whether the zone is known though no time came: from the last one, or from the country; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x082191ea; inferred: the rest, from its code"
+0x081bca9e,thumb,network_time_event,network,L3,"int (*event): a time came: sets the clock if the user wants that (0x081d5838), and keeps it; 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x081d5838; inferred: the rest, from its code"
+0x081bcaea,thumb,clock_update_by_network,network,L3,"void (which): sets the clock by the time kept, or by the country's zone; observed: tools/stack_runs.py ""the phone registers"": calls 0x081bc962, 0x081d5826, 0x081bca3e, 0x08219234; inferred: the rest, from its code"
+0x081bcb72,thumb,clock_update_by_network_once,network,L3,"void (void): the same once, as soon as the phone has a network and the clock is to be set; observed: tools/stack_runs.py ""the phone registers"": calls 0x081d5826, 0x08026f64, 0x08026f60, 0x081bcaea; inferred: the rest, from its code"
+0x081bcbc8,thumb,clock_update_done_set,network,L2,void (on): notes that the clock was set by hand or need not be set (0x04347eb8); inferred: from its code
+0x081bcbce,thumb,network_time_load,network,L2,void (void): reads the names and the time of the network kept in the applications' items 2 and 0xf; clears them when that fails; inferred: from its code
+0x081bcc38,thumb,network_names_kept_get,network,L2,*names (void): where the names of networks that came are kept (0x04347e50); inferred: from its code
+0x081bce22,thumb,clock_set_by_network_kept,network,L2,"void (void): sets the clock by the time that waits for the user's yes, and how long ago it came; inferred: from its code"
+0x081bced4,thumb,clock_update_ask_answer,network,L2,"int (window, message): the question whether to take the network's time: yes sets the clock and says so; inferred: from its code"
+0x081bcf3c,thumb,clock_update_ask_open,network,L2,"void (void): opens that question, or opens it again; inferred: from its code"
+0x081bcf84,thumb,network_time_waits_get,network,L2,int (void): whether a time of the network waits for an answer (0x042fd344); inferred: from its code
+0x081bcf8c,thumb,network_time_ind,network,L3,"int (*event): MM INFORMATION came: keeps the name, and the time: sets the clock, or asks, by the setting; 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x081bca9e; inferred: the rest, from its code"
+0x081bd094,thumb,clock_time_zone_changed,network,L2,"void (*event): sets the clock when the zone or the summer time changed, and keeps both; inferred: from its code"
+0x081d5820,thumb,clock_update_is_due_set,network,L2,void (on): whether the clock is still to be set by the network (0x043010ec); inferred: from its code
+0x081d5826,thumb,clock_update_is_due,network,L3,"int (void): that; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081d582c,thumb,clock_update_is_asked,network,L2,"int (void): whether an update was asked for once, whatever the setting says (0x043010ed); inferred: from its code"
+0x081d5832,thumb,clock_update_is_asked_set,network,L2,void (on): sets that; inferred: from its code
+0x081d5838,thumb,clock_update_is_wanted,network,L3,"int (void): whether the network's time is wanted: by the setting or because it was asked for; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081d5852,thumb,clock_update_window_close,network,L2,void (void): closes the window of an update that was asked for; inferred: from its code
+0x081d5884,thumb,clock_update_state_init,network,L3,"void (void): at the start the clock is to be set by the network, if the setting says so; observed: tools/stack_runs.py ""the phone registers"": calls 0x0821918a; inferred: the rest, from its code"
+0x08219108,thumb,clock_set_from_seconds,network,L2,int (seconds): sets date and clock; 1 when both were good; inferred: from its code
+0x0821918a,thumb,clock_update_state_clear,network,L2,void (void): clears what an update that was asked for has under way; inferred: from its code
+0x082191b4,thumb,clock_update_keeps_dark_set,network,L2,void (on): whether the display stays off when its window closes (0x043046a0); inferred: from its code
+0x082191ba,thumb,clock_update_state_reset,network,L2,"void (void): the same as 0x0821918a, and takes the wish back; inferred: from its code"
+0x082191ea,thumb,network_country_time_zone_get,network,L2,"void (country, *quarters): the time zone of a country in quarters of an hour, from 230 in the table at 0x082ba6dc; 0 for an unknown one; inferred: from its code"
+0x0821922c,thumb,network_nothing_21922c,network,L2,void (void): nothing; inferred: from its code
+0x0821922e,thumb,clock_update_keeps_dark,network,L2,int (void): what 0x082191b4 set; inferred: from its code
+0x08219234,thumb,network_nothing_219234,network,L2,void (void): nothing; inferred: from its code
+0x082ba6dc,label,country_time_zones,network,L1,"inferred: 230 countries by their numbers, with the seconds of their zone, 8 bytes each (0x082191ea)"
