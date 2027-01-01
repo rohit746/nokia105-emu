@@ -1,44 +1,47 @@
 address,kind,name,module,level,evidence
-0x080797bc,thumb,cbs_state_clear,cbs,L1,inferred: from its code and what it calls
-0x08079832,thumb,cbs_channels_clear,cbs,L1,inferred: from its code and what it calls
-0x08079854,thumb,cbs_sim_state_init,cbs,L1,inferred: from its code and what it calls
-0x08079880,thumb,cbs_languages_set,cbs,L1,inferred: from its code and what it calls
-0x080798c4,thumb,cbs_channel_pages_alloc,cbs,L1,inferred: from its code and what it calls
-0x08079950,thumb,cbs_channel_is_wanted,cbs,L1,inferred: from its code
-0x08079990,thumb,cbs_kept_pages_filter,cbs,L1,inferred: from its code and what it calls
-0x080799e2,thumb,cbs_start_req,cbs,L1,inferred: from its code and what it calls
-0x08079a88,thumb,cbs_block_ind,cbs,L1,inferred: from its code and what it calls
-0x08079ab0,thumb,cbs_stopped_ind,cbs,L1,inferred: from its code and what it calls
-0x08079acc,thumb,cbs_switch_req,cbs,L1,inferred: from its code and what it calls
-0x08079b34,thumb,cbs_settings_req,cbs,L1,inferred: from its code and what it calls
-0x08079bb8,thumb,cbs_settings_get_req,cbs,L1,inferred: from its code and what it calls
-0x08079c38,thumb,cbs_block_req_send,cbs,L1,inferred: from its code and what it calls
-0x08079c66,thumb,cbs_schedule_message_take,cbs,L1,inferred: from its code and what it calls
-0x08079dc4,thumb,cbs_numbers_are_near,cbs,L1,inferred: from its code
-0x08079de2,thumb,cbs_page_place_find,cbs,L1,inferred: from its code and what it calls
-0x08079e98,thumb,cbs_page_mark,cbs,L1,inferred: from its code and what it calls
-0x08079f94,thumb,cbs_page_is_new,cbs,L1,inferred: from its code and what it calls
-0x0807a026,thumb,cbs_page_text_unpack,cbs,L1,inferred: from its code and what it calls
-0x0807a08a,thumb,cbs_language_of_code,cbs,L1,inferred: from its code and what it calls
-0x0807a202,thumb,cbs_page_is_known,cbs,L1,inferred: from its code and what it calls
-0x0807a25c,thumb,cbs_channel_is_for_sim,cbs,L1,inferred: from its code and what it calls
-0x0807a29a,thumb,cbs_coding_read,cbs,L1,inferred: from its code and what it calls
-0x0807a3a0,thumb,cbs_page_take,cbs,L1,inferred: from its code and what it calls
-0x0807a8c8,thumb,cbs_first_block_is_wanted,cbs,L1,inferred: from its code and what it calls
-0x0807a9ae,thumb,cbs_block_first,cbs,L1,inferred: from its code and what it calls
-0x0807ab1c,thumb,cbs_block_second,cbs,L1,inferred: from its code and what it calls
-0x0807ab24,thumb,cbs_block_third,cbs,L1,inferred: from its code
-0x0807ab2c,thumb,cbs_block_fourth,cbs,L1,inferred: from its code
-0x0807ab34,thumb,cbs_number_is_not_0,cbs,L1,inferred: from its code
-0x0807ab40,thumb,cbs_language_is_wanted,cbs,L1,inferred: from its code and what it calls
-0x0807abb4,thumb,cbs_message_done,cbs,L1,inferred: from its code and what it calls
-0x081f95e0,thumb,cbs_event_b00_notify,cbs,L1,inferred: from its code and what it calls
-0x081f9634,thumb,cbs_event_b01_notify,cbs,L1,inferred: from its code and what it calls
-0x081f9694,thumb,cbs_event_b02_notify,cbs,L1,inferred: from its code and what it calls
-0x081f96aa,thumb,cbs_event_b03_notify,cbs,L1,inferred: from its code and what it calls
-0x081f96ec,thumb,cbs_event_b05_notify,cbs,L1,inferred: from its code and what it calls
-0x0823a03c,thumb,cbs_settings_request,cbs,L1,inferred: from its code and what it calls
-0x0823a058,thumb,cbs_switch_request,cbs,L1,inferred: from its code and what it calls
-0x0823a0ae,thumb,cbs_channels_request,cbs,L1,inferred: from its code and what it calls
-0x0823a0ca,thumb,cbs_settings_req_send,cbs,L1,inferred: from its code and what it calls
-0x0823a138,thumb,cbs_channels_req_send,cbs,L1,inferred: from its code and what it calls
+0x043036a0,label,cbs_block_functions,cbs,L1,inferred: the function for each of the four blocks of a message (0x08079a88)
+0x0436b0f4,label,cbs_sim_channels,cbs,L1,"inferred: the channels of the SIM card, 0xf4 bytes each, behind a pointer for each SIM (0x080798c4)"
+0x0436b1c8,label,cbs_user_channels,cbs,L1,"inferred: the channels the user wants, behind a pointer for each SIM (0x08079880)"
+0x080797bc,thumb,cbs_state_clear,cbs,L2,"void (sim): forgets the blocks and pages under way, the channels the user wants and the pages that were seen; inferred: from its code"
+0x08079832,thumb,cbs_channels_clear,cbs,L3,"void (sim): that, and the channels the SIM card wants; observed: tools/stack_runs.py ""the phone registers"": calls 0x080797bc; inferred: the rest, from its code"
+0x08079854,thumb,cbs_sim_state_init,cbs,L3,"void (sim): clears all of a SIM's cell broadcast; it is off; observed: tools/stack_runs.py ""the phone registers"": calls 0x08079832; inferred: the rest, from its code"
+0x08079880,thumb,cbs_user_channels_set,cbs,L2,"void (sim, *channels): keeps the channels the user wants (0x0436b1c8): a count and two bytes each; inferred: from its code"
+0x080798c4,thumb,cbs_sim_channels_load,cbs,L2,"void (sim): makes a list of the channels whose messages go to the SIM card (0x0436b0f4), at most 35, each with the last ten messages seen; inferred: from its code"
+0x08079950,thumb,cbs_channel_is_wanted,cbs,L2,"int (sim, channel): whether the user wants a channel: it is in the list, or all are wanted; inferred: from its code"
+0x08079990,thumb,cbs_kept_pages_filter,cbs,L2,void (sim): forgets the messages seen on channels that nobody wants any more; inferred: from its code
+0x080799e2,thumb,cbs_start_req,cbs,L3,"int (*signal, *mn): 0x13f8: keeps the channels and languages wanted and has layer 1 listen (0x126a); a flag says whether it is for the applications or for the card; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08079880, 0x08079990, 0x080798c4; inferred: the rest, from its code"
+0x08079a88,thumb,cbs_block_ind,cbs,L2,"int (*signal, *mn): 0x126f: a block of the broadcast channel: one of four functions (0x043036a0) by which block of a message comes next; inferred: from its code"
+0x08079ab0,thumb,cbs_stopped_ind,cbs,L2,"void (*signal, *mn): 0x126e: layer 1 stopped: forgets all, event 0xb02; nothing was found that sends it; inferred: from its code"
+0x08079acc,thumb,cbs_switch_req,cbs,L2,"int (*signal, *mn): 0x13f9: the applications or the card don't want broadcasts any more: when neither does, forgets all and stops layer 1 (0x126b); inferred: from its code"
+0x08079b34,thumb,cbs_channels_req,cbs,L3,"int (*signal, *mn): 0x13fa: other channels and languages: as 0x080799e2, without starting it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08079880, 0x08079990, 0x080798c4; inferred: the rest, from its code"
+0x08079bb8,thumb,cbs_settings_get_req,cbs,L2,"int (*signal, *mn): 0x13fb: gives the channels back with event 0xb05; nothing was found that sends it; inferred: from its code"
+0x08079c38,thumb,cbs_block_req_send,cbs,L2,"void (sim): sends T_P_RRA 0x126d: the rest of this message isn't wanted, so layer 1 needn't listen; inferred: from its code"
+0x08079c66,thumb,cbs_schedule_message_take,cbs,L2,void (sim): a schedule message (44.012 3.5): which of the next 48 messages are new and on a channel that is wanted; layer 1 gets the list (0x126c) and sleeps through the others; inferred: from its code
+0x08079dc4,thumb,cbs_update_is_newer,cbs,L2,"int (old, new): whether an update number is newer than another, of 16 that go round (23.041 9.4.1.2.1); inferred: from its code"
+0x08079de2,thumb,cbs_page_place_find,cbs,L2,"int (sim, code, update, *known, *place, *channel): whether a message is new: another code, another place by its geographical scope (cell, network or location area), or a newer update; inferred: from its code"
+0x08079e98,thumb,cbs_page_mark,cbs,L2,"int (sim, channel, code, update, scope, *record): notes a message as seen, with where that was; ten for each channel; inferred: from its code"
+0x08079f94,thumb,cbs_page_is_new,cbs,L2,"int (sim, channel, code, update, scope, has class, class): notes it in the record of a channel the user wants, which it makes if there is none; inferred: from its code"
+0x0807a026,thumb,cbs_page_text_unpack,cbs,L2,"void (*coding, *bytes, size, *to, *length, room): the text of a page: 7 bits unpacked, or bytes as they are; inferred: from its code"
+0x0807a08a,thumb,cbs_language_of_code,cbs,L2,"void (two letters, *number): a language of two letters as the phone's number for it (23.038 clause 5), or as it is; inferred: from its code"
+0x0807a202,thumb,cbs_page_is_known,cbs,L2,"int (sim, channel, code, update, has class, class): whether a message on a channel of the SIM card is new; inferred: from its code"
+0x0807a25c,thumb,cbs_channel_is_for_sim,cbs,L2,"int (sim, channel): whether the messages of a channel go to the SIM card (51.014 clause 7); inferred: from its code"
+0x0807a29a,thumb,cbs_coding_read,cbs,L2,"void (scheme, *bytes, *coding, *skip, *bits): the coding scheme of a broadcast (23.038 clause 5): class, alphabet, language, and how many bytes of the page a language of two letters takes; inferred: from its code"
+0x0807a3a0,thumb,cbs_page_take,cbs,L2,"void (sim): a whole page (23.041 9.4.1): gives it to the SIM card, or if its language is wanted shows one page (event 0xb00), or keeps up to 15 until all are there (0xb01); then event 0xb03 with the bytes; inferred: from its code"
+0x0807a8c8,thumb,cbs_first_block_is_wanted,cbs,L2,"int (sim, *block): whether the first block of a page is of a channel that is wanted and of a new message; inferred: from its code"
+0x0807a9ae,thumb,cbs_block_first,cbs,L2,"void (sim, *signal): the first block of a message: keeps it if it is wanted, else has the rest skipped; the type 8 is a schedule message (44.012 3.3.1); inferred: from its code"
+0x0807ab1c,thumb,cbs_block_second,cbs,L2,"void (sim, *signal): the second block: adds its 22 bytes; another first block begins again, any other ends it; inferred: from its code"
+0x0807ab24,thumb,cbs_block_third,cbs,L2,"void (sim, *signal): the third block: the same; inferred: from its code"
+0x0807ab2c,thumb,cbs_block_fourth,cbs,L2,"void (sim, *signal): the fourth block: the same, and the message is whole; inferred: from its code"
+0x0807ab34,thumb,cbs_number_is_not_0,cbs,L2,int (number): whether a number isn't 0; inferred: from its code
+0x0807ab40,thumb,cbs_language_is_wanted,cbs,L2,"int (sim, *coding): whether a message's language is one of those wanted; without any chosen every one is; inferred: from its code"
+0x0807abb4,thumb,cbs_message_done,cbs,L2,void (sim): a message is whole: a page (0) or a schedule (8); inferred: from its code
+0x081f95e0,thumb,cbs_page_notify,cbs,L2,"void (sim, channel, *coding, size, *text, number): event 0xb00 of the service 11: a message of one page; inferred: from its code"
+0x081f9634,thumb,cbs_pages_notify,cbs,L2,"void (sim, channel, *coding, size, *text, number): event 0xb01: one of several pages; inferred: from its code"
+0x081f9694,thumb,cbs_stopped_notify,cbs,L2,void (sim): event 0xb02: broadcasts are off; inferred: from its code
+0x081f96aa,thumb,cbs_page_bytes_notify,cbs,L2,"void (sim, pages, *lengths, *bytes): event 0xb03: the pages as they came; inferred: from its code"
+0x081f96ec,thumb,cbs_settings_notify,cbs,L2,"void (sim, on, all, *channels): event 0xb05: the channels wanted; inferred: from its code"
+0x0823a03c,thumb,cbs_settings_request,cbs,L3,"void (sim, *channels, *languages): what the applications call to turn broadcasts on: 0x0823a0ca; observed: tools/stack_runs.py ""the phone registers"": calls 0x0823a0ca; inferred: the rest, from its code"
+0x0823a058,thumb,cbs_switch_request,cbs,L2,int (sim): sends T_P_MN 0x13f9: they aren't wanted any more; notes whether the network layer itself asked; inferred: from its code
+0x0823a0ae,thumb,cbs_channels_request,cbs,L3,"void (sim, *channels, *languages): what the applications call for other channels: 0x0823a138; observed: tools/stack_runs.py ""the phone registers"": calls 0x0823a138; inferred: the rest, from its code"
+0x0823a0ca,thumb,cbs_settings_req_send,cbs,L3,"int (sim, *channels, *languages): sends T_P_MN 0x13f8; from the network layer's own task without channels, for the SIM card; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0823a138,thumb,cbs_channels_req_send,cbs,L3,"int (sim, *channels, *languages): sends T_P_MN 0x13fa, the same way; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
