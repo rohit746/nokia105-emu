@@ -21,17 +21,17 @@ that goes in there and shows what it does.
 | phone book | 56 | 29 | 50 | 56 | 0 |
 | messages | 142 | 82 | 116 | 142 | 0 |
 | calls | 79 | 29 | 50 | 74 | 5 |
-| settings | 164 | 99 | 140 | 159 | 5 |
+| settings | 169 | 104 | 140 | 164 | 5 |
 | clock and calendar | 60 | 30 | 49 | 59 | 1 |
 | radio | 18 | 8 | 12 | 18 | 0 |
 | torch | 2 | 1 | 2 | 2 | 0 |
 | games | 58 | 43 | 49 | 56 | 2 |
-| SIM | 33 | 22 | 28 | 33 | 0 |
+| SIM | 34 | 22 | 29 | 34 | 0 |
 | tools | 54 | 43 | 50 | 54 | 0 |
 | home | 33 | 12 | 17 | 33 | 0 |
 | factory and engineering | 175 | 120 | 160 | 167 | 8 |
-| audio and ringtones | 13 | 11 | 13 | 13 | 0 |
-| shared | 15 | 13 | 2 | 6 | 9 |
+| audio and ringtones | 8 | 6 | 13 | 8 | 0 |
+| shared | 14 | 13 | 1 | 5 | 9 |
 | **all** | 902 | 542 | 738 | 872 | 30 |
 
 "below L2 before" is where they were when the list was made. `tools/applications.py counts` prints the rest of this table.
@@ -186,5 +186,5 @@ The windows that code makes and every application uses: notes (`0x0804d866`), qu
 ## What the runs don't show
 
 - A run shows that the function runs, and what it does first. It doesn't show every branch: with a real network or a card with files there would be more.
-- STOPPED of the runs end with the phone stopping, because a window wants data that only its usual opener makes, or something this phone doesn't have. The column `shows` says how.
+- 15 of the runs end with the phone stopping, because a window wants data that only its usual opener makes, or something this phone doesn't have. The column `shows` says how.
 - What the network answers, buying a game and paying are read from the code only.
