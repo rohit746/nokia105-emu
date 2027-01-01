@@ -35,9 +35,9 @@ PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, user's modules, the messages, the DSP's mailbox, its program and its ROM, the resources, the
 # interface's tables, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
-# its messages and its calls against your dump, a changed image in the emulator, then the regression scenarios
+# its messages and its calls, and the decoders on files of ours against your dump, a changed image in the emulator, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers modules messages mailbox dspcode dsprom resources interface storage records formats image sim cell sms calls patch
+test: unit veneers modules messages mailbox dspcode dsprom resources interface storage records formats image media sim cell sms calls patch
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -63,6 +63,7 @@ unit: all
 	$(PYTHON) -I tests/test_messages.py
 	$(PYTHON) -I tests/test_calls.py
 	$(PYTHON) -I tests/test_patch.py
+	$(PYTHON) -I tests/test_media.py
 
 # headless scenarios compared with a reference recorded from your dump
 # (tests/regress.py); test-update records that reference
@@ -137,6 +138,10 @@ formats: all
 image: all
 	$(PYTHON) -I tools/flashimage.py check
 
+# pictures and sounds of our own through the firmware's decoders
+media: all
+	$(PYTHON) -I tools/media_runs.py
+
 # what the firmware does with the made-up SIM card, and docs/sim-commands.csv
 sim: all
 	$(PYTHON) -I tools/sim_runs.py check
@@ -182,4 +187,4 @@ clean:
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so \
 		libfullrate.dylib libfullrate.so
 
-.PHONY: modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update
+.PHONY: media modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update
