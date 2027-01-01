@@ -1,19 +1,19 @@
 address,kind,name,module,level,evidence
-0x081d7c14,thumb,sos_number_set,sos,L1,"void (which, *text): keeps or clears one of the five SOS numbers; inferred: from what it calls and the texts it shows"
+0x081d7c14,thumb,sos_number_set,sos,L2,"bool (which, *text): keeps one of the five SOS numbers, up to 40 characters, or clears it with an empty text, and writes item 0xd8a; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d7c60,thumb,sos_help_window_end,sos,L1,inferred: from its code and what it calls
 0x081d7d80,thumb,sos_call_ended,sos,L1,inferred: from its code and what it calls
 0x081d7db4,thumb,sos_help_text_make,sos,L1,inferred: from its code and what it calls
-0x081d7e94,thumb,sos_help_window,sos,L1,"int (window, message, argument): what SOS does; the function of window 26:0144; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5bb4, what it calls and the texts it shows"
+0x081d7e94,thumb,sos_help_window,sos,L2,"int (window, message, argument): the function of window 26:0144: how SOS works, as a text, or that it is on when its data says so; then it keeps the display awake; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d7f46,thumb,sos_settings_fill,sos,L1,inferred: from its code and what it calls
-0x081d7fc6,thumb,sos_settings_window,sos,L1,"int (window, message, argument): the switches of SOS; the function of window 26:0143; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b7c, what it calls and the texts it shows"
-0x081d80d8,thumb,sos_message_window,sos,L1,"int (window, message, argument): the text that SOS sends; the function of window 26:0142; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b44, what it calls and the texts it shows"
+0x081d7fc6,thumb,sos_settings_window,sos,L2,"int (window, message, argument): the function of window 26:0143: two switches, SOS and its alert, items 0xd86 and 0xd88; select changes one and fills the lines again; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081d80d8,thumb,sos_message_window,sos,L2,"int (window, message, argument): the function of window 26:0142: the box with the text that SOS sends, up to 75 characters, item 0xd89; select keeps it but not an empty one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d81be,thumb,sos_number_find,sos,L1,inferred: from its code and what it calls
 0x081d821a,thumb,sos_number_from_contacts,sos,L1,inferred: from its code and what it calls
-0x081d82d6,thumb,sos_number_edit_window,sos,L1,"int (window, message, argument): a number for SOS to type; the function of window 26:0141; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5b0c, what it calls and the texts it shows"
+0x081d82d6,thumb,sos_number_edit_window,sos,L2,"int (window, message, argument): the function of window 26:0141: the box for an SOS number; the left key or select checks it, says no to one that is in the list already, and keeps it (0x081d7c14); observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d83ee,thumb,sos_numbers_fill,sos,L1,inferred: from its code and what it calls
-0x081d8418,thumb,sos_number_options_window,sos,L1,"int (window, message, argument): the menu of an SOS number; the function of window 26:0140; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5ad4, what it calls and the texts it shows"
-0x081d8508,thumb,sos_numbers_window,sos,L1,"int (window, message, argument): the numbers that SOS calls; the function of window 26:013f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5a9c, what it calls and the texts it shows"
-0x081d85ca,thumb,sos_menu_window,sos,L1,"int (window, message, argument): the menu of SOS; the function of window 26:013d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a5a64, what it calls and the texts it shows"
+0x081d8418,thumb,sos_number_options_window,sos,L2,"int (window, message, argument): the function of window 26:0140: the menu of an SOS number: edit, delete, or from the phone book (0x0818ec42); observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081d8508,thumb,sos_numbers_window,sos,L2,"int (window, message, argument): the function of window 26:013f: the five SOS numbers; select opens the box for one, the left key its menu, and a contact that was chosen comes with 0x500; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081d85ca,thumb,sos_menu_window,sos,L2,"int (window, message, argument): the function of window 26:013d: the menu of SOS: numbers, message, settings, help; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d8756,thumb,sos_settings_reset,sos,L1,inferred: from its code and what it calls
 0x081d8804,thumb,sos_menu_open,sos,L1,opens window 26:013d; inferred: it passes the table at 0x082a5a64
 0x081d8812,thumb,sos_word_4301172_get,sos,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
