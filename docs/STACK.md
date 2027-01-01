@@ -62,7 +62,7 @@ T_P_MN keeps a state for each SIM at `0x04303540` and looks most signals up by i
 
 - A second call that comes in is refused as busy (cause 17) while the first isn't settled or call waiting is off, and one that
   the phone can't take with the cause 88 (`0x08071d9a`).
-- A call that fails is dialled once more after 11 s, unless it is a code (`0x08071680`).
+- A call that fails is dialled once more after 11 s, unless it is an emergency call (`0x08071680`).
 - A conference works through a FACILITY with the operations 121 to 124, split, retrieve, hold and build (24.084), and gets 15 s for
   each (MN_MPTY_EXP_IND, `0x08072854`).
 - Keys pressed during a call wait in a queue, as the network has to start and stop each tone before the next (`0x080729b2`, observed).
