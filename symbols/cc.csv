@@ -1,229 +1,232 @@
 address,kind,name,module,level,evidence
-0x080da23c,thumb,mm_reject_history_put,cc,L1,inferred: from its code and what it calls
-0x080da288,thumb,mm_reject_note,cc,L1,inferred: from its code and what it calls
-0x080da2b8,thumb,cc_message_head_make,cc,L1,inferred: from its code and what it calls
-0x080da2f2,thumb,cc_start_dtmf_make,cc,L1,inferred: from its code and what it calls
-0x080da336,thumb,cc_status_make,cc,L1,inferred: from its code and what it calls
-0x080da3aa,thumb,cc_message_with_cause_make,cc,L1,inferred: from its code and what it calls
-0x080da3e6,thumb,cc_release_make,cc,L1,inferred: from its code and what it calls
-0x080da4b8,thumb,cc_release_make_from,cc,L1,inferred: from its code and what it calls
-0x080da4ea,thumb,cc_notify_make,cc,L1,inferred: from its code and what it calls
-0x080da5fa,thumb,cc_setup_make,cc,L1,inferred: from its code and what it calls
-0x080da652,thumb,cc_disconnect_make,cc,L1,inferred: from its code and what it calls
-0x080da6b4,thumb,cc_release_complete_make,cc,L1,inferred: from its code and what it calls
-0x080da702,thumb,cc_call_confirmed_make,cc,L1,inferred: from its code and what it calls
-0x080da7a4,thumb,cc_alerting_make,cc,L1,inferred: from its code and what it calls
-0x080da7f0,thumb,cc_connect_make,cc,L1,inferred: from its code and what it calls
-0x080da856,thumb,cc_facility_make,cc,L1,inferred: from its code and what it calls
-0x080da8c4,thumb,cc_modify_make,cc,L1,inferred: from its code and what it calls
-0x080da91c,thumb,cc_modify_complete_make,cc,L1,inferred: from its code and what it calls
-0x080da9b6,thumb,cc_message_type_class_get,cc,L1,inferred: from its code and what it calls
-0x080daa28,thumb,cc_decode_result_worse,cc,L1,inferred: from its code
-0x080daaa8,thumb,cc_element_bytes_4_decode,cc,L1,inferred: from its code and what it calls
-0x080daae2,thumb,cc_element_bytes_16_decode,cc,L1,inferred: from its code and what it calls
-0x080dab16,thumb,cc_element_subaddress_decode,cc,L1,inferred: from its code and what it calls
-0x080dab66,thumb,cc_element_number_decode,cc,L1,inferred: from its code and what it calls
-0x080dabe4,thumb,cc_element_progress_decode,cc,L1,inferred: from its code and what it calls
-0x080dac3e,thumb,cc_element_facility_decode,cc,L1,inferred: from its code and what it calls
-0x080dacaa,thumb,cc_element_bearer_decode,cc,L1,inferred: from its code and what it calls
-0x080dacf6,thumb,cc_elements_repeats_mark,cc,L1,inferred: from its code and what it calls
-0x080dade8,thumb,cc_element_length_check,cc,L1,inferred: from its code and what it calls
-0x080daeec,thumb,cc_elements_order_is_good,cc,L1,inferred: from its code
-0x080daf26,thumb,cc_element_order_check,cc,L1,inferred: from its code and what it calls
-0x080dafbc,thumb,cc_element_repeat_check,cc,L1,inferred: from its code
-0x080db06e,thumb,cc_elements_split,cc,L1,inferred: from its code and what it calls
-0x080db226,thumb,cc_setup_decode,cc,L1,inferred: from its code and what it calls
-0x080db5bc,thumb,cc_element_user_user_decode,cc,L1,inferred: from its code and what it calls
-0x080db616,thumb,cc_progress_decode,cc,L1,inferred: from its code and what it calls
-0x080db6ec,thumb,cc_facility_decode,cc,L1,inferred: from its code and what it calls
-0x080db752,thumb,cc_notify_decode,cc,L1,inferred: from its code and what it calls
-0x080db7b8,thumb,cc_call_proceeding_decode,cc,L1,inferred: from its code and what it calls
-0x080db90c,thumb,cc_alerting_decode,cc,L1,inferred: from its code and what it calls
-0x080db9e8,thumb,cc_connect_decode,cc,L1,inferred: from its code and what it calls
-0x080dbb00,thumb,cc_element_cause_decode,cc,L1,inferred: from its code and what it calls
-0x080dbb74,thumb,cc_disconnect_decode,cc,L1,inferred: from its code and what it calls
-0x080dbce2,thumb,cc_modify_decode,cc,L1,inferred: from its code and what it calls
-0x080dbe12,thumb,cc_modify_complete_decode,cc,L1,inferred: from its code and what it calls
-0x080dbf3e,thumb,cc_modify_reject_decode,cc,L1,inferred: from its code and what it calls
-0x080dc08e,thumb,cc_cause_only_decode,cc,L1,inferred: from its code and what it calls
-0x080dc0fc,thumb,cc_start_dtmf_answer_decode,cc,L1,inferred: from its code and what it calls
-0x080dc18a,thumb,cc_release_decode,cc,L1,inferred: from its code and what it calls
-0x080dc288,thumb,cc_release_complete_decode,cc,L1,inferred: from its code and what it calls
-0x080dc366,thumb,cc_release_any_decode,cc,L1,inferred: from its code and what it calls
-0x080dc446,thumb,cc_status_decode,cc,L1,inferred: from its code and what it calls
-0x080dc4ee,thumb,cc_user_information_decode,cc,L1,inferred: from its code and what it calls
-0x080dc594,thumb,cc_congestion_decode,cc,L1,inferred: from its code and what it calls
-0x080dc632,thumb,cc_emergency_setup_make,cc,L1,inferred: from its code and what it calls
-0x080dc69a,thumb,cc_element_error_by_kind,cc,L1,inferred: from its code
-0x080dc6b6,thumb,cc_element_bytes_15_decode,cc,L1,inferred: from its code and what it calls
-0x080dc702,thumb,cc_element_bit_0_decode,cc,L1,inferred: from its code and what it calls
-0x080dc71a,thumb,cc_element_low_3_bits_decode,cc,L1,inferred: from its code
-0x080dc728,thumb,cc_element_number_short_decode,cc,L1,inferred: from its code and what it calls
-0x080dc776,thumb,cc_element_repeat_indicator_decode,cc,L1,inferred: from its code
-0x080dc796,thumb,cc_elements_repeats_reduce,cc,L1,inferred: from its code and what it calls
-0x080f5052,thumb,cc_timer_stop,cc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f5096,thumb,cc_timers_stop,cc,L1,inferred: from its code and what it calls
-0x080f50b6,thumb,cc_timer_find,cc,L1,inferred: from its code
-0x080f5100,thumb,cc_timer_index_get,cc,L1,inferred: from its code
-0x080f513c,thumb,cc_message_error_answer,cc,L1,inferred: from its code and what it calls
-0x080f5176,thumb,cc_start_dtmf_answer_ind,cc,L1,inferred: from its code and what it calls
-0x080f51c2,thumb,cc_user_information_ind,cc,L1,inferred: from its code and what it calls
-0x080f523c,thumb,cc_congestion_ind,cc,L1,inferred: from its code and what it calls
-0x080f52b2,thumb,cc_facility_ind,cc,L1,inferred: from its code and what it calls
-0x080f5326,thumb,cc_notify_ind,cc,L1,inferred: from its code and what it calls
-0x080f5396,thumb,cc_status_ind,cc,L1,inferred: from its code and what it calls
-0x080f53dc,thumb,cc_progress_ind,cc,L1,inferred: from its code and what it calls
-0x080f5460,thumb,cc_status_enquiry_ind,cc,L1,inferred: from its code and what it calls
-0x080f54d2,thumb,cc_release_complete_ind,cc,L1,inferred: from its code and what it calls
-0x080f5568,thumb,cc_disconnect_do,cc,L1,inferred: from its code and what it calls
-0x080f562c,thumb,cc_disconnect_ind,cc,L1,inferred: from its code and what it calls
-0x080f5678,thumb,cc_alerting_ind,cc,L1,inferred: from its code and what it calls
-0x080f5722,thumb,cc_call_proceeding_ind,cc,L1,inferred: from its code and what it calls
-0x080f57d8,thumb,cc_connect_ind,cc,L1,inferred: from its code and what it calls
-0x080f5878,thumb,cc_connect_ack_ind,cc,L1,inferred: from its code and what it calls
-0x080f58b6,thumb,cc_modify_ind,cc,L1,inferred: from its code and what it calls
-0x080f5928,thumb,cc_modify_complete_ind,cc,L1,inferred: from its code and what it calls
-0x080f5988,thumb,cc_modify_reject_ind,cc,L1,inferred: from its code and what it calls
-0x080f59f0,thumb,cc_hold_ack_ind,cc,L1,inferred: from its code and what it calls
-0x080f5a38,thumb,cc_hold_reject_ind,cc,L1,inferred: from its code and what it calls
-0x080f5a92,thumb,cc_retrieve_ack_ind,cc,L1,inferred: from its code and what it calls
-0x080f5adc,thumb,cc_retrieve_reject_ind,cc,L1,inferred: from its code and what it calls
-0x080f5b36,thumb,cc_release_do,cc,L1,inferred: from its code and what it calls
-0x080f5bc8,thumb,cc_release_ind,cc,L1,inferred: from its code and what it calls
-0x080f5c22,thumb,cc_stop_dtmf_ack_ind,cc,L1,inferred: from its code and what it calls
-0x080f5c92,thumb,cc_status_do,cc,L1,inferred: from its code and what it calls
-0x080f5d12,thumb,cc_start_dtmf_answer_do,cc,L1,inferred: from its code and what it calls
-0x081ff028,thumb,cc_transaction_make,cc,L1,inferred: from its code and what it calls
-0x081ff068,thumb,cc_routing_req,cc,L1,inferred: from its code
-0x081ff076,thumb,cc_setup_req,cc,L1,inferred: from its code and what it calls
-0x081ff096,thumb,cc_connect_req,cc,L1,inferred: from its code and what it calls
-0x081ff0c8,thumb,cc_reject_req,cc,L1,inferred: from its code and what it calls
-0x081ff0e8,thumb,cc_call_confirmed_req,cc,L1,inferred: from its code and what it calls
-0x081ff11a,thumb,cc_alerting_req,cc,L1,inferred: from its code and what it calls
-0x081ff14c,thumb,cc_signal_510f,cc,L1,inferred: from its code and what it calls
-0x081ff16c,thumb,cc_disconnect_req,cc,L1,inferred: from its code and what it calls
-0x081ff18c,thumb,cc_release_req,cc,L1,inferred: from its code and what it calls
-0x081ff1ac,thumb,cc_facility_req,cc,L1,inferred: from its code and what it calls
-0x081ff1cc,thumb,cc_start_dtmf_req,cc,L1,inferred: from its code and what it calls
-0x081ff1ec,thumb,cc_stop_dtmf_req,cc,L1,inferred: from its code and what it calls
-0x081ff20c,thumb,cc_modify_req,cc,L1,inferred: from its code and what it calls
-0x081ff22c,thumb,cc_modify_rsp,cc,L1,inferred: from its code and what it calls
-0x081ff24c,thumb,cc_hold_req,cc,L1,inferred: from its code and what it calls
-0x081ff27c,thumb,cc_retrieve_req,cc,L1,inferred: from its code and what it calls
-0x081ff2ae,thumb,cc_status_info,cc,L1,inferred: from its code and what it calls
-0x081ff2ce,thumb,cc_mm_est_ind,cc,L1,inferred: from its code and what it calls
-0x081ff380,thumb,cc_mm_est_cnf,cc,L1,inferred: from its code and what it calls
-0x081ff3a0,thumb,cc_mm_rel_ind,cc,L1,inferred: from its code and what it calls
-0x081ff3fa,thumb,cc_mm_data_ind,cc,L1,inferred: from its code and what it calls
-0x081ff418,thumb,cc_mm_sync_ind,cc,L1,inferred: from its code and what it calls
-0x081ff44e,thumb,cc_mm_error_ind,cc,L1,inferred: from its code and what it calls
-0x081ff4a8,thumb,cc_mm_reest_cnf,cc,L1,inferred: from its code and what it calls
-0x081ff502,thumb,cc_transaction_find,cc,L1,inferred: from its code
-0x08239a00,thumb,cc_reject_req_send,cc,L1,inferred: from its code and what it calls
-0x08239a52,thumb,cc_setup_req_send,cc,L1,inferred: from its code and what it calls
-0x08239b46,thumb,cc_release_req_send,cc,L1,inferred: from its code and what it calls
-0x08239be6,thumb,cc_call_confirmed_req_send,cc,L1,inferred: from its code and what it calls
-0x08239c70,thumb,cc_disconnect_req_send,cc,L1,inferred: from its code and what it calls
-0x08239ce0,thumb,cc_alerting_req_send,cc,L1,inferred: from its code and what it calls
-0x08239d42,thumb,cc_connect_req_send,cc,L1,inferred: from its code and what it calls
-0x08239daa,thumb,cc_hold_req_send,cc,L1,inferred: from its code and what it calls
-0x08239de8,thumb,cc_retrieve_req_send,cc,L1,inferred: from its code and what it calls
-0x08239e34,thumb,cc_modify_req_send,cc,L1,inferred: from its code and what it calls
-0x08239e84,thumb,cc_modify_rsp_send,cc,L1,inferred: from its code and what it calls
-0x08239eee,thumb,cc_facility_req_send,cc,L1,inferred: from its code and what it calls
-0x08239f58,thumb,cc_start_dtmf_req_send,cc,L1,inferred: from its code and what it calls
-0x08239f9a,thumb,cc_stop_dtmf_req_send,cc,L1,inferred: from its code and what it calls
-0x08239fd8,thumb,cc_status_info_send,cc,L1,inferred: from its code and what it calls
-0x082475c0,thumb,cc_setup_do,cc,L1,inferred: from its code and what it calls
-0x08247606,thumb,cc_connect_do,cc,L1,inferred: from its code and what it calls
-0x08247650,thumb,cc_reject_do,cc,L1,inferred: from its code and what it calls
-0x0824768e,thumb,cc_call_confirmed_do,cc,L1,inferred: from its code and what it calls
-0x082476ca,thumb,cc_alerting_do,cc,L1,inferred: from its code and what it calls
-0x08247706,thumb,cc_notify_do,cc,L1,inferred: from its code and what it calls
-0x08247744,thumb,cc_disconnect_req_do,cc,L1,inferred: from its code and what it calls
-0x082477f8,thumb,cc_release_req_do,cc,L1,inferred: from its code and what it calls
-0x08247866,thumb,cc_facility_do,cc,L1,inferred: from its code and what it calls
-0x082478ac,thumb,cc_start_dtmf_do,cc,L1,inferred: from its code and what it calls
-0x08247904,thumb,cc_stop_dtmf_do,cc,L1,inferred: from its code and what it calls
-0x08247956,thumb,cc_modify_do,cc,L1,inferred: from its code and what it calls
-0x0824799a,thumb,cc_modify_answer_do,cc,L1,inferred: from its code and what it calls
-0x082479de,thumb,cc_hold_do,cc,L1,inferred: from its code and what it calls
-0x08247a1e,thumb,cc_retrieve_do,cc,L1,inferred: from its code and what it calls
-0x08247a5e,thumb,cc_status_info_do,cc,L1,inferred: from its code and what it calls
-0x08247aae,thumb,cc_setup_from_network,cc,L1,inferred: from its code and what it calls
-0x08247b3e,thumb,cc_mm_connected,cc,L1,inferred: from its code and what it calls
-0x08247b6c,thumb,cc_mm_released,cc,L1,inferred: from its code and what it calls
-0x08247bd4,thumb,cc_message_from_network,cc,L1,inferred: from its code and what it calls
-0x08247c2e,thumb,cc_mm_sync,cc,L1,inferred: from its code and what it calls
-0x08247c56,thumb,cc_mm_failed,cc,L1,inferred: from its code and what it calls
-0x08247cdc,thumb,cc_mm_reestablished,cc,L1,inferred: from its code and what it calls
-0x08247cfe,thumb,cc_t303_expired,cc,L1,inferred: from its code and what it calls
-0x08247d3e,thumb,cc_t305_expired,cc,L1,inferred: from its code and what it calls
-0x08247d90,thumb,cc_t308_expired,cc,L1,inferred: from its code and what it calls
-0x08247df6,thumb,cc_t310_expired,cc,L1,inferred: from its code and what it calls
-0x08247e1a,thumb,cc_t313_expired,cc,L1,inferred: from its code and what it calls
-0x08247e3a,thumb,cc_t323_expired,cc,L1,inferred: from its code and what it calls
-0x08247e5a,thumb,cc_t336_expired,cc,L1,inferred: from its code and what it calls
-0x08247ea0,thumb,cc_t337_expired,cc,L1,inferred: from its code and what it calls
-0x08247ed8,thumb,cc_hold_timer_expired,cc,L1,inferred: from its code and what it calls
-0x08247f34,thumb,cc_timer_expired,cc,L1,inferred: from its code and what it calls
-0x08247f7c,thumb,cc_call_clear,cc,L1,inferred: from its code and what it calls
-0x08247fb0,thumb,cc_state_set,cc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0824800c,thumb,cc_call_end,cc,L1,inferred: from its code and what it calls
-0x08248030,thumb,cc_transaction_id_make,cc,L1,inferred: from its code
-0x0824803e,thumb,cc_disconnect_by_timer,cc,L1,inferred: from its code and what it calls
-0x0824808e,thumb,cc_failure_ind_give,cc,L1,inferred: from its code and what it calls
-0x082480a6,thumb,cc_release_ind_give,cc,L1,inferred: from its code and what it calls
-0x082480e4,thumb,cc_setup_refuse,cc,L1,inferred: from its code and what it calls
-0x08248126,thumb,cc_release_before_setup,cc,L1,inferred: from its code and what it calls
-0x08248148,thumb,cc_call_1313_give,cc,L1,inferred: from its code and what it calls
-0x08248166,thumb,cc_failure_and_end,cc,L1,inferred: from its code and what it calls
-0x08248182,thumb,cc_status_send,cc,L1,inferred: from its code and what it calls
-0x082481b0,thumb,cc_hold_cnf_send_call,cc,L1,inferred: from its code and what it calls
-0x082481c2,thumb,cc_retrieve_cnf_send_call,cc,L1,inferred: from its code and what it calls
-0x082481d4,thumb,cc_message_unexpected,cc,L1,inferred: from its code and what it calls
-0x08248244,thumb,cc_setup_ind_send,cc,L1,inferred: from its code and what it calls
-0x08248282,thumb,cc_connect_ind_send,cc,L1,inferred: from its code and what it calls
-0x082482ba,thumb,cc_connect_ack_ind_send,cc,L1,inferred: from its code and what it calls
-0x082482e4,thumb,cc_failure_ind_send,cc,L1,inferred: from its code and what it calls
-0x0824831a,thumb,cc_release_ind_send,cc,L1,inferred: from its code and what it calls
-0x08248352,thumb,cc_signal_1313_send,cc,L1,inferred: from its code and what it calls
-0x08248382,thumb,cc_progress_ind_send,cc,L1,inferred: from its code and what it calls
-0x082483ba,thumb,cc_call_proceeding_ind_send,cc,L1,inferred: from its code and what it calls
-0x082483f2,thumb,cc_alerting_ind_send,cc,L1,inferred: from its code and what it calls
-0x0824842a,thumb,cc_notify_ind_send,cc,L1,inferred: from its code and what it calls
-0x0824845c,thumb,cc_disconnect_ind_send,cc,L1,inferred: from its code and what it calls
-0x08248494,thumb,cc_facility_ind_send,cc,L1,inferred: from its code and what it calls
-0x082484d0,thumb,cc_start_dtmf_cnf_send,cc,L1,inferred: from its code and what it calls
-0x08248508,thumb,cc_stop_dtmf_cnf_send,cc,L1,inferred: from its code and what it calls
-0x08248532,thumb,cc_modify_cnf_send,cc,L1,inferred: from its code and what it calls
-0x0824856a,thumb,cc_modify_ind_send,cc,L1,inferred: from its code and what it calls
-0x082485a2,thumb,cc_sync_ind_send,cc,L1,inferred: from its code and what it calls
-0x082485d2,thumb,cc_hold_cnf_send,cc,L1,inferred: from its code and what it calls
-0x0824860a,thumb,cc_retrieve_cnf_send,cc,L1,inferred: from its code and what it calls
-0x08248648,thumb,cc_status_enquiry_ind_send,cc,L1,inferred: from its code and what it calls
-0x08248670,thumb,cc_user_information_ind_send,cc,L1,inferred: from its code and what it calls
-0x082486a4,thumb,cc_congestion_ind_send,cc,L1,inferred: from its code and what it calls
-0x082486d8,thumb,cc_mm_est_req_send,cc,L1,inferred: from its code and what it calls
-0x08248700,thumb,cc_mm_data_req_send,cc,L1,inferred: from its code and what it calls
-0x08248736,thumb,cc_mm_reest_req_send,cc,L1,inferred: from its code and what it calls
-0x0824875c,thumb,cc_mm_rel_req_send,cc,L1,inferred: from its code and what it calls
-0x0824878c,thumb,ss_mm_data_req_send,cc,L1,inferred: from its code and what it calls
-0x082487c0,thumb,ss_mm_rel_req_send,cc,L1,inferred: from its code and what it calls
-0x082487e6,thumb,ss_mm_est_req_send,cc,L1,inferred: from its code and what it calls
-0x0826ed82,thumb,bcd_list_entry_find,cc,L1,inferred: from its code and what it calls
-0x0826edd2,thumb,bcd_list_entry_remove,cc,L1,inferred: from its code and what it calls
-0x0826ee3a,thumb,bcd_list_entry_add,cc,L1,inferred: from its code and what it calls
-0x0826eece,thumb,cc_encode_call_state,cc,L1,inferred: from its code
-0x0826eeec,thumb,cc_encode_facility,cc,L1,inferred: from its code and what it calls
-0x0826ef52,thumb,cc_encode_cause,cc,L1,inferred: from its code
-0x0826ef96,thumb,cc_encode_keypad,cc,L1,inferred: from its code
-0x0826efa0,thumb,cc_encode_user_user,cc,L1,inferred: from its code and what it calls
-0x0826eff0,thumb,cc_encode_address,cc,L1,inferred: from its code and what it calls
-0x0826f062,thumb,cc_encode_subaddress,cc,L1,inferred: from its code and what it calls
-0x0826f0a2,thumb,cc_encode_user_user_2,cc,L1,inferred: from its code and what it calls
-0x0826f0f2,thumb,cc_encode_clir,cc,L1,inferred: from its code and what it calls
-0x0826f116,thumb,cc_encode_bearer_capability,cc,L1,inferred: from its code and what it calls
-0x0826f3fa,thumb,cc_encode_call_capabilities,cc,L1,inferred: from its code
-0x0826f40e,thumb,cc_encode_emergency_category,cc,L1,inferred: from its code
-0x0826f46e,thumb,cc_encode_repeat_indicator,cc,L1,inferred: from its code
+0x080da23c,thumb,mm_reject_history_put,cc,L2,"void (*entry, *list): puts a refusal in front of the last eight, 0x30 bytes each, with the time; the oldest falls out; inferred: from its code"
+0x080da288,thumb,mm_reject_note,cc,L3,"void (what refused, cause, how, *place, *list): makes such an entry of its kind, its cause and the 6 bytes of where it was, and keeps it; observed: tools/stack_runs.py ""a card with another key"": calls 0x080da23c; inferred: the rest, from its code"
+0x080da2b8,thumb,cc_message_head_make,cc,L2,"void (transaction, type, *message): a message of call control without elements: protocol 3, the transaction and the type (24.008 10.2 to 10.4). A message is its size in two bytes and its bytes; inferred: from its code"
+0x080da2f2,thumb,cc_start_dtmf_make,cc,L3,"void (transaction, key, *message): START DTMF with the key (24.008 9.3.24); observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x0826ef96; inferred: the rest, from its code"
+0x080da336,thumb,cc_status_make,cc,L2,"void (transaction, cause, state, has others, *others, *message): STATUS with the cause, the state of the call and, for a call with holding, the auxiliary states (24.008 9.3.27); inferred: from its code"
+0x080da3aa,thumb,cc_message_with_cause_make,cc,L2,"void (transaction, cause, type, *message): a message that only carries a cause: DISCONNECT, RELEASE or RELEASE COMPLETE; in DISCONNECT the cause has no identifier, as it must be there; inferred: from its code"
+0x080da3e6,thumb,cc_release_make,cc,L2,"void (transaction, *what, *message): RELEASE with its cause, 102 as a second one after T305, a facility, user's data and the version of supplementary services, each if it is there (24.008 9.3.18); inferred: from its code"
+0x080da4b8,thumb,cc_release_make_from,cc,L2,"void (transaction, second cause, *cause, *message): RELEASE with a cause alone, when T305 ran out; inferred: from its code"
+0x080da4ea,thumb,cc_notify_make,cc,L2,"void (transaction, what, *message): NOTIFY: suspended, resumed or changed (24.008 9.3.16); inferred: from its code"
+0x080da5fa,thumb,cc_setup_make,cc,L2,"void (transaction, kind, *what, *message): SETUP, or for kind 3 EMERGENCY SETUP; inferred: from its code"
+0x080da652,thumb,cc_disconnect_make,cc,L3,"void (transaction, *what, *message): DISCONNECT with its cause and, if there is any, user's data (24.008 9.3.7); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x0826ef52; inferred: the rest, from its code"
+0x080da6b4,thumb,cc_release_complete_make,cc,L2,"void (transaction, *what, *message): RELEASE COMPLETE with its cause and, if there is any, user's data (24.008 9.3.19); inferred: from its code"
+0x080da702,thumb,cc_call_confirmed_make,cc,L3,"void (transaction, *what, *message): CALL CONFIRMED: up to two bearers with a repeat indicator before them, a cause such as 17 for busy, and the abilities (24.008 9.3.2); observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x0826f116, 0x0826f3fa; inferred: the rest, from its code"
+0x080da7a4,thumb,cc_alerting_make,cc,L2,"void (transaction, *what, *message): ALERTING from the phone, with user's data if there is any (24.008 9.3.1.2); inferred: from its code"
+0x080da7f0,thumb,cc_connect_make,cc,L2,"void (transaction, *what, *message): CONNECT from the phone, with a subaddress and user's data if they are there (24.008 9.3.5.2); inferred: from its code"
+0x080da856,thumb,cc_facility_make,cc,L2,"void (transaction, *what, *message): FACILITY with the component and the version of supplementary services (24.008 9.3.9); inferred: from its code"
+0x080da8c4,thumb,cc_modify_make,cc,L2,"void (transaction, *bearer, unused, *message): MODIFY with the new bearer; 0xa3, the other way round, when the network began the call (24.008 9.3.13); inferred: from its code"
+0x080da91c,thumb,cc_modify_complete_make,cc,L2,"void (transaction, *bearer, unused, refused, cause, *message): MODIFY COMPLETE, or MODIFY REJECT with a cause (24.008 9.3.14, 9.3.15); inferred: from its code"
+0x080da9b6,thumb,cc_message_type_is_known,cc,L2,int (type): whether call control has a message of this type (24.008 table 10.3); inferred: from its code
+0x080daa28,thumb,cc_decode_result_worse,cc,L2,"*result (*result, error, old error, old weight): keeps the worse of two errors in an element: 11 none; 3 order, 4 repeated, 6 unknown, 7 a bad optional one, which are let pass (1); 1 too short, 5 an unknown one that has to be understood, 8 a bad mandatory and 10 a bad conditional one, which end it (2); inferred: from its code"
+0x080daaa8,thumb,cc_element_high_layer_decode,cc,L2,"int (*to, *element): the high layer compatibility, up to 3 bytes (24.008 10.5.4.16); 11, or the error of its kind; inferred: from its code"
+0x080daae2,thumb,cc_element_low_layer_decode,cc,L2,"int (*to, *element): the low layer compatibility, up to 16 bytes (24.008 10.5.4.18); inferred: from its code"
+0x080dab16,thumb,cc_element_subaddress_decode,cc,L2,"int (*to, *element): a subaddress: its type, whether its digits are odd, and up to 20 bytes (24.008 10.5.4.8); inferred: from its code"
+0x080dab66,thumb,cc_element_number_decode,cc,L3,"int (*to, *element): the calling or connected number: type, plan, whether it may be shown, who checked it, and up to 20 bytes of digits (24.008 10.5.4.9); observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0xb; inferred: the rest, from its code"
+0x080dabe4,thumb,cc_element_progress_decode,cc,L2,"int (*to, *element): the progress indicator: coding, place and description (24.008 10.5.4.21); inferred: from its code"
+0x080dac3e,thumb,cc_element_facility_decode,cc,L2,"int (*to, *element): a facility, up to 251 bytes (24.008 10.5.4.15); inferred: from its code"
+0x080dacaa,thumb,cc_element_bearer_decode,cc,L3,"int (*to, *element): a bearer capability, up to 16 bytes, not read further (24.008 10.5.4.5); observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0xb; inferred: the rest, from its code"
+0x080dacf6,thumb,cc_elements_repeats_take,cc,L2,"void (*elements, *result): takes the repeat indicators out of the elements of a SETUP, each of which has to stand before two equal elements with a bearer or a compatibility (24.008 10.5.4.22); inferred: from its code"
+0x080dade8,thumb,cc_element_length_check,cc,L3,"int (*element, identifier, *end): how long an element is with its identifier: 1 for the short ones, 2 for signal and keypad, else what its length byte says; 0 when it goes past the end; observed: tools/stack_runs.py ""it refuses a call"": returns 0x3, 0x9, 0x4; inferred: the rest, from its code"
+0x080daeec,thumb,cc_elements_order_is_wrong,cc,L3,"int (former, and the message's table of elements on the stack): whether an element stands in the table before the one that came before it; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0; inferred: the rest, from its code"
+0x080daf26,thumb,cc_element_order_check,cc,L3,"int (identifier, *elements, *table, size): looks for the last element that is no repeat indicator, and gives it and this one to 0x080daeec; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x080daeec; inferred: the rest, from its code"
+0x080dafbc,thumb,cc_element_repeat_check,cc,L3,"int (identifier, *elements, type): whether an element may come once more: 1 yes, 0 no, 2 for a second bearer without a repeat indicator; RELEASE may have two causes; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x1; inferred: the rest, from its code"
+0x080db06e,thumb,cc_elements_split,cc,L3,"void (count, *table, *elements, *bytes, *result, size, type): cuts a message into its elements by the message's table, whose records have an identifier and 0 mandatory, 1 optional or 2 conditional; notes unknown ones, by 24.008 8.5 to 8.7; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080dafbc, 0x080daa28, 0x080dade8, 0x080daf26; inferred: the rest, from its code"
+0x080db226,thumb,cc_setup_decode,cc,L3,"*result (*result, *setup, *has facility, *facility, *message): reads a SETUP of the network into 0x188 bytes, a flag for each element at their start: bearers, progress, signal, numbers, subaddresses, compatibilities, user's data, priority, alerting pattern, why there is no number (24.008 9.3.23.1); observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080db06e, 0x080dacf6, 0x080dacaa, 0x080daa28; inferred: the rest, from its code"
+0x080db5bc,thumb,cc_element_user_user_decode,cc,L2,"int (*to, *element): user's data: its protocol and up to 35 bytes (24.008 10.5.4.25); inferred: from its code"
+0x080db616,thumb,cc_progress_decode,cc,L2,"void (*result, *progress, *message): reads PROGRESS (24.008 9.3.17); inferred: from its code"
+0x080db6ec,thumb,cc_facility_decode,cc,L2,"void (*result, *facility, *message): reads FACILITY; inferred: from its code"
+0x080db752,thumb,cc_notify_decode,cc,L2,"void (*result, *what, *message): reads NOTIFY: 0 to 2 with the highest bit set, else an error; inferred: from its code"
+0x080db7b8,thumb,cc_call_proceeding_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads CALL PROCEEDING: bearers, progress, priority, facility (24.008 9.3.3); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db06e, 0x080dc796; inferred: the rest, from its code"
+0x080db90c,thumb,cc_alerting_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads ALERTING: progress, user's data, facility (24.008 9.3.1.1); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db06e; inferred: the rest, from its code"
+0x080db9e8,thumb,cc_connect_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads CONNECT: progress, the connected number and subaddress, user's data, facility (24.008 9.3.5.1); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db06e; inferred: the rest, from its code"
+0x080dbb00,thumb,cc_element_cause_decode,cc,L3,"int (*to, *element): a cause: who gives it and its value (24.008 10.5.4.11); observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0xb; inferred: the rest, from its code"
+0x080dbb74,thumb,cc_disconnect_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads DISCONNECT: cause, progress, user's data, and whether calling back is allowed (0x7b) (24.008 9.3.7.1); observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080dbb00, 0x080daa28, 0x080db06e; inferred: the rest, from its code"
+0x080dbce2,thumb,cc_modify_decode,cc,L2,"void (*result, *what, *message): reads MODIFY (24.008 9.3.13); inferred: from its code"
+0x080dbe12,thumb,cc_modify_complete_decode,cc,L2,"void (*result, *what, *message): reads MODIFY COMPLETE; the cause becomes 13, for none; inferred: from its code"
+0x080dbf3e,thumb,cc_modify_reject_decode,cc,L2,"void (*result, *what, *message): reads MODIFY REJECT with its cause; inferred: from its code"
+0x080dc08e,thumb,cc_cause_only_decode,cc,L2,"void (*result, *what, *message): reads HOLD REJECT and RETRIEVE REJECT: only a cause; inferred: from its code"
+0x080dc0fc,thumb,cc_start_dtmf_answer_decode,cc,L2,"void (*result, accepted, *what, *message): reads START DTMF ACKNOWLEDGE with the key, or START DTMF REJECT with its cause; inferred: from its code"
+0x080dc18a,thumb,cc_release_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads RELEASE: up to two causes, user's data, facility; 13 stands for no cause; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db06e, 0x080dbb00, 0x080daa28; inferred: the rest, from its code"
+0x080dc288,thumb,cc_release_complete_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads RELEASE COMPLETE: a cause, user's data, facility; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080db06e; inferred: the rest, from its code"
+0x080dc366,thumb,cc_release_any_decode,cc,L3,"void (*result, *what, *has facility, *facility, *message): reads RELEASE or RELEASE COMPLETE, by its type, into one form; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080dc18a; inferred: the rest, from its code"
+0x080dc446,thumb,cc_status_decode,cc,L2,"void (*result, *cause, *state, *has others, *others, *message): reads STATUS: cause, the network's state of the call, the auxiliary states; inferred: from its code"
+0x080dc4ee,thumb,cc_user_information_decode,cc,L2,"void (*result, *what, *message): reads USER INFORMATION, and whether more follows (0xa0); inferred: from its code"
+0x080dc594,thumb,cc_congestion_decode,cc,L2,"void (*result, *what, *message): reads CONGESTION CONTROL: level 0 or 15, and a cause; inferred: from its code"
+0x080dc632,thumb,cc_emergency_setup_make,cc,L2,"void (transaction, has bearer, *bearer, has category, *category, *message): EMERGENCY SETUP (24.008 9.3.8); inferred: from its code"
+0x080dc69a,thumb,cc_element_error_by_kind,cc,L2,"int (kind): the error for a bad element: 8 mandatory, 7 optional, 10 conditional; inferred: from its code"
+0x080dc6b6,thumb,cc_element_backup_bearer_decode,cc,L2,"int (*to, *element): the backup bearer capability, up to 15 bytes (24.008 10.5.4.4a); inferred: from its code"
+0x080dc702,thumb,cc_element_network_capabilities_decode,cc,L2,"int (*to, *element): the network's abilities: whether it can have several calls at a time (24.008 10.5.4.29); inferred: from its code"
+0x080dc71a,thumb,cc_element_priority_decode,cc,L2,"int (*to, *element): the priority granted to a call, 3 bits; always 11; inferred: from its code"
+0x080dc728,thumb,cc_element_called_number_decode,cc,L2,"int (*to, *element): the called number: type, plan and up to 20 bytes of digits (24.008 10.5.4.7); inferred: from its code"
+0x080dc776,thumb,cc_element_repeat_indicator_decode,cc,L2,"int (*to, *element): the repeat indicator, 1 to 4, 3 for any other; always 11; inferred: from its code"
+0x080dc796,thumb,cc_elements_repeats_reduce,cc,L2,"void (*elements, *result): takes the repeat indicators out of CALL PROCEEDING: an error when two bearers don't follow; inferred: from its code"
+0x080f5052,thumb,cc_timer_stop,cc,L3,"void (timer, *cc): stops a timer of the present call; each of the 7 calls has its own; observed: tools/stack_runs.py ""the phone registers"": calls 0x080f5100; inferred: the rest, from its code"
+0x080f5096,thumb,cc_timers_stop,cc,L3,"void (*cc): stops all nine of the present call; observed: tools/stack_runs.py ""the phone registers"": calls 0x080f5052; inferred: the rest, from its code"
+0x080f50b6,thumb,cc_timer_find,cc,L2,"int (signal, *timer, *cc): which timer of which call a signal is from, and makes that the present call; 0 if it is none; inferred: from its code"
+0x080f5100,thumb,cc_timer_index_get,cc,L3,"int (timer): its place in the table at 0x082c7c0c; 0xff without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1, 0x2, 0x3; inferred: the rest, from its code"
+0x080f513c,thumb,cc_message_error_answer,cc,L2,"void (transaction, error, *cc): answers a message that can't be read with STATUS: cause 100 for a conditional element, else 96 (24.008 8.5, 8.7.2); inferred: from its code"
+0x080f5176,thumb,cc_start_dtmf_answer_ind,cc,L3,"void (transaction, *message, *cc): START DTMF ACKNOWLEDGE and REJECT: 0x080f5d12, unless the call ends; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x080f5d12; inferred: the rest, from its code"
+0x080f51c2,thumb,cc_user_information_ind,cc,L2,"void (transaction, *message, *cc): USER INFORMATION: 0x131d for T_P_MN while ACTIVE; inferred: from its code"
+0x080f523c,thumb,cc_congestion_ind,cc,L2,"void (transaction, *message, *cc): CONGESTION CONTROL: 0x131e for T_P_MN while ACTIVE; inferred: from its code"
+0x080f52b2,thumb,cc_facility_ind,cc,L2,"void (transaction, *message, *cc): FACILITY: 0x1314 for T_P_MN; inferred: from its code"
+0x080f5326,thumb,cc_notify_ind,cc,L2,"void (transaction, *message, *cc): NOTIFY: 0x1310 for T_P_MN; inferred: from its code"
+0x080f5396,thumb,cc_status_ind,cc,L2,"void (transaction, *message, *cc): STATUS: 0x080f5c92; inferred: from its code"
+0x080f53dc,thumb,cc_progress_ind,cc,L2,"void (transaction, *message, *cc): PROGRESS: stops all timers, notes the description, and 0x130e for T_P_MN; inferred: from its code"
+0x080f5460,thumb,cc_status_enquiry_ind,cc,L2,"void (transaction, *message, *cc): STATUS ENQUIRY: answers with STATUS and the cause 30; while ACTIVE or changing asks T_P_MN first (0x131c), which knows the auxiliary states; inferred: from its code"
+0x080f54d2,thumb,cc_release_complete_ind,cc,L3,"void (transaction, *message, *cc): RELEASE COMPLETE: 0x1312 with its cause for T_P_MN, 16 when it can't be read, and the call is over; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080dc366, 0x0824831a, 0x0824800c; inferred: the rest, from its code"
+0x080f5568,thumb,cc_disconnect_do,cc,L3,"void (transaction, *message, *cc): DISCONNECT: with a traffic channel and the progress 8, a tone or a voice to listen to, goes to DISC_IND and lets the applications release; else answers with RELEASE, starts T308 and goes to REL_REQ (24.008 5.4.4); observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080f5096, 0x080dbb74, 0x0824845c, 0x080da2b8; inferred: the rest, from its code"
+0x080f562c,thumb,cc_disconnect_ind,cc,L3,"void (transaction, *message, *cc): DISCONNECT: 0x080f5568, unless the call ends; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080f5568; inferred: the rest, from its code"
+0x080f5678,thumb,cc_alerting_ind,cc,L3,"void (transaction, *message, *cc): ALERTING in CALL_INITIATED or MO_CALL_PROCEEDING: stops T303 and T310, 0x130f for T_P_MN, CALL_DELIVERED (24.008 5.2.1.5); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db90c, 0x080f5052, 0x082483f2, 0x08247fb0; inferred: the rest, from its code"
+0x080f5722,thumb,cc_call_proceeding_ind,cc,L3,"void (transaction, *message, *cc): CALL PROCEEDING in CALL_INITIATED: stops T303, starts T310 unless a progress 1, 2 or 64 came, 0x130d for T_P_MN, MO_CALL_PROCEEDING (24.008 5.2.1.3); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db7b8, 0x080f5052, 0x082483ba, 0x08247fb0; inferred: the rest, from its code"
+0x080f57d8,thumb,cc_connect_ind,cc,L3,"void (transaction, *message, *cc): CONNECT: stops T303 and T310, answers CONNECT ACKNOWLEDGE, 0x130a for T_P_MN, ACTIVE (24.008 5.2.1.6); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080db9e8, 0x080f5052, 0x080da2b8, 0x08248700; inferred: the rest, from its code"
+0x080f5878,thumb,cc_connect_ack_ind,cc,L3,"void (transaction, *message, *cc): CONNECT ACKNOWLEDGE in CONN_REQ: stops T313, 0x130b for T_P_MN, ACTIVE; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080f5052, 0x082482ba, 0x08247fb0; inferred: the rest, from its code"
+0x080f58b6,thumb,cc_modify_ind,cc,L2,"void (transaction, *message, *cc): MODIFY while ACTIVE: 0x1318 for T_P_MN, MT_MODIFY; starts T323, where the standard has T324; inferred: from its code"
+0x080f5928,thumb,cc_modify_complete_ind,cc,L2,"void (transaction, *message, *cc): MODIFY COMPLETE in MO_MODIFY: stops T323, 0x1317 for T_P_MN, ACTIVE; inferred: from its code"
+0x080f5988,thumb,cc_modify_reject_ind,cc,L2,"void (transaction, *message, *cc): MODIFY REJECT in MO_MODIFY: the same; inferred: from its code"
+0x080f59f0,thumb,cc_hold_ack_ind,cc,L2,"void (transaction, *message, *cc): HOLD ACKNOWLEDGE: the call is held (2 at +0x28), 0x131a for T_P_MN (24.010 clause 4, 24.083); inferred: from its code"
+0x080f5a38,thumb,cc_hold_reject_ind,cc,L2,"void (transaction, *message, *cc): HOLD REJECT: the call goes on, 0x131a with the cause for T_P_MN; inferred: from its code"
+0x080f5a92,thumb,cc_retrieve_ack_ind,cc,L2,"void (transaction, *message, *cc): RETRIEVE ACKNOWLEDGE: the call goes on, 0x131b for T_P_MN; inferred: from its code"
+0x080f5adc,thumb,cc_retrieve_reject_ind,cc,L2,"void (transaction, *message, *cc): RETRIEVE REJECT: the call stays held, 0x131b with the cause for T_P_MN; inferred: from its code"
+0x080f5b36,thumb,cc_release_do,cc,L3,"void (answer, transaction, *message, *cc): RELEASE: 0x1312 for T_P_MN with its causes, answers RELEASE COMPLETE unless both sides released at once, and the call is over; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080dc366, 0x080da2b8, 0x0824831a, 0x08248700; inferred: the rest, from its code"
+0x080f5bc8,thumb,cc_release_ind,cc,L3,"void (transaction, *message, *cc): RELEASE: 0x080f5b36, without an answer in REL_REQ (24.008 5.4.3.3); observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080f5b36; inferred: the rest, from its code"
+0x080f5c22,thumb,cc_stop_dtmf_ack_ind,cc,L3,"void (transaction, *message, *cc): STOP DTMF ACKNOWLEDGE: stops T337, no tone any more, 0x1316 for T_P_MN; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x080f5052, 0x08248508; inferred: the rest, from its code"
+0x080f5c92,thumb,cc_status_do,cc,L2,"void (transaction, *message, *cc): STATUS: when the network has the call in another state than the phone, releases it with the cause 101 (24.008 5.5.3.2); inferred: from its code"
+0x080f5d12,thumb,cc_start_dtmf_answer_do,cc,L3,"void (transaction, *message, *cc): the answer to START DTMF: stops T336, notes whether the tone is on (2 at +0x24), 0x1315 for T_P_MN; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x080dc0fc, 0x080f5052, 0x082484d0; inferred: the rest, from its code"
+0x08138b84,label,cc_message_functions,cc,L1,inferred: the function for each type of message from the network (0x08247bd4)
+0x08138c44,label,cc_timer_functions,cc,L1,inferred: the function for each timer (0x08247f34)
+0x081ff028,thumb,cc_transaction_make,cc,L3,"int (transaction, *cc): takes a free one of the 7 places for a call, and makes it the present one; 1 when that transaction has one, 2 when none is free; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x081ff502; inferred: the rest, from its code"
+0x081ff068,thumb,cc_routing_req,cc,L3,"int (*signal, *cc): keeps the threads of T_P_MN and T_P_processMM that the set-up names; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081ff076,thumb,cc_setup_req,cc,L3,"int (*signal, *cc): a new call from the phone, if there is a place for it: 0x082475c0; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x081ff028, 0x082475c0; inferred: the rest, from its code"
+0x081ff096,thumb,cc_connect_req,cc,L3,"int (*signal, *cc): 0x08247606 for that call; without one T_P_MN hears 0x1312 with the cause 13; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x081ff502, 0x08247606; inferred: the rest, from its code"
+0x081ff0c8,thumb,cc_reject_req,cc,L2,"int (*signal, *cc): 0x08247650 for that call; inferred: from its code"
+0x081ff0e8,thumb,cc_call_confirmed_req,cc,L3,"int (*signal, *cc): 0x0824768e for that call; without one 0x1312 with the cause 13; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x081ff502, 0x0824768e; inferred: the rest, from its code"
+0x081ff11a,thumb,cc_alerting_req,cc,L3,"int (*signal, *cc): 0x082476ca for that call; without one 0x1312 with the cause 13; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0, 0x1 and calls 0x081ff502, 0x082476ca; inferred: the rest, from its code"
+0x081ff14c,thumb,cc_notify_req,cc,L2,"int (*signal, *cc): 0x08247706 for that call; nothing was found that sends 0x510f; inferred: from its code"
+0x081ff16c,thumb,cc_disconnect_req,cc,L3,"int (*signal, *cc): 0x08247744 for that call; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x081ff502, 0x08247744; inferred: the rest, from its code"
+0x081ff18c,thumb,cc_release_req,cc,L2,"int (*signal, *cc): 0x082477f8 for that call; inferred: from its code"
+0x081ff1ac,thumb,cc_facility_req,cc,L2,"int (*signal, *cc): 0x08247866 for that call; inferred: from its code"
+0x081ff1cc,thumb,cc_start_dtmf_req,cc,L3,"int (*signal, *cc): 0x082478ac for that call; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x081ff502, 0x082478ac; inferred: the rest, from its code"
+0x081ff1ec,thumb,cc_stop_dtmf_req,cc,L3,"int (*signal, *cc): 0x08247904 for that call; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x081ff502, 0x08247904; inferred: the rest, from its code"
+0x081ff20c,thumb,cc_modify_req,cc,L2,"int (*signal, *cc): 0x08247956 for that call; inferred: from its code"
+0x081ff22c,thumb,cc_modify_rsp,cc,L2,"int (*signal, *cc): 0x0824799a for that call; inferred: from its code"
+0x081ff24c,thumb,cc_hold_req,cc,L2,"int (*signal, *cc): 0x082479de for that call; without one 0x131a says that it failed; inferred: from its code"
+0x081ff27c,thumb,cc_retrieve_req,cc,L2,"int (*signal, *cc): 0x08247a1e for that call; without one 0x131b says that it failed, with the cause 41; inferred: from its code"
+0x081ff2ae,thumb,cc_status_info,cc,L2,"int (*signal, *cc): 0x08247a5e for that call; inferred: from its code"
+0x081ff2ce,thumb,cc_mm_est_ind,cc,L3,"int (*signal, *cc): the first message of a transaction that the network opened: SETUP makes a call (0x08247aae), RELEASE COMPLETE ends one; any other is refused with RELEASE COMPLETE and the cause 81 (24.008 8.3.2); observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x081ff028, 0x08247aae; inferred: the rest, from its code"
+0x081ff380,thumb,cc_mm_est_cnf,cc,L3,"int (*signal, *cc): mobility management has a connection for the call: 0x08247b3e; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x081ff502, 0x08247b3e; inferred: the rest, from its code"
+0x081ff3a0,thumb,cc_mm_rel_ind,cc,L3,"int (*signal, *cc): the connection of a call, or with 0x80 that of all, is gone: 0x08247b6c; observed: tools/stack_runs.py ""a card with another key"": returns 0x0; inferred: the rest, from its code"
+0x081ff3fa,thumb,cc_mm_data_ind,cc,L3,"int (*signal, *cc): a message of the network: 0x08247bd4 for that call; 1 without one; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x081ff502, 0x08247bd4; inferred: the rest, from its code"
+0x081ff418,thumb,cc_mm_sync_ind,cc,L3,"void (*signal, *cc): the channel or its mode changed: 0x08247c2e for every call; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08247c2e; inferred: the rest, from its code"
+0x081ff44e,thumb,cc_mm_error_ind,cc,L2,"int (*signal, *cc): the radio connection failed: 0x08247c56 for a call or with 0x80 for all; inferred: from its code"
+0x081ff4a8,thumb,cc_mm_reest_cnf,cc,L2,"int (*signal, *cc): the connection is there again: 0x08247cdc for a call or with 0x80 for all; inferred: from its code"
+0x081ff502,thumb,cc_transaction_find,cc,L3,"int (transaction, *cc): the place of a call, which becomes the present one; 0xff without one; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0xff, 0x0; inferred: the rest, from its code"
+0x08239a00,thumb,cc_reject_req_send,cc,L2,"void (sim, transaction, cause): sends T_P_CC 0x510c: refuse a call that comes; inferred: from its code"
+0x08239a52,thumb,cc_setup_req_send,cc,L2,"void (sim, transaction, *call, *bearer, *category, has facility, *facility): sends T_P_CC 0x510a: begin a call, or with 1 at +0x48 of the call an emergency call; inferred: from its code"
+0x08239b46,thumb,cc_release_req_send,cc,L2,"void (sim, transaction, cause, *user data, has version, version, *facility): sends T_P_CC 0x5111: release a call; inferred: from its code"
+0x08239be6,thumb,cc_call_confirmed_req_send,cc,L2,"void (sim, transaction, busy, has bearer, *bearer, has second, *second, repeat): sends T_P_CC 0x510d: confirm a call that comes; busy adds the cause 17; inferred: from its code"
+0x08239c70,thumb,cc_disconnect_req_send,cc,L2,"void (sim, transaction, cause, *user data): sends T_P_CC 0x5110: disconnect a call; inferred: from its code"
+0x08239ce0,thumb,cc_alerting_req_send,cc,L2,"void (sim, transaction, *user data): sends T_P_CC 0x510e: the phone rings; inferred: from its code"
+0x08239d42,thumb,cc_connect_req_send,cc,L2,"void (sim, transaction, *user data): sends T_P_CC 0x510b: the call is taken; inferred: from its code"
+0x08239daa,thumb,cc_hold_req_send,cc,L2,"void (sim, transaction): sends T_P_CC 0x5117: hold a call; inferred: from its code"
+0x08239de8,thumb,cc_retrieve_req_send,cc,L2,"void (sim, transaction): sends T_P_CC 0x5118: take a held call back; inferred: from its code"
+0x08239e34,thumb,cc_modify_req_send,cc,L2,"void (sim, transaction, *bearer): sends T_P_CC 0x5115: change what a call carries; inferred: from its code"
+0x08239e84,thumb,cc_modify_rsp_send,cc,L2,"void (sim, transaction, yes, unused, cause, *bearer): sends T_P_CC 0x5116: the answer to such a change; inferred: from its code"
+0x08239eee,thumb,cc_facility_req_send,cc,L2,"void (sim, transaction, *facility): sends T_P_CC 0x5112: a component of supplementary services within a call, as for a conference; inferred: from its code"
+0x08239f58,thumb,cc_start_dtmf_req_send,cc,L2,"void (sim, transaction, key): sends T_P_CC 0x5113: start a tone; inferred: from its code"
+0x08239f9a,thumb,cc_stop_dtmf_req_send,cc,L2,"void (sim, transaction): sends T_P_CC 0x5114: stop it; inferred: from its code"
+0x08239fd8,thumb,cc_status_info_send,cc,L2,"void (sim, transaction, hold, conference): sends T_P_CC 0x5119: the auxiliary states for a STATUS, none when both are 0 (24.083 annex); inferred: from its code"
+0x082475c0,thumb,cc_setup_do,cc,L3,"int (*signal, *cc): in CC_NULL: makes SETUP and keeps it, asks T_P_processMM for a connection (0x560e), starts T303, MM_CONN_PENDING (24.008 5.2.1.1); else 1; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080da5fa, 0x082486d8, 0x08247fb0; inferred: the rest, from its code"
+0x08247606,thumb,cc_connect_do,cc,L3,"int (*signal, *cc): in CALL_RECEIVED or MT_CALL_CNF: sends CONNECT, starts T313, CONN_REQ (24.008 5.2.2.5); else 1; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x080da7f0, 0x08248700, 0x08247fb0; inferred: the rest, from its code"
+0x08247650,thumb,cc_reject_do,cc,L2,"int (*signal, *cc): in CALL_PRESENT: sends RELEASE COMPLETE and ends the call; else 1; inferred: from its code"
+0x0824768e,thumb,cc_call_confirmed_do,cc,L3,"int (*signal, *cc): in CALL_PRESENT: sends CALL CONFIRMED, MT_CALL_CNF (24.008 5.2.2.3); else 1; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x080da702, 0x08248700, 0x08247fb0; inferred: the rest, from its code"
+0x082476ca,thumb,cc_alerting_do,cc,L3,"int (*signal, *cc): in MT_CALL_CNF: sends ALERTING, CALL_RECEIVED; else 1, as for a second request; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0, 0x1 and calls 0x080da7a4, 0x08248700, 0x08247fb0; inferred: the rest, from its code"
+0x08247706,thumb,cc_notify_do,cc,L2,"int (*signal, *cc): sends NOTIFY once there is a connection; 2 in CALL_REEST, 1 before; inferred: from its code"
+0x08247744,thumb,cc_disconnect_req_do,cc,L3,"int (*signal, *cc): ends a call from the phone's side: DISCONNECT with the cause, T305, DISC_REQ (24.008 5.4.3.1); without a connection yet it is just over (16), and when it already ends RELEASE COMPLETE ends it at once; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080f5096, 0x080da652, 0x08248700, 0x08247fb0; inferred: the rest, from its code"
+0x082477f8,thumb,cc_release_req_do,cc,L2,"int (*signal, *cc): in DISC_IND: sends RELEASE, starts T308, REL_REQ; without a connection yet the call is just over; else 1; inferred: from its code"
+0x08247866,thumb,cc_facility_do,cc,L2,"int (*signal, *cc): sends FACILITY once there is a connection; 2 in CALL_REEST, 1 before; inferred: from its code"
+0x082478ac,thumb,cc_start_dtmf_do,cc,L3,"int (*signal, *cc): sends START DTMF if the call has a channel and no other tone is on, and starts T336 (24.008 5.5.7.1); observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x080da2f2, 0x08248700; inferred: the rest, from its code"
+0x08247904,thumb,cc_stop_dtmf_do,cc,L3,"int (*signal, *cc): sends STOP DTMF while a tone is on, and starts T337 (24.008 5.5.7.3); observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x080da2b8, 0x08248700; inferred: the rest, from its code"
+0x08247956,thumb,cc_modify_do,cc,L2,"int (*signal, *cc): while ACTIVE: sends MODIFY, starts T323, MO_MODIFY (24.008 5.3.4.3); inferred: from its code"
+0x0824799a,thumb,cc_modify_answer_do,cc,L2,"int (*signal, *cc): in MT_MODIFY: sends MODIFY COMPLETE or REJECT, ACTIVE; inferred: from its code"
+0x082479de,thumb,cc_hold_do,cc,L2,"int (*signal, *cc): while ACTIVE: sends HOLD, notes that (1 at +0x28) and waits 30 s for the answer; inferred: from its code"
+0x08247a1e,thumb,cc_retrieve_do,cc,L2,"int (*signal, *cc): while ACTIVE: sends RETRIEVE, notes that (3 at +0x28) and waits 30 s for the answer; inferred: from its code"
+0x08247a5e,thumb,cc_status_info_do,cc,L2,"int (*signal, *cc): keeps the auxiliary states and sends STATUS with them and the cause 30; inferred: from its code"
+0x08247aae,thumb,cc_setup_from_network,cc,L3,"int (*signal, *cc): a SETUP: reads it, 0x1309 for T_P_MN, CALL_PRESENT; one that can't be read is refused with the cause 96 or 100; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x080db226, 0x08248244, 0x08247fb0; inferred: the rest, from its code"
+0x08247b3e,thumb,cc_mm_connected,cc,L3,"int (*signal, *cc): in MM_CONN_PENDING: sends the SETUP that was kept, CALL_INITIATED; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x08248700, 0x08247fb0; inferred: the rest, from its code"
+0x08247b6c,thumb,cc_mm_released,cc,L2,"int (*signal, *cc): the connection is gone, without releasing it: 0x08248166 before the network answered, else 0x08248148; inferred: from its code"
+0x08247bd4,thumb,cc_message_from_network,cc,L3,"int (*signal, *cc): finds the function for a message by its type in the table at 0x08138b84, 24 of them; an unknown one goes to 0x082481d4; 1 without a call; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080f5722, 0x080f5678, 0x080f57d8, 0x080f5bc8; inferred: the rest, from its code"
+0x08247c2e,thumb,cc_mm_sync,cc,L3,"int (*signal, *cc): notes that there is a traffic channel (+0x12), and 0x1319 for T_P_MN; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x082485a2; inferred: the rest, from its code"
+0x08247c56,thumb,cc_mm_failed,cc,L2,"int (*signal, *cc): the radio failed: asks for the connection again in ACTIVE and while changing (0x5611, CALL_REEST, 24.008 5.5.4); before that the call is over; inferred: from its code"
+0x08247cdc,thumb,cc_mm_reestablished,cc,L2,"int (*signal, *cc): in CALL_REEST: ACTIVE again; else 1; inferred: from its code"
+0x08247cfe,thumb,cc_t303_expired,cc,L2,"int (*cc): T303, no answer to SETUP: disconnects with the cause 102, or ends the call when it had no connection yet; inferred: from its code"
+0x08247d3e,thumb,cc_t305_expired,cc,L2,"int (*cc): T305, no answer to DISCONNECT: sends RELEASE with the cause of then and 102, starts T308, REL_REQ (24.008 5.4.3.5); inferred: from its code"
+0x08247d90,thumb,cc_t308_expired,cc,L2,"int (*cc): T308, no answer to RELEASE: sends it once more, and the second time ends the call; inferred: from its code"
+0x08247df6,thumb,cc_t310_expired,cc,L2,int (*cc): T310: the other side never rang: 0x0824803e; inferred: from its code
+0x08247e1a,thumb,cc_t313_expired,cc,L2,int (*cc): T313: CONNECT was not acknowledged: 0x0824803e; inferred: from its code
+0x08247e3a,thumb,cc_t323_expired,cc,L2,int (*cc): T323: MODIFY was not answered: 0x0824803e; inferred: from its code
+0x08247e5a,thumb,cc_t336_expired,cc,L2,"int (*cc): T336: START DTMF was not answered: no tone, 0x1315 for T_P_MN; inferred: from its code"
+0x08247ea0,thumb,cc_t337_expired,cc,L2,"int (*cc): T337: STOP DTMF was not answered: no tone, 0x1316 for T_P_MN; inferred: from its code"
+0x08247ed8,thumb,cc_hold_timer_expired,cc,L2,"int (*cc): HOLD or RETRIEVE was not answered: everything stays as it was, 0x131a or 0x131b for T_P_MN with the cause 102; inferred: from its code"
+0x08247f34,thumb,cc_timer_expired,cc,L2,"int (signal, *cc): finds the call and the function of a timer (0x08138c44); 1 for any other signal; inferred: from its code"
+0x08247f7c,thumb,cc_call_clear,cc,L3,"void (*cc): stops the present call's timers and frees its place, 0x144 bytes; observed: tools/stack_runs.py ""the phone registers"": calls 0x080f5096; inferred: the rest, from its code"
+0x08247fb0,thumb,cc_state_set,cc,L2,"void (state, *cc): sets the present call's state at +0x20, and makes a text of its own name, from the table at 0x082c4948, which goes nowhere; inferred: from its code"
+0x0824800c,thumb,cc_call_end,cc,L3,"void (release, transaction, *cc): frees the call, releases its connection (0x560f) if asked to, CC_NULL; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08247f7c, 0x0824875c, 0x08247fb0; inferred: the rest, from its code"
+0x08248030,thumb,cc_transaction_id_make,cc,L2,transaction (number): with the protocol 3 in its lower half; inferred: from its code
+0x0824803e,thumb,cc_disconnect_by_timer,cc,L2,"void (*cc): a timer ended the call: DISCONNECT with the cause 102, T305, DISC_REQ (24.008 5.4.3.1); inferred: from its code"
+0x0824808e,thumb,cc_failure_ind_give,cc,L2,"void (*cc, transaction, cause): 0x130c for T_P_MN with a cause; inferred: from its code"
+0x082480a6,thumb,cc_release_ind_give,cc,L2,"void (*cc, transaction, cause, has user data, *user data): 0x1312 for T_P_MN with that cause twice; inferred: from its code"
+0x082480e4,thumb,cc_setup_refuse,cc,L2,"void (tell, transaction, cause, *cc): refuses or ends a call with RELEASE COMPLETE, and tells T_P_MN if asked to; inferred: from its code"
+0x08248126,thumb,cc_release_before_setup,cc,L2,"void (transaction, *cc): ends a call that has no connection yet: 0x1312 with the cause 16; inferred: from its code"
+0x08248148,thumb,cc_aborted_give,cc,L2,"void (release, transaction, cause, *cc): 0x1313 for T_P_MN: the connection of a call is lost; and ends it; inferred: from its code"
+0x08248166,thumb,cc_failure_and_end,cc,L2,"void (release, transaction, cause, *cc): 0x130c for T_P_MN, and ends the call; inferred: from its code"
+0x08248182,thumb,cc_status_send,cc,L2,"void (*cc, transaction, cause, state, has others, *others): sends STATUS; inferred: from its code"
+0x082481b0,thumb,cc_hold_cnf_send_call,cc,L2,"void (*cc, transaction, state, *what): only calls 0x082485d2; inferred: from its code"
+0x082481c2,thumb,cc_retrieve_cnf_send_call,cc,L2,"void (*cc, transaction, state, *what): only calls 0x0824860a; inferred: from its code"
+0x082481d4,thumb,cc_message_unexpected,cc,L2,"void (transaction, type, *cc): answers a message that doesn't fit with STATUS: cause 98 for a known type and 97 for an unknown one (24.008 8.4); SETUP and STOP DTMF ACKNOWLEDGE get none; inferred: from its code"
+0x08248244,thumb,cc_setup_ind_send,cc,L2,"void (*cc, transaction, state, *setup): sends T_P_MN 0x1309: a call comes; inferred: from its code"
+0x08248282,thumb,cc_connect_ind_send,cc,L2,"void (*cc, transaction, state, *connect): sends T_P_MN 0x130a: the other side took the call; inferred: from its code"
+0x082482ba,thumb,cc_connect_ack_ind_send,cc,L2,"void (*cc, transaction, state): sends T_P_MN 0x130b: the network knows that the phone took it; inferred: from its code"
+0x082482e4,thumb,cc_failure_ind_send,cc,L2,"void (*cc, transaction, state, causes): sends T_P_MN 0x130c: a call couldn't begin; inferred: from its code"
+0x0824831a,thumb,cc_release_ind_send,cc,L2,"void (*cc, transaction, state, *release): sends T_P_MN 0x1312: a call is over, with its causes; inferred: from its code"
+0x08248352,thumb,cc_aborted_ind_send,cc,L2,"void (*cc, transaction, state, cause): sends T_P_MN 0x1313: a call is over because its connection is lost; inferred: from its code"
+0x08248382,thumb,cc_progress_ind_send,cc,L2,"void (*cc, transaction, state, *progress): sends T_P_MN 0x130e; inferred: from its code"
+0x082483ba,thumb,cc_call_proceeding_ind_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x130d: the network has the number; inferred: from its code"
+0x082483f2,thumb,cc_alerting_ind_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x130f: it rings at the other side; inferred: from its code"
+0x0824842a,thumb,cc_notify_ind_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x1310, which that doesn't handle; inferred: from its code"
+0x0824845c,thumb,cc_disconnect_ind_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x1311: the other side hung up; inferred: from its code"
+0x08248494,thumb,cc_facility_ind_send,cc,L2,"void (*cc, transaction, state, *facility): sends T_P_MN 0x1314: a component of supplementary services; inferred: from its code"
+0x082484d0,thumb,cc_start_dtmf_cnf_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x1315: a tone is on, or why not; inferred: from its code"
+0x08248508,thumb,cc_stop_dtmf_cnf_send,cc,L2,"void (*cc, transaction, state): sends T_P_MN 0x1316: the tone is off; inferred: from its code"
+0x08248532,thumb,cc_modify_cnf_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x1317: the answer to a change; inferred: from its code"
+0x0824856a,thumb,cc_modify_ind_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x1318: the network asks for a change; inferred: from its code"
+0x082485a2,thumb,cc_sync_ind_send,cc,L2,"void (*cc, transaction, what, mode): sends T_P_MN 0x1319: the channel changed, which that doesn't handle; inferred: from its code"
+0x082485d2,thumb,cc_hold_cnf_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x131a: a call is held, or why not; inferred: from its code"
+0x0824860a,thumb,cc_retrieve_cnf_send,cc,L2,"void (*cc, transaction, state, *what): sends T_P_MN 0x131b: a call goes on, or why not; inferred: from its code"
+0x08248648,thumb,cc_status_enquiry_ind_send,cc,L2,"void (*cc, transaction, state): sends T_P_MN 0x131c: the network asks for the state; inferred: from its code"
+0x08248670,thumb,cc_user_information_ind_send,cc,L2,"void (*cc, transaction, *what): sends T_P_MN 0x131d: user's data; inferred: from its code"
+0x082486a4,thumb,cc_congestion_ind_send,cc,L2,"void (*cc, transaction, *what): sends T_P_MN 0x131e: congestion; inferred: from its code"
+0x082486d8,thumb,cc_mm_est_req_send,cc,L2,"void (*cc, transaction, kind): sends T_P_processMM 0x560e: a connection for a call, 2 normal or 3 emergency; inferred: from its code"
+0x08248700,thumb,cc_mm_data_req_send,cc,L2,"void (*cc, transaction, *message): sends T_P_processMM 0x5610: a message for the network; inferred: from its code"
+0x08248736,thumb,cc_mm_reest_req_send,cc,L2,"void (*cc, transaction): sends T_P_processMM 0x5611: the connection again, after the radio failed; inferred: from its code"
+0x0824875c,thumb,cc_mm_rel_req_send,cc,L2,"void (*cc, transaction): sends T_P_processMM 0x560f: the connection isn't needed any more; inferred: from its code"
+0x0824878c,thumb,ss_mm_data_req_send,cc,L2,"void (*ss, transaction, *message): sends T_P_processMM 0x5610: a message of supplementary services; inferred: from its code"
+0x082487c0,thumb,ss_mm_rel_req_send,cc,L2,"void (*ss, transaction): sends T_P_processMM 0x560f for supplementary services; inferred: from its code"
+0x082487e6,thumb,ss_mm_est_req_send,cc,L2,"void (*ss, transaction): sends T_P_processMM 0x560e: a connection for supplementary services, kind 5; inferred: from its code"
+0x0826ed82,thumb,bcd_list_entry_find,cc,L3,"int (*list, count, size, *entry, *place): looks for an entry of some bytes in a list; 1 and its place, or 0 and the count; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0826edd2,thumb,bcd_list_entry_remove,cc,L3,"int (*list, *count, size, *entry): takes an entry out of a list and closes the gap; 0 when it isn't there; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0826ed82; inferred: the rest, from its code"
+0x0826ee3a,thumb,bcd_list_entry_add,cc,L2,"int (*list, *count, size, *entry, most): puts an entry in front, or moves it there; the last falls out of a full list; 0 when it was in front already; inferred: from its code"
+0x0826eece,thumb,cc_encode_call_state,cc,L2,"int (*states, *to): the auxiliary states of a call, holding and conference; 3 bytes (24.008 10.5.4.4); inferred: from its code"
+0x0826eeec,thumb,cc_encode_facility,cc,L3,"int (*facility, with identifier, *to): a facility of up to 249 bytes (24.008 10.5.4.15); its length; observed: tools/stack_runs.py ""codes, and a question back"": returns 0xf, 0x16, 0x13; inferred: the rest, from its code"
+0x0826ef52,thumb,cc_encode_cause,cc,L3,"int (*cause, with identifier, *to): a cause: place and value, in the GSM's coding (24.008 10.5.4.11); its length; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x3; inferred: the rest, from its code"
+0x0826ef96,thumb,cc_encode_keypad,cc,L3,"int (key, *to): the keypad facility: a key; 2 (24.008 10.5.4.17); observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x2; inferred: the rest, from its code"
+0x0826efa0,thumb,cc_encode_user_user,cc,L2,"int (*data, *to): user's data: its protocol and up to 35 bytes (24.008 10.5.4.25); its length; inferred: from its code"
+0x0826eff0,thumb,cc_encode_subaddress,cc,L2,"int (*subaddress, identifier, *to): a subaddress: type, whether its digits are odd, and up to 20 bytes (24.008 10.5.4.8); its length; inferred: from its code"
+0x0826f062,thumb,cc_encode_called_number,cc,L3,"int (*number, identifier, *to): the called number: type, plan and up to 20 bytes of digits (24.008 10.5.4.7); its length; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x7; inferred: the rest, from its code"
+0x0826f0a2,thumb,cc_encode_user_user_2,cc,L2,"int (*data, *to): the same as 0x0826efa0; inferred: from its code"
+0x0826f0f2,thumb,cc_encode_clir,cc,L3,"int (hide, *to): the CLIR of a call: 0xa1 show the number, 0xa2 hide it, nothing for 2 (24.008 10.5.4.11a and b); its length; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x0826f116,thumb,cc_encode_bearer_capability,cc,L3,"int (*bearer, with identifier, *to): the bearer of speech: which channels the phone can take and, as it likes them best, which versions of speech: AMR, enhanced full rate, full rate, and half rate ones (24.008 10.5.4.5); from what 0x08239852 has for the SIM, or else the record the signal points to; its length; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x8 and calls 0x08239852; inferred: the rest, from its code"
+0x0826f3fa,thumb,cc_encode_call_capabilities,cc,L3,"int (*to): the abilities of call control: tones, and one call with speech at a time (24.008 10.5.4.5a); 4; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x4; inferred: the rest, from its code"
+0x0826f40e,thumb,cc_encode_emergency_category,cc,L2,"int (*category, *to): which emergency service is called, a bit for each of seven (24.008 10.5.4.33); 3; inferred: from its code"
+0x0826f46e,thumb,cc_encode_repeat_indicator,cc,L2,"int (which, *to): the repeat indicator, 0xd0 and 1 to 4, else 1; 1; inferred: from its code"
+0x082c4948,label,cc_state_names,cc,L1,"inferred: the numbers and names of the sixteen states, 0x18 bytes each (0x08247fb0)"
