@@ -448,6 +448,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/FORMATS.md](docs/FORMATS.md) | Every data format of the firmware, and which have a parser that builds the same bytes again |
 | [docs/DRIVERS.md](docs/DRIVERS.md) | Firmware drivers, interrupt handlers, log IDs and assertions |
 | [docs/MESSAGES.md](docs/MESSAGES.md) | ThreadX task queues and inter-task message map |
+| [docs/STACK.md](docs/STACK.md) | The GSM protocol stack, layer by layer: states, timers, messages, and what the made-up network can't drive |
 | [docs/DECODERS.md](docs/DECODERS.md) | Decoders of pictures, sounds and voices, and which libraries they are |
 | [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
 | [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
@@ -521,6 +522,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/user_records.py` | writes made-up records, looks what the emulated phone shows of them, and checks `records.py` and `docs/records.csv` (`make records`) |
 | `tools/sim_runs.py` | what the phone does with the made-up SIM card, and what it asks it for: checks `docs/sim-commands.csv` (`make sim`) |
 | `tools/cell_runs.py` | what the phone does with the made-up network: that it registers, step by step, and what it shows (`make cell`) |
+| `tools/stack_runs.py` | which functions of the protocol stack run with the made-up network, with what they return and call (docs/STACK.md) |
 | `tools/message_runs.py` | what the phone does with that network's short messages and codes (`make sms`) |
 | `tools/call_runs.py` | the same for calls: made, taken, refused and missed, and the sound at both ends, measured (`make calls`) |
 | `tools/formats.py` | the list of the data formats, `docs/formats.csv`: checks it and counts those with a parser (`make formats`) |

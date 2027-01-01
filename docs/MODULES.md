@@ -94,7 +94,7 @@ Functions and bytes are those of the stretches, without the core's.
 | Below the applications | Functions | Bytes | |
 |---|---:|---:|---|
 | `mn`, `cc`, `ss`, `sms`, `cbs`, `network` | 1,376 | 146,388 | network layer for the applications, call control, supplementary services, short messages, broadcast |
-| `mm`, `rr`, `rrc`, `dl` | 846 | 116,108 | mobility, radio resources, choice of the cell, data link |
+| `mm`, `rr`, `rrc`, `dl` | 846 | 116,108 | mobility, radio resources, choice of the cell, data link: [STACK.md](STACK.md) |
 | `stk` | 436 | 61,910 | SIM toolkit: commands, answers, windows |
 | `sfs`, `fat`, `sdio`, `secure` | 495 | 84,654 | file requests, FAT, the memory card, secrets in files |
 | `audio`, `player`, `midi`, `voice` | 1,054 | 136,316 | the audio service, MP3 and WAV, MIDI, the voice engine, recording |
@@ -147,8 +147,8 @@ starts. What they lead to isn't in this firmware.
 9. the games, `funbox` and `pay`
 10. `engineering`, `factory`, `at` and `pc`
 
-The protocol stack (`mn`, `cc`, `ss`, `sms`, `mm`, `rr`, `rrc`, `dl`, `cbs`, `network`) has no
-issue yet. It is 2,222 functions, with states and timers by the 3GPP's numbers.
+**The protocol stack ([#215](https://github.com/rohit746/nokia105-emu/issues/215))**, `mn`, `cc`, `ss`, `sms`, `mm`, `rr`, `rrc`, `dl`, `cbs` and `network`, is read:
+all of its 2,222 functions are at L2 or L3, and [STACK.md](STACK.md) describes each layer.
 
 **Media ([#66](https://github.com/rohit746/nokia105-emu/issues/66)).** The decoders are done ([DECODERS.md](DECODERS.md)): `jpeglib`, `jpeg`, `image`,
 `midi`, `voice`, and of `player` and `audio` what reads and decodes WAV and the heads of MP3. What is left is around them:

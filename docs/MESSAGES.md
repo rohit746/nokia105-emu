@@ -42,8 +42,8 @@ at +2, links at +4 and +8 for lists, and the sender's thread id at +0xc.
   in a list (`0x0405d1d6`) and try again after the next one.
 
 **Timers are signals too.** `0x0405d240` starts a timer that keeps a signal and
-sends it to a task when it runs out. Four tables give each timer its name, time
-and signal: mobility management (`0x082c4ac8`), radio resources (`0x040a5ce8`),
+sends it to a task when it runs out. Four tables give each timer its name and
+signal, and the last two its time as well: mobility management (`0x082c4ac8`), radio resources (`0x040a5ce8`),
 call control (`0x082c7c0c`, one signal for each of 7 calls) and short messages
 (`0x082c7e04`).
 
@@ -72,6 +72,8 @@ nobody. The two calls without a row are callbacks nobody uses: that of service 2
 every subscriber to the keypad gives one of its own.
 
 ## The protocol stack
+
+[STACK.md](STACK.md) has each layer's states, timers and messages. Here is how they hang together.
 
 T_P_MN stands between the applications and the GSM protocols. What one layer
 asks of the next goes down as a request, and the answers come up:
@@ -168,7 +170,7 @@ Q_CM. `queues.csv` says so in `takes`.
   signal does. For call control the GSM message that causes it settles the name,
   for the SIM toolkit the command's type (`0x08138514`), and for supplementary
   services the operation's code.
-- **Ending in the signal's number:** only its group is known. That is 387 of the
+- **Ending in the signal's number:** only its group is known. That is 341 of the
   1,285 pairs of queue and signal: most of them events of the network, SMS and
   the SIM toolkit.
 - **`any`:** T_DIAG hands on whatever number a diagnostic tool on the serial port
