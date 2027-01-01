@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""The firmware's own decoders of pictures and sounds, on files made here (docs/DECODERS.md).
+
+usage: .venv/bin/python -I tools/media_runs.py [CASE ...] [--module NAME,...] [--out DIR]
+
+Each case boots the phone in the emulator, borrows one of its threads, as
+tools/drivers.py does, puts a file of ours into its memory and calls what its
+applications call. What comes out is compared with what we, or Pillow, make of
+the same file (CASES). Without a CASE it runs all of them; it ends with an
+error when something differs.
+
+--module lists what the functions of these modules of the ledger got, gave
+back and called in the cases, as tools/drivers.py does for the drivers.
+--out keeps the files of ours, and what the phone played of them.
+
+Nothing here comes from the firmware: the pictures are gradients with a disc,
+the sounds are tones.
+"""
+import argparse
+import concurrent.futures
+import contextlib
+import io
+import math
+import random
+import shutil
+import struct
+import sys
+import tempfile
+import wave
+from functools import partial
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import drivers  # noqa: E402
+import ledger  # noqa: E402
+import options  # noqa: E402
+import resource_runs  # noqa: E402
+from unicorn import UC_HOOK_CODE  # noqa: E402
+
+CASES = {
+    "pictures": "BMP, GIF and JPEG files through the decoder that the applications use",
+    "jpeg": "JPEG files of each kind through the library in software, which takes the progressive ones, and through the block",
+    "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
+    "midi": "a MIDI file through the same: the pitch of its notes",
+}
+ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
+HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
+JPEG_DECODE = 0x080cc3b4
+SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
+WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
+MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
+KINDS = {"BMP": 2, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
+RGB565 = 8                              # the format of 0x080cc3b4's target
+NEAR = 32                               # how far apart the colours of a JPEG from the block may be
+
+
+# our files
+
+def picture(width, height, seed=66):
+    """A picture of our own: gradients, a few upright lines and a disc."""
+    rnd, image = random.Random(seed), Image.new("RGB", (width, height))
+    lines = {rnd.randrange(width) // 2: tuple(rnd.randrange(256) for _ in range(3)) for _ in range(3)}
+    for y in range(height):
+        for x in range(width):
+            dot = x * 255 // max(1, width - 1), y * 255 // max(1, height - 1), 255 - (x + y) * 255 // (width + height)
+            if (2 * x - width) ** 2 + (2 * y - height) ** 2 < (min(width, height) // 2) ** 2:
+                dot = 230, 60, 40
+            image.putpixel((x, y), lines.get(x // 2, dot))
+    return image
+
+
+def coded(image, kind, **settings):
+    out = io.BytesIO()
+    image.save(out, kind, **settings)
+    return out.getvalue()
+
+
+def tone(rate, pitch, ms, peak=8000):
+    return [round(peak * math.sin(2 * math.pi * pitch * n / rate)) for n in range(rate * ms // 1000)]
+
+
+def wav(tag, channels, rate, bits, block, data, extra=b""):
+    head = struct.pack("<2H2I2H", tag, channels, rate, rate * block // (1 if tag == 1 else ima_samples(block, channels)), block, bits) + extra
+    chunks = b"fmt " + struct.pack("<I", len(head)) + head + b"data" + struct.pack("<I", len(data)) + data
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks
+
+
+IMA_INDEX = -1, -1, -1, -1, 2, 4, 6, 8
+IMA_STEPS = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
+             130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060,
+             1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484,
+             7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]
+
+
+def ima_samples(block, channels):
+    """The samples of a channel in a block: one in the head, two in each byte behind it."""
+    return (block - 4 * channels) * 2 // channels + 1
+
+
+def ima_next(code, before, index):
+    """(sample, index) after a code of 4 bits, as the IMA's recommendation has it."""
+    step = IMA_STEPS[index]
+    change = (step >> 3) + (step if code & 4 else 0) + (step >> 1 if code & 2 else 0) + (step >> 2 if code & 1 else 0)
+    return (max(-0x8000, min(0x7fff, before - change if code & 8 else before + change)),
+            max(0, min(88, index + IMA_INDEX[code & 7])))
+
+
+def ima_encode(sides, block):
+    """(the blocks of an IMA ADPCM file, the samples that it stands for) of one or two lists of samples."""
+    count, out, index, heard = ima_samples(block, len(sides)), bytearray(), [0] * len(sides), [[] for _ in sides]
+    for start in range(0, len(sides[0]) - count + 1, count):
+        codes = []
+        for c, side in enumerate(sides):
+            before = side[start]
+            out += struct.pack("<hBx", before, index[c])
+            heard[c].append(before)
+            row = []
+            for wanted in side[start + 1:start + count]:
+                code = min(range(16), key=lambda k: abs(ima_next(k, before, index[c])[0] - wanted))
+                before, index[c] = ima_next(code, before, index[c])
+                row.append(code)
+                heard[c].append(before)
+            codes.append([row[i] | row[i + 1] << 4 for i in range(0, len(row), 2)])
+        for i in range(0, len(codes[0]), 4):        # four bytes of each side in turn
+            for row in codes:
+                out += bytes(row[i:i + 4])
+    return bytes(out), heard
+
+
+def midi(notes, program=80, ticks=480):
+    """A MIDI file of one track at 120 beats a minute: notes one after the other, each (key, ticks it sounds)."""
+    def length(n):
+        return (bytes([n >> 7 | 0x80]) if n >> 7 else b"") + bytes([n & 0x7f])
+    track = bytes([0, 0xff, 0x51, 3]) + (500_000).to_bytes(3, "big") + bytes([0, 0xc0, program])
+    for key, long in notes:
+        track += bytes([0, 0x90, key, 100]) + length(long) + bytes([0x80, key, 0])
+    track += bytes([0, 0xff, 0x2f, 0])
+    return b"MThd" + struct.pack(">I3H", 6, 0, 1, ticks) + b"MTrk" + struct.pack(">I", len(track)) + track
+
+
+# what should come out
+
+DITHER = 0x5140, 0x3726, 0x4051, 0x2637         # the tables at 0x082c46c0 and 0x081508e0: four bits for each dot
+
+
+def dithered(image, order):
+    """A picture in 16 bits as the decoders of BMP and GIF make it (0x082350d8, 0x080eff86). order has for each
+    line which one of its file it is: that, not its place, says what is added to it."""
+    for i, (r, g, b) in enumerate(image.convert("RGB").get_flattened_data()):
+        add = DITHER[order[i // image.width] & 3] >> 4 * (i % image.width & 3) & 15
+        yield r + add - (r >> 5) >> 3, g + (add >> 1) - (g >> 6) >> 2, b + add - (b >> 5) >> 3
+
+
+def rgb565(data):
+    return [(w >> 11, w >> 5 & 0x3f, w & 0x1f) for w, in struct.iter_unpack("<H", data)]
+
+
+def of_ycc(image):
+    """Lines of YCbCr in 16 bits, as 0x0827f5c4 makes them: whole numbers, and the rest of each colour cut off."""
+    def clamp(v):
+        return max(0, min(255, v))
+    for y, cb, cr in image.get_flattened_data():
+        yield (clamp(y + (0x167 * (cr - 128) >> 8)) >> 3,
+               clamp(y - (0x58 * (cb - 128) + 0xb7 * (cr - 128) >> 8)) >> 2, clamp(y + (0x1c6 * (cb - 128) >> 8)) >> 3)
+
+
+def lines_of_file(what, height):
+    """For each line of a picture, which one of its file it is: a BMP has the lowest line first, and a GIF may
+    have every eighth first, then those between."""
+    if what.startswith("BMP"):
+        return range(height - 1, -1, -1)
+    if "in turn" in what:
+        file = [*range(0, height, 8), *range(4, height, 8), *range(2, height, 4), *range(1, height, 2)]
+        return [file.index(y) for y in range(height)]
+    return range(height)
+
+
+def far(drawn, image):
+    """The largest difference of a colour, of 255, between dots in 16 bits and a picture."""
+    return max(max(abs((r << 3) - a), abs((g << 2) - b), abs((v << 3) - c))
+               for (r, g, v), (a, b, c) in zip(drawn, image.convert("RGB").get_flattened_data(), strict=True))
+
+
+def pitch_of(samples, rate):
+    """The pitch of a note: where the samples are most like themselves a little later."""
+    def alike(lag):
+        return sum(a * b for a, b in zip(samples, samples[lag:len(samples) // 2 + lag]))
+    lags = range(rate // 1500, rate // 200)
+    found = {lag: alike(lag) for lag in lags}
+    best = max(found.values())
+    first = next(lag for lag in lags if found[lag] > 0.9 * best and found[lag] >= max(found.get(lag - 1, 0), found.get(lag + 1, 0)))
+    before, here, after = found.get(first - 1, found[first]), found[first], found.get(first + 1, found[first])
+    bend = before - 2 * here + after
+    return rate / (first + ((before - after) / 2 / bend if bend else 0))        # between the samples
+
+
+class MediaRun(drivers.CaseRun):
+    def __init__(self, args, case, followed, counts, keep):
+        self.media, self.counts, self.keep, self.room = case, counts, keep, None
+        super().__init__(args, {a: drivers.Function(a, n) for a, n in followed.items()}, "script")
+
+        self.sides = [], []
+        self.uc.hook_add(UC_HOOK_CODE, self._guard(self.samples_given), begin=WAV_SAMPLES, end=WAV_SAMPLES)
+
+    case_script, words = resource_runs.CallRun.case_script, resource_runs.CallRun.words
+
+    def samples_given(self, uc, address, size, _):
+        """What the WAV decoder makes, on its way to the phone's output."""
+        if self.first_stage or self.rom_at_zero:
+            return
+        left, right, count = map(self.reg, drivers.ARGUMENTS[:3])
+        for side, at in zip(self.sides, (left, right)):
+            side += struct.unpack(f"<{count}h", self.read(at, 2 * count))
+
+    def script(self):
+        self.room = yield ALLOC | 1, 0x200
+        yield from getattr(self, "run_" + self.media)()
+
+    def put(self, name, data):
+        """Our file in the phone's memory: its address."""
+        if self.keep:
+            (self.keep / name.replace(" ", "-").replace(":", "")).write_bytes(data)
+        at = yield ALLOC | 1, len(data)
+        if not at:
+            raise SystemExit(f"no memory for {name}")
+        self.uc.mem_write(at, data)
+        return at
+
+    def read(self, address, size):
+        return bytes(self.uc.mem_read(address, size))
+
+    # pictures
+
+    def run_pictures(self):
+        image = picture(64, 48)
+        few, sixteen = image.quantize(64), image.quantize(16)
+        files = {
+            "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": coded(image.convert("RGBA"), "BMP"),
+            "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": coded(sixteen, "BMP"),
+            "BMP of 1 bit": coded(image.convert("1"), "BMP"), "BMP of an odd width": coded(picture(37, 23), "BMP"),
+            "GIF": coded(few, "GIF", interlace=0), "GIF with lines in turn": coded(few, "GIF", interlace=1),
+            "GIF of 2 colours": coded(image.convert("1"), "GIF"), "JPEG": coded(image, "JPEG", quality=92),
+            "JPEG in passes": coded(image, "JPEG", quality=92, progressive=True)}
+        for what, data in files.items():
+            yield from self.decode(what, data)
+
+    def decode(self, what, data):
+        kind, room = what.split()[0], self.room
+        with Image.open(io.BytesIO(data)) as opened:
+            image = opened.convert("RGB")
+        across, down = image.size
+        source, target = (yield from self.put(f"{what}.{kind.lower()}", data)), (yield ALLOC | 1, 2 * across * down)
+        self.uc.mem_write(room, struct.pack("<2I", source, len(data)) + bytes(0x1f8))
+        result = yield HEAD_READ | 1, 0, room, room + 0x20, room + 0x60, room + 0x10
+        found, width, height, which = struct.unpack("<Bx2H2xI", self.read(room + 0x20, 12))
+        self.counts.add("heads read", (result, found, width, height, which) == (0, 1, across, down, KINDS[kind]), what)
+        self.uc.mem_write(room, struct.pack("<2I", source, len(data)) + bytes(0x1f8))
+        yield DECODER_OPEN | 1, 0, room + 0x10, room
+        decoder, = self.words(room + 0x10, 1)
+        # the part that is wanted: a JPEG's by its size, the others' by its last column and line
+        part = (across, down) if kind == "JPEG" else (across - 1, down - 1)
+        self.uc.mem_write(room + 0x80, struct.pack("<4x2I2H8x4H", target, 2 * across * down, across, down, 0, 0, *part) + bytes(32))
+        result = yield DECODER_RUN | 1, 1, decoder, 0, room + 0x80, room + 0x100
+        drawn = rgb565(self.read(target, 2 * across * down))
+        if kind == "JPEG":
+            self.counts.add(f"pictures, no colour over {NEAR} of 255 away", not result and far(drawn, image) <= NEAR,
+                            f"{what}: {result}, {far(drawn, image)}")
+        else:
+            wanted = list(dithered(image, lines_of_file(what, down)))
+            self.counts.add("pictures, every dot", not result and drawn == wanted,
+                            f"{what}: {result}, {sum(a != b for a, b in zip(drawn, wanted))} dots of {len(wanted)}")
+        yield DECODER_CLOSE | 1, 0, decoder, 0
+        for memory in source, target:
+            yield FREE | 1, memory
+
+    def run_jpeg(self):
+        memory, size = (yield ALLOC | 1, 0x60000), 0x60000
+        image = picture(96, 64)
+        files = {
+            **{f"{'in passes ' * late}{mode}": coded(image, "JPEG", quality=90, subsampling=mode, progressive=bool(late))
+               for late in (0, 1) for mode in ("4:2:0", "4:2:2", "4:4:4")},
+            "with restarts": coded(image, "JPEG", quality=90, subsampling="4:2:0", restart_marker_blocks=2),
+            "in passes with restarts": coded(image, "JPEG", quality=90, progressive=True, restart_marker_blocks=2),
+            "in passes grey": coded(image.convert("L"), "JPEG", quality=90, progressive=True),
+            "in passes of an odd size": coded(picture(75, 41), "JPEG", quality=75, progressive=True)}
+        for what, data in files.items():
+            with Image.open(io.BytesIO(data)) as opened:
+                opened.draft("YCbCr", opened.size)
+                shown = opened.convert("YCbCr")
+            across, down = shown.size
+            source, target = (yield from self.put(f"{what}.jpg", data)), (yield ALLOC | 1, 2 * across * down)
+            request = struct.pack("<2I6H5I", source, len(data), 0, 0, across, down, across, down, memory, size, target,
+                                  2 * across * down, 0) + struct.pack("<I", RGB565)
+            self.uc.mem_write(self.room, request + bytes(0x100 - len(request)))
+            result = yield JPEG_DECODE | 1, self.room, self.room + 0x80
+            drawn = rgb565(self.read(target, 2 * across * down))
+            if "passes" in what:
+                wanted = list(of_ycc(shown))
+                self.counts.add("JPEGs by the library, every dot", not result and drawn == wanted,
+                                f"{what}: {result}, {sum(a != b for a, b in zip(drawn, wanted))} dots of {len(wanted)}")
+            else:
+                away = far(drawn, shown)
+                self.counts.add(f"JPEGs by the block, no colour over {NEAR} of 255 away", not result and away <= NEAR,
+                                f"{what}: {result}, {away}")
+            for at in source, target:
+                yield FREE | 1, at
+
+    # sounds
+
+    def play(self, name, kind, data, ms):
+        """Has the sound service play a file in memory, as the applications do, again and again for so long."""
+        source, room = (yield from self.put(name, data)), self.room
+        self.uc.mem_write(room, struct.pack("<5I", 0x64, 1, 0, 0, drivers.HARMLESS | 1).ljust(0x80, b"\0")
+                          + struct.pack("<4I", 2, kind, source, len(data)).ljust(0x80, b"\0"))
+        number = yield SOUND_CREATE | 1, room, room + 0x80
+        sound = yield SOUND_FIND | 1, number
+        self.uc.mem_write(room, struct.pack("<I", 1).ljust(0x80, b"\0"))
+        played = yield SOUND_COMMAND | 1, sound, room, room + 0x80
+        yield SLEEP | 1, ms
+        yield 0x040143fc | 1, sound
+        return played
+
+    def run_wav(self):
+        high, low = tone(22050, 1000, 300), tone(22050, 600, 300)
+        bytes_of = [v + 0x8000 >> 8 for v in high], [v + 0x8000 >> 8 for v in low]
+        pairs = [v for pair in zip(high, low) for v in pair]
+        block = 256
+        one, one_heard = ima_encode([high], block)
+        two, two_heard = ima_encode([high, low], 2 * block)
+        files = {
+            "16 bits": (wav(1, 1, 22050, 16, 2, struct.pack(f"<{len(high)}h", *high)), [high, high]),
+            "16 bits of two sides": (wav(1, 2, 22050, 16, 4, struct.pack(f"<{len(pairs)}h", *pairs)), [high, low]),
+            "8 bits": (wav(1, 1, 22050, 8, 1, bytes(bytes_of[0])), [[(v << 8) - 0x8000 for v in bytes_of[0]]] * 2),
+            "8 bits of two sides": (wav(1, 2, 22050, 8, 2, bytes(v for pair in zip(*bytes_of) for v in pair)),
+                                    [[(v << 8) - 0x8000 for v in side] for side in bytes_of]),
+            "ADPCM": (wav(0x11, 1, 22050, 4, block, one, struct.pack("<2H", 2, ima_samples(block, 1))), one_heard * 2),
+            "ADPCM of two sides": (wav(0x11, 2, 22050, 4, 2 * block, two, struct.pack("<2H", 2, ima_samples(2 * block, 2))), two_heard)}
+        for what, (data, wanted) in files.items():
+            for side in self.sides:
+                side.clear()
+            played = yield from self.play(f"{what}.wav", WAV_KIND, data, 700)
+            right = played == 1 and all(got and got == side * (len(got) // len(side)) for got, side in zip(self.sides, wanted))
+            self.counts.add("WAV files, every sample", right, f"{what}: {played}, {[len(s) for s in self.sides]} for {[len(s) for s in wanted]}")
+
+    def run_midi(self):
+        yield from self.play("notes.mid", MIDI_KIND, midi([(69, 480), (81, 480)]), 1300)
+
+
+def run(case, names, keep):
+    counts = resource_runs.Counts()
+    with tempfile.TemporaryDirectory() as out:
+        args = options.parse_args(["--rtc-time", drivers.RTC, "--max-blocks", str(60_000 * drivers.MS), "--out", out])
+        with contextlib.redirect_stdout(io.StringIO()):
+            machine = MediaRun(args, case, names, counts, keep)
+            machine.run()
+        if machine.failed or not machine.done:
+            raise SystemExit(f"{case}: {machine.stop_reason}")
+        sound = Path(out) / "audio.wav"
+        if case == "midi":
+            check_notes(sound, counts)
+        if keep and case in ("midi", "wav"):
+            shutil.copy(sound, keep / f"{case}-played.wav")
+    return [*counts.lines(), *(f.text() for f in machine.functions.values() if f.runs)], bool(counts.differ)
+
+
+def check_notes(path, counts):
+    """The pitch of what the phone played of the two notes of run_midi(): an A and the one above it."""
+    with wave.open(str(path)) as played:
+        rate = played.getframerate()
+        left = [v for v, _ in struct.iter_unpack("<2h", played.readframes(played.getnframes()))]
+    first = next((i for i, v in enumerate(left) if abs(v) > 20), 0)
+    for at, wanted in (0.1, 440), (0.6, 880):
+        start = first + int(at * rate)
+        pitch = pitch_of(left[start:start + rate // 10], rate)
+        counts.add("notes, their pitch within 1%", abs(pitch - wanted) < wanted / 100, f"{pitch:.1f} for {wanted}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cases", nargs="*", metavar="CASE", help=", ".join(CASES))
+    p.add_argument("--module", type=lambda text: set(text.split(",")), default=set())
+    p.add_argument("--out", type=Path, help="keep the files here")
+    args = p.parse_args()
+    for case in args.cases:
+        if case not in CASES:
+            p.error(f"no case is called {case!r}")
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    names = drivers.watched(ledger.load(), args.module) if args.module else {}
+    differs = False
+    with concurrent.futures.ProcessPoolExecutor(max_workers=4) as pool:
+        cases = args.cases or list(CASES)
+        for case, (lines, wrong) in zip(cases, pool.map(partial(run, names=names, keep=args.out), cases)):
+            print(f"{case}: {CASES[case]}", *lines, sep="\n")
+            differs = differs or wrong
+    if differs:
+        raise SystemExit("something differs")
+
+
+if __name__ == "__main__":
+    main()
