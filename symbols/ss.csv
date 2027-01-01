@@ -1,175 +1,179 @@
 address,kind,name,module,level,evidence
-0x080dc808,thumb,ss_register_make,ss,L1,inferred: from its code and what it calls
-0x080dc866,thumb,ss_facility_make,ss,L1,inferred: from its code and what it calls
-0x080dc8a8,thumb,ss_release_complete_make,ss,L1,inferred: from its code and what it calls
-0x080dc916,thumb,ss_facility_decode,ss,L1,inferred: from its code and what it calls
-0x080dc990,thumb,ss_facility_message_decode,ss,L1,inferred: from its code and what it calls
-0x080dc9f8,thumb,ss_release_complete_decode,ss,L1,inferred: from its code and what it calls
-0x081f97d4,thumb,ss_state_clear,ss,L1,inferred: from its code and what it calls
-0x081f97fc,thumb,ss_sim_state_init,ss,L1,inferred: from its code and what it calls
-0x081f989c,thumb,ss_state_set,ss,L1,inferred: from its code
-0x081f98ba,thumb,ss_text_part_take,ss,L1,inferred: from its code
-0x081f98f8,thumb,ss_password_text_parse,ss,L1,inferred: from its code and what it calls
-0x081f99da,thumb,ss_text_parts_take,ss,L1,inferred: from its code and what it calls
-0x081f9b0c,thumb,ss_service_code_convert,ss,L1,inferred: from its code
-0x081f9b38,thumb,ss_number_from_text,ss,L1,inferred: from its code and what it calls
-0x081f9b9c,thumb,ss_text_parameters_take,ss,L1,inferred: from its code and what it calls
-0x081f9cfa,thumb,ss_text_is_ussd,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f9d7c,thumb,ss_text_parse,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f9f50,thumb,ss_ussd_from_network_take,ss,L1,inferred: from its code and what it calls
-0x081f9ffe,thumb,ss_register_ind_idle,ss,L1,inferred: from its code and what it calls
-0x081fa088,thumb,ss_request_keep,ss,L1,inferred: from its code and what it calls
-0x081fa108,thumb,ss_register_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa1da,thumb,ss_erase_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa2b0,thumb,ss_activate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa386,thumb,ss_deactivate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa45c,thumb,ss_interrogate_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa560,thumb,ss_password_register_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa632,thumb,ss_ussd_req,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fa764,thumb,ss_ussd_rsp_idle,ss,L1,inferred: from its code and what it calls
-0x081fa788,thumb,ss_register_ind_busy,ss,L1,inferred: from its code and what it calls
-0x081fa808,thumb,ss_error_decode,ss,L1,inferred: from its code and what it calls
-0x081faa7c,thumb,ss_answer_give,ss,L1,inferred: from its code and what it calls
-0x081fac32,thumb,ss_invoke_from_network_take,ss,L1,inferred: from its code and what it calls
-0x081facea,thumb,ss_invoke_repeat_answer,ss,L1,inferred: from its code and what it calls
-0x081fad7e,thumb,ss_facility_take,ss,L1,inferred: from its code and what it calls
-0x081fae5c,thumb,ss_facility_ind,ss,L1,inferred: from its code and what it calls
-0x081faf04,thumb,ss_failure_give,ss,L1,inferred: from its code and what it calls
-0x081fafd0,thumb,ss_no_answer_give,ss,L1,inferred: from its code and what it calls
-0x081fb026,thumb,ss_ussd_send_again,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fb110,thumb,ss_release_ind,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fb370,thumb,ss_cancel_req,ss,L1,inferred: from its code and what it calls
-0x081fb3d8,thumb,ss_password_rsp,ss,L1,inferred: from its code and what it calls
-0x081fb41c,thumb,ss_ussd_rsp,ss,L1,inferred: from its code and what it calls
-0x081fb4b4,thumb,ss_signal_1408,ss,L1,inferred: from its code and what it calls
-0x081fb518,thumb,ss_timer_expired,ss,L1,inferred: from its code and what it calls
-0x081fb59a,thumb,ss_is_busy,ss,L1,inferred: from its code
-0x081fb5b2,thumb,ss_facility_keep,ss,L1,inferred: from its code and what it calls
-0x081fb5f2,thumb,ss_facility_kept_get,ss,L1,inferred: from its code and what it calls
-0x081fb604,thumb,ss_code_text_get,ss,L1,inferred: from its code and what it calls
-0x081fb64c,thumb,ss_basic_service_text_get,ss,L1,inferred: from its code and what it calls
-0x081fb692,thumb,ss_register_text_make,ss,L1,inferred: from its code and what it calls
-0x081fb7d8,thumb,ss_code_with_service_text_make,ss,L1,inferred: from its code and what it calls
-0x081fb882,thumb,ss_password_change_text_make,ss,L1,inferred: from its code and what it calls
-0x081fb90e,thumb,ss_text_make_from_request,ss,L1,inferred: from its code and what it calls
-0x081fbb08,thumb,ss_retry_timer_expired,ss,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081fbbdc,thumb,ss_invoke_state_set,ss,L1,inferred: from its code
-0x081fbbea,thumb,ss_invoke_number_next,ss,L1,inferred: from its code
-0x081fbbfc,thumb,number_text_and_length_make,ss,L1,inferred: from its code and what it calls
-0x081fbc40,thumb,ss_event_c00_notify,ss,L1,inferred: from its code and what it calls
-0x081fbc56,thumb,ss_event_c01_notify,ss,L1,inferred: from its code and what it calls
-0x081fbc68,thumb,ss_event_c02_notify,ss,L1,inferred: from its code and what it calls
-0x081fbc7c,thumb,ss_event_c03_notify,ss,L1,inferred: from its code and what it calls
-0x081fbc90,thumb,ss_event_c04_notify,ss,L1,inferred: from its code and what it calls
-0x081fbca4,thumb,ss_event_c05_notify,ss,L1,inferred: from its code and what it calls
-0x081fbcb8,thumb,ss_register_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbd52,thumb,ss_erase_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbde6,thumb,ss_activate_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbe7a,thumb,ss_deactivate_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbf0e,thumb,ss_interrogate_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbfae,thumb,ss_password_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fbff0,thumb,ss_event_c0d_notify,ss,L1,inferred: from its code and what it calls
-0x081fc008,thumb,ss_ussd_request_notify,ss,L1,inferred: from its code and what it calls
-0x081fc048,thumb,ss_ussd_note_notify,ss,L1,inferred: from its code and what it calls
-0x081fc078,thumb,ss_ussd_result_notify,ss,L1,inferred: from its code and what it calls
-0x081fc0cc,thumb,ss_event_c11_notify,ss,L1,inferred: from its code and what it calls
-0x081fc20c,thumb,ss_nothing_1fc20c,ss,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x081fc20e,thumb,stk_control_off,ss,L1,inferred: from its code and what it calls
-0x081fca40,thumb,stk_sim_state_init,ss,L1,inferred: from its code and what it calls
-0x081fca74,thumb,stk_tag_from_byte,ss,L1,inferred: from its code
-0x081fcac0,thumb,stk_tag_43_convert,ss,L1,inferred: from its code
-0x081fcacc,thumb,stk_control_is_possible,ss,L1,inferred: from its code
-0x081ff52c,thumb,ss_transaction_make,ss,L1,inferred: from its code
-0x081ff55a,thumb,ss_mm_est_ind,ss,L1,inferred: from its code and what it calls
-0x081ff638,thumb,ss_mm_rel_ind,ss,L1,inferred: from its code and what it calls
-0x081ff6fc,thumb,ss_mm_data_ind,ss,L1,inferred: from its code and what it calls
-0x081ff968,thumb,ss_transaction_find,ss,L1,inferred: from its code
-0x081ff988,thumb,ss_task_register_req,ss,L1,inferred: from its code and what it calls
-0x081ffa28,thumb,ss_task_facility_req,ss,L1,inferred: from its code and what it calls
-0x081ffab4,thumb,ss_task_release_req,ss,L1,inferred: from its code and what it calls
-0x0823a1b0,thumb,ss_encode_basic_service,ss,L1,inferred: from its code
-0x0823a1da,thumb,ss_encode_register_argument,ss,L1,inferred: from its code and what it calls
-0x0823a298,thumb,ss_encode_register,ss,L1,inferred: from its code and what it calls
-0x0823a2f6,thumb,ss_encode_code_and_service,ss,L1,inferred: from its code and what it calls
-0x0823a376,thumb,ss_encode_password_register,ss,L1,inferred: from its code and what it calls
-0x0823a3b2,thumb,ss_encode_password_answer,ss,L1,inferred: from its code and what it calls
-0x0823a400,thumb,ss_encode_ussd_argument,ss,L1,inferred: from its code and what it calls
-0x0823a46a,thumb,ss_encode_ussd_request,ss,L1,inferred: from its code and what it calls
-0x0823a4d6,thumb,ss_encode_ussd_phase_1,ss,L1,inferred: from its code and what it calls
-0x0823a562,thumb,ss_encode_ussd_answer,ss,L1,inferred: from its code and what it calls
-0x0823a5da,thumb,ss_encode_empty_result,ss,L1,inferred: from its code and what it calls
-0x0823a606,thumb,ss_coding_scheme_decode,ss,L1,inferred: from its code
-0x0823a684,thumb,ss_decode_ussd_argument,ss,L1,inferred: from its code and what it calls
-0x0823a80c,thumb,ss_decode_basic_service_group,ss,L1,inferred: from its code and what it calls
-0x0823a91c,thumb,ss_decode_forwarding_feature,ss,L1,inferred: from its code and what it calls
-0x0823ab52,thumb,ss_decode_barring_feature,ss,L1,inferred: from its code and what it calls
-0x0823ac62,thumb,ss_decode_forwarding_features,ss,L1,inferred: from its code and what it calls
-0x0823ade4,thumb,ss_decode_forwarding_info,ss,L1,inferred: from its code and what it calls
-0x0823af36,thumb,ss_decode_barring_info,ss,L1,inferred: from its code and what it calls
-0x0823b08c,thumb,ss_decode_basic_services,ss,L1,inferred: from its code and what it calls
-0x0823b1b2,thumb,ss_decode_interrogate_result,ss,L1,inferred: from its code and what it calls
-0x0823b2b2,thumb,ss_decode_ussd_result,ss,L1,inferred: from its code and what it calls
-0x0823b426,thumb,ss_decode_ss_data,ss,L1,inferred: from its code and what it calls
-0x0823b5d0,thumb,ss_decode_ss_info,ss,L1,inferred: from its code and what it calls
-0x0823b660,thumb,ss_decode_result_by_operation,ss,L1,inferred: from its code and what it calls
-0x0823b854,thumb,ss_decode_invoke,ss,L1,inferred: from its code and what it calls
-0x0823b9cc,thumb,ss_decode_return_result,ss,L1,inferred: from its code and what it calls
-0x0823bae4,thumb,ss_decode_return_error,ss,L1,inferred: from its code and what it calls
-0x0823bbde,thumb,ss_decode_reject,ss,L1,inferred: from its code and what it calls
-0x0823bcdc,thumb,ss_decode_component,ss,L1,inferred: from its code and what it calls
-0x0823bd88,thumb,ss_decode_password_guidance,ss,L1,inferred: from its code and what it calls
-0x0823bdd8,thumb,ss_encode_number,ss,L1,inferred: from its code and what it calls
-0x0823be22,thumb,ss_encode_subaddress,ss,L1,inferred: from its code and what it calls
-0x0823be7a,thumb,ss_encode_return_error,ss,L1,inferred: from its code and what it calls
-0x0823bea8,thumb,ss_encode_reject,ss,L1,inferred: from its code and what it calls
-0x0823bed8,thumb,ss_decode_length,ss,L1,inferred: from its code and what it calls
-0x0823bf60,thumb,ss_decode_name_text,ss,L1,inferred: from its code and what it calls
-0x0823c01a,thumb,ss_decode_service_code,ss,L1,inferred: from its code and what it calls
-0x0823c064,thumb,ss_decode_status,ss,L1,inferred: from its code
-0x0823c096,thumb,ss_decode_clir_option,ss,L1,inferred: from its code
-0x0823c0be,thumb,ss_decode_address,ss,L1,inferred: from its code and what it calls
-0x0823c110,thumb,ss_decode_subaddress,ss,L1,inferred: from its code and what it calls
-0x0823c16c,thumb,ss_stk_control_ask,ss,L1,inferred: from its code and what it calls
-0x0823c1c8,thumb,ss_text_for_control_make,ss,L1,inferred: from its code and what it calls
-0x0823c26e,thumb,ss_password_register_request,ss,L1,inferred: from its code and what it calls
-0x0823c34e,thumb,ss_interrogate_request,ss,L1,inferred: from its code and what it calls
-0x0823c42c,thumb,ss_deactivate_request,ss,L1,inferred: from its code and what it calls
-0x0823c53c,thumb,ss_activate_request,ss,L1,inferred: from its code and what it calls
-0x0823c65a,thumb,ss_erase_request,ss,L1,inferred: from its code and what it calls
-0x0823c73e,thumb,ss_register_request,ss,L1,inferred: from its code and what it calls
-0x0823c87e,thumb,ss_request_by_operation,ss,L1,inferred: from its code and what it calls
-0x0823c90a,thumb,ss_ussd_request_send,ss,L1,inferred: from its code and what it calls
-0x0823c9d8,thumb,ss_failure_by_operation,ss,L1,inferred: from its code and what it calls
-0x0823ca90,thumb,ss_request_after_control,ss,L1,inferred: from its code and what it calls
-0x0823cb28,thumb,ss_request,ss,L1,inferred: from its code and what it calls
-0x0823cc28,thumb,ss_password_give,ss,L1,inferred: from its code and what it calls
-0x0823cc40,thumb,gsm_7_bits_pack_with_end,ss,L1,inferred: from its code and what it calls
-0x0823cc74,thumb,ss_ussd_request,ss,L1,inferred: from its code and what it calls
-0x0823cd8a,thumb,ss_ussd_request_after_control,ss,L1,inferred: from its code and what it calls
-0x0823cdec,thumb,ss_ussd_answer_send,ss,L1,inferred: from its code and what it calls
-0x0823ce58,thumb,ss_ussd_answer_empty_send,ss,L1,inferred: from its code and what it calls
-0x0823ce9a,thumb,ss_cancel_request,ss,L1,inferred: from its code and what it calls
-0x0823ceec,thumb,ss_facility_kept_read,ss,L1,inferred: from its code and what it calls
-0x0823cf10,thumb,ss_ussd_refused_notify,ss,L1,inferred: from its code and what it calls
-0x0823cf42,thumb,ss_stk_control_is_on,ss,L1,inferred: from its code and what it calls
-0x0823cf4e,thumb,ss_password_req_send,ss,L1,inferred: from its code and what it calls
-0x0823cfbc,thumb,mncall_facility_encode_addresses,ss,L1,inferred: from its code and what it calls
-0x0823d084,thumb,mncall_facility_encode_argument,ss,L1,inferred: from its code and what it calls
-0x0823d14a,thumb,mncall_facility_encode,ss,L1,inferred: from its code and what it calls
-0x0823d1ae,thumb,mncall_facility_decode_address,ss,L1,inferred: from its code and what it calls
-0x0823d3bc,thumb,mncall_facility_decode_forwarding,ss,L1,inferred: from its code and what it calls
-0x0823d564,thumb,mncall_facility_decode_notify,ss,L1,inferred: from its code and what it calls
-0x0823d70a,thumb,mncall_facility_decode_charge_items,ss,L1,inferred: from its code and what it calls
-0x0823d83c,thumb,mncall_facility_decode_charge,ss,L1,inferred: from its code and what it calls
-0x0823d94c,thumb,mncall_facility_decode_result_argument,ss,L1,inferred: from its code and what it calls
-0x0823daa4,thumb,mncall_facility_decode_invoke,ss,L1,inferred: from its code and what it calls
-0x0823dbe0,thumb,mncall_facility_decode_result,ss,L1,inferred: from its code and what it calls
-0x0823dcda,thumb,mncall_facility_decode_error,ss,L1,inferred: from its code and what it calls
-0x0823ddd4,thumb,mncall_facility_decode_reject,ss,L1,inferred: from its code and what it calls
-0x0823ded2,thumb,mncall_facility_decode,ss,L1,inferred: from its code and what it calls
-0x0823df96,thumb,mncall_facility_encode_user_data,ss,L1,inferred: from its code and what it calls
-0x0823e03a,thumb,mncall_facility_encode_invoke,ss,L1,inferred: from its code and what it calls
-0x0823e0c2,thumb,mncall_facility_decode_by_operation,ss,L1,inferred: from its code and what it calls
-0x08248814,thumb,ss_register_ind_send,ss,L1,inferred: from its code and what it calls
-0x08248848,thumb,ss_facility_ind_send,ss,L1,inferred: from its code and what it calls
-0x0824887e,thumb,ss_release_ind_send,ss,L1,inferred: from its code and what it calls
+0x0436b1e0,label,ss_states,ss,L1,"inferred: the service under way, 0x20 bytes for each SIM (0x081f989c)"
+0x0436b220,label,ss_invokes,ss,L1,"inferred: the invoke that waits for an answer, 8 bytes for each SIM (0x081fbbdc)"
+0x080dc808,thumb,ss_register_make,ss,L3,"void (transaction, *facility, has version, version, *message): REGISTER of supplementary services: protocol 11, the component and the phone's version of them (24.080 2.4); observed: tools/stack_runs.py ""the phone registers"": calls 0x0826eeec; inferred: the rest, from its code"
+0x080dc866,thumb,ss_facility_make,ss,L3,"void (transaction, *facility, *message): FACILITY with a component (24.080 2.3); observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0826eeec; inferred: the rest, from its code"
+0x080dc8a8,thumb,ss_release_complete_make,ss,L2,"void (transaction, has facility, *facility, has cause, *cause, *message): RELEASE COMPLETE, with a cause and a component if there are any (24.080 2.5); inferred: from its code"
+0x080dc916,thumb,ss_facility_decode,ss,L2,"void (*facility, *wrong, *message): takes the component out of REGISTER, at most 251 bytes; inferred: from its code"
+0x080dc990,thumb,ss_facility_message_decode,ss,L2,"void (*facility, *wrong, *message): takes the component out of FACILITY; inferred: from its code"
+0x080dc9f8,thumb,ss_release_complete_decode,ss,L2,"void (*has facility, *facility, *has cause, *cause, *message): takes the cause and the component out of RELEASE COMPLETE; inferred: from its code"
+0x0811d588,label,ss_basic_services,ss,L1,"inferred: 12 basic services: the number as it is dialled, kind and code, 0xc bytes each (0x081fb64c)"
+0x0811d618,label,ss_service_codes,ss,L1,"inferred: 21 services: the number as it is dialled, as a number and as text, and the network's code, 0xc bytes each (0x081f9b0c)"
+0x081f97d4,thumb,ss_state_clear,ss,L2,"void (sim): no service is under way: transaction 0x50, and the kept code is forgotten; inferred: from its code"
+0x081f97fc,thumb,ss_sim_state_init,ss,L3,"void (sim): clears all of a SIM's state, and sets the version of the services to send from item 0x3; observed: tools/stack_runs.py ""the phone registers"": calls 0x081fd9f2, 0x081f97d4; inferred: the rest, from its code"
+0x081f989c,thumb,ss_state_set,ss,L2,"void (sim, transaction, invoke, operation, service, *basic service): notes what is under way, 0x20 bytes for each SIM at 0x0436b1e0; nothing is answered yet; inferred: from its code"
+0x081f98ba,thumb,ss_text_part_take,ss,L2,"int (**text, end, *to, most): copies the text up to the next * or #; 0 when it is too long; inferred: from its code"
+0x081f98f8,thumb,ss_password_text_parse,ss,L2,"int (*text, *to): what comes after *03 or **03: the service, the old password and twice the new one (22.030 6.5.4); 0 for a wrong form; inferred: from its code"
+0x081f99da,thumb,ss_text_parts_take,ss,L3,"int (*text, *to): takes a code apart: service, and up to three parts between the stars: number, basic service, seconds; 0 for an unknown service or a wrong form (22.030 6.5.2); observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0; inferred: the rest, from its code"
+0x081f9b0c,thumb,ss_service_code_convert,ss,L2,"int (*code): turns the number of a service as it is dialled into the network's code for it, by the table at 0x0811d618; 0 for none; inferred: from its code"
+0x081f9b38,thumb,ss_number_from_text,ss,L2,"int (*text, length, *to): a dialled number as an address: + makes it international; 0 when it can't be written; inferred: from its code"
+0x081f9b9c,thumb,ss_text_parameters_take,ss,L2,"int (*parts, *request, operation): checks which parts go with which service and operation: divert needs a number to register, and for no answer 5 to 30 s in steps of 5 (30 without any); 37, call back when free, takes an entry of 1 to 5; 0 if they don't fit; inferred: from its code"
+0x081f9cfa,thumb,ss_text_is_ussd,ss,L3,"int (*text, length, *request): whether a text goes to the network as it is: it ends in # and has no p or w in it; or it is *228 on a phone whose product number begins with UA; copies up to 182 letters; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x1; inferred: the rest, from its code"
+0x081f9d7c,thumb,ss_text_parse,ss,L3,"int (*text, length, *request): reads a dialled text as a service: ** register, * activate or register, *# ask, # deactivate, ## erase, *03 password; 0 for the codes of the SIM's PINs, and when it is none (22.030 6.5); observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x081f99da; inferred: the rest, from its code"
+0x081f9f50,thumb,ss_ussd_from_network_take,ss,L2,"void (sim, *component, transaction): a code that the network began by itself: a question or a note goes to the applications, any other operation is refused with a reject or an error; inferred: from its code"
+0x081f9ffe,thumb,ss_register_ind_idle,ss,L2,"int (*signal, *mn): 0x1306 while nothing is under way: reads the component and gives it to 0x081f9f50, or refuses it; inferred: from its code"
+0x081fa088,thumb,ss_request_keep,ss,L2,"void (sim, transaction, *facility, version): keeps a request, to send it again after a failure; inferred: from its code"
+0x081fa108,thumb,ss_register_req,ss,L2,"int (*signal, *mn): 0x13fe: RegisterSS, such as setting a divert: to T_P_SS as 0x4d07, with a timer of 25 s; without a network the error 18 at once; inferred: from its code"
+0x081fa1da,thumb,ss_erase_req,ss,L2,"int (*signal, *mn): 0x13ff: EraseSS, the same way; inferred: from its code"
+0x081fa2b0,thumb,ss_activate_req,ss,L2,"int (*signal, *mn): 0x1400: ActivateSS, the same way; inferred: from its code"
+0x081fa386,thumb,ss_deactivate_req,ss,L2,"int (*signal, *mn): 0x1401: DeactivateSS, the same way; inferred: from its code"
+0x081fa45c,thumb,ss_interrogate_req,ss,L3,"int (*signal, *mn): 0x1402: InterrogateSS, the same way; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f61b2, 0x081fbbea, 0x0823a2f6, 0x081fbc90; inferred: the rest, from its code"
+0x081fa560,thumb,ss_password_register_req,ss,L2,"int (*signal, *mn): 0x1403: RegisterPassword, the same way with a timer of 600 s, as the user is asked; inferred: from its code"
+0x081fa632,thumb,ss_ussd_req,ss,L3,"int (*signal, *mn): 0x1406: ProcessUnstructuredSS-Request, a code such as *100#; keeps it, as it may go again in the older form, and waits 600 s; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x081f61b2, 0x081fbbea, 0x0823a46a, 0x081f989c; inferred: the rest, from its code"
+0x081fa764,thumb,ss_ussd_rsp_idle,ss,L2,"int (*signal, *mn): 0x1407 while nothing is under way: only says that it ended; inferred: from its code"
+0x081fa788,thumb,ss_register_ind_busy,ss,L2,"int (*signal, *mn): 0x1306 while a service is under way: refuses a code of the network with the error 72, busy; inferred: from its code"
+0x081fa808,thumb,ss_error_decode,ss,L3,"void (sim, *component, *over): an error or a reject: tells the applications by operation. Error 16 on call waiting counts as done: the phone keeps the setting itself from then on. A reject of the operation 0x3b as unknown sets over to 0, and the code goes in the older form; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": calls 0x081fc078; inferred: the rest, from its code"
+0x081faa7c,thumb,ss_answer_give,ss,L3,"void (*result, sim, *answer, *raw): a result of the operation under way goes to the applications; one of another operation is a wrong answer. For call waiting the network's own word ends what the phone kept; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x081fbf0e, 0x081fc078; inferred: the rest, from its code"
+0x081fac32,thumb,ss_invoke_from_network_take,ss,L3,"void (sim, *component): the network invokes something within a service: GetPassword, for which the user is asked and the timer stopped, a question or a note; anything else is rejected; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x081fc008; inferred: the rest, from its code"
+0x081facea,thumb,ss_invoke_repeat_answer,ss,L2,"void (sim, *component): the same for an operation linked to ours; inferred: from its code"
+0x081fad7e,thumb,ss_facility_take,ss,L3,"void (sim, *component, *raw): a component of a service under way, by its kind: 0xa1 invoke, 0xa2 result, 0xa3 error, 0xa4 reject; an error ends the service, and RELEASE COMPLETE goes out; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x081fac32; inferred: the rest, from its code"
+0x081fae5c,thumb,ss_facility_ind,ss,L3,"int (*signal, *mn): 0x1307: reads the component and gives it to 0x081fad7e, or refuses it; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x0823bcdc, 0x081fad7e; inferred: the rest, from its code"
+0x081faf04,thumb,ss_failure_give,ss,L2,"void (sim, operation, service, how): tells the applications that an operation failed: 1 no network (error 18), 2 no answer; inferred: from its code"
+0x081fafd0,thumb,ss_no_answer_give,ss,L2,void (sim): the same when nothing was answered yet; a code ends with the error 0x29; inferred: from its code
+0x081fb026,thumb,ss_ussd_send_again,ss,L2,"void (sim): sends the code again as ProcessUnstructuredSS-Data, which networks of phase 1 understand (24.090 annex); inferred: from its code"
+0x081fb110,thumb,ss_release_ind,ss,L3,"int (*signal, *mn): 0x1308: the service is over. Takes a last result or error; after the cause 29 or a reject of a code it goes again in the older form; when there was no connection it tries once more after 5 s, but not on a listed or a test network; else says what failed; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": returns 0x0 and calls 0x0823bcdc, 0x081faa7c, 0x081f97d4, 0x081fa808; inferred: the rest, from its code"
+0x081fb370,thumb,ss_cancel_req,ss,L3,"int (*signal, *mn): 0x1404: the user gives up: stops both timers, releases the transaction; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": returns 0x0 and calls 0x081f97d4; inferred: the rest, from its code"
+0x081fb3d8,thumb,ss_password_rsp,ss,L2,"int (*signal, *mn): 0x1405: sends the password the network asked for; inferred: from its code"
+0x081fb41c,thumb,ss_ussd_rsp,ss,L3,"int (*signal, *mn): 0x1407: sends the answer to a question of the network, packed in 7 bits if it is such a text, or an empty one to a note; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x0823cc40, 0x0823a562, 0x081fbbdc; inferred: the rest, from its code"
+0x081fb4b4,thumb,ss_signal_1408,ss,L2,"int (*signal, *mn): 0x1408: refuses a question or a note of the network with an error and ends the service; nothing was found that sends it; inferred: from its code"
+0x081fb518,thumb,ss_timer_expired,ss,L2,"int (*signal, *mn): MN_SS_TIMER ran out: says so, and releases the transaction with the cause 102; inferred: from its code"
+0x081fb59a,thumb,ss_is_busy,ss,L2,int (sim): whether a service is under way; inferred: from its code
+0x081fb5b2,thumb,ss_facility_keep,ss,L2,"void (sim, *bytes, size): keeps the raw answer, up to 251 bytes, for the SIM toolkit; clears it for the size 0; inferred: from its code"
+0x081fb5f2,thumb,ss_facility_kept_get,ss,L2,"void (*to, sim): what 0x081fb5b2 kept; inferred: from its code"
+0x081fb604,thumb,ss_code_text_get,ss,L3,"int (code, *text, *length): the number of a service as it is dialled, from the network's code for it; 0 for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081fb64c,thumb,ss_basic_service_text_get,ss,L2,"int (kind, code, *text, *length): the same for a basic service, such as 11 for speech, from 0x0811d588; inferred: from its code"
+0x081fb692,thumb,ss_register_text_make,ss,L2,"int (*text, *length, service, kind, code, *number, seconds): the code that would register a service, **21*number*service*seconds#; inferred: from its code"
+0x081fb7d8,thumb,ss_code_with_service_text_make,ss,L3,"int (service, kind, code, *text, *length): the rest of such a code with the basic service and #; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x081fb604; inferred: the rest, from its code"
+0x081fb882,thumb,ss_password_change_text_make,ss,L2,"int (*text, *length, service): a code to change the password, with zeros for the passwords: *03*330*0000*0000*0000#; inferred: from its code"
+0x081fb90e,thumb,ss_text_make_from_request,ss,L3,"int (*text, *length, operation, service, kind, code, *number): the code a user would dial for a request of the menus, which the SIM card checks (fixed dialling, call control); 0, or 0x200002 the number is too long, 3 no such service, 8 no such basic service, 9 no such operation; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081fb7d8; inferred: the rest, from its code"
+0x081fbb08,thumb,ss_retry_timer_expired,ss,L2,"int (*signal, *mn): MN_SS_RETRY_TIMER ran out: sends the request kept once more, with its timer, or gives up when there is no network; inferred: from its code"
+0x081fbbdc,thumb,ss_invoke_state_set,ss,L2,"void (sim, invoke, operation): notes which invoke of the network or ours is to be answered (0x0436b220); inferred: from its code"
+0x081fbbea,thumb,ss_invoke_number_next,ss,L3,"int (sim): the next number for an invoke; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x1, 0x2, 0x3; inferred: the rest, from its code"
+0x081fbbfc,thumb,number_text_and_length_make,ss,L2,"void (number, *text, *length): a number as text; inferred: from its code"
+0x081fbc40,thumb,ss_register_begun_notify,ss,L2,void (sim): event 0xc00 of the service 12: registering has begun; inferred: from its code
+0x081fbc56,thumb,ss_erase_begun_notify,ss,L2,void (sim): event 0xc01: erasing has begun; inferred: from its code
+0x081fbc68,thumb,ss_activate_begun_notify,ss,L2,void (sim): event 0xc02: activating has begun; inferred: from its code
+0x081fbc7c,thumb,ss_deactivate_begun_notify,ss,L2,void (sim): event 0xc03: deactivating has begun; inferred: from its code
+0x081fbc90,thumb,ss_interrogate_begun_notify,ss,L2,void (sim): event 0xc04: asking has begun; inferred: from its code
+0x081fbca4,thumb,ss_password_begun_notify,ss,L2,void (sim): event 0xc05: changing the password has begun; inferred: from its code
+0x081fbcb8,thumb,ss_register_result_notify,ss,L2,"void (sim, how, count, *services, *error, *raw): event 0xc07: the result of registering: 0 done, 1 an error, 2 a reject; up to 13 basic services of 0x60 bytes; inferred: from its code"
+0x081fbd52,thumb,ss_erase_result_notify,ss,L2,"void (sim, how, count, *services, *error, *raw): event 0xc08: the same of erasing; inferred: from its code"
+0x081fbde6,thumb,ss_activate_result_notify,ss,L2,"void (sim, how, count, *services, *error, *raw): event 0xc09: the same of activating; inferred: from its code"
+0x081fbe7a,thumb,ss_deactivate_result_notify,ss,L2,"void (sim, how, count, *services, *error, *raw): event 0xc0a: the same of deactivating; inferred: from its code"
+0x081fbf0e,thumb,ss_interrogate_result_notify,ss,L2,"void (sim, how, count, *services, service, *error, *raw): event 0xc0b: the same of asking; inferred: from its code"
+0x081fbfae,thumb,ss_password_result_notify,ss,L2,"void (sim, how, *error): event 0xc0c: the result of changing the password; inferred: from its code"
+0x081fbff0,thumb,ss_password_ask_notify,ss,L2,"void (sim, which): event 0xc0d: the network wants a password: the present one, the new one or the new one again; inferred: from its code"
+0x081fc008,thumb,ss_ussd_request_notify,ss,L2,"void (sim, *text): event 0xc0e: a text of the network that wants an answer; inferred: from its code"
+0x081fc048,thumb,ss_ussd_note_notify,ss,L2,"void (sim, *text): event 0xc0f: a text of the network that wants none; inferred: from its code"
+0x081fc078,thumb,ss_ussd_result_notify,ss,L2,"void (sim, how, *text, *error, why): event 0xc10: the answer to a code, or why there is none; inferred: from its code"
+0x081fc0cc,thumb,ss_control_failed_notify,ss,L2,"void (sim, what): event 0xc11: what the SIM card made of a request can't be sent; inferred: from its code"
+0x081fc20c,thumb,ss_nothing_1fc20c,ss,L2,void (void): nothing; inferred: from its code
+0x081fc20e,thumb,stk_control_off,ss,L2,"void (sim): the SIM card doesn't check calls and services, until it says that it does; inferred: from its code"
+0x081fca40,thumb,stk_sim_state_init,ss,L3,"void (sim): clears the SIM toolkit's queue, timers and states; observed: tools/stack_runs.py ""the phone registers"": calls 0x081fc20e; inferred: the rest, from its code"
+0x081fca74,thumb,stk_tag_from_byte,ss,L3,"int (byte): a toolkit tag without its highest bit; those from 0x47 on under the phone's own numbers; observed: tools/stack_runs.py ""the phone registers"": returns 0x2, 0x5, 0xf, 0x0; inferred: the rest, from its code"
+0x081fcac0,thumb,stk_tag_43_convert,ss,L2,int (tag): the tag 0x62 for the phone's 0x43; inferred: from its code
+0x081fcacc,thumb,stk_control_is_possible,ss,L3,"int (sim): whether the SIM card may check calls and services (0x081fc20e); observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081ff52c,thumb,ss_transaction_make,ss,L3,"int (*ss): takes a free one of 8 places for a transaction; 0xff for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081ff55a,thumb,ss_mm_est_ind,ss,L2,"int (*signal, *ss): the network opens a transaction: REGISTER makes one and goes to T_P_MN (0x1306), anything else is refused with RELEASE COMPLETE; inferred: from its code"
+0x081ff638,thumb,ss_mm_rel_ind,ss,L3,"int (*signal, *ss): the connection of a transaction, or with 0x80 that of all, is lost: 0x1308, with 2 if it never came up and 3 otherwise; observed: tools/stack_runs.py ""a card with another key"": returns 0x0; inferred: the rest, from its code"
+0x081ff6fc,thumb,ss_mm_data_ind,ss,L3,"int (*signal, *ss): a message of the network: FACILITY goes to T_P_MN (0x1307), RELEASE COMPLETE too (0x1308) and ends the transaction; others are refused with the cause 101 or 97; 1 without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081ff968, 0x080dc9f8, 0x0824887e, 0x082487c0; inferred: the rest, from its code"
+0x081ff968,thumb,ss_transaction_find,ss,L3,"int (*ss, transaction): its place; 0xff without one; observed: tools/stack_runs.py ""the phone registers"": returns 0xff, 0x0; inferred: the rest, from its code"
+0x081ff988,thumb,ss_task_register_req,ss,L3,"int (*signal, *ss): 0x4d07: makes REGISTER, keeps it and asks for a connection (0x560e); refuses a transaction that is there; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081ff968, 0x081ff52c, 0x080dc808, 0x082487e6; inferred: the rest, from its code"
+0x081ffa28,thumb,ss_task_facility_req,ss,L3,"int (*signal, *ss): 0x4d08: sends FACILITY on a connected transaction; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x081ff968, 0x080dc866, 0x0824878c; inferred: the rest, from its code"
+0x081ffab4,thumb,ss_task_release_req,ss,L3,"int (*signal, *ss): 0x4d09: sends RELEASE COMPLETE, if it is connected, and releases the connection; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": returns 0x0 and calls 0x081ff968, 0x080dc8a8, 0x0824878c, 0x082487c0; inferred: the rest, from its code"
+0x0823a1b0,thumb,ss_encode_basic_service,ss,L2,"void (*service, *to, *length): the basic service: 0x82 a bearer service or 0x83 a teleservice, nothing for all (29.002 17.7.9); inferred: from its code"
+0x0823a1da,thumb,ss_encode_register_argument,ss,L2,"void (*request, *to, *length): the argument of RegisterSS: service, basic service, number (0x84) and seconds (0x85), or a count for 0x45 (24.080 4.4); inferred: from its code"
+0x0823a298,thumb,ss_encode_register,ss,L2,"void (invoke, *request, *facility): RegisterSS as a component: invoke 0xa1, number, operation 10, argument; inferred: from its code"
+0x0823a2f6,thumb,ss_encode_code_and_service,ss,L3,"void (invoke, operation, *request, *facility): a component with a service and a basic service, for erasing, activating, deactivating and asking; observed: tools/stack_runs.py ""the phone registers"": calls 0x0823a1b0; inferred: the rest, from its code"
+0x0823a376,thumb,ss_encode_password_register,ss,L2,"void (invoke, *request, *facility): RegisterPassword (17) with the service; inferred: from its code"
+0x0823a3b2,thumb,ss_encode_password_answer,ss,L2,"void (invoke, *password, *facility): the result of GetPassword (18): four digits; inferred: from its code"
+0x0823a400,thumb,ss_encode_ussd_argument,ss,L2,"void (*text, *to, *length): the argument of a code: coding scheme and bytes; inferred: from its code"
+0x0823a46a,thumb,ss_encode_ussd_request,ss,L3,"void (invoke, *text, *facility): ProcessUnstructuredSS-Request (59); observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823a400; inferred: the rest, from its code"
+0x0823a4d6,thumb,ss_encode_ussd_phase_1,ss,L2,"void (invoke, *text, *facility): ProcessUnstructuredSS-Data (19), the form of phase 1, with the text as IA5 letters; inferred: from its code"
+0x0823a562,thumb,ss_encode_ussd_answer,ss,L3,"void (invoke, *text, *facility): the result of UnstructuredSS-Request (60): the user's answer; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823a400; inferred: the rest, from its code"
+0x0823a5da,thumb,ss_encode_empty_result,ss,L2,"void (invoke, *facility): an empty result, for UnstructuredSS-Notify; inferred: from its code"
+0x0823a606,thumb,ss_coding_scheme_decode,ss,L3,"int (*alphabet, *has class, *class, scheme): the coding scheme of a code (23.038 clause 5): 0xf 7 bits, 0x44 8 bits, 0x48 16 bits; 0 for an unknown one; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x1; inferred: the rest, from its code"
+0x0823a684,thumb,ss_decode_ussd_argument,ss,L3,"void (*result, *text, *length, size, *bytes): reads the argument of a code, up to 160 bytes. A result: 0 good, 1 an error and its number, 2 a reject with its kind and number, 3 too short; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823bed8, 0x0823a606; inferred: the rest, from its code"
+0x0823a80c,thumb,ss_decode_basic_service_group,ss,L2,"void (*result, *services, *length, size, *bytes): reads a list of basic services; inferred: from its code"
+0x0823a91c,thumb,ss_decode_forwarding_feature,ss,L2,"void (*result, *feature, *length, size, *bytes): reads one divert: basic service, status, number, options, seconds (set to 5 to 30), subaddress, long number; inferred: from its code"
+0x0823ab52,thumb,ss_decode_barring_feature,ss,L2,"void (*result, *feature, *length, size, *bytes): reads one barring: basic service and status; inferred: from its code"
+0x0823ac62,thumb,ss_decode_forwarding_features,ss,L2,"void (*result, *features, *length, size, *bytes): reads a list of diverts, as the answer to asking has it; drops those that say nothing; inferred: from its code"
+0x0823ade4,thumb,ss_decode_forwarding_info,ss,L2,"void (*result, *info, *length, size, *bytes): reads the service and its diverts, as the answers to the other operations have them; inferred: from its code"
+0x0823af36,thumb,ss_decode_barring_info,ss,L2,"void (*result, *info, *length, size, *bytes): the same for barring; inferred: from its code"
+0x0823b08c,thumb,ss_decode_generic_service_info,ss,L2,"void (*result, *info, *length, size, *bytes): reads a status and the option of hiding the number: always, on for a while or off for a while (24.080 4.4); inferred: from its code"
+0x0823b1b2,thumb,ss_decode_interrogate_result,ss,L3,"void (*result, *info, *length, size, *bytes): reads the answer to InterrogateSS: a status (0x80), basic services (0xa2), diverts (0xa3) or 0x0823b08c (0xa4); fills in the status 7 where there is none; observed: tools/stack_runs.py ""the phone registers"": calls 0x0823c064; inferred: the rest, from its code"
+0x0823b2b2,thumb,ss_decode_ussd_result,ss,L3,"void (*result, *text, *length, size, *bytes): reads the answer to a code, up to 182 bytes; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823bed8, 0x0823a606; inferred: the rest, from its code"
+0x0823b426,thumb,ss_decode_ss_data,ss,L2,"void (*result, *info, *length, size, *bytes): reads the data of another service, such as call waiting: service, status, basic services; inferred: from its code"
+0x0823b5d0,thumb,ss_decode_ss_info,ss,L2,"void (*result, *info, *length, size, *bytes): reads the answer to registering, erasing, activating or deactivating: diverts (0xa0), barring (0xa1) or others (0xa3); inferred: from its code"
+0x0823b660,thumb,ss_decode_result_by_operation,ss,L3,"void (*result, sim, *to, *length, size, *bytes, *raw): reads a result by its operation, and keeps its bytes for the SIM toolkit; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823bed8, 0x0823b1b2, 0x081fb5b2, 0x0823b2b2; inferred: the rest, from its code"
+0x0823b854,thumb,ss_decode_invoke,ss,L3,"void (*result, *component, *length, size, *bytes): reads an invoke of the network: number, linked number, operation: 18, 60 or 61, and its argument; observed: tools/stack_runs.py ""codes, and a question back"": calls 0x0823bed8, 0x0823a684; inferred: the rest, from its code"
+0x0823b9cc,thumb,ss_decode_return_result,ss,L3,"void (*result, sim, *component, *length, size, *bytes, *raw): reads a return result; observed: tools/stack_runs.py ""the phone registers"": calls 0x0823bed8, 0x0823b660; inferred: the rest, from its code"
+0x0823bae4,thumb,ss_decode_return_error,ss,L3,"void (*result, *component, *length, size, *bytes): reads a return error: its number; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": calls 0x0823bed8; inferred: the rest, from its code"
+0x0823bbde,thumb,ss_decode_reject,ss,L2,"void (*result, *component, *length, size, *bytes): reads a reject: kind of problem, 0x80 to 0x83, and number (24.080 3.6.7); inferred: from its code"
+0x0823bcdc,thumb,ss_decode_component,ss,L3,"void (*result, sim, *component, *facility, *raw): reads a component by its first byte: 0xa1 to 0xa4 (24.080 3.6.1); observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": calls 0x0823b9cc, 0x0823bae4, 0x0823b854; inferred: the rest, from its code"
+0x0823bd88,thumb,ss_decode_password_guidance,ss,L2,"void (*result, *which, *length, size, *bytes): reads which password is wanted; inferred: from its code"
+0x0823bdd8,thumb,ss_encode_number,ss,L2,"void (tag, *number, *length, *to): a number with a tag; inferred: from its code"
+0x0823be22,thumb,ss_encode_subaddress,ss,L2,"void (tag, *subaddress, *length, *to): a subaddress with a tag; inferred: from its code"
+0x0823be7a,thumb,ss_encode_return_error,ss,L2,"void (invoke, *error, *facility): a return error; inferred: from its code"
+0x0823bea8,thumb,ss_encode_reject,ss,L2,"void (invoke, *problem, *facility): a reject; inferred: from its code"
+0x0823bed8,thumb,ss_decode_length,ss,L2,"int (*bytes used, size, *bytes): reads a length: 1 and its value in the upper half, or 0 for the open form 0x80; inferred: from its code"
+0x0823bf60,thumb,ss_decode_ussd_data_text,ss,L2,"void (*result, *text, *length, size, *bytes): reads a text of IA5 letters (0x16), the result of ProcessUnstructuredSS-Data; inferred: from its code"
+0x0823c01a,thumb,ss_decode_service_code,ss,L2,"void (*result, *service, *length, size, *bytes): reads a bearer service or a teleservice; inferred: from its code"
+0x0823c064,thumb,ss_decode_status,ss,L2,"void (*status, byte): a service's status: provided, registered, active, quiet; 0 when it isn't provided; inferred: from its code"
+0x0823c096,thumb,ss_decode_notification,ss,L2,"void (*which, byte, *good): which of the three bits of a divert's notification is set; 0 for none; inferred: from its code"
+0x0823c0be,thumb,ss_decode_address,ss,L2,"void (*number, *length, *good, *bytes, size): reads a number of up to 20 bytes; inferred: from its code"
+0x0823c110,thumb,ss_decode_subaddress,ss,L2,"void (*subaddress, *length, *good, *bytes, size): reads a subaddress of up to 21 bytes; inferred: from its code"
+0x0823c16c,thumb,ss_stk_control_ask,ss,L2,"int (sim, *number, size, operation): has the SIM card check a service first (51.014 clause 9), and remembers the operation; inferred: from its code"
+0x0823c1c8,thumb,ss_text_for_control_make,ss,L3,"int (sim, operation, service, kind, code, *number, *text, *to, *size): the code for a request, as the SIM card gets it; 0x20000a when fixed dialling doesn't allow it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081fb90e; inferred: the rest, from its code"
+0x0823c26e,thumb,ss_password_register_request,ss,L2,"int (sim, service, check): sends T_P_MN 0x1403, or has the SIM card check it first; inferred: from its code"
+0x0823c34e,thumb,ss_interrogate_request,ss,L3,"int (sim, service, kind, code, check): sends T_P_MN 0x1402, or has the SIM card check it first; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081fb5b2; inferred: the rest, from its code"
+0x0823c42c,thumb,ss_deactivate_request,ss,L2,"int (sim, service, kind, code, check): sends T_P_MN 0x1401, or has the SIM card check it first; inferred: from its code"
+0x0823c53c,thumb,ss_activate_request,ss,L2,"int (sim, service, kind, code, check): sends T_P_MN 0x1400, or has the SIM card check it first; inferred: from its code"
+0x0823c65a,thumb,ss_erase_request,ss,L2,"int (sim, service, kind, code, check): sends T_P_MN 0x13ff, or has the SIM card check it first; only for diverts; inferred: from its code"
+0x0823c73e,thumb,ss_register_request,ss,L2,"int (sim, service, kind, code, number, seconds, check): sends T_P_MN 0x13fe, or has the SIM card check it first; for diverts, and 0x45; inferred: from its code"
+0x0823c87e,thumb,ss_request_by_operation,ss,L3,"int (sim, operation, service, kind, code, number, check): one of the six requests by its operation; 0x200009 for another; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0823c34e; inferred: the rest, from its code"
+0x0823c90a,thumb,ss_ussd_request_send,ss,L3,"int (sim, scheme, size, *text): sends T_P_MN 0x1406, or has the SIM card check the code first; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x081fb5b2; inferred: the rest, from its code"
+0x0823c9d8,thumb,ss_failure_by_operation,ss,L2,"void (sim, service, operation): tells the applications that an operation failed, with the error 18; inferred: from its code"
+0x0823ca90,thumb,ss_request_after_control,ss,L2,"int (sim, *number, *size, changed): what the SIM card allowed or changed: reads the code again and sends the request; 2 when that isn't possible; inferred: from its code"
+0x0823cb28,thumb,ss_request,ss,L3,"int (sim, operation, service, kind, code, number): what the applications call for a service: checks fixed dialling and the SIM card's control; 0 sent, 1 the SIM card is asked, 2 wrong, 3 not allowed; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0823c1c8, 0x0823c87e; inferred: the rest, from its code"
+0x0823cc28,thumb,ss_password_give,ss,L2,"void (sim, *password): what the applications call with a password: 0x0823cf4e; inferred: from its code"
+0x0823cc40,thumb,gsm_7_bits_pack_with_end,ss,L2,"void (*text, size, *to, *length): packs letters in 7 bits; where 7 bits are left over it puts a CR, so that no @ shows there (23.038 6.1.2.3.1); inferred: from its code"
+0x0823cc74,thumb,ss_ussd_request,ss,L3,"int (sim, packed, scheme, size, *text): what the applications call to send a code; 0x20000a when fixed dialling doesn't allow it; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x0823cc40, 0x0823c90a; inferred: the rest, from its code"
+0x0823cd8a,thumb,ss_ussd_request_after_control,ss,L2,"int (sim, scheme, size, *text): sends T_P_MN 0x1406 with what the SIM card made of a code; inferred: from its code"
+0x0823cdec,thumb,ss_ussd_answer_send,ss,L3,"int (sim, scheme, size, *text): sends T_P_MN 0x1407: the user's answer; 0x200006 for an empty one; observed: tools/stack_runs.py ""codes, and a question back"": returns 0x0 and calls 0x081fb5b2; inferred: the rest, from its code"
+0x0823ce58,thumb,ss_ussd_answer_empty_send,ss,L2,"int (sim): sends T_P_MN 0x1407 without a text, for a note of the network; inferred: from its code"
+0x0823ce9a,thumb,ss_cancel_request,ss,L3,"int (sim): sends T_P_MN 0x1404: give up; observed: tools/stack_runs.py ""a code that there isn't, and a question without an answer"": returns 0x0; inferred: the rest, from its code"
+0x0823ceec,thumb,ss_facility_kept_read,ss,L2,"int (sim, *to): what 0x081fb5b2 kept; 0x200000 without a place for it; inferred: from its code"
+0x0823cf10,thumb,ss_ussd_refused_notify,ss,L2,void (sim): event 0xc10 with the error 18: the SIM card refused a code; inferred: from its code
+0x0823cf42,thumb,ss_stk_control_is_on,ss,L2,int (sim): whether the SIM card checks services; inferred: from its code
+0x0823cf4e,thumb,ss_password_req_send,ss,L2,"int (sim, *password): sends T_P_MN 0x1405; 0x200004 unless it is four digits; inferred: from its code"
+0x0823cfbc,thumb,mncall_facility_encode_addresses,ss,L2,"void (*numbers, *length, *to): the argument of CallDeflection: the number and subaddress a call shall go to (24.072); inferred: from its code"
+0x0823d084,thumb,mncall_facility_encode_argument,ss,L2,"void (*what, *to): the operation and argument of an invoke within a call: 19, deflection 117, user's data 118, call back 119, closed user group 120; the conference ones have none; inferred: from its code"
+0x0823d14a,thumb,mncall_facility_encode,ss,L2,"void (*component, *facility): a component within a call, by its kind, 0xa1 to 0xa4; inferred: from its code"
+0x0823d1ae,thumb,mncall_facility_decode_name,ss,L2,"void (*result, *name, *length, *bytes, size): reads the caller's name: shown, not known or hidden, its alphabet, count of letters and up to 80 bytes (24.096); inferred: from its code"
+0x0823d3bc,thumb,mncall_facility_decode_forwarding,ss,L2,"void (*result, service, *to, *length, *bytes, size): reads what a NotifySS says about one service: a divert and its bits, barring, waiting, holding, conference, hidden number, name; inferred: from its code"
+0x0823d564,thumb,mncall_facility_decode_notify,ss,L2,"void (*result, *to, *length, *bytes, size): reads the argument of NotifySS (16) (24.080 4.4): a service, a call that waits or is held, conference, closed user group, name; inferred: from its code"
+0x0823d70a,thumb,mncall_facility_decode_charge_items,ss,L2,"void (*result, *items, *length, *bytes, size): reads up to seven numbers e1 to e7 for the charge of a call (24.086); inferred: from its code"
+0x0823d83c,thumb,mncall_facility_decode_charge,ss,L2,"void (*result, *to, *length, *bytes, size): reads the argument of ForwardChargeAdvice (125): service 0x71 or 0x72 and the numbers; inferred: from its code"
+0x0823d94c,thumb,mncall_facility_decode_result_argument,ss,L2,"void (*result, *to, *length, *bytes, size): reads the operation and text of a result within a call: 19, and 117 to 126 but for 120 and 125, which have no text; inferred: from its code"
+0x0823daa4,thumb,mncall_facility_decode_invoke,ss,L2,"void (*result, *component, *length, *bytes, size): reads an invoke within a call; inferred: from its code"
+0x0823dbe0,thumb,mncall_facility_decode_result,ss,L2,"void (*result, *component, *length, *bytes, size): reads a return result within a call; inferred: from its code"
+0x0823dcda,thumb,mncall_facility_decode_error,ss,L2,"void (*result, *component, *length, *bytes, size): reads a return error within a call; inferred: from its code"
+0x0823ddd4,thumb,mncall_facility_decode_reject,ss,L2,"void (*result, *component, *length, *bytes, size): reads a reject within a call; inferred: from its code"
+0x0823ded2,thumb,mncall_facility_decode,ss,L2,"void (*component, *bytes, size, *result, *length): reads a component within a call by its first byte; inferred: from its code"
+0x0823df96,thumb,mncall_facility_encode_closed_group,ss,L2,"void (*group, *length, *to): the argument of ForwardCUG-Info: index, no preferred group, no calls outside (24.085); inferred: from its code"
+0x0823e03a,thumb,mncall_facility_encode_invoke,ss,L2,"void (*invoke, *what, *facility): an invoke within a call: its number and 0x0823d084; inferred: from its code"
+0x0823e0c2,thumb,mncall_facility_decode_by_operation,ss,L2,"void (*result, operation, *to, *length, size, *bytes): reads the argument of an invoke within a call: 16 or 125, else a reject as unknown; inferred: from its code"
+0x08248814,thumb,ss_register_ind_send,ss,L2,"void (*ss, transaction, *facility): sends T_P_MN 0x1306: the network begins a service; inferred: from its code"
+0x08248848,thumb,ss_facility_ind_send,ss,L2,"void (*ss, transaction, *facility): sends T_P_MN 0x1307: a component of the network; inferred: from its code"
+0x0824887e,thumb,ss_release_ind_send,ss,L2,"void (*ss, transaction, has cause, cause, has facility, *facility, why): sends T_P_MN 0x1308: the service is over: 0 by a message, 1 no such transaction, 2 no connection, 3 the connection was lost; inferred: from its code"
