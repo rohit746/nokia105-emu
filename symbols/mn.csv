@@ -1,355 +1,360 @@
 address,kind,name,module,level,evidence
-0x08070030,thumb,call_note_800_give,mn,L1,inferred: from its code and what it calls
-0x08070062,thumb,call_note_80b_give,mn,L1,inferred: from its code and what it calls
-0x08070080,thumb,call_note_805_give,mn,L1,inferred: from its code and what it calls
-0x0807009c,thumb,call_note_804_give,mn,L1,inferred: from its code and what it calls
-0x080700b6,thumb,call_note_801_give,mn,L1,inferred: from its code and what it calls
-0x080700d0,thumb,call_note_802_give,mn,L1,inferred: from its code and what it calls
-0x080700e8,thumb,call_note_803_give,mn,L1,inferred: from its code and what it calls
-0x08070124,thumb,call_note_806_give,mn,L1,inferred: from its code and what it calls
-0x08070174,thumb,call_note_816_give,mn,L1,inferred: from its code and what it calls
-0x0807018c,thumb,call_note_807_give,mn,L1,inferred: from its code and what it calls
-0x080701bc,thumb,call_note_80c_give,mn,L1,inferred: from its code and what it calls
-0x080701ea,thumb,call_note_809_give,mn,L1,inferred: from its code and what it calls
-0x08070218,thumb,call_note_80a_give,mn,L1,inferred: from its code and what it calls
-0x08070244,thumb,call_note_811_give,mn,L1,inferred: from its code and what it calls
-0x0807026c,thumb,call_note_818_give,mn,L1,inferred: from its code and what it calls
-0x08070296,thumb,call_note_81a_give,mn,L1,inferred: from its code and what it calls
-0x080702c0,thumb,call_note_819_give,mn,L1,inferred: from its code and what it calls
-0x080702d8,thumb,call_note_81e_give,mn,L1,inferred: from its code and what it calls
-0x0807031a,thumb,call_note_812_give,mn,L1,inferred: from its code and what it calls
-0x08070350,thumb,call_note_815_give,mn,L1,inferred: from its code and what it calls
-0x0807036a,thumb,call_note_817_give,mn,L1,inferred: from its code and what it calls
-0x08070384,thumb,call_note_813_give,mn,L1,inferred: from its code and what it calls
-0x080703b2,thumb,call_note_808_give,mn,L1,inferred: from its code and what it calls
-0x080703ca,thumb,call_note_80d_give,mn,L1,inferred: from its code and what it calls
-0x080703e2,thumb,call_note_814_give,mn,L1,inferred: from its code and what it calls
-0x08070400,thumb,call_note_827_give,mn,L1,inferred: from its code and what it calls
-0x08070440,thumb,call_note_81f_give,mn,L1,inferred: from its code and what it calls
-0x08070464,thumb,call_note_820_give,mn,L1,inferred: from its code and what it calls
-0x0807047c,thumb,call_note_821_give,mn,L1,inferred: from its code and what it calls
-0x08070492,thumb,call_note_822_give,mn,L1,inferred: from its code and what it calls
-0x080704aa,thumb,call_note_823_give,mn,L1,inferred: from its code and what it calls
-0x080704c2,thumb,call_note_824_give,mn,L1,inferred: from its code and what it calls
-0x080704da,thumb,call_note_825_give,mn,L1,inferred: from its code and what it calls
-0x080704f2,thumb,call_note_828_give,mn,L1,inferred: from its code and what it calls
-0x08070510,thumb,call_note_829_give,mn,L1,inferred: from its code and what it calls
-0x08070528,thumb,call_note_82d_give,mn,L1,inferred: from its code and what it calls
-0x080707c2,thumb,mncall_dial_text_check,mn,L1,inferred: from its code and what it calls
-0x0807081a,thumb,mncall_number_length_get,mn,L1,inferred: from its code and what it calls
-0x0807091e,thumb,mncall_conference_time_out,mn,L1,inferred: from its code and what it calls
-0x080709fc,thumb,bearer_capability_octets_make,mn,L1,inferred: from its code and what it calls
-0x08070a9e,thumb,bearer_capability_kept_get,mn,L1,inferred: from its code and what it calls
-0x080710aa,thumb,mncall_record_fill,mn,L1,inferred: from its code and what it calls
-0x080711b8,thumb,mncall_mobile_call_begin,mn,L1,inferred: from its code and what it calls
-0x080712e6,thumb,mncall_new_call_allowed,mn,L1,inferred: from its code
-0x0807132c,thumb,mncall_start_req,mn,L1,inferred: from its code and what it calls
-0x080713ba,thumb,mncall_stk_call_answer,mn,L1,inferred: from its code and what it calls
-0x08071488,thumb,mncall_progress_give,mn,L1,inferred: from its code and what it calls
-0x080714de,thumb,mncall_proceeding,mn,L1,inferred: from its code and what it calls
-0x0807150a,thumb,mncall_state_clear,mn,L1,inferred: from its code and what it calls
-0x08071536,thumb,mncall_record_clear,mn,L1,inferred: from its code and what it calls
-0x08071574,thumb,mncall_retry_timer_out,mn,L1,inferred: from its code and what it calls
-0x08071680,thumb,mncall_failure_with_retry,mn,L1,inferred: from its code and what it calls
-0x0807171e,thumb,mncall_failure,mn,L1,inferred: from its code and what it calls
-0x0807176e,thumb,mncall_alerting,mn,L1,inferred: from its code and what it calls
-0x080717be,thumb,mncall_connect,mn,L1,inferred: from its code and what it calls
-0x0807187a,thumb,mncall_progress,mn,L1,inferred: from its code and what it calls
-0x080718c4,thumb,mncall_disconnect_send,mn,L1,inferred: from its code and what it calls
-0x0807197c,thumb,mncall_retry_timer_stop,mn,L1,inferred: from its code and what it calls
-0x08071998,thumb,mncall_end_req,mn,L1,inferred: from its code and what it calls
-0x08071ac2,thumb,mncall_end_req_without_call,mn,L1,inferred: from its code and what it calls
-0x08071ade,thumb,mncall_dtmf_start_refused,mn,L1,inferred: from its code and what it calls
-0x08071af2,thumb,mncall_dtmf_stop_refused,mn,L1,inferred: from its code and what it calls
-0x08071b02,thumb,mncall_disconnect,mn,L1,inferred: from its code and what it calls
-0x08071b88,thumb,mncall_setup_capability_check,mn,L1,inferred: from its code and what it calls
-0x08071bd4,thumb,mncall_incoming_record_fill,mn,L1,inferred: from its code and what it calls
-0x08071d92,thumb,mn_entry_4303574_get,mn,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08071d9a,thumb,mncall_setup,mn,L1,inferred: from its code and what it calls
-0x080720a8,thumb,mncall_alerting_req,mn,L1,inferred: from its code and what it calls
-0x080720e4,thumb,mncall_accept_req,mn,L1,inferred: from its code and what it calls
-0x08072162,thumb,mncall_connect_ack,mn,L1,inferred: from its code and what it calls
-0x080721d6,thumb,mncall_conference_count_down,mn,L1,inferred: from its code
-0x080721f0,thumb,mncall_conference_failed,mn,L1,inferred: from its code and what it calls
-0x080722c0,thumb,mncall_release,mn,L1,inferred: from its code and what it calls
-0x080723ac,thumb,mncall_signal_1313,mn,L1,inferred: from its code and what it calls
-0x08072476,thumb,mncall_facility_result_reject,mn,L1,inferred: from its code and what it calls
-0x080724b8,thumb,mncall_facility_result,mn,L1,inferred: from its code and what it calls
-0x0807263e,thumb,mncall_facility_notify,mn,L1,inferred: from its code and what it calls
-0x080726f4,thumb,mncall_facility_parse,mn,L1,inferred: from its code and what it calls
-0x080727fc,thumb,mncall_facility,mn,L1,inferred: from its code and what it calls
-0x08072812,thumb,mncall_status_enquiry,mn,L1,inferred: from its code and what it calls
-0x0807283e,thumb,mncall_hold_refused,mn,L1,inferred: from its code and what it calls
-0x08072854,thumb,mncall_conference_facility_send,mn,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080728b4,thumb,mncall_hold_req,mn,L1,inferred: from its code and what it calls
-0x08072928,thumb,mncall_retrieve_refused,mn,L1,inferred: from its code and what it calls
-0x0807293e,thumb,mncall_retrieve_req,mn,L1,inferred: from its code and what it calls
-0x080729b2,thumb,mncall_dtmf_start_req,mn,L1,inferred: from its code and what it calls
-0x08072a68,thumb,mncall_dtmf_stop_req,mn,L1,inferred: from its code and what it calls
-0x08072ad2,thumb,mncall_hold_cnf,mn,L1,inferred: from its code and what it calls
-0x08072b14,thumb,mncall_retrieve_cnf,mn,L1,inferred: from its code and what it calls
-0x08072b56,thumb,mncall_dtmf_start_cnf,mn,L1,inferred: from its code and what it calls
-0x08072bb2,thumb,mncall_dtmf_stop_cnf,mn,L1,inferred: from its code and what it calls
-0x08072bf8,thumb,mncall_conference_build_refused,mn,L1,inferred: from its code and what it calls
-0x08072c0a,thumb,mncall_conference_build_req,mn,L1,inferred: from its code and what it calls
-0x08072c86,thumb,mncall_conference_split_refused,mn,L1,inferred: from its code and what it calls
-0x08072c98,thumb,mncall_conference_split_req,mn,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08072d0e,thumb,mncall_modify_refused,mn,L1,inferred: from its code and what it calls
-0x08072d22,thumb,mncall_modify_req,mn,L1,inferred: from its code and what it calls
-0x08072d68,thumb,mncall_modify_cnf,mn,L1,inferred: from its code and what it calls
-0x08072da2,thumb,mncall_modify,mn,L1,inferred: from its code and what it calls
-0x08072e36,thumb,mncall_modify_rsp,mn,L1,inferred: from its code and what it calls
-0x08072e9a,thumb,mncall_swap_refused,mn,L1,inferred: from its code and what it calls
-0x08072ec0,thumb,mncall_swap_req,mn,L1,inferred: from its code and what it calls
-0x08072f2a,thumb,mncall_sim_state_init,mn,L1,inferred: from its code and what it calls
-0x08072fe0,thumb,mncall_is_busy,mn,L1,inferred: from its code
-0x08072ff2,thumb,mn_entry_430357c_set,mn,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
-0x08072ffa,thumb,mncall_word_get,mn,L1,inferred: from its code and what it calls
-0x08073012,thumb,mncall_start_refused,mn,L1,inferred: from its code and what it calls
-0x08073050,thumb,mncall_failed_by_network_loss,mn,L1,inferred: from its code and what it calls
-0x0807306e,thumb,mn_entry_4303574_set,mn,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
-0x08073078,thumb,mncall_free_record_find,mn,L1,inferred: from its code
-0x080730a4,thumb,dial_text_length_get,mn,L1,inferred: from its code
-0x0807312e,thumb,mncall_records_count,mn,L1,inferred: from its code
-0x0807315a,thumb,mncall_network_state_take,mn,L1,inferred: from its code and what it calls
-0x080731a8,thumb,mncall_hold_states_set,mn,L1,inferred: from its code
-0x080731ce,thumb,facility_number_next,mn,L1,inferred: from its code
-0x080731dc,thumb,mncall_capability_cause_make,mn,L1,inferred: from its code and what it calls
-0x080731f6,thumb,mncall_state_bytes_set,mn,L1,inferred: from its code
-0x0807320e,thumb,mncall_stk_call_control_ask,mn,L1,inferred: from its code and what it calls
-0x080732c0,thumb,progress_value_is_known,mn,L1,inferred: from its code
-0x080732d4,thumb,mncall_any_record,mn,L1,inferred: from its code
-0x080732fc,thumb,mncall_retry_timer_start,mn,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08073340,thumb,mncall_stk_connected_send,mn,L1,inferred: from its code and what it calls
-0x0807335e,thumb,mncall_stk_setup_control_ask,mn,L1,inferred: from its code and what it calls
-0x080733f0,thumb,bearer_capability_is_alternate,mn,L1,inferred: from its code and what it calls
-0x08073412,thumb,mncall_incoming_allowed,mn,L1,inferred: from its code and what it calls
-0x08073474,thumb,mncall_facility_error_send,mn,L1,inferred: from its code and what it calls
-0x080734a4,thumb,mncall_conference_failed_if_waiting,mn,L1,inferred: from its code and what it calls
-0x081a2fac,thumb,mn_sim_state_init,mn,L1,inferred: from its code and what it calls
-0x081a31b8,thumb,network_signal_133e_send,mn,L1,inferred: from its code and what it calls
-0x081a31e8,thumb,protocol_routes_set,mn,L1,inferred: from its code and what it calls
-0x081a3218,thumb,mn_event_services_register,mn,L1,inferred: from its code and what it calls
-0x081f4a34,thumb,mn_location_status_notify,mn,L1,inferred: from its code and what it calls
-0x081f4ad8,thumb,mn_request_state_clear,mn,L1,inferred: from its code
-0x081f4afa,thumb,mn_service_state_clear,mn,L1,inferred: from its code
-0x081f4b24,thumb,mn_network_state_init,mn,L1,inferred: from its code and what it calls
-0x081f4c0a,thumb,mn_sim_refresh_done,mn,L1,inferred: from its code and what it calls
-0x081f4c1c,thumb,mn_sim_refresh_file_done,mn,L1,inferred: from its code and what it calls
-0x081f4c5c,thumb,mn_sim_files_read_next,mn,L1,inferred: from its code and what it calls
-0x081f4ee0,thumb,mn_sim_files_to_read_set,mn,L1,inferred: from its code
-0x081f4f20,thumb,mn_provider_name_take,mn,L1,inferred: from its code and what it calls
-0x081f4f74,thumb,mn_text_length_find,mn,L1,inferred: from its code
-0x081f4fd0,thumb,mn_network_name_choose,mn,L1,inferred: from its code and what it calls
-0x081f5106,thumb,mn_network_names_fill,mn,L1,inferred: from its code and what it calls
-0x081f5236,thumb,mn_home_plmn_store,mn,L1,inferred: from its code and what it calls
-0x081f5278,thumb,mn_network_status_send,mn,L1,inferred: from its code and what it calls
-0x081f5428,thumb,mn_registration_lost_do,mn,L1,inferred: from its code and what it calls
-0x081f54be,thumb,mn_plmn_leave_forbidden_list,mn,L1,inferred: from its code and what it calls
-0x081f55c4,thumb,mn_plmn_is_forbidden,mn,L1,inferred: from its code and what it calls
-0x081f560a,thumb,mn_last_network_give,mn,L1,inferred: from its code and what it calls
-0x081f56dc,thumb,mn_sim_ready_begin,mn,L1,inferred: from its code and what it calls
-0x081f57f0,thumb,mn_detach_begin,mn,L1,inferred: from its code and what it calls
-0x081f5828,thumb,mn_network_identity_send,mn,L1,inferred: from its code and what it calls
-0x081f590e,thumb,mn_bands_signal_send,mn,L1,inferred: from its code and what it calls
-0x081f5952,thumb,mn_plmn_list_has_or_forbidden,mn,L1,inferred: from its code and what it calls
-0x081f59d0,thumb,mn_plmn_list_sort_and_send,mn,L1,inferred: from its code and what it calls
-0x081f5c76,thumb,mn_plmn_select_result_send,mn,L1,inferred: from its code and what it calls
-0x081f5cc0,thumb,mn_registration_result_send,mn,L1,inferred: from its code and what it calls
-0x081f5d4e,thumb,mn_signal_strength_take,mn,L1,inferred: from its code and what it calls
-0x081f5e18,thumb,mn_camped_trace,mn,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f5ed4,thumb,mn_service_state_send,mn,L1,inferred: from its code and what it calls
-0x081f5f6e,thumb,network_codes_are_equal,mn,L1,inferred: from its code and what it calls
-0x081f5fa2,thumb,mn_plmn_list_look_for_time_zone,mn,L1,inferred: from its code and what it calls
-0x081f60cc,thumb,mn_plmn_list_ind_while_starting,mn,L1,inferred: from its code and what it calls
-0x081f6156,thumb,mn_plmn_list_ind,mn,L1,inferred: from its code and what it calls
-0x081f61b2,thumb,mn_network_state_get,mn,L1,inferred: from its code
-0x081f61be,thumb,mn_phone_off_do,mn,L1,inferred: from its code and what it calls
-0x081f621a,thumb,mn_phone_off_req,mn,L1,inferred: from its code and what it calls
-0x081f6228,thumb,mn_band_choice_request,mn,L1,inferred: from its code and what it calls
-0x081f6282,thumb,mn_identity_send,mn,L1,inferred: from its code and what it calls
-0x081f62dc,thumb,mn_sim_removed_do,mn,L1,inferred: from its code and what it calls
-0x081f632a,thumb,mn_begin_req,mn,L1,inferred: from its code and what it calls
-0x081f6386,thumb,mn_signal_1396_in_state_0,mn,L1,inferred: from its code and what it calls
-0x081f6392,thumb,mn_phone_off_req_in_state_0,mn,L1,inferred: from its code and what it calls
-0x081f639e,thumb,mn_sim_status_ind_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f6498,thumb,mn_signal_1396_in_states_2_3,mn,L1,inferred: from its code and what it calls
-0x081f64a4,thumb,mn_camp_parameters_store,mn,L1,inferred: from its code and what it calls
-0x081f65d6,thumb,mn_signal_strength_clear,mn,L1,inferred: from its code and what it calls
-0x081f6616,thumb,mn_registration_ind_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f6674,thumb,mn_registration_ind_in_state_3,mn,L1,inferred: from its code and what it calls
-0x081f66d0,thumb,mn_detached_ind_in_states_2_3,mn,L1,inferred: from its code and what it calls
-0x081f66f2,thumb,mn_detached_ind_in_state_4,mn,L1,inferred: from its code and what it calls
-0x081f673c,thumb,mn_pin_operation_req,mn,L1,inferred: from its code and what it calls
-0x081f674c,thumb,mn_sim_lock_check_and_register,mn,L1,inferred: from its code and what it calls
-0x081f6822,thumb,mn_sim_ready_ind_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f68c8,thumb,mn_pin_enter_req_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f6910,thumb,mn_pin_operation_req_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f695a,thumb,mn_registration_done,mn,L1,inferred: from its code and what it calls
-0x081f6aec,thumb,mn_registration_ind_in_state_4,mn,L1,inferred: from its code and what it calls
-0x081f6c1a,thumb,mn_sim_absent_ind_in_states_2_3,mn,L1,inferred: from its code and what it calls
-0x081f6c7e,thumb,mn_pin_result_send,mn,L1,inferred: from its code and what it calls
-0x081f6cdc,thumb,mn_pin_cnf_in_state_3,mn,L1,inferred: from its code and what it calls
-0x081f6db4,thumb,mn_sim_error_handle,mn,L1,inferred: from its code and what it calls
-0x081f6e88,thumb,mn_sim_ready_do,mn,L1,inferred: from its code and what it calls
-0x081f6ff2,thumb,mn_sim_ready_ind_in_state_3,mn,L1,inferred: from its code and what it calls
-0x081f7082,thumb,mn_pin_cnf,mn,L1,inferred: from its code and what it calls
-0x081f71ea,thumb,mn_registration_failed_ind,mn,L1,inferred: from its code and what it calls
-0x081f7348,thumb,mn_network_name_keep,mn,L1,inferred: from its code and what it calls
-0x081f7380,thumb,mn_network_name_ind_in_state_4,mn,L1,inferred: from its code and what it calls
-0x081f73a6,thumb,mn_network_name_ind,mn,L1,inferred: from its code and what it calls
-0x081f73d4,thumb,mn_plmn_list_stop_req,mn,L1,inferred: from its code and what it calls
-0x081f7404,thumb,mn_plmn_list_req_in_state_4,mn,L1,inferred: from its code and what it calls
-0x081f7420,thumb,mn_plmn_list_req,mn,L1,inferred: from its code and what it calls
-0x081f7460,thumb,mn_plmn_select_req_in_states_2_3,mn,L1,inferred: from its code and what it calls
-0x081f7482,thumb,mn_plmn_select_req,mn,L1,inferred: from its code and what it calls
-0x081f75d6,thumb,mn_registration_ind_in_state_5,mn,L1,inferred: from its code and what it calls
-0x081f7650,thumb,mn_registration_ind_in_state_6,mn,L1,inferred: from its code and what it calls
-0x081f76be,thumb,mn_registration_ind_in_state_7,mn,L1,inferred: from its code and what it calls
-0x081f77ba,thumb,mn_setting_result_send,mn,L1,inferred: from its code and what it calls
-0x081f77e4,thumb,mn_band_choice_req,mn,L1,inferred: from its code and what it calls
-0x081f785c,thumb,mn_band_choice_req_in_states_2_3,mn,L1,inferred: from its code and what it calls
-0x081f789a,thumb,mn_band_choice_req_when_off,mn,L1,inferred: from its code and what it calls
-0x081f78cc,thumb,mn_detached_ind_in_state_8,mn,L1,inferred: from its code and what it calls
-0x081f78f8,thumb,pin_digits_pad,mn,L1,inferred: from its code and what it calls
-0x081f7924,thumb,mn_sim_removed_ind,mn,L1,inferred: from its code and what it calls
-0x081f7930,thumb,mn_network_mode_req_in_states_6_7,mn,L1,inferred: from its code and what it calls
-0x081f795a,thumb,mn_network_mode_req_in_states_4_5,mn,L1,inferred: from its code and what it calls
-0x081f7984,thumb,mn_network_mode_req_when_not_ready,mn,L1,inferred: from its code and what it calls
-0x081f79b8,thumb,mn_service_kind_req_when_not_ready,mn,L1,inferred: from its code and what it calls
-0x081f79d6,thumb,mn_signal_13d4,mn,L1,inferred: from its code and what it calls
-0x081f7a18,thumb,mn_service_kind_req,mn,L1,inferred: from its code and what it calls
-0x081f7a46,thumb,mn_signal_1397_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f7ae2,thumb,mn_returns_0_1f7ae2,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f7ae6,thumb,mn_signal_1357,mn,L1,inferred: from its code and what it calls
-0x081f7b22,thumb,mn_signal_1358,mn,L1,inferred: from its code and what it calls
-0x081f7b5e,thumb,mn_tch_loop_ind,mn,L1,inferred: from its code
-0x081f7b74,thumb,mn_entry_430352b_get,mn,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x081f7b7c,thumb,mn_sim_on_req_in_state_0,mn,L1,inferred: from its code and what it calls
-0x081f7bfc,thumb,mn_sim_deactivate_req_in_state_0,mn,L1,inferred: from its code and what it calls
-0x081f7c0a,thumb,mn_network_on_req_in_state_0,mn,L1,inferred: from its code and what it calls
-0x081f7c7e,thumb,mn_sim_on_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7c9a,thumb,mn_sim_deactivate_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7cc4,thumb,mn_sim_deactivate_req,mn,L1,inferred: from its code and what it calls
-0x081f7cd2,thumb,mn_sim_status_ind_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7da8,thumb,mn_sim_absent_ind_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7e0e,thumb,mn_signal_1396_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7e1a,thumb,mn_pin_enter_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7e62,thumb,mn_signal_1346_when_not_ready,mn,L1,inferred: from its code and what it calls
-0x081f7ea6,thumb,mn_sim_ready_ind_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7f34,thumb,mn_pin_operation_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f7f7e,thumb,mn_location_kept_get,mn,L1,inferred: from its code
-0x081f7f9e,thumb,mn_network_on_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f80e0,thumb,mn_network_off_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f80ec,thumb,mn_network_on_req_already_on,mn,L1,inferred: from its code and what it calls
-0x081f80f8,thumb,mn_network_off_req,mn,L1,inferred: from its code and what it calls
-0x081f8106,thumb,mn_sim_on_req_already_on,mn,L1,inferred: from its code and what it calls
-0x081f8122,thumb,mn_detached_ind_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f816a,thumb,mn_sim_removed_ind_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f8190,thumb,mn_signal_1357_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f81b6,thumb,mn_signal_1358_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f81dc,thumb,mn_phone_off_req_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f81fc,thumb,mn_signal_1397_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f8262,thumb,mn_pin_cnf_in_state_1,mn,L1,inferred: from its code and what it calls
-0x081f82e2,thumb,mn_pin_cnf_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f8342,thumb,mn_signal_13a5,mn,L1,inferred: from its code and what it calls
-0x081f8354,thumb,mn_returns_0_1f8354,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f8358,thumb,mn_signal_139a,mn,L1,inferred: from its code and what it calls
-0x081f836a,thumb,mn_sim_refresh_files_begin,mn,L1,inferred: from its code and what it calls
-0x081f84d6,thumb,mn_sim_refresh_register_again,mn,L1,inferred: from its code and what it calls
-0x081f858a,thumb,mn_signal_139b,mn,L1,inferred: from its code and what it calls
-0x081f8698,thumb,mn_signal_139c,mn,L1,inferred: from its code and what it calls
-0x081f86ce,thumb,mn_signal_139d,mn,L1,inferred: from its code and what it calls
-0x081f8848,thumb,mn_sim_files_all_marked,mn,L1,inferred: from its code
-0x081f8884,thumb,mn_signal_139e,mn,L1,inferred: from its code and what it calls
-0x081f8926,thumb,mn_signal_13a1,mn,L1,inferred: from its code and what it calls
-0x081f8a0c,thumb,mn_signal_13a2,mn,L1,inferred: from its code and what it calls
-0x081f8bc8,thumb,fixed_dialling_files_read_begin,mn,L1,inferred: from its code and what it calls
-0x081f8c06,thumb,mn_sim_is_off,mn,L1,inferred: from its code
-0x081f8c18,thumb,mn_entry_4303540_get,mn,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x081f8c20,thumb,mn_entry_4303527_get,mn,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x081f8c28,thumb,mn_sim_file_flag_get,mn,L1,inferred: from its code and what it calls
-0x081f8c42,thumb,mn_equal_networks_ind,mn,L1,inferred: from its code and what it calls
-0x081f8c54,thumb,mn_signal_1335,mn,L1,inferred: from its code and what it calls
-0x081f8c9c,thumb,mn_forbidden_list_send,mn,L1,inferred: from its code and what it calls
-0x081f8d08,thumb,mn_pin_enter_req,mn,L1,inferred: from its code and what it calls
-0x081f8d50,thumb,mn_sim_pin_state_ind,mn,L1,inferred: from its code
-0x081f8d5e,thumb,mn_returns_0_1f8d5e,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f8d62,thumb,mn_sim_is_on,mn,L1,inferred: from its code
-0x081f8d7c,thumb,mn_returns_1_1f8d7c,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f8d80,thumb,mn_returns_1_1f8d80,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f8d84,thumb,mn_returns_1_1f8d84,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x081f8d88,thumb,mn_service_flag_1_clear,mn,L1,inferred: from its code
-0x081f8d9a,thumb,mn_sim_error_handle_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f8e2c,thumb,mn_detach_begin_with_flag,mn,L1,inferred: from its code and what it calls
-0x081f8e42,thumb,mn_network_off_do,mn,L1,inferred: from its code and what it calls
-0x081f8eba,thumb,imei_software_version_make,mn,L1,inferred: from its code and what it calls
-0x081f8f2c,thumb,mn_network_state_clear,mn,L1,inferred: from its code and what it calls
-0x081f8fa0,thumb,mn_sim_ready_do_in_state_2,mn,L1,inferred: from its code and what it calls
-0x081f920e,thumb,mn_event_70e_notify,mn,L1,inferred: from its code and what it calls
-0x081f921e,thumb,mn_event_70d_notify,mn,L1,inferred: from its code and what it calls
-0x081f922e,thumb,mn_event_70c_notify,mn,L1,inferred: from its code and what it calls
-0x081f923e,thumb,mn_event_709_notify,mn,L1,inferred: from its code and what it calls
-0x081f925a,thumb,mn_event_70a_notify,mn,L1,inferred: from its code and what it calls
-0x081f9274,thumb,mn_event_703_notify,mn,L1,inferred: from its code and what it calls
-0x081f92ae,thumb,mn_event_701_notify,mn,L1,inferred: from its code and what it calls
-0x081f92be,thumb,mn_event_702_notify,mn,L1,inferred: from its code and what it calls
-0x081f92d4,thumb,mn_event_700_notify,mn,L1,inferred: from its code and what it calls
-0x081f92e2,thumb,mn_event_720_notify,mn,L1,inferred: from its code and what it calls
-0x081f92f8,thumb,mn_event_704_notify,mn,L1,inferred: from its code and what it calls
-0x081f9308,thumb,mn_event_706_notify,mn,L1,inferred: from its code and what it calls
-0x081f931c,thumb,mn_event_717_notify,mn,L1,inferred: from its code and what it calls
-0x081f9340,thumb,mn_event_718_notify,mn,L1,inferred: from its code and what it calls
-0x081f935e,thumb,mn_event_719_notify,mn,L1,inferred: from its code and what it calls
-0x081f9376,thumb,mn_event_71b_notify,mn,L1,inferred: from its code and what it calls
-0x081f938a,thumb,mn_event_71c_notify,mn,L1,inferred: from its code and what it calls
-0x081f93a0,thumb,mn_event_71d_notify,mn,L1,inferred: from its code and what it calls
-0x081f93b8,thumb,mn_event_71e_notify,mn,L1,inferred: from its code and what it calls
-0x081f93d0,thumb,mn_event_71f_notify,mn,L1,inferred: from its code and what it calls
-0x081f93e8,thumb,mn_event_724_notify,mn,L1,inferred: from its code and what it calls
-0x081f9400,thumb,mn_event_725_notify,mn,L1,inferred: from its code and what it calls
-0x081f945e,thumb,mn_event_726_notify,mn,L1,inferred: from its code and what it calls
-0x081f9476,thumb,mn_event_722_notify,mn,L1,inferred: from its code and what it calls
-0x081f948a,thumb,mn_event_723_notify,mn,L1,inferred: from its code and what it calls
-0x081f949e,thumb,mn_event_72a_notify,mn,L1,inferred: from its code and what it calls
-0x081f94b8,thumb,mn_event_72b_notify,mn,L1,inferred: from its code and what it calls
-0x081f94f0,thumb,mn_event_730_notify,mn,L1,inferred: from its code and what it calls
-0x081f954a,thumb,mn_event_731_notify,mn,L1,inferred: from its code and what it calls
-0x081f955e,thumb,mn_event_727_notify,mn,L1,inferred: from its code and what it calls
-0x081f9572,thumb,mn_event_728_notify,mn,L1,inferred: from its code and what it calls
-0x081f958a,thumb,mn_event_716_notify,mn,L1,inferred: from its code and what it calls
-0x081f959a,thumb,mn_event_729_notify,mn,L1,inferred: from its code and what it calls
-0x081f95b8,thumb,mn_entry_670_set_call,mn,L1,inferred: from its code and what it calls
-0x081f95d4,thumb,mn_entry_4303670_set,mn,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
-0x08239158,thumb,mncall_end_request_make,mn,L1,inferred: from its code and what it calls
-0x082391b4,thumb,mncall_last_dial_is_same,mn,L1,inferred: from its code and what it calls
-0x082391de,thumb,mncall_dial_request_make,mn,L1,inferred: from its code and what it calls
-0x08239318,thumb,mncall_dial_request,mn,L1,inferred: from its code and what it calls
-0x08239342,thumb,mncall_dial_request_with_parameters,mn,L1,inferred: from its code and what it calls
-0x0823950c,thumb,mncall_alerting_request,mn,L1,inferred: from its code and what it calls
-0x08239578,thumb,mncall_accept_request,mn,L1,inferred: from its code and what it calls
-0x082395d2,thumb,mncall_end_request,mn,L1,inferred: from its code and what it calls
-0x082395fa,thumb,mncall_hold_request,mn,L1,inferred: from its code and what it calls
-0x08239646,thumb,mncall_retrieve_request,mn,L1,inferred: from its code and what it calls
-0x08239692,thumb,mncall_swap_request,mn,L1,inferred: from its code and what it calls
-0x082396e6,thumb,mncall_dtmf_start_request,mn,L1,inferred: from its code and what it calls
-0x08239742,thumb,mncall_dtmf_stop_request,mn,L1,inferred: from its code and what it calls
-0x0823979a,thumb,mncall_conference_build_request,mn,L1,inferred: from its code and what it calls
-0x082397ee,thumb,mncall_conference_split_request,mn,L1,inferred: from its code and what it calls
-0x0823983a,thumb,mn_returns_1_23983a,mn,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0823983e,thumb,mncall_last_result_get,mn,L1,inferred: from its code and what it calls
-0x08239852,thumb,bearer_capability_kept_get_call,mn,L1,inferred: from its code and what it calls
-0x0823986a,thumb,mn_entry_3574_set_call,mn,L1,inferred: from its code
-0x08239872,thumb,mn_entry_3574_get_call,mn,L1,inferred: from its code
-0x08239888,thumb,mncall_dtmf_queue_clear,mn,L1,inferred: from its code
-0x0823989e,thumb,mncall_dtmf_queue_is_empty,mn,L1,inferred: from its code
-0x082398b6,thumb,mncall_dtmf_queue_is_full,mn,L1,inferred: from its code and what it calls
-0x082398da,thumb,mncall_dtmf_queue_put,mn,L1,inferred: from its code and what it calls
-0x0823990a,thumb,mncall_dtmf_queue_stop_next,mn,L1,inferred: from its code and what it calls
-0x0823992e,thumb,mncall_dtmf_queue_remove,mn,L1,inferred: from its code and what it calls
-0x0823994a,thumb,mncall_dtmf_queue_state_set,mn,L1,inferred: from its code and what it calls
-0x08239978,thumb,mncall_dtmf_queue_stop_byte_set,mn,L1,inferred: from its code
-0x08239986,thumb,mncall_dtmf_queue_state_get,mn,L1,inferred: from its code and what it calls
-0x082399aa,thumb,mncall_dtmf_queue_flag_set,mn,L1,inferred: from its code and what it calls
-0x082399d4,thumb,mncall_dtmf_queue_digit_get,mn,L1,inferred: from its code
-0x082399e2,thumb,mncall_dtmf_queue_step,mn,L1,inferred: from its code
+0x04303550,label,mn_band_kept,mn,L1,inferred: four bytes for each SIM that 0x081f7f7e gives
+0x04369850,label,bearer_capabilities_kept,mn,L1,"inferred: the codecs that the network offered last, 8 bytes for each SIM (0x08070a9e)"
+0x0436a8a8,label,mncall_state,mn,L1,"inferred: the state of each SIM's calls, 0x18 bytes: the two words of the speech channel; at +8 0 none, 1 going out, 2 coming in, 3 active (0x08072f2a)"
+0x0436a8b4,label,mncall_state_bytes,mn,L1,"inferred: which call is being set up, and how far, in the state of each SIM's calls, 0x18 bytes at 0x0436a8a8 (0x080731f6)"
+0x08070030,thumb,call_start_ind_give,mn,L3,"void (sim, network, name?, digits..., kind, call): event 0x800 of service 8: a call of the phone's own begins, with its number; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08080838; inferred: the rest, from its code"
+0x08070062,thumb,call_ready_ind_give,mn,L2,"void (sim, word, word, call): event 0x80b: the speech channel is there for a call; inferred: from its code"
+0x08070080,thumb,call_failed_ind_give,mn,L2,"void (sim, cause, call): event 0x805: a call didn't come about, with the cause; inferred: from its code"
+0x0807009c,thumb,call_ended_ind_give,mn,L2,"void (sim, cause, call): event 0x804: a call is over, with the cause; inferred: from its code"
+0x080700b6,thumb,call_alerting_ind_give,mn,L2,"void (sim, incoming, call): event 0x801: it rings there (0) or here (1); inferred: from its code"
+0x080700d0,thumb,call_accepted_ind_give,mn,L2,"void (sim, call): event 0x802: the network confirmed that an incoming call was accepted; inferred: from its code"
+0x080700e8,thumb,call_connected_ind_give,mn,L3,"void (sim, call, with number, *number, with subaddress, *subaddress): event 0x803: the other side answered, and who it is; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08080864, 0x080809d2; inferred: the rest, from its code"
+0x08070124,thumb,call_incoming_ind_give,mn,L3,"void (sim, call, with number, *number, with subaddress, *subaddress, capability): event 0x806: a call comes in; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x08080864; inferred: the rest, from its code"
+0x08070174,thumb,call_waits_there_give,mn,L2,"void (sim, call): event 0x816: the network says that this call waits at the other side, which has another one (24.083 1.2); inferred: from its code"
+0x0807018c,thumb,call_hold_cnf_give,mn,L2,"void (sim, call, done, cause): event 0x807: a call is on hold, or can't be; inferred: from its code"
+0x080701bc,thumb,call_retrieve_cnf_give,mn,L2,"void (sim, call, done, cause): event 0x80c: a call is back from hold, or can't be; inferred: from its code"
+0x080701ea,thumb,call_tone_started_give,mn,L2,"void (sim, call, done, key): event 0x809: the network sends a key's tone, or refuses; inferred: from its code"
+0x08070218,thumb,call_tone_stopped_give,mn,L2,"void (sim, done, call): event 0x80a: it stopped; inferred: from its code"
+0x08070244,thumb,call_progress_give,mn,L2,"void (sim, call, *progress, when): event 0x811: what the network says about the way of a call; inferred: from its code"
+0x0807026c,thumb,call_conference_cnf_give,mn,L2,"void (sim, call, done): event 0x818: calls are joined, or can't be; inferred: from its code"
+0x08070296,thumb,call_split_cnf_give,mn,L2,"void (sim, call, done): event 0x81a: one call is taken out of a conference, or can't be; inferred: from its code"
+0x080702c0,thumb,call_joined_by_other_give,mn,L2,"void (sim, call): event 0x819: the other side took the call into a conference (24.084); inferred: from its code"
+0x080702d8,thumb,call_name_ind_give,mn,L2,"void (sim, call, *name): event 0x81e: the name of the other side, up to 80 bytes (24.096); inferred: from its code"
+0x0807031a,thumb,call_user_text_give,mn,L2,"void (sim, call, *text): event 0x812: text that the other side sent with a message of call control; inferred: from its code"
+0x08070350,thumb,call_divert_note_give,mn,L2,"void (sim, call, which): event 0x815: the call was diverted, one of three ways (24.072, 24.082); inferred: from its code"
+0x0807036a,thumb,call_barring_note_give,mn,L2,"void (sim, call, service): event 0x817: a barring of calls is on, by its service code (24.088); inferred: from its code"
+0x08070384,thumb,call_modify_cnf_give,mn,L2,"void (sim, call, done, mode): event 0x813: a call changed between speech and data, or can't; inferred: from its code"
+0x080703b2,thumb,call_held_by_other_give,mn,L2,"void (sim, call): event 0x808: the other side put the call on hold (24.083 2); inferred: from its code"
+0x080703ca,thumb,call_retrieved_by_other_give,mn,L2,"void (sim, call): event 0x80d: the other side took the call back from hold; inferred: from its code"
+0x080703e2,thumb,call_modify_ind_give,mn,L2,"void (sim, call, kind, ?): event 0x814: the other side wants to change a call between speech and data; inferred: from its code"
+0x08070400,thumb,call_note_827_give,mn,L2,"void (sim, what, value): event 0x827: the phone book of the SIM is ready, with how the SIM's PIN stands; inferred: from its code"
+0x08070440,thumb,call_divert_state_give,mn,L2,"void (sim, service, status, call): event 0x81f: a divert is on, with its service code and status (24.082); inferred: from its code"
+0x08070464,thumb,call_accept_started_give,mn,L2,"void (sim, call): event 0x820: a call is about to be accepted; inferred: from its code"
+0x0807047c,thumb,call_end_started_give,mn,L2,"void (sim, call): event 0x821: a call is about to be ended; inferred: from its code"
+0x08070492,thumb,call_hold_started_give,mn,L2,"void (sim, call): event 0x822: a call is about to be put on hold; inferred: from its code"
+0x080704aa,thumb,call_retrieve_started_give,mn,L2,"void (sim, call): event 0x823: a call is about to be taken back; inferred: from its code"
+0x080704c2,thumb,call_conference_started_give,mn,L2,"void (sim, call): event 0x824: calls are about to be joined; inferred: from its code"
+0x080704da,thumb,call_split_started_give,mn,L2,"void (sim, call): event 0x825: a call is about to be taken out of a conference; inferred: from its code"
+0x080704f2,thumb,call_disconnected_ind_give,mn,L2,"void (sim, ?, call, cause): event 0x828: the other side hung up; inferred: from its code"
+0x08070510,thumb,call_clir_refused_give,mn,L2,"void (sim, call): event 0x829: the network did not hide the number (24.081); inferred: from its code"
+0x08070528,thumb,call_group_ind_give,mn,L2,"void (sim, index): event 0x82d: the index of the closed user group of a call (24.085); inferred: from its code"
+0x080707c2,thumb,mncall_dial_text_check,mn,L2,"int (sim, *text, kind, *to): puts the text of a code for the network into a request: 3 for one that begins with 1 and a digit, 1 for the others, 4 for an unknown kind; inferred: from its code"
+0x0807081a,thumb,mncall_number_length_get,mn,L2,"int (*text, size, *to): keeps the text if it can be dialled, with its length; inferred: from its code"
+0x0807091e,thumb,mncall_conference_time_out,mn,L2,"void (sim): the network didn't answer a conference in 15 s (0x13b4): tells the phone that hold, retrieve, join or split failed, and puts the calls back as they were; inferred: from its code"
+0x080709fc,thumb,bearer_capability_octets_make,mn,L2,"void (*octets, *kept): takes apart what the bearer capability of a call offers (24.008 10.5.4.5): speech or data, radio channel, speech versions; inferred: from its code"
+0x08070a9e,thumb,bearer_capability_kept_get,mn,L2,"void (sim, *to): the codecs that the network offered last, 8 bytes for each SIM at 0x04369850; inferred: from its code"
+0x080710aa,thumb,mncall_record_fill,mn,L3,"void (sim, transaction, call, *request): fills the record of a call of the phone's own, 0x110 bytes at 0x043699a8: number, capability, line, the closed group; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080731dc; inferred: the rest, from its code"
+0x080711b8,thumb,mncall_mobile_call_begin,mn,L3,"void (sim, call, *request): starts a call: takes one of seven transactions, fills the record and sends call control the SETUP; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080731f6, 0x080710aa, 0x08239a52, 0x08070030; inferred: the rest, from its code"
+0x080712e6,thumb,mncall_new_call_allowed,mn,L3,"int (sim): whether another call may start: there is none, or all are on hold; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x1; inferred: the rest, from its code"
+0x0807132c,thumb,mncall_start_req,mn,L3,"int (*signal, *key): 0x13da: dial: asks the SIM first if it controls calls, else starts the call, or reports the cause 47; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080712e6, 0x0807320e, 0x080711b8; inferred: the rest, from its code"
+0x080713ba,thumb,mncall_stk_call_answer,mn,L2,"int (*signal, *key): 0x1103 of the SIM for a call: starts it, with another number if the SIM changed it, or reports the cause 306 when the SIM said no; inferred: from its code"
+0x08071488,thumb,mncall_progress_give,mn,L2,"void (sim, call, *progress): gives what the network says about the way of a call, if the value is one of 24.008 10.5.4.21; inferred: from its code"
+0x080714de,thumb,mncall_proceeding,mn,L3,"int (*signal, *key): 0x130d: CALL PROCEEDING came: keeps its byte and gives the progress; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x0807150a,thumb,mncall_state_clear,mn,L2,void (sim): no call is left: clears the SIM's state and lets the SIM be polled less often; inferred: from its code
+0x08071536,thumb,mncall_record_clear,mn,L3,"void (sim, call): clears the record of a call; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08239888; inferred: the rest, from its code"
+0x08071574,thumb,mncall_retry_timer_out,mn,L2,"void (sim): the 11 s are over: dials the same number again, with the kept request; inferred: from its code"
+0x08071680,thumb,mncall_failure_with_retry,mn,L2,"int (*signal, *key): 0x130c: a call failed: tries once more after 11 s, unless it is a code or the SIM is one of a test; else 0x805; inferred: from its code"
+0x0807171e,thumb,mncall_failure,mn,L2,"int (*signal, *key): a call failed: reports 0x805 and clears the record, without trying again; inferred: from its code"
+0x0807176e,thumb,mncall_alerting,mn,L3,"int (*signal, *key): 0x130f: ALERTING came: it rings at the other side; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080700b6; inferred: the rest, from its code"
+0x080717be,thumb,mncall_connect,mn,L3,"int (*signal, *key): 0x130a: CONNECT came: the other side answered: the call is active; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x08073340, 0x080700e8, 0x080731f6; inferred: the rest, from its code"
+0x0807187a,thumb,mncall_progress,mn,L2,"int (*signal, *key): 0x130e: PROGRESS came, with text if there is some; inferred: from its code"
+0x080718c4,thumb,mncall_disconnect_send,mn,L2,"void (sim, call, cause, by phone): tells the SIM once that a call ended, if it asked for that event (51.014 11.4); inferred: from its code"
+0x0807197c,thumb,mncall_retry_timer_stop,mn,L2,void (sim): stops the 11 s of a second try; inferred: from its code
+0x08071998,thumb,mncall_end_req,mn,L3,"int (*signal, *key): 0x13dc: hang up: sends call control DISCONNECT, or RELEASE when the network has hung up already; ends a second try that waits; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x0807047c, 0x08239c70, 0x080718c4; inferred: the rest, from its code"
+0x08071ac2,thumb,mncall_end_req_without_call,mn,L2,"int (*signal, *key): 0x13dc for a call that isn't there: reports that it is over, cause 155; inferred: from its code"
+0x08071ade,thumb,mncall_dtmf_start_refused,mn,L2,"int (*signal, *key): 0x13de for a call that isn't there: no tone; inferred: from its code"
+0x08071af2,thumb,mncall_dtmf_stop_refused,mn,L2,"int (*signal, *key): 0x13df for a call that isn't there: no tone stopped; inferred: from its code"
+0x08071b02,thumb,mncall_disconnect,mn,L3,"int (*signal, *key): 0x1311: DISCONNECT came: the other side hung up; with a tone of the network (progress 8) the channel stays until the user hangs up; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x080718c4, 0x080704f2; inferred: the rest, from its code"
+0x08071b88,thumb,mncall_setup_capability_check,mn,L3,"void (sim, kind, *capability, *needed, *to): whether a SETUP needs the phone's own capability in the answer: when it can more than full rate speech; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080731dc; inferred: the rest, from its code"
+0x08071bd4,thumb,mncall_incoming_record_fill,mn,L3,"void (sim, *signal, call): fills the record of a call that comes in; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080733f0; inferred: the rest, from its code"
+0x08071d92,thumb,mncall_waiting_setting_get,mn,L2,"int (sim): what the phone knows about call waiting, as the network may not keep it: 2 is off; inferred: from its code"
+0x08071d9a,thumb,mncall_setup,mn,L3,"int (*signal, *key): 0x1309: SETUP came: refuses a second call as busy (17) while the first isn't settled or call waiting is off, and one that the phone can't take (88); else answers CALL CONFIRMED and reports the call, its number and its text; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x08073412, 0x0807312e, 0x080731f6, 0x08071bd4; inferred: the rest, from its code"
+0x080720a8,thumb,mncall_alerting_req,mn,L3,"int (*signal, *key): 0x13db: the phone rings: sends ALERTING; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x08239ce0; inferred: the rest, from its code"
+0x080720e4,thumb,mncall_accept_req,mn,L3,"int (*signal, *key): 0x13dd: accept: sends CONNECT, if the other calls are on hold; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x08070464, 0x08239d42; inferred: the rest, from its code"
+0x08072162,thumb,mncall_connect_ack,mn,L3,"int (*signal, *key): 0x130b: CONNECT ACKNOWLEDGE came: the accepted call is active; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0 and calls 0x08073340, 0x080700d0, 0x080731f6; inferred: the rest, from its code"
+0x080721d6,thumb,mncall_conference_count_down,mn,L2,void (sim): one call less in the conference; below two there is none; inferred: from its code
+0x080721f0,thumb,mncall_conference_failed,mn,L2,"void (sim, call): the network refused what was asked for a conference: the same as 0x0807091e; inferred: from its code"
+0x080722c0,thumb,mncall_release,mn,L3,"int (*signal, *key): 0x1312: a call is over: reports the cause and clears its record; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080718c4, 0x0807009c, 0x08071536, 0x080732d4; inferred: the rest, from its code"
+0x080723ac,thumb,mncall_aborted,mn,L2,"int (*signal, *key): 0x1313: a call broke off, as when the radio was lost: tells the SIM and the phone, with the cause; inferred: from its code"
+0x08072476,thumb,mncall_facility_result_reject,mn,L2,"void (sim, id, call): answers a result of the network that can't be read with an error; inferred: from its code"
+0x080724b8,thumb,mncall_facility_result,mn,L2,"void (sim, call, id, *result): the network did what was asked for a conference (24.084): split (0x79), retrieve (0x7a), hold (0x7b) or join (0x7c); inferred: from its code"
+0x0807263e,thumb,mncall_facility_notify,mn,L2,"int (sim, call, ?, *parts): what a NotifySS of the network says about a call (24.080 4.4): held, taken back, waiting, joined, diverted, barring, group, name, an event each; inferred: from its code"
+0x080726f4,thumb,mncall_facility_parse,mn,L2,"void (sim, call, *facility): takes the components of a FACILITY apart (24.080 3.6): request, result, error, and answers what it can't read; inferred: from its code"
+0x080727fc,thumb,mncall_facility,mn,L2,"int (*signal, *key): 0x1314: FACILITY came for a call; inferred: from its code"
+0x08072812,thumb,mncall_status_enquiry,mn,L2,"int (*signal, *key): 0x131c: STATUS ENQUIRY came: tells call control how the call stands with hold and conference; inferred: from its code"
+0x0807283e,thumb,mncall_hold_refused,mn,L2,"int (*signal, *key): 0x13e0 that can't be done: cause 308; inferred: from its code"
+0x08072854,thumb,mncall_conference_facility_send,mn,L2,"void (sim, call, operation): asks the network for something about a conference in a FACILITY, and waits 15 s (MN_MPTY_EXP_IND); inferred: from its code"
+0x080728b4,thumb,mncall_hold_req,mn,L2,"int (*signal, *key): 0x13e0: hold: sends HOLD, or the operation 123 for a conference; inferred: from its code"
+0x08072928,thumb,mncall_retrieve_refused,mn,L2,"int (*signal, *key): 0x13e1 that can't be done: cause 308; inferred: from its code"
+0x0807293e,thumb,mncall_retrieve_req,mn,L2,"int (*signal, *key): 0x13e1: take a call back: sends RETRIEVE, or the operation 122 for a conference; inferred: from its code"
+0x080729b2,thumb,mncall_dtmf_start_req,mn,L3,"int (*signal, *key): 0x13de: a key's tone: sends START DTMF, or keeps the key until the one before is done; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x0823989e, 0x08239888, 0x08239f58, 0x082398b6; inferred: the rest, from its code"
+0x08072a68,thumb,mncall_dtmf_stop_req,mn,L3,"int (*signal, *key): 0x13df: the key is up: sends STOP DTMF once the network has started the tone; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x0823989e, 0x08239986, 0x08239978, 0x0823990a; inferred: the rest, from its code"
+0x08072ad2,thumb,mncall_hold_cnf,mn,L2,"int (*signal, *key): 0x131a: the answer to HOLD; inferred: from its code"
+0x08072b14,thumb,mncall_retrieve_cnf,mn,L2,"int (*signal, *key): 0x131b: the answer to RETRIEVE; inferred: from its code"
+0x08072b56,thumb,mncall_dtmf_start_cnf,mn,L3,"int (*signal, *key): 0x1315: the answer to START DTMF: stops the tone at once if the key is up already; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x0823989e, 0x08239986, 0x08239f9a, 0x0823994a; inferred: the rest, from its code"
+0x08072bb2,thumb,mncall_dtmf_stop_cnf,mn,L3,"int (*signal, *key): 0x1316: the answer to STOP DTMF: starts the tone of the next key that waits; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x08070218, 0x0823989e, 0x0823992e; inferred: the rest, from its code"
+0x08072bf8,thumb,mncall_conference_build_refused,mn,L2,"int (*signal, *key): 0x13e5 that can't be done; inferred: from its code"
+0x08072c0a,thumb,mncall_conference_build_req,mn,L2,"int (*signal, *key): 0x13e5: join the call on hold with the active one: operation 124; inferred: from its code"
+0x08072c86,thumb,mncall_conference_split_refused,mn,L2,"int (*signal, *key): 0x13e6 that can't be done; inferred: from its code"
+0x08072c98,thumb,mncall_conference_split_req,mn,L2,"int (*signal, *key): 0x13e6: speak to one of a conference alone: operation 121; inferred: from its code"
+0x08072d0e,thumb,mncall_modify_refused,mn,L2,"int (*signal, *key): 0x13e3 that can't be done; inferred: from its code"
+0x08072d22,thumb,mncall_modify_req,mn,L2,"int (*signal, *key): 0x13e3: change a call between speech and data: sends MODIFY; inferred: from its code"
+0x08072d68,thumb,mncall_modify_cnf,mn,L2,"int (*signal, *key): 0x1317: the answer to MODIFY; inferred: from its code"
+0x08072da2,thumb,mncall_modify,mn,L2,"int (*signal, *key): 0x1318: the network wants to change a call: asks the phone if it is one of the two capabilities of the call, else refuses; inferred: from its code"
+0x08072e36,thumb,mncall_modify_rsp,mn,L2,"int (*signal, *key): 0x13e4: the phone's answer to that; inferred: from its code"
+0x08072e9a,thumb,mncall_swap_refused,mn,L2,"int (*signal, *key): 0x13e2 that can't be done: both halves failed; inferred: from its code"
+0x08072ec0,thumb,mncall_swap_req,mn,L2,"int (*signal, *key): 0x13e2: swap the active call and the one on hold: hold and retrieve; inferred: from its code"
+0x08072f2a,thumb,mncall_sim_state_init,mn,L3,"void (sim): clears everything about the calls of a SIM: no state, 7 records, 16 transactions, no conference; observed: tools/stack_runs.py ""the phone registers"": calls 0x08239888, 0x0807197c; inferred: the rest, from its code"
+0x08072fe0,thumb,mncall_is_busy,mn,L2,int (sim): whether there is a call; inferred: from its code
+0x08072ff2,thumb,mncall_line_set,mn,L2,"void (sim, line): which of the SIM's two lines calls go out on; inferred: from its code"
+0x08072ffa,thumb,mncall_line_get,mn,L2,"void (sim, *line): that line; inferred: from its code"
+0x08073012,thumb,mncall_start_refused,mn,L2,"int (*signal, *key): 0x13da when no record is free: reports the call and the cause 47; inferred: from its code"
+0x08073050,thumb,mncall_failed_by_network_loss,mn,L2,void (sim): the phone goes off or leaves the network during a call: reports that it is over; inferred: from its code
+0x0807306e,thumb,mncall_waiting_setting_set,mn,L2,"void (sim, setting): keeps what the phone knows about call waiting; inferred: from its code"
+0x08073078,thumb,mncall_free_record_find,mn,L3,"int (sim): the first free call record of seven, 128 for none; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x080730a4,thumb,dial_text_length_get,mn,L2,"int (*text, size, with tones): whether a text can be dialled: an optional +, digits, * and #, and after a P keys to send as tones; inferred: from its code"
+0x0807312e,thumb,mncall_records_count,mn,L3,"int (sim): how many calls there are; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0807315a,thumb,mncall_network_state_take,mn,L3,"void (sim, *signal): 0x1319: the speech channel is there: rings if a call waited for it, and reports the channel; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x080700b6, 0x0807312e, 0x08070062; inferred: the rest, from its code"
+0x080731a8,thumb,mncall_hold_states_set,mn,L2,"void (sim, state): sets the hold state of all calls of the conference; inferred: from its code"
+0x080731ce,thumb,facility_number_next,mn,L2,int (sim): the next number for a component of a FACILITY; inferred: from its code
+0x080731dc,thumb,mncall_capability_cause_make,mn,L3,"void (which, *to): the phone's own capability, as an answer to one that it can't take; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x081fd9f2; inferred: the rest, from its code"
+0x080731f6,thumb,mncall_state_bytes_set,mn,L2,"void (sim, rung, incoming, needs channel, call): sets the SIM's state of a call that is being set up, at 0x0436a8b4; inferred: from its code"
+0x0807320e,thumb,mncall_stk_call_control_ask,mn,L3,"int (sim, call, *number, with subaddress, *subaddress): asks the SIM whether the call may start, if the SIM controls calls; 1 if it does; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x080732c0,thumb,progress_value_is_known,mn,L2,"int (value): whether a progress value is a known one: 1 to 3, 6 to 20; inferred: from its code"
+0x080732d4,thumb,mncall_any_record,mn,L3,"int (sim): whether there is a call; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x080732fc,thumb,mncall_retry_timer_start,mn,L2,"void (sim, ms): starts the timer of a second try; inferred: from its code"
+0x08073340,thumb,mncall_stk_connected_send,mn,L2,"void (sim, incoming, call): tells the SIM that a call is connected, if it asked for that event (51.014 11.3); inferred: from its code"
+0x0807335e,thumb,mncall_stk_setup_control_ask,mn,L2,"void (sim, transaction, with number, *number, with subaddress, *subaddress): tells the SIM that a call comes in (51.014 11.2); inferred: from its code"
+0x080733f0,thumb,bearer_capability_is_alternate,mn,L3,"int (sim, with capability, *capability): whether a call is for the SIM's second line: a transfer capability of 6; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x0; inferred: the rest, from its code"
+0x08073412,thumb,mncall_incoming_allowed,mn,L3,"int (sim): whether a call that comes in can be taken: none there, or one that is active; observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x1; inferred: the rest, from its code"
+0x08073474,thumb,mncall_facility_error_send,mn,L2,"void (sim, tag, problem, id, transaction): answers a component with a reject; inferred: from its code"
+0x080734a4,thumb,mncall_conference_failed_if_waiting,mn,L2,void (sim): 0x080721f0 if something was asked for a conference; inferred: from its code
+0x0811d098,label,mn_state_names,mn,L1,"inferred: names of states, 30 bytes each: MN_PHONE_CAMPED_ON, NO_CELL, NORMAL_SERVICE and NO_SIM (0x081f5e18)"
+0x081a2fac,thumb,mn_sim_state_init,mn,L3,"void (sim): starts T_P_MN for a SIM afresh: settings, SIM data, network, calls, messages, cell broadcast, services, toolkit; observed: tools/stack_runs.py ""the phone registers"": calls 0x08080ed4, 0x0807ff7e, 0x081f4b24, 0x08072f2a; inferred: the rest, from its code"
+0x081a31b8,thumb,network_signal_133e_send,mn,L2,void (sim): sends T_P_MN 0x133e: compare the equivalent networks again; inferred: from its code
+0x081a31e8,thumb,protocol_routes_set,mn,L3,"void (): tells each task of the protocol stack where to send its signals, for both SIMs; observed: tools/stack_runs.py ""the phone registers"": calls 0x0806feca, 0x0806ff18, 0x0806fd9c, 0x0806fde6; inferred: the rest, from its code"
+0x081a3218,thumb,mn_event_services_register,mn,L2,"void (): registers T_P_MN's services with how many events each has: network 7, calls 8, messages 10, phone book 9 and 14, cell broadcast 11, supplementary services 12, toolkit 13; inferred: from its code"
+0x081f4a34,thumb,mn_location_status_notify,mn,L2,"void (sim, *signal): tells the SIM the network, area and cell when they changed, if it asked for that event (51.014 11.5); inferred: from its code"
+0x081f4ad8,thumb,mn_request_state_clear,mn,L2,"void (sim): forgets that a detach is on its way, and the lowest bit of the service; inferred: from its code"
+0x081f4afa,thumb,mn_service_state_clear,mn,L2,"void (sim): forgets network, area, cell and service of a SIM; inferred: from its code"
+0x081f4b24,thumb,mn_network_state_init,mn,L3,"void (sim): clears all that T_P_MN knows of a SIM's network; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4afa, 0x081f8d88, 0x081f4ad8; inferred: the rest, from its code"
+0x081f4c0a,thumb,mn_sim_refresh_done,mn,L2,void (sim): a refresh that the SIM asked for is done: answers it (0xd19); inferred: from its code
+0x081f4c1c,thumb,mn_sim_refresh_file_done,mn,L3,"void (sim, file): takes a file off the list of those a refresh waits for; the last one brings 0x731; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f954a; inferred: the rest, from its code"
+0x081f4c5c,thumb,mn_sim_files_read_next,mn,L3,"void (sim): reads the next file of the SIM: of those wanted at the start, of a refresh, of the fixed numbers; the phone book, numbers, messages and lists, each by its request to T_P_SIM; observed: tools/stack_runs.py ""the phone registers"": calls 0x08078dd6; inferred: the rest, from its code"
+0x081f4ee0,thumb,mn_sim_files_to_read_set,mn,L2,void (sim): notes the files to read once the SIM is ready; inferred: from its code
+0x081f4f20,thumb,mn_provider_name_take,mn,L2,"void (sim, *to): the name of the operator as the SIM has it (51.011 10.3.11); inferred: from its code"
+0x081f4f74,thumb,mn_text_length_find,mn,L3,"int (kind, *text, *size): cuts a name at its end: 255, or an empty pair of bytes for 16 bit text; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081f4fd0,thumb,mn_network_name_choose,mn,L3,"void (sim, *to): the name of the network: the one that it sent, or the SIM's, when at home; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4f74; inferred: the rest, from its code"
+0x081f5106,thumb,mn_network_names_fill,mn,L3,"void (sim, *to): which names to show: the operator's from the SIM, the network's, or both, as the SIM says; some networks of country 234 show both; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4fd0, 0x081f4f20; inferred: the rest, from its code"
+0x081f5236,thumb,mn_home_plmn_store,mn,L3,"int (sim, network, digits): whether a network is the SIM's own or one that counts as such; if that changed, tells mobility; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081f5278,thumb,mn_network_status_send,mn,L3,"void (sim, what): gives the phone the state of the network: service, network, area, cell, names (0x700); observed: tools/stack_runs.py ""the phone registers"": calls 0x081f5106, 0x081f92d4; inferred: the rest, from its code"
+0x081f5428,thumb,mn_search_begin,mn,L3,"void (sim): starts the search: for the network that was chosen by hand, or by itself, and goes to the state 4; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4afa, 0x08080226, 0x081f5388; inferred: the rest, from its code"
+0x081f54be,thumb,mn_plmn_forbidden_change,mn,L3,"void (sim, forbidden, network, digits): puts a network on the SIM's list of forbidden ones, or takes it off; never the SIM's own; observed: tools/stack_runs.py ""the phone registers"": calls 0x080d9d70, 0x080d9bfc; inferred: the rest, from its code"
+0x081f55c4,thumb,mn_plmn_is_forbidden,mn,L3,"int (sim, *network): whether the SIM forbids a network and the choice is automatic; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080204, 0x080d9ba8; inferred: the rest, from its code"
+0x081f560a,thumb,mn_search_begin_at_home,mn,L3,"void (sim): gives mobility the home networks, takes them off the forbidden list, and starts the search; observed: tools/stack_runs.py ""the phone registers"": calls 0x0806fade, 0x080d9d28, 0x0806fd20, 0x081f5428; inferred: the rest, from its code"
+0x081f56dc,thumb,mn_sim_ready_begin,mn,L3,"void (sim, *data, search): the SIM is ready: takes its data, reads the files, reports 0x701 and searches; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f55c4, 0x08078dd6, 0x08074a74, 0x081f4ee0; inferred: the rest, from its code"
+0x081f57f0,thumb,mn_detach_begin,mn,L2,"int (sim, why): leaves the network (IMSI detach), 4 during a switch of the SIM; goes to the state 4; inferred: from its code"
+0x081f5828,thumb,mn_network_identity_send,mn,L3,"void (sim, what, *network, *information): gives what the network says about itself (0x716): names, time zone, time, summer time; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f958a; inferred: the rest, from its code"
+0x081f590e,thumb,mn_bands_req_send,mn,L2,void (sim): tells radio resources which bands to use (0x1e11); inferred: from its code
+0x081f5952,thumb,mn_plmn_list_add,mn,L2,"void (sim, network, digits, *list): adds a network to the list for the user, once, and whether it is forbidden; inferred: from its code"
+0x081f59d0,thumb,mn_plmn_list_sort_and_send,mn,L2,"void (sim, *found, *list): the list for the user in the order of 23.122 4.4.3.1.2: home, the user's choice, the operator's, then the rest by strength; inferred: from its code"
+0x081f5c76,thumb,mn_plmn_select_result_send,mn,L2,"void (sim, done, by hand, cause): the answer to the choice of a network (0x70e); inferred: from its code"
+0x081f5cc0,thumb,mn_registration_result_send,mn,L2,void (sim): the answer to the choice once the network took the phone or not; inferred: from its code
+0x081f5d4e,thumb,mn_signal_strength_take,mn,L3,"int (*signal, *key): 0x1303: level and quality of the cell: gives them to the phone when they changed by 3 or more (0x704); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f92f8; inferred: the rest, from its code"
+0x081f5e18,thumb,mn_state_by_service,mn,L3,"int (sim, service): the state after a registration: 5 no cell, 6 a cell only for emergency calls, 7 normal service, 2 without a usable SIM; observed: tools/stack_runs.py ""the phone registers"": returns 0x2, 0x7; inferred: the rest, from its code"
+0x081f5ed4,thumb,mn_service_state_send,mn,L3,"void (sim): sets the state by the service, gives the network's state, and answers a choice of network; by hand without success brings 0x720; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f5e18, 0x081f5278; inferred: the rest, from its code"
+0x081f5f6e,thumb,network_codes_are_equal,mn,L2,"int (*a, *b): whether two network numbers are the same, a last digit more or less left out; inferred: from its code"
+0x081f5fa2,thumb,mn_plmn_list_look_for_home,mn,L2,"void (sim, *found): looks in a list of found networks for the SIM's own, also with a digit more or less; inferred: from its code"
+0x081f60cc,thumb,mn_plmn_list_ind_while_starting,mn,L3,"int (*signal, *key): 0x1331 before the SIM is ready: gives the list as it came; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081f6156,thumb,mn_plmn_list_ind,mn,L2,"int (*signal, *key): 0x1331: the list of networks: sorts it and answers the phone (0x70d); inferred: from its code"
+0x081f61b2,thumb,mn_network_state_get,mn,L2,"*state (sim): what T_P_MN knows of a SIM's network, 0x34 bytes: service, channel, level, network, area, cell; inferred: from its code"
+0x081f61be,thumb,mn_phone_off_do,mn,L2,"void (sim, all): switches a SIM off: leaves the network first and waits in the state 8, or only the network; inferred: from its code"
+0x081f621a,thumb,mn_phone_off_req,mn,L2,"int (*signal, *key): 0x13cc: switch off; inferred: from its code"
+0x081f6228,thumb,mn_band_choice_request,mn,L2,"void (sim, what, value): sends T_P_MN 0x13ce: a setting of the stack, like the bands; inferred: from its code"
+0x081f6282,thumb,mn_identity_send,mn,L3,"void (sim): gives mobility what the phone is: IMEI, software version, abilities; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f8eba, 0x081fd9f2, 0x0806f9a6; inferred: the rest, from its code"
+0x081f62dc,thumb,mn_sim_removed_do,mn,L2,"void (sim): the SIM is gone: leaves the network, clears the messages, reports the cause 21; inferred: from its code"
+0x081f632a,thumb,mn_begin_req,mn,L2,"int (*signal, *key): starts a SIM and its network together: clears its data and switches the SIM on; inferred: from its code"
+0x081f6386,thumb,mn_signal_1396_in_state_0,mn,L2,"int (*signal, *key): 0x1396: event 0x727; inferred: from its code"
+0x081f6392,thumb,mn_phone_off_req_in_state_0,mn,L2,"int (*signal, *key): 0x13cc when the phone is off already: 0x706; inferred: from its code"
+0x081f639e,thumb,mn_sim_status_ind_in_state_2,mn,L2,"int (*signal, *key): 0x1355: whether a SIM is there and its PIN wanted or blocked; opens the SIM without a PIN at once; inferred: from its code"
+0x081f6498,thumb,mn_signal_1396_in_states_2_3,mn,L2,"int (*signal, *key): 0x1396: event 0x727; inferred: from its code"
+0x081f64a4,thumb,mn_search_again_when_lost,mn,L2,"void (sim, at once): when no cell was found and neither SIM has service, searches once more with the kept settings, up to seven times; inferred: from its code"
+0x081f65d6,thumb,mn_signal_strength_clear,mn,L2,"void (sim): level 0, when there is no cell; inferred: from its code"
+0x081f6616,thumb,mn_registration_ind_in_state_2,mn,L3,"int (*signal, *key): 0x1332 without a SIM: a cell for emergency calls, or none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f4afa, 0x081f5ed4; inferred: the rest, from its code"
+0x081f6674,thumb,mn_registration_ind_in_state_3,mn,L3,"int (*signal, *key): 0x1332 when the network refused the SIM: the same; observed: tools/stack_runs.py ""a card with another key"": returns 0x0 and calls 0x081f4afa, 0x081f5278; inferred: the rest, from its code"
+0x081f66d0,thumb,mn_detached_ind_in_states_2_3,mn,L2,"int (*signal, *key): 0x132f without a SIM: searches a cell for emergency calls; inferred: from its code"
+0x081f66f2,thumb,mn_detached_ind_in_state_4,mn,L2,"int (*signal, *key): 0x132f: the phone left the network: limited service, and a new search if the SIM was changed by a refresh; inferred: from its code"
+0x081f673c,thumb,mn_pin_operation_req,mn,L2,"int (*signal, *key): 0x13cb: change, switch or unblock a PIN: passed on to T_P_SIM; inferred: from its code"
+0x081f674c,thumb,mn_sim_lock_check_and_register,mn,L3,"int (sim, *data): takes the data of a SIM and checks the locks of the phone; 27 when it may be used; observed: tools/stack_runs.py ""the phone registers"": returns 0x1b; inferred: the rest, from its code"
+0x081f6822,thumb,mn_sim_ready_ind_in_state_2,mn,L3,"int (*signal, *key): 0x1345: the SIM was read: begins the service, or reports what is wrong with it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f674c, 0x081f56dc, 0x081f93e8; inferred: the rest, from its code"
+0x081f68c8,thumb,mn_pin_enter_req_in_state_2,mn,L3,"int (*signal, *key): 0x13ca: a PIN from the user: passed on to T_P_SIM; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0806f8cc; inferred: the rest, from its code"
+0x081f6910,thumb,mn_pin_operation_req_in_state_2,mn,L2,"int (*signal, *key): 0x13cb: the same as 0x081f673c, or the error 6 without a SIM; inferred: from its code"
+0x081f695a,thumb,mn_registration_done,mn,L3,"void (sim): the network took the phone: whether it is at home or roaming, by the home networks and the equivalent ones; two pairs of networks count as one; observed: tools/stack_runs.py ""the phone registers"": calls 0x0807d8c2; inferred: the rest, from its code"
+0x081f6aec,thumb,mn_registration_ind_in_state_4,mn,L2,"int (*signal, *key): 0x1332 in the state 4: the result of the first search, if it is the answer to the last one; inferred: from its code"
+0x081f6c1a,thumb,mn_sim_absent_ind_in_states_2_3,mn,L2,"int (*signal, *key): 0x1356: there is no SIM: reports the cause 2, and searches a cell for emergency calls; inferred: from its code"
+0x081f6c7e,thumb,mn_pin_result_send,mn,L2,"void (sim, *signal): the answer about a PIN: done or not, tries left (0x70c); inferred: from its code"
+0x081f6cdc,thumb,mn_pin_cnf_in_state_3,mn,L2,"int (*signal, *key): 0x1353: a PIN in the state 3: with the right one the service begins; inferred: from its code"
+0x081f6db4,thumb,mn_sim_error_handle,mn,L2,"void (sim, what, *data): what is wrong with a SIM when only the SIM is on: PIN (1 to 3), blocked (4), refused (6), no service (27), broken; inferred: from its code"
+0x081f6e88,thumb,mn_sim_ready_do,mn,L2,"void (sim, *data): the SIM is ready while the network is off: its data, home networks and files; inferred: from its code"
+0x081f6ff2,thumb,mn_sim_ready_ind_in_state_3,mn,L2,"int (*signal, *key): 0x1345 in the state 3; inferred: from its code"
+0x081f7082,thumb,mn_pin_cnf,mn,L2,"int (*signal, *key): 0x1353: an answer about the PIN while in service; when that blocked the SIM, leaves the network; inferred: from its code"
+0x081f71ea,thumb,mn_registration_failed_ind,mn,L3,"int (*signal, *key): 0x1330: the network refused the phone: 1 the SIM can't be used any more, 2 only limited service, 3 a forbidden network, 9 the one that was chosen isn't there; observed: tools/stack_runs.py ""a card with another key"": returns 0x0 and calls 0x08080446, 0x081f92be, 0x081f4ad8; inferred: the rest, from its code"
+0x081f7348,thumb,mn_network_name_keep,mn,L2,"void (sim, *network, *information): keeps the names that a network sent; inferred: from its code"
+0x081f7380,thumb,mn_network_name_ind_in_state_4,mn,L2,"int (*signal, *key): 0x1333 in the state 4: keeps the names and passes them on; inferred: from its code"
+0x081f73a6,thumb,mn_network_name_ind,mn,L3,"int (*signal, *key): 0x1333: names and time of the network: keeps the names, and gives both to the phone; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f7348, 0x081f5828, 0x081f5278; inferred: the rest, from its code"
+0x081f73d4,thumb,mn_plmn_list_stop_req,mn,L2,"int (*signal, *key): 0x13c8: stops the list of networks; inferred: from its code"
+0x081f7404,thumb,mn_plmn_list_req_in_state_4,mn,L2,"int (*signal, *key): 0x13c6 during a search: no list; inferred: from its code"
+0x081f7420,thumb,mn_plmn_list_req,mn,L2,"int (*signal, *key): 0x13c6: list the networks: asks mobility, unless something else is asked for; inferred: from its code"
+0x081f7460,thumb,mn_plmn_select_req_in_states_2_3,mn,L2,"int (*signal, *key): 0x13c7 without a usable SIM: not possible; inferred: from its code"
+0x081f7482,thumb,mn_plmn_select_req,mn,L2,"int (*signal, *key): 0x13c7: choose a network, by hand or by itself: keeps the choice in the storage and searches; inferred: from its code"
+0x081f75d6,thumb,mn_registration_ind_in_state_5,mn,L2,"int (*signal, *key): 0x1332 without a cell before; inferred: from its code"
+0x081f7650,thumb,mn_registration_ind_in_state_6,mn,L2,"int (*signal, *key): 0x1332 with limited service before; inferred: from its code"
+0x081f76be,thumb,mn_registration_ind_in_state_7,mn,L3,"int (*signal, *key): 0x1332 in normal service: another area or cell, or the service is gone; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f5278, 0x081f4a34; inferred: the rest, from its code"
+0x081f77ba,thumb,mn_setting_result_send,mn,L2,"void (sim, what, done): the answer to a setting of the stack: 0x71c to 0x71f; inferred: from its code"
+0x081f77e4,thumb,mn_band_choice_req,mn,L2,"int (*signal, *key): 0x13ce: a setting of the stack, like the bands: not during a call, message or request; searches again when it matters; inferred: from its code"
+0x081f785c,thumb,mn_band_choice_req_in_states_2_3,mn,L2,"int (*signal, *key): 0x13ce without a usable SIM; inferred: from its code"
+0x081f789a,thumb,mn_band_choice_req_when_off,mn,L2,"int (*signal, *key): 0x13ce when the network is off: only the settings 1 and 4; inferred: from its code"
+0x081f78cc,thumb,mn_detached_ind_in_state_8,mn,L2,"int (*signal, *key): 0x132f in the state 8: the phone has left the network: switches the SIM and everything off (0x706); inferred: from its code"
+0x081f78f8,thumb,pin_digits_pad,mn,L2,"void (*to, *digits): a PIN with its free places filled with 255; inferred: from its code"
+0x081f7924,thumb,mn_sim_removed_ind,mn,L2,"int (*signal, *key): 0x1395: the SIM was taken out; inferred: from its code"
+0x081f7930,thumb,mn_network_mode_req_in_states_6_7,mn,L2,"int (*signal, *key): 0x13d2 in the states 6 and 7: refused, as the phone has no packet data: 0x717; inferred: from its code"
+0x081f795a,thumb,mn_network_mode_req_in_states_4_5,mn,L2,"int (*signal, *key): 0x13d2 in the states 4 and 5: refused: 0x717; inferred: from its code"
+0x081f7984,thumb,mn_network_mode_req_when_not_ready,mn,L2,"int (*signal, *key): 0x13d2 without service: refused: 0x717; inferred: from its code"
+0x081f79b8,thumb,mn_service_kind_req_when_not_ready,mn,L2,"int (*signal, *key): 0x13d3 without service: 0x718 with the kind that it has; inferred: from its code"
+0x081f79d6,thumb,mn_service_kind_answer,mn,L2,"int (*signal, *key): 0x13d4: ends what 0x13d2 or 0x13d3 began, and answers 0x718; inferred: from its code"
+0x081f7a18,thumb,mn_service_kind_req,mn,L2,"int (*signal, *key): 0x13d3: 0x718 with the kind that it has, refused while something else is asked for; inferred: from its code"
+0x081f7a46,thumb,mn_sim_imsi_ind_in_state_2,mn,L2,"int (*signal, *key): 0x1397: another IMSI for the SIM: begins the service with it, or reports the cause 22; inferred: from its code"
+0x081f7ae2,thumb,mn_nothing_to_do,mn,L2,"int (): 0, for a signal that needs nothing in this state; inferred: from its code"
+0x081f7ae6,thumb,mn_signal_1357,mn,L2,"int (*signal, *key): 0x1357: the SIM can't be used: leaves the network, reports the cause 24; inferred: from its code"
+0x081f7b22,thumb,mn_signal_1358,mn,L2,"int (*signal, *key): 0x1358: the same with the cause 25; inferred: from its code"
+0x081f7b5e,thumb,mn_tch_loop_ind,mn,L2,"int (*signal, *key): 0x1301: whether the channel's test loop is open; inferred: from its code"
+0x081f7b74,thumb,mn_tch_loop_is_on,mn,L3,"int (sim): whether the channel's test loop is closed: then no tones are sent; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0; inferred: the rest, from its code"
+0x081f7b7c,thumb,mn_sim_on_req_in_state_0,mn,L3,"int (*signal, *key): 0x13d8: switch the SIM on: clears everything of it, and asks T_P_SIM; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080ed4, 0x0807ff7e, 0x081f4b24, 0x08072f2a; inferred: the rest, from its code"
+0x081f7bfc,thumb,mn_sim_deactivate_req_in_state_0,mn,L2,"int (*signal, *key): 0x13d9 when the SIM is off already: 0x726; inferred: from its code"
+0x081f7c0a,thumb,mn_network_on_req_in_state_0,mn,L2,"int (*signal, *key): 0x13d5 before the SIM is on: service for emergency calls only; inferred: from its code"
+0x081f7c7e,thumb,mn_sim_on_req_in_state_1,mn,L2,"int (*signal, *key): 0x13d8 when it is on already: 0x724; inferred: from its code"
+0x081f7c9a,thumb,mn_sim_deactivate_req_in_state_1,mn,L2,"int (*signal, *key): 0x13d9: switches the SIM off: 0x726; inferred: from its code"
+0x081f7cc4,thumb,mn_sim_deactivate_req,mn,L2,"int (*signal, *key): 0x13d9 while the network is on: refused; inferred: from its code"
+0x081f7cd2,thumb,mn_sim_status_ind_in_state_1,mn,L3,"int (*signal, *key): 0x1355 in the state 1: the same as 0x081f639e without the network; observed: tools/stack_runs.py ""no card"": returns 0x0 and calls 0x081f949e, 0x081f92be, 0x081f93e8; inferred: the rest, from its code"
+0x081f7da8,thumb,mn_sim_absent_ind_in_state_1,mn,L2,"int (*signal, *key): 0x1356 in the state 1: there is no SIM; inferred: from its code"
+0x081f7e0e,thumb,mn_signal_1396_in_state_1,mn,L2,"int (*signal, *key): 0x1396: event 0x727; inferred: from its code"
+0x081f7e1a,thumb,mn_pin_enter_req_in_state_1,mn,L2,"int (*signal, *key): 0x13ca in the state 1; inferred: from its code"
+0x081f7e62,thumb,mn_signal_1346_when_not_ready,mn,L2,"int (*signal, *key): 0x1346: the PIN's tries: 0x725; inferred: from its code"
+0x081f7ea6,thumb,mn_sim_ready_ind_in_state_1,mn,L2,"int (*signal, *key): 0x1345 in the state 1: the SIM was read while the network is off; inferred: from its code"
+0x081f7f34,thumb,mn_pin_operation_req_in_state_1,mn,L2,"int (*signal, *key): 0x13cb in the state 1; inferred: from its code"
+0x081f7f7e,thumb,mn_band_kept_get,mn,L3,"int (sim, *to): four bytes that the phone keeps for a SIM at 0x04303550; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081f7f9e,thumb,mn_network_on_req_in_state_1,mn,L3,"int (*signal, *key): 0x13d5: switch the network on: searches with the SIM, or for emergency calls only; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f4ad8, 0x081f8d88, 0x081f6282, 0x081f7f7e; inferred: the rest, from its code"
+0x081f80e0,thumb,mn_network_off_req_in_state_1,mn,L2,"int (*signal, *key): 0x13d6 when it is off already: 0x723; inferred: from its code"
+0x081f80ec,thumb,mn_network_on_req_already_on,mn,L3,"int (*signal, *key): 0x13d5 when it is on already: 0x722; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f9476; inferred: the rest, from its code"
+0x081f80f8,thumb,mn_network_off_req,mn,L2,"int (*signal, *key): 0x13d6: switch the network off, as for the flight mode; inferred: from its code"
+0x081f8106,thumb,mn_sim_on_req_already_on,mn,L2,"int (*signal, *key): 0x13d8 when the SIM is on already: 0x724; inferred: from its code"
+0x081f8122,thumb,mn_detached_ind_in_state_1,mn,L2,"int (*signal, *key): 0x132f in the state 1: the network is off now: 0x723; inferred: from its code"
+0x081f816a,thumb,mn_sim_removed_ind_in_state_1,mn,L2,"int (*signal, *key): 0x1395 in the state 1; inferred: from its code"
+0x081f8190,thumb,mn_signal_1357_in_state_1,mn,L2,"int (*signal, *key): 0x1357 in the state 1: the cause 24; inferred: from its code"
+0x081f81b6,thumb,mn_signal_1358_in_state_1,mn,L2,"int (*signal, *key): 0x1358 in the state 1: the cause 25; inferred: from its code"
+0x081f81dc,thumb,mn_phone_off_req_in_state_1,mn,L2,"int (*signal, *key): 0x13cc in the state 1; inferred: from its code"
+0x081f81fc,thumb,mn_sim_imsi_ind_in_state_1,mn,L2,"int (*signal, *key): 0x1397 while the network is off; inferred: from its code"
+0x081f8262,thumb,mn_pin_cnf_in_state_1,mn,L2,"int (*signal, *key): 0x1353 in the state 1; inferred: from its code"
+0x081f82e2,thumb,mn_pin_cnf_in_state_2,mn,L2,"int (*signal, *key): 0x1353 in the state 2; inferred: from its code"
+0x081f8342,thumb,mn_location_ind,mn,L3,"int (*signal, *key): 0x13a5 of T_P_SIM: keeps the SIM's location information; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081f8354,thumb,mn_nothing_to_do_2,mn,L2,"int (): 0, for a signal that needs nothing in this state; inferred: from its code"
+0x081f8358,thumb,mn_sim_refresh_end,mn,L2,"int (*signal, *key): 0x139a: a refresh is over; inferred: from its code"
+0x081f836a,thumb,mn_sim_refresh_files_begin,mn,L2,"void (sim, count, *files): a refresh: notes the files that changed, and reads them; inferred: from its code"
+0x081f84d6,thumb,mn_sim_refresh_register_again,mn,L2,"void (sim): after a refresh: the home networks off the forbidden list, and the SIM's data to mobility; inferred: from its code"
+0x081f858a,thumb,mn_sim_refresh_init_ind,mn,L2,"int (*signal, *key): 0x139b: refresh: the SIM was started again (51.014 6.4.7): its data once more, and the fixed numbers if their switch changed; inferred: from its code"
+0x081f8698,thumb,mn_sim_refresh_files_ind,mn,L2,"int (*signal, *key): 0x139c: refresh: files changed; inferred: from its code"
+0x081f86ce,thumb,mn_sim_refresh_init_files_ind,mn,L2,"int (*signal, *key): 0x139d: refresh: started again, and files changed; another IMSI makes the phone leave the network first; inferred: from its code"
+0x081f8848,thumb,mn_sim_files_all_marked,mn,L2,void (sim): marks all files for a refresh; inferred: from its code
+0x081f8884,thumb,mn_sim_refresh_all_ind,mn,L2,"int (*signal, *key): 0x139e: refresh: started again, and all files changed; inferred: from its code"
+0x081f8926,thumb,mn_sim_refresh_init_2_ind,mn,L2,"int (*signal, *key): 0x13a1: refresh: the same as 0x081f858a; inferred: from its code"
+0x081f8a0c,thumb,mn_sim_refresh_steering_ind,mn,L2,"int (*signal, *key): 0x13a2: refresh: the networks that the SIM prefers from now on: off the forbidden list and in front, and searches again; inferred: from its code"
+0x081f8bc8,thumb,fixed_dialling_files_read_begin,mn,L2,void (sim): reads the fixed numbers and their files after their switch changed; inferred: from its code
+0x081f8c06,thumb,mn_sim_is_off,mn,L3,"int (sim): whether the SIM is off (state 0); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081f8c18,thumb,mn_state_get,mn,L3,"int (sim): the state of T_P_MN for a SIM, 0 to 8 (0x04303540); observed: tools/stack_runs.py ""it is called, and the other party ends it"": returns 0x7; inferred: the rest, from its code"
+0x081f8c20,thumb,mn_sim_refresh_is_on,mn,L2,int (sim): whether a refresh of the SIM is on its way; inferred: from its code
+0x081f8c28,thumb,mn_sim_file_flag_get,mn,L2,"int (sim, file): whether a file is one of a refresh; inferred: from its code"
+0x081f8c42,thumb,mn_equal_networks_ind,mn,L3,"int (*signal, *key): 0x1334: keeps the equivalent networks in the storage; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080418; inferred: the rest, from its code"
+0x081f8c54,thumb,mn_emergency_numbers_ind,mn,L2,"int (*signal, *key): 0x1335: keeps the emergency numbers of the network, ten at most, and gives them to the phone (0x730); inferred: from its code"
+0x081f8c9c,thumb,mn_forbidden_list_send,mn,L3,"void (sim): gives mobility the SIM's forbidden networks, 128 at most; observed: tools/stack_runs.py ""the phone registers"": calls 0x0806fd20; inferred: the rest, from its code"
+0x081f8d08,thumb,mn_pin_enter_req,mn,L2,"int (*signal, *key): 0x13ca while in service; inferred: from its code"
+0x081f8d50,thumb,mn_sim_pin_state_ind,mn,L2,"int (*signal, *key): 0x13a0: the SIM's PIN state lets the phone book be read; inferred: from its code"
+0x081f8d5e,thumb,mn_nothing_to_do_3,mn,L2,"int (): 0, for a signal that needs nothing in this state; inferred: from its code"
+0x081f8d62,thumb,mn_network_is_on,mn,L2,"int (sim): whether the network is switched on: not in the states 0, 1 and 8; inferred: from its code"
+0x081f8d7c,thumb,mn_not_handled,mn,L2,"int (): 1, for a signal that isn't taken in this state; inferred: from its code"
+0x081f8d80,thumb,mn_not_handled_2,mn,L2,"int (): 1, for a signal that isn't taken in this state; inferred: from its code"
+0x081f8d84,thumb,mn_not_handled_3,mn,L2,"int (): 1, for a signal that isn't taken in this state; inferred: from its code"
+0x081f8d88,thumb,mn_service_flag_1_clear,mn,L2,void (sim): takes the second bit of the service away; inferred: from its code
+0x081f8d9a,thumb,mn_sim_error_handle_in_state_2,mn,L2,"void (sim, what, *data): the same as 0x081f6db4 with the network on: 27 goes to the state 3; inferred: from its code"
+0x081f8e2c,thumb,mn_detach_begin_with_flag,mn,L2,void (sim): leaves the network because the SIM changed; inferred: from its code
+0x081f8e42,thumb,mn_network_off_do,mn,L2,"void (sim): switches the network off and goes back to the state 1, or 0 if only the network was on; inferred: from its code"
+0x081f8eba,thumb,imei_software_version_make,mn,L2,"void (sim, *to): the IMEI with the software version, 16 digits (23.003 6.2.2); inferred: from its code"
+0x081f8f2c,thumb,mn_network_state_clear,mn,L2,"void (sim): clears what T_P_MN knows of the network, but not of the SIM; inferred: from its code"
+0x081f8fa0,thumb,mn_sim_ready_do_in_state_2,mn,L2,"void (sim, *data): a SIM that can be read but not used for service: reads its files, reports the cause 23, and goes to the state 3; inferred: from its code"
+0x081f920e,thumb,mn_event_70e_notify,mn,L2,void (*data): event 0x70e of service 7: the answer to a choice of network; inferred: from its code
+0x081f921e,thumb,mn_event_70d_notify,mn,L2,void (*data): event 0x70d: the list of networks; inferred: from its code
+0x081f922e,thumb,mn_event_70c_notify,mn,L2,void (*data): event 0x70c: the answer about a PIN; inferred: from its code
+0x081f923e,thumb,mn_event_709_notify,mn,L2,"void (sim, on, set): event 0x709: whether only fixed numbers may be dialled; inferred: from its code"
+0x081f925a,thumb,mn_event_70a_notify,mn,L2,"void (sim, on, set): event 0x70a: the same for the SIM's barred numbers; inferred: from its code"
+0x081f9274,thumb,mn_event_703_notify,mn,L2,"void (sim, which, blocked): event 0x703: the SIM wants its PIN, or its PUK, with the tries left; inferred: from its code"
+0x081f92ae,thumb,mn_event_701_notify,mn,L2,"void (*data): event 0x701: the SIM is ready, with what it holds; inferred: from its code"
+0x081f92be,thumb,mn_event_702_notify,mn,L2,"void (sim, cause): event 0x702: the SIM can't be used, and why; inferred: from its code"
+0x081f92d4,thumb,mn_event_700_notify,mn,L2,void (*data): event 0x700: the state of the network; inferred: from its code
+0x081f92e2,thumb,mn_event_720_notify,mn,L2,void (sim): event 0x720: the network chosen by hand isn't there; inferred: from its code
+0x081f92f8,thumb,mn_event_704_notify,mn,L2,void (*data): event 0x704: level and quality of the cell; inferred: from its code
+0x081f9308,thumb,mn_event_706_notify,mn,L2,void (sim): event 0x706: the SIM and its network are off; inferred: from its code
+0x081f931c,thumb,mn_event_717_notify,mn,L2,"void (*data, sim): event 0x717: the answer to 0x13d2; inferred: from its code"
+0x081f9340,thumb,mn_event_718_notify,mn,L2,"void (*data, sim): event 0x718: the answer to 0x13d3; inferred: from its code"
+0x081f935e,thumb,mn_event_719_notify,mn,L2,"void (sim, value): event 0x719: the phone left the network; inferred: from its code"
+0x081f9376,thumb,mn_event_71b_notify,mn,L2,void (sim): event 0x71b: the network was asked for; inferred: from its code
+0x081f938a,thumb,mn_event_71c_notify,mn,L2,"void (sim, done): event 0x71c: the answer to the setting 0; inferred: from its code"
+0x081f93a0,thumb,mn_event_71d_notify,mn,L2,"void (sim, done): event 0x71d: the answer to the settings 1 and 4; inferred: from its code"
+0x081f93b8,thumb,mn_event_71e_notify,mn,L2,"void (sim, done): event 0x71e: the answer to the setting 2, the bands; inferred: from its code"
+0x081f93d0,thumb,mn_event_71f_notify,mn,L2,"void (sim, done): event 0x71f: the answer to the setting 3; inferred: from its code"
+0x081f93e8,thumb,mn_event_724_notify,mn,L2,"void (sim, done): event 0x724: the SIM is on, or can't be; inferred: from its code"
+0x081f9400,thumb,mn_event_725_notify,mn,L2,"void (sim, value, tries, tries): event 0x725: the PIN's tries; inferred: from its code"
+0x081f945e,thumb,mn_event_726_notify,mn,L2,"void (sim, done): event 0x726: the SIM was switched off; inferred: from its code"
+0x081f9476,thumb,mn_event_722_notify,mn,L2,void (sim): event 0x722: the network was switched on; inferred: from its code
+0x081f948a,thumb,mn_event_723_notify,mn,L2,void (sim): event 0x723: the network was switched off; inferred: from its code
+0x081f949e,thumb,mn_event_72a_notify,mn,L2,"void (present, value, sim): event 0x72a: whether a SIM is there; inferred: from its code"
+0x081f94b8,thumb,mn_event_72b_notify,mn,L2,"void (sim, done, *list): event 0x72b: a list of networks of the SIM was written or read; inferred: from its code"
+0x081f94f0,thumb,mn_event_730_notify,mn,L2,"void (sim, country, *numbers): event 0x730: the emergency numbers of the network; inferred: from its code"
+0x081f954a,thumb,mn_event_731_notify,mn,L2,void (sim): event 0x731: the files of a refresh were read; inferred: from its code
+0x081f955e,thumb,mn_event_727_notify,mn,L2,void (sim): event 0x727: 0x1396 came; inferred: from its code
+0x081f9572,thumb,mn_event_728_notify,mn,L2,"void (sim, value): event 0x728: how the phone book of the SIM stands; inferred: from its code"
+0x081f958a,thumb,mn_event_716_notify,mn,L2,void (*data): event 0x716: names and time of the network; inferred: from its code
+0x081f959a,thumb,mn_event_729_notify,mn,L2,"void (sim, value): event 0x729: which operator's settings the SIM asks for; inferred: from its code"
+0x081f95b8,thumb,mn_entry_670_set_call,mn,L3,"int (sim, value): 0x081f95d4, and 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f95d4; inferred: the rest, from its code"
+0x081f95d4,thumb,mn_entry_4303670_set,mn,L2,"void (sim, value): keeps a flag for the messages of a SIM; inferred: from its code"
+0x08239158,thumb,mncall_end_request_make,mn,L3,"int (sim, call, cause, value, *text): sends T_P_MN 0x13dc: hang up; 1 for a wrong call; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
+0x082391b4,thumb,mncall_line_is_of_capability,mn,L2,"int (sim, *capability): whether the SIM's line is the one that a capability asks for; inferred: from its code"
+0x082391de,thumb,mncall_dial_request_make,mn,L2,"int (sim, kind, *number, *subaddress, line, *group): sends T_P_MN 0x13da: dial, if the fixed numbers allow it; else 1, and the error 0x500000 to 0x500004; inferred: from its code"
+0x08239318,thumb,mncall_dial_request,mn,L2,"void (sim, kind, *number, *subaddress, line, *group): dials for the AT commands; inferred: from its code"
+0x08239342,thumb,mncall_dial_request_with_parameters,mn,L3,"int (sim, kind, *number, *subaddress, line, *group, *more, kind of text, *text): dials with everything a call can have; cuts the number at a pause; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080805b4; inferred: the rest, from its code"
+0x0823950c,thumb,mncall_alerting_request,mn,L2,"void (sim, call, *text): sends T_P_MN 0x13db: it rings; inferred: from its code"
+0x08239578,thumb,mncall_accept_request,mn,L2,"void (sim, call, *text): sends T_P_MN 0x13dd: accept a call; inferred: from its code"
+0x082395d2,thumb,mncall_end_request,mn,L3,"void (sim, call, cause, *text): hangs up and keeps the result for 0x0823983e; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08239158; inferred: the rest, from its code"
+0x082395fa,thumb,mncall_hold_request,mn,L2,"void (sim, call): sends T_P_MN 0x13e0: hold; inferred: from its code"
+0x08239646,thumb,mncall_retrieve_request,mn,L2,"void (sim, call): sends T_P_MN 0x13e1: take a call back; inferred: from its code"
+0x08239692,thumb,mncall_swap_request,mn,L2,"void (sim, active, held): sends T_P_MN 0x13e2: swap; inferred: from its code"
+0x082396e6,thumb,mncall_dtmf_start_request,mn,L3,"void (sim, key, call): sends T_P_MN 0x13de: a key's tone; not while the channel's test loop is closed; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x081f7b74; inferred: the rest, from its code"
+0x08239742,thumb,mncall_dtmf_stop_request,mn,L3,"void (sim, call): sends T_P_MN 0x13df: the key is up; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x081f7b74; inferred: the rest, from its code"
+0x0823979a,thumb,mncall_conference_build_request,mn,L2,"void (sim, held, active): sends T_P_MN 0x13e5: join; inferred: from its code"
+0x082397ee,thumb,mncall_conference_split_request,mn,L2,"void (sim, call): sends T_P_MN 0x13e6: take one call out; inferred: from its code"
+0x0823983a,thumb,mncall_deflect_request,mn,L2,int (): 1: a call can't be sent on to another number; inferred: from its code
+0x0823983e,thumb,mncall_last_result_get,mn,L2,"int (sim): the result of the last request for a call, 0 for none wrong; inferred: from its code"
+0x08239852,thumb,bearer_capability_kept_get_call,mn,L3,"void (sim, *to): 0x08070a9e; observed: tools/stack_runs.py ""it is called, and the other party ends it"": calls 0x08070a9e; inferred: the rest, from its code"
+0x0823986a,thumb,mncall_waiting_setting_set_call,mn,L2,"void (sim, setting): 0x0807306e; inferred: from its code"
+0x08239872,thumb,mncall_waiting_setting_get_call,mn,L2,int (sim): 0x08071d92; inferred: from its code
+0x08239888,thumb,mncall_dtmf_queue_clear,mn,L2,void (sim): empties the queue of keys that wait for their tone; inferred: from its code
+0x0823989e,thumb,mncall_dtmf_queue_is_empty,mn,L3,"int (sim): whether it is empty; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x1, 0x0; inferred: the rest, from its code"
+0x082398b6,thumb,mncall_dtmf_queue_is_full,mn,L3,"int (sim): whether it is full: 50 places; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x0 and calls 0x082399e2; inferred: the rest, from its code"
+0x082398da,thumb,mncall_dtmf_queue_put,mn,L3,"int (sim, key): puts a key into it; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x1 and calls 0x082398b6, 0x082399e2; inferred: the rest, from its code"
+0x0823990a,thumb,mncall_dtmf_queue_stop_next,mn,L3,"int (sim): goes on to the next key that has to be stopped; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x1 and calls 0x0823989e, 0x082399e2; inferred: the rest, from its code"
+0x0823992e,thumb,mncall_dtmf_queue_remove,mn,L3,"void (sim): takes the first key out; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x0823989e, 0x082399e2; inferred: the rest, from its code"
+0x0823994a,thumb,mncall_dtmf_queue_state_set,mn,L3,"int (sim, state): sets how far the first key is: 1 started, 2 sounds, 3 to be stopped; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": returns 0x1 and calls 0x0823989e; inferred: the rest, from its code"
+0x08239978,thumb,mncall_dtmf_queue_stop_byte_set,mn,L2,"void (sim, state): sets the state of the key that has to be stopped; inferred: from its code"
+0x08239986,thumb,mncall_dtmf_queue_state_get,mn,L3,"void (sim, *state): how far the first key is, 0 without one; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x0823989e; inferred: the rest, from its code"
+0x082399aa,thumb,mncall_dtmf_queue_flag_set,mn,L3,"void (sim, on): sets or clears a flag of the first key; observed: tools/stack_runs.py ""it presses a key, and mutes itself"": calls 0x0823989e; inferred: the rest, from its code"
+0x082399d4,thumb,mncall_dtmf_queue_digit_get,mn,L2,"void (sim, *digit): the first key's digit; inferred: from its code"
+0x082399e2,thumb,mncall_dtmf_queue_step,mn,L2,"void (sim, **place): a step on in the queue, and round at its end; inferred: from its code"
