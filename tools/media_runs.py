@@ -41,7 +41,7 @@ import resource_runs  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 
 CASES = {
-    "pictures": "BMP, GIF and JPEG files through the decoder that the applications use",
+    "pictures": "BMP, WBMP, GIF and JPEG files through the decoder that the applications use",
     "jpeg": "JPEG files of each kind through the library in software, which takes the progressive ones, and through the block",
     "shrink": "JPEG files made smaller, or coded again, by the library in software",
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
@@ -54,7 +54,7 @@ SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
 PIECE = 160                             # samples in one
 MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
-KINDS = {"BMP": 2, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
+KINDS = {"BMP": 2, "WBMP": 3, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
 RGB565 = 8                              # the format of 0x080cc3b4's target
 QUALITIES = 30, 50, 75, 90, 100         # what 0x08264aa8 makes of the numbers 0 to 4
 MEAN = 12                               # how far the brightness of a picture that was made smaller may be away, on average
@@ -81,6 +81,12 @@ def coded(image, kind, **settings):
     out = io.BytesIO()
     image.save(out, kind, **settings)
     return out.getvalue()
+
+
+def wbmp(image):
+    """A picture of black and white as WAP pages had them: the kind 0, two sizes of 7 bits a byte, the dots."""
+    image = image.convert("1")
+    return b"\0\0" + b"".join((bytes([n >> 7 | 0x80]) if n >> 7 else b"") + bytes([n & 0x7f]) for n in image.size) + image.tobytes()
 
 
 def tone(rate, pitch, ms, peak=8000):
@@ -180,6 +186,13 @@ def far(drawn, image):
                for (r, g, v), (a, b, c) in zip(drawn, image.convert("RGB").get_flattened_data(), strict=True))
 
 
+def mean(drawn, image):
+    """The mean difference of a colour between the same."""
+    each = [abs(a - b) for (r, g, v), dot in zip(drawn, image.convert("RGB").get_flattened_data(), strict=True)
+            for a, b in zip((r << 3, g << 2, v << 3), dot)]
+    return sum(each) / len(each)
+
+
 def pitch_of(samples, rate):
     """The pitch of a note: where the samples are most like themselves a little later."""
     def alike(lag):
@@ -238,39 +251,77 @@ class MediaRun(drivers.CaseRun):
             "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": coded(sixteen, "BMP"),
             "BMP of 1 bit": coded(image.convert("1"), "BMP"), "BMP of an odd width": coded(picture(37, 23), "BMP"),
             "GIF": coded(few, "GIF", interlace=0), "GIF with lines in turn": coded(few, "GIF", interlace=1),
-            "GIF of 2 colours": coded(image.convert("1"), "GIF"), "JPEG": coded(image, "JPEG", quality=92),
+            "GIF of 2 colours": coded(image.convert("1"), "GIF"),
+            "WBMP": wbmp(image), "WBMP of an odd width": wbmp(picture(37, 23)), "JPEG": coded(image, "JPEG", quality=92),
             "JPEG in passes": coded(image, "JPEG", quality=92, progressive=True)}
         for what, data in files.items():
             yield from self.decode(what, data)
+        for what in "BMP of 24 bits", "GIF", "JPEG":
+            yield from self.decode(what, files[what], (32, 24))
+        frames = [picture(64, 48, seed).quantize(32) for seed in (5, 6, 7)]
+        yield from self.play_frames(frames, [70, 120, 200])
 
-    def decode(self, what, data):
-        kind, room = what.split()[0], self.room
-        with Image.open(io.BytesIO(data)) as opened:
-            image = opened.convert("RGB")
-        across, down = image.size
-        source, target = (yield from self.put(f"{what}.{kind.lower()}", data)), (yield ALLOC | 1, 2 * across * down)
+    def open_picture(self, what, data):
+        """Has the decoder look at a file: reads its head and opens it."""
+        room, kind = self.room, what.split()[0]
+        source = yield from self.put(f"{what}.{kind.lower()}", data)
         self.uc.mem_write(room, struct.pack("<2I", source, len(data)) + bytes(0x1f8))
         result = yield HEAD_READ | 1, 0, room, room + 0x20, room + 0x60, room + 0x10
-        found, width, height, which = struct.unpack("<Bx2H2xI", self.read(room + 0x20, 12))
-        self.counts.add("heads read", (result, found, width, height, which) == (0, 1, across, down, KINDS[kind]), what)
+        head = result, *struct.unpack("<Bx2H2xI", self.read(room + 0x20, 12))
         self.uc.mem_write(room, struct.pack("<2I", source, len(data)) + bytes(0x1f8))
         yield DECODER_OPEN | 1, 0, room + 0x10, room
-        decoder, = self.words(room + 0x10, 1)
-        # the part that is wanted: a JPEG's by its size, the others' by its last column and line
-        part = (across, down) if kind == "JPEG" else (across - 1, down - 1)
+        return source, head, self.words(room + 0x10, 1)[0]
+
+    def shown(self, decoder, target, size, part):
+        """Has an open decoder draw its next picture: (result, dots, how long it stays in ms)."""
+        room, (across, down) = self.room, size
         self.uc.mem_write(room + 0x80, struct.pack("<4x2I2H8x4H", target, 2 * across * down, across, down, 0, 0, *part) + bytes(32))
         result = yield DECODER_RUN | 1, 1, decoder, 0, room + 0x80, room + 0x100
-        drawn = rgb565(self.read(target, 2 * across * down))
-        if kind == "JPEG":
+        time, = self.words(room + 0x104, 1)
+        return result, rgb565(self.read(target, 2 * across * down)), time
+
+    def decode(self, what, data, size=None):
+        kind = what.split()[0]
+        image = picture(37, 23).convert("1") if what == "WBMP of an odd width" else picture(64, 48).convert("1")
+        if kind != "WBMP":
+            with Image.open(io.BytesIO(data)) as opened:
+                image = opened.convert("RGB")
+        full, size = image.size, size or image.size
+        source, head, decoder = yield from self.open_picture(what, data)
+        self.counts.add("heads read", head == (0, 1, *full, KINDS[kind]), f"{what}: {head}")
+        target = yield ALLOC | 1, 2 * size[0] * size[1]
+        # the part that is wanted: a JPEG's by its size, the others' by its last column and line
+        part = full if kind == "JPEG" else (full[0] - 1, full[1] - 1)
+        result, drawn, _ = yield from self.shown(decoder, target, size, part)
+        if size != full:
+            small = image.resize(size, Image.BOX)
+            away = mean(drawn, small)
+            self.counts.add(f"smaller ones, within {MEAN} of 255 on average", not result and away <= MEAN, f"{what}: {result}, {away:.1f}")
+        elif kind == "JPEG":
             self.counts.add(f"pictures, no colour over {NEAR} of 255 away", not result and far(drawn, image) <= NEAR,
                             f"{what}: {result}, {far(drawn, image)}")
         else:
-            wanted = list(dithered(image, lines_of_file(what, down)))
+            wanted = list(dithered(image, lines_of_file(what, full[1])))
             self.counts.add("pictures, every dot", not result and drawn == wanted,
                             f"{what}: {result}, {sum(a != b for a, b in zip(drawn, wanted))} dots of {len(wanted)}")
         yield DECODER_CLOSE | 1, 0, decoder, 0
         for memory in source, target:
             yield FREE | 1, memory
+
+    def play_frames(self, frames, times):
+        """An animation: each call gives its next picture and how long that stays, and after the last the first again."""
+        size = frames[0].size
+        data = coded(frames[0], "GIF", save_all=True, append_images=frames[1:], duration=times, loop=0)
+        _, _, decoder = yield from self.open_picture("GIF that moves", data)
+        target = yield ALLOC | 1, 2 * size[0] * size[1]
+        with Image.open(io.BytesIO(data)) as opened:
+            for i in range(len(frames) + 1):
+                opened.seek(i % len(frames))
+                result, drawn, time = yield from self.shown(decoder, target, size, (size[0] - 1, size[1] - 1))
+                away = far(drawn, opened)
+                self.counts.add("pictures of an animation, with their time", (result, time) == (0, times[i % len(frames)]) and away <= LIBRARY,
+                                f"{i}: {result}, {time} ms, {away}")
+        yield DECODER_CLOSE | 1, 0, decoder, 0
 
     def run_jpeg(self):
         memory, size = (yield ALLOC | 1, 384 << 10), 384 << 10
