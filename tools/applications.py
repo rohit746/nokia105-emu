@@ -22,6 +22,8 @@ that is on its home screen and has made-up messages, contacts, calls and so on:
     open 12:0003            opens a window by its table, with the argument 0; "open 12:0003@0x0829c168" for
                             one of several tables; "open 12:0003 0x100" with an argument
     call 0x0801aa88 1 2     has the applications' thread call a function
+                            an argument of open or call can be the address of something made up: [1,2,[3]] of words,
+                            {0x224:1} of words at these offsets, 'a.txt' of a text, each with zeros behind it
     choose 26:0004/0001     the select key, while 0x080090f6 says that the menu is on this item; "choose 26:0004/0001 L"
                             with another key
     dial *#06#              types a code; a c at the end is the call key
@@ -42,12 +44,14 @@ it runs, and does every EVERY-th of these again, and all of those that changed s
 origin/main, to compare what they show; --all does all.
 """
 import argparse
+import ast
 import collections
 import concurrent.futures
 import contextlib
 import csv
 import functools
 import io
+import itertools
 import os
 import pickle
 import re
@@ -78,6 +82,7 @@ from unicorn import arm_const as arm  # noqa: E402
 FILE = ROOT / "docs" / "applications.csv"
 SIGNALS, SIGNAL_COUNT = 0x0829b4b4, 0x57       # the ranges of signals, which 0x040207e0 goes through; 0x081a4b70 says how many
 STEP_MS = 1500
+ZEROS = 0x80                    # behind each part of a made-up argument
 EVERY = 8
 LEVELS = "L2", "L3"
 
@@ -201,9 +206,10 @@ CREATE = 0x040271dc             # every window is made here: a record with the i
 
 class Phone(uirun.Phone):
     """A phone that notes what it does."""
+    called = answers = None         # what a step calls, and the stack pointer from its start to its end
 
     def begin(self, ui, function):
-        self.called, self.ran, self.noted = False, 0, collections.defaultdict(dict)
+        self.called, self.answers, self.ran, self.noted = None, None, 0, collections.defaultdict(dict)
         self.ids = {int(r.table, 16): r.window for r in ui.tables["windows.csv"] if r.table}
         self.kept = []
         r0, r1 = arm.UC_ARM_REG_R0, arm.UC_ARM_REG_R1
@@ -238,10 +244,13 @@ class Phone(uirun.Phone):
     def borrow(self, uc, address, size, _):
         """As in uirun, and notes what a call gave back."""
         sp = self.reg(arm.UC_ARM_REG_SP)
-        if sp in self.borrowed and self.called:
-            self.called = False
+        if self.answers == sp and sp in self.borrowed:
+            self.answers = None
             self.noted["gives"][f"0x{self.reg(arm.UC_ARM_REG_R0):x}"] = None
+        ahead = self.wanted[:1]
         super().borrow(uc, address, size, _)
+        if ahead and self.wanted[:1] != ahead and ahead[0][0] == self.called:       # else it was a WAKE
+            self.called, self.answers = None, sp
 
     def choose(self, group, number, key="select"):
         """A key while the menu is on an item."""
@@ -257,11 +266,31 @@ class Phone(uirun.Phone):
         self.keypad.press(key)
         self.at(uirun.KEY_MS, self.keypad.release, key)
 
-    def signal(self, number, function):
-        """Hands a signal to the function that an object of its range has (0x040207e0). It lies at the far end
-        of the thread's stack, which nothing else gets to."""
+    def far_end(self):
+        """The far end of the applications' stack, which nothing else gets to."""
         task = next(t for t in self.look(self.nblocks).tasks() if t.id == uirun.APPLICATIONS)
-        at_end = self.word(task.address + 0x0c) + 0x10
+        return self.word(task.address + 0x0c) + 0x10
+
+    def argument(self, text):
+        """What an argument of a step stands for: a number, or the address of what is written out."""
+        def place(value):
+            if isinstance(value, int):
+                return value
+            if isinstance(value, str):
+                data = value.encode("utf-16-le")
+            else:
+                words = value if isinstance(value, dict) else {4 * n: v for n, v in enumerate(value)}
+                data = bytearray(max(words, default=0) + 4)
+                for at, word in words.items():
+                    struct.pack_into("<I", data, at, place(word) & 0xffffffff)
+            at, self.free = self.free, self.free + len(data) + ZEROS
+            self.uc.mem_write(at, bytes(data) + bytes(ZEROS))
+            return at
+        return place(ast.literal_eval(text))
+
+    def signal(self, number, function):
+        """Hands a signal to the function that an object of its range has (0x040207e0)."""
+        at_end = self.far_end()
         self.uc.mem_write(at_end, struct.pack("<2H3I", number, 0x50, 0, 0, 0x13) + bytes(64))
         for first, last, at in signal_table():
             if first <= number <= last and at and self.word(at) & ~1 == function:
@@ -280,15 +309,16 @@ def do_step(phone, step, tables, function):
     """Starts a step, and says how long it takes."""
     verb, _, rest = step.partition(" ")
     words = rest.split()
+    phone.free = phone.far_end() + 0x80
     if verb in ("open", "call", "signal"):      # the messages it leaves in the queue wait for the next signal (docs/UI-CORE.md)
         phone.at(100, phone.call, uirun.WAKE)
     if verb == "open":
         name, _, table = words[0].partition("@")
         at = int(table, 16) if table else tables[name]
-        phone.call(uirun.OPEN, at, int(words[1], 0) if len(words) > 1 else 0)
+        phone.call(uirun.OPEN, at, phone.argument(words[1]) if len(words) > 1 else 0)
     elif verb == "call":
-        phone.call(*(int(w, 0) for w in words))
-        phone.called = True
+        phone.called = int(words[0], 0)
+        phone.call(*map(phone.argument, words))
     elif verb == "choose":
         phone.choose(*(interface.number(w) for w in words[0].split("/")), *(KEYS[w] for w in words[1:]))
     elif verb == "dial":
@@ -495,10 +525,15 @@ def result(found):
     return "; ".join(["ran" if ran else "did not run", *shown, *([f"the phone stopped: {CODE.sub('', end)}"] if end else [])])
 
 
-def changed():
-    """The rows that origin/main's file doesn't have."""
+def to_repeat(entries, was):
+    """Every EVERY-th entry, and those that the list before, was, doesn't have like this; without a list before, no more."""
+    return [e for n, e in enumerate(entries) if not n % EVERY or was and e not in was]
+
+
+def on_main():
+    """The entries as origin/main has them; none before it had the file."""
     was = subprocess.run(["git", "-C", str(ROOT), "show", f"origin/main:{FILE.relative_to(ROOT)}"], capture_output=True, text=True)
-    return set(FILE.read_text(encoding="utf-8").splitlines()) - set(was.stdout.splitlines()) if not was.returncode else set()
+    return set(itertools.starmap(Entry, itertools.islice(csv.reader(io.StringIO(was.stdout)), 1, None)))
 
 
 def check(entries, rows, ui, everything):
@@ -509,7 +544,7 @@ def check(entries, rows, ui, everything):
     if now != entries:
         problems += [f"docs/applications.csv: {'not the order, or ' if set(now) == set(entries) else ''}other entry points than the"
                      f" firmware's: {', '.join(sorted({e.function for e in set(now) ^ set(entries)})[:8])}"]
-    again = entries if everything else entries[::EVERY]
+    again = entries if everything else to_repeat(entries, on_main())
     found = list(map(result, run(again)))
     problems += [f"{e.function}: `{e.way}` shows `{now}`, not `{e.shows}`" for e, now in zip(again, found) if now != e.shows]
     ledger.stop_on(problems)

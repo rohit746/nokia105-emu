@@ -1,6 +1,8 @@
 address,kind,name,module,level,evidence
 0x042fc8e8,label,alarm_menu_lines,alarm,L1,"observed: three lines of 20 bytes and 0xff: whether it shows, image, text, a word, function; 0x0801a82c reads it"
 0x042fc938,label,alarm_times_lines,alarm,L1,observed: five such lines; 0x0801a352 reads it
+0x04344d54,label,alarm_edited_number,alarm,L1,observed: which of the 21 alarms is being changed; 0x08019b36 reads it
+0x04344d5c,label,alarm_edited,alarm,L1,observed: the record of the alarm that is being changed; 0x08019d0c writes into it
 0x080149fe,thumb,calendar_note_closed_window,alarm,L1,inferred: from its code and what it calls
 0x08014a1c,thumb,alarm_sound_free,alarm,L1,inferred: from its code and what it calls
 0x08014a30,thumb,alarm_word_42fc8cc_get,alarm,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known

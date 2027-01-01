@@ -1,4 +1,7 @@
 address,kind,name,module,level,evidence
+0x043010f4,label,radio_band_lowest,radio,L1,"observed: the lowest frequency of the band, with the highest behind it; 0x081d5ddc compares with both"
+0x043046c2,label,radio_channel,radio,L1,observed: the number of the station that is chosen; 0x0821b6fc reads it
+0x043046d8,label,radio_name_use,radio,L1,observed: what the box for a name or a frequency is for; 0x0821b6fc reads it
 0x08047b2c,thumb,radio_begin,radio,L1,inferred: from its code and what it calls
 0x08047b34,thumb,radio_register_call,radio,L1,inferred: from its code and what it calls
 0x08047b3c,thumb,radio_is_on,radio,L1,inferred: from its code

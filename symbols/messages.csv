@@ -1,4 +1,12 @@
 address,kind,name,module,level,evidence
+0x042fd3f0,label,broadcasts_received,messages,L1,"observed: the broadcasts that came, a chain with the next one at 0xafc; 0x081cda5c goes through it"
+0x04348286,label,message_second_copy_fits,messages,L1,observed: whether there is room for a second copy of the message in work; 0x080949ee writes it
+0x04348290,label,message_work,messages,L1,"observed: the message in work: its recipients, centre and how it is sent; 0x0821403e clears it"
+0x043490c4,label,message_shown,messages,L1,"observed: how long the message that is shown is, with its text from 0x62 on; 0x08092da0 gives both on"
+0x0434aecc,label,messages_lists,messages,L1,"observed: the distribution lists of item 0x2ed, 0x298 bytes each; 0x081bd786 writes them"
+0x0434cfe8,label,message_numbers,messages,L1,"observed: where the phone numbers in a text begin and end, 12 bytes each; 0x081c27fe writes them"
+0x0434d060,label,broadcast_topics,messages,L1,"observed: the topics of broadcasts that were set, 0x1182 bytes; 0x081cc7f6 stores them"
+0x04371588,label,messages_delete_folder,messages,L1,observed: the folder whose messages are to be deleted; 0x0808ed62 reads it
 0x0803703a,thumb,messages_most_get,messages,L1,inferred: from its code
 0x08037066,thumb,message_mark_get,messages,L2,byte (message): the message's byte of item 0x2de; inferred: from its code
 0x08037096,thumb,message_mark_set,messages,L1,inferred: from its code and what it calls
@@ -805,6 +813,7 @@ address,kind,name,module,level,evidence
 0x08216372,thumb,message_header_port_make,messages,L1,inferred: from its code
 0x0829a23c,label,message_alphabet,messages,L1,"observed: 128 characters of 16 bits, the alphabet of 3GPP 23.038"
 0x0829a33c,label,message_alphabet_more,messages,L1,observed: the same for the second table; no character is a space there
+0x0829d9a0,label,messages_faces,messages,L1,"observed: the faces made of signs, as texts; 0x081c7186 reads them"
 0x0829d9f4,label,messages_centres_table,messages,L1,"observed: the tags of window 06:0003, up to 0xf029; 0x081ac038 reads it"
 0x0829da2c,label,messages_use_number_table,messages,L1,"observed: the tags of window 06:004a, up to 0xf029; 0x081ac038 reads it"
 0x0829da68,label,messages_menu_table,messages,L1,"observed: the tags of window 0051, up to 0xf029; 0x081ac038 reads it"

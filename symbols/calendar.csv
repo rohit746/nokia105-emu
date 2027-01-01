@@ -1,4 +1,11 @@
 address,kind,name,module,level,evidence
+0x04304410,label,calendar_reminder_is_changed,calendar,L1,observed: whether the reminder in work is one that was there already; 0x0809db8a reads it
+0x04304412,label,calendar_reminder_wants_date,calendar,L1,observed: 1 while a new reminder's date is still to be asked for; 0x0809e3bc writes it
+0x04304420,label,calendar_reminder,calendar,L1,observed: the reminder in work: its date and then its record; 0x0809e3bc makes it
+0x04344dd4,label,calendar_old_alarm_tone,calendar,L1,observed: the built-in sound chosen for an alarm of the older interface; 0x0801886c writes it
+0x04345828,label,calendar_day,calendar,L1,"observed: the day that the calendar is on: year, month and day; 0x0801cb80 moves it"
+0x043721a0,label,calendar_missed_count,calendar,L1,observed: how many reminders nobody saw; 0x0809ad92 writes it
+0x043721a2,label,calendar_missed,calendar,L1,observed: the reminders that nobody saw; 0x0809ad92 writes them
 0x080149ec,thumb,calendar_alarm_get,calendar,L2,"void *(which): the record of one of 21 alarms at 0x04345500, 0 for others; inferred: from its code"
 0x08017e94,thumb,calendar_old_alarms_open,calendar,L1,opens window 12:0001; inferred: it passes the table at 0x0829bbf8
 0x08017ea0,thumb,calendar_old_power_times_open,calendar,L1,opens window 12:001b; inferred: it passes the table at 0x0829bca0

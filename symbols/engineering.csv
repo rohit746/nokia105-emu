@@ -1,4 +1,19 @@
 address,kind,name,module,level,evidence
+0x042fb278,label,engineering_screen_log,engineering,L1,"observed: the screen's log: off, strings or rectangles; 0x0818cb44 writes it"
+0x042fb27a,label,engineering_camera_switch,engineering,L1,observed: a switch that only window 0f:00b0 sets; 0x0818e704 writes it
+0x042fb27c,label,engineering_power_key_resets,engineering,L1,observed: whether holding the red key resets the phone; 0x0803fcd2 writes it
+0x042fb284,label,engineering_audio_kind,engineering,L1,observed: which of the audio's numbers the windows 0f:003e and 0f:003f change; 0x0803f064 reads it
+0x042fb288,label,engineering_lost_blocks,engineering,L1,observed: two words of layer 1's answer with the lost blocks; 0x0818b294 writes them
+0x042fb298,label,engineering_licence_lines,engineering,L1,"observed: the lines of the notices about open source software, 141 texts; 0x0818d2fe reads them"
+0x043008a0,label,engineering_result_line_1,engineering,L1,observed: the first of the three lines of window 0f:001a; 0x0803b3e8 reads it
+0x043008a8,label,engineering_result_line_2,engineering,L1,observed: the second of the three lines of window 0f:001a; 0x0803b3e8 reads it
+0x043008b0,label,engineering_result_line_3,engineering,L1,observed: the third of the three lines of window 0f:001a; 0x0803b3e8 reads it
+0x04300e5c,label,engineering_aging_light_minutes,engineering,L1,"observed: the minutes of the light in the aging test, as text; 0x08044ca6 reads it"
+0x04300e66,label,engineering_aging_receiver_minutes,engineering,L1,"observed: the minutes of the receiver in the aging test, as text; 0x08044ca6 reads it"
+0x04300e70,label,engineering_aging_speaker_minutes,engineering,L1,"observed: the minutes of the speaker in the aging test, as text; 0x08044ca6 reads it"
+0x04300e7a,label,engineering_aging_vibration_minutes,engineering,L1,"observed: the minutes of the vibration in the aging test, as text; 0x08044ca6 reads it"
+0x04300e84,label,engineering_aging_torch_minutes,engineering,L1,"observed: the minutes of the torch in the aging test, as text; 0x08044ca6 reads it"
+0x0431e760,label,engineering_settings,engineering,L1,"observed: the 168 bytes of item 0xd1c: the IQ mode, its data and how each kind is taken; 0x0818cda0 copies them"
 0x0803b1fc,thumb,engineering_returns_0_03b1fc,engineering,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x0803b214,thumb,engineering_test_answers_set,engineering,L1,inferred: from its code
 0x0803b272,thumb,engineering_test_answer_window,engineering,L1,inferred: from its code and what it calls

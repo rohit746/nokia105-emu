@@ -1,4 +1,10 @@
 address,kind,name,module,level,evidence
+0x042fd078,label,call_object,call,L1,observed: the object of the calls' applet; 0x08026128 writes it
+0x04301154,label,call_service,call,L1,observed: the supplementary service that the settings work on; 0x0804a7f8 reads it
+0x04345960,label,call_sim,call,L1,observed: the SIM of the calls; 0x081a65b0 reads it
+0x04345964,label,call_count,call,L1,observed: how many calls there are; 0x081a9c7c reads it
+0x04345965,label,call_current,call,L1,observed: which of the calls the keys work on; 0x081a8dbe reads it
+0x04345b78,label,call_entries,call,L1,"observed: the calls, up to 7 of 0x1e4 bytes each; 0x081a9fa0 clears them"
 0x04346938,label,message_after_call_number,call,L1,inferred: the number that 0x080249ce asks about
 0x08001f0c,thumb,forwarding_ask_next,call,L2,"void (sim): asks the network once whether calls are diverted, when item 0xd1a allows it and the SIM is ready; inferred: from its code"
 0x0801ef76,thumb,call_items_size_get,call,L1,inferred: from its code

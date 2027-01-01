@@ -1,4 +1,8 @@
 address,kind,name,module,level,evidence
+0x042fa0ac,label,calls_entry_sim,calls,L1,observed: the SIM of the entry that is shown; 0x08182c76 reads it
+0x04301324,label,calls_list_kind,calls,L1,"observed: which of the lists is shown: missed, dialled or received calls; 0x080528da reads it"
+0x04318f19,label,calls_marks,calls,L1,observed: a byte for each line of a log: whether it is marked; 0x08182a64 writes them
+0x04372a50,label,calls_entry,calls,L1,observed: the entry of a log that was chosen; 0x080ae200 reads it
 0x080263c8,thumb,calls_times_clear,calls,L1,inferred: from its code and what it calls
 0x08026432,thumb,calls_times_init,calls,L1,inferred: from its code and what it calls
 0x08026492,thumb,calls_times_load,calls,L1,inferred: from its code and what it calls

@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x0430276c,label,pay_object,pay,L1,observed: the object of GS Pay's applet; 0x08067cc2 writes it
+0x0435f984,label,pay_banks,pay,L1,"observed: the banks that the service sent, 0x28 bytes each; 0x0806ab66 reads them"
 0x04391c7c,label,pay_settings,pay,L1,inferred: the 0x1e8 bytes behind the first word of item 0x2d5
 0x04391e98,label,pay_payments,pay,L1,"inferred: how many payments there are, and the last five, 220 bytes each; 0x080f30cc fills it"
 0x08067a48,thumb,bits_7_from_8_unpack,pay,L1,inferred: from its code and what it calls

@@ -1,4 +1,9 @@
 address,kind,name,module,level,evidence
+0x04304c10,label,game_buy_text,games,L1,observed: the number of the text that window 21:000b shows; 0x080b3dd0 reads it
+0x04304c20,label,games_lives,games,L1,observed: how many lives were bought and are left; 0x082294e6 reads it
+0x04357d88,label,games_menu,games,L1,"observed: the menu of the game that is open: its window, name, help, kinds, whether it is stopped and its functions; 0x08053cea fills it"
+0x04357d90,label,games_menu_help,games,L1,observed: the number of the help text of the game whose menu is open; 0x08053b0c shows it
+0x04357db0,label,games_is_stopped,games,L1,"observed: whether a game of the pack is stopped, which puts Resume into its menu; 0x08053ba0 reads it"
 0x08052ba0,thumb,games_returns_80_052ba0,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x08052ba4,thumb,games_returns_a0_052ba4,games,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x08052ba8,thumb,games_memory_alloc,games,L1,inferred: from its code and what it calls
@@ -66,7 +71,7 @@ address,kind,name,module,level,evidence
 0x0805397e,thumb,games_scores_clear,games,L1,inferred: from its code and what it calls
 0x08053a16,thumb,games_sound_window,games,L2,"int (window, message, argument): the function of window 21:0004: a game's sound on or off; the selection keeps it with 0x08053958; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08053afe,thumb,games_sound_open,games,L2,"void (void): the item Sound of a game of the pack: opens window 21:0004; observed: runs (docs/applications.csv); inferred: the rest, from its code"
-0x08053b0c,thumb,games_help_window,games,L2,"int (window, message, argument): the function of window 21:0003: the help of the game whose number is at 0x04357d90, as text; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08053b0c,thumb,games_help_window,games,L2,"int (window, message, argument): the function of window 21:0003: the help of the game whose menu is open, by the number of its text at 0x04357d90; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08053b86,thumb,games_help_open,games,L2,"void (void): the item Help of a game of the pack: opens window 21:0003; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08053b94,thumb,games_play,games,L2,"void (void): the items that start a game of the pack: 0x080535a8, then 0x080536fc; inferred: from its code"
 0x08053ba0,thumb,games_menu_window,games,L2,"int (window, message, argument): the function of window 21:0001: the menu of Doodle Jump, Crossy Road or Racing Attack; Resume is there only while a game is stopped, by the word at 0x04357db0; observed: runs (docs/applications.csv); inferred: the rest, from its code"

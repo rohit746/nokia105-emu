@@ -452,6 +452,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
 | [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
 | [docs/UI-CORE.md](docs/UI-CORE.md) | What every application uses: event loop, windows, messages, controls, drawing and fonts, with an example that runs |
+| [docs/APPLICATIONS.md](docs/APPLICATIONS.md) | The applications: how the phone gets into each, its windows, what it keeps in RAM and what it stores |
 | [docs/MODULES.md](docs/MODULES.md) | Which code of `user` belongs to which application, protocol layer or library, and how the borders were found |
 | [symbols/README.md](symbols/README.md) | Firmware symbol ledger and Ghidra workflow |
 | [registers/README.md](registers/README.md) | Hardware registers proven to be plain storage |
@@ -498,7 +499,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `syscon.py` | the chip's global registers: resets, clock gates, the memory's power |
 | `psram.py` | the PSRAM's mode registers |
 | `disasm.py`, `mkelf.py` | helpers: disassemble a range; put the whole firmware and its names in one ELF for Ghidra and REA |
-| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_messages.py`, `tests/test_calls.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py`, `tests/test_teaksleigh.py`, `tests/test_dsprom.py`, `tests/test_patch.py`, `tests/test_media.py` | `make unit`: tests that need no dump |
+| `tests/test_units.py`, `tests/test_flashmap.py`, `tests/test_resources.py`, `tests/test_dictionaries.py`, `tests/test_interface.py`, `tests/test_applications.py`, `tests/test_nvstore.py`, `tests/test_records.py`, `tests/test_simcard.py`, `tests/test_dsp.py`, `tests/test_network.py`, `tests/test_messages.py`, `tests/test_calls.py`, `tests/test_mailbox.py`, `tests/test_dspdis.py`, `tests/test_teaksleigh.py`, `tests/test_dsprom.py`, `tests/test_patch.py`, `tests/test_media.py` | `make unit`: tests that need no dump |
 | `tests/regress.py` | `make regress`: scripted runs checked against a recorded reference |
 | `tools/progress.py` | `make progress`: the progress page |
 | `registers/`, `tools/storage.py` | the registers proven to be plain storage, and the check of those rows |
@@ -533,6 +534,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | `tools/uitables.py`, `tools/uiflow.py` | the formats of those tables; follows the firmware's code to see where an entry leads |
 | `tools/uirun.py` | opens windows, chooses items and dials codes in the emulator, and looks whether the function named runs |
 | `tools/uiwindow.py` | windows of our own on the firmware's window manager: a list, an edit box and a text, and whether the messages come as [docs/UI-CORE.md](docs/UI-CORE.md) says (`make interface`) |
+| `tools/applications.py` | goes through each of the 902 entry points of the applications in the emulator and notes what that shows, `docs/applications.csv` (`make applications`, [docs/APPLICATIONS.md](docs/APPLICATIONS.md)) |
 | `tools/segments.py` | the unpacked firmware's segments, and the boot programs' |
 | `tools/setup_worktree.py` | makes a git worktree ready: environment, dump, reference |
 | `symbols/`, `tools/ledger.py` | names for the firmware's functions and data, and moving them to and from Ghidra |

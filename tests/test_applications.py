@@ -4,6 +4,7 @@ docs/applications.csv is only compared with docs/interface/ and the ledger.
 
 usage: .venv/bin/python -I tests/test_applications.py   (make unit)
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -75,6 +76,27 @@ class Result(unittest.TestCase):
         self.assertEqual(a.result(("powered off", 0, [])), "did not run; the phone stopped: powered off")
 
 
+class Steps(unittest.TestCase):
+    def test_an_argument_that_is_made_up(self):
+        memory = {}
+        phone = SimpleNamespace(free=0x1000, uc=SimpleNamespace(mem_write=lambda at, data: memory.update({at: data})))
+        self.assertEqual(a.Phone.argument(phone, "0x12"), 0x12)
+        self.assertEqual(memory, {})
+        outer = a.Phone.argument(phone, "{0x8:[7],0xc:'ab'}")
+        words = memory[outer]
+        self.assertEqual(words[:8], bytes(8))
+        inner, text = (int.from_bytes(words[n:n + 4], "little") for n in (8, 12))
+        self.assertEqual((memory[inner], memory[text]), (b"\7\0\0\0" + bytes(a.ZEROS), b"a\0b\0" + bytes(a.ZEROS)))
+        ends = sorted((at, at + len(data)) for at, data in memory.items())
+        self.assertTrue(all(end <= at for (_, end), (at, _) in zip(ends, ends[1:])), "they lie over each other")
+
+    def test_what_a_check_does_again(self):
+        entries = [a.Entry("torch", f"0x{n:08x}", "line", "", "s", "ran") for n in range(a.EVERY + 3)]
+        self.assertEqual(a.to_repeat(entries, set()), [entries[0], entries[a.EVERY]])
+        before = {*entries[:2], entries[2]._replace(way="d"), *entries[3:]}
+        self.assertEqual(a.to_repeat(entries, before), [entries[0], entries[2], entries[a.EVERY]])
+
+
 class File(unittest.TestCase):
     """docs/applications.csv as it is."""
 
@@ -82,6 +104,11 @@ class File(unittest.TestCase):
         entries, ui = a.load(), interface.load()
         ours = {int(e.function, 16) for e in entries if set(e.kinds.split()) - {"signal", "applet"}}
         self.assertEqual(ours, set(a.entry_points(ui, [], [])))
+
+    def test_what_it_names_is_in_the_ledger(self):
+        rows = {r.address for r in ledger.load()}
+        named = {at for e in a.load() for at in [e.function, *re.findall(r"\b(?:call |by |@)(0x[0-9a-f]{8})\b", f"{e.by}; {e.way}")]}
+        self.assertEqual(sorted(named - rows), [])
 
     def test_each_is_explained_and_its_run_went_in(self):
         rows = {r.address: r for r in ledger.load()}

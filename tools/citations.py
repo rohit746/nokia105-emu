@@ -40,6 +40,7 @@ NUMBERS = {0x00000001: "a chip ID word (emu.py)",
            0x00093b04: "the size of bss (tools/tracks.py)",
            0x000f1f05: "what the keypad driver writes (keypad.py)",
            0x00100000: "a size",
+           0x00100002: "an error that the settings of diverts keep (symbols/settings.csv)",
            0x00112233: "an ID in the log (docs/DRIVERS.md)",
            0x08096000: "the same", 0x08096001: "the same", 0x08096003: "the same", 0x08096004: "the same",
            0x10011001: "the mark of a picture's buffer that is locked (0x04059d18)",
@@ -53,10 +54,12 @@ MADE_UP = "tests/test_units.py"
 # and of the assertions that tools/driver_ids.py finds. tools/messages.py check
 # compares every address in the two tables of messages with the firmware,
 # tools/nv_items.py check the functions of every NV item, and
-# tools/veneers.py check every one in the ledger's veneers. The offsets in the
+# tools/veneers.py check every one in the ledger's veneers. In docs/applications.csv
+# most numbers are arguments of calls, and tests/test_applications.py looks for the
+# functions that it names in the ledger. The offsets in the
 # resource image that tools/resources.py writes are none
 MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv",
-            "docs/nv-items.csv", "docs/resources.csv", "symbols/veneer.csv"}
+            "docs/nv-items.csv", "docs/applications.csv", "docs/resources.csv", "symbols/veneer.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end

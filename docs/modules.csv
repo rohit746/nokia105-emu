@@ -1,7 +1,7 @@
 module,first,last,crossing,what
 settings,0x08000000,0x08000000,0,the private code of the older settings
 sfs,0x08000094,0x080009ee,3,"requests to the file task: open, read, write, find, format; the drives' states"
-sim,0x08000ef4,0x0800417c,14,"fixed dialling, PINs and SIM locks as the rest of the phone asks for them; the notes about a missing or locked SIM; names of the networks"
+sim,0x08000ef4,0x0800417c,12,"fixed dialling, PINs and SIM locks as the rest of the phone asks for them; the notes about a missing or locked SIM; names of the networks"
 network,0x080041e2,0x0800432e,12,the list of networks and the signal's strength reach the screen
 sim,0x080043dc,0x080043f2,5,windows for a number and for the phone's code
 power,0x080044b0,0x08005032,7,"turning on and off: welcome, the last question, animation, an alarm that turns the phone on"

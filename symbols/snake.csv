@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x04304baf,label,snake_is_stopped,snake,L1,"observed: whether a game of Snake is stopped, which puts Resume into its menu; 0x080b1fd0 reads it"
+0x04304bc4,label,snake_level,snake,L1,"observed: the level of Snake, 1 to 8, as item 0xd4f; 0x080b285c changes it"
 0x080b1350,thumb,snake_start_step,snake,L1,inferred: from its code and what it calls
 0x080b1360,thumb,snake_level_walls_make_call,snake,L1,inferred: from its code and what it calls
 0x080b136e,thumb,snake_picture_draw_part,snake,L1,inferred: from its code and what it calls
