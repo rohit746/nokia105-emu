@@ -120,23 +120,23 @@ address,kind,name,module,level,evidence
 0x0821a816,thumb,radio_tune_store_note_event,radio,L1,inferred: from its code and what it calls
 0x0821a916,thumb,radio_tune_note_open,radio,L1,inferred: from its code and what it calls
 0x0821a988,thumb,radio_tune_ask_answer,radio,L1,inferred: from its code and what it calls
-0x0821a9f2,thumb,radio_main_window,radio,L1,"int (window, message, argument): the FM radio; the function of window 07:0001; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa2c, what it calls and the texts it shows"
+0x0821a9f2,thumb,radio_main_window,radio,L2,"int (window, message, argument): the function of window 07:0001: the FM radio. It draws itself (0x0821a5c0), takes the arrow keys for volume and frequency and a digit for a channel (held: to keep the one that plays under it), opens the options, and gets its own messages 0x1201 to 0x120d: a step of the volume, the frequency or the channel, the search and what it found; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821b22e,thumb,radio_headset_note_close,radio,L1,inferred: from its code and what it calls
-0x0821b246,thumb,radio_channels_window,radio,L1,"int (window, message, argument): the kept channels; the function of window 07:0003; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aa90, what it calls and the texts it shows"
+0x0821b246,thumb,radio_channels_window,radio,L2,"int (window, message, argument): the function of window 07:0003: the 40 kept channels; select plays one, the left key opens its options (window 07:0004). With an argument of 1 it is opened to choose the place for a station to keep, which then asks before it replaces one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821b422,thumb,radio_name_edit_make,radio,L1,inferred: from its code and what it calls
 0x0821b508,thumb,radio_channel_delete_answer_2,radio,L1,inferred: from its code and what it calls
-0x0821b580,thumb,radio_channel_options_window,radio,L1,"int (window, message, argument): the menu of a channel; the function of window 07:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac1c, what it calls and the texts it shows"
+0x0821b580,thumb,radio_channel_options_window,radio,L2,"int (window, message, argument): the function of window 07:0004: the menu of a channel in the list: plays it, opens the form 07:0009 to change it, or deletes this one or all of them behind a popup that waits; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821b632,thumb,radio_frequency_from_text_2,radio,L1,inferred: from its code and what it calls
-0x0821b6fc,thumb,radio_name_window,radio,L1,"int (window, message, argument): the name of a channel; the function of window 07:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab04, what it calls and the texts it shows"
+0x0821b6fc,thumb,radio_name_window,radio,L2,"int (window, message, argument): the function of window 07:0008: an edit box whose use the word at 0x043046d8 says: 1 keeps the station that plays under the typed name, 2 and 3 give the text to the form 07:0009, 6 plays the frequency that was typed; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821b850,thumb,radio_help_window,radio,L1,inferred: from its code and what it calls
 0x0821b91e,thumb,radio_channel_edit_fill,radio,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0821ba06,thumb,radio_channel_edit_window,radio,L1,"int (window, message, argument): the form with frequency and name of a channel; the function of window 07:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ab30, what it calls and the texts it shows"
+0x0821ba06,thumb,radio_channel_edit_window,radio,L2,"int (window, message, argument): the function of window 07:0009: the form with the name and the frequency of the channel at 0x043046c2; the left key checks the frequency and writes the station (0x081d6246); observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821bb7e,thumb,radio_channel_name_by_frequency_get,radio,L1,inferred: from its code and what it calls
 0x0821bbf4,thumb,radio_windows_close,radio,L1,inferred: from its code and what it calls
 0x0821bc04,thumb,radio_headset_changed,radio,L1,inferred: from its code and what it calls
 0x0821bcc4,thumb,radio_note_6_close,radio,L1,inferred: from its code and what it calls
 0x0821bcd0,thumb,radio_channel_choices_fill,radio,L1,inferred: from its code and what it calls
-0x0821be1e,thumb,radio_channel_choice_window,radio,L1,"int (window, message, argument): the kept channels, to choose one for that alarm; the function of window 0x78; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812aacc, what it calls and the texts it shows"
+0x0821be1e,thumb,radio_channel_choice_window,radio,L2,"int (window, message, argument): the function of window 0x78: the kept channels, for an alarm that rings with the radio: select plays one, the left key sends the station with 0x90b to the window whose id is the first word of its data; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821bf5c,thumb,radio_channel_choice_open,radio,L1,opens window 0x78; inferred: it passes the table at 0x0812aacc
 0x0821bf6a,thumb,radio_state_event,radio,L1,inferred: from its code and what it calls
 0x0821c046,thumb,radio_scale_moves,radio,L1,inferred: from its code
@@ -151,16 +151,16 @@ address,kind,name,module,level,evidence
 0x0821c32e,thumb,radio_frequency_edit_message,radio,L1,inferred: from its code and what it calls
 0x0821c3ca,thumb,radio_frequency_whole_part_key,radio,L1,inferred: from its code and what it calls
 0x0821c552,thumb,radio_frequency_decimal_part_key,radio,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0821c988,thumb,radio_frequency_window,radio,L1,"int (window, message, argument): the frequency to set; the function of window 07:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812ac48, what it calls and the texts it shows"
-0x0821d150,thumb,radio_channels_open,radio,L1,opens window 07:0003; inferred: it passes the table at 0x0812aa90
+0x0821c988,thumb,radio_frequency_window,radio,L2,"int (window, message, argument): the function of window 07:0012: the frequency as two numbers, before and after the point: digits type it, up and down step it, left and right go to the other part, select checks and plays it or asks whether the nearest one will do; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0821d150,thumb,radio_channels_open,radio,L2,"void (void): the line Channels: opens window 07:0003 by its table; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821d15c,thumb,radio_channel_rename_done,radio,L1,inferred: from its code and what it calls
-0x0821d1de,thumb,radio_channel_rename,radio,L1,void (void): the line Rename: the box with the channel's name; inferred: from what it calls and the texts it shows
-0x0821d256,thumb,radio_output_line,radio,L1,void (void): the lines Headset and Loudspeaker: takes the sound there and says so; inferred: from what it calls and the texts it shows
-0x0821d2b2,thumb,radio_options_window,radio,L1,"int (window, message, argument): the radio's list of what can be done; the function of window 07:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0812abe0, what it calls and the texts it shows"
+0x0821d1de,thumb,radio_channel_rename,radio,L2,"void (void): the line Rename: opens a text box (0x0804e1b8) with the name of the station that plays; 0x0821d15c takes what is typed; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0821d256,thumb,radio_output_line,radio,L2,"void (void): the line Headset or Loudspeaker: switches the sound over (0x081d5ed2), closes the options and says where it goes; a loud headset is turned down to 6; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0821d2b2,thumb,radio_options_window,radio,L2,"int (window, message, argument): the function of window 07:0002: the radio's options: switch off, tune or save, search, set a frequency, the channels, rename one that is kept, and with a headset the loudspeaker; select calls the function kept with the line (0x080a27c0); observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821d542,thumb,radio_search_window_is_focused,radio,L1,inferred: from its code and what it calls
 0x0821d562,thumb,radio_timer_2_stop,radio,L1,inferred: from its code and what it calls
 0x0821d576,thumb,radio_timer_1_stop,radio,L1,inferred: from its code and what it calls
-0x0821d58a,thumb,radio_frequency_open,radio,L1,opens window 07:0012; inferred: it passes the table at 0x0812ac48
+0x0821d58a,thumb,radio_frequency_open,radio,L2,"void (void): the line Set frequency: opens window 07:0012 by its table; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0821d596,thumb,radio_channel_by_digits_choose,radio,L1,inferred: from its code and what it calls
 0x0821d5fa,thumb,radio_timer_1_start,radio,L1,inferred: from its code and what it calls
 0x0821d61a,thumb,radio_timer_2_start,radio,L1,inferred: from its code and what it calls
