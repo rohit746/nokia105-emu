@@ -50,7 +50,7 @@ pay,0x08067a48,0x0806be18,0,"payments by message: windows, timers, history, PIN,
 factory,0x0806beec,0x0806c228,0,test tones and test recordings
 player,0x0806c2a0,0x0806ca12,0,which players there are and which one is running
 audio,0x0806ca2a,0x0806e60c,7,"tones of keys, equalizer, and the improvement of speech"
-image,0x0806e674,0x0806f63c,0,"pictures as files: BMP and others, one at a time, with events"
+image,0x0806e674,0x0806f63c,0,pictures as files: the decoders' thread
 network,0x0806f6e4,0x0806f8ac,0,commands that ask for the state of the cells
 mm,0x0806f8cc,0x0806ffa4,0,sends requests to the thread for mobility
 mn,0x08070030,0x080734a4,0,"calls between the applications and call control: requests, records, conferences, notes"
@@ -124,7 +124,9 @@ sdio,0x080eba54,0x080ec914,0,the memory card
 sim,0x080ec990,0x080ef36c,0,"decoders of the SIM's files, by a table"
 app,0x080ef39c,0x080ef50e,0,"applets with an interface, and packs of them"
 audio,0x080ef574,0x080ef8fc,0,the design of the equalizer's filters
-image,0x080efe98,0x080f2cc0,2,GIF: blocks and the scaling of lines
+audio,0x080efe98,0x080eff70,2,the records of speech settings
+image,0x080eff80,0x080f2ae4,2,"GIF: blocks, LZW and palettes; makes pictures smaller while they are read; a sine"
+voice,0x080f2c50,0x080f2cc0,1,a compressor and gate for the voice of a call
 audio,0x080f2f68,0x080f2fe4,0,an audio channel of the modem
 pay,0x080f2ff8,0x080f4314,0,"payments: settings, events, start"
 crypto,0x080f43a0,0x080f4f6e,0,AES
@@ -307,7 +309,7 @@ funbox,0x0825e03c,0x0825e044,0,three texts for the third party's services
 sim,0x0825e05c,0x0825f3fc,0,"encoders of the SIM's files, by a table"
 pay,0x0825f42c,0x0825f9ae,0,takes a payment's part of a message
 maths,0x0825fa14,0x0825fe34,0,a transform for 128 values; sine and cosine in fixed point
-image,0x0825fe9c,0x0826033e,0,reads rows of a plain BMP
+image,0x0825fe9c,0x0826033e,0,reads rows of a WBMP
 isp,0x08260350,0x08264872,0,"JPEG on the image block: head, plan, memory, rows, bands, thumbnails"
 jpeg,0x082648d4,0x08264bdc,0,decodes a JPEG file for the applications
 image,0x08264c8c,0x08265214,0,turns a picture

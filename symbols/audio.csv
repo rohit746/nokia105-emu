@@ -653,6 +653,9 @@ address,kind,name,module,level,evidence
 0x080d74c0,thumb,aud_mux_size_get,audio,L1,inferred: from its code
 0x080ef574,arm,filter_band_design,audio,L2,"int (*band, rate, *numbers, *gain): a biquad for one band, with gains in tenths of a dB from -72.0 to +18.0; gain 0x1000 and first number 0x4000 for one that does nothing; halves numbers too large for 16 bits and doubles the gain instead; 1, or 0 for what it can't do; observed: runs; inferred: the rest, from its code"
 0x080ef8fc,arm,filter_first_design,audio,L2,"int (*settings, q, rate, *numbers, *gain): the same for the first filter, which has two shelves or cuts what is low; observed: runs; inferred: the rest, from its code"
+0x080efe98,arm,audio_record_get,audio,L2,"void *(which): the record of speech settings 1 to 4 in memory, 0xc6 bytes, or 0; inferred: from its code"
+0x080efeb4,arm,audio_record_put,audio,L2,"int (which, *record): writes one there; 0, or 0xff for no such number; inferred: from its code"
+0x080eff70,arm,audio_record_count_get,audio,L2,int (void): 4: how many there are; inferred: from its code
 0x080f2f68,thumb,aud_dsp_channel_open,audio,L1,inferred: from its code and what it calls
 0x080f2f72,thumb,aud_dsp_channel_start,audio,L1,inferred: from its code and what it calls
 0x080f2f9e,thumb,aud_dsp_channel_state_check,audio,L1,inferred: from its code and what it calls
