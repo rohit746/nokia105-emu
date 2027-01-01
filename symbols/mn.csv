@@ -145,7 +145,7 @@ address,kind,name,module,level,evidence
 0x081f4ee0,thumb,mn_sim_files_to_read_set,mn,L2,void (sim): notes the files to read once the SIM is ready; inferred: from its code
 0x081f4f20,thumb,mn_provider_name_take,mn,L2,"void (sim, *to): the name of the operator as the SIM has it (51.011 10.3.11); inferred: from its code"
 0x081f4f74,thumb,mn_text_length_find,mn,L3,"int (kind, *text, *size): cuts a name at its end: 255, or an empty pair of bytes for 16 bit text; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
-0x081f4fd0,thumb,mn_network_name_choose,mn,L3,"void (sim, *to): the name of the network: the one that it sent, or the SIM's, when at home; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4f74; inferred: the rest, from its code"
+0x081f4fd0,thumb,mn_network_name_choose,mn,L3,"void (sim, *to): the name of the network: the one that it sent, or at home the name that the SIM has by CPHS (0x0807f46a); observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4f74; inferred: the rest, from its code"
 0x081f5106,thumb,mn_network_names_fill,mn,L3,"void (sim, *to): which names to show: the operator's from the SIM, the network's, or both, as the SIM says; some networks of country 234 show both; observed: tools/stack_runs.py ""the phone registers"": calls 0x081f4fd0, 0x081f4f20; inferred: the rest, from its code"
 0x081f5236,thumb,mn_home_plmn_store,mn,L3,"int (sim, network, digits): whether a network is the SIM's own or one that counts as such; if that changed, tells mobility; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
 0x081f5278,thumb,mn_network_status_send,mn,L3,"void (sim, what): gives the phone the state of the network: service, network, area, cell, names (0x700); observed: tools/stack_runs.py ""the phone registers"": calls 0x081f5106, 0x081f92d4; inferred: the rest, from its code"
@@ -294,8 +294,8 @@ address,kind,name,module,level,evidence
 0x081f920e,thumb,mn_event_70e_notify,mn,L2,void (*data): event 0x70e of service 7: the answer to a choice of network; inferred: from its code
 0x081f921e,thumb,mn_event_70d_notify,mn,L2,void (*data): event 0x70d: the list of networks; inferred: from its code
 0x081f922e,thumb,mn_event_70c_notify,mn,L2,void (*data): event 0x70c: the answer about a PIN; inferred: from its code
-0x081f923e,thumb,mn_event_709_notify,mn,L2,"void (sim, on, set): event 0x709: whether only fixed numbers may be dialled; inferred: from its code"
-0x081f925a,thumb,mn_event_70a_notify,mn,L2,"void (sim, on, set): event 0x70a: the same for the SIM's barred numbers; inferred: from its code"
+0x081f923e,thumb,mn_event_709_notify,mn,L2,"void (sim, on, possible): event 0x709: how fixed dialling stands after it was switched or a refresh; inferred: from its code"
+0x081f925a,thumb,mn_event_70a_notify,mn,L2,"void (sim, on, possible): event 0x70a: how fixed dialling stands when the SIM was read; inferred: from its code"
 0x081f9274,thumb,mn_event_703_notify,mn,L2,"void (sim, which, blocked): event 0x703: the SIM wants its PIN, or its PUK, with the tries left; inferred: from its code"
 0x081f92ae,thumb,mn_event_701_notify,mn,L2,"void (*data): event 0x701: the SIM is ready, with what it holds; inferred: from its code"
 0x081f92be,thumb,mn_event_702_notify,mn,L2,"void (sim, cause): event 0x702: the SIM can't be used, and why; inferred: from its code"
@@ -323,7 +323,7 @@ address,kind,name,module,level,evidence
 0x081f955e,thumb,mn_event_727_notify,mn,L2,void (sim): event 0x727: 0x1396 came; inferred: from its code
 0x081f9572,thumb,mn_event_728_notify,mn,L2,"void (sim, value): event 0x728: how the phone book of the SIM stands; inferred: from its code"
 0x081f958a,thumb,mn_event_716_notify,mn,L2,void (*data): event 0x716: names and time of the network; inferred: from its code
-0x081f959a,thumb,mn_event_729_notify,mn,L2,"void (sim, value): event 0x729: the SIM's customer service profile was read, with a value from it; inferred: from its code"
+0x081f959a,thumb,mn_event_729_notify,mn,L2,"void (sim, value): event 0x729: whether the SIM has anything by the operators' common specification (CPHS): its information, a profile or a name; inferred: from its code"
 0x081f95b8,thumb,mn_entry_670_set_call,mn,L3,"int (sim, value): 0x081f95d4, and 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081f95d4; inferred: the rest, from its code"
 0x081f95d4,thumb,mn_entry_4303670_set,mn,L2,"void (sim, value): keeps a flag for the messages of a SIM; inferred: from its code"
 0x08239158,thumb,mncall_end_request_make,mn,L3,"int (sim, call, cause, value, *text): sends T_P_MN 0x13dc: hang up; 1 for a wrong call; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0; inferred: the rest, from its code"
