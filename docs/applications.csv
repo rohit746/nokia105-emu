@@ -280,9 +280,6 @@ settings,0x0802709c,window,26:0130,open 26:0130; s; R,"ran; open: opens 26:0130,
 settings,0x080271cc,window,26:00d9,open 26:00d9; s; R,"ran; open: opens 26:00d9, reads 0xd9e 0xd9f 0xda0 0xda1, texts 0004; s: reads 0xd9d"
 settings,0x080272ba,window,26:00db,open 26:00db; s; R,"ran; open: opens 26:00db, texts 0364; s: opens 26:00dd, writes 0xdb1, reads 0xdb1 0x294 0x2d0 0x195, texts 0004; R: writes 0x2d0"
 settings,0x0802737e,window,26:00dd,open 26:00dd; s; R,"ran; open: opens 26:00dd, writes 0xdb1, reads 0xdb1 0x294 0x2d0 0x195, texts 0004; R: writes 0x2d0"
-settings,0x08027836,window,26:00e8,open 26:00e8; s; R,"ran; open: opens 26:00e8, writes 0xd9d, texts 0004; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
-settings,0x0802784e,window,26:00e9,open 26:00e9; s; R,"ran; open: opens 26:00e9, writes 0xd9d, reads 0xd32, texts 0004; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
-settings,0x08027866,window,26:00ea,open 26:00ea; s; R,"ran; open: opens 26:00ea, texts 0004; s: writes 0xd9d; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
 settings,0x08027c8a,window,26:010f,open 26:010f; s; R,"ran; open: opens 26:010f, texts 0366; s: opens 26:00ea, texts 0004; R: writes 0xd9d"
 settings,0x0804b638,code,*#8378*733425*1# *#8378*733425*0#,dial *#8378*733425*1#c,"ran; dial: opens 0006 28:0004, writes 0xd91, reads 0x297 0xda7 0x298, texts 0399 039a 0008"
 settings,0x0804ba0a,window,26:0082,open 26:0082; s; R,"ran; open: opens 26:0082, writes 0xd6f 0x2bf 0xd71, reads 0xd6f 0x2bf 0xd71, texts 0010; s: opens 0020, texts 0004"
@@ -405,9 +402,7 @@ settings,0x08195644,window,26:00fd,open 26:00fd; s; R,"ran; open: opens 26:00fd,
 settings,0x081958a0,window,26:00ae,open 26:00ae; s; R,"ran; open: opens 26:00ae, texts 0353 0004; s: opens 28:0004"
 settings,0x08195aae,window,26:00fe,open 26:00fe; s; R,"ran; open: opens 26:00fe, texts 0366; s: writes 0xd6c; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
 settings,0x081d4ef2,item,06:0028/06:00fc,open 06:0071@0x0829e3b8; choose 06:0028/06:00fc; s,"ran; open: opens 06:0071, writes 0x2d1 0xdb1, reads 0x2d1 0xdb1 0x294, texts 06:003d 06:003e 06:0040 038d; choose: opens 02:0007, texts 03a9"
-settings,0x081d75d4,window,26:006f,open 26:006f; s; R,"ran; open: opens 26:006f; s: writes 0xd9d; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
 settings,0x081d76dc,window,26:006e,open 26:006e; s; R,"ran; open: opens 26:006e, texts 0353"
-settings,0x081d7828,window,26:0073,"open 26:0073 [0,0x26028c]; s; R",ran; open: opens 26:0073; s: opens 26:006f
 settings,0x081d8b3e,item,06:0003/06:0021 06:0006/06:0088 06:000a/06:0088 06:000b/06:0088 06:000c/06:0088 06:0011/06:0088,call 0x081d8b3e,"ran; call: gives 0x0, writes 0xd8e, reads 0xd8e"
 settings,0x081da33c,window,26:0030,open 26:0030; s; R,"ran; open: opens 26:0030, texts 26:0002 26:00e0 038d; s: opens 26:0033"
 settings,0x081da3cc,line,009a/26:0002,open 0003; call 0x081da3cc; s,"ran; open: opens 0003, writes 0xdaf 0xdb0, reads 0xdaf, texts 03f6 03c3 26:0113 03fa 0406 038d; call: gives 0x1120011, opens 26:0030, texts 26:0002 26:00e0; s: opens 26:0033"
@@ -880,10 +875,15 @@ factory and engineering,0x081d492c,window,0f:001e,open 0f:001e; s; R,"ran; open:
 factory and engineering,0x081d4b60,window,0f:001c,open 0f:001c; s; R,"ran; open: opens 0f:001c, texts 0f:0006 0f:0002; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
 factory and engineering,0x081d4c32,code,#*8378#47276#,dial #*8378#47276#,"ran; dial: opens 0006, reads 0x297 0xda7 0x298, texts 0399 039a"
 audio and ringtones,0x0802781e,window,26:00e7,open 26:00e7; s; R,"ran; open: opens 26:00e7, writes 0xd9d, texts 0004; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
+audio and ringtones,0x08027836,window,26:00e8,open 26:00e8; s; R,"ran; open: opens 26:00e8, writes 0xd9d, texts 0004; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
+audio and ringtones,0x0802784e,window,26:00e9,open 26:00e9; s; R,"ran; open: opens 26:00e9, writes 0xd9d, reads 0xd32, texts 0004; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
+audio and ringtones,0x08027866,window,26:00ea,open 26:00ea; s; R,"ran; open: opens 26:00ea, texts 0004; s: writes 0xd9d; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
 audio and ringtones,0x08027896,window,26:010e,open 26:010e; s; R,ran; open: opens 26:010e; s: opens 0077
 audio and ringtones,0x08027b8c,window,26:00e4,open 26:00e4; s; R,"ran; open: opens 26:00e4; s: opens 26:00e7, writes 0xd9d, texts 0004"
 audio and ringtones,0x081d7244,window,26:006c,open 26:006c; s; R,ran; open: opens 26:006c; s: opens 26:006d
 audio and ringtones,0x081d7338,window,26:006d,open 26:006c; s; s,ran; open: opens 26:006c; s: opens 26:006d; s: opens 26:006e
+audio and ringtones,0x081d75d4,window,26:006f,open 26:006f; s; R,"ran; open: opens 26:006f; s: writes 0xd9d; R: opens 12:0003, writes 0xd6f, reads 0xd6f, texts 26:00eb 12:0002 12:0003 12:0004 038d"
+audio and ringtones,0x081d7828,window,26:0073,"open 26:0073 [0,0x26028c]; s; R",ran; open: opens 26:0073; s: opens 26:006f
 audio and ringtones,0x081d7a50,item,26:0001/26:0024,open 26:00db@0x0829ca14; choose 26:0001/26:0024; s,"ran; open: opens 26:00db, texts 0364; choose: opens 26:006c; s: opens 26:006d"
 audio and ringtones,0x0821f68e,window,26:0002,open 26:0002; s; R,"ran; open: opens 26:0002, texts 26:000d 26:0017 26:00eb 26:000e 26:000f 038d; s: opens 26:0005, texts 26:0015 26:0016 26:0018 26:0019 26:001a 26:001b"
 audio and ringtones,0x0821f7a4,line,26:0051/26:0003,open 26:0001; call 0x0821f7a4; s,"ran; open: opens 26:0001, writes 0xda2, reads 0xda2, texts 26:0003 26:0004 26:0005 26:0006 038d; call: gives 0x1120011, opens 26:0002, texts 26:000d 26:0017 26:00eb 26:000e 26:000f; s: opens 26:0005, texts 26:0015 26:0016 26:0018 26:0019 26:001a 26:001b"

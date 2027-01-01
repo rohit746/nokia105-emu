@@ -102,7 +102,7 @@ APPLICATIONS = {
     "factory and engineering": ("engineering", "factory", "at", "pc"),
 }
 SHARED = "shared"               # popups and the like, which belong to none
-TONES = re.compile(r"settings_(old_)?(tones?|ring|volume|file_tones?|sound)")      # those of the settings that are about sound
+TONES = re.compile(r"settings_(old_)?((message|alarm|key|file)_)?(tone|ring|volume|sound)")      # those of the settings that are about sound
 AUDIO = "audio and ringtones"
 
 

@@ -21,7 +21,7 @@ that goes in there and shows what it does.
 | phone book | 56 | 29 | 50 | 56 | 0 |
 | messages | 142 | 82 | 116 | 142 | 0 |
 | calls | 79 | 29 | 50 | 74 | 5 |
-| settings | 169 | 104 | 140 | 164 | 5 |
+| settings | 164 | 99 | 140 | 159 | 5 |
 | clock and calendar | 60 | 30 | 49 | 59 | 1 |
 | radio | 18 | 8 | 12 | 18 | 0 |
 | torch | 2 | 1 | 2 | 2 | 0 |
@@ -30,7 +30,7 @@ that goes in there and shows what it does.
 | tools | 54 | 43 | 50 | 54 | 0 |
 | home | 33 | 12 | 17 | 33 | 0 |
 | factory and engineering | 175 | 120 | 160 | 167 | 8 |
-| audio and ringtones | 8 | 6 | 13 | 8 | 0 |
+| audio and ringtones | 13 | 11 | 13 | 13 | 0 |
 | shared | 14 | 13 | 1 | 5 | 9 |
 | **all** | 902 | 542 | 738 | 872 | 30 |
 
