@@ -25,7 +25,7 @@ one, and what the code does.
 | before | 17,347 | 12,029 | 248 | 1,108 | 2,659 | 1,303 |
 | now | 17,350 | 0 | 0 | 12,205 | 3,842 | 1,303 |
 | with the decoders ([DECODERS.md](DECODERS.md)) | 17,350 | 0 | 0 | 11,238 | 4,273 | 1,839 |
-| with the entry points of the applications ([APPLICATIONS.md](APPLICATIONS.md)) | 17,351 | 0 | 0 | LEFT | TWO | THREE |
+| with the entry points of the applications ([APPLICATIONS.md](APPLICATIONS.md)) | 17,351 | 0 | 0 | 10,488 | 5,024 | 1,839 |
 
 The four more are a jump stub nothing calls, the handlers of two timers, which the
 build finds now that the code around them has rows, and a handler of signals that only a
