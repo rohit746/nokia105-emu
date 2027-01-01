@@ -2,7 +2,7 @@ address,kind,name,module,level,evidence
 0x0430117c,label,password_flag_stay,popup,L1,inferred: 0x0804d3ae sets it; with it and 1 at 0x0430117e the window isn't closed by the back key
 0x0430117e,label,password_sim_kind,popup,L1,inferred: 0x0804d3b6 sets it and 0x0804d3be returns it
 0x04304725,label,time_days_in_month,popup,L1,inferred: 0x080a3314 writes how many days the month has
-0x08005198,thumb,popup_window,popup,L1,"int (window, message, argument): the windows 0x12, 0x13, 0x16 and others: a text, a question or a wait; asks the caller's function first; inferred: from what it calls and the texts it shows"
+0x08005198,thumb,popup_window,popup,L2,"int (window, message, argument): the function of every note, question and wait that code makes, among them windows 0x12, 0x13 and 0x16: asks the caller's function first and gives its answer; a wait stands for its time, by the timer at +8, and a note of kind 7 is drawn again every 500 ms; frees the data when it closes; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0804cf3c,thumb,password_window_fill,popup,L2,"void (void): places title, text and input of the password window and shows the text; inferred: from its code"
 0x0804d002,thumb,password_window_close,popup,L2,void (void): frees its text and closes it; inferred: from its code
 0x0804d01e,thumb,password_window,popup,L2,"int (window, message, argument): the window: asks the caller's function first, keeps the focus on the input, and gives the code to the caller with the select key; inferred: from its code"
