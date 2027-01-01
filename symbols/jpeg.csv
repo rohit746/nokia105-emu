@@ -86,171 +86,179 @@ address,kind,name,module,level,evidence
 0x0407fa8c,arm,jpeg_clock_on_2,jpeg,L3,"void (void): jumps to 0x08281734, the clock and the reset of the picture block; observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x8d200040 and 0x8b00004c"
 0x040a13b8,label,capture_functions,jpeg,L1,"observed: eight pairs of an interrupt of the picture block and its function: 0 to 6 and 10, from 0x0405a91c on"
 0x04303515,label,convert_is_taken,jpeg,L1,observed: 1 while the converter's caller has the picture block; 0x04059c14 sets it and 0x04059c44 clears it
+0x04305d70,label,jpeg_semaphores,jpeg,L1,"inferred: the handles of JPEG_DEC_ENC_SEMAP and, behind it, JPEG_FREE_RES_SEMAP, which 0x080cc586 makes"
+0x043072d0,label,jpeg_source_function,jpeg,L1,"inferred: the function that reads a file for the library, which 0x08264936 keeps and 0x08264902 calls"
 0x043072f4,label,jpeg_thread_id,jpeg,L1,"inferred: the id of the task T_JPEG, -1 for none, as 0x0407a060 uses it"
 0x04308278,label,jpeg_thread_state,jpeg,L1,observed: the state of the picture that T_JPEG works on; 0x0407f8fc to 0x0407f9ec look at it
+0x04308c78,label,jpeg_state_address,jpeg,L1,"inferred: where the decoder's tables and sizes are, set by 0x08105a4a"
+0x04308c84,label,jpeg_symbols_for_block,jpeg,L1,inferred: the 162 words of symbols that 0x0828da6a sorts for 0x20202000
 0x0433377c,label,capture_state,jpeg,L1,"observed: the state of the code that takes and converts pictures: first the address of the block, 0x20200000, then its settings; 0x0800f774 reads the camera's from it"
 0x043687d4,label,convert_state,jpeg,L1,"observed: the state of the converter; 0x04059b80 goes on from it, and the functions to call are at +0x8c to +0xb0"
 0x043687e0,label,convert_path,jpeg,L1,observed: the part of the state at 0x043687d4 that 0x0405a394 keeps its settings in
 0x04368890,label,convert_registers_copy,jpeg,L1,"observed: 0x200 bytes: the block's registers as 0x04059800 leaves them; no code but that names the place, and no run reads it"
+0x0438c68c,label,jpeg_decoder_state,jpeg,L1,"inferred: the driver's state of a decoding, 0x2cc bytes, cleared by 0x080cc29c"
+0x0438c958,label,jpeg_encoder_state,jpeg,L1,"inferred: the same of an encoding, 0x158 bytes, cleared by 0x080cc172"
+0x04397ba0,label,jpeg_encoder_tables,jpeg,L1,"inferred: the encoder's tables and sizes, 0x238 bytes, cleared by 0x0810692c"
 0x0800f774,thumb,capture_setup,jpeg,L2,"void (void): gives the picture block its camera's settings from the state at 0x0433377c (0x04059d84), and the four pins 0x8c00015c, 0x8c000170, 0x8c000164 and 0x8c000178 the function for that camera's bus; inferred: from its code"
 0x0800f8c4,thumb,capture_start,jpeg,L2,"void (kind, how): starts taking pictures with the block: state 3 (0x04059c7c), the camera's settings (0x04059d84), the sizes, formats and buffers (0x0405a394), then 0x04059800; inferred: from its code"
 0x080102b6,thumb,convert_first_start,jpeg,L2,"void (void): starts converting a picture, or its first slice, from the settings at 0x0433377c: resets the converter (0x04059138), state 6, sizes, formats and buffers (0x0405a394), then 0x04059800; inferred: from its code"
 0x0801042a,thumb,convert_slice_start,jpeg,L2,"void (void): the same for the next slice, without the reset; inferred: from its code"
 0x080128b0,thumb,convert_slice_done,jpeg,L2,"void (*picture): the end of a slice: +0x16 has how many lines the converter gave so far, so those since the last time are new; copies them from the start of the buffer to behind the ones before, and starts the next slice (0x0801042a) while lines are missing; inferred: from its code"
 0x08013690,thumb,capture_open,jpeg,L2,"void (void): the first values of 0x0433377c, with the block at 0x20200000, the locks for it, and the rate of the converter's clock by 0x040592d4, in 0x8d200040 or, on chips with other numbers than this one's, 0x8b000040; 0x080137b2 calls it at its start; inferred: from its code"
-0x080cbe80,thumb,jpeg_semaphore_get,jpeg,L1,inferred: from its code and what it calls
-0x080cbeaa,thumb,jpeg_semaphore_put,jpeg,L1,inferred: from its code and what it calls
-0x080cbed6,thumb,jpeg_result_convert,jpeg,L1,inferred: from its code and what it calls
-0x080cbf34,thumb,jpeg_free_semaphore_get_call,jpeg,L1,inferred: from its code and what it calls
-0x080cbf3c,thumb,jpeg_free_semaphore_put_call,jpeg,L1,inferred: from its code and what it calls
-0x080cbf44,thumb,jpeg_place_438c68c_get,jpeg,L1,inferred: from its code: gives that address; what the value means is not known
-0x080cbf48,thumb,jpeg_decode_end,jpeg,L1,inferred: from its code and what it calls
-0x080cbf90,thumb,jpeg_head_information_get,jpeg,L1,inferred: from its code and what it calls
-0x080cc0cc,thumb,jpeg_decode_parts_begin,jpeg,L1,inferred: from its code and what it calls
-0x080cc148,thumb,jpeg_decode_parts_begin_locked,jpeg,L1,inferred: from its code and what it calls
-0x080cc16e,thumb,jpeg_place_438c958_get,jpeg,L1,inferred: from its code: gives that address; what the value means is not known
-0x080cc172,thumb,jpeg_encode_picture,jpeg,L1,inferred: from its code and what it calls
-0x080cc25c,thumb,jpeg_encode_picture_locked,jpeg,L1,inferred: from its code and what it calls
-0x080cc298,thumb,jpeg_place_438c68c_get_0cc298,jpeg,L1,inferred: from its code: gives that address; what the value means is not known
-0x080cc29c,thumb,jpeg_file_to_rgb,jpeg,L1,inferred: from its code and what it calls
+0x080cbe80,thumb,jpeg_semaphore_get,jpeg,L3,"void (take): takes the semaphore JPEG_DEC_ENC_SEMAP, in a thread only; waits without end; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x080cbeaa,thumb,jpeg_semaphore_put,jpeg,L3,"void (take): gives it back, unless it is free already; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x080cbed6,thumb,jpeg_result_convert,jpeg,L3,"int (result): the number that the applications get for one of the driver's 29 results: 0 and 1 stay, 2 gives 3, 3 gives 4, 4 gives 5, 5 gives 8, 6 gives 11, 7 gives 12, 8 gives 2, 10 gives 6, 13 to 19 give 7, 20 gives 3, 21 to 24 and 27 give 10, 9, 11, 12, 25, 26 and 28 give 9, others 0xff; observed: tools/media_runs.py shrink: returns 0x0; inferred: the rest, from its code"
+0x080cbf34,thumb,jpeg_free_semaphore_get_call,jpeg,L3,"void (void): 0x080cc612; observed: tools/media_runs.py pictures: calls 0x080cc612; inferred: the rest, from its code"
+0x080cbf3c,thumb,jpeg_free_semaphore_put_call,jpeg,L3,"void (void): 0x080cc634; observed: tools/media_runs.py pictures: calls 0x080cc634; inferred: the rest, from its code"
+0x080cbf44,thumb,jpeg_place_438c68c_get,jpeg,L3,"void *(void): the decoder's state at 0x0438c68c, 0x2cc bytes; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080cbf48,thumb,jpeg_decode_end,jpeg,L3,"int (void): ends a decoding in parts: closes the driver if the block did it, and frees the semaphore; 0; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080cc612, 0x080cbeaa, 0x080cc634; inferred: the rest, from its code"
+0x080cbf90,thumb,jpeg_head_information_get,jpeg,L3,"int (*{data, size, file, buffer, its size}, *{width, height, ...}): reads the heads of a JPEG or SJPG: size, kind of sampling, whether it is in passes, and where a small picture is in it; 0, or 9 when it is none; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08260644, 0x08260614, 0x080cbed6; inferred: the rest, from its code"
+0x080cc0cc,thumb,jpeg_decode_parts_begin,jpeg,L3,"int (*request, *result): starts making a smaller JPEG of one: the library does all of it (0x08264aca) when two words of the request at +0x3c and +0x40 ask for that or the block can't (0xd), else the block makes the first part (0x08263644); 0, 1 when it is busy, or an error; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08264aca; inferred: the rest, from its code"
+0x080cc148,thumb,jpeg_decode_parts_begin_locked,jpeg,L3,"int (*request, *result): 0x080cc0cc under the semaphore; observed: tools/media_runs.py shrink: returns 0x0, calls 0x080cbe80, 0x08260bf4, 0x080cc0cc first; inferred: the rest, from its code"
+0x080cc16e,thumb,jpeg_place_438c958_get,jpeg,L3,"void *(void): the encoder's state at 0x0438c958, 0x158 bytes; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080cc172,thumb,jpeg_encode_picture,jpeg,L2,"int (*request, *result): makes a JPEG of a picture with the block: checks format and size, opens the driver and has 0x0826329a do it; 0, 1 when it is busy, 2 for a size or a memory that is missing, or an error; inferred: from its code"
+0x080cc25c,thumb,jpeg_encode_picture_locked,jpeg,L2,"int (*request, *result): 0x080cc172 under the semaphore; inferred: from its code"
+0x080cc298,thumb,jpeg_place_438c68c_get_0cc298,jpeg,L3,"void *(void): the decoder's state again, 0x0438c68c; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x080cc29c,thumb,jpeg_file_to_rgb,jpeg,L3,"int (*request, *result): decodes a JPEG of any kind: looks at its heads first; one in passes, or any when the request has two sizes at +0x3c, goes to the library (0x08264936), up to 1,920,000 dots, the others to the block (0x08263058); 0, 1 when it is busy, 7 for a damaged head, or an error; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260a08, 0x08263058, 0x08264936; inferred: the rest, from its code"
 0x080cc3b4,thumb,jpeg_file_decode,jpeg,L2,"int (*{data, size, corner, size of the part, size to give, memory, its size, target, its size, kind, format}, *result): decodes a part of any JPEG and scales it, by T_JPEG (0x04079e04); 0, or how it failed; inferred: from its code, and it did so with pictures of our own"
-0x080cc3e2,thumb,jpeg_decode_picture,jpeg,L1,inferred: from its code and what it calls
-0x080cc558,thumb,jpeg_decode_picture_locked,jpeg,L1,inferred: from its code and what it calls
-0x080cc586,thumb,jpeg_semaphores_create,jpeg,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080cc5c0,thumb,jpeg_priority_set,jpeg,L1,inferred: from its code and what it calls
-0x080cc5ce,thumb,jpeg_decode_step,jpeg,L1,inferred: from its code and what it calls
-0x080cc606,thumb,jpeg_state_word_get,jpeg,L1,inferred: from its code
-0x080cc612,thumb,jpeg_free_semaphore_get,jpeg,L1,inferred: from its code and what it calls
-0x080cc634,thumb,jpeg_free_semaphore_put,jpeg,L1,inferred: from its code and what it calls
+0x080cc3e2,thumb,jpeg_decode_picture,jpeg,L3,"int (*{data, size, target, ...}, *result): decodes a JPEG or an SJPG of the resources, of which it makes a whole file first when the block can't take it as it is, with interrupts off and without T_JPEG (0x080fea56); 0, 1 when it is busy, 9 for less than 13 bytes, or an error; observed: tools/media_runs.py shrink: returns 0x0, reaches 0x20200000, 0x20200000, 0x8d200040, calls 0x08260614, 0x08264268, 0x080cbed6; inferred: the rest, from its code"
+0x080cc558,thumb,jpeg_decode_picture_locked,jpeg,L3,"int (*request, *result): 0x080cc3e2 under both semaphores; observed: tools/media_runs.py shrink: returns 0x0, reaches 0x20200000, 0x20200000, 0x8d200040, calls 0x080cc612, 0x080cbe80, 0x08260bf4 first; inferred: the rest, from its code"
+0x080cc586,thumb,jpeg_semaphores_create,jpeg,L3,"void (void): makes the semaphores JPEG_DEC_ENC_SEMAP and JPEG_FREE_RES_SEMAP, at 0x04305d70, and opens the driver's thread; observed: tools/media_runs.py shrink: calls 0x04079c94; inferred: the rest, from its code"
+0x080cc5c0,thumb,jpeg_priority_set,jpeg,L3,"int (priority): sets the priority of T_JPEG; 0, or 0xff; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0407a060; inferred: the rest, from its code"
+0x080cc5ce,thumb,jpeg_decode_step,jpeg,L3,"int (*{size, kind, ...}, *size): how much memory the decoding of a picture needs, by the block (0x08263246) or the library (0x08264bdc); 0, or 9 for another kind; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08263246, 0x08264bdc; inferred: the rest, from its code"
+0x080cc606,thumb,jpeg_state_word_get,jpeg,L3,"int (void): what goes on: 0 nothing, 1 a decoding, 2 an encoding, 5 one of the resources; for 3 the word after it; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x080cc612,thumb,jpeg_free_semaphore_get,jpeg,L3,"void (void): takes the semaphore JPEG_FREE_RES_SEMAP, in a thread only; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x080cc634,thumb,jpeg_free_semaphore_put,jpeg,L3,"void (void): gives it back; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
 0x080fe308,thumb,jpeg_convert_software,jpeg,L2,"void (*job, *result): for the two formats that it knows, 8 and 0xb at +0x24, a converter in software, 0x080fe558 for the first; inferred: from its code"
 0x080fe558,thumb,jpeg_convert_rgb565,jpeg,L2,"void (*job, *size): gives the planes and the rectangle of a job to a converter by the sampling at +0xc, 0x0407a94c or one of two others; inferred: from its code"
 0x080fe814,thumb,vlc_start,jpeg,L2,"void (which): clears bits 30 and 31 of 0x20210400 and sets one of them: the decoder, or its other direction; inferred: from its code"
 0x080fe82e,thumb,vlc_stop,jpeg,L2,void (which): clears that bit; inferred: from its code
 0x080fe844,thumb,mbio_buffer_done,jpeg,L2,void (which): sets a bit of 0x20211810: one of the two output buffers is read; inferred: from its code
 0x080fe852,thumb,dcam_wait_idle,jpeg,L3,"int (void): waits until bit 0 of 0x20200068 is clear, 2 million reads at most; 0 when it isn't; observed: tools/drivers.py tour: reads 0x20200068, returns 0x1"
-0x080fe888,thumb,jpeg_header_read,jpeg,L1,inferred: from its code and what it calls
+0x080fe888,thumb,jpeg_header_read,jpeg,L3,"int (*picture): reads the heads of a JPEG (0x081065c4) or an SJPG (0x0810662c) into a new state (0x08105a4a), and notes where the coded picture starts; 0, or 0xff; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08105ec2, 0x08105a4a, 0x08105a44 first; inferred: the rest, from its code"
 0x080fe908,thumb,jpeg_decode_setup,jpeg,L3,"int (*job): sets the block up for a picture: the header, then the block's registers (0x08105b94, 0x08105c22), the Huffman symbols (0x082817a2) and the quantisation tables (0x08105ac0); observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x20200024 and 0x8d200040, returns 0x0"
 0x080fe98e,thumb,jpeg_decode_part_start,jpeg,L3,"int (what, *size, ...): sets the decoder up for a picture that comes in pieces; observed: tools/drivers.py ""settings wallpaper"": writes 0x20200064, 0x20210004 and 0x20210400 first, reads 0x20200064 and 0x20210418, returns 0x0"
 0x080fea16,thumb,jpeg_decode_part_end,jpeg,L2,"void (*bytes, ...): waits for bit 2 of 0x20211810 and keeps where the decoder stopped, 0x20210870 and the two words behind it; inferred: from its code"
 0x080fea56,thumb,jpeg_decode_bands,jpeg,L3,"int (rows, *settings, *out): has the block decode band by band: sets how many blocks a band has at 0x2021180c, starts it, and waits for each buffer by 0x20211808; -1 for an error of the stream; observed: tools/drivers.py tour: writes 0x20210004, 0x20210400 and 0x20210870 first, reads 0x20210418 and 0x81000008, returns 0x0"
 0x080feb6a,label,,jpeg,L0,"observed: in 0x080fea56, its loop over the bands, for 0x20211810"
 0x080fec86,label,,jpeg,L0,"observed: in 0x080fea56, near its end"
-0x080fed40,thumb,jpeg_encode_begin,jpeg,L1,inferred: from its code and what it calls
+0x080fed40,thumb,jpeg_encode_begin,jpeg,L2,"int (*picture): starts an encoding: sizes and tables (0x0810692c), the registers of the block (0x08106750 and what follows it); 0, or an error; inferred: from its code"
 0x080fedba,thumb,jpeg_encode_rows,jpeg,L2,"int (width, height): lets the block encode the next rows and waits for them; inferred: from its code"
 0x080fee2a,thumb,jpeg_encode_header,jpeg,L2,int (void): writes the markers of a JPEG file through the bit stream at 0x20210408; inferred: from its code
 0x080fee7a,thumb,jpeg_encode_end,jpeg,L2,"int (void): waits for the encoder, writes the end marker and waits for the block; inferred: from its code"
 0x080feec4,thumb,jpeg_encode_size,jpeg,L2,int (void): ends a piece and works out how many bytes the bit stream wrote; inferred: from its code
-0x08105a40,thumb,jpeg_place_4397ba0_get,jpeg,L1,inferred: from its code: gives that address; what the value means is not known
-0x08105a44,thumb,jpeg_word_4308c78_get,jpeg,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
-0x08105a4a,thumb,jpeg_state_make,jpeg,L1,inferred: from its code and what it calls
-0x08105a74,thumb,jpeg_encode_tables_choose,jpeg,L1,inferred: from its code
-0x08105a90,thumb,jpeg_decode_state_set,jpeg,L1,inferred: from its code and what it calls
+0x08105a40,thumb,jpeg_place_4397ba0_get,jpeg,L2,void *(void): the encoder's tables and sizes at 0x04397ba0; inferred: from its code
+0x08105a44,thumb,jpeg_word_4308c78_get,jpeg,L3,"void *(void): those of the decoder, whose address is at 0x04308c78; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x08105a4a,thumb,jpeg_state_make,jpeg,L3,"void (void): makes them, 0x238 bytes cleared, and 160 bytes for the end of a buffer, from the picture's memory (0x08105e9c); observed: tools/media_runs.py shrink: calls 0x08105e9c; inferred: the rest, from its code"
+0x08105a74,thumb,jpeg_encode_tables_choose,jpeg,L2,"void (*state): chooses table 0 for Y and 1 for the colours, DC and AC; inferred: from its code"
+0x08105a90,thumb,jpeg_decode_state_set,jpeg,L3,"void (quality): for an SJPG: the two quantisation tables of its quality at 0x082caaa8 and 0x081553a8, and which component has which; observed: tools/media_runs.py shrink: calls 0x08105a44; inferred: the rest, from its code"
 0x08105ac0,thumb,jpeg_quant_load,jpeg,L3,"int (void): writes the quantisation tables, one for a grey picture and two for others, to 0x20200300 in the order at 0x082cb126; observed: tools/drivers.py tour: writes 0x20200000, 0x20200300 and 0x20200304 first, reads 0x20200000, returns 0x0"
 0x08105b02,label,,jpeg,L0,"observed: in 0x08105ac0, the start of the loop over the tables"
 0x08105b94,thumb,jpeg_dcam_setup,jpeg,L3,"void (void): the clock of the picture block, then where the decoder writes: the addresses of its buffers from 0x20200040 on; observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x20200024 and 0x8d200040"
 0x08105c22,thumb,jpeg_vlc_setup,jpeg,L3,"void (void): the size of the picture at 0x2020000c, the length of the stream, the number of blocks, the kind of sampling, and the start of the bit stream; observed: tools/drivers.py tour: writes 0x2020000c, 0x20210404 and 0x20210400 first"
-0x08105c94,thumb,jpeg_block_sizes_make,jpeg,L1,inferred: from its code and what it calls
-0x08105da6,thumb,jpeg_decode_parameters_set,jpeg,L1,inferred: from its code and what it calls
-0x08105e9c,thumb,jpeg_pool_alloc,jpeg,L1,inferred: from its code and what it calls
-0x08105ec2,thumb,jpeg_pool_init,jpeg,L1,inferred: from its code and what it calls
-0x08105ef8,thumb,jpeg_marker_find,jpeg,L1,inferred: from its code and what it calls
+0x08105c94,thumb,jpeg_block_sizes_make,jpeg,L3,"int (void): counts the size of an MCU and how many a picture has, from the sampling of its components; 0, or 0xff when there is none; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08105a44; inferred: the rest, from its code"
+0x08105da6,thumb,jpeg_decode_parameters_set,jpeg,L3,"int (*picture): copies what the caller wants into the state: buffers, function for bytes, scale; and has the MCU's blocks for a kind of sampling 0 to 6; 0, or 0xff; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08105a44, 0x08105c94; inferred: the rest, from its code"
+0x08105e9c,thumb,jpeg_pool_alloc,jpeg,L3,"void *(size): the next bytes of the picture's memory, a multiple of 4; an assertion when it is used up; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x08105ec2,thumb,jpeg_pool_init,jpeg,L3,"void (*{memory, size}): takes a piece of memory for 0x08105e9c and clears it; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x08105ef8,thumb,jpeg_marker_find,jpeg,L3,"int (*marker): reads up to the next marker, past 0xff as fill and 0xff 0x00; 1, or 0 at the end; observed: tools/media_runs.py pictures: returns 0x1, calls 0x0828d7dc; inferred: the rest, from its code"
 0x08105f36,thumb,jpeg_frame_read,jpeg,L2,"int (kind, *job): reads the header of a JPEG's frame: size, components, and the kind of sampling at +0x5c: 0 for 2x2 blocks of Y, 1 for 4x1, 2 for 1x1, 3 for 2x1, 4 for grey, 5 for 1x2, 6 for 1x4; 0, or 0xff for another; inferred: from its code"
-0x081060d8,thumb,jpeg_scan_header_read,jpeg,L1,inferred: from its code and what it calls
-0x081061fe,thumb,jpeg_huffman_tables_read,jpeg,L1,inferred: from its code and what it calls
-0x0810635a,thumb,jpeg_quant_tables_read,jpeg,L1,inferred: from its code and what it calls
+0x081060d8,thumb,jpeg_scan_header_read,jpeg,L3,"int (void): reads the head of a scan, SOS: which tables each component has; 0, or 0xff for more than 3 components or another order; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0828d838; inferred: the rest, from its code"
+0x081061fe,thumb,jpeg_huffman_tables_read,jpeg,L3,"int (void): reads Huffman tables, DHT, up to two of each kind; 0, or 0xff; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08105e9c, 0x0828d838; inferred: the rest, from its code"
+0x0810635a,thumb,jpeg_quant_tables_read,jpeg,L3,"int (void): reads quantisation tables of 8 bits, DQT, up to three; with a third the second and it must be equal; 0, or 0xff; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08105a44, 0x0828d838, 0x0828d7dc first; inferred: the rest, from its code"
 0x081064ca,thumb,jpeg_markers_read,jpeg,L2,"int (*job): goes through the segments of a JPEG up to the scan: tables, frame, and the interval of restarts, which it keeps at +0 of the decoder's state; the last marker, or 0 when one is wrong; inferred: from its code"
-0x081065c4,thumb,jpeg_headers_read,jpeg,L1,inferred: from its code and what it calls
-0x0810662c,thumb,jpeg_short_header_read,jpeg,L1,inferred: from its code and what it calls
-0x081066e2,thumb,jpeg_jfif_header_read,jpeg,L1,inferred: from its code and what it calls
+0x081065c4,thumb,jpeg_headers_read,jpeg,L3,"int (*picture): reads all up to the coded picture: SOI, markers (0x081064ca), the scan; 0, or 0xff; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08105ef8, 0x081064ca, 0x081060d8; inferred: the rest, from its code"
+0x0810662c,thumb,jpeg_short_header_read,jpeg,L3,"int (*picture): reads the 12 bytes of an SJPG: height, width, components and quality, for which it has tables of its own; 0, or 0xff; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08105a44, 0x0828d86c, 0x0828d838; inferred: the rest, from its code"
+0x081066e2,thumb,jpeg_jfif_header_read,jpeg,L3,"int (void): reads past APP0, keeping its first 14 bytes; 0, or 0xff; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0828d838, 0x0828d7dc; inferred: the rest, from its code"
 0x08106750,thumb,jpeg_encode_dcam_setup,jpeg,L2,void (void): the same as 0x08105b94 for encoding; inferred: from its code
 0x08106816,thumb,jpeg_encode_vlc_setup,jpeg,L2,void (void): the same as 0x08105c22 for encoding; inferred: from its code
 0x08106856,thumb,jpeg_encode_quant_load,jpeg,L2,"void (void): the quantisation tables for a quality, to 0x20200300; inferred: from its code"
-0x0810692c,thumb,jpeg_encode_parameters_set,jpeg,L1,inferred: from its code and what it calls
+0x0810692c,thumb,jpeg_encode_parameters_set,jpeg,L2,"int (*picture): checks a picture that is to be coded, 4:2:0 or 4:2:2 to begin with, and sets sizes, tables and restarts for it; 0, or an error; inferred: from its code"
 0x0810a5a8,thumb,bsm_byte_put,jpeg,L2,"void (byte): waits for room in the bit stream, bit 0 of 0x20210420, and writes 8 bits; inferred: from its code"
 0x0810a5cc,thumb,bsm_half_put,jpeg,L2,void (value): the same with 16 bits; inferred: from its code
 0x08110b20,thumb,register_poll,jpeg,L3,"int (*register, mask, value, count): reads a register until the bits of the mask have the value, 0, or as often as said, 1; observed: tools/drivers.py tour: reads 0x20210418 and 0x20200000, returns 0x0"
-0x082378cc,thumb,jpeg_encode_ycc422,jpeg,L1,inferred: from its code and what it calls
-0x08237942,thumb,rgb565_picture_to_ycc422,jpeg,L1,inferred: from its code and what it calls
-0x082379a0,thumb,jpeg_encode_ycc422_call,jpeg,L1,inferred: from its code and what it calls
+0x082378cc,thumb,jpeg_encode_ycc422,jpeg,L2,"int (*Y, *colours, width, height, *target, room): makes a JPEG of a picture in 4:2:2 with the block, quality 2, with 72 KB of memory for a while (0x080cc25c); its size, or 0; inferred: from its code"
+0x08237942,thumb,rgb565_picture_to_ycc422,jpeg,L2,"void (*ycc, *rgb565, width, height): turns a picture of 16 bits into 4:2:2, Y first and the colours behind it; inferred: from its code"
+0x082379a0,thumb,jpeg_encode_ycc422_call,jpeg,L2,"int (*Y, *colours, width, height, *target, room): 0x082378cc; inferred: from its code"
 0x08261894,label,,jpeg,L0,"inferred: by the kind of sampling, whether the decoder gives CbCr for each line, for every second one, or not at all"
-0x082648d4,thumb,jpeg_file_format_convert,jpeg,L1,inferred: from its code and what it calls
-0x08264902,thumb,jpeg_source_read,jpeg,L1,inferred: from its code and what it calls
-0x08264936,thumb,jpeg_file_decode_to_rgb,jpeg,L1,inferred: from its code and what it calls
-0x08264aa8,thumb,jpeg_quality_choose,jpeg,L1,inferred: from its code and what it calls
-0x08264aca,thumb,jpeg_file_decode_parts,jpeg,L1,inferred: from its code and what it calls
-0x08264bdc,thumb,jpeg_decode_step_size_get,jpeg,L1,inferred: from its code and what it calls
-0x0827e7a0,thumb,jpeg_reader_fill,jpeg,L1,inferred: from its code
-0x0827e7e8,thumb,jpeg_reader_position_get,jpeg,L1,inferred: from its code
-0x0827e832,thumb,jpeg_reader_position_set,jpeg,L1,inferred: from its code
-0x0827e894,thumb,jpeg_reader_byte_get,jpeg,L1,inferred: from its code and what it calls
-0x0827e8c6,thumb,jpeg_reader_word_get,jpeg,L1,inferred: from its code and what it calls
-0x0827e8fe,thumb,jpeg_reader_word_get_little,jpeg,L1,inferred: from its code and what it calls
-0x0827e936,thumb,jpeg_reader_long_get,jpeg,L1,inferred: from its code and what it calls
-0x0827e998,thumb,jpeg_reader_long_get_little,jpeg,L1,inferred: from its code and what it calls
-0x0827e9f8,thumb,jpeg_reader_skip,jpeg,L1,inferred: from its code and what it calls
-0x0827ea3c,thumb,jpeg_exif_entry_read,jpeg,L1,inferred: from its code and what it calls
-0x0827eb34,thumb,jpeg_exif_directory_read,jpeg,L1,inferred: from its code and what it calls
-0x0827ec38,thumb,jpeg_exif_head_parse,jpeg,L1,inferred: from its code and what it calls
-0x0827ecde,thumb,jpeg_exif_byte_order_read,jpeg,L1,inferred: from its code and what it calls
+0x082648d4,thumb,jpeg_file_format_convert,jpeg,L2,"int (result): the number that the callers of the library know for its error: 2 gives 3, 4 gives 13, 5 gives 14, 6 and 7 give 15, 8 gives 9; inferred: from its code"
+0x08264902,thumb,jpeg_source_read,jpeg,L2,"int (to, offset, size, *read): gives the library bytes of the file, by the function at 0x043072d0; how many; inferred: from its code"
+0x08264936,thumb,jpeg_file_decode_to_rgb,jpeg,L3,"int (*request, *result): has the library decode into RGB565, 32 bits or YCbCr 4:2:2: fills its request (0x082800ba) from that of 0x080cc3b4, with the memory given; 0, 2 for a format or a source it doesn't take, 3 when the memory is too small, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x082800ba; inferred: the rest, from its code"
+0x08264aa8,thumb,jpeg_quality_choose,jpeg,L3,"int (level): the quality in percent for a number: 30, 50, 75, 90 and 100 for 0 to 4, else 75; observed: tools/media_runs.py shrink: returns 0x64; inferred: the rest, from its code"
+0x08264aca,thumb,jpeg_file_decode_parts,jpeg,L3,"int (*request, *{width, height, *file, size}): makes a smaller JPEG of one with the library (0x082801a4): the size wanted, the quality by 0x08264aa8, and the memory given, at the start of which the file goes when no place for it is named; 0, or an error; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08264aa8, 0x082801a4; inferred: the rest, from its code"
+0x08264bdc,thumb,jpeg_decode_step_size_get,jpeg,L3,"int (*request, *size): how much memory the library needs for a picture: 200 KB to make a file, else 85 to 210 KB by the width that comes out; 0, or 14; observed: tools/media_runs.py pictures: returns 0x0, calls 0x082806d0; inferred: the rest, from its code"
+0x0827e7a0,thumb,jpeg_reader_fill,jpeg,L3,"void (*reader): fills a reader's buffer by its function, or takes data in memory once; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0827e7e8,thumb,jpeg_reader_position_get,jpeg,L3,"int (*reader): where in the file it reads; observed: tools/media_runs.py pictures: returns 0xa0; inferred: the rest, from its code"
+0x0827e832,thumb,jpeg_reader_position_set,jpeg,L3,"void (*reader, place): goes to a place, inside the buffer if it can; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0827e894,thumb,jpeg_reader_byte_get,jpeg,L3,"int (*reader, *byte): the next byte; 1, or 0 at the end; observed: tools/media_runs.py pictures: returns 0x1, calls 0x0827e7a0; inferred: the rest, from its code"
+0x0827e8c6,thumb,jpeg_reader_word_get,jpeg,L3,"int (*reader, *number): a number of 16 bits, high byte first; 1, or 0; observed: tools/media_runs.py pictures: returns 0x1, calls 0x0827e894; inferred: the rest, from its code"
+0x0827e8fe,thumb,jpeg_reader_word_get_little,jpeg,L2,"int (*reader, *number): the same, low byte first; 1, or 0; inferred: from its code"
+0x0827e936,thumb,jpeg_reader_long_get,jpeg,L2,"int (*reader, *number): a number of 32 bits, high byte first; 1, or 0; inferred: from its code"
+0x0827e998,thumb,jpeg_reader_long_get_little,jpeg,L2,"int (*reader, *number): the same, low byte first; 1, or 0; inferred: from its code"
+0x0827e9f8,thumb,jpeg_reader_skip,jpeg,L3,"int (*reader, count): skips bytes; 1, or 0 when the file ends; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x0827ea3c,thumb,jpeg_exif_entry_read,jpeg,L2,"int (*reader, *{byte, half word, word}, *entry): reads an entry of an EXIF directory: tag, kind, how many, and its value, or where it is when it is longer than 4 bytes; 0, or 0xff; inferred: from its code"
+0x0827eb34,thumb,jpeg_exif_directory_read,jpeg,L2,"int (*reader, *functions, *exif, *small, start): reads an EXIF directory; of its entries only 0x201 and 0x202 are kept, where the small picture is and its size, and at the end where the next one is; 0, or 0xff; inferred: from its code"
+0x0827ec38,thumb,jpeg_exif_head_parse,jpeg,L2,"int (*reader, *exif, *small): reads EXIF's head and its two directories, and gives the place and size of the small picture; 0, or 0xff; inferred: from its code"
+0x0827ecde,thumb,jpeg_exif_byte_order_read,jpeg,L2,"int (*reader, *functions): reads EXIF's order of bytes, II or MM, and chooses the functions for numbers by it, then checks for 42; 0, or 0xff; inferred: from its code"
 0x0827ed54,thumb,bsm_bits_skip,jpeg,L3,"int (bits): moves on in the bit stream and returns what was there; observed: tools/drivers.py ""settings wallpaper"": returns 0x0"
-0x0827ed6a,thumb,isp_format_shift_mask_get,jpeg,L1,inferred: from its code
+0x0827ed6a,thumb,isp_format_shift_mask_get,jpeg,L3,"int (number, sampling): whether a number of blocks is no whole MCU, by the kind of sampling: 0xff, or 0; observed: tools/media_runs.py shrink: returns 0x0; inferred: the rest, from its code"
 0x0827ed94,thumb,jpeg_decode_part_setup,jpeg,L3,"int (*state, rows): how much of the picture the next piece decodes; observed: tools/drivers.py ""settings wallpaper"": writes 0x20210004, 0x20210400 and 0x20211810 first, reads 0x20210418, returns 0x0"
-0x0827ef0c,thumb,isp_stream_tail_copy,jpeg,L1,inferred: from its code and what it calls
+0x0827ef0c,thumb,isp_stream_tail_copy,jpeg,L2,"void (*buffer, size): keeps the last 160 bytes of a buffer of the coded picture, for a part that starts in them; inferred: from its code"
 0x0827ef30,thumb,jpeg_stream_position,jpeg,L2,"int (what): where in the file the decoder stopped, from the bit stream's position; inferred: from its code"
-0x0827f090,thumb,jpeg_line_to_ycc422,jpeg,L1,inferred: from its code
-0x0827f12a,thumb,jpeg_scaled_size_fit,jpeg,L1,inferred: from its code and what it calls
-0x0827f19a,thumb,jpeg_soft_decode_to_ycc,jpeg,L1,inferred: from its code and what it calls
-0x0827f540,thumb,jpeg_line_to_rgb888,jpeg,L1,inferred: from its code
-0x0827f5c4,thumb,jpeg_line_to_rgb565,jpeg,L1,inferred: from its code
-0x0827f696,thumb,jpeg_line_ycc422_to_argb,jpeg,L1,inferred: from its code and what it calls
-0x0827f700,thumb,jpeg_line_ycc422_to_rgb565,jpeg,L1,inferred: from its code and what it calls
-0x0827f76e,thumb,jpeg_soft_decode_to_rgb,jpeg,L1,inferred: from its code and what it calls
-0x082800ba,thumb,jpeg_soft_decode,jpeg,L1,inferred: from its code and what it calls
-0x08280106,thumb,jpeg_ycc422_to_lines,jpeg,L1,inferred: from its code
-0x082801a4,thumb,jpeg_soft_shrink_file,jpeg,L1,inferred: from its code and what it calls
-0x082806d0,thumb,jpeg_soft_scale_choose,jpeg,L1,inferred: from its code and what it calls
-0x082807e4,thumb,jpeg_soft_error_exit,jpeg,L1,inferred: from its code and what it calls
+0x0827f090,thumb,jpeg_line_to_ycc422,jpeg,L3,"void (**lines, *Y, *colours, width, count, *width): takes lines of YCbCr apart into Y and one pair of colours for two dots; an odd width grows by 1; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0827f12a,thumb,jpeg_scaled_size_fit,jpeg,L3,"int (width, height, wanted_width, wanted_height, outside): by which of 1, 2, 4 or 8 the library has to divide a picture so that it isn't smaller than wanted; -1 when that would be more than 128 times; observed: tools/media_runs.py shrink: returns 0x1; inferred: the rest, from its code"
+0x0827f19a,thumb,jpeg_soft_decode_to_ycc,jpeg,L2,"int (*request, *result): has the library decode into YCbCr 4:2:2, scaled if asked (0x0827dfaa); 0, or an error: 2 memory, 4 a file in passes, 5 the scale, 8 not 1 or 3 components, 9 a side over 4096, 10 an empty picture; inferred: from its code"
+0x0827f540,thumb,jpeg_line_to_rgb888,jpeg,L2,"void (**line, width, height, *to): turns YCbCr into dots of 4 bytes: blue, green, red, 0xff; inferred: from its code"
+0x0827f5c4,thumb,jpeg_line_to_rgb565,jpeg,L3,"void (**line, width, height, *to, step): turns YCbCr into RGB565 in whole numbers (0x167, 0x58, 0xb7 and 0x1c6 over 256), and cuts the rest of each colour off; step is the length of a line of the target; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0827f696,thumb,jpeg_line_ycc422_to_argb,jpeg,L2,"void (**planes, width, height, *to): turns 4:2:2 into 32 bits, after scaling; inferred: from its code"
+0x0827f700,thumb,jpeg_line_ycc422_to_rgb565,jpeg,L2,"void (**planes, width, height, *to, step): the same into RGB565; inferred: from its code"
+0x0827f76e,thumb,jpeg_soft_decode_to_rgb,jpeg,L3,"int (*request, *result): has the library decode into RGB565 or 32 bits: reads the head, checks that it has 1 or 3 components and no side over 4096, takes YCbCr from it with the scale of 0x0827f12a, cuts and scales the lines as asked (0x0827dfaa) and turns them into RGB; 0, or an error as 0x0827f19a; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08106fbe, 0x0828e700, 0x0828ec28 first; inferred: the rest, from its code"
+0x082800ba,thumb,jpeg_soft_decode,jpeg,L3,"int (*request, *result): 0x0827f76e for RGB, 0x0827f19a for YCbCr, by the request's word at +0x28; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0827f76e; inferred: the rest, from its code"
+0x08280106,thumb,jpeg_ycc422_to_lines,jpeg,L3,"void (**lines, *Y, *colours, width, count): puts lines of 4:2:2 together as three bytes a dot, for the encoder; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x082801a4,thumb,jpeg_soft_shrink_file,jpeg,L3,"int (*request, *{width, height, ..., *file, size}): decodes a JPEG with the library and codes it again, smaller if asked, 4 lines at a time: needs 200 KB, 3 components and no side over 4096; the size that comes out is even; 0, or an error; observed: tools/media_runs.py shrink: returns 0x0, calls 0x08106fbe, 0x0828e700, 0x0828e144 first; inferred: the rest, from its code"
+0x082806d0,thumb,jpeg_soft_scale_choose,jpeg,L3,"int (*size, *part, *wanted): by how much the library would divide for a part of a picture and a size that is wanted, as 0x0827f12a; observed: tools/media_runs.py pictures: returns 0x1, calls 0x0827f12a; inferred: the rest, from its code"
+0x082807e4,thumb,jpeg_soft_error_exit,jpeg,L2,"void (*picture): what an error of the library calls in place of 0x08106f98: goes back to where the decoding began, by longjmp; inferred: from its code"
 0x08281734,thumb,jpeg_clock_on,jpeg,L3,"void (void): the camera block's clock at 104 MHz, bits 0 to 2 of 0x8d200040, on through 0x20501080, and a reset with bit 3 of 0x20501040; observed: tools/drivers.py tour: writes 0x8d200040, 0x20501080 and 0x20501040 first, reads 0x8d200040 and 0x8b00004c"
 0x08281766,thumb,bsm_stuffing_skip,jpeg,L2,"void (count): lets the bit stream pass that many words and keeps a mark for each; observed: tools/drivers.py ""settings wallpaper"": runs"
 0x082817a2,thumb,jpeg_huffman_load,jpeg,L3,"void (*words, count): opens the tables with 0x19 to 0x20200000, waits for bit 7 there, writes them to 0x20202000 and closes them with 9; observed: tools/drivers.py tour: writes 0x20200000, 0x20202000 and 0x20202004 first, reads 0x20200000"
 0x082817e6,thumb,jpeg_off,jpeg,L3,"void (void): stops the decoder and its output, switches the block's clock off and resets it; observed: tools/drivers.py tour: writes 0x20210400, 0x20211818 and 0x81000008 first, reads 0x20210400 and 0x81000008"
-0x0828d784,thumb,jpeg_stream_open,jpeg,L1,inferred: from its code and what it calls
-0x0828d7dc,thumb,jpeg_stream_byte_get,jpeg,L1,inferred: from its code
-0x0828d838,thumb,jpeg_stream_word_get,jpeg,L1,inferred: from its code and what it calls
-0x0828d86c,thumb,jpeg_stream_skip,jpeg,L1,inferred: from its code
-0x0828d886,thumb,jpeg_stream_align,jpeg,L1,inferred: from its code
-0x0828d8bc,thumb,jpeg_stream_is_sjpg,jpeg,L1,inferred: from its code
+0x0828d784,thumb,jpeg_stream_open,jpeg,L3,"int (*picture): opens the coded picture for reading, in memory or by a function that fills 3 KB at a time; 0; observed: tools/media_runs.py shrink: returns 0x0; inferred: the rest, from its code"
+0x0828d7dc,thumb,jpeg_stream_byte_get,jpeg,L3,"int (*byte): the next byte of it; 1, or 0 at the end; observed: tools/media_runs.py shrink: returns 0x1, calls 0x08105a44; inferred: the rest, from its code"
+0x0828d838,thumb,jpeg_stream_word_get,jpeg,L3,"int (*number): a number of 16 bits, high byte first; 1, or 0; observed: tools/media_runs.py shrink: returns 0x1, calls 0x0828d7dc; inferred: the rest, from its code"
+0x0828d86c,thumb,jpeg_stream_skip,jpeg,L3,"int (count): skips bytes that are in the buffer already; 1, or 0; observed: tools/media_runs.py shrink: returns 0x1; inferred: the rest, from its code"
+0x0828d886,thumb,jpeg_stream_align,jpeg,L3,"int (*picture): how many bytes were read, less the zeros behind 0xff among the last ones, which don't count for a whole word; observed: tools/media_runs.py pictures: returns 0x26f; inferred: the rest, from its code"
+0x0828d8bc,thumb,jpeg_stream_is_sjpg,jpeg,L3,"int (*picture): whether it starts with SJPG; observed: tools/media_runs.py shrink: returns 0x1; inferred: the rest, from its code"
 0x0828d8e4,thumb,jpeg_huffman_dc_put,jpeg,L2,"void (*table, colour): the last DC code of each length, or the first free one where there is none, to 0x2021088c or 0x202108cc on; inferred: from its code"
 0x0828d90a,thumb,jpeg_huffman_ac_put,jpeg,L2,"void (*table, colour): the same for AC from bit 8 on, with the place of the length's symbols in bits 0 to 7, to 0x2021090c or 0x2021094c on; inferred: from its code"
 0x0828d93a,thumb,jpeg_huffman_valid_put,jpeg,L2,"void (void): which lengths there are, 1 bit in bit 15: DC to 0x20210884, AC to 0x20210888, luma in the high half; inferred: from its code"
 0x0828d98c,thumb,jpeg_huffman_setup,jpeg,L3,"void (void): all of that, from the picture's own tables or the usual ones; observed: tools/drivers.py tour: writes 0x20210884, 0x20210888 and 0x2021088c first"
 0x0828da08,thumb,jpeg_huffman_dc_symbols,jpeg,L2,"void (*words, *symbols, *lengths, chroma, *places): puts the DC symbols into bits 16 to 23 or, for chroma, 24 to 31 of the words for 0x20202000, each length at a place of its own; inferred: from its code"
 0x0828da46,thumb,jpeg_huffman_ac_symbols,jpeg,L2,"void (*words, *symbols, chroma): puts 162 AC symbols into bits 0 to 7 or, for chroma, 8 to 15 of the words for 0x20202000; inferred: from its code"
-0x0828da6a,thumb,jpeg_huffman_symbols_set,jpeg,L1,inferred: from its code and what it calls
+0x0828da6a,thumb,jpeg_huffman_symbols_set,jpeg,L2,"void (void): sorts the symbols of the picture's Huffman tables as the block wants them, at 0x04308c84 (0x0828da08, 0x0828da46); inferred: from its code"
 0x0828dae4,thumb,jpeg_huffman_codes,jpeg,L2,"void (*{lengths, symbols}, DC, luma): works out the codes of a table: for each length the last one, the place of its symbols and bit 31, or the first free one; inferred: from its code"
-0x0828dc4a,thumb,jpeg_huffman_codes_set,jpeg,L1,inferred: from its code and what it calls
-0x0828dca8,thumb,jpeg_huffman_valid_word_make,jpeg,L1,inferred: from its code
+0x0828dc4a,thumb,jpeg_huffman_codes_set,jpeg,L2,"void (void): writes the last codes of each length to the block (0x0828dae4), for luma and chroma; for the DC of chroma it takes the number of its AC table; inferred: from its code"
+0x0828dca8,thumb,jpeg_huffman_valid_word_make,jpeg,L2,"int (*table): a word with a bit for each length of code that there is, length 1 in bit 15; inferred: from its code"
 0x0828dce0,thumb,mbio_encode_start,jpeg,L2,"void (blocks): tells the output side how many blocks to take, 0x2021180c, and starts it; inferred: from its code"
-0x0828dd24,thumb,jpeg_marker_put,jpeg,L1,inferred: from its code and what it calls
+0x0828dd24,thumb,jpeg_marker_put,jpeg,L2,void (marker): writes 0xff and a marker into the head of a file; inferred: from its code
 0x0828dd38,thumb,jpeg_restart_put,jpeg,L2,void (void): writes the next restart marker; inferred: from its code
 0x0828dd74,thumb,jpeg_app0_put,jpeg,L2,int (void): writes the JFIF header; inferred: from its code
 0x0828dde6,thumb,jpeg_frame_put,jpeg,L2,int (void): writes the frame's header: size and sampling; inferred: from its code
 0x0828de6c,thumb,jpeg_scan_put,jpeg,L2,int (void): writes the scan's header; inferred: from its code
 0x0828dee4,thumb,jpeg_quant_put,jpeg,L2,int (void): writes the quantisation tables; inferred: from its code
 0x0828df8a,thumb,jpeg_huffman_put,jpeg,L2,"int (kind, *lengths, *symbols): writes a Huffman table; inferred: from its code"
-0x0828e062,thumb,jpeg_huffman_tables_put,jpeg,L1,inferred: from its code and what it calls
+0x0828e062,thumb,jpeg_huffman_tables_put,jpeg,L2,"int (void): writes the four Huffman tables into the head; 0, or 0xff; inferred: from its code"
 0x0828e0b2,thumb,jpeg_restart_interval_put,jpeg,L2,"int (void): writes the restart interval, if there is one; inferred: from its code"
-0x0828e130,thumb,jpeg_bits_out_init,jpeg,L1,inferred: from its code
-0x0828ea30,thumb,jpeg_soft_memory_out_init,jpeg,L1,inferred: from its code
-0x0828ea3e,thumb,jpeg_soft_memory_out_is_full,jpeg,L1,inferred: from its code
-0x0828ea50,thumb,jpeg_nothing_28ea50,jpeg,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x0828ea52,thumb,jpeg_soft_memory_out_set,jpeg,L1,inferred: from its code
-0x0828ea8c,thumb,jpeg_soft_source_init,jpeg,L1,inferred: from its code
-0x0828ea94,thumb,jpeg_soft_source_position_get,jpeg,L1,inferred: from its code
-0x0828eab4,thumb,jpeg_soft_source_fill,jpeg,L1,inferred: from its code
-0x0828eba6,thumb,jpeg_soft_source_skip,jpeg,L1,inferred: from its code and what it calls
-0x0828ebce,thumb,jpeg_nothing_28ebce,jpeg,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x0828ebd0,thumb,jpeg_soft_source_file_set,jpeg,L1,inferred: from its code
-0x0828ec28,thumb,jpeg_soft_source_memory_set,jpeg,L1,inferred: from its code
-0x0828ec80,thumb,jpeg_soft_source_default_set,jpeg,L1,inferred: from its code
+0x0828e130,thumb,jpeg_bits_out_init,jpeg,L2,"void (*{memory, size}): where the head of a file goes; inferred: from its code"
+0x0828ea30,thumb,jpeg_soft_memory_out_init,jpeg,L3,"void (*picture): the start of a target in memory for the library's encoder; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0828ea3e,thumb,jpeg_soft_memory_out_is_full,jpeg,L2,int (*picture): what it calls when that is full: error 37; inferred: from its code
+0x0828ea50,thumb,jpeg_nothing_28ea50,jpeg,L2,void (*picture): does nothing at its end; observed: tools/media_runs.py shrink: runs; inferred: from its code
+0x0828ea52,thumb,jpeg_soft_memory_out_set,jpeg,L3,"void (*picture, *memory, size): makes that target, with the three functions before this; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0828ea8c,thumb,jpeg_soft_source_init,jpeg,L3,"void (*picture): the start of a source for the library's decoder: nothing was read yet; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0828ea94,thumb,jpeg_soft_source_position_get,jpeg,L3,"void *(*picture): where the library is in a file in memory, 0 unless all of it is there; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0828eab4,thumb,jpeg_soft_source_fill,jpeg,L3,"int (*picture): gives the library the next 4 KB of a file in memory, or 50 KB by a function; at the end EOI, with warning 120, or error 42 for an empty file; observed: tools/media_runs.py shrink: returns 0x1; inferred: the rest, from its code"
+0x0828eba6,thumb,jpeg_soft_source_skip,jpeg,L2,"void (*picture, count): skips bytes, filling as it goes; inferred: from its code"
+0x0828ebce,thumb,jpeg_nothing_28ebce,jpeg,L2,void (*picture): does nothing at its end; observed: tools/media_runs.py shrink: runs; inferred: from its code
+0x0828ebd0,thumb,jpeg_soft_source_file_set,jpeg,L2,"void (*picture, file, function): makes the library's source of a file that a function reads, with 50 KB for a buffer; inferred: from its code"
+0x0828ec28,thumb,jpeg_soft_source_memory_set,jpeg,L3,"void (*picture, *data, size): makes it of data in memory; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0828ec80,thumb,jpeg_soft_source_default_set,jpeg,L3,"void *(*picture, *data, size): makes another one of a part of the file, for a later scan (0x08106c38); observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x082caaa8,label,jpeg_sjpg_quant_tables,jpeg,L1,"inferred: the quantisation of Y for the five qualities of an SJPG, 64 bytes each, which 0x08105a90 takes"
 0x082cb126,label,jpeg_bitrev6,jpeg,L1,"observed: 64 bytes, entry i is i with its 6 bits reversed"

@@ -1,252 +1,257 @@
 address,kind,name,module,level,evidence
-0x0808a744,arm,midi_player_free,midi,L1,inferred: from its code and what it calls
-0x0808a824,arm,midi_event_is_vendor,midi,L1,inferred: from its code
-0x0808a844,arm,midi_vendor_event_callback,midi,L1,inferred: from its code
-0x0808a884,arm,midi_player_open,midi,L1,inferred: from its code and what it calls
-0x0808ab10,arm,midi_player_close,midi,L1,inferred: from its code and what it calls
-0x0808add0,arm,midi_player_play,midi,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808af1c,arm,midi_player_stop,midi,L1,inferred: from its code and what it calls
-0x0808afe0,arm,midi_player_resume,midi,L1,inferred: from its code and what it calls
-0x0808b05c,arm,midi_player_pause,midi,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808b0f8,arm,midi_player_stop_extension,midi,L1,inferred: from its code and what it calls
-0x0808b1ac,arm,midi_player_speed_set,midi,L1,inferred: from its code and what it calls
-0x0808b210,arm,midi_returns_0_08b210,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0808b218,arm,midi_returns_0_08b218,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0808b220,arm,midi_player_information_get,midi,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808b37c,arm,midi_player_position_get,midi,L1,inferred: from its code and what it calls
-0x0808b42c,arm,midi_player_rate_get,midi,L1,inferred: from its code
-0x0808b444,arm,midi_extension_key_shift,midi,L1,inferred: from its code and what it calls
-0x0808b45c,arm,midi_key_shift_set,midi,L1,inferred: from its code and what it calls
-0x0808b4ac,arm,midi_extension_nothing_1,midi,L1,inferred: from its code
-0x0808b4c8,arm,midi_extension_nothing_2,midi,L1,inferred: from its code
-0x0808b4e4,arm,midi_extension_nothing_3,midi,L1,inferred: from its code
-0x0808b500,arm,midi_extension_nothing_4,midi,L1,inferred: from its code
-0x0808b51c,arm,midi_extension_nothing_5,midi,L1,inferred: from its code
-0x0808b538,arm,midi_extension_byte_438,midi,L1,inferred: from its code and what it calls
-0x0808b550,arm,midi_byte_438_set,midi,L1,inferred: from its code and what it calls
-0x0808b580,arm,midi_extension_byte_448,midi,L1,inferred: from its code and what it calls
-0x0808b598,arm,midi_byte_448_set,midi,L1,inferred: from its code and what it calls
-0x0808b5cc,arm,midi_extension_note_callback,midi,L1,inferred: from its code and what it calls
-0x0808b5e4,arm,midi_note_callback_set,midi,L1,inferred: from its code and what it calls
-0x0808b63c,arm,midi_extension_channel_callback,midi,L1,inferred: from its code and what it calls
-0x0808b654,arm,midi_channel_callback_set,midi,L1,inferred: from its code and what it calls
-0x0808b69c,arm,midi_extension_vendor_callback,midi,L1,inferred: from its code and what it calls
-0x0808b6b4,arm,midi_vendor_callback_set,midi,L1,inferred: from its code and what it calls
-0x0808b6ec,arm,midi_player_register,midi,L1,inferred: from its code and what it calls
-0x0808b85c,arm,midi_player_speed_request,midi,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808b8a4,arm,midi_player_position_set,midi,L1,inferred: from its code and what it calls
-0x080e4f38,arm,midi_parser_value_set,midi,L1,inferred: from its code
-0x080e4f54,arm,midi_parser_value_get,midi,L1,inferred: from its code
-0x080e4f70,arm,midi_stream_is_usable,midi,L1,inferred: from its code and what it calls
-0x080e4fa8,arm,midi_stream_parameter_set,midi,L1,inferred: from its code and what it calls
-0x080e50a4,arm,midi_stream_parameter_get,midi,L1,inferred: from its code and what it calls
-0x080e5160,arm,midi_returns_82c4db0_0e5160,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x080e5168,arm,midi_stream_volume_set,midi,L1,inferred: from its code and what it calls
-0x080e5200,arm,midi_engine_open,midi,L1,inferred: from its code and what it calls
-0x080e536c,arm,midi_engine_close,midi,L1,inferred: from its code and what it calls
-0x080e5460,arm,midi_file_open,midi,L1,inferred: from its code and what it calls
-0x080e55b8,arm,midi_file_open_other,midi,L1,inferred: from its code and what it calls
-0x080e56f4,arm,midi_stream_value_10_get,midi,L1,inferred: from its code and what it calls
-0x080e571c,arm,midi_file_type_get,midi,L1,inferred: from its code and what it calls
-0x080e5754,arm,midi_file_prepare,midi,L1,inferred: from its code and what it calls
-0x080e57cc,arm,midi_stream_parse,midi,L1,inferred: from its code and what it calls
-0x080e5950,arm,midi_render,midi,L1,inferred: from its code and what it calls
-0x080e5b6c,arm,midi_repeat_set,midi,L1,inferred: from its code
-0x080e5b78,arm,midi_repeat_get,midi,L1,inferred: from its code
-0x080e5b88,arm,midi_playback_rate_set,midi,L1,inferred: from its code
-0x080e5bd8,arm,midi_transposition_set,midi,L1,inferred: from its code and what it calls
-0x080e5c28,arm,midi_position_get,midi,L1,inferred: from its code and what it calls
-0x080e5c58,arm,midi_length_find,midi,L1,inferred: from its code and what it calls
-0x080e5d4c,arm,midi_metadata_callback_set,midi,L1,inferred: from its code and what it calls
-0x080e5dc0,arm,midi_note_count_get,midi,L1,inferred: from its code and what it calls
-0x080e5df8,arm,midi_stream_shutdown,midi,L1,inferred: from its code
-0x080e5e2c,arm,midi_event_stream_close,midi,L1,inferred: from its code and what it calls
-0x080e5e78,arm,midi_event_stream_open,midi,L1,inferred: from its code and what it calls
-0x080e5ff0,arm,midi_event_stream_write,midi,L1,inferred: from its code and what it calls
-0x080e603c,arm,midi_state_get,midi,L1,inferred: from its code and what it calls
-0x080e60cc,arm,midi_stream_polyphony_set,midi,L1,inferred: from its code and what it calls
-0x080e6104,arm,midi_stream_polyphony_get,midi,L1,inferred: from its code and what it calls
-0x080e613c,arm,midi_synth_polyphony_set,midi,L1,inferred: from its code and what it calls
-0x080e6144,arm,midi_synth_polyphony_get,midi,L1,inferred: from its code and what it calls
-0x080e614c,arm,midi_priority_set,midi,L1,inferred: from its code and what it calls
-0x080e6184,arm,midi_priority_get,midi,L1,inferred: from its code and what it calls
-0x080e61bc,arm,midi_volume_get,midi,L1,inferred: from its code and what it calls
-0x080e61e4,arm,midi_max_load_set,midi,L1,inferred: from its code
-0x080e61f8,arm,midi_stream_value_11_set,midi,L1,inferred: from its code and what it calls
-0x080e6230,arm,midi_position_set,midi,L1,inferred: from its code and what it calls
-0x080e6374,arm,midi_render_time_get,midi,L1,inferred: from its code
-0x080e6388,arm,midi_pause,midi,L1,inferred: from its code
-0x080e63fc,arm,midi_resume,midi,L1,inferred: from its code
-0x080e6470,arm,midi_effect_parameter_get,midi,L1,inferred: from its code
-0x080e64b0,arm,midi_effect_parameter_set,midi,L1,inferred: from its code
-0x080e64f0,arm,midi_sound_library_set,midi,L1,inferred: from its code and what it calls
-0x080e6540,arm,midi_engine_word_c4_set,midi,L1,inferred: from its code
-0x080e654c,arm,midi_stream_value_13_set,midi,L1,inferred: from its code and what it calls
-0x080e6558,arm,midi_stream_synth_values_get,midi,L1,inferred: from its code and what it calls
-0x080e65c8,arm,midi_stream_synth_value_get,midi,L1,inferred: from its code and what it calls
-0x080e6630,arm,midi_file_four_bytes_find,midi,L1,inferred: from its code and what it calls
-0x080e66b8,arm,midi_engine_free,midi,L1,inferred: from its code and what it calls
-0x080f978c,arm,midi_parser_state_init,midi,L1,inferred: from its code
-0x080f97a4,arm,midi_sysex_parse,midi,L1,inferred: from its code and what it calls
-0x080f9a58,arm,midi_message_do,midi,L1,inferred: from its code and what it calls
-0x080f9ba4,arm,midi_byte_parse,midi,L1,inferred: from its code and what it calls
-0x080f9cb4,arm,midi_voice_init,midi,L1,inferred: from its code
-0x080f9cf0,arm,midi_voices_init,midi,L1,inferred: from its code and what it calls
-0x080f9e3c,arm,midi_program_set,midi,L1,inferred: from its code and what it calls
-0x080f9f64,arm,midi_channels_defaults_set,midi,L1,inferred: from its code
-0x080f9fd8,arm,midi_channels_init,midi,L1,inferred: from its code and what it calls
-0x080fa0a8,arm,midi_voice_mute,midi,L1,inferred: from its code and what it calls
-0x080fa108,arm,midi_voices_mute,midi,L1,inferred: from its code and what it calls
-0x080fa164,arm,midi_voices_detach,midi,L1,inferred: from its code
-0x080fa1e8,arm,midi_synth_reset,midi,L1,inferred: from its code and what it calls
-0x080fa2d4,arm,midi_synth_release,midi,L1,inferred: from its code and what it calls
-0x080fa32c,arm,midi_sound_library_check,midi,L1,inferred: from its code
-0x080fa360,arm,midi_synth_sound_library_set,midi,L1,inferred: from its code
-0x080fa3a0,arm,midi_synth_make,midi,L1,inferred: from its code and what it calls
-0x080fa54c,arm,midi_synth_hold,midi,L1,inferred: from its code
-0x080fa55c,arm,midi_voice_release,midi,L1,inferred: from its code and what it calls
-0x080fa5c0,arm,midi_mip_table_clear,midi,L1,inferred: from its code
-0x080fa5f4,arm,midi_mip_entry_set,midi,L1,inferred: from its code
-0x080fa614,arm,midi_mip_muting_update,midi,L1,inferred: from its code and what it calls
-0x080fa704,arm,midi_mip_table_update,midi,L1,inferred: from its code and what it calls
-0x080fa7c4,arm,midi_sustained_notes_release,midi,L1,inferred: from its code and what it calls
-0x080fa83c,arm,midi_sustained_notes_release_all,midi,L1,inferred: from its code and what it calls
-0x080fa95c,arm,midi_channel_notes_off,midi,L1,inferred: from its code and what it calls
-0x080fa9f4,arm,midi_waiting_notes_off,midi,L1,inferred: from its code and what it calls
-0x080faaa0,arm,midi_notes_keep_for_sustain,midi,L1,inferred: from its code and what it calls
-0x080fab1c,arm,midi_voice_ages_reduce,midi,L1,inferred: from its code
-0x080fab54,arm,midi_voice_steal_for,midi,L1,inferred: from its code and what it calls
-0x080fac50,arm,midi_key_group_release,midi,L1,inferred: from its code and what it calls
-0x080fad3c,arm,midi_note_repeats_check,midi,L1,inferred: from its code and what it calls
-0x080fae3c,arm,midi_voice_steal_find,midi,L1,inferred: from its code
-0x080faf8c,arm,midi_voice_free_find,midi,L1,inferred: from its code
-0x080fafc8,arm,midi_voice_start,midi,L1,inferred: from its code and what it calls
-0x080fb1fc,arm,midi_note_on,midi,L1,inferred: from its code and what it calls
-0x080fb338,arm,midi_note_off,midi,L1,inferred: from its code and what it calls
-0x080fb454,arm,midi_channel_pressure_set,midi,L1,inferred: from its code
-0x080fb470,arm,midi_pitch_bend_set,midi,L1,inferred: from its code
-0x080fb564,arm,midi_control_change,midi,L1,inferred: from its code and what it calls
-0x080fb7f4,arm,midi_channels_update,midi,L1,inferred: from its code and what it calls
-0x080fb87c,arm,midi_voices_mix,midi,L1,inferred: from its code and what it calls
-0x080fbe14,arm,midi_synth_render,midi,L1,inferred: from its code and what it calls
-0x080fc004,arm,midi_load_clear,midi,L1,inferred: from its code
-0x080fc014,arm,midi_field_1018_set_0fc014,midi,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
-0x080fc020,arm,midi_load_is_reached,midi,L1,inferred: from its code
-0x080fc048,arm,midi_field_1da_get_0fc048,midi,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
-0x080fc054,arm,midi_polyphony_set_do,midi,L1,inferred: from its code and what it calls
-0x080fc1d8,arm,midi_polyphony_get_do,midi,L1,inferred: from its code
-0x080fc1f8,arm,midi_synth_voices_max_set,midi,L1,inferred: from its code and what it calls
-0x080fc368,arm,midi_synth_voices_max_get,midi,L1,inferred: from its code
-0x080fc37c,arm,midi_synth_priority_set_do,midi,L1,inferred: from its code
-0x080fc388,arm,midi_synth_priority_get_do,midi,L1,inferred: from its code
-0x080fc398,arm,midi_synth_volume_set_do,midi,L1,inferred: from its code
-0x080fc3b0,arm,midi_engine_effect_set,midi,L1,inferred: from its code
-0x080fc408,arm,midi_field_20f_set_0fc408,midi,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
-0x080fc410,arm,midi_synth_byte_20f_get,midi,L1,inferred: from its code
-0x080fc420,arm,midi_field_1d4_get_0fc420,midi,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
-0x080fc428,arm,midi_voices_free,midi,L1,inferred: from its code and what it calls
-0x080fc46c,arm,midi_synth_callback_set,midi,L1,inferred: from its code
-0x080fc47c,arm,midi_channel_program_get,midi,L1,inferred: from its code
-0x080fc4b0,arm,midi_voice_pool_leave,midi,L1,inferred: from its code
-0x080fc514,arm,midi_program_find,midi,L1,inferred: from its code
-0x080fc5d8,arm,midi_voice_free,midi,L1,inferred: from its code and what it calls
-0x080fc670,arm,midi_memory_fill,midi,L1,inferred: from its code and what it calls
-0x080fc684,arm,midi_memory_open,midi,L1,inferred: from its code and what it calls
-0x080fc6b8,arm,midi_memory_close,midi,L1,inferred: from its code and what it calls
-0x080fc6c8,arm,midi_memory_alloc,midi,L1,inferred: from its code and what it calls
-0x080fc6f4,arm,midi_memory_free,midi,L1,inferred: from its code and what it calls
-0x080fc704,arm,midi_memory_copy,midi,L1,inferred: from its code and what it calls
-0x080fc718,arm,midi_memory_compare,midi,L1,inferred: from its code and what it calls
-0x080fc71c,arm,midi_source_open,midi,L1,inferred: from its code
-0x080fc788,arm,midi_source_read,midi,L1,inferred: from its code and what it calls
-0x080fc7ec,arm,midi_source_byte_read,midi,L1,inferred: from its code
-0x080fc834,arm,midi_source_half_word_read,midi,L1,inferred: from its code and what it calls
-0x080fc8b4,arm,midi_source_word_read,midi,L1,inferred: from its code and what it calls
-0x080fc994,arm,midi_source_position_get,midi,L1,inferred: from its code
-0x080fc9b0,arm,midi_source_position_set,midi,L1,inferred: from its code
-0x080fc9e0,arm,midi_source_position_move,midi,L1,inferred: from its code
-0x080fca18,arm,midi_source_size_get,midi,L1,inferred: from its code
-0x080fca34,arm,midi_source_copy,midi,L1,inferred: from its code
-0x080fca9c,arm,midi_source_close,midi,L1,inferred: from its code
-0x080fcb1c,arm,midi_trace_do_nothing,midi,L1,inferred: from its code
-0x08104b80,arm,midi_tone_sequence_header_read,midi,L1,inferred: from its code and what it calls
-0x08104cec,arm,midi_tone_sequence_check,midi,L1,inferred: from its code and what it calls
-0x08104d94,arm,midi_tone_sequence_prepare,midi,L1,inferred: from its code and what it calls
-0x08104ddc,arm,midi_tone_sequence_time_get,midi,L1,inferred: from its code
-0x08104df0,arm,midi_tone_sequence_event,midi,L1,inferred: from its code and what it calls
-0x08105238,arm,midi_tone_sequence_state_get,midi,L1,inferred: from its code
-0x08105298,arm,midi_tone_sequence_close,midi,L1,inferred: from its code and what it calls
-0x081052e4,arm,midi_tone_sequence_reset,midi,L1,inferred: from its code and what it calls
-0x08105340,arm,midi_tone_sequence_pause,midi,L1,inferred: from its code and what it calls
-0x08105374,arm,midi_tone_sequence_resume,midi,L1,inferred: from its code
-0x08105390,arm,midi_tone_sequence_value_set,midi,L1,inferred: from its code
-0x081053ac,arm,midi_tone_sequence_value_get,midi,L1,inferred: from its code
-0x081053d4,arm,midi_tone_sequence_byte_read,midi,L1,inferred: from its code and what it calls
-0x081053fc,arm,midi_nothing_1053fc,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x08109ff4,arm,midi_wave_gain_apply,midi,L1,inferred: from its code
-0x0810a080,arm,midi_wave_loop_read,midi,L1,inferred: from its code and what it calls
-0x0810a154,arm,midi_wave_once_read,midi,L1,inferred: from its code
-0x0810a1e0,arm,midi_wave_filter_apply,midi,L1,inferred: from its code
-0x0810a24c,arm,midi_wave_noise_make,midi,L1,inferred: from its code
-0x0810a2e0,arm,midi_wave_voice_render,midi,L1,inferred: from its code and what it calls
-0x08276ef4,arm,midi_cents_to_factor,midi,L1,inferred: from its code
-0x08276f54,arm,midi_centibels_to_gain,midi,L1,inferred: from its code
-0x08276f8c,arm,midi_volume_to_gain,midi,L1,inferred: from its code
-0x0827703c,arm,midi_mix_buffer_take,midi,L1,inferred: from its code and what it calls
-0x0827708c,arm,midi_mix_buffer_clear,midi,L1,inferred: from its code and what it calls
-0x0827709c,arm,midi_mix_gain_mono,midi,L1,inferred: from its code
-0x08277100,arm,midi_mix_to_output,midi,L1,inferred: from its code
-0x0827717c,arm,midi_mix_buffer_free,midi,L1,inferred: from its code and what it calls
-0x082771ac,arm,midi_returns_0_2771ac,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x082771b4,arm,midi_parser_by_index,midi,L1,inferred: from its code
-0x082771c8,arm,midi_returns_0_2771c8,midi,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x082771d0,arm,midi_effect_by_index,midi,L1,inferred: from its code
-0x082771e4,arm,midi_effect_value_by_index,midi,L1,inferred: from its code
-0x082771f8,arm,midi_parser_first_by_index,midi,L1,inferred: from its code
-0x0827720c,arm,midi_tone_parser_by_index,midi,L1,inferred: from its code
-0x0828b2ac,arm,synth_interrupt,midi,L1,inferred: from its code and what it calls
-0x0828b2d4,arm,synth_open,midi,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0828b3ac,arm,synth_close,midi,L1,inferred: from its code and what it calls
-0x0828b3f8,arm,synth_format_to_word,midi,L1,inferred: from its code
-0x0828b558,arm,synth_format_set,midi,L1,inferred: from its code and what it calls
-0x0828b590,arm,synth_format_get,midi,L1,inferred: from its code
-0x0828b5b4,arm,synth_render,midi,L1,inferred: from its code and what it calls
-0x0828b6ac,arm,midi_file_look,midi,L1,inferred: from its code and what it calls
-0x0828b7e4,arm,midi_file_delta_time_read,midi,L1,inferred: from its code and what it calls
-0x0828b8c4,arm,midi_file_head_read,midi,L1,inferred: from its code and what it calls
-0x0828bbb8,arm,midi_file_open_tracks,midi,L1,inferred: from its code and what it calls
-0x0828bc00,arm,midi_file_time_get,midi,L1,inferred: from its code
-0x0828bc20,arm,midi_file_event_next,midi,L1,inferred: from its code and what it calls
-0x0828bd8c,arm,midi_file_state_get,midi,L1,inferred: from its code
-0x0828bdec,arm,midi_file_close,midi,L1,inferred: from its code and what it calls
-0x0828bea0,arm,midi_file_rewind,midi,L1,inferred: from its code and what it calls
-0x0828bf94,arm,midi_file_pause,midi,L1,inferred: from its code and what it calls
-0x0828bfc8,arm,midi_file_resume,midi,L1,inferred: from its code
-0x0828bfe4,arm,midi_file_word_set,midi,L1,inferred: from its code and what it calls
-0x0828c010,arm,midi_file_word_get,midi,L1,inferred: from its code
-0x0828c048,arm,midi_file_event_read,midi,L1,inferred: from its code and what it calls
-0x0828c428,arm,synth_voices_init,midi,L1,inferred: from its code
-0x0828c490,arm,synth_voice_release,midi,L1,inferred: from its code
-0x0828c4cc,arm,synth_voice_mute,midi,L1,inferred: from its code
-0x0828c4f0,arm,synth_voice_sustain_later,midi,L1,inferred: from its code
-0x0828c540,arm,synth_channel_values_count,midi,L1,inferred: from its code
-0x0828c5d4,arm,synth_voice_start,midi,L1,inferred: from its code and what it calls
-0x0828c750,arm,synth_voice_position_next,midi,L1,inferred: from its code and what it calls
-0x0828c7b0,arm,synth_filter_values_count,midi,L1,inferred: from its code and what it calls
-0x0828c854,arm,synth_triangle_next,midi,L1,inferred: from its code
-0x0828c890,arm,synth_voice_update,midi,L1,inferred: from its code and what it calls
-0x08290b48,arm,synth_pan_to_gains,midi,L1,inferred: from its code
-0x08290bdc,arm,midi_nothing_290bdc,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x08290be0,arm,synth_sine_like_next,midi,L1,inferred: from its code
-0x08290c28,arm,synth_wave_end_check,midi,L1,inferred: from its code and what it calls
-0x08290cb8,arm,synth_wave_samples_read,midi,L1,inferred: from its code and what it calls
-0x08290dac,arm,synth_wave_voice_mix,midi,L1,inferred: from its code and what it calls
-0x08291064,arm,synth_registers_init,midi,L1,inferred: from its code
-0x08291098,arm,synth_soft_run,midi,L1,inferred: from its code and what it calls
-0x082916b8,arm,midi_nothing_2916b8,midi,L1,inferred: from its code: returns at once; nothing tells what it was for
-0x082916bc,arm,synth_interrupt_enable,midi,L1,inferred: from its code
-0x082916d8,arm,synth_interrupt_clear,midi,L1,inferred: from its code
-0x082916ec,arm,synth_interrupt_is_waiting,midi,L1,inferred: from its code
-0x08291700,arm,midi_word_4397ec4_get,midi,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
-0x0829170c,arm,midi_word_4397ec4_set,midi,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x08291718,arm,midi_word_4397ed4_get,midi,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
+0x04397eb8,label,synth_registers,midi,L1,inferred: the words that stand for the registers of a synthesizer chip; no peripheral has them
+0x04397ec4,label,synth_format_word,midi,L1,"inferred: one of them, the format"
+0x04397ec8,label,synth_interrupt_word,midi,L1,"inferred: one of them, the interrupt: bit 0 on, bit 8 clears it, bit 24 waits"
+0x04397ed4,label,synth_cycles,midi,L1,"inferred: one of them, what 0x08291718 reads"
+0x0808a744,arm,midi_player_free,midi,L3,"void (*player): frees what a MIDI player had: the file in memory, the engine, and its buffers; observed: tools/media_runs.py midi: calls 0x0403ef9e, 0x080e536c; inferred: the rest, from its code"
+0x0808a824,arm,midi_event_is_vendor,midi,L3,"int (_, *message): whether a system message is 06 79 7c, which is the phone's own; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0808a844,arm,midi_vendor_event_callback,midi,L2,"int (*player, *message): hands such a message to the function that was given for it, for lights and vibration that follow a tune; 1; inferred: from its code"
+0x0808a884,arm,midi_player_open,midi,L3,"int (*player): opens a MIDI player: reads a file of up to 300 KB into memory, makes the engine (0x080e5200) and opens the file for its length; 0, 6 without a player, 8 or 19 for a file that can't be read, or an error; observed: tools/media_runs.py midi: returns 0x0, calls 0x0403ef9e, 0x080e5160, 0x080e5200; inferred: the rest, from its code"
+0x0808ab10,arm,midi_player_close,midi,L3,"int (*player): closes it; 0, 6, or 0xff when it isn't open; observed: tools/media_runs.py midi: returns 0x0, calls 0x0808a744; inferred: the rest, from its code"
+0x0808add0,arm,midi_player_play,midi,L3,"int (*player): asks for a faster processor and starts T_MIDI (0x0808ab3c); 0, 6, or 0xff; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0808af1c,arm,midi_player_stop,midi,L3,"int (*player): has T_MIDI end, waits for it and deletes it; tells the phone's own events that they are over; 0, 6, or 0xff; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0808afe0,arm,midi_player_resume,midi,L3,"int (*player): has it go on from the place where it paused; 0; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0808b05c,arm,midi_player_pause,midi,L3,"int (*player): has it pause; 0, 6, or 0xff; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0808b0f8,arm,midi_player_go_on_at,midi,L2,"int (*player): has it go to a place and go on; 0, or 6; inferred: from its code"
+0x0808b1ac,arm,midi_player_speed_set,midi,L2,"int (*player, speed): sets the speed: -8 to 8, a part or a multiple of the usual one; 0, 6, or 19 outside of that; inferred: from its code"
+0x0808b210,arm,midi_returns_0_08b210,midi,L2,int (void): 0; inferred: from its code
+0x0808b218,arm,midi_returns_0_08b218,midi,L2,int (void): 0; inferred: from its code
+0x0808b220,arm,midi_player_information_get,midi,L3,"int (*player): opens the file to find out how long it is (0x080e5c58), and fills in rate and number of sides; 0, 6, or an error; observed: tools/media_runs.py midi: returns 0x0, calls 0x0403ef9e, 0x080e5460, 0x080e5754 first; inferred: the rest, from its code"
+0x0808b37c,arm,midi_player_position_get,midi,L2,"int (*player, _, place): where the tune is, in ms: what the engine rendered less what waits in the output; 0, or 0xff; inferred: from its code"
+0x0808b42c,arm,midi_player_rate_get,midi,L3,"uint (*player): the rate of the engine, 22050; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0808b444,arm,midi_extension_voices,midi,L2,"int (kind, *{handle, voices}): sets how many voices a tune may have at once; 0, 2 for an unknown handle, 19 for another kind; inferred: from its code"
+0x0808b45c,arm,midi_voices_max_set,midi,L2,"int (_, *{handle, voices}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b4ac,arm,midi_extension_nothing_1,midi,L2,"int (kind, *data): does nothing; 0, or 19 for another kind; inferred: from its code"
+0x0808b4c8,arm,midi_extension_nothing_2,midi,L2,"int (kind, *data): does nothing, as 0x0808b4ac; inferred: from its code"
+0x0808b4e4,arm,midi_extension_nothing_3,midi,L2,"int (kind, *data): does nothing, as 0x0808b4ac; inferred: from its code"
+0x0808b500,arm,midi_extension_nothing_4,midi,L2,"int (kind, *data): does nothing, as 0x0808b4ac; inferred: from its code"
+0x0808b51c,arm,midi_extension_nothing_5,midi,L2,"int (kind, *data): does nothing, as 0x0808b4ac; inferred: from its code"
+0x0808b538,arm,midi_extension_byte_438,midi,L2,"int (kind, *{handle, byte}): keeps a byte at +0x438 of the player's data; 0, 2 or 19; inferred: from its code"
+0x0808b550,arm,midi_byte_438_set,midi,L2,"int (_, *{handle, byte}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b580,arm,midi_extension_byte_448,midi,L2,"int (kind, *{handle, half word}): keeps a half word at +0x448; 0, 2 or 19; inferred: from its code"
+0x0808b598,arm,midi_byte_448_set,midi,L2,"int (_, *{handle, half word}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b5cc,arm,midi_extension_note_callback,midi,L2,"int (kind, *{handle, on, ...}): keeps a function that is told of each note, with five words for it; 0, 2 or 19; inferred: from its code"
+0x0808b5e4,arm,midi_note_callback_set,midi,L2,"int (_, *{handle, on, ...}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b63c,arm,midi_extension_channel_callback,midi,L2,"int (kind, *{handle, on, ...}): keeps a function that is told of what a channel does; 0, 2 or 19; inferred: from its code"
+0x0808b654,arm,midi_channel_callback_set,midi,L2,"int (_, *{handle, on, ...}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b69c,arm,midi_extension_vendor_callback,midi,L2,"int (kind, *{handle, word, function}): keeps the function for the phone's own messages (0x0808a844); 0, 2 or 19; inferred: from its code"
+0x0808b6b4,arm,midi_vendor_callback_set,midi,L2,"int (_, *{handle, word, function}): the same without looking at the kind; 0, or 2; inferred: from its code"
+0x0808b6ec,arm,midi_player_register,midi,L3,"int (_, *outputs): registers the MIDI player with the audio service under the name MIDI64, with its functions and the 11 extensions; its handle; observed: tools/media_runs.py wav: calls 0x0806c45e; inferred: the rest, from its code"
+0x0808b85c,arm,midi_player_speed_request,midi,L2,"int (*player): asks for a faster processor for MIDI; 0, 6, or 0xff; inferred: from its code"
+0x0808b8a4,arm,midi_player_position_set,midi,L2,"int (*player, place): has T_MIDI go to a place of the file, given in bytes, which it turns into ms; 0, 6, or 19 beyond the end; inferred: from its code"
+0x080e4f38,arm,midi_parser_value_set,midi,L2,"int (*engine, *stream, which, value): sets a value of a stream's parser, if that has a function for it; EAS_SetStreamParameter of EAS's eas_public.c; inferred: from its code and that source"
+0x080e4f54,arm,midi_parser_value_get,midi,L3,"int (*engine, *stream, which, *value): reads one; EAS_GetStreamParameter of EAS's eas_public.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080e4f70,arm,midi_stream_is_usable,midi,L3,"int (*engine, *stream): whether a stream's state is below 6, closed; EAS_StreamReady of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x1; inferred: the rest, from its code"
+0x080e4fa8,arm,midi_stream_parameter_set,midi,L3,"int (*engine, *stream, which, value): sets one by the parser, or by the synthesizer when the parser doesn't know it: key, volume, sound library, voices, priority; 0, or an error; EAS_IntSetStrmParam of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080e4f54, 0x080fc398, 0x080fc1f8; inferred: the rest, from its code"
+0x080e50a4,arm,midi_stream_parameter_get,midi,L2,"int (*engine, *stream, which, *value): reads one in the same way; EAS_IntGetStrmParam of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5160,arm,midi_engine_information_get,midi,L3,"void *(void): what the engine is: version 3.6.10.9, 64 voices, 2 sides, 22050 samples a second, 256 at a time, filters, built on 2011-06-28; EAS_Config of EAS's eas_public.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080e5168,arm,midi_stream_volume_set,midi,L3,"int (*engine, *stream, volume): sets the volume of a stream or, without one, of all, 0 to 100; 0, -13 above that, -31; EAS_SetVolume of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x08276f8c, 0x080e4f70, 0x080e4f54 first; inferred: the rest, from its code"
+0x080e5200,arm,midi_engine_open,midi,L3,"int (**engine): makes an engine, 200 bytes: memory, voices, mixer and effects, volume 90; 0, or an error after giving all back; EAS_Init of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x082771ac, 0x080fc684, 0x080fc6c8 first; inferred: the rest, from its code"
+0x080e536c,arm,midi_engine_close,midi,L3,"int (*engine): closes all streams and the engine; 0, or an error; EAS_Shutdown of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x0827717c, 0x080fc428, 0x080fc6b8; inferred: the rest, from its code"
+0x080e5460,arm,midi_file_open,midi,L3,"int (*engine, *source, **stream): opens a file with the first parser that knows it, of which there is one, for MIDI files; 0, -27 when four are open, -15 for an unknown file, or an error; EAS_OpenFile of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc71c, 0x082771b4; inferred: the rest, from its code"
+0x080e55b8,arm,midi_tone_sequence_open,midi,L2,"int (*engine, *source, **stream): the same for a tone sequence (0x08104cec); nothing calls it, so those can't be played; EAS_MMAPIToneControl of EAS's eas_public.c; inferred: from its code and that source"
+0x080e56f4,arm,midi_wave_format_get,midi,L2,"int (*engine, *stream, *format): the format of a WAV file, which no parser here has; EAS_GetWaveFmtChunk of EAS's eas_public.c; inferred: from its code and that source"
+0x080e571c,arm,midi_file_type_get,midi,L2,"int (*engine, *stream, *kind): the kind of file: 1 and 2 MIDI of one and more tracks, 16 a tone sequence; 0, or an error; EAS_GetFileType of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5754,arm,midi_file_prepare,midi,L3,"int (*engine, *stream): has the parser read the head and sets the volume; 0, -29, or -31 in another state; EAS_Prepare of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080e5168; inferred: the rest, from its code"
+0x080e57cc,arm,midi_stream_parse,midi,L3,"int (*engine, *stream, until, mode): does the events of a stream up to a time: playing, going to a place, or only counting; stops when too much is to be done at once; EAS_ParseEvents of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc020; inferred: the rest, from its code"
+0x080e5950,arm,midi_render,midi,L3,"int (*engine, *to, count, *given): makes the next 256 samples of both sides: events of all streams, voices, mixer; repeats a stream if asked; 0, -16 for another count, or an error; EAS_Render of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc004, 0x0827708c, 0x080fbe14 first; inferred: the rest, from its code"
+0x080e5b6c,arm,midi_repeat_set,midi,L2,"int (_, *stream, count): how often a stream is repeated; 0; EAS_SetRepeat of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5b78,arm,midi_repeat_get,midi,L2,"int (_, *stream, *count): reads it; 0; EAS_GetRepeat of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5b88,arm,midi_playback_rate_set,midi,L2,"int (*engine, *stream, rate): sets the speed, with 28 bits after the point, 1/8 to 8; 0, or -28; EAS_SetPlaybackRate of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5bd8,arm,midi_transposition_set,midi,L2,"int (*engine, *stream, keys): shifts all notes by -12 to 12 keys; 0, -28 or -31; EAS_SetTransposition of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5c28,arm,midi_position_get,midi,L3,"int (*engine, *stream, *ms): where a stream is; 0, or -31; EAS_GetLocation of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080e4f70; inferred: the rest, from its code"
+0x080e5c58,arm,midi_length_find,midi,L3,"int (*engine, *stream, *ms): goes through a file without playing it, for its length and texts, and back to the start; 0, or an error; EAS_ParseMetaData of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc004, 0x080e57cc, 0x080e4f70; inferred: the rest, from its code"
+0x080e5d4c,arm,midi_metadata_callback_set,midi,L2,"int (*engine, *stream, function, *buffer, size, argument): sets the function that gets titles and texts; 0, -29 or -31; EAS_RegisterMetaDataCallback of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5dc0,arm,midi_note_count_get,midi,L2,"int (*engine, *stream, *count): how many notes a stream has started; 0, or an error; EAS_GetNoteCount of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5df8,arm,midi_stream_shutdown,midi,L2,"int (*engine, *stream): closes a stream and its parser; 0, or an error; EAS_CloseFile of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5e2c,arm,midi_event_stream_close,midi,L2,"int (*engine, *stream): closes a stream that gets its events from outside; 0; EAS_CloseMIDIStream of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5e78,arm,midi_event_stream_open,midi,L2,"int (*engine, **stream, *other): opens one, on a synthesizer of its own or another stream's; 0, or an error; EAS_OpenMIDIStream of EAS's eas_public.c; inferred: from its code and that source"
+0x080e5ff0,arm,midi_event_stream_write,midi,L2,"int (*engine, *stream, *bytes, count): gives it events, byte by byte; 0, or an error; EAS_WriteMIDIStream of EAS's eas_public.c; inferred: from its code and that source"
+0x080e603c,arm,midi_state_get,midi,L3,"int (*engine, *stream, *state): what a stream does: 0 ready, 1 playing, 2 stopping, 3 pausing, 4 stopped, 5 paused, 6 open; 0, or an error; EAS_State of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080e60cc,arm,midi_stream_polyphony_set,midi,L3,"int (*engine, *stream, voices): how many voices a stream may have; 0, or an error; EAS_SetPolyphony of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080e4f70, 0x080e4fa8; inferred: the rest, from its code"
+0x080e6104,arm,midi_stream_polyphony_get,midi,L2,"int (*engine, *stream, *voices): reads it; EAS_GetPolyphony of EAS's eas_public.c; inferred: from its code and that source"
+0x080e613c,arm,midi_synth_polyphony_set,midi,L2,"int (*engine, which, voices): how many the synthesizer may have, 1 to 64; ends those over it; 0, or -13; EAS_SetSynthPolyphony of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6144,arm,midi_synth_polyphony_get,midi,L2,"int (*engine, which, *voices): reads it; EAS_GetSynthPolyphony of EAS's eas_public.c; inferred: from its code and that source"
+0x080e614c,arm,midi_priority_set,midi,L2,"int (*engine, *stream, priority): which stream gives up its voices first; 0, or an error; EAS_SetPriority of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6184,arm,midi_priority_get,midi,L2,"int (*engine, *stream, *priority): reads it; EAS_GetPriority of EAS's eas_public.c; inferred: from its code and that source"
+0x080e61bc,arm,midi_volume_get,midi,L2,"int (*engine, *stream): the volume of a stream or of all; -31 for a stream that is closed; EAS_GetVolume of EAS's eas_public.c; inferred: from its code and that source"
+0x080e61e4,arm,midi_max_load_set,midi,L2,"int (*engine, load): how much may be done for 256 samples; 0; EAS_SetMaxLoad of EAS's eas_public.c; inferred: from its code and that source"
+0x080e61f8,arm,midi_pcm_streams_max_set,midi,L2,"int (*engine, *stream, count): how many recorded sounds a file may play at once; no parser here knows it, so always -28 or -31; EAS_SetMaxPCMStreams of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6230,arm,midi_position_set,midi,L3,"int (*engine, *stream, ms, from_here): goes to a place, from the start if it lies behind; 0, or an error; EAS_Locate of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080e6374,arm,midi_render_time_get,midi,L2,"int (*engine, *ms): how long the engine has rendered; 0; EAS_GetRenderTime of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6388,arm,midi_pause,midi,L2,"int (*engine, *stream): has a stream pause; 0, -31, -29 or -8; EAS_Pause of EAS's eas_public.c; inferred: from its code and that source"
+0x080e63fc,arm,midi_resume,midi,L2,"int (*engine, *stream): has it go on; 0, -31, -29 or -8; EAS_Resume of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6470,arm,midi_effect_parameter_get,midi,L2,"int (*engine, effect, which, *value): a value of one of 9 effects, such as reverb; -2, as none is there; EAS_GetParameter of EAS's eas_public.c; inferred: from its code and that source"
+0x080e64b0,arm,midi_effect_parameter_set,midi,L2,"int (*engine, effect, which, value): sets one; EAS_SetParameter of EAS's eas_public.c; inferred: from its code and that source"
+0x080e64f0,arm,midi_sound_library_set,midi,L2,"int (*engine, *stream, *library): has a stream, or all, take another sound library; 0, or an error; EAS_SetSoundLibrary of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6540,arm,midi_head_search_set,midi,L2,"int (*engine, on): whether a file may have other bytes before its head; 0; EAS_SetHeaderSearchFlag of EAS's eas_public.c; inferred: from its code and that source"
+0x080e654c,arm,midi_play_mode_set,midi,L2,"int (*engine, *stream, mode): how a ring tone is repeated; no parser here knows it, so always -28; EAS_SetPlayMode of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6558,arm,midi_outside_synth_set,midi,L3,"int (*engine, *stream, argument, program_function, event_function): lets something outside play some programs: its functions get their changes and notes; 0, or an error; EAS_RegExtAudioCallback of EAS's eas_public.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080e4f70, 0x080e4f54, 0x080fc46c; inferred: the rest, from its code"
+0x080e65c8,arm,midi_controllers_get,midi,L2,"int (*engine, *stream, channel, *values): volume, expression, pan, modulation and pressure of a channel; 0, or an error; EAS_GetMIDIControllers of EAS's eas_public.c; inferred: from its code and that source"
+0x080e6630,arm,midi_file_four_bytes_find,midi,L2,"int (*engine, *source, *four, back, *place): looks for four bytes, such as MThd, in a file, and gives their place less back; 0, or 3 at the end; EAS_SearchFile of EAS's eas_public.c; inferred: from its code and that source"
+0x080e66b8,arm,midi_engine_free,midi,L2,"int (*memory, *engine): the part of closing that 0x080e5200 takes as well when it fails: effects, mixer, voices, memory; 0; EAS_Shutdown of EAS's eas_public.c; inferred: from its code and that source"
+0x080f978c,arm,midi_parser_state_init,midi,L3,"void (*parser): clears the state in which bytes become messages; EAS_InitMIDIStream of EAS's eas_midi.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080f97a4,arm,midi_sysex_parse,midi,L2,"int (*engine, *synth, *parser, byte, mode): follows a system message byte by byte: GM on, master volume, the table for scalable polyphony, and the phone's own; 0, or an error; ProcessSysExMessage of EAS's eas_midi.c; inferred: from its code and that source"
+0x080f9a58,arm,midi_message_do,midi,L3,"int (*engine, *synth, *parser, mode): does a message of a channel: notes, controllers, program, pressure, pitch; notes only while it plays; 0; ProcessMIDIMessage of EAS's eas_midi.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080f9e3c, 0x080fb1fc, 0x080fb338; inferred: the rest, from its code"
+0x080f9ba4,arm,midi_byte_parse,midi,L3,"int (*engine, *synth, *parser, byte, mode): takes the next byte of a stream, with the status that lasts, and does each message when it is whole; 0, or an error; EAS_ParseMIDIStream of EAS's eas_midi.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080f9cb4,arm,midi_voice_init,midi,L3,"void (*voice): a voice that belongs to nobody: channel 16, key 105, velocity 100; InitVoice of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080f9cf0,arm,midi_voices_init,midi,L3,"int (*engine): makes the management of 64 voices, 0x2828 bytes, with the sound library of the firmware (0x040bc5dc), and the synthesizer (0x0828b2d4); 0, or -3; VMInitialize of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc6c8, 0x080fc670, 0x0828b2d4 first; inferred: the rest, from its code"
+0x080f9e3c,arm,midi_program_set,midi,L3,"void (*voices, *synth, channel, program): chooses the sound of a channel: by bank and program, else bank 0x7900, else program 0; bank 0x7800 is for drums; the phone's own programs go to the function of 0x080e6558; VMProgramChange of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fc514; inferred: the rest, from its code"
+0x080f9f64,arm,midi_channels_defaults_set,midi,L2,"void (*synth): the usual values for all 16 channels: volume 100, pan in the middle, pitch wheel of two keys; VMResetControllers of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080f9fd8,arm,midi_channels_init,midi,L3,"void (*voices, *synth): the same, and program 0, drums for channel 10; VMInitializeAllChannels of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080f9e3c; inferred: the rest, from its code"
+0x080fa0a8,arm,midi_voice_mute,midi,L2,"void (*voices, voice): silences a voice at once; VMMuteVoice of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa108,arm,midi_voices_mute,midi,L2,"void (*voices, *synth): the same for all voices of a stream; VMMuteAllVoices of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa164,arm,midi_voices_detach,midi,L3,"void (*voices, synth): takes a stream's voices from it; VMInitializeAllVoices of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fa1e8,arm,midi_synth_reset,midi,L3,"void (*voices, *synth, force): ends a stream's voices, at once if forced, and sets its channels anew; VMReset of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fa164, 0x080f9fd8; inferred: the rest, from its code"
+0x080fa2d4,arm,midi_synth_release,midi,L3,"void (*engine, *synth): lets go of a stream's synthesizer, and frees it when nobody has it any more; VMMIDIShutdown of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fa1e8; inferred: the rest, from its code"
+0x080fa32c,arm,midi_sound_library_check,midi,L2,"int (*library): checks a sound library: starts with EAS and 1, for 22050 samples a second and 8 bits; 0, or -30; VMValidateEASLib of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa360,arm,midi_synth_sound_library_set,midi,L2,"int (*synth, *library): has a stream take a library that is right; 0, or -30; VMSetEASLib of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa3a0,arm,midi_synth_make,midi,L3,"int (*engine, **synth): makes the synthesizer of a stream, 0x214 bytes, one of up to 4; 0, -32, -30 or -3; VMInitMIDI of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc6c8, 0x080fc670, 0x080f9fd8; inferred: the rest, from its code"
+0x080fa54c,arm,midi_synth_hold,midi,L2,void (*synth): one more stream uses it; VMIncRefCount of EAS's eas_voicemgt.c; inferred: from its code and that source
+0x080fa55c,arm,midi_voice_release,midi,L3,"void (*voices, *synth, voice): lets a voice fade, as when a key is let go; VMReleaseVoice of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fa5c0,arm,midi_mip_table_clear,midi,L2,void (*synth): forgets the table of scalable polyphony; VMInitMIPTable of EAS's eas_voicemgt.c; inferred: from its code and that source
+0x080fa5f4,arm,midi_mip_entry_set,midi,L2,"void (_, *synth, channel, priority, voices): an entry of that table: how many voices there must be for a channel to play; VMSetMIPEntry of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa614,arm,midi_mip_muting_update,midi,L2,"void (*voices, *synth): silences the channels for which there aren't enough voices; VMMIPUpdateChannelMuting of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa704,arm,midi_mip_table_update,midi,L2,"void (*voices, *synth): puts the table in order by priority and uses it; VMUpdateMIPTable of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa7c4,arm,midi_sustained_notes_release,midi,L2,"void (*voices, *synth, channel): the pedal goes up: lets the keys go that it held; VMReleaseAllDeferredNoteOffs of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa83c,arm,midi_sustained_notes_release_all,midi,L3,"void (*voices, *synth): lets the pedals of all channels go and all voices fade; VMReleaseAllVoices of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fa95c,arm,midi_channel_notes_off,midi,L2,"void (*voices, *synth, channel): lets all keys of a channel go; VMAllNotesOff of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fa9f4,arm,midi_waiting_notes_off,midi,L2,"void (*voices, *synth): ends the notes that were let go before they had sounded at all; VMDeferredStopNote of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080faaa0,arm,midi_notes_keep_for_sustain,midi,L2,"void (*voices, *synth, channel): the pedal goes down: holds notes that are fading and still loud; VMCatchNotesForSustainPedal of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fab1c,arm,midi_voice_ages_reduce,midi,L2,"void (*voices, age): makes the voices older that are younger than one that started; VMUpdateAllNotesAge of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fab54,arm,midi_voice_steal_for,midi,L2,"void (*voices, *synth, voice, channel, key, velocity, region): silences a voice and keeps the note that gets it next; VMStolenVoice of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fac50,arm,midi_key_group_release,midi,L2,"void (*voices, *synth, group, channel): ends the notes of the same group, such as an open hi-hat when it closes; VMCheckKeyGroup of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fad3c,arm,midi_note_repeats_check,midi,L3,"int (*voices, *synth, channel, key, velocity, region, first, last): when a key sounds twice already, takes its older voice for the new note; whether it did; VMCheckPolyphonyLimiting of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fae3c,arm,midi_voice_steal_find,midi,L2,"int (*voices, *synth, *voice, channel, key, first, last): chooses the voice that a new note gets when none is free, by age, loudness, priority and how many its channel has; 0, or -22; VMStealVoice of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080faf8c,arm,midi_voice_free_find,midi,L2,"int (*voices, *voice, first, last): a free voice; 0, or -1; VMFindAvailableVoice of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fafc8,arm,midi_voice_start,midi,L3,"void (*voices, *synth, channel, key, velocity, region): starts a voice for a region of the library: group, repeats, a free voice or another's; VMStartVoice of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fad3c; inferred: the rest, from its code"
+0x080fb1fc,arm,midi_note_on,midi,L3,"void (*voices, *synth, channel, key, velocity): starts a note with all regions that hold its key, shifted by the stream's keys but for drums; VMStartNote of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fafc8; inferred: the rest, from its code"
+0x080fb338,arm,midi_note_off,midi,L3,"void (*voices, *synth, channel, key, velocity): a key is let go: lets its voices fade, or later when the pedal is down or they haven't started; VMStopNote of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: calls 0x080fa55c; inferred: the rest, from its code"
+0x080fb454,arm,midi_channel_pressure_set,midi,L2,"void (*synth, channel, value): keeps the pressure of a channel; VMChannelPressure of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fb470,arm,midi_pitch_bend_set,midi,L2,"void (*synth, channel, low, high): keeps the pitch wheel of a channel, 14 bits; behind it, from 0x080fb490 on, lie the steps for numbered parameters, VMUpdateRPNStateMachine; VMPitchBend of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fb490,label,midi_numbered_parameter_step,midi,L1,"inferred: VMUpdateRPNStateMachine of EAS's eas_voicemgt.c, which 0x080fb564 jumps to for the controllers 98 to 101, 6 and 38"
+0x080fb564,arm,midi_control_change,midi,L2,"void (*voices, *synth, channel, controller, value): does a controller: bank, modulation, volume, pan, expression, pedal, numbered parameters, and the ones that end notes; VMControlChange of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fb7f4,arm,midi_channels_update,midi,L2,"void (*voices, *synth): has gain and pitch of each channel counted again that changed; VMUpdateStaticChannelParameters of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fb87c,arm,midi_voices_mix,midi,L3,"int (*voices, *mixer, count): renders each voice into the mixer, frees those that are over and starts the notes that wait for them; how many sounded; VMAddSamples of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x0828b5b4; inferred: the rest, from its code"
+0x080fbe14,arm,midi_synth_render,midi,L3,"int (*voices, count, *mixer, *voices_rendered): does that for all streams, after the channels' values, and ends the voices of a stream that stops; 0; VMRender of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fb87c; inferred: the rest, from its code"
+0x080fc004,arm,midi_load_clear,midi,L2,void (*voices): nothing was done yet; VMInitWorkload of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs; inferred: from its code
+0x080fc014,arm,midi_load_max_set,midi,L2,"void (*voices, load): how much may be done; VMSetWorkload of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc020,arm,midi_load_is_reached,midi,L3,"int (*voices): whether that is reached; VMCheckWorkload of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc048,arm,midi_active_voices_get,midi,L3,"int (*synth): how many voices a stream has; VMActiveVoices of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc054,arm,midi_polyphony_set_do,midi,L2,"int (*voices, which, count): what 0x080e613c does; VMSetSynthPolyphony of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc1d8,arm,midi_polyphony_get_do,midi,L2,"int (*voices, which, *count): what 0x080e6144 does; VMGetSynthPolyphony of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc1f8,arm,midi_synth_voices_max_set,midi,L3,"int (*voices, *synth, count): how many voices a stream may have, and ends those over it by priority; 0, or -13; VMSetPolyphony of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc368,arm,midi_synth_voices_max_get,midi,L2,"int (_, *synth, *count): reads it; 0; VMGetPolyphony of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc37c,arm,midi_synth_priority_set_do,midi,L2,"int (_, *synth, priority): a stream's priority; 0; VMSetPriority of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc388,arm,midi_synth_priority_get_do,midi,L2,"int (_, *synth, *priority): reads it; 0; VMGetPriority of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc398,arm,midi_synth_volume_set_do,midi,L3,"void (*synth, gain): a stream's gain, and has all channels counted again; VMSetVolume of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc3b0,arm,midi_pitch_bend_range_set,midi,L2,"void (*synth, channel, cents): how far the pitch wheel of a channel goes; VMSetPitchBendRange of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc408,arm,midi_transposition_keep,midi,L2,"void (*synth, keys): by how many keys a stream is shifted; VMSetTranposition of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc410,arm,midi_transposition_get,midi,L2,"void (*synth, *keys): reads it; VMGetTranposition of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc420,arm,midi_synth_note_count_get,midi,L2,int (*synth): how many notes a stream started; VMGetNoteCount of EAS's eas_voicemgt.c; inferred: from its code and that source
+0x080fc428,arm,midi_voices_free,midi,L3,"void (*engine): ends the management of the voices, and the synthesizer; VMShutdown of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc46c,arm,midi_synth_callback_set,midi,L3,"void (*synth, argument, program_function, event_function): keeps what 0x080e6558 was given; VMRegExtAudioCallback of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc47c,arm,midi_channel_controllers_get,midi,L2,"void (*synth, channel, *values): the values of 0x080e65c8; VMGetMIDIControllers of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc4b0,arm,midi_voice_pool_leave,midi,L3,"void (*voices, *voice): one voice less for the priority of its channel; DecVoicePoolCount of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc514,arm,midi_program_find,midi,L3,"int (*library, bank, program, *region): the first region of a sound in the library; 0, or -1; VMFindProgram of EAS's eas_voicemgt.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc5d8,arm,midi_voice_free,midi,L2,"void (*voices, *synth, *voice): a voice is over: gives it back and makes the older ones younger; VMFreeVoice of EAS's eas_voicemgt.c; inferred: from its code and that source"
+0x080fc670,arm,midi_memory_fill,midi,L3,"void *(*memory, value, size): the C library's memset; EAS_HWMemSet of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc684,arm,midi_memory_open,midi,L3,"int (**host): 2 KB for 128 open sources; 0, or -3; EAS_HWInit of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc6b8,arm,midi_memory_close,midi,L3,"int (*host): frees them; 0; EAS_HWShutdown of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc6c8,arm,midi_memory_alloc,midi,L3,"void *(_, size): memory at a multiple of 32, with its real start before it; EAS_HWMalloc of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc6f4,arm,midi_memory_free,midi,L3,"void (_, *memory): frees that; EAS_HWFree of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x080fc704,arm,midi_memory_copy,midi,L2,"void *(*to, *from, size): the C library's memcpy; EAS_HWMemCpy of EAS's eas_hostmm.c; inferred: from its code and that source"
+0x080fc718,arm,midi_memory_compare,midi,L2,"int (*a, *b, size): the C library's memcmp; EAS_HWMemCmp of EAS's eas_hostmm.c; inferred: from its code and that source"
+0x080fc71c,arm,midi_source_open,midi,L3,"int (*host, *{size, data}, **source, mode): opens a file that is in memory, to read; 0, -5 for another mode, -14 when 128 are open; EAS_HWOpenFile of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc788,arm,midi_source_read,midi,L3,"int (_, *source, *to, count, *read): reads from it; 0, 3 at the end, -11 when it isn't open; EAS_HWReadFile of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc7ec,arm,midi_source_byte_read,midi,L3,"int (_, *source, *to): the next byte; 0, 3 or -11; EAS_HWGetByte of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc834,arm,midi_source_half_word_read,midi,L3,"int (*host, *source, *to, high_first): 16 bits; EAS_HWGetWord of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc7ec; inferred: the rest, from its code"
+0x080fc8b4,arm,midi_source_word_read,midi,L3,"int (*host, *source, *to, high_first): 32 bits; EAS_HWGetDWord of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc7ec; inferred: the rest, from its code"
+0x080fc994,arm,midi_source_position_get,midi,L3,"int (_, *source, *place): where it reads; 0, or -11; EAS_HWFilePos of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc9b0,arm,midi_source_position_set,midi,L3,"int (_, *source, place): goes to a place; 0, -6 outside of the file, or -11; EAS_HWFileSeek of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fc9e0,arm,midi_source_position_move,midi,L2,"int (_, *source, by): goes on or back by some bytes; 0, -6 or -11; EAS_HWFileSeekOfs of EAS's eas_hostmm.c; inferred: from its code and that source"
+0x080fca18,arm,midi_source_size_get,midi,L2,"int (_, *source, *size): how large the file is; 0, or -11; not in the public source's host file; inferred: from its code"
+0x080fca34,arm,midi_source_copy,midi,L2,"int (*host, *source, **copy): opens it once more, for another track; 0, -11 or -14; EAS_HWDupHandle of EAS's eas_hostmm.c; inferred: from its code and that source"
+0x080fca9c,arm,midi_source_close,midi,L3,"int (*host, *source): closes one of them; 0, -11 or -26; EAS_HWCloseFile of EAS's eas_hostmm.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x080fcb1c,arm,midi_trace_do_nothing,midi,L2,"int (_, word): does nothing but call 0x081053fc; 0; inferred: from its code"
+0x08104b80,arm,midi_tone_sequence_header_read,midi,L2,"int (*engine, *sequence): reads the head of a tone sequence: version, tempo and resolution; 0, or -17; TC_ParseHeader of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08104cec,arm,midi_tone_sequence_check,midi,L2,"int (*engine, *source, **sequence, start): whether a file is a tone sequence, as those of the Java phones' tone control (JSR 135), and a new player for it; 0, or -3 without memory; TC_CheckFileType of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08104d94,arm,midi_tone_sequence_prepare,midi,L2,"int (*engine, *sequence): takes a synthesizer for it; 0, -31, or an error; TC_Prepare of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08104ddc,arm,midi_tone_sequence_time_get,midi,L2,"int (_, *sequence, *ms): the time of its next event; 0; TC_Time of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08104df0,arm,midi_tone_sequence_event,midi,L2,"int (*engine, *sequence, mode): does its next event: notes with their lengths, volume, tempo, repeats and blocks that are defined and played; 0, or an error; TC_Event of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08105238,arm,midi_tone_sequence_state_get,midi,L2,"int (_, *sequence, *state): what it does, and whether its last voices have faded; 0; TC_State of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08105298,arm,midi_tone_sequence_close,midi,L2,"int (*engine, *sequence): closes it; 0, or an error; TC_Close of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x081052e4,arm,midi_tone_sequence_reset,midi,L2,"int (*engine, *sequence): goes back to its start; 0, or an error; TC_Reset of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08105340,arm,midi_tone_sequence_pause,midi,L2,"int (*engine, *sequence): silences it; 0, or -24 when it has stopped; TC_Pause of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08105374,arm,midi_tone_sequence_resume,midi,L2,"int (_, *sequence): has it go on; 0, or -24; TC_Resume of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x08105390,arm,midi_tone_sequence_value_set,midi,L2,"int (_, _, which, value): takes the function for texts, and does nothing with it; 0, or -28; TC_SetData of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x081053ac,arm,midi_tone_sequence_value_get,midi,L2,"int (_, *sequence, which, *value): its kind, 16, or its synthesizer; 0, or -28; TC_GetData of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x081053d4,arm,midi_tone_sequence_byte_read,midi,L2,"int (_, *sequence, *byte): its next byte, or the one that was put back; 0, 3 or -11; TC_GetNextChar of EAS's eas_tonecontrol.c; inferred: from its code and that source"
+0x081053fc,arm,midi_nothing_1053fc,midi,L2,"void (level, file, line, ...): does nothing: where the library would write a message; inferred: from its code"
+0x08109ff4,arm,midi_wave_gain_apply,midi,L2,"void (*voice, *frame): adds the samples of a voice to both sides of the mixer, with a gain that goes evenly from the last one to the new; WT_VoiceGain of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x0810a080,arm,midi_wave_loop_read,midi,L2,"void (*voice, *frame): reads a wave at a pitch, between two samples in a straight line, and goes back to the loop's start; an assertion outside of the library's waves; WT_Interpolate of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x0810a154,arm,midi_wave_once_read,midi,L2,"void (*voice, *frame): the same for a wave that plays once; WT_InterpolateNoLoop of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x0810a1e0,arm,midi_wave_filter_apply,midi,L2,"void (*filter, *frame): a filter with two samples of memory; WT_VoiceFilter of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x0810a24c,arm,midi_wave_noise_make,midi,L2,"void (*voice, *frame): noise from a chain of numbers, at a pitch; WT_NoiseGenerator of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x0810a2e0,arm,midi_wave_voice_render,midi,L2,"void (*voice, *frame): renders a voice: noise, a wave that plays once or one with a loop, then filter and gain; WT_ProcessVoice of EAS's eas_wtengine.c; inferred: from its code and that source"
+0x08276ef4,arm,midi_cents_to_factor,midi,L3,"int (cents): 2 to the power of a pitch in cents, with 15 bits after the point; 0 below -18000; EAS_Calculate2toX of EAS's eas_math.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x08276f54,arm,midi_centibels_to_gain,midi,L2,int (level): the gain for a level with 10 bits for each doubling; EAS_LogToLinear16 of EAS's eas_math.c; inferred: from its code and that source
+0x08276f8c,arm,midi_volume_to_gain,midi,L3,"int (volume): the gain for a volume of 0 to 100, each step a decibel; EAS_VolumeToGain of EAS's eas_math.c; observed: tools/media_runs.py midi: returns 0xcc9; inferred: the rest, from its code"
+0x0827703c,arm,midi_mix_buffer_take,midi,L3,"int (*engine): memory for 256 samples of two sides, 32 bits each; 0, or -3; EAS_MixEngineInit of EAS's eas_mixer.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc6c8, 0x080fc670; inferred: the rest, from its code"
+0x0827708c,arm,midi_mix_buffer_clear,midi,L3,"void (*engine, count): clears it; EAS_MixEnginePrep of EAS's eas_mixer.c; observed: tools/media_runs.py midi: calls 0x080fc670; inferred: the rest, from its code"
+0x0827709c,arm,midi_mix_gain_mono,midi,L2,"void (*from, *to, gain, count): turns 32 bits into 16 with a gain, and limits them; SynthMasterGain of EAS's eas_mixer.c; inferred: from its code and that source"
+0x08277100,arm,midi_mix_to_output,midi,L3,"void (*engine, count): does that with the engine's gain, for both sides; EAS_MixEnginePost of EAS's eas_mixer.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0827717c,arm,midi_mix_buffer_free,midi,L3,"int (*engine): frees the memory; 0; EAS_MixEngineShutdown of EAS's eas_mixer.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x082771ac,arm,midi_returns_0_2771ac,midi,L3,"int (void): 0: the engine takes memory when it needs it; EAS_CMStaticMemoryModel of EAS's eas_config.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x082771b4,arm,midi_parser_by_index,midi,L3,"void *(number): the parsers of files: one, for MIDI (0x0828b6ac); 0 for the next; EAS_CMEnumModules of EAS's eas_config.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x082771c8,arm,midi_returns_0_2771c8,midi,L2,void *(which): 0: no memory of its own; EAS_CMEnumData of EAS's eas_config.c; inferred: from its code and that source
+0x082771d0,arm,midi_effect_by_index,midi,L3,"void *(number): the effects: 9 places, all empty in this firmware; EAS_CMEnumFXModules of EAS's eas_config.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x082771e4,arm,midi_effect_value_by_index,midi,L2,void *(number): their memory; EAS_CMEnumFXData of EAS's eas_config.c; inferred: from its code and that source
+0x082771f8,arm,midi_parser_first_by_index,midi,L2,void *(number): the parsers of what is no file: the tone sequence; EAS_CMEnumOptModules of EAS's eas_config.c; inferred: from its code and that source
+0x0827720c,arm,midi_tone_parser_by_index,midi,L2,void *(number): their memory; EAS_CMEnumOptData of EAS's eas_config.c; inferred: from its code and that source
+0x0828b2ac,arm,synth_interrupt,midi,L3,"void (void): the synthesizer's interrupt, which a software tick calls (0x04081344): sets its event; observed: tools/media_runs.py midi: calls 0x082916d8; inferred: the rest, from its code"
+0x0828b2d4,arm,synth_open,midi,L3,"void *(void): opens the phone's own synthesizer, which has the registers of a chip in memory at 0x04397eb8: event SCI_SYNTH_IRQ, mutex SCI_SYNTH_MUTEX, the tick, and a format of 16 bits, two sides, 256 samples and 22050 a second; 0 when it can't; observed: tools/media_runs.py midi: calls 0x08291064, 0x04081314, 0x082916bc; inferred: the rest, from its code"
+0x0828b3ac,arm,synth_close,midi,L3,"void (*synth): closes it, and its objects with the last one; observed: tools/media_runs.py midi: calls 0x082916bc; inferred: the rest, from its code"
+0x0828b3f8,arm,synth_format_to_word,midi,L3,"int (*format, *word): a format as a word of its register: sides in bit 0, 16 bits in bit 1, the size of a piece from bit 2, the rate from bit 8; 1, or 0 for what it can't; observed: tools/media_runs.py midi: returns 0x1; inferred: the rest, from its code"
+0x0828b558,arm,synth_format_set,midi,L3,"int (*synth, *format): keeps a format that is right; 1, or 0; observed: tools/media_runs.py midi: returns 0x1, calls 0x0828b3f8; inferred: the rest, from its code"
+0x0828b590,arm,synth_format_get,midi,L2,"int (*synth, *format): reads it; 1, or 0; inferred: from its code"
+0x0828b5b4,arm,synth_render,midi,L3,"int (*synth, *voices, *mixer, *cycles): renders a list of voices of 24 bytes into the mixer (0x08291098) under the mutex, and waits for the event; 1, or 0; observed: tools/media_runs.py midi: returns 0x1, calls 0x0828b3f8, 0x0829170c, 0x08290bdc first; inferred: the rest, from its code"
+0x0828b6ac,arm,midi_file_look,midi,L3,"int (*engine, *source, **file, start): whether a file is MIDI, MThd, after other bytes if that is allowed, and a new player for it; 0, or an error; SMF_CheckFileType of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc9b0, 0x080fc788, 0x080fc6c8 first; inferred: the rest, from its code"
+0x0828b7e4,arm,midi_file_delta_time_read,midi,L3,"int (*host, *track): reads the time to a track's next event, 7 bits a byte; 0, or an error; SMF_GetDeltaTime of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc7ec, 0x080fc994, 0x080fc9b0; inferred: the rest, from its code"
+0x0828b8c4,arm,midi_file_head_read,midi,L3,"int (*host, *file): reads the head: kind, tracks, ticks for a beat; opens each track, MTrk, and reads its first time; the tempo is 120 at first; 0, or an error; SMF_ParseHeader of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc9b0, 0x080fc8b4, 0x080fc834 first; inferred: the rest, from its code"
+0x0828bbb8,arm,midi_file_open_tracks,midi,L3,"int (*engine, *file): takes a synthesizer and reads the head; 0, -31, or an error; SMF_Prepare of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fa3a0, 0x0828b8c4; inferred: the rest, from its code"
+0x0828bc00,arm,midi_file_time_get,midi,L3,"int (_, *file, *ms): the time of the next event; 0; SMF_Time of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0828bc20,arm,midi_file_event_next,midi,L3,"int (*engine, *file, mode): does the next event of all tracks, and counts the time to the one after it by the tempo; 0, or an error; SMF_Event of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x0828c048, 0x0828b7e4; inferred: the rest, from its code"
+0x0828bd8c,arm,midi_file_state_get,midi,L3,"int (_, *file, *state): what the file does, and whether its last voices have faded; 0; SMF_State of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"
+0x0828bdec,arm,midi_file_close,midi,L3,"int (*engine, *file): closes the tracks and the synthesizer; 0, or an error; SMF_Close of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fca9c, 0x080fc6f4; inferred: the rest, from its code"
+0x0828bea0,arm,midi_file_rewind,midi,L3,"int (*engine, *file): goes back to the start; 0, or an error; SMF_Reset of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fa1e8, 0x080fc9b0, 0x080f978c first; inferred: the rest, from its code"
+0x0828bf94,arm,midi_file_pause,midi,L2,"int (*engine, *file): silences it; 0, or -24 when it has stopped; SMF_Pause of EAS's eas_smf.c; inferred: from its code and that source"
+0x0828bfc8,arm,midi_file_resume,midi,L2,"int (_, *file): has it go on; 0, or -24; SMF_Resume of EAS's eas_smf.c; inferred: from its code and that source"
+0x0828bfe4,arm,midi_file_word_set,midi,L3,"int (_, *file, which, value): takes the function for texts; 0, or -28; SMF_SetData of EAS's eas_smf.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0828c010,arm,midi_file_word_get,midi,L3,"int (_, *file, which, *value): its kind, 1 or 2, or its synthesizer; 0, or -28; SMF_GetData of EAS's eas_smf.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0828c048,arm,midi_file_event_read,midi,L3,"int (*engine, *file, *track, mode): reads an event: a message of a channel, a system message, or one of the file's own such as tempo, texts and the end; 0, or an error; SMF_ParseEvent of EAS's eas_smf.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x080fc7ec, 0x080fc994, 0x080fc9b0 first; inferred: the rest, from its code"
+0x0828c428,arm,synth_voices_init,midi,L3,"int (*voices): clears the values of the 64 waves; 1; WT_Initialize of EAS's eas_wtsynth.c; observed: tools/media_runs.py midi: returns 0x1; inferred: the rest, from its code"
+0x0828c490,arm,synth_voice_release,midi,L3,"void (*voices, *synth, *voice, number): both envelopes go to their last part; WT_ReleaseVoice of EAS's eas_wtsynth.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0828c4cc,arm,synth_voice_mute,midi,L2,"void (*voices, *synth, *voice, number): both envelopes are over; WT_MuteVoice of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x0828c4f0,arm,synth_voice_sustain_later,midi,L2,"void (*voices, *synth, *voice, *channel, number): holds a voice that is fading, unless it is under its level already; WT_SustainPedal of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x0828c540,arm,synth_channel_values_count,midi,L3,"void (*voices, *synth, channel): counts gain and pitch of a channel: volume by expression, squared, by the stream's gain; the wheel by its range, and the fine tuning; WT_UpdateChannel of EAS's eas_wtsynth.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x0828c5d4,arm,synth_voice_start,midi,L3,"int (*voices, *synth, *voice, number, region): starts a wave: its place and loop, pitch by key and region, both envelopes, vibrato, filter, pan; 0; WT_StartVoice of EAS's eas_wtsynth.c; observed: tools/media_runs.py midi: returns 0x0, calls 0x08290b48; inferred: the rest, from its code"
+0x0828c750,arm,synth_voice_position_next,midi,L2,"int (*wave, *frame, goes_on): whether a wave that plays once ends in these 256 samples, and how many are left; WT_CheckSampleEnd of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x0828c7b0,arm,synth_filter_values_count,midi,L2,"void (*frame, cutoff, resonance): the three numbers of the filter for a cutoff in cents and a resonance; WT_SetFilterCoeffs of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x0828c854,arm,synth_triangle_next,midi,L2,"void (*oscillator, step): the next value of a slow triangle, after its delay; WT_UpdateLFO of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x0828c890,arm,synth_voice_update,midi,L2,"int (*voices, *synth, *voice, number, *mixer, count): counts a voice for the next 256 samples: envelopes, vibrato, pitch, gain, filter, and hands it on to be rendered; whether it is over; WT_UpdateVoice of EAS's eas_wtsynth.c; inferred: from its code and that source"
+0x08290b48,arm,synth_pan_to_gains,midi,L3,"void (pan, *left, *right): the gains of both sides for a pan of -63 to 63, with the same power everywhere; EAS_CalcPanControl of EAS's eas_pan.c; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x08290bdc,arm,midi_nothing_290bdc,midi,L2,void (void): does nothing: where the chip's memory would be cleared; observed: tools/media_runs.py midi: runs; inferred: from its code
+0x08290be0,arm,synth_sine_like_next,midi,L2,"void (*voice, step): 0x0828c854 for the phone's own synthesizer; inferred: from its code"
+0x08290c28,arm,synth_wave_end_check,midi,L2,"int (*voice, *frame, goes_on): 0x0828c750 for it, for its size of a piece; inferred: from its code"
+0x08290cb8,arm,synth_wave_samples_read,midi,L2,"void (*voice, *frame): 0x0810a080 for it, for waves of 8 or 16 bits; inferred: from its code"
+0x08290dac,arm,synth_wave_voice_mix,midi,L3,"void (*voice, *frame, *to, count): 0x0810a2e0 for it, with its own filter and gains; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x08291064,arm,synth_registers_init,midi,L3,"void (void): sets its registers after opening: on, and no interrupt waits; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x08291098,arm,synth_soft_run,midi,L3,"void (start, *voices, *mixer): does what the chip would: goes through the list of voices, renders each into the mixer, and then calls the tick for its interrupt; observed: tools/media_runs.py midi: calls 0x08276ef4, 0x08290dac; inferred: the rest, from its code"
+0x082916b8,arm,midi_nothing_2916b8,midi,L2,void (void): does nothing; observed: tools/media_runs.py midi: runs; inferred: from its code
+0x082916bc,arm,synth_interrupt_enable,midi,L3,"void (on): whether its interrupt is on, bit 0 of 0x04397ec8; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x082916d8,arm,synth_interrupt_clear,midi,L3,"void (void): clears it, bit 8; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x082916ec,arm,synth_interrupt_is_waiting,midi,L2,"uint (void): whether it waits, bit 24; inferred: from its code"
+0x08291700,arm,synth_format_word_get,midi,L2,"uint (void): the word of its format, 0x04397ec4; inferred: from its code"
+0x0829170c,arm,synth_format_word_set,midi,L3,"void (word): writes it; observed: tools/media_runs.py midi: runs, and the notes have their pitch; inferred: the rest, from its code"
+0x08291718,arm,synth_cycles_get,midi,L3,"uint (void): a word that counts what was rendered, 0x04397ed4; observed: tools/media_runs.py midi: returns 0x0; inferred: the rest, from its code"

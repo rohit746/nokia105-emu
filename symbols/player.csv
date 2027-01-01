@@ -111,10 +111,10 @@ address,kind,name,module,level,evidence
 0x080d2150,thumb,device_input_stop,player,L1,inferred: from its code
 0x080d217a,thumb,device_input_close,player,L1,inferred: from its code and what it calls
 0x080d21a4,thumb,device_input_open,player,L1,inferred: from its code and what it calls
-0x080e4c60,thumb,wav_source_read,player,L1,inferred: from its code and what it calls
-0x080e4cf2,thumb,wav_source_seek,player,L1,inferred: from its code and what it calls
-0x080e4d84,thumb,wav_source_size_get,player,L1,inferred: from its code and what it calls
-0x080e4dc2,thumb,wav_source_position_get,player,L1,inferred: from its code and what it calls
+0x080e4c60,thumb,wav_source_read,player,L3,"int (*{kind, file or data, size, place}, *to, count, *read): the next bytes of a WAV, from a file (1) or memory (2); 0, 8 when the file fails, 19 without a place, 0xff for another kind; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x080e4cf2,thumb,wav_source_seek,player,L3,"int (*source, from, by): goes to a place from the start (0), here (1) or the end (2); 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x080e4d84,thumb,wav_source_size_get,player,L3,"int (*source, *size): how long it is; 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x080e4dc2,thumb,wav_source_position_get,player,L3,"int (*source, from, *place): where it reads; 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x081ed7d0,thumb,player_reader_register,player,L1,inferred: from its code and what it calls
 0x081ed850,thumb,player_output_register,player,L1,inferred: from its code and what it calls
 0x081ed898,thumb,player_decoder_register,player,L1,inferred: from its code and what it calls
@@ -152,49 +152,49 @@ address,kind,name,module,level,evidence
 0x0823f932,thumb,player_returns_0_23f932,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
 0x0823f936,thumb,recorder_encoder_free,player,L1,inferred: from its code and what it calls
 0x0823f956,thumb,recorder_encoder_make,player,L1,inferred: from its code and what it calls
-0x08257c94,thumb,player_returns_0_257c94,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08257c98,thumb,player_returns_0_257c98,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08257c9c,thumb,player_returns_0_257c9c,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08257ca0,thumb,player_returns_0_257ca0,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08257ca4,thumb,wav_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08257f54,thumb,wav_adpcm_mono_blocks_decode,player,L1,inferred: from its code and what it calls
-0x08258052,thumb,wav_adpcm_stereo_blocks_decode,player,L1,inferred: from its code and what it calls
-0x0825817c,thumb,wav_adpcm_stereo_block_decode,player,L1,inferred: from its code
-0x08258478,thumb,wav_adpcm_mono_block_decode,player,L1,inferred: from its code and what it calls
-0x082585b0,thumb,wav_samples_decode,player,L1,inferred: from its code and what it calls
-0x08258950,thumb,wav_adpcm_nibble_decode,player,L1,inferred: from its code
-0x08265fe8,thumb,adpcm_encode,player,L1,inferred: from its code
-0x0826613a,thumb,adpcm_encode_init,player,L1,inferred: from its code
-0x08266154,thumb,player_word_4307424_set,player,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x0826615a,thumb,adpcm_encode_rate_set,player,L1,inferred: from its code
-0x082661e8,thumb,adpcm_wav_head_make,player,L1,inferred: from its code and what it calls
-0x08266272,thumb,adpcm_encode_end,player,L1,inferred: from its code
-0x0826b1c4,thumb,stream_buffers_set,player,L1,inferred: from its code and what it calls
-0x0826b230,thumb,stream_next_part_load,player,L1,inferred: from its code and what it calls
-0x0826b364,thumb,stream_next_bytes_get,player,L1,inferred: from its code and what it calls
-0x0826b3e0,thumb,stream_bytes_peek,player,L1,inferred: from its code and what it calls
-0x0826b4a4,thumb,stream_write,player,L1,inferred: from its code and what it calls
-0x0826b58e,thumb,stream_read,player,L1,inferred: from its code and what it calls
-0x0826b6a6,thumb,stream_position_set,player,L1,inferred: from its code and what it calls
-0x0826b7f4,thumb,stream_read_whole,player,L1,inferred: from its code and what it calls
-0x0826b8d0,thumb,stream_peek_whole,player,L1,inferred: from its code and what it calls
-0x0826b9e0,thumb,stream_free_space_get,player,L1,inferred: from its code and what it calls
-0x0826ba2a,thumb,stream_skip,player,L1,inferred: from its code and what it calls
-0x0826bb82,thumb,stream_make,player,L1,inferred: from its code and what it calls
-0x0826bc6a,thumb,stream_free,player,L1,inferred: from its code and what it calls
-0x0826bcba,thumb,stream_length_get,player,L1,inferred: from its code
-0x0826bce8,thumb,player_field_48_get_26bce8,player,L1,inferred: from its code: gives that field of what its argument points to; what the value means is not known
-0x0826bcec,thumb,stream_word_10_get_when_kind_2,player,L1,inferred: from its code
-0x0826bd00,thumb,stream_stop_flag_set,player,L1,inferred: from its code
-0x0826bd0a,thumb,stream_flush,player,L1,inferred: from its code and what it calls
-0x08273db0,thumb,mp3_frame_head_parse,player,L1,inferred: from its code and what it calls
-0x08273f2c,thumb,mp3_frame_samples_get,player,L1,inferred: from its code and what it calls
-0x08273f84,thumb,mp3_id3v2_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0827451c,thumb,mp3_frame_sync_find,player,L1,inferred: from its code and what it calls
-0x08274570,thumb,mp3_first_frame_find,player,L1,inferred: from its code and what it calls
-0x082748c2,thumb,mp3_vbri_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
-0x082749fe,thumb,mp3_id3v1_read,player,L1,inferred: from its code and what it calls
-0x08274b64,thumb,mp3_xing_head_read,player,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08274cf0,thumb,mp3_information_fill,player,L1,inferred: from its code and what it calls
-0x08274e98,thumb,mp3_year_to_text,player,L1,inferred: from its code and what it calls
-0x08274f0e,thumb,mp3_digits_to_number,player,L1,inferred: from its code
+0x08257c94,thumb,player_returns_0_257c94,player,L2,int (void): 0: nothing to do before decoding; observed: tools/media_runs.py wav: runs; inferred: from its code
+0x08257c98,thumb,player_returns_0_257c98,player,L3,"int (void): 0: nor after it; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x08257c9c,thumb,player_returns_0_257c9c,player,L2,int (void): 0: nor before decoding by the DSP; inferred: from its code
+0x08257ca0,thumb,player_returns_0_257ca0,player,L2,int (void): 0: nor after that; inferred: from its code
+0x08257ca4,thumb,wav_head_read,player,L3,"int (*source, *format, *data): reads a WAV's head: goes through the chunks for fmt and data, and takes 1 or 2 sides of plain samples of 8 or 16 bits (1), IMA ADPCM of 4 bits in blocks of up to 4,096 bytes (0x11), and 16 bits under the number 0x9999; the length is at most what the file has; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x080e4dc2, 0x080e4cf2, 0x080e4d84 first; inferred: the rest, from its code"
+0x08257f54,thumb,wav_adpcm_mono_blocks_decode,player,L3,"int (*data, size, *state, function, argument): decodes the whole blocks of an ADPCM of one side, and keeps the rest for the next time; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x08258052,thumb,wav_adpcm_stereo_blocks_decode,player,L3,"int (*data, size, *state, function, argument): the same for two sides; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x0825817c,thumb,wav_adpcm_stereo_block_decode,player,L3,"int (*block, size, samples, *left, *right, *count, function, argument): decodes a block of two sides: 8 bytes of head, then 4 bytes of each side in turn; hands on each 160 samples; 0, or 0xff for a damaged head; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x08258478,thumb,wav_adpcm_mono_block_decode,player,L3,"int (*block, size, samples, *to, *count, function, argument): a block of one side: a sample and the step's number, then two samples in a byte, the lower half first; hands on each 160, so that what is left at the end of the file is lost (observed); 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08258950; inferred: the rest, from its code"
+0x082585b0,thumb,wav_samples_decode,player,L3,"int (*data, size, sides, bits, ..., function, argument): takes plain samples apart into left and right, 160 at a time, 8 bits as the upper half of 16 with the sign turned; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
+0x08258950,thumb,wav_adpcm_nibble_decode,player,L3,"int (code, before, index): the next sample of IMA ADPCM, by the usual table of 89 steps; observed: tools/media_runs.py wav: returns 0xb; inferred: the rest, from its code"
+0x08265fe8,thumb,adpcm_encode,player,L3,"int (*samples, count, *to, *size): encodes samples as IMA ADPCM of one side, two in a byte, with a new head for each block; starts with the smallest step; 1, or 0 when it was ended; observed: tools/media_runs.py recorder: returns 0x1; inferred: the rest, from its code"
+0x0826613a,thumb,adpcm_encode_init,player,L3,"void (void): starts that encoder: blocks of 256 bytes, no blocks yet; observed: tools/media_runs.py recorder: runs, and our decoder gets its samples back; inferred: the rest, from its code"
+0x08266154,thumb,adpcm_encode_block_size_set,player,L2,void (size): another size of its blocks; inferred: from its code
+0x0826615a,thumb,adpcm_encode_rate_set,player,L3,"void (rate): its rate, one of nine from 8,000 to 96,000, else 8,000; observed: tools/media_runs.py recorder: runs, and our decoder gets its samples back; inferred: the rest, from its code"
+0x082661e8,thumb,adpcm_wav_head_make,player,L3,"void (*to, *size): makes the head of a WAV file for what was encoded, 60 bytes: fmt, fact and data; observed: tools/media_runs.py recorder: runs, and our decoder gets its samples back; inferred: the rest, from its code"
+0x08266272,thumb,adpcm_encode_end,player,L2,void (void): ends that encoder; inferred: from its code
+0x0826b1c4,thumb,stream_buffers_set,player,L2,"void (*stream, *a, *b, size, *source): sets a stream's source and its two buffers; inferred: from its code"
+0x0826b230,thumb,stream_next_part_load,player,L2,"int (*stream): reads the next part of a file into the buffer that is used up; 0, 1 at the end, 2 when there is nothing yet, 4 when it was told to stop; inferred: from its code"
+0x0826b364,thumb,stream_next_bytes_get,player,L2,"int (*stream, *to, count, *given): copies the next bytes, from both buffers if it has to, and stays where it is; 0; inferred: from its code"
+0x0826b3e0,thumb,stream_bytes_peek,player,L2,"int (*stream, ahead, *to, count, *given): copies bytes that lie ahead, from both buffers if it has to; 0; inferred: from its code"
+0x0826b4a4,thumb,stream_write,player,L2,"int (*stream, *data, size, *written): writes through a buffer, and empties it when it is full; 0, 3 when the disk is full, or 1; inferred: from its code"
+0x0826b58e,thumb,stream_read,player,L2,"int (*stream, *to, size, *read): reads through the buffers and goes on; 0, or an error; inferred: from its code"
+0x0826b6a6,thumb,stream_position_set,player,L2,"int (*stream, place): goes to a place, inside the buffers if it can; 0, or an error; inferred: from its code"
+0x0826b7f4,thumb,stream_read_whole,player,L2,"int (*stream, *to, size, *read): looks at the next bytes, all that are wanted, and stays where it is; 0, 1 at the end, or 4; inferred: from its code"
+0x0826b8d0,thumb,stream_peek_whole,player,L2,"int (*stream, ahead, *to, size, *read): the same for bytes further ahead; 0, 1 or 4; inferred: from its code"
+0x0826b9e0,thumb,stream_free_space_get,player,L2,"int (*stream, *room): how much can still be written: of the disk for a file, else of the memory; 0; inferred: from its code"
+0x0826ba2a,thumb,stream_skip,player,L2,"uint (*stream, count): skips bytes; how many; inferred: from its code"
+0x0826bb82,thumb,stream_make,player,L2,"void *(*{kind, source, size, ...}, buffer, _, _): a stream to read a file (0) or memory (1), or to write a file (3) or memory (4), 96 bytes, with two buffers for a file; 0 without memory; inferred: from its code"
+0x0826bc6a,thumb,stream_free,player,L2,"void (*stream): frees it, after writing what is left; inferred: from its code"
+0x0826bcba,thumb,stream_length_get,player,L2,"int (*stream, *length): how long its source is; 0, or -1 when that isn't known; inferred: from its code"
+0x0826bce8,thumb,stream_position_get,player,L2,uint (*stream): where it reads; inferred: from its code
+0x0826bcec,thumb,stream_word_10_get_when_kind_2,player,L2,"uint (*stream): a word of a stream of kind 2, 0 for others; inferred: from its code"
+0x0826bd00,thumb,stream_stop_flag_set,player,L2,"int (*stream, on): whether it has to stop waiting; 0; inferred: from its code"
+0x0826bd0a,thumb,stream_flush,player,L2,"int (*stream, *written): writes what the buffer has; 0, -2 when the disk is full, -1 or 1; inferred: from its code"
+0x08273db0,thumb,mp3_frame_head_parse,player,L3,"int (*data, size, *info): takes the head of an MP3 frame apart, layers I to III of MPEG 1, 2 and 2.5: version, layer, sides, rate, samples, bits a second, length of the frame and of what lies between its head and its data; 0, or -1 for a head that can't be; observed: tools/media_runs.py mp3: returns 0x0; inferred: the rest, from its code"
+0x08273f2c,thumb,mp3_frame_samples_get,player,L2,"int (*data, size): how many samples a frame has, 384, 576 or 1,152; 0 for none; inferred: from its code"
+0x08273f84,thumb,mp3_id3v2_read,player,L2,"int (*stream, *info): reads an ID3 tag of version 2 at the start: title, artist, album, year, comment and the like, up to a length each, and where the music begins; 0, or -1; inferred: from its code"
+0x0827451c,thumb,mp3_frame_sync_find,player,L2,"int (*stream): goes on to the next eleven bits of ones, at most 1,536 bytes; 0, 1 at the end, -1; inferred: from its code"
+0x08274570,thumb,mp3_first_frame_find,player,L2,"int (*stream, *info): looks for the first frame: one whose next frame is where its length says; then, from the first few, whether the bits a second change; 0, or an error; inferred: from its code"
+0x082748c2,thumb,mp3_vbri_head_read,player,L2,"int (*stream, *info): reads the head VBRI that some encoders put into the first frame: frames, bytes and a table of places; 0, or 0xff; inferred: from its code"
+0x082749fe,thumb,mp3_id3v1_read,player,L2,"int (*stream, *info): reads an ID3 tag of version 1, the last 128 bytes; 0, or 0xff; inferred: from its code"
+0x08274b64,thumb,mp3_xing_head_read,player,L2,"int (*stream, *info): reads the head Xing or Info: frames, bytes, table of places and quality; 0, or 0xff; inferred: from its code"
+0x08274cf0,thumb,mp3_information_fill,player,L2,"void (*to, *info): fills in title, artist, album, year and comment for the applications, of version 2 before version 1; inferred: from its code"
+0x08274e98,thumb,mp3_year_to_text,player,L2,"int (year, *to): a year as four figures; 0, or -1 for more than 9999; inferred: from its code"
+0x08274f0e,thumb,mp3_digits_to_number,player,L2,"int (*figures, count, *number): figures to a number; 0, or -1; inferred: from its code"

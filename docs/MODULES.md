@@ -10,7 +10,7 @@ explains one of them next. [UI-CORE.md](UI-CORE.md) has the part all application
 
 ## The table
 
-[modules.csv](modules.csv) has 350 stretches of code outside the user interface's core, and
+[modules.csv](modules.csv) has 354 stretches of code outside the user interface's core, and
 [ui-core.csv](ui-core.csv) the 71 of the core. Together they hold each function of `user`
 exactly once, except the 1,188 jump stubs, which lie among the compiler's helpers. The
 columns are the module, the first function, the last one, what crosses the border before the first
@@ -24,6 +24,7 @@ one, and what the code does.
 |---|---:|---:|---:|---:|---:|---:|
 | before | 17,347 | 12,029 | 248 | 1,108 | 2,659 | 1,303 |
 | now | 17,350 | 0 | 0 | 12,205 | 3,842 | 1,303 |
+| with the decoders ([DECODERS.md](DECODERS.md)) | 17,350 | 0 | 0 | 11,238 | 4,273 | 1,839 |
 
 The three more are a jump stub nothing calls and the handlers of two timers, which the
 build finds now that the code around them has rows.
@@ -44,7 +45,7 @@ A border is found in two steps:
    module's number, [INTERFACE.md](INTERFACE.md#ids)), the signals it sends and takes
    ([MESSAGES.md](MESSAGES.md)), the texts, the table that leads to it.
 
-The column `crossing` is that count. Of the 350 borders 284 have 0, 23 have 1, and 16 have 5 or more.
+The column `crossing` is that count. Of the 354 borders 284 have 0, 26 have 1, and 16 have 5 or more.
 Those 16 are cuts inside a group of files that work closely together, made where the subject changes:
 
 | At | Crossing | Between |
@@ -146,12 +147,16 @@ starts. What they lead to isn't in this firmware.
 The protocol stack (`mn`, `cc`, `ss`, `sms`, `mm`, `rr`, `rrc`, `dl`, `cbs`, `network`) has no
 issue yet. It is 2,222 functions, with states and timers by the 3GPP's numbers.
 
-**Media ([#66](https://github.com/rohit746/nokia105-emu/issues/66)).** `jpeglib` with `jpeg`; `isp`; `image` (GIF, BMP, scaling);
-`player` (MP3, WAV, ADPCM, and the recorder); `midi`; `audio` with `voice`. The library code is quickest: `jpeglib` is the
-usual JPEG library, and its functions follow its passes.
+**Media ([#66](https://github.com/rohit746/nokia105-emu/issues/66)).** The decoders are done ([DECODERS.md](DECODERS.md)): `jpeglib`, `jpeg`, `image`,
+`midi`, `voice`, and of `player` and `audio` what reads and decodes WAV and the heads of MP3. What is left is around them:
 
-**Unused code ([#67](https://github.com/rohit746/nokia105-emu/issues/67)).** The modules that no scenario enters, or hardly: `jpeglib`,
+1. `isp` (207): the image block's rows, bands and thumbnails for JPEG, scaling, and the camera's capture, which this phone has no camera for
+2. `player` (94): the recorder, and the requests that the applications make
+3. `audio`, the services (about 250): devices, controllers, modes, volume, the equalizer and the records of their settings
+4. `audio`, the ways of the sound (about 290): the DSP's queues, MP3 and speech through it, tones, the radio, what is heard and sent in a call
+
+**Unused code ([#67](https://github.com/rohit746/nokia105-emu/issues/67)).** The modules that no scenario enters, or hardly: `jpeglib` (JPEGs in passes reach it, `tools/media_runs.py`),
 `phonebook`, `gzip`, `doodle`, `crossy` and `racing` (0 functions run), `calendar`, `pc`, `vcard`, `calls` and
 `calculator` (1). Most of these are only not reached yet. Better candidates are the older
 windows in `settings` and `calls`, the browser's address box in `files`, `isp`'s capture,
-and the turning of pictures above.
+the turning of pictures above, and in `midi` the tone sequences (`0x08104b80` to `0x081053d4`, opened by `0x080e55b8`, which nothing calls).

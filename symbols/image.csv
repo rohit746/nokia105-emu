@@ -84,181 +84,183 @@ address,kind,name,module,level,evidence
 0x040964d8,arm,gif_byte_next,image,L3,"int (*decoder): the next byte of the file, or -1 at the end, which it notes as 4 at +0x44; observed: tools/drivers.py tour --module image: returns 0x21 and 0xf9"
 0x040a5328,label,image_user_tables,image,L1,"inferred: 0x081ed044 compares the image's name with those of its entries, 16 bytes each"
 0x040a7b5a,label,abm_half_strengths,image,L1,"observed: 16 halfwords, 2 to 254; 0x04068c68 looks a strength of four bits up in it"
+0x043034f8,label,bmp_decoder_at_work,image,L1,"inferred: the decoder that T_BMP_DEC works for, set by 0x0806f4d0"
+0x04308f44,label,image_scale_by_block_functions,image,L1,"inferred: three functions, which 0x08280f68 gives for the image block"
+0x04308f50,label,image_scale_soft_functions,image,L1,inferred: the same for scaling in software
 0x04368a90,label,image_last_images,image,L1,"observed: two places of 0x80 bytes, each a flag, the address, the size and the first 16 bytes of an image; 0x0405aed0 writes them"
-0x0800becc,thumb,image_data_is_jpeg,image,L1,inferred: from its code and what it calls
-0x0800bf60,thumb,image_decoder_open_locked,image,L1,inferred: from its code and what it calls
-0x0800bf98,thumb,image_head_read_locked,image,L1,inferred: from its code and what it calls
-0x0800bfcc,thumb,image_decoder_run_locked,image,L1,inferred: from its code and what it calls
-0x0800c01e,thumb,image_decoder_close_locked,image,L1,inferred: from its code and what it calls
+0x0438c614,label,bmp_state,image,L1,"inferred: the state of the BMP that is being decoded, which 0x0823511c gives"
+0x043952cc,label,scale_soft_state,image,L1,"inferred: the scaler's state, which 0x0827d8d8 gives"
+0x0800becc,thumb,image_data_is_jpeg,image,L3,"int (*kind, *{data, size, file}): reads the first 16 bytes of a picture and tells its kind (0x081f0c58); whether it is none that is known; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0c58; inferred: the rest, from its code"
+0x0800bf60,thumb,image_decoder_open_locked,image,L3,"int (*source, *decoder): opens a decoder (0x0806eb38) under the mutex IMG_GET_FRAME_MUTEX; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806eb38, 0x0806e698; inferred: the rest, from its code"
+0x0800bf98,thumb,image_head_read_locked,image,L3,"int (*source, *decoder): the same function once more, for reading a head: the source has a place for it at +0x14; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806eb38, 0x0806e698; inferred: the rest, from its code"
+0x0800bfcc,thumb,image_decoder_run_locked,image,L3,"int (*request, *result): has a decoder draw its next picture (0x0806eb6c) under the mutex; an assertion for a request with a callback and no memory for its own data; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806eb6c, 0x0806e698; inferred: the rest, from its code"
+0x0800c01e,thumb,image_decoder_close_locked,image,L3,"int (decoder): closes a decoder (0x0806ebb0) under the mutex; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806ebb0, 0x0806e698; inferred: the rest, from its code"
 0x08057e1e,thumb,dated_picture_write,image,L2,"int (*data, size, *view): writes a picture that was made of a file, and behind it 11 bytes with that file's size, date and time; inferred: from its code"
 0x08058308,thumb,dated_picture_check,image,L2,"int (*path, length, *picture): whether these 11 bytes behind a picture still fit the file it was made of; inferred: from its code"
-0x0806e674,thumb,image_mutex_create,image,L1,inferred: from its code and what it calls
-0x0806e688,thumb,image_mutex_get,image,L1,inferred: from its code and what it calls
-0x0806e698,thumb,image_mutex_put,image,L1,inferred: from its code and what it calls
-0x0806e6a4,thumb,image_thread_priority_get,image,L1,inferred: from its code and what it calls
-0x0806e6d2,thumb,own_thread_priority_get,image,L1,inferred: from its code and what it calls
-0x0806e6fe,thumb,image_decode_step_done,image,L1,inferred: from its code and what it calls
-0x0806e752,thumb,image_decode_step_result,image,L1,inferred: from its code and what it calls
-0x0806e81e,thumb,image_decode_next_start,image,L1,inferred: from its code and what it calls
-0x0806e90c,thumb,image_decoder_open_take,image,L1,inferred: from its code and what it calls
-0x0806ea5e,thumb,image_decoder_signal_send,image,L1,inferred: from its code and what it calls
-0x0806eabc,thumb,image_decoder_init,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0806eb38,thumb,image_decoder_open,image,L1,inferred: from its code and what it calls
-0x0806eb6c,thumb,image_decoder_run,image,L1,inferred: from its code and what it calls
-0x0806ebb0,thumb,image_decoder_close,image,L1,inferred: from its code and what it calls
-0x0806ebf4,thumb,image_thread_priority_set,image,L1,inferred: from its code and what it calls
-0x0806ec1c,thumb,image_event_set,image,L1,inferred: from its code and what it calls
-0x0806ec30,thumb,image_event_wait,image,L1,inferred: from its code and what it calls
-0x0806ec52,thumb,image_decode_request_add,image,L1,inferred: from its code and what it calls
-0x0806ece4,thumb,image_decode_request_end,image,L1,inferred: from its code and what it calls
-0x0806ed5c,thumb,image_decoder_close_take,image,L1,inferred: from its code and what it calls
-0x0806ee38,thumb,image_file_open,image,L1,inferred: from its code and what it calls
-0x0806ee46,thumb,image_file_read,image,L1,inferred: from its code and what it calls
-0x0806ee5c,thumb,image_file_size_get,image,L1,inferred: from its code and what it calls
-0x0806ee72,thumb,image_file_close,image,L1,inferred: from its code and what it calls
-0x0806ee80,thumb,image_file_position_set,image,L1,inferred: from its code and what it calls
-0x0806ee98,thumb,image_bmp_mutex_create,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0806eeac,thumb,image_bmp_head_read,image,L1,inferred: from its code and what it calls
-0x0806ef8c,thumb,image_bmp_head_read_size,image,L1,inferred: from its code and what it calls
-0x0806f0a6,thumb,image_bmp_thread_end,image,L1,inferred: from its code and what it calls
-0x0806f0e8,thumb,image_bmp_file_decoder_new,image,L1,inferred: from its code and what it calls
-0x0806f13a,thumb,image_bmp_data_decoder_new,image,L1,inferred: from its code and what it calls
-0x0806f18c,thumb,image_bmp_file_read_locked,image,L1,inferred: from its code and what it calls
-0x0806f1b6,thumb,image_bmp_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0806f4d0,thumb,image_bmp_decode_ask,image,L1,inferred: from its code and what it calls
-0x0806f57c,thumb,image_bmp_decode_stop,image,L1,inferred: from its code and what it calls
-0x0806f60c,thumb,image_bmp_format_convert,image,L1,inferred: from its code
-0x0806f628,thumb,image_bmp_event_set,image,L1,inferred: from its code and what it calls
-0x0806f63c,thumb,image_bmp_thread_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080cb468,thumb,picture_scale_memory_take,image,L1,inferred: from its code and what it calls
-0x080cb4a0,thumb,picture_scale_weights_correct,image,L1,inferred: from its code and what it calls
-0x080cb544,thumb,picture_scale_weights_make,image,L1,inferred: from its code and what it calls
-0x080cb770,thumb,picture_scale_weights_across,image,L1,inferred: from its code and what it calls
-0x080cb7a0,thumb,picture_scale_weights_down,image,L1,inferred: from its code and what it calls
-0x080cb7ca,thumb,picture_scale_order_make,image,L1,inferred: from its code
-0x080cb832,thumb,picture_scale_weights_turn,image,L1,inferred: from its code
-0x080cb862,thumb,picture_scale_words_across_make,image,L1,inferred: from its code and what it calls
-0x080cb93a,thumb,picture_scale_words_down_make,image,L1,inferred: from its code and what it calls
-0x080cba20,thumb,picture_scale_weights_spread,image,L1,inferred: from its code and what it calls
-0x080cbb1c,thumb,picture_scale_table_make,image,L1,inferred: from its code and what it calls
-0x080cbd30,thumb,picture_scale_weights_normalize,image,L1,inferred: from its code and what it calls
-0x080cbdba,thumb,halfwords_sum,image,L1,inferred: from its code
-0x080cbdda,thumb,picture_scale_words_down_make_2,image,L1,inferred: from its code and what it calls
-0x080efe98,arm,voice_parameters_get,image,L1,inferred: from its code
-0x080efeb4,arm,voice_parameters_store,image,L1,inferred: from its code and what it calls
-0x080eff70,arm,image_returns_4_0eff70,image,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x080eff80,thumb,image_word_43072e4_set,image,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x080eff86,thumb,gif_color_dither,image,L1,inferred: from its code and the texts it uses
-0x080effca,thumb,gif_table_make,image,L1,inferred: from its code and what it calls
-0x080f0008,thumb,gif_table_free,image,L1,inferred: from its code and what it calls
-0x080f003c,thumb,gif_codes_read,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f01d8,thumb,gif_block_read,image,L1,inferred: from its code and what it calls
-0x080f0250,thumb,gif_trailer_find,image,L1,inferred: from its code
-0x080f02bc,thumb,gif_scale_steps_make,image,L1,inferred: from its code and what it calls
-0x080f03bc,thumb,gif_scale_steps_make_2,image,L1,inferred: from its code and what it calls
-0x080f04ce,thumb,gif_picture_put_rgb565,image,L1,inferred: from its code and what it calls
-0x080f0668,thumb,gif_picture_put_rgb888,image,L1,inferred: from its code and what it calls
-0x080f0818,thumb,gif_picture_put_argb,image,L1,inferred: from its code and what it calls
-0x080f09d8,thumb,gif_line_next,image,L1,inferred: from its code
-0x080f0a4a,thumb,gif_line_put_16_bit,image,L1,inferred: from its code and what it calls
-0x080f0afa,thumb,gif_line_put_32_bit,image,L1,inferred: from its code and what it calls
-0x080f0b60,thumb,gif_line_put,image,L1,inferred: from its code and what it calls
-0x080f0da4,thumb,gif_picture_decode_2,image,L1,inferred: from its code and what it calls
-0x080f103a,thumb,gif_extension_read,image,L1,inferred: from its code and what it calls
-0x080f113e,thumb,gif_next_picture_find,image,L1,inferred: from its code and what it calls
-0x080f116c,thumb,gif_decoder_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f1362,thumb,gif_decode,image,L1,inferred: from its code and what it calls
-0x080f163c,thumb,gif_decode_start,image,L1,inferred: from its code and what it calls
-0x080f1680,thumb,gif_frame_give,image,L1,inferred: from its code and what it calls
-0x080f18f4,thumb,gif_lzw_tables_clear,image,L1,inferred: from its code and what it calls
-0x080f1940,thumb,gif_palette_make,image,L1,inferred: from its code
-0x080f1970,thumb,scale_down_free,image,L1,inferred: from its code and what it calls
-0x080f19b6,thumb,scale_down_line_get,image,L1,inferred: from its code
-0x080f1a00,thumb,scale_down_run,image,L1,inferred: from its code and what it calls
-0x080f1df8,thumb,scale_down_line_sum_3,image,L1,inferred: from its code
-0x080f1fbe,thumb,scale_down_line_first_3,image,L1,inferred: from its code and what it calls
-0x080f21b0,thumb,scale_down_line_sum_1,image,L1,inferred: from its code
-0x080f21f2,thumb,scale_down_line_first_1,image,L1,inferred: from its code and what it calls
-0x080f22f8,thumb,scale_down_functions_choose,image,L1,inferred: from its code
-0x080f231c,thumb,scale_down_way_choose,image,L1,inferred: from its code and what it calls
-0x080f234c,thumb,scale_down_buffer_size_set,image,L1,inferred: from its code
-0x080f2368,thumb,scale_down_factors_choose,image,L1,inferred: from its code and what it calls
-0x080f23da,thumb,scale_down_color_to_565,image,L1,inferred: from its code
-0x080f23f0,thumb,scale_down_line_565_to_888,image,L1,inferred: from its code
-0x080f2422,thumb,scale_down_format_set,image,L1,inferred: from its code
-0x080f2480,thumb,scale_down_fraction_find,image,L1,inferred: from its code and what it calls
-0x080f24d0,thumb,scale_down_begin,image,L1,inferred: from its code and what it calls
-0x080f26d4,thumb,scale_down,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f275e,thumb,scale_down_mutex_get,image,L1,inferred: from its code and what it calls
-0x080f276e,thumb,scale_down_mutex_put,image,L1,inferred: from its code and what it calls
-0x080f27a4,arm,fixed_cosine,image,L1,inferred: from its code
-0x080f28e0,arm,fixed_sine,image,L1,inferred: from its code and the texts it uses
-0x080f2a4c,arm,picture_scale_done,image,L1,inferred: from its code and what it calls
-0x080f2ae4,arm,picture_scale_start,image,L1,inferred: from its code and what it calls
-0x080f2c50,thumb,voice_level_gain_parameters_make,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x080f2cc0,thumb,voice_level_gain_run,image,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x080fe34c,thumb,image_encode_planes_pad,image,L1,inferred: from its code and what it calls
-0x080fe43a,thumb,image_yuv_cut,image,L1,inferred: from its code and what it calls
-0x080fe616,thumb,image_convert_software,image,L1,inferred: from its code and what it calls
-0x080fe6ce,thumb,image_plane_pad,image,L1,inferred: from its code and what it calls
-0x080fe768,thumb,image_plane_pad_pairs,image,L1,inferred: from its code and what it calls
-0x08107d18,arm,pixels_blend_rgb565_on_argb,image,L1,inferred: from its code
-0x0810806c,arm,pixels_blend_argb_on_argb,image,L1,inferred: from its code
-0x08108134,arm,pixels_argb_on_black,image,L1,inferred: from its code
-0x0810ed68,arm,isp_rotate_y_bytes_pack,image,L1,inferred: from its code
-0x0810edf8,arm,isp_rotate_planes_join,image,L1,inferred: from its code
+0x0806e674,thumb,image_mutex_create,image,L3,"int (*name): makes a mutex that passes priority on; an assertion when it can't; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0806e688,thumb,image_mutex_get,image,L3,"void (mutex): takes a mutex, if there is one; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806e698,thumb,image_mutex_put,image,L3,"void (mutex): gives it back; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806e6a4,thumb,image_thread_priority_get,image,L3,"int (void): the priority of T_IMG_DEC; observed: tools/media_runs.py pictures: returns 0x4d; inferred: the rest, from its code"
+0x0806e6d2,thumb,own_thread_priority_get,image,L3,"int (void): the priority of the thread that calls; observed: tools/media_runs.py pictures: returns 0x13; inferred: the rest, from its code"
+0x0806e6fe,thumb,image_decode_step_done,image,L2,"void (decoder, error, *result): what a decoder calls at the end when it runs beside the caller: keeps the result and sends T_IMG_DEC the signal 0 for it; inferred: from its code"
+0x0806e752,thumb,image_decode_step_result,image,L3,"int (*request, priority): takes a request for a picture into the decoder's entry, with a copy of the caller's data, as the next to be done; 0, 11 when the decoder is at work or done, 4 for an unknown one; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806e81e,thumb,image_decode_next_start,image,L3,"int (void): starts the oldest request that waits, if none runs (0x081f0d34), at the caller's priority, or one below it when there is a callback; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0d34, 0x081f0d56, 0x0806ec1c; inferred: the rest, from its code"
+0x0806e90c,thumb,image_decoder_open_take,image,L3,"int (*decoder, *source): fills a new decoder, 0x4b8 bytes: memory functions, data or file, kind, and the head if it is wanted; 0, 1 for an unknown kind, 4 without a place, 8 when the file can't be opened; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0800becc, 0x081f0cca; inferred: the rest, from its code"
+0x0806ea5e,thumb,image_decoder_signal_send,image,L3,"int (signal, a, b, c): sends T_IMG_DEC a signal: 2 closes, 4 opens, 5 draws; 0; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806eabc,thumb,image_decoder_init,image,L3,"int (void): makes T_IMG_DEC, its events IMG_DEC_EVENT and the list of decoders, whose numbers start at 0x85a0fac0; 1, or 0 without memory; observed: tools/media_runs.py shrink: returns 0x1, calls 0x081f0c34; inferred: the rest, from its code"
+0x0806eb38,thumb,image_decoder_open,image,L3,"int (*source, *info, *decoder): has T_IMG_DEC open a decoder and waits for it; 0, or an error, which leaves no number; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e6d2, 0x0806ebf4, 0x0806ea5e first; inferred: the rest, from its code"
+0x0806eb6c,thumb,image_decoder_run,image,L3,"int (*request, *result): has it draw the next picture of a decoder and waits; 0, or an error; 4 for a number that is none; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e6d2, 0x0806ebf4, 0x0806ea5e first; inferred: the rest, from its code"
+0x0806ebb0,thumb,image_decoder_close,image,L3,"int (decoder): has it close one and waits, unless T_IMG_DEC itself asks; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e6d2, 0x0806ebf4, 0x0806ea5e first; inferred: the rest, from its code"
+0x0806ebf4,thumb,image_thread_priority_set,image,L3,"void (priority): sets the priority of T_IMG_DEC, if it is another; observed: tools/media_runs.py pictures: calls 0x0806e6a4; inferred: the rest, from its code"
+0x0806ec1c,thumb,image_event_set,image,L3,"void (events): sets events of IMG_DEC_EVENT; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806ec30,thumb,image_event_wait,image,L3,"int (events, time): waits for some of them and takes them back; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806ec52,thumb,image_decode_request_add,image,L3,"int (*decoder, *number): makes the decoder of a kind (0x081f0d0a), appends it to the list and numbers it; 0, or an error after giving all back; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0d0a, 0x081f0c34; inferred: the rest, from its code"
+0x0806ece4,thumb,image_decode_request_end,image,L2,"void (void): the request that ran beside the caller is done: stops the decoder after the last picture, calls the callback with the result, and frees the copy of its data; inferred: from its code"
+0x0806ed5c,thumb,image_decoder_close_take,image,L3,"int (number): stops a decoder, closes its file and takes it off the list; 0, or 4 for an unknown number; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0c44; inferred: the rest, from its code"
+0x0806ee38,thumb,image_file_open,image,L2,"int (*path): opens a file to read; its handle, or 0; inferred: from its code"
+0x0806ee46,thumb,image_file_read,image,L2,"int (file, *to, size, *read): reads from it; 0, or 8; inferred: from its code"
+0x0806ee5c,thumb,image_file_size_get,image,L2,"int (file): its size, 0 on an error; inferred: from its code"
+0x0806ee72,thumb,image_file_close,image,L2,"int (file): closes it; 0, or 8; inferred: from its code"
+0x0806ee80,thumb,image_file_position_set,image,L2,"int (file, _, place): goes to a place in it; 0, or 8; inferred: from its code"
+0x0806ee98,thumb,image_bmp_mutex_create,image,L3,"void (void): makes the mutex IMG_BMP_DEC_MUTEX; observed: tools/media_runs.py shrink: calls 0x0806e674; inferred: the rest, from its code"
+0x0806eeac,thumb,image_bmp_head_read,image,L3,"int (*{data, size, file, alloc, free}, *{width, height, ...}): reads the head of a BMP (0x082365bc); 0, 2 without memory, 7 for less than 54 bytes, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x082365bc, 0x0806f60c; inferred: the rest, from its code"
+0x0806ef8c,thumb,image_wbmp_head_read,image,L3,"int (*{data, size, file, alloc, free}, *{width, height}): reads the head of a WBMP: two zeros, then width and height, 7 bits in a byte, the upper ones first; 0, 2 without memory, 7 for less than 16 bytes, or an error; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806f0a6,thumb,image_bmp_thread_end,image,L3,"int (void): ends T_BMP_DEC after freeing the signals it had; 0; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806f0e8,thumb,image_bmp_decoder_new,image,L3,"void *(*decoder): a new decoder for a BMP, 0xb8 bytes, with the file at its start; 0 without memory; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806f13a,thumb,image_wbmp_decoder_new,image,L3,"void *(*decoder): the same for a WBMP, marked by a 1 at +0x9c; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806f18c,thumb,image_bmp_file_read_locked,image,L2,"void (*to, size, *read): reads from the file of the decoder at work, under the mutex; inferred: from its code"
+0x0806f1b6,thumb,image_bmp_decode,image,L3,"int (void): decodes the BMP or WBMP of the decoder at 0x043034f8: makes its request (0x08236a6c, 0x08236e3c), by parts of 32 KB from a file; for the format 5 makes a JPEG of it (0x082379a0); then the result or the callback; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806eeac, 0x0806e698 first; inferred: the rest, from its code"
+0x0806f4d0,thumb,image_bmp_decode_ask,image,L3,"int (*{decoder, request}, *result, *priority): has T_BMP_DEC decode, and waits unless there is a callback; 0, 4 without a decoder, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806f63c; inferred: the rest, from its code"
+0x0806f57c,thumb,image_bmp_decode_stop,image,L3,"int (*decoder, at_work): stops T_BMP_DEC, frees what the decoding had and the decoder; 0, or 4; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806f0a6, 0x0806e698; inferred: the rest, from its code"
+0x0806f60c,thumb,image_bmp_error_convert,image,L3,"int (error): the error of 0x08236a6c in the numbers of 0x0806eb6c: 2 gives 5, 3 gives 2, above that 3; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x0806f628,thumb,image_bmp_event_set,image,L3,"void (events): sets events of BMP_DECODER_EVENT; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0806f63c,thumb,image_bmp_thread_start,image,L3,"int (priority): makes T_BMP_DEC and its events, or gives it the priority; 1; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x080cb468,thumb,picture_scale_memory_take,image,L2,"void *(size, bits, *{memory, size, used}): the next piece of a memory, cleared, at a multiple of 2 to the power of bits; 0 when it is used up; inferred: from its code"
+0x080cb4a0,thumb,picture_scale_weights_correct,image,L2,"void (*weights, count): corrects the weights of a dot around the middle one until they add up to 0x100; inferred: from its code"
+0x080cb544,thumb,picture_scale_weights_make,image,L2,"int (count, *weights, to, from, *memory): makes the weights of the scaler for 8 places between two dots, from cosines, and for a smaller picture from more dots; 0, or 1 without memory; inferred: from its code"
+0x080cb770,thumb,picture_scale_weights_across,image,L2,"int (count, from, to, *weights, kind, *memory): the weights for a line, 8 for each place; how many; inferred: from its code"
+0x080cb7a0,thumb,picture_scale_weights_down,image,L2,"int (count, from, to, *weights, kind, *memory): those for a column, up to 16; inferred: from its code"
+0x080cb7ca,thumb,picture_scale_order_make,image,L2,"void (count, *order, taps, length, *to): the order in which the block takes the weights of a place; inferred: from its code"
+0x080cb832,thumb,picture_scale_weights_turn,image,L2,"void (*to, *weights, count): turns the order of the weights of each of 8 places around; inferred: from its code"
+0x080cb862,thumb,picture_scale_words_across_make,image,L2,"void (*words, *a, *b): packs the weights of a line into the words of the block's registers, for Y and the colours; inferred: from its code"
+0x080cb93a,thumb,picture_scale_words_down_make,image,L2,"void (*weights, count, *words): the same for the weights of a column; inferred: from its code"
+0x080cba20,thumb,picture_scale_weights_spread,image,L2,"void (*weights, *order, count, taps): spreads weights over the places that the block expects; inferred: from its code"
+0x080cbb1c,thumb,picture_scale_table_make,image,L2,"int (from_width, from_height, to_width, to_height, *words, *down, *memory, size): makes the tables of coefficients for the converter's scaler, 0x20200200 and what follows it, for two sizes; 1, or 0; the emulator's converter doesn't use them; inferred: from its code"
+0x080cbd30,thumb,picture_scale_weights_normalize,image,L2,"void (*weights, *to, count): divides numbers of 64 bits by their sum, so that they add up to 0x100; inferred: from its code"
+0x080cbdba,thumb,halfwords_sum,image,L2,"int (*numbers, count): the sum of 16-bit numbers; inferred: from its code"
+0x080cbdda,thumb,picture_scale_words_down_make_2,image,L2,"void (*words, *a, *b, taps): packs the weights of a column in the second way; inferred: from its code"
+0x080eff80,thumb,gif_state_set,image,L3,"void (*state): which GIF is being decoded: its state, 0x400 bytes, for the functions after this; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080eff86,thumb,gif_color_dither,image,L3,"uint (line, column, color): a colour of 24 bits in 16, with 0 to 15 added by a table of 4 by 4 dots (0x081508e0), half of it for green; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080effca,thumb,gif_table_make,image,L3,"int (*decoder): memory for the colours of a picture's own palette, 0x304 bytes; 1, or 0; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x080f0008,thumb,gif_table_free,image,L3,"int (*decoder): frees it; 1; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x080f003c,thumb,gif_codes_read,image,L3,"int (bits): the next LZW code of a GIF, which has its lowest bits first, past the lengths of the blocks; below 0 at the end; observed: tools/media_runs.py pictures: returns 0x100; inferred: the rest, from its code"
+0x080f01d8,thumb,gif_block_read,image,L3,"int (*to, size, skip): copies bytes of the file, or skips them, and fills the buffer before that; 0, or -1 at the end; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x080f0250,thumb,gif_trailer_find,image,L3,"int (void): looks at what follows a picture, past zeros: 1 for the file's end 0x3b, 0 for something else, 2 when there is no more; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x080f02bc,thumb,gif_lines_shrink_16,image,L3,"void (*lines, count, *given): makes a picture smaller by 2, 4 or 8 while it is decoded: the mean of some of its dots, 16 bits; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f03bc,thumb,gif_lines_shrink_32,image,L2,"void (*lines, count, *given): the same for 32 bits; inferred: from its code"
+0x080f04ce,thumb,gif_picture_put_rgb565,image,L3,"void (*to, count, *given): gives up to 32 lines of 16 bits: those of the picture where it covers the whole, the background around it; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f0668,thumb,gif_picture_put_rgb888,image,L2,"void (*to, count, *given): the same with three bytes for a dot; inferred: from its code"
+0x080f0818,thumb,gif_picture_put_argb,image,L3,"void (*to, count, *given): the same with four, whose first says how much shows; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f09d8,thumb,gif_line_next,image,L3,"int (void): goes to the next line, and notes whether the picture or a part of 32 lines is full; 1 for a part that has to go out; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x080f0a4a,thumb,gif_line_put_16_bit,image,L3,"void (*{first, width, has_clear, clear, *dots, *to, *palette}): turns a line of numbers into 16 bits by the palette and 0x080eff86, and leaves the clear ones; observed: tools/media_runs.py pictures: calls 0x080eff86; inferred: the rest, from its code"
+0x080f0afa,thumb,gif_line_put_32_bit,image,L2,"void (*{first, width, has_clear, clear, *dots, *to, _, *palette}): the same into 32 bits; inferred: from its code"
+0x080f0b60,thumb,gif_line_put,image,L3,"int (line, *dots): puts a line of a picture where it belongs: in the picture of the whole animation, for lines in turn by the pass; 1 when a part has to go out, else 0; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080f0a4a, 0x080f09d8; inferred: the rest, from its code"
+0x080f0da4,thumb,gif_picture_decode_2,image,L3,"int (width): decodes a picture of a GIF with LZW, up to 4,096 codes, line by line, and goes on where it stopped when a part was full; below 0 for a damaged one; observed: tools/media_runs.py pictures: returns 0x1, calls 0x08297c64, 0x080f18f4, 0x080f003c first; inferred: the rest, from its code"
+0x080f103a,thumb,gif_extension_read,image,L3,"int (void): reads an extension: of 0xf9 the clear colour, what happens to the picture after its time, and the time; skips the others; 1, or 0; observed: tools/media_runs.py pictures: returns 0x1, calls 0x08297c64, 0x080f01d8; inferred: the rest, from its code"
+0x080f113e,thumb,gif_next_picture_find,image,L2,"int (void): looks for a comma behind a zero, where the next picture of a damaged file may start; 0, or -1; inferred: from its code"
+0x080f116c,thumb,gif_decoder_make,image,L3,"int (*{buffer, its size, tables, *whole, *before, size}, *state): starts a GIF: reads its head of 13 bytes, its size and palette; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x080f1362,thumb,gif_decode,image,L3,"void (void): reads a GIF up to the end of a picture or a part of it: extensions, the picture's head and palette, its dots; 3 or 4 at +0x3e8 says that the file is done; observed: tools/media_runs.py pictures: calls 0x08297c64, 0x080f0da4, 0x080f0250; inferred: the rest, from its code"
+0x080f163c,thumb,gif_decode_start,image,L3,"void (void): goes on with that, and ends the picture after its last line; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f1680,thumb,gif_frame_give,image,L3,"void (*to, count, *given): gives up to 32 lines of the picture, decoding as many as it needs, with what is left of the one before it; observed: tools/media_runs.py pictures: calls 0x080f1362, 0x080f04ce; inferred: the rest, from its code"
+0x080f18f4,thumb,gif_lzw_tables_clear,image,L3,"int (bits): clears the tables of LZW for codes of a size; 0; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x080f1940,thumb,gif_palette_make,image,L2,"void (*to, *colors, count): makes 32 bits of the three bytes of each colour; inferred: from its code"
+0x080f1970,thumb,scale_down_free,image,L3,"void (*{alloc, free}): frees the three buffers of 0x080f26d4; observed: tools/media_runs.py pictures: calls 0x080f275e, 0x080f276e; inferred: the rest, from its code"
+0x080f19b6,thumb,scale_down_line_get,image,L3,"void *(*scaler, ahead): a line of the source, for which it has the next ones read; 0 at the end; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f1a00,thumb,scale_down_run,image,L3,"int (*scaler, *to): makes the lines of the smaller picture: each of three lines of the source, by weights; 0, or 1; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080f19b6; inferred: the rest, from its code"
+0x080f1df8,thumb,scale_down_line_sum_3,image,L3,"void (*scaler, **lines, *to): adds three lines by three weights over 256, with three bytes for a dot or 16 bits; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f1fbe,thumb,scale_down_line_first_3,image,L3,"void (*scaler, *line, *to): makes a line narrower in the same way, from three dots next to each other; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f21b0,thumb,scale_down_line_sum_1,image,L2,"void (*scaler, **lines, *to): 0x080f1df8 for one byte a dot; inferred: from its code"
+0x080f21f2,thumb,scale_down_line_first_1,image,L2,"void (*scaler, *line, *to): 0x080f1fbe for one byte a dot; inferred: from its code"
+0x080f22f8,thumb,scale_down_functions_choose,image,L3,"int (*scaler): chooses these functions by the bytes of a dot; 2, or 3 for neither 1 nor 3; observed: tools/media_runs.py pictures: returns 0x2; inferred: the rest, from its code"
+0x080f231c,thumb,scale_down_way_choose,image,L3,"int (*scaler): has them chosen, and refuses a scale of more than 4; 2, or 3; observed: tools/media_runs.py pictures: returns 0x2, calls 0x080f22f8; inferred: the rest, from its code"
+0x080f234c,thumb,scale_down_buffer_size_set,image,L3,"void (*scaler): where the weights of a fraction lie in the table, without 1; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f2368,thumb,scale_down_factors_choose,image,L3,"int (*scaler): the table of weights for a fraction's denominator, 1 to 15; 2, or 3; observed: tools/media_runs.py pictures: returns 0x2, calls 0x080f234c; inferred: the rest, from its code"
+0x080f23da,thumb,scale_down_color_to_565,image,L3,"void (color, *to): 24 bits to 16; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f23f0,thumb,scale_down_line_565_to_888,image,L3,"void (*from, *to, count): a line of 16 bits into three bytes a dot; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f2422,thumb,scale_down_format_set,image,L3,"int (*scaler): the sizes of a dot for the formats of source and target, 1 grey, 2 RGB565, 3 RGB888; 2, or 4; observed: tools/media_runs.py pictures: returns 0x2; inferred: the rest, from its code"
+0x080f2480,thumb,scale_down_fraction_find,image,L3,"void (_, from, to, *over, *under, table): the nearest of 79 fractions with a denominator of up to 15, from the table at 0x08152f60; with 0x10 takes 1 when there is none; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f24d0,thumb,scale_down_begin,image,L3,"int (*scaler, *request, *functions): starts a smaller picture: the fraction by which both sides fit, the weights, and three buffers; 2, or an error; observed: tools/media_runs.py pictures: returns 0x2, calls 0x080f2480, 0x080f2422, 0x080f2368 first; inferred: the rest, from its code"
+0x080f26d4,thumb,scale_down,image,L3,"int (*{width, height, from_width, from_height, format, ..., alloc, free, read}, *{width, height, format, size, *to}): makes a picture smaller while it is read, by a fraction and the mean of 3 by 3 dots with weights; 0, or 1; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080f24d0, 0x080f1a00, 0x080f1970; inferred: the rest, from its code"
+0x080f275e,thumb,scale_down_mutex_get,image,L3,"void (mutex): takes its mutex, if there is one; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f276e,thumb,scale_down_mutex_put,image,L3,"void (mutex): gives it back; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x080f27a4,arm,fixed_sine,image,L2,"int (angle): the sine of an angle in tenths of a degree, -3600 to 3600, with 16 bits after the point, from a table of 900; inferred: from its code"
+0x080f28e0,arm,fixed_cosine,image,L2,"int (angle): the cosine, from the same table; inferred: from its code"
+0x080f2a4c,arm,picture_scale_done,image,L2,"void (result, *picture, *{function, argument}): the end of a scaling: frees the request and calls its function; inferred: from its code"
+0x080f2ae4,arm,picture_scale_start,image,L2,"int (*request, *result): scales a picture by T_IMGPROC_SCALE (0x08280dd0), with a callback or waiting; 0, or an error; inferred: from its code"
+0x080fe34c,thumb,image_encode_planes_pad,image,L2,"void (*from, *to): copies the planes of a picture that is to be coded, and repeats its edges up to whole MCUs; inferred: from its code"
+0x080fe43a,thumb,image_yuv_cut,image,L2,"void (*from, *to): cuts a rectangle out of a picture in YCbCr; inferred: from its code"
+0x080fe616,thumb,image_convert_software,image,L2,"void (*from, *to): turns a picture of 4:2:2, 4:2:0 or grey into 32 bits in software; inferred: from its code"
+0x080fe6ce,thumb,image_plane_pad,image,L2,"void (*to, *from, width, height, bits, lines): copies a plane and repeats the last dot and line up to a size; inferred: from its code"
+0x080fe768,thumb,image_plane_pad_pairs,image,L2,"void (*to, *from, width, height, bits, lines): the same for pairs of Cb and Cr; inferred: from its code"
+0x08107d18,arm,pixels_blend_rgb565_on_argb,image,L2,"void (has_clear, clear, *to, *from, step_from, step_to, width, height, strength): lays RGB565 on 32 bits with one strength; dots of the clear colour stay out if there is one; inferred: from its code"
+0x0810806c,arm,pixels_multiplied_on_argb,image,L2,"void (_, _, *to, *from, step_from, step_to, width, height): lays 32 bits on 32 bits, where the colours are multiplied already and the top byte of a dot says how much of what is below shows: 0 covers, 0xff leaves it; inferred: from its code"
+0x08108134,arm,pixels_argb_to_multiplied,image,L2,"void (*to, *from, step_to, step_from, width, height): turns 32 bits with strengths into that form: multiplies the colours, and the top byte becomes 0xff less the strength; inferred: from its code"
+0x0810ed68,arm,image_strengths_take,image,L2,"void (*dots, *to, count): takes the strengths, the top bytes, of dots of 32 bits into a plane of bytes, 16 at a time; inferred: from its code"
+0x0810edf8,arm,image_strengths_put,image,L2,"void (*dots, *strengths, count, *to): puts such a plane back into the top bytes; inferred: from its code"
+0x0811c764,label,image_decoders_table,image,L1,"inferred: a kind and the address of its decoder's functions, four times, which 0x081f0be4 searches"
+0x081508e0,label,gif_dither_table,image,L1,"inferred: four half words, each with four bits for each of four dots, which 0x080eff86 adds before it cuts a colour off"
 0x081ebdf4,arm,sabm_size_get,image,L3,"int (*data, size, *{width, height}): 1 and the size, high byte first at 8 and 10, when the data starts with sabm; observed: tools/drivers.py tour --module image: returns 0x0"
 0x081ebe5c,arm,sabm_draw,image,L3,"int (which target, *data, size, *place, *place in the picture, *part, width, height, *dots): fills a place with a picture sabm: byte 4 says how, 1 repeats it, 2, 4 and 8 stretch the line and the column in its middle; byte 6 says whether an ABM follows its 12 bytes or plain dots of 32 bits; observed: tools/drivers.py tour --module image: returns 0x1, calls 0x0405b090"
 0x081ecf40,arm,drawn_picture_find,image,L3,"int (*data, size, *found): whether the data starts with user; looks for the name at 12 in a table of the pictures that code draws and gives its four words; observed: tools/drivers.py tour --module image: returns 0x0"
 0x081ed044,arm,image_user_draw,image,L3,"bool (32 bits, *image, size, *place, *part, width, height, *pixels): draws an image of the kind ""user"": rectangles and shapes of corners, by one of the tables at 0x040a5328, in the theme's colours; observed: tools/drivers.py ""app messages"" --module image: returns 0x1; inferred: the rest, from its code"
-0x081f0be4,thumb,image_decoder_find,image,L1,inferred: from its code
-0x081f0c06,thumb,image_thread_name_read,image,L1,inferred: from its code and what it calls
-0x081f0c34,thumb,image_memory_alloc,image,L1,inferred: from its code and what it calls
-0x081f0c44,thumb,image_memory_free,image,L1,inferred: from its code and what it calls
-0x081f0c58,thumb,image_kind_by_data,image,L1,inferred: from its code
-0x081f0cca,thumb,image_information_get,image,L1,inferred: from its code and what it calls
-0x081f0d0a,thumb,image_decoder_make,image,L1,inferred: from its code and what it calls
-0x081f0d34,thumb,image_decoder_start,image,L1,inferred: from its code and what it calls
-0x081f0d56,thumb,image_decoder_stop,image,L1,inferred: from its code and what it calls
-0x081f0d78,thumb,image_decoder_alloc,image,L1,inferred: from its code and what it calls
-0x081f0d80,thumb,image_decoder_free,image,L1,inferred: from its code and what it calls
-0x081f0d8c,thumb,image_header_read_2,image,L1,inferred: from its code and what it calls
-0x081f0dd0,thumb,image_jpeg_data_read,image,L1,inferred: from its code and what it calls
-0x081f0e26,thumb,image_jpeg_buffers_free,image,L1,inferred: from its code and what it calls
-0x081f0e62,thumb,image_error_of_jpeg_get,image,L1,inferred: from its code and what it calls
-0x081f0e9a,thumb,image_jpeg_information_read,image,L1,inferred: from its code and what it calls
-0x081f0f2c,thumb,image_jpeg_part_decode,image,L1,inferred: from its code and what it calls
-0x081f0fd6,thumb,image_jpeg_decode,image,L1,inferred: from its code and what it calls
-0x081f1228,thumb,image_jpeg_parts_begin,image,L1,inferred: from its code and what it calls
-0x081f1468,thumb,image_jpeg_init,image,L1,inferred: from its code and what it calls
-0x081f1476,thumb,image_jpeg_make,image,L1,inferred: from its code and what it calls
-0x081f14c6,thumb,image_jpeg_start,image,L1,inferred: from its code and what it calls
-0x081f1588,thumb,image_jpeg_stop,image,L1,inferred: from its code and what it calls
-0x081f15fa,thumb,image_jpeg_information_get,image,L1,inferred: from its code and what it calls
-0x081f16d6,thumb,image_jpeg_event_set,image,L1,inferred: from its code and what it calls
-0x081f16e6,thumb,image_jpeg_event_wait,image,L1,inferred: from its code and what it calls
-0x081f16fe,thumb,image_jpeg_events_clear,image,L1,inferred: from its code and what it calls
-0x081f170e,thumb,image_jpeg_mutex_get,image,L1,inferred: from its code and what it calls
-0x081f171e,thumb,image_jpeg_mutex_put,image,L1,inferred: from its code and what it calls
-0x081f172a,thumb,image_jpeg_objects_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f1764,thumb,image_jpeg_thread_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f17c0,thumb,image_jpeg_thread_end,image,L1,inferred: from its code and what it calls
-0x081f185c,thumb,image_gif_mutex_get,image,L1,inferred: from its code and what it calls
-0x081f1868,thumb,image_gif_mutex_put,image,L1,inferred: from its code and what it calls
-0x081f1874,thumb,image_gif_memory_read,image,L1,inferred: from its code and what it calls
-0x081f18b4,thumb,image_gif_file_read,image,L1,inferred: from its code and what it calls
-0x081f18ea,thumb,image_gif_priority_set,image,L1,inferred: from its code and what it calls
-0x081f190a,thumb,image_gif_decode,image,L1,inferred: from its code and what it calls
-0x081f1b2c,thumb,image_gif_buffers_free,image,L1,inferred: from its code and what it calls
-0x081f1b82,thumb,image_gif_information_get,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f1d0c,thumb,image_gif_make,image,L1,inferred: from its code and what it calls
-0x081f1dd6,thumb,image_gif_stop,image,L1,inferred: from its code and what it calls
-0x081f1e80,thumb,image_gif_start,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f1fda,thumb,image_gif_objects_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x081f1ffc,thumb,image_gif_event_set,image,L1,inferred: from its code and what it calls
-0x081f2010,thumb,image_gif_event_wait,image,L1,inferred: from its code and what it calls
-0x081f2034,thumb,image_gif_first_picture_find,image,L1,inferred: from its code and what it calls
-0x081f2116,thumb,image_gif_buffers_make,image,L1,inferred: from its code
+0x081f0be4,thumb,image_decoder_find,image,L3,"void *(kind): the functions of a kind's decoder, from the table at 0x0811c764, which has 0 BMP, 1 WBMP, 2 JPEG and 4 GIF; 0 for 3, PNG, and 5, icons; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f0c06,thumb,image_thread_name_read,image,L2,"void (void): asks for the name of the thread that calls, and does nothing with it; observed: tools/media_runs.py shrink: runs; inferred: from its code"
+0x081f0c34,thumb,image_memory_alloc,image,L3,"void *(size): memory for a picture; observed: tools/media_runs.py shrink: calls 0x081f0c06; inferred: the rest, from its code"
+0x081f0c44,thumb,image_memory_free,image,L3,"void (*memory): frees it; observed: tools/media_runs.py pictures: calls 0x081f0c06; inferred: the rest, from its code"
+0x081f0c58,thumb,image_kind_by_data,image,L3,"int (*data, size): the kind by the first bytes: 0 BM, 1 two zeros (WBMP), 2 FF D8, 3 0x89 PNG, 4 GIF, 5 an icon or cursor, 6 none of them; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x081f0cca,thumb,image_information_get,image,L3,"int (kind, *decoder, *info): reads the head by the kind; 0, without doing anything for PNG and icons, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806eeac; inferred: the rest, from its code"
+0x081f0d0a,thumb,image_decoder_make,image,L3,"int (*decoder, kind, *made): makes the decoder of a kind; 0, 1 for a kind without one, 2 without memory; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0be4; inferred: the rest, from its code"
+0x081f0d34,thumb,image_decoder_start,image,L3,"int (kind, *request, *result, priority): has it draw; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0be4; inferred: the rest, from its code"
+0x081f0d56,thumb,image_decoder_stop,image,L3,"int (kind, *made, at_work): stops and frees it; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f0be4; inferred: the rest, from its code"
+0x081f0d78,thumb,image_decoder_alloc,image,L2,"void *(size): memory for a JPEG, when the caller has no functions for it; inferred: from its code"
+0x081f0d80,thumb,image_decoder_free,image,L2,void (*memory): frees it; inferred: from its code
+0x081f0d8c,thumb,image_jpeg_head_data_read,image,L2,"int (*to, place, size, *read): reads from the file whose head is asked for; 1, or 0; inferred: from its code"
+0x081f0dd0,thumb,image_jpeg_data_read,image,L2,"int (*to, place, size, *read): reads from the file that is being decoded, under the mutex; 1, or 0; inferred: from its code"
+0x081f0e26,thumb,image_jpeg_buffers_free,image,L3,"void (*decoder): frees the memory of a JPEG's decoding; observed: tools/media_runs.py pictures: calls 0x081f170e, 0x081f171e; inferred: the rest, from its code"
+0x081f0e62,thumb,image_error_of_jpeg_get,image,L3,"int (error): the error of the JPEG code in the numbers of 0x0806eb6c; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x081f0e9a,thumb,image_jpeg_information_read,image,L3,"int (*decoder, *info): has the heads read (0x080cbf90): size, kind, the small picture in it; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080cbf90, 0x081f0e26, 0x081f0e62; inferred: the rest, from its code"
+0x081f0f2c,thumb,image_jpeg_part_decode,image,L3,"int (*decoder, *info, *size): asks how much memory a decoding needs (0x080cc5ce), or 150 KB when that fails; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080cc5ce, 0x081f0e62; inferred: the rest, from its code"
+0x081f0fd6,thumb,image_jpeg_decode,image,L3,"int (*decoder, size, *info): decodes a JPEG, or the small picture in it, with memory of that size (0x080cc3b4); a file in passes is read as a whole first, up to 1 MB; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f170e, 0x081f171e, 0x080cc5c0 first; inferred: the rest, from its code"
+0x081f1228,thumb,image_jpeg_parts_begin,image,L2,"int (*decoder, size): makes a smaller JPEG in parts (0x080cc148); 0, or an error; inferred: from its code"
+0x081f1468,thumb,image_jpeg_init,image,L3,"int (void): makes the objects of the JPEG code and of this; 0; observed: tools/media_runs.py shrink: returns 0x0, calls 0x080cc586, 0x081f172a; inferred: the rest, from its code"
+0x081f1476,thumb,image_jpeg_make,image,L3,"void *(*decoder): a new decoder for a JPEG, 0xa8 bytes; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f14c6,thumb,image_jpeg_start,image,L3,"int (*{decoder, request}, *result, *priority): has T_JPEG_DECODER draw, and waits unless there is a callback; 0, 4 without a decoder, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f1764, 0x081f16fe, 0x081f16e6; inferred: the rest, from its code"
+0x081f1588,thumb,image_jpeg_stop,image,L3,"int (*decoder, at_work): stops T_JPEG_DECODER and the JPEG code, and frees the decoder; 0, or 4 without a decoder; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080cbf34, 0x081f170e, 0x081f171e first; inferred: the rest, from its code"
+0x081f15fa,thumb,image_jpeg_information_get,image,L3,"int (*decoder, *info): reads the head of a JPEG for the applications; 0, 2 without memory, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080cbf90, 0x081f0e62; inferred: the rest, from its code"
+0x081f16d6,thumb,image_jpeg_event_set,image,L3,"void (events): sets events of IMG_DEC_JPEG_EVENT; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f16e6,thumb,image_jpeg_event_wait,image,L3,"void (events, time): waits for some of them; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f16fe,thumb,image_jpeg_events_clear,image,L3,"void (void): takes all back; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x081f170e,thumb,image_jpeg_mutex_get,image,L3,"void (void): takes the mutex of the JPEG decoder; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f171e,thumb,image_jpeg_mutex_put,image,L3,"void (void): gives it back; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f172a,thumb,image_jpeg_objects_make,image,L3,"void (void): makes that mutex and the events; observed: tools/media_runs.py shrink: calls 0x081f16fe; inferred: the rest, from its code"
+0x081f1764,thumb,image_jpeg_thread_start,image,L3,"void (_, priority): makes T_JPEG_DECODER, or gives it the priority; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f17c0,thumb,image_jpeg_thread_end,image,L3,"void (void): ends it after freeing its signals; observed: tools/media_runs.py pictures: calls 0x081f170e, 0x081f171e; inferred: the rest, from its code"
+0x081f185c,thumb,image_gif_mutex_get,image,L3,"void (void): takes IMG_GIF_DEC_MUTEX; observed: tools/media_runs.py pictures: calls 0x0806e688; inferred: the rest, from its code"
+0x081f1868,thumb,image_gif_mutex_put,image,L3,"void (void): gives it back; observed: tools/media_runs.py pictures: calls 0x0806e698; inferred: the rest, from its code"
+0x081f1874,thumb,image_gif_memory_read,image,L3,"void (*{data, place, size}, *to, size, *read): the next bytes of a GIF in memory; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f18b4,thumb,image_gif_file_read,image,L2,"void (*decoder, *to, size, *read): those of a file; inferred: from its code"
+0x081f18ea,thumb,image_gif_priority_set,image,L3,"int (priority, *before): sets the priority of T_GIF_DEC; 0, or 11; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x081f190a,thumb,image_gif_decode,image,L3,"int (*{decoder, request}, *result): gives the next picture of a GIF: buffers the first time, then 0x08237892, its time, and the first again after the last; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f185c, 0x081f2116, 0x081f1868 first; inferred: the rest, from its code"
+0x081f1b2c,thumb,image_gif_buffers_free,image,L3,"void (*decoder): frees the buffers; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f1b82,thumb,image_gif_information_get,image,L3,"int (*{data, size, file}, *info): reads the head of a GIF: GIF8, width and height, and where its first picture is; 0, also for another file, whose kind it says is 6; 3 without a picture, 5 for a side over 1024, 8 when the file fails; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x081f1d0c,thumb,image_gif_make,image,L3,"void *(*decoder): a new decoder for a GIF, 0x264 bytes; 0 without memory or for a damaged head; observed: tools/media_runs.py pictures: calls 0x081f1b82, 0x08237840; inferred: the rest, from its code"
+0x081f1dd6,thumb,image_gif_stop,image,L3,"int (*decoder): ends T_GIF_DEC and frees the decoder; 0; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f185c, 0x08237886, 0x081f1b2c first; inferred: the rest, from its code"
+0x081f1e80,thumb,image_gif_start,image,L3,"int (*{decoder, request}, *result, *priority): has T_GIF_DEC draw the next picture, and waits unless there is a callback; 0, 4 without a decoder, 11 for a format but 0, 4 and 5, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f2010, 0x081f18ea; inferred: the rest, from its code"
+0x081f1fda,thumb,image_gif_objects_make,image,L3,"void (void): makes the event IMG DEC GIF EVENT and IMG_GIF_DEC_MUTEX; observed: tools/media_runs.py shrink: calls 0x0806e674; inferred: the rest, from its code"
+0x081f1ffc,thumb,image_gif_event_set,image,L3,"void (events): sets events of it; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x081f2010,thumb,image_gif_event_wait,image,L3,"int (events): waits for some of them without end; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x081f2034,thumb,image_gif_first_picture_find,image,L2,"int (file): looks for the comma where the first picture of a GIF starts, 20 bytes at a time; its height, or -1; inferred: from its code"
+0x081f2116,thumb,image_gif_buffers_make,image,L3,"int (*decoder, *request): memory for a GIF: up to 32 KB of the file, 32 lines, the whole picture, up to 300 KB; 0, or 2; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
 0x081f21ac,arm,shape_clip,image,L2,"void (*clip, *rectangle): cuts a rectangle, as left, top, width and height, at another one; inferred: from its code"
 0x081f2298,arm,shape_mask_clip,image,L2,"void (*shape, *source, *target): cuts a mask at the clip: which part of it goes where; inferred: from its code"
 0x081f2404,arm,shape_fill,image,L2,"void (*rectangle, colour, *pixels, *size, format, alpha way): fills a rectangle in one colour, in 16 bits, in 32 bits, or in 32 bits with their opacity kept; inferred: from its code"
@@ -271,109 +273,110 @@ address,kind,name,module,level,evidence
 0x081f3b6c,arm,shape_request_check,image,L2,"uint (*request, *shape): checks size, format and buffer and fills in the shape; 0x21 if something doesn't fit; inferred: from its code"
 0x081f3ce4,arm,rounded_frame_draw,image,L2,"uint (*request, *result): draws the frame of a round rectangle; inferred: from its code"
 0x081f3dd4,arm,rounded_shape_fill,image,L2,"uint (*request, *result): fills a round rectangle and draws its frame; inferred: from its code"
-0x081f40f8,arm,picture_transform_line_draw,image,L1,inferred: from its code
-0x081f46b0,arm,picture_transform_edges_make,image,L1,inferred: from its code and what it calls
-0x081f4844,arm,picture_transform_buffers_free,image,L1,inferred: from its code and what it calls
-0x081f48b0,arm,picture_transform_draw,image,L1,inferred: from its code and what it calls
-0x082350d8,thumb,bmp_color_dither,image,L1,inferred: from its code
-0x0823511c,thumb,image_place_438c614_get,image,L1,inferred: from its code: gives that address; what the value means is not known
-0x08235120,thumb,bmp_bytes_get,image,L1,inferred: from its code and what it calls
-0x082351a0,thumb,bmp_byte_next,image,L1,inferred: from its code
-0x082351f4,thumb,bmp_lines_of_1_bit_read,image,L1,inferred: from its code and what it calls
-0x0823548c,thumb,bmp_lines_of_4_bits_read,image,L1,inferred: from its code and what it calls
-0x0823574a,thumb,bmp_lines_of_8_bits_read,image,L1,inferred: from its code and what it calls
-0x082358d8,thumb,bmp_lines_of_16_bits_read,image,L1,inferred: from its code and what it calls
-0x08235a98,thumb,bmp_lines_of_32_bits_read,image,L1,inferred: from its code and what it calls
-0x08235bd6,thumb,bmp_lines_of_24_bits_read,image,L1,inferred: from its code and what it calls
-0x08235d20,thumb,bmp_lines_packed_read,image,L1,inferred: from its code and what it calls
-0x082361ea,thumb,bmp_head_and_palette_read,image,L1,inferred: from its code and what it calls
-0x082363d2,thumb,bmp_lines_read,image,L1,inferred: from its code
-0x082363f4,thumb,bmp_scale_lines_give,image,L1,inferred: from its code
-0x082365bc,thumb,bmp_head_parse,image,L1,inferred: from its code and what it calls
-0x0823668e,thumb,bmp_half_word_read,image,L1,inferred: from its code
-0x082366a8,thumb,bmp_word_read,image,L1,inferred: from its code
-0x082366d4,thumb,bmp_buffers_make,image,L1,inferred: from its code and what it calls
-0x08236792,thumb,picture_turn_upside_down,image,L1,inferred: from its code and what it calls
-0x082367fe,thumb,bmp_output_buffer_check,image,L1,inferred: from its code and what it calls
-0x08236850,thumb,bmp_lines_to_output,image,L1,inferred: from its code and what it calls
-0x08236a02,thumb,bmp_buffers_free,image,L1,inferred: from its code and what it calls
-0x08236a6c,thumb,bmp_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08236cac,thumb,bmp_raw_lines_to_output,image,L1,inferred: from its code and what it calls
-0x08236df6,thumb,bmp_raw_buffers_free,image,L1,inferred: from its code and what it calls
-0x08236e3c,thumb,bmp_raw_decode,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08237074,thumb,image_gif_decoder_free,image,L1,inferred: from its code and what it calls
-0x082370c2,thumb,image_gif_scaler_free,image,L1,inferred: from its code and what it calls
-0x082370e4,thumb,image_gif_scale_lines_give,image,L1,inferred: from its code and what it calls
-0x082371bc,thumb,image_gif_lines_to_output,image,L1,inferred: from its code and what it calls
-0x08237374,thumb,image_gif_lines_to_output_2,image,L1,inferred: from its code and what it calls
-0x082374a6,thumb,image_gif_decode_do,image,L1,inferred: from its code and what it calls
-0x08237840,thumb,image_gif_decoder_make,image,L1,inferred: from its code and what it calls
-0x08237886,thumb,image_gif_decoder_free_call,image,L1,inferred: from its code and what it calls
-0x08237892,thumb,image_gif_decode_do_call,image,L1,inferred: from its code and what it calls
-0x082378a0,thumb,image_gif_error_convert,image,L1,inferred: from its code
-0x082379b8,arm,polygon_edges_step,image,L1,inferred: from its code and what it calls
-0x08237b9c,arm,polygon_point_is_lower,image,L1,inferred: from its code
-0x08237bec,arm,polygon_cover_make,image,L1,inferred: from its code and what it calls
-0x0825fe9c,thumb,bmp_raw_reader_make,image,L1,inferred: from its code
-0x08260008,thumb,bmp_raw_reader_state_get,image,L1,inferred: from its code
-0x0826001c,thumb,bmp_raw_reader_fill,image,L1,inferred: from its code and what it calls
-0x08260052,thumb,bmp_raw_lines_read_cut,image,L1,inferred: from its code and what it calls
-0x0826011a,thumb,bmp_raw_lines_read,image,L1,inferred: from its code and what it calls
-0x082601c0,thumb,bmp_raw_lines_dither_give,image,L1,inferred: from its code and what it calls
-0x0826033e,thumb,bmp_raw_lines_give,image,L1,inferred: from its code and what it calls
-0x08264fc8,arm,picture_turn_right_angles,image,L1,inferred: from its code and what it calls
-0x08265214,arm,picture_turn_any_angle,image,L1,inferred: from its code and what it calls
-0x0827d340,thumb,scale_memory_part_take,image,L1,inferred: from its code and what it calls
-0x0827d37c,thumb,scale_split_even_odd,image,L1,inferred: from its code and what it calls
-0x0827d3e6,thumb,scale_format_registers_set,image,L1,inferred: from its code and what it calls
-0x0827d468,thumb,scale_factor_registers_set,image,L1,inferred: from its code and what it calls
-0x0827d508,thumb,scale_step_choose,image,L1,inferred: from its code and what it calls
-0x0827d586,thumb,scale_begin,image,L1,inferred: from its code and what it calls
-0x0827d85e,thumb,scale_word_50_set,image,L1,inferred: from its code
-0x0827d876,thumb,scale_functions_choose,image,L1,inferred: from its code and what it calls
-0x0827d8d8,thumb,image_place_43952cc_get,image,L1,inferred: from its code: gives that address; what the value means is not known
-0x0827d8dc,thumb,scale_line_horizontal_smooth,image,L1,inferred: from its code and what it calls
-0x0827da26,thumb,scale_line_vertical_smooth,image,L1,inferred: from its code and what it calls
-0x0827db36,thumb,scale_line_horizontal_double,image,L1,inferred: from its code and what it calls
-0x0827de0e,thumb,scale_lines_vertical_even,image,L1,inferred: from its code and what it calls
-0x0827df04,thumb,scale_line_vertical_double,image,L1,inferred: from its code and what it calls
-0x0827df5a,thumb,scale_planes_place_get,image,L1,inferred: from its code and what it calls
-0x0827dfaa,thumb,scale_slice_do,image,L1,inferred: from its code and what it calls
-0x0827e754,thumb,scale_state_get,image,L1,inferred: from its code
-0x0827e770,thumb,scale_buffer_swap,image,L1,inferred: from its code
-0x0827e786,thumb,scale_position_next,image,L1,inferred: from its code
-0x082807fc,thumb,rotate_hardware_start,image,L1,inferred: from its code and what it calls
-0x082808ba,thumb,rotate_format_registers_set,image,L1,inferred: from its code and what it calls
-0x0828090a,thumb,rotate_step_start,image,L1,inferred: from its code and what it calls
-0x08280a22,thumb,image_scale_task_make,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08280a9e,thumb,image_scale_request_send,image,L1,inferred: from its code and what it calls
-0x08280b3e,thumb,image_scale_isp_done,image,L1,inferred: from its code and what it calls
-0x08280b58,thumb,image_scale_by_isp,image,L1,inferred: from its code and what it calls
-0x08280dd0,thumb,image_scale_run,image,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08280eae,thumb,rotate_hardware_begin,image,L1,inferred: from its code and what it calls
-0x08280ebc,thumb,rotate_check_and_run,image,L1,inferred: from its code and what it calls
-0x08280f2a,thumb,image_scale_event_set,image,L1,inferred: from its code and what it calls
-0x08280f3a,thumb,image_scale_event_wait,image,L1,inferred: from its code and what it calls
-0x08280f52,thumb,image_scale_request_end,image,L1,inferred: from its code and what it calls
-0x08280f68,thumb,rotate_functions_get,image,L1,inferred: from its code
-0x08280f74,thumb,rotate_picture_check,image,L1,inferred: from its code and what it calls
-0x08280ff6,thumb,rotate_cut_check,image,L1,inferred: from its code and what it calls
-0x082810e4,arm,picture_turn_cover_make,image,L1,inferred: from its code and what it calls
-0x082813c4,arm,picture_turn_draw,image,L1,inferred: from its code and what it calls
-0x082816c0,arm,image_returns_8000_2816c0,image,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x082816c8,arm,picture_turned_size_get,image,L1,inferred: from its code and what it calls
-0x0828ecd4,thumb,soft_scale_run,image,L1,inferred: from its code and what it calls
-0x0828f2ce,thumb,soft_scale_rectangles_fit,image,L1,inferred: from its code and what it calls
-0x0828f450,thumb,soft_scale_size_is_good,image,L1,inferred: from its code
-0x0828f464,thumb,soft_scale_start,image,L1,inferred: from its code and what it calls
-0x0828f470,arm,blit_argb_on_rgb565,image,L1,inferred: from its code
-0x0828f694,arm,blit_argb_on_argb,image,L1,inferred: from its code
-0x0828f75c,arm,blit_argb_on_rgb565_with_key,image,L1,inferred: from its code
-0x0828f8c8,arm,blit_a5_on_a8,image,L1,inferred: from its code: widens the low five bits of each byte to eight
-0x0828f994,arm,blit_rgb565_and_argb_convert,image,L1,inferred: from its code
-0x0829784c,arm,picture_turn_draw_16_one_colour,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on both sides and one colour around it"
-0x08297854,arm,picture_turn_draw_16,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on both sides"
-0x0829785c,arm,picture_turn_draw_mixed,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 16 bits a pixel on one side and 32 on the other"
-0x08297864,arm,picture_turn_draw_32_cleared,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 32 bits a pixel on both sides and the rest cleared"
-0x0829786c,arm,picture_turn_draw_32,image,L1,"inferred: jumps into the flash at its second address, where no function starts; the only caller comes here to turn a picture with 32 bits a pixel on both sides"
-0x08297c64,thumb,gif_byte_get,image,L1,inferred: from its code
+0x081f40f8,arm,picture_transform_line_draw,image,L2,"void (*state): draws a line of a turned picture from the steps between its edges, with its edges smoothed; inferred: from its code"
+0x081f46b0,arm,picture_transform_edges_make,image,L2,"int (*state, *points): the corners of the turned picture as edges, and the first and last line; 1, or 0 without memory; inferred: from its code"
+0x081f4844,arm,picture_transform_buffers_free,image,L2,void (*state): frees what the drawing had; inferred: from its code
+0x081f48b0,arm,picture_transform_draw,image,L2,"int (*request, *target): draws a picture onto a shape of four or more corners, for pictures of the resources that code draws; 1, or 0; inferred: from its code"
+0x082350d8,thumb,bmp_color_dither,image,L3,"uint (line, column, color): 0x080eff86 with a table at 0x082c46c0, for the colours of a BMP, blue first; observed: tools/media_runs.py pictures: returns 0xf71; inferred: the rest, from its code"
+0x0823511c,thumb,image_place_438c614_get,image,L3,"void *(void): the state of the BMP that is being decoded, at 0x0438c614; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x08235120,thumb,bmp_bytes_get,image,L3,"int (lines, line_size, *size, **at): how many lines of the file are there, reading up to 16 KB more of it when it comes by a function; 0xffff at the end; observed: tools/media_runs.py pictures: returns 0x30; inferred: the rest, from its code"
+0x082351a0,thumb,bmp_byte_next,image,L3,"int (void): the next byte of the file, for lines in runs; 0xffff at the end; observed: tools/media_runs.py pictures: returns 0x3; inferred: the rest, from its code"
+0x082351f4,thumb,bmp_lines_of_1_bit_read,image,L3,"int (count, *to, *given): reads lines of 1 bit a dot with a palette, lowest line first: into 16 bits with 0x082350d8 or three bytes; 0, or 0xffff at the end; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120; inferred: the rest, from its code"
+0x0823548c,thumb,bmp_lines_of_4_bits_read,image,L3,"int (count, *to, *given): the same for 4 bits, the left dot in the upper half; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120; inferred: the rest, from its code"
+0x0823574a,thumb,bmp_lines_of_8_bits_read,image,L3,"int (count, *to, *given): the same for 8 bits; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120, 0x082350d8; inferred: the rest, from its code"
+0x082358d8,thumb,bmp_lines_of_16_bits_read,image,L3,"int (count, *to, *given): the same for 16 bits: as they are for 5, 6 and 5 bits, else from 5, 5 and 5, for which the mask is 0x7ff0 and not 0x7fe0, so that the top bit of blue comes into green (observed); observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120; inferred: the rest, from its code"
+0x08235a98,thumb,bmp_lines_of_32_bits_read,image,L3,"int (count, *to, *given): the same for 32 bits, blue first or, for a mark in the head, second; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120; inferred: the rest, from its code"
+0x08235bd6,thumb,bmp_lines_of_24_bits_read,image,L3,"int (count, *to, *given): the same for 24 bits; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08235120; inferred: the rest, from its code"
+0x08235d20,thumb,bmp_lines_packed_read,image,L3,"int (count, *to, *given): the same for lines in runs of 8 or 4 bits, with the ends of lines and the jumps; starts the dither again with each run, with one line of the table for all (observed); observed: tools/media_runs.py pictures: returns 0x0, calls 0x082351a0; inferred: the rest, from its code"
+0x082361ea,thumb,bmp_head_and_palette_read,image,L3,"int (void): reads the palette behind the head of a BMP, or the masks, and chooses one of the seven functions before this by its bits and runs; 0, or 4 for bits it doesn't know; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x082363d2,thumb,bmp_lines_read,image,L3,"int (*to, count, *given): has that function read lines; 1; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x082363f4,thumb,bmp_scale_lines_give,image,L3,"void (*to, _, *given): gives 0x080f26d4 the next lines, 16 at a time, of the part that is wanted; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x082365bc,thumb,bmp_head_parse,image,L3,"int (*data, size, *head): takes the head of a BMP apart: 54 bytes, all numbers low byte first; 0, 1 when it doesn't start with BM, 2 for less than 57 bytes; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0823668e, 0x082366a8; inferred: the rest, from its code"
+0x0823668e,thumb,bmp_half_word_read,image,L3,"void (*{data, size, place}, *to): the next number of 16 bits; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x082366a8,thumb,bmp_word_read,image,L3,"void (*{data, size, place}, *to): the next number of 32 bits; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x082366d4,thumb,bmp_buffers_make,image,L3,"int (*{width, alloc, free}): memory for a BMP: a line of 32 bits for 3 lines, 4 KB, 1 KB for the palette and 512 bytes; 0, or 5; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0806e688, 0x0806e698; inferred: the rest, from its code"
+0x08236792,thumb,picture_turn_upside_down,image,L3,"int (*picture, width, height, format): turns a picture upside down, since the lowest line came first; 0; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x082367fe,thumb,bmp_output_buffer_check,image,L3,"int (*request): whether the target is large enough for its size; 0, 1 for no size, 5 when it isn't; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08236850,thumb,bmp_lines_to_output,image,L3,"int (*request, *state, *head, *width, *height): works out the part that is wanted, all for four zeros, and the size that fits in the target with the shape kept; for a file smaller by more than 3 leaves lines and dots out while it reads; 0, 2 for a side over 1024, or 5; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08236a02,thumb,bmp_buffers_free,image,L3,"void (*{_, _, free}): frees the memory of 0x082366d4; observed: tools/media_runs.py pictures: calls 0x0806e688, 0x080f1970, 0x0806e698; inferred: the rest, from its code"
+0x08236a6c,thumb,bmp_decode,image,L3,"int (*request): decodes a BMP: head, sizes, palette, lines, smaller by 0x080f26d4 if it has to be, and turns it upright; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0823511c, 0x082366d4, 0x082367fe first; inferred: the rest, from its code"
+0x08236cac,thumb,wbmp_lines_to_output,image,L3,"int (*request, *state, *width, *height): 0x08236850 for a WBMP; 0, or 2; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08236df6,thumb,wbmp_buffers_free,image,L3,"void (*{_, _, free}): frees the memory of 0x08236e3c; observed: tools/media_runs.py pictures: calls 0x0806e688, 0x080f1970, 0x0806e698; inferred: the rest, from its code"
+0x08236e3c,thumb,wbmp_decode,image,L3,"int (*request): decodes a WBMP: head and lines (0x0825fe9c, 0x0826011a), smaller if it has to be; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x082367fe, 0x0806e688, 0x0806e698; inferred: the rest, from its code"
+0x08237074,thumb,image_gif_decoder_free,image,L3,"void (*decoder): frees the memory of a GIF's state; observed: tools/media_runs.py pictures: calls 0x080f0008; inferred: the rest, from its code"
+0x082370c2,thumb,image_gif_scaler_free,image,L3,"void (*decoder): frees the buffers of its scaling; observed: tools/media_runs.py pictures: calls 0x080f1970; inferred: the rest, from its code"
+0x082370e4,thumb,image_gif_scale_lines_give,image,L3,"int (*state, *to): gives the lines of a GIF that keeps its size: 32 at a time from 0x080f1680 into the target; 0, or 4; observed: tools/media_runs.py pictures: returns 0x0, calls 0x080f1680; inferred: the rest, from its code"
+0x082371bc,thumb,image_gif_lines_to_output,image,L3,"int (*decoder, *request, *size): works out the part and the size as 0x08236850, and has the picture made smaller (0x080f26d4) if it has to be; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08237374,thumb,image_gif_lines_to_output_2,image,L3,"int (*decoder, *request, *size): the same for the next pictures of an animation; 0, 3 or 5; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x082374a6,thumb,image_gif_decode_do,image,L3,"int (*{decoder, request}, *result): decodes a picture of a GIF: its state and palette the first time, lines, size; the number and time of the picture for the result; 0, or an error; observed: tools/media_runs.py pictures: returns 0x0, calls 0x081f185c, 0x080effca, 0x081f1868 first; inferred: the rest, from its code"
+0x08237840,thumb,image_gif_decoder_make,image,L3,"int (*decoder): a cleared state for a GIF, 0x400 bytes; 0, or 6; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08237886,thumb,image_gif_decoder_free_call,image,L3,"int (*decoder): 0x08237074; 0; observed: tools/media_runs.py pictures: returns 0x0, calls 0x08237074; inferred: the rest, from its code"
+0x08237892,thumb,image_gif_decode_do_call,image,L3,"int (*{decoder, result}, *result): 0x082374a6 after keeping where the result goes; observed: tools/media_runs.py pictures: returns 0x0, calls 0x082374a6; inferred: the rest, from its code"
+0x082378a0,thumb,image_gif_error_convert,image,L3,"int (result): the results of a GIF's state in the numbers of 0x0806eb6c: 2 gives 5, 3 gives 7, 4 stays; observed: tools/media_runs.py pictures: returns 0x2; inferred: the rest, from its code"
+0x082379b8,arm,polygon_edges_step,image,L2,"int (first, point, kind, at, count, *edges, which): adds the edge from a corner to the next one to a list that is sorted by lines; 1; inferred: from its code"
+0x08237b9c,arm,polygon_point_is_lower,image,L2,"int (a, b): whether one corner is above another, or left of it on the same line; inferred: from its code"
+0x08237bec,arm,polygon_cover_make,image,L2,"int (_, count, *points, *edges, *at, size, *lines): for each line a shape with corners covers, from where to where; 1, or 0 for fewer than 3 corners; inferred: from its code"
+0x0825fe9c,thumb,wbmp_reader_make,image,L3,"int (_, *request): starts a WBMP: its sizes of 7 bits a byte, and where the lines begin; 1, or 0; observed: tools/media_runs.py pictures: returns 0x0; inferred: the rest, from its code"
+0x08260008,thumb,wbmp_reader_part_set,image,L3,"void (*request): takes the size that is wanted and the part over from a request; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x0826001c,thumb,wbmp_reader_fill,image,L2,int (void): reads as many whole lines of the file as there is room for; 1; inferred: from its code
+0x08260052,thumb,wbmp_lines_read_888,image,L2,"int (*to, count): lines of a WBMP with three bytes a dot: a 1 is white; 1, or 0 at the end; inferred: from its code"
+0x0826011a,thumb,wbmp_lines_read_565,image,L3,"int (*to, count): the same in 16 bits; observed: tools/media_runs.py pictures: returns 0x1; inferred: the rest, from its code"
+0x082601c0,thumb,wbmp_scale_lines_give,image,L2,"void (*to, _, *given): gives 0x080f26d4 the next lines, of the part that is wanted; inferred: from its code"
+0x0826033e,thumb,wbmp_lines_give,image,L3,"void (*to, count, *given): 0x08260052, and 0xffff at the end; observed: tools/media_runs.py pictures: runs, and the dots come out as they should; inferred: the rest, from its code"
+0x08264fc8,arm,picture_turn_by_angle,image,L2,"int (*request, *result): turns a picture of 16 bits by any angle with 0x082813c4, onto a cleared target; 0, or an error; inferred: from its code"
+0x08265214,arm,picture_turned_size_ask,image,L2,"int (*size, angle, *to): the size of a picture after turning (0x082816c8); 0, or 0xff; inferred: from its code"
+0x0827d340,thumb,scale_memory_part_take,image,L3,"uint (size, bits): takes a piece of the memory of the scaler, at a multiple of 8 bits; where it ends, 0 when there is none left; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0827d37c,thumb,scale_split_even_odd,image,L2,"void (*from, *to, count): takes the even and the odd words apart; inferred: from its code"
+0x0827d3e6,thumb,scale_format_registers_set,image,L3,"int (*scaler): the sizes of a dot and how many planes, for the formats of source and target; 2, or 4; observed: tools/media_runs.py shrink: returns 0x2; inferred: the rest, from its code"
+0x0827d468,thumb,scale_factor_registers_set,image,L3,"int (*scaler): the table of weights for a fraction's denominator, as 0x080f2368; 2, or 3; observed: tools/media_runs.py shrink: returns 0x2; inferred: the rest, from its code"
+0x0827d508,thumb,scale_step_choose,image,L3,"void (from, to, *over, *under, _, larger): the nearest fraction for a scale, as 0x080f2480; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0827d586,thumb,scale_begin,image,L3,"int (*{width, height, from_width, from_height, *memory, ...}, *state): starts scaling in software, in slices of a few lines: a fraction for each direction, weights and buffers; 2, 3 or 7 for a scale or a format it can't; observed: tools/media_runs.py shrink: returns 0x2, calls 0x0827d8d8, 0x0827d508, 0x0827d3e6 first; inferred: the rest, from its code"
+0x0827d85e,thumb,scale_word_50_set,image,L3,"int (height): says that the slice that comes next has another number of lines; 0, or 3; observed: tools/media_runs.py pictures: returns 0x0, calls 0x0827d8d8; inferred: the rest, from its code"
+0x0827d876,thumb,scale_functions_choose,image,L3,"int (*scaler): chooses the functions for a line and a column by the scale and the format; 2, or 3 for more than 16; observed: tools/media_runs.py shrink: returns 0x2; inferred: the rest, from its code"
+0x0827d8d8,thumb,image_place_43952cc_get,image,L3,"void *(void): the scaler's state at 0x043952cc; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0827d8dc,thumb,scale_line_horizontal_smooth,image,L2,"int (*scaler, **from, *to): a line of one plane, by three weights for each dot; 0; inferred: from its code"
+0x0827da26,thumb,scale_line_vertical_smooth,image,L2,"int (*scaler, **from, **to): lines of one plane from three, by three weights; 0; inferred: from its code"
+0x0827db36,thumb,scale_line_horizontal_double,image,L3,"int (*scaler, **from, *to): a line of Y and the pairs of colours; 0; observed: tools/media_runs.py shrink: returns 0x0; inferred: the rest, from its code"
+0x0827de0e,thumb,scale_lines_vertical_even,image,L3,"int (*scaler, **from, **to, count): lines of an even number of bytes from three, four at a time; 0; observed: tools/media_runs.py shrink: returns 0x0; inferred: the rest, from its code"
+0x0827df04,thumb,scale_line_vertical_double,image,L3,"int (*scaler, **from, **to): lines of Y and of the colours from three; 0, or 1; observed: tools/media_runs.py shrink: returns 0x0, calls 0x0827de0e; inferred: the rest, from its code"
+0x0827df5a,thumb,scale_planes_place_get,image,L2,"void (*planes, a, b, c): where the next lines of each plane go; inferred: from its code"
+0x0827dfaa,thumb,scale_slice_do,image,L3,"int (*planes, *memory, *width, *height, last): scales the slice of the source that came, and gives the lines that are ready; 0, or 3; observed: tools/media_runs.py shrink: returns 0x0, calls 0x0827e786; inferred: the rest, from its code"
+0x0827e754,thumb,scale_state_get,image,L3,"void (*state): how many lines and dots the scaler is at; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x0827e770,thumb,scale_buffer_swap,image,L2,void (lines): which of two buffers the next lines go to; inferred: from its code
+0x0827e786,thumb,scale_position_next,image,L3,"void (*scaler): goes on to the next three weights, and to the first after the last; observed: tools/media_runs.py shrink: runs, and the file it makes is right; inferred: the rest, from its code"
+0x082807fc,thumb,image_scale_in_two_steps,image,L2,"int (*request, *result): scales a picture of the format 3 into the same by way of the format 6, in two steps; 0, or an error; inferred: from its code"
+0x082808ba,thumb,image_format_planes_get,image,L2,"int (*planes, width, height, format, *memory): the places of the planes of a picture in a memory, and the end of it; 0, or 2 for an unknown format; inferred: from its code"
+0x0828090a,thumb,image_scale_by_formats,image,L2,"int (*request, *result): chooses what scales by the two formats, 0x082807fc or the way's own function, and runs it; 0, 2 when there is none for them, 3 without a target; inferred: from its code"
+0x08280a22,thumb,image_scale_task_make,image,L2,"void (priority): makes T_IMGPROC_SCALE, or gives it the priority; inferred: from its code"
+0x08280a9e,thumb,image_scale_request_send,image,L2,"int (*request, *result): copies a request and sends it to T_IMGPROC_SCALE; 0, or 6 without memory; inferred: from its code"
+0x08280b3e,thumb,image_scale_isp_done,image,L2,"void (error, *result): the block's callback: keeps the result and sets the event 4; inferred: from its code"
+0x08280b58,thumb,image_scale_with_strengths,image,L2,"int (*request, *result): scales 32 bits with strengths by the block, in two steps: the colours, and the strengths as a plane of grey (0x0810ed68, 0x0810edf8); or in software (0x0828f464) when the request says so; 0, 6 without memory, or an error; inferred: from its code"
+0x08280dd0,thumb,image_scale_run,image,L2,"int (*request, *result): checks a request, makes an odd width even for formats with pairs of colours, and has it done by the thread or at once; 0, or an error; inferred: from its code"
+0x08280eae,thumb,image_scale_function_get,image,L2,void *(*request): the function that scales in the way that a request asks for; inferred: from its code
+0x08280ebc,thumb,image_scale_way_choose,image,L2,"int (*request, *result): checks sizes, formats and the part, then whether the image block can do it, and else says at +0x48 of the request that it has to be software; 0, 1 when neither can, 9 without a function, or an error; inferred: from its code"
+0x08280f2a,thumb,image_scale_event_set,image,L2,void (events): sets events of the scaling; inferred: from its code
+0x08280f3a,thumb,image_scale_event_wait,image,L2,"void (events, time): waits for some of them; inferred: from its code"
+0x08280f52,thumb,image_scale_request_end,image,L2,int (*request): marks a request as done and sets the event 1; 0; inferred: from its code
+0x08280f68,thumb,image_scale_functions_get,image,L2,"void *(software): the three functions of a way to scale, by the image block (0x04308f44) or in software (0x04308f50): whether the size is good, whether the part is, and the scaling; inferred: from its code"
+0x08280f74,thumb,image_scale_picture_check,image,L2,"int (*request): checks that a picture's size and memory fit its format; 0, or an error; inferred: from its code"
+0x08280ff6,thumb,image_scale_part_check,image,L2,"int (*request, *result): the same for the target and the part that is wanted; 0, or an error; inferred: from its code"
+0x082810e4,arm,picture_turn_cover_make,image,L2,"int (*state): the corners of a turned picture by 0x080f27a4 and 0x080f28e0, and which dots of each line it covers (0x08237bec); 1, or 0; inferred: from its code"
+0x082813c4,arm,picture_turn_draw,image,L2,"int (*request, *target): draws a picture turned by any angle, line by line; 1, or 0. It would call one of the five stubs from 0x0829784c on, which lead to flash where no function starts; inferred: from its code"
+0x082816c0,arm,image_returns_8000_2816c0,image,L2,"int (void): 0x8000, how much memory that takes; inferred: from its code"
+0x082816c8,arm,picture_turned_size_get,image,L2,"void (*to, *size, angle): the size of a picture after turning by some degrees, with 4 dots more on each side; inferred: from its code"
+0x0828ecd4,thumb,soft_scale_run,image,L2,"int (*request, *result): scales in software, taking the nearest dot of the source, from and to YCbCr, 16 or 32 bits; 0, or an error; inferred: from its code"
+0x0828f2ce,thumb,soft_scale_rectangles_fit,image,L2,"int (*request): cuts the part that is wanted to what there is; 1, or 0 when nothing is left; inferred: from its code"
+0x0828f450,thumb,soft_scale_size_is_good,image,L2,int (*size): whether neither side is 0; inferred: from its code
+0x0828f464,thumb,soft_scale_start,image,L2,"int (*request, *result): 0x0828ecd4; inferred: from its code"
+0x0828f470,arm,blit_argb_on_rgb32,image,L2,"void (has_clear, clear, *to, *from, step_from, step_to, width, height, strength): lays 32 bits on 32 bits by the strength of each dot and one for all; dots of the clear colour stay out if there is one; the target has no strengths; inferred: from its code"
+0x0828f694,arm,blit_multiplied_on_argb,image,L2,"void (_, _, *to, *from, step_from, step_to, width, height, strength): 0x0810806c, for a strength of 0xff for all; inferred: from its code"
+0x0828f75c,arm,blit_argb_on_rgb32_2,image,L2,"void (has_clear, clear, *to, *from, step_from, step_to, width, height, strength): the same as 0x0828f470 with each product cut off by itself; inferred: from its code"
+0x0828f8c8,arm,blit_a5_on_a8,image,L2,"void (has_clear, clear, *to, *from, step_from, step_to, width, height, strength): turns strengths of 5 bits, the lowest of a half word, into 8 bits, by one strength for all; a clear value stays out if there is one; inferred: from its code"
+0x0828f994,arm,blit_rgb565_and_argb_convert,image,L2,"void (*to, *from, step_to, step_from, width, height, _, back): turns 16 bits into 32, or back; inferred: from its code"
+0x0829784c,arm,picture_turn_draw_16_one_colour,image,L2,"void (void): jumps into the flash at its second address, where no function starts: what should draw a line of a turned picture isn't in this firmware; inferred: from its code"
+0x08297854,arm,picture_turn_draw_16,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture on both sides with 16 bits a pixel; inferred: from its code"
+0x0829785c,arm,picture_turn_draw_mixed,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 16 bits a pixel on one side and 32 on the other; inferred: from its code"
+0x08297864,arm,picture_turn_draw_32_cleared,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 32 bits a pixel on both sides and the rest cleared; inferred: from its code"
+0x0829786c,arm,picture_turn_draw_32,image,L2,"void (void): jumps into the flash at its second address, where no function starts; for a picture with 32 bits a pixel on both sides; inferred: from its code"
+0x08297c64,thumb,gif_byte_get,image,L3,"int (void): the next byte of a GIF, filling the buffer when it is used up; -1 at the end; observed: tools/media_runs.py pictures: returns 0x2c; inferred: the rest, from its code"
+0x082c46c0,label,bmp_dither_table,image,L1,inferred: the same for 0x082350d8
