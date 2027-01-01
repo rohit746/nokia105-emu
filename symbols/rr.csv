@@ -1,168 +1,171 @@
 address,kind,name,module,level,evidence
-0x08086d34,thumb,rra_state_init,rr,L1,inferred: from its code and what it calls
-0x08086df2,thumb,rra_sim_of_radio_place,rr,L1,inferred: from its code and what it calls
-0x08086e28,thumb,rra_power_sweep_list_make,rr,L1,inferred: from its code and what it calls
-0x0808700e,thumb,rra_power_sweep_list_send,rr,L1,inferred: from its code and what it calls
-0x08087176,thumb,rra_power_sweep_end,rr,L1,inferred: from its code and what it calls
-0x080871b8,thumb,rra_cbs_req,rr,L1,inferred: from its code and what it calls
-0x08087278,thumb,rra_rach_sent_ind_send,rr,L1,inferred: from its code and what it calls
-0x080872be,thumb,rra_power_sweep_empty_answer,rr,L1,inferred: from its code and what it calls
-0x080872fc,thumb,rra_idle_power_sweep_req,rr,L1,inferred: from its code and what it calls
-0x080873da,thumb,rra_idle_meas_ind,rr,L1,inferred: from its code and what it calls
-0x08087668,thumb,rra_dedicated_meas_ind,rr,L1,inferred: from its code and what it calls
-0x08087756,thumb,rra_ccch_is_wanted,rr,L1,inferred: from its code
-0x080877ac,thumb,rra_bcch_loss_ind,rr,L1,inferred: from its code and what it calls
-0x0808789e,thumb,rra_ccch_block_ind,rr,L1,inferred: from its code and what it calls
-0x0808792c,thumb,rra_bcch_block_ind,rr,L1,inferred: from its code and what it calls
-0x08087b08,thumb,rra_bsic_decode_end_ind,rr,L1,inferred: from its code and what it calls
-0x08087bbc,thumb,rra_bsic_decode_ind,rr,L1,inferred: from its code and what it calls
-0x08087c6e,thumb,rra_power_sweep_cnf,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08087dae,thumb,rra_scan_protect_start,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08087df4,thumb,rra_l1_stop_req,rr,L1,inferred: from its code and what it calls
-0x08088070,thumb,rra_l1_back_req,rr,L1,inferred: from its code and what it calls
-0x0808812a,thumb,rra_rach_start_req,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080883e2,thumb,rra_page_mode_req,rr,L1,inferred: from its code and what it calls
-0x0808849a,thumb,rra_frequency_list_take,rr,L1,inferred: from its code and what it calls
-0x08088666,thumb,rra_cbs_switch_for_sim,rr,L1,inferred: from its code and what it calls
-0x08088726,thumb,rra_bcch_camp_req,rr,L1,inferred: from its code and what it calls
-0x0808886a,thumb,rra_power_sweep_req,rr,L1,inferred: from its code and what it calls
-0x08088bba,thumb,rra_l1_start_req,rr,L1,inferred: from its code and what it calls
-0x08089276,thumb,rra_other_sim_camps_call,rr,L1,inferred: from its code and what it calls
-0x0808927e,thumb,rr_entry_43701f0_get,rr,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08089286,thumb,rra_other_sim_is_dedicated,rr,L1,inferred: from its code
-0x080892ae,thumb,rra_power_sweep_keep,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0808930e,thumb,rra_cbs_block_ind,rr,L1,inferred: from its code and what it calls
-0x080893d8,thumb,rra_rach_expired,rr,L1,inferred: from its code and what it calls
-0x08089452,thumb,rra_other_sim_sweeps,rr,L1,inferred: from its code
-0x0808947a,thumb,rra_bcch_is_wanted,rr,L1,inferred: from its code
-0x080894be,thumb,rra_other_sim_camps,rr,L1,inferred: from its code
-0x080894e6,thumb,rra_rach_stop_req,rr,L1,inferred: from its code and what it calls
-0x08089558,thumb,rra_bsic_list_take,rr,L1,inferred: from its code and what it calls
-0x080e0dd4,thumb,rr_cipher_mode_setting_decode,rr,L1,inferred: from its code and what it calls
-0x080e0e4e,thumb,rr_channel_mode_decode,rr,L1,inferred: from its code
-0x080e0ed8,thumb,rr_multirate_configuration_decode,rr,L1,inferred: from its code
-0x080e0fc2,thumb,rr_power_command_decode,rr,L1,inferred: from its code
-0x080e0fe4,thumb,rr_multislot_allocation_decode,rr,L1,inferred: from its code
-0x080e10ea,thumb,rr_frequency_channel_sequence_decode,rr,L1,inferred: from its code
-0x080e1198,thumb,rr_frequency_list_decode,rr,L1,inferred: from its code and what it calls
-0x080e1226,thumb,rr_cell_description_decode,rr,L1,inferred: from its code and what it calls
-0x080e126e,thumb,rr_handover_reference_decode,rr,L1,inferred: from its code
-0x080e128c,thumb,rr_power_and_access_type_decode,rr,L1,inferred: from its code
-0x080e12c0,thumb,rr_synchronization_indication_decode,rr,L1,inferred: from its code
-0x080e1304,thumb,rr_cell_channels_decode,rr,L1,inferred: from its code and what it calls
-0x080e1372,thumb,rr_time_difference_decode,rr,L1,inferred: from its code
-0x080e1392,thumb,rr_cause_decode,rr,L1,inferred: from its code
-0x080e13b0,thumb,rr_ba_range_decode,rr,L1,inferred: from its code and what it calls
-0x080e146e,thumb,rr_cell_selection_indicator_decode,rr,L1,inferred: from its code and what it calls
-0x080e150e,thumb,rr_ciphering_mode_command_decode,rr,L1,inferred: from its code and what it calls
-0x080e1556,thumb,rr_channel_release_decode,rr,L1,inferred: from its code and what it calls
-0x080e1678,thumb,rr_channel_mode_modify_decode,rr,L1,inferred: from its code and what it calls
-0x080e1760,thumb,rr_frequency_redefinition_decode,rr,L1,inferred: from its code and what it calls
-0x080e1864,thumb,rr_assignment_command_decode,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080e1d9c,thumb,rr_handover_command_decode,rr,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080e24b2,thumb,rr_timing_advance_decode,rr,L1,inferred: from its code
-0x080e24cc,thumb,rr_nothing_decode,rr,L1,inferred: from its code
-0x080e24d2,thumb,rr_measurement_info_change_mark_check,rr,L1,inferred: from its code
-0x080e250a,thumb,rr_measurement_info_is_repeat,rr,L1,inferred: from its code
-0x080e253c,thumb,rr_measurement_info_parameters_decode,rr,L1,inferred: from its code and what it calls
-0x080e2744,thumb,rr_header_byte_convert,rr,L1,inferred: from its code
-0x080e2768,thumb,rr_measurement_info_header_decode,rr,L1,inferred: from its code and what it calls
-0x080e2970,thumb,rr_measurement_info_decode,rr,L1,inferred: from its code and what it calls
-0x080e2ad0,thumb,rr_power_class_by_band,rr,L1,inferred: from its code and what it calls
-0x080e2b5c,thumb,rr_identity_put,rr,L1,inferred: from its code and what it calls
-0x080e2c70,thumb,rr_classmark_2_put,rr,L1,inferred: from its code and what it calls
-0x080e2d98,thumb,rr_time_difference_put,rr,L1,inferred: from its code
-0x080e2ddc,thumb,rr_random_bits_add,rr,L1,inferred: from its code and what it calls
-0x080e2dfe,thumb,rr_cipher_algorithms_put,rr,L1,inferred: from its code and what it calls
-0x080e2e70,thumb,rr_classmark_3_put,rr,L1,inferred: from its code and what it calls
-0x080e3072,thumb,rr_cause_put,rr,L1,inferred: from its code
-0x080e3082,thumb,rr_channel_description_put,rr,L1,inferred: from its code and what it calls
-0x080e3134,thumb,rr_channel_mode_put,rr,L1,inferred: from its code
-0x080e3172,thumb,rr_ciphering_mode_complete_make,rr,L1,inferred: from its code and what it calls
-0x080e31ea,thumb,rr_status_make,rr,L1,inferred: from its code and what it calls
-0x080e3210,thumb,rr_channel_mode_modify_ack_make,rr,L1,inferred: from its code and what it calls
-0x080e323e,thumb,rr_channel_request_make,rr,L1,inferred: from its code and what it calls
-0x080e331e,thumb,rr_assignment_complete_make,rr,L1,inferred: from its code and what it calls
-0x080e3340,thumb,rr_assignment_failure_make,rr,L1,inferred: from its code and what it calls
-0x080e3366,thumb,rr_handover_complete_make,rr,L1,inferred: from its code and what it calls
-0x080e339c,thumb,rr_handover_failure_make,rr,L1,inferred: from its code and what it calls
-0x080e33c2,thumb,rr_measurement_report_make,rr,L1,inferred: from its code and what it calls
-0x080e3556,thumb,rr_paging_response_make,rr,L1,inferred: from its code and what it calls
-0x080e35b4,thumb,rr_enhanced_measurement_report_make,rr,L1,inferred: from its code and what it calls
-0x0824fff6,thumb,rr_message_head_decode_plain,rr,L1,inferred: from its code and what it calls
-0x08250030,thumb,rr_range_channels_decode,rr,L1,inferred: from its code and what it calls
-0x08250142,thumb,rr_range_list_decode,rr,L1,inferred: from its code and what it calls
-0x08250238,thumb,rr_bitmap_0_decode,rr,L1,inferred: from its code and what it calls
-0x082502c8,thumb,rr_variable_bitmap_decode,rr,L1,inferred: from its code and what it calls
-0x082503a6,thumb,rr_mobile_allocation_decode,rr,L1,inferred: from its code and what it calls
-0x08250416,thumb,rr_cause_check,rr,L1,inferred: from its code and what it calls
-0x08250678,thumb,rr_arfcn_is_supported,rr,L1,inferred: from its code and what it calls
-0x08250706,thumb,rr_channel_lists_join,rr,L1,inferred: from its code and what it calls
-0x08250778,thumb,rr_neighbour_channels_decode,rr,L1,inferred: from its code and what it calls
-0x08250800,thumb,rr_neighbour_channels_decode_call,rr,L1,inferred: from its code and what it calls
-0x08250810,thumb,rr_neighbour_channels_decode_new,rr,L1,inferred: from its code and what it calls
-0x08250846,thumb,rr_neighbour_channels_decode_join,rr,L1,inferred: from its code and what it calls
-0x0825088c,thumb,rr_extended_channels_decode,rr,L1,inferred: from its code and what it calls
-0x08250912,thumb,rr_extended_channels_decode_join,rr,L1,inferred: from its code and what it calls
-0x08250972,thumb,rr_random_access_parameters_decode,rr,L1,inferred: from its code
-0x082509d0,thumb,rr_cell_identity_decode,rr,L1,inferred: from its code
-0x082509f6,thumb,rr_location_area_decode,rr,L1,inferred: from its code
-0x08250a7a,thumb,rr_control_channel_description_decode,rr,L1,inferred: from its code and what it calls
-0x08250b18,thumb,rr_cell_options_decode,rr,L1,inferred: from its code
-0x08250b62,thumb,rr_cell_selection_parameters_decode,rr,L1,inferred: from its code
-0x08250baa,thumb,rr_cell_selection_parameters_4_decode,rr,L1,inferred: from its code
-0x08250bf2,thumb,rr_si3_rest_octets_decode,rr,L1,inferred: from its code and what it calls
-0x08250d42,thumb,rr_si4_rest_octets_decode,rr,L1,inferred: from its code and what it calls
-0x08250e24,thumb,rr_si6_rest_octets_decode,rr,L1,inferred: from its code and what it calls
-0x08250ef0,thumb,rr_channel_description_decode,rr,L1,inferred: from its code
-0x08250fa8,thumb,rr_cb_channel_decode,rr,L1,inferred: from its code and what it calls
-0x08251094,thumb,rr_si3_decode,rr,L1,inferred: from its code and what it calls
-0x082511b4,thumb,rr_si4_decode,rr,L1,inferred: from its code and what it calls
-0x082512a8,thumb,rr_neighbour_lists_decode_again,rr,L1,inferred: from its code and what it calls
-0x0825133a,thumb,rr_si3_check,rr,L1,inferred: from its code and what it calls
-0x082514bc,thumb,rr_si4_check,rr,L1,inferred: from its code and what it calls
-0x0825161c,thumb,rr_si3_or_si4_check,rr,L1,inferred: from its code and what it calls
-0x0825162c,thumb,rr_request_reference_decode,rr,L1,inferred: from its code
-0x08251664,thumb,rr_request_references_are_equal,rr,L1,inferred: from its code
-0x0825168c,thumb,rr_channel_description_decode_call,rr,L1,inferred: from its code and what it calls
-0x0825169c,thumb,rr_mobile_allocation_part_decode,rr,L1,inferred: from its code and what it calls
-0x082516e4,thumb,rr_starting_time_decode,rr,L1,inferred: from its code and what it calls
-0x08251728,thumb,rr_immediate_assignment_rest_decode,rr,L1,inferred: from its code and what it calls
-0x08251812,thumb,rr_timing_advance_element_decode,rr,L1,inferred: from its code
-0x0825183c,thumb,rr_channels_needed_decode,rr,L1,inferred: from its code
-0x0825188a,thumb,rr_paging_tmsi_compare,rr,L1,inferred: from its code and what it calls
-0x082518de,thumb,rr_paging_identity_compare,rr,L1,inferred: from its code and what it calls
-0x08251976,thumb,rr_paging_1_rest_decode,rr,L1,inferred: from its code and what it calls
-0x08251aee,thumb,rr_paging_2_rest_decode,rr,L1,inferred: from its code and what it calls
-0x08251c3e,thumb,rr_group_channel_element_decode,rr,L1,inferred: from its code
-0x08251c60,thumb,rr_paging_3_rest_decode,rr,L1,inferred: from its code and what it calls
-0x08251d30,thumb,rr_neighbour_list_flag_get,rr,L1,inferred: from its code and what it calls
-0x0825210a,thumb,rr_location_area_from_message,rr,L1,inferred: from its code and what it calls
-0x08252132,thumb,rr_immediate_assignment_decode,rr,L1,inferred: from its code and what it calls
-0x0825236e,thumb,rr_immediate_assignment_extended_decode,rr,L1,inferred: from its code and what it calls
-0x082524d4,thumb,rr_immediate_assignment_reject_decode,rr,L1,inferred: from its code and what it calls
-0x082525d4,thumb,rr_channel_list_copy,rr,L1,inferred: from its code
-0x082525fc,thumb,rr_neighbour_channels_of_information_get,rr,L1,inferred: from its code and what it calls
-0x082526b8,thumb,rr_paging_request_3_decode,rr,L1,inferred: from its code and what it calls
-0x0825276a,thumb,rr_paging_request_2_decode,rr,L1,inferred: from its code and what it calls
-0x08252888,thumb,rr_paging_request_1_decode,rr,L1,inferred: from its code and what it calls
-0x082529b0,thumb,rr_paging_request_decode,rr,L1,inferred: from its code and what it calls
-0x08252a02,thumb,rr_channel_release_options_decode,rr,L1,inferred: from its code and what it calls
-0x08252a48,thumb,rr_measurement_info_part_skip,rr,L1,inferred: from its code and what it calls
-0x08252b32,thumb,rr_measurement_info_neighbours_decode,rr,L1,inferred: from its code and what it calls
-0x08252c4c,thumb,rr_measurement_info_part_skip_2,rr,L1,inferred: from its code and what it calls
-0x08252c7c,thumb,rr_measurement_info_neighbours_remove,rr,L1,inferred: from its code and what it calls
-0x08252d62,thumb,rr_cb_channel_decode_short,rr,L1,inferred: from its code and what it calls
-0x08252e08,thumb,rr_si1_decode,rr,L1,inferred: from its code and what it calls
-0x08252eb2,thumb,rr_si2_decode,rr,L1,inferred: from its code and what it calls
-0x08252f64,thumb,rr_si2bis_decode,rr,L1,inferred: from its code and what it calls
-0x0825300e,thumb,rr_si2ter_decode,rr,L1,inferred: from its code and what it calls
-0x0825308c,thumb,rr_si5_decode,rr,L1,inferred: from its code and what it calls
-0x08253104,thumb,rr_si5bis_decode,rr,L1,inferred: from its code and what it calls
-0x08253188,thumb,rr_si5ter_decode,rr,L1,inferred: from its code and what it calls
-0x08253202,thumb,rr_si6_decode,rr,L1,inferred: from its code and what it calls
-0x082532ce,thumb,rr_si13_decode,rr,L1,inferred: from its code and what it calls
-0x08253330,thumb,rr_request_reference_is_ours,rr,L1,inferred: from its code and what it calls
-0x0825335a,thumb,rr_page_mode_decode,rr,L1,inferred: from its code
-0x08253374,thumb,rr_starting_time_to_frame,rr,L1,inferred: from its code and what it calls
-0x082533f4,thumb,rr_cell_options_dedicated_decode,rr,L1,inferred: from its code and what it calls
+0x043701f0,label,rra_radio_places,rr,L1,"inferred: which of layer 1's two places each SIM has, a byte each; 2 for none"
+0x04370980,label,rra_state,rr,L1,"inferred: the state of radio access for the two SIMs, 0x368 bytes each"
+0x0438e8ec,label,rr_measurement_info_parts,rr,L1,"inferred: the 16 parts of MEASUREMENT INFORMATION as they came, 23 bytes each"
+0x08086d34,thumb,rra_state_init,rr,L2,"void (void): clears the state of T_P_RRA for both SIMs (0x04370980, 0x368 bytes each) and sets the lengths of its timers: 10 s for a BSIC, 4 s to wait and 6 s to go on with random access, 15 s for a sweep's results; inferred: from its code"
+0x08086df2,thumb,rra_sim_of_radio_place,rr,L3,"int (place): which SIM has one of layer 1's two places (0x043701f0), or the next one without a place; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x08086e28,thumb,rra_power_sweep_list_make,rr,L2,"void (place, count, *signal): sorts the levels of a sweep in idle for one SIM: the strongest six, or three right after the cell was lost, with the serving cell among them; inferred: from its code"
+0x0808700e,thumb,rra_power_sweep_list_send,rr,L3,"void (*signal): gives the levels of a sweep to each SIM's T_P_RRC (0x1e2d), unless the other SIM has the radio; observed: tools/stack_runs.py ""the phone registers"": calls 0x08086df2; inferred: the rest, from its code"
+0x08087176,thumb,rra_power_sweep_end,rr,L2,"void (drop, and unused ones): the protected time after a cell was lost is over: gives the sweep kept meanwhile to both, or drops it; inferred: from its code"
+0x080871b8,thumb,rra_cbs_req,rr,L2,"void (*signal): cell broadcast: 0x126a to 0x126d go on to layer 1 as 0xc33 to 0xc36, for the place of their SIM; keeps whether blocks are wanted, for the next cell; inferred: from its code"
+0x08087278,thumb,rra_rach_sent_ind_send,rr,L2,"void (thread, reference, and where it went): sends T_P_RRC 0x1e1a: an access burst went out, or couldn't; inferred: from its code"
+0x080872be,thumb,rra_power_sweep_empty_answer,rr,L2,void (thread): sends T_P_RRC 0x1e13 without any level: a sweep isn't possible now; inferred: from its code
+0x080872fc,thumb,rra_idle_power_sweep_req,rr,L2,"void (*signal): a sweep beside idle mode: answers with the last one if it is fresh, has layer 1 measure (0xc19), or answers without levels while the other SIM needs the radio; inferred: from its code"
+0x080873da,thumb,rra_idle_meas_ind,rr,L3,"void (*signal): measurements in idle mode (0xc44): the neighbours for each SIM (0x1e17), and the serving cell (0x1e24); observed: tools/stack_runs.py ""the phone registers"": calls 0x08086df2; inferred: the rest, from its code"
+0x08087668,thumb,rra_dedicated_meas_ind,rr,L3,"void (*signal): measurements during a connection (0xc45): for the SIM that has it (0x1e25), and keeps the levels for both; observed: tools/stack_runs.py ""the phone registers"": calls 0x08086df2, 0x0808927e; inferred: the rest, from its code"
+0x08087756,thumb,rra_ccch_is_wanted,rr,L3,"int (sim, band): whether a block of the common channel in that band is for a SIM: 1800 and 1900 MHz share channel numbers; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080877ac,thumb,rra_bcch_loss_ind,rr,L2,void (*signal): blocks of a cell can't be read (0xc46): tells each SIM on that cell (0x1e26); inferred: from its code
+0x0808789e,thumb,rra_ccch_block_ind,rr,L3,"void (*signal): a block of the common channel (0xc47): for each SIM on that cell (0x1e27), if it is of its paging group or all are wanted; observed: tools/stack_runs.py ""the phone registers"": calls 0x08087756, 0x0820097a; inferred: the rest, from its code"
+0x0808792c,thumb,rra_bcch_block_ind,rr,L3,"void (*signal): a block of a broadcast channel (0xc42): for each SIM that wants that message of that cell (0x1e16); observed: tools/stack_runs.py ""the phone registers"": calls 0x0824bc70, 0x08089286, 0x082012cc; inferred: the rest, from its code"
+0x08087b08,thumb,rra_bsic_decode_end_ind,rr,L2,"void (*signal): no BSIC was found on a channel (0xc41): tells each SIM that looked (0x1e19), and stops its timer; inferred: from its code"
+0x08087bbc,thumb,rra_bsic_decode_ind,rr,L2,void (*signal): a BSIC was found (0xc40): the same with 0x1e18; inferred: from its code
+0x08087c6e,thumb,rra_power_sweep_cnf,rr,L2,"void (*signal): the levels of a power sweep (0xc39): keeps them for 15 s, so that the other SIM needn't measure, and answers each SIM that waits (0x1e13); inferred: from its code"
+0x08087dae,thumb,rra_scan_protect_start,rr,L2,void (sim): after one SIM's connection the other one's sweep isn't to come for 6 s; inferred: from its code
+0x08087df4,thumb,rra_l1_stop_req,rr,L2,"void (*signal): a SIM stops (0xc18): gives its place up, ends its broadcasts and searches, and lets layer 1 go on with the cell of the other SIM; inferred: from its code"
+0x08088070,thumb,rra_l1_back_req,rr,L2,void (*signal): random access is over: back to idle on the cell (0xc1a); stops its timers; inferred: from its code
+0x0808812a,thumb,rra_rach_start_req,rr,L3,"void (*signal): random access (0xc0a): takes the radio for that SIM, tells the other (0x1e2e), starts RACH_EXP; or waits 0.5 to 4 s while the other SIM has it or a cell was just lost; refuses it the second time; observed: tools/stack_runs.py ""the phone registers"": calls 0x08089286, 0x08087176; inferred: the rest, from its code"
+0x080883e2,thumb,rra_page_mode_req,rr,L2,"void (*signal): which paging blocks layer 1 reads (0xc09): its group, or all; inferred: from its code"
+0x0808849a,thumb,rra_frequency_list_take,rr,L2,"void (sim, count, *channels): joins what both SIMs want to read: for each channel and band a bit for each message of the broadcast channel; gives back what layer 1 has to read for both; inferred: from its code"
+0x08088666,thumb,rra_cbs_switch_for_sim,rr,L2,"void (sim): tells layer 1 again whether broadcasts are wanted, on a new cell; inferred: from its code"
+0x08088726,thumb,rra_bcch_camp_req,rr,L3,"void (*signal): a SIM is on a cell (0xc04): takes it as the one that layer 1 follows, or answers at once when it is there already (0x1e14); observed: tools/stack_runs.py ""the phone registers"": calls 0x08088666, 0x08201236, 0x080894be, 0x08089286; inferred: the rest, from its code"
+0x0808886a,thumb,rra_power_sweep_req,rr,L3,"void (*signal): a power sweep (0xc03): answers with the other SIM's fresh one, or a single level for the cells known, measures beside the other SIM's idle mode (0xc19), or answers without levels; observed: tools/stack_runs.py ""the phone registers"": calls 0x080894be, 0x08089286, 0x08089452; inferred: the rest, from its code"
+0x08088bba,thumb,rra_l1_start_req,rr,L3,"void (*signal): a SIM starts (0xc01): gets one of layer 1's two places; the first one clears the state; observed: tools/stack_runs.py ""the phone registers"": calls 0x08086d34; inferred: the rest, from its code"
+0x08089276,thumb,rra_other_sim_camps_call,rr,L3,"int (sim): 0x080894be; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080894be; inferred: the rest, from its code"
+0x0808927e,thumb,rra_radio_place_get,rr,L3,"int (sim): which of layer 1's places a SIM has; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08089286,thumb,rra_other_sim_is_dedicated,rr,L3,"int (sim): whether the other SIM has a connection; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080892ae,thumb,rra_power_sweep_keep,rr,L2,"void (*signal): keeps a sweep made right after the cell was lost for 4.5 s, so that a call comes back first (REEST_PROTECT_EXP); inferred: from its code"
+0x0808930e,thumb,rra_cbs_block_ind,rr,L2,"void (*signal): a block of cell broadcast (0x1305): goes on as 0x126f to the thread that asked, for each SIM it is for; inferred: from its code"
+0x080893d8,thumb,rra_rach_expired,rr,L2,void (*signal): RACH_EXP: layer 1 never said that the bursts went out: tells T_P_RRC that they couldn't (0x1e1a); inferred: from its code
+0x08089452,thumb,rra_other_sim_sweeps,rr,L3,"int (sim): whether the other SIM measures; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0808947a,thumb,rra_bcch_is_wanted,rr,L2,"int (sim, band): the same as 0x08087756 for a broadcast channel; inferred: from its code"
+0x080894be,thumb,rra_other_sim_camps,rr,L3,"int (sim): whether the other SIM is on a cell; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080894e6,thumb,rra_rach_stop_req,rr,L2,void (*signal): stops random access (0xc0b) and its timer; inferred: from its code
+0x08089558,thumb,rra_bsic_list_take,rr,L2,"void (sim, count, *channels): notes which SIM looks for a BSIC on which channels, 40 at most; inferred: from its code"
+0x080e0dd4,thumb,rr_cipher_mode_setting_decode,rr,L2,"void (*bytes, *cause, *at, *abilities, *setting): the cipher of a command: on or off, and A5/1 to A5/7, which the phone must have (44.018 10.5.2.9); the cause 111 for one that it hasn't; inferred: from its code"
+0x080e0e4e,thumb,rr_channel_mode_decode,rr,L2,"void (size, *bytes, *cause, *at, *abilities, *mode): the mode of a channel: 0 signalling, 1 speech 1, 0x21 speech 2, 0x41 speech 3, 3 to 0x13 data (44.018 10.5.2.6); the cause 9 for one that the phone hasn't; inferred: from its code"
+0x080e0ed8,thumb,rr_multirate_configuration_decode,rr,L2,"void (size, *bytes, *cause, *at, *to): the configuration of AMR: start, codecs, up to three thresholds (44.018 10.5.2.21aa); inferred: from its code"
+0x080e0fc2,thumb,rr_power_command_decode,rr,L2,"void (size, *bytes, *cause, *at, *power): the power command, 5 bits (44.018 10.5.2.28); inferred: from its code"
+0x080e0fe4,thumb,rr_multislot_allocation_decode,rr,L2,"void (size, *bytes, *cause, *at, *channel, *slots): which slots a channel of several has each way (44.018 10.5.2.21b); inferred: from its code"
+0x080e10ea,thumb,rr_frequency_channel_sequence_decode,rr,L2,"void (size, *bytes, *cause, *at, *list): a frequency channel sequence: the lowest channel and 16 steps up (44.018 10.5.2.12); inferred: from its code"
+0x080e1198,thumb,rr_frequency_list_decode,rr,L2,"void (size, *bytes, *cause, *at, *list): a list of frequencies in one of its forms: bit map, ranges or a bit map from a channel on (44.018 10.5.2.13); inferred: from its code"
+0x080e1226,thumb,rr_cell_description_decode,rr,L2,"void (size, *bytes, *cause, *at, *abilities, *cell): a cell: colours and channel (44.018 10.5.2.2); the cause 10 when the phone hasn't that channel; inferred: from its code"
+0x080e126e,thumb,rr_handover_reference_decode,rr,L2,"void (size, *bytes, *cause, *at, *reference): the reference of a handover (44.018 10.5.2.15); inferred: from its code"
+0x080e128c,thumb,rr_power_and_access_type_decode,rr,L2,"void (size, *bytes, *cause, *at, *power, *sends bursts): power, and whether access bursts are sent (44.018 10.5.2.28a); inferred: from its code"
+0x080e12c0,thumb,rr_synchronization_indication_decode,rr,L2,"void (size, *bytes, *cause, *at, *to): how the phone gets the new cell's timing, and whether it reports the difference (44.018 10.5.2.39); inferred: from its code"
+0x080e1304,thumb,rr_cell_channels_decode,rr,L2,"void (size, *bytes, *cause, *at, *list): the channels of the new cell, always 9 bytes (44.018 10.5.2.1b); inferred: from its code"
+0x080e1372,thumb,rr_time_difference_decode,rr,L2,"void (size, *bytes, *cause, *at, *to): the difference in time between two cells (44.018 10.5.2.41); inferred: from its code"
+0x080e1392,thumb,rr_cause_decode,rr,L2,"void (size, *bytes, *cause, *at, *value): a cause of radio resources (44.018 10.5.2.31); inferred: from its code"
+0x080e13b0,thumb,rr_ba_range_decode,rr,L2,"void (size, *bytes, *cause, *at, *count, *ranges): ranges of channels to look for a cell on (44.018 10.5.2.1a); inferred: from its code"
+0x080e146e,thumb,rr_cell_selection_indicator_decode,rr,L2,"void (size, *bytes, *cause, *at, *count, *ranges, *channels): the cells to choose from after a release (44.018 10.5.2.1e); inferred: from its code"
+0x080e150e,thumb,rr_ciphering_mode_command_decode,rr,L3,"void (size, *bytes, *cause, *abilities, *command): CIPHERING MODE COMMAND (44.018 9.1.9): the cipher, and whether the phone answers with its IMEISV; observed: tools/stack_runs.py ""the phone registers"": calls 0x080e0dd4; inferred: the rest, from its code"
+0x080e1556,thumb,rr_channel_release_decode,rr,L3,"void (size, *bytes, *cause, *release): CHANNEL RELEASE (44.018 9.1.7): the cause, ranges or cells to look on next (0x73, 0x75) and whether packet data comes back; steps over what it doesn't know; observed: tools/stack_runs.py ""the phone registers"": calls 0x080e1392; inferred: the rest, from its code"
+0x080e1678,thumb,rr_channel_mode_modify_decode,rr,L2,"void (size, *bytes, *cause, *abilities, *now, *new): CHANNEL MODE MODIFY (44.018 9.1.5): must be for the channel in use; the new mode, and the configuration of AMR, which has to have come once; inferred: from its code"
+0x080e1760,thumb,rr_frequency_redefinition_decode,rr,L2,"void (size, *bytes, *cause, *abilities, *now, frame, *new, *changed, *phone): FREQUENCY REDEFINITION (44.018 9.1.13): the channel, its frequencies for hopping and the time they start; inferred: from its code"
+0x080e1864,thumb,rr_assignment_command_decode,rr,L3,"void (size, *bytes, *cause, *bands, *abilities, *cell, *now, frame, *new, *changed): ASSIGNMENT COMMAND (44.018 9.1.2): the channel after and before its starting time, power, frequencies, mode, cipher and AMR; the cause 100 when frequencies are missing, 10 for a channel that the phone hasn't; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x0825168c, 0x08250678, 0x080e0fc2, 0x080e0e4e; inferred: the rest, from its code"
+0x080e1d9c,thumb,rr_handover_command_decode,rr,L2,"void (size, *bytes, *cause, *bands, *abilities, *now, frame, *new): HANDOVER COMMAND (44.018 9.1.15): the new cell, the channel after and before its starting time, reference, power, frequencies, mode, cipher, timing advance and time difference; the cause 100 when something it needs is missing, 101 for a mobile allocation without the cell's channels; inferred: from its code"
+0x080e24b2,thumb,rr_timing_advance_decode,rr,L2,"void (size, *bytes, *cause, *advance): PHYSICAL INFORMATION (44.018 9.1.28): the timing advance, 6 bits; inferred: from its code"
+0x080e24cc,thumb,rr_nothing_decode,rr,L2,void (*cause): accepts a message without looking into it; inferred: from its code
+0x080e24d2,thumb,rr_measurement_info_change_mark_check,rr,L2,"int (*info, ba): whether a MEASUREMENT INFORMATION comes before the lists of channels that it counts on: no system information of this BA_IND yet; inferred: from its code"
+0x080e250a,thumb,rr_measurement_info_is_repeat,rr,L2,"int (*info, ba, ba 3g, change mark): whether parts of an older MEASUREMENT INFORMATION, with another change mark, are still there; inferred: from its code"
+0x080e253c,thumb,rr_measurement_info_parameters_decode,rr,L2,"void (size, *bytes, *cause, *at, *bit, index, *to): the parameters of enhanced reports: serving band, scale, threshold and offset by band; those of the lowest index count (44.018 9.1.54); inferred: from its code"
+0x080e2744,thumb,rr_header_byte_convert,rr,L2,"int (size, *bytes, *header): a message with the short header: takes its type from the first byte, as 0xe0 and the rest of the byte; inferred: from its code"
+0x080e2768,thumb,rr_measurement_info_header_decode,rr,L2,"void (size, *bytes, *cause, *info): one part of MEASUREMENT INFORMATION (44.018 9.1.54): index and count, kind of report, colours, priorities, parameters; with all of them there, the list of neighbours is ready; inferred: from its code"
+0x080e2970,thumb,rr_measurement_info_decode,rr,L2,"void (size, *bytes, *cause, *info): MEASUREMENT INFORMATION (44.018 9.1.54): keeps its up to 16 parts of 23 bytes at 0x0438e8ec and reads them when all are there; the cause 30 for an index past the count; inferred: from its code"
+0x080e2ad0,thumb,rr_power_class_by_band,rr,L3,"int (*now, bands, *abilities): the phone's power class in the band of the cell in use; observed: tools/stack_runs.py ""it is called, and answers"": returns 0x3; inferred: the rest, from its code"
+0x080e2b5c,thumb,rr_identity_put,rr,L2,"void (*identities, which, *message): appends an identity with its length: 1 IMSI, 2 IMEI, 3 IMEISV, 4 TMSI, 5 the temporary one of packet data; inferred: from its code"
+0x080e2c70,thumb,rr_classmark_2_put,rr,L3,"void (*now, bands, *abilities, *message): appends classmark 2 (44.018 10.5.1.6 in 24.008): revision, early sending, A5/1 to A5/3, power class, short messages, services; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x080e2ad0; inferred: the rest, from its code"
+0x080e2d98,thumb,rr_time_difference_put,rr,L2,"void (tag, difference, *message): appends the time difference between two cells, 21 bits (44.018 10.5.2.41); inferred: from its code"
+0x080e2ddc,thumb,rr_random_bits_add,rr,L2,"void (cause, bits, *byte): a CHANNEL REQUEST: the cause above as many random bits as it leaves free; inferred: from its code"
+0x080e2dfe,thumb,rr_cipher_algorithms_put,rr,L2,"void (*abilities, *message, *bit): appends whether the phone has A5/7, A5/6, A5/5 and A5/4; inferred: from its code"
+0x080e2e70,thumb,rr_classmark_3_put,rr,L2,"void (tag, bands, *abilities, *message, *now): appends classmark 3 (24.008 10.5.1.7): bands, A5/4 to A5/7, power classes; inferred: from its code"
+0x080e3072,thumb,rr_cause_put,rr,L2,"void (cause, *message): appends a cause of radio resources; inferred: from its code"
+0x080e3082,thumb,rr_channel_description_put,rr,L2,"void (*channel, *message): appends a channel description (44.018 10.5.2.5): kind, slot, colour, frequency or hopping; inferred: from its code"
+0x080e3134,thumb,rr_channel_mode_put,rr,L2,"void (mode, *message): appends a channel mode as the network writes it: 3 as 0x41, 2 as 0x21, 14 to 16 as 3, 0xb and 0x13; inferred: from its code"
+0x080e3172,thumb,rr_ciphering_mode_complete_make,rr,L2,"void (with identity, *identities, *message): makes CIPHERING MODE COMPLETE (44.018 9.1.10), with the IMEISV if the network asked; inferred: from its code"
+0x080e31ea,thumb,rr_status_make,rr,L2,"void (cause, *message): makes RR STATUS (44.018 9.1.29); inferred: from its code"
+0x080e3210,thumb,rr_channel_mode_modify_ack_make,rr,L2,"void (*channel, *message): makes CHANNEL MODE MODIFY ACKNOWLEDGE (44.018 9.1.6); inferred: from its code"
+0x080e323e,thumb,rr_channel_request_make,rr,L3,"void (reason, half rate, channel asked for, kind, ...): makes a CHANNEL REQUEST (44.018 9.1.8): 0 location update, 1 5 and 6 other signalling, 2 call, 3 emergency, 4 a call again, 7 answer to paging by the channel it asks for, 8 and 9 packet data; the rest is random; observed: tools/stack_runs.py ""the phone registers"": calls 0x080e2ddc; inferred: the rest, from its code"
+0x080e331e,thumb,rr_assignment_complete_make,rr,L3,"void (*message): makes ASSIGNMENT COMPLETE (44.018 9.1.3) with the cause 0; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080e3072; inferred: the rest, from its code"
+0x080e3340,thumb,rr_assignment_failure_make,rr,L2,"void (cause, *message): makes ASSIGNMENT FAILURE (44.018 9.1.4); inferred: from its code"
+0x080e3366,thumb,rr_handover_complete_make,rr,L2,"void (with time difference, *to, *message): makes HANDOVER COMPLETE (44.018 9.1.16) with the cause 0; inferred: from its code"
+0x080e339c,thumb,rr_handover_failure_make,rr,L2,"void (cause, *message): makes HANDOVER FAILURE (44.018 9.1.17); inferred: from its code"
+0x080e33c2,thumb,rr_measurement_report_make,rr,L3,"void (*info, silent frames, *serving, count, *neighbours, *message, valid): makes MEASUREMENT REPORT (44.018 9.1.21): level and quality of the cell in use, up to six neighbours by their place in the network's list; 7 neighbours stands for none to report; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824b06a, 0x08251d30, 0x081ffcf0; inferred: the rest, from its code"
+0x080e3556,thumb,rr_paging_response_make,rr,L3,"void (*now, key number, *abilities, bands, *identities, *page, *message): makes PAGING RESPONSE (44.018 9.1.25) with the identity that it was paged by; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x080e2c70, 0x080e2b5c; inferred: the rest, from its code"
+0x080e35b4,thumb,rr_enhanced_measurement_report_make,rr,L2,"void (*info, ...): makes ENHANCED MEASUREMENT REPORT (44.018 9.1.55): the cell in use, unknown colours with their place, then a bit map of the neighbours' levels; scales levels by 10 dB when told; inferred: from its code"
+0x0824fff6,thumb,rr_message_head_decode_plain,rr,L2,"int (size, *bytes, *head): takes a message's protocol, skip indicator and type; 20 if it is for radio resources, 3 if not, 22 if too short; inferred: from its code"
+0x08250030,thumb,rr_range_channels_decode,rr,L2,"void (range, *words, count, *channels): turns the numbers of a range format into channels: the tree of 44.018 annex J; inferred: from its code"
+0x08250142,thumb,rr_range_list_decode,rr,L2,"void (size, *bytes, *cause, *at, length, range, *channels): a list in the format range 1024, 512, 256 or 128 (44.018 10.5.2.13.3 to .6): reads the numbers, each row of the tree a bit shorter; inferred: from its code"
+0x08250238,thumb,rr_bitmap_0_decode,rr,L2,"void (size, *bytes, *cause, *at, length, *channels): a list in the format bit map 0: channels 1 to 124 (44.018 10.5.2.1b.2); inferred: from its code"
+0x082502c8,thumb,rr_variable_bitmap_decode,rr,L2,"void (size, *bytes, *cause, *at, length, *channels): a list in the format variable bit map: a first channel and the ones after it (44.018 10.5.2.13.7); inferred: from its code"
+0x082503a6,thumb,rr_mobile_allocation_decode,rr,L2,"void (*cause, *bits, *cell's channels, *channels): the channels for hopping: the cell's channels whose bit is set; the cause 101 without the cell's channels, 96 for none or a bit past them; inferred: from its code"
+0x08250416,thumb,rr_channels_are_supported,rr,L2,"int (bands, *channels): whether all channels of a list are in a band that the phone has, and in the same one; inferred: from its code"
+0x08250678,thumb,rr_arfcn_is_supported,rr,L3,"int (bands, channel): whether a channel is in a band that the phone has: 0 to 124 and 975 to 1023, 512 to 885, 512 to 810 or 128 to 251; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08250706,thumb,rr_channel_lists_join,rr,L2,"int (*channels, *more): adds a list to another, sorted and each channel once; 0 above 64; inferred: from its code"
+0x08250778,thumb,rr_neighbour_channels_decode,rr,L3,"void (size, *bytes, *cause, *at, *channels): 16 bytes of channels in any format (44.018 10.5.2.22): the neighbours to measure; observed: tools/stack_runs.py ""the phone registers"": calls 0x08250238; inferred: the rest, from its code"
+0x08250800,thumb,rr_neighbour_channels_decode_call,rr,L3,"void (size, *bytes, *cause, *at, *channels): 0x08250778; observed: tools/stack_runs.py ""the phone registers"": calls 0x08250778; inferred: the rest, from its code"
+0x08250810,thumb,rr_neighbour_channels_decode_new,rr,L3,"int (size, *bytes, *channels): decodes the neighbours into an empty list; 0 if it can't; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08250800; inferred: the rest, from its code"
+0x08250846,thumb,rr_neighbour_channels_decode_join,rr,L2,"int (size, *bytes, *channels): decodes more neighbours and adds them to the list; inferred: from its code"
+0x0825088c,thumb,rr_extended_channels_decode,rr,L2,"void (size, *bytes, *cause, *at, *channels): 16 bytes of channels of other bands (44.018 10.5.2.22a); inferred: from its code"
+0x08250912,thumb,rr_extended_channels_decode_join,rr,L2,"int (size, *bytes, *channels): decodes channels of other bands and adds them to the list, up to 64; inferred: from its code"
+0x08250972,thumb,rr_random_access_parameters_decode,rr,L2,"void (size, *bytes, *cause, *at, *parameters): how to ask for a channel (44.018 10.5.2.29): repeats, spread, cell barred, calls again allowed, access classes; inferred: from its code"
+0x082509d0,thumb,rr_cell_identity_decode,rr,L2,"void (size, *bytes, *cause, *at, *cell): a cell's number, 2 bytes (24.008 10.5.1.1); inferred: from its code"
+0x082509f6,thumb,rr_location_area_decode,rr,L2,"void (size, *bytes, *cause, *at, *area): a location area (24.008 10.5.1.3): country, network with 2 or 3 digits, area; inferred: from its code"
+0x08250a7a,thumb,rr_control_channel_description_decode,rr,L2,"void (size, *bytes, *cause, *at, *channel): the cell's control channels (44.018 10.5.2.11): attach and detach, blocks kept free, their number, 2 to 9 multiframes between pages, time of the periodic update; inferred: from its code"
+0x08250b18,thumb,rr_cell_options_decode,rr,L2,"void (size, *bytes, *cause, *at, *options): the cell's options (44.018 10.5.2.3): power control, silent frames, 4 to 64 blocks until the link counts as lost; inferred: from its code"
+0x08250b62,thumb,rr_cell_selection_parameters_decode,rr,L2,"void (size, *bytes, *cause, *at, *parameters): what it takes to camp (44.018 10.5.2.4): hysteresis, power, least level, more parameters, half rate for new causes; inferred: from its code"
+0x08250baa,thumb,rr_cell_selection_parameters_4_decode,rr,L2,"void (size, *bytes, *cause, *at, *parameters): the same as 0x08250b62 from SYSTEM INFORMATION 4, where the third bit means something else; inferred: from its code"
+0x08250bf2,thumb,rr_si3_rest_octets_decode,rr,L3,"void (size, *bytes, *cause, *at, *info): the rest of SYSTEM INFORMATION 3 (44.018 10.5.2.34): offsets for choosing a cell, power offset, whether information 2ter and early classmark are there, packet data; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824b0e2; inferred: the rest, from its code"
+0x08250d42,thumb,rr_si4_rest_octets_decode,rr,L3,"void (size, *bytes, *cause, *at, *info, source): the rest of SYSTEM INFORMATION 4 (44.018 10.5.2.35): offsets for choosing a cell, power offset, packet data; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824b0e2; inferred: the rest, from its code"
+0x08250e24,thumb,rr_si6_rest_octets_decode,rr,L3,"void (size, *bytes, *cause, *at, *to): the rest of SYSTEM INFORMATION 6 (44.018 10.5.2.35a): steps over group calls, and takes the last flag; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824b0e2; inferred: the rest, from its code"
+0x08250ef0,thumb,rr_channel_description_decode,rr,L2,"void (size, *bytes, *cause, *at, *channel): a channel (44.018 10.5.2.5): 0 full rate, 1 half rate, 2 and 3 signalling, place, slot, colour, and frequency or hopping; inferred: from its code"
+0x08250fa8,thumb,rr_cb_channel_decode,rr,L2,"void (size, *bytes, *cause, *at, *info): the channel of cell broadcast in SYSTEM INFORMATION 4, with its hopping channels; inferred: from its code"
+0x08251094,thumb,rr_si3_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 3 (44.018 9.1.35): cell, area, control channels, options, what it takes to camp and to ask for a channel; observed: tools/stack_runs.py ""the phone registers"": calls 0x082509d0, 0x082509f6, 0x08250a7a, 0x08250b18; inferred: the rest, from its code"
+0x082511b4,thumb,rr_si4_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 4 (44.018 9.1.36): area, what it takes to camp and to ask for a channel, cell broadcast; observed: tools/stack_runs.py ""the phone registers"": calls 0x082509f6, 0x08250baa, 0x08250972, 0x08250d42; inferred: the rest, from its code"
+0x082512a8,thumb,rr_neighbour_lists_decode_again,rr,L2,"void (*info): makes the list of neighbours again from the system informations 2, 2bis and 2ter that it kept; inferred: from its code"
+0x0825133a,thumb,rr_si3_cell_is_barred,rr,L3,"int (size, *bytes): whether the cell of a SYSTEM INFORMATION 3 is barred (43.022 annex A); a SIM for cell tests may use it in its own network when it is closed to class 15; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0 and calls 0x082509d0, 0x082509f6, 0x08250a7a, 0x08250b18; inferred: the rest, from its code"
+0x082514bc,thumb,rr_si4_cell_is_barred,rr,L2,"int (size, *bytes): the same as 0x0825133a for SYSTEM INFORMATION 4; inferred: from its code"
+0x0825161c,thumb,rr_cell_is_barred,rr,L3,"int (size, *bytes, type): whether the cell of a SYSTEM INFORMATION 3 (0x1b) or 4 (0x1c) is barred; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0 and calls 0x0825133a; inferred: the rest, from its code"
+0x0825162c,thumb,rr_request_reference_decode,rr,L2,"void (*bytes, *at, *reference): a request reference (44.018 10.5.2.30): the byte that was sent and the frame, as three remainders; inferred: from its code"
+0x08251664,thumb,rr_request_references_are_equal,rr,L3,"int (*a, *b): whether two request references are the same; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0825168c,thumb,rr_channel_description_decode_call,rr,L3,"void (size, *bytes, *cause, *at, *channel): 0x08250ef0; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08250ef0; inferred: the rest, from its code"
+0x0825169c,thumb,rr_mobile_allocation_part_decode,rr,L2,"void (size, *bytes, *cause, *at, *bits): a mobile allocation: length, up to 8, and bits (44.018 10.5.2.21); inferred: from its code"
+0x082516e4,thumb,rr_starting_time_decode,rr,L2,"void (size, *bytes, *cause, *at, frame, *time): a starting time (44.018 10.5.2.38) as a frame number; inferred: from its code"
+0x08251728,thumb,rr_immediate_assignment_rest_decode,rr,L3,"void (size, *bytes, *cause, *at, bands, *cell, *to): the rest of IMMEDIATE ASSIGNMENT (44.018 10.5.2.16): only the frequencies used before the starting time, for packet data; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824b11e; inferred: the rest, from its code"
+0x08251812,thumb,rr_timing_advance_element_decode,rr,L2,"void (size, *bytes, *cause, *at, *advance): a timing advance, 6 bits (44.018 10.5.2.40); inferred: from its code"
+0x0825183c,thumb,rr_channels_needed_decode,rr,L2,"void (*bytes, *at, *first, *second): which channel each of two paged phones should ask for (44.018 10.5.2.8); inferred: from its code"
+0x0825188a,thumb,rr_paging_tmsi_compare,rr,L2,"int (*bytes, *at, *identities, *which): whether a 4 byte identity of a page is the phone's: 4 TMSI, 5 that of packet data; inferred: from its code"
+0x082518de,thumb,rr_paging_identity_compare,rr,L3,"int (*bytes, *cause, *at, *identities, *which): whether an identity with its length is the phone's: 1 IMSI, 4 or 5 TMSI; observed: tools/stack_runs.py ""it is called, and answers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x08251976,thumb,rr_paging_1_rest_decode,rr,L3,"void (size, *bytes, *cause, *at, which, *first packet, *second packet, *page): the rest of PAGING REQUEST TYPE 1 (44.018 10.5.2.23): priority, and whether a page is for packet data; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x0824b0e2; inferred: the rest, from its code"
+0x08251aee,thumb,rr_paging_2_rest_decode,rr,L2,"void (size, *bytes, *cause, *at, which, *packet, *page): the rest of PAGING REQUEST TYPE 2 (44.018 10.5.2.24); inferred: from its code"
+0x08251c3e,thumb,rr_group_channel_element_decode,rr,L2,"void (size, *bytes, *cause, *at, *to): steps over two bytes about a group call, and takes the top bit of the second; inferred: from its code"
+0x08251c60,thumb,rr_paging_3_rest_decode,rr,L2,"void (size, *bytes, *cause, *at, which, *page): the rest of PAGING REQUEST TYPE 3 (44.018 10.5.2.25): channels for the third and fourth, priority; inferred: from its code"
+0x08251d30,thumb,rr_neighbour_list_is_complete,rr,L3,"int (*info): whether all parts of the newest list of neighbours came; without them a report lists none; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0825210a,thumb,rr_location_area_from_message,rr,L3,"void (*area, *message): the location area of a SYSTEM INFORMATION 3, from its third byte on; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x082509f6; inferred: the rest, from its code"
+0x08252132,thumb,rr_immediate_assignment_decode,rr,L3,"void (size, *bytes, *cause, kind, count, *requests, bands, frame, *cell, *identities, *to, *abilities): IMMEDIATE ASSIGNMENT (44.018 9.1.18): whether it answers one of the phone's requests, and its channel, timing advance, frequencies and starting time; observed: tools/stack_runs.py ""the phone registers"": calls 0x0825335a, 0x08250ef0, 0x08250678, 0x0825162c; inferred: the rest, from its code"
+0x0825236e,thumb,rr_immediate_assignment_extended_decode,rr,L2,"void (size, *bytes, *cause, count, *requests, bands, *cell, frame, *to, *abilities): IMMEDIATE ASSIGNMENT EXTENDED (44.018 9.1.19): the same for two phones, of which one may be this one; inferred: from its code"
+0x082524d4,thumb,rr_immediate_assignment_reject_decode,rr,L2,"void (size, *bytes, *cause, count, *requests, *to): IMMEDIATE ASSIGNMENT REJECT (44.018 9.1.20): whether one of its four references is the phone's, and how many seconds to wait; inferred: from its code"
+0x082525d4,thumb,rr_channel_list_copy,rr,L2,"void (*from, *to): copies a list of up to 64 channels; inferred: from its code"
+0x082525fc,thumb,rr_neighbour_channels_of_information_get,rr,L3,"int (size, *kept, *list, *bytes, *more, bands, *channels, *bands of them): the neighbours of a system information, with the band of each; 0 when one is in a band that the phone hasn't; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0820211c, 0x08250778; inferred: the rest, from its code"
+0x082526b8,thumb,rr_paging_request_3_decode,rr,L2,"void (size, *bytes, *cause, *identities, *page): PAGING REQUEST TYPE 3 (44.018 9.1.24): four phones by TMSI; inferred: from its code"
+0x0825276a,thumb,rr_paging_request_2_decode,rr,L2,"void (size, *bytes, *cause, *identities, *page): PAGING REQUEST TYPE 2 (44.018 9.1.23): two phones by TMSI and one by any identity; inferred: from its code"
+0x08252888,thumb,rr_paging_request_1_decode,rr,L3,"void (size, *bytes, *cause, *identities, *page): PAGING REQUEST TYPE 1 (44.018 9.1.22): one or two phones by any identity; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x0825335a, 0x0825183c, 0x082518de, 0x08251976; inferred: the rest, from its code"
+0x082529b0,thumb,rr_paging_request_decode,rr,L3,"int (type, *bytes, *cause, *identities, *page): a paging request, 0x21, 0x22 or 0x24; 1 when it could be read; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08252888; inferred: the rest, from its code"
+0x08252a02,thumb,rr_channel_release_options_decode,rr,L2,"void (size, *bytes, *cause, *to): whether more is on its way after a CHANNEL RELEASE: element 0x10 on group calls; inferred: from its code"
+0x08252a48,thumb,rr_measurement_info_part_skip,rr,L2,"void (size, *bytes, *cause, *at, *bit): steps over the time differences in MEASUREMENT INFORMATION; inferred: from its code"
+0x08252b32,thumb,rr_measurement_info_neighbours_decode,rr,L2,"void (size, *bytes, *cause, *at, *bit, index, *neighbours, *parts): the colours in MEASUREMENT INFORMATION: pairs of the channel's place and BSIC, up to 96; inferred: from its code"
+0x08252c4c,thumb,rr_measurement_info_part_skip_2,rr,L2,"void (size, *bytes, *cause, *at, *bit): steps over the priorities in MEASUREMENT INFORMATION, a bit each; inferred: from its code"
+0x08252c7c,thumb,rr_measurement_info_neighbours_sort,rr,L2,"void (parts, *neighbours, *ranges): joins the pairs of all parts and sorts them by the channel's place; clears them when a place is missing; inferred: from its code"
+0x08252d62,thumb,rr_cb_channel_decode_short,rr,L2,"void (size, *bytes, *cause, *at, *channel, *hopping): the channel of cell broadcast in SYSTEM INFORMATION 4, without keeping it; inferred: from its code"
+0x08252e08,thumb,rr_si1_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 1 (44.018 9.1.31): the cell's channels, and how to ask for one; observed: tools/stack_runs.py ""the phone registers"": calls 0x08250778, 0x08250972, 0x0824b0e2; inferred: the rest, from its code"
+0x08252eb2,thumb,rr_si2_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 2 (44.018 9.1.32): neighbours, colours that may be reported, how to ask for a channel; observed: tools/stack_runs.py ""the phone registers"": calls 0x08250800, 0x08250972; inferred: the rest, from its code"
+0x08252f64,thumb,rr_si2bis_decode,rr,L2,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 2bis (44.018 9.1.33): more neighbours; inferred: from its code"
+0x0825300e,thumb,rr_si2ter_decode,rr,L2,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 2ter (44.018 9.1.34): neighbours in other bands; inferred: from its code"
+0x0825308c,thumb,rr_si5_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 5 (44.018 9.1.37): the neighbours to measure on a connection; keeps its bytes for the SIM; observed: tools/stack_runs.py ""the phone registers"": calls 0x08250800; inferred: the rest, from its code"
+0x08253104,thumb,rr_si5bis_decode,rr,L2,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 5bis (44.018 9.1.38); the cause 21 when the cell is in the 900 band; inferred: from its code"
+0x08253188,thumb,rr_si5ter_decode,rr,L2,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 5ter (44.018 9.1.39); the cause 21 when the cell is in the 900 band; inferred: from its code"
+0x08253202,thumb,rr_si6_decode,rr,L3,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 6 (44.018 9.1.40): cell, area, options on a connection, colours that may be reported; observed: tools/stack_runs.py ""the phone registers"": calls 0x082509d0, 0x082509f6, 0x082533f4, 0x08250e24; inferred: the rest, from its code"
+0x082532ce,thumb,rr_si13_decode,rr,L2,"void (size, *bytes, *cause, *info): SYSTEM INFORMATION 13 (44.018 9.1.43a): whether the cell has packet data, and two numbers that say when its description changed; inferred: from its code"
+0x08253330,thumb,rr_request_reference_is_ours,rr,L3,"int (count, *requests, *reference): whether a reference is one of the phone's last requests; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08251664; inferred: the rest, from its code"
+0x0825335a,thumb,rr_page_mode_decode,rr,L2,"void (*bytes, *at, *mode): the page mode (44.018 10.5.2.26): 0 normal, 1 extended, 2 reorganise, 3 as before; inferred: from its code"
+0x08253374,thumb,rr_starting_time_to_frame,rr,L2,"frame (frame now, time): the frame number that a starting time stands for, in the next 42432 frames as 44.018 10.5.2.38 has it; 2715648, which no frame has, when it has just passed; inferred: from its code"
+0x082533f4,thumb,rr_cell_options_dedicated_decode,rr,L2,"void (size, *bytes, *cause, *at, *options): the cell's options on a connection, where silent frames have three bits (44.018 10.5.2.3a); inferred: from its code"
