@@ -50,7 +50,7 @@ pay,0x08067a48,0x0806be18,0,"payments by message: windows, timers, history, PIN,
 factory,0x0806beec,0x0806c228,0,test tones and test recordings
 player,0x0806c2a0,0x0806ca12,0,which players there are and which one is running
 audio,0x0806ca2a,0x0806e60c,7,"tones of keys, equalizer, and the improvement of speech"
-image,0x0806e674,0x0806f63c,0,pictures as files: the decoders' thread
+image,0x0806e674,0x0806f63c,0,"pictures as files: the decoders' thread, BMP and WBMP, with events"
 network,0x0806f6e4,0x0806f8ac,0,commands that ask for the state of the cells
 mm,0x0806f8cc,0x0806ffa4,0,sends requests to the thread for mobility
 mn,0x08070030,0x080734a4,0,"calls between the applications and call control: requests, records, conferences, notes"
