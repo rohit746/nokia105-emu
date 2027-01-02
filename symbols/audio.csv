@@ -3,12 +3,12 @@ address,kind,name,module,level,evidence
 0x00020852,thumb,audio_owner_arm,audio,L3,"int (void): takes the codec for the ARM and logs it; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4, returns 0x0"
 0x00020866,thumb,audio_analog_set,audio,L3,"void (on): switches the analogue control block and the codec's part of the PMIC on or off, and sets up what follows from it; observed: tools/drivers.py day: writes 0x82001380, 0x82001390 and 0x820013ac first, reads 0x82001380 and 0x82001390"
 0x00020890,thumb,audio_ramp_start,audio,L3,"void (a, b): 0x000223c0, then 0x0402b80e; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000 first, reads 0x8a002000 and 0x8200139c"
-0x000208a4,thumb,audio_ramp_stop,audio,L2,"void (a, b): 0x000223dc, then 0x0402b310; inferred: from its code"
+0x000208a4,thumb,audio_ramp_stop,audio,L3,"void (a, b): 0x000223dc, then 0x0402b310; observed: tools/stack_runs.py call --module audio: calls 0x000223dc and 0x0402b310; inferred: the rest, from its code"
 0x000208b8,thumb,audio_analog_wake,audio,L3,"void (void): 0x0002233e with 1; observed: tools/drivers.py day: writes 0x8a002014, reads 0x8a002014"
 0x000208c2,thumb,audio_reset,audio,L3,"void (void): resets the codec: pulses bit 21 of 0x8b001068 and 0x8b002068, and bit 6 of the PMIC's 0x82001414; observed: tools/drivers.py day: writes 0x8b001068, 0x82001414 and 0x8b002068, reads 0x82001414"
 0x000208fe,thumb,audio_clock_set,audio,L3,"void (on): bits 7 and 1 of 0x8200140c; observed: tools/drivers.py day: writes 0x8200140c, reads 0x8200140c"
 0x00020948,thumb,audio_apb_set,audio,L3,"void (on): switches the codec's clock on through 0x8b0010a8, or off through 0x8b0020a8, bit 28, with bit 0 of 0x8200140c; observed: tools/drivers.py day: writes 0x8b0020a8, 0x8200140c and 0x8b0010a8, reads 0x8200140c"
-0x00020980,thumb,codec_changed_nothing,audio,L2,"void (void): does nothing; the codec's driver calls it after a change; observed: runs; inferred: the rest, from its code"
+0x00020980,thumb,codec_changed_nothing,audio,L2,"void (void): does nothing; the codec's driver calls it after a change; observed: tools/drivers.py day --module audio: runs; inferred: the rest, from its code"
 0x00020982,thumb,audio_earpiece_mute_set,audio,L3,"void (mute): the earpiece: mutes it (0x0402b8dc) or switches it on (0x0402b888); observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4"
 0x00020996,thumb,audio_amplifier_set,audio,L2,"void (on, which): 0x0403777c; inferred: from its code"
 0x0002099e,thumb,audio_speaker_mute_set,audio,L3,"void (mute): the loudspeaker: mutes it (0x0402bc72), or switches it and its amplifier on (0x0402bc18, 0x0403777c); observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
@@ -40,9 +40,9 @@ address,kind,name,module,level,evidence
 0x00022384,thumb,audio_ramp_time_set,audio,L3,"void (value): bits 4 to 9 of 0x8a00200c; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
 0x000223a8,thumb,audio_analog_open,audio,L3,"void (on): for on, sets the ramp's time to 0x1a and its step to 0, and wakes the block; observed: tools/drivers.py day: writes 0x8a00200c, 0x8a002010 and 0x8a002014, reads 0x8a00200c and 0x8a002014"
 0x000223c0,thumb,audio_dac_channels_on,audio,L3,"void (on, which): writes 0x9999 to 0x8a002038 and 1 to 0x8a00203c, and sets the bits of the channels in 0x8a002000; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000, reads 0x8a002000"
-0x000223dc,thumb,audio_adc_channels_on,audio,L2,"void (on, which): the bits of the recording channels in 0x8a002000; inferred: from its code"
-0x000223ee,thumb,audio_adc_rate_round,audio,L2,"int (rate, *index): the nearest multiple of 4000 Hz, and which; inferred: from its code"
-0x00022416,thumb,audio_adc_rate_set,audio,L2,void (rate): the low 4 bits of 0x8a002018; inferred: from its code
+0x000223dc,thumb,audio_adc_channels_on,audio,L3,"void (on, which): the bits of the recording channels in 0x8a002000; observed: tools/stack_runs.py call --module audio: calls 0x000222cc; inferred: the rest, from its code"
+0x000223ee,thumb,audio_adc_rate_round,audio,L3,"int (rate, *index): the nearest multiple of 4000 Hz, and which; observed: tools/stack_runs.py call --module audio: returns 0x1f40; inferred: the rest, from its code"
+0x00022416,thumb,audio_adc_rate_set,audio,L3,"void (rate): the low 4 bits of 0x8a002018; observed: tools/stack_runs.py call --module audio: calls 0x000223ee; inferred: the rest, from its code"
 0x00022434,thumb,audio_dac_rate_round,audio,L3,"int (rate, *index): the nearest of the sampling rates from 8,000 to 96,000 Hz, and its number; observed: tools/drivers.py day: returns 0x7d00"
 0x000224c8,thumb,audio_dac_rate_set,audio,L3,"void (rate): the DAC's sampling rate: the low 4 bits of 0x8a00200c, 0 to 10 for 96,000, 48,000, 44,100, 32,000, 24,000, 22,050, 16,000, 12,000, 11,025, 9,600 and 8,000 Hz; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
 0x000224d0,label,,audio,L0,"observed: in 0x000224c8, loads the pointer"
@@ -50,7 +50,7 @@ address,kind,name,module,level,evidence
 0x000224f8,thumb,audio_ramp_state,audio,L3,"int (void): the low 2 bits of 0x8a002020; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x0"
 0x00022504,thumb,audio_ramp_go,audio,L3,"int (up): turns the ramp on and sets its direction, bit 14 of 0x8a00200c; 1 if that is a change; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c, returns 0x0"
 0x0002253a,thumb,audio_ramp_is_done,audio,L3,"int (up): whether the state is the one that the direction ends in; observed: tools/drivers.py ""app settings"": reads 0x8a002020, returns 0x1"
-0x0002255a,thumb,audio_step_13_nothing,audio,L2,void (void): does nothing; a step of the audio power-up; inferred: from its code
+0x0002255a,thumb,audio_step_13_nothing,audio,L2,"void (void): does nothing; a step of the audio power-up; observed: tools/drivers.py ""app settings"" --module audio: runs; inferred: the rest, from its code"
 0x0002255c,thumb,audio_headset_irq,audio,L2,uint (void): bit 4 of 0x8a002020; inferred: from its code
 0x00022568,thumb,audio_ramp_irq,audio,L3,"uint (void): bit 5 of 0x8a002020, which ends the wait for the ramp; observed: tools/drivers.py day: reads 0x8a002020, returns 0x20"
 0x00022574,thumb,audio_irq_clear_0,audio,L3,"void (void): sets bit 0 of 0x8a002024; observed: tools/drivers.py day: writes 0x8a002024, reads 0x8a002024"
@@ -83,7 +83,7 @@ address,kind,name,module,level,evidence
 0x0402b296,thumb,codec_bias_set,audio,L3,"void (on): bit 15 of 0x82001380; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
 0x0402b2a0,thumb,codec_micbias_set,audio,L3,"void (on): bits 7, 8 and 10 of 0x82001380; observed: tools/drivers.py tour: writes 0x82001380, reads 0x82001380"
 0x0402b2c8,thumb,codec_supply_set,audio,L3,"void (on): bits 11, 12 and 13 of 0x82001390, and its low 4 bits at 0xd; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390"
-0x0402b310,thumb,codec_adc_reset,audio,L2,"void (on): bit 11 of 0x82001394, then 0x0402be8e; inferred: from its code"
+0x0402b310,thumb,codec_adc_reset,audio,L3,"void (on): bit 11 of 0x82001394, then 0x0402be8e; observed: tools/stack_runs.py call --module audio: calls 0x0402b1f0 and 0x0402be8e; inferred: the rest, from its code"
 0x0402b326,thumb,codec_dac_current_set,audio,L3,"void (value): bits 0 to 2 and 3 to 5 of 0x82001398; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
 0x0402b362,thumb,codec_headphone_ramp_left,audio,L3,"void (up): one of bits 9 and 10 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
 0x0402b394,thumb,codec_headphone_ramp_right,audio,L3,"void (up): one of bits 7 and 8 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
@@ -96,13 +96,13 @@ address,kind,name,module,level,evidence
 0x0402b538,thumb,codec_power_on_2,audio,L3,"void (void): the headphones' offset: sets bits 8, 5 and 7 of 0x820013d4 in steps, waits for its bits 4 and 3, without an end, and puts the supplies back; observed: tools/drivers.py day: writes 0x82001380, 0x820013d4 and 0x81000008 first, reads 0x820013d4 and 0x82001394"
 0x0402b5de,thumb,codec_hook_1,audio,L2,void (void): does nothing; called when the microphone's paths change; observed: tools/drivers.py day: runs
 0x0402b5e0,thumb,codec_hook_2,audio,L2,void (void): does nothing; called for the amplifier's mode; observed: tools/drivers.py day: runs
-0x0402b5e2,thumb,codec_hook_3,audio,L2,void (void): does nothing; the same; inferred: from its code
+0x0402b5e2,thumb,codec_hook_3,audio,L2,"void (void): does nothing; the same; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x0402b5e4,thumb,codec_hook_4,audio,L2,void (void): does nothing; the same; inferred: from its code
 0x0402b5e6,thumb,codec_hook_5,audio,L2,void (void): does nothing; called when the microphone's paths change; observed: tools/drivers.py day: runs
 0x0402b5e8,thumb,codec_hook_6,audio,L2,void (void): does nothing; called for the ramp; inferred: from its code
 0x0402b5ea,thumb,codec_hook_7,audio,L2,void (void): does nothing; called for the headphones; observed: tools/drivers.py day: runs
 0x0402b5ec,thumb,codec_hook_8,audio,L2,void (void): does nothing; called for the amplifier's mode; observed: tools/drivers.py day: runs
-0x0402b5ee,thumb,codec_hook_9,audio,L2,void (void): does nothing; called for the channels that record; inferred: from its code
+0x0402b5ee,thumb,codec_hook_9,audio,L2,"void (void): does nothing; called for the channels that record; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x0402b5f0,thumb,codec_hook_10,audio,L2,void (void): does nothing; called for the amplifier's mode; observed: tools/drivers.py day: runs
 0x0402b5f2,thumb,codec_hook_11,audio,L2,void (void): does nothing; called for the loudspeaker; observed: tools/drivers.py day: runs
 0x0402b5f4,thumb,headset_detect_ready,audio,L3,int (void): 0; observed: tools/drivers.py day: returns 0x0
@@ -135,10 +135,10 @@ address,kind,name,module,level,evidence
 0x0402bc64,thumb,codec_speaker_gain_step,audio,L2,"void (which, value): 0x0402b3fc; inferred: from its code"
 0x0402bc6e,thumb,codec_speaker_gain_get,audio,L2,int (which): 0: the loudspeaker has no gain that could be read; 0x0403d6c4 asks for it; inferred: from its code
 0x0402bc72,thumb,codec_speaker_silent,audio,L3,"void (void): 0x0402b3fc with 15, which it refuses; observed: tools/drivers.py day: calls 0x0402b3fc"
-0x0402bc7c,thumb,codec_adc_set,audio,L2,"void (on, which): the recording side: its channels, supplies and reset; inferred: from its code"
+0x0402bc7c,thumb,codec_adc_set,audio,L3,"void (on, which): the recording side: its channels, supplies and reset; observed: tools/stack_runs.py call --module audio: calls 0x0402b21c and 0x0402be7c first; inferred: the rest, from its code"
 0x0402bce2,thumb,codec_microphone_gain_set,audio,L3,"void (which, value): 0x0402beb0 for the left channel; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
 0x0402bcf8,thumb,codec_microphone_gain_step,audio,L2,"void (which, value): 0x0402beb0; inferred: from its code"
-0x0402bd02,thumb,codec_hook_12,audio,L2,void (void): does nothing; called when recording opens; inferred: from its code
+0x0402bd02,thumb,codec_hook_12,audio,L2,"void (void): does nothing; called when recording opens; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x0402bd04,thumb,codec_headset_microphone_set,audio,L2,"void (on): the headset's microphone, if a headset has one; observed: tools/drivers.py day: runs"
 0x0402bd3c,thumb,codec_microphone_set,audio,L3,"void (on): the phone's microphone: its supply, after a reset of the recording side; observed: tools/drivers.py day: writes 0x82001380 and 0x820013a0, reads 0x82001380 and 0x820013a0"
 0x0402bd50,thumb,codec_hook_13,audio,L2,void (void): does nothing; called when the headphones are muted; observed: tools/drivers.py day: runs
@@ -152,7 +152,7 @@ address,kind,name,module,level,evidence
 0x0402bd86,thumb,codec_note_headphone_get,audio,L2,int (void): the same in bits 12 to 15 for the headphones; inferred: from its code
 0x0402bd92,thumb,codec_note_earpiece_get,audio,L2,int (void): in bits 8 to 11 for the earpiece; inferred: from its code
 0x0402bd9e,thumb,codec_note_speaker_get,audio,L2,int (void): in bits 4 to 7 for the loudspeaker; inferred: from its code
-0x0402bdaa,thumb,codec_note_adc_clear,audio,L2,void (void): clears the first; inferred: from its code
+0x0402bdaa,thumb,codec_note_adc_clear,audio,L2,"void (void): clears the first; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x0402bdb8,thumb,codec_note_headphone_clear,audio,L2,void (void): clears the second; observed: tools/drivers.py day: runs
 0x0402bdc8,thumb,codec_note_earpiece_clear,audio,L2,void (void): clears the third; inferred: from its code
 0x0402bdd8,thumb,codec_note_speaker_clear,audio,L2,void (void): clears the fourth; observed: tools/drivers.py day: runs
@@ -161,7 +161,7 @@ address,kind,name,module,level,evidence
 0x0402bdfc,thumb,headset_adc_read,audio,L2,"int (void): the mean of 16 readings of ADC channel 6, for the calibration tool; inferred: from its code"
 0x0402be52,thumb,codec_sleep_set,audio,L3,"void (awake): bit 13 of 0x82001380, set for 0; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
 0x0402be6c,thumb,codec_buffer_set,audio,L3,"void (on): bit 11 of 0x82001380; observed: tools/drivers.py day: writes 0x82001380, reads 0x82001380"
-0x0402be7c,thumb,codec_adc_supply_set,audio,L2,void (on): bit 10 of 0x82001390; inferred: from its code
+0x0402be7c,thumb,codec_adc_supply_set,audio,L3,"void (on): bit 10 of 0x82001390; observed: tools/stack_runs.py call --module audio: calls 0x0402b1f0; inferred: the rest, from its code"
 0x0402be8e,thumb,codec_adc_reset_pulse,audio,L3,"void (void): bit 10 of 0x82001394 on and off; observed: tools/drivers.py tour: writes 0x82001394, reads 0x82001394"
 0x0402beb0,thumb,codec_microphone_gain_write,audio,L3,"void (value): bits 6 to 8 of 0x82001398; observed: tools/drivers.py day: writes 0x82001398, reads 0x82001398"
 0x0402bed2,thumb,codec_output_common_set,audio,L3,"void (on): bit 2 of 0x8200139c; observed: tools/drivers.py day: writes 0x8200139c, reads 0x8200139c"
@@ -207,14 +207,14 @@ address,kind,name,module,level,evidence
 0x0403d9f8,thumb,codec_hal_start,audio,L3,"int (streams, rate): notes which streams run and with what rate, and wakes the codec's task; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
 0x0403da46,thumb,codec_hal_stop,audio,L3,"int (streams): the reverse; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
 0x0403dab6,thumb,codec_hal_use_set,audio,L3,"int (*request): keeps a value and a number of 4 bits for one of three uses of the codec, 1 for either channel, 2 or 4 in the upper byte, and has the task bring it about (0x04065eb6); 0, or -1; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
-0x0403db54,thumb,codec_hal_microphone,audio,L2,"int (*request): which microphone, on or off; inferred: from its code"
+0x0403db54,thumb,codec_hal_microphone,audio,L3,"int (*request): which microphone, on or off; observed: tools/stack_runs.py call --module audio: returns 0x0, calls 0x04065e3a and 0x0402bd3c first; inferred: the rest, from its code"
 0x0403dc2e,thumb,codec_headset_check,audio,L3,"void (void): 0x000209fc, when the settings ask for it; observed: tools/drivers.py day: calls 0x000209fc"
 0x0403dc42,thumb,codec_hal_detect_settings,audio,L3,int (*request): keeps the settings for finding a headset; observed: tools/drivers.py day: returns 0x0
 0x0403dcbe,thumb,codec_hal_control,audio,L3,"int (what, argument): a switch over what the layer above can ask: paths, volumes, muting; observed: tools/drivers.py ""app settings"": reads 0x8b0001c4, returns 0x0"
 0x0403dda4,thumb,codec_hal_speaker_volume,audio,L3,"int (*request): keeps the loudspeaker's volume and writes it when the codec runs; observed: tools/drivers.py day: returns 0x0, calls 0x04065e3a"
 0x0403de06,thumb,codec_hal_headphone_volume,audio,L3,"int (*request): the same for the headphones; observed: tools/drivers.py day: returns 0x0, calls 0x04065e3a"
 0x0403de78,thumb,codec_hal_earpiece_volume,audio,L2,int (*request): the same for the earpiece; inferred: from its code
-0x0403deca,thumb,codec_hal_microphone_volume,audio,L2,int (*request): the same for the microphone; inferred: from its code
+0x0403deca,thumb,codec_hal_microphone_volume,audio,L3,"int (*request): the same for the microphone; observed: tools/drivers.py ""app radio"" --module audio: writes 0x82001398, returns 0x0, calls 0x04065e3a and 0x0402bce2 first; inferred: the rest, from its code"
 0x0403df38,thumb,codec_hal_ops_get,audio,L3,"void *(void): the codec's functions for the layer above, at 0x0409a738; observed: tools/drivers.py tour: returns an address"
 0x0403df3c,thumb,codec_volumes_table_get,audio,L3,void *(void): the table at 0x0409a748; observed: tools/drivers.py tour: returns an address
 0x0403df42,thumb,codec_rates_put,audio,L3,"void (void): writes the kept sampling rates for playing and recording; observed: tools/drivers.py day: writes 0x8a00200c, reads 0x8a00200c"
@@ -229,10 +229,10 @@ address,kind,name,module,level,evidence
 0x0403e19c,thumb,codec_earpiece_gain_next,audio,L2,int (which): moves the earpiece's gain one step towards the one that is wanted; 1 until it is there; inferred: from its code
 0x0403e7ec,thumb,audio_charger_event,audio,L2,"void (thread_id, event, data): the callback of the charger's service (5): for event 1 sends AUDIO_HAL_TASK the signal 8; observed: tools/drivers.py tour: runs"
 0x0403e81a,thumb,audio_hal_ask,audio,L3,"int (what, *argument): asks the codec's driver (what 1 to 8) or the audio driver (9 to 15) through the control function in its table, and keeps the answer's word for 10; -1 when it can't; observed: tools/drivers.py tour: returns 0x0, calls 0x0403dcbe"
-0x0403e878,thumb,audio_hal_event_set,audio,L2,"void (*events, flags): sets event flags, unless there are none; inferred: from its code"
+0x0403e878,thumb,audio_hal_event_set,audio,L2,"void (*events, flags): sets event flags, unless there are none; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x0403e8de,thumb,audio_hal_word_get,audio,L3,int (*to): the word at 0x04360238+0x14: from the audio driver (what 11) if it isn't known yet; observed: tools/drivers.py tour: returns 0x0
 0x0403e920,thumb,audio_hal_init,audio,L3,"int (void): once: chooses the audio driver and the codec's and opens both, makes the mutex, the event flags and AUDIO_HAL_TASK, and subscribes to the charger; 0, or -1; observed: tools/drivers.py tour: writes 0x8d2000b8, 0x8d2000bc and 0x8b0002d8 first, reads 0x8d2000b8, 0x8d2000bc and 0x8b0002d8 first, returns 0x0, calls 0x0403e8de, 0x0403d9b2 and 0x0403ee80"
-0x0403e9c8,thumb,audio_hal_event_wait,audio,L2,"int (*events, flags, ms): waits for one of the flags; 0, or -1 after the time; inferred: from its code"
+0x0403e9c8,thumb,audio_hal_event_wait,audio,L3,"int (*events, flags, ms): waits for one of the flags; 0, or -1 after the time; observed: tools/stack_runs.py call --module audio: returns 0x0; inferred: the rest, from its code"
 0x0403e9e8,thumb,audio_stream_user_remove,audio,L3,"int (*streams, side, stream): counts one user less of a stream; takes its bit out of the request while others use it; observed: tools/drivers.py day: returns 0x0"
 0x0403ea28,thumb,audio_stream_user_add,audio,L3,"int (*streams, side, stream): counts one user more; takes its bit out when it was in use already; observed: tools/drivers.py day: returns 0x0"
 0x0403ea62,thumb,audio_stream_users_change,audio,L3,"void (*streams, stream, start): counts a stream's users for playing (bits 30 and 31) and recording (28 and 29), and leaves in the request what really has to start or stop; observed: tools/drivers.py day: calls 0x0403ea28 and 0x0403e9e8"
@@ -288,8 +288,8 @@ address,kind,name,module,level,evidence
 0x040662c8,thumb,codec_owner_tell,audio,L2,void (on): notes whether the outputs are ready and tells the layer above; observed: tools/drivers.py day: runs
 0x040662f0,thumb,codec_step_4,audio,L3,"int (void): entry 4, everything is as it should be: looks for the next wish; observed: tools/drivers.py day: writes 0x8a00200c, 0x820013a4 and 0x82001398 first, reads 0x8a00200c and 0x820013a4, returns 0x1"
 0x040664ae,thumb,codec_step_3,audio,L3,"int (void): entry 3: logs what is to be done and starts it; observed: tools/drivers.py day: reads 0x8b0001c4, returns 0x0"
-0x04066604,thumb,codec_step_adc_open,audio,L2,int (void): the recording side's converter on or off; inferred: from its code
-0x0406666e,thumb,codec_step_adc_channels,audio,L2,int (void): its channels; inferred: from its code
+0x04066604,thumb,codec_step_adc_open,audio,L3,"int (void): the recording side's converter on or off; observed: tools/stack_runs.py call --module audio: returns 0x1, calls 0x000208fe and 0x0402bdaa first; inferred: the rest, from its code"
+0x0406666e,thumb,codec_step_adc_channels,audio,L3,"int (void): its channels; observed: tools/stack_runs.py call --module audio: returns 0x1, calls 0x000208a4 and 0x0402b5ee first; inferred: the rest, from its code"
 0x040666d2,thumb,codec_step_silence,audio,L3,"int (void): mutes all outputs before a change; observed: tools/drivers.py day: writes 0x820013a4, reads 0x820013a4, returns 0x1"
 0x04066716,thumb,codec_step_speaker_supply,audio,L3,"int (void): the loudspeaker's supply, on or off; observed: tools/drivers.py day: writes 0x82001390, reads 0x82001390, returns 0x1"
 0x0406674e,thumb,codec_dac_step,audio,L3,"int (void): the playing side's converter: its clock, channels and current; observed: tools/drivers.py day: writes 0x8a002038, 0x8a00203c and 0x8a002000 first, reads 0x8a002000 and 0x8200139c, returns 0x1"
@@ -333,7 +333,7 @@ address,kind,name,module,level,evidence
 0x040791de,thumb,audio_dma_open,audio,L3,"int (void): takes four DMA channels, for both sides of playing and recording, ties them to the codec's requests at 0x20102028 to 0x20102034, and gives them their functions; observed: tools/drivers.py day: writes 0x2010202c, 0x20102028 and 0x2010110c first, reads 0x2010110c and 0x2010114c, returns 0x0"
 0x04079254,thumb,audio_dma_close,audio,L3,"int (void): stops them and gives them back; observed: tools/drivers.py day: writes 0x20101180, 0x20101188 and 0x201011c0 first, reads 0x20101180 and 0x20101188, returns 0x0"
 0x040792ee,thumb,audio_stream_prepare,audio,L3,"int (streams, on, own): the state's bits of each stream and the codec's side of it; observed: tools/drivers.py day: writes 0x8b0001c4 and 0x82003018, reads 0x8b0001c4 and 0x82003018, returns 0x0"
-0x04079400,thumb,audio_route_set,audio,L2,"int (streams, on): special ways through the codec: digital, looped, for calls; inferred: from its code"
+0x04079400,thumb,audio_route_set,audio,L3,"int (streams, on): special ways through the codec: digital, looped, for calls; observed: tools/drivers.py ""app radio"" --module audio: writes 0x82003040 and 0x8200303c first, returns 0x0, calls 0x0407f566 and 0x0407f5c8 first; inferred: the rest, from its code"
 0x040794ca,thumb,audio_streams_set,audio,L3,"int (streams, on): checks and notes which streams run, and what each of them needs; observed: tools/drivers.py day: writes 0x8b0001c4 and 0x82003018, reads 0x8b0001c4 and 0x82003018, returns 0x0"
 0x04079556,thumb,audio_hal_open,audio,L3,"int (void): clears the state at 0x04390f80, finds the clock ""AUDIO"", sets the codec's clocks up and prepares the settings of four DMA channels; observed: tools/drivers.py tour: writes 0x8d2000b8, 0x8d2000bc and 0x8b0002d8 first, reads 0x8d2000b8 and 0x8d2000bc, returns 0x0"
 0x040795f0,thumb,audio_hal_start,audio,L3,"int (streams): notes the streams; the first time keeps the chip awake, resets the codec's FIFOs, switches the clock on and takes the channels; observed: tools/drivers.py day: writes 0x8b0001c4, 0x82003018 and 0x82003010 first, reads 0x8b0001c4 and 0x82003018, returns 0x0"
@@ -370,7 +370,7 @@ address,kind,name,module,level,evidence
 0x0407f344,thumb,audio_dac_bus_set,audio,L3,"void (on, which): bits 6 and 5 of 0x8b0001c4: a DAC belongs to the ARM; which as in 0x0407f3d8; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
 0x0407f38e,thumb,audio_adc_bus_set,audio,L3,"void (on, which): bits 3 and 4 of 0x8b0001c4, the same for recording; observed: tools/drivers.py day: writes 0x8b0001c4, reads 0x8b0001c4"
 0x0407f3d8,thumb,vbc_dac_dma_set,audio,L3,"void (on, which): bits 14 and 13 of 0x82003018: a DAC's FIFO asks the DMA for samples; bit 0 of which is the DAC at 0x82003004 and bit 1 the one at 0x82003000, as in 0x0407f648; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
-0x0407f40e,thumb,vbc_adc_dma_set,audio,L2,"void (on, which): bits 12 and 11 of 0x82003018; inferred: from its code"
+0x0407f40e,thumb,vbc_adc_dma_set,audio,L3,"void (on, which): bits 12 and 11 of 0x82003018; observed: tools/stack_runs.py call --module audio: calls 0x0407f7c6; inferred: the rest, from its code"
 0x0407f444,thumb,vbc_mode_set,audio,L3,"void (arm): 0x0407f7b2; observed: tools/drivers.py tour: writes 0x8b0001c4, reads 0x8b0001c4"
 0x0407f452,thumb,vbc_fifo_sizes,audio,L3,"int (play, record): how many samples a request of the DMA is for, less one, up to 160, to bits 8 to 15 and 0 to 7 of 0x82003010; observed: tools/drivers.py tour: writes 0x82003010, reads 0x82003010, returns 0x0"
 0x0407f492,thumb,vbc_fifo_silence,audio,L3,void (samples): writes 0 to 0x82003000 and 0x82003004 that many times; observed: tools/drivers.py tour: writes 0x82003004 and 0x82003000
@@ -381,8 +381,8 @@ address,kind,name,module,level,evidence
 0x0407f582,thumb,vbc_disable,audio,L3,"void (void): clears bit 15 of 0x82003018; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
 0x0407f592,thumb,vbc_close,audio,L3,"void (void): switches it off, resets it, and gives both sides back; observed: tools/drivers.py day: writes 0x82003018, 0x8b0001c4 and 0x82003010 first, reads 0x82003018 and 0x8b0001c4"
 0x0407f5b8,thumb,vbc_enable,audio,L3,"void (void): sets bit 15 of 0x82003018; observed: tools/drivers.py day: writes 0x82003018, reads 0x82003018"
-0x0407f5c8,thumb,vbc_digital_mode_set,audio,L2,void (mode): the low 2 bits of 0x8200303c; inferred: from its code
-0x0407f5dc,thumb,vbc_input_set,audio,L2,"void (kind, which): bits 0 to 3 of 0x82003040; inferred: from its code"
+0x0407f5c8,thumb,vbc_digital_mode_set,audio,L3,"void (mode): the low 2 bits of 0x8200303c; observed: tools/drivers.py ""app radio"" --module audio: writes 0x8200303c; inferred: the rest, from its code"
+0x0407f5dc,thumb,vbc_input_set,audio,L3,"void (kind, which): bits 0 to 3 of 0x82003040; observed: tools/drivers.py ""app radio"" --module audio: writes 0x82003040; inferred: the rest, from its code"
 0x0407f614,thumb,vbc_loop_set,audio,L2,"void (on, which): bits 5 and 4 of 0x82003080; inferred: from its code"
 0x0407f648,thumb,vbc_dma_play_settings,audio,L3,"int (*settings, channel): a DMA channel's settings from memory to 0x82003000 or 0x82003004, 320 bytes a request; observed: tools/drivers.py tour: returns 0x0"
 0x0407f68c,thumb,vbc_dma_record_settings,audio,L3,"int (*settings, channel): the same from 0x82003008 or 0x8200300c to memory; observed: tools/drivers.py tour: returns 0x0"
@@ -522,24 +522,24 @@ address,kind,name,module,level,evidence
 0x080847b2,thumb,voice_player_stop,audio,L3,"int (*sound): +0x1c of VOICE: has the DSP end its voice part (0x04050ad4 with 0); 0, 2, or 0xff; observed: tools/stack_runs.py call --module audio: returns 0x0; inferred: the rest, from its code"
 0x080847d2,thumb,voice_player_start,audio,L3,"int (*sound): +0x18 of VOICE: has it begin; what is heard and said in a call never comes through a player; 0, 2, or 0xff; observed: tools/stack_runs.py call --module audio: returns 0x0; inferred: the rest, from its code"
 0x080847ee,thumb,voice_player_register,audio,L3,"uint (type, *tuning): registers the player VOICE, which plays a call; its handle; observed: tools/drivers.py day --module audio: returns a handle, calls 0x0806c45e and 0x0806ca2a first; inferred: the rest, from its code"
-0x08084b7c,thumb,dsp_audio_start_event,audio,L2,"void (void): the DSP has opened a decoder: tells T_AUD_DSP, event 2; inferred: from its code"
-0x08084b90,thumb,dsp_audio_samples_event,audio,L2,"void (_, count): the DSP has decoded a frame: keeps how many samples, event 4; inferred: from its code"
+0x08084b7c,thumb,dsp_audio_start_event,audio,L2,"void (void): the DSP is ready to decode: tells T_AUD_DSP, event 2; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x08084b90,thumb,dsp_audio_samples_event,audio,L2,"void (_, bytes): the DSP has decoded a frame: keeps how many bytes of samples both sides have, event 4; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
 0x08084ba6,thumb,dsp_audio_opened_event,audio,L2,"void (word): the DSP's codec is open: keeps its answer, event 0x20; inferred: from its code"
 0x08084bbc,thumb,dsp_audio_bytes_event,audio,L2,"void (*data, size, count, more): the DSP has encoded something: copies it behind what came before, and keeps whether more follows; event 0x40; inferred: from its code"
 0x08084bf8,thumb,dsp_audio_flushed_event,audio,L2,"void (count): the DSP has given what was left at the end, event 0x100; inferred: from its code"
 0x08084c10,thumb,dsp_audio_speech_begun_event,audio,L2,"void (void): event 0x400, for the decoder of speech; inferred: from its code"
 0x08084c26,thumb,dsp_audio_speech_frame_event,audio,L2,"void (void): event 0x800, for one of its frames; inferred: from its code"
 0x080850f0,thumb,dsp_audio_service_init,audio,L3,"int (priority): starts the DSP's audio service: a mutex and the thread T_AUD_DSP (0x08084c3c); stops the phone on a chip it doesn't know; 0, or -1; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
-0x0808517a,thumb,dsp_audio_channel_open,audio,L2,"void *(kind): opens one of six kinds of work for the DSP: 0 and 1, 4 and 5 exclude each other, and so do 2 and 3; only 0, the decoding of MP3, is ever opened; the channel of 32 bytes with an event and a mutex, or 0; inferred: from its code"
-0x080852a0,thumb,dsp_audio_channel_close,audio,L2,"int (*channel): closes it once nothing runs in it; 0, or -1; inferred: from its code"
-0x0808539e,thumb,dsp_audio_channel_control,audio,L2,"int (*channel, *request): hands T_AUD_DSP one of its twelve orders and waits until it is done: 0 open a decoder, 1 decode a frame, 4 to 7 open, feed, close and flush a codec, 8 and 9 give samples to play, 10 and 11 decode speech; 0, or -1; inferred: from its code"
-0x0808561e,thumb,dsp_audio_event_wait,audio,L2,"int (bits): waits up to 3,000 ticks for an event of the DSP; 0, or -1; inferred: from its code"
+0x0808517a,thumb,dsp_audio_channel_open,audio,L3,"void *(kind): opens one of six kinds of work for the DSP: 0 and 1, 4 and 5 exclude each other, and so do 2 and 3; only 0, the decoding of MP3, is ever opened; the channel of 32 bytes with an event and a mutex, or 0; observed: tools/media_runs.py frames: returns an address; inferred: the rest, from its code"
+0x080852a0,thumb,dsp_audio_channel_close,audio,L3,"int (*channel): closes it once nothing runs in it; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0808539e,thumb,dsp_audio_channel_control,audio,L3,"int (*channel, *request): hands T_AUD_DSP one of its twelve orders and waits until it is done: 0 open a decoder, 1 decode a frame, 4 to 7 open, feed, close and flush a codec, 8 and 9 give samples to play, 10 and 11 decode speech; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0808561e,thumb,dsp_audio_event_wait,audio,L3,"int (bits): waits up to 3,000 ticks for an event of the DSP; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080c9a58,thumb,audio_out_mute_timer_out,audio,L3,"void (track): the function of the timer S_DACMUTE_Timer_name: mutes a device by +0xf0 shortly before its last samples are out; observed: tools/drivers.py ""app settings"" --module audio: writes 0x87000010, calls 0x081e854c; inferred: the rest, from its code"
 0x080c9a8a,thumb,audio_out_samples_process,audio,L3,"int (*sound, **left, **right, *count): has the sound's steps work on its samples one after the other, from one pair of buffers to the other, and writes what goes in and out to files for a test; 0, or 0xff when nothing is left; observed: tools/drivers.py day --module audio: returns 0x0, calls 0x0806c7e2 and 0x0806c3ac first; inferred: the rest, from its code"
 0x080c9d28,thumb,audio_track_ring_open,audio,L3,"int (track, *memory, samples, sides): gives a track its ring, one half for each side, in whole pieces of 160; 0, or 19; observed: tools/drivers.py day --module audio: returns 0x13, calls 0x08234320; inferred: the rest, from its code"
 0x080c9d98,thumb,audio_out_samples_put,audio,L3,"void (track, *left, *right, count): what every decoder calls with its samples: gives them to a clone, has the steps work on them, and puts them into the ring; waits in steps of 40 ms while it is full, turns the track on once the start mark is reached, and has T_AUDIO change the priority of the player's tasks at the marks; observed: tools/drivers.py day --module audio: calls 0x080c9a8a; inferred: the rest, from its code"
 0x080ca12e,thumb,audio_out_finish,audio,L3,"void (track): at the end of a sound: turns its track on even below the start mark, waits until the ring is empty, mutes the device just before that, and waits for the device's own delay; observed: tools/drivers.py ""app settings"" --module audio: writes 0x81000008 and 0x8100000c first, calls 0x08233f10 and 0x08234356 first; inferred: the rest, from its code"
-0x080ca39e,thumb,audio_out_waiting_get,audio,L2,int (track): how many samples wait in the ring and in front of it; inferred: from its code
+0x080ca39e,thumb,audio_out_waiting_get,audio,L3,"int (track): how many samples wait in the ring and in front of it; observed: tools/media_runs.py control: returns 0xec0; inferred: the rest, from its code"
 0x080ca3c2,thumb,audio_out_clear,audio,L2,"void (track): empties a track's ring; observed: tools/drivers.py day --module audio: runs; inferred: the rest, from its code"
 0x080ca40c,thumb,wide_bytes_length,audio,L3,"int (*text, most): the bytes of a text with 16-bit characters without the end; observed: tools/drivers.py day --module audio: returns 0x6; inferred: the rest, from its code"
 0x080ca43a,thumb,wide_bytes_copy,audio,L3,"int (*to, *from, bytes): copies such a text and ends it; 0, or 0xff; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
@@ -565,8 +565,8 @@ address,kind,name,module,level,evidence
 0x080cadac,thumb,speech_record_word_get,audio,L2,"void (*to): the halfword of NV item 0x1ae, whose low 4 bits count the records; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x080cadc2,thumb,speech_record_nv_read,audio,L2,"int (*name, *to): reads one from the NV item itself; 0, 2, or 8; inferred: from its code"
 0x080cae7c,thumb,speech_record_nv_write,audio,L2,"int (*name, *record): writes one into the fixed NV; 0, 2, 8, or 9; inferred: from its code"
-0x080caf60,arm,vbc_filters_set,audio,L2,"int (*settings, rate): designs the six filters for a rate (0x080ef8fc the first, 0x080ef574 the others) and writes them: the gains go down to 0 in ten steps of 1 ms, then the numbers with the filters' memory cleared, then the gains up; 1; observed: runs; inferred: the rest, from its code"
-0x080cb3e4,arm,vbc_filters_off,audio,L2,"int (void): all seven gains to 0, clears the filters' memory, and switches the filters, the level control, both digital gains and the side tone off; 1; observed: runs; inferred: the rest, from its code"
+0x080caf60,arm,vbc_filters_set,audio,L3,"int (*settings, rate): designs the six filters for a rate (0x080ef8fc the first, 0x080ef574 the others) and writes them: the gains go down to 0 in ten steps of 1 ms, then the numbers with the filters' memory cleared, then the gains up; 1; observed: tools/drivers.py day --module audio: writes 0x82003100 and 0x8200311c, returns 0x1, calls 0x080ef8fc and 0x080ef574 first; inferred: the rest, from its code"
+0x080cb3e4,arm,vbc_filters_off,audio,L3,"int (void): all seven gains to 0, clears the filters' memory, and switches the filters, the level control, both digital gains and the side tone off; 1; observed: tools/drivers.py day --module audio: writes 0x82003100 and 0x8200311c first, returns 0x1, calls 0x00020e1c and 0x0403d22c first; inferred: the rest, from its code"
 0x080d222c,thumb,dsp_input_samples_take,audio,L2,"int (*input, *to, count, *taken): takes a piece of what is recorded: from the DSP's record (0x04050db6), or the mean of what is heard and said in a call; 0; inferred: from its code"
 0x080d22ac,thumb,dsp_input_data_event,audio,L2,void (count): what the DSP's record calls for each piece: tells the queue (0x080d6848); inferred: from its code
 0x080d22ce,thumb,dsp_input_samples_put,audio,L2,"void (*samples, count, side): what a call's voice library calls: keeps a piece of up to 320 samples of one side, 1 or 2, and tells the queue when both are there; inferred: from its code"
@@ -584,43 +584,43 @@ address,kind,name,module,level,evidence
 0x080d5896,thumb,voice_mixer_up_put,audio,L2,void (*samples): the same for what is said; inferred: from its code
 0x080d58f6,thumb,voice_mixer_down_from_task,audio,L2,"void (*samples): gives what the voice library made of the heard side to the downlink (0x081ef8c8), or to the uplink while the two are exchanged; inferred: from its code"
 0x080d5920,thumb,voice_mixer_up_from_task,audio,L2,"void (*samples): the same for the said side, the other way round; inferred: from its code"
-0x080d5950,thumb,frame_queue_new,audio,L2,"void *(count, bytes): a queue of buffers that go round between two threads: a ring of free ones and one of full ones with 40 bytes for each, and a mutex and an event for each ring; 0 without memory; inferred: from its code"
-0x080d5a76,thumb,frame_queue_delete,audio,L2,void (*queue): frees it with its buffers; inferred: from its code
-0x080d5aaa,thumb,frame_queue_full_take_wait,audio,L2,"int (*queue, *entry): takes the next full buffer, and waits for one unless 0x080d5f58 was called; 0, or -1; inferred: from its code"
+0x080d5950,thumb,frame_queue_new,audio,L3,"void *(count, bytes): a queue of buffers that go round between two threads: a ring of free ones and one of full ones with 40 bytes for each, and a mutex and an event for each ring; 0 without memory; observed: tools/media_runs.py frames: returns an address; inferred: the rest, from its code"
+0x080d5a76,thumb,frame_queue_delete,audio,L2,"void (*queue): frees it with its buffers; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x080d5aaa,thumb,frame_queue_full_take_wait,audio,L3,"int (*queue, *entry): takes the next full buffer, and waits for one unless 0x080d5f58 was called; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d5b62,thumb,frame_queue_full_peek,audio,L2,"int (*queue, *entry): reads the next full one and leaves it there; 0, or -1; inferred: from its code"
-0x080d5bba,thumb,frame_queue_full_take,audio,L2,"int (*queue, *entry): takes it without waiting; 0, or -1; inferred: from its code"
+0x080d5bba,thumb,frame_queue_full_take,audio,L3,"int (*queue, *entry): takes it without waiting; 0, or -1; observed: tools/media_runs.py frames: returns 0xffffffff; inferred: the rest, from its code"
 0x080d5c3e,thumb,frame_queue_full_take_unlocked,audio,L2,"int (*queue, *entry): the same without the mutex; 0, or -1; inferred: from its code"
 0x080d5ca4,thumb,frame_queue_flush,audio,L2,void (*queue): makes all full ones free; inferred: from its code
 0x080d5da8,thumb,frame_queue_flush_unlocked,audio,L2,void (*queue): the same without the mutexes; inferred: from its code
-0x080d5e42,thumb,frame_queue_full_put,audio,L2,"int (*queue, *entry): puts a full one at the end, adds its bytes and samples to the sums, and wakes who waits; 0, or -1 when there is no place; inferred: from its code"
+0x080d5e42,thumb,frame_queue_full_put,audio,L3,"int (*queue, *entry): puts a full one at the end, adds its bytes and samples to the sums, and wakes who waits; 0, or -1 when there is no place; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d5eda,thumb,frame_queue_full_put_unlocked,audio,L2,"int (*queue, *entry): the same without the mutex, for interrupts; 0, or -1; inferred: from its code"
-0x080d5f58,thumb,frame_queue_full_wake,audio,L2,"int (*queue): ends the waiting for a full one; 0, or -1; inferred: from its code"
+0x080d5f58,thumb,frame_queue_full_wake,audio,L3,"int (*queue): ends the waiting for a full one; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d5f92,thumb,frame_queue_bytes_get,audio,L2,uint (*queue): the sum of +0x18 of the full buffers; inferred: from its code
 0x080d5f96,thumb,frame_queue_samples_get,audio,L2,"uint (*queue): the sum of +4 of them, their samples; inferred: from its code"
-0x080d5f9a,thumb,frame_queue_free_take_wait,audio,L2,"int (*queue, *entry): takes a free buffer, and waits for one unless 0x080d60ee was called; 0, or -1; inferred: from its code"
+0x080d5f9a,thumb,frame_queue_free_take_wait,audio,L3,"int (*queue, *entry): takes a free buffer, and waits for one unless 0x080d60ee was called; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d6036,thumb,frame_queue_free_take,audio,L2,"int (*queue, *entry): takes one without waiting; 0, or -1; inferred: from its code"
 0x080d60a2,thumb,frame_queue_free_take_unlocked,audio,L2,"int (*queue, *entry): the same without the mutex; 0, or -1; inferred: from its code"
-0x080d60ee,thumb,frame_queue_free_wake,audio,L2,"int (*queue): ends the waiting for a free one; 0, or -1; inferred: from its code"
-0x080d6126,thumb,frame_queue_free_put,audio,L2,"int (*queue, *entry): gives a buffer back as free and wakes who waits; 0, or -1; inferred: from its code"
+0x080d60ee,thumb,frame_queue_free_wake,audio,L3,"int (*queue): ends the waiting for a free one; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x080d6126,thumb,frame_queue_free_put,audio,L3,"int (*queue, *entry): gives a buffer back as free and wakes who waits; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d619e,thumb,frame_queue_free_put_unlocked,audio,L2,"int (*queue, *entry): the same without the mutex; 0, or -1; inferred: from its code"
-0x080d61fc,thumb,frame_queue_is_empty,audio,L2,int (*queue): whether there is no full one; inferred: from its code
+0x080d61fc,thumb,frame_queue_is_empty,audio,L3,"int (*queue): whether there is no full one; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x080d6212,thumb,frame_queue_full_count,audio,L2,int (*queue): how many full ones there are; inferred: from its code
 0x080d6230,thumb,frame_queue_buffer_size_get,audio,L2,uint (*queue): the bytes of each buffer; inferred: from its code
-0x080d6238,thumb,frame_queue_buffers_free,audio,L2,void (*queue): frees the buffers and the ring of free ones; inferred: from its code
-0x080d627c,thumb,aud_output_mix_step,audio,L2,"int (*output): takes the next decoded buffer, or one for each side, and gives the samples in pieces to the sound's ring (0x080c9d98); 0, or -1; inferred: from its code"
-0x080d643c,thumb,aud_output_mix_buffers_free,audio,L2,"int (*output): frees the four buffers in which a sound's steps work; 0, or -1; inferred: from its code"
-0x080d64b6,thumb,aud_output_delete,audio,L2,void (*output): frees all that 0x080d65a2 made; inferred: from its code
-0x080d6504,thumb,aud_output_mix_buffers_alloc,audio,L2,"int (*output): makes those four buffers, twelve bytes for each of up to 320 samples; 0, or -2; inferred: from its code"
-0x080d65a2,thumb,aud_output_new,audio,L2,"void *(*sound, count, bytes): what writes the decoded samples of MP3 out: a queue, an event, buffers for the steps and the thread T_AUD_Output (0x080d6362); 0 without memory; inferred: from its code"
-0x080d665c,thumb,aud_output_wake,audio,L2,void (*output): ends the waiting for a free buffer; inferred: from its code
-0x080d6670,thumb,aud_output_drain_wait,audio,L2,"void (*output): waits until the queue is empty, then lets the output start even when it isn't full enough (0x080ca12e); inferred: from its code"
+0x080d6238,thumb,frame_queue_buffers_free,audio,L2,"void (*queue): frees the buffers and the ring of free ones; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x080d627c,thumb,aud_output_mix_step,audio,L3,"int (*output): takes the next decoded buffer, or one for each side, and gives the samples in pieces to the sound's ring (0x080c9d98); 0, or -1; observed: tools/media_runs.py frames: returns 0xffffffff, calls 0x080d5aaa and 0x080c9d98 first; inferred: the rest, from its code"
+0x080d643c,thumb,aud_output_mix_buffers_free,audio,L3,"int (*output): frees the four buffers in which a sound's steps work; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x080d64b6,thumb,aud_output_delete,audio,L3,"void (*output): frees all that 0x080d65a2 made; observed: tools/media_runs.py frames: calls 0x080d643c and 0x080d5a76; inferred: the rest, from its code"
+0x080d6504,thumb,aud_output_mix_buffers_alloc,audio,L3,"int (*output): makes those four buffers, twelve bytes for each of up to 320 samples; 0, or -2; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x080d65a2,thumb,aud_output_new,audio,L3,"void *(*sound, count, bytes): what writes the decoded samples of MP3 out: a queue, an event, buffers for the steps and the thread T_AUD_Output (0x080d6362); 0 without memory; observed: tools/media_runs.py frames: returns an address, calls 0x080d5950 and 0x080d6504; inferred: the rest, from its code"
+0x080d665c,thumb,aud_output_wake,audio,L3,"void (*output): ends the waiting for a free buffer; observed: tools/media_runs.py frames: calls 0x080d60ee; inferred: the rest, from its code"
+0x080d6670,thumb,aud_output_drain_wait,audio,L3,"void (*output): waits until the queue is empty, then lets the output start even when it isn't full enough (0x080ca12e); observed: tools/media_runs.py frames: writes 0x81000008 and 0x8100000c first, calls 0x080d61fc; inferred: the rest, from its code"
 0x080d669c,thumb,aud_output_waiting_get,audio,L2,"int (*output): how many samples aren't played yet, in the queue and the ring; inferred: from its code"
-0x080d66d4,thumb,aud_output_buffer_take,audio,L2,"void *(*output): a free buffer for decoded samples, or 0; inferred: from its code"
-0x080d66f2,thumb,aud_output_buffer_put,audio,L2,"void (*output, *buffer): gives one back unused; inferred: from its code"
-0x080d670e,thumb,aud_output_samples_put,audio,L2,"void (*output, *left, *right, count): puts decoded samples into the queue, one buffer for each side or one for both; inferred: from its code"
-0x080d675c,thumb,aud_output_flush,audio,L2,"void (*output): has T_AUD_Output drop what waits, and waits until it did; inferred: from its code"
-0x080d6798,thumb,aud_output_start,audio,L2,"int (*output): has it start; 0, or -1; inferred: from its code"
-0x080d67be,thumb,aud_output_stop,audio,L2,"int (*output): has it stop, and waits; 0, or -1; inferred: from its code"
+0x080d66d4,thumb,aud_output_buffer_take,audio,L3,"void *(*output): a free buffer for decoded samples, or 0; observed: tools/media_runs.py frames: returns an address, calls 0x080d5f9a; inferred: the rest, from its code"
+0x080d66f2,thumb,aud_output_buffer_put,audio,L3,"void (*output, *buffer): gives one back unused; observed: tools/media_runs.py frames: calls 0x080d6126; inferred: the rest, from its code"
+0x080d670e,thumb,aud_output_samples_put,audio,L3,"void (*output, *left, *right, count): puts decoded samples into the queue, one buffer for each side or one for both; observed: tools/media_runs.py frames: calls 0x080d5e42; inferred: the rest, from its code"
+0x080d675c,thumb,aud_output_flush,audio,L3,"void (*output): has T_AUD_Output drop what waits, and waits until it did; observed: tools/media_runs.py frames: calls 0x080d5f58 and 0x080d5bba first; inferred: the rest, from its code"
+0x080d6798,thumb,aud_output_start,audio,L3,"int (*output): has it start; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x080d67be,thumb,aud_output_stop,audio,L3,"int (*output): has it stop, and waits; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080d5f58; inferred: the rest, from its code"
 0x080d6848,thumb,capture_queue_samples_put,audio,L2,"int (*queue, samples): what an input calls when it has samples: takes them into the next buffer, over two when it has to, and passes full ones on; counts them, and calls the owner's function at the end that was set and after the time that was set; 0; inferred: from its code"
 0x080d69d2,thumb,capture_queue_close,audio,L2,int (*queue): frees it; 0; inferred: from its code
 0x080d6a2c,thumb,capture_queue_open,audio,L2,"void *(*input, *buffers, function, argument): what takes samples from an input into buffers; 96 bytes; 0 without memory; inferred: from its code"
@@ -647,16 +647,16 @@ address,kind,name,module,level,evidence
 0x080d7480,thumb,aud_mux_stop,audio,L2,"int (*mux): has it stop after writing what waits; 0, or -1; inferred: from its code"
 0x080d74aa,thumb,aud_mux_end_size_set,audio,L2,"int (*mux, *{_, bytes}): at which size of the file it ends; 0; inferred: from its code"
 0x080d74c0,thumb,aud_mux_size_get,audio,L2,"int (*mux, *to): how much its writer wrote; its answer, or 0; inferred: from its code"
-0x080ef574,arm,filter_band_design,audio,L2,"int (*band, rate, *numbers, *gain): a biquad for one band, with gains in tenths of a dB from -72.0 to +18.0; gain 0x1000 and first number 0x4000 for one that does nothing; halves numbers too large for 16 bits and doubles the gain instead; 1, or 0 for what it can't do; observed: runs; inferred: the rest, from its code"
-0x080ef8fc,arm,filter_first_design,audio,L2,"int (*settings, q, rate, *numbers, *gain): the same for the first filter, which has two shelves or cuts what is low; observed: runs; inferred: the rest, from its code"
+0x080ef574,arm,filter_band_design,audio,L3,"int (*band, rate, *numbers, *gain): a biquad for one band, with gains in tenths of a dB from -72.0 to +18.0; gain 0x1000 and first number 0x4000 for one that does nothing; halves numbers too large for 16 bits and doubles the gain instead; 1, or 0 for what it can't do; observed: tools/drivers.py day --module audio: returns 0x1; inferred: the rest, from its code"
+0x080ef8fc,arm,filter_first_design,audio,L3,"int (*settings, q, rate, *numbers, *gain): the same for the first filter, which has two shelves or cuts what is low; observed: tools/drivers.py day --module audio: returns 0x1; inferred: the rest, from its code"
 0x080efe98,arm,audio_record_get,audio,L2,"void *(which): the record of speech settings 1 to 4 in memory, 0xc6 bytes, or 0; inferred: from its code"
 0x080efeb4,arm,audio_record_put,audio,L2,"int (which, *record): writes one there; 0, or 0xff for no such number; inferred: from its code"
 0x080eff70,arm,audio_record_count_get,audio,L2,int (void): 4: how many there are; inferred: from its code
-0x080f2f68,thumb,aud_dsp_channel_open,audio,L2,void *(void): opens the DSP's channel for MP3 (0x0808517a with 0); inferred: from its code
-0x080f2f72,thumb,aud_dsp_decoder_open,audio,L2,"int (*channel): has the DSP get a decoder ready, order 0; 0, or -1; inferred: from its code"
-0x080f2f9e,thumb,aud_dsp_frame_decode,audio,L2,"int (*channel, *frame, *samples): has it decode a frame, order 1, and looks whether samples came; 0, or -1; inferred: from its code"
-0x080f2fe4,thumb,aud_dsp_channel_close,audio,L2,"int (*channel): closes the channel (0x080852a0); 0, or -1; inferred: from its code"
-0x0818f272,thumb,vibration_play,audio,L2,"void *(importance): plays a sound of type 15, the vibration (0x081ee9e0), unless one more important does; its handle; observed: runs; inferred: the rest, from its code"
+0x080f2f68,thumb,aud_dsp_channel_open,audio,L3,"void *(void): opens the DSP's channel for MP3 (0x0808517a with 0); observed: tools/media_runs.py frames: returns an address, calls 0x0808517a; inferred: the rest, from its code"
+0x080f2f72,thumb,aud_dsp_decoder_open,audio,L3,"int (*channel): has the DSP get a decoder ready, order 0; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0808539e; inferred: the rest, from its code"
+0x080f2f9e,thumb,aud_dsp_frame_decode,audio,L3,"int (*channel, *frame, *samples): has it decode a frame, order 1, and looks whether samples came; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0808539e; inferred: the rest, from its code"
+0x080f2fe4,thumb,aud_dsp_channel_close,audio,L3,"int (*channel): closes the channel (0x080852a0); 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080852a0; inferred: the rest, from its code"
+0x0818f272,thumb,vibration_play,audio,L3,"void *(importance): plays a sound of type 15, the vibration (0x081ee9e0), unless one more important does; its handle; observed: tools/drivers.py day --module audio: writes 0x82001354 and 0x82001304 first, returns an address, calls 0x081ee4dc and 0x081edf0c first; inferred: the rest, from its code"
 0x081e8154,thumb,audio_returns_1f40_1e8154,audio,L2,"int (void): +0x118 of PCMDEV: 8,000, its only rate; inferred: from its code"
 0x081e815a,thumb,audio_nothing_1e815a,audio,L2,void (mute): +0xe8 of PCMDEV: does nothing; inferred: from its code
 0x081e815c,thumb,aud_pcm_receive,audio,L2,"void (*to, samples, *bytes): +0x104: takes received samples (0x04065824); inferred: from its code"
@@ -687,7 +687,7 @@ address,kind,name,module,level,evidence
 0x081e87f0,thumb,aud_vb_play_delay_get,audio,L3,"int (void): +0x114: the same in ms: how long it plays after the last sample; observed: tools/drivers.py ""app settings"" --module audio: returns 0x24, calls 0x081e87f0 and 0x081e87dc; inferred: the rest, from its code"
 0x081e8816,thumb,aud_vb_play_begin,audio,L3,"int (rate, *state): +0xc8 and +0xd4 of ARMVB: makes its ring of two pieces of 20 ms, 160 to 960 samples each, starts the streams 0xc0000000, and sets outputs, route and volume; 0, 19, or 0xff; observed: tools/drivers.py day --module audio: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x081e83ac and 0x0800abc0 first; inferred: the rest, from its code"
 0x081e893e,thumb,aud_vb_play_end,audio,L3,"int (*state): +0xcc and +0xd0: stops the streams and frees the ring, when this was its last sound; 0, 19, or 0xff; observed: tools/drivers.py day --module audio: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x081e83ac and 0x080ca858 first; inferred: the rest, from its code"
-0x081e89a6,thumb,output_vibration_set,audio,L2,"int (on): what 0x082343a8 calls for the loudspeaker's output: 0x0403ee5e, and at 32,000 Hz the numbers of the audio mode (0x081e94b2); observed: runs; inferred: the rest, from its code"
+0x081e89a6,thumb,output_vibration_set,audio,L3,"int (on): what 0x082343a8 calls for the loudspeaker's output: 0x0403ee5e, and at 32,000 Hz the numbers of the audio mode (0x081e94b2); observed: tools/drivers.py day --module audio: writes 0x8200308c and 0x82003090 first, returns 0x0, calls 0x0403e81a and 0x0403dcbe first; inferred: the rest, from its code"
 0x081e89da,thumb,aud_vb_play_device_register,audio,L3,"uint (void): registers the device ARMVB, the loudspeaker for all that the ARM plays, and has the HAL call 0x081e84e2; observed: tools/drivers.py day --module audio: returns a handle, calls 0x08233488 and 0x08233512 first; inferred: the rest, from its code"
 0x081e8a4e,thumb,aud_vb_record_path_apply,audio,L2,"void (route): +0xd8 of ARMVB_RECORD: opens the phone's microphone or the headset's by a switch at +0x16 of the route's record, and sets its gain; inferred: from its code"
 0x081e8ab0,thumb,aud_vb_record_callback_add,audio,L2,"void *(function): +0xfc: notes one of up to two functions that hear of new samples; the function, or 0; inferred: from its code"
@@ -720,7 +720,7 @@ address,kind,name,module,level,evidence
 0x081e947e,thumb,aud_fm_device_register,audio,L3,"uint (void): registers the radio's device, 0x081e9250, or 0x081e8e7e without a tuner; observed: tools/drivers.py day --module audio: returns a handle, calls 0x081e9250; inferred: the rest, from its code"
 0x081e9494,thumb,aud_fm_record_device_register,audio,L3,"uint (void): registers the one for recording it, 0x081e9414, or 0x081e92ca; observed: tools/drivers.py day --module audio: returns a handle, calls 0x081e9414; inferred: the rest, from its code"
 0x081e94aa,thumb,sound_codec_volume_set_call,audio,L3,"int (volume, kind): +0xdc of ARMVB: jumps to 0x081e85fa; observed: tools/drivers.py day --module audio: writes 0x82003044 and 0x82003078 first, returns 0x0, calls 0x081ee890 and 0x08234072 first; inferred: the rest, from its code"
-0x081e94b2,thumb,vibration_tone_load,audio,L2,"int (void): the vibration's nine numbers from the settings of the audio mode, to 0x0403ee78; 0, or 0xff; observed: runs; inferred: the rest, from its code"
+0x081e94b2,thumb,vibration_tone_load,audio,L3,"int (void): the vibration's nine numbers from the settings of the audio mode, to 0x0403ee78; 0, or 0xff; observed: tools/drivers.py day --module audio: writes 0x8200308c and 0x82003090 first, returns 0x0, calls 0x081e83ac and 0x080ca858 first; inferred: the rest, from its code"
 0x081e95aa,thumb,audio_hal_record_buffer_call,audio,L2,"int (left, right, bytes): jumps to 0x0403ed50; inferred: from its code"
 0x081e95b2,thumb,aud_vb_record_gain_set_call,audio,L2,"int (volume, kind): +0xdc of ARMVB_RECORD: jumps to 0x081e95c8; inferred: from its code"
 0x081e95ba,thumb,aud_vb_fm_record_outputs_set,audio,L2,"void (mute): +0xe8 of ARMVB_FM_AD: 0x081e8f0e, and keeps the switch; inferred: from its code"
@@ -757,8 +757,8 @@ address,kind,name,module,level,evidence
 0x081ee9c8,thumb,player_step_dump_set_call,audio,L2,"int (sound, on, step): jumps to 0x04042884; inferred: from its code"
 0x081ee9d0,thumb,player_dump_set_call,audio,L2,"int (sound, on): jumps to 0x04042910; inferred: from its code"
 0x081ee9d8,thumb,player_dump_files_open_call,audio,L2,"int (sound, *folder): jumps to 0x0404293c; inferred: from its code"
-0x081ee9e0,thumb,sound_vibration_set,audio,L2,"int (on): 0x04042cd6; 0x040367fe and 0x04036a04 call it to start and stop a sound of type 15, the vibration; observed: runs; inferred: the rest, from its code"
-0x081ee9fc,thumb,audio_mode_choose,audio,L2,"int (*name, *switches): takes the record of item 7 with a name for the sound, and sets its switches at +0x10, +0x14 and +0x5a; inferred: from its code"
+0x081ee9e0,thumb,sound_vibration_set,audio,L3,"int (on): 0x04042cd6; 0x040367fe and 0x04036a04 call it to start and stop a sound of type 15, the vibration; observed: tools/drivers.py day --module audio: writes 0x8200308c and 0x82003090 first, returns 0x0, calls 0x04042cd6; inferred: the rest, from its code"
+0x081ee9fc,thumb,audio_mode_choose,audio,L3,"int (*name, *switches): takes the record of item 7 with a name for the sound, and sets its switches at +0x10, +0x14 and +0x5a; observed: tools/stack_runs.py call --module audio: returns 0x0; inferred: the rest, from its code"
 0x081eebf4,thumb,audio_modes_count_get,audio,L2,uint (void): how many audio modes the list has that was made of NV item 7; inferred: from its code
 0x081eebfa,thumb,audio_modes_first_get,audio,L2,void *(void): the first of them; inferred: from its code
 0x081eec00,thumb,audio_modes_next_get,audio,L2,"void *(*mode): the one after it, or 0; inferred: from its code"
@@ -767,7 +767,7 @@ address,kind,name,module,level,evidence
 0x081eecf4,thumb,audio_mode_current_get,audio,L2,"void *(void): the mode that 0x081ee9fc gave the DSP last, or 0; inferred: from its code"
 0x081eecfa,thumb,dsp_volume_step_give,audio,L2,"void (step): gives the DSP a step of the volume (0x04050f56) and calls those that 0x081eee62 noted for it; observed: tools/stack_runs.py call --module audio: runs; inferred: the rest, from its code"
 0x081eed3c,thumb,audio_nothing_1eed3c,audio,L2,"void (_, rate): does nothing; inferred: from its code"
-0x081eed3e,thumb,audio_mode_get,audio,L2,"int (*name, *to): copies the record of item 7 with that name; 0, 2 or 8; inferred: from its code"
+0x081eed3e,thumb,audio_mode_get,audio,L3,"int (*name, *to): copies the record of item 7 with that name; 0, 2 or 8; observed: tools/stack_runs.py call --module audio: returns 0x0; inferred: the rest, from its code"
 0x081eed8c,thumb,audio_modes_change,audio,L2,"int (*name, *mode): writes new settings over the mode in the list; 0, 2 when the names differ, or 8; inferred: from its code"
 0x081eede4,thumb,audio_mode_route_by_name,audio,L2,"int (*name): the route that an audio mode is for, 0 to 5, by the table at 0x04302cf0; 6 for an unknown name; inferred: from its code"
 0x081eee36,thumb,audio_mode_name_by_number,audio,L2,"void *(number): the name of one of the 16 audio modes, or 0; inferred: from its code"
@@ -835,36 +835,36 @@ address,kind,name,module,level,evidence
 0x081feeb8,thumb,aud_dsp_play_next_give,audio,L2,"int (void): what the DSP calls for more speech to play: gets the next piece from the function of order 8 and gives it on (0x04050e5c); 0, or 1 for none; inferred: from its code"
 0x081feefc,thumb,audio_nothing_1feefc,audio,L2,void (void): does nothing; the start of the protocol stack calls it; inferred: from its code
 0x081feefe,thumb,signal_returns_2,audio,L2,int (void): 2; stands in the state tables of T_P_MN where nothing else does; inferred: from its code
-0x082023c4,thumb,aud_mp3_open,audio,L2,"int (*sound): +0 of the player MP3: the reader of the file, a queue of 8 frames of up to 1,536 bytes, and the thread T_aud_demux, which fills it; 0, 14, or 0xff; inferred: from its code"
-0x082024ca,thumb,aud_mp3_close,audio,L2,"int (*sound): +4: frees them; 0, or 0xff; inferred: from its code"
-0x08202516,thumb,aud_mp3_prepare,audio,L2,"int (*sound): +8: what talks to the DSP, the output with its thread T_AUD_Output, and the thread T_AUD_decode; 0, or 0xff; inferred: from its code"
+0x082023c4,thumb,aud_mp3_open,audio,L3,"int (*sound): +0 of the player MP3: the reader of the file, a queue of 8 frames of up to 1,536 bytes, and the thread T_aud_demux, which fills it; 0, 14, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x0403ef9e and 0x082579c6 first; inferred: the rest, from its code"
+0x082024ca,thumb,aud_mp3_close,audio,L3,"int (*sound): +4: frees them; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x08257b60 and 0x08244492 first; inferred: the rest, from its code"
+0x08202516,thumb,aud_mp3_prepare,audio,L3,"int (*sound): +8: what talks to the DSP, the output with its thread T_AUD_Output, and the thread T_AUD_decode; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x08257c28 and 0x080d65a2 first; inferred: the rest, from its code"
 0x08202588,thumb,audio_returns_0_202588,audio,L2,int (void): +0x10: 0; inferred: from its code
 0x0820258c,thumb,audio_returns_0_20258c,audio,L2,int (void): +0x14: 0; inferred: from its code
-0x08202590,thumb,aud_mp3_unprepare,audio,L2,"int (*sound): +0xc: frees those three; 0, or 0xff; inferred: from its code"
+0x08202590,thumb,aud_mp3_unprepare,audio,L3,"int (*sound): +0xc: frees those three; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x08257c0e and 0x0824496a first; inferred: the rest, from its code"
 0x082025d4,thumb,aud_mp3_pause,audio,L2,"int (*sound): +0x20: stops reading and has the decoder pause; 0, or 0xff; inferred: from its code"
 0x082025f6,thumb,aud_mp3_resume,audio,L2,int (*sound): +0x24: has both go on; 0; inferred: from its code
 0x08202610,thumb,aud_mp3_seek,audio,L2,"int (*sound, byte): +0x28: has the decoder and the reader drop what waits, and go to a place; 0, or 0xff; inferred: from its code"
-0x0820265e,thumb,aud_mp3_progress_get,audio,L2,"int (*sound): +0x40: how far it is, in ms and bytes: where the reader is, less what waits in the queues, the ring and the device; 0, or 0xff; inferred: from its code"
-0x08202756,thumb,aud_mp3_play,audio,L2,"int (*sound): +0x18: starts the reader, at a place if one was set, and the decoder; 0, or 0xff; inferred: from its code"
-0x082027aa,thumb,aud_mp3_stop,audio,L2,"int (*sound): +0x1c: stops both; 0, or 0xff; inferred: from its code"
-0x082027cc,thumb,aud_mp3_information_take,audio,L2,"int (*sound): +0x3c: takes the rate that 0x082579c6 found when it opened the file; 0, or 0xff; inferred: from its code"
+0x0820265e,thumb,aud_mp3_progress_get,audio,L2,"int (*sound): +0x40: how far it is: whole seconds and bytes, of a file or memory, or ms for what the application hands in by and by: where the reader is, less what waits in the queues, the ring and the device; 0, or 0xff; inferred: from its code"
+0x08202756,thumb,aud_mp3_play,audio,L3,"int (*sound): +0x18: starts the reader, at a place if one was set, and the decoder; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x082444b0 and 0x08244534 first; inferred: the rest, from its code"
+0x082027aa,thumb,aud_mp3_stop,audio,L3,"int (*sound): +0x1c: stops both; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x082444da and 0x082449ac; inferred: the rest, from its code"
+0x082027cc,thumb,aud_mp3_information_take,audio,L3,"int (*sound): +0x3c: takes the rate that 0x082579c6 found when it opened the file; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0, calls 0x0403ef9e; inferred: the rest, from its code"
 0x08202800,thumb,aud_mp3_register,audio,L3,"uint (type, *tuning): registers the player MP3, 2,400 samples to start; its handle; observed: tools/drivers.py day --module audio: returns a handle, calls 0x0806c45e; inferred: the rest, from its code"
 0x082028c8,thumb,aud_wav_codec_command,audio,L2,"int (kind, *{handle, by_dsp}): whether the DSP decodes a WAV instead of the ARM; 0, or 0xff; inferred: from its code"
 0x082028f8,thumb,aud_wav_repeat_command,audio,L2,"int (kind, *{handle, count}): how often a WAV is played; 0, 0xff for none, or 19; inferred: from its code"
 0x08202936,thumb,aud_wav_signal_send,audio,L3,"int (thread, signal, *data): sends T_WAV a signal: 0 play, 1 stop, 2 pause, 3 go on, 5 go to a place, 6 position in a file, 0x101 to 0x103 a piece was decoded or read; 0, 14 without memory, 0xff without a thread; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x08202b24,thumb,aud_wav_position_set,audio,L2,"void (*player, ms): goes to a place, by the bytes of a millisecond; inferred: from its code"
-0x08202b38,thumb,aud_wav_progress_get,audio,L2,"int (*player): how far a WAV is, in bytes and ms, less what waits in the output; 0, or 0xff; inferred: from its code"
-0x08202cc8,thumb,aud_wav_information_read,audio,L3,"int (*player): reads the head of a WAV (0x08257ca4), and fills in rate, sides, length in ms and the kind of samples; 0, 8, 9 or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403fd0a, 0x0403ef9e, 0x080e4d84 first; inferred: the rest, from its code"
+0x08202b38,thumb,aud_wav_progress_get,audio,L3,"int (*player): how far a WAV is: whole seconds and bytes, of a file or memory, or ms for what the application hands in by and by, less what waits in the output; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0, calls 0x0403ef9e and 0x0806cb6a first; inferred: the rest, from its code"
+0x08202cc8,thumb,aud_wav_information_read,audio,L3,"int (*player): reads the head of a WAV (0x08257ca4), and fills in rate, sides, length in seconds and the kind of samples; 0, 8, 9 or 0xff; observed: tools/drivers.py ""app settings"" --module audio: returns 0x0, calls 0x0403fd0a and 0x0403ef9e first; inferred: the rest, from its code"
 0x08202eb8,thumb,audio_returns_0_202eb8,audio,L2,int (void): 0; inferred: from its code
 0x08202ebc,thumb,audio_returns_0_202ebc,audio,L2,int (void): 0; inferred: from its code
 0x08202ec0,thumb,audio_returns_0_202ec0,audio,L2,int (void): 0; inferred: from its code
 0x08202ec4,thumb,aud_wav_seek,audio,L2,"int (*player, *place): has T_WAV go to a place; 0, or 0xff; inferred: from its code"
-0x08202ee6,thumb,aud_wav_resume,audio,L2,"int (*player): has it go on; 0, or 0xff; inferred: from its code"
-0x08202f04,thumb,aud_wav_pause,audio,L2,"int (*player): has it pause, or says at once that it has when it doesn't run; inferred: from its code"
+0x08202ee6,thumb,aud_wav_resume,audio,L3,"int (*player): has it go on; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
+0x08202f04,thumb,aud_wav_pause,audio,L3,"int (*player): has it pause, or says at once that it has when it doesn't run; observed: tools/media_runs.py control: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
 0x08202f2c,thumb,aud_wav_stop,audio,L3,"int (*player): has it stop, or says so at once; observed: tools/media_runs.py wav: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
 0x08202f56,thumb,aud_wav_play,audio,L3,"int (*player): has it play, and counts the repeats; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08202936; inferred: the rest, from its code"
-0x08202f8a,thumb,aud_wav_unprepare,audio,L2,"int (*player): gives the faster processor back after playing; 0, or 0xff; inferred: from its code"
-0x08202fda,thumb,aud_wav_decoder_begin,audio,L2,"int (*player): makes this the WAV that is being decoded, by the ARM or the DSP (0x0820435a); inferred: from its code"
+0x08202f8a,thumb,aud_wav_unprepare,audio,L3,"int (*player): gives the faster processor back after playing; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0, calls 0x08257c98; inferred: the rest, from its code"
+0x08202fda,thumb,aud_wav_decoder_begin,audio,L3,"int (*player): makes this the WAV that is being decoded, by the ARM or the DSP (0x0820435a); observed: tools/media_runs.py control: returns 0x0, calls 0x0820435a; inferred: the rest, from its code"
 0x08203008,thumb,aud_wav_decoder_end,audio,L3,"int (*player): what 0x08202f8a does; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08257c98; inferred: the rest, from its code"
 0x08203058,thumb,aud_wav_reader_begin,audio,L3,"int (*player): what 0x08202fda does, for one that plays already, with T_WAV and its reader made first; observed: tools/media_runs.py wav: returns 0x0, calls 0x082043de; inferred: the rest, from its code"
 0x08203086,thumb,aud_wav_buffers_free,audio,L3,"int (*player): frees the buffers of a WAV; 0; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403ef9e; inferred: the rest, from its code"
@@ -874,8 +874,8 @@ address,kind,name,module,level,evidence
 0x0820363c,thumb,aud_wav_samples_give,audio,L3,"void (*left, *right, count, argument): takes what 0x082585b0 and the ADPCM decoders make, counts the time, and hands it to the output 160 samples at a time (0x080c9d98); observed: tools/media_runs.py wav: calls 0x0403ef9e, 0x080c9d98; inferred: the rest, from its code"
 0x08203f6a,thumb,aud_wav_open,audio,L3,"int (*player): opens a WAV: its data, 2 by 2,560 bytes for the output, 16 KB for a file or 2 KB for another source, and reads the head; 0, 14 without memory, or an error; observed: tools/media_runs.py wav: returns 0x0, calls 0x0403ef9e; inferred: the rest, from its code"
 0x08204112,thumb,aud_wav_register,audio,L3,"int (_, *outputs): registers the WAV player with the audio service under the name wav, with its rates, functions and extensions; its handle; observed: tools/media_runs.py wav: calls 0x0806c45e; inferred: the rest, from its code"
-0x082041ba,thumb,aud_wav_byte_position_set,audio,L2,"int (*player, place): goes to a byte of the data, back to the start of its block; 0, or 0xff; inferred: from its code"
-0x0820435a,thumb,aud_wav_dsp_begin,audio,L2,"int (*player, by_dsp): asks for a faster processor and notes the player for T_WAV; 0, or 0xff; inferred: from its code"
+0x082041ba,thumb,aud_wav_byte_position_set,audio,L3,"int (*player, place): goes to a byte of the data, back to the start of its block; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0, calls 0x0403ef9e and 0x0806cb6a first; inferred: the rest, from its code"
+0x0820435a,thumb,aud_wav_dsp_begin,audio,L3,"int (*player, by_dsp): asks for a faster processor and notes the player for T_WAV; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0, calls 0x08257c94; inferred: the rest, from its code"
 0x082043de,thumb,aud_wav_dsp_begin_keeping,audio,L3,"int (*player, by_dsp): the same, after making the thread for it; 0, or 0xff; observed: tools/media_runs.py wav: returns 0x0, calls 0x08257c94; inferred: the rest, from its code"
 0x0820448c,thumb,audio_returns_0_20448c,audio,L3,"int (void): +0x18 of the player NULL_CODEC: 0; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
 0x08204490,thumb,audio_returns_0_204490,audio,L3,"int (void): +0x1c: 0; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
@@ -917,15 +917,15 @@ address,kind,name,module,level,evidence
 0x08233772,thumb,audio_device_stop,audio,L3,"int (device, track, paused): ends it again: the track off, and +0xcc of the device when this was its last sound; 0, 2, or 0xff; observed: tools/drivers.py ""app settings"" --module audio: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x08233512 and 0x08233534 first; inferred: the rest, from its code"
 0x082338c0,thumb,audio_device_sound_add,audio,L3,"int (device, *sound): calls the device's function at +0x11c for a sound that starts, if it has one; its answer, or 0; observed: tools/drivers.py day --module audio: returns 0x0, calls 0x0806cb22 and 0x08233512; inferred: the rest, from its code"
 0x082338f0,thumb,audio_device_sound_remove,audio,L3,"int (*sound): calls the one at +0x120 when a sound stops or pauses and it was the device's last; 0, or 2; observed: tools/drivers.py ""app radio"" --module audio: writes 0x82003100 and 0x8200311c first, returns 0x0, calls 0x0806cb22 and 0x08233512 first; inferred: the rest, from its code"
-0x08233936,thumb,audio_device_pause,audio,L2,"int (device, track): a sound pauses: the track off, and +0xd0 of the device when this was its last; 0, 2, or 0xff; inferred: from its code"
+0x08233936,thumb,audio_device_pause,audio,L3,"int (device, track): a sound pauses: the track off, and +0xd0 of the device when this was its last; 0, 2, or 0xff; observed: tools/media_runs.py control: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x08233512 and 0x081e893e; inferred: the rest, from its code"
 0x08233a2c,thumb,audio_track_ring_set,audio,L3,"int (track, samples, *tuning): empties a track's ring and works out from a player's shares how many samples its three marks and the start are; 0, or 0xff; observed: tools/drivers.py day --module audio: returns 0xff; inferred: the rest, from its code"
-0x08233a96,thumb,audio_device_resume,audio,L2,"int (device, track, rate): a sound goes on: +0xd4 of the device if nothing else uses it; 0, 2, 0xff, or -1; inferred: from its code"
+0x08233a96,thumb,audio_device_resume,audio,L3,"int (device, track, rate): a sound goes on: +0xd4 of the device if nothing else uses it; 0, 2, 0xff, or -1; observed: tools/media_runs.py control: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x08233512 and 0x080ca39e first; inferred: the rest, from its code"
 0x08233b6c,thumb,audio_device_by_name_find,audio,L2,"uint (*name): the handle of the device with this name, or 0; inferred: from its code"
 0x08233b9a,thumb,audio_device_rate_ask,audio,L3,"uint (device, rate): which rate the device makes of one, by its function at +0x118; 0 below 8,000; observed: tools/drivers.py day --module audio: returns 0x7d00, calls 0x0806cb22 and 0x08233512 first; inferred: the rest, from its code"
 0x08233bd0,thumb,player_device_change,audio,L2,"int (*sound, device, playing): gives a sound another device: stops the old one, starts the new one with its own rate, moves the track and prepares the steps again; when that fails it goes back; 0, 19, or 0xff; inferred: from its code"
 0x08233f10,thumb,audio_track_on,audio,L3,"int (track): puts a track into the mix, except while 0x08233bd0 changes its device; 0, or 0xff; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
 0x08233f4c,thumb,audio_state_init,audio,L3,"int (void): the state of the service at 0x0438c5b0 at start: route 1, volume 4, no device in use; 4; observed: tools/drivers.py day --module audio: returns 0x4, calls 0x08233f4c; inferred: the rest, from its code"
-0x08233f7a,thumb,audio_track_is_on_get,audio,L2,"int (track, *on): whether it is in the mix; 0, or 0xff; inferred: from its code"
+0x08233f7a,thumb,audio_track_is_on_get,audio,L3,"int (track, *on): whether it is in the mix; 0, or 0xff; observed: tools/media_runs.py control: returns 0x0; inferred: the rest, from its code"
 0x08233f92,thumb,audio_route_set_do,audio,L3,"int (route): keeps the route and tells every device in use by its function at +0xd8; 0, or 0xff; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
 0x08233fd6,thumb,audio_route_set_for,audio,L2,"int (sound, route): the same for the device of one sound, or for all with 0; 0, 2, or 0xff; inferred: from its code"
 0x08234072,thumb,audio_route_get,audio,L3,"int (*route): 0 Handset, 1 Handsfree, 2 Headset, 3 Headfree, 5 BTHS; 0; observed: tools/drivers.py day --module audio: returns 0x0; inferred: the rest, from its code"
@@ -942,7 +942,7 @@ address,kind,name,module,level,evidence
 0x0823432a,thumb,audio_device_buffer_ask,audio,L2,"uint (device): how many samples its own buffer holds, by +0x110; 0 without; inferred: from its code"
 0x08234356,thumb,audio_device_delay_ask,audio,L3,"uint (device): how many ms it still plays after the last sample, by +0x114; 0 without; observed: tools/drivers.py ""app settings"" --module audio: returns 0x24, calls 0x08233512 and 0x081e87f0 first; inferred: the rest, from its code"
 0x08234382,thumb,audio_device_rate_get,audio,L3,"uint (device): the rate at which it runs, +0x138 of its record; observed: tools/drivers.py day --module audio: returns 0x7d00, calls 0x0806cb22 and 0x08233512; inferred: the rest, from its code"
-0x082343a8,thumb,outputs_vibration_set,audio,L2,"int (on): calls the function at +0x124 of each of up to 16 outputs; 0, or 0xff; observed: runs; inferred: the rest, from its code"
+0x082343a8,thumb,outputs_vibration_set,audio,L3,"int (on): calls the function at +0x124 of each of up to 16 outputs; 0, or 0xff; observed: tools/drivers.py day --module audio: writes 0x8200308c and 0x82003090 first, returns 0x0, calls 0x081e89a6; inferred: the rest, from its code"
 0x082343e6,thumb,audio_device_active_add,audio,L2,"void (*device): puts a device among the up to 16 in use, which a change of route or volume reaches; observed: tools/drivers.py day --module audio: runs; inferred: the rest, from its code"
 0x0823441c,thumb,audio_steps_init,audio,L2,"void (void): makes the empty list of steps at 0x04305c44; observed: tools/drivers.py day --module audio: runs; inferred: the rest, from its code"
 0x08234438,thumb,audio_step_register,audio,L3,"uint (*{name, text, _, _, functions[5]}): registers a step, which works on samples on their way from a player to its device; its handle, or 0; observed: tools/drivers.py day --module audio: returns a handle, calls 0x0806ca2a and 0x0806ca12 first; inferred: the rest, from its code"
@@ -955,20 +955,20 @@ address,kind,name,module,level,evidence
 0x08234746,thumb,audio_step_find,audio,L3,"void *(step): the record of a step, or 0; observed: tools/drivers.py day --module audio: returns an address; inferred: the rest, from its code"
 0x0823476c,thumb,audio_step_free,audio,L2,void (*record): frees it; inferred: from its code
 0x08234b48,arm,equalizer_band_set,audio,L2,"int (band, *settings, rate): changes one of five bands of the equalizer while a sound plays: brings the six gains down to 0 in eight steps of 1 ms, writes the band's filter, and brings them up again; 1, or 0 for no such band; inferred: from its code"
-0x08234ed0,arm,codec_sound_change,audio,L2,"int (*level_control, *filters, rate): gives the codec new settings while it plays: the last gain, the level control and the filters; observed: runs; inferred: the rest, from its code"
-0x08234f50,arm,codec_gains_change,audio,L2,"int (*gains): the digital gains of both DACs and of the side tone by 0x00020e96; 1; observed: runs; inferred: the rest, from its code"
-0x08234f90,arm,codec_sound_start,audio,L2,"int (_, *gains, *level_control, *filters, rate): sets the codec up for a sound: gains, level control, filters; with a mark in the settings no filters: their gains 0 and the filters off, so that the gains don't count then; observed: runs; inferred: the rest, from its code"
-0x082443f0,thumb,aud_mp3_demux_make,audio,L2,"void *(*reader, *queue, *{sound}, function, argument): the thread T_aud_demux (0x08244228), which takes one frame after the other out of the file; 0 without memory; inferred: from its code"
-0x08244492,thumb,aud_mp3_demux_free,audio,L2,void (*demux): ends it and frees it; inferred: from its code
-0x082444b0,thumb,aud_mp3_demux_run,audio,L2,"int (*demux): has it read; 0, or -1; inferred: from its code"
-0x082444da,thumb,aud_mp3_demux_stop,audio,L2,"int (*demux): has it stop, also when it waits for the file, and waits until it has; 0, or -1; inferred: from its code"
-0x08244534,thumb,aud_mp3_demux_seek,audio,L2,"int (*demux, *{kind, place}): works out the byte for a place and has it go there; 0, or -1; inferred: from its code"
+0x08234ed0,arm,codec_sound_change,audio,L3,"int (*level_control, *filters, rate): gives the codec new settings while it plays: the last gain, the level control and the filters; observed: tools/drivers.py day --module audio: writes 0x820031a8 and 0x8200304c first, returns 0x1, calls 0x00020e40 and 0x00020e68 first; inferred: the rest, from its code"
+0x08234f50,arm,codec_gains_change,audio,L3,"int (*gains): the digital gains of both DACs and of the side tone by 0x00020e96; 1; observed: tools/drivers.py day --module audio: writes 0x82003044 and 0x82003078 first, returns 0x1, calls 0x00020e96 and 0x0403d450; inferred: the rest, from its code"
+0x08234f90,arm,codec_sound_start,audio,L3,"int (_, *gains, *level_control, *filters, rate): sets the codec up for a sound: gains, level control, filters; with a mark in the settings no filters: their gains 0 and the filters off, so that the gains don't count then; observed: tools/drivers.py day --module audio: writes 0x82003044 and 0x8200307c first, returns 0x1, calls 0x00020e8a and 0x0403d3fc first; inferred: the rest, from its code"
+0x082443f0,thumb,aud_mp3_demux_make,audio,L3,"void *(*reader, *queue, *{sound}, function, argument): the thread T_aud_demux (0x08244228), which takes one frame after the other out of the file; 0 without memory; observed: tools/media_runs.py frames: returns an address; inferred: the rest, from its code"
+0x08244492,thumb,aud_mp3_demux_free,audio,L2,"void (*demux): ends it and frees it; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x082444b0,thumb,aud_mp3_demux_run,audio,L3,"int (*demux): has it read; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826bd00; inferred: the rest, from its code"
+0x082444da,thumb,aud_mp3_demux_stop,audio,L3,"int (*demux): has it stop, also when it waits for the file, and waits until it has; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080d60ee and 0x0826bd00; inferred: the rest, from its code"
+0x08244534,thumb,aud_mp3_demux_seek,audio,L3,"int (*demux, *{kind, place}): works out the byte for a place and has it go there; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0825786c; inferred: the rest, from its code"
 0x08244566,thumb,aud_mp3_demux_position_get,audio,L2,"int (*demux, *{kind, place}): where it is, in bytes (0) or ms (1); 0, or -1; inferred: from its code"
 0x082445c0,thumb,aud_decode_input_get,audio,L2,"int (_, *decoder, *frame): takes the next frame and gives the one before it back, for a decoder that asks for its input; no decoder here does; 0, or -1; inferred: from its code"
-0x082448c2,thumb,aud_mp3_decoder_make,audio,L2,"void *(*decoder, *output, *queue, *{sound}, function, argument): the thread T_AUD_decode (0x08244618), which has frames decoded and hands the samples on; 0 without memory; inferred: from its code"
-0x0824496a,thumb,aud_mp3_decoder_free,audio,L2,void (*decode): ends it and frees it; inferred: from its code
-0x08244988,thumb,aud_mp3_decoder_run,audio,L2,"int (*decode): has it start; 0, or -1; inferred: from its code"
-0x082449ac,thumb,aud_mp3_decoder_stop,audio,L2,"int (*decode): has it stop, and ends its waiting for buffers; 0, or -1; inferred: from its code"
+0x082448c2,thumb,aud_mp3_decoder_make,audio,L3,"void *(*decoder, *output, *queue, *{sound}, function, argument): the thread T_AUD_decode (0x08244618), which has frames decoded and hands the samples on; 0 without memory; observed: tools/media_runs.py frames: returns an address; inferred: the rest, from its code"
+0x0824496a,thumb,aud_mp3_decoder_free,audio,L2,"void (*decode): ends it and frees it; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x08244988,thumb,aud_mp3_decoder_run,audio,L3,"int (*decode): has it start; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x082449ac,thumb,aud_mp3_decoder_stop,audio,L3,"int (*decode): has it stop, and ends its waiting for buffers; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080d665c and 0x080d5f58; inferred: the rest, from its code"
 0x082449dc,thumb,aud_mp3_decoder_pause,audio,L2,"int (*decode): has it pause, in the same way; 0, or -1; inferred: from its code"
 0x08244a0c,thumb,aud_mp3_decoder_position_get,audio,L2,"ulonglong (*decode): the time of the frame it decoded last, in ms; inferred: from its code"
 0x08244a1e,thumb,aud_mp3_decoder_drop,audio,L2,"int (*decode): has it drop all frames and samples that wait; 0, or -1; inferred: from its code"
@@ -976,14 +976,14 @@ address,kind,name,module,level,evidence
 0x08244bf2,thumb,aud_dsp_speech_decode_begin,audio,L2,void (function): has the DSP begin to decode speech: what 6 of 0x04067448; its answer goes to the function; inferred: from its code
 0x08244c16,thumb,aud_dsp_speech_frame_decode,audio,L2,"void (*place, a, b, function): has it decode a frame there: what 7; inferred: from its code"
 0x08257430,thumb,aud_mp3_file_length_find,audio,L2,"uint (_, *info): how long an MP3 is, in ms: by the frames that its head Xing or VBRI counts, else by its bytes and the bits a second; inferred: from its code"
-0x082574d8,thumb,aud_mp3_file_frame_next,audio,L2,"int (*reader, *frame): the next whole frame: looks for a head, checks it and the one after it, and reads the frame with what the DSP wants to know: bytes, kilobits a second, sides, and how many bytes of its data lie in the frames before it; 0, 1 at the end, or -1; inferred: from its code"
+0x082574d8,thumb,aud_mp3_file_frame_next,audio,L3,"int (*reader, *frame): the next whole frame: looks for a head, checks it and the one after it, and reads the frame with what the DSP wants to know: bytes, kilobits a second, sides, and how many bytes of its data lie in the frames before it; 0, 1 at the end, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0827451c and 0x0826b7f4 first; inferred: the rest, from its code"
 0x08257796,thumb,aud_mp3_file_position_get,audio,L2,"int (*reader, *{kind, place}): where the reader is, in bytes (0) or ms (1); 0, or -1; inferred: from its code"
-0x0825786c,thumb,aud_mp3_file_position_set,audio,L2,"int (*reader, *{kind, place}): works out which byte belongs to a place, with the table of a Xing head when there is one; 0, or -1; inferred: from its code"
-0x082579c6,thumb,aud_mp3_file_reader_make,audio,L2,"void *(*source, *information): makes the reader of an MP3: a stream with 4,096 bytes, the tags, the first frame, the heads Xing and VBRI, and fills in rate, sides, length and texts; 0 without a frame; inferred: from its code"
-0x08257b60,thumb,aud_mp3_file_reader_free,audio,L2,int (*reader): frees it with its stream; 0; inferred: from its code
-0x08257b8c,thumb,aud_mp3_dsp_begin,audio,L2,"int (*decoder): +4: opens the DSP's channel for MP3 and has it get ready; 0, or -1; inferred: from its code"
-0x08257baa,thumb,aud_mp3_dsp_decode,audio,L2,"int (*decoder, *frame, *left, *right, *count): +8: has the DSP decode a whole frame; 0, or -1; inferred: from its code"
-0x08257bfa,thumb,aud_mp3_dsp_end,audio,L2,"int (*decoder): +0xc: closes the channel; 0, or -1; inferred: from its code"
-0x08257c0e,thumb,aud_mp3_dsp_free,audio,L2,int (*decoder): +0x10: frees it; 0; inferred: from its code
-0x08257c28,thumb,aud_mp3_dsp_make,audio,L2,"void *(*information): what talks to the DSP about MP3: five functions, and two sides in any case; 0 without memory; inferred: from its code"
+0x0825786c,thumb,aud_mp3_file_position_set,audio,L3,"int (*reader, *{kind, place}): works out which byte belongs to a place, with the table of a Xing head when there is one; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x082579c6,thumb,aud_mp3_file_reader_make,audio,L3,"void *(*source, *information): makes the reader of an MP3: a stream with 4,096 bytes, the tags, the first frame, the heads Xing and VBRI, and fills in rate, sides, length and texts; 0 without a frame; observed: tools/media_runs.py frames: returns an address, calls 0x0826bb82 and 0x0826bcba first; inferred: the rest, from its code"
+0x08257b60,thumb,aud_mp3_file_reader_free,audio,L3,"int (*reader): frees it with its stream; 0; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826bc6a; inferred: the rest, from its code"
+0x08257b8c,thumb,aud_mp3_dsp_begin,audio,L3,"int (*decoder): +4: opens the DSP's channel for MP3 and has it get ready; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080f2f68; inferred: the rest, from its code"
+0x08257baa,thumb,aud_mp3_dsp_decode,audio,L3,"int (*decoder, *frame, *left, *right, *count): +8: has the DSP decode a whole frame; 0, or -1; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x08257bfa,thumb,aud_mp3_dsp_end,audio,L3,"int (*decoder): +0xc: closes the channel; 0, or -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x080f2fe4; inferred: the rest, from its code"
+0x08257c0e,thumb,aud_mp3_dsp_free,audio,L3,"int (*decoder): +0x10: frees it; 0; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x08257c28,thumb,aud_mp3_dsp_make,audio,L3,"void *(*information): what talks to the DSP about MP3: five functions, and two sides in any case; 0 without memory; observed: tools/media_runs.py frames: returns an address; inferred: the rest, from its code"
 0x082a76c4,label,call_signal_tones,audio,L1,"inferred: twelve records of 0x2c bytes, how many tones and where their frequencies and times are; 0x081f0860 reads them"

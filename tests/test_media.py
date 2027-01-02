@@ -96,6 +96,30 @@ class Sounds(unittest.TestCase):
         self.assertEqual((len(data) - 22, data[-3:]), (size, b"\xff\x2f\x00"))
         self.assertIn(bytes([0, 0x90, 69, 100, 0x83, 0x60, 0x80, 69, 0]), data)
 
+    def test_how_loud_a_pitch_is(self):
+        both = [a + b for a, b in zip(media.tone(8000, 440, 200, 1000), media.tone(8000, 880, 200, 300))]
+        for pitch, wanted in (440, 1000), (880, 300), (660, 0):
+            self.assertAlmostEqual(media.loudness(both, pitch, 8000), wanted, delta=3)
+
+    def test_our_frames_of_mp3_have_the_length_that_their_head_says(self):
+        for kilobits, size in (32, 104), (128, 417), (320, 1044):
+            frames = media.mp3(3, kilobits)
+            self.assertEqual([len(f) for f in frames], [size] * 3)
+            self.assertEqual(frames[0][:2], bytes([0xff, 0xfb]))
+            self.assertEqual(frames[0][4:36], bytes(32))    # main_data_begin and all else is 0
+            self.assertNotIn(0xff, frames[0][2:])           # no other head inside
+        self.assertEqual(media.mp3(1, 128)[0][2] >> 4, 9)
+
+    def test_the_bytes_of_a_pair_change_places(self):
+        self.assertEqual(media.swapped(b"abcde"), b"badce")
+        self.assertEqual(media.swapped(media.swapped(b"abcd")), b"abcd")
+
+    def test_the_place_of_a_piece(self):
+        self.assertEqual(media.place_of([3, 4], [1, 2, 3, 4, 3, 4]), 2)
+        self.assertEqual(media.place_of([6], [1, 2, 6]), 2)
+        self.assertIsNone(media.place_of([4, 5], [1, 2, 3, 4]))
+        self.assertIsNone(media.place_of([], [1]))
+
     def test_the_pitch_of_a_tone(self):
         for pitch in 440, 880:
             found = media.pitch_of(media.tone(32000, pitch, 100), 32000)
