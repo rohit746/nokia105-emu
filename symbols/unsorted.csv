@@ -449,6 +449,7 @@ address,kind,name,module,level,evidence
 0x042fc590,label,,unsorted,L0,"inferred: 0x04032a6e uses what is there, by the code"
 0x042fc598,label,,unsorted,L0,"inferred: 0x04033a50 uses what is there, by the code"
 0x042fc5a8,label,,unsorted,L0,"inferred: 0x0403374e uses what is there, by the code"
+0x042fd080,label,,unsorted,L0,inferred: 0x081ab63c reads the byte there; 0x081ab57e writes it
 0x042fd404,label,,unsorted,L0,inferred: initialized directory of halfword keys and record array pointers read at 0x081cc6a2
 0x04300000,label,,unsorted,L0,inferred: from here on 0x00014458 maps the PSRAM in pages of 4 KB (tools/boot.py --map)
 0x0430079c,label,,unsorted,L0,"inferred: 0x04033d78 uses what is there, by the code"
@@ -584,6 +585,7 @@ address,kind,name,module,level,evidence
 0x04349ae0,label,,unsorted,L0,inferred: 0x080379c2 uses what is there
 0x0434ae6c,label,,unsorted,L0,inferred: 0x08037c94 uses what is there
 0x0434ae70,label,,unsorted,L0,inferred: 0x08037c9c uses what is there
+0x0434ae78,label,,unsorted,L0,inferred: 0x081cc504 returns the word there; no function was found that writes it
 0x0434aeca,label,,unsorted,L0,inferred: 0x081c1332 uses what is there
 0x0434cfe0,label,,unsorted,L0,inferred: 0x081c27fe uses what is there
 0x04356b84,label,,unsorted,L0,inferred: 0x08043848 uses what is there
@@ -646,6 +648,7 @@ address,kind,name,module,level,evidence
 0x0436b1e4,label,,unsorted,L0,"inferred: words in RAM, 32 bytes apart, that 0x081f9896 reads the row of its table from"
 0x0436ecbc,label,,unsorted,L0,inferred: 0x0807ff7e reads the 9 bytes of item 0x1c to here
 0x04372ad4,label,,unsorted,L0,inferred: 0x080ade78 and 0x080ae1b4 and 0x080ae200 use what is there
+0x043733a8,label,,unsorted,L0,inferred: 0x080b46c4 reads the word there; no function was found that writes it
 0x04375380,label,,unsorted,L0,"inferred: 0x0406351e uses what is there, by the code"
 0x043793f0,label,,unsorted,L0,"inferred: 0x04065108 uses what is there, by the code"
 0x04379494,label,,unsorted,L0,"inferred: 0x0406528c uses what is there, by the code"

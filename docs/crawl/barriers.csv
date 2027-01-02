@@ -1,0 +1,52 @@
+name,at,to,why,evidence
+not-in-the-main-menu,0x0808d930,0x081ad43c,only an entry of the main menu leads there that this phone's order of it doesn't have,"inferred: 0x0808d930 does it for the entry 0035; the order is item 0x2a8 of the storage, which 0x08039536 reads, and has 21 others"
+not-in-the-main-menu,0x0808d930,0x0804ce6a,the same,inferred: 0x0808d930 does it for the entry 0036
+not-in-the-main-menu,0x0808d930,0x0821efd4,the same,inferred: 0x0808d930 does it for the entry 0037
+not-in-the-main-menu,0x0808d930,0x08193a04,the same,inferred: 0x0808d930 does it for the entry 0039
+not-in-the-main-menu,0x0808d930,0x0817e67a,the same,inferred: 0x0808d930 does it for the entry 003c
+not-in-the-main-menu,0x0808d930,0x081d8804,the same,inferred: 0x0808d930 does it for the entry 003e
+not-in-the-main-menu,0x0808d930,0x081b5406,the same,inferred: 0x0808d930 does it for the entry 0042
+not-in-the-main-menu,0x0808d930,0x0808ddc0,the same: two small menus of an older home screen,inferred: 0x0808d930 opens their windows for the entries 002e and 002f
+not-in-the-main-menu,,0003/0012,the same,"observed: the main menu shows 16 entries at most and never this one; inferred: 0x08039792 makes the entries from the order, and item 0x2a8 doesn't have it"
+not-in-the-main-menu,,0003/0013,the same,"observed: the main menu shows 16 entries at most and never this one; inferred: 0x08039792 makes the entries from the order, and item 0x2a8 doesn't have it"
+not-in-the-main-menu,,0002/0012,the same,inferred: this group is the main menu in its other look and has the same order
+not-in-the-main-menu,,0002/0013,the same,inferred: this group is the main menu in its other look and has the same order
+no-options-in-a-box,,06:0004/*,the menu of a list of messages: this phone has it only while a message is read,"inferred: 0x081c2858 opens it when 0x081cc504 gives neither 0 nor 2; that reads 0x0434ae78, which no function was found to write, so it stays 0; observed: the left key does nothing there"
+no-options-in-a-box,,06:0005/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:000a/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:000b/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:000d/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:000e/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:0010/*,the same,inferred: 0x081c2858
+no-options-in-a-box,,06:0008/*,a part of such a menu,inferred: only the entries 06:0092 of those menus have it
+no-options-in-a-box,,06:0009/*,a part of such a menu,inferred: only the entries 06:0094 of those menus have it
+no-options-in-a-box,,06:001f/*,a part of such a menu,inferred: only the entry 06:00cd of 06:0005 has it
+no-pushed-messages,0x081c2858,0x0820d978,a note about a picture message among the messages: the phone never makes one,"inferred: the notes come from the file that 0x0820d3c8 reads at the start, and what writes it (0x0820d1d0) only marks or deletes one; of the ports of a message 0x080928e0 knows only those of contact cards and calendar entries; observed: a note sent over the made-up network is accepted and dropped"
+no-pushed-messages,0x081c2858,0x0820d9d0,a message with settings or a link among the messages: the phone never makes one,"inferred: they come from the file that 0x0820d5b2 reads at the start, and what writes it (0x0820d798) only deletes one"
+samples-off,0x0400fe4a,0x08041236,"the chip maker's recording of radio samples, for a key while it is on","inferred: 0x0818b208 says whether it is, from item 0xd1c, which only windows of the engineering menu switch on"
+no-options-in-a-box,0x081c539e,0x0818eccc,the same,inferred: 0x081c539e does it for the entry 06:00d3 of 06:001f
+samples-off,,0x08041236,the same,inferred: 0x0400fe4a and the engineering menu are all that call it
+touch-screen,0x0803a36a,0x08039f00,a pen on a sign of the status bar: this phone has no touch screen,"inferred: 0x0803a36a keeps it with a sign, for when that is touched"
+touch-screen,0x0803a36a,0x0803a296,the same,inferred: 0x0803a36a keeps it with another sign
+not-in-the-main-menu,,06:0002/*,an entry that no menu has,"inferred: 0x081c539e opens its window for 06:0001, which is in no group of docs/interface/menus.csv"
+hidden-always,,06:000c/06:008d,the phone always hides it,"observed: hidden each time the menu showed, for messages in each of the stored states 4 to 7; inferred: 0x081c78e0 hides it when a byte of the message is 5, and that was 5 for all of them"
+hidden-always,,21:0001/21:006c,the phone always hides it,"observed: hidden each time the menu showed, for games on trial and bought ones; inferred: 0x08053262 shows it only when the word at 0x043733a8 is neither 0 nor 5, and no function was found that writes it"
+hidden-always,,21:0002/21:006c,the same,the same
+hidden-always,,21:0003/21:006c,the same,the same
+always-kept,0x081c1b48,0x081c770c,the question whether to keep a message that is sent: this phone keeps each of them,"inferred: 0x081c1b48 asks when item 0x2d9 is 0; it is 1 at first, and only the window of 0x081c683c would change it, which nothing opens"
+second-call,0x08022648,0x080212dc,the options of two calls at once: the made-up network has one at a time (docs/NETWORK.md),inferred: 0x080212dc looks for a call on hold beside an active one
+second-card,,009a/7/0x04304840,"for a second SIM card, which the emulator has no slot for",inferred: 0x08220070 shows it only with two cards
+second-card,,26:0052/*,the same,"inferred: only 0x081da3cc opens it, the line that 0x08220070 leaves out"
+second-card,,26:005d/0/0x0821fc5a,the same,inferred: 0x0821fc5a adds it with two cards
+second-card,,26:005d/1/0x0821fc5a,the same,inferred: 0x0821fc5a adds it with two cards
+second-card,,26:005d/2/0x0821fc5a,the same,inferred: 0x0821fc5a adds it with two cards
+second-card,,26:005d/5/0x0821fc5a,the same,inferred: 0x0821fc5a adds it for the second card
+second-card,,26:005d/6/0x0821fc5a,the same,inferred: 0x0821fc5a adds it for the second card
+other-language,,009a/27/0x04304840,the lunar calendar: this phone has none of the languages with it,"inferred: 0x08220070 shows it only for the languages 2, 3, 9 and 0x4f; docs/RESOURCES.md has those of the phone"
+other-language,,12:0092/3/0x0801ed2c,the same,inferred: 0x0801ed2c asks for the language too
+service-numbers,,27:002c/9/0x0430492c,"numbers of the operator's services, which the made-up SIM card doesn't have (docs/SIM.md)",inferred: 0x080ea99a asks the card for them
+shadowed-code,,*#0000# language,another code comes first,"docs/interface/dial-codes.csv: the first table has *#0000# too, and 0x08014554 looks there first"
+shadowed-code,,*#7370# compared,another code comes first,docs/interface/dial-codes.csv: the first table has it too
+letters,,#PW+12345678+?# code,"it has letters, which can't be dialled",docs/interface/dial-codes.csv
+centre-note,0x081ab63c,0x081bd684,"a note about the message centre that waits for the keys to be unlocked, from which the left key leads to the old phone book","inferred: 0x081ab63c opens it when the byte at 0x042fd080 is set, and only the note itself sets that, by 0x081ab57e"
+no-options-in-a-box,0x081c539e,0x0818ed2c,the same,inferred: 0x081c539e does it for the entry 06:00d4 of 06:001f
