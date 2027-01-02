@@ -205,9 +205,9 @@ cell is, which one function counts for all (`0x0824d9fa`):
 
 | Rating | |
 |---:|---|
-| 0 | can't be used: too weak, barred, or looks false |
+| 0 | can't be used: barred, looks false, or too weak for a forbidden one |
 | 2 | emergency calls only: a forbidden network or area |
-| 3 | only if nothing better comes: failed lately, or of low priority |
+| 3 | only if nothing better comes: too weak, failed lately, or of low priority |
 | 4 | fits |
 
 - **The search** (observed, `0x0824c200`): after a sweep of all channels it tries the channels of an operator that the firmware has a list for, those
@@ -215,12 +215,13 @@ cell is, which one function counts for all (`0x0824d9fa`):
   the list has 24 channels (`0x082021a4`).
 - **Which blocks to read:** a cell sends each system information in certain frames (45.002 6.3.1.3), so the phone asks layer 1 for just those that are
   missing (`0x0824e4a6`) and gives a block up after four tries.
-- **C1 and C2** (observed, `0x082703cc`, `0x0827042a`) are those of 45.008 6.4. A cell must win five comparisons in a row, a second each. Going to another
+- **C1 and C2** (observed, `0x082703cc`, `0x0827042a`) are those of 45.008 6.4. A cell must win more than five comparisons in a row, a second apart. Going to another
   area costs what the cell asks for, going back within 15 s 5 dB more, and the cell just left is out for 6 s (`0x08270680`).
 - **A cell that fails** five times is no good for ten minutes (`0x0824f520`).
 - **Two exceptions** are in the code for networks of China: in 460 00 a very large offset brings a cell nothing, and one cell of 460 01 gets 10 dB less (`0x082704e2`).
-- **Cells that look false** (inferred): in country 460 the phone can mark a cell that wants an update every six minutes or never, comes from an old
-  network and has the number 10 or an offset of 98 dB (`0x08201908`). A marked cell isn't used. The check is behind a switch that no run has on.
+- **Cells that look false** (inferred, `0x08201908`): in country 460 the phone can mark a cell that wants an update every six minutes or never, one with the
+  number 10 and no packet data, or one with the number 10, an offset of 98 dB or more and an old network; anywhere, a cell with an empty list of neighbours.
+  A marked cell isn't used. The check is behind a switch that no run has on.
 - **Paging** (observed): which block is the phone's follows from the IMSI (`0x08200874`). When the network repeats its pages the phone learns how often and has layer 1 leave
   the repeats out (`0x0824f7fa`).
 
