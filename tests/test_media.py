@@ -39,6 +39,11 @@ class Pictures(unittest.TestCase):
         for a, b in zip(found.get_flattened_data(), self.image.get_flattened_data()):
             self.assertEqual([v >> 3 for v in a], [v >> 3 for v in b])
 
+    def test_our_bmp_of_32_bits_has_a_plain_head(self):
+        data = media.bmp(self.image, 32)
+        self.assertEqual(struct.unpack_from("<I", data, 14)[0], 40)
+        self.assertEqual(self.read(data)[1].tobytes(), self.image.tobytes())
+
     def test_a_run_ends_where_the_dots_change(self):
         self.assertEqual(list(media.runs([5, 5, 5, 1, 2, 3, 3, 3])), [[5, 5, 5], [1, 2, 3], [3, 3]])
         self.assertEqual(list(media.runs([1, 2])), [[1], [2]])

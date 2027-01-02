@@ -45,9 +45,9 @@ audio,0x040790e0,audio_play_done,log,0xaa800001 0x7ea5a5a5,0x04079146
 audio,0x0407915e,audio_record_done,log,0xaa000002 0x7ea5a5a5,0x04079186
 audio,0x0407915e,audio_record_done,log,0xaa800002 0x7ea5a5a5,0x040791c6
 audio,0x0800a422,audio_players_open,assert,,0x0800a478 0x0800a490 0x0800a4a8 0x0800a4c0 0x0800a4d8 0x0800a4f0 0x0800a508 0x0800a520 0x0800a538 0x0800a550 0x0800a568 0x0800a580 0x0800a598 0x0800a5b0 0x0800a5c8 0x0800a5e0 0x0800a5f8 0x0800a610 0x0800a628 0x0800a640 0x0800a660 0x0800a72e 0x0800a79a 0x0800a814 0x0800a8de
-audio,0x0800aa9e,voice_loopback_switch,assert,,0x0800aac6
+audio,0x0800aa9e,voice_process_switch,assert,,0x0800aac6
 audio,0x0800ab66,audio_loopback_test,assert,,0x0800ab92
-audio,0x0806173a,speech_mute_by_mode,assert,,0x0806176c
+audio,0x0806173a,speech_speaker_switch,assert,,0x0806176c
 audio,0x0806ca2a,audio_handle_new,assert,,0x0806ca38 0x0806ca42
 audio,0x0806cb22,audio_handle_check,assert,,0x0806cb2e 0x0806cb36
 audio,0x0806cef6,key_tone_player_register,assert,,0x0806cf0a
@@ -59,9 +59,9 @@ audio,0x080847ee,voice_player_register,assert,,0x08084802
 audio,0x080850f0,dsp_audio_service_init,assert,,0x0808516e
 audio,0x080c9a8a,audio_out_samples_process,assert,,0x080c9b56 0x080c9c1a 0x080c9c64
 audio,0x080c9d98,audio_out_samples_put,assert,,0x080c9ec4 0x080ca0c4 0x080ca10a
-audio,0x080ca12e,audio_out_open,assert,,0x080ca33a
+audio,0x080ca12e,audio_out_finish,assert,,0x080ca33a
 audio,0x080ca39e,audio_out_waiting_get,assert,,0x080ca3a6
-audio,0x080ca858,codec_mode_name_of_value,assert,,0x080ca860
+audio,0x080ca858,codec_record_name_of_route,assert,,0x080ca860
 audio,0x080ca97c,codec_record_nv_read,assert,,0x080ca9aa 0x080ca9c6 0x080ca9e6
 audio,0x080caa40,codec_record_nv_write,assert,,0x080caa6e 0x080caa8a 0x080caaaa
 audio,0x080cad10,speech_mode_name_get,assert,,0x080cad18
@@ -75,8 +75,8 @@ audio,0x081e84e2,aud_vb_play_buffer_give,assert,,0x081e8534
 audio,0x081e8ab0,aud_vb_record_callback_add,assert,,0x081e8aba 0x081e8ad2
 audio,0x081e8aee,aud_vb_record_callback_remove,assert,,0x081e8b06
 audio,0x081e8b58,aud_vb_record_read_do,assert,,0x081e8b6a
-audio,0x081ee7ac,audio_mode_set_request,log,0x20100115 *,0x081ee7ce
-audio,0x081ee7ac,audio_mode_set_request,log,0x20100116 *,0x081ee7da
+audio,0x081ee7ac,audio_route_set_request,log,0x20100115 *,0x081ee7ce
+audio,0x081ee7ac,audio_route_set_request,log,0x20100116 *,0x081ee7da
 audio,0x081ef090,aud_uplink_give,assert,,0x081ef0b4 0x081ef0c0 0x081ef0cc 0x081ef13a
 audio,0x081ef16a,aud_uplink_take,assert,,0x081ef17e 0x081ef18e 0x081ef19a 0x081ef1a6 0x081ef1b0
 audio,0x081ef3d2,aud_uplink_free,assert,,0x081ef3d8
@@ -117,10 +117,10 @@ audio,0x082045a2,aud_clone_open,assert,,0x082045a8
 audio,0x0820473a,aud_clone_register,assert,,0x08204758
 audio,0x08204ad0,aud_input_to_output_give,assert,,0x08204b4a
 audio,0x0822bf20,audio_mix,assert,,0x0822bf3a 0x0822bf6a 0x0822bf78 0x0822c058 0x0822c068
-audio,0x08233534,audio_device_stream_remove,assert,,0x08233568 0x0823358c
-audio,0x0823441c,audio_controllers_init,assert,,0x0823442c
-audio,0x08234438,audio_controller_register,assert,,0x0823444e
-audio,0x08234518,audio_controller_run,assert,,0x0823452c 0x08234536 0x0823453e 0x08234548 0x08234550
+audio,0x08233534,audio_device_track_remove,assert,,0x08233568 0x0823358c
+audio,0x0823441c,audio_steps_init,assert,,0x0823442c
+audio,0x08234438,audio_step_register,assert,,0x0823444e
+audio,0x08234518,audio_step_run,assert,,0x0823452c 0x08234536 0x0823453e 0x08234548 0x08234550
 battery,0x0001b39a,charge_state_switch,assert,,0x0001b3d4
 battery,0x0001ba56,charge_thread,assert,,0x0001bb06
 battery,0x0001bb12,charge_request,assert,,0x0001bb44

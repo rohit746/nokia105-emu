@@ -110,10 +110,13 @@ def runs(row):
 
 
 def bmp(image, bits, packed=False):
-    """A BMP of 4 bits, of 16 (5 for each colour), or of 8 in runs, which Pillow doesn't write."""
+    """A BMP of 4 bits, of 16 (5 for each colour), or of 8 in runs, which Pillow doesn't write, or of 32, which it
+    writes with one head or another, by its version."""
     across, down = image.size
     if bits == 16:
         palette, dots = b"", [r >> 3 << 10 | g >> 3 << 5 | b >> 3 for r, g, b in image.convert("RGB").get_flattened_data()]
+    elif bits == 32:
+        palette, dots = b"", [r << 16 | g << 8 | b for r, g, b in image.convert("RGB").get_flattened_data()]
     else:
         few = image.quantize(1 << bits)
         colours = few.getpalette("RGB") + [0] * (3 << bits)
@@ -127,7 +130,7 @@ def bmp(image, bits, packed=False):
                 data += bytes([len(run), run[0]] if len(set(run)) == 1 else [0, len(run), *run, 0])
             data += bytes([0, 0])
         else:
-            line = (struct.pack(f"<{across}H", *row) if bits == 16 else
+            line = (struct.pack(f"<{across}{'H' if bits == 16 else 'I'}", *row) if bits in (16, 32) else
                     bytes(a << 4 | b for a, b in zip(row[::2], [*row[1::2], 0])))
             data += line + bytes(-len(line) % 4)
     if packed:
@@ -373,7 +376,7 @@ class MediaRun(drivers.CaseRun):
         image = picture(64, 48)
         few = image.quantize(64)
         files = {
-            "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": coded(image.convert("RGBA"), "BMP"),
+            "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": bmp(image, 32),
             "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": bmp(image, 4), "BMP of 16 bits": bmp(image, 16), "BMP of 8 bits in runs": bmp(image, 8, True),
             "BMP of 1 bit": coded(image.convert("1"), "BMP"), "BMP of an odd width": coded(picture(37, 23), "BMP"),
             "GIF": coded(few, "GIF", interlace=0), "GIF with lines in turn": coded(few, "GIF", interlace=1),
