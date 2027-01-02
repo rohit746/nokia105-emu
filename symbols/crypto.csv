@@ -1,4 +1,8 @@
 address,kind,name,module,level,evidence
+0x080d4f20,thumb,md5_block,crypto,L2,"void (*state, *block): a block of 64 bytes of MD5, its four rounds; inferred: from its code"
+0x080d5644,thumb,md5_update,crypto,L2,"void (*context, *data, size): adds data to an MD5; inferred: from its code"
+0x080d56c6,thumb,md5_final,crypto,L2,void (*context): ends it: fills up the last block and writes the 16 bytes to +0x58; inferred: from its code
+0x080d5750,thumb,md5_init,crypto,L2,void (*context): starts an MD5 with its usual four numbers; inferred: from its code
 0x080d74fc,thumb,sha256_init,crypto,L1,inferred: from its code
 0x080d754c,thumb,sha256_block,crypto,L1,inferred: from its code
 0x080d99de,thumb,sha256_update,crypto,L1,inferred: from its code and what it calls
