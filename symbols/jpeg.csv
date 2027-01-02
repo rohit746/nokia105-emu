@@ -87,6 +87,7 @@ address,kind,name,module,level,evidence
 0x040a13b8,label,capture_functions,jpeg,L1,"observed: eight pairs of an interrupt of the picture block and its function: 0 to 6 and 10, from 0x0405a91c on"
 0x04303515,label,convert_is_taken,jpeg,L1,observed: 1 while the converter's caller has the picture block; 0x04059c14 sets it and 0x04059c44 clears it
 0x04305d70,label,jpeg_semaphores,jpeg,L1,"inferred: the handles of JPEG_DEC_ENC_SEMAP and, behind it, JPEG_FREE_RES_SEMAP, which 0x080cc586 makes"
+0x043072c8,label,jpeg_choice,jpeg,L1,inferred: a word that 0x08260bf4 writes and nothing reads
 0x043072d0,label,jpeg_source_function,jpeg,L1,"inferred: the function that reads a file for the library, which 0x08264936 keeps and 0x08264902 calls"
 0x043072f4,label,jpeg_thread_id,jpeg,L1,"inferred: the id of the task T_JPEG, -1 for none, as 0x0407a060 uses it"
 0x04308278,label,jpeg_thread_state,jpeg,L1,observed: the state of the picture that T_JPEG works on; 0x0407f8fc to 0x0407f9ec look at it
@@ -99,8 +100,8 @@ address,kind,name,module,level,evidence
 0x0438c68c,label,jpeg_decoder_state,jpeg,L1,"inferred: the driver's state of a decoding, 0x2cc bytes, cleared by 0x080cc29c"
 0x0438c958,label,jpeg_encoder_state,jpeg,L1,"inferred: the same of an encoding, 0x158 bytes, cleared by 0x080cc172"
 0x04397ba0,label,jpeg_encoder_tables,jpeg,L1,"inferred: the encoder's tables and sizes, 0x238 bytes, cleared by 0x0810692c"
-0x0800f774,thumb,capture_setup,jpeg,L2,"void (void): gives the picture block its camera's settings from the state at 0x0433377c (0x04059d84), and the four pins 0x8c00015c, 0x8c000170, 0x8c000164 and 0x8c000178 the function for that camera's bus; inferred: from its code"
-0x0800f8c4,thumb,capture_start,jpeg,L2,"void (kind, how): starts taking pictures with the block: state 3 (0x04059c7c), the camera's settings (0x04059d84), the sizes, formats and buffers (0x0405a394), then 0x04059800; inferred: from its code"
+0x0800f774,thumb,capture_setup,jpeg,L2,"void (void): gives the picture block its camera's settings from the state at 0x0433377c (0x04059d84), and the four pins 0x8c00015c, 0x8c000170, 0x8c000164 and 0x8c000178 the function for that camera's bus; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800f8c4,thumb,capture_start,jpeg,L2,"void (kind, how): starts taking pictures with the block: state 3 (0x04059c7c), the camera's settings (0x04059d84), the sizes, formats and buffers (0x0405a394), then 0x04059800; can't be reached (docs/MODULES.md); inferred: from its code"
 0x080102b6,thumb,convert_first_start,jpeg,L2,"void (void): starts converting a picture, or its first slice, from the settings at 0x0433377c: resets the converter (0x04059138), state 6, sizes, formats and buffers (0x0405a394), then 0x04059800; inferred: from its code"
 0x0801042a,thumb,convert_slice_start,jpeg,L2,"void (void): the same for the next slice, without the reset; inferred: from its code"
 0x080128b0,thumb,convert_slice_done,jpeg,L2,"void (*picture): the end of a slice: +0x16 has how many lines the converter gave so far, so those since the last time are new; copies them from the start of the buffer to behind the ones before, and starts the next slice (0x0801042a) while lines are missing; inferred: from its code"
