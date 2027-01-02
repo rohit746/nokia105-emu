@@ -1,0 +1,1453 @@
+start,path,windows,function,holds,functions,new
+bare,,0001,0x081854c6,,5378,5378
+bare,lsoft,0003 0001,0x08220190,list with 9,2486,292
+bare,select,0002 0001,0x0808d930,menu 0003 with 18,2583,107
+bare,rsoft,12:0003 0001,0x0801aa0e,list with 3,2480,37
+bare,call,0b:0041 0001,0x080528da,list with 0,2438,66
+bare,down,28:0004 0001,0x0804d866,,2638,74
+bare,left,06:0061 0001,0x081c940a,box of kind 1,2571,240
+bare,right,12:001d 0001,0x0801cb80,,2213,32
+bare,5,0006 0001,0x040357e6,"list with 0, box of kind 2, filled",2651,151
+bare,end,0009 0001,0x08050238,list with 2,2407,7
+bare,*!,28:0004 07:0001 0006,0x0804d866,,2951,102
+bare,end!,002c 0009 0001,0x08004ea0,,2885,109
+bare,# * 8 3 7 8 # 0 #,0f:0006 0001,0x08047094,menu 0f:002d with 6,2944,68
+bare,# # # # 1 1 1 1 #,0f:0008 0001,0x08045790,,2929,30
+bare,# * 8 3 7 8 # 3 #,0f:0040 0001,0x0803fbca,,2877,10
+bare,# * 8 3 7 8 # 4 #,0f:0023 0001,0x0803d560,,2910,31
+bare,# # # # 2 2 2 2 #,0f:0040 0001,0x0803f5fe,,2840,5
+bare,* # 0 0 0 0 #,28:0004 0001,0x0804d866,,3059,5
+bare,* # 6 7 7 4 #,0f:00a1 0001,0x0818d4a6,,2793,36
+bare,* # 0 7 #,0f:0003 0001,0x0818b86c,,2828,3
+bare,* # 3 3 4 4 #,0f:0004 0001,0x0818b910,,2802,6
+bare,# * 8 3 7 8 # 2 #,0f:001e 0001,0x081d492c,,2803,6
+bare,# * 8 3 7 8 # 5 #,0f:0056 0001,0x08040cc0,menu 0f:0014 with 2,2905,2
+bare,# * 7 8 6 6 4 6 4 6 8 #,0f:0095 0001,0x080436fe,,2922,14
+bare,# * 8 3 7 8 # 8 #,0f:00a2 0001,0x0818cfde,list with 10,2904,4
+bare,* # 7 3 7 0 #,28:0004 0001,0x0804d866,,3050,2
+bare,* # * # 1 2 3 4 # * # * call,0016 0001,0x08005198,,3064,52
+bare,* # 8 7 #,0f:00b3 0001,0x08045540,list with 6,2876,3
+bare,* # 8 8 2 8 #,0f:0040 0001,0x08044282,,2853,10
+bare,* # 7 3 7 3 8 7 #,22:0008 0001,0x082286c0,box of kind 4,2903,42
+bare,# # # # 7 7 7 7 # call,26:00d8 0001,0x0821ee24,box of kind 5,2860,15
+bare,* # 1 3 7 9 5 # call,21:000b 0001,0x080b436c,,2865,14
+bare,# # # # 8 8 8 8 # call,26:0132 0001,0x0817d950,list with 2,2882,7
+bare,lsoft; select,007d 0060 0001,0x081d6b8c,,2309,36
+bare,lsoft; right select,26:0001 0003 0001,0x080e995a,list with 9,2391,8
+bare,lsoft; rightx2 select,12:0003 0003 0001,0x0801aa0e,list with 3,2369,0
+bare,lsoft; rightx3 select,0003 0001,0x08220190,list with 9,2286,4
+bare,lsoft; rightx5 select,24:0001 0003 0001,0x080b1fd0,menu made by code with 5,2399,11
+bare,lsoft; rightx6 select,27:0029 0003 0001,0x0825d0c4,list with 7,2385,8
+bare,lsoft; rightx7 select,11:0001 0003 0001,0x08209188,,2283,22
+bare,lsoft; rightx8 select,26:0020 0003 0001,0x080ea128,list with 2,2389,3
+bare,select; select,0051 0002 0001,0x081c1072,list with 9,2490,9
+bare,select; right select,11:0025 0002 0001,0x081d47fa,list with 2,2349,2
+bare,select; rightx2 select,11:0001 0002 0001,0x08209188,,2252,0
+bare,select; rightx3 select,12:001d 0002 0001,0x0801cb80,,2189,1
+bare,select; rightx4 select,24:0001 0002 0001,0x080b1fd0,menu made by code with 5,2354,0
+bare,select; rightx5 select,26:0001 0002 0001,0x080e995a,list with 9,2523,0
+bare,select; rightx6 select,04:0001 04:0003 0002,0x08068040,,2346,63
+bare,select; rightx7 select,22:0001 0002 0001,0x08227e9e,menu made by code with 2,2435,12
+bare,select; rightx8 select,21:000a 0002 0001,0x080b3938,list with 1,2460,26
+bare,select; rightx9 select,21:000a 0002 0001,0x080b3938,list with 1,2458,1
+bare,select; rightx10 select,21:000a 0002 0001,0x080b3938,list with 1,2407,1
+bare,select; rightx11 select,0b:0040 0002 0001,0x080a2de6,list with 5,2468,13
+bare,select; rightx12 select,27:0001 0002 0001,0x080a9580,list with 7,2473,5
+bare,select; rightx13 select,12:0003 0002 0001,0x0801aa0e,list with 3,2457,0
+bare,rsoft; select,28:0005 12:0003 0001,0x080a64a0,"box of kind 4, filled",2648,68
+bare,rsoft; right select,12:0008 12:0003 0001,0x08019ab2,list with 2,2340,3
+bare,rsoft; rightx2 select,26:001a 12:0003 0001,0x0804fdf8,list with 4,2416,13
+bare,left; 1 2 3 4 5,06:0061 0001,0x081c940a,"box of kind 1, filled",2308,37
+bare,left; lsoft,06:0005 06:0061 0001,0x081c1e16,menu 06:0003 with 5,2326,11
+bare,left; call,28:0004 06:0061 0001,0x0804d866,,2207,0
+bare,left; *,02:0007 06:0061 0001,0x0809f6b4,,2200,13
+bare,right; lsoft,12:0091 12:001d 0001,0x0801ee32,list with 2,2334,5
+bare,5; lsoft,0007 0006 0001,0x04036042,menu made by code with 3,2347,26
+bare,5; #,28:0004 0006 0001,0x0804d866,,2440,7
+bare,end; down select,002c 0009 0001,0x08004ea0,,2315,6
+bare,*!; lsoft,07:0006 07:0001 0006,0x0804d866,,2417,1
+bare,# * 8 3 7 8 # 0 #; lsoft,0f:0008 0f:0006 0001,0x08045790,,2406,3
+bare,# * 8 3 7 8 # 0 #; right select,0f:0007 0f:0006 0001,0x080475b4,,2177,6
+bare,# * 8 3 7 8 # 0 #; rightx2 select,0f:0006 0001,0x08047094,menu 0f:002e with 12,2104,2
+bare,# * 8 3 7 8 # 0 #; rightx3 select,0f:0008 0f:0006 0001,0x08045790,,2333,0
+bare,# * 8 3 7 8 # 0 #; rightx4 select,0f:0027 0f:0006 0001,0x0803d7cc,,2250,4
+bare,# * 8 3 7 8 # 0 #; rightx5 select,0f:0040 0f:0006 0001,0x08044282,,2277,1
+bare,# # # # 1 1 1 1 #; lsoft,0f:0009 0001,0x08045bb2,,1987,11
+bare,# * 8 3 7 8 # 5 #; lsoft,0f:005f 0001,0x08040aea,,2140,1
+bare,# * 8 3 7 8 # 5 #; right select,0f:0061 0f:0056 0001,0x08040da2,list with 2,2278,6
+bare,* # 8 7 #; lsoft,0f:00b4 0f:00b3 0001,0x08044ca6,,2320,4
+bare,* # 8 7 #; right select,0f:00b4 0f:00b3 0001,0x08044ca6,,2425,5
+bare,* # 8 7 #; rightx2 select,0f:00b4 0f:00b3 0001,0x08044ca6,,2423,0
+bare,* # 8 7 #; rightx3 select,0f:00b4 0f:00b3 0001,0x08044ca6,,2362,24
+bare,* # 8 7 #; rightx4 select,0f:00b4 0f:00b3 0001,0x08044ca6,,2310,0
+bare,* # 8 7 #; rightx5 select,0f:00b5 0f:00b3 0001,0x0804549a,list with 5,2341,2
+bare,* # 7 3 7 3 8 7 #; 1 2 3 4 5,22:0008 0001,0x082286c0,"box of kind 4, filled",2286,0
+bare,* # 7 3 7 3 8 7 #; lsoft,28:0004 22:0008 0001,0x0804d866,,2289,7
+bare,# # # # 7 7 7 7 # call; 1 2 3 4 5,26:00d8 0001,0x0821ee24,"box of kind 5, filled",2234,2
+bare,# # # # 7 7 7 7 # call; 1 2 3 4,26:00d8 0001,0x0821ee24,"box of kind 5, filled",2232,0
+bare,# # # # 8 8 8 8 # call; lsoft,26:0133 26:0132 0001,0x0817e3aa,,2161,4
+bare,# # # # 8 8 8 8 # call; right select,26:0134 26:0132 0001,0x0817e5ca,list with 0,2185,5
+bare,lsoft; select; end,0060 0001,0x0821db28,list with 0,1746,6
+bare,lsoft; right select; select,26:0002 26:0001 0003,0x0821f68e,list with 6,2511,21
+bare,lsoft; right select; right select,26:000b 26:0001 0003,0x080fcd38,list with 4,2504,9
+bare,lsoft; right select; rightx2 select,26:0037 26:0001 0003,0x080fdaf4,list with 5,2395,4
+bare,lsoft; right select; rightx3 select,26:001a 26:0001 0003,0x0804fdf8,list with 4,2414,0
+bare,lsoft; right select; rightx4 select,26:0036 26:0001 0003,0x0825bf4c,list with 2,2357,7
+bare,lsoft; right select; rightx5 select,26:0024 26:0001 0003,0x080fd986,list with 4,2435,9
+bare,lsoft; right select; rightx6 select,26:0012 26:0001 0003,0x0821fe24,list with 2,2398,7
+bare,lsoft; right select; rightx7 select,26:0020 26:0001 0003,0x080ea128,list with 2,2380,0
+bare,lsoft; right select; rightx8 select,28:0004 26:0001 0003,0x0804d866,,2840,95
+bare,lsoft; rightx5 select; lsoft,24:0002 24:0001 0003,0x080b2372,,1933,36
+bare,lsoft; rightx5 select; right select,24:0004 24:0001 0003,0x080b285c,,2199,2
+bare,lsoft; rightx5 select; rightx2 select,24:0006 24:0001 0003,0x080b21a0,menu made by code with 6,2357,2
+bare,lsoft; rightx5 select; rightx3 select,24:0003 24:0001 0003,0x080b2572,,2326,1
+bare,lsoft; rightx5 select; rightx4 select,24:0008 24:0001 0003,0x080b2964,menu made by code with 2,2323,3
+bare,lsoft; rightx6 select; lsoft,27:0005 27:0029 0003,0x0825ce06,list with 1,2418,7
+bare,lsoft; rightx7 select; up,11:0001 0003 0001,0x08209188,,1954,3
+bare,lsoft; rightx8 select; select,26:0021 26:0020 0003,0x0827bee0,list with 25,2420,5
+bare,lsoft; rightx8 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 8,2402,2
+bare,select; select; select,06:0061 0051 0002,0x081c940a,box of kind 1,2565,4
+bare,select; select; right select,28:0004 0051 0002,0x0804d866,,2305,2
+bare,select; select; rightx2 select,28:0004 0051 0002,0x0804d866,,2306,0
+bare,select; select; rightx3 select,28:0004 0051 0002,0x0804d866,,2266,0
+bare,select; select; rightx4 select,06:006c 0051 0002,0x081ca30c,list with 1,2354,3
+bare,select; select; rightx5 select,28:0004 0051 0002,0x0804d866,,2214,0
+bare,select; select; rightx6 select,06:0013 06:0012 0051,0x0808e84a,list with 5,2455,89
+bare,select; select; rightx7 select,28:0004 0051 0002,0x0804d866,,2255,0
+bare,select; select; rightx8 select,28:0004 0051 0002,0x0804d866,,2257,0
+bare,select; right select; select,28:0004 0002 0001,0x0804d866,,2753,0
+bare,select; rightx2 select; up,11:0001 0002 0001,0x08209188,,1993,0
+bare,select; rightx6 select; select,04:0002 04:0003 0002,0x0806b3ac,,2265,4
+bare,select; rightx7 select; lsoft,28:0004 22:0001 0002,0x0804d866,,2340,2
+bare,select; rightx7 select; right select,23:0002 22:0001 0002,0x08228c96,,2076,31
+bare,select; rightx8 select; lsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0003 with 4,2377,12
+bare,select; rightx9 select; lsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0001 with 6,2407,2
+bare,select; rightx10 select; lsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0002 with 6,2487,2
+bare,select; rightx11 select; select,28:0004 0b:0040 0002,0x0804d866,,2622,0
+bare,select; rightx11 select; right select,28:0004 0b:0040 0002,0x0804d866,,2635,1
+bare,select; rightx11 select; rightx2 select,28:0004 0b:0040 0002,0x0804d866,,2659,1
+bare,select; rightx11 select; rightx3 select,0b:0042 0b:0040 0002,0x080a2de6,list with 4,2601,1
+bare,select; rightx11 select; rightx4 select,28:0004 0b:0040 0002,0x0804d866,,2184,1
+bare,select; rightx12 select; select,28:0004 27:0001 0002,0x0804d866,,2715,0
+bare,select; rightx12 select; right select,27:0029 27:0001 0002,0x0825d0c4,list with 7,2580,0
+bare,select; rightx12 select; rightx2 select,27:0018 27:0001 0002,0x0804e3be,box of kind 1,2756,30
+bare,select; rightx12 select; rightx3 select,27:001a 27:0001 0002,0x080a3132,list with 1,2366,8
+bare,select; rightx12 select; rightx4 select,27:001c 27:0001 0002,0x080a3132,list with 2,2273,2
+bare,select; rightx12 select; rightx5 select,27:0002 27:0001 0002,0x0825c444,list with 2,2486,8
+bare,select; rightx12 select; rightx6 select,27:000d 27:0001 0002,0x080a2de6,list with 1,2437,1
+bare,rsoft; select; select,28:0004 12:0003 0001,0x0804d866,,2703,6
+bare,rsoft; right select; select,28:0004 12:0003 0001,0x0804d866,,2613,2
+bare,rsoft; right select; right select,26:0007 12:0008 12:0003,0x080ea4b8,list with 5,2418,9
+bare,rsoft; rightx2 select; select,26:001b 26:001a 12:0003,0x080a757c,list with 2,2435,4
+bare,rsoft; rightx2 select; right select,28:0005 26:001a 12:0003,0x080a64a0,"box of kind 4, filled",2695,1
+bare,rsoft; rightx2 select; rightx2 select,26:001e 26:001a 12:0003,0x080a2de6,list with 2,2331,1
+bare,rsoft; rightx2 select; rightx3 select,26:001f 26:001a 12:0003,0x080a2de6,list with 3,2330,1
+bare,left; lsoft; select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 2,2402,3
+bare,left; lsoft; rightx3 select,06:007b 06:0005 06:0061,0x081cc21e,list with 4,2387,7
+bare,right; lsoft; select,28:0003 12:0091 12:001d,0x0804e04e,box of kind 1,2543,11
+bare,right; lsoft; right select,28:0005 12:0091 12:001d,0x080a64a0,"box of kind 4, filled",2726,1
+bare,5; lsoft; right select,27:001a 0007 0006,0x080a3132,list with 1,2469,2
+bare,5; lsoft; rightx2 select,27:0010 0007 0006,0x0804d866,,2600,2
+bare,*!; lsoft; select,07:0010 07:0006 07:0001,0x0804d866,,2438,22
+bare,*!; lsoft; rsoft,07:0001 0006 0001,0x0821a9f2,,1965,20
+bare,# * 8 3 7 8 # 0 #; lsoft; lsoft,0f:0009 0f:0006 0001,0x08045bb2,,1974,0
+bare,# * 8 3 7 8 # 0 #; rightx2 select; right select,0f:0009 0f:0006 0001,0x08045bb2,,2193,0
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx2 select,0f:0010 0f:0006 0001,0x08046452,,2526,1
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx3 select,0f:000a 0f:0006 0001,0x08046086,,2152,2
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx4 select,0f:000f 0f:0006 0001,0x08047650,,2531,1
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx5 select,0f:000e 0f:0006 0001,0x08046314,,2310,1
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx6 select,0f:0012 0f:0006 0001,0x08046770,,2535,277
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx7 select,0f:0013 0f:0006 0001,0x0804681e,,2576,1
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx8 select,0f:0011 0f:0006 0001,0x080465dc,,2387,1
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx9 select,0f:004b 0f:0006 0001,0x080469ca,,2484,3
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx10 select,0f:0074 0f:0006 0001,0x08046cf8,,2278,3
+bare,# * 8 3 7 8 # 0 #; rightx2 select; rightx11 select,0f:000b 0f:0006 0001,0x0804700c,,2193,2
+bare,# * 8 3 7 8 # 5 #; lsoft; lsoft,0f:0060 0001,0x08040b7e,,2064,2
+bare,* # 8 7 #; rightx5 select; lsoft,0f:00b6 0f:00b5 0f:00b3,0x0804512a,"box of kind 4, filled",2456,1
+bare,* # 8 7 #; rightx5 select; right select,0f:00b7 0f:00b5 0f:00b3,0x08045204,"box of kind 4, filled",2617,1
+bare,* # 8 7 #; rightx5 select; rightx2 select,0f:00b8 0f:00b5 0f:00b3,0x080452a8,"box of kind 4, filled",2665,1
+bare,* # 8 7 #; rightx5 select; rightx3 select,0f:00b9 0f:00b5 0f:00b3,0x0804534e,"box of kind 4, filled",2666,1
+bare,* # 8 7 #; rightx5 select; rightx4 select,0f:00ba 0f:00b5 0f:00b3,0x080453f4,"box of kind 4, filled",2689,1
+bare,* # 7 3 7 3 8 7 #; 1 2 3 4 5; down,22:0008 0001,0x082286c0,"box of kind 4, filled",2370,0
+bare,# # # # 7 7 7 7 # call; 1 2 3 4 5; lsoft,0013 26:00d8 0001,0x08005198,,2377,6
+bare,# # # # 8 8 8 8 # call; right select; lsoft,28:0004 26:0134 26:0132,0x0804d866,,2405,5
+bare,lsoft; right select; select; select,26:0005 26:0002 26:0001,0x080ea4b8,list with 6,2403,4
+bare,lsoft; right select; select; down select,28:0004 26:0002 26:0001,0x0804d866,,2337,3
+bare,lsoft; right select; select; downx2 select,26:0008 26:0002 26:0001,0x080ea4b8,list with 3,2364,2
+bare,lsoft; right select; select; downx3 select,26:0003 26:0002 26:0001,0x080ea4b8,list with 4,2368,2
+bare,lsoft; right select; select; downx4 select,28:0004 26:0002 26:0001,0x0804d866,,2460,1
+bare,lsoft; right select; select; downx5 select,26:0009 26:0002 26:0001,0x080ea4b8,list with 2,2580,1
+bare,lsoft; right select; right select; select,26:000c 26:000b 26:0001,0x0825ba34,,2453,74
+bare,lsoft; right select; right select; right select,26:000e 26:000b 26:0001,0x0828d30c,list with 2,2398,11
+bare,lsoft; right select; right select; rightx2 select,26:0011 26:000b 26:0001,0x080a2de6,list with 3,2372,1
+bare,lsoft; right select; right select; rightx3 select,26:0010 26:000b 26:0001,0x08105440,list with 2,2500,3
+bare,lsoft; right select; rightx2 select; select,26:0038 26:0037 26:0001,0x080a7cc2,list with 3,2384,3
+bare,lsoft; right select; rightx4 select; select,26:004a 26:0036 26:0001,0x080a2de6,list with 2,2541,2
+bare,lsoft; right select; rightx4 select; right select,27:000d 26:0036 26:0001,0x080a2de6,list with 1,2576,1
+bare,lsoft; right select; rightx5 select; select,26:0025 26:0024 26:0001,0x08050042,list with 14,2685,12
+bare,lsoft; right select; rightx5 select; right select,26:0026 26:0024 26:0001,0x081058b4,list with 2,2617,8
+bare,lsoft; right select; rightx5 select; rightx2 select,26:002d 26:0024 26:0001,0x080a2de6,list with 2,2613,1
+bare,lsoft; right select; rightx5 select; rightx3 select,28:0003 26:0024 26:0001,0x0804e04e,box of kind 1,2679,2
+bare,lsoft; right select; rightx6 select; select,28:0002 26:0012 26:0001,0x0804d01e,box of kind 5,2731,9
+bare,lsoft; right select; rightx6 select; right select,26:0016 26:0012 26:0001,0x080a2de6,list with 1,2616,4
+bare,lsoft; rightx5 select; lsoft; rsoft,24:0001 0003 0001,0x080b1fd0,menu made by code with 6,2522,2
+bare,lsoft; rightx5 select; right select; lsoft,28:0004 24:0001 0003,0x0804d866,,2775,0
+bare,lsoft; rightx5 select; rightx3 select; lsoft,0013 24:0003 24:0001,0x08005198,,2355,0
+bare,lsoft; rightx5 select; rightx4 select; lsoft,28:0004 24:0001 0003,0x0804d866,,2712,0
+bare,lsoft; rightx6 select; lsoft; lsoft,28:0004 27:0005 27:0029,0x0804d866,,2498,8
+bare,lsoft; rightx8 select; select; select,26:0021 26:0020 0003,0x0827bee0,list with 25,2477,0
+bare,lsoft; rightx8 select; right select; select,26:0023 26:0020 0003,0x080a2de6,list with 4,2654,2
+bare,select; select; select; 1 2 3 4 5,06:0061 0051 0002,0x081c940a,"box of kind 1, filled",2259,0
+bare,select; select; select; lsoft,06:0005 06:0061 0051,0x081c1e16,menu 06:0003 with 5,2327,0
+bare,select; select; select; call,28:0004 06:0061 0051,0x0804d866,,2207,0
+bare,select; select; select; *,02:0007 06:0061 0051,0x0809f6b4,,2201,0
+bare,select; select; rightx4 select; lsoft,06:006d 06:006c 0051,0x081ca3e8,menu 06:0026 with 1,2353,2
+bare,select; select; rightx6 select; select,28:0004 06:0012 0051,0x0804d866,,2470,2
+bare,select; select; rightx6 select; right select,06:007c 06:0012 0051,0x0808ed62,menu 06:002a with 3,2568,2
+bare,select; select; rightx6 select; rightx2 select,06:007c 06:0012 0051,0x0808ed62,menu 06:002a with 2,2597,0
+bare,select; rightx6 select; select; select,04:0003 0002 0001,0x080685e8,list with 6,2484,4
+bare,select; rightx7 select; right select; lsoft,0013 23:0002 22:0001,0x08005198,,1677,5
+bare,select; rightx8 select; lsoft; lsoft,21:0016 21:0001 21:000a,0x080b826a,,2374,61
+bare,select; rightx8 select; lsoft; right select,21:0002 21:0001 21:000a,0x080537f2,,2542,2
+bare,select; rightx8 select; lsoft; rightx2 select,21:0004 21:0001 21:000a,0x08053a16,list with 2,2596,2
+bare,select; rightx8 select; lsoft; rightx3 select,21:0003 21:0001 21:000a,0x08053b0c,,2193,2
+bare,select; rightx9 select; lsoft; lsoft,21:0014 21:0001 21:000a,0x080b5d20,,2352,15
+bare,select; rightx9 select; lsoft; right select,21:0014 21:0001 21:000a,0x080b5d20,,2083,0
+bare,select; rightx9 select; lsoft; rightx2 select,21:0014 21:0001 21:000a,0x080b5d20,,2003,0
+bare,select; rightx9 select; lsoft; rightx3 select,21:0002 21:0001 21:000a,0x080537f2,,2474,0
+bare,select; rightx9 select; lsoft; rightx4 select,21:0004 21:0001 21:000a,0x08053a16,list with 2,2451,0
+bare,select; rightx9 select; lsoft; rightx5 select,21:0003 21:0001 21:000a,0x08053b0c,,2392,0
+bare,select; rightx10 select; lsoft; lsoft,21:0015 21:0001 21:000a,0x08229826,,2186,27
+bare,select; rightx10 select; lsoft; right select,21:0015 21:0001 21:000a,0x08229826,,1994,0
+bare,select; rightx10 select; lsoft; rightx2 select,21:0015 21:0001 21:000a,0x08229826,,2136,0
+bare,select; rightx11 select; rightx3 select; select,28:0004 0b:0040 0002,0x0804d866,,2659,2
+bare,select; rightx12 select; rightx2 select; 1 2 3 4 5,27:0018 27:0001 0002,0x0804e3be,"box of kind 1, filled",2304,10
+bare,select; rightx12 select; rightx2 select; select,28:0004 27:0001 0002,0x0804d866,,2670,6
+bare,select; rightx12 select; rightx2 select; *,02:0007 27:0018 27:0001,0x0809f6b4,,2336,2
+bare,select; rightx12 select; rightx3 select; select,27:0018 27:001a 27:0001,0x0804e3be,box of kind 1,2565,8
+bare,select; rightx12 select; rightx4 select; select,28:0004 27:001c 27:0001,0x0804d866,,2323,1
+bare,select; rightx12 select; rightx4 select; right select,27:001a 27:001c 27:0001,0x080a3132,list with 1,2388,0
+bare,select; rightx12 select; rightx5 select; select,27:0003 27:0002 27:0001,0x080a2de6,list with 2,2265,2
+bare,select; rightx12 select; rightx5 select; right select,27:000c 27:0002 27:0001,0x080a2de6,list with 1,2293,7
+bare,select; rightx12 select; rightx6 select; lsoft,27:000f 27:000d 27:0001,0x080a2de6,list with 1,2256,1
+bare,rsoft; select; select; lsoft,28:0005 12:0003 0001,0x080a64a0,"box of kind 4, filled",2658,7
+bare,rsoft; rightx2 select; select; select,28:0005 26:001b 26:001a,0x080a64a0,"box of kind 4, filled",2680,1
+bare,rsoft; rightx2 select; select; right select,26:001c 26:001b 26:001a,0x080a2de6,list with 2,2371,1
+bare,rsoft; rightx2 select; right select; select,28:0004 26:001a 12:0003,0x0804d866,,2681,1
+bare,rsoft; rightx2 select; rightx2 select; select,28:0004 26:001a 12:0003,0x0804d866,,2606,1
+bare,rsoft; rightx2 select; rightx3 select; select,28:0004 26:001a 12:0003,0x0804d866,,2769,2
+bare,left; lsoft; select; select,06:0072 06:0071 06:0005,0x081cad70,box of kind 2,2448,3
+bare,left; lsoft; select; right select,02:0007 06:0071 06:0005,0x0809f6b4,,2265,0
+bare,right; lsoft; select; 1 2 3 4 5,28:0003 12:0091 12:001d,0x0804e04e,"box of kind 1, filled",2238,0
+bare,right; lsoft; select; select,12:002a 28:0003 12:0091,0x0809dc68,list with 2,2358,3
+bare,right; lsoft; select; *,02:0007 28:0003 12:0091,0x0809f6b4,,2203,0
+bare,*!; lsoft; select; end,0001,0x081854c6,,2845,2
+bare,*!; lsoft; rsoft; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 6,1955,2
+bare,*!; lsoft; rsoft; *,07:0012 07:0001 0006,0x0821c988,,1790,4
+bare,# * 8 3 7 8 # 5 #; lsoft; lsoft; lsoft,0f:0012 0001,0x08040bec,,2754,2
+bare,lsoft; right select; select; select; select,28:0004 26:0002 26:0001,0x0804d866,,2787,2
+bare,lsoft; right select; select; downx2 select; select,28:0004 26:0002 26:0001,0x0804d866,,2830,1
+bare,lsoft; right select; select; downx3 select; select,28:0004 26:0002 26:0001,0x0804d866,,2829,2
+bare,lsoft; right select; select; downx3 select; rightx2 select,26:0004 26:0003 26:0002,0x080ea4b8,list with 5,2419,3
+bare,lsoft; right select; select; downx5 select; select,28:0004 26:0002 26:0001,0x0804d866,,2478,1
+bare,lsoft; right select; right select; select; select,26:000d 26:000c 26:000b,0x080a6858,list with 4,2648,9
+bare,lsoft; right select; right select; right select; select,28:0004 26:000b 26:0001,0x0804d866,,2831,2
+bare,lsoft; right select; right select; right select; down lsoft,26:000f 26:000e 26:000b,0x080a2de6,list with 5,2597,2
+bare,lsoft; right select; right select; rightx2 select; select,28:0004 26:000b 26:0001,0x0804d866,,2820,1
+bare,lsoft; right select; right select; rightx3 select; select,28:0004 26:000b 26:0001,0x0804d866,,2516,1
+bare,lsoft; right select; rightx2 select; select; select,28:0004 26:0038 26:0037,0x0804d866,,2596,1
+bare,lsoft; right select; rightx2 select; select; right select,26:0002 26:0038 26:0037,0x0821f68e,list with 6,2690,2
+bare,lsoft; right select; rightx2 select; select; rightx2 select,28:0005 26:0038 26:0037,0x080a64a0,"box of kind 4, filled",2651,0
+bare,lsoft; right select; rightx4 select; select; select,28:0004 26:0036 26:0001,0x0804d866,,2512,1
+bare,lsoft; right select; rightx5 select; select; select,28:0004 26:0024 26:0001,0x0804d866,,2536,4
+bare,lsoft; right select; rightx5 select; right select; select,26:0027 26:0026 26:0024,0x080a2de6,list with 2,2430,2
+bare,lsoft; right select; rightx5 select; right select; right select,28:0002 26:0026 26:0024,0x0804d01e,box of kind 5,2588,1
+bare,lsoft; right select; rightx5 select; rightx2 select; select,28:0004 26:0024 26:0001,0x0804d866,,2643,1
+bare,lsoft; right select; rightx5 select; rightx3 select; 1 2 3 4 5,28:0003 26:0024 26:0001,0x0804e04e,"box of kind 1, filled",2297,0
+bare,lsoft; right select; rightx5 select; rightx3 select; lsoft,26:002f 28:0003 26:0024,0x080a2de6,list with 2,2480,1
+bare,lsoft; right select; rightx5 select; rightx3 select; *,02:0007 28:0003 26:0024,0x0809f6b4,,2331,0
+bare,lsoft; right select; rightx6 select; select; 1 2 3 4 5,28:0002 26:0012 26:0001,0x0804d01e,"box of kind 5, filled",2299,0
+bare,lsoft; right select; rightx6 select; select; select,28:0004 28:0002 26:0012,0x0804d866,,2324,2
+bare,lsoft; right select; rightx6 select; right select; select,28:0002 26:0016 26:0012,0x0804d01e,box of kind 5,2586,1
+bare,lsoft; rightx5 select; lsoft; rsoft; right select,24:0002 24:0001 0003,0x080b2372,,1803,0
+bare,lsoft; rightx5 select; lsoft; rsoft; rightx2 select,24:0004 24:0001 0003,0x080b285c,,2216,0
+bare,lsoft; rightx5 select; lsoft; rsoft; rightx3 select,24:0006 24:0001 0003,0x080b21a0,menu made by code with 6,2442,0
+bare,lsoft; rightx5 select; lsoft; rsoft; rightx4 select,24:0003 24:0001 0003,0x080b2572,,2394,0
+bare,lsoft; rightx5 select; lsoft; rsoft; rightx5 select,24:0008 24:0001 0003,0x080b2964,menu made by code with 2,2367,0
+bare,lsoft; rightx5 select; rightx3 select; lsoft; lsoft,28:0004 24:0001 0003,0x0804d866,,2548,0
+bare,lsoft; rightx8 select; select; select; rsoft,28:0004 26:0020 0003,0x0804d866,,2523,1
+bare,lsoft; rightx8 select; right select; select; select,28:0004 26:0023 26:0020,0x0804d866,,2310,1
+bare,lsoft; rightx8 select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 8,2469,0
+bare,lsoft; rightx8 select; right select; select; rightx2 select,28:0004 26:0023 26:0020,0x0804d866,,2107,0
+bare,lsoft; rightx8 select; right select; select; rightx3 select,26:0022 26:0020 0003,0x080a2de6,list with 8,2310,0
+bare,select; select; rightx4 select; lsoft; select,06:0076 06:006d 06:006c,0x081cb5f8,box of kind 1,2729,2
+bare,select; select; rightx6 select; select; select,28:0004 06:0012 0051,0x0804d866,,2455,15
+bare,select; select; rightx6 select; right select; select,28:0004 06:007c 06:0012,0x0804d866,,2312,0
+bare,select; select; rightx6 select; right select; right select,28:0004 06:007c 06:0012,0x0804d866,,2311,0
+bare,select; select; rightx6 select; right select; rightx2 select,28:0004 06:007c 06:0012,0x0804d866,,2309,0
+bare,select; rightx6 select; select; select; select,0012 04:0003 0002,0x0804d866,,2203,20
+bare,select; rightx6 select; select; select; right select,0012 04:0003 0002,0x0804d866,,2295,0
+bare,select; rightx6 select; select; select; rightx2 select,0012 04:0003 0002,0x0804d866,,2369,0
+bare,select; rightx6 select; select; select; rightx3 select,0012 04:0003 0002,0x0804d866,,2370,0
+bare,select; rightx6 select; select; select; rightx4 select,0012 04:0003 0002,0x0804d866,,2369,0
+bare,select; rightx6 select; select; select; rightx5 select,0012 04:0003 0002,0x0804d866,,2370,0
+bare,select; rightx8 select; lsoft; lsoft; rsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0003 with 5,2292,7
+bare,select; rightx8 select; lsoft; right select; lsoft,21:0006 21:0002 21:0001,0x08005198,,2175,2
+bare,select; rightx8 select; lsoft; rightx2 select; lsoft,28:0004 21:0001 21:000a,0x0804d866,,2582,4
+bare,select; rightx9 select; lsoft; lsoft; rsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0001 with 7,2307,2
+bare,select; rightx9 select; lsoft; rightx4 select; lsoft,28:0004 21:0001 21:000a,0x0804d866,,2440,0
+bare,select; rightx10 select; lsoft; lsoft; rsoft,21:0001 21:000a 0002,0x08053ba0,menu 21:0002 with 7,2309,3
+bare,select; rightx12 select; rightx3 select; select; 1 2 3 4 5,27:0018 27:001a 27:0001,0x0804e3be,"box of kind 1, filled",2315,0
+bare,select; rightx12 select; rightx3 select; select; select,27:0019 27:0018 27:001a,0x0804e3be,box of kind 2,2400,4
+bare,select; rightx12 select; rightx3 select; select; *,02:0007 27:0018 27:001a,0x0809f6b4,,2144,0
+bare,select; rightx12 select; rightx4 select; right select; select,27:001d 27:001a 27:001c,0x0804d866,,2253,3
+bare,select; rightx12 select; rightx5 select; select; select,28:0004 27:0002 27:0001,0x0804d866,,2582,2
+bare,select; rightx12 select; rightx6 select; lsoft; select,28:0003 27:000f 27:000d,0x0804e04e,box of kind 2,2571,2
+bare,rsoft; select; select; lsoft; select,26:001d 28:0005 12:0003,0x080a2de6,list with 2,2404,1
+bare,rsoft; rightx2 select; select; select; select,26:001d 28:0005 26:001b,0x080a2de6,list with 2,2612,1
+bare,rsoft; rightx2 select; select; right select; select,28:0004 26:001b 26:001a,0x0804d866,,2779,1
+bare,left; lsoft; select; select; 1 2 3 4 5,06:0072 06:0071 06:0005,0x081cad70,"box of kind 2, filled",2514,0
+bare,left; lsoft; select; select; select,28:0004 06:0072 06:0071,0x0804d866,,2354,4
+bare,right; lsoft; select; select; select,28:0005 12:002a 28:0003,0x080a64a0,"box of kind 4, filled",2766,2
+bare,right; lsoft; select; select; right select,28:0004 12:001d 0001,0x0804d866,,2719,4
+bare,*!; lsoft; rsoft; lsoft; right select; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 6,1965,0
+bare,*!; lsoft; rsoft; lsoft; rightx2 select,28:0003 07:0002 07:0001,0x0804e04e,box of kind 1,1609,1
+bare,*!; lsoft; rsoft; lsoft; rightx3 select,07:0010 07:0002 07:0001,0x0804d866,,1678,1
+bare,*!; lsoft; rsoft; lsoft; rightx4 select,07:0012 07:0002 07:0001,0x0821c988,,1491,0
+bare,*!; lsoft; rsoft; lsoft; rightx5 select,07:0011 07:0002 07:0001,0x080a2de6,list with 40,1817,3
+bare,*!; lsoft; rsoft; *; select,28:0004 28:0003 07:0001,0x0804d866,,1882,4
+bare,lsoft; right select; select; downx3 select; rightx2 select; select,28:0004 26:0003 26:0002,0x0804d866,,2406,1
+bare,lsoft; right select; right select; select; select; select,28:0004 26:000b 26:0001,0x0804d866,,2550,3
+bare,lsoft; right select; rightx2 select; select; rightx2 select; select,26:0039 28:0005 26:0038,0x080a2de6,list with 2,2457,1
+bare,lsoft; right select; rightx5 select; right select; select; select,28:0004 26:0026 26:0024,0x0804d866,,2408,1
+bare,lsoft; right select; rightx5 select; right select; select; right select,28:0005 26:0027 26:0026,0x080a64a0,"box of kind 4, filled",2538,2
+bare,lsoft; right select; rightx5 select; right select; right select; 1 2 3 4 5,28:0002 26:0026 26:0024,0x0804d01e,"box of kind 5, filled",2303,0
+bare,lsoft; right select; rightx5 select; right select; right select; select,28:0004 28:0002 26:0026,0x0804d866,,2169,2
+bare,lsoft; right select; rightx5 select; rightx3 select; lsoft; select,28:0004 26:0024 26:0001,0x0804d866,,2471,3
+bare,lsoft; right select; rightx6 select; select; 1 2 3 4 5; select,26:0013 26:0012 26:0001,0x080a2de6,list with 2,2362,1
+bare,lsoft; right select; rightx6 select; right select; select; 1 2 3 4 5,28:0002 26:0016 26:0012,0x0804d01e,"box of kind 5, filled",2303,0
+bare,lsoft; right select; rightx6 select; right select; select; select,28:0004 28:0002 26:0016,0x0804d866,,2167,1
+bare,lsoft; rightx5 select; lsoft; rsoft; rightx5 select; lsoft,28:0004 24:0001 0003,0x0804d866,,2510,0
+bare,lsoft; rightx8 select; select; select; rsoft; select,28:0004 26:0020 0003,0x0804d866,,2377,1
+bare,lsoft; rightx8 select; right select; select; right select; rsoft,28:0004 26:0020 0003,0x0804d866,,2472,1
+bare,lsoft; rightx8 select; right select; select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 8,2603,0
+bare,lsoft; rightx8 select; right select; select; right select; right select; right select,26:0022 26:0020 0003,0x080a2de6,list with 8,2603,0
+bare,lsoft; rightx8 select; right select; select; right select; rightx2 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 8,2603,0
+bare,lsoft; rightx8 select; right select; select; right select; rightx6 select; right select,28:0004 26:0023 26:0020,0x0804d866,,2591,0
+bare,lsoft; rightx8 select; right select; select; rightx3 select; select; rightx3 select,28:0004 26:0023 26:0020,0x0804d866,,2664,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5,06:0076 06:006d 06:006c,0x081cb5f8,"box of kind 1, filled",2331,0
+bare,select; select; rightx4 select; lsoft; select; *,02:0007 06:0076 06:006d,0x0809f6b4,,2333,0
+bare,select; rightx8 select; lsoft; lsoft; rsoft; right select,21:0016 21:0001 21:000a,0x080b826a,,2004,1
+bare,select; rightx8 select; lsoft; lsoft; rsoft; rightx2 select,21:0002 21:0001 21:000a,0x080537f2,,2265,0
+bare,select; rightx8 select; lsoft; lsoft; rsoft; rightx3 select,21:0004 21:0001 21:000a,0x08053a16,list with 2,2455,0
+bare,select; rightx8 select; lsoft; lsoft; rsoft; rightx4 select,21:0003 21:0001 21:000a,0x08053b0c,,2370,0
+bare,select; rightx8 select; lsoft; right select; lsoft; lsoft,28:0004 21:0001 21:000a,0x0804d866,,2391,1
+bare,select; rightx9 select; lsoft; lsoft; rsoft; rightx3 select,21:0014 21:0001 21:000a,0x080b5d20,,2160,1
+bare,select; rightx9 select; lsoft; lsoft; rsoft; rightx4 select,21:0002 21:0001 21:000a,0x080537f2,,2383,0
+bare,select; rightx9 select; lsoft; lsoft; rsoft; rightx5 select,21:0004 21:0001 21:000a,0x08053a16,list with 2,2481,0
+bare,select; rightx9 select; lsoft; lsoft; rsoft; rightx6 select,21:0003 21:0001 21:000a,0x08053b0c,,2458,0
+bare,select; rightx10 select; lsoft; lsoft; rsoft; rightx3 select,21:0015 21:0001 21:000a,0x08229826,,2172,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5,27:0019 27:0018 27:001a,0x0804e3be,"box of kind 2, filled",2372,1
+bare,select; rightx12 select; rightx3 select; select; select; select,28:0004 27:001a 27:0001,0x0804d866,,2600,4
+bare,select; rightx12 select; rightx4 select; right select; select; select,28:0004 27:001c 27:0001,0x0804d866,,2496,11
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5,28:0003 27:000f 27:000d,0x0804e04e,"box of kind 2, filled",2236,0
+bare,select; rightx12 select; rightx6 select; lsoft; select; select,28:0004 27:000f 27:000d,0x0804d866,,2512,0
+bare,rsoft; rightx2 select; select; select; select; select,28:0004 26:001a 12:0003,0x0804d866,,2555,1
+bare,right; lsoft; select; select; select; select,12:002b 28:0005 12:002a,0x080a2de6,list with 2,2441,1
+bare,*!; lsoft; rsoft; lsoft; rightx2 select; 1 2 3 4 5,28:0003 07:0002 07:0001,0x0804e04e,"box of kind 1, filled",1636,0
+bare,*!; lsoft; rsoft; lsoft; rightx2 select; select,28:0004 07:0011 28:0003,0x0804d866,,2005,2
+bare,*!; lsoft; rsoft; lsoft; rightx2 select; *,02:0007 28:0003 07:0002,0x0809f6b4,,1627,0
+bare,*!; lsoft; rsoft; lsoft; rightx3 select; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 7,2205,0
+bare,*!; lsoft; rsoft; lsoft; rightx3 select; call,28:0004 07:0002 07:0001,0x0804d866,,2213,0
+bare,*!; lsoft; rsoft; lsoft; rightx4 select; select,28:0004 28:0003 07:0002,0x0804d866,,2116,0
+bare,*!; lsoft; rsoft; lsoft; rightx5 select; lsoft,28:0004 07:0011 07:0002,0x0804d866,,1483,2
+bare,*!; lsoft; rsoft; *; select; lsoft,28:0003 07:0001 0006,0x0804e04e,box of kind 1,1652,0
+bare,lsoft; right select; rightx2 select; select; rightx2 select; select; select,28:0004 26:0039 26:0038,0x0804d866,,2520,10
+bare,lsoft; right select; rightx2 select; select; rightx2 select; select; right select,28:0004 26:0039 26:0038,0x0804d866,,2640,0
+bare,lsoft; right select; rightx5 select; right select; right select; 1 2 3 4 5; select,26:0028 26:0026 26:0024,0x080a2de6,list with 2,2520,0
+bare,lsoft; right select; rightx6 select; select; 1 2 3 4 5; select; select,28:0004 26:0012 26:0001,0x0804d866,,2638,2
+bare,lsoft; rightx8 select; right select; select; right select; rsoft; lsoft,28:0004 26:0020 0003,0x0804d866,,2541,1
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select,28:0004 06:006d 06:006c,0x0804d866,,2476,8
+bare,select; rightx8 select; lsoft; lsoft; rsoft; rightx3 select; lsoft,28:0004 21:0001 21:000a,0x0804d866,,2580,0
+bare,select; rightx9 select; lsoft; lsoft; rsoft; rightx5 select; lsoft,28:0004 21:0001 21:000a,0x0804d866,,2597,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select,28:0004 27:0011 27:0001,0x0804d866,,2857,57
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5; select,28:0004 27:000d 27:0001,0x0804d866,,2704,1
+bare,*!; lsoft; rsoft; lsoft; rightx2 select; select; lsoft,07:0011 28:0003 07:0002,0x080a2de6,list with 40,1472,0
+bare,*!; lsoft; rsoft; lsoft; rightx3 select; lsoft; rightx3 select,28:0003 07:0002 07:0001,0x0804e04e,box of kind 1,1895,1
+bare,*!; lsoft; rsoft; lsoft; rightx4 select; select; lsoft,28:0003 07:0002 07:0001,0x0804e04e,box of kind 1,1544,0
+bare,*!; lsoft; rsoft; *; select; lsoft; 1 2 3 4 5,28:0003 07:0001 0006,0x0804e04e,"box of kind 1, filled",1522,0
+bare,*!; lsoft; rsoft; *; select; lsoft; *,02:0007 28:0003 07:0001,0x0809f6b4,,1461,0
+bare,lsoft; right select; rightx5 select; right select; right select; 1 2 3 4 5; select; select,28:0004 26:0026 26:0024,0x0804d866,,2522,1
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft,06:006d 06:006c 0051,0x081ca3e8,menu 06:0026 with 1,2301,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft,27:0011 27:0001 0002,0x080ac5a6,list with 1,2297,0
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5; select; lsoft,27:000d 27:0001 0002,0x080a2de6,list with 1,2293,0
+bare,*!; lsoft; rsoft; lsoft; rightx2 select; select; lsoft; select,07:0010 07:0001 0006,0x0804d866,,1933,2
+bare,*!; lsoft; rsoft; lsoft; rightx3 select; lsoft; rightx3 select; 1 2 3 4 5,28:0003 07:0002 07:0001,0x0804e04e,"box of kind 1, filled",1627,0
+bare,*!; lsoft; rsoft; lsoft; rightx3 select; lsoft; rightx3 select; *,02:0007 28:0003 07:0002,0x0809f6b4,,1625,0
+bare,*!; lsoft; rsoft; lsoft; rightx4 select; select; lsoft; 1 2 3 4 5,28:0003 07:0002 07:0001,0x0804e04e,"box of kind 1, filled",1696,0
+bare,*!; lsoft; rsoft; lsoft; rightx4 select; select; lsoft; *,02:0007 28:0003 07:0002,0x0809f6b4,,1650,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft,06:006c 0051 0002,0x081ca30c,list with 1,2251,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left,27:0015 27:0011 27:0001,0x080a3132,list with 2,2405,3
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; 5,27:0011 27:0001 0002,0x080ac5a6,"list with 0, box of kind 1, filled",2606,29
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5; select; lsoft; lsoft,27:000f 27:000d 27:0001,0x080a2de6,list with 2,2392,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft,06:006d 06:006c 0051,0x081ca3e8,menu 06:0026 with 5,2349,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft,27:0016 27:0015 27:0011,0x080a3132,list with 4,2396,4
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; call,28:0004 27:0015 27:0011,0x0804d866,,2333,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; 5; select,27:0011 27:0001 0002,0x080ac5a6,list with 1,2446,2
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; 5; rsoft,27:0011 27:0001 0002,0x080ac5a6,"list with 1, box of kind 1",2470,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; 5; *,02:0007 27:0011 27:0001,0x0809f6b4,,2292,0
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5; select; lsoft; lsoft; right select,28:0004 27:000f 27:000d,0x0804d866,,2229,2
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; select,06:0078 06:006d 06:006c,0x081cba78,list with 1,2389,3
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; right select,06:0076 06:006d 06:006c,0x081cb5f8,box of kind 1,2458,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx2 select,28:0004 06:006d 06:006c,0x0804d866,,2257,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx3 select,06:0077 06:006d 06:006c,0x081cb7d8,"box of kind 1, filled",2579,1
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx4 select,28:0004 06:006d 06:006c,0x0804d866,,2264,1
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; select,28:0004 27:0016 27:0015,0x0804d866,,2300,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; right select,27:0018 27:0016 27:0015,0x0804e3be,box of kind 1,2469,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; rightx2 select,26:0006 27:0016 27:0015,0x080ea4b8,list with 6,2367,5
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; rightx3 select,27:001d 27:0016 27:0015,0x0804d866,,2212,2
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; 5; rsoft; call,28:0004 27:0011 27:0001,0x0804d866,,2351,0
+bare,select; rightx12 select; rightx6 select; lsoft; select; 1 2 3 4 5; select; lsoft; lsoft; right select; select,27:000e 27:000d 27:0001,0x0804d866,,2644,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; select; lsoft,06:0079 06:0078 06:006d,0x081ca5d0,menu 06:0029 with 1,2359,3
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; right select; 1 2 3 4 5,06:0076 06:006d 06:006c,0x081cb5f8,"box of kind 1, filled",2338,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; right select; *,02:0007 06:0076 06:006d,0x0809f6b4,,2247,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx3 select; select,28:0004 06:006d 06:006c,0x0804d866,,2613,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx3 select; *,02:0007 06:0077 06:006d,0x0809f6b4,,2278,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; rightx4 select; select,28:0004 06:006c 0051,0x0804d866,,2571,1
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; right select; 1 2 3 4 5,27:0018 27:0016 27:0015,0x0804e3be,"box of kind 1, filled",2298,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; right select; *,02:0007 27:0018 27:0016,0x0809f6b4,,2301,0
+bare,select; rightx12 select; rightx3 select; select; select; 1 2 3 4 5; select; lsoft; left; lsoft; rightx3 select; select,28:0004 27:0001 0002,0x0804d866,,2751,25
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; select; lsoft; select,28:0004 06:0079 06:0078,0x0804d866,,2341,0
+bare,select; select; rightx4 select; lsoft; select; 1 2 3 4 5; select; lsoft; rsoft; lsoft; right select; 1 2 3 4 5; select,28:0004 06:0076 06:006d,0x0804d866,,2221,0
+card,down,27:0011 0001,0x080ac5a6,list with 4,2649,1
+card,# # # # 1 0 4 0 #,0f:0021 0001,0x0803c3a6,list with 2,2974,6
+card,# * 8 3 7 8 # 4 7 2 7 6 # call,0c:0001 0001,0x0804d866,,3950,14
+card,select; select,0051 0002 0001,0x081c1072,list with 10,2460,0
+card,select; rightx7 select,23:0002 0002 0001,0x08228c96,,2123,1
+card,select; rightx11 select,0e:0001 0002 0001,0x0809577c,list with 3,2404,11
+card,select; rightx13 select,27:0001 0002 0001,0x080a9580,list with 9,2624,0
+card,down; call,0b:0014 27:0011 0001,0x08022648,,3213,123
+card,down; 5,27:0011 0001,0x080ac5a6,"list with 0, box of kind 1, filled",2779,0
+card,left; lsoft,06:0005 06:0061 0001,0x081c1e16,menu 06:0003 with 7,2536,0
+card,5; lsoft,0007 0006 0001,0x04036042,menu made by code with 4,2516,0
+card,1!; lsoft,28:0003 0001,0x0804e04e,box of kind 2,2506,1
+card,# # # # 1 0 4 0 #; lsoft,0f:0022 0f:0021 0001,0x0803c314,menu 0f:002f with 2,2208,1
+card,lsoft; right select; rightx4 select,26:0036 26:0001 0003,0x0825bf4c,list with 6,2476,0
+card,lsoft; right select; rightx5 select,26:0024 26:0001 0003,0x080fd986,list with 5,2432,1
+card,lsoft; right select; rightx6 select,26:0012 26:0001 0003,0x0821fe24,list with 5,2580,2
+card,lsoft; rightx8 select; select,26:0021 26:0020 0003,0x0827bee0,list with 26,2565,0
+card,select; select; right select,06:0016 06:0011 0051,0x081c2ee4,list with 2,2539,23
+card,select; select; rightx7 select,06:006f 0051 0002,0x081caa98,list with 3,2562,2
+card,select; select; rightx8 select,06:0002 0051 0002,0x0808f32a,list with 6,2547,7
+card,select; select; rightx9 select,06:0073 0051 0002,0x081cb034,box of kind 2,2568,0
+card,select; rightx11 select; select,0e:0005 0e:0001 0002,0x08096a98,,2468,19
+card,select; rightx11 select; right select,0e:0003 0e:0001 0002,0x08097618,box of kind 1,2539,9
+card,select; rightx11 select; rightx2 select,0e:0002 0e:0001 0002,0x080960b8,list with 3,2463,4
+card,select; rightx12 select; rightx4 select,0b:003f 0b:0040 0002,0x0827cbec,list with 5,2584,10
+card,select; rightx13 select; select,27:0011 27:0001 0002,0x080ac5a6,list with 4,2573,0
+card,select; rightx13 select; rightx3 select,27:001a 27:0001 0002,0x080a3132,list with 2,2540,0
+card,select; rightx13 select; rightx5 select,27:001a 27:0001 0002,0x080a3132,list with 2,2458,2
+card,select; rightx13 select; rightx6 select,27:001a 27:0001 0002,0x080a3132,list with 2,2550,1
+card,select; rightx13 select; rightx7 select,27:0002 27:0001 0002,0x0825c444,list with 3,2579,0
+card,down; call; call,0b:0015 0b:0014 27:0011,0x0804d866,,1927,3
+card,down; call; down,0b:0014 0001,0x08022648,,1946,0
+card,down; call; .,0b:0001 27:0011 0001,0x08022648,,3145,109
+card,down; left; lsoft,27:0016 27:0015 27:0011,0x080a3132,list with 8,2439,0
+card,down; left; select,0b:0014 27:0015 27:0011,0x08022648,,3145,0
+card,down; 5; select,27:0011 0001,0x080ac5a6,list with 4,2471,0
+card,down; 5; rsoft,27:0011 0001,0x080ac5a6,"list with 4, box of kind 1",2491,0
+card,down; 5; *,02:0007 27:0011 0001,0x0809f6b4,,2230,0
+card,left; lsoft; select,06:0066 06:0005 06:0061,0x081c974c,box of kind 2,2563,4
+card,left; lsoft; right select,06:0074 06:0005 06:0061,0x081cb19c,list with 2,2354,1
+card,left; lsoft; rightx2 select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 2,2360,0
+card,left; lsoft; rightx5 select,06:007b 06:0005 06:0061,0x081cc21e,list with 4,2486,0
+card,5; lsoft; right select,27:001a 0007 0006,0x080a3132,list with 2,2466,0
+card,5; lsoft; rightx2 select,06:0061 0007 0006,0x081c940a,box of kind 1,2572,2
+card,5; lsoft; rightx3 select,27:0010 0007 0006,0x0804d866,,2606,0
+card,1!; lsoft; 1 2 3 4 5,28:0003 0001,0x0804e04e,"box of kind 2, filled",2370,0
+card,1!; lsoft; select,27:0013 28:0003 0001,0x080ac5a6,list with 4,2595,1
+card,lsoft; right select; rightx4 select; select,26:003f 26:0036 26:0001,0x080a2de6,list with 5,2563,2
+card,lsoft; right select; rightx4 select; rightx2 select,26:004d 26:0036 26:0001,0x080a2de6,list with 3,2503,2
+card,lsoft; right select; rightx4 select; rightx3 select,26:003e 26:0036 26:0001,0x080a2de6,list with 3,2348,2
+card,lsoft; right select; rightx4 select; rightx5 select,26:004b 26:0036 26:0001,0x080a2de6,list with 3,2510,2
+card,lsoft; right select; rightx5 select; rightx2 select,26:0029 26:0024 26:0001,0x080a2de6,list with 2,2509,3
+card,lsoft; right select; rightx6 select; select,26:0014 26:0012 26:0001,0x080a2de6,list with 2,2341,1
+card,lsoft; right select; rightx6 select; right select,26:0015 26:0012 26:0001,0x080a2de6,list with 6,2560,1
+card,lsoft; right select; rightx6 select; rightx2 select,26:0019 26:0012 26:0001,0x080a2de6,list with 3,2504,1
+card,lsoft; right select; rightx6 select; rightx4 select,26:0016 26:0012 26:0001,0x080a2de6,list with 4,2506,0
+card,lsoft; rightx6 select; lsoft; lsoft,27:0013 27:0005 27:0029,0x080ac5a6,list with 4,2725,0
+card,lsoft; rightx8 select; select; select,26:0021 26:0020 0003,0x0827bee0,list with 26,2430,0
+card,select; select; select; lsoft,06:0005 06:0061 0051,0x081c1e16,menu 06:0003 with 7,2468,0
+card,select; select; right select; call,0006 06:0011 0051,0x040357e6,"list with 0, box of kind 2, filled",2665,12
+card,select; select; right select; select,06:000b 06:0011 0051,0x081c496c,,2907,41
+card,select; select; rightx7 select; rightx2 select,06:0070 06:006f 0051,0x081cab58,menu 06:0027 with 3,2484,0
+card,select; select; rightx8 select; select,06:004c 06:0002 0051,0x081d1c78,menu 06:0023 with 3,2496,4
+card,select; select; rightx8 select; right select,06:001b 06:0002 0051,0x081c22f8,"box of kind 2, filled",2712,3
+card,select; select; rightx8 select; rightx2 select,06:001d 06:0002 0051,0x081c6a38,list with 2,2514,4
+card,select; select; rightx8 select; rightx3 select,06:0069 06:0002 0051,0x0808f454,list with 2,2472,2
+card,select; select; rightx8 select; rightx4 select,06:006a 06:0002 0051,0x0808f53e,list with 2,2403,1
+card,select; select; rightx8 select; rightx5 select,27:000d 06:0002 0051,0x080a2de6,list with 1,2501,0
+card,select; select; rightx9 select; 1 2 3 4 5,06:0073 0051 0002,0x081cb034,"box of kind 2, filled",2437,0
+card,select; rightx11 select; right select; 1 2 3 4 5,0e:0003 0e:0001 0002,0x08097618,"box of kind 1, filled",2476,0
+card,select; rightx11 select; right select; select,0e:0009 0e:0003 0e:0001,0x0804d866,,2413,0
+card,select; rightx11 select; right select; *,02:0007 0e:0003 0e:0001,0x0809f6b4,,2370,0
+card,select; rightx11 select; rightx2 select; select,0e:0005 0e:0002 0e:0001,0x08096a98,,2311,0
+card,select; rightx12 select; rightx4 select; rightx4 select,28:0002 0b:003f 0b:0040,0x0804d01e,box of kind 5,2663,2
+card,select; rightx13 select; select; 5,27:0011 27:0001 0002,0x080ac5a6,"list with 0, box of kind 1, filled",2780,0
+card,select; rightx13 select; rightx2 select; select,27:0011 27:0001 0002,0x080ac5a6,list with 4,2670,0
+card,select; rightx13 select; rightx4 select; select,27:0011 27:001c 27:0001,0x080ac5a6,list with 4,2707,0
+card,select; rightx13 select; rightx4 select; right select,27:001a 27:001c 27:0001,0x080a3132,list with 2,2464,0
+card,select; rightx13 select; rightx5 select; right select,27:001c 27:001a 27:0001,0x080a3132,list with 2,2361,1
+card,select; rightx13 select; rightx6 select; right select,27:001c 27:001a 27:0001,0x080a3132,list with 2,2431,1
+card,select; rightx13 select; rightx7 select; select,28:0003 27:0002 27:0001,0x0804e04e,box of kind 2,2793,4
+card,select; rightx13 select; rightx7 select; rightx2 select,27:000c 27:0002 27:0001,0x080a2de6,list with 2,2507,2
+card,down; call; call; call,0b:0015 0b:0001 27:0011,0x0804d866,,2794,0
+card,down; call; call; end,0b:0015 27:0011 0001,0x0804d866,,3611,64
+card,down; call; down; lsoft,0b:0001 0001,0x08022648,,2826,0
+card,down; call; .; lsoft,0b:0008 0b:0001 27:0011,0x080248d0,menu made by code with 8,1882,5
+card,down; call; .; rsoft,0b:003b 0b:0001 27:0011,0x0804d866,,1747,2
+card,down; call; .; 5,0006 0b:0001 27:0011,0x040357e6,"list with 0, box of kind 2, filled",2370,55
+card,down; left; lsoft; select,0b:0014 27:0016 27:0015,0x08022648,,3153,0
+card,down; left; lsoft; right select,04:0018 04:0001 04:0003,0x0804d866,,2640,5
+card,down; left; lsoft; rightx3 select,28:0004 27:001d 27:0016,0x0804d866,,2579,1
+card,down; left; lsoft; rightx4 select,28:0003 27:0016 27:0015,0x0804e04e,box of kind 2,2633,1
+card,down; left; select; .,0b:0001 27:0015 27:0011,0x08022648,,3103,0
+card,down; 5; rsoft; call,0b:0014 27:0011 0001,0x08022648,,3503,0
+card,left; lsoft; select; 1 2 3 4 5,06:0066 06:0005 06:0061,0x081c974c,"box of kind 2, filled",2399,0
+card,left; lsoft; select; select,27:0013 06:0066 06:0005,0x080ac5a6,list with 4,2649,1
+card,left; lsoft; right select; select,27:0013 06:0074 06:0005,0x080ac5a6,list with 4,2630,3
+card,left; lsoft; right select; right select,28:0004 06:0074 06:0005,0x0804d866,,2219,0
+card,5; lsoft; rightx2 select; 1 2 3 4 5,06:0061 0007 0006,0x081c940a,"box of kind 1, filled",2502,0
+card,5; lsoft; rightx2 select; lsoft,06:0005 06:0061 0007,0x081c1e16,menu 06:0003 with 7,2553,0
+card,5; lsoft; rightx2 select; call,06:0066 06:0061 0007,0x081c974c,"box of kind 2, filled",2763,3
+card,5; lsoft; rightx2 select; *,02:0007 06:0061 0007,0x0809f6b4,,2368,0
+card,1!; lsoft; 1 2 3 4 5; select,27:000a 0001,0x0804d866,,2917,13
+card,1!; lsoft; select; 5,27:0013 28:0003 0001,0x080ac5a6,"list with 0, box of kind 1, filled",2756,0
+card,lsoft; right select; rightx4 select; select; select,26:0046 26:003f 26:0036,0x080a2de6,list with 3,2494,1
+card,lsoft; right select; rightx4 select; select; right select,26:0046 26:003f 26:0036,0x080a2de6,list with 3,2499,0
+card,lsoft; right select; rightx4 select; select; rightx2 select,26:0046 26:003f 26:0036,0x080a2de6,list with 4,2499,0
+card,lsoft; right select; rightx4 select; select; rightx3 select,26:0046 26:003f 26:0036,0x080a2de6,list with 3,2460,0
+card,lsoft; right select; rightx4 select; select; rightx4 select,28:0004 26:003f 26:0036,0x0804d866,,2851,8
+card,lsoft; right select; rightx4 select; rightx2 select; select,28:0004 26:004d 26:0036,0x0804d866,,3050,6
+card,lsoft; right select; rightx4 select; rightx2 select; right select,28:0004 26:004d 26:0036,0x0804d866,,3010,2
+card,lsoft; right select; rightx4 select; rightx2 select; rightx2 select,28:0004 26:004d 26:0036,0x0804d866,,2846,0
+card,lsoft; right select; rightx4 select; rightx3 select; select,28:0004 26:0036 26:0001,0x0804d866,,2668,2
+card,lsoft; right select; rightx4 select; rightx5 select; select,28:0004 26:004b 26:0036,0x0804d866,,2299,1
+card,lsoft; right select; rightx4 select; rightx5 select; right select,27:0022 26:004b 26:0036,0x080a3132,list with 3,2561,5
+card,lsoft; right select; rightx4 select; rightx5 select; rightx2 select,28:0002 26:004b 26:0036,0x0804d01e,box of kind 5,2639,2
+card,lsoft; right select; rightx5 select; rightx2 select; right select,26:004f 26:0029 26:0024,0x0804d866,,2362,16
+card,lsoft; right select; rightx6 select; select; select,28:0004 26:0012 26:0001,0x0804d866,,2670,1
+card,lsoft; right select; rightx6 select; select; right select,28:0002 26:0012 26:0001,0x0804d01e,box of kind 5,2661,1
+card,lsoft; right select; rightx6 select; right select; select,26:0018 26:0015 26:0012,0x080a2de6,list with 3,2337,2
+card,lsoft; right select; rightx6 select; right select; right select,26:0018 26:0015 26:0012,0x080a2de6,list with 3,2499,0
+card,lsoft; right select; rightx6 select; right select; rightx2 select,26:0018 26:0015 26:0012,0x080a2de6,list with 3,2499,0
+card,lsoft; right select; rightx6 select; right select; rightx3 select,26:0018 26:0015 26:0012,0x080a2de6,list with 3,2461,0
+card,lsoft; right select; rightx6 select; right select; rightx4 select,26:0018 26:0015 26:0012,0x080a2de6,list with 3,2500,0
+card,lsoft; right select; rightx6 select; right select; rightx5 select,28:0002 26:0015 26:0012,0x0804d01e,box of kind 5,2508,1
+card,lsoft; right select; rightx6 select; rightx2 select; select,28:0004 26:0012 26:0001,0x0804d866,,2706,2
+card,lsoft; right select; rightx6 select; rightx2 select; right select,28:0003 26:0019 26:0012,0x0804e04e,box of kind 4,2627,3
+card,lsoft; right select; rightx6 select; rightx4 select; right select,28:0002 26:0016 26:0012,0x0804d01e,box of kind 5,2644,1
+card,lsoft; right select; rightx6 select; rightx4 select; rightx2 select,28:0002 26:0016 26:0012,0x0804d01e,box of kind 5,2681,0
+card,lsoft; right select; rightx6 select; rightx4 select; rightx3 select,28:0002 26:0016 26:0012,0x0804d01e,box of kind 5,2508,0
+card,lsoft; rightx6 select; lsoft; lsoft; 5,27:0013 27:0005 27:0029,0x080ac5a6,"list with 0, box of kind 1, filled",2665,0
+card,lsoft; rightx6 select; lsoft; lsoft; select,27:002a 27:0005 27:0029,0x0825c61a,list with 7,2399,4
+card,select; select; right select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,2550,0
+card,select; select; right select; call; call,0b:0014 06:0011 0051,0x08022648,,3235,1
+card,select; select; right select; select; lsoft,06:000c 06:000b 06:0011,0x081c602e,menu 06:0006 with 8,2624,20
+card,select; select; right select; select; call,0006 06:000b 06:0011,0x040357e6,"list with 0, box of kind 2, filled",2726,3
+card,select; select; rightx6 select; right select; select,06:0016 06:0011 06:007c,0x081c2ee4,list with 2,2679,1
+card,select; select; rightx6 select; right select; right select,28:0004 06:007c 06:0012,0x0804d866,,2296,1
+card,select; select; rightx6 select; right select; rightx2 select,28:0004 06:007c 06:0012,0x0804d866,,2388,0
+card,select; select; rightx7 select; rightx2 select; select,28:0004 06:006f 0051,0x0804d866,,2714,1
+card,select; select; rightx8 select; select; select,06:0042 06:004c 06:0002,0x081d09c2,menu 06:0018 with 1,2311,8
+card,select; select; rightx8 select; select; right select,06:003d 06:004c 06:0002,0x081d00ae,list with 16,2577,2
+card,select; select; rightx8 select; select; rightx2 select,28:0004 06:004c 06:0002,0x0804d866,,2382,2
+card,select; select; rightx8 select; right select; select,28:0004 06:0002 0051,0x0804d866,,2708,12
+card,select; select; rightx8 select; rightx2 select; select,28:0004 06:0002 0051,0x0804d866,,2682,0
+card,select; select; rightx8 select; rightx3 select; select,28:0004 06:0002 0051,0x0804d866,,2681,1
+card,select; select; rightx8 select; rightx4 select; select,28:0004 06:0002 0051,0x0804d866,,2678,0
+card,select; rightx6 select; select; select; select,04:0018 04:0003 0002,0x0804d866,,2436,0
+card,select; rightx6 select; select; select; right select,04:0005 04:0003 0002,0x0806a1f0,list with 0,2405,4
+card,select; rightx6 select; select; select; rightx2 select,04:0018 04:0003 0002,0x0804d866,,2449,0
+card,select; rightx6 select; select; select; rightx3 select,04:0008 04:0003 0002,0x0806a912,,2353,9
+card,select; rightx6 select; select; select; rightx4 select,04:0015 04:0003 0002,0x08068b04,list with 3,2530,15
+card,select; rightx6 select; select; select; rightx5 select,04:001f 04:0003 0002,0x0806b35a,,2203,5
+card,select; rightx11 select; right select; 1 2 3 4 5; up,0e:0003 0e:0001 0002,0x08097618,"box of kind 1, filled",2143,0
+card,select; rightx12 select; rightx4 select; rightx4 select; 1 2 3 4 5,28:0002 0b:003f 0b:0040,0x0804d01e,"box of kind 5, filled",2386,0
+card,select; rightx12 select; rightx4 select; rightx4 select; select,28:0004 28:0002 0b:003f,0x0804d866,,2306,1
+card,select; rightx13 select; select; 5; select,27:0011 27:0001 0002,0x080ac5a6,list with 4,2671,0
+card,select; rightx13 select; select; 5; rsoft,27:0011 27:0001 0002,0x080ac5a6,"list with 4, box of kind 1",2649,0
+card,select; rightx13 select; select; 5; *,02:0007 27:0011 27:0001,0x0809f6b4,,2418,0
+card,select; rightx13 select; rightx2 select; 1 2 3 4 5; select,27:0011 27:0001 0002,0x080ac5a6,"list with 0, box of kind 1, filled",2847,3
+card,select; rightx13 select; rightx4 select; select; left,27:001d 27:0011 27:001c,0x0804d866,,2486,1
+card,select; rightx13 select; rightx4 select; select; 5,27:0011 27:001c 27:0001,0x080ac5a6,"list with 0, box of kind 1, filled",2733,0
+card,select; rightx13 select; rightx5 select; right select; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 4,2623,0
+card,select; rightx13 select; rightx5 select; right select; right select,27:001d 27:001c 27:001a,0x0804d866,,2236,1
+card,select; rightx13 select; rightx6 select; right select; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 4,2552,0
+card,select; rightx13 select; rightx6 select; right select; right select,27:001d 27:001c 27:001a,0x0804d866,,2389,1
+card,select; rightx13 select; rightx7 select; select; 1 2 3 4 5,28:0003 27:0002 27:0001,0x0804e04e,"box of kind 2, filled",2369,0
+card,select; rightx13 select; rightx7 select; select; select,27:0013 28:0003 27:0002,0x080ac5a6,list with 4,2579,0
+card,down; call; down; lsoft; lsoft,0b:0008 0b:0001 0001,0x080248d0,menu made by code with 5,1943,0
+card,down; call; down; lsoft; down,27:0011 0b:0001 0001,0x080ac5a6,list with 4,2198,0
+card,down; call; .; lsoft; right select,0b:0009 0b:0001 27:0011,0x0804e3be,box of kind 2,2110,0
+card,down; call; .; lsoft; rightx3 select,27:0001 0b:0001 27:0011,0x080a9580,list with 9,2000,0
+card,down; call; .; lsoft; rightx4 select,0002 0b:0001 27:0011,0x0808d930,menu 0003 with 18,2164,0
+card,down; call; .; lsoft; rightx5 select,28:0004 0b:0001 27:0011,0x0804d866,,2091,7
+card,down; call; .; rsoft; select,0b:003c 0b:0001 27:0011,0x0804d866,,2250,5
+card,down; call; .; 5; lsoft,0007 0006 0b:0001,0x04036042,menu made by code with 9,2033,0
+card,down; call; .; 5; end,0006 27:0011 0001,0x040357e6,"list with 0, box of kind 2, filled",3155,0
+card,down; left; lsoft; select; .,0b:0001 27:0016 27:0015,0x08022648,,3091,0
+card,down; left; lsoft; rightx3 select; lsoft,27:001d 27:0016 27:0015,0x0804d866,,2499,0
+card,down; left; lsoft; rightx4 select; 1 2 3 4 5,28:0003 27:0016 27:0015,0x0804e04e,"box of kind 2, filled",2474,0
+card,down; left; lsoft; rightx4 select; select,27:0013 28:0003 27:0016,0x080ac5a6,list with 4,2735,1
+card,down; 5; rsoft; call; .,0b:0001 27:0011 0001,0x08022648,,3145,0
+card,left; lsoft; select; 1 2 3 4 5; select,06:0026 06:0066 06:0005,0x0804d866,,3031,57
+card,left; lsoft; select; select; 5,27:0013 06:0066 06:0005,0x080ac5a6,"list with 0, box of kind 1, filled",2816,0
+card,left; lsoft; right select; select; 5,27:0013 06:0074 06:0005,0x080ac5a6,"list with 0, box of kind 1, filled",2815,0
+card,left; lsoft; right select; select; select,27:0013 06:0074 06:0005,0x080ac5a6,list with 4,2326,3
+card,left; lsoft; rightx2 select; select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 4,2742,0
+card,5; lsoft; rightx2 select; lsoft; rightx3 select,28:0004 06:0061 0007,0x0804d866,,2860,0
+card,5; lsoft; rightx2 select; call; select,06:0026 06:0066 06:0061,0x0804d866,,2946,0
+card,5; lsoft; rightx2 select; call; rsoft,06:0066 06:0061 0007,0x081c974c,box of kind 2,2183,0
+card,1!; lsoft; select; 5; select,27:0013 28:0003 0001,0x080ac5a6,list with 4,2632,0
+card,1!; lsoft; select; 5; rsoft,27:0013 28:0003 0001,0x080ac5a6,"list with 4, box of kind 1",2671,0
+card,1!; lsoft; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,2386,0
+card,lsoft; right select; rightx4 select; select; select; select,26:0048 26:0046 26:003f,0x080a2de6,list with 2,2333,1
+card,lsoft; right select; rightx4 select; select; select; right select,28:0004 26:0046 26:003f,0x0804d866,,2893,0
+card,lsoft; right select; rightx4 select; select; select; rightx2 select,28:0004 26:0046 26:003f,0x0804d866,,2892,0
+card,lsoft; right select; rightx4 select; select; rightx2 select; rightx3 select,26:0047 26:0046 26:003f,0x080a2de6,list with 6,2394,2
+card,lsoft; right select; rightx4 select; select; rightx4 select; lsoft,26:0040 26:003f 26:0036,0x0804d866,,3094,2
+card,lsoft; right select; rightx4 select; rightx2 select; select; lsoft,26:0044 26:0036 26:0001,0x0804d866,,3000,2
+card,lsoft; right select; rightx4 select; rightx2 select; rightx2 select; lsoft,26:0040 26:0036 26:0001,0x0804d866,,3120,3
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select,27:0014 27:0022 26:004b,0x080ac5a6,list with 1,2573,5
+card,lsoft; right select; rightx4 select; rightx5 select; right select; right select,28:0002 27:0022 26:004b,0x0804d01e,box of kind 5,2588,2
+card,lsoft; right select; rightx4 select; rightx5 select; right select; rightx2 select,28:0002 27:0022 26:004b,0x0804d01e,box of kind 5,2588,0
+card,lsoft; right select; rightx4 select; rightx5 select; rightx2 select; 1 2 3 4 5,28:0002 26:004b 26:0036,0x0804d01e,"box of kind 5, filled",2387,0
+card,lsoft; right select; rightx6 select; select; right select; 1 2 3 4 5,28:0002 26:0012 26:0001,0x0804d01e,"box of kind 5, filled",2387,0
+card,lsoft; right select; rightx6 select; right select; select; select,28:0002 26:0018 26:0015,0x0804d01e,box of kind 5,2660,1
+card,lsoft; right select; rightx6 select; right select; select; right select,28:0002 26:0018 26:0015,0x0804d01e,box of kind 5,2504,0
+card,lsoft; right select; rightx6 select; right select; select; rightx2 select,28:0004 26:0018 26:0015,0x0804d866,,2880,3
+card,lsoft; right select; rightx6 select; right select; rightx5 select; 1 2 3 4 5,28:0002 26:0015 26:0012,0x0804d01e,"box of kind 5, filled",2389,0
+card,lsoft; right select; rightx6 select; right select; rightx5 select; select,28:0004 28:0002 26:0015,0x0804d866,,2305,1
+card,lsoft; right select; rightx6 select; rightx2 select; right select; 1 2 3 4 5,28:0003 26:0019 26:0012,0x0804e04e,"box of kind 4, filled",2273,0
+card,lsoft; right select; rightx6 select; rightx4 select; right select; 1 2 3 4 5,28:0002 26:0016 26:0012,0x0804d01e,"box of kind 5, filled",2387,0
+card,lsoft; right select; rightx6 select; rightx4 select; rightx2 select; 1 2 3 4 5,28:0002 26:0016 26:0012,0x0804d01e,"box of kind 5, filled",2387,0
+card,lsoft; right select; rightx6 select; rightx4 select; rightx3 select; 1 2 3 4 5,28:0002 26:0016 26:0012,0x0804d01e,"box of kind 5, filled",2389,0
+card,lsoft; right select; rightx6 select; rightx4 select; rightx3 select; select,28:0004 28:0002 26:0016,0x0804d866,,2307,2
+card,lsoft; rightx6 select; lsoft; lsoft; 5; select,27:0013 27:0005 27:0029,0x080ac5a6,list with 4,2670,0
+card,lsoft; rightx6 select; lsoft; lsoft; 5; rsoft,27:0013 27:0005 27:0029,0x080ac5a6,"list with 4, box of kind 1",2671,0
+card,lsoft; rightx6 select; lsoft; lsoft; 5; *,02:0007 27:0013 27:0005,0x0809f6b4,,2416,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; lsoft,28:0004 27:0005 27:0029,0x0804d866,,2702,3
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft,27:0005 27:0029 0003,0x0825ce06,list with 1,2458,0
+card,select; select; right select; call; call; down,27:0011 0b:0014 06:0011,0x080ac5a6,list with 4,2980,0
+card,select; select; right select; call; call; .,0b:0001 06:0011 0051,0x08022648,,3124,0
+card,select; select; right select; select; lsoft; select,28:0004 06:000c 06:000b,0x0804d866,,2396,4
+card,select; select; right select; select; lsoft; rightx2 select,06:0061 06:000c 06:000b,0x081c940a,box of kind 1,2668,1
+card,select; select; right select; select; lsoft; rightx3 select,06:0061 06:000c 06:000b,0x081c940a,"box of kind 1, filled",2705,0
+card,select; select; right select; select; lsoft; rightx4 select,0006 06:000c 06:000b,0x040357e6,"list with 0, box of kind 2, filled",2653,0
+card,select; select; right select; select; lsoft; rightx5 select,06:0066 06:000c 06:000b,0x081c974c,box of kind 2,2703,0
+card,select; select; right select; select; lsoft; rightx6 select,06:002e 06:000c 06:000b,0x081c836a,,2621,5
+card,select; select; right select; select; lsoft; rightx7 select,27:0010 06:000c 06:000b,0x0804d866,,2438,3
+card,select; select; right select; select; call; lsoft,0007 0006 06:000b,0x04036042,menu made by code with 4,2378,0
+card,select; select; right select; select; call; call,0b:0014 06:000b 06:0011,0x08022648,,3166,0
+card,select; select; rightx6 select; right select; select; call,0006 06:0011 06:007c,0x040357e6,"list with 0, box of kind 2, filled",2750,0
+card,select; select; rightx6 select; right select; select; select,06:0016 06:0011 06:007c,0x081c2ee4,list with 2,2217,0
+card,select; select; rightx6 select; right select; rightx2 select; select,06:0027 06:007c 06:0012,0x0804d866,,2644,0
+card,select; select; rightx8 select; select; select; select,06:003f 06:0042 06:004c,0x081d196e,box of kind 4,2628,2
+card,select; select; rightx8 select; select; right select; select,06:003d 06:004c 06:0002,0x081d00ae,list with 16,2264,0
+card,select; rightx6 select; select; select; rightx4 select; right select,04:0018 04:0015 04:0003,0x0804d866,,2429,0
+card,select; rightx6 select; select; select; rightx4 select; rightx2 select,04:000d 04:0015 04:0003,0x0804d866,,2260,3
+card,select; rightx12 select; rightx4 select; rightx4 select; 1 2 3 4 5; select,28:0004 0b:003f 0b:0040,0x0804d866,,2617,2
+card,select; rightx13 select; select; 5; rsoft; call,0b:0014 27:0011 27:0001,0x08022648,,3436,0
+card,select; rightx13 select; rightx2 select; 1 2 3 4 5; select; select,27:0011 27:0001 0002,0x080ac5a6,list with 4,2633,0
+card,select; rightx13 select; rightx2 select; 1 2 3 4 5; select; *,02:0007 27:0011 27:0001,0x0809f6b4,,2386,0
+card,select; rightx13 select; rightx4 select; select; 5; select,27:0011 27:001c 27:0001,0x080ac5a6,list with 4,2516,0
+card,select; rightx13 select; rightx4 select; select; 5; rsoft,27:0011 27:001c 27:0001,0x080ac5a6,"list with 4, box of kind 1",2515,0
+card,select; rightx13 select; rightx4 select; select; 5; *,02:0007 27:0011 27:001c,0x0809f6b4,,2260,0
+card,select; rightx13 select; rightx5 select; right select; select; 5,27:0011 27:001c 27:001a,0x080ac5a6,"list with 0, box of kind 1, filled",2821,0
+card,select; rightx13 select; rightx5 select; right select; right select; select,27:0021 27:001c 27:001a,0x080a2de6,list with 1,2896,5
+card,select; rightx13 select; rightx6 select; right select; select; 5,27:0011 27:001c 27:001a,0x080ac5a6,"list with 0, box of kind 1, filled",2821,0
+card,select; rightx13 select; rightx6 select; right select; right select; select,27:0021 27:001c 27:001a,0x080a2de6,list with 1,2915,3
+card,select; rightx13 select; rightx7 select; select; 1 2 3 4 5; select,27:000a 27:0002 27:0001,0x0804d866,,2717,0
+card,select; rightx13 select; rightx7 select; select; select; 5,27:0013 28:0003 27:0002,0x080ac5a6,"list with 0, box of kind 1, filled",2821,0
+card,select; rightx13 select; rightx8 select; lsoft; select; select,27:0013 27:000f 27:000d,0x080ac5a6,list with 4,2636,0
+card,down; call; down; lsoft; lsoft; right select,0b:0001 27:0001 0001,0x08022648,,2568,0
+card,down; call; down; lsoft; lsoft; rightx2 select,0b:0001 0002 0001,0x08022648,,2716,0
+card,down; call; down; lsoft; down; call,0b:0001 0b:0015 27:0011,0x08022648,,2419,0
+card,down; call; .; lsoft; right select; 1 2 3 4 5,0b:0009 0b:0001 27:0011,0x0804e3be,"box of kind 2, filled",1818,1
+card,down; call; .; lsoft; right select; select,27:0013 0b:0009 0b:0001,0x080ac5a6,list with 4,2143,0
+card,down; call; .; lsoft; right select; end,0b:0009 27:0011 0001,0x0804e3be,box of kind 2,3100,0
+card,down; call; .; lsoft; rightx4 select; rightx15 select,28:0004 0002 0b:0001,0x0804d866,,1862,0
+card,down; call; .; lsoft; rightx5 select; lsoft,0b:0001 27:0011 0001,0x08022648,,1875,0
+card,down; call; .; rsoft; select; lsoft,0b:0001 27:0011 0001,0x08022648,,1789,0
+card,down; call; .; rsoft; select; end,0b:003c 27:0011 0001,0x0804d866,,3107,0
+card,down; call; .; 5; lsoft; lsoft,0b:0015 0006 0b:0001,0x0804d866,,2280,0
+card,down; call; .; 5; lsoft; right select,0b:0009 0006 0b:0001,0x0804e3be,"box of kind 2, filled",2135,0
+card,down; call; .; 5; lsoft; rightx4 select,27:0001 0006 0b:0001,0x080a9580,list with 9,2040,0
+card,down; call; .; 5; lsoft; rightx5 select,0002 0006 0b:0001,0x0808d930,menu 0003 with 18,2292,0
+card,down; call; .; 5; lsoft; rightx6 select,28:0004 0006 0b:0001,0x0804d866,,2287,0
+card,down; call; .; 5; lsoft; rightx8 select,0b:003b 0006 0b:0001,0x0804d866,,2126,0
+card,down; call; .; 5; end; lsoft,0007 0006 27:0011,0x04036042,menu made by code with 4,2543,0
+card,down; call; .; 5; end; #,28:0004 0006 27:0011,0x0804d866,,2659,4
+card,down; left; lsoft; rightx3 select; lsoft; select,28:0004 27:0016 27:0015,0x0804d866,,2852,4
+card,down; left; lsoft; rightx4 select; 1 2 3 4 5; select,27:0020 27:0011 0001,0x0804d866,,3359,32
+card,down; left; lsoft; rightx4 select; select; 5,27:0013 28:0003 27:0016,0x080ac5a6,"list with 0, box of kind 1, filled",2819,0
+card,left; lsoft; select; select; 5; select,27:0013 06:0066 06:0005,0x080ac5a6,list with 4,2675,0
+card,left; lsoft; select; select; 5; rsoft,27:0013 06:0066 06:0005,0x080ac5a6,"list with 4, box of kind 1",2477,0
+card,left; lsoft; select; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,2415,0
+card,left; lsoft; right select; select; 5; rsoft,27:0013 06:0074 06:0005,0x080ac5a6,"list with 4, box of kind 1",2674,0
+card,left; lsoft; right select; select; 5; *,02:0007 27:0013 06:0074,0x0809f6b4,,2416,0
+card,left; lsoft; right select; select; select; rsoft,06:0026 06:0005 06:0061,0x0804d866,,3310,1
+card,left; lsoft; rightx2 select; select; select; 5,27:0013 06:0072 06:0071,0x080ac5a6,"list with 0, box of kind 1, filled",2817,0
+card,left; lsoft; rightx2 select; select; select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 4,2332,0
+card,5; lsoft; rightx2 select; call; rsoft; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 4,2716,0
+card,lsoft; right select; rightx4 select; select; select; select; select,28:0004 26:0048 26:0046,0x0804d866,,2700,4
+card,lsoft; right select; rightx4 select; select; select; select; right select,28:0003 26:0048 26:0046,0x0804e04e,box of kind 2,2468,1
+card,lsoft; right select; rightx4 select; select; select; right select; lsoft,26:0040 26:003f 26:0036,0x0804d866,,3007,0
+card,lsoft; right select; rightx4 select; select; rightx2 select; rightx3 select; select,28:0004 26:003f 26:0036,0x0804d866,,2618,2
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft,27:0023 27:0014 27:0022,0x080a2de6,list with 3,2333,1
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; call,0b:0014 27:0014 27:0022,0x08022648,,3163,5
+card,lsoft; right select; rightx4 select; rightx5 select; right select; right select; 1 2 3 4 5,28:0002 27:0022 26:004b,0x0804d01e,"box of kind 5, filled",2370,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; rightx2 select; 1 2 3 4 5,28:0002 27:0022 26:004b,0x0804d01e,"box of kind 5, filled",2370,0
+card,lsoft; right select; rightx4 select; rightx5 select; rightx2 select; 1 2 3 4 5; select,28:0004 28:0002 26:004b,0x0804d866,,2599,13
+card,lsoft; right select; rightx6 select; select; right select; 1 2 3 4 5; select,28:0004 28:0002 26:0012,0x0804d866,,2754,0
+card,lsoft; right select; rightx6 select; right select; select; select; 1 2 3 4 5,28:0002 26:0018 26:0015,0x0804d01e,"box of kind 5, filled",2389,0
+card,lsoft; right select; rightx6 select; right select; select; select; select,28:0004 28:0002 26:0018,0x0804d866,,2305,0
+card,lsoft; right select; rightx6 select; right select; select; right select; 1 2 3 4 5,28:0002 26:0018 26:0015,0x0804d01e,"box of kind 5, filled",2389,0
+card,lsoft; right select; rightx6 select; right select; select; right select; select,28:0004 28:0002 26:0018,0x0804d866,,2307,0
+card,lsoft; right select; rightx6 select; right select; select; rightx2 select; lsoft,26:0017 26:0018 26:0015,0x0804d866,,3204,1
+card,lsoft; right select; rightx6 select; right select; rightx5 select; 1 2 3 4 5; select,28:0004 26:0015 26:0012,0x0804d866,,3153,1
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft,27:0007 27:0005 27:0029,0x080a2de6,list with 4,2418,1
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; select,0b:0014 27:0005 27:0029,0x08022648,,3144,0
+card,select; select; right select; select; lsoft; select; select,28:0004 06:0011 0051,0x0804d866,,2879,0
+card,select; select; right select; select; lsoft; rightx2 select; 1 2 3 4 5,06:0061 06:000c 06:000b,0x081c940a,"box of kind 1, filled",2414,0
+card,select; select; right select; select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 7,2555,0
+card,select; select; right select; select; lsoft; rightx2 select; call,06:0066 06:0061 06:000c,0x081c974c,"box of kind 2, filled",2770,0
+card,select; select; right select; select; lsoft; rightx2 select; *,02:0007 06:0061 06:000c,0x0809f6b4,,2370,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 7,2563,0
+card,select; select; right select; select; lsoft; rightx3 select; call,06:0066 06:0061 06:000c,0x081c974c,box of kind 2,2633,0
+card,select; select; right select; select; lsoft; rightx3 select; *,02:0007 06:0061 06:000c,0x0809f6b4,,2369,0
+card,select; select; right select; select; lsoft; rightx4 select; lsoft,0007 0006 06:000c,0x04036042,menu made by code with 4,2474,0
+card,select; select; right select; select; lsoft; rightx4 select; call,0b:0014 06:000c 06:000b,0x08022648,,3247,0
+card,select; select; right select; select; lsoft; rightx5 select; 1 2 3 4 5,06:0066 06:000c 06:000b,0x081c974c,"box of kind 2, filled",2297,0
+card,select; select; right select; select; lsoft; rightx5 select; select,27:0013 06:0066 06:000c,0x080ac5a6,list with 4,2579,0
+card,select; select; right select; select; lsoft; rightx7 select; select,28:0004 06:000b 06:0011,0x0804d866,,2533,0
+card,select; select; right select; select; call; call; .,0b:0001 06:000b 06:0011,0x08022648,,3085,0
+card,select; select; rightx6 select; right select; select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,2393,0
+card,select; select; rightx6 select; right select; select; call; call,0b:0014 06:0011 06:007c,0x08022648,,3222,0
+card,select; select; rightx6 select; right select; select; select; rsoft,28:0004 06:0011 06:007c,0x0804d866,,2315,1
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5,06:003f 06:0042 06:004c,0x081d196e,"box of kind 4, filled",2396,0
+card,select; select; rightx8 select; select; right select; select; rsoft,28:0004 06:003d 06:004c,0x0804d866,,2289,1
+card,select; rightx6 select; select; select; rightx4 select; rightx2 select; lsoft,04:0012 04:0015 04:0003,0x0804d866,,3271,16
+card,select; rightx13 select; select; 5; rsoft; call; down,0b:0014 27:0001 0002,0x08022648,,1752,0
+card,select; rightx13 select; select; 5; rsoft; call; .,0b:0001 27:0011 27:0001,0x08022648,,3158,0
+card,select; rightx13 select; rightx5 select; right select; select; 5; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 4,2530,0
+card,select; rightx13 select; rightx5 select; right select; select; 5; rsoft,27:0011 27:001c 27:001a,0x080ac5a6,"list with 4, box of kind 1",2567,0
+card,select; rightx13 select; rightx5 select; right select; select; 5; *,02:0007 27:0011 27:001c,0x0809f6b4,,2283,0
+card,select; rightx13 select; rightx6 select; right select; select; 5; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 4,2568,0
+card,select; rightx13 select; rightx6 select; right select; select; 5; rsoft,27:0011 27:001c 27:001a,0x080ac5a6,"list with 4, box of kind 1",2547,0
+card,select; rightx13 select; rightx6 select; right select; select; 5; *,02:0007 27:0011 27:001c,0x0809f6b4,,2314,0
+card,select; rightx13 select; rightx7 select; select; select; 5; select,27:0013 28:0003 27:0002,0x080ac5a6,list with 4,2568,0
+card,select; rightx13 select; rightx7 select; select; select; 5; rsoft,27:0013 28:0003 27:0002,0x080ac5a6,"list with 4, box of kind 1",2547,0
+card,select; rightx13 select; rightx7 select; select; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,2313,0
+card,select; rightx13 select; rightx8 select; lsoft; select; select; 5,27:0013 27:000f 27:000d,0x080ac5a6,"list with 0, box of kind 1, filled",2716,0
+card,down; call; down; lsoft; lsoft; right select; end,27:0001 0001,0x080a9580,list with 9,3074,0
+card,down; call; .; lsoft; right select; 1 2 3 4 5; end,0b:0009 27:0011 0001,0x0804e3be,"box of kind 2, filled",3052,0
+card,down; call; .; lsoft; right select; select; 5,27:0013 0b:0009 0b:0001,0x080ac5a6,"list with 0, box of kind 1, filled",2198,0
+card,down; call; .; lsoft; right select; end; select,27:0013 0b:0009 27:0011,0x080ac5a6,list with 4,2658,0
+card,down; call; .; lsoft; rightx5 select; lsoft; down,0b:0001 0001,0x08022648,,1778,0
+card,down; call; .; rsoft; select; lsoft; down,0b:0001 0001,0x08022648,,1839,0
+card,down; call; .; 5; lsoft; lsoft; end,0b:0015 0006 27:0011,0x0804d866,,3181,0
+card,down; call; .; 5; lsoft; right select; rsoft,0b:0009 0006 0b:0001,0x0804e3be,box of kind 2,1733,0
+card,down; call; .; 5; lsoft; right select; end,0b:0009 0006 27:0011,0x0804e3be,"box of kind 2, filled",2979,0
+card,down; call; .; 5; lsoft; rightx8 select; select,0b:003c 0006 0b:0001,0x0804d866,,2346,0
+card,down; left; lsoft; rightx4 select; select; 5; select,27:0013 28:0003 27:0016,0x080ac5a6,list with 4,2519,0
+card,down; left; lsoft; rightx4 select; select; 5; rsoft,27:0013 28:0003 27:0016,0x080ac5a6,"list with 4, box of kind 1",2516,0
+card,down; left; lsoft; rightx4 select; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,2261,0
+card,left; lsoft; rightx2 select; select; select; 5; rsoft,27:0013 06:0072 06:0071,0x080ac5a6,"list with 4, box of kind 1",2696,0
+card,left; lsoft; rightx2 select; select; select; 5; *,02:0007 27:0013 06:0072,0x0809f6b4,,2418,0
+card,5; lsoft; rightx2 select; call; rsoft; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2775,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft,28:0003 26:0048 26:0046,0x0804e04e,box of kind 2,2545,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; 1 2 3 4 5,28:0003 26:0048 26:0046,0x0804e04e,"box of kind 2, filled",2386,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; select,27:0013 26:0048 26:0046,0x080ac5a6,list with 4,2705,1
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; select,0b:0014 27:0023 27:0014,0x08022648,,3281,1
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; right select,28:0002 27:0023 27:0014,0x0804d01e,box of kind 5,2578,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; rightx2 select,28:0002 27:0023 27:0014,0x0804d01e,box of kind 5,2563,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; call; .,0b:0001 27:0014 27:0022,0x08022648,,3096,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; right select; 1 2 3 4 5; select,28:0004 28:0002 27:0022,0x0804d866,,2659,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; rightx2 select; 1 2 3 4 5; select,28:0004 28:0002 27:0022,0x0804d866,,2660,0
+card,lsoft; right select; rightx6 select; right select; select; select; 1 2 3 4 5; select,28:0004 26:0018 26:0015,0x0804d866,,3057,3
+card,lsoft; right select; rightx6 select; right select; select; right select; 1 2 3 4 5; select,28:0004 26:0018 26:0015,0x0804d866,,3127,0
+card,lsoft; right select; rightx6 select; right select; rightx5 select; 1 2 3 4 5; select; lsoft,26:0017 26:0015 26:0012,0x0804d866,,3149,1
+card,lsoft; right select; rightx6 select; right select; rightx5 select; 1 2 3 4 5; select; rsoft,26:0017 26:0015 26:0012,0x0804d866,,3092,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; select,0b:0014 27:0007 27:0005,0x08022648,,3195,1
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select,27:0013 27:0007 27:0005,0x080ac5a6,list with 4,2672,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx2 select,28:0004 27:0007 27:0005,0x0804d866,,2436,3
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select,06:0061 27:0007 27:0005,0x081c940a,box of kind 1,2696,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; select; lsoft,0b:0001 27:0005 27:0029,0x08022648,,2975,0
+card,select; select; right select; select; lsoft; select; select; lsoft,06:0016 06:0011 0051,0x081c2ee4,list with 1,2566,0
+card,select; select; right select; select; lsoft; rightx2 select; lsoft; rightx3 select,28:0004 06:0061 06:000c,0x0804d866,,2907,0
+card,select; select; right select; select; lsoft; rightx2 select; call; select,06:0026 06:0066 06:0061,0x0804d866,,2987,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft; rightx3 select,28:0004 06:0061 06:000c,0x0804d866,,2913,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft; rightx4 select,06:0061 06:000c 06:000b,0x081c940a,box of kind 1,2394,0
+card,select; select; right select; select; lsoft; rightx3 select; call; 1 2 3 4 5,06:0066 06:0061 06:000c,0x081c974c,"box of kind 2, filled",2298,0
+card,select; select; right select; select; lsoft; rightx3 select; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 4,2600,0
+card,select; select; right select; select; lsoft; rightx4 select; call; .,0b:0001 06:000c 06:000b,0x08022648,,3102,0
+card,select; select; right select; select; lsoft; rightx5 select; 1 2 3 4 5; select,06:0026 06:0066 06:000c,0x0804d866,,3099,0
+card,select; select; right select; select; lsoft; rightx5 select; select; 5,27:0013 06:0066 06:000c,0x080ac5a6,"list with 0, box of kind 1, filled",2733,0
+card,select; select; rightx6 select; right select; select; call; call; .,0b:0001 06:0011 06:007c,0x08022648,,3159,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select,06:0040 06:003f 06:0042,0x081d1b36,box of kind 1,2440,0
+card,select; select; rightx8 select; select; right select; select; rsoft; select,28:0004 06:004c 06:0002,0x0804d866,,2665,0
+card,select; rightx6 select; select; select; rightx4 select; rightx2 select; lsoft; .,04:000b 04:0015 04:0003,0x0804d866,,2555,4
+card,select; rightx13 select; rightx5 select; right select; select; 5; rsoft; select; .; rsoft,28:0004 27:001c 27:001a,0x0804d866,,3239,0
+card,select; rightx13 select; rightx6 select; right select; select; 5; rsoft; select; .; rsoft,28:0004 27:001c 27:001a,0x0804d866,,3511,0
+card,select; rightx13 select; rightx8 select; lsoft; select; select; 5; select,27:0013 27:000f 27:000d,0x080ac5a6,list with 4,2811,0
+card,select; rightx13 select; rightx8 select; lsoft; select; select; 5; rsoft,27:0013 27:000f 27:000d,0x080ac5a6,"list with 4, box of kind 1",2789,0
+card,select; rightx13 select; rightx8 select; lsoft; select; select; 5; *,02:0007 27:0013 27:000f,0x0809f6b4,,2558,0
+card,down; call; .; lsoft; right select; select; 5; select,27:0013 0b:0009 0b:0001,0x080ac5a6,list with 4,2041,0
+card,down; call; .; lsoft; right select; select; 5; rsoft,27:0013 0b:0009 0b:0001,0x080ac5a6,"list with 4, box of kind 1",2051,0
+card,down; call; .; lsoft; right select; select; 5; *,02:0007 27:0013 0b:0009,0x0809f6b4,,1798,0
+card,down; call; .; lsoft; right select; select; 5; end,27:0013 0b:0009 27:0011,0x080ac5a6,"list with 0, box of kind 1, filled",3162,0
+card,down; call; .; 5; lsoft; right select; rsoft; select,27:0013 0b:0009 0006,0x080ac5a6,list with 4,2142,0
+card,down; call; .; 5; lsoft; right select; rsoft; end,0b:0009 0006 27:0011,0x0804e3be,box of kind 2,3103,0
+card,down; call; .; 5; lsoft; right select; end; select,0c:0001 27:0011 0001,0x0804d866,,3230,1
+card,down; call; .; 5; lsoft; rightx8 select; select; end,0b:003c 0006 27:0011,0x0804d866,,3208,0
+card,5; lsoft; rightx2 select; call; rsoft; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 4,2545,0
+card,5; lsoft; rightx2 select; call; rsoft; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 4, box of kind 1",2493,0
+card,5; lsoft; rightx2 select; call; rsoft; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,2300,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; 1 2 3 4 5,28:0003 26:0048 26:0046,0x0804e04e,"box of kind 2, filled",2370,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; select,27:0013 28:0003 26:0048,0x080ac5a6,list with 4,2688,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; 1 2 3 4 5; select,28:0004 26:0046 26:003f,0x0804d866,,3158,7
+card,lsoft; right select; rightx4 select; select; select; select; right select; select; 5,27:0013 26:0048 26:0046,0x080ac5a6,"list with 0, box of kind 1, filled",2781,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; select; .,0b:0001 27:0023 27:0014,0x08022648,,3091,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; right select; 1 2 3 4 5,28:0002 27:0023 27:0014,0x0804d01e,"box of kind 5, filled",2498,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; rightx2 select; 1 2 3 4 5,28:0002 27:0023 27:0014,0x0804d01e,"box of kind 5, filled",2498,0
+card,lsoft; right select; rightx6 select; right select; select; select; 1 2 3 4 5; select; lsoft,26:0017 26:0018 26:0015,0x0804d866,,2797,0
+card,lsoft; right select; rightx6 select; right select; select; select; 1 2 3 4 5; select; rsoft,26:0017 26:0018 26:0015,0x0804d866,,2741,0
+card,lsoft; right select; rightx6 select; right select; select; right select; 1 2 3 4 5; select; lsoft,26:0017 26:0018 26:0015,0x0804d866,,2954,0
+card,lsoft; right select; rightx6 select; right select; select; right select; 1 2 3 4 5; select; rsoft,26:0017 26:0018 26:0015,0x0804d866,,2912,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; select; .,0b:0001 27:0007 27:0005,0x08022648,,3084,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select; 5,27:0013 27:0007 27:0005,0x080ac5a6,"list with 0, box of kind 1, filled",2608,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select; select,27:002a 27:0005 27:0029,0x0825c61a,list with 7,2369,2
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx2 select; select,27:0009 27:0005 27:0029,0x0804d866,,2595,1
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; 1 2 3 4 5,06:0061 27:0007 27:0005,0x081c940a,"box of kind 1, filled",2468,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; lsoft,06:0005 06:0061 27:0007,0x081c1e16,menu 06:0003 with 7,2425,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; call,06:0066 06:0061 27:0007,0x081c974c,"box of kind 2, filled",2665,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; *,02:0007 06:0061 27:0007,0x0809f6b4,,2264,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft; rightx4 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 8,2528,0
+card,select; select; right select; select; lsoft; rightx3 select; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,3084,0
+card,select; select; right select; select; lsoft; rightx3 select; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2688,0
+card,select; select; right select; select; lsoft; rightx5 select; select; 5; select,27:0013 06:0066 06:000c,0x080ac5a6,list with 4,2674,0
+card,select; select; right select; select; lsoft; rightx5 select; select; 5; rsoft,27:0013 06:0066 06:000c,0x080ac5a6,"list with 4, box of kind 1",2650,0
+card,select; select; right select; select; lsoft; rightx5 select; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,2417,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; 1 2 3 4 5,06:0040 06:003f 06:0042,0x081d1b36,"box of kind 1, filled",2531,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select,28:0004 06:0042 06:004c,0x0804d866,,2610,6
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; *,02:0007 06:0040 06:003f,0x0809f6b4,,2295,0
+card,down; call; .; lsoft; right select; select; 5; *; end,02:0007 27:0013 0b:0009,0x0809f6b4,,2843,0
+card,down; call; .; lsoft; right select; select; 5; end; select,27:0013 0b:0009 27:0011,0x080ac5a6,list with 4,2545,0
+card,down; call; .; lsoft; right select; select; 5; end; rsoft,27:0013 0b:0009 27:0011,0x080ac5a6,"list with 4, box of kind 1",2621,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5,27:0013 0b:0009 0006,0x080ac5a6,"list with 0, box of kind 1, filled",2145,0
+card,down; call; .; 5; lsoft; right select; rsoft; end; select,27:0013 0b:0009 0006,0x080ac5a6,list with 4,2696,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; select; 5,27:0013 28:0003 26:0048,0x080ac5a6,"list with 0, box of kind 1, filled",2608,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; select; 5; select,27:0013 26:0048 26:0046,0x080ac5a6,list with 4,2456,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; select; 5; rsoft,27:0013 26:0048 26:0046,0x080ac5a6,"list with 4, box of kind 1",2478,0
+card,lsoft; right select; rightx4 select; select; select; select; right select; select; 5; *,02:0007 27:0013 26:0048,0x0809f6b4,,2216,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; right select; 1 2 3 4 5; select,28:0004 28:0002 27:0023,0x0804d866,,2705,0
+card,lsoft; right select; rightx4 select; rightx5 select; right select; select; lsoft; rightx2 select; 1 2 3 4 5; select,28:0004 28:0002 27:0023,0x0804d866,,2705,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select; 5; select,27:0013 27:0007 27:0005,0x080ac5a6,list with 4,2528,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select; 5; rsoft,27:0013 27:0007 27:0005,0x080ac5a6,"list with 4, box of kind 1",2567,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; right select; 5; *,02:0007 27:0013 27:0007,0x0809f6b4,,2282,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; lsoft; rightx3 select,28:0004 06:0061 27:0007,0x0804d866,,3024,0
+card,lsoft; rightx6 select; lsoft; lsoft; select; rsoft; lsoft; rightx3 select; call; select,06:0026 06:0066 06:0061,0x0804d866,,2960,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft; rightx4 select; lsoft; rightx3 select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 2,2288,0
+card,select; select; right select; select; lsoft; rightx3 select; lsoft; rightx4 select; lsoft; rightx6 select,06:007b 06:0005 06:0061,0x081cc21e,list with 4,2709,0
+card,select; select; right select; select; lsoft; rightx3 select; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 4,2631,0
+card,select; select; right select; select; lsoft; rightx3 select; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 4, box of kind 1",2670,0
+card,select; select; right select; select; lsoft; rightx3 select; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,2386,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft,06:0042 06:004c 06:0002,0x081d09c2,menu 06:0018 with 4,2503,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; select,27:0013 0b:0009 0006,0x080ac5a6,list with 4,2091,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; rsoft,27:0013 0b:0009 0006,0x080ac5a6,"list with 4, box of kind 1",2102,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; *,02:0007 27:0013 0b:0009,0x0809f6b4,,1850,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; end,27:0013 0b:0009 0006,0x080ac5a6,"list with 0, box of kind 1, filled",3168,0
+card,down; call; .; 5; lsoft; right select; rsoft; end; select; select,0b:0014 0006 27:0011,0x08022648,,2786,1
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; select; 5; select,27:0013 28:0003 26:0048,0x080ac5a6,list with 4,2530,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; select; 5; rsoft,27:0013 28:0003 26:0048,0x080ac5a6,"list with 4, box of kind 1",2568,0
+card,lsoft; right select; rightx4 select; select; select; select; select; lsoft; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,2283,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; select,06:003c 06:0042 06:004c,0x081d073e,list with 1,2491,5
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select,06:003f 06:0042 06:004c,0x081d196e,box of kind 4,2573,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select,06:003c 06:0042 06:004c,0x081d073e,list with 1,2483,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx3 select,06:003c 06:0042 06:004c,0x081d073e,list with 1,2545,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; *; end,02:0007 27:0013 0b:0009,0x0809f6b4,,2895,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; end; select,27:0013 0b:0009 0006,0x080ac5a6,list with 4,2586,0
+card,down; call; .; 5; lsoft; right select; rsoft; select; 5; end; rsoft,27:0013 0b:0009 0006,0x080ac5a6,"list with 4, box of kind 1",2621,0
+card,down; call; .; 5; lsoft; right select; rsoft; end; select; select; down,0b:0014 0006 0001,0x08022648,,2635,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; select; select,06:003c 06:0042 06:004c,0x081d073e,list with 1,2278,3
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5,06:003f 06:0042 06:004c,0x081d196e,"box of kind 4, filled",2397,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select,06:003f 06:003c 06:0042,0x081d196e,"box of kind 4, filled",2603,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; select; select; rsoft,06:0047 06:003c 06:0042,0x0804d866,,2374,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5; select,06:0040 06:003f 06:0042,0x081d1b36,box of kind 1,2499,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select; select,06:0040 06:003f 06:003c,0x081d1b36,box of kind 1,2618,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5; select; 1 2 3 4 5,06:0040 06:003f 06:0042,0x081d1b36,"box of kind 1, filled",2402,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5; select; select,28:0004 06:0042 06:004c,0x0804d866,,2591,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5; select; *,02:0007 06:0040 06:003f,0x0809f6b4,,2369,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select; select; 1 2 3 4 5,06:0040 06:003f 06:003c,0x081d1b36,"box of kind 1, filled",2367,0
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select; select; select,28:0004 06:0042 06:004c,0x0804d866,,2588,3
+card,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select; select; *,02:0007 06:0040 06:003f,0x0809f6b4,,2272,0
+used,lsoft,0003 0001,0x08220190,list with 27,1789,0
+used,call,0b:0041 0001,0x080528da,list with 2,1919,6
+used,lsoft; right select,12:001d 0003 0001,0x0801cb80,,1627,0
+used,lsoft; rightx2 select,28:0003 0003 0001,0x0804e04e,box of kind 1,2014,1
+used,lsoft; rightx3 select,27:0001 0003 0001,0x080a9580,list with 9,1726,0
+used,lsoft; rightx4 select,26:0036 0003 0001,0x0825bf4c,list with 6,1814,0
+used,lsoft; rightx5 select,06:0061 0003 0001,0x081c940a,box of kind 1,1974,1
+used,lsoft; rightx7 select,28:0004 0003 0001,0x0804d866,,1757,1
+used,lsoft; rightx8 select,0003 0001,0x08220190,list with 27,1543,0
+used,lsoft; rightx9 select,28:0004 0003 0001,0x0804d866,,1611,1
+used,lsoft; rightx10 select,06:0016 06:0011 0003,0x081c2ee4,list with 6,2067,1
+used,lsoft; rightx11 select,28:0004 0003 0001,0x0804d866,,1837,1
+used,lsoft; rightx13 select,26:0003 0003 0001,0x080ea4b8,list with 4,1645,1
+used,lsoft; rightx14 select,28:0004 0003 0001,0x0804d866,,1639,1
+used,lsoft; rightx15 select,0b:0041 0003 0001,0x080528da,list with 1,1988,1
+used,lsoft; rightx16 select,26:0005 0003 0001,0x080ea4b8,list with 6,1874,1
+used,lsoft; rightx17 select,0b:0041 0003 0001,0x080528da,list with 2,2025,1
+used,lsoft; rightx19 select,0e:0001 0003 0001,0x0809577c,list with 3,1832,2
+used,lsoft; rightx22 select,28:0004 0003 0001,0x0804d866,,1837,1
+used,lsoft; rightx24 select,26:0008 0003 0001,0x080ea4b8,list with 3,1733,1
+used,lsoft; rightx25 select,26:000c 0003 0001,0x0825ba34,,1822,0
+used,rsoft; select,12:0002 12:0003 0001,0x0801a50e,list with 5,1922,4
+used,call; lsoft,0b:0045 0b:0041 0001,0x080ae4fc,list with 8,1968,5
+used,call; left,0b:0041 0001,0x080528da,list with 1,1835,0
+used,left; 1 2 3 4 5,06:0061 0001,0x081c940a,"box of kind 1, filled",1801,72
+used,right; lsoft,12:0091 12:001d 0001,0x0801ee32,list with 3,1814,0
+used,lsoft; rightx2 select; 1 2 3 4 5,28:0003 0003 0001,0x0804e04e,"box of kind 1, filled",1748,0
+used,lsoft; rightx2 select; select,12:002a 28:0003 0003,0x0809dc68,list with 2,1762,0
+used,lsoft; rightx2 select; *,02:0007 28:0003 0003,0x0809f6b4,,1610,1
+used,lsoft; rightx3 select; rightx8 select,27:000d 27:0001 0003,0x080a2de6,list with 2,1825,0
+used,lsoft; rightx4 select; rightx4 select,27:000d 26:0036 0003,0x080a2de6,list with 2,1820,0
+used,lsoft; rightx5 select; 1 2 3 4 5,06:0061 0003 0001,0x081c940a,"box of kind 1, filled",1774,0
+used,lsoft; rightx5 select; lsoft,06:0005 06:0061 0003,0x081c1e16,menu 06:0003 with 7,1676,0
+used,lsoft; rightx5 select; call,06:0066 06:0061 0003,0x081c974c,box of kind 2,1723,0
+used,lsoft; rightx5 select; *,02:0007 06:0061 0003,0x0809f6b4,,1492,0
+used,lsoft; rightx10 select; call,0006 06:0011 0003,0x040357e6,"list with 0, box of kind 2, filled",1965,0
+used,lsoft; rightx10 select; select,06:000b 06:0011 0003,0x081c496c,,2154,0
+used,lsoft; rightx13 select; select,28:0004 0003 0001,0x0804d866,,2024,0
+used,lsoft; rightx15 select; call,0b:0014 0003 0001,0x08022648,,2561,0
+used,lsoft; rightx16 select; select,28:0004 0003 0001,0x0804d866,,2014,0
+used,lsoft; rightx17 select; call,0b:0014 0003 0001,0x08022648,,2621,0
+used,lsoft; rightx17 select; left,0b:0041 0003 0001,0x080528da,list with 1,1836,0
+used,lsoft; rightx24 select; select,28:0004 0003 0001,0x0804d866,,1844,0
+used,lsoft; rightx26 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 28,1915,0
+used,select; select; right select,06:0016 06:0011 0051,0x081c2ee4,list with 6,1965,0
+used,select; select; rightx2 select,06:0017 06:0011 0051,0x081c3248,list with 1,1918,0
+used,select; select; rightx3 select,06:0019 06:0011 0051,0x081c37a2,list with 1,1857,0
+used,select; select; rightx5 select,06:001a 06:0011 0051,0x081c3a22,list with 1,1993,0
+used,select; rightx12 select; select,0b:0041 0b:0040 0002,0x080528da,list with 1,1978,0
+used,select; rightx12 select; right select,0b:0041 0b:0040 0002,0x080528da,list with 1,1979,0
+used,select; rightx12 select; rightx2 select,0b:0041 0b:0040 0002,0x080528da,list with 2,1845,0
+used,rsoft; select; select,12:0005 12:0002 12:0003,0x0801a2d0,list with 3,1745,2
+used,rsoft; select; right select,28:0005 12:0002 12:0003,0x080a64a0,"box of kind 4, filled",2055,1
+used,call; lsoft; select,0b:0014 0b:0045 0b:0041,0x08022648,,2541,1
+used,call; lsoft; right select,0b:0043 0b:0045 0b:0041,0x0825d80c,list with 1,1873,6
+used,call; lsoft; rightx2 select,06:0061 0b:0045 0b:0041,0x081c940a,box of kind 1,1977,1
+used,call; lsoft; rightx3 select,06:0061 0b:0045 0b:0041,0x081c940a,"box of kind 1, filled",2067,2
+used,call; lsoft; rightx4 select,0b:0047 0b:0045 0b:0041,0x0804e3be,"box of kind 2, filled",1797,2
+used,call; lsoft; rightx5 select,27:001a 0b:0045 0b:0041,0x080a3132,list with 2,1927,1
+used,call; lsoft; rightx6 select,28:0004 0b:0045 0b:0041,0x0804d866,,1705,2
+used,call; lsoft; rightx7 select,27:0010 0b:0045 0b:0041,0x0804d866,,1715,1
+used,left; 1 2 3 4 5; call,06:0066 06:0061 0001,0x081c974c,box of kind 2,1823,2
+used,left; lsoft; rightx2 select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 3,1710,0
+used,right; lsoft; right select,12:002c 12:0091 12:001d,0x0809e1ca,,1619,16
+used,lsoft; rightx2 select; 1 2 3 4 5; lsoft,28:0003 0003 0001,0x0804e04e,"box of kind 1, filled",1682,0
+used,lsoft; rightx2 select; select; select,28:0005 12:002a 28:0003,0x080a64a0,"box of kind 4, filled",2112,0
+used,lsoft; rightx2 select; select; right select,28:0004 0003 0001,0x0804d866,,2093,0
+used,lsoft; rightx5 select; 1 2 3 4 5; lsoft,06:0061 0003 0001,0x081c940a,"box of kind 1, filled",1715,0
+used,lsoft; rightx5 select; lsoft; rightx3 select,28:0004 06:0061 0003,0x0804d866,,2254,0
+used,lsoft; rightx5 select; call; 1 2 3 4 5,06:0066 06:0061 0003,0x081c974c,"box of kind 2, filled",1801,0
+used,lsoft; rightx5 select; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,2062,0
+used,lsoft; rightx10 select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,1781,0
+used,lsoft; rightx10 select; call; call,0b:0014 06:0011 0003,0x08022648,,2675,0
+used,lsoft; rightx15 select; call; .,0b:0001 0003 0001,0x08022648,,3079,0
+used,lsoft; rightx17 select; call; .,0b:0001 0003 0001,0x08022648,,3105,0
+used,lsoft; rightx25 select; select; select,28:0004 0003 0001,0x0804d866,,1911,0
+used,select; select; select; 1 2 3 4 5,06:0061 0051 0002,0x081c940a,"box of kind 1, filled",1760,0
+used,select; select; rightx2 select; call,0006 06:0011 0051,0x040357e6,"list with 0, box of kind 2, filled",2060,0
+used,select; select; rightx2 select; select,06:000b 06:0011 0051,0x081c496c,,2118,0
+used,select; select; rightx3 select; call,28:0004 06:0011 0051,0x0804d866,,1727,0
+used,select; select; rightx3 select; select,06:000b 06:0011 0051,0x081c496c,,2046,0
+used,select; select; rightx5 select; call,0006 06:0011 0051,0x040357e6,"list with 0, box of kind 2, filled",1890,0
+used,select; select; rightx5 select; select,06:000b 06:0011 0051,0x081c496c,,1941,0
+used,select; select; rightx8 select; rightx5 select,27:000d 06:0002 0051,0x080a2de6,list with 2,1818,0
+used,select; rightx12 select; select; call,0b:0014 0b:0040 0002,0x08022648,,2600,0
+used,select; rightx12 select; right select; call,0b:0014 0b:0040 0002,0x08022648,,2613,0
+used,select; rightx12 select; rightx2 select; call,0b:0014 0b:0040 0002,0x08022648,,2720,0
+used,rsoft; select; select; select,28:0005 12:0005 12:0002,0x080a64a0,"box of kind 4, filled",1919,0
+used,rsoft; select; select; right select,28:0004 12:0002 12:0003,0x0804d866,,2099,5
+used,rsoft; select; select; rightx2 select,12:0006 12:0005 12:0002,0x08019e9a,list with 2,1824,2
+used,rsoft; select; right select; select,12:0004 28:0005 12:0002,0x080a2de6,list with 2,1842,1
+used,call; lsoft; select; .,0b:0001 0b:0045 0b:0041,0x08022648,,3089,0
+used,call; lsoft; right select; select,0b:0044 0b:0043 0b:0045,0x0827cd00,"box of kind 2, filled",1805,3
+used,call; lsoft; rightx2 select; 1 2 3 4 5,06:0061 0b:0045 0b:0041,0x081c940a,"box of kind 1, filled",1872,0
+used,call; lsoft; rightx2 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 7,1868,0
+used,call; lsoft; rightx2 select; call,06:0066 06:0061 0b:0045,0x081c974c,"box of kind 2, filled",2090,0
+used,call; lsoft; rightx2 select; *,02:0007 06:0061 0b:0045,0x0809f6b4,,1688,0
+used,call; lsoft; rightx3 select; 5,06:0061 0b:0045 0b:0041,0x081c940a,"box of kind 1, filled",1729,0
+used,call; lsoft; rightx3 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 7,1874,0
+used,call; lsoft; rightx3 select; call,06:0066 06:0061 0b:0045,0x081c974c,box of kind 2,1953,0
+used,call; lsoft; rightx3 select; *,02:0007 06:0061 0b:0045,0x0809f6b4,,1686,0
+used,call; lsoft; rightx4 select; select,0006 0b:0047 0b:0045,0x040357e6,"list with 0, box of kind 2, filled",2037,0
+used,call; lsoft; rightx6 select; select,0b:0046 0b:0041 0001,0x0804d866,,1946,3
+used,call; lsoft; rightx7 select; select,28:0004 0b:0045 0b:0041,0x0804d866,,2002,0
+used,left; 1 2 3 4 5; call; 1 2 3 4 5,06:0066 06:0061 0001,0x081c974c,"box of kind 2, filled",1801,0
+used,left; 1 2 3 4 5; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,2084,0
+used,left; lsoft; right select; right select,06:0075 06:0074 06:0005,0x081cb402,list with 1,1792,1
+used,left; lsoft; rightx2 select; select,28:0003 06:0071 06:0005,0x0804e04e,box of kind 1,2015,0
+used,left; lsoft; rightx2 select; right select,06:0072 06:0071 06:0005,0x081cad70,box of kind 2,1940,0
+used,left; lsoft; rightx2 select; rightx2 select,02:0007 06:0071 06:0005,0x0809f6b4,,1701,0
+used,right; lsoft; select; 1 2 3 4 5,28:0003 12:0091 12:001d,0x0804e04e,"box of kind 1, filled",1720,0
+used,right; lsoft; right select; lsoft,12:0034 12:002c 12:0091,0x0809d606,list with 2,1794,2
+used,5; lsoft; rightx2 select; 1 2 3 4 5,06:0061 0007 0006,0x081c940a,"box of kind 1, filled",1873,0
+used,lsoft; rightx3 select; rightx5 select; select; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 2,1994,0
+used,lsoft; rightx3 select; rightx6 select; select; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 2,1995,0
+used,lsoft; rightx5 select; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2348,0
+used,lsoft; rightx5 select; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2282,0
+used,lsoft; rightx10 select; call; call; .,0b:0001 06:0011 0003,0x08022648,,3142,0
+used,lsoft; rightx23 select; rightx2 select; select; right select,26:0002 26:0038 26:0037,0x0821f68e,list with 7,1746,0
+used,lsoft; rightx26 select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 28,2034,0
+used,lsoft; rightx26 select; right select; select; rightx3 select,26:0022 26:0020 0003,0x080a2de6,list with 28,1995,0
+used,select; select; select; 1 2 3 4 5; call,06:0066 06:0061 0051,0x081c974c,box of kind 2,2038,0
+used,select; select; rightx2 select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,1697,0
+used,select; select; rightx2 select; call; call,0b:0014 06:0011 0051,0x08022648,,2581,0
+used,select; select; rightx2 select; select; lsoft,06:0023 06:000b 06:0011,0x081c78e0,menu 06:000c with 5,1883,2
+used,select; select; rightx3 select; select; lsoft,06:0024 06:000b 06:0011,0x081c7be0,menu 06:0011 with 4,1807,1
+used,select; select; rightx4 select; lsoft; select,06:0078 06:006d 06:006c,0x081cba78,list with 2,1831,1
+used,select; select; rightx4 select; lsoft; rightx2 select,06:0061 06:006d 06:006c,0x081c940a,box of kind 1,1864,0
+used,select; select; rightx5 select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,1824,0
+used,select; select; rightx5 select; call; call,0b:0014 06:0011 0051,0x08022648,,2719,0
+used,select; select; rightx5 select; select; lsoft,06:000c 06:000b 06:0011,0x081c602e,menu 06:0006 with 3,1870,0
+used,select; select; rightx6 select; right select; select,06:0016 06:0011 06:007c,0x081c2ee4,list with 6,1927,0
+used,select; select; rightx6 select; rightx2 select; select,06:0019 06:0011 06:007c,0x081c37a2,list with 1,1958,0
+used,select; select; rightx8 select; select; rightx2 select,06:0048 06:004c 06:0002,0x081d11d8,list with 1,1779,4
+used,select; rightx12 select; select; call; .,0b:0001 0b:0040 0002,0x08022648,,3087,0
+used,select; rightx12 select; right select; call; .,0b:0001 0b:0040 0002,0x08022648,,3090,0
+used,select; rightx12 select; rightx2 select; call; .,0b:0001 0b:0040 0002,0x08022648,,3087,0
+used,rsoft; select; select; select; select,12:0004 28:0005 12:0002,0x080a2de6,list with 2,1884,0
+used,rsoft; select; select; right select; lsoft,12:0002 12:0003 0001,0x0801a50e,list with 5,1545,0
+used,rsoft; select; select; rightx2 select; select,12:0007 12:0006 12:0005,0x08019c98,list with 7,1887,3
+used,rsoft; select; select; rightx2 select; right select,28:0004 12:0002 12:0003,0x0804d866,,2117,1
+used,call; lsoft; rightx2 select; 1 2 3 4 5; lsoft,06:0061 0b:0045 0b:0041,0x081c940a,"box of kind 1, filled",1537,0
+used,call; lsoft; rightx2 select; lsoft; rightx3 select,28:0004 06:0061 0b:0045,0x0804d866,,2255,0
+used,call; lsoft; rightx2 select; call; select,06:0026 06:0066 06:0061,0x0804d866,,2293,0
+used,call; lsoft; rightx3 select; lsoft; rightx3 select,28:0004 06:0061 0b:0045,0x0804d866,,2095,0
+used,call; lsoft; rightx3 select; lsoft; rightx4 select,06:0061 0b:0045 0b:0041,0x081c940a,box of kind 1,1881,0
+used,call; lsoft; rightx3 select; call; 1 2 3 4 5,06:0066 06:0061 0b:0045,0x081c974c,"box of kind 2, filled",1694,0
+used,call; lsoft; rightx3 select; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,2073,0
+used,call; lsoft; rightx4 select; select; lsoft,0007 0006 0b:0047,0x04036042,menu made by code with 4,1836,0
+used,call; lsoft; rightx4 select; select; call,0b:0014 0b:0047 0b:0045,0x08022648,,2829,0
+used,left; 1 2 3 4 5; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2348,0
+used,left; 1 2 3 4 5; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2282,0
+used,left; lsoft; right select; right select; select,28:0004 06:0075 06:0074,0x0804d866,,1721,1
+used,left; lsoft; rightx2 select; select; 1 2 3 4 5,28:0003 06:0071 06:0005,0x0804e04e,"box of kind 1, filled",1758,0
+used,left; lsoft; rightx2 select; select; *,02:0007 28:0003 06:0071,0x0809f6b4,,1696,0
+used,left; lsoft; rightx2 select; right select; 1 2 3 4 5,06:0072 06:0071 06:0005,0x081cad70,"box of kind 2, filled",1706,0
+used,left; lsoft; rightx2 select; right select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 6,2079,0
+used,right; lsoft; right select; lsoft; select,28:0004 12:0034 12:002c,0x0804d866,,1533,3
+used,right; lsoft; right select; lsoft; right select,28:0003 12:0034 12:002c,0x0804e04e,"box of kind 1, filled",2087,1
+used,*!; lsoft; lsoft; rightx2 select; 1 2 3 4 5,28:0003 07:0002 07:0001,0x0804e04e,"box of kind 1, filled",1756,0
+used,*!; lsoft; lsoft; rightx5 select; lsoft,28:0004 07:0011 07:0002,0x0804d866,,1538,1
+used,lsoft; rightx3 select; rightx4 select; right select; select; select,28:0002 27:001a 27:001c,0x0804d01e,box of kind 5,2002,0
+used,lsoft; rightx3 select; rightx8 select; lsoft; right select; select,27:000e 27:000d 27:0001,0x0804d866,,1952,0
+used,lsoft; rightx5 select; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1941,0
+used,lsoft; rightx5 select; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1976,0
+used,lsoft; rightx5 select; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1697,0
+used,lsoft; rightx10 select; select; lsoft; select; select,28:0004 06:0011 0003,0x0804d866,,2252,0
+used,lsoft; rightx10 select; select; lsoft; rightx2 select; 1 2 3 4 5,06:0061 06:000c 06:000b,0x081c940a,"box of kind 1, filled",1853,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft,27:0011 0003 0001,0x080ac5a6,list with 6,3061,0
+used,lsoft; rightx15 select; call; down; lsoft; rightx4 select,0b:0001 0b:003b 27:0011,0x08022648,,2380,0
+used,lsoft; rightx21 select; lsoft; lsoft; rightx3 select; 1 2 3 4 5,06:0061 27:0007 27:0005,0x081c940a,"box of kind 1, filled",1903,0
+used,lsoft; rightx23 select; rightx2 select; select; right select; downx6 select,26:000a 26:0002 26:0038,0x0804e3be,"box of kind 1, filled",2035,2
+used,lsoft; rightx26 select; right select; select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 28,1961,0
+used,lsoft; rightx26 select; right select; select; right select; right select; right select,26:0022 26:0020 0003,0x080a2de6,list with 28,1958,0
+used,lsoft; rightx26 select; right select; select; right select; rightx2 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 28,1957,0
+used,select; select; select; 1 2 3 4 5; call; 1 2 3 4 5,06:0066 06:0061 0051,0x081c974c,"box of kind 2, filled",1714,0
+used,select; select; select; 1 2 3 4 5; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,2063,0
+used,select; select; rightx2 select; call; call; .,0b:0001 06:0011 0051,0x08022648,,3134,0
+used,select; select; rightx2 select; select; lsoft; select,28:0004 06:0023 06:000b,0x0804d866,,1536,0
+used,select; select; rightx2 select; select; lsoft; right select,06:0061 06:0023 06:000b,0x081c940a,"box of kind 1, filled",2140,0
+used,select; select; rightx2 select; select; lsoft; rightx2 select,0006 06:0023 06:000b,0x040357e6,"list with 0, box of kind 2, filled",2067,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select,06:0066 06:0023 06:000b,0x081c974c,box of kind 2,1954,0
+used,select; select; rightx2 select; select; lsoft; rightx4 select,06:002e 06:0023 06:000b,0x081c836a,,1883,0
+used,select; select; rightx3 select; select; lsoft; select,28:0004 06:0024 06:000b,0x0804d866,,1537,0
+used,select; select; rightx3 select; select; lsoft; right select,06:0061 06:0024 06:000b,0x081c940a,"box of kind 1, filled",2142,0
+used,select; select; rightx3 select; select; lsoft; rightx2 select,28:0004 06:0024 06:000b,0x0804d866,,1710,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select,06:0066 06:0024 06:000b,0x081c974c,box of kind 2,1955,0
+used,select; select; rightx4 select; lsoft; select; lsoft,06:0079 06:0078 06:006d,0x081ca5d0,menu 06:0029 with 3,1789,0
+used,select; select; rightx4 select; lsoft; right select; 1 2 3 4 5,06:0076 06:006d 06:006c,0x081cb5f8,"box of kind 1, filled",1788,0
+used,select; select; rightx4 select; lsoft; rightx2 select; 1 2 3 4 5,06:0061 06:006d 06:006c,0x081c940a,"box of kind 1, filled",1785,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:006d,0x081c1e16,menu 06:0003 with 6,1843,0
+used,select; select; rightx4 select; lsoft; rightx2 select; *,02:0007 06:0061 06:006d,0x0809f6b4,,1688,0
+used,select; select; rightx5 select; call; call; .,0b:0001 06:0011 0051,0x08022648,,3115,0
+used,select; select; rightx5 select; select; lsoft; rightx2 select,28:0004 06:000c 06:000b,0x0804d866,,1557,2
+used,select; select; rightx6 select; right select; select; select,06:0016 06:0011 06:007c,0x081c2ee4,list with 6,1635,0
+used,select; select; rightx6 select; rightx2 select; select; call,28:0004 06:0011 06:007c,0x0804d866,,1645,0
+used,select; select; rightx6 select; rightx2 select; select; select,06:0019 06:0011 06:007c,0x081c37a2,list with 1,1443,0
+used,select; select; rightx8 select; select; rightx2 select; select,06:0039 06:0048 06:004c,0x081d14e2,,1616,7
+used,rsoft; select; select; select; select; rsoft,28:0005 12:0002 12:0003,0x080a64a0,"box of kind 4, filled",1820,0
+used,rsoft; select; select; rightx2 select; select; rsoft,28:0004 12:0006 12:0005,0x0804d866,,1726,0
+used,rsoft; select; select; rightx2 select; select; select,12:0007 12:0006 12:0005,0x08019c98,list with 7,1573,1
+used,call; lsoft; rightx3 select; lsoft; rightx4 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 8,1697,0
+used,call; lsoft; rightx3 select; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2458,0
+used,call; lsoft; rightx3 select; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2105,0
+used,call; lsoft; rightx4 select; select; call; .,0b:0001 0b:0047 0b:0045,0x08022648,,3060,0
+used,call; lsoft; rightx5 select; select; select; select,27:001d 27:0019 27:0018,0x0804d866,,1751,1
+used,left; 1 2 3 4 5; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1941,0
+used,left; 1 2 3 4 5; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1976,0
+used,left; 1 2 3 4 5; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1697,0
+used,left; lsoft; right select; right select; select; select,06:0026 06:0075 06:0074,0x0804d866,,2491,1
+used,left; lsoft; rightx2 select; select; 1 2 3 4 5; lsoft,28:0003 06:0071 06:0005,0x0804e04e,"box of kind 1, filled",1703,0
+used,left; lsoft; rightx2 select; right select; select; 5,27:0013 06:0072 06:0071,0x080ac5a6,"list with 0, box of kind 1, filled",2107,0
+used,left; lsoft; rightx2 select; right select; select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 6,1544,0
+used,right; lsoft; right select; lsoft; right select; 5,28:0003 12:0034 12:002c,0x0804e04e,"box of kind 1, filled",1534,0
+used,right; lsoft; right select; lsoft; right select; select,12:002a 28:0003 12:0034,0x0809dc68,list with 2,1669,0
+used,right; lsoft; right select; lsoft; right select; *,02:0007 28:0003 12:0034,0x0809f6b4,,1519,0
+used,lsoft; rightx3 select; rightx4 select; right select; select; select; 1 2 3 4 5,28:0002 27:001a 27:001c,0x0804d01e,"box of kind 5, filled",1699,0
+used,lsoft; rightx3 select; rightx4 select; right select; select; select; select,28:0004 28:0002 27:001a,0x0804d866,,1619,0
+used,lsoft; rightx3 select; rightx5 select; select; select; 5; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 2,1692,0
+used,lsoft; rightx3 select; rightx5 select; select; select; 5; rsoft,27:0011 27:001c 27:001a,0x080ac5a6,"list with 2, box of kind 1",1711,0
+used,lsoft; rightx3 select; rightx6 select; select; select; 5; select,27:0011 27:001c 27:001a,0x080ac5a6,list with 2,1909,0
+used,lsoft; rightx3 select; rightx6 select; select; select; 5; rsoft,27:0011 27:001c 27:001a,0x080ac5a6,"list with 2, box of kind 1",1877,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5,27:0011 0003 0001,0x080ac5a6,"list with 0, box of kind 1, filled",2282,0
+used,lsoft; rightx15 select; call; .; lsoft; rightx5 select; lsoft,0b:0001 0003 0001,0x08022648,,1824,0
+used,lsoft; rightx15 select; call; .; rsoft; select; lsoft,0b:0001 0003 0001,0x08022648,,1831,0
+used,lsoft; rightx15 select; call; .; 5; lsoft; rightx2 select,0006 0003 0001,0x040357e6,"list with 0, box of kind 2, filled",3087,0
+used,lsoft; rightx23 select; rightx2 select; select; right select; downx6 select; 5,26:000a 26:0002 26:0038,0x0804e3be,"box of kind 1, filled",1745,0
+used,lsoft; rightx23 select; rightx2 select; select; right select; downx6 select; select,28:0004 26:0002 26:0038,0x0804d866,,2093,2
+used,lsoft; rightx23 select; rightx2 select; select; right select; downx6 select; *,02:0007 26:000a 26:0002,0x0809f6b4,,1722,0
+used,select; select; select; 1 2 3 4 5; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2348,0
+used,select; select; select; 1 2 3 4 5; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2196,0
+used,select; select; rightx2 select; select; lsoft; select; select,28:0004 06:0011 0051,0x0804d866,,2205,1
+used,select; select; rightx2 select; select; lsoft; right select; 5,06:0061 06:0023 06:000b,0x081c940a,"box of kind 1, filled",1566,0
+used,select; select; rightx2 select; select; lsoft; right select; lsoft,06:0005 06:0061 06:0023,0x081c1e16,menu 06:0003 with 7,1707,0
+used,select; select; rightx2 select; select; lsoft; right select; call,06:0066 06:0061 06:0023,0x081c974c,box of kind 2,1786,0
+used,select; select; rightx2 select; select; lsoft; right select; *,02:0007 06:0061 06:0023,0x0809f6b4,,1517,0
+used,select; select; rightx2 select; select; lsoft; rightx2 select; lsoft,0007 0006 06:0023,0x04036042,menu made by code with 4,1750,0
+used,select; select; rightx2 select; select; lsoft; rightx2 select; call,0b:0014 06:0023 06:000b,0x08022648,,2633,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; 1 2 3 4 5,06:0066 06:0023 06:000b,0x081c974c,"box of kind 2, filled",1714,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; select,27:0013 06:0066 06:0023,0x080ac5a6,list with 6,1943,0
+used,select; select; rightx3 select; select; lsoft; right select; 5,06:0061 06:0024 06:000b,0x081c940a,"box of kind 1, filled",1565,0
+used,select; select; rightx3 select; select; lsoft; right select; lsoft,06:0005 06:0061 06:0024,0x081c1e16,menu 06:0003 with 7,1706,0
+used,select; select; rightx3 select; select; lsoft; right select; call,06:0066 06:0061 06:0024,0x081c974c,box of kind 2,1785,0
+used,select; select; rightx3 select; select; lsoft; right select; *,02:0007 06:0061 06:0024,0x0809f6b4,,1516,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; 1 2 3 4 5,06:0066 06:0024 06:000b,0x081c974c,"box of kind 2, filled",1714,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; select,27:0013 06:0066 06:0024,0x080ac5a6,list with 6,1943,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select,27:0013 06:0079 06:0078,0x080ac5a6,list with 6,1979,0
+used,select; select; rightx4 select; lsoft; select; lsoft; right select,06:007a 06:0079 06:0078,0x081cbb56,,1638,2
+used,select; select; rightx4 select; lsoft; select; lsoft; rightx2 select,28:0004 06:0079 06:0078,0x0804d866,,1637,1
+used,select; select; rightx4 select; lsoft; rightx2 select; 1 2 3 4 5; lsoft,06:0061 06:006d 06:006c,0x081c940a,"box of kind 1, filled",1782,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select,28:0004 06:0005 06:0061,0x0804d866,,1734,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft; right select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 3,1709,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft; rightx2 select,28:0004 06:0061 06:006d,0x0804d866,,2167,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft; rightx4 select,06:007b 06:0005 06:0061,0x081cc21e,list with 4,1867,0
+used,select; select; rightx5 select; select; lsoft; rightx2 select; select,27:000e 06:000b 06:0011,0x0804d866,,1844,0
+used,select; select; rightx8 select; select; rightx2 select; select; lsoft,06:0044 06:0039 06:0048,0x081d1ea0,menu 06:001d with 2,1789,1
+used,call; lsoft; rightx3 select; lsoft; rightx4 select; lsoft; rightx3 select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 3,1837,0
+used,call; lsoft; rightx3 select; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1933,0
+used,call; lsoft; rightx3 select; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1950,0
+used,call; lsoft; rightx3 select; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1695,0
+used,call; lsoft; rightx5 select; select; select; select; select,28:0004 0b:0045 0b:0041,0x0804d866,,2250,1
+used,left; lsoft; right select; right select; select; select; rsoft,06:0030 06:006b 06:0075,0x0804d866,,2060,7
+used,left; lsoft; rightx2 select; right select; select; 5; rsoft,27:0013 06:0072 06:0071,0x080ac5a6,"list with 6, box of kind 1",1979,0
+used,left; lsoft; rightx2 select; right select; select; 5; *,02:0007 27:0013 06:0072,0x0809f6b4,,1698,0
+used,right; lsoft; right select; lsoft; right select; select; right select,28:0004 12:002c 12:001d,0x0804d866,,1809,3
+used,*!; lsoft; lsoft; rightx2 select; select; lsoft; rightx38 select,28:0004 07:0011 28:0003,0x0804d866,,1510,1
+used,*!; lsoft; lsoft; rightx4 select; select; lsoft; 1 2 3 4 5,28:0003 07:0002 07:0001,0x0804e04e,"box of kind 1, filled",1746,0
+used,lsoft; rightx3 select; rightx8 select; lsoft; select; 1 2 3 4 5; select; lsoft,27:000d 27:0001 0003,0x080a2de6,list with 3,1556,0
+used,lsoft; rightx10 select; select; lsoft; rightx3 select; lsoft; rightx4 select; 1 2 3 4 5,06:0061 06:000c 06:000b,0x081c940a,"box of kind 1, filled",1900,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5; select,27:0011 0003 0001,0x080ac5a6,list with 6,1822,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5; rsoft,27:0011 0003 0001,0x080ac5a6,"list with 6, box of kind 1",1860,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5; *,02:0007 27:0011 0003,0x0809f6b4,,1582,0
+used,lsoft; rightx15 select; call; .; 5; lsoft; rightx2 select; lsoft,0007 0006 0003,0x04036042,menu made by code with 4,1954,0
+used,lsoft; rightx15 select; call; .; 5; lsoft; rightx2 select; call,28:0004 0003 0001,0x0804d866,,1934,0
+used,lsoft; rightx15 select; call; .; 5; lsoft; rightx2 select; #,28:0004 0006 0003,0x0804d866,,2059,0
+used,select; select; select; 1 2 3 4 5; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1773,0
+used,select; select; select; 1 2 3 4 5; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1781,0
+used,select; select; select; 1 2 3 4 5; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1523,0
+used,select; select; rightx2 select; select; lsoft; right select; lsoft; rightx3 select,28:0004 06:0061 06:0023,0x0804d866,,2316,0
+used,select; select; rightx2 select; select; lsoft; right select; lsoft; rightx4 select,06:0061 06:0023 06:000b,0x081c940a,box of kind 1,1915,0
+used,select; select; rightx2 select; select; lsoft; right select; call; 1 2 3 4 5,06:0066 06:0061 06:0023,0x081c974c,"box of kind 2, filled",1784,0
+used,select; select; rightx2 select; select; lsoft; right select; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1988,0
+used,select; select; rightx2 select; select; lsoft; rightx2 select; call; .,0b:0001 06:0023 06:000b,0x08022648,,3071,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; 1 2 3 4 5; select,06:0026 06:0066 06:0023,0x0804d866,,2332,1
+used,select; select; rightx2 select; select; lsoft; rightx3 select; select; 5,27:0013 06:0066 06:0023,0x080ac5a6,"list with 0, box of kind 1, filled",2284,0
+used,select; select; rightx3 select; select; lsoft; right select; lsoft; rightx4 select,06:0061 06:0024 06:000b,0x081c940a,box of kind 1,1916,0
+used,select; select; rightx3 select; select; lsoft; right select; call; 1 2 3 4 5,06:0066 06:0061 06:0024,0x081c974c,"box of kind 2, filled",1783,0
+used,select; select; rightx3 select; select; lsoft; right select; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1987,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; 1 2 3 4 5; select,06:0026 06:0066 06:0024,0x0804d866,,2330,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; select; 5,27:0013 06:0066 06:0024,0x080ac5a6,"list with 0, box of kind 1, filled",2284,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; 5,27:0013 06:0079 06:0078,0x080ac5a6,"list with 0, box of kind 1, filled",2113,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; select,28:0004 27:0013 06:0079,0x0804d866,,1671,0
+used,select; select; rightx4 select; lsoft; select; lsoft; rightx2 select; select,28:0004 06:0078 06:006d,0x0804d866,,2030,1
+used,select; select; rightx4 select; lsoft; right select; 1 2 3 4 5; lsoft; select,28:0004 06:006d 06:006c,0x0804d866,,1898,0
+used,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select,06:0026 06:0005 06:0061,0x0804d866,,2469,0
+used,select; select; rightx8 select; select; rightx2 select; select; lsoft; lsoft,28:0004 06:0039 06:0048,0x0804d866,,1679,1
+used,select; select; rightx8 select; select; rightx2 select; select; lsoft; right select,06:0045 06:0039 06:0048,0x081d2566,,1738,2
+used,right; lsoft; right select; lsoft; right select; select; right select; lsoft,12:002c 12:001d 0001,0x0809e1ca,,1466,0
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5; rsoft; call,0b:0014 27:0011 0003,0x08022648,,2813,0
+used,select; select; rightx2 select; select; lsoft; right select; lsoft; rightx4 select; lsoft,06:0005 06:0061 06:0023,0x081c1e16,menu 06:0003 with 8,1762,0
+used,select; select; rightx2 select; select; lsoft; right select; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2308,0
+used,select; select; rightx2 select; select; lsoft; right select; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2321,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; 1 2 3 4 5; select; .,06:0017 06:0011 0051,0x081c3248,list with 2,2972,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; select; 5; select,27:0013 06:0066 06:0023,0x080ac5a6,list with 6,1820,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; select; 5; rsoft,27:0013 06:0066 06:0023,0x080ac5a6,"list with 6, box of kind 1",1856,0
+used,select; select; rightx2 select; select; lsoft; rightx3 select; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1575,0
+used,select; select; rightx3 select; select; lsoft; right select; lsoft; rightx4 select; lsoft,06:0005 06:0061 06:0024,0x081c1e16,menu 06:0003 with 8,1761,0
+used,select; select; rightx3 select; select; lsoft; right select; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2308,0
+used,select; select; rightx3 select; select; lsoft; right select; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2322,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; select; 5; select,27:0013 06:0066 06:0024,0x080ac5a6,list with 6,1818,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; select; 5; rsoft,27:0013 06:0066 06:0024,0x080ac5a6,"list with 6, box of kind 1",1857,0
+used,select; select; rightx3 select; select; lsoft; rightx3 select; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1576,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; 5; select,27:0013 06:0079 06:0078,0x080ac5a6,list with 6,1980,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; 5; rsoft,27:0013 06:0079 06:0078,0x080ac5a6,"list with 6, box of kind 1",2001,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; 5; *,02:0007 27:0013 06:0079,0x0809f6b4,,1748,0
+used,select; select; rightx4 select; lsoft; select; lsoft; rightx2 select; select; lsoft,06:0078 06:006d 06:006c,0x081cba78,list with 1,1567,0
+used,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; 1 2 3 4 5,06:0040 06:003f 06:0042,0x081d1b36,"box of kind 1, filled",1900,0
+used,select; select; rightx8 select; select; rightx2 select; select; lsoft; lsoft; lsoft,06:0046 06:0048 06:004c,0x0804d866,,1744,4
+used,lsoft; rightx15 select; call; down; lsoft; lsoft; 5; rsoft; call; .,0b:0001 27:0011 0003,0x08022648,,3084,0
+used,select; select; rightx2 select; select; lsoft; right select; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1731,0
+used,select; select; rightx2 select; select; lsoft; right select; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1746,0
+used,select; select; rightx2 select; select; lsoft; right select; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1494,0
+used,select; select; rightx3 select; select; lsoft; right select; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1732,0
+used,select; select; rightx3 select; select; lsoft; right select; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1746,0
+used,select; select; rightx3 select; select; lsoft; right select; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1493,0
+used,select; select; rightx4 select; lsoft; select; lsoft; select; 5; rsoft; select,28:0004 27:0013 06:0079,0x0804d866,,1770,0
+used,select; select; rightx4 select; lsoft; rightx4 select; select; lsoft; lsoft; select; 1 2 3 4 5,06:0076 06:006d 06:006c,0x081cb5f8,"box of kind 1, filled",1899,0
+used,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; right select; 1 2 3 4 5; select; 1 2 3 4 5,06:0040 06:003f 06:0042,0x081d1b36,"box of kind 1, filled",1790,0
+used,select; select; rightx8 select; select; select; select; 1 2 3 4 5; select; select; lsoft; rightx2 select; select; select; 1 2 3 4 5,06:0040 06:003f 06:003c,0x081d1b36,"box of kind 1, filled",1766,0
+no coverage,call; lsoft; select; lsoft,0b:0003 0b:0014 0b:0045,0x080237de,,1973,12
+no coverage,lsoft; rightx4 select; select; right select; right select,26:0040 26:003f 26:0036,0x0804d866,,1901,0
+no coverage,lsoft; rightx4 select; select; rightx2 select; right select,26:0040 26:003f 26:0036,0x0804d866,,1851,0
+no coverage,lsoft; rightx4 select; select; rightx3 select; right select,26:0040 26:003f 26:0036,0x0804d866,,1890,0
+no coverage,down; select; lsoft; right select; select,0012 04:0001 04:0003,0x0804d866,,1691,0
+no coverage,lsoft; rightx23 select; rightx6 select; right select; select; rightx2 select,26:0044 26:0018 26:0015,0x0804d866,,1900,0
+no coverage,select; rightx6 select; select; select; rightx4 select; select,0012 04:0015 04:0003,0x0804d866,,1695,0
+no coverage,select; rightx6 select; select; select; rightx4 select; right select; select,0012 04:0015 04:0003,0x0804d866,,1811,0
+no coverage,select; rightx6 select; select; select; rightx4 select; rightx2 select; lsoft,0012 04:0015 04:0003,0x0804d866,,1796,0
+no coverage,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select; lsoft,06:007d 06:006d 06:006c,0x081cbce6,list with 1,1713,3
+no coverage,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select; lsoft; select,06:007e 06:007d 06:006d,0x081cbdb0,menu 06:002b with 2,1684,1
+no coverage,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select; lsoft; select; right select,06:007f 06:007e 06:007d,0x081cbeea,list with 2,1714,2
+no coverage,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select; lsoft; select; right select; select,28:0004 06:007f 06:007e,0x0804d866,,1665,0
+no coverage,select; select; rightx4 select; lsoft; rightx2 select; lsoft; select; select; lsoft; select; right select; select; select,28:0004 06:007f 06:007e,0x0804d866,,1822,0
+other look,select,0002 0001,0x0808d930,menu 0002 with 18,2624,5
+other look,select; select; rightx9 select; 1 2 3 4 5; select; lsoft; rsoft; select,0b:0001 0b:003c 0001,0x08022648,,2607,0
+other look,select; select; rightx9 select; 1 2 3 4 5; select; lsoft; rsoft; select; end,0b:003c 0001,0x0804d866,,3215,0
+other look,select; select; rightx9 select; 1 2 3 4 5; select; lsoft; lsoft; right select; lsoft; rightx4 select,0002 0b:0001 27:0001,0x0808d930,menu 0002 with 18,2237,0
+other look,select; select; rightx9 select; 1 2 3 4 5; select; lsoft; rsoft; select; 5; lsoft; rightx5 select,0002 0006 0b:0001,0x0808d930,menu 0002 with 18,2204,0
+headset,lsoft,0003 0001,0x08220190,list with 26,1784,0
+headset,down,27:0011 0001,0x080ac5a6,list with 2,1951,0
+headset,lsoft; rightx3 select,27:0001 0003 0001,0x080a9580,list with 7,1725,0
+headset,lsoft; rightx4 select,26:0036 0003 0001,0x0825bf4c,list with 2,1696,0
+headset,lsoft; rightx8 select,0003 0001,0x08220190,list with 26,1599,0
+headset,lsoft; rightx22 select,26:0001 0003 0001,0x080e995a,list with 10,1819,0
+headset,select; rightx5 select,26:0001 0002 0001,0x080e995a,list with 10,1826,0
+headset,lsoft; rightx3 select; select,27:0011 27:0001 0003,0x080ac5a6,list with 2,1900,0
+headset,lsoft; rightx5 select; lsoft,06:0005 06:0061 0003,0x081c1e16,menu 06:0003 with 5,1637,0
+headset,lsoft; rightx22 select; rightx6 select,26:003a 26:0001 0003,0x0827c0fc,list with 1,1752,2
+headset,lsoft; rightx25 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 27,1730,0
+headset,call; lsoft; select,28:0004 0b:0045 0b:0041,0x0804d866,,1662,0
+headset,call; lsoft; rightx5 select,27:001a 0b:0045 0b:0041,0x080a3132,list with 1,1740,0
+headset,down; 5; select,27:0011 0001,0x080ac5a6,list with 2,1777,0
+headset,down; 5; rsoft,27:0011 0001,0x080ac5a6,"list with 2, box of kind 1",1794,0
+headset,left; lsoft; select,06:0071 06:0005 06:0061,0x081cac50,menu 06:0028 with 3,1697,0
+headset,*!; lsoft; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 7,1717,0
+headset,lsoft; rightx3 select; rightx2 select; select,27:0011 27:0001 0003,0x080ac5a6,list with 2,1956,0
+headset,lsoft; rightx3 select; rightx4 select; select,27:0011 27:001c 27:0001,0x080ac5a6,list with 2,2085,0
+headset,lsoft; rightx10 select; select; lsoft,06:000c 06:000b 06:0011,0x081c602e,menu 06:0006 with 7,1985,0
+headset,lsoft; rightx20 select; right select; lsoft,27:0013 27:0005 27:0029,0x080ac5a6,list with 2,1766,0
+headset,lsoft; rightx22 select; rightx6 select; select,26:003b 26:003a 26:0001,0x0828d5f4,list with 2,1711,10
+headset,call; lsoft; rightx2 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 5,1676,0
+headset,call; lsoft; rightx3 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 5,1684,0
+headset,down; 5; rsoft; call,28:0004 27:0011 0001,0x0804d866,,1612,0
+headset,*!; lsoft; lsoft; right select; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 7,2138,0
+headset,*!; lsoft; lsoft; rightx6 select; .; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 7,2502,0
+headset,lsoft; rightx3 select; select; 5; select,27:0011 27:0001 0003,0x080ac5a6,list with 2,1951,0
+headset,lsoft; rightx3 select; select; 5; rsoft,27:0011 27:0001 0003,0x080ac5a6,"list with 2, box of kind 1",1971,0
+headset,lsoft; rightx10 select; select; lsoft; rightx5 select,06:002e 06:000c 06:000b,0x081c836a,,1645,0
+headset,lsoft; rightx10 select; select; lsoft; rightx6 select,27:0010 06:000c 06:000b,0x0804d866,,1540,0
+headset,lsoft; rightx20 select; lsoft; lsoft; select,28:0004 27:0007 27:0005,0x0804d866,,1691,0
+headset,lsoft; rightx20 select; lsoft; lsoft; right select,27:0013 27:0007 27:0005,0x080ac5a6,list with 2,1896,0
+headset,lsoft; rightx22 select; rightx6 select; select; select,26:003c 26:003b 26:003a,0x080a2de6,list with 6,1714,2
+headset,lsoft; rightx22 select; rightx6 select; select; right select,26:003d 26:003b 26:003a,0x080a2de6,list with 2,1727,1
+headset,lsoft; rightx25 select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 27,1761,0
+headset,lsoft; rightx25 select; right select; select; rightx3 select,26:0022 26:0020 0003,0x080a2de6,list with 27,1814,0
+headset,select; select; rightx2 select; select; lsoft,06:0023 06:000b 06:0011,0x081c78e0,menu 06:000c with 4,1917,0
+headset,select; select; rightx3 select; select; lsoft,06:0024 06:000b 06:0011,0x081c7be0,menu 06:0011 with 3,1925,0
+headset,call; lsoft; rightx4 select; select; lsoft,0007 0006 0b:0047,0x04036042,menu made by code with 3,1941,0
+headset,left; lsoft; select; right select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 2,2093,0
+headset,*!; lsoft; lsoft; right select; lsoft; rightx6 select; .; lsoft,07:0002 07:0001 0006,0x0821d2b2,list with 7,2434,0
+headset,lsoft; rightx3 select; select; 5; rsoft; call,28:0004 27:0011 27:0001,0x0804d866,,1713,0
+headset,lsoft; rightx3 select; rightx2 select; 1 2 3 4 5; select; select,27:0011 27:0001 0003,0x080ac5a6,list with 2,1863,0
+headset,lsoft; rightx3 select; rightx4 select; select; 5; select,27:0011 27:001c 27:0001,0x080ac5a6,list with 2,1779,0
+headset,lsoft; rightx3 select; rightx4 select; select; 5; rsoft,27:0011 27:001c 27:0001,0x080ac5a6,"list with 2, box of kind 1",1797,0
+headset,lsoft; rightx3 select; rightx6 select; lsoft; select; select,27:0013 27:000f 27:000d,0x080ac5a6,list with 2,1835,0
+headset,lsoft; rightx10 select; select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 5,1664,0
+headset,lsoft; rightx10 select; select; lsoft; rightx3 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 5,1756,0
+headset,lsoft; rightx10 select; select; lsoft; rightx4 select; lsoft,0007 0006 06:000c,0x04036042,menu made by code with 3,1732,0
+headset,lsoft; rightx20 select; lsoft; lsoft; rightx3 select; lsoft,06:0005 06:0061 27:0007,0x081c1e16,menu 06:0003 with 5,1673,0
+headset,lsoft; rightx20 select; right select; lsoft; 5; select,27:0013 27:0005 27:0029,0x080ac5a6,list with 2,1781,0
+headset,lsoft; rightx20 select; right select; lsoft; 5; rsoft,27:0013 27:0005 27:0029,0x080ac5a6,"list with 2, box of kind 1",1799,0
+headset,lsoft; rightx22 select; rightx6 select; select; select; select,28:0004 26:003b 26:003a,0x0804d866,,1903,1
+headset,lsoft; rightx22 select; rightx6 select; select; right select; select,28:0004 26:003b 26:003a,0x0804d866,,1827,1
+headset,lsoft; rightx25 select; right select; select; right select; select; right select,26:0022 26:0020 0003,0x080a2de6,list with 27,1834,0
+headset,lsoft; rightx25 select; right select; select; right select; right select; right select,26:0022 26:0020 0003,0x080a2de6,list with 27,1834,0
+headset,lsoft; rightx25 select; right select; select; right select; rightx2 select; right select,26:0022 26:0020 0003,0x080a2de6,list with 27,1860,0
+headset,select; select; rightx2 select; select; lsoft; rightx3 select,06:002e 06:0023 06:000b,0x081c836a,,1715,0
+headset,select; select; rightx4 select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:006d,0x081c1e16,menu 06:0003 with 5,1722,0
+headset,select; rightx8 select; lsoft; lsoft; rsoft; lsoft,21:0016 21:000a 0002,0x080b826a,,1420,1
+headset,call; lsoft; rightx3 select; lsoft; rightx2 select; lsoft,06:0005 06:0061 0b:0045,0x081c1e16,menu 06:0003 with 6,1820,0
+headset,call; lsoft; rightx4 select; select; lsoft; lsoft,28:0004 0b:0047 0b:0045,0x0804d866,,1937,0
+headset,left; lsoft; select; right select; select; select,27:0013 06:0072 06:0071,0x080ac5a6,list with 2,1318,0
+headset,lsoft; rightx10 select; select; lsoft; rightx4 select; lsoft; lsoft,28:0004 06:000c 06:000b,0x0804d866,,1882,0
+headset,lsoft; rightx20 select; lsoft; lsoft; right select; 5; select,27:0013 27:0007 27:0005,0x080ac5a6,list with 2,1689,0
+headset,lsoft; rightx20 select; lsoft; lsoft; right select; 5; rsoft,27:0013 27:0007 27:0005,0x080ac5a6,"list with 2, box of kind 1",1706,0
+headset,select; select; rightx2 select; select; lsoft; right select; lsoft,06:0005 06:0061 06:0023,0x081c1e16,menu 06:0003 with 5,1571,0
+headset,select; select; rightx2 select; select; lsoft; rightx2 select; lsoft,0007 0006 06:0023,0x04036042,menu made by code with 3,1586,0
+headset,select; select; rightx3 select; select; lsoft; right select; lsoft,06:0005 06:0061 06:0024,0x081c1e16,menu 06:0003 with 5,1569,0
+headset,select; select; rightx4 select; lsoft; select; lsoft; select,27:0013 06:0079 06:0078,0x080ac5a6,list with 2,1775,0
+headset,left; lsoft; select; right select; select; 5; rsoft,27:0013 06:0072 06:0071,0x080ac5a6,"list with 2, box of kind 1",1882,0
+headset,lsoft; rightx3 select; rightx6 select; lsoft; select; select; 5; select,27:0013 27:000f 27:000d,0x080ac5a6,list with 2,1781,0
+headset,lsoft; rightx3 select; rightx6 select; lsoft; select; select; 5; rsoft,27:0013 27:000f 27:000d,0x080ac5a6,"list with 2, box of kind 1",1799,0
+headset,lsoft; rightx10 select; select; lsoft; rightx3 select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:000c,0x081c1e16,menu 06:0003 with 6,1708,0
+headset,select; select; rightx2 select; select; lsoft; rightx2 select; lsoft; lsoft,28:0004 06:0023 06:000b,0x0804d866,,1892,0
+headset,select; select; rightx2 select; select; lsoft; right select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:0023,0x081c1e16,menu 06:0003 with 6,1708,0
+headset,select; select; rightx3 select; select; lsoft; right select; lsoft; rightx2 select; lsoft,06:0005 06:0061 06:0024,0x081c1e16,menu 06:0003 with 6,1667,0
+headset,select; select; rightx4 select; lsoft; select; lsoft; select; 5; select,27:0013 06:0079 06:0078,0x080ac5a6,list with 2,1730,0
+headset,select; select; rightx4 select; lsoft; select; lsoft; select; 5; rsoft,27:0013 06:0079 06:0078,0x080ac5a6,"list with 2, box of kind 1",1745,0
+memory card,lsoft; rightx3 select; rightx4 select; select; right select; lsoft,27:0011 27:001c 27:0001,0x080ac5a6,list with 1,1461,0
+memory card,lsoft; rightx3 select; rightx4 select; select; right select; lsoft; 5; select,27:0011 27:001c 27:0001,0x080ac5a6,list with 1,1817,0
+memory card,lsoft; rightx3 select; rightx4 select; select; right select; lsoft; 5; rsoft,27:0011 27:001c 27:0001,0x080ac5a6,"list with 1, box of kind 1",1834,0
+computer,,0021 0001,0x0804d866,,5613,101
+computer,end!,002c 0001,0x08004ea0,,3013,1
+computer,lsoft; lsoft; rightx4 select; lsoft; rsoft,07:0001 0003 0001,0x0821a9f2,,2218,0
+computer,lsoft; lsoft; rightx4 select; lsoft; rsoft; select,28:0004 0003 0001,0x0804d866,,2108,0
+games,select; rightx7 select,22:0001 0002 0001,0x08227e9e,menu made by code with 1,2432,0
+games,select; rightx8 select,21:0001 0002 0001,0x08053ba0,menu 21:0003 with 4,2393,0
+games,select; rightx9 select,21:0001 0002 0001,0x08053ba0,menu 21:0001 with 6,2426,0
+games,select; rightx10 select,21:0001 0002 0001,0x08053ba0,menu 21:0002 with 6,2375,0
+games,select; rightx8 select; lsoft; rsoft,21:0001 0002 0001,0x08053ba0,menu 21:0003 with 5,2482,0
+games,select; rightx9 select; lsoft; rsoft,21:0001 0002 0001,0x08053ba0,menu 21:0001 with 7,2482,0
+games,select; rightx10 select; lsoft; rsoft,21:0001 0002 0001,0x08053ba0,menu 21:0002 with 7,2481,0
+PIN,,28:0002 0001,0x0804d01e,box of kind 5,5890,0
+PIN,1 2 3 4 5,28:0002 0001,0x0804d01e,"box of kind 5, filled",2404,0
+PIN,call,28:0004 28:0002 0001,0x0804d866,,2296,0
+PIN,end!,002c 28:0002 0001,0x08004ea0,,2516,1
+called,,0b:000c 0001,0x08021a4e,,7921,74
+called,rsoft,0b:000c 0001,0x08021a4e,,1861,1
+message,,007e 0001,0x0804d866,,7155,93
+message,select,06:0016 06:0011 0001,0x081c2ee4,list with 7,2672,0
+message,call,0b:0041 007e 0001,0x080528da,list with 2,2492,0
+message,down,27:0011 007e 0001,0x080ac5a6,list with 6,2559,0
+message,left,06:0061 007e 0001,0x081c940a,box of kind 1,2537,0
+message,right,12:001d 007e 0001,0x0801cb80,,2164,0
+message,5,0006 007e 0001,0x040357e6,"list with 0, box of kind 2, filled",2554,0
+message,1!,28:0004 007e 0001,0x0804d866,,2729,0
+message,2!,0b:0014 007e 0001,0x08022648,,3571,0
+message,select; call,0006 06:0011 0001,0x040357e6,"list with 0, box of kind 2, filled",1972,0
+message,select; select,06:000b 06:0011 0001,0x081c496c,,2076,0
+message,call; left,0b:0041 007e 0001,0x080528da,list with 1,1736,0
+message,down; 5,27:0011 007e 0001,0x080ac5a6,"list with 0, box of kind 1, filled",2183,0
+message,left; 1 2 3 4 5,06:0061 007e 0001,0x081c940a,"box of kind 1, filled",1801,0
+message,left; lsoft,06:0005 06:0061 007e,0x081c1e16,menu 06:0003 with 7,1767,0
+message,left; call,06:0066 06:0061 007e,0x081c974c,box of kind 2,1848,0
+message,left; *,02:0007 06:0061 007e,0x0809f6b4,,1585,0
+message,5; lsoft,0007 0006 007e,0x04036042,menu made by code with 4,1732,0
+message,5; #,28:0004 0006 007e,0x0804d866,,1857,0
+message,1!; lsoft,28:0003 007e 0001,0x0804e04e,box of kind 2,1971,0
+message,2!; lsoft,0b:0001 007e 0001,0x08022648,,2861,0
+message,select; call; lsoft,0007 0006 06:0011,0x04036042,menu made by code with 4,1893,0
+message,select; call; call,0b:0014 06:0011 0001,0x08022648,,2593,0
+message,down; 5; select,27:0011 007e 0001,0x080ac5a6,list with 6,1970,0
+message,down; 5; rsoft,27:0011 007e 0001,0x080ac5a6,"list with 6, box of kind 1",2005,0
+message,down; 5; *,02:0007 27:0011 007e,0x0809f6b4,,1728,0
+message,left; 1 2 3 4 5; lsoft,06:0061 007e 0001,0x081c940a,"box of kind 1, filled",1526,0
+message,left; lsoft; rightx3 select,28:0004 06:0061 007e,0x0804d866,,2095,0
+message,left; call; 1 2 3 4 5,06:0066 06:0061 007e,0x081c974c,"box of kind 2, filled",1719,0
+message,left; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,2094,0
+message,1!; lsoft; 1 2 3 4 5,28:0003 007e 0001,0x0804e04e,"box of kind 2, filled",1646,0
+message,1!; lsoft; select,27:0013 28:0003 007e,0x080ac5a6,list with 6,1899,0
+message,select; call; call; .,0b:0001 06:0011 0001,0x08022648,,3158,0
+message,down; 5; rsoft; call,0b:0014 27:0011 007e,0x08022648,,2612,0
+message,left; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2440,0
+message,left; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2111,0
+message,1!; lsoft; 1 2 3 4 5; select,27:000a 007e 0001,0x0804d866,,2256,0
+message,1!; lsoft; select; 5,27:0013 28:0003 007e,0x080ac5a6,"list with 0, box of kind 1, filled",2231,0
+message,down; 5; rsoft; call; .,0b:0001 27:0011 007e,0x08022648,,3117,0
+message,left; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1887,0
+message,left; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1925,0
+message,left; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1645,0
+message,1!; lsoft; select; 5; select,27:0013 28:0003 007e,0x080ac5a6,list with 6,1967,0
+message,1!; lsoft; select; 5; rsoft,27:0013 28:0003 007e,0x080ac5a6,"list with 6, box of kind 1",2002,0
+message,1!; lsoft; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,1724,0
+flash message,,28:0004 0001,0x0804d866,,7115,4
+flash message,select,06:002c 0001,0x081c7d14,,2415,2
+flash message,call,0b:0041 28:0004 0001,0x080528da,list with 2,2488,0
+flash message,select; lsoft,06:0057 06:002c 0001,0x081c9164,menu 06:0020 with 2,1658,1
+flash message,call; call,0b:0014 28:0004 0001,0x08022648,,2663,0
+flash message,call; left,0b:0041 28:0004 0001,0x080528da,list with 1,1736,0
+flash message,select; lsoft; select,28:0004 06:002c 0001,0x0804d866,,2048,3
+flash message,select; lsoft; select; .; lsoft,06:0057 06:002c 0001,0x081c9164,menu 06:0020 with 1,2361,0
+flash message,select; lsoft; right select,0006 06:0057 06:002c,0x040357e6,"list with 0, box of kind 2, filled",2057,0
+flash message,call; call; .,0b:0001 28:0004 0001,0x08022648,,3061,0
+flash message,select; lsoft; select; .; lsoft; select,0006 06:0057 06:002c,0x040357e6,"list with 0, box of kind 2, filled",1950,0
+flash message,select; lsoft; right select; lsoft,0007 0006 06:0057,0x04036042,menu made by code with 4,1778,0
+flash message,select; lsoft; right select; call,0b:0014 06:0057 06:002c,0x08022648,,2593,0
+flash message,select; lsoft; select; .; lsoft; select; lsoft,0007 0006 06:0057,0x04036042,menu made by code with 4,1888,0
+flash message,select; lsoft; select; .; lsoft; select; call,0b:0014 06:0057 06:002c,0x08022648,,2745,0
+flash message,select; lsoft; right select; call; .,0b:0001 06:0057 06:002c,0x08022648,,3053,0
+flash message,select; lsoft; select; .; lsoft; select; call; .,0b:0001 06:0057 06:002c,0x08022648,,3032,0
+contact card,,007f 0001,0x0804d866,,7131,11
+contact card,select,27:0017 0001,0x080add00,list with 2,2736,69
+contact card,rsoft,0080 0001,0x0804d866,,2137,1
+contact card,call,0b:0041 007f 0001,0x080528da,list with 2,2489,0
+contact card,down,27:0011 007f 0001,0x080ac5a6,list with 6,2555,0
+contact card,left,06:0061 007f 0001,0x081c940a,box of kind 1,2648,0
+contact card,right,12:001d 007f 0001,0x0801cb80,,2160,0
+contact card,5,0006 007f 0001,0x040357e6,"list with 0, box of kind 2, filled",2551,0
+contact card,1!,28:0004 007f 0001,0x0804d866,,2725,0
+contact card,2!,0b:0014 007f 0001,0x08022648,,3567,0
+contact card,end!,002c 0080 0001,0x08004ea0,,3108,0
+contact card,select; rsoft,27:001d 27:0017 0001,0x0804d866,,1531,1
+contact card,call; left,0b:0041 007f 0001,0x080528da,list with 1,1735,0
+contact card,down; 5,27:0011 007f 0001,0x080ac5a6,"list with 0, box of kind 1, filled",2182,0
+contact card,left; 1 2 3 4 5,06:0061 007f 0001,0x081c940a,"box of kind 1, filled",1664,0
+contact card,left; lsoft,06:0005 06:0061 007f,0x081c1e16,menu 06:0003 with 7,1766,0
+contact card,left; call,06:0066 06:0061 007f,0x081c974c,box of kind 2,1846,0
+contact card,left; *,02:0007 06:0061 007f,0x0809f6b4,,1586,0
+contact card,5; lsoft,0007 0006 007f,0x04036042,menu made by code with 4,1732,0
+contact card,5; #,28:0004 0006 007f,0x0804d866,,1853,0
+contact card,1!; lsoft,28:0003 007f 0001,0x0804e04e,box of kind 2,1971,0
+contact card,2!; lsoft,0b:0001 007f 0001,0x08022648,,2909,0
+contact card,down; 5; select,27:0011 007f 0001,0x080ac5a6,list with 6,1971,0
+contact card,down; 5; rsoft,27:0011 007f 0001,0x080ac5a6,"list with 6, box of kind 1",2006,0
+contact card,down; 5; *,02:0007 27:0011 007f,0x0809f6b4,,1728,0
+contact card,left; 1 2 3 4 5; lsoft,06:0061 007f 0001,0x081c940a,"box of kind 1, filled",1738,0
+contact card,left; lsoft; rightx3 select,28:0004 06:0061 007f,0x0804d866,,2281,0
+contact card,left; call; 1 2 3 4 5,06:0066 06:0061 007f,0x081c974c,"box of kind 2, filled",1720,0
+contact card,left; call; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1887,0
+contact card,1!; lsoft; 1 2 3 4 5,28:0003 007f 0001,0x0804e04e,"box of kind 2, filled",1647,0
+contact card,1!; lsoft; select,27:0013 28:0003 007f,0x080ac5a6,list with 6,1899,0
+contact card,down; 5; rsoft; call,0b:0014 27:0011 007f,0x08022648,,2614,0
+contact card,left; call; 1 2 3 4 5; select,06:0026 06:0066 06:0061,0x0804d866,,2428,0
+contact card,left; call; select; 5,27:0013 06:0066 06:0061,0x080ac5a6,"list with 0, box of kind 1, filled",2305,0
+contact card,1!; lsoft; 1 2 3 4 5; select,27:000a 007f 0001,0x0804d866,,2230,0
+contact card,1!; lsoft; select; 5,27:0013 28:0003 007f,0x080ac5a6,"list with 0, box of kind 1, filled",2221,0
+contact card,down; 5; rsoft; call; .,0b:0001 27:0011 007f,0x08022648,,3122,0
+contact card,left; call; select; 5; select,27:0013 06:0066 06:0061,0x080ac5a6,list with 6,1886,0
+contact card,left; call; select; 5; rsoft,27:0013 06:0066 06:0061,0x080ac5a6,"list with 6, box of kind 1",1925,0
+contact card,left; call; select; 5; *,02:0007 27:0013 06:0066,0x0809f6b4,,1645,0
+contact card,1!; lsoft; select; 5; select,27:0013 28:0003 007f,0x080ac5a6,list with 6,1966,0
+contact card,1!; lsoft; select; 5; rsoft,27:0013 28:0003 007f,0x080ac5a6,"list with 6, box of kind 1",2002,0
+contact card,1!; lsoft; select; 5; *,02:0007 27:0013 28:0003,0x0809f6b4,,1732,0
+alarm,,12:000a 0001,0x0804d866,,5800,23
+alarm,select,12:000b 0001,0x0804d866,,2473,1
+alarm,end!,002c 12:000b 0001,0x08004ea0,,2986,0
+test code,end,0009 0001,0x08050238,list with 1,1843,0
+test code,end!,002c 0009 0001,0x08004ea0,,2253,0

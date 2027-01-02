@@ -35,9 +35,9 @@ PYTHON ?= .venv/bin/python
 
 # checks the unit tests, the ledger's veneers, user's modules, the messages, the DSP's mailbox, its program and its ROM, the resources, the
 # interface's tables, the entry points of the applications, the storage and its records, the list of formats, the firmware's image, the SIM card, the made-up network,
-# its messages and its calls, and the decoders on files of ours against your dump, a changed image in the emulator, then the regression scenarios
+# its messages, its calls and the menus that a crawl reached, and the decoders on files of ours against your dump, a changed image in the emulator, then the regression scenarios
 # while measuring the progress page's numbers in the same run, so commit docs/progress.json
-test: unit veneers modules messages mailbox dspcode dsprom resources interface applications storage records formats image media sim cell sms calls patch
+test: unit veneers modules messages mailbox dspcode dsprom resources interface applications storage records formats image media sim cell sms calls crawl patch
 	$(PYTHON) -I tools/progress.py --regress
 
 # device models and small test programs; needs no dump
@@ -63,6 +63,7 @@ unit: all
 	$(PYTHON) -I tests/test_network.py
 	$(PYTHON) -I tests/test_messages.py
 	$(PYTHON) -I tests/test_calls.py
+	$(PYTHON) -I tests/test_crawl.py
 	$(PYTHON) -I tests/test_patch.py
 	$(PYTHON) -I tests/test_media.py
 
@@ -164,6 +165,17 @@ sms: all
 calls: all
 	$(PYTHON) -I tools/call_runs.py check
 
+# docs/crawl/: that some of the places that the crawler found are still where it says, and that the reasons for
+# the menus it didn't reach hold for the code
+crawl: all
+	$(PYTHON) -I tools/crawl.py check
+
+# goes through all menus of the phone again, from every start, and writes docs/crawl/: takes hours, so make test leaves it
+# out; stopped, it goes on with the starts that it hasn't finished
+crawl-all: all
+	$(PYTHON) -I tools/crawl.py run
+	$(PYTHON) -I tools/crawl.py write
+
 # a text, a picture and a function of ours in the firmware: the flash built again, started, and looked for each
 # (needs clang)
 patch: all
@@ -193,4 +205,4 @@ clean:
 		libsfcregs.dylib libsfcregs.so libdspmem.dylib libdspmem.so libtracehook.dylib libtracehook.so \
 		libfullrate.dylib libfullrate.so
 
-.PHONY: applications media modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls patch veneers rebuild test-update
+.PHONY: applications media modules all clean test unit regress progress tracks messages mailbox dspcode dsprom dspghidra dspeffects resources interface storage records formats image sim cell sms calls crawl crawl-all patch veneers rebuild test-update

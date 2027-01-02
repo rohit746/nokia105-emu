@@ -61,9 +61,11 @@ MADE_UP = "tests/test_units.py"
 # tools/veneers.py check every one in the ledger's veneers. In docs/applications.csv
 # most numbers are arguments of calls, and tests/test_applications.py looks for the
 # functions that it names in the ledger. The offsets in the
-# resource image that tools/resources.py writes are none
+# resource image that tools/resources.py writes are none, and docs/crawl/ has
+# what tools/crawl.py came by, which its check goes to again
 MEASURED = {"docs/computed-calls.csv", "docs/errors.csv", "docs/driver-ids.csv", "docs/messages.csv", "docs/queues.csv",
-            "docs/nv-items.csv", "docs/applications.csv", "docs/resources.csv", "symbols/veneer.csv"}
+            "docs/nv-items.csv", "docs/applications.csv", "docs/resources.csv", "docs/crawl/functions.csv", "docs/crawl/places.csv", "docs/crawl/reached.csv",
+            "symbols/veneer.csv"}
 
 CITATION = re.compile(r"""
     (?: \b(?P<memory>flash|kern|kernel|user|ram|iram) [\s`#*]+     # kern `0x402b476`, also over a line's end
