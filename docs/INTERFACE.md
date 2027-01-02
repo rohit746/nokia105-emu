@@ -251,14 +251,14 @@ of it, and looks whether the function that the tables name runs. Nothing touches
 | | Tried | The named function ran | The phone stopped |
 |---|---:|---:|---:|
 | `windows` | 541 | 541 | 21 |
-| `codes` | 80 | 80 | 1 |
+| `codes` | 80 | 80 | 0 |
 | `items` | 409 | 345 | 11 |
 
 - The windows get none of the data that their opener would hand them, which is why 21 fail
   after their function has begun. That it is called shows that the table is a window
   and which function is its own, not that the name is right.
-- `#*8378#47276#` ends in an assertion.
-- The 64 items that don't get there need a file, a SIM or an entry.
+- The 64 items that don't get there need a file, a SIM or an entry. What the phone's own menus reach, and why not the
+  rest, is in [CRAWL.md](CRAWL.md).
 - The language codes: 0x0818d1a4 runs for all; only 1 and 6 change the byte at `0x042fa1cc`.
 
 ## Not known

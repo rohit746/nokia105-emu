@@ -26,7 +26,7 @@ chosen too, each in a copy that is thrown away. The dump is only read, and each 
 
 Of the menu items 306 are in menus that no window shows, and 140 in windows that no code leads to.
 
-The crawl ran 14,405 of the phone's 25,591 functions, 7,399 of them in none of the scenarios of `tests/regress.py`, which run 7,034. In
+The crawl ran 14,406 of the 25,594 functions of the build it was mapped with, 7,399 of them in none of the scenarios of `tests/regress.py`, which run 7,035. In
 about 34,500 steps it found 1,452 places with 288 windows in front.
 
 `docs/crawl/`:
@@ -120,12 +120,12 @@ the crawl. The modules with the most added:
 | layer1 | 777 | 177 | 355 |
 | sim | 850 | 145 | 311 |
 | rrc | 611 | 113 | 259 |
-| call | 427 | 28 | 245 |
-| voice | 286 | 2 | 210 |
+| call | 426 | 28 | 244 |
+| voice | 287 | 2 | 210 |
 | sms | 311 | 57 | 159 |
 | input | 305 | 56 | 147 |
 
-Half a dozen modules ran nowhere, among them `gzip`, `i2c` and `setlist`. `docs/tracks.json` counts only the scenarios, as before.
+Six modules ran nowhere: `gzip`, `i2c`, `jpeglib`, `pwm`, `setlist` and `tip`. `docs/tracks.json` counts only the scenarios, as before.
 
 ## What the crawl showed of the emulator
 
