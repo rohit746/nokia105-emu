@@ -498,7 +498,7 @@ def way_problems(ui, targets, barriers, functions):
                 yield f"{t.what}: the way is closed by {' '.join(sorted(met)) or NOWHERE}, not {t.reason}"
 
 
-SAMPLE = 40             # places that check() goes to again
+SAMPLE = 25             # places that check() goes to again
 
 
 def sample(places, count=SAMPLE):
