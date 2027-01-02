@@ -714,7 +714,7 @@ address,segment,kind,status,targets,reason,detail,at
 0x080859a6,user,table,targets,11,,,
 0x080868e4,user,table,targets,3,,,
 0x0808a874,user,field,reason,0,parameter,the word at an offset from r0 as the callers pass it,
-0x0808aeec,user,loose,reason,0,loose,,
+0x0808aeec,user,field,reason,0,parameter,the word at an offset from the word at an offset from r0 as the callers pass it,
 0x0808afb0,user,field,reason,0,parameter,the word at an offset from the word at an offset from r0 as the callers pass it,
 0x0809b89e,user,field,reason,0,returned,the word at an offset from the word at what a call returned,
 0x080a2024,user,stack,reason,0,stack,a word from its stack,
