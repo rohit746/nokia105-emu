@@ -190,7 +190,7 @@ NV item itself, for the calibration tool.
 
 ## What the DSP is handed
 
-**MP3.** The ARM finds the frames and takes nothing else out of them than their heads and where their data begin; the rest is the DSP's.
+**MP3.** The ARM finds the frames and takes nothing else out of them than their heads and `main_data_begin`, the first 9 bits behind the head; the rest is the DSP's.
 T_aud_demux reads the file and looks for a frame: a head, and another one where it ends (`0x082574d8`). It fills a queue of 8 frames.
 T_AUD_decode takes them from there and gives T_AUD_DSP an order for each (`0x08244618`). That writes into the DSP's own memory,
 which the ARM sees at `0x40019000` while bit 19 of `0x8b0001a0` is set (`0x08244a8e`, observed with `tools/media_runs.py frames`):
@@ -198,7 +198,7 @@ which the ARM sees at `0x40019000` while bit 19 of `0x8b0001a0` is set (`0x08244
 | At | Halfword | Example |
 |---|---|---|
 | +0 | the bytes of the frame, with its head | 417 |
-| +2 | how many bytes of its data lie in the frames before it, the standard's `main_data_begin` | 0 |
+| +2 | `main_data_begin` of the **next** frame: how many bytes of that one's data lie in this frame and those before it; 0 at the end of the file (inferred) | 31 |
 | +4 | kilobits a second | 128 |
 | +6 | the whole frame from its head on, two bytes in a halfword, the first one high | `fffb` ... |
 

@@ -94,7 +94,7 @@ place,size,entries,step,name,what,written_by,arm_writes,arm_reads,rows,seen
 +0xffe,2,1,2,ready,"0x8181 once the DSP runs and its rings are cleared, 0 before it is stopped",ARM,0x00010e0c 0x00010e60 0x0402cd44 0x04042e28,,value ready,observed
 +0x000,2,1,2,window_count,the bytes of the MP3 frame that follows,ARM,0x08244a8e,,command 35,inferred
 +0x000,8192,1,8192,window_samples,"pieces of samples for the library that mixes them, and what the codec made",both,0x04067448 0x040674b4,0x04058e2a 0x040674fa,command 35; message 16,inferred
-+0x002,2,1,2,window_b,"how many bytes of the frame's data lie in the frames before it, main_data_begin",ARM,0x08244a8e,,command 35,inferred
++0x002,2,1,2,window_b,"how many bytes of the next frame's data lie before it, main_data_begin of that one",ARM,0x08244a8e,,command 35,inferred
 +0x004,2,1,2,window_c,kilobits a second,ARM,0x08244a8e,,command 35,inferred
 +0x006,8186,1,8186,window_bytes,"the frame with its head, two bytes in a halfword, the first one high",ARM,0x08244a8e,,command 35,inferred
 +0xe00,4608,1,4608,window_result,"the samples of a frame, the left side and behind it the right one",DSP,,0x08244b62,message 21,inferred

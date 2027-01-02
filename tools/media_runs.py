@@ -67,7 +67,7 @@ ADPCM_START, ADPCM_RATE, ADPCM_ENCODE, ADPCM_HEAD = 0x0826613a, 0x0826615a, 0x08
 RX_MEMORY, RX_OPEN, RX_RUN = 0x04090778, 0x040903ac, 0x04090984        # ARM code, unlike the others
 BIQUAD_OPEN, BIQUAD, CLIP, FFT, FFT_BACK = 0x04089fb8, 0x04081428, 0x0408ad60, 0x0408a34c, 0x0408a724
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
-FRAMES = 16                             # MP3 frames in a run: each leaves an order that the DSP would take, and after some 35 the queue is full
+FRAMES = 15                             # MP3 frames in a run: each leaves an order that the DSP would take, and after some 35 the queue is full
 PIECE = 160                             # samples in one
 MIDI_KIND, WAV_KIND, MP3_KIND = 0, 5, 6              # kinds of a sound's file (0x0400ea06)
 KINDS = {"BMP": 2, "WBMP": 3, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
@@ -211,12 +211,17 @@ def ima_decode(data, block):
     return out
 
 
+LENT = 31                               # bytes more that each of our MP3 frames says it has in those before it
+
+
 def mp3(count, kilobits=128, seed=66):
-    """Frames of MPEG 1, layer III at 44100 Hz, two sides: a head, 32 bytes of side information that say nothing is
-    lent from a frame to the next, and noise. Nothing but a head is read by the ARM, so the rest need not decode."""
+    """Frames of MPEG 1, layer III at 44100 Hz, two sides: a head, 32 bytes of side information and noise. The first 9
+    bits of the side information, main_data_begin, say how many bytes of a frame's data lie in those before it: LENT more
+    in each. The ARM reads nothing but that and the head, so the rest need not decode."""
     rnd, size = random.Random(seed), 144_000 * kilobits // 44100
     index = (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320).index(kilobits) + 1
-    return [bytes([0xff, 0xfb, index << 4, 0x40]) + bytes(32) + bytes(rnd.randrange(0x80) for _ in range(size - 36)) for _ in range(count)]
+    return [bytes([0xff, 0xfb, index << 4, 0x40]) + struct.pack(">H", LENT * n << 7) + bytes(30)
+            + bytes(rnd.randrange(0x80) for _ in range(size - 36)) for n in range(count)]
 
 
 def swapped(data):
@@ -593,8 +598,9 @@ class MediaRun(drivers.CaseRun):
                 continue
             yield SLEEP | 1, 1
             memory, frame = self.read(DSP_FRAME, 7 + len(frames[got])), frames[got]
+            numbers = len(frame), LENT * (got + 1), 128     # the second is the next frame's
             add("MP3 frames, whole in the DSP's memory", (struct.unpack("<3H", memory[:6]), swapped(memory[6:])[:len(frame)])
-                == ((len(frame), 0, 128), frame) and order[1:] == [len(frame), 0, 128], f"{got}: {order} {memory[:12].hex()}")
+                == (numbers, frame) and tuple(order[1:]) == numbers, f"{got}: {order} {memory[:12].hex()}")
             at = 1152 * got
             self.uc.mem_write(DSP_SAMPLES, b"".join(struct.pack("<1152h", *side[at:at + 1152]) for side in sides))
             yield DSP_FRAME_DONE | 1, 0, 2 * 2 * 1152          # in bytes

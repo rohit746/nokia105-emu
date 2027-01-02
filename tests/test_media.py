@@ -111,8 +111,10 @@ class Sounds(unittest.TestCase):
             frames = media.mp3(3, kilobits)
             self.assertEqual([len(f) for f in frames], [size] * 3)
             self.assertEqual(frames[0][:2], bytes([0xff, 0xfb]))
-            self.assertEqual(frames[0][4:36], bytes(32))    # main_data_begin and all else is 0
-            self.assertNotIn(0xff, frames[0][2:])           # no other head inside
+            self.assertEqual([int.from_bytes(f[4:6], "big") >> 7 for f in frames], [0, media.LENT, 2 * media.LENT])
+            self.assertEqual(frames[2][6:36], bytes(30))
+            for frame in frames:                            # no other head inside
+                self.assertFalse(any(a == 0xff and b >= 0xe0 for a, b in zip(frame[2:], frame[3:])))
         self.assertEqual(media.mp3(1, 128)[0][2] >> 4, 9)
 
     def test_the_bytes_of_a_pair_change_places(self):
