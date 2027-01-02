@@ -319,8 +319,16 @@ address,kind,name,module,level,evidence
 0x04303c0d,label,rrc_state_names,rrc,L1,"observed: the names of the substates of the states 1 to 4, in pieces of 0x17, 0x16, 0x21 and 0x18 bytes; 0x0405ec28 reads them"
 0x04304008,label,rrc_halted,rrc,L1,"inferred: 1 would keep T_P_RRC from looking for a cell: 0x0405d65c, 0x0405e390, 0x0405e3ce and 0x0405e558 ask for it; nothing was seen to write it"
 0x04304009,label,rrc_repeats_check,rrc,L1,"inferred: byte 6 of item 0x13, or 0xff until 0x08202180 read it"
+0x0430401c,label,rrc_marked_cells_wait,rrc,L1,inferred: 1 would make C2 of a cell marked at 0x284 100 less for 20 s (0x0827042a)
+0x04304020,label,network_lost_times_by_sim,rrc,L1,inferred: a count for each SIM (0x08202374)
+0x04304028,label,network_lost_causes_by_sim,rrc,L1,inferred: a count for each SIM (0x08202352)
+0x04305f68,label,rrc_forbidden_areas_by_sim,rrc,L1,inferred: where each SIM's list of forbidden location areas is (0x0824af64)
+0x04305f80,label,rrc_forbidden_networks_by_sim,rrc,L1,inferred: where each SIM's list of forbidden networks is (0x0824af64)
 0x04330290,label,rr_allowed_plmns,rrc,L1,"inferred: for each SIM a count and up to 8 PLMNs, which 0x0406e474 has a cell compared with; nothing was seen to fill it"
 0x0436f828,label,rrc_info,rrc,L1,observed: 0x3a bytes that 0x0405ed30 fills
+0x0436f864,label,rrc_operator_channels,rrc,L1,"inferred: the channels to try first for an operator: how many operators, then network, digits, count and channels (0x082021a4)"
+0x0438dd00,label,rrc_bad_cells,rrc,L1,"inferred: the cells that failed, seven of 0x18 bytes for each SIM (0x0824f520)"
+0x0438e1d0,label,rrc_neighbours_information_kept,rrc,L1,"inferred: SYSTEM INFORMATION 3 and 4 of five neighbours that are gone, 0x40 bytes each, for each SIM (0x0824c64e)"
 0x080036d8,thumb,network_is_national,rrc,L2,"int (sim): 1 when 0x08026ffc returns 1, or for networks 2 and 3 of country 505, each on the other's SIM; inferred: from its code"
 0x08026ffc,thumb,national_roaming_quiet_get,rrc,L2,"int (void): by item 0x2a2: 1 for a SIM, of country 260 only for network 6; 0xff without one, 0 else; inferred: from its code"
 0x0806f9fa,thumb,last_network_give,rrc,L2,"void (sim, kind, *request, first, last): sends the request to look for a network, with the last one from items 0x1ec and 0x1ed; inferred: from its code"
@@ -339,284 +347,284 @@ address,kind,name,module,level,evidence
 0x080ddf10,thumb,mm_cell_keep,rrc,L2,"void (*mm, what, *cell, service, *): keeps what the stack says of a cell, the neighbours among it; inferred: from its code"
 0x080de19e,thumb,mm_cell_check,rrc,L2,"void (*mm, what, service, *cell): whether the phone may stay on a cell: by hand only the chosen network, without roaming only its own; inferred: from its code"
 0x080e31a8,thumb,classmark_change_make,rrc,L2,"void (*cell, bands, *phone, *to): CLASSMARK CHANGE: class mark 2, and 3 when the phone has one; inferred: from its code"
-0x080f6528,thumb,rrc_fast_plmn_cells_by_strength,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f65f4,thumb,rrc_fast_plmn_cells_update,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f6818,thumb,rrc_fast_plmn_cell_blocks_choose,rrc,L1,inferred: from its code and what it calls
-0x080f68b2,thumb,rrc_fast_plmn_blocks_choose,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f69da,thumb,rrc_fast_plmn_cell_priority_get,rrc,L1,inferred: from its code
-0x080f6a6e,thumb,rrc_fast_plmn_selection_check,rrc,L1,inferred: from its code and what it calls
-0x080f6c8c,thumb,rrc_fast_plmn_best_cell_find,rrc,L1,inferred: from its code and what it calls
-0x080f6da8,thumb,rrc_fast_plmn_any_cell_check,rrc,L1,inferred: from its code and what it calls
-0x080f6f00,thumb,rrc_fast_plmn_strongest_ready_cell_find,rrc,L1,inferred: from its code and what it calls
-0x080f6f8c,thumb,dl_t200_start_dedicated,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f6fd8,thumb,dl_t200_start,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080f7002,thumb,dl_t200_stop,rrc,L1,inferred: from its code and what it calls
+0x080f6528,thumb,rrc_fast_plmn_cells_by_strength,rrc,L2,"int (*cells, *to): the channels to synchronise to, strongest first, with the priorities 160 down, six at most; inferred: from its code"
+0x080f65f4,thumb,rrc_fast_plmn_cells_update,rrc,L2,"int (*cells, serving, count, *levels, *count to, *synchronise, *count blocks, *blocks): a power sweep for a fast change of cell: keeps the cells that are still in it, clears the others and takes their reading back, adds the new ones; 1 when something is to be asked of layer 1; inferred: from its code"
+0x080f6818,thumb,rrc_fast_plmn_cell_blocks_choose,rrc,L2,"int (*cell, one shot, offset, priority, keep, *request, level of detail): asks for the system informations that a cell still lacks: 1 if the request differs from the last; inferred: from its code"
+0x080f68b2,thumb,rrc_fast_plmn_blocks_choose,rrc,L2,"int (*cells, *count, *requests, level of detail): which blocks to read of the cells that are synchronised, strongest first; 0 if none; inferred: from its code"
+0x080f69da,thumb,rrc_fast_plmn_cell_priority_get,rrc,L3,"int (*cells, cell): the priority for reading a cell, 176 for the strongest and one less for each after it; 169 if it isn't there; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0xaf, 0xb0; inferred: the rest, from its code"
+0x080f6a6e,thumb,rrc_fast_plmn_selection_check,rrc,L2,"int (*cells, old cell, limits, limits, level of detail): whether enough is known to choose a cell again: no stronger one is still unread; a cell of another area must be 10 stronger when the old one is above 32; inferred: from its code"
+0x080f6c8c,thumb,rrc_fast_plmn_best_cell_find,rrc,L2,"int (*cells, old cell, *found, level of detail): the cell to camp on: the strongest that fits, less 10 for another area; the old one when it is as strong; inferred: from its code"
+0x080f6da8,thumb,rrc_fast_plmn_any_cell_check,rrc,L2,"int (*cells, old cell, limits, limits, level of detail): the same as 0x080f6a6e for going on with a call, in cells that allow it; inferred: from its code"
+0x080f6f00,thumb,rrc_fast_plmn_strongest_ready_cell_find,rrc,L2,"int (*cells, old cell, *found, level of detail): the strongest cell that fits and lets a call go on; inferred: from its code"
+0x080f6f8c,thumb,dl_t200_start_dedicated,rrc,L2,"void (service, channel): starts T200 of the data link for a channel: 221 ms or 235 for service 3 on signalling channels, 179 on half rate, 166 on full rate, 1679 on the slow channel; inferred: from its code"
+0x080f6fd8,thumb,dl_t200_start,rrc,L2,"void (service, ms): starts T200 of the data link: 0x1b0c for service 0, 0x1b0d for 3; inferred: from its code"
+0x080f7002,thumb,dl_t200_stop,rrc,L2,void (service): stops it; inferred: from its code
 0x0811d834,label,rr_power_classes,rrc,L1,"observed: the power in dBm of each class, five for each of four bands; 0x0405e708 has it read"
 0x081a22f0,thumb,bands_choose,rrc,L2,"int (sim, choice): asks the stack for one of 16 choices of bands, if item 3 says that the phone has them; an error if not; inferred: from its code"
 0x081f5388,thumb,network_look,rrc,L2,"void (sim, how): asks for a network, with the chosen one, the bands and three numbers of item 3; inferred: from its code"
 0x081f6ba4,thumb,equal_networks_forget,rrc,L2,"int (_, *sim): empties the networks of item 0x1d6 or 0x1d7 and starts the protocol stack of a SIM again; inferred: from its code"
 0x081f7100,thumb,last_network_store,rrc,L2,"int (*signal, *sim): keeps the network that the phone is on in item 0x1ec or 0x1ed when it is another; inferred: from its code"
 0x081f776a,thumb,stack_setting_request,rrc,L2,"void (sim, *signal, *done, *changed): changes one of two settings when it is another: with 0 at +0x10 the number of item 0xb, with 1 the bands; inferred: from its code"
-0x081fd9ba,thumb,rrc_entry_430380c_set,rrc,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
-0x081fd9c0,thumb,rrc_entry_430380c_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
+0x081fd9ba,thumb,phonebook_sim_state_set,rrc,L2,"void (sim, state): keeps whether a SIM's PIN state lets the phone book be read; inferred: from its code"
+0x081fd9c0,thumb,phonebook_sim_state_get,rrc,L3,"int (sim): that state; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
 0x081fd9dc,thumb,commands_when_charging_get,rrc,L2,short (void): +0x52 of item 3; inferred: from its code
-0x081fd9f2,thumb,nv_fixed_item_3_call,rrc,L1,inferred: from its code and what it calls
-0x081fd9fa,thumb,nv_bands_word_2a_get,rrc,L1,inferred: from its code and what it calls
-0x081fda10,thumb,nv_bands_word_2c_get,rrc,L1,inferred: from its code and what it calls
-0x081fda26,thumb,nv_bands_byte_2d_get,rrc,L1,inferred: from its code and what it calls
-0x081fda3c,thumb,nv_bands_byte_2e_get,rrc,L1,inferred: from its code and what it calls
+0x081fd9f2,thumb,nv_fixed_item_3_call,rrc,L2,"*abilities (): what the phone can do, from the fixed items of the storage; inferred: from its code"
+0x081fd9fa,thumb,nv_bands_word_2a_get,rrc,L3,"int (): the phone's setting for GSM 900, byte 0x2a of its abilities; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081fda10,thumb,nv_bands_word_2c_get,rrc,L3,"int (): that for DCS 1800, byte 0x2c; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081fda26,thumb,nv_bands_byte_2d_get,rrc,L3,"int (): that for PCS 1900, byte 0x2d; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081fda3c,thumb,nv_bands_byte_2e_get,rrc,L3,"int (): that for GSM 850, byte 0x2e; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
 0x081fda52,thumb,camp_a8_get,rrc,L2,byte (void): +0xa8 of item 3; inferred: from its code
 0x081fda68,thumb,camp_aa_get,rrc,L2,ushort (void): +0xaa of item 3; inferred: from its code
 0x081fda7e,thumb,camp_ac_get,rrc,L2,ushort (void): +0xac of item 3; inferred: from its code
-0x081ffcf0,thumb,rrc_arfcn_find,rrc,L1,inferred: from its code
-0x081ffd12,thumb,rrc_arfcns_sort_do,rrc,L1,inferred: from its code
-0x081ffd46,thumb,rrc_arfcns_sort,rrc,L1,inferred: from its code and what it calls
-0x081ffd48,thumb,rrc_forbidden_lai_is_there,rrc,L1,inferred: from its code
-0x081ffd70,thumb,rrc_arfcns_sort_and_clean,rrc,L1,inferred: from its code
-0x081ffdce,thumb,rrc_arfcn_with_band_is_there,rrc,L1,inferred: from its code
-0x081ffdf6,thumb,rrc_cell_area_is_allowed,rrc,L1,inferred: from its code and what it calls
-0x081ffe34,thumb,rrc_cells_sort_by_strength,rrc,L1,inferred: from its code
-0x081ffe92,thumb,rrc_cell_is_of_wanted_plmn,rrc,L1,inferred: from its code and what it calls
-0x081fff08,thumb,rrc_channel_was_seen,rrc,L1,inferred: from its code and what it calls
-0x081fff66,thumb,rrc_plmn_list_has_channel,rrc,L1,inferred: from its code
-0x081fffc4,thumb,rrc_plmn_is_found_already,rrc,L1,inferred: from its code
-0x081ffff8,thumb,rrc_neighbour_info_is_of_plmn,rrc,L1,inferred: from its code and what it calls
-0x08200068,thumb,rrc_channel_seen_put,rrc,L1,inferred: from its code and what it calls
-0x082000cc,thumb,rrc_cell_clear,rrc,L1,inferred: from its code and what it calls
-0x082000e4,thumb,rrc_cell_measurement_clear,rrc,L1,inferred: from its code and what it calls
-0x082000f0,thumb,rrc_plmn_with_area_is_there,rrc,L1,inferred: from its code
-0x0820012a,thumb,rrc_plmn_list_add_from_information,rrc,L1,inferred: from its code and what it calls
-0x0820024e,thumb,rrc_timer_name_get,rrc,L1,inferred: from its code and what it calls
-0x0820028e,thumb,rrc_event_switch,rrc,L1,inferred: from its code and what it calls
-0x082002d6,thumb,rrc_cell_report_make,rrc,L1,inferred: from its code and what it calls
-0x08200358,thumb,rrc_cell_report_make_with_state,rrc,L1,inferred: from its code and what it calls
-0x08200386,thumb,rrc_quality_report_make,rrc,L1,inferred: from its code
-0x0820041a,thumb,rrc_network_report_make,rrc,L1,inferred: from its code and what it calls
-0x0820046c,thumb,rrc_found_cells_plmns_take,rrc,L1,inferred: from its code and what it calls
-0x082004b0,thumb,rrc_serving_cell_keep,rrc,L1,inferred: from its code and what it calls
-0x082004e8,thumb,rrc_cells_of_plmn_list_make,rrc,L1,inferred: from its code and what it calls
-0x08200572,thumb,rrc_state_trace,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08200620,thumb,rrc_serving_report_make,rrc,L1,inferred: from its code and what it calls
-0x0820070c,thumb,rrc_si13_wait_check,rrc,L1,inferred: from its code and what it calls
-0x08200762,thumb,rrc_random_access_spread_get,rrc,L1,inferred: from its code and what it calls
-0x082007bc,thumb,rrc_access_is_barred_by_reason,rrc,L1,inferred: from its code and what it calls
-0x08200834,thumb,rrc_access_is_barred,rrc,L1,inferred: from its code
-0x08200874,thumb,rrc_neighbour_list_part_make,rrc,L1,inferred: from its code and what it calls
-0x08200930,thumb,rrc_random_access_time_get,rrc,L1,inferred: from its code and what it calls
-0x0820097a,thumb,rrc_paging_block_is_ours,rrc,L1,inferred: from its code and what it calls
-0x082009de,thumb,rrc_cells_information_flags_clear,rrc,L1,inferred: from its code
-0x082009fa,thumb,rrc_information_block_mark,rrc,L1,inferred: from its code and what it calls
-0x08200a20,thumb,rrc_cell_with_byte_29a_is_there,rrc,L1,inferred: from its code
-0x08200a4a,thumb,rrc_cell_twin_remove,rrc,L1,inferred: from its code
-0x08200a9a,thumb,rrc_cells_of_other_plmn_check,rrc,L1,inferred: from its code and what it calls
-0x08200b46,thumb,rrc_found_plmns_make,rrc,L1,inferred: from its code and what it calls
-0x08200c74,thumb,rrc_cells_information_reset,rrc,L1,inferred: from its code and what it calls
-0x08200cd4,thumb,rrc_bcch_list_first_part_make,rrc,L1,inferred: from its code
-0x08200d64,thumb,rrc_cell_selected_report_make,rrc,L1,inferred: from its code and what it calls
-0x08200e52,thumb,rrc_timing_step,rrc,L1,inferred: from its code
-0x08200e94,thumb,rrc_cell_information_has_changed,rrc,L1,inferred: from its code and what it calls
-0x08200f0a,thumb,rrc_neighbour_list_from_information,rrc,L1,inferred: from its code and what it calls
-0x08200f84,thumb,rrc_given_cells_put,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x08201098,thumb,rrc_given_cells_check,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x08201102,thumb,rrc_given_cells_filter,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x082011a0,thumb,rrc_band_of_cell_correct,rrc,L1,inferred: from its code
-0x08201236,thumb,rrc_band_of_channel_get,rrc,L1,inferred: from its code
-0x08201286,thumb,rrc_band_of_channel_number_get,rrc,L1,inferred: from its code
-0x082012cc,thumb,rrc_band_is_in_choice,rrc,L1,inferred: from its code
-0x0820132a,thumb,rrc_band_choice_join,rrc,L1,inferred: from its code
-0x0820134a,thumb,rrc_arfcns_filter_by_band,rrc,L1,inferred: from its code and what it calls
-0x08201422,thumb,rrc_neighbour_strengths_take,rrc,L1,inferred: from its code and what it calls
-0x082014b8,thumb,rrc_given_cells_set,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x082014fe,thumb,rrc_given_cells_forget,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x0820151c,thumb,rrc_three_blocks_are_full,rrc,L1,inferred: from its code
-0x0820153e,thumb,rrc_handover_request_make,rrc,L1,inferred: from its code and what it calls
-0x0820161e,thumb,rrc_assignment_request_make,rrc,L1,inferred: from its code and what it calls
-0x082016f4,thumb,rrc_measurement_request_make,rrc,L1,inferred: from its code and what it calls
-0x082017f6,thumb,rrc_channel_request_make,rrc,L1,inferred: from its code and what it calls
-0x08201832,thumb,rrc_channel_mode_request_make,rrc,L1,inferred: from its code and what it calls
-0x082018a0,thumb,rrc_channel_release_request_make,rrc,L1,inferred: from its code and what it calls
-0x08201908,thumb,rrc_cell_460_check,rrc,L1,inferred: from its code
-0x0820198c,thumb,rrc_information_message_take,rrc,L1,inferred: from its code and what it calls
-0x08201a16,thumb,rrc_measurement_message_take,rrc,L1,inferred: from its code and what it calls
-0x08201a78,thumb,rrc_arfcn_in_band_list_is_there,rrc,L1,inferred: from its code and what it calls
-0x08201aae,thumb,rrc_cells_trace,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08201b74,thumb,rrc_measured_channel_find,rrc,L1,inferred: from its code
-0x08201ba6,thumb,rrc_cell_matches_search,rrc,L1,inferred: from its code
-0x08201c0c,thumb,rrc_measurement_entry_init,rrc,L1,inferred: from its code
-0x08201c24,thumb,rrc_entry_is_for,rrc,L1,inferred: from its code
-0x08201c40,thumb,rrc_locations_are_equal,rrc,L1,inferred: from its code
-0x08201c72,thumb,rrc_plmns_are_equal_or_equivalent,rrc,L1,inferred: from its code and what it calls
-0x08201cd2,thumb,rrc_equal_plmn_is_listed,rrc,L1,inferred: from its code and what it calls
-0x08201d8c,thumb,rrc_plmns_are_equivalent,rrc,L1,inferred: from its code and what it calls
-0x08201dec,thumb,rrc_band_indicator_changed,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08201e44,thumb,rrc_band_convert_by_indicator,rrc,L1,inferred: from its code
-0x08201ebc,thumb,rrc_band_indicator_changed_in_connection,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08201f18,thumb,rrc_word_400f_get,rrc,L1,inferred: from its code and what it calls
-0x08201f32,thumb,rrc_word_400f_set,rrc,L1,inferred: from its code and what it calls
-0x08201f4e,thumb,rrc_si13_wait_start,rrc,L1,inferred: from its code and what it calls
-0x08201fa0,thumb,rrc_si13_wait_stop,rrc,L1,inferred: from its code and what it calls
-0x08201ff0,thumb,rrc_si13_wait_is_on,rrc,L1,inferred: from its code and what it calls
-0x0820201e,thumb,rrc_measurement_info_is_complete,rrc,L1,inferred: from its code and what it calls
+0x081ffcf0,thumb,rrc_arfcn_find,rrc,L3,"int (*channels, channel, *place): the place of a channel in a list; 0 if it isn't there; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x081ffd12,thumb,rrc_arfcns_sort_do,rrc,L2,void (*channels): sorts a list of channels upwards; inferred: from its code
+0x081ffd46,thumb,rrc_arfcns_sort,rrc,L2,void (*channels): sorts a list of channels upwards; inferred: from its code
+0x081ffd48,thumb,rrc_network_is_forbidden,rrc,L3,"int (*networks, country, network): whether the SIM forbids a network: whether it is in the list of up to 128 (0x04305f80); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081ffd70,thumb,rrc_arfcns_sort_and_clean,rrc,L2,"void (*channels): sorts a list of channels, and puts channel 0 last, as hopping counts it; inferred: from its code"
+0x081ffdce,thumb,rrc_arfcn_with_band_is_there,rrc,L2,"int (channel, *channels, band, *bands): whether a channel is in a list with this band; inferred: from its code"
+0x081ffdf6,thumb,rrc_cell_network_is_allowed,rrc,L3,"int (*cell, *selection): whether the SIM doesn't forbid the cell's network, or that doesn't matter (0xaa of the selection); observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x081ffd48; inferred: the rest, from its code"
+0x081ffe34,thumb,rrc_cells_sort_by_strength,rrc,L2,"void (*levels, most, *count): sorts the 8 byte results of a sweep by level, and keeps 64 more than asked at most; inferred: from its code"
+0x081ffe92,thumb,rrc_cell_is_barred,rrc,L3,"int (*cell): whether a cell is barred, and not only of low priority (43.022); a SIM for cell tests may use it in its own network when it is closed to class 15; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081fff08,thumb,rrc_channel_was_seen,rrc,L3,"int (channel, *ring, band): whether a channel is in a ring of the last 64 and of a band that it covers; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1 and calls 0x082012cc; inferred: the rest, from its code"
+0x081fff66,thumb,rrc_plmn_list_has_channel,rrc,L3,"int (count, *networks, country, network, digits, area): whether a network is in a list of found ones; adds the location area to it, up to eight; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x081fffc4,thumb,rrc_area_is_forbidden,rrc,L3,"int (country and network, digits and area, *areas): whether a location area is in the list of forbidden ones (0x04305f68); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x081ffff8,thumb,rrc_neighbour_area_is_forbidden,rrc,L2,int (*message): whether a SYSTEM INFORMATION 3 or 4 of a neighbour is from a forbidden location area; inferred: from its code
+0x08200068,thumb,rrc_channel_seen_put,rrc,L3,"void (channel, *ring, band): puts a channel into the ring of the last 64; observed: tools/stack_runs.py ""the phone registers"": calls 0x081fff08, 0x0820132a; inferred: the rest, from its code"
+0x082000cc,thumb,rrc_cell_clear,rrc,L2,"void (*cell): clears the record of a cell, 0x48c bytes; inferred: from its code"
+0x082000e4,thumb,rrc_cell_measurement_clear,rrc,L2,"void (*measured): clears the record of a cell being measured, 0x1c bytes; inferred: from its code"
+0x082000f0,thumb,rrc_plmn_with_area_is_there,rrc,L2,"int (country, network, digits, *list): whether a network is in a list of 6 byte entries; inferred: from its code"
+0x0820012a,thumb,rrc_plmn_list_add_from_information,rrc,L3,"void (channel, band, *network, *bytes, type, *list, *levels): adds the network of a system information to the list of found ones, if the cell isn't barred; one of those above level 25 goes first, by chance, as 43.022 asks; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x0825161c, 0x081fff66; inferred: the rest, from its code"
+0x0820024e,thumb,rrc_phone_power_get,rrc,L3,"int (band, *abilities): the phone's most power in a band in dBm, from its class; observed: tools/stack_runs.py ""the phone registers"": returns 0x21, 0x1e; inferred: the rest, from its code"
+0x0820028e,thumb,rrc_power_level_to_dbm,rrc,L3,"int (channel, level, bands): what a power level of the network means in dBm in that band (45.005 4.1.1); observed: tools/stack_runs.py ""the phone registers"": returns 0x21, 0x27; inferred: the rest, from its code"
+0x082002d6,thumb,rrc_cell_report_make,rrc,L2,"void (serving, *cells, *to): the cells for a report: channel, colours, level, and both criteria; inferred: from its code"
+0x08200358,thumb,rrc_cell_report_make_with_state,rrc,L3,"void (serving, *cells, *to, kind): the same, and notes which kind of report holds now; observed: tools/stack_runs.py ""the phone registers"": calls 0x082002d6; inferred: the rest, from its code"
+0x08200386,thumb,rrc_quality_report_make,rrc,L2,"void (serving, *cells, *to): what the cells ask for camping: power, least level, barred, offsets; inferred: from its code"
+0x0820041a,thumb,rrc_network_report_make,rrc,L2,"void (sim, *idle, *connection, *quality, *kind): the state of the radio for AT+SCINF and the engineering screens; inferred: from its code"
+0x0820046c,thumb,rrc_found_cells_plmns_take,rrc,L2,"void (*cells, *networks, *levels): takes over the networks of the cells whose system information was read; inferred: from its code"
+0x082004b0,thumb,rrc_old_cell_note,rrc,L2,"void (*cells, cell): notes channel, colours and time of the cell that was left; inferred: from its code"
+0x082004e8,thumb,rrc_no_cell_of_plmn_check,rrc,L3,"void (*cells, *to): whether none of the known cells is of the chosen network or its equivalents and fits; observed: tools/stack_runs.py ""the phone registers"": calls 0x08201c72; inferred: the rest, from its code"
+0x08200572,thumb,rrc_state_trace,rrc,L2,"void (reselection, list of networks, low level, home network, fast change, scan): writes what the radio's search is busy with into the trace: RRC Idle, Resel, PlmnList, C1Low, Hplmn, FastPlmn, Scaning; inferred: from its code"
+0x08200620,thumb,rrc_serving_report_make,rrc,L2,"void (serving, *cells, *to): the report on a connection: levels and quality of the cell, its neighbours' levels; inferred: from its code"
+0x0820070c,thumb,rrc_si13_wait_check,rrc,L2,"void (): every tick while it waits: when the time without SYSTEM INFORMATION 13 is 3 seconds from its end, tells the thread (0x1e59); inferred: from its code"
+0x08200762,thumb,rrc_access_slot_choose,rrc,L2,"void (first, *parameters, combined, *slots): how many slots to wait before the next burst of random access, by chance (44.018 3.3.1.1.2); inferred: from its code"
+0x082007bc,thumb,rrc_access_is_allowed,rrc,L3,"int (*cell, home network, digits, state, reason, classes): whether the cell's access classes allow a connection for this reason; 3 is an emergency call, 4 a call again; classes 11 and 15 count only at home, 12 to 14 in the home country (22.011 4.2); observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08200834,thumb,rrc_emergency_is_allowed,rrc,L3,"int (*cell, home network, digits, classes): whether the cell lets an emergency call through: for all, or for one of the SIM's classes 11 to 15; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08200874,thumb,rrc_paging_group_count,rrc,L2,"void (*control channel, *imsi, *group, *block): on which control channel and block the phone is paged, from the IMSI's last three digits (45.002 6.5.2); inferred: from its code"
+0x08200930,thumb,rrc_random_access_time_get,rrc,L2,int (*cell): how long to wait for an answer to random access: (T + 2 S) slots and 500 ms (44.018 3.3.1.1.2); inferred: from its code
+0x0820097a,thumb,rrc_paging_block_is_ours,rrc,L3,"int (combined, blocks kept free, multiframes, frame, block): whether a block of the control channel is the phone's paging block (45.002 6.5.3); observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x082009de,thumb,rrc_cells_information_flags_clear,rrc,L2,"void (*cells): forgets the system informations 5, 5bis, 5ter and 6 of all cells; inferred: from its code"
+0x082009fa,thumb,rrc_information_block_mark,rrc,L2,"void (*cell, channel, frame): notes that the block for SYSTEM INFORMATION 1 went by, which a cell need not send: it is the first of eight; inferred: from its code"
+0x08200a20,thumb,rrc_cell_is_about_to_win,rrc,L3,"int (*cells): whether the count at 0x29a runs for a cell: how many comparisons in a row it was the better one; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x08200a4a,thumb,rrc_cell_by_description_find,rrc,L2,"int (*description, *cells, serving, *place): the cell with the channel and colours of a handover command; clears the counts at 0x29a of all; inferred: from its code"
+0x08200a9a,thumb,rrc_strongest_lost_cell_find,rrc,L2,"int (*cells, serving, *place): the strongest of the cells that were given up (0x0824ce44), without one that is no good for a time; inferred: from its code"
+0x08200b46,thumb,rrc_strongest_allowed_cell_find,rrc,L3,"int (*cells, *place): the strongest cell that was not given up, is good, and not of a forbidden area or network; if there is none, a forbidden one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0824ce44, 0x0824d4ea, 0x0824e048, 0x081fffc4; inferred: the rest, from its code"
+0x08200c74,thumb,rrc_cells_information_reset,rrc,L2,"void (*cells): forgets all system informations, of the cells and of the SIM; inferred: from its code"
+0x08200cd4,thumb,rrc_bcch_list_first_part_make,rrc,L2,"void (*cell, *bytes): the cell's list of neighbours as it came, with its own channel added: what goes to the SIM; inferred: from its code"
+0x08200d64,thumb,rrc_cell_selected_report_make,rrc,L3,"void (*cell, search, *report, *area): the report for mobility of the cell that was chosen: area, number, times, lists for the SIM; observed: tools/stack_runs.py ""the phone registers"": calls 0x08200cd4; inferred: the rest, from its code"
+0x08200e52,thumb,rrc_send_number_put,rrc,L2,"void (*type, *number, r99): puts the send sequence number into a message's type, one bit, or two for a network of release 99 on (24.007 11.2.3.2.3); inferred: from its code"
+0x08200e94,thumb,rrc_area_has_changed,rrc,L3,"int (*cell, *selection, *limits, network wanted, *area, new): whether the location area or the choice of networks differs from what mobility knows; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0824ce44; inferred: the rest, from its code"
+0x08200f0a,thumb,rrc_cb_channel_hopping_get,rrc,L2,"void (*cell, *channels): the hopping channels of cell broadcast, from the cell's channels; drops cell broadcast when that doesn't work; inferred: from its code"
+0x08200f84,thumb,rrc_given_cells_put,rrc,L2,void (*levels): keeps only the levels of the channels that were set by hand; inferred: from its code
+0x08201098,thumb,rrc_given_cells_check,rrc,L2,"void (count, *neighbours): takes the level away from neighbours that weren't set by hand; inferred: from its code"
+0x08201102,thumb,rrc_given_cells_filter,rrc,L2,"void (*cell, *serving, count, *neighbours): the same for a report to the network, where the cell in use gets level 0 and quality 7; inferred: from its code"
+0x082011a0,thumb,rrc_band_of_cell_correct,rrc,L2,"void (*cell, choice, *band): which of 1800 and 1900 a choice of bands with both means, from the cell; inferred: from its code"
+0x08201236,thumb,rrc_band_of_channel_get,rrc,L3,"int (channel, choice): a channel's band: 0 for 900, 1 for 1800, 3 for 1900, 4 for 850, 15 for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08201286,thumb,rrc_band_of_channel_number_get,rrc,L2,int (number): the band of a channel's number in the table of a sweep; inferred: from its code
+0x082012cc,thumb,rrc_band_is_in_choice,rrc,L3,"int (band, choice): whether a choice of bands covers a band; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0820132a,thumb,rrc_band_choice_join,rrc,L3,"int (band, choice): the choice of bands for a ring of channels, with one more band; observed: tools/stack_runs.py ""the phone registers"": returns 0x8; inferred: the rest, from its code"
+0x0820134a,thumb,rrc_arfcns_filter_by_band,rrc,L3,"void (choice, *channels, *all, *bands): keeps the channels of the chosen bands, without a range of channels that the settings may leave out; the band of each; observed: tools/stack_runs.py ""the phone registers"": calls 0x08201236, 0x082012cc; inferred: the rest, from its code"
+0x08201422,thumb,rrc_cells_not_neighbours_clear,rrc,L2,"void (*channels, *bands, *cells, serving, *count, *requests): clears the cells that the new list of neighbours doesn't have, and takes their reading back; inferred: from its code"
+0x082014b8,thumb,rrc_given_cells_set,rrc,L2,"void (sim, count, *channels): sets the only channels that the phone may use; inferred: from its code"
+0x082014fe,thumb,rrc_given_cells_forget,rrc,L2,void (sim): lets it use all again; inferred: from its code
+0x0820151c,thumb,rrc_requests_are_all_refused,rrc,L2,"int (count, *requests): whether the last three bursts of random access all got an IMMEDIATE ASSIGNMENT REJECT; inferred: from its code"
+0x0820153e,thumb,rrc_immediate_assignment_layer_1_make,rrc,L2,"void (*assignment, *cell, *channel, *request): what layer 1 needs for the channel of an IMMEDIATE ASSIGNMENT; inferred: from its code"
+0x0820161e,thumb,rrc_extended_assignment_layer_1_make,rrc,L2,"void (*assignment, *cell, *channel, *request): the same for IMMEDIATE ASSIGNMENT EXTENDED; inferred: from its code"
+0x082016f4,thumb,rrc_camp_request_make,rrc,L3,"void (search, *imsi, ...): what layer 1 needs to listen to a cell: paging block, neighbours, hopping of cell broadcast, packet data; observed: tools/stack_runs.py ""the phone registers"": calls 0x08200874, 0x082011a0, 0x08200f0a; inferred: the rest, from its code"
+0x082017f6,thumb,rrc_redefined_channel_make,rrc,L2,"void (*channel, *to): the channel in use after a FREQUENCY REDEFINITION; inferred: from its code"
+0x08201832,thumb,rrc_handover_channel_make,rrc,L2,"void (*handover, *to): the channel of a HANDOVER COMMAND, with mode and cipher; inferred: from its code"
+0x082018a0,thumb,rrc_assigned_channel_make,rrc,L2,"void (*assignment, *to): the channel of an ASSIGNMENT COMMAND, with mode and cipher; inferred: from its code"
+0x08201908,thumb,rrc_fake_cell_check,rrc,L2,"void (channel, *cell): marks a cell that looks like a false one. In country 460: an update every 6 minutes or never; the number 10 without packet data; the number 10 with an offset of 98 dB or more and a network before release 99. Anywhere: an empty list of neighbours; inferred: from its code"
+0x0820198c,thumb,rrc_information_message_take,rrc,L3,"int (channel, band?, frame, *block, *head, *cause, *cell, band, kind): a block of system information for a cell: decodes it; 1 when it was good; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x082009fa, 0x0824ffbc, 0x08251d98; inferred: the rest, from its code"
+0x08201a16,thumb,rrc_measurement_message_take,rrc,L2,"int (channel, *block, ...): a page for the phone that comes right after a connection: keeps the block until it is idle; always 0; inferred: from its code"
+0x08201a78,thumb,rrc_arfcn_in_band_list_is_there,rrc,L2,"int (channel, band, *channels, *bands): whether a channel is in a list, with its band when the list has bands; inferred: from its code"
+0x08201aae,thumb,rrc_cell_of_channel_find,rrc,L3,"int (*cells, channel, band, *place): the cell with a channel, of seven; writes all into the trace; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08201b74,thumb,rrc_measured_channel_find,rrc,L3,"int (*measured, channel, band, *place): the same among the six cells that are measured for a list of networks; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08201ba6,thumb,rrc_cell_matches_search,rrc,L3,"int (*cell, ..., search, network, digits, band, *why): whether a cell fits the search: the network and band asked for; 6 and 7 say what doesn't; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08201c0c,thumb,rrc_camp_request_unread_make,rrc,L2,"void (channel, ?, *request): what layer 1 needs for a cell whose system information isn't read: channel, a page every eight multiframes; inferred: from its code"
+0x08201c24,thumb,rrc_cell_colours_fit,rrc,L3,"int (*cell, colours): whether a cell is in use and has these colours, or none are known of it; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08201c40,thumb,rrc_locations_are_equal,rrc,L3,"int (area, digits, area, digits): whether two location areas are the same; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08201c72,thumb,rrc_plmns_are_equal_or_equivalent,rrc,L3,"int (*a, *b, *equivalents): 1 when two networks are the same, 2 when both are in the list of equivalent ones; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1 and calls 0x080da1a2; inferred: the rest, from its code"
+0x08201cd2,thumb,rrc_equal_plmn_is_listed,rrc,L3,"int (*network): whether a network is one of the up to eight that the phone may use (0x04330290); 1 too when there is no such list; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08201d8c,thumb,rrc_plmns_are_equivalent,rrc,L3,"int (a, digits, b, digits, *equivalents): whether two networks are the same or equivalent; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x1; inferred: the rest, from its code"
+0x08201dec,thumb,rrc_band_indicator_changed,rrc,L2,"void (*cells, *limits, serving, choice): asserts that the band of a cell changed between 1800 and 1900; clears the others and the lists; inferred: from its code"
+0x08201e44,thumb,rrc_band_convert_by_indicator,rrc,L2,"void (*cell, choice, indicator, *to): 0x082011a0 with the indicator that came on a connection; inferred: from its code"
+0x08201ebc,thumb,rrc_band_indicator_changed_in_connection,rrc,L2,"void (*cells, *limits, serving, choice, indicator): the same as 0x08201dec on a connection; inferred: from its code"
+0x08201f18,thumb,rrc_amr_configuration_is_there_get,rrc,L2,int (): whether the SIM's connection has a configuration of AMR; inferred: from its code
+0x08201f32,thumb,rrc_amr_configuration_is_there_set,rrc,L2,void (is there): notes that; inferred: from its code
+0x08201f4e,thumb,rrc_si13_wait_start,rrc,L2,"void (kind, ticks): starts the wait for SYSTEM INFORMATION 13, checked on every tick (0x0820070c); inferred: from its code"
+0x08201fa0,thumb,rrc_si13_wait_stop,rrc,L2,"void (kind): stops it, and the check when neither SIM waits; inferred: from its code"
+0x08201ff0,thumb,rrc_si13_wait_is_on,rrc,L3,"int (kind): whether the SIM waits for it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0820201e,thumb,rrc_measurement_info_neighbours_join,rrc,L2,void (*cell): gives the colours of MEASUREMENT INFORMATION the channels of SYSTEM INFORMATION 5; then enhanced reports are possible; inferred: from its code
 0x0820211c,thumb,band_indicators_get,rrc,L2,byte (void): the last byte of item 0x13; inferred: from its code
 0x0820213e,thumb,band_indicator_keep,rrc,L2,"int (sim, *cell): notes in item 0x13 for a SIM which band the channels 512 to 810 are on; inferred: from its code"
 0x08202180,thumb,repeats_check_load,rrc,L2,"void (void): byte 6 of item 0x13, to 0x04304009; inferred: from its code"
-0x082021a4,thumb,rrc_trace_setup_make,rrc,L1,inferred: from its code and what it calls
-0x0820222c,thumb,rrc_neighbour_cells_copy,rrc,L1,inferred: from its code and what it calls
-0x0820233e,thumb,rrc_entry_4304028_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08202348,thumb,rrc_entry_4304020_get,rrc,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08202352,thumb,rrc_lost_causes_count,rrc,L1,inferred: from its code and what it calls
-0x08202374,thumb,rrc_lost_times_count,rrc,L1,inferred: from its code and what it calls
-0x08202396,thumb,rrc_cells_places_set,rrc,L1,inferred: from its code and what it calls
+0x082021a4,thumb,rrc_operator_channels_set,rrc,L2,"void (): the channels to try first for an operator: the program has one, 334 20, with 24 channels, which goes to 0x0436f864; inferred: from its code"
+0x0820222c,thumb,rrc_neighbour_cells_copy,rrc,L2,"void (sim, *serving, *neighbours): the cell in use and six others: channel, colours, level, area, number, whether it looks false; inferred: from its code"
+0x0820233e,thumb,network_lost_causes_of_sim_get,rrc,L2,int (sim): how often 0x08202352 counted; inferred: from its code
+0x08202348,thumb,network_lost_times_of_sim_get,rrc,L2,int (sim): how often 0x08202374 counted; inferred: from its code
+0x08202352,thumb,rrc_lost_causes_count,rrc,L2,void (): counts one more for the SIM at 0x04304028; inferred: from its code
+0x08202374,thumb,rrc_lost_times_count,rrc,L2,void (): counts one more for the SIM at 0x04304020; inferred: from its code
+0x08202396,thumb,rrc_cells_places_set,rrc,L2,"void (?, *cells, *serving): notes where the SIM's cells are, for the reports; inferred: from its code"
 0x0824ac30,thumb,mm_leave,rrc,L2,"void (*mm): leaves the network, and keeps the neighbours of the last cell in item 0x11 or 0x189; inferred: from its code"
-0x0824af5c,thumb,rrc_seconds_get,rrc,L1,inferred: from its code and what it calls
-0x0824af64,thumb,rrc_places_set,rrc,L1,inferred: from its code and what it calls
-0x0824b00c,thumb,bits_zero_put,rrc,L1,inferred: from its code
-0x0824b026,thumb,bits_skip,rrc,L1,inferred: from its code
-0x0824b040,thumb,bits_one_put,rrc,L1,inferred: from its code
-0x0824b06a,thumb,bits_put,rrc,L1,inferred: from its code and what it calls
-0x0824b0e2,thumb,bits_one_get,rrc,L1,inferred: from its code
-0x0824b11e,thumb,bits_get,rrc,L1,inferred: from its code and what it calls
+0x0824af5c,thumb,rrc_seconds_get,rrc,L3,"seconds (): the seconds since the start; observed: tools/stack_runs.py ""the bars follow the level"": returns 0x4, 0x5, 0x6, 0x7; inferred: the rest, from its code"
+0x0824af64,thumb,rrc_places_set,rrc,L3,"void (*home network, *forbidden areas, *forbidden networks, *selection, *abilities, *sim kind, *neighbours' information, *equivalents): notes where the SIM's task keeps its data, and clears what the SIM knows about cells; observed: tools/stack_runs.py ""the phone registers"": calls 0x082021a4; inferred: the rest, from its code"
+0x0824b00c,thumb,bits_zero_put,rrc,L2,"void (*byte, *bit): steps over a bit that stays 0; inferred: from its code"
+0x0824b026,thumb,bits_skip,rrc,L2,"void (bits, *byte, *bit): steps over bits; inferred: from its code"
+0x0824b040,thumb,bits_one_put,rrc,L2,"void (*bytes, *byte, *bit): sets a bit and steps on; inferred: from its code"
+0x0824b06a,thumb,bits_put,rrc,L2,"void (*bytes, value, bits, *byte, *bit): writes up to 16 bits and steps on; inferred: from its code"
+0x0824b0e2,thumb,bits_one_get,rrc,L3,"int (*bytes, *byte, *bit): the next bit; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0824b11e,thumb,bits_get,rrc,L3,"int (*bytes, bits, *byte, *bit): the next up to 16 bits; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
 0x0824b19c,thumb,cell_bonus_add,rrc,L2,void (*cell): adds what item 0x1c gives a weak cell of its band to the mark that the choice goes by; inferred: from its code
-0x0824b25a,thumb,rrc_scan_first_take,rrc,L1,inferred: from its code and what it calls
-0x0824b298,thumb,rrc_scan_room_for_band_get,rrc,L1,inferred: from its code and what it calls
-0x0824b2d0,thumb,rrc_scan_bands_order,rrc,L1,inferred: from its code and what it calls
-0x0824b3d2,thumb,rrc_scan_bands_mix,rrc,L1,inferred: from its code
-0x0824b43e,thumb,rrc_scan_bands_count,rrc,L1,inferred: from its code
-0x0824b48c,thumb,rrc_scan_list_make_from_strengths,rrc,L1,inferred: from its code and what it calls
-0x0824b9ce,thumb,rrc_scan_list_add_of_country,rrc,L1,inferred: from its code
-0x0824bc2a,thumb,rrc_scan_remove_kept_range,rrc,L1,inferred: from its code and what it calls; nothing else tells what it is for
-0x0824bc70,thumb,rrc_information_block_bits_get,rrc,L1,inferred: from its code and what it calls
-0x0824bca2,thumb,rrc_scan_list_add_of_plmns,rrc,L1,inferred: from its code and what it calls
-0x0824bfaa,thumb,rrc_scan_list_add_known,rrc,L1,inferred: from its code
-0x0824c200,thumb,rrc_scan_list_make,rrc,L1,inferred: from its code and what it calls
-0x0824c4e8,thumb,rrc_cell_suitability_update,rrc,L1,inferred: from its code and what it calls
-0x0824c566,thumb,rrc_cell_suitability_update_with_limits,rrc,L1,inferred: from its code and what it calls
-0x0824c600,thumb,rrc_block_request_fill,rrc,L1,inferred: from its code and what it calls
-0x0824c644,thumb,rrc_field_2a7_set_24c644,rrc,L1,inferred: from its code: writes its second argument into that field of the first; what the value means is not known
-0x0824c64e,thumb,rrc_measured_cells_replace,rrc,L1,inferred: from its code and what it calls
-0x0824cac8,thumb,rrc_cell_measurement_info_keep,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0824cb40,thumb,rrc_information_of_other_cell_take,rrc,L1,inferred: from its code and what it calls
-0x0824cc44,thumb,rrc_measured_cell_channel_change,rrc,L1,inferred: from its code and what it calls
-0x0824cd9e,thumb,rrc_cell_block_time_note,rrc,L1,inferred: from its code and what it calls
-0x0824cdfa,thumb,rrc_cell_information_is_fresh,rrc,L1,inferred: from its code and what it calls
-0x0824ce44,thumb,rrc_cell_is_barred_flag_get,rrc,L1,inferred: from its code
-0x0824ce54,thumb,rrc_cell_missing_information_get,rrc,L1,inferred: from its code and what it calls
-0x0824cffc,thumb,rrc_block_request_init,rrc,L1,inferred: from its code
-0x0824d006,thumb,rrc_information_bits_add,rrc,L1,inferred: from its code and what it calls
-0x0824d05c,thumb,rrc_measured_cells_requests_make,rrc,L1,inferred: from its code and what it calls
-0x0824d4ea,thumb,rrc_cell_is_barred_for_time,rrc,L1,inferred: from its code and what it calls
-0x0824d5ae,thumb,rrc_cell_limits_check,rrc,L1,inferred: from its code and what it calls
-0x0824d674,thumb,rrc_selected_cell_has_changed,rrc,L1,inferred: from its code and what it calls
-0x0824d72c,thumb,rrc_information_has_changed,rrc,L1,inferred: from its code and what it calls
-0x0824d8ca,thumb,rrc_channels_seen_put,rrc,L1,inferred: from its code and what it calls
-0x0824d8fc,thumb,rrc_channels_seen_remove,rrc,L1,inferred: from its code and what it calls
-0x0824d94c,thumb,rrc_cell_neighbours_seen_put,rrc,L1,inferred: from its code and what it calls
-0x0824d9b0,thumb,rrc_channel_list_add,rrc,L1,inferred: from its code and what it calls
-0x0824d9fa,thumb,rrc_cell_kind_find,rrc,L1,inferred: from its code and what it calls
-0x0824db00,thumb,rrc_cell_plmn_keep,rrc,L1,inferred: from its code and what it calls
-0x0824dc2e,thumb,rrc_plmn_channels_put,rrc,L1,inferred: from its code and what it calls
-0x0824dcce,thumb,rrc_cell_plmn_channels_put,rrc,L1,inferred: from its code and what it calls
-0x0824dd6c,thumb,rrc_plmn_channel_put,rrc,L1,inferred: from its code and what it calls
-0x0824ddfa,thumb,rrc_plmn_channels_get,rrc,L1,inferred: from its code and what it calls
-0x0824df00,thumb,rrc_cell_information_is_enough,rrc,L1,inferred: from its code
-0x0824df38,thumb,rrc_cells_after_selection,rrc,L1,inferred: from its code and what it calls
-0x0824e048,thumb,rrc_forbidden_lai_is_there_call,rrc,L1,inferred: from its code and what it calls
-0x0824e050,thumb,rrc_cells_free_count,rrc,L1,inferred: from its code
-0x0824e07c,thumb,rrc_strongest_wait_get,rrc,L1,inferred: from its code
-0x0824e0be,thumb,rrc_cell_free_find,rrc,L1,inferred: from its code
-0x0824e0e4,thumb,rrc_channel_priority_get,rrc,L1,inferred: from its code and what it calls
-0x0824e124,thumb,rrc_channel_strength_get,rrc,L1,inferred: from its code and what it calls
-0x0824e164,thumb,rrc_information_bits_remove_block,rrc,L1,inferred: from its code and what it calls
-0x0824e1a6,thumb,rrc_cell_entries_clear_rest,rrc,L1,inferred: from its code and what it calls
-0x0824e1ce,thumb,rrc_information_bits_wanted_remove,rrc,L1,inferred: from its code
-0x0824e3d8,thumb,rrc_cell_tries_are_over,rrc,L1,inferred: from its code
-0x0824e40a,thumb,rrc_ten_seconds_are_over,rrc,L1,inferred: from its code and what it calls
-0x0824e42c,thumb,rrc_cell_wait_for_extended,rrc,L1,inferred: from its code and what it calls
-0x0824e474,thumb,rrc_cell_was_tried,rrc,L1,inferred: from its code
-0x0824e4a6,thumb,rrc_cell_block_request_make,rrc,L1,inferred: from its code and what it calls
-0x0824e5be,thumb,rrc_neighbour_block_request_make,rrc,L1,inferred: from its code and what it calls
-0x0824e606,thumb,rrc_extended_block_request_make,rrc,L1,inferred: from its code and what it calls
-0x0824e654,thumb,rrc_information_block_failed_note,rrc,L1,inferred: from its code and what it calls
-0x0824e6f2,thumb,rrc_information_block_failed_count,rrc,L1,inferred: from its code and what it calls
-0x0824e778,thumb,rrc_neighbour_block_failed_count,rrc,L1,inferred: from its code and what it calls
-0x0824e7c2,thumb,rrc_information_block_failed,rrc,L1,inferred: from its code and what it calls
-0x0824e908,thumb,rrc_cell_information_must_renew,rrc,L1,inferred: from its code and what it calls
-0x0824e98c,thumb,rrc_cell_is_best_of_list,rrc,L1,inferred: from its code and what it calls
-0x0824ea28,thumb,rrc_best_cells_find,rrc,L1,inferred: from its code and what it calls
-0x0824ec04,thumb,rrc_cells_of_other_areas_remove,rrc,L1,inferred: from its code and what it calls
-0x0824ec78,thumb,rrc_cells_unused_clear,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0824ed6c,thumb,rrc_cells_requests_stop_make,rrc,L1,inferred: from its code and what it calls
-0x0824edc8,thumb,rrc_cells_old_clear,rrc,L1,inferred: from its code and what it calls
-0x0824ee72,thumb,rrc_cell_tries_clear,rrc,L1,inferred: from its code
-0x0824ee94,thumb,rrc_measured_cells_free_count,rrc,L1,inferred: from its code
-0x0824eeb4,thumb,rrc_measured_cell_free_find,rrc,L1,inferred: from its code and what it calls
-0x0824eef0,thumb,rrc_block_no_answer_take,rrc,L1,inferred: from its code and what it calls
-0x0824f142,thumb,rrc_cell_request_end,rrc,L1,inferred: from its code and what it calls
-0x0824f1e4,thumb,rrc_neighbour_request_end,rrc,L1,inferred: from its code and what it calls
-0x0824f23a,thumb,rrc_measured_cell_request_end,rrc,L1,inferred: from its code and what it calls
-0x0824f290,thumb,rrc_measured_cells_are_settled,rrc,L1,inferred: from its code and what it calls
-0x0824f2c4,thumb,rrc_measured_cell_plmn_note,rrc,L1,inferred: from its code and what it calls
-0x0824f302,thumb,rrc_measured_cells_differ,rrc,L1,inferred: from its code and what it calls
-0x0824f3a8,thumb,rrc_measured_cells_clear,rrc,L1,inferred: from its code and what it calls
-0x0824f3c8,thumb,rrc_measured_cells_old_requests_make,rrc,L1,inferred: from its code and what it calls
-0x0824f472,thumb,rrc_cells_time_set,rrc,L1,inferred: from its code and what it calls
-0x0824f49c,thumb,rrc_forbidden_plmn_state_change,rrc,L1,inferred: from its code and what it calls
-0x0824f4d0,thumb,rrc_barred_cell_find,rrc,L1,inferred: from its code and what it calls
-0x0824f520,thumb,rrc_barred_cell_put,rrc,L1,inferred: from its code and what it calls
-0x0824f652,thumb,rrc_barred_cell_remove,rrc,L1,inferred: from its code and what it calls
-0x0824f692,thumb,rrc_measurement_info_state_changed,rrc,L1,inferred: from its code
-0x0824f6c4,thumb,rrc_paging_word_change,rrc,L1,inferred: from its code and what it calls
-0x0824f6da,thumb,rrc_paging_message_look,rrc,L1,inferred: from its code and what it calls
-0x0824f730,thumb,rrc_paging_identities_find,rrc,L1,inferred: from its code and what it calls
-0x0824f7d8,thumb,rrc_paging_repeats_clear,rrc,L1,inferred: from its code and what it calls
-0x0824f7fa,thumb,rrc_paging_repeats_find,rrc,L1,inferred: from its code and what it calls
-0x0824f93c,thumb,rrc_paging_repeats_take,rrc,L1,inferred: from its code and what it calls
-0x0824fa8c,thumb,rrc_paging_repeats_note,rrc,L1,inferred: from its code and what it calls
+0x0824b25a,thumb,rrc_scan_first_take,rrc,L2,"void (*seen, *list, most, *count): cuts a list of channels to a length, and marks them as taken; inferred: from its code"
+0x0824b298,thumb,rrc_scan_room_for_band_get,rrc,L3,"int (count, place, *room): how many channels of a band still fit among the first ten; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0824b2d0,thumb,rrc_scan_bands_order,rrc,L3,"int (*900, *1800, *1900, *850, taken): the band with the most channels left, less those taken; 15 for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0824b3d2,thumb,rrc_scan_bands_mix,rrc,L3,"int (count, room, *list, how many, band, other band): swaps channels of a band among the first against the other band's from behind, so that both are tried early; observed: tools/stack_runs.py ""the phone registers"": returns 0xcc; inferred: the rest, from its code"
+0x0824b43e,thumb,rrc_scan_bands_count,rrc,L2,"void (*900, *1800, *1900, *850, *list, count): how many channels of each band a list has; inferred: from its code"
+0x0824b48c,thumb,rrc_scan_list_make_from_strengths,rrc,L3,"void (least, *levels, choice, *count, *list): the channels above a level, by band and strongest first: 160 for one band, 140 for several, where a weak band keeps room for some; observed: tools/stack_runs.py ""the phone registers"": calls 0x081ffe34, 0x0824b43e, 0x0824b298, 0x0824b2d0; inferred: the rest, from its code"
+0x0824b9ce,thumb,rrc_scan_list_add_of_operator,rrc,L2,"void (least, *levels, choice, *count, *list, network, digits): puts the channels of the operator at 0x0436f864 in front, if it is the one wanted; inferred: from its code"
+0x0824bc2a,thumb,rrc_scan_remove_kept_range,rrc,L2,"void (*levels): takes a range of channels out of a sweep, when the settings say so; inferred: from its code"
+0x0824bc70,thumb,rrc_information_block_bits_get,rrc,L2,"void (frame, *bit, *channel): which block of the broadcast channel a frame is in: one of eight, normal (0) or extended (1); 255 outside (45.002 6.3.1.3); inferred: from its code"
+0x0824bca2,thumb,rrc_scan_list_add_of_plmns,rrc,L2,"void (least, *levels, *networks, choice, *count, *list): the two strongest channels of each network that the phone has seen lately; inferred: from its code"
+0x0824bfaa,thumb,rrc_scan_list_add_known,rrc,L2,"void (least, *levels, *known, choice, *count, *list, *bands): the channels that the phone keeps of its network; inferred: from its code"
+0x0824c200,thumb,rrc_scan_list_make,rrc,L3,"int (least, *levels, known first, *rr): the order to try the channels in after a sweep: the operator's, the known ones, the strongest, those of networks seen lately; -1 without levels; observed: tools/stack_runs.py ""the phone registers"": returns 0x8c and calls 0x0824fd1e, 0x0824bc2a, 0x0824b9ce, 0x081ffe34; inferred: the rest, from its code"
+0x0824c4e8,thumb,rrc_cell_suitability_update,rrc,L3,"void (*cell, limited): how good the cell in use is, at 0x258: 0 not at all, 2 for emergency calls only, 4 for all; barred, false looking, forbidden; observed: tools/stack_runs.py ""the phone registers"": calls 0x081ffe92, 0x081fffc4, 0x081ffdf6; inferred: the rest, from its code"
+0x0824c566,thumb,rrc_cell_suitability_update_with_limits,rrc,L3,"void (*cell, limited): the same for another cell; one of the test network 001 needs a positive C1 too; observed: tools/stack_runs.py ""the phone registers"": calls 0x081ffe92, 0x081fffc4, 0x081ffdf6; inferred: the rest, from its code"
+0x0824c600,thumb,rrc_block_request_fill,rrc,L2,"void (channel, band, serving, one shot, priority, blocks, *request): fills a request of 16 bytes for layer 1 to read blocks of a cell; inferred: from its code"
+0x0824c644,thumb,rrc_cell_lost_set,rrc,L2,"void (*cell, lost): marks a cell as given up, or as good again, at 0x2a7; inferred: from its code"
+0x0824c64e,thumb,rrc_measured_cells_replace,rrc,L3,"void (*cells, *measured, serving, count, *neighbours, least, *count of requests, *requests, kind): takes the six strongest neighbours over as cells: keeps those that are there, clears the others, and gives new ones what was read of them before (0x0438e1d0); observed: tools/stack_runs.py ""the phone registers"": calls 0x082000cc; inferred: the rest, from its code"
+0x0824cac8,thumb,rrc_cell_measurement_info_keep,rrc,L2,"void (cell, channel, colours, type, seconds, *bytes): keeps the bytes of a neighbour's SYSTEM INFORMATION 3 or 4, in case it comes back; inferred: from its code"
+0x0824cb40,thumb,rrc_information_of_other_cell_take,rrc,L3,"int (channel, *bytes, type, *cells, serving, band): a system information of a neighbour: decodes it, or puts the cell back as it was when that fails; 0 then; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x1 and calls 0x08251d98, 0x0824cac8; inferred: the rest, from its code"
+0x0824cc44,thumb,rrc_handover_cell_take,rrc,L2,"void (*description, *cells, *serving, *count, *request): after a handover: the cell with this channel and colours is the one in use now; makes one when it wasn't known; inferred: from its code"
+0x0824cd9e,thumb,rrc_cell_block_time_note,rrc,L2,"void (channel, type, frame, *cells): notes in which blocks of the extended channel a cell sends something else than SYSTEM INFORMATION 7 or 8; inferred: from its code"
+0x0824cdfa,thumb,rrc_cell_information_is_fresh,rrc,L3,"int (*cell): whether the system information of the cell in use was asked for within 1900 ms, or 7600 when it has packet data; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0; inferred: the rest, from its code"
+0x0824ce44,thumb,rrc_cell_is_lost,rrc,L3,"int (*cell): whether the phone gave a cell up, at 0x2a7: lost it, or got no answer there; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824ce54,thumb,rrc_cell_missing_information_get,rrc,L3,"int (*cell, *request, not now): which blocks a cell still lacks: 2bis, 2ter, 7, 8 and 13; 1 if something is to be asked for; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1 and calls 0x0824ce44, 0x0824cdfa, 0x0824c600; inferred: the rest, from its code"
+0x0824cffc,thumb,rrc_block_request_init,rrc,L2,"void (channel, band, *request): a request for no block, with the highest priority; inferred: from its code"
+0x0824d006,thumb,rrc_information_bits_add,rrc,L2,"void (*blocks, which): adds the blocks where a system information comes: 1, 2, 2ter, 2bis, 3, 4, 7, 8, 13; inferred: from its code"
+0x0824d05c,thumb,rrc_neighbours_requests_make,rrc,L3,"int (*cells, *measured, serving, all, candidate, *count, *requests): which blocks to read of the neighbours, strongest first: each is read again after five minutes, four tries each; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0 and calls 0x0824d006, 0x08201b74, 0x0824c600; inferred: the rest, from its code"
+0x0824d4ea,thumb,rrc_cell_is_no_good_now,rrc,L3,"int (*cell, reason): whether a cell failed five times and less than ten minutes ago (0x0438dd00); forgets cells after an hour; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824d5ae,thumb,rrc_cell_limits_check,rrc,L3,"void (*cell, *wanted, any network): how good a cell is for a fast change: 0 unless it is of the chosen network or an equivalent one; 3 for one that is no good now; observed: tools/stack_runs.py ""the phone registers"": calls 0x082703cc, 0x0824c566, 0x0824d4ea; inferred: the rest, from its code"
+0x0824d674,thumb,rrc_selected_cell_has_changed,rrc,L3,"int (*cell, search, *report, *area): makes the report of 0x08200d64 again, and says whether anything in it changed; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08200cd4; inferred: the rest, from its code"
+0x0824d72c,thumb,rrc_information_has_changed,rrc,L3,"int (*bytes, type, *cause, *cell, kind): decodes a system information again, and says whether something that matters differs from before; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0 and calls 0x08251d98; inferred: the rest, from its code"
+0x0824d8ca,thumb,rrc_channels_seen_put,rrc,L2,"void (*channels, *ring): puts channels into the ring of a network; inferred: from its code"
+0x0824d8fc,thumb,rrc_channels_seen_remove,rrc,L2,"void (*ring, *levels): takes the channels of a ring out of a sweep; inferred: from its code"
+0x0824d94c,thumb,rrc_cell_neighbours_seen_put,rrc,L3,"void (*cell, *ring): puts a cell and its neighbours into the ring of its network; observed: tools/stack_runs.py ""the phone registers"": calls 0x08200068, 0x08201236; inferred: the rest, from its code"
+0x0824d9b0,thumb,rrc_channel_list_add,rrc,L2,"int (channel, colours, *list): adds a channel and colours to a list of up to 32; 0 if they are there; inferred: from its code"
+0x0824d9fa,thumb,rrc_cell_rate,rrc,L3,"void (*cell, limited, home network, digits, classes): how good a cell is in the search: 0 not at all, 2 for emergency calls, 3 only if nothing better comes (too weak, failed lately, of low priority), 4 for all; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x082703cc, 0x08200834, 0x081ffe92, 0x081fffc4; inferred: the rest, from its code"
+0x0824db00,thumb,rrc_cell_plmn_keep,rrc,L3,"void (*cell, *list): adds the network of a cell to the list of found ones, with the level; one of those above 25 goes first, by chance; observed: tools/stack_runs.py ""the phone registers"": calls 0x081ffe92, 0x0824d4ea, 0x081fff66; inferred: the rest, from its code"
+0x0824dc2e,thumb,rrc_plmn_channels_put,rrc,L2,"void (network, digits, *channels, *networks): keeps channels for one of 16 networks; inferred: from its code"
+0x0824dcce,thumb,rrc_cell_plmn_channels_put,rrc,L3,"void (*cell, *networks): keeps the cell and its neighbours for its network; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824d94c; inferred: the rest, from its code"
+0x0824dd6c,thumb,rrc_plmn_channel_put,rrc,L3,"void (channel, band, *network, *networks): keeps one channel for a network; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x08200068; inferred: the rest, from its code"
+0x0824ddfa,thumb,rrc_plmn_channels_get,rrc,L3,"int (network, digits, *networks, *channels, bands, *bands of them): the channels kept for a network; 0 if none, or one is in a band that the phone hasn't; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0820211c; inferred: the rest, from its code"
+0x0824df00,thumb,rrc_cell_information_is_enough,rrc,L3,"int (*cell, quick): whether enough is known of a cell to camp on it: SYSTEM INFORMATION 1, 2, 3 and 4, or 1 and 3; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0824df38,thumb,rrc_worse_cell_drop,rrc,L2,"int (cell, *channel, *band, *cells, *request waits, quick): drops a neighbour that is rated lower than the chosen cell, or weaker; 0 when there is none to drop; inferred: from its code"
+0x0824e048,thumb,rrc_network_is_forbidden_call,rrc,L3,"int (*networks, country, network): 0x081ffd48; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x081ffd48; inferred: the rest, from its code"
+0x0824e050,thumb,rrc_cells_free_count,rrc,L2,"void (*cells, *count): how many of the seven cells are free, six at most; inferred: from its code"
+0x0824e07c,thumb,rrc_requests_room_get,rrc,L2,"void (cells, answered, asked, *room, *cells): how many more channels may be asked for in the search; inferred: from its code"
+0x0824e0be,thumb,rrc_cell_free_find,rrc,L3,"int (*cells, *place): the first free cell; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0824e0e4,thumb,rrc_channel_priority_get,rrc,L3,"int (channel, band, count, *list): the priority of a channel: 160 less its place in the list; observed: tools/stack_runs.py ""the phone registers"": returns 0xa0, 0x9f; inferred: the rest, from its code"
+0x0824e124,thumb,rrc_channel_strength_get,rrc,L2,"int (channel, band, count, *list): the level of a channel from the list, or 1; inferred: from its code"
+0x0824e164,thumb,rrc_information_bits_remove_block,rrc,L3,"void (*blocks, frame): takes the block that has just come out of the blocks to read; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824bc70; inferred: the rest, from its code"
+0x0824e1a6,thumb,rrc_cell_entries_clear_rest,rrc,L2,"void (from, *neighbours): clears the entries of a report from a place on; inferred: from its code"
+0x0824e1ce,thumb,rrc_information_bits_wanted_remove,rrc,L2,"void (*cell, *blocks, again): takes the blocks out that were read or tried already; inferred: from its code"
+0x0824e3d8,thumb,rrc_cell_tries_are_over,rrc,L3,"int (*cell): whether one of the blocks for SYSTEM INFORMATION 1 to 4 was tried four times; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824e40a,thumb,rrc_ten_seconds_are_over,rrc,L3,"int (ticks): whether that was more than ten seconds ago; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824e42c,thumb,rrc_cell_lacks_si13,rrc,L3,"int (*cell): whether a cell with packet data hasn't sent SYSTEM INFORMATION 13 yet, and may still; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824e474,thumb,rrc_cell_was_tried,rrc,L3,"int (*cell): whether the blocks that must come were all tried: 1, 2, or both blocks of 3 or of 4; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824e4a6,thumb,rrc_cell_block_request_make,rrc,L3,"int (*cell, one shot, serving, priority, frame, *request): asks for all blocks that a cell lacks; 1 if the request differs from the last; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x1, 0x0 and calls 0x0824c600, 0x0824e474, 0x0824e3d8, 0x0824fde4; inferred: the rest, from its code"
+0x0824e5be,thumb,rrc_neighbour_block_request_make,rrc,L2,"void (*cell, one shot, ?, priority, *request): asks for a neighbour's SYSTEM INFORMATION 3 and 4; inferred: from its code"
+0x0824e606,thumb,rrc_si13_request_make,rrc,L2,"int (*cell, *request, without): asks for SYSTEM INFORMATION 13 of a cell with packet data; inferred: from its code"
+0x0824e654,thumb,rrc_information_block_failed_note,rrc,L2,"void (*cell, frame): counts a failed try for the block of a frame; inferred: from its code"
+0x0824e6f2,thumb,rrc_block_is_hopeless_note,rrc,L2,"void (*cell, frame): a block that brings something else than it should: counts as tried four times; inferred: from its code"
+0x0824e778,thumb,rrc_neighbour_block_failed_count,rrc,L2,"void (*measured, frame): counts a failed try for SYSTEM INFORMATION 3 or 4 of a cell that is measured; inferred: from its code"
+0x0824e7c2,thumb,rrc_block_type_check,rrc,L3,"void (*cells, *measured, channel, band, *block, frame, good): whether a block has the system information that belongs there (45.002 6.3.1.3); if not, it isn't asked for again; observed: tools/stack_runs.py ""the phone registers"": calls 0x08201aae, 0x08201b74, 0x082009fa, 0x0824ffbc; inferred: the rest, from its code"
+0x0824e908,thumb,rrc_cell_is_read,rrc,L2,"int (*cell): whether all that matters was read of a cell, or ten seconds are over; inferred: from its code"
+0x0824e98c,thumb,rrc_cell_is_best_of_list,rrc,L3,"int (*cells, cell, *kept, kept first, quick): whether a cell can be chosen: rated 4, enough read, and none that is stronger is still open; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824ea28,thumb,rrc_best_cells_find,rrc,L2,"int (*cells, *last network, *found, *wanted network, *equivalents, quick): the cell to camp on: the strongest of the wanted network, of the last one, of any; first those rated 4, then 3, then the rest; inferred: from its code"
+0x0824ec04,thumb,rrc_cells_of_other_networks_remove,rrc,L3,"void (serving, *cells, *equivalents): clears the cells that aren't of the chosen cell's network; observed: tools/stack_runs.py ""the phone registers"": calls 0x08201c72; inferred: the rest, from its code"
+0x0824ec78,thumb,rrc_cells_unused_clear,rrc,L3,"void (serving, *cells, *count, *requests): clears the cells that have no colours yet, and takes all readings back; writes the cells into the trace; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824c600, 0x082000cc; inferred: the rest, from its code"
+0x0824ed6c,thumb,rrc_cells_requests_stop_make,rrc,L2,"void (serving, *cells, *count, *requests): takes the readings of all cells but one back; inferred: from its code"
+0x0824edc8,thumb,rrc_cells_old_clear,rrc,L3,"void (*cells, *count, *requests, quick): makes room in the search: clears cells after ten seconds, unless it is the best one; that after two minutes; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824e40a; inferred: the rest, from its code"
+0x0824ee72,thumb,rrc_cell_tries_clear,rrc,L2,void (*cell): forgets how often the blocks of a cell were tried; inferred: from its code
+0x0824ee94,thumb,rrc_measured_cells_free_count,rrc,L2,"void (*measured, *count): how many of the six measured cells are free; inferred: from its code"
+0x0824eeb4,thumb,rrc_measured_cell_free_find,rrc,L2,"int (*measured, *place): the first free one; inferred: from its code"
+0x0824eef0,thumb,rrc_block_came,rrc,L3,"void (*cells, *measured, serving, channel, band, one shot, ?, frame, good, *request): a block came for a cell: what is left to read of it, with its new priority; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824c600, 0x08201aae, 0x080f69da, 0x0824e3d8; inferred: the rest, from its code"
+0x0824f142,thumb,rrc_cell_request_end,rrc,L2,"int (*cells, *measured, serving, channel, band, *request): ends the reading of a channel, and clears its cell if it isn't the one in use; inferred: from its code"
+0x0824f1e4,thumb,rrc_neighbour_request_end,rrc,L2,"void (*cell, *measured, *request): ends the reading of a cell, except what the list of networks needs of it; inferred: from its code"
+0x0824f23a,thumb,rrc_measured_cell_request_end,rrc,L2,"void (*measured, *cells, *request): ends the reading for the list of networks, except what the cell needs; inferred: from its code"
+0x0824f290,thumb,rrc_measured_cells_are_settled,rrc,L2,"int (*measured, asked, count): whether the list of networks is done: all channels asked for, and each answered or given up; inferred: from its code"
+0x0824f2c4,thumb,rrc_measured_cell_plmn_note,rrc,L3,"void (*measured, channel, band, type): notes that SYSTEM INFORMATION 3 or 4 came for a measured cell; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x08201b74; inferred: the rest, from its code"
+0x0824f302,thumb,rrc_measured_cells_requests_stop_make,rrc,L2,"void (*cells, *measured, *count, *requests): takes the readings for the list of networks back; inferred: from its code"
+0x0824f3a8,thumb,rrc_measured_cells_clear,rrc,L2,void (*measured): clears the six measured cells; inferred: from its code
+0x0824f3c8,thumb,rrc_measured_cells_old_requests_make,rrc,L2,"void (*cells, *measured, *count, *requests): gives measured cells up after four seconds; inferred: from its code"
+0x0824f472,thumb,rrc_cells_time_set,rrc,L2,void (*cells): starts the ten seconds of all cells again; inferred: from its code
+0x0824f49c,thumb,rrc_service_of_area_find,rrc,L3,"void (country and network, digits and area, limited, which, *areas, *areas, *to): which service the report of a cell names: limited (1) when its location area is on the second list of forbidden ones, or normal though limited was asked for when it is on the first; observed: tools/stack_runs.py ""the phone registers"": calls 0x081fffc4; inferred: the rest, from its code"
+0x0824f4d0,thumb,rrc_bad_cell_find,rrc,L3,"int (channel, colours, reason): the place of a cell in the list of those that are no good (0x0438dd00), or -1; observed: tools/stack_runs.py ""the phone registers"": returns 0xffffffff; inferred: the rest, from its code"
+0x0824f520,thumb,rrc_bad_cell_put,rrc,L2,"void (*cell, seconds, reason): counts a failure of a cell, one of seven per SIM; from the fifth on it is no good for ten minutes; 0 only tidies the list up; inferred: from its code"
+0x0824f652,thumb,rrc_bad_cell_remove,rrc,L3,"void (*cell, reason): a cell worked: takes it off that list; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824f4d0; inferred: the rest, from its code"
+0x0824f692,thumb,rrc_enhanced_report_is_possible_check,rrc,L3,"int (*cell, *state): whether reports change between the normal and the enhanced kind: MEASUREMENT INFORMATION is complete and asks for it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0824f6c4,thumb,rrc_paging_skip_change,rrc,L2,"void (*rr, now, repeats): tells layer 1 (0x1271) how many repeats of each page to leave out, when that changes; inferred: from its code"
+0x0824f6da,thumb,rrc_paging_message_look,rrc,L2,"void (*block, *has imsi): whether a PAGING REQUEST 1 or 2 pages someone by IMSI; inferred: from its code"
+0x0824f730,thumb,rrc_paging_identities_find,rrc,L2,"void (*block, *places, *count): where the TMSIs in a paging request are; inferred: from its code"
+0x0824f7d8,thumb,rrc_paging_repeats_clear,rrc,L2,void (*record): clears the record of the last pages; inferred: from its code
+0x0824f7fa,thumb,rrc_paging_repeats_find,rrc,L2,"void (*signal, *rr): how often the network repeats its pages: compares the TMSIs of the last ten; allows one or two repeats to be left out, by the time between pages; inferred: from its code"
+0x0824f93c,thumb,rrc_paging_repeats_take,rrc,L2,"void (*signal, *rr): takes a paging request into the record, and stops leaving repeats out when one is missed, bad, or pages by IMSI; inferred: from its code"
+0x0824fa8c,thumb,rrc_paging_cell_switch,rrc,L3,"int (*rr): keeps what was learnt about repeats for the last two cells: 0 the same cell, 1 the one before, 2 a new one; observed: tools/stack_runs.py ""the phone registers"": returns 0x2, 0x0; inferred: the rest, from its code"
 0x0824fb86,thumb,paging_repeats_check,rrc,L2,"void (*signal, *rr): compares paging blocks, when item 0x13 allows it, and tells T_P_RRA what repeats; inferred: from its code"
-0x0824fc62,thumb,rrc_serving_block_request_make,rrc,L1,inferred: from its code and what it calls
-0x0824fcde,thumb,rrc_arfcn_list_has,rrc,L1,inferred: from its code and what it calls
-0x0824fd1e,thumb,rrc_strengths_average_get,rrc,L1,inferred: from its code
-0x0824fdae,thumb,rrc_two_minutes_are_over,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0824fde4,thumb,rrc_cell_information_is_whole,rrc,L1,inferred: from its code
-0x0824fe5a,thumb,rrc_cell_is_worst_find,rrc,L1,inferred: from its code and what it calls
-0x0824fec0,thumb,rrc_cell_block_tries_clear,rrc,L1,inferred: from its code and what it calls
-0x0824ff22,thumb,rrc_paging_first_take,rrc,L1,inferred: from its code and what it calls
-0x0824ffbc,thumb,rr_message_head_decode,rrc,L1,inferred: from its code and what it calls
+0x0824fc62,thumb,rrc_serving_block_request_make,rrc,L3,"int (*cell, *request): reads the system information of the cell in use again: all, or only SYSTEM INFORMATION 13; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0824ce44, 0x0824c600; inferred: the rest, from its code"
+0x0824fcde,thumb,rrc_arfcn_list_has,rrc,L2,"int (channel, *channels): whether a channel is in a list; inferred: from its code"
+0x0824fd1e,thumb,rrc_scan_least_level_set,rrc,L2,"void (*least, *least for known, *levels): the level from which channels are tried: as given when more than 40 are at 7 or above, at most 4 when they are at 5 or above, else at most 2; inferred: from its code"
+0x0824fdae,thumb,rrc_two_minutes_are_over,rrc,L2,int (ticks): whether that was more than two minutes ago; inferred: from its code
+0x0824fde4,thumb,rrc_cell_information_is_whole,rrc,L3,"int (*cell): whether all system information of a cell was read, with the parts that it says it has; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x0824fe5a,thumb,rrc_cell_is_best,rrc,L2,"int (*cells, cell, quick): whether no other cell is rated higher, or as high and stronger; inferred: from its code"
+0x0824fec0,thumb,rrc_cell_block_tries_clear,rrc,L2,"void (*cell, block, extended): forgets the tries of one block; inferred: from its code"
+0x0824ff22,thumb,rrc_paging_first_take,rrc,L2,"void (*signal, *rr): a page while repeats are left out: takes them all again when it is bad or pages by IMSI; inferred: from its code"
+0x0824ffbc,thumb,rr_message_head_decode,rrc,L3,"int (size, *bytes, *head): takes a message's protocol, skip indicator and type; 3 for radio resources with a skip indicator, which are ignored; observed: tools/stack_runs.py ""the phone registers"": returns 0x14; inferred: the rest, from its code"
 0x08251d98,thumb,system_information_take,rrc,L2,"void (type, *message, size, *result, *cell, _): takes a message of SYSTEM INFORMATION apart, by its type; inferred: from its code"
 0x0826fa84,thumb,power_class_get,rrc,L2,"void (*to, *item 3, band): the power class for a band; inferred: from its code"
 0x0826fab0,thumb,classmark_1_make,rrc,L2,"void (*to, *item 3, band): class mark 1; inferred: from its code"
 0x0826fb1c,thumb,classmark_2_make,rrc,L2,"void (*to, *item 3, band): class mark 2; inferred: from its code"
-0x082703cc,thumb,rrc_cell_criteria_count,rrc,L1,inferred: from its code and what it calls
-0x0827042a,thumb,rrc_cell_reselect_value_count,rrc,L1,inferred: from its code and what it calls
-0x082704e2,thumb,rrc_cell_reselect_value_count_against,rrc,L1,inferred: from its code and what it calls
-0x08270680,thumb,rrc_cells_compare_and_mark,rrc,L1,inferred: from its code and what it calls
-0x08270a1e,thumb,rrc_channel_is_not_in_list,rrc,L1,inferred: from its code and what it calls
-0x08270a56,thumb,rrc_channel_is_kept_elsewhere,rrc,L1,inferred: from its code
-0x08270aa0,thumb,rrc_cell_level_take_when_same,rrc,L1,inferred: from its code
-0x08270ad6,thumb,rrc_measured_channels_take,rrc,L1,inferred: from its code and what it calls
-0x08270d12,thumb,rrc_better_cell_with_state_4_find,rrc,L1,inferred: from its code
-0x08270d6c,thumb,rrc_better_cell_of_plmn_find_1,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
-0x08270df8,thumb,rrc_better_cell_of_plmn_find_2,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
-0x08270e7c,thumb,rrc_better_cell_not_barred_find,rrc,L1,inferred: from its code and what it calls
-0x08270f10,thumb,rrc_better_cell_of_plmn_find_3,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
-0x08271016,thumb,rrc_best_cell_with_state_4_find,rrc,L1,inferred: from its code
-0x0827109a,thumb,rrc_better_cell_of_plmn_find_4,rrc,L1,"inferred: from its code and what it calls: one of several searches for the best cell, with its own condition"
-0x0827111c,thumb,rrc_best_cell_with_state_2_find,rrc,L1,inferred: from its code
-0x0827116a,thumb,rrc_strongest_cell_find,rrc,L1,inferred: from its code
-0x082711a2,thumb,rrc_better_cell_with_state_2_find,rrc,L1,inferred: from its code
-0x082711fc,thumb,rrc_cells_of_location_area_remove,rrc,L1,inferred: from its code and what it calls
-0x08271314,thumb,rrc_cell_with_open_access_find,rrc,L1,inferred: from its code and what it calls
-0x082713d2,thumb,rrc_better_cell_choose,rrc,L1,inferred: from its code and what it calls
-0x0827163a,thumb,rrc_reselection_note,rrc,L1,inferred: from its code and what it calls
-0x0827168c,thumb,rrc_reselection_check,rrc,L1,inferred: from its code and what it calls
-0x0827177c,thumb,rrc_reselection_check_with_report,rrc,L1,inferred: from its code and what it calls
-0x08271914,thumb,rrc_neighbour_information_take,rrc,L1,inferred: from its code and what it calls
-0x08271a2e,thumb,rrc_cells_of_area_limits_update,rrc,L1,inferred: from its code and what it calls
-0x08271af2,thumb,rrc_cells_to_search_add,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08271bfc,thumb,rrc_kept_cells_list_make,rrc,L1,inferred: from its code
-0x08271c48,thumb,rrc_plmns_most_seen_sort,rrc,L1,inferred: from its code
-0x08271ce0,thumb,rrc_cells_search_is_done,rrc,L1,inferred: from its code and what it calls
-0x08271d52,thumb,rrc_cells_to_measure_add,rrc,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08271e6e,thumb,rrc_measured_cells_list_make,rrc,L1,inferred: from its code
-0x08271ec2,thumb,rrc_cell_information_block_take,rrc,L1,inferred: from its code and what it calls
-0x08271ff4,thumb,rrc_measured_cell_is_settled,rrc,L1,inferred: from its code
+0x082703cc,thumb,rrc_cell_criteria_count,rrc,L3,"void (*cell): C1 (43.022, 45.008 6.4): level, less the least level of the cell, less what the phone's power lacks; observed: tools/stack_runs.py ""the phone registers"": calls 0x0820024e, 0x0820028e, 0x0824b19c; inferred: the rest, from its code"
+0x0827042a,thumb,rrc_cell_reselect_value_count,rrc,L3,"void (*cell): C2 of the cell in use (45.008 6.4): C1 with the cell's offset; 100 less for 20 s when it is marked at 0x284 and 0x0430401c is set; observed: tools/stack_runs.py ""the phone registers"": calls 0x081ffe92; inferred: the rest, from its code"
+0x082704e2,thumb,rrc_cell_reselect_value_count_against,rrc,L3,"void (*cells, cell): C2 of another cell: with the penalty until its time is over; in 460 00 an offset above 60 steps of 2 dB beside others with less brings nothing, and one cell of 460 01 has 10 less; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824af5c, 0x081ffe92; inferred: the rest, from its code"
+0x08270680,thumb,rrc_cells_compare_and_mark,rrc,L3,"void (*cells, serving, as they are, state, *wanted): takes off the C2 of the other cells what they must be better by: the hysteresis in another area, 5 within 15 s of the last change; the cell just left not within 6 s (45.008 6.6.2); observed: tools/stack_runs.py ""the phone registers"": calls 0x0824af5c, 0x08201c72; inferred: the rest, from its code"
+0x08270a1e,thumb,rrc_channel_is_not_in_list,rrc,L2,"int (channel, colours, *list): whether a channel with these colours isn't in a list; inferred: from its code"
+0x08270a56,thumb,rrc_cell_is_measured,rrc,L2,"int (*cells, count, *neighbours, serving, cell): whether a cell is among the neighbours of a report, or the one in use; inferred: from its code"
+0x08270aa0,thumb,rrc_cell_level_take_when_same,rrc,L2,"void (*cells, count, *report, ?, cell): takes the level of a cell over from a report of one; inferred: from its code"
+0x08270ad6,thumb,rrc_measured_channels_take,rrc,L2,"void (*cells, *measured, count, *neighbours, *bad list, serving, *count of requests, *requests): the six strongest neighbours while cells are chosen: updates those known, clears the others, adds new ones; inferred: from its code"
+0x08270d12,thumb,rrc_better_cell_with_state_4_find,rrc,L2,"int (*cells, serving, *found): the best C2 of the cells rated 4 that were better more than five times in a row; inferred: from its code"
+0x08270d6c,thumb,rrc_better_cell_of_plmn_find_1,rrc,L3,"int (*cells, serving, *found): the same, only of the chosen network and its equivalents; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0, 0x1 and calls 0x08201c72; inferred: the rest, from its code"
+0x08270df8,thumb,rrc_better_cell_of_plmn_find_2,rrc,L3,"int (*cells, serving, *found): the best C2 of the cells rated 4 of the chosen network; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08201c72; inferred: the rest, from its code"
+0x08270e7c,thumb,rrc_better_cell_with_packet_find,rrc,L2,"int (*cells, serving, *found): the same, only cells with packet data that were not given up; inferred: from its code"
+0x08270f10,thumb,rrc_better_cell_of_plmn_find_3,rrc,L2,"int (*cells, serving, *found): the same, first with a positive C1, then any that is better than the one in use; inferred: from its code"
+0x08271016,thumb,rrc_best_cell_with_state_4_find,rrc,L3,"int (*cells, serving, *found): the best C2 of the cells rated 4 of any network; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0827109a,thumb,rrc_better_cell_of_plmn_find_4,rrc,L2,"int (*cells, serving, *found): the best C2 of the cells rated 2 of the chosen network; inferred: from its code"
+0x0827111c,thumb,rrc_best_cell_with_state_2_find,rrc,L2,"int (*cells, serving, *found): the best C2 of the cells rated 2 of any network; inferred: from its code"
+0x0827116a,thumb,rrc_strongest_cell_find,rrc,L2,"int (*cells, serving, *found): the strongest other cell; inferred: from its code"
+0x082711a2,thumb,rrc_better_cell_with_state_2_find,rrc,L3,"int (*cells, serving, *found): the best C2 of the cells rated 2 that were better more than five times in a row; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x082711fc,thumb,rrc_cells_of_location_area_remove,rrc,L3,"int (*cells, serving, *area, *networks, *areas, *other areas, *count, *requests, *found): after a network turned the phone away: gives the cells of forbidden areas and networks up, and finds the strongest that is left; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x0824ce44, 0x081ffd48, 0x081fffc4, 0x08200b46; inferred: the rest, from its code"
+0x08271314,thumb,rrc_emergency_cell_find,rrc,L2,"int (*cells, serving, network, digits, classes, *found): the strongest other cell that lets an emergency call through (0x08200834); inferred: from its code"
+0x082713d2,thumb,rrc_better_cell_choose,rrc,L3,"int (*cells, serving, why, limited, *found): compares the cells: counts at 0x29a how often each was better, and finds the one to go to: 0 stays, 1 there is none, 2 found; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0, 0x2 and calls 0x08270df8, 0x08271016, 0x082711a2, 0x08270d6c; inferred: the rest, from its code"
+0x0827163a,thumb,rrc_reselection_note,rrc,L3,"void (*cells, old cell): notes the cell that is left and when, and forgets what was read of it on a connection; observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": calls 0x0824af5c; inferred: the rest, from its code"
+0x0827168c,thumb,rrc_reselection_check,rrc,L2,"int (*cells, serving, *found, state, limited, *wanted, why): counts C1, C2 and the rating of all cells, and chooses; after a loss of the cell; inferred: from its code"
+0x0827177c,thumb,rrc_reselection_check_with_report,rrc,L3,"int (*cells, serving, *found, state, limited, *wanted, what for): the same in idle mode: a cell must win more than five times in a row (45.008 6.6.2); observed: tools/stack_runs.py ""its cell gets weak, so it goes to the other"": returns 0x0, 0x2 and calls 0x082703cc, 0x0827042a, 0x0824c4e8, 0x0824d4ea; inferred: the rest, from its code"
+0x08271914,thumb,rrc_neighbour_information_take,rrc,L2,"void (channel, level, colours, *block, type, *cell, network, digits, band, ...): a system information of a neighbour during a fast change: makes it a cell if its network fits; inferred: from its code"
+0x08271a2e,thumb,rrc_cell_of_network_is_there,rrc,L3,"int (*cells, serving, *network, limited): whether another cell is of this network, fits and has a positive C1; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08271af2,thumb,rrc_cells_to_search_add,rrc,L3,"void (*cells, from, to, *list, room, *count, *requests): gives the next channels of the list free cells, and asks layer 1 for them; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824e0be; inferred: the rest, from its code"
+0x08271bfc,thumb,rrc_cells_requests_make,rrc,L2,"void (*cells, from, *count, *requests): the requests for the cells from a place on, with their priorities; inferred: from its code"
+0x08271c48,thumb,rrc_requests_of_known_cells_keep,rrc,L2,"void (*cells, *count, count, *requests): drops the requests whose channel has no cell any more; inferred: from its code"
+0x08271ce0,thumb,rrc_cells_search_is_done,rrc,L3,"int (*cells, asked, count, *kept, kept first, quick): whether the search is over: a cell can be chosen, or all channels were read or given up; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0824e98c; inferred: the rest, from its code"
+0x08271d52,thumb,rrc_cells_to_measure_add,rrc,L2,"void (*measured, from, to, *list, room, *count, *requests): the same as 0x08271af2 for the list of networks; inferred: from its code"
+0x08271e6e,thumb,rrc_measured_cells_list_make,rrc,L2,"void (*measured, place, *count, *requests): the requests for the measured cells that are marked; inferred: from its code"
+0x08271ec2,thumb,rrc_cell_colours_came,rrc,L2,"int (*cells, *measured, channel, band, one shot, ?, priority, *request, *list): the colours of a channel are known: asks for SYSTEM INFORMATION 3 and 4 for the list of networks; a cell that was read goes on the list at once; inferred: from its code"
+0x08271ff4,thumb,rrc_measured_cell_is_settled,rrc,L2,"int (*measured): whether a measured cell has answered, or both blocks of 3 and 4 failed; inferred: from its code"

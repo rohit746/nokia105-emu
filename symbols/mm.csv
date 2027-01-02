@@ -1,280 +1,284 @@
 address,kind,name,module,level,evidence
-0x0806f8cc,thumb,mn_sim_signal_1608_send,mm,L1,inferred: from its code and what it calls
-0x0806f93a,thumb,mn_sim_signal_1601_send,mm,L1,inferred: from its code and what it calls
-0x0806f970,thumb,mn_sim_signal_165a_send,mm,L1,inferred: from its code and what it calls
-0x0806f9a6,thumb,mm_identity_update_send,mm,L1,inferred: from its code and what it calls
-0x0806fade,thumb,mm_location_update_send,mm,L1,inferred: from its code and what it calls
-0x0806fbc6,thumb,mm_detach_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fc00,thumb,mm_plmn_list_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fc36,thumb,mm_plmn_list_stop_send,mm,L1,inferred: from its code and what it calls
-0x0806fc6c,thumb,rr_signal_1e11_send,mm,L1,inferred: from its code and what it calls
-0x0806fcaa,thumb,sim_pin_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fd20,thumb,mm_plmn_data_update_send,mm,L1,inferred: from its code and what it calls
-0x0806fd66,thumb,mm_deactivate_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fd9c,thumb,cc_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fde6,thumb,smr_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fe30,thumb,smc_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806fe80,thumb,ss_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806feca,thumb,rr_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806ff18,thumb,mm_routing_req_send,mm,L1,inferred: from its code and what it calls
-0x0806ffa4,thumb,mm_cipher_key_update_send,mm,L1,inferred: from its code and what it calls
-0x080857ac,thumb,mm_state_init,mm,L1,inferred: from its code and what it calls
-0x08085a3a,thumb,mm_returns_1_085a3a,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08085a3e,thumb,mm_detach_req,mm,L1,inferred: from its code and what it calls
-0x08085ac4,thumb,mm_plmn_list_req,mm,L1,inferred: from its code and what it calls
-0x08085cd6,thumb,mm_plmn_list_stop,mm,L1,inferred: from its code and what it calls
-0x08085cee,thumb,mm_identity_update,mm,L1,inferred: from its code and what it calls
-0x08085d26,thumb,mm_location_update,mm,L1,inferred: from its code and what it calls
-0x08085ea6,thumb,mm_cipher_key_update,mm,L1,inferred: from its code and what it calls
-0x08085ed4,thumb,mm_plmn_data_update,mm,L1,inferred: from its code and what it calls
-0x08085ef6,thumb,mm_deactivate_req,mm,L1,inferred: from its code and what it calls
-0x08085f14,thumb,mm_routing_req,mm,L1,inferred: from its code
-0x08085fa6,thumb,mm_rel_req,mm,L1,inferred: from its code and what it calls
-0x08085fe0,thumb,mm_data_req,mm,L1,inferred: from its code and what it calls
-0x08086008,thumb,mm_reest_req,mm,L1,inferred: from its code and what it calls
-0x08086042,thumb,mm_signal_5612,mm,L1,inferred: from its code and what it calls
-0x0808605e,thumb,mm_cipher_key_ind,mm,L1,inferred: from its code and what it calls
-0x080860da,thumb,mm_auth_cnf,mm,L1,inferred: from its code and what it calls
-0x08086156,thumb,mm_rr_est_ind,mm,L1,inferred: from its code and what it calls
-0x080861bc,thumb,mm_rr_est_cnf,mm,L1,inferred: from its code and what it calls
-0x080861f0,thumb,mm_rr_rel_ind,mm,L1,inferred: from its code and what it calls
-0x08086228,thumb,mm_rr_sync_ind,mm,L1,inferred: from its code and what it calls
-0x08086276,thumb,mm_rr_data_ind,mm,L1,inferred: from its code and what it calls
-0x0808629a,thumb,mm_rr_est_fail_ind,mm,L1,inferred: from its code and what it calls
-0x080862dc,thumb,mm_rr_cell_selected_ind,mm,L1,inferred: from its code and what it calls
-0x0808633c,thumb,mm_returns_1_08633c,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08086340,thumb,mm_returns_1_086340,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08086344,thumb,mm_rr_plmn_list_ind,mm,L1,inferred: from its code and what it calls
-0x08086396,thumb,mm_returns_1_086396,mm,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0808639a,thumb,mm_signal_560c,mm,L1,inferred: from its code
-0x080863ba,thumb,mm_sms_failed_ind,mm,L1,inferred: from its code and what it calls
-0x080863e4,thumb,mm_test_data_req,mm,L1,inferred: from its code and what it calls
-0x08086414,thumb,mm_t3210_expired,mm,L1,inferred: from its code and what it calls
-0x08086438,thumb,mm_t3211_expired,mm,L1,inferred: from its code and what it calls
-0x08086472,thumb,mm_t3212_expired,mm,L1,inferred: from its code and what it calls
-0x080864bc,thumb,mm_t3213_expired,mm,L1,inferred: from its code and what it calls
-0x080864f6,thumb,mm_t3220_expired,mm,L1,inferred: from its code and what it calls
-0x0808651a,thumb,mm_t3230_expired,mm,L1,inferred: from its code and what it calls
-0x0808653e,thumb,mm_t3240_expired,mm,L1,inferred: from its code and what it calls
-0x08086590,thumb,mm_thplmn_expired,mm,L1,inferred: from its code and what it calls
-0x0808659e,thumb,mm_tacc_rej_expired,mm,L1,inferred: from its code and what it calls
-0x080865bc,thumb,mm_tacc_bar_expired,mm,L1,inferred: from its code and what it calls
-0x080865fe,thumb,mm_thplmn_reg_expired,mm,L1,inferred: from its code and what it calls
-0x08086618,thumb,mm_tlimit_search_plmn_expired,mm,L1,inferred: from its code and what it calls
-0x08086626,thumb,mm_tlu_acc_retry_expired,mm,L1,inferred: from its code and what it calls
-0x08086660,thumb,mm_tnetwork_fail_wait_expired,mm,L1,inferred: from its code and what it calls
-0x08086686,thumb,mm_t3214_expired,mm,L1,inferred: from its code and what it calls
-0x08086694,thumb,mm_t3216_expired,mm,L1,inferred: from its code and what it calls
-0x080866a4,thumb,mm_byte_8c_get,mm,L1,inferred: from its code
-0x080866b0,thumb,mm_word_bac_get,mm,L1,inferred: from its code
-0x080866c0,thumb,mm_state_name_make,mm,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080866f8,thumb,mm_state_trace,mm,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08086780,thumb,mm_own_state_get,mm,L1,inferred: from its code and what it calls
-0x080867bc,thumb,mm_hplmn_period_get,mm,L1,inferred: from its code and the texts it uses
-0x080dd34c,thumb,mm_registration_begin,mm,L1,inferred: from its code and what it calls
-0x080dd3b2,thumb,plmn_list_add,mm,L1,inferred: from its code and what it calls
-0x080dd41c,thumb,mm_home_plmn_get,mm,L1,inferred: from its code and what it calls
-0x080dd440,thumb,mm_areas_all_forbidden,mm,L1,inferred: from its code
-0x080dd50e,thumb,mm_found_plmn_choose,mm,L1,inferred: from its code and what it calls
-0x080dd5e2,thumb,mm_wanted_plmn_choose,mm,L1,inferred: from its code and what it calls
-0x080dd834,thumb,mm_found_plmn_add,mm,L1,inferred: from its code and what it calls
-0x080dd8b6,thumb,plmn_list_add_long,mm,L1,inferred: from its code and what it calls
-0x080dd920,thumb,mm_wanted_plmn_list_make_automatic,mm,L1,inferred: from its code and what it calls
-0x080dda6a,thumb,mm_wanted_plmn_list_make,mm,L1,inferred: from its code and what it calls
-0x080ddac6,thumb,mm_search_begin,mm,L1,inferred: from its code and what it calls
-0x080ddb4a,thumb,mm_hplmn_period_seconds_get,mm,L1,inferred: from its code
-0x080ddb7c,thumb,network_country_is_same,mm,L1,inferred: from its code
-0x080ddbcc,thumb,mm_hplmn_search_is_needed,mm,L1,inferred: from its code and what it calls
-0x080ddd22,thumb,mm_hplmn_timer_start,mm,L1,inferred: from its code and what it calls
-0x080dde32,thumb,mm_idle_state_begin,mm,L1,inferred: from its code and what it calls
-0x080de018,thumb,mm_cell_selected_start,mm,L1,inferred: from its code and what it calls
-0x080de074,thumb,mm_search_lists_clear,mm,L1,inferred: from its code
-0x080de08a,thumb,mm_search_begin_from,mm,L1,inferred: from its code and what it calls
-0x080de0dc,thumb,mm_plmn_is_equivalent,mm,L1,inferred: from its code and what it calls
-0x080de14e,thumb,mm_plmn_is_forbidden,mm,L1,inferred: from its code and what it calls
-0x080de26e,thumb,mm_cell_selected_normal,mm,L1,inferred: from its code and what it calls
-0x080de35a,thumb,mm_location_update_check,mm,L1,inferred: from its code and what it calls
-0x080de42e,thumb,mm_cell_selected_in_service,mm,L1,inferred: from its code and what it calls
-0x080de66c,thumb,mm_service_state_set_by,mm,L1,inferred: from its code
-0x080de69e,thumb,mm_location_is_unchanged,mm,L1,inferred: from its code and what it calls
-0x080de756,thumb,mm_cell_selected_manual,mm,L1,inferred: from its code and what it calls
-0x080de8f4,thumb,mm_cell_selected_by_state,mm,L1,inferred: from its code and what it calls
-0x080de952,thumb,mm_found_plmns_take,mm,L1,inferred: from its code and what it calls
-0x080de9aa,thumb,plmn_list_add_if_new,mm,L1,inferred: from its code
-0x080dea42,thumb,mm_sim_plmn_list_make,mm,L1,inferred: from its code and what it calls
-0x080deb2a,thumb,mm_background_plmn_choose,mm,L1,inferred: from its code and what it calls
-0x080deca4,thumb,mm_background_search_result,mm,L1,inferred: from its code and what it calls
-0x080def76,thumb,mm_background_plmns_take,mm,L1,inferred: from its code and what it calls
-0x080defe4,thumb,mm_plmn_is_equivalent_2,mm,L1,inferred: from its code and what it calls
-0x080df02c,thumb,mm_connection_end_state,mm,L1,inferred: from its code and what it calls
-0x080df144,thumb,mm_next_plmn_choose,mm,L1,inferred: from its code and what it calls
-0x080df260,thumb,mm_cell_selected_while_updating,mm,L1,inferred: from its code and what it calls
-0x080df34e,thumb,mm_cell_selected_while_connected,mm,L1,inferred: from its code and what it calls
-0x080df48c,thumb,mm_cell_selected_while_detaching,mm,L1,inferred: from its code and what it calls
-0x080df4c4,thumb,mm_equal_plmns_clear,mm,L1,inferred: from its code and what it calls
-0x080df4ea,thumb,mm_thplmn_reg_do,mm,L1,inferred: from its code and what it calls
-0x080df530,thumb,mm_hplmn_search_do,mm,L1,inferred: from its code and what it calls
-0x080df572,thumb,mm_last_plmn_get,mm,L1,inferred: from its code
-0x080df58e,thumb,plmn_tried_list_has_call,mm,L1,inferred: from its code and what it calls
-0x080df5a0,thumb,mm_first_plmn_choose,mm,L1,inferred: from its code and what it calls
-0x080df60c,thumb,mm_limited_service_begin,mm,L1,inferred: from its code and what it calls
-0x080df644,thumb,mm_location_has_changed,mm,L1,inferred: from its code
-0x080df6d2,thumb,mm_cell_change_kind_get,mm,L1,inferred: from its code
-0x080df75c,thumb,mm_cm_service_request_fill,mm,L1,inferred: from its code and what it calls
-0x080df7da,thumb,mm_cm_service_request_start,mm,L1,inferred: from its code and what it calls
-0x080df820,thumb,mm_connection_count_add,mm,L1,inferred: from its code and what it calls
-0x080df878,thumb,mm_cm_service_request_send,mm,L1,inferred: from its code and what it calls
-0x080df8fe,thumb,mm_connection_keep,mm,L1,inferred: from its code and what it calls
-0x080df946,thumb,mm_connection_request_normal,mm,L1,inferred: from its code and what it calls
-0x080dfa2a,thumb,mm_connection_request_limited,mm,L1,inferred: from its code and what it calls
-0x080dfaae,thumb,mm_connection_request_searching,mm,L1,inferred: from its code and what it calls
-0x080dfbc6,thumb,mm_connection_count_remove,mm,L1,inferred: from its code and what it calls
-0x080dfc4c,thumb,mm_connection_waiting_fail,mm,L1,inferred: from its code and what it calls
-0x080dfc82,thumb,mm_cm_service_request_after_update,mm,L1,inferred: from its code and what it calls
-0x080dfcc2,thumb,mm_sync_state_keep,mm,L1,inferred: from its code
-0x080dfcf2,thumb,mm_sync_while_requesting,mm,L1,inferred: from its code and what it calls
-0x080dfd90,thumb,mm_sync_while_adding,mm,L1,inferred: from its code and what it calls
-0x080dfe04,thumb,mm_sync_while_connected,mm,L1,inferred: from its code and what it calls
-0x080dfe58,thumb,mm_reestablish_fill,mm,L1,inferred: from its code and what it calls
-0x080dfeb8,thumb,mm_reestablish_start,mm,L1,inferred: from its code and what it calls
-0x080dff1c,thumb,mm_connection_counts_clear,mm,L1,inferred: from its code and what it calls
-0x080dff4c,thumb,mm_connection_rel,mm,L1,inferred: from its code and what it calls
-0x080dffd6,thumb,mm_connection_next_start,mm,L1,inferred: from its code and what it calls
-0x080e003c,thumb,mm_connection_network_result,mm,L1,inferred: from its code and what it calls
-0x080e00e8,thumb,mm_connection_rr_est_cnf,mm,L1,inferred: from its code and what it calls
-0x080e011c,thumb,mm_connection_rr_est_ind_idle,mm,L1,inferred: from its code and what it calls
-0x080e016e,thumb,mm_connection_rr_est_ind,mm,L1,inferred: from its code and what it calls
-0x080e01e2,thumb,mm_connection_released,mm,L1,inferred: from its code and what it calls
-0x080e0312,thumb,mm_connection_fail_all,mm,L1,inferred: from its code and what it calls
-0x080e0374,thumb,mm_connection_rr_rel_ind,mm,L1,inferred: from its code and what it calls
-0x080e03de,thumb,mm_est_fail_cause_do,mm,L1,inferred: from its code and what it calls
-0x080e0552,thumb,mm_connection_est_fail,mm,L1,inferred: from its code and what it calls
-0x080e067e,thumb,mm_connection_first_message,mm,L1,inferred: from its code and what it calls
-0x080e0712,thumb,mm_connection_data,mm,L1,inferred: from its code and what it calls
-0x080e07c4,thumb,mm_abort_take,mm,L1,inferred: from its code and what it calls
-0x080e0844,thumb,mm_cm_service_reject_take,mm,L1,inferred: from its code and what it calls
-0x080e094a,thumb,mm_cm_service_accept_take,mm,L1,inferred: from its code and what it calls
-0x080e0a04,thumb,mm_connection_data_ind,mm,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080e0b04,thumb,mm_t3230_request_timeout,mm,L1,inferred: from its code and what it calls
-0x080e0b66,thumb,mm_t3230_add_timeout,mm,L1,inferred: from its code and what it calls
-0x080e0baa,thumb,mm_connection_rel_in_dedicated_state,mm,L1,inferred: from its code and what it calls
-0x080e0c0c,thumb,mm_connection_rel_connected,mm,L1,inferred: from its code and what it calls
-0x080e0c74,thumb,mm_connection_rel_requesting,mm,L1,inferred: from its code and what it calls
-0x080e0ce0,thumb,mm_connection_rel_adding,mm,L1,inferred: from its code and what it calls
-0x080e0d50,thumb,mm_connection_first_message_check,mm,L1,inferred: from its code and what it calls
-0x080ff010,thumb,mm_emergency_numbers_decode,mm,L1,inferred: from its code and what it calls
-0x080ff09e,thumb,mm_network_name_decode,mm,L1,inferred: from its code and what it calls
-0x080ff148,thumb,mm_information_decode,mm,L1,inferred: from its code and what it calls
-0x080ff270,thumb,mm_emergency_number_decode,mm,L1,inferred: from its code and what it calls
-0x080ff2f2,thumb,mm_time_decode,mm,L1,inferred: from its code
-0x080ff36e,thumb,classmark_band_bit_get,mm,L1,inferred: from its code and what it calls
-0x08248d68,thumb,mm_rr_est_req_send,mm,L1,inferred: from its code and what it calls
-0x08248dba,thumb,mm_rr_data_req_send,mm,L1,inferred: from its code and what it calls
-0x08248df0,thumb,mm_rr_abort_req_send,mm,L1,inferred: from its code and what it calls
-0x08248e16,thumb,mm_rr_activate_req_send,mm,L1,inferred: from its code and what it calls
-0x08248e76,thumb,mm_rr_deactivate_req_send,mm,L1,inferred: from its code and what it calls
-0x08248e98,thumb,mm_rr_plmn_list_req_send,mm,L1,inferred: from its code and what it calls
-0x08248eba,thumb,mm_rr_identity_send,mm,L1,inferred: from its code and what it calls
-0x08248f02,thumb,mm_rr_sim_data_send,mm,L1,inferred: from its code and what it calls
-0x08248fb2,thumb,mm_rr_equal_plmns_send,mm,L1,inferred: from its code and what it calls
-0x08248fe2,thumb,mm_location_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249018,thumb,mm_detached_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249042,thumb,mm_failure_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249088,thumb,mm_plmn_list_ind_send,mm,L1,inferred: from its code and what it calls
-0x082490c2,thumb,mm_registration_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249138,thumb,mm_signal_1335_send,mm,L1,inferred: from its code and what it calls
-0x08249188,thumb,mm_equal_plmns_ind_send,mm,L1,inferred: from its code and what it calls
-0x082491b6,thumb,mm_network_name_ind_send,mm,L1,inferred: from its code and what it calls
-0x082491f4,thumb,mm_sim_signal_1675_send,mm,L1,inferred: from its code and what it calls
-0x08249214,thumb,mm_sim_auth_req_send,mm,L1,inferred: from its code and what it calls
-0x0824926e,thumb,mm_sim_cipher_key_write_send,mm,L1,inferred: from its code and what it calls
-0x082492ac,thumb,mm_sim_location_write_send,mm,L1,inferred: from its code and what it calls
-0x08249300,thumb,mm_sim_bcch_list_write_send,mm,L1,inferred: from its code and what it calls
-0x08249374,thumb,mm_test_command_send,mm,L1,inferred: from its code and what it calls
-0x082493a6,thumb,mm_test_routing_send,mm,L1,inferred: from its code and what it calls
-0x08249470,thumb,mm_est_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249538,thumb,mm_est_cnf_send,mm,L1,inferred: from its code and what it calls
-0x08249556,thumb,mm_rel_ind_to_cc_send,mm,L1,inferred: from its code and what it calls
-0x0824959c,thumb,mm_rel_ind_to_ss_send,mm,L1,inferred: from its code and what it calls
-0x082495c4,thumb,mm_rel_ind_to_smc_send,mm,L1,inferred: from its code and what it calls
-0x082495ec,thumb,mm_rel_ind_send,mm,L1,inferred: from its code and what it calls
-0x082496f2,thumb,mm_data_ind_send,mm,L1,inferred: from its code and what it calls
-0x08249732,thumb,mm_reest_cnf_send,mm,L1,inferred: from its code and what it calls
-0x08249766,thumb,mm_error_ind_to_cc_send,mm,L1,inferred: from its code and what it calls
-0x08249790,thumb,mm_error_ind_to_ss_send,mm,L1,inferred: from its code and what it calls
-0x082497ba,thumb,mm_error_ind_to_smc_send,mm,L1,inferred: from its code and what it calls
-0x082497e4,thumb,mm_error_ind_send,mm,L1,inferred: from its code and what it calls
-0x0824984a,thumb,mm_sync_ind_send,mm,L1,inferred: from its code and what it calls
-0x0824987a,thumb,mm_sms_signal_4206_send,mm,L1,inferred: from its code and what it calls
-0x082498a0,thumb,mm_service_kind_get,mm,L1,inferred: from its code
-0x082498f8,thumb,mm_timer_stop,mm,L1,inferred: from its code and what it calls
-0x0824991e,thumb,mm_timers_stop,mm,L1,inferred: from its code and what it calls
-0x0824993e,thumb,mm_timer_is_running,mm,L1,inferred: from its code and what it calls
-0x0824996a,thumb,mm_seconds_get,mm,L1,inferred: from its code and what it calls
-0x08249972,thumb,mm_timer_index_get,mm,L1,inferred: from its code
-0x0824999c,thumb,mm_location_update_request_send,mm,L1,inferred: from its code and what it calls
-0x08249a40,thumb,mm_location_update_begin,mm,L1,inferred: from its code and what it calls
-0x08249a88,thumb,mm_location_update_connected,mm,L1,inferred: from its code and what it calls
-0x08249ab0,thumb,mm_t3212_start,mm,L1,inferred: from its code and what it calls
-0x08249ad2,thumb,mm_sim_location_delete,mm,L1,inferred: from its code and what it calls
-0x08249b08,thumb,mm_location_update_failed_do,mm,L1,inferred: from its code and what it calls
-0x08249c78,thumb,mm_location_update_end_after_failure,mm,L1,inferred: from its code and what it calls
-0x08249cf4,thumb,mm_location_area_not_allowed,mm,L1,inferred: from its code and what it calls
-0x08249d92,thumb,mm_location_area_not_allowed_2,mm,L1,inferred: from its code and what it calls
-0x08249e0a,thumb,mm_plmn_not_allowed,mm,L1,inferred: from its code and what it calls
-0x08249ebe,thumb,mm_subscriber_not_allowed,mm,L1,inferred: from its code and what it calls
-0x08249f2e,thumb,mm_location_update_reject_do,mm,L1,inferred: from its code and what it calls
-0x08249fa2,thumb,mm_location_update_released,mm,L1,inferred: from its code and what it calls
-0x08249fc0,thumb,mm_location_update_no_answer,mm,L1,inferred: from its code and what it calls
-0x0824a100,thumb,mm_location_update_est_fail,mm,L1,inferred: from its code and what it calls
-0x0824a11c,thumb,mm_location_update_est_ind,mm,L1,inferred: from its code and what it calls
-0x0824a18a,thumb,mm_status_send,mm,L1,inferred: from its code and what it calls
-0x0824a1be,thumb,mm_common_message_take,mm,L1,inferred: from its code and what it calls
-0x0824a260,thumb,mm_location_update_reject_take,mm,L1,inferred: from its code and what it calls
-0x0824a374,thumb,mm_location_update_accept_take,mm,L1,inferred: from its code and what it calls
-0x0824a578,thumb,mm_location_update_data_ind,mm,L1,inferred: from its code and what it calls
-0x0824a63a,thumb,mm_location_update_rel_ind,mm,L1,inferred: from its code and what it calls
-0x0824a660,thumb,mm_t3212_update,mm,L1,inferred: from its code and what it calls
-0x0824a6c8,thumb,mm_auth_answer_send,mm,L1,inferred: from its code and what it calls
-0x0824a752,thumb,mm_auth_answer_send_call,mm,L1,inferred: from its code and what it calls
-0x0824a754,thumb,mm_network_auth_failed,mm,L1,inferred: from its code and what it calls
-0x0824a832,thumb,mm_auth_failure_send,mm,L1,inferred: from its code and what it calls
-0x0824a916,thumb,mm_detach_done,mm,L1,inferred: from its code and what it calls
-0x0824a99a,thumb,mm_detach_finish,mm,L1,inferred: from its code and what it calls
-0x0824a9ec,thumb,mm_detach_message_send,mm,L1,inferred: from its code and what it calls
-0x0824aa80,thumb,mm_detach_from_idle,mm,L1,inferred: from its code and what it calls
-0x0824aacc,thumb,mm_detach_by_state,mm,L1,inferred: from its code and what it calls
-0x0824aaf6,thumb,mm_detach_from_connected,mm,L1,inferred: from its code and what it calls
-0x0824ab6e,thumb,mm_detach_from_updating,mm,L1,inferred: from its code and what it calls
-0x0824ab94,thumb,mm_detach_from_connection,mm,L1,inferred: from its code and what it calls
-0x0824abf8,thumb,mm_detach_connected,mm,L1,inferred: from its code and what it calls
-0x0824ac18,thumb,mm_detach_est_ind,mm,L1,inferred: from its code and what it calls
-0x0824ac8c,thumb,mm_detach_rel_ind,mm,L1,inferred: from its code and what it calls
-0x0824ac96,thumb,mm_detach_end,mm,L1,inferred: from its code and what it calls
-0x0824ad12,thumb,mm_detach_abort_and_end,mm,L1,inferred: from its code and what it calls
-0x0824ad24,thumb,mm_auth_reject_take,mm,L1,inferred: from its code and what it calls
-0x0824adc2,thumb,mm_tmsi_complete_send,mm,L1,inferred: from its code and what it calls
-0x0824ade6,thumb,mm_tmsi_command_take,mm,L1,inferred: from its code and what it calls
-0x0824ae6e,thumb,mm_identity_answer_send,mm,L1,inferred: from its code and what it calls
-0x0824aee6,thumb,mm_auth_request_take,mm,L1,inferred: from its code and what it calls
-0x0826f9f0,thumb,mm_mobile_identity_encode,mm,L1,inferred: from its code and what it calls
-0x0826fc10,thumb,mm_mobile_identity_decode,mm,L1,inferred: from its code
-0x0826fd60,thumb,mm_message_type_check,mm,L1,inferred: from its code
-0x0826fdfc,thumb,mm_cm_service_request_make,mm,L1,inferred: from its code and what it calls
-0x0826fe8c,thumb,mm_detach_make,mm,L1,inferred: from its code and what it calls
-0x0826fec8,thumb,mm_location_update_accept_decode,mm,L1,inferred: from its code and what it calls
-0x0827006e,thumb,mm_location_update_reject_decode,mm,L1,inferred: from its code
-0x08270080,thumb,mm_location_update_request_make,mm,L1,inferred: from its code and what it calls
-0x08270102,thumb,mm_auth_request_decode,mm,L1,inferred: from its code
-0x08270166,thumb,mm_auth_response_make,mm,L1,inferred: from its code and what it calls
-0x082701d0,thumb,mm_auth_failure_make,mm,L1,inferred: from its code and what it calls
-0x08270226,thumb,mm_identity_request_decode,mm,L1,inferred: from its code
-0x0827024a,thumb,mm_identity_response_make,mm,L1,inferred: from its code and what it calls
-0x08270278,thumb,mm_information_message_decode,mm,L1,inferred: from its code and what it calls
-0x0827028c,thumb,mm_tmsi_command_decode,mm,L1,inferred: from its code and what it calls
-0x082702bc,thumb,mm_tmsi_complete_make,mm,L1,inferred: from its code and what it calls
-0x082702d6,thumb,mm_cm_service_reject_decode,mm,L1,inferred: from its code
-0x082702e8,thumb,mm_cm_service_abort_make,mm,L1,inferred: from its code and what it calls
-0x08270308,thumb,mm_reestablishment_request_make,mm,L1,inferred: from its code and what it calls
-0x0827038c,thumb,mm_abort_decode,mm,L1,inferred: from its code
-0x0827039e,thumb,mm_status_make,mm,L1,inferred: from its code and what it calls
+0x043039f4,label,mm_hplmn_search_off,mm,L1,inferred: a byte that 0x080867bc gives
+0x043039f5,label,mm_location_update_state_names,mm,L1,"inferred: the firmware's names of the states of an update, 0x1c bytes each (0x080866c0)"
+0x04303a81,label,mm_connection_state_names,mm,L1,"inferred: those of a connection, 0x20 bytes each (0x080866c0)"
+0x04303ba1,label,mm_detach_state_names,mm,L1,"inferred: those of a detach, 0x20 bytes each (0x080866c0)"
+0x0806f8cc,thumb,mn_sim_pin_enter_send,mm,L2,"void (sim, has code, has second, the codes): sends T_P_SIM 0x1608 with one or two codes of 8 digits, or none; inferred: from its code"
+0x0806f93a,thumb,mn_sim_on_send,mm,L2,void (sim): sends T_P_SIM 0x1601: turn the card on; inferred: from its code
+0x0806f970,thumb,mn_sim_off_send,mm,L2,void (sim): sends T_P_SIM 0x165a: turn it off; inferred: from its code
+0x0806f9a6,thumb,mm_identity_update_send,mm,L2,"void (sim, *classmark, *IMEI, *IMEISV): sends T_P_processMM 0x561f: what the phone is; inferred: from its code"
+0x0806fade,thumb,mm_sim_data_req_send,mm,L3,"void (sim, *home network, has several, *them): sends T_P_processMM 0x5620: everything of the card that mobility needs: IMSI, home and equivalent networks, TMSI, location area, how often to look for the home network, access class; observed: tools/stack_runs.py ""the phone registers"": calls 0x080803e0, 0x081f7f7e; inferred: the rest, from its code"
+0x0806fbc6,thumb,mm_detach_req_send,mm,L2,"void (sim, why): sends T_P_processMM 0x561b: detach: 0 the phone is turned off, 1 and 2 the card is gone, 3 only the registration, 4 at once; inferred: from its code"
+0x0806fc00,thumb,mm_plmn_list_req_send,mm,L2,void (sim): sends T_P_processMM 0x561c: list the networks that are there; inferred: from its code
+0x0806fc36,thumb,mm_plmn_list_stop_send,mm,L2,void (sim): sends T_P_processMM 0x561e: stop that; inferred: from its code
+0x0806fc6c,thumb,rr_bands_send,mm,L2,"void (sim, *four words): sends T_P_RRC 0x1e11: which bands to use; inferred: from its code"
+0x0806fcaa,thumb,sim_pin_req_send,mm,L2,"void (sim, *signal): sends T_P_SIM 0x1615: change, turn on or off or unblock a PIN, as the applications asked; inferred: from its code"
+0x0806fd20,thumb,mm_forbidden_plmns_send,mm,L2,"void (sim, *list): sends T_P_processMM 0x5622: the forbidden networks, 0x402 bytes; inferred: from its code"
+0x0806fd66,thumb,mm_deactivate_req_send,mm,L2,void (sim): sends T_P_processMM 0x5623: stop altogether; inferred: from its code
+0x0806fd9c,thumb,cc_routing_req_send,mm,L2,void (sim): tells T_P_CC the threads above and below it (0x5109); inferred: from its code
+0x0806fde6,thumb,smr_routing_req_send,mm,L2,void (sim): the same for T_P_SMR (0x4101); inferred: from its code
+0x0806fe30,thumb,smc_routing_req_send,mm,L2,"void (sim): the same for T_P_SMC (0x420a); 0xff stands for packet data, which there is none; inferred: from its code"
+0x0806fe80,thumb,ss_routing_req_send,mm,L2,void (sim): the same for T_P_SS (0x4d06); inferred: from its code
+0x0806feca,thumb,rr_routing_req_send,mm,L2,void (sim): the same for T_P_RRC (0x1e12); inferred: from its code
+0x0806ff18,thumb,mm_routing_req_send,mm,L2,"void (sim): the same for T_P_processMM, which has seven neighbours (0x5624); inferred: from its code"
+0x0806ffa4,thumb,mm_cipher_key_update_send,mm,L2,"void (sim): sends T_P_processMM 0x5621: the key for the air and its number, as the card has them now; inferred: from its code"
+0x080857ac,thumb,mm_state_init,mm,L3,"void (*mm, keep the card's data): stops all timers and clears the state; with 0 also the card's data: no TMSI, no key (7), location 0xfffe; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824991e; inferred: the rest, from its code"
+0x08085a3a,thumb,mm_returns_1_085a3a,mm,L2,"int (void): 1, not handled: 0x561a, which nothing was found to send; inferred: from its code"
+0x08085a3e,thumb,mm_detach_req,mm,L2,"int (*signal, *mm): 0x561b: detach: stops a search, then by what goes on: nothing, an update, a connection, or a detach already; inferred: from its code"
+0x08085ac4,thumb,mm_plmn_list_req,mm,L2,"int (*signal, *mm): 0x561c: has radio resources list the networks (0x1e07), and notes that the user waits for it; inferred: from its code"
+0x08085cd6,thumb,mm_plmn_list_stop,mm,L2,"int (*signal, *mm): 0x561e: stops that; inferred: from its code"
+0x08085cee,thumb,mm_identity_update,mm,L3,"int (*signal, *mm): 0x561f: keeps what the phone is, and passes it on to T_P_RRC; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08248eba; inferred: the rest, from its code"
+0x08085d26,thumb,mm_sim_data_update,mm,L3,"int (*signal, *mm): 0x5620: keeps the card's data; when IMSI, home network or place changed while the phone is registered it looks for a network again; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08085ea6,thumb,mm_cipher_key_update,mm,L2,"int (*signal, *mm): 0x5621: keeps another key for the air, and passes it on to T_P_RRC; inferred: from its code"
+0x08085ed4,thumb,mm_forbidden_plmns_update,mm,L3,"int (*signal, *mm): 0x5622: keeps the forbidden networks, and passes them on; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08248f02; inferred: the rest, from its code"
+0x08085ef6,thumb,mm_deactivate_req,mm,L2,"int (*signal, *mm): 0x5623: clears all and stops radio resources (0x1e05); inferred: from its code"
+0x08085f14,thumb,mm_routing_req,mm,L3,"int (*signal, *mm): 0x5624: keeps the seven threads around it; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08085fa6,thumb,mm_rel_req,mm,L3,"int (*signal, *mm): 0x560f: a connection isn't needed any more: 0x080dff4c, or takes back one that waits; 2 while the radio connection is being made; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080dff4c; inferred: the rest, from its code"
+0x08085fe0,thumb,mm_data_req,mm,L3,"int (*signal, *mm): 0x5610: passes a message on, if there is a connection; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08248dba; inferred: the rest, from its code"
+0x08086008,thumb,mm_reest_req,mm,L2,"int (*signal, *mm): 0x5611: a call wants its connection back: 0x080dfeb8 when the radio failed; 1; inferred: from its code"
+0x08086042,thumb,mm_service_prompt_rsp,mm,L2,"int (*signal, *mm): 0x5612: call control's answer to a CM SERVICE PROMPT (0x080e003c); nothing was found that sends it; 1; inferred: from its code"
+0x0808605e,thumb,mm_cipher_key_ind,mm,L3,"int (*signal, *mm): 0x5625: the key for the air is read from the card, up to three tries: all data are there, so it looks for a network; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080ddb4a, 0x08248fb2, 0x08248f02, 0x080ddac6; inferred: the rest, from its code"
+0x080860da,thumb,mm_auth_cnf,mm,L3,"int (*signal, *mm): 0x5626: the card's answer to a challenge: keeps the new key and sends AUTHENTICATION RESPONSE, or AUTHENTICATION FAILURE; an answer to an older challenge is dropped; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0824a752; inferred: the rest, from its code"
+0x08086156,thumb,mm_rr_est_ind,mm,L3,"int (*signal, *mm): 0x5601: the network opened a radio connection, by paging: by what goes on; otherwise it is given up; observed: tools/stack_runs.py ""it is called, and answers"": returns 0x0 and calls 0x080e011c; inferred: the rest, from its code"
+0x080861bc,thumb,mm_rr_est_cnf,mm,L3,"int (*signal, *mm): 0x5602: the radio connection that was asked for is there: for an update, a connection or a detach; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08249a88, 0x080e00e8; inferred: the rest, from its code"
+0x080861f0,thumb,mm_rr_rel_ind,mm,L3,"int (*signal, *mm): 0x5603: it is over, with a cause: for an update, a connection or a detach; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0824a63a, 0x080e0374; inferred: the rest, from its code"
+0x08086228,thumb,mm_rr_sync_ind,mm,L3,"int (*signal, *mm): 0x5604: the cipher is on or the channel changed: 0 and 3 the cipher, 1 and 2 the channel; 1; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x1 and calls 0x080dfcc2, 0x080dfcf2, 0x080dfe04; inferred: the rest, from its code"
+0x08086276,thumb,mm_rr_data_ind,mm,L3,"int (*signal, *mm): 0x5605: a message of the network: for an update or a connection; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0824a578, 0x080e0a04; inferred: the rest, from its code"
+0x0808629a,thumb,mm_rr_est_fail_ind,mm,L2,"int (*signal, *mm): 0x5606: there is no radio connection, and why; 1 when nothing wanted one; inferred: from its code"
+0x080862dc,thumb,mm_rr_cell_selected_ind,mm,L3,"int (*signal, *mm): 0x5607: the phone is on a cell (0 a good one, 1 only for emergencies, 2 none): by what goes on; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080de8f4, 0x080df34e; inferred: the rest, from its code"
+0x0808633c,thumb,mm_returns_1_08633c,mm,L2,"int (void): 1, not handled: 0x5608; inferred: from its code"
+0x08086340,thumb,mm_returns_1_086340,mm,L2,"int (void): 1, not handled: 0x5609; inferred: from its code"
+0x08086344,thumb,mm_rr_plmn_list_ind,mm,L3,"int (*signal, *mm): 0x560a: a list of networks: by state: from a search in the background, from the first search, or for the user; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08249088; inferred: the rest, from its code"
+0x08086396,thumb,mm_returns_1_086396,mm,L2,"int (void): 1, not handled: 0x560b; inferred: from its code"
+0x0808639a,thumb,mm_cell_open_ind,mm,L2,"int (*signal, *mm): 0x560c: takes a note back (+0x1090) when the signal has a 0; nothing was found that sends it; 0; inferred: from its code"
+0x080863ba,thumb,mm_sms_failed_ind,mm,L2,"int (*signal, *mm): 0x560d: a part of a short message got lost with the channel: passes it on to T_P_SMC (0x4206); inferred: from its code"
+0x080863e4,thumb,mm_test_data_req,mm,L2,"int (*signal, *mm): 0x5627: sends a message of the test commands (protocol 15) on the connection; inferred: from its code"
+0x08086414,thumb,mm_t3210_expired,mm,L2,"int (*signal, *mm): T3210, no answer to an update: gives the radio connection up, and the update failed (24.008 4.4.4.9 e); inferred: from its code"
+0x08086438,thumb,mm_t3211_expired,mm,L2,"int (*signal, *mm): T3211: tries the update again; inferred: from its code"
+0x08086472,thumb,mm_t3212_expired,mm,L2,"int (*signal, *mm): T3212: a periodic update, or a normal one when the phone isn't registered (24.008 4.4.2); inferred: from its code"
+0x080864bc,thumb,mm_t3213_expired,mm,L2,"int (*signal, *mm): T3213: tries the update again after random access failed; inferred: from its code"
+0x080864f6,thumb,mm_t3220_expired,mm,L2,"int (*signal, *mm): T3220: the network didn't release the connection after a detach: gives it up; inferred: from its code"
+0x0808651a,thumb,mm_t3230_expired,mm,L2,"int (*signal, *mm): T3230, no answer to a service request: by state 0x080e0b04 or 0x080e0b66; inferred: from its code"
+0x0808653e,thumb,mm_t3240_expired,mm,L2,"int (*signal, *mm): T3240: the network didn't release the connection: gives it up, and goes on as if it had; inferred: from its code"
+0x08086590,thumb,mm_thplmn_expired,mm,L2,"int (*signal, *mm): THPLMN: time to look for the home network: 0x080df530; inferred: from its code"
+0x0808659e,thumb,mm_tacc_rej_expired,mm,L2,"int (*signal, *mm): TACC_REJ: the wait after IMMEDIATE ASSIGNMENT REJECT is over: tries the update again; inferred: from its code"
+0x080865bc,thumb,mm_tacc_bar_expired,mm,L2,"int (*signal, *mm): TACC_BAR: tries again after the cell let nobody in: the update, or the connection that waits; inferred: from its code"
+0x080865fe,thumb,mm_thplmn_reg_expired,mm,L2,"int (*signal, *mm): THPLMN_REG: in limited service: 0x080df4ea; inferred: from its code"
+0x08086618,thumb,mm_tlimit_search_plmn_expired,mm,L2,"int (*signal, *mm): TLIMIT_SEARCH_PLMN: the same as THPLMN; inferred: from its code"
+0x08086626,thumb,mm_tlu_acc_retry_expired,mm,L2,"int (*signal, *mm): TLU_ACC_RETRY: a normal update again, a minute after access was barred; inferred: from its code"
+0x08086660,thumb,mm_tnetwork_fail_wait_expired,mm,L2,"int (*signal, *mm): TNETWORK_FAIL_WAIT: looks for a network again, 5 s after the cause 17; inferred: from its code"
+0x08086686,thumb,mm_t3214_expired,mm,L2,"int (*signal, *mm): T3214: no new challenge after a wrong one: the network isn't to be trusted; inferred: from its code"
+0x08086694,thumb,mm_t3216_expired,mm,L2,"int (*signal, *mm): T3216: the same after one out of sequence; inferred: from its code"
+0x080866a4,thumb,mm_early_classmark_get,mm,L3,"int (sim): a flag of the cell (+0x8c) for the classmark; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080866b0,thumb,mm_classmark_pointer_get,mm,L2,int (sim): where the phone's abilities are (+0xbac); inferred: from its code
+0x080866c0,thumb,mm_state_name_make,mm,L3,"int (*text, *mm): the firmware's own name of the state within an update, a connection or a detach, from the tables at 0x043039f5, 0x04303a81 and 0x04303ba1; observed: tools/stack_runs.py ""the phone registers"": returns 0x19, 0x11, 0x18, 0x14; inferred: the rest, from its code"
+0x080866f8,thumb,mm_state_trace,mm,L3,"void (*mm): makes a text of the state's own name, which goes nowhere; observed: tools/stack_runs.py ""the phone registers"": calls 0x080866c0; inferred: the rest, from its code"
+0x08086780,thumb,mm_kept_cell_get,mm,L3,"int (*to): three numbers from 0x5620 about where the phone was last (+0x132e), for the SIM of the running task; 0 without a place for them; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080867bc,thumb,mm_hplmn_search_is_off,mm,L2,int (void): 1 turns the search for the home network off (0x043039f4); nothing in this layer sets it; inferred: from its code
+0x080dd34c,thumb,mm_search_without_sim,mm,L3,"void (*mm, unused): has radio resources look for any cell, for emergency calls only; WAIT_FOR_CAMP; observed: tools/stack_runs.py ""the phone registers"": calls 0x08248e16, 0x080866f8; inferred: the rest, from its code"
+0x080dd3b2,thumb,plmn_list_add,mm,L2,"void (country and network, digits, *list): puts a network into a list of at most 16; a new one takes the last place of a full list; inferred: from its code"
+0x080dd41c,thumb,mm_home_plmn_get,mm,L2,"void (*mm, *to): the home network: the IMSI's, or the first of the card's equivalent home networks; inferred: from its code"
+0x080dd440,thumb,mm_areas_all_forbidden,mm,L3,"int (*mm, *network found): whether all location areas that were seen of a network are forbidden; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080dd50e,thumb,mm_found_plmn_choose,mm,L2,"int (*mm, *to): one of the networks found that is neither forbidden nor tried nor wanted before; 0 without one (23.122 4.4.3.1.1 iv and v); inferred: from its code"
+0x080dd5e2,thumb,mm_wanted_plmn_choose,mm,L3,"int (*mm, *to): the first network of the wanted list that was found, isn't forbidden and wasn't tried; 0 without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x080dd41c, 0x080dd440, 0x080d9d28, 0x080df58e; inferred: the rest, from its code"
+0x080dd834,thumb,mm_found_plmn_add,mm,L2,"void (the network found, *list): puts a network with its areas into the list of those found, 0x1a bytes each, at most 16, or renews it; inferred: from its code"
+0x080dd8b6,thumb,plmn_list_add_long,mm,L2,"void (country and network, digits, *list): puts a network into a long list, at most 85; inferred: from its code"
+0x080dd920,thumb,mm_wanted_plmn_list_make_automatic,mm,L3,"void (*mm): the wanted networks in order (23.122 4.4.3.1.1): the last one, the one the radio is on, the home network, the card's lists of the user and the operator, or its older list; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df572, 0x080dd8b6, 0x080dd41c; inferred: the rest, from its code"
+0x080dda6a,thumb,mm_wanted_plmn_list_make,mm,L3,"void (*mm): makes that list; with a network chosen by hand only this one, or only the home network; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dd920; inferred: the rest, from its code"
+0x080ddac6,thumb,mm_search_begin,mm,L3,"void (*mm, kind, which): a new search: makes the list of wanted networks and looks for the first one; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dda6a, 0x080dd834, 0x080df572, 0x080dd3b2; inferred: the rest, from its code"
+0x080ddb4a,thumb,mm_hplmn_period_seconds_get,mm,L3,"int (*mm): how often to look for the home network, in seconds: the card's number of 6 minutes, up to 80, or an hour; 0 for never (23.122 4.4.3.3); observed: tools/stack_runs.py ""the phone registers"": returns 0x708; inferred: the rest, from its code"
+0x080ddb7c,thumb,network_country_is_same,mm,L2,"int (country, network, country): whether two networks are in one country; 310 to 316 count as one, and 404 and 405; inferred: from its code"
+0x080ddbcc,thumb,mm_hplmn_search_is_needed,mm,L3,"int (*mm): whether the phone is on a network from which it should look for its home network, or the one chosen by hand: not on an equivalent one of the same country; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080ddd22,thumb,mm_hplmn_timer_start,mm,L3,"void (*mm): starts the timer for that: 2 minutes the first time, then 0x080ddb4a; a minute while the phone has no service; observed: tools/stack_runs.py ""the phone registers"": calls 0x080ddbcc, 0x082498f8; inferred: the rest, from its code"
+0x080dde32,thumb,mm_idle_state_begin,mm,L3,"void (*mm): what to do in a new idle state: the update or the connection that waits, the timer for the home network, or the connection can't be: 10 no cell, 32 no service; observed: tools/stack_runs.py ""the phone registers"": calls 0x080866f8, 0x080ddd22; inferred: the rest, from its code"
+0x080de018,thumb,mm_cell_selected_without_sim,mm,L3,"void (*mm, how good, *cell): the cell when there is no card: NO_SIM, or NO_CELL; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df60c; inferred: the rest, from its code"
+0x080de074,thumb,mm_search_lists_clear,mm,L2,void (*mm): clears the lists of a search; inferred: from its code
+0x080de08a,thumb,mm_search_begin_from,mm,L2,"void (*mm, unused, country and network, digits): searches again from the network just found: WAIT_FOR_CAMP; inferred: from its code"
+0x080de0dc,thumb,mm_plmn_is_equivalent,mm,L3,"int (country and network, digits, country and network, digits, *list): whether two networks are the same, or both in the list of equivalent ones; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080de14e,thumb,mm_place_is_forbidden,mm,L3,"int (*mm, country and network, digits and area): whether the network is forbidden, or the location area for either reason; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080d9d28, 0x080da01c; inferred: the rest, from its code"
+0x080de26e,thumb,mm_cell_selected_limited,mm,L2,"void (*mm, how good, *cell, what): a cell in LIMITED_SERVICE: when it is of a network that may be used searches from there, else stays; inferred: from its code"
+0x080de35a,thumb,mm_location_update_check,mm,L3,"void (*mm, *old cell): after a change of cell in service: registers when the location area is another than the card's, or the cell wants attaching; else the phone is in service; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df644, 0x080dde32; inferred: the rest, from its code"
+0x080de42e,thumb,mm_cell_selected_in_service,mm,L3,"void (*mm, how good, what, *cell): a cell in NORMAL_SERVICE or ATTEMP_LU: a better network, another location area, only limited service, or none at all; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df6d2, 0x080ddf10, 0x082490c2, 0x080de35a; inferred: the rest, from its code"
+0x080de66c,thumb,mm_service_state_set_by,mm,L2,"void (*mm, *how good): the state that goes with a cell: in service, trying to register, limited or none; inferred: from its code"
+0x080de69e,thumb,mm_location_update_if_needed,mm,L3,"int (*mm): after a search: in service without an update when the place is the same, attaching isn't asked for and the periodic timer runs; else begins one: 1 (24.008 4.4.1 to 4.4.3); observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08249a40; inferred: the rest, from its code"
+0x080de756,thumb,mm_cell_selected_searching,mm,L3,"void (*mm, how good, what, *cell): a cell in WAIT_FOR_CAMP: whether it is of the network looked for, or one that may be used: then service or registration; else looks for the next one; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dd41c, 0x080de0dc, 0x080de14e, 0x080ddf10; inferred: the rest, from its code"
+0x080de8f4,thumb,mm_cell_selected_by_state,mm,L3,"void (*mm, how good, what, *cell, *channel, is searched): gives a new cell to the function of the state; observed: tools/stack_runs.py ""the phone registers"": calls 0x080de018, 0x080de756, 0x080de42e; inferred: the rest, from its code"
+0x080de952,thumb,mm_found_plmns_take,mm,L2,"void (*mm, *list): the networks found by the first search: keeps them, and tells T_P_MN (0x1331); inferred: from its code"
+0x080de9aa,thumb,plmn_list_rank_get,mm,L2,"int (several home ones, *them, the home one, *wanted list, country and network, digits): how much a network is wanted: 0 the home one, then its place in the list, 1000 for none; inferred: from its code"
+0x080dea42,thumb,mm_sim_plmn_list_make,mm,L2,"void (*list): the card's own lists of networks: the user's, the operator's, or the older one; inferred: from its code"
+0x080deb2a,thumb,mm_background_plmn_choose,mm,L2,"int (*mm, *to): a network found in the background that is wanted more than the present one, in the same country when that is in service; 0 without one; inferred: from its code"
+0x080deca4,thumb,mm_background_search_result,mm,L2,"void (*mm): after a search in the background: goes to the home network, the one chosen by hand, or a better one, if one was found; inferred: from its code"
+0x080def76,thumb,mm_background_plmns_take,mm,L2,"void (*mm, *list): the networks found in the background: keeps them, tells T_P_MN, and 0x080deca4 unless the user asked for the list; inferred: from its code"
+0x080defe4,thumb,mm_plmn_is_equivalent_2,mm,L2,"int (country and network, digits, country and network, digits, *list): the same as 0x080de0dc; inferred: from its code"
+0x080df02c,thumb,mm_connection_end_state,mm,L3,"void (*mm): a connection is over: the idle state again, with the timers T3211, T3212 and for the home network, or an update that is due; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824993e, 0x08249ab0, 0x080ddd22, 0x080866f8; inferred: the rest, from its code"
+0x080df144,thumb,mm_next_plmn_choose,mm,L2,"int (*mm, cause): where to go after a network refused: 11, 12 and 13 another network, 15 another cell of it, 17 the same after 5 s; 0 to stay, as by hand or at home; inferred: from its code"
+0x080df260,thumb,mm_cell_selected_while_updating,mm,L2,"void (*mm, how good, what, *cell, *channel): another cell during an update: another network or area gives it up and begins again; inferred: from its code"
+0x080df34e,thumb,mm_cell_selected_while_connected,mm,L3,"void (*mm, how good, what, *cell, *channel, *later): another cell during a connection that is only being made: another network gives it up, with 0x5103 and the like; else it goes on; observed: tools/stack_runs.py ""the phone registers"": calls 0x080ddf10; inferred: the rest, from its code"
+0x080df48c,thumb,mm_cell_selected_while_detaching,mm,L2,"void (*mm, how good, what, *cell, *channel): another cell during a detach: only kept; inferred: from its code"
+0x080df4c4,thumb,mm_equal_plmns_clear,mm,L2,"void (*mm): forgets the equivalent networks, and tells T_P_MN and T_P_RRC; inferred: from its code"
+0x080df4ea,thumb,mm_thplmn_reg_do,mm,L2,"void (*mm): tries the home network again, 30 s after it refused the phone as a network; inferred: from its code"
+0x080df530,thumb,mm_hplmn_search_do,mm,L2,"void (*mm): looks for the home network in the background (0x1e07), or later when something goes on; inferred: from its code"
+0x080df572,thumb,mm_last_plmn_get,mm,L3,"int (*mm, *to): the network of the last location area; 0 without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080df58e,thumb,plmn_tried_list_has_call,mm,L3,"int (*mm, country and network, digits): whether a network was tried in this search; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080da1a4; inferred: the rest, from its code"
+0x080df5a0,thumb,mm_first_plmn_choose,mm,L3,"int (*mm, *to): the network to begin a search with: a wanted one that was found, any found, else the one by hand, the last or the home one, with 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x080dd5e2; inferred: the rest, from its code"
+0x080df60c,thumb,mm_limited_service_begin,mm,L3,"void (*mm, *cell): a cell for emergency calls only, without a card: NO_SIM; observed: tools/stack_runs.py ""the phone registers"": calls 0x080ddf10, 0x082490c2, 0x080dde32; inferred: the rest, from its code"
+0x080df644,thumb,mm_location_has_changed,mm,L3,"int (*mm, *old cell): whether a change of cell means an update: another area, or another cell after an update that failed for a passing reason; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080df6d2,thumb,mm_cell_change_kind_get,mm,L3,"int (*mm, what, *cell): 1 when the cell was only found again and its settings are new; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080df75c,thumb,mm_cm_service_request_fill,mm,L2,"void (*mm, *request): a CM SERVICE REQUEST: 1 call, 2 emergency call, 4 short message, 8 supplementary service, with key number, classmark and TMSI, IMSI or IMEI (24.008 9.2.9); inferred: from its code"
+0x080df7da,thumb,mm_cm_service_request_start,mm,L3,"void (*mm): asks for a radio connection with that request (0x1e01): procedure connection, state 0; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df75c, 0x0826fdfc, 0x08248d68, 0x080866f8; inferred: the rest, from its code"
+0x080df820,thumb,mm_connection_count_add,mm,L2,"void (*mm, *connection): notes a connection of calls, messages or services by its transaction; inferred: from its code"
+0x080df878,thumb,mm_cm_service_request_send,mm,L3,"void (*mm, *connection, kind): a request on the radio connection that is there: CM SERVICE REQUEST, T3230 for 15 s, state 4; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080df820, 0x080df75c, 0x0826fdfc, 0x08248dba; inferred: the rest, from its code"
+0x080df8fe,thumb,mm_connection_keep,mm,L3,"void (*mm, *connection, kind): keeps a connection for later; there is room for one, another is refused with 10; observed: tools/stack_runs.py ""the phone registers"": calls 0x080df820; inferred: the rest, from its code"
+0x080df946,thumb,mm_connection_request_normal,mm,L3,"void (*mm, *connection, kind): a connection in normal service: at once, on the radio connection that is there, later, or after an update when the phone isn't registered; refused while one is being made; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080df8fe, 0x082498f8, 0x080df820, 0x080df7da; inferred: the rest, from its code"
+0x080dfa2a,thumb,mm_connection_request_limited,mm,L2,"void (*mm, *connection, kind): the same with limited service: only for an emergency call, else 32; inferred: from its code"
+0x080dfaae,thumb,mm_connection_request_searching,mm,L2,"void (*mm, *connection, kind): the same while there is no cell: has radio resources look for one first, for an emergency call any; inferred: from its code"
+0x080dfbc6,thumb,mm_connection_count_remove,mm,L3,"int (*mm, *connection): takes a connection's note away; 0 when there is none; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080dfc4c,thumb,mm_connection_waiting_fail,mm,L2,"void (*mm, cause): the connection that waits can't be: takes it back and tells its layer; inferred: from its code"
+0x080dfc82,thumb,mm_cm_service_request_after_update,mm,L2,"void (*mm): a service request on the connection of an update that allowed it, follow-on (24.008 4.4.4.6): T3230, state 2; inferred: from its code"
+0x080dfcc2,thumb,mm_sync_state_keep,mm,L2,"void (*mm, what, mode): keeps whether the cipher is on and whether there is a traffic channel; inferred: from its code"
+0x080dfcf2,thumb,mm_sync_while_requesting,mm,L3,"void (*mm, what, mode): the cipher came on while a request waits: that counts as CM SERVICE ACCEPT (24.008 4.5.1.1): the layer hears it, state 3; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dfcc2, 0x082498f8, 0x08249538, 0x080866f8; inferred: the rest, from its code"
+0x080dfd90,thumb,mm_sync_while_adding,mm,L2,"void (*mm, what, mode): the same for a further request; inferred: from its code"
+0x080dfe04,thumb,mm_sync_while_connected,mm,L3,"void (*mm, what, mode): tells call control that the channel or the cipher changed; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080dfcc2, 0x0824984a; inferred: the rest, from its code"
+0x080dfe58,thumb,mm_reestablish_fill,mm,L2,"void (*mm, *request): a CM RE-ESTABLISHMENT REQUEST (24.008 9.2.4): key number, classmark, identity, old location area; inferred: from its code"
+0x080dfeb8,thumb,mm_reestablish_start,mm,L2,"void (*mm, *connection): asks for the radio connection again for a call: state 7; an assertion without that call; inferred: from its code"
+0x080dff1c,thumb,mm_connection_counts_clear,mm,L2,void (*mm): forgets all connections; inferred: from its code
+0x080dff4c,thumb,mm_connection_rel,mm,L3,"void (*mm, *connection): releases a connection by the state; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080e0c74, 0x080e0c0c; inferred: the rest, from its code"
+0x080dffd6,thumb,mm_connection_next_start,mm,L3,"void (*mm): takes up the connection that waits with a request on the same radio connection, state 4, or stays connected, state 3; observed: tools/stack_runs.py ""messages come"": calls 0x080866f8; inferred: the rest, from its code"
+0x080e003c,thumb,mm_service_prompt_answer,mm,L2,"void (*mm, *connection, cause): takes a call that the network offers with CM SERVICE PROMPT (24.008 4.5.1.3.2), or refuses it with MM STATUS, in PROCESS_CM_SERVICE_PROMPT; this layer never goes to that state; inferred: from its code"
+0x080e00e8,thumb,mm_connection_rr_est_cnf,mm,L3,"void (*mm): the radio connection for a request is there: starts T3230 for 15 s, state 2; observed: tools/stack_runs.py ""the phone registers"": calls 0x080866f8; inferred: the rest, from its code"
+0x080e011c,thumb,mm_connection_rr_est_ind_idle,mm,L3,"void (*mm): the network opened the radio connection: in service, no timers, state 1: waits for the first message; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x08248fe2, 0x082498f8, 0x080866f8; inferred: the rest, from its code"
+0x080e016e,thumb,mm_connection_rr_est_ind,mm,L2,void (*mm): the same while the phone asks for one itself: its own request waits; while it re-establishes sends that request; inferred: from its code
+0x080e01e2,thumb,mm_connection_released,mm,L3,"void (*mm): the radio connection is over in state 8: after the cause 4 an update, after 6 the phone is barred: no service until it is off; else the next connection that waits, or idle; observed: tools/stack_runs.py ""the phone registers"": calls 0x082498f8, 0x080df02c; inferred: the rest, from its code"
+0x080e0312,thumb,mm_connection_fail_all,mm,L2,"void (*mm, cause): all connections failed: tells their layers, idle; inferred: from its code"
+0x080e0374,thumb,mm_connection_rr_rel_ind,mm,L3,"void (*mm, cause): the radio connection was released, by state: the layers hear 21, or it was expected; observed: tools/stack_runs.py ""it is called, and answers"": calls 0x080e01e2, 0x080df02c; inferred: the rest, from its code"
+0x080e03de,thumb,mm_est_fail_cause_do,mm,L2,"void (*mm, why): a radio connection for a request failed: looks for a cell, tries again up to twice, waits 5 s for a barred cell, updates first, or refuses with 8 or 10; inferred: from its code"
+0x080e0552,thumb,mm_connection_est_fail,mm,L2,"void (*mm, why): the radio connection failed, by state: 0x080e03de, or a call may have it again: state 6, and 0x5106 for its layer (24.008 4.5.2.3); inferred: from its code"
+0x080e067e,thumb,mm_connection_first_message,mm,L3,"void (*mm, *message, *head): the first message of a transaction of the network: notes the connection, and gives it to its layer (0x5101 and the like); observed: tools/stack_runs.py ""messages come"": calls 0x082498f8, 0x080df820, 0x08249470, 0x080dffd6; inferred: the rest, from its code"
+0x080e0712,thumb,mm_connection_data,mm,L3,"void (*mm, *message, *head): a message for call control, messages or services: on a connection that is there, or a new one; observed: tools/stack_runs.py ""a message during a question"": calls 0x082496f2, 0x080df820, 0x08249470; inferred: the rest, from its code"
+0x080e07c4,thumb,mm_abort_take,mm,L2,"void (*mm, *message): ABORT: all connections are over; after the cause 6 the card isn't used any more (24.008 4.3.5.2); waits for the release, 10 s, state 8; inferred: from its code"
+0x080e0844,thumb,mm_cm_service_reject_take,mm,L2,"void (*mm, *message): CM SERVICE REJECT: notes it in the list of refusals; the cause 4 wants an update, 6 bars the phone; the layer hears the cause (24.008 4.5.1.1); inferred: from its code"
+0x080e094a,thumb,mm_cm_service_accept_take,mm,L3,"void (*mm): CM SERVICE ACCEPT: stops T3230, tells the layer (0x5102 and the like, or 0x5105 for a re-established call), state 3; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x082498f8, 0x08249538, 0x080866f8; inferred: the rest, from its code"
+0x080e0a04,thumb,mm_connection_data_ind,mm,L3,"void (*mm, *message): a message during a connection, by state and type; a wrong one gets MM STATUS with 101 or 97; observed: tools/stack_runs.py ""messages come"": calls 0x0826fd60, 0x080e0712, 0x080e067e, 0x080e0d50; inferred: the rest, from its code"
+0x080e0b04,thumb,mm_t3230_request_timeout,mm,L2,"void (*mm): T3230 in state 2: the request failed (0x99), waits for the release; inferred: from its code"
+0x080e0b66,thumb,mm_t3230_add_timeout,mm,L2,"void (*mm): T3230 in state 4: the further request failed, the others go on; inferred: from its code"
+0x080e0baa,thumb,mm_connection_rel_before_reest,mm,L2,"void (*mm, *connection): a call is released while it could have its radio connection back: idle; inferred: from its code"
+0x080e0c0c,thumb,mm_connection_rel_adding,mm,L3,"void (*mm, *connection): a release while a further request waits: that one is taken back, or another ends; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080dfbc6, 0x080866f8; inferred: the rest, from its code"
+0x080e0c74,thumb,mm_connection_rel_connected,mm,L3,"void (*mm, *connection): a release while connected: with the last one waits 10 s for the network to release the radio connection, state 8; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dfbc6, 0x080866f8; inferred: the rest, from its code"
+0x080e0ce0,thumb,mm_connection_rel_requesting,mm,L2,"void (*mm, *connection): a release while a request waits: sends CM SERVICE ABORT (24.008 4.5.1.7), and waits for the release; inferred: from its code"
+0x080e0d50,thumb,mm_connection_first_message_check,mm,L3,"void (*mm, *message, *head): a first message in state 8: the network goes on with the connection that was to end; observed: tools/stack_runs.py ""messages come"": calls 0x080e067e; inferred: the rest, from its code"
+0x080ff010,thumb,mm_emergency_numbers_decode,mm,L2,"int (form, *bytes, size, *list, *used): the network's list of emergency numbers, up to 10 (24.008 10.5.3.13); 0 for a wrong one; inferred: from its code"
+0x080ff09e,thumb,mm_network_name_decode,mm,L3,"int (*bytes, size, *name): a name of the network (24.008 10.5.3.5a): 7 bits, up to 35 bytes, or 16 bits, up to 40; 0 for another coding; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080ff148,thumb,mm_information_decode,mm,L3,"int (*bytes, size, *to): reads MM INFORMATION (24.008 9.2.15a): full and short name, zone, time, LSA, summer time; 10 for a short one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080ff09e; inferred: the rest, from its code"
+0x080ff270,thumb,mm_emergency_number_decode,mm,L2,"int (*bytes, size, *to): one emergency number: for which of seven services, and its digits; how many bytes it took; inferred: from its code"
+0x080ff2f2,thumb,mm_time_decode,mm,L2,"int (*bytes, size, *time): the network's time: six pairs of digits, and the zone in quarters of an hour, with its sign (24.008 10.5.3.9); inferred: from its code"
+0x080ff36e,thumb,classmark_band_bit_get,mm,L3,"int (sim): the bit for early sending of the classmark: when both the cell and the phone can (24.008 10.5.1.5); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080866b0, 0x080866a4; inferred: the rest, from its code"
+0x08248d68,thumb,mm_rr_est_req_send,mm,L2,"void (*mm, *message, kind): sends T_P_RRC 0x1e01: a radio connection, with the first message and the cell it is meant for; inferred: from its code"
+0x08248dba,thumb,mm_rr_data_req_send,mm,L2,"void (*mm, protocol, *message): sends T_P_RRC 0x1e02: a message for the network; inferred: from its code"
+0x08248df0,thumb,mm_rr_abort_req_send,mm,L2,"void (*mm, what): sends T_P_RRC 0x1e03: give the radio connection up, or with 1 the search for networks; inferred: from its code"
+0x08248e16,thumb,mm_rr_activate_req_send,mm,L3,"void (kind, *wanted, what, *mm, which): sends T_P_RRC 0x1e04: look for a cell: of a network (0), or any (1); with the channels known from before; observed: tools/stack_runs.py ""the phone registers"": calls 0x08086780; inferred: the rest, from its code"
+0x08248e76,thumb,mm_rr_deactivate_req_send,mm,L2,void (*mm): sends T_P_RRC 0x1e05: stop; inferred: from its code
+0x08248e98,thumb,mm_rr_plmn_list_req_send,mm,L2,void (*mm): sends T_P_RRC 0x1e07: list the networks; inferred: from its code
+0x08248eba,thumb,mm_rr_identity_send,mm,L2,void (*mm): sends T_P_RRC 0x1e08: what the phone is; inferred: from its code
+0x08248f02,thumb,mm_rr_sim_data_send,mm,L3,"void (*mm, keep the cipher): sends T_P_RRC 0x1e09: TMSI, IMSI, key, access class, home network and the forbidden places; observed: tools/stack_runs.py ""the phone registers"": calls 0x080dd41c; inferred: the rest, from its code"
+0x08248fb2,thumb,mm_rr_equal_plmns_send,mm,L2,void (*mm): sends T_P_RRC 0x1e0a: the equivalent networks; inferred: from its code
+0x08248fe2,thumb,mm_location_ind_send,mm,L3,"void (*mm): sends T_P_MN 0x132e: the phone is in service, and where; observed: tools/stack_runs.py ""the phone registers"": calls 0x082498a0; inferred: the rest, from its code"
+0x08249018,thumb,mm_detached_ind_send,mm,L2,void (*mm): sends T_P_MN 0x132f: it is detached; inferred: from its code
+0x08249042,thumb,mm_failure_ind_send,mm,L3,"void (*mm, what): sends T_P_MN 0x1330: an update failed: 1 card refused, 2 SIM data, 3 network, 4 and 5 location area, 7 it goes on trying, 8 and 9 for now; observed: tools/stack_runs.py ""a card with another key"": calls 0x082498a0; inferred: the rest, from its code"
+0x08249088,thumb,mm_plmn_list_ind_send,mm,L2,"void (*mm, *list, good): sends T_P_MN 0x1331: the networks found; inferred: from its code"
+0x082490c2,thumb,mm_registration_ind_send,mm,L2,"void (*mm, how good): sends T_P_MN 0x1332: on which cell the phone is, and how good that is; inferred: from its code"
+0x08249138,thumb,mm_emergency_numbers_ind_send,mm,L2,"void (*mm, *numbers): sends T_P_MN 0x1335: the network's emergency numbers; inferred: from its code"
+0x08249188,thumb,mm_equal_plmns_ind_send,mm,L2,void (*mm): sends T_P_MN 0x1334: the equivalent networks; inferred: from its code
+0x082491b6,thumb,mm_network_name_ind_send,mm,L2,"void (*mm, *information): sends T_P_MN 0x1333: the network's name and time; inferred: from its code"
+0x082491f4,thumb,mm_sim_key_req_send,mm,L2,void (*mm): sends T_P_SIM 0x1675: read the key for the air; inferred: from its code
+0x08249214,thumb,mm_sim_auth_req_send,mm,L2,"void (*mm, *challenge, has token, *token): sends T_P_SIM 0x1676: compute the answer to a challenge, numbered; inferred: from its code"
+0x0824926e,thumb,mm_sim_cipher_key_write_send,mm,L2,void (*mm): sends T_P_SIM 0x1678: write the key for the air and its number; inferred: from its code
+0x082492ac,thumb,mm_sim_location_write_send,mm,L2,"void (*mm): sends T_P_SIM 0x1679: write TMSI, location area and how the update went (51.011 10.3.17); inferred: from its code"
+0x08249300,thumb,mm_sim_bcch_list_write_send,mm,L2,void (*mm): sends T_P_SIM 0x167a: write the channels of the cell's neighbours (51.011 10.3.14); inferred: from its code
+0x08249374,thumb,mm_test_command_send,mm,L2,"void (*mm, *message): sends T_P_SCT 0x1f03: a command of a test system (44.014); inferred: from its code"
+0x082493a6,thumb,mm_test_routing_send,mm,L2,void (*mm): sends T_P_SCT 0x1f01: the threads it answers to; inferred: from its code
+0x08249470,thumb,mm_est_ind_send,mm,L2,"void (*mm, connection, *message): sends T_P_CC 0x5101, T_P_SS 0x4d01 or T_P_SMC 0x4201, by the protocol 3, 11 or 9: the network opened a connection; inferred: from its code"
+0x08249538,thumb,mm_est_cnf_send,mm,L2,"void (*mm): sends T_P_CC 0x5102, T_P_SS 0x4d02 or T_P_SMC 0x4202: the connection is there; inferred: from its code"
+0x08249556,thumb,mm_rel_ind_to_cc_send,mm,L2,"void (*mm, connection, cause): sends T_P_CC 0x5103: it is over; inferred: from its code"
+0x0824959c,thumb,mm_rel_ind_to_ss_send,mm,L2,"void (*mm, connection, cause): sends T_P_SS 0x4d03: the same; inferred: from its code"
+0x082495c4,thumb,mm_rel_ind_to_smc_send,mm,L2,"void (*mm, connection, cause): sends T_P_SMC 0x4203: the same; inferred: from its code"
+0x082495ec,thumb,mm_rel_ind_send,mm,L3,"void (*mm, connection, cause): one of these by the protocol, or with 0x80 all three; observed: tools/stack_runs.py ""a card with another key"": calls 0x08249556, 0x0824959c, 0x082495c4; inferred: the rest, from its code"
+0x082496f2,thumb,mm_data_ind_send,mm,L2,"void (*mm, *connection, *message): sends T_P_CC 0x5104, T_P_SS 0x4d04 or T_P_SMC 0x4204: a message of the network; inferred: from its code"
+0x08249732,thumb,mm_reest_cnf_send,mm,L2,void (*mm): sends T_P_CC 0x5105: the call has its connection again; inferred: from its code
+0x08249766,thumb,mm_error_ind_to_cc_send,mm,L2,"void (*mm, connection, cause): sends T_P_CC 0x5106: the radio failed; inferred: from its code"
+0x08249790,thumb,mm_error_ind_to_ss_send,mm,L2,"void (*mm, connection, cause): sends T_P_SS 0x4d05: the same; inferred: from its code"
+0x082497ba,thumb,mm_error_ind_to_smc_send,mm,L2,"void (*mm, connection, cause): sends T_P_SMC 0x4205: the same; inferred: from its code"
+0x082497e4,thumb,mm_error_ind_send,mm,L2,"void (*mm, connection, cause): one of these by the protocol, or with 0x80 all three; inferred: from its code"
+0x0824984a,thumb,mm_sync_ind_send,mm,L2,"void (*mm, connection, what, mode): sends T_P_CC 0x5108: the cipher or the channel changed; inferred: from its code"
+0x0824987a,thumb,mm_sms_message_lost_send,mm,L2,"void (*mm, head of the message): sends T_P_SMC 0x4206: a message got lost with the channel; inferred: from its code"
+0x082498a0,thumb,mm_service_kind_get,mm,L3,"int (state): which service the phone has: 0 normal, 1 limited, 2 no cell, 3 off; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x082498f8,thumb,mm_timer_stop,mm,L3,"void (timer, *mm): stops one of the sixteen timers; observed: tools/stack_runs.py ""the phone registers"": calls 0x08249972; inferred: the rest, from its code"
+0x0824991e,thumb,mm_timers_stop,mm,L3,"void (*mm): stops all of them; observed: tools/stack_runs.py ""the phone registers"": calls 0x082498f8; inferred: the rest, from its code"
+0x0824993e,thumb,mm_timer_is_running,mm,L3,"int (timer, *mm): whether one runs; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08249972; inferred: the rest, from its code"
+0x0824996a,thumb,mm_seconds_get,mm,L2,int (void): the seconds since the start; inferred: from its code
+0x08249972,thumb,mm_timer_index_get,mm,L3,"int (timer): its place in the table at 0x082c4ac8; 0xff without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1, 0x2, 0x3; inferred: the rest, from its code"
+0x0824999c,thumb,mm_location_update_request_send,mm,L3,"void (*mm): makes LOCATION UPDATING REQUEST and asks for a radio connection with it: procedure update, state 1 (24.008 4.4.4.1); observed: tools/stack_runs.py ""the phone registers"": calls 0x08270080, 0x08248d68, 0x080866f8; inferred: the rest, from its code"
+0x08249a40,thumb,mm_location_update_begin,mm,L3,"void (*mm, kind): begins an update anew: 0 normal, 1 periodic, 2 IMSI attach; clears the counters and stops the timers for another try; observed: tools/stack_runs.py ""the phone registers"": calls 0x082498f8, 0x0824999c; inferred: the rest, from its code"
+0x08249a88,thumb,mm_location_update_connected,mm,L3,"void (*mm): the radio connection for it is there: starts T3210 for 20 s, state 2; observed: tools/stack_runs.py ""the phone registers"": calls 0x080866f8; inferred: the rest, from its code"
+0x08249ab0,thumb,mm_t3212_start,mm,L2,"void (*mm): starts T3212 with the cell's number of 6 minutes, unless that is 0, and notes when; inferred: from its code"
+0x08249ad2,thumb,mm_sim_location_delete,mm,L3,"void (*mm): the card's TMSI, location area and key don't count any more, and writes that on it; observed: tools/stack_runs.py ""a card with another key"": calls 0x082492ac, 0x0824926e; inferred: the rest, from its code"
+0x08249b08,thumb,mm_location_update_failed_do,mm,L3,"int (*mm): after an update: when the phone stays registered 1; else T3211 for 15 s until the fourth failure, then T3212 (24.008 4.4.4.9); tells T_P_MN; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08249ab0, 0x080ddd22, 0x080866f8; inferred: the rest, from its code"
+0x08249c78,thumb,mm_location_update_end_after_failure,mm,L3,"void (*mm): ends an update: the connection that waits, another network after the fourth failure, or idle; observed: tools/stack_runs.py ""the phone registers"": calls 0x08249b08, 0x080df7da, 0x080de074, 0x080866f8; inferred: the rest, from its code"
+0x08249cf4,thumb,mm_location_area_not_allowed,mm,L2,"void (*mm, cause): the causes 13 and 15: roaming isn't allowed in this location area: limited service, and another network or cell; inferred: from its code"
+0x08249d92,thumb,mm_location_area_not_allowed_2,mm,L2,void (*mm): the cause 12: this location area isn't allowed: limited service; inferred: from its code
+0x08249e0a,thumb,mm_plmn_not_allowed,mm,L2,void (*mm): the cause 11: the network isn't allowed: into the list of forbidden ones; the home network is tried again after 30 s; inferred: from its code
+0x08249ebe,thumb,mm_subscriber_not_allowed,mm,L3,"void (*mm, kind): the causes 2, 3 and 6: the card isn't valid any more until the phone is off: no TMSI, no key, emergency calls only; observed: tools/stack_runs.py ""a card with another key"": calls 0x08249ad2, 0x08249042, 0x08248f02, 0x080de074; inferred: the rest, from its code"
+0x08249f2e,thumb,mm_location_update_reject_do,mm,L3,"void (*mm): the radio connection is over after LOCATION UPDATING REJECT: does what its cause says; 17 and others count as a failure (24.008 4.4.4.7); observed: tools/stack_runs.py ""a card with another key"": calls 0x082498f8, 0x08249ebe; inferred: the rest, from its code"
+0x08249fa2,thumb,mm_location_update_released,mm,L3,"void (*mm): it is over after the update was accepted; observed: tools/stack_runs.py ""the phone registers"": calls 0x082498f8, 0x08249c78; inferred: the rest, from its code"
+0x08249fc0,thumb,mm_location_update_no_answer,mm,L2,void (*mm): no answer to an update: one failure more; inferred: from its code
+0x0824a100,thumb,mm_location_update_est_fail,mm,L2,"void (*mm, why, seconds): there is no radio connection for an update: tries again after 4 s (random access), 5 s (barred), the network's time or 3 s (refused); what waits is refused with 32; inferred: from its code"
+0x0824a11c,thumb,mm_location_update_est_ind,mm,L2,void (*mm): the network pages the phone while it asks for an update: gives that connection up and tries again after 4 s; inferred: from its code
+0x0824a18a,thumb,mm_status_send,mm,L2,"void (*mm, cause): sends MM STATUS (24.008 9.2.16); inferred: from its code"
+0x0824a1be,thumb,mm_common_message_take,mm,L3,"void (*mm, *head, *message): the messages that may come at any time: AUTHENTICATION REQUEST and REJECT, IDENTITY REQUEST, TMSI REALLOCATION COMMAND, MM INFORMATION; others get MM STATUS with 97; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824aee6, 0x08270278, 0x082491b6; inferred: the rest, from its code"
+0x0824a260,thumb,mm_location_update_reject_take,mm,L3,"void (*mm, *head, *message): LOCATION UPDATING REJECT: notes it, keeps the cause, puts network or area into its list; waits 10 s for the release, state 4; observed: tools/stack_runs.py ""a card that the network doesn't know"": calls 0x0827006e, 0x082498f8, 0x080da288, 0x080df4c4; inferred: the rest, from its code"
+0x0824a374,thumb,mm_location_update_accept_take,mm,L3,"void (*mm, *head, *message): LOCATION UPDATING ACCEPT: registered: keeps the location area, the TMSI, equivalent networks and emergency numbers, writes them on the card, and answers TMSI REALLOCATION COMPLETE; then the connection that waits if the network allows it (24.008 4.4.4.6); observed: tools/stack_runs.py ""the phone registers"": calls 0x0826fec8, 0x082498f8, 0x0824adc2, 0x080d9d70; inferred: the rest, from its code"
+0x0824a578,thumb,mm_location_update_data_ind,mm,L3,"void (*mm, *message): a message during an update: accept, reject, or the common ones; observed: tools/stack_runs.py ""the phone registers"": calls 0x0826fd60, 0x0824a1be, 0x0824a374; inferred: the rest, from its code"
+0x0824a63a,thumb,mm_location_update_rel_ind,mm,L3,"void (*mm): the radio connection is over during an update, by state; observed: tools/stack_runs.py ""the phone registers"": calls 0x08249fa2; inferred: the rest, from its code"
+0x0824a660,thumb,mm_t3212_update,mm,L2,"void (*mm, new number): the cell has another time for periodic updates: T3212 goes on with the rest of it, by the new one (24.008 4.4.2); inferred: from its code"
+0x0824a6c8,thumb,mm_auth_answer_send,mm,L3,"void (*mm, *answer, size, *more): sends AUTHENTICATION RESPONSE, and starts T3210 or T3230 again if the wrong challenge had stopped it; observed: tools/stack_runs.py ""the phone registers"": calls 0x08270166, 0x08248f02, 0x08248dba; inferred: the rest, from its code"
+0x0824a752,thumb,mm_auth_answer_send_call,mm,L3,"void (*mm, *answer, size, *more): a jump to 0x0824a6c8; observed: tools/stack_runs.py ""the phone registers"": calls 0x0824a6c8; inferred: the rest, from its code"
+0x0824a754,thumb,mm_network_auth_failed,mm,L2,"void (*mm): the network couldn't prove itself: gives the update up, or the request (0x96) (24.008 4.3.2.6); inferred: from its code"
+0x0824a832,thumb,mm_auth_failure_send,mm,L2,"void (*mm, what, *more): sends AUTHENTICATION FAILURE: 20 wrong MAC, 21 out of sequence, 23 a GSM challenge where that isn't enough; T3214 for 20 s or T3216 for 15 s; the third time in a row 0x0824a754; inferred: from its code"
+0x0824a916,thumb,mm_detach_done,mm,L2,"void (*mm): a detach is done, by its reason: off, or a search for any cell when the card is gone; inferred: from its code"
+0x0824a99a,thumb,mm_detach_finish,mm,L2,"void (*mm, connected): ends without a message: tells the layers 0x98, gives the radio connection up; inferred: from its code"
+0x0824a9ec,thumb,mm_detach_message_send,mm,L2,"void (*mm, connected): sends IMSI DETACH INDICATION, on the connection that is there, with T3220 for 5 s, or asks for one (24.008 4.3.4); inferred: from its code"
+0x0824aa80,thumb,mm_detach_from_idle,mm,L2,void (*mm): a detach from idle: with the message if the cell wants it and the phone is registered; inferred: from its code
+0x0824aacc,thumb,mm_detach_by_state,mm,L2,void (*mm): a detach without anything going on: with a message only from NORMAL_SERVICE or ATTEMP_LU; inferred: from its code
+0x0824aaf6,thumb,mm_detach_from_connected,mm,L2,"void (*mm): a detach during a connection: tells the layers 0x98, then the message; inferred: from its code"
+0x0824ab6e,thumb,mm_detach_from_updating,mm,L2,void (*mm): a detach during an update; inferred: from its code
+0x0824ab94,thumb,mm_detach_from_connection,mm,L2,"void (*mm): a detach during connections, by state; inferred: from its code"
+0x0824abf8,thumb,mm_detach_connected,mm,L2,"void (*mm): the radio connection for a detach is there: T3220 for 5 s, state 1; inferred: from its code"
+0x0824ac18,thumb,mm_detach_est_ind,mm,L2,"void (*mm): the network pages the phone during a detach: uses that connection, or gives it up; inferred: from its code"
+0x0824ac8c,thumb,mm_detach_rel_ind,mm,L2,void (*mm): the connection of a detach is released: when the phone goes off also writes the cells' channels on the card and into its item; inferred: from its code
+0x0824ac96,thumb,mm_detach_end,mm,L2,void (*mm): a detach can't be sent or is given up: the same; inferred: from its code
+0x0824ad12,thumb,mm_detach_abort_and_end,mm,L2,"void (*mm): a second detach: gives the radio connection up, and the same; inferred: from its code"
+0x0824ad24,thumb,mm_auth_reject_take,mm,L3,"void (*mm): AUTHENTICATION REJECT: the card isn't valid until the phone is off; waits for the release, 10 s (24.008 4.3.2.5); observed: tools/stack_runs.py ""a card with another key"": calls 0x082498f8, 0x08249ad2, 0x080da288, 0x082495ec; inferred: the rest, from its code"
+0x0824adc2,thumb,mm_tmsi_complete_send,mm,L3,"void (*mm): sends TMSI REALLOCATION COMPLETE; observed: tools/stack_runs.py ""the phone registers"": calls 0x082702bc, 0x08248dba; inferred: the rest, from its code"
+0x0824ade6,thumb,mm_tmsi_command_take,mm,L2,"void (*mm, *message): TMSI REALLOCATION COMMAND: keeps the new TMSI and location area, writes them on the card, and answers (24.008 4.3.1); inferred: from its code"
+0x0824ae6e,thumb,mm_identity_answer_send,mm,L2,"void (*mm, which): answers IDENTITY REQUEST with IMSI, IMEI, IMEISV or TMSI (24.008 4.3.3); inferred: from its code"
+0x0824aee6,thumb,mm_auth_request_take,mm,L3,"void (*mm, *message): AUTHENTICATION REQUEST: keeps the key's number, and gives the challenge to the card (0x1676) (24.008 4.3.2); observed: tools/stack_runs.py ""the phone registers"": calls 0x082498f8, 0x08270102, 0x08249214; inferred: the rest, from its code"
+0x0826f9f0,thumb,mm_mobile_identity_encode,mm,L2,"void (*to, kind, the identity): a mobile identity: 1 IMSI, 2 IMEI, 3 IMEISV, 4 TMSI (24.008 10.5.1.4); inferred: from its code"
+0x0826fc10,thumb,mm_mobile_identity_decode,mm,L3,"int (*identity, *message, at): reads one and checks its digits and length; 0 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0826fd60,thumb,mm_message_type_check,mm,L3,"int (*head, *message): the protocol, transaction and type of a message: 0 good, 1 an unknown type, 2 too short, 4 a wrong head, 12 another protocol; the highest bit of the transaction is turned; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0826fdfc,thumb,mm_cm_service_request_make,mm,L3,"void (*message, *request, band): CM SERVICE REQUEST: service, key number, classmark 2, identity (24.008 9.2.9); observed: tools/stack_runs.py ""the phone registers"": calls 0x0826fb1c, 0x0826f9f0; inferred: the rest, from its code"
+0x0826fe8c,thumb,mm_detach_make,mm,L2,"void (*message, *request, band): IMSI DETACH INDICATION: classmark 1, identity (24.008 9.2.12); inferred: from its code"
+0x0826fec8,thumb,mm_location_update_accept_decode,mm,L3,"int (*to, country and network, digits, *message): reads LOCATION UPDATING ACCEPT: area, identity, follow-on, equivalent networks, emergency numbers (24.008 9.2.13); 10 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080d9f64, 0x0826fc10; inferred: the rest, from its code"
+0x0827006e,thumb,mm_location_update_reject_decode,mm,L3,"int (*cause, *message): reads LOCATION UPDATING REJECT; 10 for a short one; observed: tools/stack_runs.py ""a card that the network doesn't know"": returns 0x0; inferred: the rest, from its code"
+0x08270080,thumb,mm_location_update_request_make,mm,L3,"void (*message, *request, band): LOCATION UPDATING REQUEST: kind, key number, old area, classmark 1, identity (24.008 9.2.15); observed: tools/stack_runs.py ""the phone registers"": calls 0x080d9e64, 0x0826fab0, 0x0826f9f0; inferred: the rest, from its code"
+0x08270102,thumb,mm_auth_request_decode,mm,L3,"int (*to, *message): reads AUTHENTICATION REQUEST: key number, 16 bytes, and a token of 16 more if there is one (24.008 9.2.2); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08270166,thumb,mm_auth_response_make,mm,L2,"void (*message, *answer): AUTHENTICATION RESPONSE: 4 bytes, and the rest of a longer answer (24.008 9.2.3); inferred: from its code"
+0x082701d0,thumb,mm_auth_failure_make,mm,L2,"void (*message, *what): AUTHENTICATION FAILURE: cause, and 14 bytes when it was out of sequence (24.008 9.2.3a); inferred: from its code"
+0x08270226,thumb,mm_identity_request_decode,mm,L2,"int (*which, *message): reads IDENTITY REQUEST; 10 for a wrong one; inferred: from its code"
+0x0827024a,thumb,mm_identity_response_make,mm,L2,"void (*message, *identity): IDENTITY RESPONSE (24.008 9.2.11); inferred: from its code"
+0x08270278,thumb,mm_information_message_decode,mm,L3,"int (*to, *message): reads MM INFORMATION (0x080ff148); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080ff148; inferred: the rest, from its code"
+0x0827028c,thumb,mm_tmsi_command_decode,mm,L2,"int (*to, country and network, digits, *message): reads TMSI REALLOCATION COMMAND (24.008 9.2.17); 10 for a wrong one; inferred: from its code"
+0x082702bc,thumb,mm_tmsi_complete_make,mm,L2,void (*message): TMSI REALLOCATION COMPLETE; inferred: from its code
+0x082702d6,thumb,mm_cm_service_reject_decode,mm,L2,"int (*cause, *message): reads CM SERVICE REJECT; 10 for a short one; inferred: from its code"
+0x082702e8,thumb,mm_cm_service_abort_make,mm,L2,void (*message): CM SERVICE ABORT; inferred: from its code
+0x08270308,thumb,mm_reestablishment_request_make,mm,L2,"void (*message, *request, band): CM RE-ESTABLISHMENT REQUEST (24.008 9.2.4); inferred: from its code"
+0x0827038c,thumb,mm_abort_decode,mm,L2,"int (*cause, *message): reads ABORT; 10 for a short one; inferred: from its code"
+0x0827039e,thumb,mm_status_make,mm,L2,"void (*message, *cause): MM STATUS; inferred: from its code"

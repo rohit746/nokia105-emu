@@ -1,312 +1,325 @@
 address,kind,name,module,level,evidence
-0x080734e0,thumb,sms_write_req_send,sms,L1,inferred: from its code and what it calls
-0x08073554,thumb,sms_record_write,sms,L1,inferred: from its code and what it calls
-0x0807360e,thumb,sms_stk_control_answer,sms,L1,inferred: from its code and what it calls
-0x08073722,thumb,sms_service_f8074a30_call,sms,L1,inferred: from its code and what it calls
-0x0807372e,thumb,sms_service_f8074a38_call,sms,L1,inferred: from its code and what it calls
-0x0807373a,thumb,sms_service_f8074a40_call,sms,L1,inferred: from its code and what it calls
-0x08073746,thumb,sms_service_f8074a48_call,sms,L1,inferred: from its code and what it calls
-0x080737ae,thumb,sms_stk_send_control_ask,sms,L1,inferred: from its code and what it calls
-0x0807388e,thumb,sms_memory_available_check,sms,L1,inferred: from its code and what it calls
-0x080738ec,thumb,sms_stk_message_send,sms,L1,inferred: from its code and what it calls
-0x08073b08,thumb,sms_stk_write_control_ask,sms,L1,inferred: from its code and what it calls
-0x08073b9e,thumb,sms_record_check,sms,L1,inferred: from its code and what it calls
-0x08073cce,thumb,sms_overwrite_req_send,sms,L1,inferred: from its code and what it calls
-0x08073d44,thumb,sms_record_to_sim_format,sms,L1,inferred: from its code and what it calls
-0x08073d8c,thumb,sms_counts_get,sms,L1,inferred: from its code and what it calls
-0x08073db2,thumb,sms_numbers_list_get,sms,L1,inferred: from its code and what it calls
-0x08073e20,thumb,sms_read_req_send,sms,L1,inferred: from its code and what it calls
-0x08073e7c,thumb,sms_result_set_to_assert,sms,L1,inferred: from its code and what it calls
-0x08073e94,thumb,sms_status_write_req_send,sms,L1,inferred: from its code and what it calls
-0x08073ef8,thumb,sms_submit,sms,L1,inferred: from its code and what it calls
-0x08073f34,thumb,sms_stk_message_submit,sms,L1,inferred: from its code and what it calls
-0x08073f66,thumb,sms_submit_with_status,sms,L1,inferred: from its code and what it calls
-0x08073f8c,thumb,sms_overwrite,sms,L1,inferred: from its code and what it calls
-0x08073fb6,thumb,sms_deliver_store,sms,L1,inferred: from its code and what it calls
-0x08074026,thumb,sms_memory_available_send,sms,L1,inferred: from its code and what it calls
-0x0807406a,thumb,sms_returns_100007_07406a,sms,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08074070,thumb,sms_validity_make,sms,L1,inferred: from its code and what it calls
-0x080740ac,thumb,sms_signal_13f4_send,sms,L1,inferred: from its code and what it calls
-0x080740f4,thumb,sms_text_pack,sms,L1,inferred: from its code and what it calls
-0x0807413a,thumb,sms_user_data_split,sms,L1,inferred: from its code and what it calls
-0x08074178,thumb,sms_header_read,sms,L1,inferred: from its code and what it calls
-0x080741b6,thumb,sms_start,sms,L1,inferred: from its code and what it calls
-0x080741d4,thumb,sms_more_to_send_set,sms,L1,inferred: from its code and what it calls
-0x0807422a,thumb,sms_service_centre_store,sms,L1,inferred: from its code and what it calls
-0x0807425c,thumb,sms_stk_result_send,sms,L1,inferred: from its code and what it calls
-0x08074274,thumb,sms_header_free,sms,L1,inferred: from its code and what it calls
-0x080742aa,thumb,sms_flash_flag_set,sms,L1,inferred: from its code and what it calls
-0x080742c0,thumb,sms_memory_choice_get,sms,L1,inferred: from its code and what it calls
-0x080742e2,thumb,sms_signal_13f6_send,sms,L1,inferred: from its code and what it calls
-0x08074340,thumb,sms_submit_checked,sms,L1,inferred: from its code and what it calls
-0x080743da,thumb,sms_overwrite_checked,sms,L1,inferred: from its code and what it calls
-0x08074480,thumb,sms_store_checked,sms,L1,inferred: from its code and what it calls
-0x08074504,thumb,sms_counts_read,sms,L1,inferred: from its code and what it calls
-0x08074598,thumb,sms_note_a00_give,sms,L1,inferred: from its code and what it calls
-0x080745ba,thumb,sms_note_a01_give,sms,L1,inferred: from its code and what it calls
-0x080745c8,thumb,sms_note_a02_give,sms,L1,inferred: from its code and what it calls
-0x0807463e,thumb,sms_note_a05_give,sms,L1,inferred: from its code and what it calls
-0x0807464e,thumb,sms_note_a10_give,sms,L1,inferred: from its code and what it calls
-0x0807465e,thumb,sms_note_a08_give,sms,L1,inferred: from its code and what it calls
-0x0807466e,thumb,sms_note_a0a_give,sms,L1,inferred: from its code and what it calls
-0x0807467e,thumb,sms_note_a0b_give,sms,L1,inferred: from its code and what it calls
-0x0807468e,thumb,sms_note_a0c_give,sms,L1,inferred: from its code and what it calls
-0x080746c2,thumb,sms_note_a13_give,sms,L1,inferred: from its code and what it calls
-0x080746d2,thumb,sms_note_a07_give,sms,L1,inferred: from its code and what it calls
-0x080746e2,thumb,sms_note_a0d_give,sms,L1,inferred: from its code and what it calls
-0x080746f2,thumb,sms_note_a0e_give,sms,L1,inferred: from its code and what it calls
-0x08074702,thumb,sms_note_a12_give,sms,L1,inferred: from its code and what it calls
-0x08074864,thumb,sms_status_table_clear,sms,L1,inferred: from its code and what it calls
-0x080749c6,thumb,sms_nv_load_ask,sms,L1,inferred: from its code and what it calls
-0x08074a2e,thumb,sms_state_clear,sms,L1,inferred: from its code and what it calls
-0x08074a30,thumb,nvsms_f8081618_call,sms,L1,inferred: from its code and what it calls
-0x08074a38,thumb,nvsms_f8081624_call,sms,L1,inferred: from its code and what it calls
-0x08074a40,thumb,nvsms_f8081630_call,sms,L1,inferred: from its code and what it calls
-0x08074a48,thumb,nvsms_f808163c_call,sms,L1,inferred: from its code and what it calls
-0x08074a50,thumb,sms_memory_choice_set,sms,L1,inferred: from its code and what it calls
-0x08074a6a,thumb,sms_memory_choice_read,sms,L1,inferred: from its code
-0x08074a74,thumb,sms_ready_set,sms,L1,inferred: from its code and what it calls
-0x08074aec,thumb,sms_status_table_alloc,sms,L1,inferred: from its code and what it calls
-0x08074b0c,thumb,sms_memory_state_find,sms,L1,inferred: from its code and what it calls
-0x08074b9a,thumb,sms_memory_state_note,sms,L1,inferred: from its code and what it calls
-0x08074bd6,thumb,sms_memory_full_mark,sms,L1,inferred: from its code and what it calls
-0x08074c14,thumb,sms_sim_info_take,sms,L1,inferred: from its code and what it calls
-0x08074ce8,thumb,sms_address_decode,sms,L1,inferred: from its code and what it calls
-0x08074db4,thumb,sms_service_centre_decode,sms,L1,inferred: from its code and what it calls
-0x08074e8c,thumb,sms_address_at_decode,sms,L1,inferred: from its code and what it calls
-0x08074eae,thumb,sms_parameters_record_decode,sms,L1,inferred: from its code and what it calls
-0x08074fd2,thumb,sms_parameters_take,sms,L1,inferred: from its code and what it calls
-0x08075080,thumb,sms_used_count_change,sms,L1,inferred: from its code and what it calls
-0x080750d4,thumb,sms_status_take,sms,L1,inferred: from its code and what it calls
-0x080751bc,thumb,sms_header_free_elements,sms,L1,inferred: from its code and what it calls
-0x0807529a,thumb,sms_user_data_read,sms,L1,inferred: from its code and what it calls
-0x080753c8,thumb,sms_user_data_at_read,sms,L1,inferred: from its code and what it calls
-0x0807548c,thumb,sms_validity_field_read,sms,L1,inferred: from its code and what it calls
-0x08075630,thumb,sms_submit_decode,sms,L1,inferred: from its code and what it calls
-0x080758e2,thumb,sms_header_has_waiting_note,sms,L1,inferred: from its code and what it calls
-0x08075950,thumb,sms_message_waiting_find,sms,L1,inferred: from its code and what it calls
-0x08075a94,thumb,sms_deliver_decode,sms,L1,inferred: from its code and what it calls
-0x08075d48,thumb,sms_deliver_or_report_decode,sms,L1,inferred: from its code and what it calls
-0x08075dac,thumb,sms_sim_record_decode,sms,L1,inferred: from its code and what it calls
-0x08075e52,thumb,sms_sim_record_note,sms,L1,inferred: from its code and what it calls
-0x08075f06,thumb,sms_sim_read_take,sms,L1,inferred: from its code and what it calls
-0x08075f3c,thumb,sms_store_waiting_count_lower,sms,L1,inferred: from its code
-0x08075f48,thumb,sms_deliver_error_report_make,sms,L1,inferred: from its code and what it calls
-0x08075f82,thumb,sms_memory_full_report,sms,L1,inferred: from its code and what it calls
-0x08075fa6,thumb,sms_store_result_note,sms,L1,inferred: from its code and what it calls
-0x08075fbe,thumb,sms_waiting_indication_note,sms,L1,inferred: from its code and what it calls
-0x0807605c,thumb,sms_deliver_note,sms,L1,inferred: from its code and what it calls
-0x08076090,thumb,sms_sim_write_result,sms,L1,inferred: from its code and what it calls
-0x080762c0,thumb,sms_sim_write_cnf,sms,L1,inferred: from its code and what it calls
-0x08076318,thumb,sms_sim_overwrite_cnf,sms,L1,inferred: from its code and what it calls
-0x080763f8,thumb,sms_status_list_unread_find,sms,L1,inferred: from its code and what it calls
-0x08076462,thumb,sms_sim_status_set_cnf,sms,L1,inferred: from its code and what it calls
-0x080765a6,thumb,sms_sim_status_write_cnf,sms,L1,inferred: from its code and what it calls
-0x080765c4,thumb,sms_sim_parameters_write_cnf,sms,L1,inferred: from its code and what it calls
-0x08076616,thumb,sms_sim_download_answer,sms,L1,inferred: from its code and what it calls
-0x0807669e,thumb,sms_read_req,sms,L1,inferred: from its code and what it calls
-0x08076716,thumb,sms_store_record_decode,sms,L1,inferred: from its code and what it calls
-0x08076840,thumb,sms_status_change_refused,sms,L1,inferred: from its code and what it calls
-0x0807685e,thumb,sms_status_change_is_allowed,sms,L1,inferred: from its code
-0x080768ae,thumb,sms_status_write_req,sms,L1,inferred: from its code and what it calls
-0x08076918,thumb,sms_status_change_req,sms,L1,inferred: from its code and what it calls
-0x08076982,thumb,sms_ports_read,sms,L1,inferred: from its code and what it calls
-0x08076a3c,thumb,sms_record_with_centre_make,sms,L1,inferred: from its code and what it calls
-0x08076a92,thumb,sms_record_ports_read,sms,L1,inferred: from its code and what it calls
-0x08076b10,thumb,sms_free_sim_place_find,sms,L1,inferred: from its code and what it calls
-0x08076eee,thumb,sms_store_write_cnf,sms,L1,inferred: from its code and what it calls
-0x08076f24,thumb,sms_overwrite_req,sms,L1,inferred: from its code and what it calls
-0x08077010,thumb,sms_store_overwrite_cnf,sms,L1,inferred: from its code and what it calls
-0x08077054,thumb,sms_time_encode,sms,L1,inferred: from its code and what it calls
-0x08077124,thumb,sms_address_to_centre_encode,sms,L1,inferred: from its code and what it calls
-0x080771cc,thumb,sms_address_encode,sms,L1,inferred: from its code and what it calls
-0x0807724e,thumb,sms_deliver_encode,sms,L1,inferred: from its code and what it calls
-0x080772be,thumb,sms_centre_record_encode,sms,L1,inferred: from its code and what it calls
-0x080772d8,thumb,sms_deliver_store_record_make,sms,L1,inferred: from its code and what it calls
-0x0807736c,thumb,sms_centre_encode,sms,L1,inferred: from its code and what it calls
-0x080773ae,thumb,sms_deliver_ready_note,sms,L1,inferred: from its code and what it calls
-0x0807741c,thumb,sms_centre_decode_raw,sms,L1,inferred: from its code and what it calls
-0x080774c2,thumb,sms_centre_decode,sms,L1,inferred: from its code and what it calls
-0x080774f4,thumb,sms_deliver_take,sms,L1,inferred: from its code and what it calls
-0x080775d6,thumb,sms_waiting_bits_make,sms,L1,inferred: from its code and what it calls
-0x0807761e,thumb,sms_waiting_bits_put,sms,L1,inferred: from its code and what it calls
-0x0807766a,thumb,sms_store_place_choose,sms,L1,inferred: from its code and what it calls
-0x08077794,thumb,sms_header_element_find,sms,L1,inferred: from its code
-0x08077acc,thumb,sms_deliver_to_sim_download,sms,L1,inferred: from its code and what it calls
-0x08077c70,thumb,sms_deliver_ind,sms,L1,inferred: from its code and what it calls
-0x08077ce4,thumb,sms_sent_store,sms,L1,inferred: from its code and what it calls
-0x08077db6,thumb,sms_send_failed_note,sms,L1,inferred: from its code and what it calls
-0x08077dec,thumb,sms_send_request_keep,sms,L1,inferred: from its code and what it calls
-0x08077e64,thumb,sms_send_req,sms,L1,inferred: from its code and what it calls
-0x08077f42,thumb,sms_command_send_req,sms,L1,inferred: from its code and what it calls
-0x08077fd8,thumb,sms_send_refused,sms,L1,inferred: from its code and what it calls
-0x08078014,thumb,sms_more_messages_req,sms,L1,inferred: from its code and what it calls
-0x0807808e,thumb,sms_validity_encode,sms,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080780ec,thumb,sms_centre_field_encode,sms,L1,inferred: from its code and what it calls
-0x0807812e,thumb,sms_parameters_record_encode,sms,L1,inferred: from its code and what it calls
-0x080781c6,thumb,sms_parameters_write_req,sms,L1,inferred: from its code and what it calls
-0x08078260,thumb,sms_parameters_write_refused,sms,L1,inferred: from its code and what it calls
-0x0807827e,thumb,sms_retry_timer_out,sms,L1,inferred: from its code and what it calls
-0x080782c2,thumb,sms_retry_timer_start,sms,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08078308,thumb,sms_result_ind,sms,L1,inferred: from its code and what it calls
-0x08078534,thumb,sms_store_deliver_cnf,sms,L1,inferred: from its code and what it calls
-0x080785c2,thumb,sms_store_counts_get,sms,L1,inferred: from its code and what it calls
-0x080785ce,thumb,sms_sim_counts_get,sms,L1,inferred: from its code
-0x080785f2,thumb,sms_store_capacity_get,sms,L1,inferred: from its code and what it calls
-0x08078608,thumb,sms_parameters_record_place,sms,L1,inferred: from its code
-0x08078622,thumb,sms_store_read_cnf,sms,L1,inferred: from its code and what it calls
-0x080786a8,thumb,sms_store_status_cnf,sms,L1,inferred: from its code and what it calls
-0x08078706,thumb,sms_store_space_ind,sms,L1,inferred: from its code and what it calls
-0x0807874c,thumb,sms_coding_encode,sms,L1,inferred: from its code and what it calls
-0x080787a8,thumb,sms_user_data_pack,sms,L1,inferred: from its code and what it calls
-0x0807898e,thumb,sms_user_data_append,sms,L1,inferred: from its code and what it calls
-0x080789e2,thumb,sms_user_data_bytes_count,sms,L1,inferred: from its code and what it calls
-0x08078a62,thumb,sms_submit_encode,sms,L1,inferred: from its code and what it calls
-0x08078b5e,thumb,sms_deliver_encode_2,sms,L1,inferred: from its code and what it calls
-0x08078c00,thumb,sms_parameters_get,sms,L1,inferred: from its code and what it calls
-0x08078c32,thumb,sms_parameters_set,sms,L1,inferred: from its code and what it calls
-0x08078ce6,thumb,sms_sim_capacity_get,sms,L1,inferred: from its code and what it calls
-0x08078d0e,thumb,sms_sim_status_list_get,sms,L1,inferred: from its code
-0x08078d32,thumb,sms_is_busy_or_unready,sms,L1,inferred: from its code
-0x08078d4a,thumb,sms_store_capacity_get_2,sms,L1,inferred: from its code and what it calls
-0x08078d5e,thumb,sms_store_status_list_get,sms,L1,inferred: from its code and what it calls
-0x08078d66,thumb,sms_stk_result_encode,sms,L1,inferred: from its code
-0x08078d74,thumb,sms_store_ready_ind,sms,L1,inferred: from its code and what it calls
-0x08078dd6,thumb,sms_sim_state_end,sms,L1,inferred: from its code and what it calls
-0x08078dee,thumb,sms_validity_is_valid,sms,L1,inferred: from its code and what it calls
-0x08078e3c,thumb,sms_stk_user_data_read,sms,L1,inferred: from its code and what it calls
-0x08078f74,thumb,sms_stk_submit_decode,sms,L1,inferred: from its code and what it calls
-0x080790dc,thumb,sms_entry_430359a_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x080790e2,thumb,sms_entry_430359e_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x080790ea,thumb,sms_send_abort_req,sms,L1,inferred: from its code and what it calls
-0x0807916c,thumb,sms_is_sending,sms,L1,inferred: from its code
-0x08079184,thumb,sms_entry_430359a_get_079184,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x0807918a,thumb,sms_parameters_alloc,sms,L1,inferred: from its code and what it calls
-0x080791ce,thumb,sms_parameters_count_get,sms,L1,inferred: from its code
-0x080791e4,thumb,sms_deliver_answer_req,sms,L1,inferred: from its code and what it calls
-0x08079230,thumb,sms_entry_4303598_get,sms,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08079238,thumb,bcd_swapped_to_number,sms,L1,inferred: from its code
-0x08079250,thumb,sms_sim_submit_record_note,sms,L1,inferred: from its code and what it calls
-0x080792fe,thumb,sms_sim_write_sent_cnf,sms,L1,inferred: from its code and what it calls
-0x0807935c,thumb,sms_status_is_unread_of_kind,sms,L1,inferred: from its code and what it calls
-0x080793ca,thumb,sms_sim_status_write_begin,sms,L1,inferred: from its code and what it calls
-0x0807943c,thumb,sms_free_place_find_in_order,sms,L1,inferred: from its code and what it calls
-0x080794a8,thumb,sms_deliver_store_begin,sms,L1,inferred: from its code and what it calls
-0x0807955e,thumb,sms_deliver_flash_note,sms,L1,inferred: from its code and what it calls
-0x080795d0,thumb,sms_sim_is_first,sms,L1,inferred: from its code
-0x080795e2,thumb,sms_retry_is_allowed,sms,L1,inferred: from its code and what it calls
-0x08079688,thumb,text_to_gsm_7_with_flags,sms,L1,inferred: from its code and what it calls
-0x08079742,thumb,bits_shift_right,sms,L1,inferred: from its code and what it calls
-0x08081038,thumb,nvsms_store_init_req,sms,L1,inferred: from its code and what it calls
-0x08081068,thumb,nvsms_store_read_req,sms,L1,inferred: from its code and what it calls
-0x080810e6,thumb,nvsms_store_write_req,sms,L1,inferred: from its code and what it calls
-0x08081178,thumb,nvsms_store_overwrite_req,sms,L1,inferred: from its code and what it calls
-0x08081208,thumb,nvsms_store_read_req_send,sms,L1,inferred: from its code and what it calls
-0x0808124a,thumb,nvsms_store_write_req_send,sms,L1,inferred: from its code and what it calls
-0x0808128c,thumb,nvsms_store_overwrite_req_send,sms,L1,inferred: from its code and what it calls
-0x08081306,thumb,nvsms_store_status_req_send,sms,L1,inferred: from its code and what it calls
-0x0808136c,thumb,nvsms_store_status_req,sms,L1,inferred: from its code and what it calls
-0x080813a6,thumb,nvsms_store_init_req_send,sms,L1,inferred: from its code and what it calls
-0x080813cc,thumb,sms_word_436ecc8_get,sms,L1,inferred: from its code: gives what the word (or part of one) in its name holds; what the value means is not known
-0x080813d2,thumb,nvsms_signal_142b_send,sms,L1,inferred: from its code and what it calls
-0x08081436,thumb,nvsms_signal_142b,sms,L1,inferred: from its code and what it calls
-0x080814de,thumb,nvsms_signal_142c_send,sms,L1,inferred: from its code and what it calls
-0x0808152e,thumb,nvsms_signal_142c,sms,L1,inferred: from its code and what it calls
-0x080815ce,thumb,nvsms_capacity_get,sms,L1,inferred: from its code
-0x080815f6,thumb,nvsms_counts_get,sms,L1,inferred: from its code
-0x08081618,thumb,nvsms_word_436ecd8_set_if,sms,L1,inferred: from its code
-0x08081624,thumb,nvsms_word_436ecdc_set_if,sms,L1,inferred: from its code
-0x08081630,thumb,nvsms_word_436ece0_set_if,sms,L1,inferred: from its code
-0x0808163c,thumb,nvsms_word_436ece4_set_if,sms,L1,inferred: from its code
-0x08081648,thumb,nvsms_ready_get,sms,L1,inferred: from its code
-0x08081662,thumb,nvsms_free_place_find,sms,L1,inferred: from its code
-0x080816a0,thumb,nvsms_is_full,sms,L1,inferred: from its code
-0x080816b8,thumb,nvsms_status_list_get,sms,L1,inferred: from its code and what it calls
-0x0808170c,thumb,nvsms_free_place_find_in_order,sms,L1,inferred: from its code
-0x08081762,thumb,nvsms_status_place_set,sms,L1,inferred: from its code
-0x0808176c,thumb,nvsms_status_place_clear,sms,L1,inferred: from its code
-0x08081778,thumb,nvsms_status_change,sms,L1,inferred: from its code and what it calls
-0x080cc690,thumb,smr_send_req_send,sms,L1,inferred: from its code and what it calls
-0x080cc71e,thumb,smr_deliver_accept_send,sms,L1,inferred: from its code and what it calls
-0x080cc764,thumb,smr_deliver_reject_send,sms,L1,inferred: from its code and what it calls
-0x080cc7b8,thumb,smr_memory_available_req_send,sms,L1,inferred: from its code and what it calls
-0x080cc7f8,thumb,smr_deliver_accept_with_data_send,sms,L1,inferred: from its code and what it calls
-0x080cc85a,thumb,smr_signal_4105_send,sms,L1,inferred: from its code and what it calls
-0x080dcb50,thumb,smc_event_transaction_find,sms,L1,inferred: from its code and what it calls
-0x080dcbb4,thumb,smc_event_class_get,sms,L1,inferred: from its code and what it calls
-0x080dcbee,thumb,smc_signal_word_14_get,sms,L1,inferred: from its code
-0x080dcc02,thumb,smc_cp_data_make,sms,L1,inferred: from its code and what it calls
-0x080dcc22,thumb,smc_cp_ack_make,sms,L1,inferred: from its code
-0x080dcc32,thumb,smc_cp_message_check,sms,L1,inferred: from its code
-0x080dcc8c,thumb,smr_signal_410b_send,sms,L1,inferred: from its code and what it calls
-0x080dccbc,thumb,smr_signal_410a_send,sms,L1,inferred: from its code and what it calls
-0x080dccfe,thumb,smc_mm_est_req_send,sms,L1,inferred: from its code and what it calls
-0x080dcd2c,thumb,smc_mm_rel_req_send,sms,L1,inferred: from its code and what it calls
-0x080dcd56,thumb,smc_mm_data_req_send,sms,L1,inferred: from its code and what it calls
-0x080dcdaa,thumb,smc_mm_data_req_send_2,sms,L1,inferred: from its code and what it calls
-0x080dcdf6,thumb,smc_cp_error_send,sms,L1,inferred: from its code and what it calls
-0x080dce66,thumb,smc_data_send_again_3,sms,L1,inferred: from its code and what it calls
-0x080dceba,thumb,smc_data_send_again_6,sms,L1,inferred: from its code and what it calls
-0x080dcf16,thumb,smc_mm_rel_req_send_if_idle,sms,L1,inferred: from its code and what it calls
-0x080dcf22,thumb,smc_error_to_cause,sms,L1,inferred: from its code and what it calls
-0x080dcfa4,thumb,smc_failure_report,sms,L1,inferred: from its code and what it calls
-0x080dd030,thumb,smc_data_give_410a,sms,L1,inferred: from its code and what it calls
-0x080dd07a,thumb,smc_data_give_4109,sms,L1,inferred: from its code and what it calls
-0x080dd0e2,thumb,smc_cp_error_cause_convert,sms,L1,inferred: from its code
-0x080dd114,thumb,smc_transaction_side_get,sms,L1,inferred: from its code
-0x080dd130,thumb,smr_send_state_set,sms,L1,inferred: from its code
-0x080dd140,thumb,smr_send_wait_event,sms,L1,inferred: from its code and what it calls
-0x080dd1e6,thumb,smr_send_event,sms,L1,inferred: from its code and what it calls
-0x080dd246,thumb,smr_send_answer_event,sms,L1,inferred: from its code and what it calls
-0x080dd2c4,thumb,smr_deliver_state_set,sms,L1,inferred: from its code
-0x080dd2d0,thumb,smr_deliver_event,sms,L1,inferred: from its code and what it calls
-0x080f5d78,thumb,smc_send_first,sms,L1,inferred: from its code and what it calls
-0x080f5ddc,thumb,smc_send_connected,sms,L1,inferred: from its code and what it calls
-0x080f5e18,thumb,smc_send_data_ind,sms,L1,inferred: from its code and what it calls
-0x080f5f88,thumb,smc_message_refuse,sms,L1,inferred: from its code and what it calls
-0x080f5fa6,thumb,smc_deliver_first,sms,L1,inferred: from its code and what it calls
-0x080f6044,thumb,smc_deliver_data_req,sms,L1,inferred: from its code and what it calls
-0x080f60b8,thumb,smc_deliver_data_ind,sms,L1,inferred: from its code and what it calls
-0x080f61d4,thumb,smc_deliver_mm_event,sms,L1,inferred: from its code and what it calls
-0x080f623c,thumb,smr_signal_410c_send,sms,L1,inferred: from its code and what it calls
-0x080f6274,thumb,smc_signal_420d_send,sms,L1,inferred: from its code and what it calls
-0x080f62a4,thumb,smr_result_send,sms,L1,inferred: from its code and what it calls
-0x080f62d4,thumb,smc_rel_req_send,sms,L1,inferred: from its code and what it calls
-0x080f6304,thumb,smc_data_req_send,sms,L1,inferred: from its code and what it calls
-0x080f6346,thumb,smr_message_length_check,sms,L1,inferred: from its code
-0x080f6364,thumb,smr_data_message_make,sms,L1,inferred: from its code and what it calls
-0x080f63cc,thumb,smr_error_message_make,sms,L1,inferred: from its code and what it calls
-0x080f64a0,thumb,smr_message_type_get,sms,L1,inferred: from its code
-0x080f64aa,thumb,smr_message_cause_get,sms,L1,inferred: from its code
-0x080f64e6,thumb,sm_timer_stop,sms,L1,inferred: from its code and what it calls
-0x081ffb44,thumb,smc_transaction_next,sms,L1,inferred: from its code
-0x081ffbe6,thumb,smc_state_init,sms,L1,inferred: from its code and what it calls
-0x082488d4,thumb,smc_send_state_set,sms,L1,inferred: from its code
-0x082488e8,thumb,smc_send_event_connected,sms,L1,inferred: from its code and what it calls
-0x08248a16,thumb,smc_send_event,sms,L1,inferred: from its code and what it calls
-0x08248a46,thumb,smc_deliver_state_set,sms,L1,inferred: from its code
-0x08248a56,thumb,smc_deliver_event_waiting,sms,L1,inferred: from its code and what it calls
-0x08248b1e,thumb,smc_deliver_event,sms,L1,inferred: from its code and what it calls
-0x08248b74,thumb,smc_event,sms,L1,inferred: from its code and what it calls
-0x08248baa,thumb,smc_send_event_idle,sms,L1,inferred: from its code and what it calls
-0x08248c02,thumb,smc_send_event_connecting,sms,L1,inferred: from its code and what it calls
-0x08248c5e,thumb,smc_send_event_waiting,sms,L1,inferred: from its code and what it calls
-0x08248cf6,thumb,smc_deliver_event_established,sms,L1,inferred: from its code and what it calls
-0x0826f48c,thumb,smr_message_note,sms,L1,inferred: from its code
-0x0826f498,thumb,smr_memory_available_begin,sms,L1,inferred: from its code and what it calls
-0x0826f502,thumb,smr_answer_reference_check,sms,L1,inferred: from its code and what it calls
-0x0826f548,thumb,smr_send_answer_take,sms,L1,inferred: from its code and what it calls
-0x0826f61e,thumb,smr_send_link_lost,sms,L1,inferred: from its code and what it calls
-0x0826f64e,thumb,smr_send_timed_out,sms,L1,inferred: from its code and what it calls
-0x0826f66e,thumb,smr_memory_available_send,sms,L1,inferred: from its code and what it calls
-0x0826f6aa,thumb,smr_memory_available_retry,sms,L1,inferred: from its code and what it calls
-0x0826f6e4,thumb,smr_memory_available_end,sms,L1,inferred: from its code and what it calls
-0x0826f710,thumb,smr_memory_available_answer_take,sms,L1,inferred: from its code and what it calls
-0x0826f7b8,thumb,smr_memory_available_link_lost,sms,L1,inferred: from its code and what it calls
-0x0826f7ca,thumb,smr_memory_available_timed_out,sms,L1,inferred: from its code and what it calls
-0x0826f812,thumb,smr_memory_available_again,sms,L1,inferred: from its code and what it calls
-0x0826f83c,thumb,smr_send_abort_to_smc,sms,L1,inferred: from its code and what it calls
-0x0826f874,thumb,smr_deliver_take,sms,L1,inferred: from its code and what it calls
-0x0826f94a,thumb,smr_deliver_answer_send,sms,L1,inferred: from its code and what it calls
-0x0826f9a4,thumb,smr_deliver_link_lost,sms,L1,inferred: from its code and what it calls
-0x0826f9c8,thumb,smr_deliver_timed_out,sms,L1,inferred: from its code and what it calls
+0x04303584,label,sms_last_results,sms,L1,"inferred: the result of the last call of the applications, for each SIM (0x08073d8c)"
+0x04303590,label,sms_only_show,sms,L1,inferred: a byte for each SIM that 0x080742aa sets
+0x04303598,label,sms_only_allowed_numbers,sms,L1,inferred: a byte for each SIM that 0x08079230 gives
+0x0430359a,label,sms_ready,sms,L1,inferred: a byte for each SIM: messages can be used (0x080790dc)
+0x0430359e,label,sms_last_reference,sms,L1,inferred: a byte for each SIM: the reference of the last message sent (0x080790e2)
+0x043035aa,label,sms_memory_choice,sms,L1,"inferred: which memory comes first, for each SIM (0x08074a50)"
+0x0436a8e8,label,sms_waiting_for_sim,sms,L1,"inferred: a message while the SIM card checks it, 0x124 bytes for each SIM (0x080737ae)"
+0x0436ab90,label,sms_being_sent,sms,L1,"inferred: the message being sent, 0x124 bytes for each SIM (0x08077dec)"
+0x0436ecc8,label,nvsms_table,sms,L1,"inferred: whether the phone's messages are loaded, how many places, how many taken, states and references (0x08081038)"
+0x0436ecd8,label,nvsms_reader,sms,L1,"inferred: the function that reads a message, or 0 (0x08081618)"
+0x0436ecdc,label,nvsms_writer,sms,L1,"inferred: the function that writes one, or 0 (0x08081624)"
+0x0436ece0,label,nvsms_most,sms,L1,inferred: a function that nothing was found to call (0x08081630)
+0x0436ece4,label,nvsms_deleter,sms,L1,inferred: a function that nothing was found to call (0x0808163c)
+0x080734e0,thumb,sms_write_req_send,sms,L2,"void (memory, state, *centre, *packet, *when, thread): sends T_P_MN 0x13f1: store a message, in the phone (1) or on the SIM (2); inferred: from its code"
+0x08073554,thumb,sms_submit_record_encode,sms,L3,"void (sim, *record, *packet, own number): makes the packet SMS-SUBMIT from a record of the applications; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080805e2, 0x08078a62; inferred: the rest, from its code"
+0x0807360e,thumb,sms_stk_control_answer,sms,L2,"void (sim, *answer): what the SIM card said of a message to send (51.014 clause 9): sent as it is, sent with another centre or number, or refused, and then only stored as a draft; inferred: from its code"
+0x08073722,thumb,sms_store_reader_set_if,sms,L3,"void (*read): gives the store a function that reads a message (0x08081618), unless it is 0; observed: tools/stack_runs.py ""the phone registers"": calls 0x08074a30; inferred: the rest, from its code"
+0x0807372e,thumb,sms_store_writer_set_if,sms,L3,"void (*write): the same for one that writes (0x08081624); observed: tools/stack_runs.py ""the phone registers"": calls 0x08074a38; inferred: the rest, from its code"
+0x0807373a,thumb,sms_store_most_set_if,sms,L3,"void (*most): the same for one that says how many there can be (0x08081630); observed: tools/stack_runs.py ""the phone registers"": calls 0x08074a40; inferred: the rest, from its code"
+0x08073746,thumb,sms_store_deleter_set_if,sms,L3,"void (*delete): the same for one that deletes (0x0808163c); observed: tools/stack_runs.py ""the phone registers"": calls 0x08074a48; inferred: the rest, from its code"
+0x080737ae,thumb,sms_stk_send_control_ask,sms,L2,"int (sim, *centre, *packet, memory, state, more): has the SIM card check a message of the toolkit first, and keeps it meanwhile (0x0436a8e8, 0x124 bytes for each SIM); 0 if it doesn't check; inferred: from its code"
+0x0807388e,thumb,sms_centre_number_get,sms,L3,"int (sim, *to): the number of the service centre, from the record of parameters in use; 0x100005 without a card, 0x100008 when the card has none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080791ce, 0x08078c00; inferred: the rest, from its code"
+0x080738ec,thumb,sms_stk_message_send,sms,L2,"int (sim, unused, *centre, *packet, pack): sends a message for the SIM toolkit: checks fixed dialling, packs its text in 7 bits if asked to and it fits, and asks the card or sends it (0x13ef); inferred: from its code"
+0x08073b08,thumb,sms_control_ask,sms,L3,"int (sim, *record, memory, state, more): has the SIM card check a message first, and keeps it; 0 if it doesn't check; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x08073b9e,thumb,sms_record_check,sms,L3,"int (sim, to send, *record, *parameters): checks a message and fills in what it lacks from the card's parameters: number, centre, protocol, validity (an hour without any); 0, 0x100000 too long, 8 no centre, 9 no number, 10 no protocol, 11 no validity; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08078dee, 0x08078608; inferred: the rest, from its code"
+0x08073cce,thumb,sms_overwrite_req_send,sms,L2,"void (place, memory, state, *centre, *packet, *when, thread): sends T_P_MN 0x13f2: write a message over another; inferred: from its code"
+0x08073d44,thumb,sms_deliver_record_encode,sms,L2,"void (sim, *record, *packet): makes a packet SMS-DELIVER from a record of the applications; inferred: from its code"
+0x08073d8c,thumb,sms_counts_get,sms,L3,"void (sim, memory, *count, *states): the states of all places, in the phone or on the SIM; keeps the result for the SIM (0x04303584); observed: tools/stack_runs.py ""the phone registers"": calls 0x08074504; inferred: the rest, from its code"
+0x08073db2,thumb,sms_numbers_list_get,sms,L3,"int (sim, memory, *places, *used): how many places there are, and how many are taken; 0x100002 while the card isn't read yet; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08078d5e, 0x08078d0e; inferred: the rest, from its code"
+0x08073e20,thumb,sms_read_req_send,sms,L3,"int (sim, memory, place): sends T_P_MN 0x13ea: read a message; observed: tools/stack_runs.py ""messages come"": returns 0x0; inferred: the rest, from its code"
+0x08073e7c,thumb,sms_result_set_to_assert,sms,L2,void (sim): only keeps 0x100007 as the result; the engineering menu calls it; inferred: from its code
+0x08073e94,thumb,sms_status_write_req_send,sms,L3,"int (sim, memory, place, state): sends T_P_MN 0x13ed: change a message's state, 0 to delete it; observed: tools/stack_runs.py ""messages come"": returns 0x0; inferred: the rest, from its code"
+0x08073ef8,thumb,sms_submit,sms,L3,"int (sim, *record, memory, state, more): what the applications call to send a message: 0x08074340 with the card's parameters; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x080791ce, 0x08074340; inferred: the rest, from its code"
+0x08073f34,thumb,sms_stk_message_submit,sms,L2,"int (sim, unused, *centre, *packet, pack): 0x080738ec, and keeps its result; inferred: from its code"
+0x08073f66,thumb,sms_store,sms,L2,"int (sim, memory, state, *record): what the applications call to store a message of their own: 0x08074480, and keeps its result; inferred: from its code"
+0x08073f8c,thumb,sms_overwrite,sms,L2,"int (sim, place, memory, state, *record): what they call to write one over another: 0x080743da, and keeps its result; inferred: from its code"
+0x08073fb6,thumb,sms_deliver_store,sms,L2,"int (sim, memory, state, *record): what they call to store a message as if it had come: 0x13f1 with a packet SMS-DELIVER; inferred: from its code"
+0x08074026,thumb,sms_centre_number_set,sms,L2,"int (sim, *number): changes the number of the service centre in the record in use; 0x100000 when there is none; inferred: from its code"
+0x0807406a,thumb,sms_returns_100007_07406a,sms,L2,int (void): always 0x100007; the engineering menu calls it; inferred: from its code
+0x08074070,thumb,sms_header_has_ports_check,sms,L3,"int (sim, size, *header, *yes): whether a message's header names applications' ports (0x08077794); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08077794; inferred: the rest, from its code"
+0x080740ac,thumb,sms_memory_available_req_send,sms,L2,"int (sim, room): sends T_P_MN 0x13f4: the phone has room for messages again, or has none; inferred: from its code"
+0x080740f4,thumb,sms_text_pack,sms,L3,"int (sim, has header, alphabet, *header, *text, *to): packs the header and the text of a message (0x080787a8); 0x100003 if it can't be; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x080787a8; inferred: the rest, from its code"
+0x0807413a,thumb,sms_user_data_split,sms,L3,"int (sim, has header, *coding, *packed, *header, *text): takes them apart (0x0807529a); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0807529a; inferred: the rest, from its code"
+0x08074178,thumb,sms_header_read,sms,L3,"int (sim, *header, *elements): cuts a header into its elements (0x080751f8); 0x08074274 frees them; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080741b6,thumb,sms_start,sms,L3,"int (sim): asks for the store of messages to be loaded (0x080749c6); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080749c6; inferred: the rest, from its code"
+0x080741d4,thumb,sms_waiting_indication_ask,sms,L3,"int (sim): has the card's note about waiting voice messages read (CPHS); 0x100002 if it can't; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0807422a,thumb,sms_signal_1674_ask,sms,L2,"int (sim, and three values): the same with 0x1674, which writes; the settings of the service centre ask for it; inferred: from its code"
+0x0807425c,thumb,sms_send_error_get,sms,L2,"*to (*to, sim): why the last message wasn't sent (0x08078d66), for the SIM toolkit; inferred: from its code"
+0x08074274,thumb,sms_header_free,sms,L3,"int (sim, *elements): frees the elements of a header; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080751bc; inferred: the rest, from its code"
+0x080742aa,thumb,sms_flash_flag_set,sms,L3,"int (sim, on): notes whether all messages that come are only shown (0x04303590); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080742c0,thumb,sms_memory_choice_get,sms,L3,"int (sim, *which): where messages that come are kept first; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08074a6a; inferred: the rest, from its code"
+0x080742e2,thumb,sms_send_abort_req_send,sms,L2,int (sim): sends T_P_MN 0x13f6: stop sending; 0x100005 when nothing is being sent; inferred: from its code
+0x08074340,thumb,sms_submit_checked,sms,L3,"int (sim, *record, memory, state, more, *parameters): checks a message and the numbers in it, makes the packet, and sends T_P_MN 0x13ef, or asks the SIM card first; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08073b9e, 0x08073b08, 0x0807736c, 0x08073554; inferred: the rest, from its code"
+0x080743da,thumb,sms_overwrite_checked,sms,L2,"int (sim, place, memory, state, *record): checks it, makes the packet and sends T_P_MN 0x13f2; only the states 3 to 7, those of messages from the phone; inferred: from its code"
+0x08074480,thumb,sms_store_checked,sms,L2,"int (sim, memory, state, *record): checks it, makes the packet and sends T_P_MN 0x13f1; only the states 3 to 7; inferred: from its code"
+0x08074504,thumb,sms_counts_read,sms,L3,"int (sim, memory, *count, *states): copies the states of all places; 0x100006 without a place to put them, 0x100007 when there are none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080785f2, 0x080785c2; inferred: the rest, from its code"
+0x08074598,thumb,sms_ready_notify,sms,L2,void (sim): event 0xa00 of the service 10: messages can be used; inferred: from its code
+0x080745ba,thumb,sms_memory_state_notify,sms,L2,"void (*what): event 0xa01: the phone, the card or both are full; inferred: from its code"
+0x080745c8,thumb,sms_read_result_notify,sms,L3,"void (sim, *message): event 0xa04: a message that was read, in the form of the applications: states 1 and 2 came in, 3 to 7 from the phone, 8 and 9 a report; 0x19 when it can't be read; observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080807ba, 0x08080690; inferred: the rest, from its code"
+0x0807463e,thumb,sms_status_result_notify,sms,L2,void (*result): event 0xa05: a state was changed; inferred: from its code
+0x0807464e,thumb,sms_delete_kind_result_notify,sms,L2,void (*result): event 0xa10: all messages of a kind were deleted; inferred: from its code
+0x0807465e,thumb,sms_send_result_notify,sms,L2,"void (*result): event 0xa08: a message was sent, or why not; inferred: from its code"
+0x0807466e,thumb,sms_store_result_notify,sms,L2,void (*result): event 0xa0a: a message was stored; inferred: from its code
+0x0807467e,thumb,sms_overwrite_result_notify,sms,L2,void (*result): event 0xa0b: one was written over another; inferred: from its code
+0x0807468e,thumb,sms_deliver_notify,sms,L3,"void (sim, *message): event 0xa0c: a message came; observed: tools/stack_runs.py ""messages come"": calls 0x080807ba; inferred: the rest, from its code"
+0x080746c2,thumb,sms_waiting_notify,sms,L2,"void (*what): event 0xa13: voice messages or the like wait, or none any more; inferred: from its code"
+0x080746d2,thumb,sms_report_notify,sms,L2,void (*report): event 0xa07: a report came; inferred: from its code
+0x080746e2,thumb,sms_parameters_read_notify,sms,L2,void (*result): event 0xa0d: the parameters of messages were read; inferred: from its code
+0x080746f2,thumb,sms_parameters_write_result_notify,sms,L2,void (*result): event 0xa0e: they were written; inferred: from its code
+0x08074702,thumb,sms_memory_available_result_notify,sms,L2,void (*result): event 0xa12: the network was told that there is room; inferred: from its code
+0x08074864,thumb,sms_status_table_clear,sms,L2,"void (*table): frees a table of states: how many places, how many taken, their states and references; inferred: from its code"
+0x080749c6,thumb,sms_nv_load_ask,sms,L3,"void (sim): sends T_P_NVSMS 0x1424: load the states of the phone's messages; observed: tools/stack_runs.py ""the phone registers"": calls 0x080813a6; inferred: the rest, from its code"
+0x08074a2e,thumb,sms_state_clear,sms,L2,void (sim): a jump to 0x0807488e; inferred: from its code
+0x08074a30,thumb,sms_store_reader_set,sms,L3,"void (*read): a jump to 0x08081618; observed: tools/stack_runs.py ""the phone registers"": calls 0x08081618; inferred: the rest, from its code"
+0x08074a38,thumb,sms_store_writer_set,sms,L3,"void (*write): a jump to 0x08081624; observed: tools/stack_runs.py ""the phone registers"": calls 0x08081624; inferred: the rest, from its code"
+0x08074a40,thumb,sms_store_most_set,sms,L3,"void (*most): a jump to 0x08081630; observed: tools/stack_runs.py ""the phone registers"": calls 0x08081630; inferred: the rest, from its code"
+0x08074a48,thumb,sms_store_deleter_set,sms,L3,"void (*delete): a jump to 0x0808163c; observed: tools/stack_runs.py ""the phone registers"": calls 0x0808163c; inferred: the rest, from its code"
+0x08074a50,thumb,sms_memory_choice_set,sms,L3,"int (sim, which): writes item 0x1a and keeps it (0x043035aa); observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x080802e8; inferred: the rest, from its code"
+0x08074a6a,thumb,sms_memory_choice_read,sms,L2,"void (sim, *which): what 0x08074a50 kept; inferred: from its code"
+0x08074a74,thumb,sms_ready_set,sms,L2,"void (sim, source): messages can be handled now, state 1; for 0 the last reference and whether the phone was full come from the phone's own item, else from the card; inferred: from its code"
+0x08074aec,thumb,sms_status_table_alloc,sms,L3,"void (places, *table): makes an empty table of states; observed: tools/stack_runs.py ""the phone registers"": calls 0x08074864; inferred: the rest, from its code"
+0x08074b0c,thumb,sms_memory_state_find,sms,L3,"int (sim, *what): which memory is full: 0 the phone, 1 the card, 2 both, 3 none; gives whether there is room anywhere; observed: tools/stack_runs.py ""no room for a message until one is deleted"": returns 0x0, 0x1 and calls 0x080816a0; inferred: the rest, from its code"
+0x08074b9a,thumb,sms_memory_state_note,sms,L3,"void (sim, tell): notes that, and tells the applications when it changed; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x08074b0c, 0x080745ba; inferred: the rest, from its code"
+0x08074bd6,thumb,sms_memory_available_tell,sms,L3,"void (sim): has the network told that there is room (0x4103, RP-SMMA), which it may have messages for; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x080cc7b8; inferred: the rest, from its code"
+0x08074c14,thumb,sms_sim_info_take,sms,L3,"int (*signal, *mn): 0x135a: how many messages the card has room for: reads the first one; with none or an error the card is done; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08074aec; inferred: the rest, from its code"
+0x08074ce8,thumb,sms_address_decode,sms,L3,"int (*bytes, *number): an address by its type and plan; one of letters is unpacked from 7 bits; 0 for an unknown type; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08074db4,thumb,sms_service_centre_decode,sms,L3,"int (*bytes, *at, *number): the number of the service centre, whose length counts bytes; 0 when it is longer than 12; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08074ce8; inferred: the rest, from its code"
+0x08074e8c,thumb,sms_address_at_decode,sms,L3,"int (*bytes, *at, *number): the same into the applications' form; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x1 and calls 0x08080838; inferred: the rest, from its code"
+0x08074eae,thumb,sms_parameters_record_decode,sms,L3,"void (*bytes, *parameters): reads a record of the card's message parameters (51.011 10.5.6): name, number, centre, protocol, validity; an unknown protocol becomes 0; observed: tools/stack_runs.py ""the phone registers"": calls 0x08080bc2, 0x08074db4, 0x08080838; inferred: the rest, from its code"
+0x08074fd2,thumb,sms_parameters_take,sms,L3,"int (*signal, *mn): 0x135b: a record of them was read: keeps it and reads the next one, or answers the applications; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08074eae, 0x081f4c5c; inferred: the rest, from its code"
+0x08075080,thumb,sms_used_count_change,sms,L3,"int (sim, *table, how): counts a place more (0), less (1) or none (2) as taken; 0 when that is more than there are; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080750d4,thumb,sms_status_take,sms,L3,"void (sim, result, place, *record): keeps the state of a place on the card, and reads the next one; after the last one messages are ready; observed: tools/stack_runs.py ""the phone registers"": calls 0x08075080, 0x081f4c5c, 0x080813cc, 0x08074598; inferred: the rest, from its code"
+0x080751bc,thumb,sms_header_free_elements,sms,L2,void (*elements): frees the elements of a header and clears them; inferred: from its code
+0x0807529a,thumb,sms_user_data_read,sms,L3,"int (has header, *coding, *packed, *header, *text): takes the user data apart: header, and text of 7 bits unpacked from where the header ends, or bytes; 0xb0 for a length that can't be; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x080751bc; inferred: the rest, from its code"
+0x080753c8,thumb,sms_user_data_at_read,sms,L3,"int (*bytes, *coding, at, has header, *header): the same from a place in a packet; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0807529a; inferred: the rest, from its code"
+0x0807548c,thumb,sms_validity_field_read,sms,L2,"void (*bytes, *at, format, *validity): the validity by its format: none, 1 skipped, 2 relative, 3 a time; inferred: from its code"
+0x08075630,thumb,sms_submit_decode,sms,L3,"int (own number, *packet, *record): reads a packet SMS-SUBMIT: flags, reference, number, protocol, coding, validity, text (23.040 9.2.2.2); observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08074e8c, 0x0807548c, 0x080753c8; inferred: the rest, from its code"
+0x080758e2,thumb,sms_header_has_waiting_note,sms,L2,"int (sim, *record): whether the header of a message says that something waits (element 1); inferred: from its code"
+0x08075950,thumb,sms_message_waiting_find,sms,L3,"int (sim, *record, scheme's word): finds what waits: from the header's element 1, from a sender of two letters as CPHS has it, or from the coding; fills in kind and number; observed: tools/stack_runs.py ""messages come"": returns 0x1 and calls 0x08074178, 0x08074274; inferred: the rest, from its code"
+0x08075a94,thumb,sms_deliver_decode,sms,L3,"int (sim, *packet, *record, *keep, own time): reads a packet SMS-DELIVER (23.040 9.2.2.1); with own time it first writes the phone's clock over the network's; 0xc3 for a bad number, 0xb0 for a bad length; a message of the kind 0x40 isn't to be kept; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08080838, 0x080753c8, 0x08075950; inferred: the rest, from its code"
+0x08075d48,thumb,sms_deliver_or_report_decode,sms,L3,"int (sim, *packet, *record): by its kind a message (0x08075a94) or a report (0x08075730); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08075a94; inferred: the rest, from its code"
+0x08075dac,thumb,sms_sim_record_decode,sms,L3,"void (sim, *record of the card, *record, *state): reads a message of the card (51.011 10.5.3) of any kind; observed: tools/stack_runs.py ""the phone registers"": calls 0x08074db4, 0x08080838, 0x08075d48; inferred: the rest, from its code"
+0x08075e52,thumb,sms_sim_record_note,sms,L3,"void (sim, result, place, *record): reads a place of the card, and tells the applications; observed: tools/stack_runs.py ""the phone registers"": calls 0x08075dac, 0x080745c8; inferred: the rest, from its code"
+0x08075f06,thumb,sms_sim_read_take,sms,L3,"int (*signal, *mn): 0x135c: a place of the card was read: for the applications, and while the card is read at the start also for the table; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08075e52, 0x080750d4; inferred: the rest, from its code"
+0x08075f3c,thumb,sms_store_waiting_count_lower,sms,L2,"void (sim, *count): one message less is being stored; inferred: from its code"
+0x08075f48,thumb,sms_deliver_error_report_make,sms,L2,"void (cause, *report): an SMS-DELIVER-REPORT with a cause of failure, such as 0xd3 for full (23.040 9.2.2.1a); inferred: from its code"
+0x08075f82,thumb,sms_status_file_write,sms,L2,"void (sim, last reference, full): keeps the last reference and whether messages were turned down: on the card (51.011 10.5.7), or in the phone's item; inferred: from its code"
+0x08075fa6,thumb,sms_store_result_note,sms,L3,"void (sim, result, place, memory): event 0xa0a from its parts; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0807466e; inferred: the rest, from its code"
+0x08075fbe,thumb,sms_waiting_indication_note,sms,L2,"int (sim, kind, what, number): tells the applications what waits (0xa13), and has it kept on the card; inferred: from its code"
+0x0807605c,thumb,sms_deliver_note,sms,L3,"void (sim, result, place, memory, *record): event 0xa0c from its parts; observed: tools/stack_runs.py ""messages come"": calls 0x0807468e; inferred: the rest, from its code"
+0x08076090,thumb,sms_sim_write_result,sms,L3,"void (sim, *signal): a message or a report is on the card: tells the applications, and the network that it was taken; if it failed refuses it, with the cause 22 when the phone is full too; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x0807605c, 0x080cc71e, 0x08075080, 0x08075f3c; inferred: the rest, from its code"
+0x080762c0,thumb,sms_sim_write_cnf,sms,L3,"int (*signal, *mn): 0x135d: a message was written on the card: 0x080792fe for one of the phone, 0x08076090 for one that came; observed: tools/stack_runs.py ""no room for a message until one is deleted"": returns 0x0 and calls 0x08076090, 0x08074b9a; inferred: the rest, from its code"
+0x08076318,thumb,sms_sim_overwrite_cnf,sms,L2,"int (*signal, *mn): 0x135f: one was written over another on the card: counts, and event 0xa0b; inferred: from its code"
+0x080763f8,thumb,sms_delete_next_of_kind,sms,L2,"int (sim, place): deletes the next message of the kind on the card, from the last place down; 1 when none is left; inferred: from its code"
+0x08076462,thumb,sms_sim_status_set_cnf,sms,L3,"int (*signal, *mn): 0x1360: the state of a place on the card was changed; after deleting tells the network that there is room, and goes on with the next of the kind; observed: tools/stack_runs.py ""no room for a message until one is deleted"": returns 0x0 and calls 0x08075080, 0x08074bd6, 0x08074b9a, 0x0807463e; inferred: the rest, from its code"
+0x080765a6,thumb,sms_sim_status_write_cnf,sms,L3,"int (*signal, *mn): 0x1364: the last reference is on the card; if not, it goes into the phone's item; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x080765c4,thumb,sms_sim_parameters_write_cnf,sms,L2,"int (*signal, *mn): 0x1365: the message parameters are on the card: keeps them, event 0xa0e; inferred: from its code"
+0x08076616,thumb,sms_sim_download_answer,sms,L2,"int (*signal, *mn): 0x13a3: what the SIM card said of a message for it (51.014 clause 7): taken, with data of its own, or refused with the cause 0xd4 busy or 0xd5; inferred: from its code"
+0x0807669e,thumb,sms_read_req,sms,L3,"int (*signal, *mn): 0x13ea: reads a message from the phone (0x1425) or the card; event 0xa04 says why not; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08081208; inferred: the rest, from its code"
+0x08076716,thumb,sms_store_record_decode,sms,L3,"void (sim, *record of the store, *record): reads a message that came, from the phone's store; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x08074db4, 0x08080838, 0x08075d48; inferred: the rest, from its code"
+0x08076840,thumb,sms_delete_kind_refused,sms,L2,"int (*signal, *mn): 0x13eb before messages are ready: event 0xa10 with the result 4; inferred: from its code"
+0x0807685e,thumb,sms_status_change_is_allowed,sms,L3,"int (old, new): whether a message's state may change so: not from one of the phone's (3 to 7) to one that came (1, 2, 8, 9), nor back; observed: tools/stack_runs.py ""messages come"": returns 0x1; inferred: the rest, from its code"
+0x080768ae,thumb,sms_status_write_req,sms,L3,"int (*signal, *mn): 0x13ed: changes the state in the phone (0x1429) or on the card; event 0xa05 says why not; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x080793ca; inferred: the rest, from its code"
+0x08076918,thumb,sms_delete_kind_req,sms,L2,"int (*signal, *mn): 0x13eb: deletes all messages of a kind on the card; 4 while that goes on, 7 in the phone; nothing was found that sends it; inferred: from its code"
+0x08076982,thumb,sms_parts_read,sms,L3,"int (*reference, *parts, *part, *header): which part of a long message this is: element 0, or 8 with 16 bits (23.040 9.2.3.24.1); 0 for a whole one; observed: tools/stack_runs.py ""a long one to its own number"": returns 0x1 and calls 0x080751bc; inferred: the rest, from its code"
+0x08076a3c,thumb,sms_record_with_centre_make,sms,L2,"void (*centre, *packet, *record): a record of the card, 0xaf bytes: centre, packet, the rest 0xff; inferred: from its code"
+0x08076a92,thumb,sms_sim_write_ask,sms,L3,"void (sim, *centre, *packet, state): has a message written on the card, with what part of which it is; a report becomes the state 1 or 2; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x08076a3c, 0x08075dac, 0x08076982; inferred: the rest, from its code"
+0x08076b10,thumb,sms_free_sim_place_find,sms,L3,"int (sim, *place, more): a free place on the card, if that many more are free as well; observed: tools/stack_runs.py ""no room for a message until one is deleted"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x08076eee,thumb,sms_store_write_cnf,sms,L3,"int (*signal): 0x1417: a message is in the phone's store: event 0xa0a; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08075fa6, 0x08074b9a; inferred: the rest, from its code"
+0x08076f24,thumb,sms_overwrite_req,sms,L2,"int (*signal, *mn): 0x13f2: writes a message over another in the phone (0x1427) or on the card; inferred: from its code"
+0x08077010,thumb,sms_store_overwrite_cnf,sms,L2,int (*signal): 0x1418: that is done: event 0xa0b; inferred: from its code
+0x08077054,thumb,sms_time_encode,sms,L2,"void (*time, *packet): puts a time into a packet, digits turned around; inferred: from its code"
+0x08077124,thumb,sms_address_to_centre_encode,sms,L2,"void (*number, *to): a number with its type and plan, letters packed in 7 bits, as the service centre has it; inferred: from its code"
+0x080771cc,thumb,sms_address_encode,sms,L3,"void (*number, *packet): puts a number into a packet, with its length in digits (23.040 9.1.2.5); observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x08077124; inferred: the rest, from its code"
+0x0807724e,thumb,sms_report_encode,sms,L3,"void (*report, *packet): a packet SMS-STATUS-REPORT: reference, number, both times, state (23.040 9.2.2.3); observed: tools/stack_runs.py ""it sends a message, and gets a report"": calls 0x080805b4, 0x080771cc, 0x08077054; inferred: the rest, from its code"
+0x080772be,thumb,sms_centre_record_encode,sms,L2,"void (*to, *number): the centre's number for a record: type, plan, digits; inferred: from its code"
+0x080772d8,thumb,sms_report_store_write_begin,sms,L3,"void (sim, state, *report, *centre, place): makes a record of a report and sends T_P_NVSMS 0x142c; observed: tools/stack_runs.py ""it sends a message, and gets a report"": calls 0x080772be, 0x0807724e, 0x08081762, 0x080814de; inferred: the rest, from its code"
+0x0807736c,thumb,sms_centre_encode,sms,L3,"void (*number, *to): the centre's number with its length, 0 without one; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080805b4, 0x08077124; inferred: the rest, from its code"
+0x080773ae,thumb,sms_report_sim_write_begin,sms,L2,"void (sim, state, *report, *centre): has a report written on the card, and waits for that; inferred: from its code"
+0x0807741c,thumb,sms_centre_decode_raw,sms,L2,"void (*bytes, *number): the centre's number; an unknown type or plan becomes 0; inferred: from its code"
+0x080774c2,thumb,sms_centre_decode,sms,L3,"void (*number, *bytes): the same into the applications' form; observed: tools/stack_runs.py ""messages come"": calls 0x0807741c, 0x08080838; inferred: the rest, from its code"
+0x080774f4,thumb,sms_report_take,sms,L3,"void (sim, *signal): a report came: reads it (0x08075730) and has it stored, or only shown; one that can't be read is refused; observed: tools/stack_runs.py ""it sends a message, and gets a report"": calls 0x080774c2, 0x08080cca, 0x080794a8; inferred: the rest, from its code"
+0x080775d6,thumb,sms_waiting_bits_make,sms,L2,"void (*coding, *byte): a coding byte from class and alphabet; inferred: from its code"
+0x0807761e,thumb,sms_waiting_bits_put,sms,L2,"void (*coding, *packet): puts that byte into a packet, behind its number; inferred: from its code"
+0x0807766a,thumb,sms_store_place_choose,sms,L3,"int (sim, coding, where first, *shown, *stored, *order): whether a message that came is shown, stored or both, and where first, by its class: 0 is shown, 1 goes into the phone, 2 on the card (23.038 clause 4); observed: tools/stack_runs.py ""messages come"": returns 0x1 and calls 0x080795d0; inferred: the rest, from its code"
+0x08077794,thumb,sms_header_has_ports,sms,L3,"int (size, *header, unused, size): whether one of the elements is 4 or 5, a port of an application (23.040 9.2.3.24.3); observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08077acc,thumb,sms_deliver_take,sms,L3,"void (sim, *signal): a message came: reads it; one for the SIM card goes there (51.014 clause 7), an empty one of the kind 0x40 is only acknowledged (23.040 9.2.3.9), others go to 0x080777f0; one that can't be read is refused; observed: tools/stack_runs.py ""messages come"": calls 0x080774c2, 0x08075a94; inferred: the rest, from its code"
+0x08077c70,thumb,sms_deliver_ind,sms,L3,"int (*signal, *mn): 0x1420: a packet came: 0 and 3 a message (0x08077acc), 2 a report (0x080774f4), others are refused; before messages are ready it is refused as if the phone were full; observed: tools/stack_runs.py ""a long one to its own number"": returns 0x0 and calls 0x08077acc, 0x080774f4; inferred: the rest, from its code"
+0x08077ce4,thumb,sms_sent_store,sms,L3,"void (sim, state, reference): stores the message that was sent, or couldn't be, where the applications asked for it; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x08075630, 0x08081762, 0x0808124a; inferred: the rest, from its code"
+0x08077db6,thumb,sms_send_failed_note,sms,L3,"void (sim, how, reference, why, cause): event 0xa08, and keeps the error for the SIM toolkit; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0807465e; inferred: the rest, from its code"
+0x08077dec,thumb,sms_send_request_keep,sms,L3,"void (sim, memory, *centre, *packet, *when, state, more): keeps a message while it is sent, to send it again (0x0436ab90, 0x124 bytes for each SIM); observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x08081648; inferred: the rest, from its code"
+0x08077e64,thumb,sms_send_req,sms,L3,"int (*signal, *mn): 0x13ef: sends a message: keeps it, and 0x4102 to T_P_SMR; without a network it is stored as a draft, and event 0xa08 says so; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x081f61b2, 0x08077dec, 0x08080c7e, 0x080cc690; inferred: the rest, from its code"
+0x08077f42,thumb,sms_command_send_req,sms,L2,"int (*signal, *mn): 0x13f0: the same for a packet that isn't kept, as an SMS-COMMAND; nothing was found that sends it; inferred: from its code"
+0x08077fd8,thumb,sms_send_refused,sms,L2,"int (*signal, *mn): 0x13ef and 0x13f0 while another message is being sent: event 0xa08 with 4; inferred: from its code"
+0x08078014,thumb,sms_memory_available_req,sms,L2,"int (*signal, *mn): 0x13f4: notes whether there is room, and has the network told; event 0xa12 when that isn't possible; inferred: from its code"
+0x0807808e,thumb,sms_validity_encode,sms,L2,"void (seconds, *byte): the validity of a message as a byte, the other way round than 0x08074cb4; inferred: from its code"
+0x080780ec,thumb,sms_centre_field_encode,sms,L2,"void (*number, *to, is centre): a number in a field of 12 bytes of the message parameters; inferred: from its code"
+0x0807812e,thumb,sms_parameters_record_encode,sms,L2,"void (*bytes, *parameters): a record of the message parameters, the other way round than 0x08074eae; inferred: from its code"
+0x080781c6,thumb,sms_parameters_write_req,sms,L2,"int (*signal, *mn): 0x13f5: writes a record of them on the card, or only in the phone when the card has none; nothing was found that sends it; inferred: from its code"
+0x08078260,thumb,sms_parameters_write_refused,sms,L2,"int (*signal, *mn): 0x13f5 before messages are ready: event 0xa0e with 9; inferred: from its code"
+0x0807827e,thumb,sms_retry_timer_out,sms,L2,"void (sim): the time to try again is over: sends the message kept once more, and counts; inferred: from its code"
+0x080782c2,thumb,sms_retry_timer_start,sms,L2,"void (sim, ms): starts the timer for that, which it makes first if it isn't there; inferred: from its code"
+0x08078308,thumb,sms_result_ind,sms,L3,"int (*signal, *mn): 0x1421: what became of a message or of the note that there is room. Sent: counts the reference, stores the message, event 0xa08. Not sent: tries again after 2 s, up to 5 times, when the radio failed, or after 11.5 s, twice, where that makes sense (0x080795e2); else a draft and the reason; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08077db6, 0x08075f82, 0x08077ce4; inferred: the rest, from its code"
+0x08078534,thumb,sms_report_store_cnf,sms,L3,"int (*signal): 0x141d: a report is in the phone's store: event 0xa07, and the network hears that it was taken, or not; observed: tools/stack_runs.py ""it sends a message, and gets a report"": returns 0x0 and calls 0x080746d2, 0x08074b9a, 0x080cc71e; inferred: the rest, from its code"
+0x080785c2,thumb,sms_store_counts_get,sms,L3,"void (sim, *count, **states): the phone's table of states; observed: tools/stack_runs.py ""the phone registers"": calls 0x080815f6; inferred: the rest, from its code"
+0x080785ce,thumb,sms_sim_counts_get,sms,L2,"int (sim, *count, **states): the card's table of states; 0x100002 while it isn't read; inferred: from its code"
+0x080785f2,thumb,sms_store_capacity_get,sms,L3,"int (sim, *usable): whether the phone's store is loaded, else 0x10000d; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08081648; inferred: the rest, from its code"
+0x08078608,thumb,sms_parameters_record_get,sms,L2,"void (sim, **record, number): where a record of the message parameters is, 0xe0 bytes each; inferred: from its code"
+0x08078622,thumb,sms_deliver_store_cnf,sms,L3,"int (*signal): 0x141c: a message that came is in the phone's store: event 0xa0c, the network hears that it was taken, or not, and what waits is told; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x0807605c, 0x080cc71e, 0x08074b9a; inferred: the rest, from its code"
+0x080786a8,thumb,sms_store_status_cnf,sms,L3,"int (*signal): 0x141a: a state in the phone's store was changed: event 0xa05; after deleting has the network told that there is room; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08074b9a, 0x0807463e; inferred: the rest, from its code"
+0x08078706,thumb,sms_store_space_ind,sms,L2,int (*signal): 0x141f: there is room again: tells the network for each SIM that turned a message down; nothing was found that sends it; inferred: from its code
+0x0807874c,thumb,sms_coding_encode,sms,L2,"void (*coding, *packet): the coding byte: alphabet, and class with 0x10, or 0xf0 for a message that says what waits; inferred: from its code"
+0x080787a8,thumb,sms_user_data_pack,sms,L3,"int (has header, alphabet, *header, *text, *to): packs header and text into user data of at most 140 bytes: 7 bits from the next whole letter after the header (23.040 9.2.3.24), or bytes; 0 for another alphabet; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x0807898e,thumb,sms_user_data_append,sms,L3,"int (alphabet, *header and text, *packet): puts that into a packet; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x1 and calls 0x080787a8; inferred: the rest, from its code"
+0x080789e2,thumb,sms_user_data_is_too_long,sms,L2,int (*record): 1 when header and text take more than 160 bytes; inferred: from its code
+0x08078a62,thumb,sms_submit_encode,sms,L3,"void (sim, *record, *packet, next reference): makes a packet SMS-SUBMIT: flags, reference, number, protocol, coding, validity, text (23.040 9.2.2.2); observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080805b4, 0x080771cc, 0x0807874c, 0x0807808e; inferred: the rest, from its code"
+0x08078b5e,thumb,sms_deliver_encode,sms,L2,"void (*record, *packet): makes a packet SMS-DELIVER (23.040 9.2.2.1); inferred: from its code"
+0x08078c00,thumb,sms_parameters_centre_get,sms,L3,"int (sim, *to, record): the service centre's number in a record of the parameters; 0 without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08078c32,thumb,sms_parameters_centre_set,sms,L2,"int (sim, *number, record): changes it there, and writes the record on the card if the card has them; inferred: from its code"
+0x08078ce6,thumb,sms_sim_capacity_get,sms,L2,"int (sim, *places): how many messages the card has room for; 0x100002 while it isn't read; inferred: from its code"
+0x08078d0e,thumb,sms_sim_status_list_get,sms,L3,"int (sim, *places, *used): that and how many are taken; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08078d32,thumb,sms_is_busy_or_unready,sms,L2,int (sim): whether messages are going either way; inferred: from its code
+0x08078d4a,thumb,sms_store_capacity_get_2,sms,L2,"int (sim, *places): how many the phone has room for; 0x100002 while it isn't loaded; inferred: from its code"
+0x08078d5e,thumb,sms_store_status_list_get,sms,L3,"int (*places, *used): a jump to 0x080816b8; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x080816b8; inferred: the rest, from its code"
+0x08078d66,thumb,sms_send_error_read,sms,L2,"*to (*to, sim): what 0x08077db6 kept: reason and cause; inferred: from its code"
+0x08078d74,thumb,sms_store_ready_ind,sms,L3,"int (*signal): 0x1415: the phone's store is loaded: event 0xa00 for each SIM whose card is read, and the network is told that there is room if it has to be; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08078dd6,thumb,sms_sim_state_end,sms,L3,"void (sim): frees the card's table; messages aren't ready; observed: tools/stack_runs.py ""the phone registers"": calls 0x08074864; inferred: the rest, from its code"
+0x08078dee,thumb,sms_address_is_valid,sms,L3,"int (*number): whether a number has at most 10 bytes; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x1; inferred: the rest, from its code"
+0x08078e3c,thumb,sms_stk_user_data_read,sms,L2,"void (has header, *coding, *user data, *header, *text): takes the user data of a toolkit's message apart; its text may be packed or 8 bits a letter; inferred: from its code"
+0x08078f74,thumb,sms_stk_submit_decode,sms,L2,"void (*reference, *packet, *record, size): reads the packet SMS-SUBMIT of the SIM toolkit, whose text may not be packed although it says so; inferred: from its code"
+0x080790dc,thumb,sms_is_ready,sms,L2,int (sim): whether messages can be used (0x0430359a); inferred: from its code
+0x080790e2,thumb,sms_reference_get,sms,L2,int (sim): the reference of the last message (0x0430359e); inferred: from its code
+0x080790ea,thumb,sms_send_abort_req,sms,L2,"int (*signal, *mn): 0x13f6: stops sending: while it waits to try again the message becomes a draft at once; else T_P_SMR is told (0x4105); inferred: from its code"
+0x0807916c,thumb,sms_is_sending,sms,L2,int (sim): whether a message is being sent; inferred: from its code
+0x08079184,thumb,sms_is_ready_2,sms,L2,int (sim): the same as 0x080790dc; inferred: from its code
+0x0807918a,thumb,sms_parameters_alloc,sms,L2,"void (sim, records, only in the phone): makes room for the card's message parameters; inferred: from its code"
+0x080791ce,thumb,sms_parameters_record_in_use_get,sms,L3,"int (sim): the number of the record in use, at most how many there are; 0 for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080791e4,thumb,sms_deliver_answer_req,sms,L2,"int (*signal, *mn): 0x13f7: the applications' answer to a message that was only shown: taken, or refused with a cause; nothing was found that sends it; inferred: from its code"
+0x08079230,thumb,sms_only_allowed_numbers_get,sms,L3,"int (sim): a flag for each SIM (0x04303598) that 0x08073752 asks for before it checks the numbers of a message; nothing in this layer sets it; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x08079238,thumb,bcd_swapped_to_number,sms,L2,"void (byte, *number): two digits turned around, as in a time; 99 when it isn't one; inferred: from its code"
+0x08079250,thumb,sms_sim_submit_record_note,sms,L2,"void (sim, *record of the card, *record, *state): reads a place of the card that should have a message of the phone; its kind decides what it is; inferred: from its code"
+0x080792fe,thumb,sms_sim_write_sent_cnf,sms,L2,"void (sim, *signal): a message of the phone is on the card: counts it, event 0xa0a; inferred: from its code"
+0x0807935c,thumb,sms_status_is_of_kind,sms,L2,"int (sim, kind, state): whether a state is of the kind to delete: 0 read, 1 unread, 2 sent, 3 drafts, 4 all that came, 5 all of the phone, 6 all; inferred: from its code"
+0x080793ca,thumb,sms_sim_status_write_begin,sms,L3,"void (sim, *signal): changes a state on the card, if that is allowed; observed: tools/stack_runs.py ""messages come"": calls 0x0807685e; inferred: the rest, from its code"
+0x0807943c,thumb,sms_free_place_find_in_order,sms,L3,"int (sim, by, more, waiting, *count): a free place in the phone, counting those already promised to both SIMs; the first SIM's from the front, the other's from the back; observed: tools/stack_runs.py ""messages come"": returns 0x1 and calls 0x0808170c; inferred: the rest, from its code"
+0x080794a8,thumb,sms_report_store_begin,sms,L3,"void (sim, *report, *centre): finds a place for a report and has it stored in the phone or on the card; refuses it with the cause 22 when both are full; observed: tools/stack_runs.py ""it sends a message, and gets a report"": calls 0x080772d8; inferred: the rest, from its code"
+0x0807955e,thumb,sms_report_show,sms,L2,"void (sim, *report, *packet): a report that isn't stored: event 0xa07, and waits for the applications' answer, or says at once that it was taken; inferred: from its code"
+0x080795d0,thumb,sms_sim_is_first,sms,L3,"int (sim): whether messages go on the SIM card first; observed: tools/stack_runs.py ""messages come"": returns 0x1; inferred: the rest, from its code"
+0x080795e2,thumb,sms_retry_is_allowed,sms,L2,"int (sim, kind, cause): whether to send a message again: not after two times, not once the user stopped it, not on a listed or a test network, and not after causes that will stay, such as 1, 8, 21, 27 to 30, 38, 50, 69, 81, 95 to 97, 99, 111 (24.011 table 8.4); inferred: from its code"
+0x08079688,thumb,text_to_gsm_7_with_flags,sms,L2,"int (*to, room, *from, size): letters into the GSM's alphabet, with an escape for brackets, backslash, tilde and the like; how many it made; inferred: from its code"
+0x08079742,thumb,bits_shift_right,sms,L2,"void (*to, *from, letters, bits): shifts packed text by some bits; inferred: from its code"
+0x08081038,thumb,nvsms_store_init_req,sms,L3,"int (*signal): 0x1424: loads the states of all messages and answers 0x1415; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08081068,thumb,nvsms_store_read_req,sms,L3,"int (*signal): 0x1425: reads a message and answers 0x1416 with it; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x080810e6,thumb,nvsms_store_write_req,sms,L3,"int (*signal): 0x1426: writes a message, notes its state and reference, and answers 0x1417; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08075080, 0x08075f3c; inferred: the rest, from its code"
+0x08081178,thumb,nvsms_store_overwrite_req,sms,L2,"int (*signal): 0x1427: writes a message over another, and answers 0x1418; inferred: from its code"
+0x08081208,thumb,nvsms_store_read_req_send,sms,L3,"int (sim, place, thread): sends T_P_NVSMS 0x1425; 1 while the store isn't loaded; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0; inferred: the rest, from its code"
+0x0808124a,thumb,nvsms_store_write_req_send,sms,L2,"void (wait, place, state, *record, thread): sends T_P_NVSMS 0x1426; inferred: from its code"
+0x0808128c,thumb,nvsms_store_overwrite_req_send,sms,L2,"int (wait, place, state, *record, thread): sends T_P_NVSMS 0x1427; 7 while the store isn't loaded, 0x15 for a place that isn't there; inferred: from its code"
+0x08081306,thumb,nvsms_store_status_req_send,sms,L3,"int (sim, place, state, thread): sends T_P_NVSMS 0x1429; 1, 0x15 or 0x10 when the state may not change so; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x0807685e; inferred: the rest, from its code"
+0x0808136c,thumb,nvsms_store_status_req,sms,L3,"int (*signal): 0x1429: changes a message's state, and answers 0x141a; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0 and calls 0x08081778; inferred: the rest, from its code"
+0x080813a6,thumb,nvsms_store_init_req_send,sms,L2,"void (how, thread): sends T_P_NVSMS 0x1424; inferred: from its code"
+0x080813cc,thumb,nvsms_is_loaded,sms,L3,"int (void): whether the states of the phone's messages are loaded (0x0436ecc8); observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x080813d2,thumb,nvsms_deliver_write_req_send,sms,L2,"void (wait, place, unused, *record, *message, thread): sends T_P_NVSMS 0x142b: a message that came, as it is stored and as it is told; inferred: from its code"
+0x08081436,thumb,nvsms_deliver_write_req,sms,L3,"int (*signal): 0x142b: writes it as unread, and answers 0x141c; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x08075080, 0x08075f3c; inferred: the rest, from its code"
+0x080814de,thumb,nvsms_report_write_req_send,sms,L2,"void (sim, wait, place, *report, *record, thread): sends T_P_NVSMS 0x142c: the same for a report; inferred: from its code"
+0x0808152e,thumb,nvsms_report_write_req,sms,L3,"int (*signal): 0x142c: writes it with the state 9, and answers 0x141d; observed: tools/stack_runs.py ""it sends a message, and gets a report"": returns 0x0 and calls 0x08075080, 0x08075f3c; inferred: the rest, from its code"
+0x080815ce,thumb,nvsms_capacity_get,sms,L2,int (*places): how many messages the store has room for; 0 while it isn't loaded; inferred: from its code
+0x080815f6,thumb,nvsms_counts_get,sms,L2,"void (*places, **states): where the table of states is; inferred: from its code"
+0x08081618,thumb,nvsms_reader_set,sms,L2,"void (*read): keeps the function that reads a message (0x0436ecd8), unless it is 0; inferred: from its code"
+0x08081624,thumb,nvsms_writer_set,sms,L2,void (*write): keeps the one that writes (0x0436ecdc); inferred: from its code
+0x08081630,thumb,nvsms_most_set,sms,L2,void (*most): keeps one (0x0436ece0) that nothing was found to call; inferred: from its code
+0x0808163c,thumb,nvsms_deleter_set,sms,L2,void (*delete): keeps one (0x0436ece4) that nothing was found to call; inferred: from its code
+0x08081648,thumb,nvsms_ready_get,sms,L3,"int (*usable): whether the store is loaded, and whether it can be used; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08081662,thumb,nvsms_free_place_find,sms,L2,"int (*place, more): a free place, if more than that many are free; inferred: from its code"
+0x080816a0,thumb,nvsms_is_full,sms,L3,"int (void): whether no place is free; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x080816b8,thumb,nvsms_status_list_get,sms,L3,"int (*places, *used): how many places there are and how many are taken; 0x100002 while the store isn't loaded; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0808170c,thumb,nvsms_free_place_find_in_order,sms,L3,"int (*place, from the front, more): a free place from the front or the back, if that many more are free; observed: tools/stack_runs.py ""messages come"": returns 0x1; inferred: the rest, from its code"
+0x08081762,thumb,nvsms_status_place_set,sms,L2,"void (place, state): notes a state before the message is written, so that nobody else takes the place; inferred: from its code"
+0x0808176c,thumb,nvsms_status_place_clear,sms,L2,void (place): the place is free again; inferred: from its code
+0x08081778,thumb,nvsms_status_change,sms,L3,"int (place, state): reads a message, changes its state and writes it back; a report's 8 and 9 are written as 1 and 2; 0 if it can't; observed: tools/stack_runs.py ""it sends a message, and gets a report"": returns 0x1 and calls 0x08075080; inferred: the rest, from its code"
+0x080cc690,thumb,smr_send_req_send,sms,L2,"void (sim, unused, *centre, *packet, commercial, more): sends T_P_SMR 0x4102: send a message; inferred: from its code"
+0x080cc71e,thumb,smr_deliver_accept_send,sms,L2,"void (sim): sends T_P_SMR 0x4104: a message that came was taken, with an empty report; inferred: from its code"
+0x080cc764,thumb,smr_deliver_reject_send,sms,L2,"void (sim, cause, *report): sends T_P_SMR 0x4104: it was refused, with a cause; inferred: from its code"
+0x080cc7b8,thumb,smr_memory_available_req_send,sms,L2,void (sim): sends T_P_SMR 0x4103: there is room again; inferred: from its code
+0x080cc7f8,thumb,smr_deliver_accept_with_data_send,sms,L2,"void (sim, protocol, coding, size, *bytes): sends T_P_SMR 0x4104: taken, with data of the SIM card in the report; inferred: from its code"
+0x080cc85a,thumb,smr_cancel_req_send,sms,L2,"void (sim, reference): sends T_P_SMR 0x4105: stop sending; inferred: from its code"
+0x080dcb50,thumb,smc_event_transaction_find,sms,L2,"void (*smc, signal, *message, *side): whether a signal belongs to the sending machine (1), the receiving one (2) or both (3); inferred: from its code"
+0x080dcbb4,thumb,smc_event_domain_get,sms,L2,"void (*smc, signal, *message, *domain): over what a signal comes: 0 is the connection of mobility management; from T_P_SMR it is a field, for a timer what was noted; inferred: from its code"
+0x080dcbee,thumb,smc_mm_cause_get,sms,L2,"int (signal, *message): the cause in 0x4203 and 0x4205, else 0; inferred: from its code"
+0x080dcc02,thumb,smc_cp_data_make,sms,L2,"void (*bytes, size, *message, transaction): CP-DATA (24.011 7.2.1): protocol 9, the transaction, type 1, the size and the bytes of the relay layer; inferred: from its code"
+0x080dcc22,thumb,smc_cp_ack_make,sms,L2,"void (*message, transaction): CP-ACK (24.011 7.2.2); inferred: from its code"
+0x080dcc32,thumb,smc_cp_message_check,sms,L3,"int (*message, size, *type, *cause): checks a message: 1 CP-DATA, 4 CP-ACK, 16 CP-ERROR; the cause 81 for a wrong transaction, 97 and up for a wrong type, 96 for a wrong length (24.011 8.1.4); observed: tools/stack_runs.py ""messages come"": returns 0x1; inferred: the rest, from its code"
+0x080dcc8c,thumb,smr_error_ind_send,sms,L2,"void (*smc, cause, domain, side): sends T_P_SMR 0x410b: the connection of a message failed; inferred: from its code"
+0x080dccbc,thumb,smr_data_ind_send,sms,L2,"void (*smc, *message, domain, side): sends T_P_SMR 0x410a: bytes on the connection that is there; inferred: from its code"
+0x080dccfe,thumb,smc_mm_est_req_send,sms,L2,"void (*smc, *machine): sends T_P_processMM 0x560e: a connection for messages, kind 6; inferred: from its code"
+0x080dcd2c,thumb,smc_mm_rel_req_send,sms,L2,"void (*smc, transaction): sends T_P_processMM 0x560f: it isn't needed any more; inferred: from its code"
+0x080dcd56,thumb,smc_mm_data_req_send,sms,L2,"void (*smc, *message, domain): sends T_P_processMM 0x5610: a CP message; inferred: from its code"
+0x080dcdaa,thumb,smc_mm_ack_req_send,sms,L2,"void (*smc, *message, domain): the same for a CP-ACK; inferred: from its code"
+0x080dcdf6,thumb,smc_cp_error_send,sms,L2,"void (*smc, domain, transaction, cause): sends CP-ERROR with a cause (24.011 7.2.3); inferred: from its code"
+0x080dce66,thumb,smc_send_data_again,sms,L2,"int (*smc, *machine): TC1M ran out: sends CP-DATA once more and waits again (3); the second time 0x410b and the end (0) (24.011 5.3.2.1); inferred: from its code"
+0x080dceba,thumb,smc_deliver_data_again,sms,L2,"int (*smc, *machine): the same for the receiving machine; inferred: from its code"
+0x080dcf16,thumb,smc_mm_rel_req_send_if_idle,sms,L2,"void (*smc, *machine): releases the connection over mobility management; inferred: from its code"
+0x080dcf22,thumb,smc_error_to_cause,sms,L2,"void (*cause, *what): a cause of mobility management as one of the phone's own, 0x1101 to 0x1109; inferred: from its code"
+0x080dcfa4,thumb,smc_failure_report,sms,L2,"void (*smc, cause, *smc's machines, side): the connection failed: stops the machine's timer and tells T_P_SMR (0x410b); inferred: from its code"
+0x080dd030,thumb,smc_data_ind_give,sms,L3,"int (*smc, *message, *machine): gives CP-DATA to T_P_SMR (0x410a) and acknowledges it, or waits 4 s with that when more messages follow, so that the connection stays (24.011 5.4); 4; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x4 and calls 0x080dccbc, 0x080dcc22, 0x080dcdaa; inferred: the rest, from its code"
+0x080dd07a,thumb,smc_est_ind_give,sms,L3,"void (*smc, *message, *machine): gives the first CP-DATA of the network to T_P_SMR (0x4109) and acknowledges it; observed: tools/stack_runs.py ""messages come"": calls 0x080dcc22, 0x080dcdaa; inferred: the rest, from its code"
+0x080dd0e2,thumb,smc_cp_error_cause_convert,sms,L2,"void (*cause, cause): a cause of CP-ERROR as one of the phone's own, 0xfff more, or 0x106e; inferred: from its code"
+0x080dd114,thumb,smc_transaction_side_get,sms,L2,"int (transaction): 1 for a transaction of the phone, 2 for one of the network, by its highest bit; inferred: from its code"
+0x080dd130,thumb,smr_send_state_set,sms,L2,"void (*smr, state): sets the sending state: 1 at rest, 2 waiting for RP-ACK, 3 waiting to say again that there is room (24.011 6.2.1); inferred: from its code"
+0x080dd140,thumb,smr_send_wait_event,sms,L3,"void (*smr, signal, *message): what happens while it waits for RP-ACK: an answer, the connection lost, TR1M, or the user stops; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0826f548, 0x080dd130; inferred: the rest, from its code"
+0x080dd1e6,thumb,smr_send_event,sms,L3,"void (*smr, signal, *message): a signal for the sending side, by its state: at rest 0x4102 sends a message and 0x4103 says that there is room; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0826f498, 0x080dd130, 0x080dd140; inferred: the rest, from its code"
+0x080dd246,thumb,smr_send_event_retry,sms,L2,"void (*smr, signal, *message): what happens while it waits to say again that there is room: TRAM says it again, the user stops it; inferred: from its code"
+0x080dd2c4,thumb,smr_deliver_state_set,sms,L2,"void (*smr, state): sets the receiving state: 1 at rest, 2 waiting for the phone's answer; inferred: from its code"
+0x080dd2d0,thumb,smr_deliver_event,sms,L3,"void (*smr, signal, *message): a signal for the receiving side, by its state: at rest bytes of the network, else the answer (0x4104), TR2M or the connection lost; observed: tools/stack_runs.py ""messages come"": calls 0x0826f874, 0x080dd2c4, 0x0826f94a; inferred: the rest, from its code"
+0x080f5d78,thumb,smc_send_first,sms,L3,"int (*smc, *signal, state): a message to send: makes CP-DATA, keeps it and asks for a connection: 1 from rest, 4 when there is one already; observed: tools/stack_runs.py ""a long one to its own number"": returns 0x1, 0x4 and calls 0x080dcc02, 0x080dccfe; inferred: the rest, from its code"
+0x080f5ddc,thumb,smc_send_connected,sms,L3,"int (*smc, *signal, state): the connection is there: sends the CP-DATA kept and starts TC1M; 3; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x3 and calls 0x080dcd56; inferred: the rest, from its code"
+0x080f5e18,thumb,smc_send_data_ind,sms,L3,"int (*smc, *signal, state): a CP message while sending: CP-ACK ends the wait, CP-DATA goes up and acknowledges too, CP-ERROR or a wrong one ends it all; gives the next state; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x4 and calls 0x080dcc32, 0x080f64e6, 0x080dd030; inferred: the rest, from its code"
+0x080f5f88,thumb,smc_message_refuse,sms,L2,"int (*smc, *machine, cause): answers with CP-ERROR and releases the connection; 0; inferred: from its code"
+0x080f5fa6,thumb,smc_deliver_first,sms,L3,"int (*smc, *signal): the first CP message of a transaction of the network: CP-DATA goes up (0x4109); others, and a wrong transaction, are refused; 2 or 0; observed: tools/stack_runs.py ""messages come"": returns 0x2 and calls 0x080dcc32, 0x080dcc22, 0x080dd07a; inferred: the rest, from its code"
+0x080f6044,thumb,smc_deliver_data_req,sms,L3,"void (*smc, *signal, side): sends bytes of T_P_SMR as CP-DATA and starts TC1M; observed: tools/stack_runs.py ""messages come"": calls 0x080dcc02, 0x080dcd56; inferred: the rest, from its code"
+0x080f60b8,thumb,smc_deliver_data_ind,sms,L3,"int (*smc, *signal): a CP message while waiting for CP-ACK: that ends the wait, CP-DATA of a new transaction acknowledges too and goes up; others are refused; gives the next state; observed: tools/stack_runs.py ""messages come"": returns 0x2 and calls 0x080dcc32, 0x080f64e6; inferred: the rest, from its code"
+0x080f61d4,thumb,smc_message_lost_take,sms,L2,"void (*smc, *signal, side): 0x4206: a message got lost when the channel changed: sends CP-DATA or CP-ACK again; inferred: from its code"
+0x080f623c,thumb,smr_cancelled_ind_send,sms,L2,"int (*smc): the user stopped a message that has no connection yet: releases it, and T_P_SMR gets 0x410c; 0; inferred: from its code"
+0x080f6274,thumb,smc_rel_req_send,sms,L2,"void (*smr, domain, side, cause): sends T_P_SMC 0x420d: the connection isn't needed any more, once all is acknowledged; inferred: from its code"
+0x080f62a4,thumb,smr_result_send,sms,L2,"void (*smr, side, cause): sends T_P_MN 0x1421: what became of a message, 0 for good; inferred: from its code"
+0x080f62d4,thumb,smc_abort_req_send,sms,L2,"void (*smr, domain, side, cause): sends T_P_SMC 0x420e: end the connection now, with CP-ERROR; inferred: from its code"
+0x080f6304,thumb,smc_error_data_req_send,sms,L2,"void (*smr, domain, side, reference, cause): sends T_P_SMC 0x420c: an RP-ERROR with a cause; inferred: from its code"
+0x080f6346,thumb,smr_message_length_check,sms,L3,"int (*message, size): whether the lengths in an RP-DATA fit its size; observed: tools/stack_runs.py ""messages come"": returns 0x1; inferred: the rest, from its code"
+0x080f6364,thumb,smr_data_message_make,sms,L2,"void (*smr, *message, *signal, *size): RP-DATA from the phone (24.011 7.3.1.2): type 0, reference, no sender, the centre, the packet; inferred: from its code"
+0x080f63cc,thumb,smr_answer_make,sms,L2,"void (*smr, *message, *signal, *size): RP-ACK, or RP-ERROR with a cause (24.011 7.3.3, 7.3.4); for the cause 22 with a report that says 0xd3, full; inferred: from its code"
+0x080f64a0,thumb,smr_message_type_get,sms,L2,"void (*message, *type): the type of a relay message: its lowest 3 bits; inferred: from its code"
+0x080f64aa,thumb,smr_message_cause_get,sms,L2,"void (*message, *cause): the cause of an RP-ERROR; inferred: from its code"
+0x080f64e6,thumb,sm_timer_stop,sms,L2,"void (thread, timer, *where): stops a timer of both layers if it runs (0x082c7e04); inferred: from its code"
+0x081ffb44,thumb,smc_transaction_next,sms,L2,void (*machine): takes the next of the transactions 0 to 6 for a message of the phone; inferred: from its code
+0x081ffbe6,thumb,smc_state_init,sms,L2,void (*smc): clears both machines and keeps whose thread this is; inferred: from its code
+0x082488d4,thumb,smc_send_state_set,sms,L2,"void (*smc, state): sets the sending state: 0 at rest, 1 waiting for a connection, 3 waiting for CP-ACK, 4 connected (24.011 5.2.1); inferred: from its code"
+0x082488e8,thumb,smc_send_event_connected,sms,L3,"void (*smc, signal, *message): a signal for a sending machine that is connected: messages, the end (0x420d, 0x420e), the next message, which takes over the connection, and the end of its wait for that (0x4213); observed: tools/stack_runs.py ""a long one to its own number"": calls 0x080f5e18, 0x082488d4, 0x080f64e6, 0x081ffb44; inferred: the rest, from its code"
+0x08248a16,thumb,smc_send_event,sms,L3,"void (*smc, signal, *message): a signal for the sending machine, by its state; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x08248baa, 0x08248c02, 0x08248c5e, 0x082488e8; inferred: the rest, from its code"
+0x08248a46,thumb,smc_deliver_state_set,sms,L2,"void (*smc, state): sets the receiving state: 0 at rest, 1 waiting for CP-ACK, 2 connected (24.011 5.2.2); inferred: from its code"
+0x08248a56,thumb,smc_deliver_event_waiting,sms,L3,"void (*smc, signal, *message): a signal for a receiving machine that waits for CP-ACK: a CP message, TC1M, the connection lost, the end; observed: tools/stack_runs.py ""messages come"": calls 0x080f60b8, 0x08248a46, 0x080dcd2c; inferred: the rest, from its code"
+0x08248b1e,thumb,smc_deliver_event,sms,L3,"void (*smc, signal, *message): a signal for the receiving machine, by its state; observed: tools/stack_runs.py ""messages come"": calls 0x080f5fa6, 0x08248a46, 0x08248cf6, 0x08248a56; inferred: the rest, from its code"
+0x08248b74,thumb,smc_event,sms,L3,"void (*smc, signal, *message, side): gives a signal to the sending machine, the receiving one or both; observed: tools/stack_runs.py ""a card with another key"": calls 0x08248a16, 0x08248b1e; inferred: the rest, from its code"
+0x08248baa,thumb,smc_send_event_idle,sms,L3,"void (*smc, signal, *message): at rest: only 0x420b, a message to send; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080f64e6, 0x081ffb44, 0x080f5d78, 0x082488d4; inferred: the rest, from its code"
+0x08248c02,thumb,smc_send_event_connecting,sms,L3,"void (*smc, signal, *message): while it waits for a connection: there (0x4202), refused, stopped (0x420e, 0x420f); observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080f5ddc, 0x082488d4; inferred: the rest, from its code"
+0x08248c5e,thumb,smc_send_event_waiting,sms,L3,"void (*smc, signal, *message): while it waits for CP-ACK: a CP message, TC1M, the connection lost, the end; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080f5e18, 0x082488d4; inferred: the rest, from its code"
+0x08248cf6,thumb,smc_deliver_event_established,sms,L3,"void (*smc, signal, *message): a receiving machine that is connected: the answer to send (0x420c), the end, the connection lost; observed: tools/stack_runs.py ""messages come"": calls 0x080f6044, 0x08248a46; inferred: the rest, from its code"
+0x0826f48c,thumb,smr_message_note,sms,L2,"void (*smr, domain, side): notes over what a message goes, and takes the next reference; inferred: from its code"
+0x0826f498,thumb,smr_data_send,sms,L3,"void (*smr, *signal, *state): sends RP-DATA (0x420b) and starts TR1M; 2 (24.011 6.3.1); observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x080f6364, 0x0826f48c; inferred: the rest, from its code"
+0x0826f502,thumb,smr_answer_reference_check,sms,L3,"int (*smr, *signal, *state): whether an answer has the reference of what was sent; if not, the message failed with the cause 81; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x1; inferred: the rest, from its code"
+0x0826f548,thumb,smr_send_answer_take,sms,L3,"void (*smr, *signal, *state): the answer to a message: RP-ACK or RP-ERROR with its cause: tells T_P_MN (0x1421) and releases the connection; anything else gets RP-ERROR 97; observed: tools/stack_runs.py ""it reads a message, and answers"": calls 0x0826f502, 0x080f64a0, 0x080f64e6, 0x080f6274; inferred: the rest, from its code"
+0x0826f61e,thumb,smr_send_link_lost,sms,L2,"void (*smr, *signal, *state): the connection failed: T_P_MN hears why; inferred: from its code"
+0x0826f64e,thumb,smr_send_timed_out,sms,L2,"void (*smr, *state): TR1M ran out, no answer: T_P_MN gets 0xfd, and the connection is ended; inferred: from its code"
+0x0826f66e,thumb,smr_memory_available_send,sms,L2,"void (*smr, domain, side): sends RP-SMMA (0x420b), type 6 (24.011 7.3.2); inferred: from its code"
+0x0826f6aa,thumb,smr_memory_available_begin,sms,L3,"void (*smr, *signal, *state): sends RP-SMMA and starts TR1M; 2; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x0826f66e, 0x0826f48c; inferred: the rest, from its code"
+0x0826f6e4,thumb,smr_memory_available_end,sms,L3,"void (*smr, result, cause): the note that there is room is over: tells T_P_MN, releases the connection, stops TR1M; observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x080f62a4, 0x080f6274, 0x080f64e6; inferred: the rest, from its code"
+0x0826f710,thumb,smr_memory_available_answer_take,sms,L3,"void (*smr, *signal, *state): the answer to it: RP-ACK ends it; after RP-ERROR with the cause 41, which passes, it says it once more when TRAM ran out (24.011 6.3.3); observed: tools/stack_runs.py ""no room for a message until one is deleted"": calls 0x0826f502, 0x080f64a0, 0x0826f6e4; inferred: the rest, from its code"
+0x0826f7b8,thumb,smr_memory_available_link_lost,sms,L2,"void (*smr, *signal, *state): the connection for it failed: it is over; inferred: from its code"
+0x0826f7ca,thumb,smr_memory_available_timed_out,sms,L2,"void (*smr, *state): TR1M ran out: says it once more after TRAM, or gives up the second time; inferred: from its code"
+0x0826f812,thumb,smr_memory_available_again,sms,L2,"void (*smr, *state): TRAM ran out: sends RP-SMMA again; inferred: from its code"
+0x0826f83c,thumb,smc_cancel_req_send,sms,L2,"void (*smr, *signal): sends T_P_SMC 0x420f: the user stopped a message; inferred: from its code"
+0x0826f874,thumb,smr_deliver_take,sms,L3,"int (*smr, domain, size, *message): bytes of the network: RP-DATA goes to T_P_MN (0x1420) and starts TR2M, 2; anything else gets RP-ERROR 97, and a wrong length ends the connection, 1; observed: tools/stack_runs.py ""messages come"": returns 0x2 and calls 0x080f6346, 0x080f64a0; inferred: the rest, from its code"
+0x0826f94a,thumb,smr_deliver_answer_send,sms,L3,"void (*smr, *signal, *state): the phone's answer: sends RP-ACK or RP-ERROR and lets the connection go (24.011 6.3.1); observed: tools/stack_runs.py ""messages come"": calls 0x080f64e6, 0x080f63cc, 0x080f6274; inferred: the rest, from its code"
+0x0826f9a4,thumb,smr_deliver_link_lost,sms,L2,"void (*smr, *signal, *state): the connection failed before the phone answered: T_P_MN hears it; inferred: from its code"
+0x0826f9c8,thumb,smr_deliver_timed_out,sms,L2,"void (*smr, *state): TR2M ran out, the phone didn't answer in time: ends the connection, and T_P_MN gets 0xfe; inferred: from its code"

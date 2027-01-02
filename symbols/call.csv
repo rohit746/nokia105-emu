@@ -211,7 +211,6 @@ address,kind,name,module,level,evidence
 0x080a7f62,thumb,divert_text_make,call,L1,"inferred: the text of a divert: its number, and after how many seconds"
 0x080a889a,thumb,divert_delay_choose,call,L2,"void (which): one of six times from 5 to 30 seconds, for item 0xdad; inferred: from its code"
 0x080a88f0,thumb,divert_request,call,L1,"inferred: asks the network to divert calls, with the seconds of item 0xdad for the second kind"
-0x080da528,thumb,service_request_make,call,L1,inferred: makes a register message with the version of the supplementary services from item 3
 0x081177e0,label,call_list_table,call,L1,"observed: the tags of window 0b:0006, up to 0xf029; 0x081ac038 reads it"
 0x0811781c,label,call_digits_table,call,L1,"observed: the tags of window 0b:0011, up to 0xf029; 0x081ac038 reads it"
 0x0811784c,label,call_options_2_table,call,L1,"observed: the tags of window 0b:0008, up to 0xf029; 0x081ac038 reads it"

@@ -1,114 +1,126 @@
 address,kind,name,module,level,evidence
-0x0808694e,thumb,dl_t200_expired,dl,L1,inferred: from its code and what it calls
-0x08086972,thumb,dl_connect_ind,dl,L1,inferred: from its code and what it calls
-0x080869f2,thumb,dl_est_req,dl,L1,inferred: from its code and what it calls
-0x08086a60,thumb,dl_rel_req,dl,L1,inferred: from its code and what it calls
-0x08086aae,thumb,dl_suspend_req,dl,L1,inferred: from its code and what it calls
-0x08086af2,thumb,dl_resume_req,dl,L1,inferred: from its code and what it calls
-0x08086b1e,thumb,dl_reconnect_req,dl,L1,inferred: from its code and what it calls
-0x08086b4a,thumb,dl_data_req,dl,L1,inferred: from its code and what it calls
-0x08086b90,thumb,dl_unitdata_req,dl,L1,inferred: from its code and what it calls
-0x08086bfe,thumb,dl_reset_req,dl,L1,inferred: from its code and what it calls
-0x08086c40,thumb,dl_signal_1b02,dl,L1,inferred: from its code and what it calls
-0x08086c96,thumb,dl_block_ind,dl,L1,inferred: from its code and what it calls
-0x08086d16,thumb,dl_results_join,dl,L1,inferred: from its code
-0x08253468,thumb,dl_state_set,dl,L1,"inferred: from its code, what it calls and the texts it uses"
-0x082534c0,thumb,dl_channel_connected,dl,L1,inferred: from its code and what it calls
-0x082534f6,thumb,dl_establish,dl,L1,"inferred: from its code, what it calls and the texts it uses"
-0x082535a6,thumb,dl_rel_cnf_send,dl,L1,inferred: from its code and what it calls
-0x082535d6,thumb,dl_release,dl,L1,inferred: from its code and what it calls
-0x08253648,thumb,dl_sms_failed_ind_send,dl,L1,inferred: from its code and what it calls
-0x08253676,thumb,dl_suspend_cnf_send,dl,L1,inferred: from its code and what it calls
-0x0825369c,thumb,dl_suspend,dl,L1,inferred: from its code and what it calls
-0x082536fa,thumb,dl_resume,dl,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0825377c,thumb,dl_reconnect,dl,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08253806,thumb,dl_data_give,dl,L1,inferred: from its code and what it calls
-0x082538ea,thumb,dl_error_ind_send,dl,L1,inferred: from its code and what it calls
-0x08253916,thumb,dl_unitdata_give,dl,L1,inferred: from its code and what it calls
-0x082539b4,thumb,dl_reset,dl,L1,inferred: from its code and what it calls
-0x082539d6,thumb,dl_signal_1b02_do,dl,L1,inferred: from its code and what it calls
-0x08253a02,thumb,dl_rel_ind_send,dl,L1,inferred: from its code and what it calls
-0x08253a3c,thumb,dl_dm_frame_take,dl,L1,inferred: from its code and what it calls
-0x08253ae0,thumb,dl_unitdata_ind_send,dl,L1,inferred: from its code and what it calls
-0x08253b2c,thumb,dl_est_ind_send,dl,L1,inferred: from its code and what it calls
-0x08253b5e,thumb,dl_sabm_frame_take,dl,L1,inferred: from its code and what it calls
-0x08253cf4,thumb,dl_est_cnf_send,dl,L1,inferred: from its code and what it calls
-0x08253d24,thumb,dl_disc_frame_take,dl,L1,inferred: from its code and what it calls
-0x08253e3a,thumb,dl_ua_frame_take,dl,L1,inferred: from its code and what it calls
-0x08253f48,thumb,dl_block_take,dl,L1,inferred: from its code and what it calls
-0x08253fd6,thumb,dl_t200_expired_do,dl,L1,inferred: from its code and what it calls
-0x08254032,thumb,dl_signal_1246_send,dl,L1,inferred: from its code and what it calls
-0x0825405c,thumb,dl_data_ind_send,dl,L1,inferred: from its code and what it calls
-0x082540a4,thumb,dl_link_clear,dl,L1,inferred: from its code and what it calls
-0x082540c4,thumb,dl_release_connected,dl,L1,inferred: from its code and what it calls
-0x0825411e,thumb,dl_suspend_connected,dl,L1,inferred: from its code and what it calls
-0x0825419c,thumb,dl_ui_frame_take,dl,L1,inferred: from its code and what it calls
-0x08254206,thumb,dl_sabm_frame_take_idle,dl,L1,inferred: from its code and what it calls
-0x08254290,thumb,dl_t200_expired_releasing,dl,L1,inferred: from its code and what it calls
-0x082542ea,thumb,dl_t200_expired_connecting,dl,L1,inferred: from its code and what it calls
-0x08254370,thumb,dl_t200_expired_resuming,dl,L1,inferred: from its code and what it calls
-0x082543c4,thumb,dl_t200_expired_connected,dl,L1,inferred: from its code and what it calls
-0x08254438,thumb,dl_frame_waiting_clear,dl,L1,inferred: from its code
-0x08254446,thumb,dl_entry_4305fb3_set,dl,L1,inferred: from its code: writes the entry with that number of the array there; what the value means is not known
-0x0825444c,thumb,dl_send_state_init,dl,L1,inferred: from its code and what it calls
-0x082544a2,thumb,dl_frame_put,dl,L1,inferred: from its code and what it calls
-0x082544f6,thumb,dl_message_sent_remove,dl,L1,inferred: from its code and what it calls
-0x0825452c,thumb,dl_message_received_remove,dl,L1,inferred: from its code and what it calls
-0x08254550,thumb,dl_send_again_from_start,dl,L1,inferred: from its code
-0x08254592,thumb,dl_frame_data_length_most_get,dl,L1,inferred: from its code
-0x082545d2,thumb,dl_message_split,dl,L1,inferred: from its code and what it calls
-0x08254660,thumb,dl_message_queue_add,dl,L1,inferred: from its code and what it calls
-0x082546b8,thumb,dl_message_queue_add_first,dl,L1,inferred: from its code and what it calls
-0x08254706,thumb,dl_message_join,dl,L1,inferred: from its code and what it calls
-0x08254758,thumb,dl_frames_acknowledge,dl,L1,inferred: from its code and what it calls
-0x08254824,thumb,dl_frame_mark_sent,dl,L1,inferred: from its code and what it calls
-0x08254840,thumb,dl_frame_received_take,dl,L1,inferred: from its code and what it calls
-0x082548ee,thumb,dl_sequence_clear,dl,L1,inferred: from its code
-0x0825491a,thumb,dl_queues_clear,dl,L1,inferred: from its code and what it calls
-0x08254964,thumb,dl_message_is_waiting,dl,L1,inferred: from its code
-0x08254974,thumb,dl_word_4305fa8_set,dl,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x0825497c,thumb,dl_reject_note,dl,L1,inferred: from its code
-0x0825498a,thumb,dl_entry_4305fb3_get,dl,L1,inferred: from its code: gives the entry with that number of the array there; what the value means is not known
-0x08254992,thumb,dl_word_4305fbc_set,dl,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x0825499a,thumb,dl_message_is_partly_sent,dl,L1,inferred: from its code and what it calls
-0x082549ac,thumb,dl_address_field_decode,dl,L1,inferred: from its code
-0x082549ea,thumb,dl_length_field_decode,dl,L1,inferred: from its code
-0x08254a04,thumb,dl_control_field_decode,dl,L1,inferred: from its code
-0x08254a90,thumb,dl_frame_waiting_get,dl,L1,inferred: from its code and what it calls
-0x08254ac2,thumb,dl_information_frame_make,dl,L1,inferred: from its code and what it calls
-0x08254b48,thumb,dl_supervisory_frame_make,dl,L1,inferred: from its code and what it calls
-0x08254bce,thumb,dl_next_frame_prepare,dl,L1,inferred: from its code and what it calls
-0x08254d2a,thumb,dl_next_frame_get,dl,L1,inferred: from its code and what it calls
-0x08254d8a,thumb,dl_fill_frame_make,dl,L1,inferred: from its code and what it calls
-0x08254dd4,thumb,dl_frame_copy,dl,L1,inferred: from its code and what it calls
-0x08254e00,thumb,dl_block_for_slow_channel_give,dl,L1,inferred: from its code and what it calls
-0x08254ee0,thumb,dl_block_for_control_channel_give,dl,L1,inferred: from its code and what it calls
-0x08254f9a,thumb,dl_block_for_stolen_frames_give,dl,L1,inferred: from its code and what it calls
-0x0825501a,thumb,dl_sapi_to_index,dl,L1,inferred: from its code and what it calls
-0x0825503a,thumb,dl_frame_length_is_too_much,dl,L1,inferred: from its code and what it calls
-0x08255060,thumb,dl_frame_length_is_allowed,dl,L1,inferred: from its code and what it calls
-0x08255076,thumb,dl_unnumbered_frame_make,dl,L1,inferred: from its code and what it calls
-0x08255116,thumb,dl_ui_frame_make,dl,L1,inferred: from its code and what it calls
-0x0825516e,thumb,dl_plain_frame_make,dl,L1,inferred: from its code and what it calls
-0x082551aa,thumb,dl_sabm_send,dl,L1,inferred: from its code and what it calls
-0x082551fc,thumb,dl_sabm_send_again,dl,L1,inferred: from its code and what it calls
-0x0825522c,thumb,dl_disc_send,dl,L1,inferred: from its code and what it calls
-0x08255256,thumb,dl_ua_or_dm_send,dl,L1,inferred: from its code and what it calls
-0x0825528c,thumb,dl_ui_send,dl,L1,inferred: from its code and what it calls
-0x082552c6,thumb,dl_ui_send_on_slow_channel,dl,L1,inferred: from its code and what it calls
-0x08255310,thumb,dl_contention_check,dl,L1,inferred: from its code and what it calls
-0x0825533e,thumb,dl_first_message_head_take,dl,L1,inferred: from its code and what it calls
-0x0825536e,thumb,dl_reject_is_not_needed,dl,L1,inferred: from its code
-0x0825538e,thumb,dl_frame_is_waiting,dl,L1,inferred: from its code
-0x082553a2,thumb,dl_message_node_alloc,dl,L1,inferred: from its code and what it calls
-0x082553bc,thumb,dl_message_parts_free,dl,L1,inferred: from its code and what it calls
-0x082553ce,thumb,dl_message_part_state_get,dl,L1,inferred: from its code
-0x082553e8,thumb,dl_signal_1b02_send,dl,L1,inferred: from its code and what it calls
-0x0825540e,thumb,dl_slow_channel_ui_get,dl,L1,inferred: from its code
-0x08272030,thumb,dl_frame_u_check,dl,L1,inferred: from its code and what it calls
-0x082720a4,thumb,dl_frame_check,dl,L1,inferred: from its code and what it calls
-0x08272140,thumb,dl_frame_head_decode,dl,L1,inferred: from its code and what it calls
-0x08272254,thumb,dl_frame_acknowledge_take,dl,L1,inferred: from its code and what it calls
-0x082722b0,thumb,dl_frame_data_take,dl,L1,inferred: from its code and what it calls
-0x082722fa,thumb,dl_frame_error_report,dl,L1,inferred: from its code and what it calls
-0x0827230a,thumb,dl_frame_is_good,dl,L1,inferred: from its code and what it calls
+0x04305fa6,label,dl_short_head_seen,dl,L1,"inferred: a byte: the cell used the short head itself, so 0x08253916 may"
+0x04305fa7,label,dl_slow_channel_heard,dl,L1,inferred: a byte: a block came on the slow channel while the link is RELEASING (0x08253a3c)
+0x04305fa8,label,dl_sending_is_allowed,dl,L1,inferred: a byte that 0x08254974 sets
+0x04305fb3,label,dl_recovery,dl,L1,inferred: a byte for each link: T200 ran out and an answer is asked for (0x08254446)
+0x04305fbc,label,dl_channel,dl,L1,"inferred: the kind of channel, 0xc for none (0x08254992)"
+0x04305fc4,label,dl_send_queues,dl,L1,inferred: the first message to send of each link (0x08254660)
+0x04305fcc,label,dl_received,dl,L1,inferred: the message that is coming in on each link (0x08254840)
+0x0438ead4,label,dl_frame_waits,dl,L1,"inferred: whether a U or UI frame waits, 0x28 bytes for each link (0x082544a2)"
+0x0438eb0c,label,dl_slow_channel_block,dl,L1,inferred: the measurement report for the next block of the slow channel (0x082552c6)
+0x0438eb0e,label,dl_slow_channel_frame,dl,L1,"inferred: the frame in it, behind the two bytes of layer 1's head (0x082552c6)"
+0x0438eb34,label,dl_contention_bytes,dl,L1,"inferred: the bytes that SABM carried, which UA has to repeat (0x082551aa)"
+0x0808694e,thumb,dl_t200_expired,dl,L3,"int (*signal, *dl): T200 of SAPI 0 (0x1b0c) or 3 (0x1b0d) ran out: 0x08253fd6 for that link; 1 for any other signal; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x08253fd6; inferred: the rest, from its code"
+0x08086972,thumb,dl_connect_ind,dl,L3,"int (*signal, *dl): layer 1 is on another kind of channel (+0x10: 1 an SDCCH, 2 a half rate and 3 a full rate traffic channel): sets up the two links the first time, SAPI 0 and 3, and tells both; 1 for any other kind; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08254992, 0x082534c0; inferred: the rest, from its code"
+0x080869f2,thumb,dl_est_req,dl,L3,"int (*signal, *dl): establish the link of a SAPI, with up to 23 bytes that the other end has to repeat when it is random access; SAPI 3 never has those; a wrong channel or length is an assertion; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0825501a, 0x082534f6; inferred: the rest, from its code"
+0x08086a60,thumb,dl_rel_req,dl,L3,"void (*signal, *dl): release the link of SAPI 3, and with SAPI 0 that of both; observed: tools/stack_runs.py ""the phone registers"": calls 0x082535d6, 0x08086d16; inferred: the rest, from its code"
+0x08086aae,thumb,dl_suspend_req,dl,L3,"int (*signal, *dl): put both links aside before the phone goes to another channel; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x0825369c, 0x08086d16; inferred: the rest, from its code"
+0x08086af2,thumb,dl_resume_req,dl,L3,"int (*signal, *dl): establish the link of SAPI 0 on the new channel, with the message to send first; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x082536fa; inferred: the rest, from its code"
+0x08086b1e,thumb,dl_reconnect_req,dl,L2,"int (*signal, *dl): the same after going back to the old channel; inferred: from its code"
+0x08086b4a,thumb,dl_data_req,dl,L3,"int (*signal, *dl): a message for the link of its SAPI, to be acknowledged; 1 when there is no link; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0825501a, 0x08253806; inferred: the rest, from its code"
+0x08086b90,thumb,dl_unitdata_req,dl,L3,"int (*signal, *dl): a message to send once, without acknowledgement, on SAPI 0: a MEASUREMENT REPORT; a byte says whether it has the short head, which makes the most for its length 23 instead of 20; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x0825501a, 0x08254592, 0x08253916; inferred: the rest, from its code"
+0x08086bfe,thumb,dl_reset_req,dl,L3,"int (*signal, *dl): forgets both links and the channel (0xc is none); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082539b4; inferred: the rest, from its code"
+0x08086c40,thumb,dl_frame_taken_ind,dl,L3,"int (*signal, *dl): 0x1b02: layer 1 took a frame of this link to send: 0x082539d6; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0 and calls 0x0825501a, 0x082539d6; inferred: the rest, from its code"
+0x08086c96,thumb,dl_block_ind,dl,L3,"int (*signal, *dl): a block that came: gives it to the link by the SAPI in its first byte (the short head counts as 0), and drops empty UI frames (01 03 01); 1 for other SAPIs; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08253f48; inferred: the rest, from its code"
+0x08086d16,thumb,dl_results_join,dl,L3,"int (first, second): joins the results of both links: 2 if either is 2, 1 if both are 1, else 0; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08138c98,label,dl_state_names,dl,L1,"inferred: the names of the eight states, 0x20 bytes each with the number in front (0x08253468)"
+0x08253468,thumb,dl_state_set,dl,L2,"void (state, *link): sets the link's state at +4. Makes a text of its SAPI and the state's own name, from the table at 0x08138c98, which goes nowhere; inferred: from its code"
+0x082534c0,thumb,dl_link_channel_set,dl,L3,"int (*signal, *link): keeps the kind of channel; SAPI 3 on a traffic channel goes on the slow one (0). A link without a state becomes IDLE; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08253468; inferred: the rest, from its code"
+0x082534f6,thumb,dl_establish,dl,L3,"int (*signal, *link): in IDLE or ESTABLISHED: forgets what was under way, sends SABM, with the bytes for random access (contention, 44.006 5.4.1.4) if it has them, and goes to ESTABLISHING_IDLE; 2 while it is RELEASING, else 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082540a4, 0x082551aa, 0x08253468; inferred: the rest, from its code"
+0x082535a6,thumb,dl_rel_cnf_send,dl,L2,"void (*link): sends T_P_RRA 0x1243: released, whether a message was cut off on the way out (+0x18) and on the way in (+0x19); inferred: from its code"
+0x082535d6,thumb,dl_release,dl,L3,"int (*signal, *link): releases by state: IDLE only answers, ESTABLISHED 0x082540c4, SUSPENDED forgets and answers; 2 while it is being established, else 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082535a6, 0x082540c4; inferred: the rest, from its code"
+0x08253648,thumb,dl_sms_failed_ind_send,dl,L2,void (*head): sends T_P_RRA 0x1249 with the two first bytes of a message on SAPI 3 that will not be sent; inferred: from its code
+0x08253676,thumb,dl_suspend_cnf_send,dl,L2,void (*link): sends T_P_RRA 0x1245: put aside; inferred: from its code
+0x0825369c,thumb,dl_suspend,dl,L3,"int (*signal, *link): ESTABLISHED: 0x0825411e; ESTABLISHING_IDLE: notes what was cut off, forgets it and goes to IDLE; else 1; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0, 0x1 and calls 0x0825411e; inferred: the rest, from its code"
+0x082536fa,thumb,dl_resume,dl,L3,"int (*signal, *link): in SUSPENDED: keeps the message to send first, sends SABM and goes to ESTABLISHING_SUSPENDED; else 1; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x0 and calls 0x080f7002, 0x082551aa, 0x08253468; inferred: the rest, from its code"
+0x0825377c,thumb,dl_reconnect,dl,L2,"int (*signal, *link): the same as 0x082536fa, and notes at +0x11f that this is the old channel, so that a failure ends in IDLE; inferred: from its code"
+0x08253806,thumb,dl_data_give,dl,L3,"int (*signal, *link): puts a message in the queue; in ESTABLISHED also makes the next frame, in ESTABLISHING_IDLE it waits; else 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08254660, 0x08254bce; inferred: the rest, from its code"
+0x082538ea,thumb,dl_error_ind_send,dl,L2,"void (cause, *link, channel, unused): sends T_P_RRA 0x124a: an error of the link. 0 N200 repeats, 2 and 3 and 4 a UA or DM nobody asked for, 5 an answer nobody asked for, 6 a wrong N(R), 7 a wrong U frame, 8 a short head the cell didn't show, 10 a wrong S frame, 11 a part that isn't full, 12 a wrong length of an I frame, 13 a wrong head (44.006 4.1.3.5); inferred: from its code"
+0x08253916,thumb,dl_unitdata_give,dl,L3,"int (*signal, *link): sends a UI frame by state: ESTABLISHED on the channel it says, else only on the slow one. A short head is refused, with the error 8, until the cell used it itself (0x04305fa6); observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082552c6; inferred: the rest, from its code"
+0x082539b4,thumb,dl_reset,dl,L3,"int (*signal, *link): forgets everything of the link and lets it send again; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082540a4, 0x08254974; inferred: the rest, from its code"
+0x082539d6,thumb,dl_frame_taken,dl,L3,"int (*signal, *link): a frame is on its way: in ESTABLISHED makes the next one, in POST_DISC waits 0x36 ms more for the answer to go out; else 1; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0 and calls 0x08254bce; inferred: the rest, from its code"
+0x08253a02,thumb,dl_rel_ind_send,dl,L2,"void (out cut off, in cut off, answered wrong, *link, channel): sends T_P_RRA 0x1244: the link is gone; the third is 1 when the cell answered another phone in random access; inferred: from its code"
+0x08253a3c,thumb,dl_block_take_releasing,dl,L3,"void (*signal, *link): a block in RELEASING: UA or DM with F=1 ends it (0x1243), SABM is refused with DM (0x1244), DISC is answered with UA; on the slow channel it only notes that one came (0x04305fa7); observed: tools/stack_runs.py ""the phone registers"": calls 0x08272140, 0x082535a6, 0x08253468; inferred: the rest, from its code"
+0x08253ae0,thumb,dl_unitdata_ind_send,dl,L2,"void (*link): sends T_P_RRA 0x1248 with what a UI frame carried, unless it was empty; inferred: from its code"
+0x08253b2c,thumb,dl_est_ind_send,dl,L2,"void (channel, *link): sends T_P_RRA 0x1242: the cell opened the link, and what was cut off by that; inferred: from its code"
+0x08253b5e,thumb,dl_block_take_established,dl,L3,"void (*signal, *link): a block in ESTABLISHED. I: acknowledges and takes it. S: acknowledges, and REJ has the part sent again. UI: hands it up. SABM opens the link again, DISC is answered with UA and leads to POST_DISC, UA and DM are the errors 2 to 4. After a command with P=1 an answer goes out at once (44.006 5.5); observed: tools/stack_runs.py ""the phone registers"": calls 0x08272140, 0x08272254, 0x082722b0, 0x08254bce; inferred: the rest, from its code"
+0x08253cf4,thumb,dl_est_cnf_send,dl,L2,"void (out cut off, in cut off, *link, unused): sends T_P_RRA 0x1241: the link is there; inferred: from its code"
+0x08253d24,thumb,dl_block_take_establishing_suspended,dl,L3,"void (*signal, *link): a block in ESTABLISHING_SUSPENDED: UA puts the message kept first in the queue and opens the link (0x1241), DM ends it (0x1244): SUSPENDED again, or IDLE on the old channel; DISC gets DM and leads to POST_DISC; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08272140, 0x08254438, 0x082546b8, 0x08254974; inferred: the rest, from its code"
+0x08253e3a,thumb,dl_block_take_establishing_idle,dl,L3,"void (*signal, *link): a block in ESTABLISHING_IDLE: UA with the same bytes opens the link (0x1241), with others it was for another phone (0x1244 with 1); DM ends it, SABM is answered with UA unless this is random access, DISC gets DM; observed: tools/stack_runs.py ""the phone registers"": calls 0x08272140, 0x08255310, 0x08254438, 0x080f7002; inferred: the rest, from its code"
+0x08253f48,thumb,dl_block_take,dl,L3,"int (*signal, *link): keeps a block's channel and its 23 bytes in the link, and gives it to the function of the state; 1 without one; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x08253e3a, 0x08253b5e, 0x08253a3c; inferred: the rest, from its code"
+0x08253fd6,thumb,dl_t200_expired_by_state,dl,L3,"int (*signal, *link): gives T200 to the function of the state; in POST_DISC the link is gone now: 0x1244 and IDLE; observed: tools/stack_runs.py ""messages come"": returns 0x0 and calls 0x082543c4; inferred: the rest, from its code"
+0x08254032,thumb,dl_message_sent_ind_send,dl,L2,void (*link): sends T_P_RRA 0x1246: the cell has acknowledged a whole message that asked for this; inferred: from its code
+0x0825405c,thumb,dl_data_ind_send,dl,L2,"void (size, *message, *link): sends T_P_RRA 0x1247: a whole message that came, at most 251 bytes; inferred: from its code"
+0x082540a4,thumb,dl_link_clear,dl,L3,"void (*link): forgets the queues, the notes of what was cut off, the message kept and the count of repeats, and stops T200; observed: tools/stack_runs.py ""the phone registers"": calls 0x0825491a, 0x080f7002; inferred: the rest, from its code"
+0x082540c4,thumb,dl_release_connected,dl,L3,"void (*signal, *link): releases an ESTABLISHED link: with 1 at +0x18 at once (0x1243, IDLE), else sends DISC and goes to RELEASING; observed: tools/stack_runs.py ""the phone registers"": calls 0x08254964, 0x0825499a, 0x082540a4, 0x0825522c; inferred: the rest, from its code"
+0x0825411e,thumb,dl_suspend_connected,dl,L3,"void (*link): puts an ESTABLISHED link aside. SAPI 0 keeps its queue, to send it all again on the new channel, and goes to SUSPENDED (0x1245); SAPI 3 drops its messages, each with 0x1249, and goes to IDLE; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x080f7002, 0x08254964, 0x0825499a, 0x08254974; inferred: the rest, from its code"
+0x0825419c,thumb,dl_block_take_suspended,dl,L2,"void (*signal, *link): a block in SUSPENDED: UI goes up, UA and DM are the errors 2 to 4, the rest is dropped; inferred: from its code"
+0x08254206,thumb,dl_block_take_idle,dl,L3,"void (*signal, *link): a block in IDLE: SABM for SAPI 3 opens the link (UA, 0x1242, ESTABLISHED); DISC, and I and S with P=1, get DM; observed: tools/stack_runs.py ""messages come"": calls 0x08272140, 0x082540a4, 0x08255256, 0x08253b2c; inferred: the rest, from its code"
+0x08254290,thumb,dl_t200_expired_releasing,dl,L2,"void (*link): RELEASING: sends DISC again, 5 times, or 3 if the slow channel went quiet; then the error 0, 0x1243 and IDLE; inferred: from its code"
+0x082542ea,thumb,dl_t200_expired_establishing_suspended,dl,L2,"void (*link): ESTABLISHING_SUSPENDED: sends SABM again, 5 times (N200, 44.006 5.8.2); then the error 0, 0x1244, and SUSPENDED, or IDLE on the old channel; inferred: from its code"
+0x08254370,thumb,dl_t200_expired_establishing_idle,dl,L2,"void (*link): ESTABLISHING_IDLE: sends SABM again, 5 times; then the error 0, 0x1244 and IDLE; inferred: from its code"
+0x082543c4,thumb,dl_t200_expired_established,dl,L3,"void (*link): ESTABLISHED, with a part not acknowledged: marks it to be sent again with P=1, up to N200 times: 5 on the slow channel, 23 on an SDCCH, 29 on a half rate and 34 on a full rate channel (44.006 5.8.2.1); then the error 0; observed: tools/stack_runs.py ""messages come"": calls 0x0825499a, 0x0825498a, 0x08254446, 0x08254824; inferred: the rest, from its code"
+0x08254438,thumb,dl_frame_waiting_clear,dl,L2,"void (link): no U or UI frame waits in this link's place (0x0438ead4, 0x28 bytes each); inferred: from its code"
+0x08254446,thumb,dl_recovery_set,dl,L2,"void (link, on): whether the link asks for an answer because T200 ran out (0x04305fb3, a byte each); inferred: from its code"
+0x0825444c,thumb,dl_send_state_init,dl,L3,"void (link): clears everything the link needs to send, sets the channel to none and the filling to 0x2b bytes off; observed: tools/stack_runs.py ""the phone registers"": calls 0x08254438; inferred: the rest, from its code"
+0x082544a2,thumb,dl_frame_put,dl,L2,"void (link, *frame, size, timer): puts a U or UI frame where layer 1 takes it, and whether T200 starts then; SAPI 3 on a traffic channel leaves 2 bytes for the head of the slow channel. Without a channel an assertion; inferred: from its code"
+0x082544f6,thumb,dl_send_queue_first_remove,dl,L3,"void (link): takes the first message out of the queue to send (0x04305fc4) and frees it with its parts; observed: tools/stack_runs.py ""the phone registers"": calls 0x082553bc; inferred: the rest, from its code"
+0x0825452c,thumb,dl_received_free,dl,L3,"void (link): frees the message that was coming in (0x04305fcc), with its parts; observed: tools/stack_runs.py ""the phone registers"": calls 0x082553bc; inferred: the rest, from its code"
+0x08254550,thumb,dl_send_again_from_start,dl,L2,"void (link): marks every part of the first message as not sent, and clears the counters and notes, for the new channel; inferred: from its code"
+0x08254592,thumb,dl_frame_data_length_most_get,dl,L3,"int (kind of frame, channel): the most bytes in a frame: 20 on a dedicated channel and 18 on the slow one; 23 and 21 with the short head, and 19 for the slow channel's UI from the cell (44.006 5.8.3); observed: tools/stack_runs.py ""the phone registers"": returns 0x12, 0x14, 0x13; inferred: the rest, from its code"
+0x082545d2,thumb,dl_message_split,dl,L3,"*part (channel, *message, size): cuts a message into parts of that length, a list of 0x28 bytes each; 0 without memory; observed: tools/stack_runs.py ""the phone registers"": calls 0x08254592; inferred: the rest, from its code"
+0x08254660,thumb,dl_message_queue_add,dl,L3,"int (link, channel, *message, size, tell): puts a message in parts at the end of the queue; tell has 0x1246 sent once it is over; 0 without memory; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x082553a2, 0x082545d2; inferred: the rest, from its code"
+0x082546b8,thumb,dl_message_queue_add_first,dl,L3,"int (link, channel, *message, size, tell): the same, at the front; observed: tools/stack_runs.py ""the phone calls, and ends it"": returns 0x1 and calls 0x082553a2, 0x082545d2; inferred: the rest, from its code"
+0x08254706,thumb,dl_message_join,dl,L3,"int (link, *to, *size): joins the parts that came into one message, at most 251 bytes; 0 when a part isn't one that came; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08254758,thumb,dl_frames_acknowledge,dl,L3,"int (link, N(R), *tell): what an N(R) acknowledges: 0 nothing new, 5 a part, 4 the last part of a message, which leaves the queue, 2 a number that can't be; observed: tools/stack_runs.py ""it reads a message, and answers"": returns 0x0, 0x4, 0x5 and calls 0x082544f6; inferred: the rest, from its code"
+0x08254824,thumb,dl_part_send_again_mark,dl,L2,void (link): marks the part under way to be sent again (2); inferred: from its code
+0x08254840,thumb,dl_frame_received_take,dl,L3,"int (link, N(S), *bytes, size): keeps a part whose number is the next one, and counts on; 3 for another number, which has REJ sent, 1 without memory; observed: tools/stack_runs.py ""the phone registers"": returns 0x0 and calls 0x082553a2; inferred: the rest, from its code"
+0x082548ee,thumb,dl_sequence_clear,dl,L2,"void (link): sets V(S), V(R) and all notes about answers to 0; inferred: from its code"
+0x0825491a,thumb,dl_queues_clear,dl,L3,"void (link): forgets both queues, the frames that wait and the counters; for SAPI 0 also the bytes of random access, and has empty frames filled with 0x2b again; observed: tools/stack_runs.py ""the phone registers"": calls 0x0825452c, 0x08254438, 0x082548ee; inferred: the rest, from its code"
+0x08254964,thumb,dl_received_is_partly,dl,L3,"int (link): whether a message is only partly there; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x08254974,thumb,dl_sending_allow,dl,L2,void (on): whether layer 1 gets numbered frames and answers at all (0x04305fa8); inferred: from its code
+0x0825497c,thumb,dl_answer_note,dl,L2,"void (link, owed): notes that an answer with F=1 has to go out; inferred: from its code"
+0x0825498a,thumb,dl_recovery_is_on,dl,L3,"int (link): what 0x08254446 set; observed: tools/stack_runs.py ""messages come"": returns 0x0, 0x1; inferred: the rest, from its code"
+0x08254992,thumb,dl_channel_set,dl,L2,void (channel): keeps the kind of channel (0x04305fbc) for the functions that layer 1 calls; inferred: from its code
+0x0825499a,thumb,dl_part_is_unacknowledged,dl,L3,"int (link): whether a part was sent and not acknowledged (its state is 3); observed: tools/stack_runs.py ""messages come"": returns 0x0, 0x1 and calls 0x082553ce; inferred: the rest, from its code"
+0x082549ac,thumb,dl_address_field_decode,dl,L3,"int (byte, *SAPI, *C/R, *protocol, *short head): reads the address byte (44.006 3.2); 0 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x082549ea,thumb,dl_length_field_decode,dl,L3,"int (byte, *length, *more): reads the length byte with its M bit (44.006 3.6); 0 without its lowest bit; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08254a04,thumb,dl_control_field_decode,dl,L3,"int (byte, *N(R), *N(S), *P/F, *group, *kind): reads the control byte (44.006 3.4): group 1 U, 2 S, 3 UI, 4 I; kind 0 RNR, 1 RR, 2 REJ, 3 SABM, 4 DISC, 5 UA, 6 DM; 0 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1; inferred: the rest, from its code"
+0x08254a90,thumb,dl_frame_waiting_get,dl,L3,"int (link, channel, *timer, **frame): gives layer 1 the U or UI frame that waits, if one does, and says so with 0x1b02; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0 and calls 0x082553e8; inferred: the rest, from its code"
+0x08254ac2,thumb,dl_information_frame_make,dl,L2,"void (link, P, more, N(R), N(S), size, *bytes, room, *frame): an I frame: address, control and length bytes, the part, and filling: 0x2b, or random bytes once the cell did so; inferred: from its code"
+0x08254b48,thumb,dl_supervisory_frame_make,dl,L2,"void (link, kind, P/F, command, N(R), room, *frame): an S frame: RR for 1, REJ for 2; filled up as above; inferred: from its code"
+0x08254bce,thumb,dl_next_frame_prepare,dl,L3,"void (link): makes the next frame for layer 1: RR or REJ when an answer is owed at once or nothing else is to send, else the part that is next as an I frame; observed: tools/stack_runs.py ""the phone registers"": calls 0x082553ce, 0x08254b48, 0x08254ac2; inferred: the rest, from its code"
+0x08254d2a,thumb,dl_next_frame_get,dl,L3,"int (link, channel, *timer, **frame): gives layer 1 the frame of 0x08254bce, if there is one; after an I frame the part is under way (3) and T200 starts; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1 and calls 0x082553e8; inferred: the rest, from its code"
+0x08254d8a,thumb,dl_fill_frame_make,dl,L2,"void (kind, *frame): fills an empty frame behind its head, with 0x2b or random bytes: 23 bytes, or for the slow channel (0) 21; inferred: from its code"
+0x08254dd4,thumb,dl_frame_copy_nothing,dl,L2,"void (channel, size, *frame): copies the frame to its stack and leaves it there: nothing is done with it; inferred: from its code"
+0x08254e00,thumb,dl_block_for_slow_channel_give,dl,L3,"*block (only if any): what layer 1 sends next on the slow channel: in turns a measurement report and a frame of SAPI 3; with 0 an empty one rather than none; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x0825540e, 0x08254dd4, 0x08254d8a, 0x08254d2a; inferred: the rest, from its code"
+0x08254ee0,thumb,dl_block_for_control_channel_give,dl,L3,"*block (only if any): what layer 1 sends next on an SDCCH: a numbered frame of SAPI 0, one that waits, then those of SAPI 3; else an empty one, or none; observed: tools/stack_runs.py ""the phone registers"": calls 0x08254d2a, 0x08254a90, 0x08254dd4, 0x080f6f8c; inferred: the rest, from its code"
+0x08254f9a,thumb,dl_block_for_stolen_frames_give,dl,L3,"*block (only if any): what layer 1 sends next in place of speech: a frame of SAPI 0; else an empty one, or none; observed: tools/stack_runs.py ""the phone calls, and ends it"": calls 0x08254a90, 0x08254dd4, 0x080f6f8c, 0x08254d2a; inferred: the rest, from its code"
+0x0825501a,thumb,dl_sapi_to_index,dl,L2,"void (SAPI, *link): 0 for SAPI 0 and 1 for 3; an assertion for any other; inferred: from its code"
+0x0825503a,thumb,dl_frame_length_is_good,dl,L3,"int (length, channel, kind): whether it is neither 0 nor more than 0x08254592 allows; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08254592; inferred: the rest, from its code"
+0x08255060,thumb,dl_frame_length_is_allowed,dl,L3,"int (length, channel, kind): whether it isn't more than 0x08254592 allows; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08254592; inferred: the rest, from its code"
+0x08255076,thumb,dl_unnumbered_frame_make,dl,L2,"void (link, kind, room, *frame, size, *bytes): a U frame: SABM (0x3f) with the bytes of random access, DISC (0x53), UA (0x73) or DM (0x1f), each with P/F=1, filled up; inferred: from its code"
+0x08255116,thumb,dl_ui_frame_make,dl,L2,"void (link, room, *frame, size, *bytes): a UI frame with up to 20 bytes, filled up; inferred: from its code"
+0x0825516e,thumb,dl_plain_frame_make,dl,L2,"void (room, *frame, size, *bytes): a frame with the short head: only the bytes, filled up; inferred: from its code"
+0x082551aa,thumb,dl_sabm_send,dl,L3,"void (link, random access, size, *bytes): sets the counters to 0 and puts SABM out with T200; keeps the bytes to compare them with the answer (0x0438eb34); observed: tools/stack_runs.py ""the phone registers"": calls 0x082548ee, 0x08255076, 0x082544a2; inferred: the rest, from its code"
+0x082551fc,thumb,dl_sabm_send_again,dl,L2,void (link): puts the same SABM out again; inferred: from its code
+0x0825522c,thumb,dl_disc_send,dl,L3,"void (link, not): puts DISC out with T200, unless the second is 1; observed: tools/stack_runs.py ""the phone registers"": calls 0x08255076, 0x082544a2; inferred: the rest, from its code"
+0x08255256,thumb,dl_ua_or_dm_send,dl,L3,"void (link, yes): puts out UA for 1 and DM for anything else, without a timer; observed: tools/stack_runs.py ""messages come"": calls 0x08255076, 0x082544a2; inferred: the rest, from its code"
+0x0825528c,thumb,dl_ui_send,dl,L2,"void (link, short head, size, *bytes): puts a UI frame out on the main channel; inferred: from its code"
+0x082552c6,thumb,dl_ui_send_on_slow_channel,dl,L3,"void (unused, short head, size, *bytes): puts a UI frame, a measurement report, where the slow channel's next block takes it (0x0438eb0c); observed: tools/stack_runs.py ""the phone registers"": calls 0x08255116; inferred: the rest, from its code"
+0x08255310,thumb,dl_contention_check,dl,L3,"int (size, *bytes): compares the bytes of a UA with those sent: 0 the same, 1 others, 4 some where none were sent; observed: tools/stack_runs.py ""the phone registers"": returns 0x0; inferred: the rest, from its code"
+0x0825533e,thumb,dl_sapi_3_message_drop,dl,L2,"int (*head): takes the first message of SAPI 3 out of its queue and gives its two first bytes, which are its protocol and type; 0 when none is left; inferred: from its code"
+0x0825536e,thumb,dl_sabm_clears,dl,L2,"int (link, in cut off, unacknowledged): whether a SABM in ESTABLISHED makes the link forget its queue: not when only the very first part is under way, which the cell may have missed; inferred: from its code"
+0x0825538e,thumb,dl_frame_is_waiting,dl,L2,int (link): whether a U or UI frame waits for layer 1; inferred: from its code
+0x082553a2,thumb,dl_message_node_alloc,dl,L2,"*message (void): a place of 0x14 bytes for a message in a queue, cleared; inferred: from its code"
+0x082553bc,thumb,dl_message_parts_free,dl,L2,void (*part): frees a list of parts; inferred: from its code
+0x082553ce,thumb,dl_message_part_state_get,dl,L3,"int (link): the state of the part that is next: 1 to send, 2 to send again, 3 under way, 4 acknowledged; 0 for none; observed: tools/stack_runs.py ""the phone registers"": returns 0x0, 0x1, 0x3; inferred: the rest, from its code"
+0x082553e8,thumb,dl_frame_taken_ind_send,dl,L2,"void (SAPI, channel): sends T_P_DL 0x1b02: layer 1 took a frame; inferred: from its code"
+0x0825540e,thumb,dl_slow_channel_ui_get,dl,L3,"int (unused, *timer, **block): gives the measurement report that waits for the slow channel, once; observed: tools/stack_runs.py ""the phone registers"": returns 0x1, 0x0; inferred: the rest, from its code"
+0x08272030,thumb,dl_frame_u_check,dl,L3,"int (*link): checks a U frame: SABM and DISC are commands with P=1, UA and DM answers, only SABM and UA carry bytes; the error 7 for a wrong length; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08255060; inferred: the rest, from its code"
+0x082720a4,thumb,dl_frame_check,dl,L3,"int (*link): checks a frame by its group, and sends the error 7, 10, 11 or 12 for what is wrong; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08272030, 0x0825503a, 0x08254592, 0x08255060; inferred: the rest, from its code"
+0x08272140,thumb,dl_frame_head_decode,dl,L3,"int (*link): reads the head of the block into the link: SAPI, C/R, P/F, group, kind, numbers, length and where its bytes are. Notes when the cell fills its frames with random bytes, and then does so too; 0 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x082549ac, 0x08254a04, 0x082549ea, 0x0827230a; inferred: the rest, from its code"
+0x08272254,thumb,dl_frame_acknowledge_take,dl,L3,"int (*link): takes the N(R) of a frame: stops T200, and says 0x1246 when a message is over that asked for it; 0 and the error 6 for a wrong one; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x08254758, 0x080f7002; inferred: the rest, from its code"
+0x082722b0,thumb,dl_frame_data_take,dl,L3,"void (*link): keeps the part of an I frame, and with the last one hands the message up (0x1247); observed: tools/stack_runs.py ""the phone registers"": calls 0x08254840, 0x08254706, 0x0825405c, 0x0825452c; inferred: the rest, from its code"
+0x082722fa,thumb,dl_frame_error_report,dl,L2,int (*link): sends the error 13; 0; inferred: from its code
+0x0827230a,thumb,dl_frame_is_good,dl,L3,"int (*link): 1 when 0x082720a4 finds nothing wrong; observed: tools/stack_runs.py ""the phone registers"": returns 0x1 and calls 0x082720a4; inferred: the rest, from its code"

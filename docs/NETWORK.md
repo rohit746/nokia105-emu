@@ -91,6 +91,8 @@ Type one on the home screen and press the green key (USSD):
 A cell does nothing by itself. It goes on when the phone listens or sends, so it costs no time while the phone sleeps, and a
 run is the same each time. Challenges and TMSIs look random but are the same in each run too.
 
+[STACK.md](STACK.md) has what the phone's side of each layer does, and what this network can't bring it to do.
+
 ## What goes by
 
 Observed; all from the second on is in the log, and `tools/cell_runs.py show registers` prints it:
@@ -141,7 +143,7 @@ relay layer (RP) that the other end has taken it. On `out/network.log` only the 
   service again before it ends the last one, so that the connection stays (24.011 5.4); the network answers with CM SERVICE ACCEPT.
 - **SAPI 3** has a link of its own on the SDCCH, as 24.011 2.2 has it while there is no traffic channel, and during a call on the slow channel. The end that has something to send opens it.
 - **The report** is wanted for a whole message, and of one in parts for the last one only.
-- **The time** in a message that came is the phone's own when it came, not that of the network: item 0x26f is 0, and `0x08075730` then
+- **The time** in a message that came is the phone's own when it came, not that of the network: item 0x26f is 0, and `0x08075a94` then
   writes the phone's clock over it. With 1 the network's stays.
 - **No room.** What the phone has no room for it puts on the SIM card. When that is full too, it shows "No space for new messages" and
   refuses with the cause 22. After one is deleted it says that it has room (RP-SMMA), and the network sends what waits.

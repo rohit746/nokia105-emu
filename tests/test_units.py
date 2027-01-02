@@ -94,6 +94,7 @@ import sfc  # noqa: E402
 import sim  # noqa: E402
 import simcard  # noqa: E402
 import speech  # noqa: E402
+import stack_runs  # noqa: E402
 import storage  # noqa: E402
 import syscon  # noqa: E402
 import threadx  # noqa: E402
@@ -5875,6 +5876,37 @@ class Drivers(MachineCase):
                   drivers.DEFERRED_TABLE: drivers.DEFERRED.pack(0x4001, 0, 0, 0, 0)}
         m.uc.mem_read = lambda a, n: tables.get(a, bytes(n))
         self.assertEqual(drivers.handlers(m), [("IRQ", 17, 0x1000, 0x2000, 0x4000), ("FIQ", 24, 0x5000, 0, 0)])
+
+
+class StackRuns(unittest.TestCase):
+    """Which function made a call, for the runs of the protocol stack. Three
+    functions: an outer one, one that it calls, and a busy one between them
+    that isn't followed any more."""
+    OUTER, BUSY, INNER = 0x08001000, 0x08001100, 0x08001200
+
+    def caller(self, call, *running):
+        follower = stack_runs.Follower(mock.Mock(), {}, [self.OUTER, self.BUSY, self.INNER])
+        follower.open = [(drivers.Function(address, f"f{address:x}"), of) for address, of in running]
+        return follower.caller(call)
+
+    def setUp(self):
+        self.outer = drivers.Call(0x04300100, 0x08005000, ())
+
+    def test_it_returns_into_the_one_that_called(self):
+        call = drivers.Call(0x043000e0, self.OUTER + 0x20, ())
+        self.assertIs(self.caller(call, (self.OUTER, self.outer)), self.outer)
+
+    def test_a_call_of_one_that_is_not_followed_is_not_the_outer_ones(self):
+        call = drivers.Call(0x043000c0, self.BUSY + 0x20, ())
+        self.assertIsNone(self.caller(call, (self.OUTER, self.outer)))
+
+    def test_a_jump_at_the_end_leaves_the_return_to_it(self):
+        call = drivers.Call(self.outer.sp, self.outer.back, ())
+        self.assertIs(self.caller(call, (self.OUTER, self.outer)), self.outer)
+
+    def test_another_stack_is_another_thread(self):
+        call = drivers.Call(0x04380000, self.OUTER + 0x20, ())
+        self.assertIsNone(self.caller(call, (self.OUTER, self.outer)))
 
 
 class DriverIds(TempDir):
