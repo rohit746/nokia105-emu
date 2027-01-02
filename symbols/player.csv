@@ -12,33 +12,33 @@ address,kind,name,module,level,evidence
 0x0403fd0a,thumb,player_decoder_get,player,L3,uint (handle): the sound's decoder; observed: tools/drivers.py day --module player: calls 0x0403efa6
 0x0403fd2c,thumb,player_close,player,L3,"int (handle): closes a sound that has stopped: the decoder's function, its files, mutexes and record; 3 while it plays; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efa6"
 0x0403fec4,thumb,player_steps_close,player,L3,"int (*player): ends each step of the processing; 0, or 0xff; observed: tools/drivers.py ""app clock"" --module player: returns 0x0, calls 0x04042c50"
-0x0403ff02,thumb,player_track_late_timer,player,L2,"void (*player): the function of the timer TrackOnTimer: when the output's track still isn't on, asks T_AUDIO with the signal 0xa667 to give the sound's tasks their higher priority; inferred: from its code"
-0x0403ff46,thumb,player_ring_low_timer,player,L2,"void (*player): the function of the timer TrackbufTimer: once the ring has fallen to its lower mark, tells T_AUDIO with the signal 0xa657, which gives the sound's tasks their higher priority again; before that waits for the time that is left; inferred: from its code"
+0x0403ff02,thumb,player_track_late_timer,player,L2,"void (*player): the function of the timer TrackOnTimer: when the output's track still isn't on, asks T_AUDIO with the signal 0xa667 to give the sound's tasks their higher priority; observed: tools/media_runs.py control: runs; inferred: the rest, from its code"
+0x0403ff46,thumb,player_ring_low_timer,player,L2,"void (*player): the function of the timer TrackbufTimer: once the ring has fallen to its lower mark, tells T_AUDIO with the signal 0xa657, which gives the sound's tasks their higher priority again; before that waits for the time that is left; observed: tools/media_runs.py control: runs; inferred: the rest, from its code"
 0x0403ffd6,thumb,player_steps_open,player,L3,"int (*player): prepares each step of the processing under the mutex; 0, or 0xff; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efe6, 0x04042c0e and 0x04042c50"
 0x0404003a,thumb,player_play,player,L3,"int (handle, position): starts a sound that has stopped: ring, output, steps, decoder and its tasks with their priorities; 0, or an error after undoing what was done; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efe6, 0x0403efa6 and 0x0403fd0a first"
-0x040403a8,thumb,player_finished_send,player,L2,"int (*player): sends T_AUDIO the signal 0xa66d for a sound; 0, or 0xff; inferred: from its code"
+0x040403a8,thumb,player_finished_send,player,L3,"int (*player): sends T_AUDIO the signal 0xa66d for a sound; 0, or 0xff; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x040403ea,thumb,player_stop,player,L3,"int (handle, wait): stops a sound: tells the decoder, and without tasks of its own closes the output and the steps at once, else they end later; with wait the tasks get the caller's priority; 0 or an error; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efa6 and 0x0403fec4"
-0x04040592,thumb,player_pause,player,L2,"int (handle, wait): the same for a pause: state 2 on the way and 3 when it is paused; inferred: from its code"
-0x040406fa,thumb,player_resume,player,L2,"int (handle): goes on with a paused sound: ring, output, steps and decoder again; 0 or an error; inferred: from its code"
-0x040408ee,thumb,player_information_get,player,L2,"int (handle, *to): copies the 376 bytes on the sound's file at +0x270; 0, 2 or 19; inferred: from its code"
+0x04040592,thumb,player_pause,player,L3,"int (handle, wait): the same for a pause: state 2 on the way and 3 when it is paused; observed: tools/media_runs.py control: returns 0x0, calls 0x0403efa6 and 0x08202f04; inferred: the rest, from its code"
+0x040406fa,thumb,player_resume,player,L3,"int (handle): goes on with a paused sound: ring, output, steps and decoder again; 0 or an error; observed: tools/media_runs.py control: writes 0x8b0001c4 and 0x82003018 first, returns 0x0, calls 0x0403efa6 and 0x08233b9a first; inferred: the rest, from its code"
+0x040408ee,thumb,player_information_get,player,L3,"int (handle, *to): copies the 376 bytes on the sound's file at +0x270; 0, 2 or 19; observed: tools/media_runs.py control: returns 0x0, calls 0x0403efa6; inferred: the rest, from its code"
 0x0404092a,thumb,player_progress_get,player,L2,"int (handle, *to): asks the decoder how far it is, under the mutex, and copies 20 bytes; 0 or an error; inferred: from its code"
 0x040409da,thumb,player_output_get,player,L3,"uint (handle): the sound's output, 0 for none; observed: tools/drivers.py day --module player: calls 0x0403efa6"
-0x040409fc,thumb,player_rate_get,player,L2,uint (handle): the rate at which the output runs; inferred: from its code
+0x040409fc,thumb,player_rate_get,player,L3,"uint (handle): the rate at which the output runs; observed: tools/stack_runs.py call --module player: returns 0x1f40, calls 0x0806cb22 and 0x0403efa6; inferred: the rest, from its code"
 0x04040a24,thumb,player_rate_set,player,L3,"int (handle, rate): sets that rate and tells the decoder; 0 or an error; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efa6"
 0x04040a8e,thumb,player_handle_check,player,L3,"int (handle, kind, sub_kind): 0 when a handle is of the kind; observed: tools/drivers.py day --module player: returns 0x0"
 0x04040a96,thumb,player_open_record_file,player,L2,"uint (decoder, *decoder_name, output, *output_name, *path, file, *buffer, room, function, argument, has_file): makes the record for a recording into a file, which it opens unless has_file says that it is open already; its handle, or 0; inferred: from its code"
 0x04040db4,thumb,player_open_record_memory,player,L2,"uint (decoder, *decoder_name, output, *output_name, *to, size, *buffer, room, function, argument): the same for a recording into memory; inferred: from its code"
 0x04041010,thumb,player_open_plain,player,L3,"uint (decoder, *decoder_name, output, *output_name, function, argument): the same for what needs no source, as tones and the radio; observed: tools/drivers.py ""app settings"" --module player: returns 0x4f61a1 and 0x5461a1, calls 0x0403f2f8 and 0x0403f230"
 0x04041266,thumb,player_clone,player,L2,"uint (handle, output, *output_name, *buffer, room, function, argument): makes a second sound that plays what another decodes on another output; its handle, or 0; inferred: from its code"
-0x040414f8,thumb,player_waiting_samples,player,L2,"uint (handle): how many samples wait in the ring, not played yet; inferred: from its code"
+0x040414f8,thumb,player_waiting_samples,player,L3,"uint (handle): how many samples wait in the ring, not played yet; observed: tools/media_runs.py control: returns 0xec0, calls 0x0403efa6 and 0x080ca39e; inferred: the rest, from its code"
 0x04041528,thumb,player_waiting_ms,player,L2,uint (handle): the same in ms by the rate; inferred: from its code
 0x04041568,thumb,player_ended_send,player,L3,"int (handle, result): sends T_AUDIO the signal 0xa624, the sound is at its end; T_WAV and T_MIDI call it; 0, or 0xff; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efa6"
-0x040415b0,thumb,player_paused_send,player,L2,"int (handle, result): the same with 0xa659, the pause is reached; inferred: from its code"
+0x040415b0,thumb,player_paused_send,player,L3,"int (handle, result): the same with 0xa659, the pause is reached; observed: tools/media_runs.py control: returns 0x0, calls 0x0403efa6; inferred: the rest, from its code"
 0x04041632,thumb,player_event_send,player,L2,"int (handle, result): the same with 0xa621; inferred: from its code"
 0x0404167a,thumb,player_priority_set,player,L3,"int (handle, high): gives the tasks of a sound that plays one of its two pairs of priorities, the higher for when the ring runs low; 0 or an error; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0403efa6"
 0x04042706,thumb,player_output_ask_1,player,L2,uint (handle): calls the function at +0x110 of the sound's output; inferred: from its code
 0x0404272c,thumb,player_output_ask_2,player,L2,uint (handle): calls the one at +0x114; inferred: from its code
-0x04042752,thumb,player_priority_get,player,L2,"int (handle, *high): which of the two priorities the calling task has; 0, 2, or 0xff when it has neither or nothing plays; inferred: from its code"
+0x04042752,thumb,player_priority_get,player,L3,"int (handle, *high): which of the two priorities the calling task has; 0, 2, or 0xff when it has neither or nothing plays; observed: tools/media_runs.py control: returns 0x0, calls 0x0403efa6; inferred: the rest, from its code"
 0x040427b8,thumb,player_track_restart,player,L2,"int (*player): turns the output's track off, has T_AUDIO give the sound's tasks their lower priority (signal 0xa667), and starts TrackOnTimer; the output calls it when 200 pieces at the higher priority didn't fill the ring; 0, 2 or 14; inferred: from its code"
 0x04042822,thumb,player_steps_count,player,L2,"int (handle, *count): how many steps the processing has, and one; inferred: from its code"
 0x04042884,thumb,player_step_dump_set,player,L2,"int (handle, on, step): marks one of up to 8 steps whose sound is to be written to files; 0 or an error; inferred: from its code"
@@ -51,108 +51,108 @@ address,kind,name,module,level,evidence
 0x04081314,arm,synth_tick_function_set,player,L2,"void *(function): sets the function that the MIDI synthesizer calls after each step (0x04081344), at 0x04308f5c, and counts it at 0x04308f60; the one before; observed: tools/drivers.py day --module player: runs"
 0x0408132c,arm,synth_tick_function_restore,player,L2,void (function): sets it back to the one before and counts down; inferred: from its code
 0x04081344,arm,synth_tick_call,player,L2,"void (void): jumps to the function set by 0x04081314, if there is one: 0x08291098 does so at the end of a step, and 0x0828b2ac then sets an event; observed: tools/drivers.py day --module player: runs"
+0x04302cc0,label,registered_players,player,L1,"observed: points to the first of the registered players, a ring; 0x0806c45e adds to it"
 0x04302ccc,label,players,player,L1,observed: the first of the open sounds; 0x0403efa6 goes through it
 0x04308f5c,label,synth_tick_function,player,L1,"observed: the function that 0x04081344 jumps to, or 0; 0x04081314 sets it"
 0x04308f60,label,synth_tick_count,player,L1,observed: how often that was set and not taken back; 0x04081314 and 0x0408132c count it
-0x0806c2a0,thumb,secure_boot_is_on,player,L1,inferred: from its code and what it calls
-0x0806c306,thumb,secure_data_digest_compare,player,L1,inferred: from its code and what it calls
-0x0806c37a,thumb,secure_boot_is_on_call,player,L1,inferred: from its code and what it calls
-0x0806c38c,thumb,players_list_init,player,L1,inferred: from its code and what it calls
-0x0806c3ac,thumb,player_node_find,player,L1,inferred: from its code and what it calls
-0x0806c3e8,thumb,player_node_free,player,L1,inferred: from its code and what it calls
-0x0806c45e,thumb,player_register,player,L1,inferred: from its code and what it calls
-0x0806c688,thumb,player_controller_is_added,player,L1,inferred: from its code and what it calls
-0x0806c6b6,thumb,player_controller_add,player,L1,inferred: from its code and what it calls
-0x0806c738,thumb,player_controller_remove,player,L1,inferred: from its code and what it calls
-0x0806c798,thumb,player_first_get,player,L1,inferred: from its code
-0x0806c7a6,thumb,player_next_get,player,L1,inferred: from its code and what it calls
-0x0806c7c6,thumb,player_information_place_get,player,L1,inferred: from its code and what it calls
-0x0806c7d4,thumb,player_word_10_get,player,L1,inferred: from its code and what it calls
-0x0806c7e2,thumb,player_controller_first_get,player,L1,inferred: from its code and what it calls
-0x0806c804,thumb,player_controller_next_get,player,L1,inferred: from its code and what it calls
-0x0806c844,thumb,player_find_by_name,player,L1,inferred: from its code and what it calls
-0x0806c890,thumb,player_word_c_get,player,L1,inferred: from its code and what it calls
-0x0806c89e,thumb,player_operations_place_get,player,L1,inferred: from its code and what it calls
-0x0806c8ac,thumb,player_extension_call,player,L1,inferred: from its code and what it calls
-0x0806c966,thumb,player_word_14_get,player,L1,inferred: from its code and what it calls
-0x0806c97c,thumb,number_range_join,player,L1,inferred: from its code
-0x0806c99e,thumb,number_ranges_join,player,L1,inferred: from its code and what it calls
-0x0806c9ec,thumb,number_range_grow,player,L1,inferred: from its code
-0x0806ca12,thumb,number_range_has,player,L1,inferred: from its code
-0x08082528,thumb,player_returns_0_082528,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0808252c,thumb,recorder_callback_run,player,L1,inferred: from its code
-0x0808254e,thumb,recorder_free,player,L1,inferred: from its code and what it calls
-0x08082628,thumb,recorder_alloc,player,L1,inferred: from its code and what it calls
-0x0808266e,thumb,recorder_close,player,L1,inferred: from its code and what it calls
-0x08082680,thumb,recorder_open,player,L1,inferred: from its code and what it calls
-0x0808294e,thumb,recorder_current_set,player,L1,inferred: from its code
-0x0808295a,thumb,player_returns_0_08295a,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0808295e,thumb,recorder_continue,player,L1,inferred: from its code and what it calls
-0x080829a0,thumb,recorder_stop,player,L1,inferred: from its code and what it calls
-0x080829dc,thumb,recorder_rate_give,player,L1,inferred: from its code
-0x080829f4,thumb,recorder_close_2,player,L1,inferred: from its code and what it calls
-0x08082a06,thumb,recorder_pause,player,L1,inferred: from its code and what it calls
-0x08082a34,thumb,recorder_start,player,L1,inferred: from its code and what it calls
-0x08082a62,thumb,player_returns_ff_082a62,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08082a66,thumb,player_returns_ff_082a66,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08082a6a,thumb,recorder_time_get,player,L1,inferred: from its code and what it calls
-0x08082af8,thumb,recorder_settings_set,player,L1,inferred: from its code and what it calls
-0x08082c68,thumb,recorder_level_get,player,L1,inferred: from its code and what it calls
-0x08082cae,thumb,recorder_level_set,player,L1,inferred: from its code and what it calls
-0x08082ce4,thumb,recorder_time_to_size,player,L1,inferred: from its code and what it calls
-0x08082d58,thumb,recorder_position_get,player,L1,inferred: from its code and what it calls
-0x08082dac,thumb,recorder_frame_put,player,L1,inferred: from its code and what it calls
-0x08082e0a,thumb,recorder_size_get,player,L1,inferred: from its code and what it calls
-0x08082e60,thumb,recorder_word_100_set,player,L1,inferred: from its code
-0x08082e8a,thumb,record_player_register,player,L1,inferred: from its code and what it calls
-0x080d2088,thumb,device_input_samples_read,player,L1,inferred: from its code
-0x080d20f2,thumb,device_input_data_event,player,L1,inferred: from its code and what it calls
-0x080d2122,thumb,device_input_start,player,L1,inferred: from its code
-0x080d2150,thumb,device_input_stop,player,L1,inferred: from its code
-0x080d217a,thumb,device_input_close,player,L1,inferred: from its code and what it calls
-0x080d21a4,thumb,device_input_open,player,L1,inferred: from its code and what it calls
+0x0806c38c,thumb,players_list_init,player,L3,"int (void): makes the empty list of players at 0x04302cc0; 0, or 14 without memory; observed: tools/drivers.py day --module player: returns 0x0; inferred: the rest, from its code"
+0x0806c3ac,thumb,player_node_find,player,L3,"void *(player): the record of 0x98 bytes of a player that is registered, or 0; observed: tools/drivers.py day --module player: returns an address, calls 0x0806cb22; inferred: the rest, from its code"
+0x0806c3e8,thumb,player_node_free,player,L2,"void (*record): frees a player's record: its steps, extensions, name and endings of files; inferred: from its code"
+0x0806c45e,thumb,player_register,player,L3,"uint (*{name, endings, samples, type, tries_unknown, tuning[7], functions[20], extensions, text}): registers a player: copies all of it into a record and puts it at the end of the list, which is a ring; its handle, or 0. samples is how many wait in the ring before the output starts; the seven numbers and the functions are described in docs/SOUND.md; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806ca2a and 0x0806ca12 first; inferred: the rest, from its code"
+0x0806c688,thumb,player_step_is_added,player,L3,"int (player, step): whether this step works on the player's samples; 1 or 0; observed: tools/drivers.py ""app radio"" --module player: returns 0x0, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c6b6,thumb,player_step_add,player,L3,"int (player, step): adds a step to the end of a player's list, which each of its sounds goes through; 0, 0xff when it is there already, 7 for no such player, 14 without memory; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c738,thumb,player_step_remove,player,L3,"int (player, step): takes a step away again; 0, 7 for no such player, or 25 when it isn't there; observed: tools/drivers.py ""app radio"" --module player: returns 0x0, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c798,thumb,player_first_get,player,L2,"uint (void): the handle of the first player that is registered, or 0; inferred: from its code"
+0x0806c7a6,thumb,player_next_get,player,L2,"uint (player): the one after it, 0 at the end; inferred: from its code"
+0x0806c7c6,thumb,player_functions_get,player,L3,"void *(player): the 20 functions of a player, at +0x34 of its record: +0 make, +4 free, +8 and +0xc before and after playing, +0x10 and +0x14 before going on and after a pause, +0x18 play, +0x1c stop, +0x20 pause, +0x24 go on, +0x28 go to a byte, +0x2c another position, +0x30 the speed, which only MIDI has, +0x34 and +0x38 two that do nothing in any, +0x3c read the head of the file, +0x40 how far it is, +0x44 the rate, +0x48 a new rate, +0x4c go to a time; observed: tools/drivers.py day --module player: returns an address, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c7d4,thumb,player_type_get,player,L3,"uint (player): its type, by which 0x081ed94c decides what may play together; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c7e2,thumb,player_step_first_get,player,L3,"uint (player): the first step of its list, or 0; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c804,thumb,player_step_next_get,player,L3,"uint (player, step): the step after it, 0 at the end, or 7 for no such player; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c844,thumb,player_find_by_name,player,L2,"uint (*name): the player that was registered with this name, or 0; inferred: from its code"
+0x0806c890,thumb,player_start_samples_get,player,L3,"uint (player): how many samples have to wait in the ring before the output starts, when its tuning has no share of the ring for that; observed: tools/drivers.py ""app radio"" --module player: returns 0xa0, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c89e,thumb,player_tuning_get,player,L3,"void *(player): the seven numbers at +0x18 of its record: two priorities for its tasks, the higher and the lower; four shares of the ring in percent, the last how full it has to be to start; and whether the priority follows how full the ring is; observed: tools/drivers.py day --module player: returns an address, calls 0x0806c3ac and 0x0806cb22; inferred: the rest, from its code"
+0x0806c8ac,thumb,player_extension_call,player,L3,"int (sound, *name, count, argument, *answer): calls a function that the sound's player has beside the usual ones, by its name: those of the kind 2 at once, the others in T_AUDIO by the signal 0xa669, and waits; the function's result goes to *answer; 0, 14 without memory, 17 for no player, 19, or 24 for no such function; observed: tools/stack_runs.py call --module player: returns 0x0, calls 0x0403fd0a and 0x0806c3ac first; inferred: the rest, from its code"
+0x0806c966,thumb,player_tries_unknown_get,player,L2,uchar (player): whether 0x0403f2f8 may try it on a sound whose own player doesn't know the format; inferred: from its code
+0x0806c97c,thumb,number_range_join,player,L3,"int (*range, *other): makes one range of two that touch; 1, or 0 when they don't; observed: tools/drivers.py day --module player: returns 0x0; inferred: the rest, from its code"
+0x0806c99e,thumb,number_ranges_join,player,L3,"int (_, *{list, range}): joins a range with one of the list that touches it, and frees it; 1 or 0; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0806c97c; inferred: the rest, from its code"
+0x0806c9ec,thumb,number_range_grow,player,L3,"int (*range, number): makes a range one longer when the number is next to it; 1 or 0; observed: tools/drivers.py day --module player: returns 0x1; inferred: the rest, from its code"
+0x0806ca12,thumb,number_range_has,player,L3,"int (*range, number): whether the number lies in the range; observed: tools/drivers.py day --module player: returns 0x0; inferred: the rest, from its code"
+0x08082528,thumb,recorder_bytes_drop,player,L2,int (void): 0: where the recording goes when the owner wants none of it: the stream takes this for written; inferred: from its code
+0x0808252c,thumb,recorder_bytes_give,player,L2,"int (_, *data, size): hands what would be written to the function that the owner gave, +0x68 of the recorder's data; 0, or -1 without one; inferred: from its code"
+0x0808254e,thumb,recorder_free,player,L2,"void (*sound): frees what 0x08082680 made, in the reverse order: coder, thread, file, queues, input, and the 108 bytes of the recorder's own; inferred: from its code"
+0x08082628,thumb,recorder_make,player,L2,"int (*sound): +0 of the recorder's functions: its own 108 bytes, set to plain samples of 8,000 a second in pieces of 160; 0, or 0xff; inferred: from its code"
+0x0808266e,thumb,recorder_free_call,player,L2,"int (*sound): +4: 0x0808254e; 0, or 0xff; inferred: from its code"
+0x08082680,thumb,recorder_prepare,player,L2,"int (*sound): +8: puts the chain together: where the bytes go (a file, memory, the owner's function or nowhere), the input, which is the DSP (0x080d24e2) or a device (0x080d21a4), the file's writer, the queue of pieces, and a coder with its thread when the format needs one; 0, or 0xff after freeing all; inferred: from its code"
+0x0808294e,thumb,recorder_resume_prepare,player,L2,int (*sound): +0x10: notes this sound as the one that records; 0; inferred: from its code
+0x0808295a,thumb,recorder_pause_end,player,L2,int (void): +0x14: 0; inferred: from its code
+0x0808295e,thumb,recorder_play,player,L2,"int (*sound): +0x18: starts the writer's thread if there is one, then the coder's; 0, or 0xff after stopping both; inferred: from its code"
+0x080829a0,thumb,recorder_stop,player,L2,"int (*sound): +0x1c: stops both again; starts the writer's thread first, in case of a pause; 0, or 0xff; inferred: from its code"
+0x080829dc,thumb,recorder_head_read,player,L2,"int (*sound): +0x3c, where a player reads the head of a file: gives 8,000 samples a second; 0, or 0xff; inferred: from its code"
+0x080829f4,thumb,recorder_end,player,L2,"int (*sound): +0xc, after recording: 0x0808254e; 0, or 0xff; inferred: from its code"
+0x08082a06,thumb,recorder_pause,player,L2,"int (*sound): +0x20: has both threads pause; 0, or 0xff; inferred: from its code"
+0x08082a34,thumb,recorder_resume,player,L2,"int (*sound): +0x24: has both go on; 0, or 0xff; inferred: from its code"
+0x08082a62,thumb,recorder_seek_no,player,L2,int (void): +0x28: 0xff: a recording can't go to another place; inferred: from its code
+0x08082a66,thumb,recorder_progress_no,player,L2,int (void): +0x40: 0xff: it has no such answer; GET_RECORDTIME and GET_FILESIZE are for that; inferred: from its code
+0x08082a6a,thumb,recorder_time_get,player,L2,"int (count, *ms): GET_RECORDTIME: how long the recording is, by the samples that came in, or for AMR by frames of 20 ms; 0xff always, as its caller looks only at *ms; 19 for a wrong count; inferred: from its code"
+0x08082aec,thumb,recorder_settings_set,player,L2,"int (count, *settings): SET_RECORDPARAM: format, where it goes, rate, size of a block and the like (count 9), or only format, where it goes and the owner's function (4); from the format it takes the size of a piece and the lengths of the two queues. Formats: 0 plain, 3 AMR with its size of a frame, 4 ADPCM, 0x15 samples of a device, 0x16 and 0x17 for coders this phone doesn't have; 0, 0xff when nothing records, or 19; inferred: from its code"
+0x08082c68,thumb,recorder_level_get,player,L2,"int (count, *level): GET_VOICEDB: how loud it is, from the thread of the coder (0x080d70f4); for AMR, which the ARM can't hear, a random number from 20 to 69; 0, 0xff or 19; inferred: from its code"
+0x08082cae,thumb,recorder_level_switch,player,L2,"int (count, *on): SET_VOICEDB: whether the coder's thread measures how loud each piece is (0x080d70fe); 0, 0xff or 19; inferred: from its code"
+0x08082ce4,thumb,recorder_end_time_set,player,L2,"int (count, *ms): SET_ENDTIME: has the recording end after this time, which it makes into samples or bytes of AMR (0x080d6b68); 0, 0xff or 19; inferred: from its code"
+0x08082d58,thumb,recorder_end_size_set,player,L2,"int (count, *bytes): SET_ENDSIZE: has it end when the file is this big, by the writer's thread or the coder's; 0, 0xff or 19; inferred: from its code"
+0x08082dac,thumb,recorder_period_set,player,L2,"int (count, *{function, ms}): SET_CBTIME: has a function called each time so much was recorded; 0, 0xff or 19; inferred: from its code"
+0x08082e0a,thumb,recorder_size_get,player,L2,"int (count, *bytes): GET_FILESIZE: how big the file is so far; 0, 0xff or 19; inferred: from its code"
+0x08082e60,thumb,recorder_network_side_set,player,L2,"int (count, *on): SET_RECORDIFNET: a byte that goes to the DSP with the request to record (0x080d234a); what the DSP makes of it isn't known; 0, 0xff or 19; inferred: from its code"
+0x08082e8a,thumb,record_player_register,player,L3,"uint (type, *tuning): registers the recorder as the player ""record"" with its functions and the nine extensions above, 2,400 samples to start; its handle; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806c45e and 0x0806ca2a first; inferred: the rest, from its code"
+0x080d2088,thumb,device_input_samples_read,player,L2,"int (*input, *to, bytes, *read): takes samples from the device by its function at +0x104; for two sides the left come first and then the right, and it puts them in turn; 0; inferred: from its code"
+0x080d20f2,thumb,device_input_data_event,player,L2,"void (samples): what the device calls when it has more: tells the queue of pieces (0x080d6848), twice as many for two sides; inferred: from its code"
+0x080d2122,thumb,device_input_start,player,L2,"int (*input, queue): notes the queue and starts the device by its function at +0xfc, with 0x080d20f2; -1 always; inferred: from its code"
+0x080d2150,thumb,device_input_stop,player,L2,int (*input): stops the device by its function at +0x100; -1 always; inferred: from its code
+0x080d217a,thumb,device_input_close,player,L2,int (*input): frees the input; 0; inferred: from its code
+0x080d21a4,thumb,device_input_open,player,L2,"void *(device, *{_, sides}): an input that takes its samples from a device: three functions, the device's record, and 2,560 bytes for putting two sides in turn; 0 without memory; inferred: from its code"
 0x080e4c60,thumb,wav_source_read,player,L3,"int (*{kind, file or data, size, place}, *to, count, *read): the next bytes of a WAV, from a file (1) or memory (2); 0, 8 when the file fails, 19 without a place, 0xff for another kind; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x080e4cf2,thumb,wav_source_seek,player,L3,"int (*source, from, by): goes to a place from the start (0), here (1) or the end (2); 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x080e4d84,thumb,wav_source_size_get,player,L3,"int (*source, *size): how long it is; 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x080e4dc2,thumb,wav_source_position_get,player,L3,"int (*source, from, *place): where it reads; 0, 8, 19 or 0xff; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
-0x081ed7d0,thumb,player_reader_register,player,L1,inferred: from its code and what it calls
-0x081ed850,thumb,player_output_register,player,L1,inferred: from its code and what it calls
-0x081ed898,thumb,player_decoder_register,player,L1,inferred: from its code and what it calls
-0x081ed94c,thumb,player_steps_find,player,L1,inferred: from its code and what it calls
-0x081eda60,thumb,player_steps_free,player,L1,inferred: from its code and what it calls
-0x081edb46,thumb,player_step_hold,player,L1,inferred: from its code and what it calls
-0x081edb80,thumb,audio_init_call,player,L1,inferred: from its code and what it calls
-0x081edb90,thumb,player_open_from_file_request,player,L1,inferred: from its code and what it calls
-0x081edcbe,thumb,player_open_from_memory_request,player,L1,inferred: from its code and what it calls
-0x081eddb0,thumb,player_open_from_buffer_request,player,L1,inferred: from its code and what it calls
-0x081edeaa,thumb,player_close_request,player,L1,inferred: from its code and what it calls
-0x081edf0c,thumb,player_play_request,player,L1,inferred: from its code and what it calls
-0x081edf74,thumb,player_play_post,player,L1,inferred: from its code and what it calls
-0x081edfde,thumb,player_stop_request,player,L1,inferred: from its code and what it calls
-0x081ee05c,thumb,player_pause_request,player,L1,inferred: from its code and what it calls
-0x081ee0da,thumb,player_resume_request,player,L1,inferred: from its code and what it calls
-0x081ee13e,thumb,player_seek_request,player,L1,inferred: from its code and what it calls
-0x081ee1a6,thumb,player_signal_a610_request,player,L1,inferred: from its code and what it calls
-0x081ee20e,thumb,player_information_get_call,player,L1,inferred: from its code and what it calls
-0x081ee216,thumb,player_progress_request,player,L1,inferred: from its code and what it calls
-0x081ee284,thumb,player_rate_set_call,player,L1,inferred: from its code and what it calls
-0x081ee28c,thumb,player_open_recorder_request,player,L1,inferred: from its code and what it calls
-0x081ee3ea,thumb,player_open_recorder_to_buffer_request,player,L1,inferred: from its code and what it calls
-0x081ee4dc,thumb,player_open_extension_request,player,L1,inferred: from its code and what it calls
-0x081ee5be,thumb,player_extension_call_call,player,L1,inferred: from its code and what it calls
-0x081ee5ce,thumb,player_decoder_get_call,player,L1,inferred: from its code and what it calls
-0x081ee5d6,thumb,player_device_set_request,player,L1,inferred: from its code and what it calls
-0x081ee668,thumb,player_waiting_samples_call,player,L1,inferred: from its code and what it calls
-0x0823f5d0,thumb,recorder_frame_put_2,player,L1,inferred: from its code and what it calls
-0x0823f69c,thumb,recorder_size_get_2,player,L1,inferred: from its code
-0x0823f6ae,thumb,recorder_close_3,player,L1,inferred: from its code and what it calls
-0x0823f7c8,thumb,recorder_open_writer,player,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0823f8e8,thumb,recorder_encoder_is_ready,player,L1,inferred: from its code
-0x0823f8fc,thumb,recorder_encoder_frame_encode,player,L1,inferred: from its code and what it calls
-0x0823f932,thumb,player_returns_0_23f932,player,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x0823f936,thumb,recorder_encoder_free,player,L1,inferred: from its code and what it calls
-0x0823f956,thumb,recorder_encoder_make,player,L1,inferred: from its code and what it calls
-0x08257c94,thumb,player_returns_0_257c94,player,L2,int (void): 0: nothing to do before decoding; observed: tools/media_runs.py wav: runs; inferred: from its code
+0x081ed7d0,thumb,player_class_register,player,L3,"uint (*name, check, size): makes a class of players that can get into each other's way, ""CLASS1"" to ""CLASS5"": its function that decides, and how many bytes each type brings for it; its handle, 14 or 19; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806ca2a and 0x0806ca12 first; inferred: the rest, from its code"
+0x081ed850,thumb,player_type_register,player,L3,"uint (importance): makes a type of players with its importance, which is 7, and 15 for the voice player (0x080847ee); its handle, or 14; observed: tools/drivers.py day --module player: returns a handle, calls 0x0806ca2a; inferred: the rest, from its code"
+0x081ed898,thumb,player_type_join,player,L3,"int (class, type, *mark): puts a type into a class, with a copy of the class's bytes for it, a mark of 0 or 1; 0, 14 without memory, or 19; observed: tools/drivers.py day --module player: returns 0x0, calls 0x0806cb22; inferred: the rest, from its code"
+0x081ed94c,thumb,player_admit,player,L3,"int (sound): whether a sound may play beside those that do: asks each class of its player's type (0x081e9628, 0x081e96b0, 0x081e96f6); when all agree, notes it as playing in each and gives 0x15; else 0x16, 19 or 14; observed: tools/drivers.py day --module player: returns 0x15, calls 0x0806cb22 and 0x0403fd0a first; inferred: the rest, from its code"
+0x081eda60,thumb,player_admission_end,player,L3,"int (sound): takes the sound out of those lists when it stops or pauses; 0, or 19 when it isn't there; observed: tools/drivers.py ""app radio"" --module player: returns 0x0, calls 0x0806cb22; inferred: the rest, from its code"
+0x081edb46,thumb,player_in_the_way_mark,player,L2,"int (sound): marks a sound that plays as being in the way of a new one; 0x081ed94c then refuses the new one and takes the marks away, so nothing is stopped for it; 0, 0xff; inferred: from its code"
+0x081edb80,thumb,audio_init_call,player,L3,"void (void): makes T_AUDIO's lists (0x0403f1dc), and stops the phone when that fails; observed: tools/drivers.py day --module player: calls 0x0403f1dc; inferred: the rest, from its code"
+0x081edb90,thumb,player_open_from_file_request,player,L2,"uint (player, *player_name, device, *device_name, *path, *buffer, samples, function): opens a sound of a file: the signal 0xa63e for T_AUDIO, then waits; its handle, or 0. Player and device are given by handle or by name, here and in the four others that open; inferred: from its code"
+0x081edcbe,thumb,player_open_from_memory_request,player,L3,"uint (player, *player_name, device, *device_name, *data, size, *buffer, samples, function): the same for a sound in memory, signal 0xa641; observed: tools/drivers.py day --module player: returns a handle; inferred: the rest, from its code"
+0x081eddb0,thumb,player_open_from_other_request,player,L2,"uint (player, *player_name, device, *device_name, a, b, *buffer, samples, function, c): the same for the third kind of source with three words of its own, signal 0xa644; 0 without c; inferred: from its code"
+0x081edeaa,thumb,player_close_request,player,L3,"int (sound): closes a sound, signal 0xa625; 0, or the error of 0x0403fd2c; observed: tools/drivers.py day --module player: returns 0x0, calls 0x04040a8e; inferred: the rest, from its code"
+0x081edf0c,thumb,player_play_request,player,L3,"int (sound, position): starts it, signal 0xa601; 0, or the error of 0x0404003a; observed: tools/drivers.py day --module player: returns 0x0, calls 0x04040a8e; inferred: the rest, from its code"
+0x081edf74,thumb,player_play_post,player,L2,"int (sound, position): the same without waiting: the owner's function hears with 0xa602 or 0xa603 how it went; 0, 7 for no such sound, or 14; inferred: from its code"
+0x081edfde,thumb,player_stop_request,player,L3,"int (sound): stops it, signal 0xa604, with the caller's priority for its tasks, and waits until they have ended; 0, 14, or the error of 0x040403ea; observed: tools/drivers.py day --module player: returns 0x0, calls 0x04040a8e and 0x0403efa6; inferred: the rest, from its code"
+0x081ee05c,thumb,player_pause_request,player,L3,"int (sound): pauses it in the same way, signal 0xa607; observed: tools/media_runs.py control: returns 0x0, calls 0x04040a8e and 0x0403efa6; inferred: the rest, from its code"
+0x081ee0da,thumb,player_resume_request,player,L3,"int (sound): goes on with it, signal 0xa60a; 0, or the error of 0x040406fa; observed: tools/media_runs.py control: returns 0x0, calls 0x04040a8e; inferred: the rest, from its code"
+0x081ee13e,thumb,player_seek_request,player,L3,"int (sound, byte): goes to a place in the file, signal 0xa60d, which has T_AUDIO call the function at +0x28 of the player; at the very end it stops; 0 or an error; observed: tools/media_runs.py control: returns 0x0, calls 0x04040a8e; inferred: the rest, from its code"
+0x081ee1a6,thumb,player_speed_request,player,L2,"int (sound, speed): is to have T_AUDIO set the speed of a tune by +0x30 of the player, signal 0xa610; but it waits for the answer (0x081ee1fc) before it sends the signal (0x081ee204), so a caller waits without end. Only 0x04036bc4 calls it; inferred: from its code"
+0x081ee1fc,label,player_speed_wait,player,L1,inferred: where 0x081ee1a6 waits for its answer
+0x081ee204,label,player_speed_send,player,L1,inferred: where it would send the signal
+0x081ee20e,thumb,player_information_get_call,player,L3,"int (sound, *to): jumps to 0x040408ee; observed: tools/media_runs.py control: returns 0x0, calls 0x040408ee; inferred: the rest, from its code"
+0x081ee216,thumb,player_progress_request,player,L3,"int (sound, *to): how far a sound has played: in T_AUDIO by the signal 0xa66c, or at once outside of a thread; 0, 14, or the error of 0x0404092a; observed: tools/media_runs.py control: returns 0x0; inferred: the rest, from its code"
+0x081ee284,thumb,player_rate_set_call,player,L3,"int (sound, rate): jumps to 0x04040a24; observed: tools/drivers.py day --module player: returns 0x0, calls 0x04040a24; inferred: the rest, from its code"
+0x081ee28c,thumb,player_record_to_file_request,player,L2,"uint (player, *player_name, device, *device_name, *path, *buffer, samples, function): opens a recording into a file, signal 0xa647; its handle, or 0; inferred: from its code"
+0x081ee3ea,thumb,player_record_to_memory_request,player,L2,"uint (player, *player_name, device, *device_name, *to, size, *buffer, samples, function): the same into memory, signal 0xa64a; inferred: from its code"
+0x081ee4dc,thumb,player_open_without_source_request,player,L3,"uint (player, *player_name, device, *device_name, function): opens a sound that needs no file: a tone, a call, the radio; signal 0xa64d; its handle, or 0; observed: tools/drivers.py day --module player: returns a handle; inferred: the rest, from its code"
+0x081ee5be,thumb,player_extension_call_call,player,L3,"int (sound, *name, count, argument, *answer): jumps to 0x0806c8ac; observed: tools/stack_runs.py call --module player: returns 0x0, calls 0x0806c8ac; inferred: the rest, from its code"
+0x081ee5ce,thumb,player_decoder_get_call,player,L3,"uint (sound): jumps to 0x0403fd0a; observed: tools/drivers.py day --module player: returns a handle, calls 0x0403fd0a; inferred: the rest, from its code"
+0x081ee5d6,thumb,player_device_set_request,player,L3,"int (sound, device, *device_name): has a sound come out at another device, signal 0xa65c; 0, 14, 0xff for no sound, or the error; observed: tools/drivers.py day --module player: returns 0x0; inferred: the rest, from its code"
+0x081ee668,thumb,player_waiting_samples_call,player,L3,"uint (sound): jumps to 0x040414f8; observed: tools/media_runs.py control: returns 0xec0, calls 0x040414f8; inferred: the rest, from its code"
+0x0823f5d0,thumb,recorder_bytes_write,player,L2,"int (*writer, *{data, size}): writes a piece behind what the file has and counts it, as long as the disk would keep 1,024 bytes free; with a mark takes every second byte only (AMR from the DSP has one byte in two); 0, 3 when the disk is full, or -1; inferred: from its code"
+0x0823f69c,thumb,recorder_written_get,player,L2,"int (*writer, *{_, size}): how many bytes were written; 0; inferred: from its code"
+0x0823f6ae,thumb,recorder_writer_close,player,L2,"int (*writer): goes back to the start and writes the head that fits what was recorded, for ADPCM (0x082661e8) or plain samples of one side (52 bytes: fmt, fact and data); then closes the file and frees all; 0; inferred: from its code"
+0x0823f7c8,thumb,recorder_open_writer,player,L2,"void *(*{kind, source, size, handle, *file}, *{head, rate, every_second}): makes the writer: a stream with 4,096 bytes, and room for the head: 0 none, 1 plain WAV, 2 ADPCM, 3 ""#!AMR"" and 4 ""#!AMR-WB""; 0 without memory; inferred: from its code"
+0x0823f8e8,thumb,recorder_encoder_is_ready,player,L2,"int (*coder): 0 when the coder has its settings, else -1; inferred: from its code"
+0x0823f8fc,thumb,recorder_encoder_frame_encode,player,L2,"int (*coder, *{samples, bytes}, *{to, size}): encodes a piece as ADPCM (0x08265fe8); 0, or 1 when nothing came out; inferred: from its code"
+0x0823f932,thumb,recorder_encoder_flush_none,player,L2,int (void): 0: nothing is left in the coder at the end; inferred: from its code
+0x0823f936,thumb,recorder_encoder_free,player,L2,int (*coder): ends the coder and frees it; 0; inferred: from its code
+0x0823f956,thumb,recorder_encoder_make,player,L2,"void *(*settings): a coder for ADPCM: five functions, the rate and the size of a block from the recorder's settings; 0 without memory; inferred: from its code"
+0x08257c94,thumb,player_returns_0_257c94,player,L3,"int (void): 0: nothing to do before decoding; observed: tools/drivers.py ""app settings"" --module player: returns 0x0; inferred: the rest, from its code"
 0x08257c98,thumb,player_returns_0_257c98,player,L3,"int (void): 0: nor after it; observed: tools/media_runs.py wav: returns 0x0; inferred: the rest, from its code"
 0x08257c9c,thumb,player_returns_0_257c9c,player,L2,int (void): 0: nor before decoding by the DSP; inferred: from its code
 0x08257ca0,thumb,player_returns_0_257ca0,player,L2,int (void): 0: nor after that; inferred: from its code
@@ -169,32 +169,32 @@ address,kind,name,module,level,evidence
 0x0826615a,thumb,adpcm_encode_rate_set,player,L3,"void (rate): its rate, one of nine from 8,000 to 96,000, else 8,000; observed: tools/media_runs.py recorder: runs, and our decoder gets its samples back; inferred: the rest, from its code"
 0x082661e8,thumb,adpcm_wav_head_make,player,L3,"void (*to, *size): makes the head of a WAV file for what was encoded, 60 bytes: fmt, fact and data; observed: tools/media_runs.py recorder: runs, and our decoder gets its samples back; inferred: the rest, from its code"
 0x08266272,thumb,adpcm_encode_end,player,L2,void (void): ends that encoder; inferred: from its code
-0x0826b1c4,thumb,stream_buffers_set,player,L2,"void (*stream, *a, *b, size, *source): sets a stream's source and its two buffers; inferred: from its code"
+0x0826b1c4,thumb,stream_buffers_set,player,L2,"void (*stream, *a, *b, size, *source): sets a stream's source and its two buffers; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
 0x0826b230,thumb,stream_next_part_load,player,L2,"int (*stream): reads the next part of a file into the buffer that is used up; 0, 1 at the end, 2 when there is nothing yet, 4 when it was told to stop; inferred: from its code"
-0x0826b364,thumb,stream_next_bytes_get,player,L2,"int (*stream, *to, count, *given): copies the next bytes, from both buffers if it has to, and stays where it is; 0; inferred: from its code"
-0x0826b3e0,thumb,stream_bytes_peek,player,L2,"int (*stream, ahead, *to, count, *given): copies bytes that lie ahead, from both buffers if it has to; 0; inferred: from its code"
+0x0826b364,thumb,stream_next_bytes_get,player,L3,"int (*stream, *to, count, *given): copies the next bytes, from both buffers if it has to, and stays where it is; 0; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826b3e0,thumb,stream_bytes_peek,player,L3,"int (*stream, ahead, *to, count, *given): copies bytes that lie ahead, from both buffers if it has to; 0; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x0826b4a4,thumb,stream_write,player,L2,"int (*stream, *data, size, *written): writes through a buffer, and empties it when it is full; 0, 3 when the disk is full, or 1; inferred: from its code"
-0x0826b58e,thumb,stream_read,player,L2,"int (*stream, *to, size, *read): reads through the buffers and goes on; 0, or an error; inferred: from its code"
-0x0826b6a6,thumb,stream_position_set,player,L2,"int (*stream, place): goes to a place, inside the buffers if it can; 0, or an error; inferred: from its code"
-0x0826b7f4,thumb,stream_read_whole,player,L2,"int (*stream, *to, size, *read): looks at the next bytes, all that are wanted, and stays where it is; 0, 1 at the end, or 4; inferred: from its code"
-0x0826b8d0,thumb,stream_peek_whole,player,L2,"int (*stream, ahead, *to, size, *read): the same for bytes further ahead; 0, 1 or 4; inferred: from its code"
-0x0826b9e0,thumb,stream_free_space_get,player,L2,"int (*stream, *room): how much can still be written: of the disk for a file, else of the memory; 0; inferred: from its code"
-0x0826ba2a,thumb,stream_skip,player,L2,"uint (*stream, count): skips bytes; how many; inferred: from its code"
-0x0826bb82,thumb,stream_make,player,L2,"void *(*{kind, source, size, ...}, buffer, _, _): a stream to read a file (0) or memory (1), or to write a file (3) or memory (4), 96 bytes, with two buffers for a file; 0 without memory; inferred: from its code"
-0x0826bc6a,thumb,stream_free,player,L2,"void (*stream): frees it, after writing what is left; inferred: from its code"
-0x0826bcba,thumb,stream_length_get,player,L2,"int (*stream, *length): how long its source is; 0, or -1 when that isn't known; inferred: from its code"
-0x0826bce8,thumb,stream_position_get,player,L2,uint (*stream): where it reads; inferred: from its code
-0x0826bcec,thumb,stream_word_10_get_when_kind_2,player,L2,"uint (*stream): a word of a stream of kind 2, 0 for others; inferred: from its code"
-0x0826bd00,thumb,stream_stop_flag_set,player,L2,"int (*stream, on): whether it has to stop waiting; 0; inferred: from its code"
+0x0826b58e,thumb,stream_read,player,L3,"int (*stream, *to, size, *read): reads through the buffers and goes on; 0, or an error; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826b6a6,thumb,stream_position_set,player,L3,"int (*stream, place): goes to a place, inside the buffers if it can; 0, or an error; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826b7f4,thumb,stream_read_whole,player,L3,"int (*stream, *to, size, *read): looks at the next bytes, all that are wanted, and stays where it is; 0, 1 at the end, or 4; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826b364; inferred: the rest, from its code"
+0x0826b8d0,thumb,stream_peek_whole,player,L3,"int (*stream, ahead, *to, size, *read): the same for bytes further ahead; 0, 1 or 4; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826b3e0; inferred: the rest, from its code"
+0x0826b9e0,thumb,stream_free_space_get,player,L2,"int (*stream, *room): how much can still be written, 64 bits: of the disk for a file, without a limit for the others; no result; inferred: from its code"
+0x0826ba2a,thumb,stream_skip,player,L3,"uint (*stream, count): skips bytes; how many; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826bb82,thumb,stream_make,player,L3,"void *(*{kind, source, size, handle, *file}, buffer): a stream of 96 bytes: it reads a file (0) with two buffers, memory (1) or the third kind of source (2), or writes a file (3) or hands what is written to a function (4); 0 without memory; observed: tools/media_runs.py frames: returns an address, calls 0x0826b1c4; inferred: the rest, from its code"
+0x0826bc6a,thumb,stream_free,player,L2,"void (*stream): frees it, after writing what is left; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
+0x0826bcba,thumb,stream_length_get,player,L3,"int (*stream, *length): how long its source is; 0, or -1 when that isn't known; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826bce8,thumb,stream_position_get,player,L3,"uint (*stream): where it reads; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826bcec,thumb,stream_word_10_get_when_kind_2,player,L3,"uint (*stream): a word of a stream of kind 2, 0 for others; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
+0x0826bd00,thumb,stream_stop_flag_set,player,L3,"int (*stream, on): whether it has to stop waiting; 0; observed: tools/media_runs.py frames: returns 0x0; inferred: the rest, from its code"
 0x0826bd0a,thumb,stream_flush,player,L2,"int (*stream, *written): writes what the buffer has; 0, -2 when the disk is full, -1 or 1; inferred: from its code"
 0x08273db0,thumb,mp3_frame_head_parse,player,L3,"int (*data, size, *info): takes the head of an MP3 frame apart, layers I to III of MPEG 1, 2 and 2.5: version, layer, sides, rate, samples, bits a second, length of the frame and of what lies between its head and its data; 0, or -1 for a head that can't be; observed: tools/media_runs.py mp3: returns 0x0; inferred: the rest, from its code"
-0x08273f2c,thumb,mp3_frame_samples_get,player,L2,"int (*data, size): how many samples a frame has, 384, 576 or 1,152; 0 for none; inferred: from its code"
-0x08273f84,thumb,mp3_id3v2_read,player,L2,"int (*stream, *info): reads an ID3 tag of version 2 at the start: title, artist, album, year, comment and the like, up to a length each, and where the music begins; 0, or -1; inferred: from its code"
-0x0827451c,thumb,mp3_frame_sync_find,player,L2,"int (*stream): goes on to the next eleven bits of ones, at most 1,536 bytes; 0, 1 at the end, -1; inferred: from its code"
-0x08274570,thumb,mp3_first_frame_find,player,L2,"int (*stream, *info): looks for the first frame: one whose next frame is where its length says; then, from the first few, whether the bits a second change; 0, or an error; inferred: from its code"
-0x082748c2,thumb,mp3_vbri_head_read,player,L2,"int (*stream, *info): reads the head VBRI that some encoders put into the first frame: frames, bytes and a table of places; 0, or 0xff; inferred: from its code"
-0x082749fe,thumb,mp3_id3v1_read,player,L2,"int (*stream, *info): reads an ID3 tag of version 1, the last 128 bytes; 0, or 0xff; inferred: from its code"
-0x08274b64,thumb,mp3_xing_head_read,player,L2,"int (*stream, *info): reads the head Xing or Info: frames, bytes, table of places and quality; 0, or 0xff; inferred: from its code"
-0x08274cf0,thumb,mp3_information_fill,player,L2,"void (*to, *info): fills in title, artist, album, year and comment for the applications, of version 2 before version 1; inferred: from its code"
+0x08273f2c,thumb,mp3_frame_samples_get,player,L3,"int (*data, size): how many samples a frame has, 384, 576 or 1,152; 0 for none; observed: tools/media_runs.py frames: returns 0x480; inferred: the rest, from its code"
+0x08273f84,thumb,mp3_id3v2_read,player,L3,"int (*stream, *info): reads an ID3 tag of version 2 at the start: title, artist, album, year, comment and the like, up to a length each, and where the music begins; 0, or -1; observed: tools/media_runs.py frames: returns 0xffffffff, calls 0x0826b58e; inferred: the rest, from its code"
+0x0827451c,thumb,mp3_frame_sync_find,player,L3,"int (*stream): goes on to the next eleven bits of ones, at most 1,536 bytes; 0, 1 at the end, -1; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826b7f4 and 0x0826b364; inferred: the rest, from its code"
+0x08274570,thumb,mp3_first_frame_find,player,L3,"int (*stream, *info): looks for the first frame: one whose next frame is where its length says; then, from the first few, whether the bits a second change; 0, or an error; observed: tools/media_runs.py frames: returns 0x0, calls 0x0826b6a6 and 0x0826bce8 first; inferred: the rest, from its code"
+0x082748c2,thumb,mp3_vbri_head_read,player,L3,"int (*stream, *info): reads the head VBRI that some encoders put into the first frame: frames, bytes and a table of places; 0, or 0xff; observed: tools/media_runs.py frames: returns 0xff, calls 0x0826b6a6 and 0x0826b58e; inferred: the rest, from its code"
+0x082749fe,thumb,mp3_id3v1_read,player,L3,"int (*stream, *info): reads an ID3 tag of version 1, the last 128 bytes; 0, or 0xff; observed: tools/media_runs.py frames: returns 0xff, calls 0x0826b6a6 and 0x0826b58e; inferred: the rest, from its code"
+0x08274b64,thumb,mp3_xing_head_read,player,L3,"int (*stream, *info): reads the head Xing or Info: frames, bytes, table of places and quality; 0, or 0xff; observed: tools/media_runs.py frames: returns 0xff, calls 0x0826b6a6 and 0x0826b58e; inferred: the rest, from its code"
+0x08274cf0,thumb,mp3_information_fill,player,L2,"void (*to, *info): fills in title, artist, album, year and comment for the applications, of version 2 before version 1; observed: tools/media_runs.py frames: runs; inferred: the rest, from its code"
 0x08274e98,thumb,mp3_year_to_text,player,L2,"int (year, *to): a year as four figures; 0, or -1 for more than 9999; inferred: from its code"
 0x08274f0e,thumb,mp3_digits_to_number,player,L2,"int (*figures, count, *number): figures to a number; 0, or -1; inferred: from its code"

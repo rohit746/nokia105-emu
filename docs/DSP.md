@@ -83,7 +83,8 @@ Nothing of the ARM's touches `+0x3ea`, `+0x3f8` to `+0x40b`, `+0x6b4` to `+0x6eb
 
 **The window.** `0x40019000` is the DSP's own memory, 8 KB of it. The ARM may read and write there
 only while it has bit 19 of `0x8b0001a0` set, with its interrupts off (`0x040674b4`). It is for
-sounds that the DSP decodes or mixes (command 35, messages 16 and 21). All inferred.
+sounds that the DSP decodes or mixes (command 35, messages 16 and 21). Inferred, but for the frames of MP3, which
+[`tools/media_runs.py frames`](SOUND.md#what-the-dsp-is-handed) takes out of it while it plays the DSP's side.
 
 ## Interrupts
 

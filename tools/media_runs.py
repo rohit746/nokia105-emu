@@ -47,6 +47,8 @@ CASES = {
     "shrink": "JPEG files made smaller, or coded again, by the library in software",
     "wav": "WAV files, plain and ADPCM, through the sound service: the samples that come out of the decoder",
     "mp3": "the heads of MP3 frames of every rate: what the firmware reads out of them; the DSP decodes the rest",
+    "control": "pause, go on, go to a place, progress and stop, on noise in a WAV file: the samples say where it is",
+    "frames": "whole MP3 frames through the sound service, the DSP played here: what it is handed, and its samples on their way out",
     "recorder": "a tone through the encoder of the recorder, which writes ADPCM: our decoder gets it back",
     "midi": "a MIDI file through the same: the pitch of its notes",
     "voice": "a tone through parts of the library for the voice of a call, against the same arithmetic here",
@@ -55,13 +57,19 @@ ALLOC, FREE, SLEEP = 0x0400bb6e, 0x0400bd3e, 0x00019da8
 HEAD_READ, DECODER_OPEN, DECODER_RUN, DECODER_CLOSE = 0x080b9c6e, 0x080b99de, 0x080b9a76, 0x080b9bd4
 JPEG_DECODE, JPEG_SHRINK = 0x080cc3b4, 0x080cc148
 SOUND_CREATE, SOUND_FIND, SOUND_COMMAND = 0x04014660, 0x040151da, 0x040149ec
+SOUND_CLOSE = 0x040143fc
+PLAY, PAUSE, GO_ON, STOP, GO_TO, INFO, PROGRESS = 1, 3, 4, 5, 8, 0xa, 0xb       # commands of 0x040149ec
 MP3_HEAD = 0x08273db0
+# the DSP as the decoder of MP3: the two orders that the ARM sends it, and the two answers it takes
+DSP_READY_ASKED, DSP_FRAME_ASKED, DSP_READY, DSP_FRAME_DONE = 0x08244a6c, 0x08244a8e, 0x08084b7c, 0x08084b90
+DSP_FRAME, DSP_SAMPLES = 0x40019000, 0x40019e00         # the memory that both reach: three numbers and the frame; the samples
 ADPCM_START, ADPCM_RATE, ADPCM_ENCODE, ADPCM_HEAD = 0x0826613a, 0x0826615a, 0x08265fe8, 0x082661e8
 RX_MEMORY, RX_OPEN, RX_RUN = 0x04090778, 0x040903ac, 0x04090984        # ARM code, unlike the others
 BIQUAD_OPEN, BIQUAD, CLIP, FFT, FFT_BACK = 0x04089fb8, 0x04081428, 0x0408ad60, 0x0408a34c, 0x0408a724
 WAV_SAMPLES = 0x0820363c                # what the WAV decoder calls with each piece: left, right, how many
+FRAMES = 15                             # MP3 frames in a run: each leaves an order that the DSP would take, and after some 35 the queue is full
 PIECE = 160                             # samples in one
-MIDI_KIND, WAV_KIND = 0, 5              # kinds of a sound's file (0x0400ea06)
+MIDI_KIND, WAV_KIND, MP3_KIND = 0, 5, 6              # kinds of a sound's file (0x0400ea06)
 KINDS = {"BMP": 2, "WBMP": 3, "GIF": 4, "JPEG": 5}     # what 0x080b9c6e calls a picture
 RGB565 = 8                              # the format of 0x080cc3b4's target
 QUALITIES = 30, 50, 75, 90, 100         # what 0x08264aa8 makes of the numbers 0 to 4
@@ -102,10 +110,13 @@ def runs(row):
 
 
 def bmp(image, bits, packed=False):
-    """A BMP of 4 bits, of 16 (5 for each colour), or of 8 in runs, which Pillow doesn't write."""
+    """A BMP of 4 bits, of 16 (5 for each colour), or of 8 in runs, which Pillow doesn't write, or of 32, which it
+    writes with one head or another, by its version."""
     across, down = image.size
     if bits == 16:
         palette, dots = b"", [r >> 3 << 10 | g >> 3 << 5 | b >> 3 for r, g, b in image.convert("RGB").get_flattened_data()]
+    elif bits == 32:
+        palette, dots = b"", [r << 16 | g << 8 | b for r, g, b in image.convert("RGB").get_flattened_data()]
     else:
         few = image.quantize(1 << bits)
         colours = few.getpalette("RGB") + [0] * (3 << bits)
@@ -119,7 +130,7 @@ def bmp(image, bits, packed=False):
                 data += bytes([len(run), run[0]] if len(set(run)) == 1 else [0, len(run), *run, 0])
             data += bytes([0, 0])
         else:
-            line = (struct.pack(f"<{across}H", *row) if bits == 16 else
+            line = (struct.pack(f"<{across}{'H' if bits == 16 else 'I'}", *row) if bits in (16, 32) else
                     bytes(a << 4 | b for a, b in zip(row[::2], [*row[1::2], 0])))
             data += line + bytes(-len(line) % 4)
     if packed:
@@ -198,6 +209,29 @@ def ima_decode(data, block):
                 sample, index = ima_next(code, sample, index)
                 out.append(sample)
     return out
+
+
+LENT = 31                               # bytes more that each of our MP3 frames says it has in those before it
+
+
+def mp3(count, kilobits=128, seed=66):
+    """Frames of MPEG 1, layer III at 44100 Hz, two sides: a head, 32 bytes of side information and noise. The first 9
+    bits of the side information, main_data_begin, say how many bytes of a frame's data lie in those before it: LENT more
+    in each. The ARM reads nothing but that and the head, so the rest need not decode."""
+    rnd, size = random.Random(seed), 144_000 * kilobits // 44100
+    index = (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320).index(kilobits) + 1
+    return [bytes([0xff, 0xfb, index << 4, 0x40]) + struct.pack(">H", LENT * n << 7) + bytes(30)
+            + bytes(rnd.randrange(0x80) for _ in range(size - 36)) for n in range(count)]
+
+
+def swapped(data):
+    """Bytes with the two of each pair the other way round, as the DSP takes them."""
+    return b"".join(data[i:i + 2][::-1] for i in range(0, len(data), 2))
+
+
+def place_of(piece, samples):
+    """Where a piece of noise is in all of it, or None."""
+    return next((i for i in range(len(samples) - len(piece) + 1) if samples[i:i + len(piece)] == piece), None) if piece else None
 
 
 def midi(notes, program=80, ticks=480):
@@ -301,6 +335,11 @@ def pitch_of(samples, rate):
     return rate / (first + ((before - after) / 2 / bend if bend else 0))        # between the samples
 
 
+def loudness(samples, pitch, rate):
+    """The peak of the part of some samples that has one pitch."""
+    return 2 * abs(sum(v * cmath.exp(-2j * math.pi * pitch * n / rate) for n, v in enumerate(samples))) / len(samples)
+
+
 class MediaRun(drivers.CaseRun):
     def __init__(self, args, case, followed, counts, keep):
         self.media, self.counts, self.keep, self.room = case, counts, keep, None
@@ -342,7 +381,7 @@ class MediaRun(drivers.CaseRun):
         image = picture(64, 48)
         few = image.quantize(64)
         files = {
-            "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": coded(image.convert("RGBA"), "BMP"),
+            "BMP of 24 bits": coded(image, "BMP"), "BMP of 32 bits": bmp(image, 32),
             "BMP of 8 bits": coded(few, "BMP"), "BMP of 4 bits": bmp(image, 4), "BMP of 16 bits": bmp(image, 16), "BMP of 8 bits in runs": bmp(image, 8, True),
             "BMP of 1 bit": coded(image.convert("1"), "BMP"), "BMP of an odd width": coded(picture(37, 23), "BMP"),
             "GIF": coded(few, "GIF", interlace=0), "GIF with lines in turn": coded(few, "GIF", interlace=1),
@@ -477,18 +516,100 @@ class MediaRun(drivers.CaseRun):
 
     # sounds
 
-    def play(self, name, kind, data, ms):
-        """Has the sound service play a file in memory, as the applications do, again and again for so long."""
+    def open_sound(self, name, kind, data):
+        """Gives the sound service a file in memory, as the applications do: the sound, which plays again and again."""
         source, room = (yield from self.put(name, data)), self.room
         self.uc.mem_write(room, struct.pack("<5I", 0x64, 1, 0, 0, drivers.HARMLESS | 1).ljust(0x80, b"\0")
                           + struct.pack("<4I", 2, kind, source, len(data)).ljust(0x80, b"\0"))
         number = yield SOUND_CREATE | 1, room, room + 0x80
-        sound = yield SOUND_FIND | 1, number
-        self.uc.mem_write(room, struct.pack("<I", 1).ljust(0x80, b"\0"))
-        played = yield SOUND_COMMAND | 1, sound, room, room + 0x80
+        return (yield SOUND_FIND | 1, number)
+
+    def command(self, sound, *words):
+        """One command of an application to a sound: 1 is yes."""
+        self.uc.mem_write(self.room, struct.pack(f"<{len(words)}I", *words).ljust(0x100, b"\0"))
+        return (yield SOUND_COMMAND | 1, sound, self.room, self.room + 0x80) & 0xff
+
+    def play(self, name, kind, data, ms):
+        """Has the sound service play a file for so long."""
+        sound = yield from self.open_sound(name, kind, data)
+        played = yield from self.command(sound, PLAY)
         yield SLEEP | 1, ms
-        yield 0x040143fc | 1, sound
+        yield SOUND_CLOSE | 1, sound
         return played
+
+    def run_control(self):
+        """Noise is at no two places the same, so the samples that the decoder gives say where in the file it is."""
+        rate, rnd = 8000, random.Random(66)
+        noise = [rnd.randrange(-3000, 3000) for _ in range(3 * rate)]
+        data, heard, add = wav(1, 1, rate, 16, 2, struct.pack(f"<{len(noise)}h", *noise)), self.sides[0], self.counts.add
+        told = yield ALLOC | 1, 0x200
+        sound = yield from self.open_sound("noise.wav", WAV_KIND, data)
+        played = yield from self.command(sound, PLAY)
+        yield SLEEP | 1, 1300
+        paused = yield from self.command(sound, PAUSE)
+        first, before = place_of(heard[:PIECE], noise), len(heard)
+        yield SLEEP | 1, 300
+        add("play and pause", (played, paused, first, len(heard)) == (1, 1, 0, before) and before, f"{played} {paused} {first} {before} {len(heard)}")
+        self.uc.mem_write(told, bytes(0x200))
+        answer = yield from self.command(sound, PROGRESS, told)
+        seconds, gone, size, here = self.words(told, 4)     # of what was heard, which is less than what was decoded
+        add("progress: seconds and bytes", (answer, seconds, gone, size, here) == (1, 3, 1, 2 * len(noise), 2 * rate),
+            f"{answer} {seconds} {gone} {size} {here}")
+        self.uc.mem_write(told, bytes(0x200))
+        answer = yield from self.command(sound, INFO, told)
+        found = self.words(told, 5)
+        add("what the file is: bytes, seconds, rate, sides, bits a second", (answer, found) == (1, (len(data), 3, rate, 1, 16 * rate)), f"{answer} {found}")
+        heard.clear()
+        answer = yield from self.command(sound, GO_ON)
+        yield SLEEP | 1, 200
+        add("go on, where it was", answer == 1 and place_of(heard[:PIECE], noise) == before, f"{answer} {place_of(heard[:PIECE], noise)} for {before}")
+        target = 2 * rate
+        answer = yield from self.command(sound, GO_TO, 2 * target)
+        heard.clear()
+        yield SLEEP | 1, 200
+        at = next((i for i in range(len(heard)) if heard[i:] == noise[target:target + len(heard) - i]), None)
+        add("go to a place", answer == 1 and at is not None and at <= 2 * PIECE and len(heard) > rate // 10, f"{answer} {at} of {len(heard)}")
+        answer = yield from self.command(sound, STOP)
+        before = len(heard)
+        yield SLEEP | 1, 200
+        add("stop", (answer, len(heard)) == (1, before), f"{answer} {before} {len(heard)}")
+        yield SOUND_CLOSE | 1, sound
+
+    def run_frames(self):
+        """The DSP's side is played here: it says that it is ready, and for each frame gives a piece of a tone."""
+        made, orders, add = mp3(FRAMES + 1), [], self.counts.add
+        frames = made[:-1]      # the last of a file may be dropped: the sound ends when the queue of frames is empty (0x08244228)
+        self.uc.mem_map(DSP_FRAME, 0x2000)
+
+        def frame_asked(uc, address, size, _):
+            orders.append([self.reg(r) for r in drivers.ARGUMENTS])
+        self.uc.hook_add(UC_HOOK_CODE, self._guard(lambda *_: orders.append(None)), begin=DSP_READY_ASKED, end=DSP_READY_ASKED)
+        self.uc.hook_add(UC_HOOK_CODE, self._guard(frame_asked), begin=DSP_FRAME_ASKED, end=DSP_FRAME_ASKED)
+        sound = yield from self.open_sound("frames.mp3", MP3_KIND, b"".join(made))
+        played = yield from self.command(sound, PLAY)
+        sides, got = [tone(44100, pitch, 1000, 3000) for pitch in (440, 880)], 0
+        for _ in range(400):
+            yield SLEEP | 1, 2
+            if not orders:
+                continue
+            order = orders.pop(0)
+            if order is None:
+                yield (DSP_READY | 1,)
+                continue
+            yield SLEEP | 1, 1
+            memory, frame = self.read(DSP_FRAME, 7 + len(frames[got])), frames[got]
+            numbers = len(frame), LENT * (got + 1), 128     # the second is the next frame's
+            add("MP3 frames, whole in the DSP's memory", (struct.unpack("<3H", memory[:6]), swapped(memory[6:])[:len(frame)])
+                == (numbers, frame) and tuple(order[1:]) == numbers, f"{got}: {order} {memory[:12].hex()}")
+            at = 1152 * got
+            self.uc.mem_write(DSP_SAMPLES, b"".join(struct.pack("<1152h", *side[at:at + 1152]) for side in sides))
+            yield DSP_FRAME_DONE | 1, 0, 2 * 2 * 1152          # in bytes
+            got += 1
+            if got == len(frames):
+                break
+        yield SLEEP | 1, 300
+        add("plays", played == 1 and got == len(frames), f"{played} {got}")
+        yield SOUND_CLOSE | 1, sound
 
     def run_wav(self):
         high, low = tone(22050, 1000, 300), tone(22050, 600, 300)
@@ -615,21 +736,35 @@ def run(case, names, keep):
         sound = Path(out) / "audio.wav"
         if case == "midi":
             check_notes(sound, counts)
-        if keep and case in ("midi", "wav"):
+        if case == "frames":
+            check_both(sound, counts)
+        if keep and case in ("midi", "wav", "frames"):
             shutil.copy(sound, keep / f"{case}-played.wav")
     return [*counts.lines(), *(f.text() for f in machine.functions.values() if f.runs)], bool(counts.differ)
 
 
+def played(path):
+    """(rate, the samples of the left side from the first that can be heard) of what the phone played."""
+    with wave.open(str(path)) as file:
+        left = [v for v, _ in struct.iter_unpack("<2h", file.readframes(file.getnframes()))]
+        return file.getframerate(), left[next((i for i, v in enumerate(left) if abs(v) > 20), 0):]
+
+
 def check_notes(path, counts):
-    """The pitch of what the phone played of the two notes of run_midi(): an A and the one above it."""
-    with wave.open(str(path)) as played:
-        rate = played.getframerate()
-        left = [v for v, _ in struct.iter_unpack("<2h", played.readframes(played.getnframes()))]
-    first = next((i for i, v in enumerate(left) if abs(v) > 20), 0)
+    """The pitch of the two notes of run_midi(): an A and the one above it."""
+    rate, left = played(path)
     for at, wanted in (0.1, 440), (0.6, 880):
-        start = first + int(at * rate)
+        start = int(at * rate)
         pitch = pitch_of(left[start:start + rate // 10], rate)
         counts.add("notes, their pitch within 1%", abs(pitch - wanted) < wanted / 100, f"{pitch:.1f} for {wanted}")
+
+
+def check_both(path, counts):
+    """The speaker gets the mean of the two sides of run_frames(), so both their tones, and no other."""
+    rate, left = played(path)
+    heard = {pitch: loudness(left[rate // 20:rate // 20 + rate // 5], pitch, rate) for pitch in (440, 880, 660, 1760)}
+    counts.add("both sides in what the speaker gets", min(heard[440], heard[880]) > 20 * max(heard[660], heard[1760], 1),
+               ", ".join(f"{pitch} Hz: {found:.0f}" for pitch, found in heard.items()))
 
 
 def main():

@@ -48,7 +48,8 @@ audio,0x0806161c,0x0806272e,0,"the path of sound in a call; recording a call, pl
 sim,0x080627c8,0x080675aa,0,"the SIM card's task: selects files, reads, restarts, polls"
 pay,0x08067a48,0x0806be18,0,"payments by message: windows, timers, history, PIN, accounts"
 factory,0x0806beec,0x0806c228,0,test tones and test recordings
-player,0x0806c2a0,0x0806ca12,0,which players there are and which one is running
+secure,0x0806c2a0,0x0806c37a,0,"whether the phone starts only signed code, and the digest of the secure data"
+player,0x0806c38c,0x0806ca12,0,"which players there are, with their functions, steps and extensions"
 audio,0x0806ca2a,0x0806e60c,7,"tones of keys, equalizer, and the improvement of speech"
 image,0x0806e674,0x0806f63c,0,"pictures as files: the decoders' thread, BMP and WBMP, with events"
 network,0x0806f6e4,0x0806f8ac,0,commands that ask for the state of the cells
@@ -94,7 +95,8 @@ funbox,0x080b83f0,0x080b99a0,0,"the third party's services: messages in parts, l
 at,0x080bd748,0x080bea64,0,"the parser of AT commands, and calls by command"
 sim,0x080beac4,0x080c932c,0,"the SIM card's protocol: selects files, reads and writes them, PINs, authentication, bytes of the interface"
 pay,0x080c9340,0x080c9910,0,"checks a payment's texts: address, name, number; the bank's items in the NV"
-audio,0x080c9940,0x080cb3e4,0,loads the secure data; the codec's modes; gives recorded speech on; filters of the codec
+secure,0x080c9940,0x080c99a4,0,a copy of the flash's start and the secure data in it
+audio,0x080c9a58,0x080cb3e4,0,the way of samples into a track's ring and its end; the records of the codec and of calls; filters of the codec
 image,0x080cb468,0x080cbdda,0,smaller and larger pictures by weights
 jpeg,0x080cbe80,0x080cc634,0,"JPEG for the applications: decodes and encodes a file or a part of one, under a semaphore"
 sms,0x080cc690,0x080cc85a,0,requests to the layer that relays messages
@@ -102,7 +104,9 @@ stk,0x080cc8a0,0x080d1ffe,0,"the SIM toolkit's commands: decoded, kept waiting, 
 player,0x080d2088,0x080d21a4,0,samples from an audio device that has a function of its own for them
 audio,0x080d222c,0x080d24e2,0,samples from the DSP as an input
 fat,0x080d2564,0x080d4d44,0,"FAT tables of 12, 16 and 32 bits: chains, free clusters, caches"
-audio,0x080d4d6c,0x080d74c0,0,"queues of frames between encoders, decoders and the DSP; mixes two voices; the encoder's task; MD5"
+audio,0x080d4d6c,0x080d4da0,0,changes the sample rate
+crypto,0x080d4f20,0x080d5750,0,MD5
+audio,0x080d57e4,0x080d74c0,0,"queues of frames between encoders, decoders and the DSP; where the two sides of a call meet; the recorder's tasks"
 crypto,0x080d74fc,0x080d9b76,0,SHA-256
 network,0x080d9ba8,0x080da1f0,0,lists of networks and location areas
 cc,0x080da23c,0x080dc796,0,call control's messages: made and decoded

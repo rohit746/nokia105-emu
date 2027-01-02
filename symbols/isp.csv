@@ -1,208 +1,212 @@
 address,kind,name,module,level,evidence
-0x0800f3a4,thumb,isp_picture_show,isp,L1,inferred: from its code and what it calls
-0x0800f5ac,thumb,isp_scaler_done,isp,L1,inferred: from its code and what it calls
-0x0800f5d8,thumb,isp_event_send,isp,L1,inferred: from its code and what it calls
-0x0800f666,thumb,isp_capture_error_1,isp,L1,inferred: from its code and what it calls
-0x0800f6a4,thumb,isp_capture_error_2,isp,L1,inferred: from its code and what it calls
-0x0800f6e2,thumb,isp_capture_error_3,isp,L1,inferred: from its code and what it calls
-0x0800f720,thumb,isp_picture_done,isp,L1,inferred: from its code and what it calls
-0x0800fa54,thumb,isp_buffer_state_set,isp,L1,inferred: from its code
-0x0800fa62,thumb,isp_screen_frame_done,isp,L1,inferred: from its code and what it calls
-0x0800fc30,thumb,isp_buffer_find,isp,L1,inferred: from its code and what it calls
-0x0800fc38,thumb,isp_screen_frame_scaled,isp,L1,inferred: from its code and what it calls
-0x0800fe90,thumb,isp_planes_cache_range,isp,L1,inferred: from its code and what it calls
-0x0800fef2,thumb,isp_convert_picture_start,isp,L1,inferred: from its code and what it calls
-0x0800fff2,thumb,isp_convert_next_start,isp,L1,inferred: from its code and what it calls
-0x0801016e,thumb,isp_convert_shown_start,isp,L1,inferred: from its code and what it calls
-0x08010220,thumb,isp_capture_buffers_give,isp,L1,inferred: from its code and what it calls
-0x0801063a,thumb,isp_scale_start,isp,L1,inferred: from its code and what it calls
-0x08010754,thumb,isp_rotate_start,isp,L1,inferred: from its code and what it calls
-0x0801087a,thumb,isp_capture_failed,isp,L1,inferred: from its code and what it calls
-0x08010896,thumb,isp_screen_start,isp,L1,inferred: from its code and what it calls
-0x08010a0c,thumb,isp_capture_overflow,isp,L1,inferred: from its code and what it calls
-0x08010a2e,thumb,isp_mode_3_start,isp,L1,inferred: from its code and what it calls
-0x08010b6e,thumb,isp_mode_start,isp,L1,inferred: from its code and what it calls
-0x08010ca0,thumb,isp_work_memory_get,isp,L1,inferred: from its code and what it calls
-0x08010ccc,thumb,isp_work_memory_plan,isp,L1,inferred: from its code and what it calls
-0x08011ad8,thumb,isp_display_layer_setup,isp,L1,inferred: from its code and what it calls
-0x08011bc8,thumb,isp_display_rotate_setup,isp,L1,inferred: from its code and what it calls
-0x08011ce6,thumb,isp_scale_by_halves_find,isp,L1,inferred: from its code and what it calls
-0x08011d36,thumb,isp_capture_sizes_take,isp,L1,inferred: from its code
-0x08011d98,thumb,isp_screen_setup,isp,L1,inferred: from its code and what it calls
-0x08011f26,thumb,isp_screen_two_layers_setup,isp,L1,inferred: from its code and what it calls
-0x080120c8,thumb,isp_picture_scale_setup,isp,L1,inferred: from its code and what it calls
-0x08012266,thumb,isp_picture_view_setup,isp,L1,inferred: from its code and what it calls
-0x08012368,thumb,isp_screen_first_setup,isp,L1,inferred: from its code and what it calls
-0x0801263a,thumb,isp_still_picture_setup,isp,L1,inferred: from its code and what it calls
-0x080126f4,thumb,isp_mode_3_setup,isp,L1,inferred: from its code and what it calls
-0x080127cc,thumb,isp_mode_setup,isp,L1,inferred: from its code and what it calls
-0x08012a34,thumb,isp_still_picture_show,isp,L1,inferred: from its code and what it calls
-0x08012bc0,thumb,isp_slice_done,isp,L1,inferred: from its code and what it calls
-0x08012cea,thumb,isp_mode_3_frame_done,isp,L1,inferred: from its code and what it calls
-0x08012ed4,thumb,isp_crop_to_shape,isp,L1,inferred: from its code and what it calls
-0x08012f3e,thumb,isp_mode_3_frame_scaled,isp,L1,inferred: from its code and what it calls
-0x08013210,thumb,isp_capture_frame_done,isp,L1,inferred: from its code and what it calls
-0x0801348e,thumb,isp_frame_event,isp,L1,inferred: from its code and what it calls
-0x080135aa,thumb,isp_mode_end,isp,L1,inferred: from its code and what it calls
-0x08013920,thumb,isp_service_init,isp,L1,"inferred: from its code, what it calls and the texts it uses"
-0x0801399a,thumb,isp_service_open,isp,L1,inferred: from its code and what it calls
-0x08013a28,thumb,isp_queue_empty,isp,L1,inferred: from its code and what it calls
-0x08013a64,thumb,isp_service_close,isp,L1,inferred: from its code and what it calls
-0x08013aca,thumb,isp_request_check,isp,L1,inferred: from its code
-0x08013b7e,thumb,isp_scale_request,isp,L1,inferred: from its code and what it calls
-0x08013be2,thumb,isp_scale_stop,isp,L1,inferred: from its code and what it calls
-0x08013c4a,thumb,isp_scale_factors_fit,isp,L1,inferred: from its code
-0x08013ca4,thumb,isp_scale_shift_get,isp,L1,inferred: from its code
-0x08013d4a,thumb,isp_returns_2_013d4a,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08013d4e,thumb,isp_format_line_unit_get,isp,L1,inferred: from its code and what it calls
-0x08013d74,thumb,isp_returns_2_013d74,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08013d78,thumb,isp_scale_request_is_simple,isp,L1,inferred: from its code and what it calls
-0x08013e0c,thumb,isp_returns_1_013e0c,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08013e20,thumb,isp_picture_format_convert,isp,L1,inferred: from its code
-0x08013e44,thumb,isp_buffer_find_state,isp,L1,inferred: from its code
-0x08013e6a,thumb,isp_mutex_put,isp,L1,inferred: from its code and what it calls
-0x08013e7a,thumb,isp_mutex_get,isp,L1,inferred: from its code and what it calls
-0x08013e8e,thumb,isp_frame_callback_run,isp,L1,inferred: from its code and what it calls
-0x08013eb4,thumb,isp_screen_buffers_begin,isp,L1,inferred: from its code and what it calls
-0x08013f22,thumb,isp_screen_turned_show,isp,L1,inferred: from its code and what it calls
-0x08013fb0,thumb,isp_work_memory_size_get,isp,L1,inferred: from its code and what it calls
-0x08014052,thumb,isp_picture_scale_setup_2,isp,L1,inferred: from its code and what it calls
-0x080140d2,thumb,isp_rectangle_cut_to_scale,isp,L1,inferred: from its code
-0x08014130,thumb,isp_slice_mutex_put,isp,L1,inferred: from its code and what it calls
-0x08014140,thumb,isp_slice_mutex_get,isp,L1,inferred: from its code and what it calls
-0x08014154,thumb,isp_slice_callback_run,isp,L1,inferred: from its code and what it calls
-0x0801417a,thumb,isp_frame_mutex_put,isp,L1,inferred: from its code and what it calls
-0x0801418c,thumb,isp_frame_mutex_get,isp,L1,inferred: from its code and what it calls
-0x080141a2,thumb,isp_frame_done_callback_run,isp,L1,inferred: from its code and what it calls
-0x080141c8,thumb,isp_convert_give,isp,L1,inferred: from its code and what it calls
-0x080141d4,thumb,isp_convert_take,isp,L1,inferred: from its code and what it calls
-0x080fdfd4,thumb,isp_yuv_halve,isp,L1,inferred: from its code
-0x080fe10c,thumb,isp_yuv_quarter,isp,L1,inferred: from its code
-0x080fe290,thumb,isp_yuv_copy,isp,L1,inferred: from its code and what it calls
-0x08107004,thumb,isp_picture_planes_set,isp,L1,inferred: from its code and what it calls
-0x08107054,thumb,isp_picture_format_convert_2,isp,L1,inferred: from its code and what it calls
-0x08107084,thumb,isp_scale_buffers_make,isp,L1,inferred: from its code and what it calls
-0x081071a2,thumb,isp_scale_lines_copy,isp,L1,inferred: from its code and what it calls
-0x081072ca,thumb,isp_scale_request_make,isp,L1,inferred: from its code and what it calls
-0x0810735e,thumb,isp_scale_line_done,isp,L1,inferred: from its code and what it calls
-0x081073d2,thumb,isp_scale_line_wait_done,isp,L1,inferred: from its code and what it calls
-0x08107432,thumb,isp_scale_by_lines,isp,L1,inferred: from its code and what it calls
-0x081076e8,thumb,isp_scale_units_get,isp,L1,inferred: from its code and what it calls
-0x08107716,thumb,isp_scale_steps_get,isp,L1,inferred: from its code and what it calls
-0x0810774e,thumb,isp_scale_cut_adjust_width,isp,L1,inferred: from its code and what it calls
-0x08107956,thumb,isp_scale_cut_adjust_height,isp,L1,inferred: from its code and what it calls
-0x08107b72,thumb,isp_scale_picture,isp,L1,inferred: from its code and what it calls
-0x08107c02,thumb,isp_scale_sizes_check,isp,L1,inferred: from its code
-0x08107c60,thumb,isp_scale_whole,isp,L1,inferred: from its code and what it calls
-0x08107cd8,thumb,isp_scale_buffers_free,isp,L1,inferred: from its code and what it calls
-0x08260350,thumb,isp_picture_is_smaller,isp,L1,inferred: from its code
-0x08260368,thumb,isp_picture_must_scale,isp,L1,inferred: from its code
-0x0826039a,thumb,jpeg_block_size_by_format,isp,L1,inferred: from its code and what it calls
-0x082603da,thumb,jpeg_turn_is_supported,isp,L1,inferred: from its code
-0x08260402,thumb,jpeg_encode_format_is_supported,isp,L1,inferred: from its code
-0x08260412,thumb,sjpg_head_make,isp,L1,inferred: from its code and what it calls
-0x08260494,thumb,sjpg_head_check,isp,L1,inferred: from its code and what it calls
-0x08260578,thumb,sjpg_head_parse,isp,L1,inferred: from its code and what it calls
-0x08260614,thumb,sjpg_information_get,isp,L1,inferred: from its code and what it calls
-0x08260644,thumb,sjpg_has_mark,isp,L1,inferred: from its code
-0x08260668,thumb,sjpg_make,isp,L1,inferred: from its code and what it calls
-0x082606ae,thumb,isp_block_shifts_get,isp,L1,inferred: from its code and what it calls
-0x082606e4,thumb,isp_size_to_blocks_round,isp,L1,inferred: from its code and what it calls
-0x08260720,thumb,jpeg_exif_part_parse,isp,L1,inferred: from its code and what it calls
-0x0826086c,thumb,jpeg_markers_look,isp,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08260a08,thumb,jpeg_file_look,isp,L1,inferred: from its code and what it calls
-0x08260ac8,thumb,jpeg_jfif_part_check,isp,L1,inferred: from its code and what it calls
-0x08260b62,thumb,jpeg_quant_part_skip,isp,L1,inferred: from its code and what it calls
-0x08260bf4,thumb,isp_word_43072c8_set,isp,L1,inferred: from its code: writes its argument there; what the value means is not known
-0x08260bfa,thumb,isp_open_when_possible,isp,L1,inferred: from its code and what it calls
-0x08260c1e,thumb,isp_cache_clean,isp,L1,inferred: from its code and what it calls
-0x08260c46,thumb,isp_memory_part_take,isp,L1,inferred: from its code and what it calls
-0x08260c86,thumb,isp_scale_buffers_take,isp,L1,inferred: from its code and what it calls
-0x08260d5e,thumb,isp_scale_buffers_take_or_open,isp,L1,inferred: from its code and what it calls
-0x08260d8a,thumb,isp_decode_source_read,isp,L1,inferred: from its code and what it calls
-0x08260dd2,thumb,isp_decode_target_write,isp,L1,inferred: from its code and what it calls
-0x08260e14,thumb,isp_decode_lines_copy,isp,L1,inferred: from its code and what it calls
-0x08260ef0,thumb,isp_decode_lines_to_rgb565,isp,L1,inferred: from its code and what it calls
-0x08260fd0,thumb,isp_decode_lines_to_argb,isp,L1,inferred: from its code and what it calls
-0x082610aa,thumb,isp_decode_format_choose,isp,L1,inferred: from its code and what it calls
-0x08261176,thumb,isp_decode_scale_down_choose,isp,L1,inferred: from its code and what it calls
-0x082612b6,thumb,isp_decode_scale_done,isp,L1,inferred: from its code
-0x082612fc,thumb,isp_decode_scale_plan,isp,L1,inferred: from its code and what it calls
-0x08261534,thumb,isp_decode_scale_plan_simple,isp,L1,inferred: from its code and what it calls
-0x082616b0,thumb,isp_decode_plan,isp,L1,inferred: from its code and what it calls
-0x08261a24,thumb,isp_decode_row_buffers_take,isp,L1,inferred: from its code and what it calls
-0x08261aa2,thumb,isp_decode_stream_buffers_take,isp,L1,inferred: from its code and what it calls
-0x08261b14,thumb,isp_decode_output_buffers_take,isp,L1,inferred: from its code and what it calls
-0x08261bc4,thumb,isp_decode_work_buffer_take,isp,L1,inferred: from its code and what it calls
-0x08261bf2,thumb,isp_decode_functions_choose,isp,L1,inferred: from its code and what it calls
-0x08261dc6,thumb,isp_decode_parameters_make,isp,L1,inferred: from its code
-0x08261e56,thumb,jpeg_hardware_begin,isp,L1,inferred: from its code and what it calls
-0x08261e7c,thumb,jpeg_hardware_end,isp,L1,inferred: from its code and what it calls
-0x08261e96,thumb,isp_close_call,isp,L1,inferred: from its code and what it calls
-0x08261e9e,thumb,isp_decode_prepare,isp,L1,inferred: from its code and what it calls
-0x08261f10,thumb,isp_decode_start,isp,L1,inferred: from its code and what it calls
-0x08261f8c,thumb,isp_decode_part_next,isp,L1,inferred: from its code and what it calls
-0x08262090,thumb,isp_encode_parameters_make,isp,L1,inferred: from its code
-0x08262134,thumb,isp_encode_target_write,isp,L1,inferred: from its code and what it calls
-0x0826216e,thumb,isp_encode_stream_buffers_take,isp,L1,inferred: from its code and what it calls
-0x082621e2,thumb,isp_encode_row_buffers_take,isp,L1,inferred: from its code and what it calls
-0x08262226,thumb,isp_encode_input_buffers_take,isp,L1,inferred: from its code and what it calls
-0x082622e2,thumb,isp_encode_sizes_are_even,isp,L1,inferred: from its code
-0x0826232a,thumb,isp_encode_scale_buffers_take,isp,L1,inferred: from its code and what it calls
-0x0826238e,thumb,isp_encode_lines_scale_read,isp,L1,inferred: from its code and what it calls
-0x08262420,thumb,isp_encode_lines_read,isp,L1,inferred: from its code and what it calls
-0x082624ca,thumb,isp_encode_plan,isp,L1,inferred: from its code and what it calls
-0x0826259c,thumb,isp_thumbnail_lines_give,isp,L1,inferred: from its code and what it calls
-0x082626c4,thumb,isp_thumbnail_lines_take,isp,L1,inferred: from its code
-0x082626fc,thumb,jpeg_decode_begin,isp,L1,inferred: from its code and what it calls
-0x082627a6,thumb,isp_decode_cut_lines,isp,L1,inferred: from its code and what it calls
-0x082628b6,thumb,isp_decode_cut_rectangle_get,isp,L1,inferred: from its code
-0x08262942,thumb,isp_decode_scale_lines,isp,L1,inferred: from its code and what it calls
-0x08262ac8,thumb,isp_decode_rows_give,isp,L1,inferred: from its code and what it calls
-0x08262bd6,thumb,isp_encode_rows_prepare,isp,L1,inferred: from its code and what it calls
-0x08262c9a,thumb,isp_encode_part_next,isp,L1,inferred: from its code and what it calls
-0x08262d44,thumb,isp_thumbnail_encode_step,isp,L1,inferred: from its code and what it calls
-0x08262d9c,thumb,isp_decode_part_end,isp,L1,inferred: from its code and what it calls
-0x08262dca,thumb,isp_decode_rows_done,isp,L1,inferred: from its code and what it calls
-0x08262e82,thumb,isp_returns_0_262e82,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08262e86,thumb,isp_decode_stream_done,isp,L1,inferred: from its code and what it calls
-0x08262f36,thumb,isp_returns_0_262f36,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08262f3a,thumb,isp_decode_mbio_done,isp,L1,inferred: from its code and what it calls
-0x08263058,thumb,jpeg_decode_picture_do,isp,L1,inferred: from its code and what it calls
-0x08263246,thumb,jpeg_decode_memory_size_get,isp,L1,inferred: from its code
-0x08263268,thumb,isp_encode_prepare,isp,L1,inferred: from its code and what it calls
-0x0826329a,thumb,isp_encode_start,isp,L1,inferred: from its code and what it calls
-0x082632d4,thumb,isp_encode_stream_write,isp,L1,inferred: from its code
-0x0826330e,thumb,isp_encode_stream_flush,isp,L1,inferred: from its code and what it calls
-0x08263368,thumb,jpeg_encode_begin_hardware,isp,L1,inferred: from its code and what it calls
-0x082633ea,thumb,jpeg_encode_end_hardware,isp,L1,inferred: from its code and what it calls
-0x082634a2,thumb,isp_returns_0_2634a2,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x082634a6,thumb,isp_encode_mbio_done,isp,L1,inferred: from its code and what it calls
-0x08263590,thumb,isp_returns_0_263590,isp,L1,inferred: from its code: only gives that constant; nothing tells what it stands for
-0x08263594,thumb,isp_encode_stream_done,isp,L1,inferred: from its code and what it calls
-0x08263600,thumb,jpeg_thumbnail_start,isp,L1,inferred: from its code and what it calls
-0x08263644,thumb,jpeg_thumbnail_do,isp,L1,inferred: from its code and what it calls
-0x08263886,thumb,isp_scale_last_slice_note,isp,L1,inferred: from its code
-0x082638a6,thumb,isp_scale_and_wait,isp,L1,inferred: from its code and what it calls
-0x082639fa,thumb,rectangles_common_part_get,isp,L1,inferred: from its code
-0x08263a74,thumb,jpeg_decode_with_turn,isp,L1,inferred: from its code and what it calls
-0x08263ca0,thumb,jpeg_decode_band_copy,isp,L1,inferred: from its code and what it calls
-0x08263dca,thumb,jpeg_decode_band_convert,isp,L1,inferred: from its code and what it calls
-0x08263f20,thumb,jpeg_decode_by_bands,isp,L1,inferred: from its code and what it calls
-0x08264268,thumb,jpeg_decode_choose,isp,L1,inferred: from its code and what it calls
-0x082643b2,thumb,ivsp_take_2,isp,L1,inferred: from its code and what it calls
-0x082643ce,thumb,ivsp_release_2,isp,L1,inferred: from its code and what it calls
-0x082643e2,thumb,isp_close,isp,L1,inferred: from its code and what it calls
-0x082643f6,thumb,isp_scale_buffers_size_choose,isp,L1,inferred: from its code and what it calls
-0x08264410,thumb,logarithm_of_two,isp,L1,inferred: from its code
-0x08264426,thumb,isp_decode_block_rows_get,isp,L1,inferred: from its code and what it calls
-0x08264494,thumb,isp_decode_is_whole_picture,isp,L1,inferred: from its code
-0x082644e8,thumb,isp_encode_is_whole_picture,isp,L1,inferred: from its code
-0x08264546,thumb,isp_thumbnail_prepare,isp,L1,inferred: from its code and what it calls
-0x082645b8,thumb,isp_decode_rows_convert,isp,L1,inferred: from its code and what it calls
-0x08264650,thumb,isp_decode_rows_scale,isp,L1,inferred: from its code and what it calls
-0x082646ec,thumb,isp_decode_rows_shrink,isp,L1,inferred: from its code and what it calls
-0x08264778,thumb,isp_encode_is_last_part,isp,L1,inferred: from its code
-0x0826478e,thumb,isp_scale_buffer_simple_size_get,isp,L1,inferred: from its code and what it calls
-0x082647f6,thumb,isp_scale_buffer_size_get,isp,L1,inferred: from its code and what it calls
-0x08264872,thumb,isp_decode_prepare_for_thumbnail,isp,L1,inferred: from its code and what it calls
+0x04333918,label,isp_ring_states,isp,L1,inferred: what each of three pictures of mode 0x16 is used for; 0x0800fa54 writes it
+0x04333a54,label,isp_capture_ring,isp,L1,"inferred: points to four records of 36 bytes, a ring of pictures; 0x08010220 makes it"
+0x04333a6c,label,isp_show_callback,isp,L1,"inferred: the function that gets a picture of the screen (0x08013e8e); cleared, and never set"
+0x04333a74,label,isp_frame_callback,isp,L1,"inferred: the function around a captured picture (0x080141a2); cleared, and never set"
+0x0800f3a4,thumb,isp_picture_show,isp,L2,"void (layer, **planes): shows a picture on a layer of the display: turns it first if the layer is turned, sets the layer up and refreshes the part of the screen; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800f5ac,thumb,isp_capture_stopped,isp,L2,void (void): what the block calls when a capture ended: gives it back and keeps the error 0x3d; can't be reached (docs/MODULES.md); inferred: from its code
+0x0800f5d8,thumb,isp_event_send,isp,L3,"int (flags, what, mode, data): sends TASK_ISP_SERVICE a message: 1 open, 2 close, 3 a picture is done, 4 set a mode up, 5 start it; the flags 0x5a00 say that the data is to be freed; drops it when its queue has less than five places; 0; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x0800f666,thumb,isp_capture_error_7,isp,L2,"void (void): the block's function 7 of a capture: resets the converter and starts the mode again, up to three times; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800f6a4,thumb,isp_capture_error_5,isp,L2,void (void): the same for its function 5; can't be reached (docs/MODULES.md); inferred: from its code
+0x0800f6e2,thumb,isp_capture_error_6,isp,L2,void (void): the same for its function 6; can't be reached (docs/MODULES.md); inferred: from its code
+0x0800f720,thumb,isp_picture_done,isp,L3,"void (*picture): what the converter calls when a picture or slice is done: sends its 36 bytes to the service, message 3; observed: tools/drivers.py day --module isp: calls 0x0800f5d8; inferred: the rest, from its code"
+0x0800fa54,thumb,isp_ring_state_set,isp,L2,"void (number, state): notes what one of three pictures in turn is used for, at 0x04333918; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800fa62,thumb,isp_mode_16_frame_done,isp,L2,"void (*picture): mode 0x16: a picture came from the camera: gives the one before it to the owner and the screen, and captures into the next that is free; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800fc30,thumb,isp_ring_find_call,isp,L2,"int (*number, state): 0x08013e44; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800fc38,thumb,isp_mode_16_picture_show,isp,L2,"void (layer, **planes): mode 0x16: copies or turns a picture to the screen's layer, shows it and goes on with the next; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800fe90,thumb,isp_planes_cache_range,isp,L2,"void (*planes, width, lines, format, kind): cleans (1) or empties (2) the cache for each plane of a picture, by its format; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x0800fef2,thumb,isp_mode_15_start,isp,L2,"void (void): mode 0x15: converts a picture once, with two bytes of the request at +0x40 for the converter's setting 0x22; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0800fff2,thumb,isp_convert_start,isp,L2,"void (*{planes, width, height, format}, *part, *{planes, width, height, format, step}): has the converter make another picture of one, after the block captured it; the step tells the done picture's message what it was for; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0801016e,thumb,isp_mode_14_start,isp,L2,"void (void): mode 0x14: has the converter make a second picture of the one that the preview shows, step 0x65; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08010220,thumb,isp_capture_buffers_init,isp,L2,void (void): makes the ring of four pictures for a capture at 0x04333a54; can't be reached (docs/MODULES.md); inferred: from its code
+0x0801063a,thumb,isp_mode_7_start_from,isp,L2,"void (*planes): mode 7 with a picture of the caller's: scales it for the screen, step 0x40; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08010754,thumb,isp_mode_7_start,isp,L2,void (void): mode 7: the same with the picture of its settings; can't be reached (docs/MODULES.md); inferred: from its code
+0x0801087a,thumb,isp_still_failed,isp,L2,void (void): the block's function 8 of a still picture: starts the mode again; can't be reached (docs/MODULES.md); inferred: from its code
+0x08010896,thumb,isp_mode_2_start,isp,L2,"void (void): mode 2, a still picture: has the block capture one, step 0x21, or 0x22 when it has to be scaled afterwards; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08010a0c,thumb,isp_capture_overflow,isp,L2,void (void): the block's function 2 of a preview: reads what overflowed and marks it; can't be reached (docs/MODULES.md); inferred: from its code
+0x08010a2e,thumb,isp_mode_3_start,isp,L2,"void (void): mode 3, a preview: has the block write pictures into up to four buffers in turn by itself; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08010b6e,thumb,isp_mode_start,isp,L3,"void (flags, mode, data): message 5: starts one of eleven modes: 4 scales a picture (0x080102b6); all others show or take pictures of a camera; gives the converter back when that fails; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x20501080 first, calls 0x0800fe90; inferred: the rest, from its code"
+0x08010ca0,thumb,isp_work_memory_get,isp,L3,"uint (*size): the service's working memory and its size, under a mutex; 0 when there is none yet; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x08010ccc,thumb,isp_work_memory_plan,isp,L3,"int (void): shares the working memory among the pictures of a mode, and gets it first if nobody gave any; for mode 4 the rows that the converter needs beside the picture, and the picture itself when the caller gave no place; 1, or 0 when it isn't enough; observed: tools/drivers.py day --module isp: returns 0x1, calls 0x08010ca0 and 0x08013fb0; inferred: the rest, from its code"
+0x08011ad8,thumb,isp_display_layer_setup,isp,L2,"void (*layer, *place, *part, turned): sets a layer of the display up for a picture and clears the background; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08011bc8,thumb,isp_mode_8_second_setup,isp,L2,"void (*request): message 4 with 0x10: the second picture of mode 8, from the other side of a call; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08011ce6,thumb,isp_scale_by_halves_find,isp,L2,"uint (*width, *height, to_width, to_height): how often the camera's picture is halved, up to three times, until the converter can do the rest, a quarter at most; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08011d36,thumb,isp_camera_settings_take,isp,L2,"void (*settings): takes the camera's signals, format and so on for 0x0800f774; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08011d98,thumb,isp_mode_12_setup,isp,L2,"void (*request): message 4 with 0x13: sizes for mode 0x12, a preview with a second picture for the owner, or for 0x16, with three pictures in turn; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08011f26,thumb,isp_mode_8_setup,isp,L2,"void (*request): message 4 with 9: mode 8, a video call: the camera's picture for the screen and for the other side; can't be reached (docs/MODULES.md); inferred: from its code"
+0x080120c8,thumb,isp_mode_4_setup,isp,L3,"void (*request): message 4 with 4, the only one that is sent: takes a request to scale a picture: sizes, part, formats, places, and for more than 480 dots a line or when asked for slices of 128 lines; then shares the memory; observed: tools/drivers.py day --module isp: calls 0x08010ccc; inferred: the rest, from its code"
+0x08012266,thumb,isp_mode_7_setup,isp,L2,"void (*request): message 4 with 7: a picture from memory for the screen, as a player of videos needs; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08012368,thumb,isp_mode_1_setup,isp,L2,void (*request): message 4 with 1: a preview with a picture for a video's encoder: looks for sizes that fit the memory; can't be reached (docs/MODULES.md); inferred: from its code
+0x0801263a,thumb,isp_mode_2_setup,isp,L2,void (*request): message 4 with 2: a still picture; can't be reached (docs/MODULES.md); inferred: from its code
+0x080126f4,thumb,isp_mode_3_setup,isp,L2,void (*request): message 4 with 3: a preview; can't be reached (docs/MODULES.md); inferred: from its code
+0x080127cc,thumb,isp_mode_setup,isp,L3,"void (flags, mode, *request): message 4: has the function of a mode take its request, then tells the caller by the event 0x400; observed: tools/drivers.py day --module isp: calls 0x080120c8; inferred: the rest, from its code"
+0x08012a34,thumb,isp_still_picture_show,isp,L2,void (*picture): mode 2: shows the still picture from the layer of the preview and gives its place; can't be reached (docs/MODULES.md); inferred: from its code
+0x08012bc0,thumb,isp_mode_2_frame_done,isp,L2,"void (*picture): mode 2: the still picture is there: gives it to the owner, or has mode 4 scale it; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08012cea,thumb,isp_mode_12_frame_done,isp,L2,"void (*picture): mode 0x12: a picture came: shows it, copies it for the owner when there is room, and captures the next; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08012ed4,thumb,isp_crop_to_shape,isp,L2,"void (*size, *shape, *part): the largest part of a picture, in its middle, with the shape of another; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08012f3e,thumb,isp_mode_8_frame_done,isp,L2,"void (*picture): mode 8: a picture came from the camera or the converter: makes the owner's of it and then the screen's, step by step, and captures the next; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08013210,thumb,isp_mode_1_frame_done,isp,L2,"void (*picture): the same for mode 1, steps 0x51 to 0x53; can't be reached (docs/MODULES.md); inferred: from its code"
+0x0801348e,thumb,isp_frame_event,isp,L3,"void (flags, mode, *picture): message 3: has the mode that is on take its picture: 4 by 0x080128b0; observed: tools/drivers.py day --module isp: calls 0x0800fe90 and 0x08263886; inferred: the rest, from its code"
+0x080135aa,thumb,isp_mode_end,isp,L2,"void (void): message 2: frees the memory, the mutexes and the timer and gives the layers back; no mode; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x08013920,thumb,isp_service_init,isp,L2,"void (void): makes the thread TASK_ISP_SERVICE, its event and a semaphore for one user at a time, and notes that no mode is on; 0x0801398e jumps to it; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x0801399a,thumb,isp_service_open,isp,L3,"int (ms): takes the service for the calling thread and has it open (0x08013690); 0, 0xff when somebody else has it, or an error; observed: tools/drivers.py day --module isp: returns 0x0, calls 0x0800f5d8; inferred: the rest, from its code"
+0x08013a28,thumb,isp_queue_empty,isp,L2,"void (void): takes all messages out of the service's queue and frees them; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x08013a64,thumb,isp_service_close,isp,L3,"int (void): waits for the converter, empties the queue, has the service close and gives it free; 0, or an error; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8000100c, returns 0x0, calls 0x080141d4 and 0x08013a28 first; inferred: the rest, from its code"
+0x08013aca,thumb,isp_request_check,isp,L3,"int (*request): whether 0x08010b6e can do a request to scale: formats, widths and places in fours, the part inside of the picture; 0, or 0xff; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x08013b7e,thumb,isp_scale_request,isp,L3,"int (*request): gives the service a copy of a request to scale and waits until it has taken it; 0, 0xff, or an error; observed: tools/drivers.py day --module isp: returns 0x0, calls 0x08013aca and 0x0800f5d8; inferred: the rest, from its code"
+0x08013be2,thumb,isp_scale_run,isp,L3,"void (void): has it start and waits up to 3 s for the picture or its next slice, which a function of the request gets; gives up the converter when it doesn't come; observed: tools/drivers.py day --module isp: calls 0x0800f5d8; inferred: the rest, from its code"
+0x08013c4a,thumb,isp_scale_factors_fit,isp,L3,"uint (width, to_width, height, to_height): how many lowest bits of a number of lines have to be 0 for the converter's steps: one for each half, at least 2; observed: tools/media_runs.py jpeg: returns 0x2; inferred: the rest, from its code"
+0x08013ca4,thumb,isp_scale_shift_get,isp,L3,"int (width, height, to_width, to_height): of how many dots the width of a part has to be a multiple: 4, and twice as much for each half beyond a quarter; observed: tools/media_runs.py jpeg: returns 0x4; inferred: the rest, from its code"
+0x08013d4a,thumb,isp_returns_2_013d4a,isp,L3,"int (void): 2: the same for its height; observed: tools/media_runs.py jpeg: returns 0x2; inferred: the rest, from its code"
+0x08013d4e,thumb,isp_format_line_unit_get,isp,L3,"int (format, both): of how many dots the width of the target has to be a multiple: 8 for 16 bits a dot, or 4 with 0 as the second number, which no caller gives; 2 for 32 bits, else 4; observed: tools/media_runs.py jpeg: returns 0x8; inferred: the rest, from its code"
+0x08013d74,thumb,isp_returns_2_013d74,isp,L3,"int (void): 2: the same for its height; observed: tools/media_runs.py jpeg: returns 0x2; inferred: the rest, from its code"
+0x08013d78,thumb,isp_scale_request_is_simple,isp,L3,"int (*request): whether the converter can do it at all: no more than 64 times smaller and 4 times larger, in fours, at most 480 dots a line without slices; 1 or 0; observed: tools/media_runs.py jpeg: returns 0x1, calls 0x08013c4a; inferred: the rest, from its code"
+0x08013e0c,thumb,isp_returns_1_013e0c,isp,L2,int (void): 1: how a picture is mixed on its layer; can't be reached (docs/MODULES.md); inferred: from its code
+0x08013e20,thumb,isp_turn_format_get,isp,L2,int (format): the number of a layer's format for 0x0800f300; can't be reached (docs/MODULES.md); inferred: from its code
+0x08013e44,thumb,isp_ring_find,isp,L2,"int (*number, state): the first of the three pictures with this state; 0, or 0xff; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08013e6a,thumb,isp_mutex_put,isp,L2,void (void): gives the mutex for the screen's function back; can't be reached (docs/MODULES.md); inferred: from its code
+0x08013e7a,thumb,isp_mutex_get,isp,L2,void (void): takes it; can't be reached (docs/MODULES.md); inferred: from its code
+0x08013e8e,thumb,isp_frame_callback_run,isp,L2,"int (*picture): calls the owner's function for a picture of the screen, which nothing ever sets; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08013eb4,thumb,isp_mode_16_start,isp,L2,"void (void): mode 0x16: three empty pictures, and captures into the first; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08013f22,thumb,isp_mode_11_start,isp,L2,"void (*planes): mode 0x11: converts the other side's picture of a video call for its layer, step 0x64; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08013fb0,thumb,isp_work_memory_size_get,isp,L3,"int (void): how much working memory the mode needs when nobody gave any: for mode 4 the rows beside the picture and the picture; for others two or three of the screen's size; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x08014052,thumb,isp_mode_15_setup,isp,L2,void (*request): message 4 with 0x15: a picture to convert once; can't be reached (docs/MODULES.md); inferred: from its code
+0x080140d2,thumb,isp_rectangle_cut_to_scale,isp,L2,"void (*part, *place, _, turned): makes the place on the screen smaller when a part would have to grow more than four times; can't be reached (docs/MODULES.md); inferred: from its code"
+0x08014130,thumb,isp_slice_mutex_put,isp,L2,void (void): gives the mutex for the encoder's function back; inferred: from its code
+0x08014140,thumb,isp_slice_mutex_get,isp,L2,void (void): takes it; inferred: from its code
+0x08014154,thumb,isp_slice_callback_run,isp,L2,"int (*picture): calls the function for a picture that is to be encoded, which nothing ever sets; inferred: from its code"
+0x0801417a,thumb,isp_frame_mutex_put,isp,L2,void (void): gives the mutex for the function after a capture back; can't be reached (docs/MODULES.md); inferred: from its code
+0x0801418c,thumb,isp_frame_mutex_get,isp,L2,void (void): takes it; can't be reached (docs/MODULES.md); inferred: from its code
+0x080141a2,thumb,isp_frame_done_callback_run,isp,L2,"int (before): calls the function before or after a captured picture is worked on, which nothing ever sets; can't be reached (docs/MODULES.md); inferred: from its code"
+0x080141c8,thumb,isp_convert_give,isp,L3,"void (void): gives the converter free (0x04059c44); observed: tools/drivers.py day --module isp: writes 0x8000100c; inferred: the rest, from its code"
+0x080141d4,thumb,isp_convert_take,isp,L3,"void (void): waits until nobody else has it (0x04059c14); observed: tools/drivers.py day --module isp: writes 0x20200000; inferred: the rest, from its code"
+0x080fdfd4,thumb,isp_yuv_halve,isp,L2,"void (*to, *from, width, lines, format): half a picture with one plane of brightness and one of colours: the mean of two dots beside each other, every second line; formats 1, 2 and 4; inferred: from its code"
+0x080fe10c,thumb,isp_yuv_quarter,isp,L2,"void (*to, *from, width, lines, format): a quarter of one: the mean of four dots beside each other, every fourth line; inferred: from its code"
+0x080fe290,thumb,isp_yuv_copy,isp,L2,"void (*to, *from, width, lines, format): copies rows in 4:2:2, from 4:2:0 with each row of colours twice, and grey with 0x80 as colours; inferred: from its code"
+0x08107004,thumb,isp_picture_planes_set,isp,L2,"int (*picture, width, lines, format, address): fills in the places and sizes of a picture's planes: 0 of 16 bits, 1 and 2 of 32, 6 4:2:2, 7 4:2:0, 8 grey; 1, or 0 for another format; inferred: from its code"
+0x08107054,thumb,isp_scale_format_convert,isp,L2,"int (format, *to): the same format as the converter numbers it; 1, or 0; inferred: from its code"
+0x08107084,thumb,isp_scale_slice_buffers_make,isp,L2,"int (*request): two buffers for scaling by slices, one for each side; 0, or 10 without memory; inferred: from its code"
+0x081071a2,thumb,isp_scale_lines_copy,isp,L2,"int (*from, *size, *widths, *to, *to_size, *to_widths, format): copies the next slice of the source into its buffer, line by line when the widths differ; 1, or 0; inferred: from its code"
+0x081072ca,thumb,isp_scale_request_make,isp,L2,"int (*picture, *target, *request): makes the service's request of the scaler's: sizes, part, formats and places; 0, or 2 for a format it can't do; inferred: from its code"
+0x0810735e,thumb,isp_scale_done,isp,L2,"int (*Y, *colours, _, width, lines): what the service calls with the whole picture: keeps its size and places; 0; inferred: from its code"
+0x081073d2,thumb,isp_scale_slice_done,isp,L2,"int (*Y, *colours, _, width, lines): the same for a slice; 0, or 1 when there is none; inferred: from its code"
+0x08107432,thumb,isp_scale_by_slices,isp,L2,"int (void): scales a picture that doesn't fit in one go, over 480 dots wide or with places that aren't in fours: 16 or 32 lines at a time through two buffers; 0, or 7; inferred: from its code"
+0x081076e8,thumb,isp_scale_units_get,isp,L2,"void (format, *{width, height}): of how many dots the target's sizes have to be multiples; inferred: from its code"
+0x08107716,thumb,isp_scale_steps_get,isp,L2,"void (*size, *to, format, *{width, height}): of how many dots those of the part have to be; inferred: from its code"
+0x0810774e,thumb,isp_scale_is_possible,isp,L2,"int (*request): the first of the block's three functions for the scaler (0x04308f44): whether the block can do it after cutting the sizes to what it needs, up to 4 times larger and 64 times smaller; 1 or 0; inferred: from its code"
+0x08107956,thumb,isp_scale_request_fit,isp,L2,"int (*request): the second: cuts part and target that way in the request itself, and keeps the shape when asked to; 0, 1 for a size of nothing, or 5 for one that is too far away; inferred: from its code"
+0x08107b72,thumb,isp_scale_picture,isp,L2,"int (*request, *result): the third: scales a picture with the converter, in one go or by slices, and fills in the strength of each dot for 32 bits; 0, 2, 7, or 10; inferred: from its code"
+0x08107c02,thumb,isp_scale_sizes_check,isp,L2,int (void): whether it goes in one go: a target of at most 480 by 511 and all places in fours; 1 or 0; inferred: from its code
+0x08107c60,thumb,isp_scale_whole,isp,L2,"int (void): has the service scale it in one go; 0, 2, or 7; inferred: from its code"
+0x08107cd8,thumb,isp_scale_buffers_free,isp,L2,void (void): frees the buffers of 0x08107084; inferred: from its code
+0x08260350,thumb,isp_picture_is_smaller,isp,L2,"int (*size, *other): 1 when a picture is wider or higher than another; inferred: from its code"
+0x08260368,thumb,isp_picture_must_scale,isp,L3,"int (*size, *from, *to, whole, format, to_format): whether a decoded part has to be scaled or converted at all; observed: tools/media_runs.py jpeg: returns 0x1; inferred: the rest, from its code"
+0x0826039a,thumb,jpeg_block_size_by_format,isp,L2,"void (sampling, *{width, height}): the size of a JPEG's smallest unit by its sampling: 0 4:4:4, 1 4:2:2, 2 4:2:0, 3 4:1:1, 5 and 6 with the colours halved or quartered downwards, others grey; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x082603da,thumb,jpeg_kind_is_supported,isp,L3,"int (process, sampling): whether the block takes it: a plain JPEG with one of seven samplings; 1 or 0; observed: tools/media_runs.py jpeg: returns 0x1; inferred: the rest, from its code"
+0x08260402,thumb,jpeg_encode_format_is_supported,isp,L2,"int (format, planes): whether it can make one: only of 4:2:2 in two planes; 1 or 0; inferred: from its code"
+0x08260412,thumb,sjpg_head_make,isp,L2,"int (*to, room, *{width, height, sampling, quality}): writes the head of an SJPG, 12 bytes (docs/DECODERS.md); 12, or 0; inferred: from its code"
+0x08260494,thumb,jpeg_as_sjpg_check,isp,L2,"int (*data, size, *information): whether a whole JPEG has the quantisation of one of the five qualities, and could be an SJPG: compares the first number of two tables; 0, 3, or -2; inferred: from its code"
+0x08260578,thumb,sjpg_head_parse,isp,L3,"int (*data, size, *information): takes the head of an SJPG apart: size, sampling and quality; 0, or -2; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x08260614,thumb,sjpg_information_get,isp,L3,"int (*data, size, *information): the same for an SJPG, or 0x08260494 for a whole JPEG; 0, 3, or an error; observed: tools/drivers.py day --module isp: returns 0x0, calls 0x08260578; inferred: the rest, from its code"
+0x08260644,thumb,sjpg_has_mark,isp,L3,"int (*data, size): whether a file starts as an SJPG: one right letter of the four is enough here; 1 or 0; observed: tools/drivers.py day --module isp: returns 0x1; inferred: the rest, from its code"
+0x08260668,thumb,sjpg_make,isp,L2,"int (*to, room, *data, size, *information): makes an SJPG of a JPEG by a new head before its coded picture; its size, or 0; inferred: from its code"
+0x082606ae,thumb,isp_block_shifts_get,isp,L2,"int (sampling, *{width, height}): the sizes of 0x0826039a as powers of two; 0; inferred: from its code"
+0x082606e4,thumb,isp_size_to_blocks_round,isp,L2,"int (sampling, *size, *to): rounds a size up to whole units; 0; inferred: from its code"
+0x08260720,thumb,jpeg_frame_part_parse,isp,L3,"int (*reader, *information): takes the head of a JPEG's frame apart: height, width, and the sampling from the factors of one or three components; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x0826086c,thumb,jpeg_markers_look,isp,L3,"int (*reader, **information): goes through the parts of a JPEG until the coded picture starts: frame, kind, tables of quantisation, Exif; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260b62 and 0x08260720; inferred: the rest, from its code"
+0x08260a08,thumb,jpeg_file_look,isp,L3,"int (*{file or data, size}, **information): the same for a file or memory, and once more for the small picture in an Exif part; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x0826086c; inferred: the rest, from its code"
+0x08260ac8,thumb,jpeg_exif_part_check,isp,L2,"int (*reader, _, *small): looks whether an application's part is Exif and finds the small picture in it (0x0827ec38), then goes on behind it; 0, or 0xff; inferred: from its code"
+0x08260b62,thumb,jpeg_quant_part_read,isp,L3,"int (*reader, *tables): reads the tables of quantisation, or skips them without a place for them; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x08260bf4,thumb,jpeg_choice_set,isp,L3,"void (value): keeps a word at 0x043072c8 that the four entries into the JPEG driver hand on; nothing reads it; observed: tools/drivers.py day --module isp: calls 0x08260bf4; inferred: the rest, from its code"
+0x08260bfa,thumb,isp_open_when_possible,isp,L3,"int (void): opens the service for scaling when it is free within 20 ms; 1, or 0; observed: tools/drivers.py day --module isp: returns 0x1, calls 0x0801399a; inferred: the rest, from its code"
+0x08260c1e,thumb,jpeg_cache_range,isp,L2,"void (address, size, kind): cleans (1) or empties (2) the cache for a buffer, or all of it without one; observed: tools/drivers.py day --module isp: runs; inferred: the rest, from its code"
+0x08260c46,thumb,isp_memory_part_take,isp,L3,"void *(memory, size, from, count, align, *next): takes an aligned piece of the memory that the caller gave the driver; 0 when it isn't enough; observed: tools/drivers.py day --module isp: returns an address; inferred: the rest, from its code"
+0x08260c86,thumb,isp_scale_buffers_take,isp,L2,"int (*state): gets the software's scaler ready for a decoding that the converter can't scale: two rows of tables and its settings (0x0827d586); 0, 2, 0xff, or -2; inferred: from its code"
+0x08260d5e,thumb,isp_scale_buffers_take_or_open,isp,L3,"int (*state): opens the service for a decoding that the converter scales, or does 0x08260c86; 0, or an error; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260bfa and 0x0801399a first; inferred: the rest, from its code"
+0x08260d8a,thumb,isp_decode_source_read,isp,L3,"int (*to, from, count, *read): reads the next bytes of a JPEG in memory, for a caller without a function of its own; 1, or 0 at the end; observed: tools/media_runs.py jpeg: returns 0x1; inferred: the rest, from its code"
+0x08260dd2,thumb,isp_decode_target_write,isp,L3,"int (*data, from, count, *written): writes decoded dots into the target's memory; 1; observed: tools/media_runs.py jpeg: returns 0x1; inferred: the rest, from its code"
+0x08260e14,thumb,isp_decode_lines_copy,isp,L2,"uint (**rows, line, width, lines): copies decoded rows with their colours to the target; how many; inferred: from its code"
+0x08260ef0,thumb,isp_decode_lines_to_rgb565,isp,L2,"uint (**rows, line, width, lines): makes RGB565 of decoded rows in software and gives it to the caller; how many, or 0; inferred: from its code"
+0x08260fd0,thumb,isp_decode_lines_to_argb,isp,L2,"uint (**rows, line, width, lines): the same for 32 bits; inferred: from its code"
+0x082610aa,thumb,isp_decode_shrink_choose,isp,L3,"uint (sampling, *size, *to, whole, by_service): how many times smaller the decoding itself can make the picture: 1, 2, 4 and so on up to 16 or 64; 0 when that isn't enough; observed: tools/media_runs.py jpeg: returns 0x1; inferred: the rest, from its code"
+0x08261176,thumb,isp_decode_lines_choose,isp,L3,"int (*state, shrink, halve): how many lines are decoded at a time with the memory there is, at most 1,024; 0, or 2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08264426; inferred: the rest, from its code"
+0x082612b6,thumb,isp_decode_scale_done,isp,L3,"int (*Y, *colours, _, width, lines): what the service calls with a slice it scaled: keeps where it is and how large; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x082612fc,thumb,isp_decode_scale_plan,isp,L3,"int (*state): plans scaling by the converter: sizes and part in the steps that it needs; 0, or 0xff; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260368 and 0x08260d5e first; inferred: the rest, from its code"
+0x08261534,thumb,isp_decode_scale_plan_simple,isp,L2,"int (*state): plans it in software, or none when the size fits, and cuts the part out of the middle; 0, -2, -3, or an error; inferred: from its code"
+0x082616b0,thumb,isp_decode_plan,isp,L3,"int (*state): plans a decoding: size in whole units, how much smaller the decoder makes it, what is left for scaling, by the converter if it can, and the lines at a time; 0, 2, 0xff; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x0826039a and 0x082610aa first; inferred: the rest, from its code"
+0x08261a24,thumb,isp_decode_row_buffers_take,isp,L3,"int (*state): buffers for rows made a half or a quarter in software, when the decoding has to be smaller still; 0, 2, or -2; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x08261aa2,thumb,isp_decode_stream_buffers_take,isp,L3,"int (*state): two buffers of 16 KB for the file, or one for a small one; 0, or 2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260c46; inferred: the rest, from its code"
+0x08261b14,thumb,isp_decode_output_buffers_take,isp,L3,"int (*state): one or two buffers for the decoded lines, or the target itself; 0, 2, or -2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260c46; inferred: the rest, from its code"
+0x08261bc4,thumb,isp_decode_work_buffer_take,isp,L3,"int (*state): 15 KB in which the block keeps the coefficients of a row; 0, or 2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260c46; inferred: the rest, from its code"
+0x08261bf2,thumb,isp_decode_functions_choose,isp,L3,"int (*state): chooses how the rows get to the caller: as they are, RGB565 or 32 bits, with the buffers for that; 0, 2, or -2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260c46; inferred: the rest, from its code"
+0x08261dc6,thumb,isp_decode_parameters_make,isp,L2,"void (*state, *settings): makes the block's settings of the plan (0x080fe908); observed: tools/media_runs.py jpeg: runs; inferred: the rest, from its code"
+0x08261e56,thumb,jpeg_hardware_begin,isp,L3,"int (void): gets the block for JPEG: its lock, its clock and its functions; 1, or 0 when it is busy; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8d200040 first, returns 0x1, calls 0x082643b2; inferred: the rest, from its code"
+0x08261e7c,thumb,jpeg_hardware_end,isp,L3,"void (void): gives it back and switches it off; observed: tools/drivers.py day --module isp: writes 0x20210400 and 0x20211818 first, calls 0x082643ce; inferred: the rest, from its code"
+0x08261e96,thumb,isp_close_call,isp,L3,"void (void): 0x082643e2; observed: tools/media_runs.py jpeg: writes 0x20200000 and 0x8000100c, calls 0x082643e2 and 0x08013a64 first; inferred: the rest, from its code"
+0x08261e9e,thumb,isp_decode_prepare,isp,L3,"int (*state): all of it for a plain decoding, 0x082616b0 to 0x08261bf2 and the rows beside; 0, or an error; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x082616b0 and 0x08261aa2 first; inferred: the rest, from its code"
+0x08261f10,thumb,isp_decode_start,isp,L3,"int (*state, *result): has T_JPEG decode and waits, or returns at once when the caller has a function for the end; fills the result in; 0, or an error; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x08261f8c,thumb,isp_decode_part_next,isp,L3,"int (*state): reads the next bytes of the file and has the block decode the next lines; 0, or 0xff at the end; observed: tools/media_runs.py jpeg: writes 0x8d200040 and 0x20501080 first, returns 0x0, calls 0x08260d8a and 0x08260c1e; inferred: the rest, from its code"
+0x08262090,thumb,isp_encode_parameters_make,isp,L2,"void (*state, *settings): makes the block's settings for an encoding; inferred: from its code"
+0x08262134,thumb,isp_encode_target_write,isp,L2,"int (*data, from, count, *written): writes the coded bytes into the target's memory; 1; inferred: from its code"
+0x0826216e,thumb,isp_encode_stream_buffers_take,isp,L2,"int (*state): two buffers for the coded bytes, half of what is left, or 16 KB for the whole picture; 0, or 2; inferred: from its code"
+0x082621e2,thumb,isp_encode_row_buffers_take,isp,L2,"int (*state): half a byte a dot for the coded picture, when the caller gave no place; 0, or 2; inferred: from its code"
+0x08262226,thumb,isp_encode_input_buffers_take,isp,L2,"int (*state): two buffers for the rows to encode, or the picture itself; 0, or 2; inferred: from its code"
+0x082622e2,thumb,isp_encode_sizes_are_even,isp,L2,"int (void): whether the picture to encode is whole units in both directions, so that its edge needn't be filled; 1 or 0; inferred: from its code"
+0x0826232a,thumb,isp_encode_edge_buffers_take,isp,L2,"int (*state): two buffers for rows whose edge has to be filled; 0, or 2; inferred: from its code"
+0x0826238e,thumb,isp_encode_lines_scale_read,isp,L2,"uint (**rows, line, width, lines): gets rows from the caller's function with the block free meanwhile; how many; inferred: from its code"
+0x08262420,thumb,isp_encode_lines_read,isp,L2,"int (**rows, line, width, lines): gets them from a picture in memory; how many; inferred: from its code"
+0x082624ca,thumb,isp_encode_plan,isp,L2,"int (*state): plans an encoding: at most 4,080 dots each way, whole units and 16 to 1,024 lines at a time; 0, or 8; inferred: from its code"
+0x0826259c,thumb,isp_shrink_rows_give,isp,L2,"uint (**rows, line, width, lines): gives the encoder the rows that the decoder made, when a JPEG is made smaller; how many, or 0 until there are enough; inferred: from its code"
+0x082626c4,thumb,isp_shrink_rows_take,isp,L2,"uint (**rows, line, width, lines): notes them for that; how many; inferred: from its code"
+0x082626fc,thumb,jpeg_decode_begin,isp,L3,"int (*decoder, *encoder): T_JPEG begins a decoding: plans it, gets the block, reads the heads and starts the first lines; 0, -9 when the block is busy, or an error; observed: tools/media_runs.py jpeg: writes 0x20200000 and 0x8d200040 first, returns 0x0, calls 0x08261e9e and 0x08261e56 first; inferred: the rest, from its code"
+0x082627a6,thumb,isp_decode_cut_lines,isp,L2,"int (*state, **rows, *size, *part, planes, format): gives the caller the part it wants of decoded rows, cut out if it has to; 0; inferred: from its code"
+0x082628b6,thumb,isp_decode_cut_rectangle_get,isp,L3,"int (*state, *size, *part): which part of these rows lies in the rectangle that is wanted; 0; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x08262942,thumb,isp_decode_scale_lines,isp,L3,"int (*state, **rows, *size, *coloured): has the service scale the next decoded lines, with the block free meanwhile; 0, or 0xff; observed: tools/media_runs.py jpeg: writes 0x8000100c and 0x20200000 first, returns 0x0, calls 0x08013d78 and 0x082643ce first; inferred: the rest, from its code"
+0x08262ac8,thumb,isp_decode_rows_give,isp,L3,"int (*state, **rows, *size): what happens with decoded lines: made smaller, scaled, cut and converted, then given on; 0, or 0xff; observed: tools/media_runs.py jpeg: writes 0x8000100c and 0x20200000 first, returns 0x0, calls 0x08262942 and 0x082628b6 first; inferred: the rest, from its code"
+0x08262bd6,thumb,isp_encode_rows_prepare,isp,L2,"int (*state, which): gets the next rows to encode, and fills their edge up to whole units; how many; inferred: from its code"
+0x08262c9a,thumb,isp_encode_part_next,isp,L2,"int (*state): gets rows and has the block encode them, with the heads before the first; 0, or an error; inferred: from its code"
+0x08262d44,thumb,isp_shrink_step,isp,L2,"int (void): of making a JPEG smaller: encodes when enough rows are there, else decodes more; the answer of that; inferred: from its code"
+0x08262d9c,thumb,isp_decode_part_end,isp,L2,"void (*state): after some lines: where in the file the decoder is; observed: tools/media_runs.py jpeg: runs; inferred: the rest, from its code"
+0x08262dca,thumb,isp_decode_rows_done,isp,L3,"int (*state, *message): T_JPEG: the block has decoded some lines: waits until it is idle and gives them on; 0, or 0xff; observed: tools/media_runs.py jpeg: writes 0x8000100c, returns 0x0, calls 0x08262d9c and 0x08262ac8; inferred: the rest, from its code"
+0x08262e82,thumb,isp_returns_0_262e82,isp,L2,int (void): 0: nothing to do after a table was read; inferred: from its code
+0x08262e86,thumb,isp_decode_stream_done,isp,L2,"int (*state, *message): T_JPEG: the block has read one buffer of the file: fills it again and gives it the other; 0, or 0xff at the end; inferred: from its code"
+0x08262f36,thumb,isp_returns_0_262f36,isp,L2,int (void): 0; inferred: from its code
+0x08262f3a,thumb,isp_decode_mbio_done,isp,L2,"int (*state, *message): T_JPEG: one of two buffers of lines is full: has the block go on with the other meanwhile and gives the first on; 0, or 0xff; inferred: from its code"
+0x08263058,thumb,jpeg_decode_picture_do,isp,L3,"int (*request, *result, *information): decodes a JPEG, or a part of it, with the block: fills the driver's state from the request, has 0x08261f10 do it, and converts the result; 0, 1 when it is busy, 9, or an error; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x0826039a and 0x082603da first; inferred: the rest, from its code"
+0x08263246,thumb,jpeg_decode_memory_size_get,isp,L3,"int (*{width, .., more}, *bytes): how much memory a decoding needs: 300 KB, or 400 KB from 4,001 dots on; 0; observed: tools/drivers.py ""settings wallpaper"" --module isp: returns 0x0; inferred: the rest, from its code"
+0x08263268,thumb,isp_encode_prepare,isp,L2,"int (*state): all of 0x082624ca and the buffers for an encoding; 0, or an error; inferred: from its code"
+0x0826329a,thumb,isp_encode_start,isp,L2,"int (*state, *result): has T_JPEG encode and waits; fills the result in; 0, or an error; inferred: from its code"
+0x082632d4,thumb,isp_encode_stream_write,isp,L2,"int (*state, which, count, most): gives the caller the coded bytes of one of the two buffers; how many; inferred: from its code"
+0x0826330e,thumb,isp_encode_stream_flush,isp,L2,"int (*state): gives on all that was coded so far; 0, or 2 when the target is full; inferred: from its code"
+0x08263368,thumb,jpeg_encode_begin_hardware,isp,L2,"int (*state): T_JPEG begins an encoding: plans it, gets the block and starts the first rows; 0, -9, or an error; inferred: from its code"
+0x082633ea,thumb,jpeg_encode_end_hardware,isp,L2,"int (*state): T_JPEG: the encoding is done: gives the last bytes on and keeps the size; 0, 2, or 0xff; inferred: from its code"
+0x082634a2,thumb,isp_returns_0_2634a2,isp,L2,int (void): 0; inferred: from its code
+0x082634a6,thumb,isp_encode_mbio_done,isp,L2,"int (*state, *message): T_JPEG: a buffer of rows is coded: gives the block the other and fills the first again; 0, or an error; inferred: from its code"
+0x08263590,thumb,isp_returns_0_263590,isp,L2,int (void): 0; inferred: from its code
+0x08263594,thumb,isp_encode_stream_done,isp,L2,"int (*state, *message): T_JPEG: one buffer of coded bytes is full: gives it on and the block the other; 0, or 2; inferred: from its code"
+0x08263600,thumb,jpeg_shrink_start,isp,L2,"int (*decoder, *encoder, *result): has T_JPEG make a JPEG smaller and waits; fills the result in; 0, or an error; inferred: from its code"
+0x08263644,thumb,jpeg_shrink_do,isp,L2,"int (*request, *result): makes a smaller JPEG of a part of one with the block, decoding and encoding in turn; 0, 1, 3 without enough memory, 9, 13 for a JPEG in passes, or 0xff; inferred: from its code"
+0x08263886,thumb,isp_scale_result_note,isp,L3,"int (*picture, _, _, width, lines): what the service calls when 0x082638a6 had it scale: keeps the size; 0; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
+0x082638a6,thumb,isp_scale_and_wait,isp,L3,"int (*{planes, part, size, target, format, ...}, *result): scales and converts a picture from 4:2:2 with the service, if sizes and places suit it; 0, 0xff, or -3; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8000100c, returns 0x0, calls 0x08260bfa and 0x08013b7e first; inferred: the rest, from its code"
+0x082639fa,thumb,rectangles_common_part_get,isp,L3,"int (*a, *b, *common): the part that two rectangles have in common; 1, or 0 for none; observed: tools/drivers.py day --module isp: returns 0x1; inferred: the rest, from its code"
+0x08263a74,thumb,jpeg_picture_convert_by_bands,isp,L3,"int (*state): converts a decoded picture into the target's format, by the converter (0x082638a6) or in software, as many lines at a time as the memory holds, and copies the part that is wanted; 0, or 2; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8000100c, returns 0x0, calls 0x082638a6; inferred: the rest, from its code"
+0x08263ca0,thumb,jpeg_decode_band_copy,isp,L3,"int (which, line, width, lines, *state): what the block calls for a band of decoded lines: copies the part that is wanted; 1; observed: tools/drivers.py day --module isp: returns 0x1, calls 0x082639fa and 0x08260c1e; inferred: the rest, from its code"
+0x08263dca,thumb,jpeg_decode_band_convert,isp,L2,"int (which, line, width, lines, *state): the same, but converts it to the target's format in software; 1; inferred: from its code"
+0x08263f20,thumb,jpeg_decode_by_bands,isp,L3,"int (*state): decodes an SJPG of the resources without T_JPEG, in bands of at least 8 lines; 0, 2, -4, -9, or an error; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8d200040 first, returns 0x0, calls 0x08260c46 and 0x08261e56 first; inferred: the rest, from its code"
+0x08264268,thumb,jpeg_sjpg_decode,isp,L3,"int (*state, *result): decodes an SJPG: only 4:2:2, and not scaled; by 0x08263f20, then 0x08263a74 when the memory was enough for the whole picture; 0, 8 for sizes that don't fit, 2, or -2; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8d200040 first, returns 0x0, calls 0x0826039a and 0x08263f20 first; inferred: the rest, from its code"
+0x082643b2,thumb,ivsp_take_2,isp,L3,"int (void): takes the block's lock for JPEG, within 10 s; 1, or 0; observed: tools/drivers.py day --module isp: writes 0x20200000, returns 0x1; inferred: the rest, from its code"
+0x082643ce,thumb,ivsp_release_2,isp,L3,"void (void): gives it back; observed: tools/drivers.py day --module isp: writes 0x8000100c; inferred: the rest, from its code"
+0x082643e2,thumb,isp_close,isp,L3,"void (void): closes the service if 0x08260bfa opened it; observed: tools/drivers.py day --module isp: writes 0x20200000 and 0x8000100c, calls 0x08013a64; inferred: the rest, from its code"
+0x082643f6,thumb,isp_scale_buffers_size_choose,isp,L3,"int (*state): the buffer for scaled rows, by 0x0826478e or 0x082647f6; their answer; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x0826478e; inferred: the rest, from its code"
+0x08264410,thumb,logarithm_of_two,isp,L3,"uint (number): the power of two in a number; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x08264426,thumb,isp_decode_lines_unit_get,isp,L3,"uint (*state): of which power of two the lines decoded at a time have to be a multiple, by the sampling and the scaling; observed: tools/media_runs.py jpeg: returns 0x4, calls 0x08013c4a; inferred: the rest, from its code"
+0x08264494,thumb,isp_decode_is_whole_picture,isp,L3,"int (*state): notes whether the block can write straight into the target: whole units, nothing cut or scaled; 0; observed: tools/media_runs.py jpeg: returns 0x0; inferred: the rest, from its code"
+0x082644e8,thumb,isp_encode_is_whole_picture,isp,L2,int (*state): the same for reading a picture to encode; 0; inferred: from its code
+0x08264546,thumb,isp_shrink_prepare,isp,L2,"int (*decoder, *encoder): plans and buffers for making a JPEG smaller; 0, or an error; inferred: from its code"
+0x082645b8,thumb,isp_decode_rows_convert,isp,L3,"int (*state, **rows, *size, *part, format, _, _): converts rows to the target's format in software, if they aren't, and gives them on; 0; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260dd2; inferred: the rest, from its code"
+0x08264650,thumb,isp_decode_rows_scale,isp,L2,"int (*state, **rows, *size, *coloured): scales rows in software (0x0827dfaa); 0, or 30; inferred: from its code"
+0x082646ec,thumb,isp_decode_rows_shrink,isp,L2,"int (*state, **rows, *size): makes them a half or a quarter in software; 0, or 0xff; inferred: from its code"
+0x08264778,thumb,isp_encode_is_last_part,isp,L2,int (*state): whether the rows that come next are the last; 1 or 0; inferred: from its code
+0x0826478e,thumb,isp_scale_service_buffer_take,isp,L3,"int (*state): a buffer for what the service makes of the lines decoded at a time; 0, or 2; observed: tools/media_runs.py jpeg: returns 0x0, calls 0x08260c46; inferred: the rest, from its code"
+0x082647f6,thumb,isp_scale_software_buffer_take,isp,L2,"int (*state): one for what the software makes; 0, 2, or -2; inferred: from its code"
+0x08264872,thumb,isp_decode_prepare_for_shrink,isp,L2,"int (*state): as 0x08261e9e, with the block's settings; 0, or an error; inferred: from its code"
