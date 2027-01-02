@@ -25,9 +25,11 @@ one, and what the code does.
 | before | 17,347 | 12,029 | 248 | 1,108 | 2,659 | 1,303 |
 | now | 17,350 | 0 | 0 | 12,205 | 3,842 | 1,303 |
 | with the decoders ([DECODERS.md](DECODERS.md)) | 17,350 | 0 | 0 | 11,238 | 4,273 | 1,839 |
+| with the entry points of the applications ([APPLICATIONS.md](APPLICATIONS.md)) | 17,351 | 0 | 0 | 10,488 | 5,024 | 1,839 |
 
-The three more are a jump stub nothing calls and the handlers of two timers, which the
-build finds now that the code around them has rows.
+The four more are a jump stub nothing calls, the handlers of two timers, which the
+build finds now that the code around them has rows, and a handler of signals that only a
+table leads to (`0x08000ff8`).
 
 ## How the borders were found
 
@@ -53,7 +55,7 @@ Those 16 are cuts inside a group of files that work closely together, made where
 | `0x0802ae6c` | 34 | the lists of files and the files by path |
 | `0x0804e8c6` | 31 | the core's password popup and the questions for a PIN |
 | `0x0803222c` | 24 | the phone book's list and the contacts in files |
-| `0x08000ef4`, `0x080041e2`, `0x080043dc`, `0x080044b0` | 14, 12, 5, 7 | SIM, network and power, which start together |
+| `0x08000ef4`, `0x080041e2`, `0x080043dc`, `0x080044b0` | 12, 12, 5, 7 | SIM, network and power, which start together |
 | `0x081937c0` | 12 | sounds, and the older settings of networks |
 | `0x0827e7a0` | 11 | the scaler and the JPEG decoder in software |
 | `0x08297bf4`, `0x08297c64`, `0x08297cb0` | 9 to 10 | single functions among the compiler's helpers |
@@ -131,13 +133,14 @@ starts. What they lead to isn't in this firmware.
 
 ## How the next passes could be split
 
-**Applications ([#65](https://github.com/rohit746/nokia105-emu/issues/65)).** Runs of about the same size, each with its own windows and items:
+**Applications.** Their 902 entry points are at L2 or L3, with a run each ([APPLICATIONS.md](APPLICATIONS.md),
+[#65](https://github.com/rohit746/nokia105-emu/issues/65)). Behind them 6,358 functions are still at L1. Runs of about the same size:
 
 1. `phonebook` and `contacts`
 2. `messages` and `push`
 3. `call`, `calls`, `dialer` and `sos`
 4. `settings`, the new ones (`settings_tones_*`, `settings_go_to_*` and the like), `profile` and `sound`
-5. `settings_old_*`, after a look at which of its windows can still be opened
+5. `settings_old_*`
 6. `home`, `statusbar`, `power`, `calendar`, `alarm`, `calculator` and `torch`
 7. `files`, `usb`, `vcard` and `radio`
 8. `sim`, `pin` and `stk`

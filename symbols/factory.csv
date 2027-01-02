@@ -1,4 +1,6 @@
 address,kind,name,module,level,evidence
+0x04300e00,label,factory_tests_run_on,factory,L1,observed: 1 while the phone tests run one after another; 0x0804764a writes it
+0x04300e04,label,factory_test_results,factory,L1,observed: the results of the phone tests; 0x08045718 writes into them
 0x0800ada4,thumb,factory_nothing_00ada4,factory,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x0800ada8,thumb,secure_data_differs_from_fuse,factory,L1,inferred: from its code and what it calls
 0x0800ae62,thumb,secure_data_digest_load,factory,L1,inferred: from its code and what it calls
@@ -48,13 +50,13 @@ address,kind,name,module,level,evidence
 0x0804459c,thumb,factory_screen_red_step,factory,L1,inferred: from its code and what it calls
 0x080445d4,thumb,factory_screen_on_step,factory,L1,inferred: from its code and what it calls
 0x080445f8,thumb,factory_auto_test_1_step,factory,L1,inferred: from its code and what it calls
-0x0804482c,thumb,factory_auto_test_1,factory,L1,int (void): switches the light on for good and starts a row of tests that a timer drives by 0x080445f8; 1; inferred: from what it calls and the texts it shows
+0x0804482c,thumb,factory_auto_test_1,factory,L2,"int (void): the code *#*#123456#*#*: an endurance test: the display on and off for 1 h, then tone and vibration for 30 min each, timed by 0x080445f8, with a note of how far it is; then notes the station 3 as passed; 1; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080448e4,thumb,factory_auto_test_2_step,factory,L1,inferred: from its code and what it calls
-0x08044ba2,thumb,factory_auto_test_2,factory,L1,int (void): switches the light on for good and starts a row of tests that a timer drives by 0x080448e4; 1; inferred: from what it calls and the texts it shows
+0x08044ba2,thumb,factory_auto_test_2,factory,L2,"int (void): the code *#*#1234#*#*: an endurance test of display, speaker, receiver, vibration, torch and battery, 1 h and then 30 min each, timed by 0x080448e4, with a note of how far it is; then notes the station 3 as passed; 1; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08044c20,thumb,factory_tone_blink_stop,factory,L1,inferred: from its code and what it calls
 0x08044c3c,thumb,factory_screen_steps_stop,factory,L1,inferred: from its code and what it calls
 0x08045044,thumb,engineering_aging_settings_fill,factory,L1,inferred: from its code and what it calls
-0x080455e2,thumb,factory_menu_open,factory,L1,opens window 0f:0006; inferred: it passes the table at 0x082a1eb8
+0x080455e2,thumb,factory_menu_open,factory,L2,"int (void): the code #*8378#0#: opens the menu of the phone tests, window 0f:0006; 1; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080455f0,thumb,factory_menu_1_checked,factory,L3,"int (void): writes 0x17 to 0x04300dfc and opens the phone tests, if the factory noted that the station CFT passed; else says so; 1; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
 0x08045626,thumb,factory_menu_1,factory,L3,"int (void): writes 0x17 to 0x04300dfc and opens the phone tests; 1; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
 0x0804563e,thumb,factory_menu_2_checked,factory,L3,"int (void): writes 0x18 to 0x04300dfc and opens the phone tests, if the factory noted that the station CFT passed; else says so; 1; observed: tools/uirun.py codes: runs when its code is dialled; inferred: the rest, from its code"
@@ -64,37 +66,37 @@ address,kind,name,module,level,evidence
 0x080456fc,thumb,factory_message_test_refresh,factory,L1,inferred: from its code and what it calls
 0x08045718,thumb,factory_test_result_mark,factory,L1,inferred: from its code
 0x0804574c,thumb,factory_test_result_store,factory,L1,inferred: from its code and what it calls
-0x08045790,thumb,factory_version_window,factory,L1,"int (window, message, argument): the versions, the first of the phone tests; the function of window 0f:0008; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1f28, what it calls and the texts it shows"
+0x08045790,thumb,factory_version_window,factory,L2,"int (window, message, argument): the function of window 0f:0008: the versions, the first of the phone tests. As each of them, Pass or Fail keeps the result with 0x0804574c and 0x080443f6 opens the next test while they run in a row; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080458d2,thumb,factory_key_mark,factory,L1,inferred: from its code and what it calls
 0x08045a92,thumb,factory_keys_picture_draw,factory,L1,inferred: from its code and what it calls
-0x08045bb2,thumb,factory_keys_window,factory,L1,"int (window, message, argument): the test of the keys; the function of window 0f:0009; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1f60, what it calls and the texts it shows"
+0x08045bb2,thumb,factory_keys_window,factory,L2,"int (window, message, argument): the function of window 0f:0009: the test of the keys: a picture of them on which each one pressed is marked (0x080458d2); passed when all were; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08045cc4,thumb,factory_command_send,factory,L1,inferred: from its code and what it calls
 0x08045cfc,thumb,factory_lcd_picture_draw,factory,L1,inferred: from its code and what it calls
-0x08046086,thumb,factory_lcd_window,factory,L1,"int (window, message, argument): the test of the screen's colours; the function of window 0f:000a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1f80, what it calls and the texts it shows"
+0x08046086,thumb,factory_lcd_window,factory,L2,"int (window, message, argument): the function of window 0f:000a: the test of the screen: the keys fill it with colours (0x08045cfc); Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08046112,thumb,factory_label_text_set,factory,L1,inferred: from its code and what it calls
 0x0804616e,thumb,factory_rtc_text_show,factory,L1,inferred: from its code and what it calls
-0x080461ae,thumb,factory_rtc_window,factory,L1,"int (window, message, argument): the test of the clock; the function of window 0f:000d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1fa0, what it calls and the texts it shows"
-0x08046314,thumb,factory_vibrate_window,factory,L1,"int (window, message, argument): the test of the vibration; the function of window 0f:000e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1fe8, what it calls and the texts it shows"
-0x08046452,thumb,factory_light_window,factory,L1,"int (window, message, argument): the test of the backlight; the function of window 0f:0010; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a2060, what it calls and the texts it shows"
-0x080465dc,thumb,factory_headset_window,factory,L1,"int (window, message, argument): the test of the headset; the function of window 0f:0011; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a209c, what it calls and the texts it shows"
-0x08046770,thumb,factory_loopback_window,factory,L1,"int (window, message, argument): the test of microphone and speaker; the function of window 0f:0012; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a20e4, what it calls and the texts it shows"
-0x0804681e,thumb,factory_melody_window,factory,L1,"int (window, message, argument): the test of a melody; the function of window 0f:0013; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a2120, what it calls and the texts it shows"
+0x080461ae,thumb,factory_rtc_window,factory,L2,"int (window, message, argument): the function of window 0f:000d: the test of the clock: the time, new each second; Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08046314,thumb,factory_vibrate_window,factory,L2,"int (window, message, argument): the function of window 0f:000e: the test of the vibration, 500 ms on and off; Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08046452,thumb,factory_light_window,factory,L2,"int (window, message, argument): the function of window 0f:0010: the test of the light, on and off each second (0x0804771c); Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x080465dc,thumb,factory_headset_window,factory,L2,"int (window, message, argument): the function of window 0f:0011: the test of the headset: says whether it is in and then loops its microphone (0x0818f33c); Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08046770,thumb,factory_loopback_window,factory,L2,"int (window, message, argument): the function of window 0f:0012: the test of microphone and speaker: loops one to the other (0x0818f33c); Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0804681e,thumb,factory_melody_window,factory,L2,"int (window, message, argument): the function of window 0f:0013: the test of the melodies: plays one of eight, which the arrows change; Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08046958,thumb,factory_fm_scan,factory,L1,inferred: from its code and what it calls
-0x080469ca,thumb,factory_fm_window,factory,L1,"int (window, message, argument): the test of the FM radio; the function of window 0f:004b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a215c, what it calls and the texts it shows"
+0x080469ca,thumb,factory_fm_window,factory,L2,"int (window, message, argument): the function of window 0f:004b: the test of the FM radio: wants the headset, then up and down search for a station (0x08046958); Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08046c4a,thumb,factory_charging_text_make,factory,L1,"inferred: from its code, what it calls and the texts it uses"
-0x08046cf8,thumb,factory_charging_window,factory,L1,"int (window, message, argument): the test of charging; the function of window 0f:0074; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a21a4, what it calls and the texts it shows"
+0x08046cf8,thumb,factory_charging_window,factory,L2,"int (window, message, argument): the function of window 0f:0074: the test of charging: its numbers as text, new each second; passes by itself when 0x080478f0 says so and the tests run in a row; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08046e28,thumb,factory_sim_text_fill,factory,L1,inferred: from its code and what it calls
-0x0804700c,thumb,factory_sim_window,factory,L1,"int (window, message, argument): the test of the SIM slots; the function of window 0f:000b; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a21dc, what it calls and the texts it shows"
-0x08047094,thumb,factory_menu_window,factory,L1,"int (window, message, argument): the menu of the phone tests; the function of window 0f:0006; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1eb8, what it calls and the texts it shows"
+0x0804700c,thumb,factory_sim_window,factory,L2,"int (window, message, argument): the function of window 0f:000b: the test of the SIM: says whether it is there, as text; Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08047094,thumb,factory_menu_window,factory,L2,"int (window, message, argument): the function of window 0f:0006: the menu of the phone tests: all in a row (0x0804449c), or one of them; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08047216,thumb,factory_results_text_fill,factory,L1,"inferred: from its code, what it calls and the texts it uses"
-0x080475b4,thumb,factory_results_window,factory,L1,"int (window, message, argument): the results of the phone tests; the function of window 0f:0007; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a1ef4, what it calls and the texts it shows"
-0x08047608,thumb,factory_melody_open,factory,L1,opens window 0f:0013; inferred: it passes the table at 0x082a2120
-0x08047614,thumb,factory_charging_open,factory,L1,opens window 0f:0074; inferred: it passes the table at 0x082a21a4
-0x08047622,thumb,factory_sim_open,factory,L1,opens window 0f:000b; inferred: it passes the table at 0x082a21dc
-0x08047630,thumb,factory_keys_open,factory,L1,opens window 0f:0009; inferred: it passes the table at 0x082a1f60
-0x0804763c,thumb,factory_fm_open,factory,L1,opens window 0f:004b; inferred: it passes the table at 0x082a215c
+0x080475b4,thumb,factory_results_window,factory,L2,"int (window, message, argument): the function of window 0f:0007: the results of the phone tests as text (0x08047216); observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08047608,thumb,factory_melody_open,factory,L2,"void (void): the item for the test of the melodies: opens window 0f:0013; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08047614,thumb,factory_charging_open,factory,L2,"void (void): the item for the test of charging: opens window 0f:0074; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08047622,thumb,factory_sim_open,factory,L2,"void (void): the item for the test of the SIM: opens window 0f:000b; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08047630,thumb,factory_keys_open,factory,L2,"void (void): the item for the test of the keys: opens window 0f:0009; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x0804763c,thumb,factory_fm_open,factory,L2,"void (void): the item for the test of the radio: opens window 0f:004b; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0804764a,thumb,factory_all_set,factory,L2,void (all): the word at 0x04300e00: whether the tests run one after another; inferred: from its code
-0x08047650,thumb,factory_torch_window,factory,L1,"int (window, message, argument): the test of the torch; the function of window 0f:000f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x082a2024, what it calls and the texts it shows"
+0x08047650,thumb,factory_torch_window,factory,L2,"int (window, message, argument): the function of window 0f:000f: the test of the torch, which is on while the window is open; Pass or Fail; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08047702,thumb,factory_menu_tests_choose,factory,L1,inferred: from its code and what it calls
 0x0804771c,thumb,factory_display_switch,factory,L1,inferred: from its code and what it calls
 0x08047738,thumb,engineering_aging_text_make,factory,L1,"inferred: from its code, what it calls and the texts it uses"
@@ -123,7 +125,7 @@ address,kind,name,module,level,evidence
 0x08085758,thumb,test_loop_cnf,factory,L1,inferred: from its code and what it calls
 0x081a135c,thumb,test_answers_clear,factory,L1,inferred: from its code and what it calls
 0x081a18e8,thumb,test_answer_make,factory,L1,inferred: from its code and what it calls
-0x081d477c,thumb,factory_lcd_signal_event,factory,L1,inferred: from its code and what it calls
+0x081d477c,thumb,factory_lcd_signal_event,factory,L2,"int (*object, signal, *data): what the test of the screen does with signal 0xd501: draws the picture that the data names and frees it; 1; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081d47a6,thumb,factory_lcd_register,factory,L1,inferred: from its code and what it calls
 0x081ed684,thumb,test_version_answer_make,factory,L1,inferred: from its code and what it calls
 0x081ed6b4,thumb,test_short_answer_make,factory,L1,inferred: from its code and what it calls

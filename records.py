@@ -945,7 +945,7 @@ KINDS_OF_ITEMS = [Kind(first, last, name, layout) for first, last, name, layout 
     (0x2d6, 0x2d6, "last_reference", one("reference")),
     (0x2d7, 0x2d7, "delivery_reports", ON),
     (0x2d8, 0x2d8, "reply_by_same_centre", ON),
-    (0x2d9, 0x2d9, "sending_sim", one("value")),
+    (0x2d9, 0x2d9, "keep_sent", one("value")),
     (0x2da, 0x2da, "message_validity", one("seconds", U32)),
     (0x2db, 0x2db, "message_memory", NUMBER),
     (0x2dc, 0x2dc, "message_service", NUMBER),

@@ -174,7 +174,7 @@ first,last,size,fixed,name,owner,holds,seen,readers,writers,evidence
 0x02d6,0x02d6,1,,last_reference,messages,state,observed,0x08037306,0x0818a69c,the reference of the last long message; observed: saving one writes it
 0x02d7,0x02d7,1,,delivery_reports,messages,setting,observed,0x08037306,0x08037306 0x08037850,"the switch of the delivery report, a byte for the SIM, from item 0x26c at first; observed: choosing it writes it"
 0x02d8,0x02d8,1,,reply_by_same_centre,messages,setting,observed,0x080372d6 0x08037306 0x0803787a,0x080372d6,"whether an answer goes by the centre that the message came by, 0 at first; observed: choosing it writes it"
-0x02d9,0x02d9,1,,sending_sim,messages,setting,observed,0x08037306 0x08037824,0x0803722c,"which SIM a message is sent with: 1, as at first, asks, 2 takes the first (0x081c1b48)"
+0x02d9,0x02d9,1,,keep_sent,messages,setting,observed,0x08037306 0x08037824,0x0803722c,"what happens to a message that is sent: 1, as at first, it is kept too, 2 it isn't, 0 a menu asks (0x081c1b48)"
 0x02da,0x02da,4,,message_validity,messages,setting,observed,0x08037306 0x0818a6b2,0x0818a6d2,"how many seconds the network keeps trying to deliver a message (0x08213c2c), 50,000,000 at first; observed: choosing it writes it"
 0x02db,0x02db,4,,message_memory,messages,setting,observed,0x08037306 0x080378f2,0x08037306 0x080378f2 0x0803793c,"where new messages go (0x08073df6): 1 is the SIM card, 2, as at first, the phone"
 0x02dc,0x02dc,4,,message_service,messages,setting,observed,0x08037306 0x080378be,0x08037306 0x080378de,"0 to 3, 0 at first: by which service of the network messages go"

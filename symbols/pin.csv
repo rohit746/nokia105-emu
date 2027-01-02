@@ -1,4 +1,5 @@
 address,kind,name,module,level,evidence
+0x042fa128,label,pin_sim,pin,L1,observed: the SIM whose PIN is asked for; 0x08001c38 reads it
 0x08002e86,thumb,sim_unlock_code_check,pin,L2,"void (*text, length): takes PW+, a code of 8 or 16 digits and the number of the lock, has the lock ended, or counts a try off item 0x2c5 and says how many are left; inferred: from its code"
 0x0800327a,thumb,sim_unlock_open,pin,L2,"void (void): asks for the code that ends a SIM lock, or says that it is locked when item 0x2c5 is 0; inferred: from its code"
 0x0804e8c6,thumb,pin_code_ask,pin,L1,inferred: from its code and what it calls
@@ -32,8 +33,8 @@ address,kind,name,module,level,evidence
 0x0804f6c0,thumb,phone_code_new_take,pin,L1,inferred: from its code and what it calls
 0x0804f70c,thumb,phone_code_old_take,pin,L1,inferred: from its code and what it calls
 0x0804f752,thumb,settings_code_change_start,pin,L1,inferred: from its code and what it calls
-0x081158c0,label,pin_code_table,pin,L1,"observed: the tags of window 0039, up to 0xf029; 0x081ac038 reads it"
-0x08115904,label,pin_puk_table,pin,L1,"observed: the tags of window 003a, up to 0xf029; 0x081ac038 reads it"
+0x081158c0,label,pin_start_new_table,pin,L1,"observed: the tags of window 0039, up to 0xf029; 0x081ac038 reads it"
+0x08115904,label,pin_start_new_again_table,pin,L1,"observed: the tags of window 003a, up to 0xf029; 0x081ac038 reads it"
 0x08115948,label,pin_ask_table,pin,L1,"observed: the tags of window 003d, up to 0xf029; 0x081ac038 reads it"
 0x08115990,label,pin_puk_ask_table,pin,L1,"observed: the tags of window 0045, up to 0xf029; 0x081ac038 reads it"
 0x081159d8,label,pin_new_table,pin,L1,"observed: the tags of window 0046, up to 0xf029; 0x081ac038 reads it"
@@ -41,7 +42,7 @@ address,kind,name,module,level,evidence
 0x08115a48,label,pin_sim_lock_table,pin,L1,"observed: the tags of window 003e, up to 0xf029; 0x081ac038 reads it"
 0x08115a90,label,pin_sim_lock_countdown_table,pin,L1,"observed: the tags of window 0040, up to 0xf029; 0x081ac038 reads it"
 0x08115ac0,label,pin_sim_lock_ask_table,pin,L1,"observed: the tags of window 003f, up to 0xf029; 0x081ac038 reads it"
-0x08115b08,label,pin_assert_code_table,pin,L1,"observed: the tags of window 0043, up to 0xf029; 0x081ac038 reads it"
+0x08115b08,label,pin_emergency_number_table,pin,L1,"observed: the tags of window 0043, up to 0xf029; 0x081ac038 reads it"
 0x08115b44,label,pin_sim_restricted_table,pin,L1,"observed: the tags of window 0044, up to 0xf029; 0x081ac038 reads it"
 0x08185dfc,thumb,pin_wait_note_message,pin,L1,inferred: from its code and what it calls
 0x08185e1a,thumb,pin_buttons_note_message,pin,L1,inferred: from its code and what it calls
@@ -53,19 +54,19 @@ address,kind,name,module,level,evidence
 0x081860ca,thumb,pin_new_code_message,pin,L1,inferred: from its code and what it calls
 0x081862b8,thumb,pin_code_note_message,pin,L1,inferred: from its code and what it calls
 0x081862e6,thumb,pin_message_do,pin,L1,"int (window, message, argument): what the windows for the PIN and the PUK do with the answers of the SIM; inferred: from what it calls and the texts it shows"
-0x081864d4,thumb,pin_code_window,pin,L1,"int (window, message, argument): the PIN of a SIM, asked at the start; the function of window 0x39; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081158c0, what it calls and the texts it shows"
-0x081866b0,thumb,pin_puk_window,pin,L1,"int (window, message, argument): the PUK of a SIM, asked at the start; the function of window 0x3a; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115904, what it calls and the texts it shows"
+0x081864d4,thumb,pin_start_new_window,pin,L2,"int (window, message, argument): the function of window 0x39: the new PIN after the unblocking code when the phone starts; goes on to window 0x3a for typing it once more; an emergency number can be called instead; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x081866b0,thumb,pin_start_new_again_window,pin,L2,"int (window, message, argument): the function of window 0x3a: the new PIN once more; sends it to window 0x39 to be compared; the call key calls an emergency number; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x081867ea,thumb,pin_puk_ask_open,pin,L1,opens window 0x45; inferred: it passes the table at 0x08115990
 0x0818683a,thumb,pin_ask_then_open,pin,L1,"void (unused, kind, *table, argument): asks for the PIN or the PUK, then opens the window of the table that it was given; inferred: from what it calls and the texts it shows"
-0x081868d8,thumb,pin_ask_window,pin,L1,"int (window, message, argument): the PIN, asked before a function that needs it; the function of window 0x3d; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115948, what it calls and the texts it shows"
+0x081868d8,thumb,pin_ask_window,pin,L2,"int (window, message, argument): the function of window 0x3d: the PIN or PIN2 that a function needs, with the tries left; for a change of the PIN it goes on to the new one; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08186a84,thumb,pin_puk_note_message,pin,L1,inferred: from its code and what it calls
 0x08186ae8,thumb,pin_unblock_send,pin,L1,inferred: from its code and what it calls
-0x08186b88,thumb,pin_puk_ask_window,pin,L1,"int (window, message, argument): the PUK, asked before a function that needs it; the function of window 0x45; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115990, what it calls and the texts it shows"
-0x08186d9c,thumb,pin_new_window,pin,L1,"int (window, message, argument): a new PIN to type; the function of window 0x46; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x081159d8, what it calls and the texts it shows"
-0x08186f90,thumb,pin_new_again_window,pin,L1,"int (window, message, argument): the new PIN again; the function of window 0x47; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a10, what it calls and the texts it shows"
+0x08186b88,thumb,pin_puk_ask_window,pin,L2,"int (window, message, argument): the function of window 0x45: the code that unblocks a PIN or PIN2, also for the codes that begin with **05* and **052*; goes on to the new PIN; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08186d9c,thumb,pin_new_window,pin,L2,"int (window, message, argument): the function of window 0x46: a new PIN; the message 0x700 of window 0x08186f90 compares both and sends them to the SIM; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08186f90,thumb,pin_new_again_window,pin,L2,"int (window, message, argument): the function of window 0x47: the new PIN once more; sends it with the message 0x700 to window 0x46; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08187086,thumb,imei_note_text_make,pin,L1,inferred: from its code and what it calls
 0x081872a0,thumb,imei_note_event,pin,L1,inferred: from its code and what it calls
-0x08187394,thumb,imei_note_open,pin,L1,void (void): shows the IMEI in a note; inferred: from what it calls and the texts it shows
+0x08187394,thumb,imei_note_open,pin,L2,"void (void): the code *#06#: shows the phone's IMEI; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08187428,thumb,pin_nothing_187428,pin,L1,inferred: from its code: returns at once; nothing tells what it was for
 0x0818742a,thumb,pin_sim_lock_note_message,pin,L1,inferred: from its code and what it calls
 0x08187486,thumb,pin_sim_lock_close_message,pin,L1,inferred: from its code and what it calls
@@ -79,18 +80,18 @@ address,kind,name,module,level,evidence
 0x08187a56,thumb,pin_sim_lock_softkeys_choose,pin,L1,inferred: from its code and what it calls
 0x08187ad6,thumb,pin_sim_lock_text_choose,pin,L1,inferred: from its code
 0x08187b0e,thumb,pin_sim_lock_window_layout,pin,L1,inferred: from its code and what it calls
-0x08187b64,thumb,pin_sim_lock_window,pin,L1,"int (window, message, argument): the code that ends a lock of the SIM, asked at the start; the function of window 0x3e; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a48, what it calls and the texts it shows"
+0x08187b64,thumb,pin_sim_lock_window,pin,L2,"int (window, message, argument): the function of window 0x3e: the code that ends a SIM lock when the phone starts, with the tries left; an emergency number can be called; asks before it closes; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x08187df0,thumb,pin_sim_lock_flag_get,pin,L1,inferred: from its code
 0x08187dfe,thumb,pin_sim_lock_countdown_draw,pin,L1,"inferred: from its code, what it calls and the texts it uses"
 0x08187e9c,thumb,pin_sim_lock_second,pin,L1,"void (timer, argument): every second of that wait: counts down, and opens the box for the code at the end; inferred: from what it calls and the texts it shows"
 0x08187f6c,thumb,pin_sim_lock_countdown_step,pin,L1,inferred: from its code and what it calls
-0x08187ff4,thumb,pin_sim_lock_countdown_window,pin,L1,"int (window, message, argument): the time until the next try of an unlocking code; the function of window 0x40; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115a90, what it calls and the texts it shows"
+0x08187ff4,thumb,pin_sim_lock_countdown_window,pin,L2,"int (window, message, argument): the function of window 0x40: the time until the next try of a SIM lock's code, counted down each second; the selection opens window 0x43 for an emergency number; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0818811a,thumb,sim_unlock_wait_get,pin,L2,"uint (void): the seconds of the countdown, from its hours, minutes and seconds; inferred: from its code"
 0x08188132,thumb,pin_sim_lock_ask_open,pin,L1,opens window 0x3f; inferred: it passes the table at 0x08115ac0
-0x081881a0,thumb,pin_sim_lock_ask_window,pin,L1,"int (window, message, argument): the code that ends a lock, asked by a menu; the function of window 0x3f; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115ac0, what it calls and the texts it shows"
-0x08188360,thumb,pin_assert_code_window,pin,L1,"int (window, message, argument): a number typed with a check, which starts what it was asked for; the function of window 0x43; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b08, what it calls and the texts it shows"
+0x081881a0,thumb,pin_sim_lock_ask_window,pin,L2,"int (window, message, argument): the function of window 0x3f: the code that ends a SIM lock, asked from a menu; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x08188360,thumb,pin_emergency_number_window,pin,L2,"int (window, message, argument): the function of window 0x43: a box for a number while the SIM can't be used: only an emergency number is called; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0818843c,thumb,pin_sim_restricted_message,pin,L1,inferred: from its code and what it calls
-0x08188478,thumb,pin_sim_restricted_window,pin,L1,"int (window, message, argument): a note that the SIM is restricted; the function of window 0x44; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x08115b44, what it calls and the texts it shows"
+0x08188478,thumb,pin_sim_restricted_window,pin,L2,"int (window, message): the function of window 0x4a: the note over everything that the SIM is restricted; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0818850a,thumb,pin_sim_restricted_open,pin,L1,opens window 0x44; inferred: it passes the table at 0x08115b44
 0x08188796,thumb,pin_edit_softkeys_set,pin,L1,inferred: from its code and what it calls
 0x081887b4,thumb,pin_verify_send,pin,L1,inferred: from its code and what it calls
@@ -99,4 +100,4 @@ address,kind,name,module,level,evidence
 0x081889b4,thumb,pin_enter_send,pin,L1,inferred: from its code and what it calls
 0x08188a2a,thumb,pin_unblock_with_new_send,pin,L1,inferred: from its code and what it calls
 0x08188acc,thumb,pin_unblock_with_new_send_2,pin,L1,inferred: from its code and what it calls
-0x0819086a,thumb,private_start,pin,L1,"void (which, function): asks for the code of the private applications if it is wanted, then calls the function; inferred: from what it calls and the texts it shows"
+0x0819086a,thumb,private_start,pin,L2,"void (application, function): runs the function, after the phone's code if that application is locked by item 0xd61; observed: runs (docs/applications.csv); inferred: the rest, from its code"

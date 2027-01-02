@@ -449,13 +449,11 @@ address,kind,name,module,level,evidence
 0x042fc590,label,,unsorted,L0,"inferred: 0x04032a6e uses what is there, by the code"
 0x042fc598,label,,unsorted,L0,"inferred: 0x04033a50 uses what is there, by the code"
 0x042fc5a8,label,,unsorted,L0,"inferred: 0x0403374e uses what is there, by the code"
-0x042fd078,label,,unsorted,L0,inferred: 0x080262d4 uses what is there
 0x042fd404,label,,unsorted,L0,inferred: initialized directory of halfword keys and record array pointers read at 0x081cc6a2
 0x04300000,label,,unsorted,L0,inferred: from here on 0x00014458 maps the PSRAM in pages of 4 KB (tools/boot.py --map)
 0x0430079c,label,,unsorted,L0,"inferred: 0x04033d78 uses what is there, by the code"
 0x04300de7,label,,unsorted,L0,inferred: 0x080456ea uses what is there
 0x04300dfc,label,,unsorted,L0,inferred: 0x080455f0 and 0x08045626 and 0x0804563e use what is there
-0x04300e00,label,,unsorted,L0,inferred: 0x0804764a uses what is there
 0x04300e90,label,,unsorted,L0,inferred: 0x080443f6 uses what is there
 0x043010f0,label,,unsorted,L0,inferred: 0x081d58a4 uses what is there
 0x0430134c,label,,unsorted,L0,inferred: 0x081db56e uses what is there
@@ -574,14 +572,12 @@ address,kind,name,module,level,evidence
 0x04330138,label,,unsorted,L0,inferred: the address of the DSP's patch
 0x04330140,label,,unsorted,L0,inferred: six tables of chips and which program of the DSP they take; 0x0402f7b8 fills them
 0x04345500,label,,unsorted,L0,inferred: 0x080149ec uses what is there
-0x04345964,label,,unsorted,L0,inferred: 0x081a71e6 uses what is there
 0x0434599e,label,,unsorted,L0,inferred: 0x081a520a uses what is there
 0x0434599f,label,,unsorted,L0,inferred: 0x081a51fe uses what is there
 0x0434810e,label,,unsorted,L0,inferred: 0x081be744 uses what is there
 0x04348280,label,,unsorted,L0,inferred: 0x0803797a uses what is there
 0x04348284,label,,unsorted,L0,inferred: 0x0821573e uses what is there
 0x04348287,label,,unsorted,L0,inferred: 0x0821508a uses what is there
-0x04348290,label,,unsorted,L0,inferred: 0x0821403e uses what is there
 0x04348294,label,,unsorted,L0,inferred: 0x08215646 uses what is there
 0x04348728,label,,unsorted,L0,inferred: 0x0821404e uses what is there
 0x04349ad8,label,,unsorted,L0,inferred: 0x08037aba uses what is there
@@ -592,7 +588,6 @@ address,kind,name,module,level,evidence
 0x0434aeca,label,,unsorted,L0,inferred: 0x081c1332 uses what is there
 0x0434cfe0,label,,unsorted,L0,inferred: 0x081c27fe uses what is there
 0x04356b84,label,,unsorted,L0,inferred: 0x08043848 uses what is there
-0x04357d88,label,,unsorted,L0,inferred: 0x08053714 uses what is there
 0x04358bcc,label,,unsorted,L0,"inferred: 0x0403aa8c uses what is there, by the code"
 0x04358c14,label,,unsorted,L0,"inferred: 0x04063fc8 and 0x04063fcc use what is there, by the code"
 0x04358c74,label,,unsorted,L0,"inferred: 0x0403b566 uses what is there, by the code"

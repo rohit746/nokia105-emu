@@ -1,4 +1,5 @@
 address,kind,name,module,level,evidence
+0x043480c8,label,network_name_first,network,L1,"observed: which of the network's two names comes first, as item 0x25e; 0x0818e620 sets it"
 0x080041e2,thumb,network_list_event,network,L1,inferred: from its code and what it calls
 0x08004264,thumb,network_info_event,network,L1,inferred: from its code and what it calls
 0x080042ba,thumb,sim_name_is_tata_docomo,network,L1,"inferred: from its code, what it calls and the texts it uses"

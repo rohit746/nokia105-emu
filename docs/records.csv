@@ -480,7 +480,7 @@ bank_app_2,0x1ec,12,unknown_1ec,,,0x080c9910 0x080f303e
 last_reference,0x000,1,reference,the reference of the last long message; saving one writes it,observed,0x0818a69c
 delivery_reports,0x000,1,on,1 asks the network for reports,observed,0x08037850
 reply_by_same_centre,0x000,1,on,1 sends an answer by the centre that the message came by,observed,0x080372d6
-sending_sim,0x000,1,value,"1 asks before a message is sent, 2 takes the first SIM",inferred,0x08037824 0x081c1b48
+keep_sent,0x000,1,value,"1 keeps a message that is sent too, 2 doesn't, 0 asks each time",inferred,0x08037824 0x081c1b48
 message_validity,0x000,4,seconds,"how long the network keeps trying, 50,000,000 at first",observed,0x0818a6b2 0x08213c2c
 message_memory,0x000,4,value,"1 for the SIM card, 2 for the phone",inferred,0x080378f2 0x08073df6
 message_service,0x000,4,value,1 and 3 ask the stack for the other one,inferred,0x080378a4 0x08073592

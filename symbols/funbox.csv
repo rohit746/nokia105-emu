@@ -2,8 +2,8 @@ address,kind,name,module,level,evidence
 0x08053f94,thumb,funbox_state_read,funbox,L1,inferred: from its code and what it calls
 0x08053fac,thumb,funbox_state_write,funbox,L1,inferred: from its code and what it calls
 0x08053fba,thumb,funbox_line_add,funbox,L1,inferred: from its code and what it calls
-0x08053ffa,thumb,funbox_sim_window,funbox,L1,"int (window, message, argument): the choice of the SIM for Funbox; the function of window 25:0004; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its table at 0x0811c20c, what it calls and the texts it shows"
-0x080540b4,thumb,funbox_list_window,funbox,L1,"int (window, message, argument): the lists and texts that the SIM's or the network's service sends; the function of windows 25:0001, 25:0002; observed: tools/uirun.py windows: runs when its window is opened; inferred: the rest, from its tables at 0x0811c1d4, 0x0811c244, what it calls and the texts it shows"
+0x08053ffa,thumb,funbox_sim_window,funbox,L2,"int (window, message, argument): the function of window 25:0004: the choice between SIM1 and SIM2 for the service of the item Funbox; goes on with 0x080b974c; observed: runs (docs/applications.csv); inferred: the rest, from its code"
+0x080540b4,thumb,funbox_list_window,funbox,L2,"int (window, message, argument): the function of window 25:0001, 25:0002: 25:0001 is a list and 25:0002 a text of an item of the Funbox service; keeps the place on the way in and out, and the soft keys do 0x080b9720; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x0805430c,thumb,funbox_list_open,funbox,L1,opens window 25:0001; inferred: it passes the table at 0x0811c1d4
 0x0805432c,thumb,funbox_list_open_2,funbox,L1,opens window 25:0002; inferred: it passes the table at 0x0811c244
 0x0805434c,thumb,funbox_language_of_country,funbox,L1,inferred: from its code
@@ -83,7 +83,7 @@ address,kind,name,module,level,evidence
 0x080b96fc,thumb,funbox_notice_confirm,funbox,L2,void (void): notes in item 0xd53 that the notice was confirmed; inferred: from its code
 0x080b9720,thumb,funbox_softkey_do,funbox,L1,inferred: from its code and what it calls
 0x080b974c,thumb,funbox_first_item_do,funbox,L1,inferred: from its code and what it calls
-0x080b975a,thumb,funbox_open,funbox,L1,"void (void): the item Funbox: opens the service of the SIM, or asks which one; inferred: from what it calls and the texts it shows"
+0x080b975a,thumb,funbox_open,funbox,L2,"void (void): the item Funbox: opens the service that belongs to the SIM's network number, the choice of the SIM if both have one, or an error; observed: runs (docs/applications.csv); inferred: the rest, from its code"
 0x080b97d2,thumb,funbox_link_forget_if_empty,funbox,L1,inferred: from its code and what it calls
 0x080b97f0,thumb,multibyte_to_wide,funbox,L1,inferred: from its code
 0x080b99a0,thumb,multibyte_table_lookup_call,funbox,L1,inferred: from its code and what it calls
