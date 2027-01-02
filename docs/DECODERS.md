@@ -6,6 +6,8 @@ What the Nokia 105 (TA-1423, SC6531E) firmware does with pictures, sounds and vo
   ARM code in `kern`;
 - [pictures](#pictures-from-files) and [sounds](#sounds-from-files) that come as files, in `user`.
 
+How a sound gets from there to the codec is in [SOUND.md](SOUND.md).
+
 The ledger has a row for each function (`symbols/image.csv`, `jpeg.csv`, `jpeglib.csv`, `lcd.csv`, `midi.csv`,
 `player.csv`, `voice.csv`). All of this is read from the code (**inferred**) unless it says otherwise.
 
@@ -22,6 +24,8 @@ what comes out with what we, or Pillow, make of the same file.
 | `recorder` | a tone for the recorder's encoder | the head of the file, and our decoder gets the tone back |
 | `midi` | two notes | 440 and 880 Hz, within 1% |
 | `mp3` | the heads of 252 kinds of MP3 frames | rate, bits a second, samples and length |
+| `control` | noise, paused, taken up again, sent to another place and stopped through the audio service | the samples that were due, and how far it is in seconds and bytes |
+| `frames` | whole MP3 frames, with the DSP's side played here | each frame in the DSP's memory; what the speaker gets is the mean of the two sides that the DSP gives back |
 | `voice` | tones through parts of the library for calls | as the same arithmetic gives |
 
 ## The kinds of images
@@ -226,7 +230,8 @@ over at the end, so up to 159 samples of a file aren't heard (observed).
 **The recorder** writes WAV with plain samples or ADPCM of its own encoder (`0x08265fe8`), or AMR from the DSP.
 
 **MP3**: the ARM reads tags (`0x08273f84`, `0x082749fe`), the heads of Xing and VBRI, and the head of each frame (`0x08273db0`), and the DSP
-decodes the frames (`0x08257baa`). The DSP's program doesn't run in the emulator, so how an MP3 sounds can't be shown here.
+decodes the frames (`0x08257baa`). The DSP's program doesn't run in the emulator, so how an MP3 sounds can't be shown here;
+[SOUND.md](SOUND.md#what-the-dsp-is-handed) says exactly what the DSP is handed and what it gives back, for MP3 and AMR.
 
 ## The voice of a call
 

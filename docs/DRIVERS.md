@@ -201,7 +201,8 @@ in the ledger.
   codec's through their tables, `0x040a61b0` and `0x0409a738`. AUDIO_HAL_TASK
   takes what the codec and the charger report.
 
-An alarm in the scenario `day` goes through all of it (observed).
+An alarm in the scenario `day` goes through all of it (observed). [SOUND.md](SOUND.md) has each layer: the players, the
+steps, the devices, and what else `audio` does.
 
 ## The log and the assertions
 

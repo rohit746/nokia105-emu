@@ -450,6 +450,7 @@ Hardware, firmware and reverse-engineering notes for the UNISOC / Spreadtrum SC6
 | [docs/MESSAGES.md](docs/MESSAGES.md) | ThreadX task queues and inter-task message map |
 | [docs/STACK.md](docs/STACK.md) | The GSM protocol stack, layer by layer: states, timers, messages, and what the made-up network can't drive |
 | [docs/DECODERS.md](docs/DECODERS.md) | Decoders of pictures, sounds and voices, and which libraries they are |
+| [docs/SOUND.md](docs/SOUND.md) | How a sound gets from a file, a tone or a call to the codec, and what the DSP is handed |
 | [docs/RESOURCES.md](docs/RESOURCES.md) | `sres0001` resource image: pictures, animations, ringtones, multi-language strings and fonts |
 | [docs/INTERFACE.md](docs/INTERFACE.md) | Series 30+ MMI window, menu, list and dial-code tables, with their handlers |
 | [docs/UI-CORE.md](docs/UI-CORE.md) | What every application uses: event loop, windows, messages, controls, drawing and fonts, with an example that runs |

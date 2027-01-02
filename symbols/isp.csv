@@ -1,6 +1,8 @@
 address,kind,name,module,level,evidence
 0x04333918,label,isp_ring_states,isp,L1,inferred: what each of three pictures of mode 0x16 is used for; 0x0800fa54 writes it
 0x04333a54,label,isp_capture_ring,isp,L1,"inferred: points to four records of 36 bytes, a ring of pictures; 0x08010220 makes it"
+0x04333a6c,label,isp_show_callback,isp,L1,"inferred: the function that gets a picture of the screen (0x08013e8e); cleared, and never set"
+0x04333a74,label,isp_frame_callback,isp,L1,"inferred: the function around a captured picture (0x080141a2); cleared, and never set"
 0x0800f3a4,thumb,isp_picture_show,isp,L2,"void (layer, **planes): shows a picture on a layer of the display: turns it first if the layer is turned, sets the layer up and refreshes the part of the screen; can't be reached (docs/MODULES.md); inferred: from its code"
 0x0800f5ac,thumb,isp_capture_stopped,isp,L2,void (void): what the block calls when a capture ended: gives it back and keeps the error 0x3d; can't be reached (docs/MODULES.md); inferred: from its code
 0x0800f5d8,thumb,isp_event_send,isp,L3,"int (flags, what, mode, data): sends TASK_ISP_SERVICE a message: 1 open, 2 close, 3 a picture is done, 4 set a mode up, 5 start it; the flags 0x5a00 say that the data is to be freed; drops it when its queue has less than five places; 0; observed: tools/drivers.py day --module isp: returns 0x0; inferred: the rest, from its code"
